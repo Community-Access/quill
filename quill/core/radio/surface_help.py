@@ -445,7 +445,8 @@ PURPOSES: dict[str, str] = {
         "are on the left and the selected one's items on the right; Enter plays "
         "from an item and carries on through the playlist, Shift+F10 opens "
         "everything a row can do, and Ctrl+O adds files. Removing an item never "
-        "touches the file on your computer."
+        "touches the file on your computer. Press Ctrl+Shift+X to export a playlist. "
+        "Keep the M3U8 extension to preserve every character in titles and file names."
     ),
     "Add a Folder": (
         "Type or paste the path of a folder, or choose Browse to pick one, and "

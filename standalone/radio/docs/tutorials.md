@@ -1691,6 +1691,7 @@ Go back to the start of the song you are in, on to the next one, ask which song 
 6. **Save the one before, the one after, or all of them.** The same submenu has Save the Previous Song, Save the Next Song and Save All Songs in the Buffer. They are worth knowing for the moment you realise the song you loved has just ended.
    - Keys: Ctrl+Alt+F6, Ctrl+Alt+F7, Ctrl+Alt+F5
    - You should hear: Saved, and the title. For all of them, how many songs were saved.
+   - Worth knowing: If Save All stops, listen for the title that could not be saved. The songs saved before it stay in your recordings folder.
 
 Song marks start again whenever you change station, and a mark can be a second or two either side of the real change. The idea comes from BlindRadio by serrebidev.
 

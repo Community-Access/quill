@@ -1562,6 +1562,12 @@ exactly as the station sent it, with nothing re-encoded. The song still playing
 is saved as far as it has got, and the oldest song starts where the buffer
 does.
 
+If **Save All Songs in the Buffer** stops partway through, listen for the
+number saved and the title it stopped on. The finished files stay in your
+recordings folder. Radio discards the unfinished file and skips the songs
+after it. Check the folder and the free space on the drive before trying
+again. If the song is still in the buffer, you can save just that song.
+
 Good to know:
 
 - Song marks need the mpv playback engine and a station that sends titles.
@@ -5555,6 +5561,11 @@ open your playlist.
 2. A save window opens with the playlist's name already filled in. Choose
    where to save it and press **Enter**.
 3. You hear "Exported", how many items, and the file's name.
+
+Keep the suggested **.m3u8** extension to preserve all the characters in
+titles and file names. If you choose **.m3u** for an older player and it
+cannot store a name, Radio tells you nothing was saved. The previous file
+is unchanged. Press **Ctrl+Shift+X** again and save as **.m3u8**.
 
 Save it in your music folder and it keeps working when you copy the whole
 folder to another computer, because the files inside that folder are written

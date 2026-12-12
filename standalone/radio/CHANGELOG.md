@@ -7,6 +7,12 @@ published as Stable. No intermediate 3.1 or 3.2 download is required.
 
 ## Unreleased
 
+- **Local Media.** If an older M3U playlist would lose characters in a
+  title or file name, Radio leaves the file alone and suggests M3U8.
+- **Save All Songs in the Buffer.** If saving stops, Radio keeps the
+  completed songs, discards the unfinished file and names the song that
+  could not be saved.
+
 - **TV guide.** A damaged local XMLTV file no longer interrupts browsing
   and search. Radio checks again when you replace the file. (#4235)
 

@@ -457,6 +457,17 @@ or its contents list is damaged, Radio tells you before asking to replace
 your data. Choose another complete copy. When the confirmation does open,
 **No** is selected first.
 
+### Saving playlists and songs
+
+In **Local Media**, press **Ctrl+Shift+X** and keep the suggested **.m3u8**
+extension for titles and file names in any language. If the older **.m3u**
+format cannot store a name, Radio leaves the old file alone and tells you
+to choose M3U8.
+
+If **Save All Songs in the Buffer** (Ctrl+Alt+F5) stops early, Radio reports
+how many songs it saved and which one failed. Look in the recordings folder
+for the finished songs. The unfinished file is discarded.
+
 ### Exporting a station list
 
 Press **Ctrl+Shift+X** to save favorites. Radio counts the stations written
