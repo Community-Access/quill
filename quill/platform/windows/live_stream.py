@@ -92,6 +92,14 @@ class _MixerInput:
         return None
 
 
+def _release_resource(label: str, release: Callable[[], object]) -> None:
+    """One failed device must not strand another device or the archive."""
+    try:
+        release()
+    except Exception:  # noqa: BLE001 - independent device and encoder cleanup
+        logger.warning("Could not close a broadcast %s", label)
+
+
 class LiveStream:
     """One live show: sources, mixer, every server, the saved copy, titles."""
 
@@ -205,18 +213,27 @@ class LiveStream:
     # -- life -----------------------------------------------------------------------
 
     def start(self) -> None:
+        try:
+            self._start()
+        except BaseException:
+            self.stop()
+            raise
+
+    def _start(self) -> None:
         from quill.platform.windows.demo_audio import make_source
 
         problems = []
         for source in self.sources:
             capture = make_source(source, self.on_event, studio_pid=self.studio_pid)
+            self._captures.append(capture)
             error = capture.open()
             if error:
+                self._captures.pop()
+                _release_resource("source", capture.close)
                 problems.append(f"{source.label}: {error}")
                 continue
             channels = getattr(capture, "channels", 2)
             capture.stream = _MixerInput(self.mixer, source.source_id, channels)
-            self._captures.append(capture)
         if problems and not self._captures:
             raise StreamingError("No sound could be opened for the stream. " + "; ".join(problems))
         for problem in problems:
@@ -480,15 +497,21 @@ class LiveStream:
         return "; ".join(parts) + "."
 
     def stop(self) -> None:
+        if self._stop.is_set():
+            return
         self._stop.set()
-        self.mixer.stop()
-        self.set_monitor("")
+        _release_resource("mixer", self.mixer.stop)
+        _release_resource("monitor", lambda: self.set_monitor(""))
         for capture in self._captures:
-            capture.close()
+            _release_resource("source", capture.close)
         for connection in self.connections:
-            connection.stop()
-        if self._archive_out is not None:
-            self._archive_out.close(drain=True, timeout=10)
+            _release_resource("connection", connection.stop)
+        writer = self._archive_out
+        if writer is not None:
+            _release_resource("archive writer", lambda: writer.close(drain=True, timeout=10))
+        _release_resource("archive encoder", self._finish_archive)
+
+    def _finish_archive(self) -> None:
         archive, self._archive = self._archive, None
         if archive is not None:
             try:
