@@ -25,6 +25,7 @@ from threading import Lock
 
 from quill.core.paths import app_data_dir
 from quill.core.podcasts.library_transaction import _exclusive
+from quill.core.podcasts.models_queue import coerce_int
 from quill.core.storage import (
     StoreUnreadableError,
     read_json,
@@ -76,7 +77,7 @@ class EpisodeNote:
             note_id=note_id,
             show_id=show_id,
             episode_guid=episode_guid,
-            position_ms=int(position_ms) if isinstance(position_ms, (int, float)) else 0,
+            position_ms=coerce_int(position_ms, 0) if isinstance(position_ms, (int, float)) else 0,
             text=text,
             created_at=str(data.get("created_at", "")),
         )
