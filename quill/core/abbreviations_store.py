@@ -14,12 +14,9 @@ Three rules the format keeps, stated where the format is written:
 * **A field nobody set is not written.** ``apps`` appears only on an entry
   somebody actually scoped, so a library nobody has scoped stays byte-for-byte
   what it was.
-* **A corrupt file degrades to the built-in defaults**, never to an empty
-  library -- silently wiping somebody's abbreviations is the worst thing a
-  loader here could do. The damaged file is copied aside first and Quill
-  Inkwell says once where (:func:`_keep_damaged_library`, FUX-05): the next
-  save writes the defaults over ``abbreviations.json``, and until 2026-11-24
-  that was the end of the person's library, with nothing said.
+* **Keep damaged files.** Retain readable entries or fall back to the
+  built-in defaults when the list is unusable. Inkwell names the recovery
+  copy once. Before the first save, check it still matches the original.
 
 Re-exported from ``quill.core.abbreviations`` so every existing import keeps
 working.
@@ -31,18 +28,12 @@ from __future__ import annotations
 
 import uuid
 from pathlib import Path
+from typing import TYPE_CHECKING
 
-from quill.core.abbreviations import (
-    _ABBREVIATIONS_FILE,
-    SCHEMA_VERSION,
-    SOUND_MODES,
-    SPEAK_MODES,
-    TRIGGER_MODES,
-    Abbreviation,
-    AbbreviationLibrary,
-    _make_default_library,
-)
 from quill.core.storage import write_json_atomic
+
+if TYPE_CHECKING:
+    from quill.core.abbreviations import Abbreviation, AbbreviationLibrary
 
 
 def _one_of(value: object, allowed: tuple[str, ...], default: str) -> str:
@@ -82,6 +73,8 @@ def entry_from_dict(raw: dict[str, object]) -> Abbreviation:
     Shared with Manage Abbreviations' Import, so an exported file brings every
     per-entry setting back rather than only the typed and expanded text.
     """
+    from quill.core.abbreviations import SOUND_MODES, SPEAK_MODES, TRIGGER_MODES, Abbreviation
+
     return Abbreviation(
         id=str(raw.get("id") or uuid.uuid4()),
         abbreviation=str(raw.get("abbreviation", "")),
@@ -126,6 +119,11 @@ def entry_to_dict(a: Abbreviation) -> dict[str, object]:
 
 def load_abbreviation_library(data_dir: Path | None = None) -> AbbreviationLibrary:
     from quill.core import paths
+    from quill.core.abbreviations import (
+        _ABBREVIATIONS_FILE,
+        AbbreviationLibrary,
+        _make_default_library,
+    )
     from quill.core.storage import read_json
 
     base = data_dir if data_dir is not None else paths.app_data_dir()
@@ -141,49 +139,64 @@ def load_abbreviation_library(data_dir: Path | None = None) -> AbbreviationLibra
         data = read_json(path, default=corrupt)
     except Exception:  # noqa: BLE001
         data = corrupt
-    if data is corrupt or not isinstance(data, dict):
-        _keep_damaged_library(path)
-        return _make_default_library()
+    rows = data.get("abbreviations") if isinstance(data, dict) else None
+    if not isinstance(rows, list):
+        return _recover(path, _make_default_library(), defaults=True)
+    version = data.get("version", 1)
+    damaged = not isinstance(version, int) or isinstance(version, bool)
     abbreviations: list[Abbreviation] = []
-    for raw in data.get("abbreviations", []):
+    for raw in rows:
         if not isinstance(raw, dict):
+            damaged = True
             continue
         try:
             abbreviations.append(entry_from_dict(raw))
-        except Exception:  # noqa: BLE001
-            continue
-    return AbbreviationLibrary(
-        version=int(data.get("version", 1)),
-        abbreviations=abbreviations,
+        except Exception:  # noqa: BLE001 - keep the other entries and the original bytes
+            damaged = True
+    if rows and not abbreviations:
+        return _recover(path, _make_default_library(), defaults=True)
+    library = AbbreviationLibrary(
+        version=version if type(version) is int else 1, abbreviations=abbreviations
     )
+    return _recover(path, library, defaults=False) if damaged else library
 
 
-def _keep_damaged_library(path: Path) -> None:
-    """Copy an unreadable library aside and queue Inkwell's one sentence about it."""
+def _recover(path: Path, library: AbbreviationLibrary, *, defaults: bool) -> AbbreviationLibrary:
+    """Keep the exact input and queue Inkwell's one recovery notice."""
     from quill.core.settings_recovery import keep_damaged
 
     def said(copy: Path | None) -> str:
+        message = (
+            "Your abbreviation library could not be read, so Quill Inkwell started "
+            "with its built-in abbreviations."
+            if defaults
+            else "Quill Inkwell recovered the readable parts of your abbreviation library."
+        )
         if copy is None:
             return (
-                "Your abbreviation library could not be read, so Quill Inkwell started "
-                "with its built-in abbreviations. It could not copy the file aside: "
-                f"{path.name} is still in {path.parent}, and it is replaced the next "
-                "time an abbreviation is saved."
+                f"{message} Your original file is still in {path.parent}. "
+                "It could not be copied, so saving over it is blocked."
             )
-        return (
-            "Your abbreviation library could not be read, so Quill Inkwell started "
-            f"with its built-in abbreviations. Your library was kept as {copy.name}, "
-            f"in {copy.parent}."
-        )
+        return f"{message} Your library was kept as {copy.name}, in {copy.parent}."
 
-    keep_damaged(path, app="Quill Inkwell", what="abbreviations", sentence=said)
+    copy = keep_damaged(path, app="Quill Inkwell", what="abbreviations", sentence=said)
+    library._recovery = path.resolve(), copy
+    return library
 
 
 def save_abbreviation_library(library: AbbreviationLibrary, data_dir: Path | None = None) -> None:
     from quill.core import paths
+    from quill.core.abbreviations import _ABBREVIATIONS_FILE, SCHEMA_VERSION
 
     base = data_dir if data_dir is not None else paths.app_data_dir()
     path = base / _ABBREVIATIONS_FILE
+    recovery = library._recovery
+    if recovery is not None and recovery[0] == path.resolve():
+        copy = recovery[1]
+        if copy is None or path.read_bytes() != copy.read_bytes():
+            raise OSError(
+                "Cannot safely replace the abbreviation library. Reopen it before saving."
+            )
     write_json_atomic(
         path,
         {
@@ -191,3 +204,5 @@ def save_abbreviation_library(library: AbbreviationLibrary, data_dir: Path | Non
             "abbreviations": [entry_to_dict(a) for a in library.abbreviations],
         },
     )
+    if recovery is not None and recovery[0] == path.resolve():
+        library._recovery = None
