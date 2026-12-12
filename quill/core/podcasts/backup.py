@@ -36,6 +36,7 @@ from pathlib import Path
 
 from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
+from quill.core.podcasts.restore_files import restore_files
 from quill.core.safe_archive import DecompressionBombError, check_zip_safety
 from quill.core.safe_paths import is_unsafe_relative
 from quill.core.storage import write_bytes_atomic
@@ -228,15 +229,30 @@ def create_backup(
 
 def _load_manifest(zf: zipfile.ZipFile) -> BackupManifest:
     try:
-        raw = json.loads(zf.read(_MANIFEST_NAME).decode("utf-8"))
+        # The manifest contains only counts and a fixed list of settings names.
+        info = zf.getinfo(_MANIFEST_NAME)
+        if info.file_size > 1024 * 1024:
+            raise CastBackupError("This backup's manifest is too large.")
+        raw = json.loads(zf.read(info).decode("utf-8"))
     except KeyError as exc:
         raise CastBackupError("This file is not a QUILL Cast backup.") from exc
-    except (json.JSONDecodeError, UnicodeDecodeError) as exc:
+    except (ValueError, RuntimeError, EOFError) as exc:
         raise CastBackupError("The backup's manifest is corrupt.") from exc
     if not isinstance(raw, dict) or raw.get("app") != _APP_TAG:
         raise CastBackupError("This file is not a QUILL Cast backup.")
     schema = raw.get("schema")
-    if not isinstance(schema, int) or schema > _SCHEMA_VERSION:
+    names = raw.get("data_files", [])
+    counts = (raw.get("shows", 0), raw.get("episodes", 0))
+    if (
+        not isinstance(schema, int)
+        or isinstance(schema, bool)
+        or schema < 1
+        or not isinstance(names, list)
+        or any(not isinstance(name, str) for name in names)
+        or any(not isinstance(n, int) or isinstance(n, bool) or n < 0 for n in counts)
+    ):
+        raise CastBackupError("The backup's manifest is corrupt.")
+    if schema > _SCHEMA_VERSION:
         raise CastBackupError(
             "This backup was made by a newer version of QUILL Cast and cannot be restored here."
         )
@@ -245,9 +261,9 @@ def _load_manifest(zf: zipfile.ZipFile) -> BackupManifest:
         app=str(raw.get("app", "")),
         app_version=str(raw.get("app_version", "")),
         created=str(raw.get("created", "")),
-        data_files=[x for x in raw.get("data_files", []) if isinstance(x, str)],
-        episodes=int(raw.get("episodes", 0) or 0),
-        shows=int(raw.get("shows", 0) or 0),
+        data_files=names,
+        episodes=counts[1],
+        shows=counts[0],
     )
 
 
@@ -307,7 +323,7 @@ def restore_backup(
                 check_zip_safety(zf, max_total=_RESTORE_MAX_UNCOMPRESSED)
             except DecompressionBombError as exc:
                 raise CastBackupError(f"The backup was refused: {exc}") from exc
-            data_dir.mkdir(parents=True, exist_ok=True)
+            files: list[tuple[zipfile.ZipInfo, Path, bool]] = []
             for info in zf.infolist():
                 if info.is_dir():
                     continue
@@ -315,16 +331,17 @@ def restore_backup(
                 if name.startswith(_DATA_PREFIX):
                     base = _safe_relative(name[len(_DATA_PREFIX) :])
                     if base in allowed:
-                        write_bytes_atomic(data_dir / base, zf.read(info))
+                        files.append((info, data_dir / base, True))
                         restored_data.append(base)
                 elif name.startswith(_EPISODES_PREFIX) and downloads_dir is not None:
                     relative = _safe_relative(name[len(_EPISODES_PREFIX) :])
                     if not relative:
                         continue
-                    target = Path(downloads_dir) / relative
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    write_bytes_atomic(target, zf.read(info))
+                    files.append((info, Path(downloads_dir) / relative, False))
                     restored_episodes.append(relative)
+            restore_files(zf, files, write_bytes_atomic)
+    except (ValueError, RuntimeError, EOFError) as exc:
+        raise CastBackupError("This backup contains unreadable settings or episode data.") from exc
     except zipfile.BadZipFile as exc:
         raise CastBackupError("This file is not a valid QUILL Cast backup.") from exc
     except OSError as exc:
