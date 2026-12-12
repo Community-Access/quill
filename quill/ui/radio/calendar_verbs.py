@@ -125,14 +125,9 @@ def _record(host: Any, window: Any, event: Any) -> None:
     time -- and the confirmation is where those four facts get read back, which
     is also how a wrong one gets caught before it runs.
     """
-    from quill.core.paths import app_data_dir
-    from quill.core.radio.recording_schedule import (
-        RecordingScheduleEntry,
-        load_schedule,
-        new_id,
-        save_schedule,
-    )
+    from quill.core.radio.recording_schedule import RecordingScheduleEntry, new_id
     from quill.ui.dialog_contract import show_message_box
+    from quill.ui.radio.schedule_wake_ui import schedule_changed
 
     station = acb_calendar.station_for(event)
     if station is None:
@@ -157,21 +152,31 @@ def _record(host: Any, window: Any, event: Any) -> None:
     )
     if answer != wx.YES:
         return
-    data_dir = app_data_dir()
-    entries = load_schedule(data_dir)
-    entries.append(
-        RecordingScheduleEntry(
-            id=new_id(),
-            station_name=station.name,
-            stream_url=station.stream_url,
-            recurrence="once",
-            # Local wall clock with an empty timezone means "this machine's
-            # time", which is what the listener just read in the confirmation.
-            run_at=local.strftime("%Y-%m-%dT%H:%M"),
-            duration_minutes=minutes,
-        )
+    scheduler = getattr(host, "_radio_scheduler", None)
+    if scheduler is None:
+        host._announce("The recording scheduler is unavailable. No recording was scheduled.")
+        return
+    entry = RecordingScheduleEntry(
+        id=new_id(),
+        station_name=station.name,
+        stream_url=station.stream_url,
+        recurrence="once",
+        run_at=local.strftime("%Y-%m-%dT%H:%M"),
+        duration_minutes=minutes,
     )
-    save_schedule(data_dir, entries)
+    try:
+        existing = scheduler.add_calendar_recording(entry)
+    except OSError:
+        host._announce("Could not save the recording schedule to disk. Please try again.")
+        return
+    if existing is not None:
+        state = "" if existing.enabled else " but disabled"
+        host._announce(
+            f"A recording of {station.name} at that time is already scheduled{state}. "
+            "Review it in Schedule Recording."
+        )
+        return
+    schedule_changed(host)
     host._announce(
         f"Scheduled a recording of {event.summary} on {station.name}, "
         f"{calendar_actions.clock(event.start)}, for {minutes} minutes."

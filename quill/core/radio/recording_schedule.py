@@ -23,7 +23,6 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
-import json
 import logging
 import math
 import threading
@@ -43,13 +42,14 @@ from quill.core.radio.recording import (
     RecordingSettings,
 )
 from quill.core.radio.schedule_folder import settings_for_folder
+from quill.core.radio.schedule_storage import load_schedule as load_schedule
+from quill.core.radio.schedule_storage import save_schedule as save_schedule
 
 logger = logging.getLogger(__name__)
 
 Recurrence = Literal["once", "daily", "weekly"]
 
 _POLL_SECONDS = 20.0
-_FILE_NAME = "radio_recording_schedule.json"
 
 
 def new_id() -> str:
@@ -326,36 +326,6 @@ def remaining_minutes(entry: RecordingScheduleEntry, now: datetime) -> int:
     return max(1, left)
 
 
-def _store_path(data_dir: Path) -> Path:
-    return data_dir / _FILE_NAME
-
-
-def load_schedule(data_dir: Path) -> list[RecordingScheduleEntry]:
-    """Read the saved schedule (an absent or broken file reads as empty)."""
-    path = _store_path(data_dir)
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    if not isinstance(raw, list):
-        return []
-    entries: list[RecordingScheduleEntry] = []
-    for item in raw:
-        if not isinstance(item, dict):
-            continue
-        entry = RecordingScheduleEntry.from_dict(item)
-        if entry is not None:
-            entries.append(entry)
-    return entries
-
-
-def save_schedule(data_dir: Path, entries: list[RecordingScheduleEntry]) -> None:
-    """Persist the schedule atomically."""
-    from quill.core.storage import write_json_atomic
-
-    write_json_atomic(_store_path(data_dir), [e.to_dict() for e in entries])
-
-
 class RecordingScheduler:
     """Background thread: wakes every ``_POLL_SECONDS`` and starts any due
     entry on the shared :class:`RadioRecorder`."""
@@ -394,16 +364,38 @@ class RecordingScheduler:
 
     def add(self, entry: RecordingScheduleEntry) -> None:
         with self._lock:
+            save_schedule(self._data_dir, [*self.entries, entry])
             self.entries.append(entry)
-            save_schedule(self._data_dir, self.entries)
+
+    def add_calendar_recording(
+        self, entry: RecordingScheduleEntry
+    ) -> RecordingScheduleEntry | None:
+        """Add once per channel and local start, or return the existing job unchanged.
+
+        Schedule Recording includes seconds, Calendar uses minutes. Keep a user's
+        chosen folder, duration and disabled state on a repeated confirmation.
+        """
+        with self._lock:
+            for existing in self.entries:
+                if (
+                    existing.recurrence == "once"
+                    and existing.stream_url == entry.stream_url
+                    and existing.timezone == entry.timezone
+                    and existing.run_at in (entry.run_at, entry.run_at + ":00")
+                ):
+                    return existing
+            self.add(entry)
+            return None
 
     def update(self, entry: RecordingScheduleEntry) -> bool:
         """Replace the entry with the same id in place; ``False`` if absent."""
         with self._lock:
             for index, existing in enumerate(self.entries):
                 if existing.id == entry.id:
+                    pending = self.entries.copy()
+                    pending[index] = entry
+                    save_schedule(self._data_dir, pending)
                     self.entries[index] = entry
-                    save_schedule(self._data_dir, self.entries)
                     return True
         return False
 
