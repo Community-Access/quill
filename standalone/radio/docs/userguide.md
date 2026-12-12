@@ -3,6 +3,11 @@
 Version 4.0.0, the beta, November 2026. The last published version is 3.0.4.
 Help > About (Alt+F1) shows the exact build you have.
 
+**Installing Stable?** The [Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4)
+has the installer, portable ZIP and checksums. The rest of this guide previews
+4.0 features. If you already use 3.0.4 on Stable, keep it until a newer Stable
+release is offered. You do not need to switch channels to use Radio.
+
 **Source change in 4.0.0:** The built-in SomaFM source has been retired in
 the shared Radio code in response to its published third-party-client terms.
 Known catalogue entries and direct playback and recording paths are filtered
@@ -142,9 +147,11 @@ for most people the answer is simply "use the installer".
 
 ### The two downloads
 
-Quill Radio 4.0.0 comes in two downloads. In each file name, `<version>` is the
-release number, such as 4.0.0. Both are on the QUILL Releases page on GitHub,
-under the tag `quill-radio-v4.0.0`.
+For Stable, choose version 3.0.4 on the
+[Radio download page](https://quillforall.org/radio). Both downloads below
+use that version number in place of `<version>`. If you are testing a preview,
+follow the instructions for the exact build you received. A reference to
+4.0.0 in this guide does not mean that version is available for download.
 
 1. **The installer**, `Quill-Radio-Setup-Shared-<version>.exe`. This is the
    right choice for most people. It puts Quill Radio in your Start menu and
@@ -160,7 +167,7 @@ under the tag `quill-radio-v4.0.0`.
 
 ### Installing with the installer, step by step
 
-1. Download `Quill-Radio-Setup-Shared-4.0.0.exe` and open it from your
+1. Download `Quill-Radio-Setup-Shared-3.0.4.exe` and open it from your
    Downloads folder.
 2. If Windows SmartScreen shows a warning, see "If your antivirus or
    SmartScreen speaks up" below.
@@ -183,7 +190,7 @@ Next time, open Quill Radio from the Start menu: press the Windows key, type
 
 ### Using the portable copy, step by step
 
-1. Download `Quill-Radio-Portable-4.0.0.zip`.
+1. Download `Quill-Radio-Portable-3.0.4.zip`.
 2. In File Explorer, select the zip, press the Applications key, and choose
    **Extract All...**. Choose a folder, for example on a USB stick, and choose
    **Extract**.
@@ -223,7 +230,7 @@ Quill Radio 2.x kept your favorites in this computer's profile, even when it
 ran from the portable zip. A 3.0 or later portable copy keeps its own, so the
 first time it starts, it looks for your old ones.
 
-1. Unzip `Quill-Radio-Portable-4.0.0.zip` and start `QuillRadio.exe`, as
+1. Unzip `Quill-Radio-Portable-3.0.4.zip` and start `QuillRadio.exe`, as
    above.
 2. If an earlier Quill Radio on this computer has favorites, and this copy has
    none yet, a question opens titled "Favorites from an earlier Quill Radio".
@@ -246,7 +253,7 @@ Good to know:
 Test versions of 3.0 also offered a small "Lite" installer and a Companion zip.
 Both are retired, and nothing is lost.
 
-- If you used the Lite installer, run `Quill-Radio-Setup-Shared-4.0.0.exe`. It
+- If you used the Lite installer, run `Quill-Radio-Setup-Shared-3.0.4.exe`. It
   upgrades you in place and keeps your data.
 - If you used the Companion zip, run the installer, or unpack the portable zip
   instead. Check for Updates on a Companion copy offers you the installer.
@@ -7567,6 +7574,10 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
+These steps describe the 4.0 preview. If you run Stable 3.0.4, check the
+published Stable version first and read the manual update section below if
+the old updater closes without restarting.
+
 Help > About shows your version with a build number, such as 4.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
@@ -7604,30 +7615,25 @@ launch** in Preferences.
 
 #### Updating from an older version by hand
 
-A few older versions need a hand to update once. After that, every update
-installs itself.
+If you have **3.0.4 on Stable**, stay on it until a newer Stable release is
+available. Check **Help > About** after a restart. If the version has not
+changed, or you see the same offer again, keep your current copy. Some older
+updaters closed Radio without completing the update.
 
-- **From 3.0.4 or earlier to 4.0.0.** Up to 3.0.4, the small program that
-  installs an update did not get the chance to run, so **Install and restart
-  now** closed Quill Radio and nothing else happened. That is fixed in 4.0.0,
-  but the fix cannot reach you through the old version. So do this one update
-  yourself: download `Quill-Radio-Setup-Shared-4.0.0.exe` from the releases
-  page and run it, or for a portable copy, unpack
-  `Quill-Radio-Portable-4.0.0.zip` over your folder as described next. Your
-  favorites, settings, recordings and history are not touched.
-- **A portable copy of 3.0.0, 3.0.1 or 3.0.2.** These three could not install
-  their own portable update. They said "Could not install the update
-  automatically" and left the zip in `data\updates`. Update them once by hand:
-  close Quill Radio, unzip `Quill-Radio-Portable-4.0.0.zip`, and copy
-  everything in its `QuillRadio` folder over your copy's folder, replacing
-  files when asked. The zip's own `data` folder holds only a short README and
-  the note that marks the copy portable, so copying it over yours replaces
-  those two files and leaves everything of yours alone.
-- **If Check for Updates keeps offering an update you already installed.** Up
-  to 3.0.4, on a computer with several QuillVille apps, Quill Radio could read
-  the wrong version number, and then compared the wrong number. From 4.0.0 it
-  reads its own. Install 4.0.0 by hand as above, and the answer is right from
-  then on.
+When a newer version is published for your channel, use its release notes
+and checksums to confirm the version and edition before updating by hand.
+
+1. Exit Radio completely, including its tray icon. Back up favorites,
+   settings and recordings. Keep a separate copy of the whole portable folder
+   if you use the ZIP edition.
+2. For an installed copy, use that release's Radio installer. For a portable
+   copy, extract the full portable ZIP to a separate folder and follow the
+   release's data migration instructions. If you are offered a different
+   edition, cancel and keep your backup.
+3. Start Radio, check the version again and confirm that your stations,
+   favorites and settings are present. If anything is missing, keep both
+   copies and the backup. Report the old and new versions and which edition
+   you used. Leave private feed addresses and passwords out of the report.
 
 ### Release channels: Stable, Beta and Dev
 
