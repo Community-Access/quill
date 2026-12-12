@@ -437,6 +437,55 @@ def test_start_copy_probes_extension_and_names_file_by_codec(
     recorder.stop()
 
 
+@pytest.mark.parametrize(
+    ("outcome", "suffix"), [("codec", ".aac"), ("unreadable", ".mka"), ("timeout", ".mka")]
+)
+def test_start_copy_handles_localized_probe_output(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, caplog, outcome, suffix
+) -> None:
+    import logging
+    import subprocess
+
+    from quill.core.radio import recording_commands
+    from quill.stability import safe_subprocess
+
+    probes = []
+
+    def probe(args, **kwargs):
+        probes.append(args[0])
+        assert kwargs["timeout"] == recording_commands._PROBE_TIMEOUT_SECONDS
+        if outcome == "timeout":
+            raise subprocess.TimeoutExpired(args, kwargs["timeout"])
+        # Simulate Windows' default legacy code page if the runner omits
+        # encoding. A translated diagnostic must never abort Record Now.
+        diagnostic = ("Аудио".encode() + b"\xff").decode(
+            kwargs.get("encoding", "cp1252"), errors=kwargs.get("errors", "strict")
+        )
+        return subprocess.CompletedProcess(args, 0, "aac" if outcome == "codec" else "", diagnostic)
+
+    monkeypatch.setattr(recording_commands, "find_ffprobe", lambda: "ffprobe")
+    monkeypatch.setattr(subprocess, "run", probe)
+    monkeypatch.setattr(safe_subprocess, "_run_killing_tree", probe)
+    monkeypatch.setattr(recording.subprocess, "Popen", lambda *a, **k: _FakeProcess())
+    caplog.set_level(logging.DEBUG, logger=recording_commands.__name__)
+    recorder = RadioRecorder()
+    try:
+        dest = recorder.start(
+            station_name="WXYZ",
+            stream_url="https://example.com/recording-fixture",
+            settings=RecordingSettings(format="copy", destination_root=str(tmp_path)),
+        )
+        assert dest.suffix == suffix
+        assert probes == ["ffprobe"]
+        assert all(
+            "recording-fixture" not in record.getMessage()
+            for record in caplog.records
+            if record.name == recording_commands.__name__
+        )
+    finally:
+        recorder.stop()
+
+
 def test_apply_sound_enhancements_defaults_off_and_round_trips() -> None:
     assert RecordingSettings().apply_sound_enhancements is False
     settings = RecordingSettings(apply_sound_enhancements=True)
