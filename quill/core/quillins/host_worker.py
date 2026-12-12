@@ -31,6 +31,7 @@ import importlib.util
 import inspect
 import sys
 from collections.abc import Callable
+from contextlib import redirect_stdout
 from dataclasses import dataclass
 from pathlib import Path
 from types import ModuleType
@@ -58,7 +59,7 @@ class CursorAddress:
 
 def _raise_api_error(error_kind: str, message: str) -> None:
     if error_kind == "CapabilityError":
-        raise CapabilityError(message)
+        raise CapabilityError.from_message(message)
     if error_kind == "ConsentDeniedError":
         raise ConsentDeniedError(message)
     raise QuillinError(message)
@@ -303,7 +304,18 @@ class _Worker:
         if spec is None or spec.loader is None:
             raise QuillinError(f"cannot import extension main: {main}")
         module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
+        # Dataclasses and annotation resolution look up the defining module
+        # while its class statements are still being executed.
+        previous = sys.modules.get(spec.name)
+        sys.modules[spec.name] = module
+        try:
+            spec.loader.exec_module(module)
+        except BaseException:
+            if previous is None:
+                sys.modules.pop(spec.name, None)
+            else:
+                sys.modules[spec.name] = previous
+            raise
         return module
 
     def call(self, method: str, args: list[Any]) -> Any:
@@ -369,7 +381,10 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     directory = Path(args[0])
     worker = _Worker(directory, sys.stdin, sys.stdout)
-    return worker.run()
+    # Keep the original stream for framed replies. Ordinary Python print()
+    # during import, registration or a command goes to the discarded stderr.
+    with redirect_stdout(sys.stderr):
+        return worker.run()
 
 
 if __name__ == "__main__":
