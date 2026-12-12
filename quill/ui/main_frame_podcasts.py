@@ -871,14 +871,19 @@ class PodcastsMixin(
         if not text:
             return
         from quill.core.podcasts.episode_notes import add_episode_note
+        from quill.core.storage import StoreUnreadableError
 
         position = self._podcast_controller.position_ms()
-        add_episode_note(
-            show_id=state.show_id,
-            episode_guid=state.episode_guid,
-            position_ms=position,
-            text=text,
-        )
+        try:
+            add_episode_note(
+                show_id=state.show_id,
+                episode_guid=state.episode_guid,
+                position_ms=position,
+                text=text,
+            )
+        except (OSError, StoreUnreadableError):
+            self._announce("Could not save the note. Your existing notes were left unchanged.")
+            return
         minutes, seconds = divmod(position // 1000, 60)
         self._announce(f"Note saved at {minutes}:{seconds:02d}")
 

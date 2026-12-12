@@ -293,6 +293,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # reads as an empty memory.
     "core/podcasts/episode_cursor.py::save": "cache",
     "core/podcasts/episode_notes.py::save_episode_notes": "content",
+    "core/podcasts/episode_notes.py::_edit_notes": "content",
     # Quick Actions (1.1.0): the listener's own ordering of the episode,
     # podcast, and queue action lists. Content -- it is a preference they
     # arranged by hand and would notice losing -- but it self-repairs against
