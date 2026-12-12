@@ -110,7 +110,8 @@ PURPOSES: dict[str, str] = {
         "Record a station at a time you choose, once or on repeat. Add an "
         "entry with a station, a start time and a length; Quill Radio wakes "
         "for it, captures it, and files the recording where the Recordings "
-        "window will list it."
+        "window will list it. If saving fails, check the message. Your edits "
+        "stay in the form and any failed changes to marked rows stay marked."
     ),
     "Radio Recordings": (
         "Everything you have recorded, live: the capture being written right "
@@ -319,13 +320,12 @@ PURPOSES: dict[str, str] = {
         "into its episodes. Shows you already have are listed and say so."
     ),
     "ACB Media Schedule": (
-        "What is on the ten ACB Media channels this week, Sunday to Saturday, "
-        "with a heading before each day. Enter tunes in to the highlighted "
-        "programme's channel; the buttons and the context menu also offer "
-        "Schedule a Recording, Set a Reminder, Add to the Play Queue and Copy "
-        "Details. Search narrows the week in place, and the channel box "
-        "narrows it to one. The schedule is kept on this computer, so it opens "
-        "with no connection and says how old it is when it does."
+        "All published programmes on the ten ACB Media channels, in date order. "
+        "Search by words or choose a date or channel. Refresh keeps available "
+        "filters. Press Enter to play or stop the channel. Choose Record or use "
+        "Shift+F10, Schedule a Recording. Check the time and choose Yes to book. "
+        "Confirming again leaves an existing booking unchanged. If you are "
+        "offline, the schedule tells you how old the saved copy is."
     ),
     "Set a Reminder": (
         "Be told about this at a time you choose -- a programme in the "

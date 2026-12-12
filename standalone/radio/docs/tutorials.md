@@ -1191,8 +1191,9 @@ Browse the ACB Media schedule across ten channels, find a programme, record it o
    - You should hear: The action confirmed, naming the programme.
    - Worth knowing: Play tunes in to the programme's channel, or stops it if you are already listening to that channel. Live radio plays one thing at a time, so Quill Radio tells you whether the programme is on now or when it starts.
 
-6. **Book it, without doing the arithmetic.** Record opens Schedule Recording with the channel, date, time and length already filled in. All you do is check them and press OK. It then shows up in Recordings and in Upcoming like any other booked recording.
-   - You should hear: Schedule Recording, already filled in with this programme's details.
+6. **Book it, without doing the arithmetic.** Choose Record. Check the channel, date, start time and length in the question. Choose Yes to book the recording or No to go back.
+   - You should hear: The recording time, or a message that it is already scheduled.
+   - Worth knowing: If an existing recording is disabled, it stays disabled. Press Ctrl+Shift+S to review it in Schedule Recording.
 
 7. **Ask what is on without opening anything.** What Is On Now tells you, in one sentence, what is on across all ten channels. It answers straight away, from the schedule already saved on your computer.
    - Keys: Ctrl+Alt+H

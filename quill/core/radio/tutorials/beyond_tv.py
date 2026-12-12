@@ -216,12 +216,15 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Book it, without doing the arithmetic",
                 body=(
-                    "Record opens Schedule Recording with the channel, date, "
-                    "time and length already filled in. All you do is check "
-                    "them and press OK. It then shows up in Recordings and in "
-                    "Upcoming like any other booked recording."
+                    "Choose Record. Check the channel, date, start time and "
+                    "length in the question. Choose Yes to book the recording "
+                    "or No to go back."
                 ),
-                hear="Schedule Recording, already filled in with this programme's details.",
+                hear="The recording time, or a message that it is already scheduled.",
+                note=(
+                    "If an existing recording is disabled, it stays disabled. "
+                    "Press Ctrl+Shift+S to review it in Schedule Recording."
+                ),
             ),
             Step(
                 title="Ask what is on without opening anything",

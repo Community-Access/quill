@@ -7,6 +7,11 @@ published as Stable. No intermediate 3.1 or 3.2 download is required.
 
 ## Unreleased
 
+- **ACB Media Schedule.** Refresh keeps available channel and date filters.
+  Booking the same channel and start time again preserves the original entry.
+- **Schedule Recording.** A failed save leaves your edits in the form.
+  After a group change, only failed rows stay marked for retry.
+
 - **Local Media.** If an older M3U playlist would lose characters in a
   title or file name, Radio leaves the file alone and suggests M3U8.
 - **Save All Songs in the Buffer.** If saving stops, Radio keeps the

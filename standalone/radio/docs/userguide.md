@@ -4153,7 +4153,11 @@ schedules are marked it reads **Disable 3 Marked** when they are all on, and
 **Enable 3 Marked** when any of them is off, so one press switches them all
 the same way. Nothing asks first, because nothing is lost. You hear, for
 example, "Disabled 3 schedules", or "Enabled 1 schedule. 2 were already
-enabled." The marks are cleared afterwards. To choose outright, use
+enabled." If a change fails, Radio tells you and leaves just the failed
+rows marked so you can try again. If you were editing one schedule, the
+form keeps what you typed. Check the message before trying to save again.
+
+To choose outright, use
 **Enable N Marked** or **Disable N Marked** on the Shift+F10 menu.
 
 **Edit** and **Duplicate** work on the selected entry only. If schedules are
@@ -6371,14 +6375,18 @@ to reach them.
   so Quill Radio tells you whether the programme is on now or when it starts.
 - **Record...** asks you to check the channel, date, time and length, then
   books the recording. **Yes** is already chosen here. It appears in
-  Recordings and Upcoming like any other scheduled recording.
+  Recordings and Upcoming like any other scheduled recording. If a one-time
+  recording for the same channel and start time already exists, Radio says
+  so and leaves it alone. If it is disabled, it stays disabled. Press
+  **Ctrl+Shift+S** to review it before the programme starts.
 - **Remind Me...** asks how much warning you want. See "Reminders" below.
 - **Add to Queue** puts the channel in the play queue. When the queue reaches
   it, you hear whatever is on at that moment.
 - **Copy Details** copies what, when, which channel and the description.
 - **Show Notes...** reads you the programme's description.
 - **Next Programme** moves to the next thing that has not finished.
-- **Refresh** reads the schedule from ACB again.
+- **Refresh** reads the schedule from ACB again. Your search, channel and
+  date stay selected when they are still available.
 - **Export...** writes what you are looking at, with your filters, to a
   Markdown file.
 

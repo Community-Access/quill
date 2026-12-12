@@ -457,6 +457,18 @@ or its contents list is damaged, Radio tells you before asking to replace
 your data. Choose another complete copy. When the confirmation does open,
 **No** is selected first.
 
+### Scheduling a recording once
+
+Press **Ctrl+Shift+N** to open the ACB Media Schedule. Refresh keeps your
+channel and date if the new listings still include them. Choose **Record**
+and check the details before choosing **Yes**. If you already booked the
+channel at that time, Radio tells you and keeps the existing booking, even
+if it is disabled. Press **Ctrl+Shift+S** to review or enable it.
+
+If a schedule change cannot be saved, Radio tells you and keeps your edits
+in the form. After enabling or disabling a group, only the changes that
+failed stay marked so you can try them again.
+
 ### Saving playlists and songs
 
 In **Local Media**, press **Ctrl+Shift+X** and keep the suggested **.m3u8**
