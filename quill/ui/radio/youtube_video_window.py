@@ -26,7 +26,7 @@ from typing import Any
 
 from quill.core.radio import youtube_video_info as vi
 from quill.ui.dpi import dip_size
-from quill.ui.surface_lifetime import surface_tasks
+from quill.ui.surface_lifetime import surface_tasks, window_is_going
 
 TITLE = "YouTube Video"
 ABOUT_TITLE = "About This Channel"
@@ -264,9 +264,25 @@ class YouTubeVideoWindow:
 
         return youtube_video_id(self._page_url) or self._info.video_id
 
+    def _can_act(self) -> bool:
+        return self._alive and not window_is_going(self.frame)
+
+    def _account_action(
+        self, subject: str, work: Callable[[str], object], done: Callable[[object], None]
+    ) -> None:
+        # The account task belongs to the app, but the controls and playlist
+        # chooser belong to this window. A modal choice may also close it.
+        from quill.ui.radio.youtube_account_ui import run_write
+
+        def deliver(result: object) -> None:
+            if self._can_act():
+                done(result)
+
+        if self._can_act():
+            run_write(self._host, subject, work, deliver)
+
     def _rate(self, rating: str, said: str) -> None:
         from quill.core.radio import youtube_account_api as api
-        from quill.ui.radio.youtube_account_ui import run_write
 
         video_id = self._video_id()
 
@@ -274,8 +290,8 @@ class YouTubeVideoWindow:
             self._rating.SetLabel(said)
             self._announce(said)
 
-        run_write(
-            self._host, "Rate a video on YouTube", lambda t: api.rate(t, video_id, rating), _done
+        self._account_action(
+            "Rate a video on YouTube", lambda t: api.rate(t, video_id, rating), _done
         )
 
     def like(self) -> None:
@@ -295,7 +311,6 @@ class YouTubeVideoWindow:
 
     def add_to_playlist(self) -> None:
         from quill.core.radio import youtube_account_api as api
-        from quill.ui.radio.youtube_account_ui import run_write
 
         def _chosen(result: object) -> None:
             playlists = list(result) if isinstance(result, list) else []
@@ -307,25 +322,24 @@ class YouTubeVideoWindow:
             choice = self._choose(
                 "Add to Playlist", "Add this video to:", [t for _i, t in playlists]
             )
-            if choice < 0:
+            if choice < 0 or not self._can_act():
                 return
             playlist_id, title = playlists[choice]
             video_id = self._video_id()
-            run_write(
-                self._host,
+            self._account_action(
                 "Add to a YouTube playlist",
                 lambda t: api.add_to_playlist(t, playlist_id, video_id),
                 lambda _r: self._announce(f"Added to {title}."),
             )
 
-        run_write(self._host, "List your YouTube playlists", api.my_playlists, _chosen)
+        self._account_action("List your YouTube playlists", api.my_playlists, _chosen)
 
     def new_playlist(self) -> None:
         from quill.core.radio import youtube_account_api as api
-        from quill.ui.radio.youtube_account_ui import ask_text, run_write
+        from quill.ui.radio.youtube_account_ui import ask_text
 
         title = ask_text(self._host, "New Playlist", "Name for the new playlist:", multiline=False)
-        if not title:
+        if not title or not self._can_act():
             return
         privacy_index = self._choose(
             "New Playlist", "Who can see it?", [label for _v, label in api.PRIVACY_CHOICES]
@@ -341,8 +355,7 @@ class YouTubeVideoWindow:
                 api.add_to_playlist(token, playlist_id, video_id)
             return playlist_id
 
-        run_write(
-            self._host,
+        self._account_action(
             "Make a YouTube playlist",
             _work,
             lambda _r: self._announce(f"Made the playlist {title} and added this video."),
@@ -350,14 +363,13 @@ class YouTubeVideoWindow:
 
     def add_comment(self) -> None:
         from quill.core.radio import youtube_account_api as api
-        from quill.ui.radio.youtube_account_ui import ask_text, run_write
+        from quill.ui.radio.youtube_account_ui import ask_text
 
         text = ask_text(self._host, "Add a Comment on YouTube", "Your comment:")
         if not text:
             return
         video_id = self._video_id()
-        run_write(
-            self._host,
+        self._account_action(
             "Comment on YouTube",
             lambda t: api.add_comment(t, video_id, text),
             lambda _r: self._announce("Comment posted."),
