@@ -16,6 +16,7 @@ import ast
 import ctypes
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -23,6 +24,32 @@ import pytest
 wx = pytest.importorskip("wx")
 
 from quill.ui.weather import reading_box  # noqa: E402
+
+
+@pytest.mark.parametrize(("platform", "expected"), [("__WXMSW__", 18), ("__WXGTK__", 15)])
+def test_active_alerts_positions_before_focus(monkeypatch, platform, expected):
+    from quill.apps.weather_home import WeatherHomeMixin
+
+    monkeypatch.setattr(wx, "Platform", platform)
+    actions = []
+    prefix = "Hill 🌦\nMorning\n"
+    box = SimpleNamespace(
+        GetValue=lambda: prefix + "Alerts",
+        GetWindowStyleFlag=lambda: reading_box.style(wx),
+        SetInsertionPoint=lambda at: actions.append(("caret", at)),
+        ShowPosition=lambda at: actions.append(("scroll", at)),
+        SetFocus=lambda: actions.append(("focus", None)),
+    )
+    host = SimpleNamespace(
+        frame=SimpleNamespace(IsShown=lambda: True, IsIconized=lambda: False),
+        _home_location=lambda: "Hill",
+        _home_report=box,
+        _home_alerts_at=len(prefix),
+        _home_stale=lambda: False,
+    )
+    WeatherHomeMixin.open_weather_center(host, focus_alerts=True)
+    assert actions == [("caret", expected), ("scroll", expected), ("focus", None)]
+
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -114,6 +141,10 @@ def test_a_report_over_64_kb_fills_a_plain_box(wx_session_app: Any) -> None:
         assert len(LONG_REPORT) > 0xFFFF
         assert box.GetValue() == LONG_REPORT
         assert _class_name(box) == "Edit"  # not RICHEDIT50W
+        prefix = "Hill 🌦\nMorning\n"
+        box.ChangeValue(prefix + "Alerts")
+        at = reading_box.position(box, box.GetValue(), len(prefix))
+        assert box.GetRange(at, at + 6) == "Alerts"
     finally:
         frame.Destroy()
 
