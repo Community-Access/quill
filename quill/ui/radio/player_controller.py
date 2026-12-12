@@ -224,6 +224,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         #: None for every ordinary station, and for a live YouTube stream it
         #: reports no duration -- which is the honest answer.
         self._youtube_stream: Any = None
+        self._unloaded_video: RadioStation | None = None
         #: The audio rendition the listener chose for this station, or None
         #: for whichever the resolver picked. Cleared on every new play, so
         #: a described track chosen for one video never silently applies to
@@ -384,9 +385,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         self._fallback_attempted = False
         self._device_rescued = False
         self._selected_audio_track = None
-        # A deliberate play is a fresh start: any reconnect count left over
-        # from a station the listener has moved on from must not make the next
-        # successful load announce "Reconnected".
+        # A deliberate play starts a fresh reconnect count.
         from quill.ui.radio import live_reconnect
 
         live_reconnect.reset(self)
@@ -1027,12 +1026,13 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
     # -- engine callbacks -------------------------------------------------
 
     def _on_loaded(self, _length_ms: int) -> None:
-        from quill.ui.radio import live_reconnect
+        from quill.ui.radio import live_reconnect, youtube_playback
 
+        if not youtube_playback.accept_engine_load(self):
+            return
         self._engine.set_volume(self._effective_volume())
         self._engine.play()
-        # The saved place (resume point, described-audio switch) is applied now
-        # that the engine is loaded and can seek; consumed once (#3168).
+        # Consume the saved place once the engine can seek (#3168).
         resume_ms = self.take_pending_resume_ms()
         if resume_ms:
             self.seek_to(resume_ms)
