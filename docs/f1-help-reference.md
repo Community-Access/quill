@@ -30,7 +30,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 **ACB Media Podcasts.** Everything ACB Media publishes, so you can choose what to keep. The list on the left is the whole lineup, alphabetically; arrow it and the Description box reads what each show is. Add moves one across, Add All takes everything you do not already have. The list on the right is what you are about to add: it stays alphabetical however you add to it, until you use Move Up or Move Down, and from then on it stays exactly as you arranged it. Add These subscribes to them and puts them in a Favorites folder in that same order; a podcast there opens straight into its episodes. Shows you already have are listed and say so.
 
-**ACB Media Schedule.** What is on the ten ACB Media channels this week, Sunday to Saturday, with a heading before each day. Enter tunes in to the highlighted programme's channel; the buttons and the context menu also offer Schedule a Recording, Set a Reminder, Add to the Play Queue and Copy Details. Search narrows the week in place, and the channel box narrows it to one. The schedule is kept on this computer, so it opens with no connection and says how old it is when it does.
+**ACB Media Schedule.** All published programmes on the ten ACB Media channels, in date order. Search by words or choose a date or channel. Refresh keeps available filters. Press Enter to play or stop the channel. Choose Record or use Shift+F10, Schedule a Recording. Check the time and choose Yes to book. Confirming again leaves an existing booking unchanged. If you are offline, the schedule tells you how old the saved copy is.
 
 **AI Usage.** How much each AI you have set up has been used, one sentence each, and whose count it is. Manage Usage opens the selected one's own page.
 
@@ -112,7 +112,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 **Listening Statistics.** A report of your listening: which stations, how long, and when. It reads your own local history and nothing leaves this computer.
 
-**Local Media.** Your own music, audiobooks and video, in playlists you make. Playlists are on the left and the selected one's items on the right; Enter plays from an item and carries on through the playlist, Shift+F10 opens everything a row can do, and Ctrl+O adds files. Removing an item never touches the file on your computer.
+**Local Media.** Your own music, audiobooks and video, in playlists you make. Playlists are on the left and the selected one's items on the right; Enter plays from an item and carries on through the playlist, Shift+F10 opens everything a row can do, and Ctrl+O adds files. Removing an item never touches the file on your computer. Press Ctrl+Shift+X to export a playlist. Keep the M3U8 extension to preserve every character in titles and file names.
 
 **Local Media Item Properties.** Everything known about one file in a playlist: its title, artist and album, its length, where it is on your computer and whether it is still there. Read it with the arrow keys, or copy any of it.
 
@@ -166,7 +166,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
-**Schedule Recording.** Record a station at a time you choose, once or on repeat. Add an entry with a station, a start time and a length; Quill Radio wakes for it, captures it, and files the recording where the Recordings window will list it.
+**Schedule Recording.** Record a station at a time you choose, once or on repeat. Add an entry with a station, a start time and a length; Quill Radio wakes for it, captures it, and files the recording where the Recordings window will list it. If saving fails, check the message. Your edits stay in the form and any failed changes to marked rows stay marked.
 
 **Search Sources.** Choose which directories Find Stations asks. Fewer sources answer faster; a source that is off is never contacted.
 
@@ -440,7 +440,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 - `self._close`: Closes the comments and goes back to where you were.
 #### YouTubeLiveChatWindow (`quill/ui/radio/youtube_live_chat_window.py`)
 
-- `self._filter`: Type words to show only the messages that contain all of them, in the message or its author's name. New messages that match keep arriving at the bottom. Clear the box to see everything again.
+- `self._filter`: Type words to show only the messages that contain all of them, in the message or its author's name. New messages that match keep arriving at the bottom. Pause after typing to apply the filter. Clear it to show all retained messages, up to the latest 5,000.
 - `self._speak`: Off by default. Every message, only paid messages and those from moderators and the owner, or only messages that mention the word below. Quill Radio speaks at most once every few seconds and says a burst as a count, so a busy chat never floods your screen reader; paid messages and mentions keep their own words. Quiet Hours silence it. Ctrl+S turns speaking on and off from anywhere here.
 - `self._word`: A word, such as your name, that makes a message worth hearing. Used by Only messages that mention a word, and a message with it is spoken in its own words whichever choice is made.
 - `self._list`: The chat, oldest at the top and newest at the bottom: who wrote it, what they said, then whether it was paid or from a member, a moderator or the owner. New messages are added at the bottom without moving you. Home and End go to the first and newest; Ctrl+Up and Ctrl+Down go to the same person's previous or next message; Ctrl+J jumps to the newest; Ctrl+L reads the newest without moving; Ctrl+T says when the selected one was sent; Space pauses and resumes the list.
