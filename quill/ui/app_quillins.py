@@ -153,7 +153,7 @@ class QuillinsAppMixin:
 
         self._ensure_app_quillins_host()
         launcher = self.frame.FindFocus() if hasattr(self.frame, "FindFocus") else None
-        installed = self._app_host.installed()
+        installed = list(self._app_host.installed())
         third_party_on = self._quillins_third_party_enabled()
 
         dialog = wx.Dialog(
@@ -210,7 +210,7 @@ class QuillinsAppMixin:
         if hasattr(dialog, "CentreOnParent"):
             dialog.CentreOnParent()
 
-        def selected() -> object | None:
+        def selected() -> Any | None:
             index = chooser.GetSelection()
             if not installed or index < 0 or index >= len(installed):
                 return None
@@ -225,6 +225,25 @@ class QuillinsAppMixin:
             reload_button.Enable(has_item)
             remove_button.Enable(has_item and third_party_on)
 
+        def reread_installed(keep_id: str | None, fallback_index: int) -> None:
+            # The host hands out fresh snapshots on every call; the list held
+            # since the dialog opened goes stale after any action (#3573).
+            installed[:] = list(self._app_host.installed())
+            chooser.Set(
+                [self._quillin_list_label(entry) for entry in installed]
+                or ["(no Quillins installed)"]
+            )
+            if installed:
+                ids = [entry.id for entry in installed]
+                index = ids.index(keep_id) if keep_id in ids else fallback_index
+                chooser.SetSelection(max(0, min(index, len(installed) - 1)))
+            refresh()
+            # A button that just went disabled (the last Quillin removed)
+            # drops focus; land it on the list rather than nowhere.
+            focused = wx.Window.FindFocus()
+            if focused is None or not focused.IsEnabled():
+                chooser.SetFocus()
+
         def reload_contributions() -> None:
             self._app_host.load()
             self._reload_quillins_menu()
@@ -237,8 +256,8 @@ class QuillinsAppMixin:
                 return
             set_enabled(item.id, True)
             reload_contributions()
+            reread_installed(item.id, chooser.GetSelection())
             self._announce(f"Enabled {item.id}.")
-            refresh()
 
         def on_disable(_e: object) -> None:
             from quill.core.quillins.loader import set_enabled
@@ -248,11 +267,13 @@ class QuillinsAppMixin:
                 return
             set_enabled(item.id, False)
             reload_contributions()
+            reread_installed(item.id, chooser.GetSelection())
             self._announce(f"Disabled {item.id}.")
-            refresh()
 
         def on_reload(_e: object) -> None:
+            item = selected()
             reload_contributions()
+            reread_installed(item.id if item is not None else None, chooser.GetSelection())
             self._announce("Reloaded Quillins from disk.")
 
         def on_remove(_e: object) -> None:
@@ -274,10 +295,23 @@ class QuillinsAppMixin:
                 approved = self._show_modal_dialog(confirm, "Remove Quillin") == wx.ID_YES
             finally:
                 confirm.Destroy()
-            if approved:
-                remove_extension(item.id)
+            if not approved:
+                return
+            position = chooser.GetSelection()
+            removed = remove_extension(item.id)
+            if removed:
                 reload_contributions()
+            # Re-read either way: the row must match what is really installed.
+            reread_installed(item.id, position)
+            if removed:
                 self._announce(f"Removed {item.id}.")
+            else:
+                # Bundled Quillins live outside the extensions folder, and
+                # remove_extension refuses them; never claim a deletion.
+                self._announce(
+                    f"{item.id} was not removed. Only Quillins installed in your "
+                    "extensions folder can be removed."
+                )
 
         chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh())
         enable_button.Bind(wx.EVT_BUTTON, on_enable)
