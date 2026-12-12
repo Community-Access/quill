@@ -222,7 +222,7 @@ def ensure_and_resolve(
 
 
 def _signin_options() -> dict[str, object]:
-    """Use my YouTube sign-in (Preferences): a browser name or a file path."""
+    """Use my YouTube sign-in (Preferences): a browser name or the cookies text."""
     from quill.core.radio.youtube_signin import cookie_options
 
     return cookie_options()

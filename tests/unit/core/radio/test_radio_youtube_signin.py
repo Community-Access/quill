@@ -19,10 +19,15 @@ def test_a_browser_is_passed_by_name_only(quill_data_dir) -> None:
     assert ys.cookie_options() == {"cookiesfrombrowser": ("edge",)}
 
 
-def test_a_cookies_file_is_passed_by_path_only(quill_data_dir, tmp_path) -> None:
-    path = str(tmp_path / "cookies.txt")
-    ys.save(ys.SignInSettings(enabled=True, source=ys.FILE_SOURCE, cookies_file=path))
-    assert ys.cookie_options() == {"cookiefile": path}
+def test_a_cookies_file_is_passed_as_its_text_never_its_path(quill_data_dir, tmp_path) -> None:
+    # yt-dlp saves its jar to whatever cookiefile names; a path was the
+    # listener's own file being rewritten (#2434, tests in test_family_3848_radio).
+    path = tmp_path / "cookies.txt"
+    path.write_bytes(b"# Netscape HTTP Cookie File\n")
+    ys.save(ys.SignInSettings(enabled=True, source=ys.FILE_SOURCE, cookies_file=str(path)))
+    stream = ys.cookie_options()["cookiefile"]
+    assert not isinstance(stream, str)
+    assert stream.getvalue() == "# Netscape HTTP Cookie File\n"
 
 
 def test_file_source_without_a_file_is_off(quill_data_dir) -> None:

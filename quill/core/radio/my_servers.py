@@ -80,7 +80,16 @@ class Server:
 
     @property
     def display_name(self) -> str:
-        return self.name or urllib.parse.urlsplit(self.root).netloc or self.root
+        return self.name or _host_and_port(self.root) or self.root
+
+
+def _host_and_port(root: str) -> str:
+    """The host (and port) of *root*, never a ``user:password@`` before it."""
+    try:
+        netloc = urllib.parse.urlsplit(root).netloc
+    except ValueError:
+        return ""
+    return netloc.rsplit("@", 1)[-1]
 
 
 def refuse_in_safe_mode(safe_mode: bool) -> None:
@@ -112,10 +121,14 @@ def normalize_root(url: str) -> str:
     # the one bare name that is genuinely valid.
     if any(ch.isspace() for ch in host):
         return ""
+    # A sign-in pasted with the address (http://admin:secret@host) is dropped:
+    # no request here ever sends one, so it could only sit in the stored file,
+    # which Data Folder sync copies, and be read aloud as the row's name
+    # (review #3473).
     bare = host.rsplit("@", 1)[-1]
-    if "." not in bare and ":" not in bare and bare.lower() != "localhost":
+    if not bare or ("." not in bare and ":" not in bare and bare.lower() != "localhost"):
         return ""
-    return f"{parsed.scheme}://{host}"
+    return f"{parsed.scheme}://{bare}"
 
 
 # --- the stored list ----------------------------------------------------------
