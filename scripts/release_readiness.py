@@ -320,7 +320,11 @@ def main() -> int:
         [sys.executable, "-m", "quill.tools.check_version_consistency"],
         cwd=repo_root,
     )
-    _run_step("Running lint", ["ruff", "check", "."], cwd=repo_root)
+    # ``sys.executable -m`` for ruff and pytest too, for the same reason as
+    # pip_audit below: a bare name resolves through PATH, which may reach a
+    # different interpreter's packages (or a different ``quill`` install) than
+    # the one that builds the release.
+    _run_step("Running lint", [sys.executable, "-m", "ruff", "check", "."], cwd=repo_root)
     # Two corrections, both made 2026-08-25 readying Quill Radio 3.0.0.
     #
     # ``sys.executable -m pip_audit`` rather than the bare command: audit the
@@ -342,6 +346,8 @@ def main() -> int:
     _run_step(
         "Running tests",
         [
+            sys.executable,
+            "-m",
             "pytest",
             "tests/unit/",
             "tests/stability/",
