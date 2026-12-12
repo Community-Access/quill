@@ -38,6 +38,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
+from quill.core.atomic_io import atomic_output
 from quill.core.error_codes import CodedError
 from quill.core.radio.backup_recordings import (
     RECORDINGS_PREFIX,
@@ -293,40 +294,41 @@ def create_backup_report(
     copied: list[str] = []
     incomplete: list[str] = []
     downloaded = 0
-    dest.parent.mkdir(parents=True, exist_ok=True)
     try:
-        with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as zf:
-            for name in present:
-                zf.writestr(_DATA_PREFIX + name, payloads[name])
-            total = len(plan.files)
-            for index, path in enumerate(plan.files, start=1):
-                if progress is not None:
-                    progress(index, total, path.name)
-                cloud = is_cloud_only(path, stat=stat)
-                if cloud and not may_download:
-                    skipped.append(SkippedFile(path.name, REASON_NO_SPACE_TO_DOWNLOAD))
-                    continue
-                left_out, partial = copy_recording(zf, path, cloud=cloud, stat=stat)
-                if left_out is not None:
-                    skipped.append(left_out)
-                    if partial:
-                        incomplete.append(path.name)
-                    continue
-                copied.append(path.name)
-                downloaded += int(cloud)
-            manifest = BackupManifest(
-                app_version=app_version,
-                created=_now_iso(),
-                data_files=present,
-                recordings=len(copied),
-                incomplete=incomplete,
-                skipped=[item.to_dict() for item in skipped],
-            )
-            zf.writestr(_MANIFEST_NAME, manifest.to_json())
-    except OSError as exc:
-        dest.unlink(missing_ok=True)
+        # A repeat backup can have the same name as the last good copy.
+        # Verify the manifest and saved profile before replacing that copy.
+        with atomic_output(dest, require_nonempty=True) as staged:
+            with zipfile.ZipFile(staged, "w", zipfile.ZIP_DEFLATED) as zf:
+                for name in present:
+                    zf.writestr(_DATA_PREFIX + name, payloads[name])
+                total = len(plan.files)
+                for index, path in enumerate(plan.files, start=1):
+                    if progress is not None:
+                        progress(index, total, path.name)
+                    cloud = is_cloud_only(path, stat=stat)
+                    if cloud and not may_download:
+                        skipped.append(SkippedFile(path.name, REASON_NO_SPACE_TO_DOWNLOAD))
+                        continue
+                    left_out, partial = copy_recording(zf, path, cloud=cloud, stat=stat)
+                    if left_out is not None:
+                        skipped.append(left_out)
+                        if partial:
+                            incomplete.append(path.name)
+                        continue
+                    copied.append(path.name)
+                    downloaded += int(cloud)
+                manifest = BackupManifest(
+                    app_version=app_version,
+                    created=_now_iso(),
+                    data_files=present,
+                    recordings=len(copied),
+                    incomplete=incomplete,
+                    skipped=[item.to_dict() for item in skipped],
+                )
+                zf.writestr(_MANIFEST_NAME, manifest.to_json())
+            _verify(staged, payloads)
+    except (OSError, ValueError, zipfile.LargeZipFile) as exc:
         raise RadioBackupError(f"Could not write the backup: {exc}") from exc
-    _verify(dest, payloads)
     return BackupReport(
         path=dest,
         data_files=tuple(present),
@@ -347,11 +349,7 @@ def _verify(dest: Path, payloads: dict[str, bytes]) -> None:
                 if zf.read(_DATA_PREFIX + name) != payload:
                     raise RadioBackupError(f"The backup did not save {name} correctly.")
     except (OSError, KeyError, zipfile.BadZipFile) as exc:
-        dest.unlink(missing_ok=True)
         raise RadioBackupError(f"The backup did not read back correctly: {exc}") from exc
-    except RadioBackupError:
-        dest.unlink(missing_ok=True)
-        raise
 
 
 def create_backup(
