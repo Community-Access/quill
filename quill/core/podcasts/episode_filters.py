@@ -73,7 +73,8 @@ from quill.core.podcasts.episode_filter_speech import (
 from quill.core.podcasts.episode_filter_speech import (
     rule_name as rule_name,
 )
-from quill.core.podcasts.filter_conditions import FIELD_DURATION, condition_matches
+from quill.core.podcasts.filter_conditions import FIELD_DURATION, evaluate_condition
+from quill.core.podcasts.filter_patterns import MatchUnavailable, matcher
 from quill.core.podcasts.models import PodcastEpisode
 from quill.core.podcasts.models_filters import (
     FILTER_SCOPES,
@@ -122,13 +123,7 @@ def _title_matches(rule: EpisodeFilterRule, title: str) -> bool:
         source = rule.pattern
     else:  # pragma: no cover - not reachable while has_title_criterion holds
         return True
-    try:
-        return re.fullmatch(source, title, flags) is not None
-    except re.error:
-        # Belt and braces: ``is_usable`` already excluded this rule, and an
-        # exception escaping into a feed refresh would be far worse than a
-        # rule that declines to match.
-        return False
+    return matcher(source, flags, whole=True)(title)
 
 
 def _duration_matches(rule: EpisodeFilterRule, episode: PodcastEpisode) -> bool:
@@ -156,6 +151,13 @@ def rule_matches(rule: EpisodeFilterRule, episode: PodcastEpisode) -> bool:
     under five minutes" one rule with one name. An unusable rule matches
     nothing at all, whatever mode it is in.
     """
+    try:
+        return _evaluate_rule(rule, episode)
+    except MatchUnavailable:
+        return False
+
+
+def _evaluate_rule(rule: EpisodeFilterRule, episode: PodcastEpisode) -> bool:
     if not rule.is_usable:
         return False
     tests: list[Callable[[], bool]] = []
@@ -164,7 +166,7 @@ def rule_matches(rule: EpisodeFilterRule, episode: PodcastEpisode) -> bool:
     if rule.has_duration_criterion:
         tests.append(lambda: _duration_matches(rule, episode))
     for condition in rule.conditions:
-        tests.append(partial(condition_matches, condition, episode))
+        tests.append(partial(evaluate_condition, condition, episode))
     if rule.match_any:
         return any(test() for test in tests)
     return all(test() for test in tests)
@@ -190,7 +192,10 @@ def keeps(config: EpisodeFilterConfiguration | None, episode: PodcastEpisode) ->
     """
     if config is None or not config.is_active:
         return True
-    matched = bool(matching_rules(config, episode))
+    try:
+        matched = any(_evaluate_rule(rule, episode) for rule in config.usable_rules)
+    except MatchUnavailable:
+        return True
     if config.mode == MODE_KEEP_MATCHING:
         return matched
     return not matched

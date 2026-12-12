@@ -35,6 +35,8 @@ from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from typing import Any
 
+from quill.core.podcasts.filter_patterns import MatchUnavailable, matcher
+
 # -- what a condition can look at -------------------------------------------
 
 FIELD_TITLE = "title"
@@ -230,10 +232,7 @@ def _text_matches(condition: FilterCondition, text: str) -> bool:
     flags = 0 if condition.case_sensitive else re.IGNORECASE
     op, value = condition.op, condition.value
     if op in (OP_REGEX, OP_NOT_REGEX):
-        try:
-            found = re.search(value, text, flags) is not None
-        except re.error:
-            return False
+        found = matcher(value, flags, whole=False)(text)
         return found if op == OP_REGEX else not found
     if op == OP_WILDCARD:
         # Imported here: models_filters imports this module for the rule's
@@ -242,7 +241,7 @@ def _text_matches(condition: FilterCondition, text: str) -> bool:
 
         # Whole-text, like the rule's own title wildcard: one wildcard
         # convention, whichever box it was typed in.
-        return re.fullmatch(wildcard_to_regex(value), text, flags | re.DOTALL) is not None
+        return matcher(wildcard_to_regex(value), flags | re.DOTALL, whole=True)(text)
     haystack = text if condition.case_sensitive else text.casefold()
     needle = value if condition.case_sensitive else value.casefold()
     if condition.field == FIELD_PEOPLE and op in (OP_IS, OP_IS_NOT, OP_STARTS, OP_ENDS):
@@ -271,7 +270,17 @@ def _text_matches(condition: FilterCondition, text: str) -> bool:
 def condition_matches(
     condition: FilterCondition, episode: Any, *, now: datetime | None = None
 ) -> bool:
-    """Whether *episode* passes *condition*. Total: never raises."""
+    """A failed comparison is not a match, including for negative tests."""
+    try:
+        return evaluate_condition(condition, episode, now=now)
+    except MatchUnavailable:
+        return False
+
+
+def evaluate_condition(
+    condition: FilterCondition, episode: Any, *, now: datetime | None = None
+) -> bool:
+    """Preserve an undecided comparison for the filter's Keep matching policy."""
     if not condition.is_usable:
         return False
     if condition.field == FIELD_TYPE:
