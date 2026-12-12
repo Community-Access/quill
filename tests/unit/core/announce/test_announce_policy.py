@@ -191,3 +191,33 @@ def test_the_compact_style_is_opt_in() -> None:
 def test_an_explicit_braille_text_always_wins() -> None:
     announcement = Announcement(text="Long spoken form", braille_text="short")
     assert _policy().decide(announcement).braille_text == "short"
+
+
+# -- the dedupe table stays bounded (#2742) -------------------------------------
+
+
+def test_expired_dedupe_entries_are_pruned() -> None:
+    clock = _Clock()
+    policy = _policy(clock=clock)
+
+    for n in range(50):
+        policy.decide(Announcement(text=f"Downloading {n} of 50"))
+    clock.advance(5.0)
+    policy.decide(Announcement(text="Done"))
+
+    assert len(policy._last) <= 2
+
+
+def test_record_delivered_stamps_only_the_channels_given() -> None:
+    clock = _Clock()
+    policy = _policy(clock=clock)
+    saved = Announcement(text="Saved", sound_event="document_saved")
+
+    decision = policy.decide(saved, record=False)
+    assert decision.allows(Channel.BRAILLE) and decision.allows(Channel.SOUND)
+    policy.record_delivered(saved, {Channel.SOUND})
+    clock.advance(0.5)
+    again = policy.decide(saved, record=False)
+
+    assert again.allows(Channel.BRAILLE)
+    assert not again.allows(Channel.SOUND)
