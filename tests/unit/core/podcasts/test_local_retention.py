@@ -75,7 +75,7 @@ def test_retention_only_reclaims_replaceable_audio(tmp_path, route, kind):
 
 
 @pytest.mark.parametrize("open_file", [True, False])
-def test_finish_command_never_queues_removal_for_local_show(tmp_path, monkeypatch, open_file):
+def test_finish_command_never_queues_removal_for_local_show(tmp_path, wx_call_after, open_file):
     from unittest.mock import Mock
 
     from quill.ui.podcasts import finish_bookkeeping as finish
@@ -88,7 +88,7 @@ def test_finish_command_never_queues_removal_for_local_show(tmp_path, monkeypatc
     host._podcast_library = PodcastLibrary(shows=[show])
     host._podcast_library.settings.delete_after_play = True
     after = Mock()
-    monkeypatch.setattr(finish.wx, "CallAfter", after)
+    wx_call_after(after)
     finish.record_finish(host, show, episode, file_still_open=open_file)
     after.assert_not_called()
     assert episode.played and episode.downloaded_path == str(path)
