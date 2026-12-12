@@ -88,28 +88,12 @@ jobs:
           if ($LASTEXITCODE) { throw 'Dependency staging failed' }
           ./standalone/runtime/build_runtime.ps1 -Python $python -SkipPodcastIndexCredential
       - name: Build unsigned local setup and portable packages
-        id: radio_build
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $python = python -c "import sys; print(sys.executable)"
           ./standalone/radio/scripts/build_release.ps1 -Python $python -DevVersion $env:RADIO_TEST_BUILD -SkipSharedRuntime -SkipCatalog
-      - name: Report a candidate inventory from the actual failed portable build
-        if: failure() && steps.radio_build.outcome == 'failure'
-        shell: pwsh
-        run: |
-          $dist = 'standalone/radio/dist/QuillRadio'
-          $sample = Join-Path $dist 'Lib/site-packages/quill/data/ai_check/shapes.png'
-          if ((Get-FileHash $sample -Algorithm SHA256).Hash -ne '555d418823722b7f7a108c0ed2c56b35705f2c840f5c5e6f8b7f79a9e15aff5f') { throw 'Description sample mismatch' }
-          $report = Join-Path $env:RUNNER_TEMP 'radio-inventory.json'
-          Copy-Item 'standalone/radio/portable-inventory.json' $report
-          python scripts/check_runtime_inventory.py $dist --layout portable --manifest $report --write
-          if ($LASTEXITCODE) { throw 'Inventory generation failed' }
-          python scripts/check_runtime_inventory.py $dist --layout portable --manifest $report
-          if ($LASTEXITCODE) { throw 'Report verification failed' }
-          # Keep the failed build red. Only print the generated name list for review.
-          Write-Host ('RADIO_INVENTORY=' + [Convert]::ToBase64String([IO.File]::ReadAllBytes($report)))
       - name: Repeat the migration and recovery checks with the local test build
         env:
           RADIO_TEST_RUNNER: ${{ runner.environment }}
