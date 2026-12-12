@@ -1017,7 +1017,7 @@ Save your whole library in one file and put it back again. Then move everything 
    - You should hear: Where the file was written.
 
 5. **Carry your place between machines.** Listen on more than one computer? Carry My Place Between Machines, on the Podcasts menu, keeps your place in step through a folder you already sync, such as OneDrive, with no account to make. Choose the folder, choose encrypted or a plain file, name this computer, and press Sync Now.
-   - Keys: Alt+P, H
+   - Keys: Ctrl+Alt+F10
    - You should hear: Cast saying how the sync went.
    - Worth knowing: If you choose encrypted, write the recovery phrase down. Your other computers need it to join.
 

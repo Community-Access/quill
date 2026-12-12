@@ -184,7 +184,7 @@ def _says_advanced(finding: str) -> bool:
 def test_a_new_install_opens_on_the_simple_menus(cast_menus) -> None:
     names = {" > ".join(item.path) for item in cast_menus.simple}
     assert "&View > Advanced Feature&s" in names
-    assert "&Podcasts > &Back Up My Podcasts..." not in names
+    assert "&Podcasts > Back &Up My Podcasts..." not in names
     assert len(cast_menus.advanced) > len(cast_menus.simple)
 
 
