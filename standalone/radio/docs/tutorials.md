@@ -1797,7 +1797,7 @@ Keep a copy of everything you have set up, move it to another computer, stay up 
 
 *8 steps, about 8 minutes.*
 
-1. **Back up the stations and the settings.** Back Up Stations and Settings saves your favorites, settings, wake-up timer and recording schedule into one file. It asks whether to include your recordings too, which can be large. Both commands are on the Station menu. Restore from Backup shows you what is in the file and asks before replacing anything.
+1. **Back up the stations and the settings.** Back Up Stations and Settings saves your favorites, settings, wake-up timer and recording schedule into one file. It asks whether to include your recordings too, which can be large. Both commands are on the Station menu. Restore from Backup lists the saved items. Leave No selected and press Enter to cancel. If Radio cannot open the backup, check that it finished copying or choose another complete copy.
    - Keys: Ctrl+Shift+U, Ctrl+Alt+Shift+W
    - You should hear: Backing up Quill Radio, then Backup saved to, and the file's name.
 

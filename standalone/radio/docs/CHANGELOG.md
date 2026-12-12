@@ -7,6 +7,9 @@ published as Stable. No intermediate 3.1 or 3.2 download is required.
 
 ## Unreleased
 
+- **Restore from Backup.** Radio explains a missing file or damaged contents
+  list before asking to replace stations, subscriptions or settings. (#4295)
+
 - **Exporting stations.** Favorites, favorite folders and Find Streams count
   the entries saved and tell you how many had unusable addresses. If none
   can be saved, your existing playlist stays as it was.

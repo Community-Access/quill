@@ -239,8 +239,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "settings, wake-up timer and recording schedule into one "
                     "file. It asks whether to include your recordings too, which "
                     "can be large. Both commands are on the Station menu. "
-                    "Restore from Backup shows you what is in the file and asks "
-                    "before replacing anything."
+                    "Restore from Backup lists the saved items. Leave No selected "
+                    "and press Enter to cancel. If Radio cannot open the backup, "
+                    "check that it finished copying or choose another complete copy."
                 ),
                 keys=("Ctrl+Shift+U", "Ctrl+Alt+Shift+W"),
                 hear="Backing up Quill Radio, then Backup saved to, and the file's name.",

@@ -445,6 +445,13 @@ happens Quill Radio says so in one sentence and suggests what to try: close
 the browser, choose Firefox, or use a cookies.txt file. The user guide's
 "When the YouTube sign-in does not work" goes through each message.
 
+### Checking a backup before restoring
+
+Press **Ctrl+Alt+Shift+W** to choose a backup. If the file cannot be opened
+or its contents list is damaged, Radio tells you before asking to replace
+your data. Choose another complete copy. When the confirmation does open,
+**No** is selected first.
+
 ### Exporting a station list
 
 Press **Ctrl+Shift+X** to save favorites. Radio counts the stations written

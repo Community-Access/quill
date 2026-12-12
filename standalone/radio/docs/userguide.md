@@ -3876,15 +3876,24 @@ keep your backups in the same folder as your recordings.
 1. Press **Ctrl+Alt+Shift+W** (**Station > Restore from Backup...**).
 2. A file window opens: "Restore Quill Radio Backup". Choose the `.qrbackup`
    file and choose **Open**.
-3. A question tells you what the backup holds and when it was made, and warns
-   you: "This replaces your current stations and settings." **No** is already
-   chosen, so pressing Enter does nothing. To restore, press **Y**, or Tab to
-   **Yes** and press Enter.
+3. Check the date and the list of items in the backup. A restore replaces
+   your current stations, podcast subscriptions and settings. **No** is
+   selected first. Press Enter to cancel. To replace the listed data,
+   press **Y**, or Tab to **Yes** and press Enter.
 4. Quill Radio restores the files and reloads, so you have them straight away.
    Recordings go into the folder named in **Record > Recording Settings...**
    (Ctrl+Alt+Shift+I). A recording that is already there is left alone, so
    restoring onto a computer that still has your OneDrive folder does not copy
    everything twice.
+
+**If the preview cannot open the backup**, it tells you before it asks to
+replace your data. Make sure the file has finished downloading or copying.
+If Radio says the manifest is corrupt, the list of contents inside the
+backup is damaged. Keep your current settings and the original file. Use
+**Station > Restore from Backup** again and choose another complete copy.
+If the file came from a newer Radio version, open it with a compatible
+version. An error at this first check leaves your stations and settings
+unchanged.
 
 ### Moving to a new or reset computer
 
