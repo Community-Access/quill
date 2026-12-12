@@ -199,21 +199,27 @@ def verify_signature(
     ``public_key`` is for tests; the app always passes None, which means the
     publisher key bundled with this build (``quill-pub.key``).
     """
+    data, reason = _verified_data(pack_path, public_key)
+    return data is not None, reason
+
+
+def _verified_data(
+    pack_path: Path, public_key: nacl_signing.VerifyKey | None
+) -> tuple[bytes | None, str]:
+    """Use the existing publisher key and detached signature on one immutable read."""
     try:
-        from quill.tools.signing import load_publisher_public_key, verify_artifact
-    except Exception as error:  # noqa: BLE001 - no verifier means no trust
-        return False, f"the signature could not be checked ({error})"
-    sidecar = pack_path.with_name(pack_path.name + SIGNATURE_SUFFIX)
-    if not sidecar.is_file():
-        return False, "it is not signed"
-    try:
+        from quill.tools.signing import load_publisher_public_key, read_minisig
+
+        sidecar = pack_path.with_name(pack_path.name + SIGNATURE_SUFFIX)
+        if not sidecar.is_file():
+            return None, "it is not signed"
         key = public_key if public_key is not None else load_publisher_public_key()
-        status = verify_artifact(pack_path, key, sidecar)
-    except Exception as error:  # noqa: BLE001 - verification must never crash
-        return False, f"the signature could not be checked ({error})"
-    if status.verified:
-        return True, ""
-    return False, status.error or "the signature did not match"
+        signature, _key_id = read_minisig(sidecar)
+        data = pack_path.read_bytes()
+        key.verify(data, signature)
+        return data, ""
+    except Exception as error:  # noqa: BLE001 - fail closed on any verification or read failure
+        return None, f"the signature could not be checked ({error})"
 
 
 def read_manifest(directory: Path) -> dict[str, Any]:
@@ -238,10 +244,9 @@ def open_verified(
     """
     if not pack_path.is_file():
         raise PackRefusedError("There is no station pack here.")
-    trusted, why = verify_signature(pack_path, public_key=public_key)
-    if not trusted:
+    data, why = _verified_data(pack_path, public_key)
+    if data is None:
         raise PackRefusedError(f"The station pack was refused: {why}.")
-    data = pack_path.read_bytes()
     manifest = read_manifest(pack_path.parent)
     expected = str(manifest.get("sha256") or "")
     if expected and hashlib.sha256(data).hexdigest() != expected:

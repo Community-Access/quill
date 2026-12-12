@@ -21,10 +21,12 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from quill.core.file_lock import guarded_write
 from quill.core.radio.enrichment import EnrichmentError, PackRefusedError
 from quill.core.radio.enrichment.facts import StationFacts
 from quill.core.radio.enrichment.pack import PACK_NAME, SourceCredit, open_verified
-from quill.core.radio.enrichment.store import EnrichmentStore, ImportResult
+from quill.core.radio.enrichment.store import EnrichmentStore, ImportResult, RebuildRequired
+from quill.core.storage import quarantine_damaged
 
 if TYPE_CHECKING:
     from nacl import signing as nacl_signing
@@ -70,15 +72,36 @@ def install_bundled(
 
 
 def open_store(data_dir: Path | str) -> EnrichmentStore:
-    """The profile's store, recreated when it is unreadable (it is derived data)."""
+    """Recover a damaged derived cache without deleting a busy or unreadable store."""
     store = EnrichmentStore.in_data_dir(data_dir)
     try:
-        store.count()
+        try:
+            store.count()
+        except RebuildRequired:
+            store.close()
+            path = store.path
+            with guarded_write(path, require_lock=True, stale_after_s=60):
+                # Another window may already have recovered it.
+                try:
+                    store.count()
+                except RebuildRequired:
+                    store.close()
+                    if any(
+                        Path(str(path) + suffix).exists() for suffix in ("-wal", "-shm", "-journal")
+                    ):
+                        raise EnrichmentError("The station details database is in use.") from None
+                    if quarantine_damaged(path) is None:
+                        raise EnrichmentError(
+                            "The station details could not be set aside."
+                        ) from None
+                    store.count()
+        return store
+    except OSError as error:
+        store.close()
+        raise EnrichmentError("The station details could not be opened.") from error
     except EnrichmentError:
-        store.destroy()
-        store = EnrichmentStore.in_data_dir(data_dir)
-        store.count()
-    return store
+        store.close()
+        raise
 
 
 def outcome_sentence(result: ImportResult | None) -> str:

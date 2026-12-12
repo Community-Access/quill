@@ -351,14 +351,14 @@ class CatalogStore:
             )
         ]
 
-    def states(self, country: str) -> list[str]:
+    def states(self, country: str, *, include_unassigned: bool = False) -> list[str]:
         return [
             str(state)
             for (state,) in self._connect().execute(
                 "SELECT DISTINCT state FROM stations "
-                f"WHERE {_ACTIVE_STATION_SQL} AND country=? AND state<>'' "
+                f"WHERE {_ACTIVE_STATION_SQL} AND country=? AND (? OR state<>'') "
                 "AND vanished_at IS NULL ORDER BY state",
-                (country,),
+                (country, include_unassigned),
             )
         ]
 
@@ -401,38 +401,42 @@ class CatalogStore:
         "tags, codec, bitrate, votes, source_id, source_record_id"
     )
 
-    def _rows(self, where: str, args: tuple[object, ...], *, limit: int) -> list[StationRow]:
+    def _rows(
+        self, where: str, args: tuple[object, ...], *, limit: int, offset: int = 0
+    ) -> list[StationRow]:
         sql = (
             f"SELECT {self._ROW_COLUMNS} FROM stations "
             f"WHERE {_ACTIVE_STATION_SQL} AND vanished_at IS NULL AND {where} "
-            f"ORDER BY votes DESC, name LIMIT {int(limit)}"
+            "ORDER BY votes DESC, name, key LIMIT ? OFFSET ?"
         )
-        return [StationRow(*row) for row in self._connect().execute(sql, args)]
+        params = (*args, int(limit), max(0, int(offset)))
+        return [StationRow(*row) for row in self._connect().execute(sql, params)]
 
-    def by_country(self, country: str, *, state: str = "", limit: int = 2000) -> list[StationRow]:
-        if state:
-            return self._rows("country=? AND state=?", (country, state), limit=limit)
-        return self._rows("country=?", (country,), limit=limit)
+    def by_country(
+        self, country: str, *, state: str | None = None, limit: int = 2000, offset: int = 0
+    ) -> list[StationRow]:
+        """None means the whole country, an empty state means unassigned."""
+        if state is not None:
+            return self._rows("country=? AND state=?", (country, state), limit=limit, offset=offset)
+        return self._rows("country=?", (country,), limit=limit, offset=offset)
 
-    def by_language(self, language: str, *, limit: int = 2000) -> list[StationRow]:
-        return self._rows("language=?", (language,), limit=limit)
+    def by_language(self, language: str, *, limit: int = 2000, offset: int = 0) -> list[StationRow]:
+        return self._rows("language=?", (language,), limit=limit, offset=offset)
 
-    def by_codec(self, codec: str, *, limit: int = 2000) -> list[StationRow]:
-        return self._rows("codec=?", (codec,), limit=limit)
+    def by_codec(self, codec: str, *, limit: int = 2000, offset: int = 0) -> list[StationRow]:
+        return self._rows("codec=?", (codec,), limit=limit, offset=offset)
 
-    def by_tag(self, tag: str, *, limit: int = 2000) -> list[StationRow]:
+    def by_tag(self, tag: str, *, limit: int = 2000, offset: int = 0) -> list[StationRow]:
+        # Match exact membership *before* paging. FTS alone also matches
+        # "acid jazz" for "jazz", and cannot find punctuation-only tags.
         needle = tag.strip().lower()
-        sql = (
-            f"SELECT {self._ROW_COLUMNS} FROM stations "
-            f"WHERE {_ACTIVE_STATION_SQL} AND vanished_at IS NULL AND rowid IN "
-            "(SELECT rowid FROM stations_fts WHERE stations_fts MATCH ?) "
-            f"ORDER BY votes DESC, name LIMIT {int(limit)}"
-        )
-        quoted = '"' + needle.replace('"', '""') + '"'
-        rows = [StationRow(*row) for row in self._connect().execute(sql, (f"tags:{quoted}",))]
-        # FTS tokenizes on word boundaries; keep only exact tag membership so
-        # "jazz" does not return "acid jazz fusion"-only stations by accident.
-        return [row for row in rows if needle in row.tags.split(",")] or rows
+        where = "instr(',' || tags || ',', ?) > 0"
+        args: tuple[str, ...] = (f",{needle},",)
+        if any(c.isalnum() for c in needle):
+            quoted = '"' + needle.replace('"', '""') + '"'
+            where += " AND rowid IN (SELECT rowid FROM stations_fts WHERE stations_fts MATCH ?)"
+            args = (*args, f"tags:{quoted}")
+        return self._rows(where, args, limit=limit, offset=offset)
 
     def by_source(self, source_id: str, *, limit: int = 5000) -> list[StationRow]:
         return self._rows("source_id=?", (source_id,), limit=limit)
