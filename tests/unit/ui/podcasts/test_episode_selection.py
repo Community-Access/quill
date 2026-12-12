@@ -10,6 +10,7 @@ import wx
 
 from quill.ui.podcasts import episode_selection
 from quill.ui.podcasts.episode_selection import invert_selection, select_all, selection_key
+from tests.wx_session import patch_call_after
 
 
 @pytest.fixture(autouse=True)
@@ -161,7 +162,7 @@ def _large_host(monkeypatch, selected):
     host = _Host(_LargeList(20_000, selected))
     host._current_episodes = []
     pending = []
-    monkeypatch.setattr(wx, "CallAfter", pending.append)
+    patch_call_after(monkeypatch, pending.append)
     monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: host._episodes))
     return host, pending
 
