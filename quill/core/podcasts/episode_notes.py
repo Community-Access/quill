@@ -16,12 +16,21 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 import uuid
+from collections.abc import Iterator
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import StoreUnreadableError, read_json, read_json_strict, write_json_atomic
+from quill.core.podcasts.library_transaction import _exclusive
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    read_json_strict,
+    retry_on_transient_lock,
+    write_json_atomic,
+)
 
 _FILENAME = "podcast_episode_notes.json"
 
@@ -90,6 +99,31 @@ def save_episode_notes(notes: list[EpisodeNote]) -> None:
     write_json_atomic(episode_notes_path(), [note.to_dict() for note in notes])
 
 
+@contextmanager
+def _edit_notes() -> Iterator[list[EpisodeNote]]:
+    """Hold a sibling lock from the strict read through replacement across processes."""
+    path = episode_notes_path()
+    with ExitStack() as stack:
+        retry_on_transient_lock(lambda: stack.enter_context(_exclusive(path)))
+        raw = read_json_strict(path, default=[])
+        if not isinstance(raw, list):
+            raise StoreUnreadableError("The notes file has an unexpected format.", damaged=True)
+        originals: dict[str, dict[str, object]] = {}
+        notes: list[EpisodeNote] = []
+        for entry in raw:
+            note = EpisodeNote.from_dict(entry) if isinstance(entry, dict) else None
+            if note is None or note.note_id in originals:
+                raise StoreUnreadableError("The notes file has an invalid entry.", damaged=True)
+            originals[note.note_id] = entry
+            notes.append(note)
+        before = notes.copy()
+        yield notes
+        if notes != before:
+            # Keep unrelated records byte-for-field, including unknown metadata.
+            rows = [originals.get(note.note_id, note.to_dict()) for note in notes]
+            write_json_atomic(path, rows)
+
+
 def notes_for_episode(
     notes: list[EpisodeNote], show_id: str, episode_guid: str
 ) -> list[EpisodeNote]:
@@ -107,18 +141,17 @@ def add_episode_note(
     the note verb -- one store, one list, one jump, and the difference is
     whether anybody had something to say.
     """
-    notes = load_episode_notes()
-    notes.append(
-        EpisodeNote(
-            note_id=uuid.uuid4().hex,
-            show_id=show_id,
-            episode_guid=episode_guid,
-            position_ms=max(0, position_ms),
-            text=text.strip(),
-            created_at=datetime.now(UTC).isoformat(),
+    with _edit_notes() as notes:
+        notes.append(
+            EpisodeNote(
+                note_id=uuid.uuid4().hex,
+                show_id=show_id,
+                episode_guid=episode_guid,
+                position_ms=max(0, position_ms),
+                text=text.strip(),
+                created_at=datetime.now(UTC).isoformat(),
+            )
         )
-    )
-    save_episode_notes(notes)
     return notes
 
 
@@ -149,52 +182,33 @@ def set_episode_level_note(show_id: str, episode_guid: str, text: str) -> bool:
     Returns whether anything changed, so the caller can stay quiet when the
     field was left as it was.
     """
-    notes = load_episode_notes()
-    existing = episode_level_note(notes, show_id, episode_guid)
-    clean = text.strip()
-    if existing is None and not clean:
-        return False
-    if existing is not None and existing.text == clean:
-        return False
-    if existing is not None:
-        notes = [note for note in notes if note.note_id != existing.note_id]
-    if clean:
-        notes.append(
-            EpisodeNote(
-                note_id=EPISODE_NOTE_PREFIX + uuid.uuid4().hex,
-                show_id=show_id,
-                episode_guid=episode_guid,
-                position_ms=0,
-                text=clean,
-                created_at=datetime.now(UTC).isoformat(),
+    with _edit_notes() as notes:
+        existing = episode_level_note(notes, show_id, episode_guid)
+        clean = text.strip()
+        if existing is None and not clean:
+            return False
+        if existing is not None and existing.text == clean:
+            return False
+        if existing is not None:
+            notes.remove(existing)
+        if clean:
+            notes.append(
+                EpisodeNote(
+                    note_id=EPISODE_NOTE_PREFIX + uuid.uuid4().hex,
+                    show_id=show_id,
+                    episode_guid=episode_guid,
+                    position_ms=0,
+                    text=clean,
+                    created_at=datetime.now(UTC).isoformat(),
+                )
             )
-        )
-    save_episode_notes(notes)
     return True
 
 
 def delete_episode_note(note_id: str) -> list[EpisodeNote]:
     """Load, remove *note_id* if present, save, and return the updated list."""
-    path = episode_notes_path()
-    raw = read_json_strict(path, default=[])
-    if not isinstance(raw, list):
-        raise StoreUnreadableError("The notes file has an unexpected format.", damaged=True)
-    # The list can change while the confirmation is open. Keep all other
-    # records intact, including fields this version of Cast does not know.
-    kept = []
-    notes = []
-    for entry in raw:
-        note = EpisodeNote.from_dict(entry) if isinstance(entry, dict) else None
-        if note is not None and note.note_id == note_id:
-            continue
-        kept.append(entry)
-        if note is not None:
-            notes.append(note)
-    removed = len(raw) - len(kept)
-    if removed > 1:
-        raise StoreUnreadableError("More than one note has the same ID.", damaged=True)
-    if removed:
-        write_json_atomic(path, kept)
+    with _edit_notes() as notes:
+        notes[:] = [note for note in notes if note.note_id != note_id]
     return notes
 
 

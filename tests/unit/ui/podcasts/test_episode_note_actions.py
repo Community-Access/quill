@@ -1,7 +1,7 @@
 """Exercise My Notes with a real temporary store and synthetic controls."""
 
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import MagicMock, Mock
 
 import pytest
 import wx
@@ -132,3 +132,55 @@ def test_confirmed_delete_keeps_another_episodes_newer_fields(notes):
     panel._on_delete_click(None)
     assert json.loads(path.read_text(encoding="utf-8"))[-1] == other
     assert len(panel._notes) == 29
+
+
+@pytest.mark.parametrize("command", ["player", "manager"])
+@pytest.mark.parametrize("failure", ["damaged", "write"])
+def test_add_reports_failed_save_without_overwriting_existing_notes(
+    notes, monkeypatch, command, failure
+):
+    from quill.ui.main_frame_podcasts import PodcastsMixin
+    from quill.ui.podcasts.manager_verbs import ManagerVerbsMixin
+
+    _, _, path = notes
+    if failure == "damaged":
+        path.write_bytes(b"[{")
+    else:
+        monkeypatch.setattr(store, "write_json_atomic", Mock(side_effect=OSError("busy")))
+    before = path.read_bytes()
+    player = SimpleNamespace(
+        state=SimpleNamespace(show_id="show", episode_guid="ep"), position_ms=lambda: 2000
+    )
+    host = SimpleNamespace(_controller=player, _podcast_controller=player, _announce=Mock())
+    if command == "player":
+        entry = MagicMock()
+        dialog = entry.return_value.__enter__.return_value
+        dialog.ShowModal.return_value = wx.ID_OK
+        dialog.GetValue.return_value = "new note"
+        host._wx = SimpleNamespace(TextEntryDialog=entry, ID_OK=wx.ID_OK)
+        host.frame = Mock()
+        PodcastsMixin.add_podcast_note(host)
+    else:
+        assert ManagerVerbsMixin.add_note_for_playing_episode(host, "new note") is False
+    host._announce.assert_called_once()
+    assert host._announce.call_args.args[0].startswith("Could not save the note")
+    assert path.read_bytes() == before
+
+
+def test_now_playing_busy_store_keeps_draft_for_retry(notes):
+    from quill.ui.podcasts.now_playing_window import NowPlayingWindow
+
+    _, _, path = notes
+    before = path.read_bytes()
+    draft = Mock(GetValue=lambda: "episode draft")
+    window = SimpleNamespace(_note_key=("show", "ep"), _note=draft, _host=Mock())
+    with store._exclusive(path):
+        assert not NowPlayingWindow._save_note(window)
+    window._host._announce.assert_called_once_with("Your note could not be saved.")
+    assert path.read_bytes() == before
+    draft.SetValue.assert_not_called()
+    draft.ChangeValue.assert_not_called()
+    assert NowPlayingWindow._save_note(window)
+    assert (
+        store.episode_level_note(store.load_episode_notes(), "show", "ep").text == "episode draft"
+    )
