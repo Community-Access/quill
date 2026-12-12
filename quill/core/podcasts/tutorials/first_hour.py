@@ -362,13 +362,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Now Playing",
                 body=(
-                    "Now Playing is a window of its own, beside the main one. It is "
-                    "a nice place to sit for an evening without your library in the "
-                    "way. Ctrl+2 always opens it, and you will find it on the Window "
-                    "and Episode menus too."
+                    "While an episode plays, choose Episode > Now Playing. "
+                    "Press Ctrl+Alt+2 to open it directly. Ctrl+2 runs the "
+                    "second Quick Action in the episode list."
                 ),
                 command="podcasts.now_playing",
-                keys=("Ctrl+2", "Ctrl+Alt+2"),
+                keys=("Ctrl+Alt+2",),
                 hear="Now Playing, then the podcast's name.",
             ),
             Step(
@@ -440,7 +439,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Go back to the main window",
                 body=(
                     "Ctrl+1 always takes you back to the main window. Ctrl+W or "
-                    "Alt+F4 hides Now Playing, and Ctrl+2 brings it back with your "
+                    "Alt+F4 hides Now Playing. Ctrl+Alt+2 brings it back with your "
                     "place in it intact. The episode keeps playing either way."
                 ),
                 keys=("Ctrl+1", "Ctrl+W"),
@@ -453,7 +452,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
         ),
         closing=(
             "Now Playing is for the episode, and the main window is for everything "
-            "else. Ctrl+1 and Ctrl+2 move you between them whenever you like."
+            "else. From Now Playing, Ctrl+1 returns to the library. Use the Window menu to go back."
         ),
         then=("keys", "sleep-and-speed"),
     ),
@@ -495,13 +494,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="See what went wrong",
                 body=(
-                    "Recent Problems keeps the things that went wrong, today and "
+                    "Choose Help > Recent Problems to review what went wrong today or "
                     "before: a podcast that would not load, a download that failed, a "
                     "stream that dropped. Each one says why and when. Retry tries one "
                     "again, and Copy All gives you the list with any passwords left out."
                 ),
-                command="app.recent_problems",
-                keys=("Ctrl+Alt+Shift+P",),
                 hear="Recent Problems, then the newest failure with its reason.",
                 note=(
                     "Things Cast tried on its own and could not do, such as looking "
