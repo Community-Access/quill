@@ -26,7 +26,8 @@ from __future__ import annotations
 from collections.abc import Iterable
 from pathlib import Path
 
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.file_lock import guarded_write
+from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 
 _FILE_NAME = "runtime.state.json"
 
@@ -37,14 +38,23 @@ def _state_path(data_dir: Path) -> Path:
 
 def _load(data_dir: Path) -> dict[str, list[str]]:
     """The refs map: ``runtime_version -> sorted app_ids that require it``."""
-    raw = read_json(_state_path(data_dir), {})
+    raw = read_json_strict(_state_path(data_dir), {"refs": {}})
+    entries = raw.get("refs") if isinstance(raw, dict) else None
+    if not isinstance(entries, dict):
+        raise StoreUnreadableError(
+            "Invalid runtime reference map. Keeping all slots.", damaged=True
+        )
     refs: dict[str, list[str]] = {}
-    if isinstance(raw, dict):
-        entries = raw.get("refs")
-        if isinstance(entries, dict):
-            for version, apps in entries.items():
-                if isinstance(apps, list):
-                    refs[str(version)] = sorted({str(app) for app in apps if isinstance(app, str)})
+    for version, apps in entries.items():
+        if (
+            not version.strip()
+            or not isinstance(apps, list)
+            or any(not isinstance(app, str) or not app.strip() for app in apps)
+        ):
+            raise StoreUnreadableError(
+                "Invalid runtime reference. Keeping all slots.", damaged=True
+            )
+        refs[version] = sorted(set(apps))
     return refs
 
 
@@ -63,14 +73,19 @@ def register(data_dir: Path, app_id: str, runtime_version: str) -> None:
     moved it onto a newer CPython).
     """
     wanted = str(runtime_version)
-    refs = _load(data_dir)
-    apps = set(refs.get(wanted, []))
-    apps.add(app_id)
-    refs[wanted] = sorted(apps)
-    for version in list(refs):
-        if version != wanted and app_id in refs[version]:
-            refs[version] = [app for app in refs[version] if app != app_id]
-    _save(data_dir, refs)
+    if not wanted.strip() or not app_id.strip():
+        raise ValueError("Runtime and app identifiers are required")
+    with guarded_write(_state_path(data_dir), require_lock=True, stale_after_s=60):
+        refs = _load(data_dir)
+        if app_id in refs.get(wanted, []) and not any(
+            app_id in apps for key, apps in refs.items() if key != wanted
+        ):
+            return
+        refs[wanted] = sorted({*refs.get(wanted, []), app_id})
+        for version in list(refs):
+            if version != wanted and app_id in refs[version]:
+                refs[version] = [app for app in refs[version] if app != app_id]
+        _save(data_dir, refs)
 
 
 def register_running_app(app_id: str, runtime_version: str) -> None:
@@ -88,16 +103,27 @@ def register_running_app(app_id: str, runtime_version: str) -> None:
         pass
 
 
-def unregister(data_dir: Path, app_id: str) -> None:
-    """Drop all of *app_id*'s runtime refs -- call from the app's uninstaller."""
-    refs = _load(data_dir)
-    changed = False
-    for version in list(refs):
-        if app_id in refs[version]:
-            refs[version] = [app for app in refs[version] if app != app_id]
-            changed = True
-    if changed:
+def unregister(data_dir: Path, app_id: str, *, slot: str | None = None) -> bool:
+    """Drop this app's refs. Only a verified last departure permits slot deletion.
+
+    An older uninstaller can run after the same app has moved to another slot.
+    Leave that newer registration intact. Missing evidence never means delete.
+    """
+    with guarded_write(_state_path(data_dir), require_lock=True, stale_after_s=60):
+        refs = _load(data_dir)
+        changed = False
+        for version, apps in refs.items():
+            if slot is not None and slot_of(version) != slot_of(slot):
+                continue
+            if app_id in apps:
+                refs[version] = [app for app in apps if app != app_id]
+                changed = True
+        if not changed:
+            return False
         _save(data_dir, refs)
+        return slot is not None and not any(
+            apps and slot_of(version) == slot_of(slot) for version, apps in refs.items()
+        )
 
 
 def all_refs(data_dir: Path) -> dict[str, list[str]]:

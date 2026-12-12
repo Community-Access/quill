@@ -105,14 +105,19 @@ def _reclaim_old_slots(current_slot: str) -> int:
     and :mod:`quill.core.runtime_reclaim` keeps every slot it has any doubt about.
     """
     from quill.core import runtime_reclaim
+    from quill.core.storage import StoreUnreadableError
 
-    results = runtime_reclaim.reclaim(
-        _data_dir(),
-        runtime_reclaim.runtime_root(),
-        current_slot,
-        runtime_reclaim.scan_installs(),
-        runtime_reclaim.launch_references(),
-    )
+    try:
+        results = runtime_reclaim.reclaim(
+            _data_dir(),
+            runtime_reclaim.runtime_root(),
+            current_slot,
+            runtime_reclaim.scan_installs(),
+            runtime_reclaim.launch_references(),
+        )
+    except StoreUnreadableError:
+        print("reclaim-old-slots: keeping runtimes because registration data is unreadable")
+        return 0
     for result in results:
         print(f"reclaim-old-slots: {result.slot} {result.action} ({result.reason})")
     if not results:
@@ -147,7 +152,8 @@ def main(argv: list[str] | None = None) -> int:
                 print("usage: runtime_cli unregister <app_id> <version>")
                 return 2
             data_dir, app_id, version = _data_dir(), args[1], args[2]
-            runtime_refs.unregister(data_dir, app_id)
+            if not runtime_refs.unregister(data_dir, app_id, slot=version):
+                return 0
             # Signal the installer whether the shared runtime is now orphaned.
             # By slot: a Beta slot goes when its last app goes, and an older
             # app registered as "3.13.1" still keeps the Stable slot alive.

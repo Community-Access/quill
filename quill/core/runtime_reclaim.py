@@ -276,19 +276,29 @@ def slots_launched_by(root: Path, slots: Iterable[str], blobs: Iterable[bytes]) 
     case-insensitively, with a trailing separator so ``3.13`` never matches
     ``3.13-beta``.
     """
-    needles = {
-        slot: [
-            f"{root / slot}\\".lower().encode(encoding, "ignore")
-            for encoding in ("mbcs" if sys.platform == "win32" else "latin-1", "utf-16-le")
-        ]
-        for slot in slots
-    }
+
+    def canonical(text: str) -> str:
+        return text.replace("/", "\\").casefold()
+
+    needles = {slot: canonical(str(root / slot)) + "\\" for slot in slots}
+    if not needles:
+        return set()
+    local = os.environ.get("LOCALAPPDATA")
     hits: set[str] = set()
     for blob in blobs:
-        lowered = blob.lower()
-        for slot, patterns in needles.items():
-            if any(pattern in lowered for pattern in patterns):
-                hits.add(slot)
+        # Binary link records can start a UTF-16 path on either byte boundary.
+        # Lowercasing bytes misses non-ASCII case pairs in Windows profile names.
+        for offset, encoding in (
+            (0, "mbcs" if sys.platform == "win32" else "latin-1"),
+            (0, "utf-16-le"),
+            (1, "utf-16-le"),
+        ):
+            text = canonical(blob[offset:].decode(encoding, errors="replace"))
+            if local and "%localappdata%" in text:
+                text = text.replace("%localappdata%", canonical(local))
+            hits.update(slot for slot, needle in needles.items() if needle in text)
+            if len(hits) == len(needles):
+                return hits
     return hits
 
 
