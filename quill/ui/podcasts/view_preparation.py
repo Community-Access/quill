@@ -524,7 +524,13 @@ class CastViewPreparationMixin:
             finally:
                 self._cast_list_mutating = mutating
         yield
-        self._content.set_heading(self._place_heading(place_id))  # type: ignore[attr-defined]
+        show = library.find_show(show_id) if show_id else None
+        heading = (
+            f"{show.title} ({result.unheard[show_id]} unplayed)"
+            if show is not None and show_id in result.unheard
+            else self._place_heading(place_id)  # type: ignore[attr-defined]
+        )
+        self._content.set_heading(heading)  # type: ignore[attr-defined]
         yield
         yield from self._selection_button_chunks()  # type: ignore[attr-defined]
         self._refresh_notes_pane()  # type: ignore[attr-defined]

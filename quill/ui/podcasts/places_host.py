@@ -208,9 +208,12 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self._place_opened_show_id = show.id
         pane.show(pane.LIST)
         self._fill_episodes(show)  # type: ignore[attr-defined]
-        self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
-        count = unheard_count(show)
-        pane.set_heading(f"{show.title} ({count} unplayed)")
+        if self._current_show is show:  # type: ignore[attr-defined]
+            self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
+            pane.set_heading(f"{show.title} ({unheard_count(show)} unplayed)")
+        else:
+            # The worker will supply the count without walking the entire show here.
+            pane.set_heading(f"{show.title} (loading...)")
         pane.focus()
         self._refresh_selection_buttons()  # type: ignore[attr-defined]
         self._refresh_notes_pane()  # type: ignore[attr-defined]
