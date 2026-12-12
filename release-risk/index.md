@@ -1,5 +1,117 @@
 # Shared QUILL risk review
 
+## [#3842 evidence ledger](https://github.com/Community-Access/quill/issues/3842)
+
+[Distinct findings](findings.tsv) as of 08:14 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
+
+The 1,734 positions include the original 1,451 checklist lines, nine November rows carried forward to #3972, 163 Cast and Radio review rows, 78 #3865 members, 22 #4164 conditions, packages and concrete findings, seven #4163 audio requirements and four standalone reports. The nine carry-forwards link directly to #1729. December retains distinct acceptance. Where source wording or reachability differs, keep the unmatched item independent. Similar code locations alone prove nothing.
+
+The 1,708 records include 34 verified with run evidence, 281 checked by the source without fresh verification, 80 pending verification, 967 unresolved, 326 excluded at inventory, six deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
+
+- #4164 source lines 323–325 decompose into linked tests for scheduling, ordering, CSV, read-back, clip posting, note actions and filtered filing. Line 322 has separate device and search outcomes.
+- #3843 member #2800 retains separate programme parsing and viewing-history recovery. #3845 member #3425 and #3865 member #3616 share the ICY status condition only. Redirect policy and the read deadline remain separate.
+- Keep failed library reads separate from concurrent write protection, Radio refresh retry and watched-file retention. A PR can cover more than one distinct defect.
+- The 26 records with multiple source positions include the November carry-forward. The single references that remain are provisional wherever equivalence has not been established. This inventory neither verifies every reported behavior nor authorizes closing a partial tracker.
+
+### Check the snapshot from the repository root
+
+```python
+from collections import Counter
+import csv
+from pathlib import Path
+root=Path("release-risk")
+source_ranges="""
+1693=27-30
+1694=21-23
+1703=17-18
+1729=13-21
+2232=9-20
+2246=8-20
+2262=12-16,19-28
+3806=4-34
+3807=4-32
+3808=4-28
+3809=4-26
+3810=4-26
+3811=4-20
+3812=4-9
+3813=4-8
+3814=4-7
+3816=4-64
+3817=4-48
+3818=4-44
+3819=4-41
+3820=4-30
+3821=4-17
+3822=4-16
+3823=4-8
+3824=4-8
+3825=4-6
+3832=4-39
+3833=4-35
+3834=4-28
+3835=4-26
+3836=4-24
+3837=4-17
+3838=4-11
+3839=4-7
+3840=4-7
+3841=4-7
+3843=34-51,54-71
+3844=34-51,54-68
+3845=34-51,54-71,74-91,94-95
+3846=34-51,54-71,74-91,94-111,114-131,134-142
+3847=34-51,54-71,74-87
+3848=34-51,54-68
+3849=34-51,54-71,74-75
+3850=34-51,54-71,74-91,94-111,114-115
+3851=34-51,54-71,74-77
+3852=34-51,54-71,74-91,94-111,114-131,134-139
+3853=34-51,54-63
+3854=34-51,54-71,74-79
+3855=34-51,54-68
+3856=34-51,54-71,74-91,94-107
+3857=34-51,54-71,74-91,94-111,114-131,134-135
+3858=34-51,54-61
+3859=34-42
+3860=34-51,54
+3861=34-51,54
+3862=34-36
+3865=34-51,54-71,74-91,94-111,114-119
+3869=34-51,54-71,74-91,94-99
+3964=13-19
+3972=13-21,30-38
+3983=0
+4025=0
+4156=0
+4157=0
+4163=7-13
+4164=208-212,278-284,317-326
+"""
+expected=set()
+for item in source_ranges.split():
+    ticket,spans=item.split("=")
+    for span in spans.split(","):
+        limits=span.split("-")
+        expected.update(f"{ticket}.{i}" for i in range(int(limits[0]),int(limits[-1])+1))
+with (root/"findings.tsv").open(encoding="utf-8") as stream:
+    rows=list(csv.DictReader(stream,delimiter="\t",quoting=csv.QUOTE_NONE))
+assert len(rows)==len({r["finding_id"] for r in rows})==1708
+def all_refs(key):
+    return [part for r in rows for part in r[key].split(',') if part]
+assert set(all_refs("source_rows")+all_refs("also_covers"))==expected
+assert sorted(map(int,all_refs("queue")))==list(range(1,82))
+assert {i for i,v in Counter(all_refs("source_rows")).items() if v>1}=={"3843.60","4164.322","3845.59","3865.65"}
+for r in rows:
+    assert None not in r and r["severity"] and r["finding"] and r["evidence_or_remaining_check"]
+    assert all("/issues/"+ref.split(".")[0] in r["source_urls"] for ref in r["source_rows"].split(","))
+    if r["state"]=="verified":
+        assert "/actions/runs/" in r["evidence_or_remaining_check"]
+print(len(expected),"source rows",len(rows),"records",Counter(r["state"] for r in rows))
+```
+
+## Historical shared inventory
+
 [Work log](../in.md) · [Source index #3842](https://github.com/Community-Access/quill/issues/3842) · [All 1,451 checklist entries](members.tsv)
 
 On 12 December 2026 at 07:08 UTC the 83 source tickets contained 1,267 open checklist lines and 184 checked lines. The two counts describe a snapshot. Later verification is recorded separately. A line with an additional checkbox in its text counts once. An updated [work log](../in.md) records later closures and owner decisions. The 83 entries in the Cast and Radio queue use independent identifiers. Track a shared cause only once even if it appears in multiple reports.
