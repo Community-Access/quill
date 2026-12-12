@@ -20,9 +20,9 @@ from quill.core.capture_devices import (
     windows_default_row,
 )
 from quill.core.capture_window_group import WindowGroup, WindowPair
-from quill.core.demo_recording import MIC_CHANNEL_LABELS
+from quill.core.demo_recording import MIC_CHANNEL_LABELS, SoundSource
 from quill.core.mic_processing import MicProcessing
-from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest
+from quill.core.quick_capture import CAPTURE_MODES, QuickCaptureRequest, system_source
 from quill.core.storage import read_json, write_json_atomic
 from quill.ui.spin_value import spin_value
 
@@ -575,7 +575,6 @@ def _at_level(level_db):
 
 def _tracks_line(request):
     """Recording details with separate tracks: which source goes on which track."""
-    from quill.core.demo_recording import SoundSource
     from quill.core.demo_tracks import describe_tracks
 
     if request.tracks == "mix" or request.mode == "video":
@@ -587,8 +586,6 @@ def _tracks_line(request):
             SoundSource("microphone", label, "microphone", track=request.microphone_track)
         )
     if request.system_audio:
-        from quill.core.quick_capture import system_source
-
         sources.append(system_source())
     sources += list(request.application_audio)
     if request.reader_audio is not None:
