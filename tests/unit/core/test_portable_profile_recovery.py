@@ -37,6 +37,29 @@ def test_selected_update_keeps_an_interrupted_profile(tmp_path, monkeypatch, suf
     launch.assert_not_called()
 
 
+def test_unreadable_recovery_state_blocks_staging(tmp_path, monkeypatch):
+    app = tmp_path / "Quill Radio"
+    app.mkdir()
+    recovery = tmp_path / "Quill Radio.previous" / "data"
+    original = Path.lstat
+
+    def locked(path):
+        if path == recovery:
+            raise PermissionError("busy")
+        return original(path)
+
+    monkeypatch.setattr(Path, "lstat", locked)
+    monkeypatch.setattr(self_update, "install_root_and_exe", lambda: (app, app / "QuillRadio.exe"))
+    stage = Mock()
+    monkeypatch.setattr(self_update, "stage_portable_update", stage)
+    with pytest.raises(self_update.SelfUpdateError, match="Cannot check the recovery folder"):
+        self_update.begin_self_update(
+            download_path=tmp_path / "download.zip", portable=True, app_data_dir=app / "data"
+        )
+    stage.assert_not_called()
+    assert not (app / "data" / "updates").exists()
+
+
 @pytest.mark.parametrize("profile", [True, False])
 def test_three_successful_starts_only_retire_a_profile_free_backup(tmp_path, profile):
     folder = tmp_path / "Radio.previous"

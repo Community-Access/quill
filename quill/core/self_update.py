@@ -37,6 +37,8 @@ from pathlib import Path
 from quill.core.app_command import GENERIC_INTERPRETERS
 from quill.core.error_codes import CodedError
 from quill.core.updater.apply_script import staging_cleanup_lines
+from quill.core.updater.preflight import probe_writable as _probe_writable
+from quill.core.updater.preflight import recovery_problem
 
 #: How many ~1s poll iterations the helper waits for the app to exit before
 #: proceeding anyway. The app is expected to exit within a second or two of
@@ -485,18 +487,6 @@ def running_channel() -> str:
         return ""
 
 
-def _probe_writable(folder: Path) -> bool:
-    """True when a file can be created and removed in ``folder``."""
-    import tempfile
-
-    try:
-        with tempfile.NamedTemporaryFile(dir=folder, prefix=".quill-write-test-"):
-            pass
-    except OSError:
-        return False
-    return True
-
-
 def begin_self_update(
     *,
     download_path: Path,
@@ -566,21 +556,8 @@ def _begin_self_update(
             "This copy is in a folder you can't change. Move it to your documents "
             "folder, or use the installer."
         )
-    if portable:
-        # A power loss can leave the only complete profile beside the active
-        # copy. Stop before replacing pending rollback metadata or closing.
-        for suffix in (".previous", ".failed", ".new"):
-            recovery = Path(f"{install_dir}{suffix}") / "data"
-            try:
-                recovery.lstat()
-            except FileNotFoundError:
-                continue
-            except OSError as exc:
-                raise SelfUpdateError(f"Cannot check the recovery folder {recovery}.") from exc
-            raise SelfUpdateError(
-                f"Update paused. The recovery folder {recovery} may hold saved settings. "
-                "Back it up and move it outside the app folders before trying again."
-            )
+    if portable and (problem := recovery_problem(install_dir)):
+        raise SelfUpdateError(problem)
     updates_dir = app_data_dir / "updates"
     # The helper appends to a log here; cmd cannot create the folder, and a
     # missing folder meant a failed update left no trace at all (2026-09-30).
