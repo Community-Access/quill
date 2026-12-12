@@ -205,3 +205,18 @@ def test_every_row_simple_mode_hides_is_a_palette_command(cast_menus) -> None:
     assert unreachable == [], f"Advanced rows no command reaches in Simple mode: {unreachable}"
     stale = sorted(set(PALETTE_EXCEPTIONS) - hidden)
     assert stale == [], f"stale palette exceptions: {stale}"
+
+
+def test_cast_native_menu_rows_have_unique_access_letters(cast_menus) -> None:
+    """Exercise Simple and Advanced labels after helper rows have been added."""
+    for items in (cast_menus.simple, cast_menus.advanced):
+        for title in ("&Episode", "&Podcasts"):
+            labels = [row.path[1] for row in items if len(row.path) == 2 and row.path[0] == title]
+            assert labels, title
+            keys = {}
+            for label in labels:
+                _, _, suffix = label.replace("&&", "").partition("&")
+                if suffix:
+                    key = suffix[0].casefold()
+                    assert key not in keys, (title, label, keys.get(key))
+                    keys[key] = label
