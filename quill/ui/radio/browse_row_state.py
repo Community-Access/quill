@@ -117,7 +117,7 @@ def channel_notify(kind: str, args: list[str]) -> bool:
 
 def known_subscribed(dialog: Any, kind: str, args: list[str]) -> bool:
     """Whether this show's feed is already followed, if we know it offline."""
-    if kind == "mypodcastshow":
+    if kind in ("mypodcastshow", "pishow"):
         # The node id carries the feed itself -- no cache, no directory.
         feed = args[0] if args else ""
     else:
