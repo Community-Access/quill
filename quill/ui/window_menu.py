@@ -37,6 +37,7 @@ class WindowManager:
         # too -- Shift+F10 on the favorites tree showed the numbered window list
         # instead of the item's actions.
         self._window_menus: dict[str, Any] = {}
+        self._window_targets: dict[str, dict[int, str]] = {}
         # Stable command ids for the accelerators (created once, reused on every
         # frame's table + menu). Ctrl+Tab / Ctrl+Shift+Tab + Ctrl+1..9.
         self._next_id = wx.NewIdRef()
@@ -89,6 +90,7 @@ class WindowManager:
         key = self.key_for(frame)
         self._frames.pop(key, None)
         self._window_menus.pop(key, None)
+        self._window_targets.pop(key, None)
         self._default_focus.pop(key, None)
         self._last_focus.pop(key, None)
         self._on_show.pop(key, None)
@@ -310,7 +312,25 @@ class WindowManager:
         wx = self._wx
         window_menu = wx.Menu()
         menu_bar.Append(window_menu, "&Window")
-        self._window_menus[self.key_for(frame)] = window_menu
+        key = self.key_for(frame)
+        replacing = key in self._window_menus
+        self._window_menus[key] = window_menu
+        # A menu owns one handler for its lifetime. A rebuilt bar must not
+        # dispatch a pending click against the next bar's recycled row ids.
+        targets: dict[int, str] = {}
+        self._window_targets[key] = targets
+
+        def choose(event: Any) -> None:
+            target = targets.get(event.GetId())
+            if target is None or self._window_targets.get(key) is not targets:
+                event.Skip()
+                return
+            self.activate(target)
+
+        window_menu.Bind(wx.EVT_MENU, choose)
+        frame.SetAcceleratorTable(wx.AcceleratorTable(self.accelerator_entries()))
+        if replacing:
+            return
         self._bind_accelerators(frame)
         # Rebuild the Window menu each time it opens (windows come and go).
         frame.Bind(
@@ -340,7 +360,6 @@ class WindowManager:
 
     def _bind_accelerators(self, frame: Any) -> None:
         wx = self._wx
-        frame.SetAcceleratorTable(wx.AcceleratorTable(self.accelerator_entries()))
         nxt, prv = int(self._next_id), int(self._prev_id)
         frame.Bind(wx.EVT_MENU, lambda _e, f=frame: self.activate_next(f), id=nxt)
         frame.Bind(wx.EVT_MENU, lambda _e, f=frame: self.activate_previous(f), id=prv)
@@ -367,14 +386,13 @@ class WindowManager:
         for item in list(menu.GetMenuItems()):
             menu.Delete(item)
         current = self.key_for(frame)
+        targets = self._window_targets[current]
+        targets.clear()
         for entry in self._registry.items():
             accel = f"\tCtrl+{entry.number}" if entry.number <= 9 else ""
-            label = f"&{entry.number} {escape_mnemonic(entry.title)}{accel}"
+            prefix = "&" if entry.number <= 9 else ""
+            label = f"{prefix}{entry.number} {escape_mnemonic(entry.title)}{accel}"
             menu_item = menu.Append(wx.ID_ANY, label, "", wx.ITEM_CHECK)
             if entry.key == current:
                 menu_item.Check(True)
-            frame.Bind(
-                wx.EVT_MENU,
-                lambda _e, k=entry.key: self.activate(k),
-                id=menu_item.GetId(),
-            )
+            targets[menu_item.GetId()] = entry.key
