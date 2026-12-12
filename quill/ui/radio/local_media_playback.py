@@ -504,9 +504,9 @@ def where_suffix(host: Any) -> str:
     return f"{_position(playlist, item)} in {playlist.name}"
 
 
-def summary_sentence(host: Any, playlist: Playlist) -> str:
+def summary_sentence(host: Any, playlist: Playlist, *, missing_count: int | None = None) -> str:
     """The playlist in a breath, and what of it is playing (pure apart from the player)."""
-    parts = [f"{playlist.name}: {local_media.summary(playlist)}."]
+    parts = [f"{playlist.name}: {local_media.summary(playlist, missing_count=missing_count)}."]
     playing_list, item = current(host)
     if playing_list is not None and item is not None and playing_list.id == playlist.id:
         verb = "Paused at" if is_paused(controller_of(host)) else "Playing"

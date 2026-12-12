@@ -22,15 +22,15 @@ def open_window(host: Any, *, playlist_id: str = "", item_id: int = 0) -> Any:
     from quill.ui.radio.local_media_window import TITLE, LocalMediaWindow
 
     app = ui.app_of(host)
-    for playlist in ui.library(app).playlists:
-        if playlist.folder and playlist.watch:
-            ui.rescan_folder(app, playlist.id, quiet=True)
     windows = getattr(app, "_windows", None)
     if windows is not None and windows.activate_title(TITLE):
         for window in ui.open_windows(app):
             if playlist_id:
                 window.reload(select_playlist=playlist_id, select_item=item_id, focus="items")
         return None
+    for playlist in ui.library(app).playlists:
+        if playlist.folder and playlist.watch:
+            ui.rescan_folder(app, playlist.id, quiet=True)
     window = LocalMediaWindow(
         getattr(app, "frame", None),
         host=app,
