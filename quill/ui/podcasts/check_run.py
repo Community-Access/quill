@@ -133,7 +133,18 @@ class _FeedProgressWindow:
             "from requests already running are ignored. Completed checks are kept."
         )
         self.stop.SetDefault()
-        layout.Add(self.stop, 0, wx.EXPAND | wx.ALL, 12)
+        from quill.ui.dialog_contract import bind_close_button
+
+        self.close_btn = wx.Button(panel, label="Close")
+        self.close_btn.SetHelpText(
+            "Close this window without stopping the checks. Activity keeps the result."
+        )
+        bind_close_button(self.frame, self.close_btn, modeless=True)
+        buttons = wx.BoxSizer(wx.HORIZONTAL)
+        buttons.Add(self.stop, 0)
+        buttons.AddStretchSpacer()
+        buttons.Add(self.close_btn, 0)
+        layout.Add(buttons, 0, wx.EXPAND | wx.ALL, 12)
         panel.SetSizer(layout)
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(panel, 1, wx.EXPAND)

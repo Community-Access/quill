@@ -132,3 +132,55 @@ def test_cancel_stops_queued_and_running_feeds_without_waiting(monkeypatch) -> N
     assert len(results) == 1
     assert results[0].outcome == activity.CANCELLED
     assert results[0].summary == "Stopped. Checked 0 of 3 feeds: nothing new."
+
+
+def test_close_keeps_checking_and_stop_cancels_the_next_run(monkeypatch) -> None:
+    """Drive the real Progress buttons and peer close handler with synthetic controls."""
+    from unittest.mock import MagicMock, Mock
+
+    import wx
+
+    from quill.ui.podcasts import peer_window
+
+    host = _Host()
+    host.frame = Mock()
+    host._focus_cast_initial_control = Mock()
+    controls = host._wx = MagicMock()
+    controls.Window.FindFocus.return_value = None
+    monkeypatch.setattr(peer_window, "wx", controls)
+    monkeypatch.setattr("quill.ui.dialog_contract.show_modeless_surface", Mock())
+    monkeypatch.setattr("quill.ui.quiet_hours_ui.held_back", lambda *_a, **_k: False)
+    buttons = {}
+    controls.Button.side_effect = lambda _parent, *, label: buttons.setdefault(label, Mock())
+    run = check_run.start(host, ["a", "b"])
+    peer = host._podcast_feed_progress_window
+    close = buttons["Close"]
+    event = Mock()
+    event.CanVeto.return_value = True
+    on_close = next(
+        call.args[1]
+        for call in peer.frame.Bind.call_args_list
+        if call.args[0] is controls.EVT_CLOSE
+    )
+    peer.frame.Close.side_effect = lambda: on_close(event)
+    assert close.Bind.call_args.args[0] is wx.EVT_BUTTON
+    close.Bind.call_args.args[1](None)
+    event.Veto.assert_called_once()
+    peer.frame.Hide.assert_called_once()
+    host._focus_cast_initial_control.assert_called_once()
+    assert host._check_run is run and not run.cancelled
+    check_run.started(host, "a", "First")
+    check_run.step(host, "a", new_episodes=1)
+    peer.gauge.SetValue.assert_called_with(1)
+    check_run.step(host, "b")
+    assert host._check_run is None
+    assert host.said[-1] == "Checked 2 feeds: 1 new episode from 1 podcast."
+    peer.stop.Enable.assert_called_with(False)
+
+    again = check_run.start(host, ["c"])
+    assert host._podcast_feed_progress_window is peer
+    peer.stop.Enable.assert_called_with(True)
+    buttons["&Stop"].Bind.call_args.args[1](None)
+    assert again.cancelled and not again.pending and host._check_run is None
+    assert host.said[-1] == "Stopped. Checked 0 of 1 feed: nothing new."
+    peer.frame.Hide.assert_called_once()
