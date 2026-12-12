@@ -52,11 +52,11 @@ def host(monkeypatch, quill_data_dir, delay):
 
 
 @pytest.mark.parametrize("delay", ["login", "encoder", "icecast", "refusal"])
-def test_stop_during_reconnect_disposes_late_resources(host, monkeypatch, delay):
+def test_stop_during_reconnect_disposes_late_resources(host, monkeypatch, delay, wx_call_after):
     entered, resume = threading.Event(), threading.Event()
     sockets, processes, watchers = [], [], []
     events = Mock()
-    monkeypatch.setattr(wx, "CallAfter", events)
+    wx_call_after(events)
 
     def stall():
         watchers.append(threading.current_thread())
