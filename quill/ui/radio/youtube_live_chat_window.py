@@ -82,6 +82,7 @@ class YouTubeLiveChatWindow:
         self._remembered_mode = lc.SPEAK_ALL
         self._can_send = can_send
         self._send = send
+        self._send_pending: object | None = None
         self._playback_seconds = playback_seconds
         self._on_failure = on_failure or (lambda _m: None)
         self._copy_text = copy_text
@@ -161,8 +162,7 @@ class YouTubeLiveChatWindow:
             "The chat, oldest at the top and newest at the bottom: who wrote "
             "it, what they said, then whether it was paid or from a member, a "
             "moderator or the owner. New messages are added at the bottom "
-            "without moving you. Only the newest 5,000 messages are kept. "
-            "Home and End go to the first and newest; "
+            "without moving you. Home and End go to the first and newest; "
             "Ctrl+Up and Ctrl+Down go to the same person's previous or next "
             "message; Ctrl+J jumps to the newest; Ctrl+L reads the newest "
             "without moving; Ctrl+T says when the selected one was sent; Space "
@@ -331,13 +331,17 @@ class YouTubeLiveChatWindow:
         keep = self._selected()
         self._applied_filter = self._filter.GetValue()
         self._shown = lc.filter_messages(self._feed.messages, self._applied_filter)
-        self._list.DeleteAllItems()
-        for index, message in enumerate(self._shown):
-            self._list.InsertItem(index, lc.row_label(message))
-        if keep in self._shown:
-            index = self._shown.index(keep)
-            self._list.Select(index)
-            self._list.Focus(index)
+        self._list.Freeze()
+        try:
+            self._list.DeleteAllItems()
+            for index, message in enumerate(self._shown):
+                self._list.InsertItem(index, lc.row_label(message))
+            if keep in self._shown:
+                index = self._shown.index(keep)
+                self._list.Select(index)
+                self._list.Focus(index)
+        finally:
+            self._list.Thaw()
         self._show_selected()
 
     def _selected(self) -> lc.ChatMessage | None:
@@ -351,6 +355,8 @@ class YouTubeLiveChatWindow:
     def _update_status(self) -> None:
         count = len(self._feed.messages)
         text = f"Chat for {self._title}: {count:,} message{'' if count == 1 else 's'}"
+        if count == lc.MAX_MESSAGES:
+            text += ", showing the newest messages only"
         if self._feed.paused:
             text += f", paused, {self._feed.unseen:,} waiting"
         if self._status.GetLabel() != text:
@@ -459,25 +465,41 @@ class YouTubeLiveChatWindow:
 
     def send_typed(self) -> None:
         """Send the send box's text; clear it only once YouTube accepted it."""
-        if self._send_box is None or self._send is None:
+        box = self._send_box
+        if self._closed or box is None or self._send is None or self._send_pending is not None:
             return
-        text = self._send_box.GetValue().strip()
-        if not text:
+        draft = box.GetValue()
+        if not draft.strip():
             self._announce("Type a message first.")
             return
-        box = self._send_box
+        # Enter can repeat inside the permission dialog as well as during the write.
+        self._send_pending = pending = object()
+        self._send_button.Enable(False)
+
+        def _finish() -> bool:
+            if self._send_pending is not pending or self._closed or not box:
+                return False
+            self._send_pending = None
+            self._send_button.Enable(True)
+            return True
 
         def _sent() -> None:
-            if self._closed:
-                return
-            if box.GetValue().strip() == text:
-                box.SetValue("")
-            self._announce("Message sent.")
+            if _finish():
+                if box.GetValue() == draft:
+                    box.SetValue("")
+                self._announce("Message sent.")
 
         def _failed(_reason: str) -> None:
-            return  # the reason was already spoken; the text stays put
+            _finish()  # the sender already announced why
 
-        self._send(text, _sent, _failed)
+        try:
+            started = self._send(draft.strip(), _sent, _failed)
+        except Exception:  # noqa: BLE001 - task submission can fail before a callback is registered
+            if _finish():
+                self._announce("Could not confirm sending. Check the chat before trying again.")
+        else:
+            if started is False:  # permission refused or cancelled, no callback
+                _finish()
 
     # -- failures --------------------------------------------------------------
 

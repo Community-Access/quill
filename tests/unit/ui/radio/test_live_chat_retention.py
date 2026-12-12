@@ -20,6 +20,8 @@ def chat():
     chat._shown = []
     chat._closed = False
     chat._list = FakeReportList()
+    chat._list.Freeze = Mock()
+    chat._list.Thaw = Mock()
     chat._filter = Mock(GetValue=lambda: "")
     chat._applied_filter = ""
     chat._filter_timer = Mock()
@@ -114,4 +116,112 @@ def test_drain_stays_within_the_real_limit_across_three_full_windows(chat):
         assert chat._shown == chat._feed.messages
         assert chat._list.GetItemCount() == len(chat._shown) <= lc.MAX_MESSAGES
     assert chat._shown[0].author == str(2 * lc.MAX_MESSAGES)
+    assert "newest messages only" in chat._status.SetLabel.call_args.args[0]
     assert not chat._list.delete_all
+
+
+def test_filter_full_history_repaints_once_and_restores_selected_row(chat):
+    chat._feed = lc.ChatFeed()
+    chat.receive(_messages(*(f"Speaker {i}" for i in range(lc.MAX_MESSAGES))))
+    chat._select(lc.MAX_MESSAGES - 1)
+    keep = chat._selected()
+    for query in ["s", "sp", "speaker", "speaker 49"]:
+        chat._filter.GetValue = Mock(return_value=query)
+        chat._queue_filter(None)
+    assert not chat._list.delete_all
+    chat.apply_filter()
+    chat.apply_filter()
+    assert chat._list.delete_all == 1
+    chat._list.Freeze.assert_called_once_with()
+    chat._list.Thaw.assert_called_once_with()
+    assert chat._selected() is keep
+
+
+def test_filter_thaws_after_interrupted_update(chat):
+    chat.receive(_messages("Ada", "Bea"))
+    chat._filter.GetValue = lambda: "Ada"
+    chat._list.InsertItem = Mock(side_effect=RuntimeError("interrupted"))
+    with pytest.raises(RuntimeError, match="interrupted"):
+        chat.apply_filter()
+    chat._list.Thaw.assert_called_once_with()
+
+
+@pytest.fixture
+def posting(chat, monkeypatch):
+    from quill.ui.radio import youtube_account_ui as account
+    from quill.ui.radio.youtube_live_chat_ui import _sender
+
+    chat._send_box = Mock()
+    chat._send_box.GetValue.return_value = "first draft"
+    chat._send_button = Mock()
+    chat._send_pending = None
+    chat._send = _sender(chat, "https://www.youtube.com/watch?v=abcdefghijk")
+    # Stop at the consent/task boundary. Nothing contacts YouTube.
+    chat.submit = Mock(return_value=True)
+    monkeypatch.setattr(account, "run_write", chat.submit)
+    return chat
+
+
+def test_repeated_enter_or_send_submits_once_and_preserves_next_draft(posting):
+    chat = posting
+    chat.send_typed()
+    for _ in range(20):
+        chat.send_typed()
+    chat.submit.assert_called_once()
+    chat._send_button.Enable.assert_called_once_with(False)
+    chat._send_box.GetValue.return_value = "next draft"
+    chat.submit.call_args.args[3](None)
+    chat._send_box.SetValue.assert_not_called()
+    chat._send_button.Enable.assert_called_with(True)
+    chat.send_typed()
+    assert chat.submit.call_count == 2
+    chat.submit.call_args.args[3](None)
+    chat._send_box.SetValue.assert_called_once_with("")
+
+
+def test_failure_and_cancel_allow_manual_retry_and_outdated_success_is_ignored(posting):
+    chat = posting
+    chat.submit.return_value = False
+    chat.send_typed()
+    chat._send_button.Enable.assert_called_with(True)
+    chat.submit.return_value = True
+    chat.send_typed()
+    stale = chat.submit.call_args.args[3]
+    chat.submit.call_args.kwargs["on_failed"]("declined")
+    chat._send_button.Enable.assert_called_with(True)
+    chat.send_typed()
+    stale(None)
+    chat.send_typed()
+    assert chat.submit.call_count == 3
+    chat._send_box.SetValue.assert_not_called()
+    chat._send_button.Enable.assert_called_with(False)
+
+
+def test_nested_consent_does_not_submit_twice_and_closed_controls_are_untouched(posting):
+    chat = posting
+
+    def confirm(*args, **kwargs):
+        chat.submit.side_effect = None
+        chat.send_typed()
+        return True
+
+    chat.submit.side_effect = confirm
+    chat.send_typed()
+    chat.submit.assert_called_once()
+    chat._closed = True
+    chat.submit.call_args.args[3](None)
+    chat._send_button.Enable.assert_called_once_with(False)
+    chat._send_box.SetValue.assert_not_called()
+    chat._announce.assert_not_called()
+
+
+def test_submit_error_keeps_draft_unlocks_and_does_not_speak_exception(posting):
+    chat = posting
+    chat.submit.side_effect = RuntimeError("private data")
+    chat.send_typed()
+    chat._send_box.SetValue.assert_not_called()
+    chat._send_button.Enable.assert_called_with(True)
+    assert "private data" not in str(chat._announce.call_args)
+    chat.submit.side_effect = None
+    chat.send_typed()
+    assert chat.submit.call_count == 2
