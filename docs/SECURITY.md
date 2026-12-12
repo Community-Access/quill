@@ -87,6 +87,15 @@ Related project docs:
 - `PRIVACY.md`
 - `RESPONSIBLE_AI_USE.md`
 
+## Companion app package verification
+
+After you accept the offer to install another QUILL app, the downloader
+checks the SHA-256 checksum published for that exact package. A missing,
+malformed or mismatched checksum stops installation and portable extraction.
+The command reports the failure, leaves previous downloads alone and does
+not try a different package. Check the official release page for an updated
+package before trying again.
+
 ## Secret handling baseline
 
 QUILL stores AI API keys in Windows Credential Manager when available. If
