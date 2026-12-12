@@ -127,7 +127,7 @@ The index lists open / total source rows and includes issues with no checklist. 
 | [#3116](https://github.com/Community-Access/quill/issues/3116) Review: Watch folder: Clear Finished (and an app restart) makes every already-processed file | — | Needs reachability evidence. Do not infer a Cast Watched Folders defect from a different queue. |
 | [#3117](https://github.com/Community-Access/quill/issues/3117) Review: Watch folder: an action's output or the post-action move destination inside the watc | — | Needs reachability evidence and synthetic copy/move checks before any change. |
 | [#3703](https://github.com/Community-Access/quill/issues/3703) Review: Fill It In Yourself prints password-field answers in clear in the 'What Would Be Sen | — | Form-fill route outside the five-app work. Also listed in #3848. No separate product action. |
-| [#4157](https://github.com/Community-Access/quill/issues/4157) [Quill] bug report: wxAssertionError: C++ assertion "m_hDWP" failed at ..\..\src\msw\window. | — | Excluded by report metadata. No confirmed five-app layout assertion. |
+| [#4157](https://github.com/Community-Access/quill/issues/4157) [Quill] bug report: wxAssertionError: C++ assertion "m_hDWP" failed at ..\..\src\msw\window. | — | Targeted review authorized. #1502 guarded the reported call. Local #4255 checks pass. Keep open for Windows. See [the P0 review](../in.md). |
 
 ### Accessibility and support (9)
 
@@ -141,4 +141,4 @@ The index lists open / total source rows and includes issues with no checklist. 
 | [#2440](https://github.com/Community-Access/quill/issues/2440) Review: JAWS may re-read a closed dialog's static text after Alt+Tab: no test, no ordering c | — | Deferred manual reader reproduction. Automatic lifecycle checks are separate. |
 | [#2443](https://github.com/Community-Access/quill/issues/2443) Review: volume-question rule for announcements is not a numbered family rule and not in the  | — | Deferred process question about announcement guidance. |
 | [#3972](https://github.com/Community-Access/quill/issues/3972) Accessibility feedback and progress, December 2026 | 9 / 9 | Accessibility feedback. Keep automated evidence and deferred manual work separate. |
-| [#3983](https://github.com/Community-Access/quill/issues/3983) [Quill] feature request: Not all typical text selection commands work in the issue reporting | — | Verify issue-report dialog reachability. Do not expand to GitHub product work. |
+| [#3983](https://github.com/Community-Access/quill/issues/3983) [Quill] feature request: Not all typical text selection commands work in the issue reporting | — | Closed completed. #4092 native Windows tests and the current Help command reach the same form. See [the P0 review](../in.md). |
