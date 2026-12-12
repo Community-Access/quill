@@ -54,7 +54,7 @@ try {
     # tools\ffmpeg beside QuillScan.exe, where find_ffmpeg looks first. It is a
     # GPLv3 build, so its licence and source offer ship beside it, and
     # check_ffmpeg_notices.py fails the build if they do not.
-    & $Python "$root\scripts\fetch_build_deps.py" --only ffmpeg
+    & $builder "$root\scripts\fetch_build_deps.py" --only ffmpeg
     if ($LASTEXITCODE) { throw "Could not stage ffmpeg (see scripts/fetch_build_deps.py)." }
     $ffmpegDir = "$root\build\deps\ffmpeg"
     $toolsDir = "$app\dist\QuillScan\tools\ffmpeg"
