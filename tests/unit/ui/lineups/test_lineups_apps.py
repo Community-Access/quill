@@ -323,6 +323,9 @@ def test_cast_play_through_radio_timer_and_restart(
 
     ipc.enqueue_open_request(None, slot="cast")
     if bad_earlier_request:
+        # A partial line from an earlier launch must not lose the next Play.
+        with ipc._queue_file_path("radio").open("ab") as queue:
+            queue.write(b'{"action":"open","path":"old-\xc3"}\n')
         # An interrupted earlier handoff must not discard a newer Play in the same poll.
         old = write_request(quill_data_dir, created.lineup_id, [refs[0].token])
         raw = json.loads(old.read_text(encoding="utf-8"))
