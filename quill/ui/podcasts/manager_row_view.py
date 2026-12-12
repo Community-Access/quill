@@ -155,7 +155,13 @@ class ManagerRowViewMixin:
         (FUX-13, ``episode_availability``)."""
         item = None
         if not episode.downloaded_path:
-            item = self._download_queue.get(download_id(show, episode))
+            # Bulk rendering supplies the row owner. For single-row requests,
+            # let the host resolve the currently selected transfer.
+            item_id = (
+                download_id(show, episode) if show is not None else self._download_item_id(episode)
+            )
+            if item_id:
+                item = self._download_queue.get(item_id)
         return status_words(
             downloaded_path=str(episode.downloaded_path or ""),
             played=bool(episode.played),

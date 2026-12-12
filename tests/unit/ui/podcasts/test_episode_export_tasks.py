@@ -24,7 +24,9 @@ class _Queue:
 
     def enqueue(self, item_id, **kwargs):
         self.requests.append(item_id)
-        self.items[item_id] = SimpleNamespace(item_id=item_id, status="queued", **kwargs)
+        self.items[item_id] = SimpleNamespace(
+            item_id=item_id, status="queued", error_message="", **kwargs
+        )
 
     def get(self, item_id):
         return self.items.get(item_id)
@@ -256,3 +258,35 @@ def test_wait_for_existing_transfer_then_refresh_exactly_once(tmp_path):
     host._refresh_selected_episode_row.assert_called_once()
     assert host.episode.downloaded_path == str(source)
     assert target.read_bytes() == source.read_bytes()
+
+
+def test_manager_cross_show_commands_and_updates_use_the_owning_subscription(tmp_path):
+    from quill.ui.podcasts.manager_dialog import PodcastManagerDialog
+
+    host = object.__new__(PodcastManagerDialog)
+    first = _Host(tmp_path)
+    second = _Host(tmp_path)
+    second.show.id = "b"
+    host._current_show = None
+    host._pair_shows = [first.show, second.show]
+    host._current_episodes = [first.episode, second.episode]
+    host._episodes = Mock()
+    host._episodes.GetFirstSelected.return_value = 1
+    host._download_queue = queue = _Queue()
+    host._download_root = tmp_path
+    host._announce = Mock()
+    host._refresh_selected_episode_row = Mock()
+    host._rewrite_episode_row = Mock()
+    queue.items["a:g"] = SimpleNamespace(status="failed", error_message="No route")
+    host._on_download(None)
+    assert queue.requests == ["b:g"]
+    host._on_pause_resume_download(None)
+    assert queue.items["b:g"].status == "paused"
+    assert host._episode_status_text(second.episode) == "Paused"
+    assert host._episode_status_text(first.episode, first.show).startswith("Download failed")
+    assert host._download_item_id(first.episode) == ""
+    host._refresh_episode_row_for_item(SimpleNamespace(show_id="b", episode_guid="g"))
+    host._rewrite_episode_row.assert_called_once_with(1, second.episode)
+    host._on_pause_resume_download(None)
+    assert queue.items["b:g"].status == "queued"
+    assert queue.items["a:g"].status == "failed"
