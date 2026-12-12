@@ -12,7 +12,7 @@ from __future__ import annotations
 import json
 import threading
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
@@ -69,19 +69,28 @@ def load_wake_setting(data_dir: Path) -> WakeUpSetting:
     )
 
 
-def save_wake_setting(data_dir: Path, setting: WakeUpSetting) -> None:
+def save_wake_setting(
+    data_dir: Path, setting: WakeUpSetting, *, expected: WakeUpSetting | None = None
+) -> bool:
+    """An explicit edit wins over a watcher that read the previous alarm."""
+    from quill.core.file_lock import guarded_write
     from quill.core.storage import write_json_atomic
 
-    write_json_atomic(
-        _store_path(data_dir),
-        {
-            "enabled": setting.enabled,
-            "time_of_day": setting.time_of_day,
-            "recurrence": setting.recurrence,
-            "station": setting.station.to_dict() if setting.station is not None else None,
-            "last_fired_date": setting.last_fired_date,
-        },
-    )
+    path = _store_path(data_dir)
+    with guarded_write(path, require_lock=True, timeout_s=0.25, stale_after_s=60):
+        if expected is not None and load_wake_setting(data_dir) != expected:
+            return False
+        write_json_atomic(
+            path,
+            {
+                "enabled": setting.enabled,
+                "time_of_day": setting.time_of_day,
+                "recurrence": setting.recurrence,
+                "station": setting.station.to_dict() if setting.station is not None else None,
+                "last_fired_date": setting.last_fired_date,
+            },
+        )
+        return True
 
 
 def parse_time_of_day(text: str) -> str:
@@ -151,9 +160,17 @@ class WakeUpWatcher:
                 continue
             if not self._can_run() or self._stop.is_set():
                 continue
-            setting.last_fired_date = now.strftime("%Y-%m-%d")
-            if setting.recurrence == "once":
-                setting.enabled = False
-            save_wake_setting(self._data_dir, setting)
+            fired = replace(
+                setting,
+                last_fired_date=now.strftime("%Y-%m-%d"),
+                enabled=setting.recurrence == "daily",
+            )
+            try:
+                if not save_wake_setting(self._data_dir, fired, expected=setting):
+                    continue
+            except OSError:
+                # A busy profile must not permanently kill automatic wake-ups.
+                # Retry on the next tick, still subject to the five-minute window.
+                continue
             if setting.station is not None and self._can_run() and not self._stop.is_set():
                 self._on_wake(setting.station)
