@@ -15,12 +15,14 @@ from __future__ import annotations
 
 import base64
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Iterator
 from contextlib import contextmanager
 from typing import Any
 
+from quill.core import net_public
 from quill.core.net import verified_ssl_context
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 
@@ -111,11 +113,50 @@ class _AuthStrippingRedirectHandler(urllib.request.HTTPRedirectHandler):
         return new
 
 
-def urlopen_auth_safe(request: Any, *, timeout: float, context: Any = None) -> Any:
+def _open_episode(request: urllib.request.Request, timeout: float) -> Any:
+    """An episode comes from the feed, even when the listener supplied the feed URL.
+
+    Each hop gets a new checked connection. Only replay the range and user agent
+    across origins. Drop credentials on origin changes and leave proxy headers behind.
+    """
+    for hop in range(net_public.MAX_REDIRECTS + 1):
+        try:
+            return net_public.open_public_once(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            location = error.headers.get("Location", "") if error.headers else ""
+            if error.code not in (301, 302, 303, 307, 308) or not location:
+                raise
+            error.close()
+            if hop == net_public.MAX_REDIRECTS:
+                break
+            # Preserve percent escapes, including signed query strings. As with
+            # urllib's normal redirects, quote spaces in a Location header.
+            url = urllib.parse.urljoin(request.full_url, location.strip().replace(" ", "%20"))
+            target = net_public.check_url(url)
+            if request.type == "https" and target.scheme != "https":
+                raise net_public.RefusedAddress(
+                    "The episode moved to an unencrypted address."
+                ) from error
+            allowed = {"user-agent", "range", "if-range"}
+            if _same_origin(request.full_url, url):
+                allowed.add("authorization")
+            headers = {k: v for k, v in request.headers.items() if k.lower() in allowed}
+            request = urllib.request.Request(url, headers=headers)
+    raise net_public.RefusedAddress("That episode redirected too many times.")
+
+
+def urlopen_auth_safe(
+    request: Any, *, timeout: float, context: Any = None, enclosure: bool = False
+) -> Any:
     """``urlopen`` for authenticated feed requests that strips credentials on
     cross-origin redirects. Use this at every private-feed fetch site
     instead of the default opener. Without a *context* it still verifies
     certificates through the shared system-store context."""
+    if enclosure:
+        try:
+            return _open_episode(request, timeout)
+        except ValueError as error:
+            raise net_public.RefusedAddress("The episode address is not valid.") from error
     handlers: list[Any] = [
         _AuthStrippingRedirectHandler(),
         urllib.request.HTTPSHandler(context=context or verified_ssl_context()),
