@@ -21,10 +21,12 @@ import math
 from copy import deepcopy
 from pathlib import Path
 
-from quill.core.audio_enhance import EQ_PRESETS
+from quill.core.audio_enhance import EQ_PRESETS, clamp_eq_gain
+from quill.core.optilab import clamp_optilab_input
 from quill.core.podcasts import transcript_export
 from quill.core.radio import browse_visibility, recent_websites, timeshift, website_overrides
 from quill.core.radio import search_sources as search_sources_model
+from quill.core.radio.bounded_prefs import clamp_speed
 from quill.core.radio.history import (
     _FILE_NAME,
     _MAX_ENTRIES,
@@ -120,8 +122,8 @@ def load_history(data_dir: Path) -> RadioHistory:
         history.find_streams_sounds = bool(raw.get("find_streams_sounds", True))
         history.find_streams_fallback = bool(raw.get("find_streams_fallback", False))
         history.skip_silence = bool(raw.get("skip_silence", False))
-        history.recording_speed = _coerce_float(raw.get("recording_speed"), 1.0) or 1.0
-        history.youtube_speed = _coerce_float(raw.get("youtube_speed"), 1.0) or 1.0
+        history.recording_speed = clamp_speed(_coerce_float(raw.get("recording_speed"), 1.0) or 1.0)
+        history.youtube_speed = clamp_speed(_coerce_float(raw.get("youtube_speed"), 1.0) or 1.0)
         history.recordings_shuffle = bool(raw.get("recordings_shuffle", False))
         history.recordings_repeat = normalize_repeat_mode(raw.get("recordings_repeat"))
         # A source introduced since this choice was made was never rejected --
@@ -172,9 +174,9 @@ def load_history(data_dir: Path) -> RadioHistory:
         history.check_updates_on_startup = bool(raw.get("check_updates_on_startup", True))
         history.last_update_check = str(raw.get("last_update_check", ""))
         if "eq_bass_db" in raw or "eq_mid_db" in raw or "eq_treble_db" in raw:
-            history.eq_bass_db = _coerce_float(raw.get("eq_bass_db"), 0.0)
-            history.eq_mid_db = _coerce_float(raw.get("eq_mid_db"), 0.0)
-            history.eq_treble_db = _coerce_float(raw.get("eq_treble_db"), 0.0)
+            history.eq_bass_db = clamp_eq_gain(_coerce_float(raw.get("eq_bass_db"), 0.0))
+            history.eq_mid_db = clamp_eq_gain(_coerce_float(raw.get("eq_mid_db"), 0.0))
+            history.eq_treble_db = clamp_eq_gain(_coerce_float(raw.get("eq_treble_db"), 0.0))
         elif isinstance(raw.get("eq_preset"), str):
             # One-time migration: a file saved before the three-band sliders
             # only remembered a preset name.
@@ -231,10 +233,9 @@ def load_history(data_dir: Path) -> RadioHistory:
             if raw_optilab_mode in ("off", "podcast", "stream", "limiter")
             else "off"
         )
-        try:
-            history.optilab_input_db = float(raw.get("optilab_input_db", 0.0) or 0.0)
-        except (TypeError, ValueError):
-            history.optilab_input_db = 0.0
+        history.optilab_input_db = clamp_optilab_input(
+            _coerce_float(raw.get("optilab_input_db"), 0.0)
+        )
         try:
             raw_adapt = int(raw.get("optilab_auto_adapt", 0) or 0)
             history.optilab_auto_adapt = max(0, min(100, raw_adapt))
