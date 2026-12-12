@@ -171,8 +171,10 @@ def surface_tasks(manager: Any, window: Callable[[], Any]) -> Any:
     return SurfaceTasks(manager, window)
 
 
-def stop_timer_on_destroy(window: Any, timer: Any) -> None:
+def stop_timer_on_destroy(window: Any, timer: Any) -> Callable[[], None]:
     """Stop *timer* when *window*, its owner, is destroyed.
+
+    The returned function removes this binding when a short-lived timer finishes.
 
     wx never stops a timer for its owner. A close handler usually does, but any
     path that destroys the window without closing it (a test's ``Destroy()``,
@@ -198,8 +200,13 @@ def stop_timer_on_destroy(window: Any, timer: Any) -> None:
                     pass  # the timer's own wrapper went first: it cannot fire
 
         window.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)
+
+        def detach() -> None:
+            window.Unbind(wx.EVT_WINDOW_DESTROY, handler=on_destroy)
+
+        return detach
     except Exception:  # noqa: BLE001 - a fake window in a test has no events
-        pass
+        return lambda: None
 
 
 _ATTR = "_quill_ui_lifetime"

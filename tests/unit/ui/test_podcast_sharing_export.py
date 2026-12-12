@@ -120,7 +120,9 @@ def test_show_in_explorer_launches_the_shared_reveal_command(
         is True
     )
     assert len(launched) == 1
-    assert str(audio) in " ".join(launched[0])
+    from quill.core.file_manager import reveal_command
+
+    assert launched[0] == reveal_command(audio)
 
 
 def test_a_streamed_episode_has_no_file_to_show(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -317,3 +319,29 @@ def test_an_empty_title_still_yields_a_usable_name() -> None:
     episode.title = ""
 
     assert suggested_filename(show, episode, ".mp3") == "episode.mp3"
+
+
+def test_finished_export_detaches_only_its_own_handlers(tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from quill.ui.podcasts.export_audio import LIVE_TIMERS, export_episode_audio
+
+    frame = SimpleNamespace(Bind=MagicMock(), Unbind=MagicMock())
+    queue = MagicMock()
+    queue.get.return_value = SimpleNamespace(status="cancelled")
+    fake = SimpleNamespace(
+        Timer=MagicMock(side_effect=[MagicMock(), MagicMock()]), EVT_TIMER=wx.EVT_TIMER
+    )
+    for name in ("one", "two"):
+        export_episode_audio(
+            frame, queue, tmp_path, _show(), _episode(name), announce=lambda _: None, wx=fake
+        )
+    first, second = getattr(frame, LIVE_TIMERS)
+    tick = frame.Bind.call_args_list[0].args[1]
+    destroy = frame.Bind.call_args_list[1].args[1]
+    tick(SimpleNamespace(GetId=first.GetId))
+    assert getattr(frame, LIVE_TIMERS) == [second]
+    frame.Unbind.assert_any_call(wx.EVT_TIMER, source=first, handler=tick)
+    frame.Unbind.assert_any_call(wx.EVT_WINDOW_DESTROY, handler=destroy)
+    assert frame.Unbind.call_count == 2
