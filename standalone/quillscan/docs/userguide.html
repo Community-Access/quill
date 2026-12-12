@@ -420,12 +420,17 @@ page reads poorly or not at all, Scan tries it upside down and turned a
 quarter each way, and keeps a turn only when the text then reads
 clearly. It says “The page was upside down, so Scan turned it.”
 <strong>Page &gt; Rotate &gt; Undo rotation</strong> turns it back.</li>
-<li><strong>Blank pages are skipped.</strong> A sheet with almost no
-ink, such as the blank back of a page from the feeder, is not read. Scan
-says “Page 4 looks blank, so Scan skipped it.” and <strong>Page &gt;
-Arrange &gt; Undo last arrangement</strong> brings it back. With
-skipping turned off, a blank page stays in the document and is only
-flagged.</li>
+<li><strong>Blank pages are skipped.</strong> Scan checks the full page,
+including the margins, before reading. It skips only sheets that look
+white throughout. A page number, a faint line or a mark at the edge can
+be enough to keep the page for recognition. Shadows and dust may also
+keep an empty sheet. Check the page count after a feeder scan. Scan says
+“Page 4 looks blank, so Scan skipped it.” and <strong>Page &gt; Arrange
+&gt; Undo last arrangement</strong> brings it back. To keep every sheet,
+turn off <strong>Scan &gt; Scanning options &gt; Skip blank
+pages</strong>. A page that looks blank stays in the document and is
+flagged. Select it and choose <strong>Read &gt; Read this page
+again</strong> to send it to your chosen recognition model.</li>
 <li><strong>The same sheet twice is noticed.</strong> If a page looks
 the same as the one before it, Scan says so, and you can remove it with
 <strong>Page &gt; Arrange &gt; Remove this page</strong>.</li>
