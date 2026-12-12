@@ -352,3 +352,24 @@ def test_try_it_counts_and_names_what_a_rule_catches() -> None:
     assert said.endswith("; and 2 more.")
     empty = describe_trial(_rule(), episodes, filters.rule_matches)
     assert empty.startswith("This rule cannot match anything yet")
+
+
+def test_age_preview_matches_atom_and_rss_for_the_same_episode_time() -> None:
+    config = EpisodeFilterConfiguration(
+        rules=[_rule(FilterCondition(FIELD_AGE, OP_AT_LEAST, "30"))]
+    )
+    rows = filters.preview(
+        config,
+        [
+            _ep("Atom", published="2000-01-01T11:00:00+01:00"),
+            _ep("RSS", published="Sat, 01 Jan 2000 10:00:00 +0000"),
+            _ep("Unknown", published="not a date"),
+        ],
+    )
+    assert {row.episode.title for row in rows if row.matched} == {"Atom", "RSS"}
+
+
+def test_age_honours_offset_at_day_boundary() -> None:
+    age = FilterCondition(FIELD_AGE, OP_AT_LEAST, "1")
+    assert condition_matches(age, _ep(published="2026-09-30T14:00:00+02:00"), now=NOW)
+    assert not condition_matches(age, _ep(published="2026-09-30T14:00:01+02:00"), now=NOW)
