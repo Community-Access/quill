@@ -208,3 +208,77 @@ class TestRewriteChordPrefixes:
         assert not parsed.is_chord
         assert len(parsed.segments) == 1
         assert parsed.canonical == "Ctrl+Shift+Grave"
+
+
+class TestCommaKey:
+    """The comma *key* is not the chord separator (finding #3046, tracker #3854)."""
+
+    COMMA_DEFAULTS = (
+        "Ctrl+,",
+        "Ctrl+Shift+,",
+        "Alt+Shift+,",
+        "Ctrl+Alt+,",
+        "Ctrl+Alt+Shift+,",
+    )
+
+    def test_comma_shortcuts_parse_as_one_segment(self) -> None:
+        for spelling in self.COMMA_DEFAULTS:
+            parsed = parse_binding(spelling)
+            assert parsed is not None, spelling
+            assert not parsed.is_chord, spelling
+            assert parsed.canonical == spelling
+
+    def test_comma_shortcuts_are_tolerant_like_any_other_key(self) -> None:
+        assert canonical_binding("shift+ctrl+,") == "Ctrl+Shift+,"
+        assert canonical_binding(" ctrl + , ") == "Ctrl+,"
+
+    def test_comma_as_the_second_key_of_a_chord(self) -> None:
+        parsed = parse_binding("Ctrl+Shift+Grave, ,")
+        assert parsed is not None
+        assert parsed.is_chord
+        assert parsed.canonical == "Ctrl+Shift+Grave, ,"
+        assert canonical_binding(parsed.canonical) == parsed.canonical
+        assert canonical_binding("Ctrl+Shift+Grave, Shift+,") == "Ctrl+Shift+Grave, Shift+,"
+
+    def test_multi_step_shortcuts_still_parse(self) -> None:
+        assert canonical_binding("Ctrl+Shift+Grave, S") == "Ctrl+Shift+Grave, S"
+        assert canonical_binding("Ctrl+Shift+Grave,S") == "Ctrl+Shift+Grave, S"
+        assert (
+            canonical_binding("quill, s", quill_key_prefix="Ctrl+Shift+Grave")
+            == "Ctrl+Shift+Grave, S"
+        )
+        assert parse_binding("a, b, c") is None
+        assert parse_binding("ctrl+") is None
+
+    def test_every_default_binding_round_trips(self) -> None:
+        from quill.core.keymap import DEFAULT_KEYMAP
+
+        unreadable = {}
+        for command_id, binding in DEFAULT_KEYMAP.items():
+            if not binding:
+                continue
+            canonical = canonical_binding(binding)
+            # Readable, and the canonical form is a fixed point (a spelling such
+            # as "TAB" canonicalises to "Tab", which must parse back to itself).
+            if canonical is None or canonical_binding(canonical) != canonical:
+                unreadable[command_id] = binding
+        assert unreadable == {}
+
+    def test_conflicts_are_detected_on_the_comma_key(self) -> None:
+        keymap = {"app.preferences": "Ctrl+,", "format.shrink_font": "Ctrl+Shift+,"}
+        assert find_keymap_conflicts(keymap, "edit.new", "ctrl+,") == ["app.preferences"]
+        assert commands_for_keystroke(keymap, "Shift+Ctrl+,") == ["format.shrink_font"]
+        keymap["edit.new"] = "Ctrl+,"
+        assert duplicate_bindings(keymap) == {"Ctrl+,": ["app.preferences", "edit.new"]}
+
+    def test_conflicts_still_detected_on_multi_step_shortcuts(self) -> None:
+        keymap = {"file.save": "Ctrl+Shift+Grave, S", "app.preferences": "Ctrl+,"}
+        assert find_keymap_conflicts(keymap, "edit.new", "ctrl+shift+grave, s") == ["file.save"]
+        keymap["edit.new"] = "Shift+Ctrl+Grave, S"
+        assert duplicate_bindings(keymap) == {"Ctrl+Shift+Grave, S": ["file.save", "edit.new"]}
+
+    def test_diagnostics_on_the_shipped_defaults_find_nothing_unreadable(self) -> None:
+        from quill.core.keymap import DEFAULT_KEYMAP
+
+        report = diagnose_keymap(dict(DEFAULT_KEYMAP), known_commands=set(DEFAULT_KEYMAP))
+        assert report.invalid == {}
