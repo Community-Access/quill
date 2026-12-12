@@ -49,6 +49,8 @@ import logging
 import math
 import threading
 from collections.abc import Callable
+from ctypes import wintypes
+from functools import cache
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -83,11 +85,20 @@ _STILL_ACTIVE = 259
 _ERROR_ACCESS_DENIED = 5
 
 
+@cache
 def _kernel32() -> Any:
+    """Own the handle signatures and capture the error on the calling thread."""
     try:
-        return ctypes.windll.kernel32  # type: ignore[attr-defined]
+        api = ctypes.WinDLL("kernel32", use_last_error=True)
     except (AttributeError, OSError):
         return None
+    api.OpenProcess.argtypes = [wintypes.DWORD, wintypes.BOOL, wintypes.DWORD]
+    api.OpenProcess.restype = wintypes.HANDLE
+    api.GetExitCodeProcess.argtypes = [wintypes.HANDLE, ctypes.POINTER(wintypes.DWORD)]
+    api.GetExitCodeProcess.restype = wintypes.BOOL
+    api.CloseHandle.argtypes = [wintypes.HANDLE]
+    api.CloseHandle.restype = wintypes.BOOL
+    return api
 
 
 def alive(pid: int) -> bool:
@@ -104,9 +115,9 @@ def alive(pid: int) -> bool:
         return True
     handle = kernel32.OpenProcess(_PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
     if not handle:
-        return int(kernel32.GetLastError()) == _ERROR_ACCESS_DENIED
+        return ctypes.get_last_error() == _ERROR_ACCESS_DENIED
     try:
-        code = ctypes.c_ulong(0)
+        code = wintypes.DWORD(0)
         if not kernel32.GetExitCodeProcess(handle, ctypes.byref(code)):
             return True
         return int(code.value) == _STILL_ACTIVE
