@@ -147,6 +147,13 @@ def take_snapshot(
     if adapter is None:
         raise SnapshotError(f"there is no way to copy settings for {app_key} yet")
     source = data or data_folder(app_key)
+    from quill.core.data_format_ledger import read_ledger
+    from quill.core.data_formats import formats_for
+
+    ledger = read_ledger(source)
+    if ledger.read_failed:
+        raise SnapshotError("The saved data format history could not be read. Try again.")
+    held = {f.id: ledger.high(f.id) for f in formats_for(app_key) if ledger.high(f.id)}
     folder = snapshot_dir(app_key, data=source)
     stamp = (now or datetime.now(UTC)).strftime("%Y%m%d-%H%M%S")
     dest = folder / f"{app_key}-{_safe(version)}-{_safe(reason)}-{stamp}{_EXTENSIONS[app_key]}"
@@ -156,6 +163,8 @@ def take_snapshot(
         # previous recovery point, even when this attempt fails.
         for index in range(100):
             candidate = dest if not index else dest.with_stem(f"{dest.stem}-{index:02d}")
+            if candidate.with_name(candidate.name + _SIDECAR).exists():
+                continue
             try:
                 candidate.touch(exist_ok=False)
             except FileExistsError:
@@ -168,13 +177,15 @@ def take_snapshot(
         raise SnapshotError(str(error)) from error
     try:
         written = adapter(source, dest, version)
+        if read_ledger(source) != ledger:
+            raise SnapshotError("The data format history changed during the copy. Try again.")
+        _write_ledger_sidecar(written, held)
     except Exception as error:  # noqa: BLE001 - any failure means "no copy", said plainly
         try:
             dest.unlink(missing_ok=True)
         except OSError:
             pass
         raise SnapshotError(str(error) or error.__class__.__name__) from error
-    _write_ledger_sidecar(app_key, source, written)
     _prune(folder, app_key)
     return written
 
@@ -182,31 +193,31 @@ def take_snapshot(
 _SIDECAR = ".ledger.json"
 
 
-def _write_ledger_sidecar(app_key: str, source: Path, copy: Path) -> None:
+def _write_ledger_sidecar(copy: Path, held: dict[str, int]) -> None:
     """Remember which data-format versions this copy holds (for the restore)."""
-    import json
+    from quill.core.storage import write_json_atomic
 
-    from quill.core.data_format_ledger import read_ledger
-    from quill.core.data_formats import formats_for
-
-    ledger = read_ledger(source)
-    held = {f.id: ledger.high(f.id) for f in formats_for(app_key) if ledger.high(f.id)}
-    try:
-        copy.with_name(copy.name + _SIDECAR).write_text(
-            json.dumps({"version": 1, "formats": held}), encoding="utf-8"
-        )
-    except OSError:
-        return
+    write_json_atomic(copy.with_name(copy.name + _SIDECAR), {"version": 1, "formats": held})
 
 
 def _read_ledger_sidecar(copy: Path) -> dict[str, int] | None:
-    import json
+    """Only absent metadata belongs to the legacy fallback path."""
+    from quill.core.storage import StoreUnreadableError, read_json_strict
 
+    missing = object()
     try:
-        raw = json.loads(copy.with_name(copy.name + _SIDECAR).read_text(encoding="utf-8"))
-        return {str(k): int(v) for k, v in raw.get("formats", {}).items()}
-    except (OSError, ValueError, TypeError, AttributeError):
+        raw = read_json_strict(copy.with_name(copy.name + _SIDECAR), missing)
+    except (StoreUnreadableError, RecursionError) as error:
+        raise SnapshotError("The copy's data format history could not be read.") from error
+    if raw is missing:
         return None
+    if isinstance(raw, dict) and raw.get("version") == 1:
+        formats = raw.get("formats")
+        if isinstance(formats, dict) and all(
+            type(version) is int and version >= 0 for version in formats.values()
+        ):
+            return formats
+    raise SnapshotError("The copy's data format history is incomplete or unsupported.")
 
 
 def _prune(folder: Path, app_key: str) -> None:
@@ -280,6 +291,7 @@ def restore_snapshot(
     target = data or data_folder(app_key)
     if not copy.is_file():
         raise SnapshotError("the saved copy is no longer there")
+    held = _read_ledger_sidecar(copy)
     before = take_snapshot(app_key, version_now, "before-restore", data=target, now=now)
     # Never write and then repair a sibling's files. It could save another
     # bookmark between those two writes, or the restore could stop midway.
@@ -302,7 +314,6 @@ def restore_snapshot(
         else:
             own = {name for fmt in formats_for(app_key) for name in fmt.files}
             restored = _restore_zip(copy, target, own - protected)
-        held = _read_ledger_sidecar(copy)
         if held is None:
             held = dict(fallback_formats or {})
         # A sidecar describes the whole profile. Lower only formats that
