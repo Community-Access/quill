@@ -203,8 +203,8 @@ class RecordingSettings:
         return cls(
             format=fmt if fmt in RECORD_FORMATS else "mp3",
             bitrate_kbps=_coerce_int(data.get("bitrate_kbps"), _DEFAULT_BITRATE_KBPS),
-            destination_root=str(data.get("destination_root", "")),
-            temp_dir=str(data.get("temp_dir", "")),
+            destination_root=str(data.get("destination_root") or ""),
+            temp_dir=str(data.get("temp_dir") or ""),
             filename_pattern=str(data.get("filename_pattern") or _DEFAULT_FILENAME_PATTERN),
             max_duration_minutes=_coerce_int(
                 data.get("max_duration_minutes"), _DEFAULT_MAX_DURATION_MINUTES
