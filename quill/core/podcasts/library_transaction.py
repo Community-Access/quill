@@ -123,3 +123,13 @@ def save_interval(path: Path, minutes: int) -> None:
                 write_json_atomic(path, data)
 
     guarded_write("your podcast check interval", path, write)
+
+
+class OpenLibrary:
+    """Process-local state shared by copies, outside the persisted dataclass schema."""
+
+    __slots__ = ("_revision",)
+    _revision: LibraryRevision
+
+    def __post_init__(self) -> None:
+        self._revision = LibraryRevision()

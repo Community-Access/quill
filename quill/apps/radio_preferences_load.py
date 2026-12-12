@@ -70,6 +70,20 @@ def save_shared_check_minutes(minutes: int) -> bool:
     return True
 
 
+def apply_interval(history: Any, index: int, *, loaded: bool, changed: bool) -> str:
+    """Keep the downgrade fallback aligned without rewriting an untouched schedule."""
+    from quill.core.podcasts import refresh_policy
+
+    if loaded or changed:
+        minutes = refresh_policy.interval_from_index(index)
+        if changed and save_shared_check_minutes(minutes) is False:
+            return (
+                "Could not save the podcast check interval. Check the shared library and try again."
+            )
+        history.podcast_refresh_minutes = minutes
+    return "Preferences saved."
+
+
 class PreferencesDataLoad:
     """One background read for one open Preferences dialog.
 

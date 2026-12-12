@@ -17,7 +17,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from quill.core.podcasts.library_payload import LibraryPayload, serialize
-from quill.core.podcasts.library_transaction import LibraryRevision
+from quill.core.podcasts.library_transaction import OpenLibrary
 from quill.core.podcasts.library_transaction import (
     PodcastLibraryReadError as PodcastLibraryReadError,
 )
@@ -45,12 +45,9 @@ def new_id() -> str:
 
 
 @dataclass(slots=True)
-class PodcastLibrary:
+class PodcastLibrary(OpenLibrary):
     """Every subscribed show, every library folder, and the global defaults."""
 
-    _revision: LibraryRevision = field(
-        default_factory=LibraryRevision, init=False, repr=False, compare=False
-    )
     shows: list[PodcastShow] = field(default_factory=list)
     folders: list[PodcastFolder] = field(default_factory=list)
     settings: PodcastSettings = field(default_factory=PodcastSettings)

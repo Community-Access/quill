@@ -111,3 +111,18 @@ def test_locked_library_refuses_an_overlapping_writer_then_recovers(tmp_path):
         assert not path.exists()
     save_interval(path, 30)
     assert load_library(tmp_path).settings.check_interval_minutes == 30
+
+
+def test_save_coordination_never_enters_the_shared_format(tmp_path):
+    import json
+
+    from quill.core.podcasts.library_payload import serialize
+    from quill.core.podcasts.library_transaction import save_interval
+
+    library = PodcastLibrary(shows=[PodcastShow("show", "News")])
+    save_library(tmp_path, library)
+    expected = serialize(library)
+    assert json.loads(library_path(tmp_path).read_text(encoding="utf-8")) == expected
+    save_interval(library_path(tmp_path), 30)
+    expected["settings"]["check_interval_minutes"] = 30
+    assert json.loads(library_path(tmp_path).read_text(encoding="utf-8")) == expected

@@ -550,21 +550,12 @@ def open_preferences(app: Any) -> None:
     chosen_sort = _FAVORITES_SORT_VALUES[choice_indices[4]]
     history.catalog_refresh_hours = catalog_interval_values[choice_indices[5]]
     history.subscription_episode_limit = episode_limit_values[choice_indices[6]]
-    # Into the shared library, which is where both apps read it from since
-    # 3.1.0. Radio's own field is kept in step so a downgrade still finds a
-    # cadence rather than silently losing one.
-    schedule_index = choice_indices[podcast_schedule_choice_index]
-    cadence_changed = dialog.choice_was_changed(podcast_schedule_choice_index)
-    schedule_failed = False
-    if data_load.shared_check_minutes_loaded or cadence_changed:
-        chosen_minutes = refresh_policy.interval_from_index(schedule_index)
-        if (
-            cadence_changed
-            and radio_preferences_load.save_shared_check_minutes(chosen_minutes) is False
-        ):
-            schedule_failed = True
-        else:
-            history.podcast_refresh_minutes = chosen_minutes
+    outcome = radio_preferences_load.apply_interval(
+        history,
+        choice_indices[podcast_schedule_choice_index],
+        loaded=data_load.shared_check_minutes_loaded,
+        changed=dialog.choice_was_changed(podcast_schedule_choice_index),
+    )
     history.reminder_default_lead_seconds = reminders.LEAD_CHOICES[
         min(max(0, choice_indices[8]), len(reminders.LEAD_CHOICES) - 1)
     ][0]
@@ -603,9 +594,4 @@ def open_preferences(app: Any) -> None:
     if menu_bar is not None:
         menu_bar.Check(int(app._resume_menu_item_id), history.resume_on_launch)
     said = (startup_said, sound_said, schedule_said, youtube_said, listening_said, scrobble_said)
-    outcome = (
-        "Could not save the podcast check interval. Check the shared library and try again."
-        if schedule_failed
-        else "Preferences saved."
-    )
     app._announce(" ".join([outcome, *(part for part in said if part)]))
