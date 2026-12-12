@@ -58,3 +58,13 @@ def test_a_handed_file_waits_while_a_dialog_is_open(monkeypatch):
     )
     host._poll_handoff()
     assert opened == [] and taken == []  # left on disk for the next poll
+
+
+def test_shutdown_stops_handoff_polling():
+    from unittest.mock import Mock
+
+    host = _studio([])
+    host._stop_handoff()  # launch was interrupted before timers were built
+    host._handoff_timer = Mock()
+    host._stop_handoff()
+    host._handoff_timer.Stop.assert_called_once_with()
