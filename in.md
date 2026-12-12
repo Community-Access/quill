@@ -19,7 +19,8 @@ where available. This does not authorize a public build, release or feed change.
 
 | User risk | Reproduction or evidence | Fix and checks | Still required |
 | --- | --- | --- | --- |
-| Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, two processes and both orders, disk failure guard corrected at dee9dd2 | Owner review, CI, real upgrade and large libraries |
+| Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, both save orders, error reporting and safe startup migration at e61eaa4 | Owner review, CI, Windows upgrade and timing |
+| Portable Radio loses profile data or routes a later station to the wrong device | Start with a partial file or interrupt a copy. Stop or change output mid-retry | #4168, ten reproduced failures, 72 passed including synthetic 3.0.4 backup and restore | Real installation and output devices |
 | Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 initial checks and 137 after adding Radio Stop, locked saves and clear failure paths | Owner review, resolve inherited CI failures |
 | Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | #4173, seven regressions before the fix. Verify saved path, digest and original before cleanup | Windows locks, network drives, concurrent changes and shutdown |
 | Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | #4173, two failures before the fix. Personal values only, report length only | Windows storage checks with disposable values |
@@ -41,6 +42,46 @@ The 76 checks specific to #4173 include a failed save, an interrupted batch,
 a changed original, a damaged copy and masked credential handling. The Scan
 package stopped at GATE-SIBVER. Source already matches a published version.
 The gate is intact and the version and release channels are unchanged.
+
+## Latest P0 verification
+
+Local integration against main `8faee30` combined the work log with these
+review heads on 2026-12-12. The PR commits use the same trees as the local
+branches. No changes were made to release channels. #4170 remains separate.
+
+| Review | Head | Evidence |
+| --- | --- | --- |
+| [Library](https://github.com/Community-Access/quill/pull/4166) | e61eaa4 | An older Radio schedule must not undo a manual choice. Four migration failures reproduced before the change. 1,596 checks passed with two skips, then 12 shared-edit checks passed including a late migration. |
+| [History](https://github.com/Community-Access/quill/pull/4167) | 69453f7 | Both apps serialize history changes. Stop preserves unreadable Radio data. When the lock stays busy a statistics entry can be missed. |
+| [Radio setup and routing](https://github.com/Community-Access/quill/pull/4168) | 926a52d | The portable offer stages files and installs favorites last. An interrupted device retry cannot change the next station's preference. |
+| [Capture and Studio](https://github.com/Community-Access/quill/pull/4169) | d41becb | The four workflows are green. Code owner review is pending. |
+| [Weather](https://github.com/Community-Access/quill/pull/4171) | 04a23d8 | Correct Unicode offsets in Active Alerts. The plain EDIT change was already on main. |
+| [Scan](https://github.com/Community-Access/quill/pull/4172) | cc98877 | Five examples now reach recognition. Dust can cause extra OCR. |
+| [Cast safety](https://github.com/Community-Access/quill/pull/4173) | fd7e90d | Original removal waits for a saved local episode and matching content. Alt+R reports secret length. Concurrent filesystem changes at final removal still need review. |
+| [Runtime](https://github.com/Community-Access/quill/pull/4174) | dd1d84c | Unregister requires proof of the last matching departure. A damaged reference map blocks cleanup. The uninstaller acts after the Python process returns. Test concurrent setup on Windows. |
+
+- **Integrated checks.** 2,191 passed, 41 skipped and one native spin test
+  excluded in 83 seconds on Linux. Another 110 focused checks passed for URL
+  rules, private-feed credentials, transport, Radio Browser and iHeart fixtures.
+  This does not establish third-party authorization or initial destination
+  policy for all sources. No live service checks.
+- **Large library.** A synthetic 20,001-episode library occupied 13,950,871
+  bytes. The Radio interval write took 0.322 seconds, the Cast resave 0.562
+  seconds and reopen 0.190 seconds. All episodes and the interval survived.
+  These are individual local measurements, not Windows launch timings.
+- **Migration.** Compared the published Radio 3.0.4 source at `73a20cb8` with
+  main. The installer AppId stayed the same. The shared Python moved from
+  3.13.15 to 3.14.8. The synthetic 3.0.4 profile retained station identity,
+  folder, nickname, per-station and global volume, output device, close action
+  and sort order through portable startup, save, reopen, backup and restore.
+  The original profile stayed unchanged. The 13 [compiled Inno channel checks](https://github.com/Community-Access/quill/actions/runs/48916862684/job/150445902237)
+  passed on #4169. That harness stops before installation. Real unsigned
+  installed and portable upgrade, launch, rollback, profile comparison and
+  uninstall are still open. Signing and manual reader sessions are deferred.
+- **Landing.** Obtain required owner review for #4169 and confirm it lands
+  before rechecking branches affected by its six baseline failures. Verify
+  each PR head, required checks and review separately. Scan's version gate
+  also requires release-owner coordination. No issue closure yet.
 
 ## Earlier work order and evidence
 
