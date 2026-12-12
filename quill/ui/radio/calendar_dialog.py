@@ -36,6 +36,7 @@ from typing import Any
 from quill.core.radio import acb_calendar, calendar_actions
 from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.off_thread import LatestOnly
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.surface_lifetime import surface_tasks
 
@@ -94,6 +95,7 @@ class _CalendarWindow:
     def __init__(self, host: Any, wx: Any) -> None:
         self._host = host
         self._wx = wx
+        self._loads = LatestOnly()
         self._events: list[Any] = []
         self._age: float | None = None
         # When this copy came off the feed. Captured once, at the moment the
@@ -331,6 +333,7 @@ class _CalendarWindow:
 
     def _load(self, *, refresh: bool = False) -> None:
         """Fetch off the UI thread; fall back to fetching inline without one."""
+        current = self._loads.issue()
         tasks = getattr(self._host, "_task_manager", None)
         # Tied to this window (qc.md F-02): a schedule that arrives after
         # it closed is not delivered into it.
@@ -341,13 +344,26 @@ class _CalendarWindow:
             return acb_calendar.fetch_schedule(refresh=refresh, safe_mode=safe)
 
         def _done(_op: str, result: Any) -> None:
+            if not current():
+                return
             events, age = result if isinstance(result, tuple) else ([], None)
             self._events = sorted(events, key=lambda event: event.start)
             self._age = age
             self._pulled_at = datetime.now(UTC) - timedelta(seconds=age or 0.0)
+            # Use the choices at delivery, including edits made while fetching.
+            channel, date = self._stream, self._date
             self._fill_streams()
             self._fill_dates()
-            self._reload(announce=True, select=None)
+            notice = ""
+            if channel and not self._stream:
+                notice += "That channel is no longer listed. Showing every channel. "
+            if date and not self._date:
+                notice += "That date is no longer listed. Showing all dates. "
+            self._reload(announce=True, select=None, notice=notice)
+
+        def _failed(error: BaseException) -> None:
+            if current():
+                self._failed(error)
 
         if tasks is None:
             _done("", _work())
@@ -356,7 +372,7 @@ class _CalendarWindow:
             "radio-acb-calendar",
             _work,
             on_success=lambda op, result: self._wx.CallAfter(_done, op, result),
-            on_failure=lambda _op, error: self._wx.CallAfter(self._failed, error),
+            on_failure=lambda _op, error: self._wx.CallAfter(_failed, error),
         )
 
     def _failed(self, error: BaseException) -> None:
@@ -386,14 +402,14 @@ class _CalendarWindow:
         events = calendar_actions.on_date(events, self._date)
         return acb_calendar.search(events, self._query)
 
-    def _reload(self, *, announce: bool = False, select: int | None = 0) -> None:
+    def _reload(self, *, announce: bool = False, select: int | None = 0, notice: str = "") -> None:
         """Rebuild the list. ``select=None`` means "the next programme"."""
         events = self._visible()
         now = datetime.now(UTC)
         self._rows = events
         self._list.Set([calendar_actions.full_row_label(event, now) for event in events])
         filtered = bool(self._query or self._stream or self._date)
-        said = calendar_actions.summarise_schedule(
+        said = notice + calendar_actions.summarise_schedule(
             events, self._events, now, self._age, filtered=filtered, pulled_at=self._pulled_at
         )
         self._summary.SetValue(said)
@@ -542,14 +558,19 @@ class _CalendarWindow:
     def _fill_streams(self) -> None:
         names = acb_calendar.stream_names(self._events)
         self._streams.Set(["Every channel", *names])
-        self._streams.SetSelection(0)
-        self._stream = ""
+        if self._stream not in names:
+            self._stream = next(
+                (name for name in names if acb_calendar.same_stream(name, self._stream)), ""
+            )
+        self._streams.SetSelection(names.index(self._stream) + 1 if self._stream else 0)
 
     def _fill_dates(self) -> None:
         self._dates = calendar_actions.date_choices(self._events)
         self._date_choice.Set(["All dates", *(label for _key, label in self._dates)])
-        self._date_choice.SetSelection(0)
-        self._date = ""
+        keys = [key for key, _label in self._dates]
+        if self._date not in keys:
+            self._date = ""
+        self._date_choice.SetSelection(keys.index(self._date) + 1 if self._date else 0)
 
     def _has_reminder(self, event: Any) -> bool:
         from quill.core.paths import app_data_dir

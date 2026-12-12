@@ -12,7 +12,7 @@ one. The button then reads "Enable 3 Marked" when any of them is off (so one
 press switches them all on) and "Disable 3 Marked" when all of them are on;
 the list's Shift+F10 menu offers both, so either can be chosen outright. It
 asks nothing -- switching a schedule off loses nothing and is switched back the
-same way -- says one sentence with the count, and clears the marks.
+same way -- says one sentence with the count, and leaves only failed changes marked for retry.
 
 Edit and Duplicate work on the selected schedule only; while schedules are
 marked, the first of them to run says so, once, and that the marks are still
@@ -52,6 +52,7 @@ __all__ = [
     "refresh_buttons",
     "remove_marked",
     "row_text",
+    "save_change",
     "set_marked_enabled",
     "toggle_button",
     "toggle_selected",
@@ -118,30 +119,53 @@ def toggle_button(dialog: Any, event: Any = None) -> None:
     set_marked_enabled(dialog, any(not entry.enabled for entry in marked))
 
 
+def save_change(dialog: Any, entry: Any, *, adding: bool = False, bulk: bool = False) -> bool:
+    """Keep an unsuccessful edit in place. A batch speaks one combined result."""
+    try:
+        if adding:
+            dialog._on_add(entry)
+            return True
+        if dialog._on_update(entry):
+            if not bulk:
+                dialog._status.SetLabel("")
+            return True
+        reason = "The schedule may have changed. Reopen Schedule Recording to check it."
+    except OSError:
+        reason = "Check available disk space and write access, then try again."
+    if not bulk:
+        said = f"Could not save the schedule for {entry.station_name}. {reason}"
+        dialog._status.SetLabel(said)
+        dialog._announce(said)
+    return False
+
+
 def set_marked_enabled(dialog: Any, enabled: bool) -> bool:
     """Switch every marked schedule on (*enabled*) or off. Returns whether
     any changed. One sentence, every clause a number (GATE-BULK-COUNT)."""
     marked = _marked_entries(dialog)
     if not marked:
         return False
-    changed = failed = 0
+    changed = 0
+    failed_ids = []
     for entry in marked:
         if entry.enabled == enabled:
             continue
         updated = replace(entry, enabled=enabled)
-        if dialog._on_update(updated):
+        if save_change(dialog, updated, bulk=True):
             dialog._entries = [updated if e.id == updated.id else e for e in dialog._entries]
             changed += 1
         else:
-            failed += 1
+            failed_ids.append(entry.id)
+    failed = len(failed_ids)
     already = len(marked) - changed - failed
     state = "enabled" if enabled else "disabled"
     said = f"{state.capitalize()} {plural(changed, _NOUN)}."
     if already:
         said += f" {already} {'was' if already == 1 else 'were'} already {state}."
     if failed:
-        said += f" {failed} could not be changed."
-    marks_on(dialog).clear()
+        said += f" {failed} could not be changed. Failed changes stay marked for retry."
+    dialog._status.SetLabel(said)
+    marks_on(dialog).keep_only(failed_ids)
     dialog._refresh_list(keep_id=_selected_id(dialog))
     dialog._announce(said)
     return changed > 0
