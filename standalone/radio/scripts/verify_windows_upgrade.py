@@ -19,14 +19,15 @@ from pathlib import Path
 from quill.core.self_update import build_apply_update_script, stage_portable_update
 
 OLD = "3.0.4"
-DEV = "3.0.5-dev.20261208.1"
+BASELINE = "3.0.5-dev.20261208.1"
+DEV = os.environ.get("RADIO_TEST_BUILD") or BASELINE
 # GitHub asset digests. Do not follow a moving latest release or trust a
 # replacement uploaded under the same filename.
 PINS = {
     (OLD, False): "9e76182b7577dd6c0dc44d8ca2c34bb2da082d8bb36baac351bcbc4acef1263a",
     (OLD, True): "33f90fa7c22fb50dbd4bb8be52bd3737ed84284f0820306fd9850bdfe359bf29",
-    (DEV, False): "259b40cb007821f2bad1f2a7c6490279ff6901bb57508f54e6d5073a319a2d3d",
-    (DEV, True): "cd2cbd60eaf2a98001e71a74a2fd93d3ef26d481b51cffb5530848ac61408b20",
+    (BASELINE, False): "259b40cb007821f2bad1f2a7c6490279ff6901bb57508f54e6d5073a319a2d3d",
+    (BASELINE, True): "cd2cbd60eaf2a98001e71a74a2fd93d3ef26d481b51cffb5530848ac61408b20",
 }
 LAUNCHER = "QuillRadio.exe"
 
@@ -35,6 +36,16 @@ def asset(root: Path, version: str, portable: bool) -> Path:
     tag = f"quill-radio-v{OLD}" if version == OLD else "dev-builds"
     name = f"Portable-{version}.zip" if portable else f"Setup-Shared-{version}.exe"
     path = root / f"Quill-Radio-{name}"
+    if version != OLD and version != BASELINE:
+        import re
+
+        if not re.fullmatch(r"3[.]0[.]5-dev[.][0-9]{8}[.][0-9]+", version):
+            raise ValueError("Invalid local test build number")
+        candidate = Path(__file__).resolve().parents[1] / "dist" / path.name
+        with candidate.open("rb") as stream:
+            digest = hashlib.file_digest(stream, "sha256").hexdigest()
+        print(f"Local unsigned {candidate.name} SHA-256 {digest}", flush=True)
+        return candidate
     url = f"https://github.com/Community-Access/quill/releases/download/{tag}/{path.name}"
     subprocess.run(
         [
@@ -155,6 +166,8 @@ def close_radio(folder: Path, portable: bool) -> None:
             launcher.wait(60)
             return
         time.sleep(1)
+    for file in (folder / "data").glob("**/*launch*.log"):
+        print(file.name, file.read_text("utf-8", errors="replace")[-1200:], flush=True)
     raise RuntimeError(f"Radio did not open a usable window from {folder}")
 
 
@@ -202,7 +215,7 @@ def main() -> None:
     host = Path(os.environ["APPDATA"]) / "Quill"
     if host.exists() or (Path(os.environ["LOCALAPPDATA"]) / "QuillVille").exists():
         raise RuntimeError("This test needs a clean profile")
-    root = Path(tempfile.mkdtemp(prefix="Radio upgrade ", dir=os.environ["RUNNER_TEMP"]))
+    root = Path(tempfile.mkdtemp(prefix="radio-upgrade-", dir=os.environ["RUNNER_TEMP"]))
     setup = asset(root, OLD, False)
     update = asset(root, DEV, False)
     installed = root / "Quill Radio"
@@ -250,6 +263,10 @@ def main() -> None:
     old_zip = asset(root, OLD, True)
     dev_zip = asset(root, DEV, True)
     portable = stage_portable_update(old_zip, root / "Portable", exe_name=LAUNCHER)
+    # The original 3.0.4 launcher joined its interpreter arguments with bare
+    # spaces. Exercise that copy in a compatible location, then explicitly
+    # move the updated bundle into a spaced path before rolling back.
+    assert " " not in str(portable)
     seed(portable / "data", "Portable")
     app = subprocess.Popen([str(portable / LAUNCHER)])
     close_radio(portable, True)
@@ -259,6 +276,14 @@ def main() -> None:
         incoming = (stage / LAUNCHER).read_bytes()
         apply(root, portable, stage, True, version)
         assert (portable / LAUNCHER).read_bytes() == incoming
+        if version == DEV:
+            spaced = portable.rename(root / "Radio with spaces")
+            app = subprocess.Popen([str(spaced / LAUNCHER)])
+            close_radio(spaced, True)
+            assert app.wait(timeout=30) == 0
+            verify(spaced / "data", "Portable")
+            spaced.rename(portable)
+            print("Updated portable Radio launched from a spaced path.", flush=True)
         verify(portable / "data", "Portable")
         verify(host, "Installed")
     print("Portable upgrade and return to 3.0.4 passed.", flush=True)

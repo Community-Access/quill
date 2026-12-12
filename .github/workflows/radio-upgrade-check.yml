@@ -25,3 +25,69 @@ jobs:
         env:
           RADIO_TEST_RUNNER: ${{ runner.environment }}
         run: python -m standalone.radio.scripts.verify_windows_upgrade
+
+  candidate:
+    needs: verify
+    runs-on: windows-2022
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Combine reviewed Radio changes only in this disposable checkout
+        if: github.event_name == 'pull_request' && github.event.pull_request.number == 4175
+        shell: bash
+        run: |
+          set -euo pipefail
+          base=2ac3a636e1d7ba426bfeec76a6db239f9f696b04
+          # Pin the input trees of #4166, #4167, #4168, #4174 and #4173.
+          # No branch, tag or artifact is published. A conflict must fail.
+          heads=(
+            980623ceea2c0b607bd27701509e9982b409a507
+            2e8ca67ffb80b642f0321401c13daa5390af88b3
+            cb9bb34c2aba6a941869f154c03797429b9e0aba
+            660d37c2efdfaaa7b8da69e9bd6508435199077f
+            e332992396c119f2826b3b7306427bedb6bd4cac
+          )
+          git fetch --no-tags --depth=1 origin "$base" "${heads[@]}"
+          for head in "${heads[@]}"; do
+            echo "Applying $head"
+            git diff --binary "$base" "$head" | git apply --index --whitespace=nowarn
+          done
+          git write-tree
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14.8"
+      - name: Install the runtime and packaging requirements
+        run: |
+          python -m pip install --find-links vendor/wheels -e ".[runtime,packaging]" psutil==7.2.2 pywin32==312
+      - name: Stage Pandoc from the Dev workflow pin
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'pandoc-3.10.zip'
+          Invoke-WebRequest 'https://github.com/jgm/pandoc/releases/download/3.10/pandoc-3.10-windows-x86_64.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash -ne 'bb808d00fd58762299d64582a9b4c3e4b106cd929e62c5f19bcdcb496f1e54ae') { throw 'Pandoc digest mismatch' }
+          $target = Join-Path $env:RUNNER_TEMP 'quill-pandoc'
+          Expand-Archive $archive -DestinationPath $target
+          $pandoc = Get-ChildItem $target -Filter pandoc.exe -File -Recurse | Select-Object -First 1
+          if (-not $pandoc) { throw 'Pandoc missing' }
+          "QUILL_PANDOC=$($pandoc.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "RADIO_TEST_BUILD=3.0.5-dev.$(Get-Date -Format yyyyMMdd).$env:GITHUB_RUN_NUMBER" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+      - name: Build the local runtime without a Podcast Index account
+        shell: pwsh
+        run: |
+          $python = python -c "import sys; print(sys.executable)"
+          python scripts/fetch_build_deps.py
+          if ($LASTEXITCODE) { throw 'Dependency staging failed' }
+          ./standalone/runtime/build_runtime.ps1 -Python $python -SkipPodcastIndexCredential
+      - name: Build unsigned local setup and portable packages
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $python = python -c "import sys; print(sys.executable)"
+          ./standalone/radio/scripts/build_release.ps1 -Python $python -DevVersion $env:RADIO_TEST_BUILD -SkipSharedRuntime -SkipCatalog
+      - name: Repeat the migration and recovery checks with the local test build
+        env:
+          RADIO_TEST_RUNNER: ${{ runner.environment }}
+        run: python -m standalone.radio.scripts.verify_windows_upgrade
