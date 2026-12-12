@@ -183,8 +183,11 @@ def _add_server(host: Any) -> None:
                 f"Nothing answered at {root}. Check the address, including the port number."
             )
             return
-        my_servers.ServerStore().add(base)
-        host._announce(f"Added {base}. It has {count} station{'' if count == 1 else 's'}.")
+        saved = my_servers.ServerStore().add(base)
+        if saved is None:
+            host._announce("The server answered, but the list could not be saved. Try again.")
+            return
+        host._announce(f"Added {saved.root}. It has {count} station{'' if count == 1 else 's'}.")
         _reload_branch(host, "myservers")
 
     def _failed(_op: str, error: BaseException) -> None:
