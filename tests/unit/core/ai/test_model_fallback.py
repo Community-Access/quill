@@ -253,3 +253,79 @@ def test_the_gemini_default_is_one_google_still_offers() -> None:
     from quill.core.ai.providers import default_model_for_provider
 
     assert default_model_for_provider("gemini") == "gemini-3.5-flash"
+
+
+def test_setup_rejected_openrouter_key_cannot_pass_via_model_listing(monkeypatch, listed):
+    from quill.ui.ai_setup_probe import _probe_provider
+
+    state, calls = listed
+    state["models"] = ["openrouter/auto"]
+
+    def unauthorized(request, **kwargs):
+        raise HTTPError(request.full_url, 401, "Unauthorized", {}, BytesIO(b"{}"))
+
+    monkeypatch.setattr(assistant_ai, "urlopen", unauthorized)
+    ok, detail = _probe_provider("openrouter", "synthetic")
+    assert not ok
+    assert detail == "Authentication failed. Check your API key."
+    assert calls == []
+
+
+@pytest.mark.parametrize("remembered_swap", [False, True])
+def test_setup_cannot_add_gemini_with_only_rejected_models(monkeypatch, listed, remembered_swap):
+    from quill.core.ai.providers import default_model_for_provider
+    from quill.ui.ai_setup_probe import _probe_provider
+
+    state, calls = listed
+    default = default_model_for_provider("gemini")
+    state["models"] = [f"models/{default}", "models/text-embedding-004"]
+    if remembered_swap:
+        state["models"].append("models/gemini-3.0-flash")
+    asked = []
+
+    def gone(endpoint, *args, **kwargs):
+        asked.append(endpoint)
+        return None, _fetch_error(404, "HTTP 404 from model: no longer available")
+
+    monkeypatch.setattr(assistant_ai, "_post_chat", gone)
+    ok, detail = _probe_provider("gemini", "synthetic")
+    assert not ok
+    assert "unavailable" in detail
+    assert len(asked) == (2 if remembered_swap else 1)
+
+
+@pytest.mark.parametrize("provider", ["gemini", "openrouter", "openai"])
+def test_setup_still_accepts_list_only_access_when_chat_is_unsupported(
+    monkeypatch, listed, provider
+):
+    from quill.core.ai import provider_backend
+    from quill.ui.ai_setup_probe import _probe_provider
+
+    state, calls = listed
+    state["models"] = ["an-alternative-model"]
+
+    def unsupported(self, prompt):
+        raise RuntimeError("Chat probe unavailable")
+
+    monkeypatch.setattr(provider_backend.ProviderChatBackend, "respond", unsupported)
+    assert _probe_provider(provider, "synthetic") == (True, "")
+    assert calls == [provider]
+
+
+def test_setup_retains_gemini_list_fallback_with_a_different_usable_model(monkeypatch, listed):
+    from quill.core.ai import provider_backend
+    from quill.ui.ai_setup_probe import _probe_provider
+
+    def gone(self, prompt):
+        raise RuntimeError("HTTP 404 from model: no longer available")
+
+    monkeypatch.setattr(provider_backend.ProviderChatBackend, "respond", gone)
+    assert _probe_provider("gemini", "synthetic") == (True, "")
+
+
+def test_setup_still_verifies_an_empty_chat_response_by_listing(monkeypatch, listed):
+    from quill.core.ai import provider_backend
+    from quill.ui.ai_setup_probe import _probe_provider
+
+    monkeypatch.setattr(provider_backend.ProviderChatBackend, "respond", lambda self, prompt: "")
+    assert _probe_provider("gemini", "synthetic") == (True, "")
