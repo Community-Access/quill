@@ -1,0 +1,1452 @@
+ticket	ordinal	body_line	member_or_site	snapshot	disposition	evidence_or_dependency
+3843	1	34	#2382	open	Map	Confirm reachability from an eligible app.
+3843	2	35	#2754	open	Map	Confirm reachability from an eligible app.
+3843	3	36	#2758	open	Map	Confirm reachability from an eligible app.
+3843	4	37	#3249	open	Confirmed	Confirmed note write race. #4186 local 89 checks, pending Windows.
+3843	5	38	#2888	checked	Prior	Checked in source. No new verification claimed.
+3843	6	39	#2468	open	Map	Confirm reachability from an eligible app.
+3843	7	40	#2838	open	Map	Confirm reachability from an eligible app.
+3843	8	41	#2643	open	Map	Confirm reachability from an eligible app.
+3843	9	42	#3068	open	Map	Confirm reachability from an eligible app.
+3843	10	43	#2998	open	Map	Confirm reachability from an eligible app.
+3843	11	44	#2799	checked	Prior	Checked in source. No new verification claimed.
+3843	12	45	#3115	open	Map	Confirm reachability from an eligible app.
+3843	13	46	#3121	open	Map	Confirm reachability from an eligible app.
+3843	14	47	#3156	open	Map	Confirm reachability from an eligible app.
+3843	15	48	#2764	open	Map	Confirm reachability from an eligible app.
+3843	16	49	#3646	open	Excluded	Outside the five-app scope.
+3843	17	50	#2472	checked	Prior	Checked in source. No new verification claimed.
+3843	18	51	#3259	checked	Prior	Checked in source. No new verification claimed.
+3843	19	54	#3558	checked	Verified	#4200 d7b26dd3. 57 checks, stale writer and one safe retry.
+3843	20	55	#3396	checked	Prior	Checked in source. No new verification claimed.
+3843	21	56	#3479	open	Evidence	Check the applicable entry point and reproduce offline.
+3843	22	57	#3438	checked	Prior	Checked in source. No new verification claimed.
+3843	23	58	#3434	checked	Prior	Checked in source. No new verification claimed.
+3843	24	59	#3617	checked	Prior	Checked in source. No new verification claimed.
+3843	25	60	#2800	open	Confirmed	Confirmed #4230 and #4235. History recovery had eight initial failures and 75 passes. XMLTV had four initial failures and 28 passes. Both must land.
+3843	26	61	#3540	open	Evidence	Check the applicable entry point and reproduce offline.
+3843	27	62	#3690	open	Map	Confirm reachability from an eligible app.
+3843	28	63	#3554	open	Excluded	Outside the five-app scope.
+3843	29	64	#3581	open	Excluded	Outside the five-app scope.
+3843	30	65	#3586	checked	Prior	Checked in source. No new verification claimed.
+3843	31	66	#3139	open	Excluded	Outside the five-app scope.
+3843	32	67	#3269	open	Excluded	Outside the five-app scope.
+3843	33	68	#3314	open	Excluded	Outside the five-app scope.
+3843	34	69	#2793	open	Excluded	Outside the five-app scope.
+3843	35	70	#3770	open	Excluded	Outside the five-app scope.
+3843	36	71	#2908	open	Map	Confirm reachability from an eligible app.
+3844	1	34	#2339	open	Map	Confirm reachability from an eligible app.
+3844	2	35	#3242	open	Confirmed	Confirmed loss of an irreplaceable local import. #4199 reproduced ten failures, 144 passed after.
+3844	3	36	#3239	checked	Prior	Checked in source. No new verification claimed.
+3844	4	37	#3112	checked	Prior	Checked in source. No new verification claimed.
+3844	5	38	#3118	checked	Prior	Checked in source. No new verification claimed.
+3844	6	39	#2923	checked	Prior	Checked in source. No new verification claimed.
+3844	7	40	#2988	open	Excluded	Outside the five-app scope.
+3844	8	41	#3666	checked	Prior	Checked in source. No new verification claimed.
+3844	9	42	#3545	checked	Prior	Checked in source. No new verification claimed.
+3844	10	43	#3465	checked	Prior	Checked in source. No new verification claimed.
+3844	11	44	#3503	open	Needs	Needs evidence. Volatile health state overlap with #3621. No durable user-data loss shown.
+3844	12	45	#3621	open	Needs	Needs evidence. Same volatile counter path as #3503.
+3844	13	46	#3525	open	Deferred	Deferred. Public OAuth import disabled. Keep other subscription flows distinct.
+3844	14	47	#2901	checked	Prior	Checked in source. No new verification claimed.
+3844	15	48	#3295	checked	Prior	Checked in source. No new verification claimed.
+3844	16	49	#3311	checked	Prior	Checked in source. No new verification claimed.
+3844	17	50	#3322	open	Map	Confirm reachability from an eligible app.
+3844	18	51	#3339	checked	Prior	Checked in source. No new verification claimed.
+3844	19	54	#2851	checked	Prior	Checked in source. No new verification claimed.
+3844	20	55	#3391	checked	Prior	Checked in source. No new verification claimed.
+3844	21	56	#2316	open	Map	Confirm reachability from an eligible app.
+3844	22	57	#2413	checked	Prior	Checked in source. No new verification claimed.
+3844	23	58	#2710	open	Excluded	Outside the five-app scope.
+3844	24	59	#3135	open	Excluded	Outside the five-app scope.
+3844	25	60	#3302	open	Excluded	Outside the five-app scope.
+3844	26	61	#2636	open	Excluded	Outside the five-app scope.
+3844	27	62	#3342	open	Excluded	Outside the five-app scope.
+3844	28	63	#2884	checked	Prior	Checked in source. No new verification claimed.
+3844	29	64	#2383	open	Map	Confirm reachability from an eligible app.
+3844	30	65	#3680	open	Map	Confirm reachability from an eligible app.
+3844	31	66	#3747	open	Excluded	Outside the five-app scope.
+3844	32	67	#3055	checked	Prior	Checked in source. No new verification claimed.
+3844	33	68	#3789	checked	Prior	Checked in source. No new verification claimed.
+3845	1	34	#2337	checked	Prior	Checked in source. No new verification claimed.
+3845	2	35	#2372	open	Map	Confirm reachability from an eligible app.
+3845	3	36	#2377	open	Map	Confirm reachability from an eligible app.
+3845	4	37	#2757	checked	Prior	Checked in source. No new verification claimed.
+3845	5	38	#2784	open	Map	Confirm reachability from an eligible app.
+3845	6	39	#3254	open	Excluded	Outside the five-app scope.
+3845	7	40	#2402	open	Excluded	Outside the five-app scope.
+3845	8	41	#2466	checked	Prior	Checked in source. No new verification claimed.
+3845	9	42	#3033	open	Map	Confirm reachability from an eligible app.
+3845	10	43	#2642	open	Map	Confirm reachability from an eligible app.
+3845	11	44	#3025	checked	Prior	Checked in source. No new verification claimed.
+3845	12	45	#2638	open	Map	Confirm reachability from an eligible app.
+3845	13	46	#2843	open	Map	Confirm reachability from an eligible app.
+3845	14	47	#3042	open	Map	Confirm reachability from an eligible app.
+3845	15	48	#3097	open	Map	Confirm reachability from an eligible app.
+3845	16	49	#3158	open	Map	Confirm reachability from an eligible app.
+3845	17	50	#3650	open	Map	Confirm reachability from an eligible app.
+3845	18	51	#2362	checked	Prior	Checked in source. No new verification claimed.
+3845	19	54	#3174	open	Excluded	Outside the five-app scope.
+3845	20	55	#2420	checked	Prior	Checked in source. No new verification claimed.
+3845	21	56	#2416	open	Partial	Partial. #4185 133343c6 protects download initial and redirect destinations, 155 checks. Broader feed URL review remains.
+3845	22	57	#3291	open	Map	Confirm reachability from an eligible app.
+3845	23	58	#3574	open	Evidence	Check the applicable entry point and reproduce offline.
+3845	24	59	#3425	open	Evidence	Check the applicable entry point and reproduce offline.
+3845	25	60	#2479	open	Excluded	Outside the five-app scope.
+3845	26	61	#3428	checked	Prior	Checked in source. No new verification claimed.
+3845	27	62	#3609	checked	Prior	Checked in source. No new verification claimed.
+3845	28	63	#3469	checked	Prior	Checked in source. No new verification claimed.
+3845	29	64	#2349	open	Evidence	Check the applicable entry point and reproduce offline.
+3845	30	65	#2439	open	Evidence	Check the applicable entry point and reproduce offline.
+3845	31	66	#3501	checked	Prior	Checked in source. No new verification claimed.
+3845	32	67	#2890	checked	Prior	Checked in source. No new verification claimed.
+3845	33	68	#3505	checked	Prior	Checked in source. No new verification claimed.
+3845	34	69	#3687	open	Map	Confirm reachability from an eligible app.
+3845	35	70	#2718	open	Excluded	Outside the five-app scope.
+3845	36	71	#2501	open	Map	Confirm reachability from an eligible app.
+3845	37	74	#2806	open	Map	Confirm reachability from an eligible app.
+3845	38	75	#3343	open	Map	Confirm reachability from an eligible app.
+3845	39	76	#2767	checked	Prior	Checked in source. No new verification claimed.
+3845	40	77	#3551	checked	Prior	Checked in source. No new verification claimed.
+3845	41	78	#2480	checked	Prior	Checked in source. No new verification claimed.
+3845	42	79	#3141	open	Excluded	Outside the five-app scope.
+3845	43	80	#3145	open	Excluded	Outside the five-app scope.
+3845	44	81	#2481	open	Excluded	Outside the five-app scope.
+3845	45	82	#3325	open	Excluded	Outside the five-app scope.
+3845	46	83	#2634	open	Excluded	Outside the five-app scope.
+3845	47	84	#2404	open	Map	Confirm reachability from an eligible app.
+3845	48	85	#2897	open	Map	Confirm reachability from an eligible app.
+3845	49	86	#2403	checked	Prior	Checked in source. No new verification claimed.
+3845	50	87	#2768	checked	Prior	Checked in source. No new verification claimed.
+3845	51	88	#3482	open	Map	Confirm reachability from an eligible app.
+3845	52	89	#3696	checked	Prior	Checked in source. No new verification claimed.
+3845	53	90	#3704	open	Map	Confirm reachability from an eligible app.
+3845	54	91	#3795	checked	Prior	Checked in source. No new verification claimed.
+3845	55	94	#3012	open	Evidence	Check the applicable entry point and reproduce offline.
+3845	56	95	#3804	checked	Prior	Checked in source. No new verification claimed.
+3846	1	34	#2343	open	Map	Confirm reachability from an eligible app.
+3846	2	35	#2374	open	Map	Confirm reachability from an eligible app.
+3846	3	36	#2376	open	Map	Confirm reachability from an eligible app.
+3846	4	37	#2384	open	Map	Confirm reachability from an eligible app.
+3846	5	38	#2428	open	Map	Confirm reachability from an eligible app.
+3846	6	39	#2752	open	Map	Confirm reachability from an eligible app.
+3846	7	40	#2753	open	Map	Confirm reachability from an eligible app.
+3846	8	41	#2756	open	Map	Confirm reachability from an eligible app.
+3846	9	42	#2794	open	Map	Confirm reachability from an eligible app.
+3846	10	43	#3251	open	Map	Confirm reachability from an eligible app.
+3846	11	44	#2927	open	Map	Confirm reachability from an eligible app.
+3846	12	45	#2639	open	Map	Confirm reachability from an eligible app.
+3846	13	46	#3053	open	Map	Confirm reachability from an eligible app.
+3846	14	47	#2414	checked	Prior	Checked in source. No new verification claimed.
+3846	15	48	#2425	checked	Prior	Checked in source. No new verification claimed.
+3846	16	49	#3062	checked	Prior	Checked in source. No new verification claimed.
+3846	17	50	#3082	open	Map	Confirm reachability from an eligible app.
+3846	18	51	#2741	checked	Prior	Checked in source. No new verification claimed.
+3846	19	54	#3105	open	Map	Confirm reachability from an eligible app.
+3846	20	55	#3122	open	Map	Confirm reachability from an eligible app.
+3846	21	56	#2812	open	Map	Confirm reachability from an eligible app.
+3846	22	57	#3153	open	Map	Confirm reachability from an eligible app.
+3846	23	58	#3661	open	Map	Confirm reachability from an eligible app.
+3846	24	59	#2809	checked	Prior	Checked in source. No new verification claimed.
+3846	25	60	#2338	open	Map	Confirm reachability from an eligible app.
+3846	26	61	#2811	open	Map	Confirm reachability from an eligible app.
+3846	27	62	#2361	open	Map	Confirm reachability from an eligible app.
+3846	28	63	#3651	open	Excluded	Outside the five-app scope.
+3846	29	64	#2816	open	Excluded	Outside the five-app scope.
+3846	30	65	#2407	checked	Prior	Checked in source. No new verification claimed.
+3846	31	66	#3224	checked	Prior	Checked in source. No new verification claimed.
+3846	32	67	#2777	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	33	68	#2418	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	34	69	#2421	checked	Prior	Checked in source. No new verification claimed.
+3846	35	70	#3014	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	36	71	#3019	checked	Prior	Checked in source. No new verification claimed.
+3846	37	74	#3679	checked	Prior	Checked in source. No new verification claimed.
+3846	38	75	#3257	checked	Prior	Checked in source. No new verification claimed.
+3846	39	76	#2475	open	Map	Confirm reachability from an eligible app.
+3846	40	77	#3567	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	41	78	#2432	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	42	79	#3390	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	43	80	#3594	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	44	81	#2454	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	45	82	#2430	checked	Prior	Checked in source. No new verification claimed.
+3846	46	83	#3000	checked	Prior	Checked in source. No new verification claimed.
+3846	47	84	#3461	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	48	85	#2451	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	49	86	#3450	checked	Prior	Checked in source. No new verification claimed.
+3846	50	87	#3676	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	51	88	#3487	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	52	89	#2445	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	53	90	#3489	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	54	91	#3615	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	55	94	#2802	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	56	95	#2452	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	57	96	#3531	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	58	97	#3522	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	59	98	#3625	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	60	99	#3630	open	Map	Confirm reachability from an eligible app.
+3846	61	100	#2415	checked	Prior	Checked in source. No new verification claimed.
+3846	62	101	#3684	checked	Prior	Checked in source. No new verification claimed.
+3846	63	102	#2423	open	Map	Confirm reachability from an eligible app.
+3846	64	103	#2770	checked	Prior	Checked in source. No new verification claimed.
+3846	65	104	#3345	open	Map	Confirm reachability from an eligible app.
+3846	66	105	#3341	open	Map	Confirm reachability from an eligible app.
+3846	67	106	#2717	checked	Prior	Checked in source. No new verification claimed.
+3846	68	107	#3359	open	Map	Confirm reachability from an eligible app.
+3846	69	108	#3365	open	Map	Confirm reachability from an eligible app.
+3846	70	109	#2886	checked	Prior	Checked in source. No new verification claimed.
+3846	71	110	#3351	checked	Prior	Checked in source. No new verification claimed.
+3846	72	111	#2411	open	Map	Confirm reachability from an eligible app.
+3846	73	114	#2769	open	Map	Confirm reachability from an eligible app.
+3846	74	115	#2484	open	Map	Confirm reachability from an eligible app.
+3846	75	116	#2408	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	76	117	#3569	open	Excluded	Outside the five-app scope.
+3846	77	118	#3583	open	Excluded	Outside the five-app scope.
+3846	78	119	#3595	open	Excluded	Outside the five-app scope.
+3846	79	120	#3566	open	Excluded	Outside the five-app scope.
+3846	80	121	#2801	open	Excluded	Outside the five-app scope.
+3846	81	122	#3312	open	Excluded	Outside the five-app scope.
+3846	82	123	#3336	open	Excluded	Outside the five-app scope.
+3846	83	124	#3363	open	Excluded	Outside the five-app scope.
+3846	84	125	#2776	open	Map	Confirm reachability from an eligible app.
+3846	85	126	#2861	open	Map	Confirm reachability from an eligible app.
+3846	86	127	#3530	open	Map	Confirm reachability from an eligible app.
+3846	87	128	#2670	open	Excluded	Outside the five-app scope.
+3846	88	129	#3579	open	Map	Confirm reachability from an eligible app.
+3846	89	130	#3657	open	Map	Confirm reachability from an eligible app.
+3846	90	131	#3683	checked	Prior	Checked in source. No new verification claimed.
+3846	91	134	#3692	open	Map	Confirm reachability from an eligible app.
+3846	92	135	#3714	open	Excluded	Outside the five-app scope.
+3846	93	136	#3763	open	Excluded	Outside the five-app scope.
+3846	94	137	#3773	open	Excluded	Outside the five-app scope.
+3846	95	138	#3777	open	Excluded	Outside the five-app scope.
+3846	96	139	#3780	open	Excluded	Outside the five-app scope.
+3846	97	140	#2751	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	98	141	#2729	open	Evidence	Check the applicable entry point and reproduce offline.
+3846	99	142	#3013	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	1	34	#2760	open	Map	Confirm reachability from an eligible app.
+3847	2	35	#3244	open	Map	Confirm reachability from an eligible app.
+3847	3	36	#2911	open	Map	Confirm reachability from an eligible app.
+3847	4	37	#3036	open	Map	Confirm reachability from an eligible app.
+3847	5	38	#3065	open	Map	Confirm reachability from an eligible app.
+3847	6	39	#3079	open	Map	Confirm reachability from an eligible app.
+3847	7	40	#3073	open	Map	Confirm reachability from an eligible app.
+3847	8	41	#3099	open	Map	Confirm reachability from an eligible app.
+3847	9	42	#3096	open	Map	Confirm reachability from an eligible app.
+3847	10	43	#2662	open	Map	Confirm reachability from an eligible app.
+3847	11	44	#3114	open	Map	Confirm reachability from an eligible app.
+3847	12	45	#2933	open	Excluded	Outside the five-app scope.
+3847	13	46	#3178	open	Excluded	Outside the five-app scope.
+3847	14	47	#2702	open	Map	Confirm reachability from an eligible app.
+3847	15	48	#2473	open	Map	Confirm reachability from an eligible app.
+3847	16	49	#3226	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	17	50	#2442	checked	Prior	Checked in source. No new verification claimed.
+3847	18	51	#3172	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	19	54	#3431	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	20	55	#3476	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	21	56	#2455	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	22	57	#3620	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	23	58	#3293	checked	Prior	Checked in source. No new verification claimed.
+3847	24	59	#2740	open	Map	Confirm reachability from an eligible app.
+3847	25	60	#3347	open	Map	Confirm reachability from an eligible app.
+3847	26	61	#3374	checked	Prior	Checked in source. No new verification claimed.
+3847	27	62	#3349	checked	Prior	Checked in source. No new verification claimed.
+3847	28	63	#3124	open	Excluded	Outside the five-app scope.
+3847	29	64	#3131	open	Excluded	Outside the five-app scope.
+3847	30	65	#2478	open	Excluded	Outside the five-app scope.
+3847	31	66	#3137	open	Excluded	Outside the five-app scope.
+3847	32	67	#3273	open	Excluded	Outside the five-app scope.
+3847	33	68	#3275	checked	Prior	Checked in source. No new verification claimed.
+3847	34	69	#2633	checked	Prior	Checked in source. No new verification claimed.
+3847	35	70	#3344	checked	Prior	Checked in source. No new verification claimed.
+3847	36	71	#2494	open	Map	Confirm reachability from an eligible app.
+3847	37	74	#3641	open	Map	Confirm reachability from an eligible app.
+3847	38	75	#2779	checked	Prior	Checked in source. No new verification claimed.
+3847	39	76	#3432	open	Map	Confirm reachability from an eligible app.
+3847	40	77	#3514	open	Map	Confirm reachability from an eligible app.
+3847	41	78	#3521	open	Map	Confirm reachability from an eligible app.
+3847	42	79	#3652	open	Map	Confirm reachability from an eligible app.
+3847	43	80	#3653	open	Map	Confirm reachability from an eligible app.
+3847	44	81	#3750	open	Excluded	Outside the five-app scope.
+3847	45	82	#2734	open	Map	Confirm reachability from an eligible app.
+3847	46	83	#2650	checked	Prior	Checked in source. No new verification claimed.
+3847	47	84	#2728	open	Map	Confirm reachability from an eligible app.
+3847	48	85	#3175	open	Map	Confirm reachability from an eligible app.
+3847	49	86	#2930	open	Evidence	Check the applicable entry point and reproduce offline.
+3847	50	87	#3026	open	Evidence	Check the applicable entry point and reproduce offline.
+3848	1	34	#3155	open	Map	Confirm reachability from an eligible app.
+3848	2	35	#3235	open	Excluded	Outside the five-app scope.
+3848	3	36	#3237	open	Excluded	Outside the five-app scope.
+3848	4	37	#3229	open	Excluded	Outside the five-app scope.
+3848	5	38	#3035	open	Map	Confirm reachability from an eligible app.
+3848	6	39	#2366	open	Map	Confirm reachability from an eligible app.
+3848	7	40	#3088	open	Map	Confirm reachability from an eligible app.
+3848	8	41	#2485	open	Map	Confirm reachability from an eligible app.
+3848	9	42	#2724	open	Map	Confirm reachability from an eligible app.
+3848	10	43	#2895	checked	Prior	Checked in source. No new verification claimed.
+3848	11	44	#2945	checked	Prior	Checked in source. No new verification claimed.
+3848	12	45	#3182	open	Excluded	Outside the five-app scope.
+3848	13	46	#2803	checked	Prior	Checked in source. No new verification claimed.
+3848	14	47	#3555	open	Confirmed	Confirmed. #4228 addresses private report fields, 77 offline checks. Docs in #4229.
+3848	15	48	#3473	open	Confirmed	Confirmed #4232. Stored and announced server addresses. 27 offline checks.
+3848	16	49	#2434	open	Needs	Needs evidence. Review sign-in data lifecycle offline. No real cookie or session data.
+3848	17	50	#3560	open	Excluded	Outside the five-app scope.
+3848	18	51	#3338	open	Excluded	Outside the five-app scope.
+3848	19	54	#3400	open	Map	Confirm reachability from an eligible app.
+3848	20	55	#2426	checked	Prior	Checked in source. No new verification claimed.
+3848	21	56	#2745	open	Map	Confirm reachability from an eligible app.
+3848	22	57	#2353	checked	Prior	Checked in source. No new verification claimed.
+3848	23	58	#2427	checked	Prior	Checked in source. No new verification claimed.
+3848	24	59	#2364	checked	Prior	Checked in source. No new verification claimed.
+3848	25	60	#2365	open	Map	Confirm reachability from an eligible app.
+3848	26	61	#2497	open	Map	Confirm reachability from an eligible app.
+3848	27	62	#3550	open	Map	Confirm reachability from an eligible app.
+3848	28	63	#3596	open	Map	Confirm reachability from an eligible app.
+3848	29	64	#3703	open	Map	Confirm reachability from an eligible app.
+3848	30	65	#3715	open	Excluded	Outside the five-app scope.
+3848	31	66	#3761	open	Excluded	Outside the five-app scope.
+3848	32	67	#2647	checked	Prior	Checked in source. No new verification claimed.
+3848	33	68	#3796	checked	Prior	Checked in source. No new verification claimed.
+3849	1	34	#3070	open	Map	Confirm reachability from an eligible app.
+3849	2	35	#2400	checked	Prior	Checked in source. No new verification claimed.
+3849	3	36	#3081	open	Map	Confirm reachability from an eligible app.
+3849	4	37	#2990	open	Map	Confirm reachability from an eligible app.
+3849	5	38	#2340	open	Map	Confirm reachability from an eligible app.
+3849	6	39	#2429	open	Map	Confirm reachability from an eligible app.
+3849	7	40	#2490	open	Map	Confirm reachability from an eligible app.
+3849	8	41	#3261	open	Map	Confirm reachability from an eligible app.
+3849	9	42	#3263	open	Map	Confirm reachability from an eligible app.
+3849	10	43	#3274	open	Map	Confirm reachability from an eligible app.
+3849	11	44	#2658	checked	Prior	Checked in source. No new verification claimed.
+3849	12	45	#2661	open	Map	Confirm reachability from an eligible app.
+3849	13	46	#3270	open	Map	Confirm reachability from an eligible app.
+3849	14	47	#3276	open	Map	Confirm reachability from an eligible app.
+3849	15	48	#2771	open	Map	Confirm reachability from an eligible app.
+3849	16	49	#3265	open	Map	Confirm reachability from an eligible app.
+3849	17	50	#3272	open	Map	Confirm reachability from an eligible app.
+3849	18	51	#2706	open	Map	Confirm reachability from an eligible app.
+3849	19	54	#2711	open	Map	Confirm reachability from an eligible app.
+3849	20	55	#2766	open	Map	Confirm reachability from an eligible app.
+3849	21	56	#2738	open	Map	Confirm reachability from an eligible app.
+3849	22	57	#3278	open	Map	Confirm reachability from an eligible app.
+3849	23	58	#3287	open	Map	Confirm reachability from an eligible app.
+3849	24	59	#3283	open	Map	Confirm reachability from an eligible app.
+3849	25	60	#3285	open	Map	Confirm reachability from an eligible app.
+3849	26	61	#3362	open	Map	Confirm reachability from an eligible app.
+3849	27	62	#2431	open	Map	Confirm reachability from an eligible app.
+3849	28	63	#3480	open	Map	Confirm reachability from an eligible app.
+3849	29	64	#3475	open	Map	Confirm reachability from an eligible app.
+3849	30	65	#3485	open	Map	Confirm reachability from an eligible app.
+3849	31	66	#3502	open	Map	Confirm reachability from an eligible app.
+3849	32	67	#3573	open	Map	Confirm reachability from an eligible app.
+3849	33	68	#2712	open	Map	Confirm reachability from an eligible app.
+3849	34	69	#2648	checked	Prior	Checked in source. No new verification claimed.
+3849	35	70	#2654	checked	Prior	Checked in source. No new verification claimed.
+3849	36	71	#2655	open	Map	Confirm reachability from an eligible app.
+3849	37	74	#2709	open	Map	Confirm reachability from an eligible app.
+3849	38	75	#2708	open	Map	Confirm reachability from an eligible app.
+3850	1	34	#2370	open	Map	Confirm reachability from an eligible app.
+3850	2	35	#2314	checked	Prior	Checked in source. No new verification claimed.
+3850	3	36	#2509	open	Excluded	Outside the five-app scope.
+3850	4	37	#2309	checked	Prior	Checked in source. No new verification claimed.
+3850	5	38	#2308	open	Confirmed	Confirmed. Reapproval patch 1ae7d847 held to avoid catalog publication.
+3850	6	39	#3192	checked	Prior	Checked in source. No new verification claimed.
+3850	7	40	#2508	open	Excluded	Outside the five-app scope.
+3850	8	41	#3196	checked	Prior	Checked in source. No new verification claimed.
+3850	9	42	#2327	open	Map	Confirm reachability from an eligible app.
+3850	10	43	#3208	open	Map	Confirm reachability from an eligible app.
+3850	11	44	#3202	open	Map	Confirm reachability from an eligible app.
+3850	12	45	#2932	open	Map	Confirm reachability from an eligible app.
+3850	13	46	#2935	open	Map	Confirm reachability from an eligible app.
+3850	14	47	#2937	open	Map	Confirm reachability from an eligible app.
+3850	15	48	#2390	checked	Prior	Checked in source. No new verification claimed.
+3850	16	49	#2397	checked	Prior	Checked in source. No new verification claimed.
+3850	17	50	#2968	open	Map	Confirm reachability from an eligible app.
+3850	18	51	#3063	open	Map	Confirm reachability from an eligible app.
+3850	19	54	#2694	open	Map	Confirm reachability from an eligible app.
+3850	20	55	#2398	checked	Prior	Checked in source. No new verification claimed.
+3850	21	56	#2405	checked	Prior	Checked in source. No new verification claimed.
+3850	22	57	#2690	open	Map	Confirm reachability from an eligible app.
+3850	23	58	#2326	checked	Prior	Checked in source. No new verification claimed.
+3850	24	59	#3084	open	Map	Confirm reachability from an eligible app.
+3850	25	60	#3085	open	Map	Confirm reachability from an eligible app.
+3850	26	61	#2328	checked	Prior	Checked in source. No new verification claimed.
+3850	27	62	#2399	open	Needs	Needs evidence of a reachable legacy route. No signing changes.
+3850	28	63	#2401	open	Verified	Verified #4210 1ee85334 command and update digest checks, Windows jobs 150513614470, 150513614603 and 150513614596.
+3850	29	64	#2336	open	Map	Confirm reachability from an eligible app.
+3850	30	65	#2808	open	Map	Confirm reachability from an eligible app.
+3850	31	66	#2948	open	Excluded	Outside the five-app scope.
+3850	32	67	#3230	open	Excluded	Outside the five-app scope.
+3850	33	68	#3481	open	Needs	Needs evidence. Check stale one-time schedule and wake registration on Windows.
+3850	34	69	#2450	open	Map	Confirm reachability from an eligible app.
+3850	35	70	#3328	open	Map	Confirm reachability from an eligible app.
+3850	36	71	#2329	open	Needs	Needs evidence. Verify interleaved channel choices. Read failure handling alone is insufficient.
+3850	37	74	#2698	open	Needs	Needs evidence. Check channel state decoding and recovery without replacing unreadable data. See #2329.
+3850	38	75	#2406	open	Needs	Needs evidence. Size and digest checked at EOF. Verify writes stay bounded while receiving and resuming.
+3850	39	76	#2491	open	Partial	Partial. Atomic feed writes do not guarantee atomic snapshot restore. Test interrupted restoration.
+3850	40	77	#2325	checked	Prior	Checked in source. No new verification claimed.
+3850	41	78	#3352	open	Excluded	Outside the five-app scope.
+3850	42	79	#2310	checked	Prior	Checked in source. No new verification claimed.
+3850	43	80	#3423	open	Map	Confirm reachability from an eligible app.
+3850	44	81	#3427	checked	Prior	Checked in source. No new verification claimed.
+3850	45	82	#3429	open	Verified	Verified #4098 1c474f87. Windows job 150513614645 passed registration, battery recovery and disabled-task behavior.
+3850	46	83	#2746	open	Map	Confirm reachability from an eligible app.
+3850	47	84	#2910	open	Map	Confirm reachability from an eligible app.
+3850	48	85	#2916	open	Map	Confirm reachability from an eligible app.
+3850	49	86	#3738	open	Excluded	Outside the five-app scope.
+3850	50	87	#3783	open	Excluded	Outside the five-app scope.
+3850	51	88	#2649	checked	Prior	Checked in source. No new verification claimed.
+3850	52	89	#3384	open	Active	Active #4217. Same Radio catalog guard as queue row 51. 62 tests.
+3850	53	90	#2835	open	Map	Confirm reachability from an eligible app.
+3850	54	91	#2840	open	Verified	Verified #4184 d3499b55. 75 checks and CI 48929982977 for missing, interrupted and empty source responses.
+3850	55	94	#2312	open	Map	Confirm reachability from an eligible app.
+3850	56	95	#2848	open	Map	Confirm reachability from an eligible app.
+3850	57	96	#3200	open	Map	Confirm reachability from an eligible app.
+3850	58	97	#2837	open	Map	Confirm reachability from an eligible app.
+3850	59	98	#2313	open	Map	Confirm reachability from an eligible app.
+3850	60	99	#2836	open	Map	Confirm reachability from an eligible app.
+3850	61	100	#2912	open	Map	Confirm reachability from an eligible app.
+3850	62	101	#2906	open	Map	Confirm reachability from an eligible app.
+3850	63	102	#2917	open	Map	Confirm reachability from an eligible app.
+3850	64	103	#2323	checked	Prior	Checked in source. No new verification claimed.
+3850	65	104	#2879	open	Evidence	Check the applicable entry point and reproduce offline.
+3850	66	105	#2885	open	Map	Confirm reachability from an eligible app.
+3850	67	106	#2865	open	Map	Confirm reachability from an eligible app.
+3850	68	107	#2869	open	Map	Confirm reachability from an eligible app.
+3850	69	108	#2891	open	Map	Confirm reachability from an eligible app.
+3850	70	109	#2863	open	Map	Confirm reachability from an eligible app.
+3850	71	110	#2873	open	Excluded	Outside the five-app scope.
+3850	72	111	#2503	checked	Prior	Checked in source. No new verification claimed.
+3850	73	114	#2505	open	Map	Confirm reachability from an eligible app.
+3850	74	115	#2506	open	Excluded	Outside the five-app scope.
+3851	1	34	#2761	open	Map	Confirm reachability from an eligible app.
+3851	2	35	#3152	checked	Prior	Checked in source. No new verification claimed.
+3851	3	36	#3176	open	Excluded	Outside the five-app scope.
+3851	4	37	#3186	checked	Prior	Checked in source. No new verification claimed.
+3851	5	38	#3220	checked	Prior	Checked in source. No new verification claimed.
+3851	6	39	#2902	open	Excluded	Outside the five-app scope.
+3851	7	40	#2944	open	Map	Confirm reachability from an eligible app.
+3851	8	41	#2999	open	Excluded	Outside the five-app scope.
+3851	9	42	#3381	open	Evidence	Check the applicable entry point and reproduce offline.
+3851	10	43	#3393	open	Evidence	Check the applicable entry point and reproduce offline.
+3851	11	44	#3682	open	Evidence	Check the applicable entry point and reproduce offline.
+3851	12	45	#2424	open	Map	Confirm reachability from an eligible app.
+3851	13	46	#3313	open	Evidence	Check the applicable entry point and reproduce offline.
+3851	14	47	#3309	open	Map	Confirm reachability from an eligible app.
+3851	15	48	#3368	open	Map	Confirm reachability from an eligible app.
+3851	16	49	#2373	open	Map	Confirm reachability from an eligible app.
+3851	17	50	#3356	checked	Prior	Checked in source. No new verification claimed.
+3851	18	51	#2796	open	Excluded	Outside the five-app scope.
+3851	19	54	#3333	open	Excluded	Outside the five-app scope.
+3851	20	55	#2866	open	Map	Confirm reachability from an eligible app.
+3851	21	56	#2857	open	Map	Confirm reachability from an eligible app.
+3851	22	57	#3638	checked	Prior	Checked in source. No new verification claimed.
+3851	23	58	#3440	open	Map	Confirm reachability from an eligible app.
+3851	24	59	#3494	open	Map	Confirm reachability from an eligible app.
+3851	25	60	#3517	open	Map	Confirm reachability from an eligible app.
+3851	26	61	#2379	open	Excluded	Outside the five-app scope.
+3851	27	62	#3602	open	Map	Confirm reachability from an eligible app.
+3851	28	63	#3660	open	Map	Confirm reachability from an eligible app.
+3851	29	64	#3675	checked	Prior	Checked in source. No new verification claimed.
+3851	30	65	#3685	checked	Prior	Checked in source. No new verification claimed.
+3851	31	66	#3693	checked	Prior	Checked in source. No new verification claimed.
+3851	32	67	#3694	checked	Prior	Checked in source. No new verification claimed.
+3851	33	68	#3699	open	Map	Confirm reachability from an eligible app.
+3851	34	69	#3712	checked	Prior	Checked in source. No new verification claimed.
+3851	35	70	#3757	open	Excluded	Outside the five-app scope.
+3851	36	71	#3755	open	Excluded	Outside the five-app scope.
+3851	37	74	#3764	checked	Prior	Checked in source. No new verification claimed.
+3851	38	75	#3775	checked	Prior	Checked in source. No new verification claimed.
+3851	39	76	#3778	checked	Prior	Checked in source. No new verification claimed.
+3851	40	77	#2683	checked	Prior	Checked in source. No new verification claimed.
+3852	1	34	#2380	open	Map	Confirm reachability from an eligible app.
+3852	2	35	#2790	open	Map	Confirm reachability from an eligible app.
+3852	3	36	#3528	open	Map	Confirm reachability from an eligible app.
+3852	4	37	#3163	checked	Prior	Checked in source. No new verification claimed.
+3852	5	38	#2719	checked	Prior	Checked in source. No new verification claimed.
+3852	6	39	#3205	open	Excluded	Outside the five-app scope.
+3852	7	40	#3225	checked	Prior	Checked in source. No new verification claimed.
+3852	8	41	#3258	checked	Prior	Checked in source. No new verification claimed.
+3852	9	42	#3250	open	Excluded	Outside the five-app scope.
+3852	10	43	#3148	open	Evidence	Check the applicable entry point and reproduce offline.
+3852	11	44	#2743	open	Excluded	Outside the five-app scope.
+3852	12	45	#2903	open	Map	Confirm reachability from an eligible app.
+3852	13	46	#3038	open	Map	Confirm reachability from an eligible app.
+3852	14	47	#3072	open	Map	Confirm reachability from an eligible app.
+3852	15	48	#2682	checked	Prior	Checked in source. No new verification claimed.
+3852	16	49	#2684	open	Map	Confirm reachability from an eligible app.
+3852	17	50	#2987	open	Map	Confirm reachability from an eligible app.
+3852	18	51	#2878	checked	Prior	Checked in source. No new verification claimed.
+3852	19	54	#3090	open	Map	Confirm reachability from an eligible app.
+3852	20	55	#2898	open	Map	Confirm reachability from an eligible app.
+3852	21	56	#2807	open	Map	Confirm reachability from an eligible app.
+3852	22	57	#2810	open	Map	Confirm reachability from an eligible app.
+3852	23	58	#2664	checked	Prior	Checked in source. No new verification claimed.
+3852	24	59	#2715	checked	Prior	Checked in source. No new verification claimed.
+3852	25	60	#2742	open	Map	Confirm reachability from an eligible app.
+3852	26	61	#2950	checked	Prior	Checked in source. No new verification claimed.
+3852	27	62	#2983	checked	Prior	Checked in source. No new verification claimed.
+3852	28	63	#2915	open	Excluded	Outside the five-app scope.
+3852	29	64	#2919	open	Excluded	Outside the five-app scope.
+3852	30	65	#2817	open	Excluded	Outside the five-app scope.
+3852	31	66	#2997	open	Excluded	Outside the five-app scope.
+3852	32	67	#3185	open	Excluded	Outside the five-app scope.
+3852	33	68	#3206	open	Excluded	Outside the five-app scope.
+3852	34	69	#3608	open	Evidence	Check the applicable entry point and reproduce offline.
+3852	35	70	#3543	open	Evidence	Check the applicable entry point and reproduce offline.
+3852	36	71	#3631	open	Evidence	Check the applicable entry point and reproduce offline.
+3852	37	74	#3337	open	Map	Confirm reachability from an eligible app.
+3852	38	75	#2867	open	Map	Confirm reachability from an eligible app.
+3852	39	76	#2871	open	Map	Confirm reachability from an eligible app.
+3852	40	77	#3371	checked	Prior	Checked in source. No new verification claimed.
+3852	41	78	#3320	open	Excluded	Outside the five-app scope.
+3852	42	79	#3572	open	Excluded	Outside the five-app scope.
+3852	43	80	#3286	open	Excluded	Outside the five-app scope.
+3852	44	81	#3292	open	Excluded	Outside the five-app scope.
+3852	45	82	#2855	open	Map	Confirm reachability from an eligible app.
+3852	46	83	#3394	open	Map	Confirm reachability from an eligible app.
+3852	47	84	#2435	open	Map	Confirm reachability from an eligible app.
+3852	48	85	#3435	checked	Prior	Checked in source. No new verification claimed.
+3852	49	86	#2601	open	Map	Confirm reachability from an eligible app.
+3852	50	87	#3456	checked	Prior	Checked in source. No new verification claimed.
+3852	51	88	#3506	checked	Prior	Checked in source. No new verification claimed.
+3852	52	89	#3509	checked	Prior	Checked in source. No new verification claimed.
+3852	53	90	#3511	open	Map	Confirm reachability from an eligible app.
+3852	54	91	#3508	open	Map	Confirm reachability from an eligible app.
+3852	55	94	#3515	open	Map	Confirm reachability from an eligible app.
+3852	56	95	#3533	open	Map	Confirm reachability from an eligible app.
+3852	57	96	#3542	checked	Prior	Checked in source. No new verification claimed.
+3852	58	97	#3565	checked	Prior	Checked in source. No new verification claimed.
+3852	59	98	#2713	checked	Prior	Checked in source. No new verification claimed.
+3852	60	99	#2714	checked	Prior	Checked in source. No new verification claimed.
+3852	61	100	#2716	checked	Prior	Checked in source. No new verification claimed.
+3852	62	101	#3582	open	Map	Confirm reachability from an eligible app.
+3852	63	102	#3658	open	Map	Confirm reachability from an eligible app.
+3852	64	103	#3662	checked	Prior	Checked in source. No new verification claimed.
+3852	65	104	#3669	checked	Prior	Checked in source. No new verification claimed.
+3852	66	105	#3677	checked	Prior	Checked in source. No new verification claimed.
+3852	67	106	#3678	checked	Prior	Checked in source. No new verification claimed.
+3852	68	107	#2440	open	Map	Confirm reachability from an eligible app.
+3852	69	108	#3700	open	Map	Confirm reachability from an eligible app.
+3852	70	109	#3713	open	Excluded	Outside the five-app scope.
+3852	71	110	#3721	open	Excluded	Outside the five-app scope.
+3852	72	111	#3720	open	Excluded	Outside the five-app scope.
+3852	73	114	#3717	open	Excluded	Outside the five-app scope.
+3852	74	115	#3719	open	Excluded	Outside the five-app scope.
+3852	75	116	#3728	open	Excluded	Outside the five-app scope.
+3852	76	117	#3732	open	Excluded	Outside the five-app scope.
+3852	77	118	#3729	open	Excluded	Outside the five-app scope.
+3852	78	119	#3724	open	Excluded	Outside the five-app scope.
+3852	79	120	#3745	open	Excluded	Outside the five-app scope.
+3852	80	121	#3749	open	Excluded	Outside the five-app scope.
+3852	81	122	#3754	open	Excluded	Outside the five-app scope.
+3852	82	123	#3759	open	Excluded	Outside the five-app scope.
+3852	83	124	#3767	open	Excluded	Outside the five-app scope.
+3852	84	125	#3774	open	Excluded	Outside the five-app scope.
+3852	85	126	#3776	open	Excluded	Outside the five-app scope.
+3852	86	127	#3784	open	Excluded	Outside the five-app scope.
+3852	87	128	#3782	open	Excluded	Outside the five-app scope.
+3852	88	129	#3787	checked	Prior	Checked in source. No new verification claimed.
+3852	89	130	#2677	open	Map	Confirm reachability from an eligible app.
+3852	90	131	#2739	checked	Prior	Checked in source. No new verification claimed.
+3852	91	134	#2689	open	Map	Confirm reachability from an eligible app.
+3852	92	135	#2672	open	Map	Confirm reachability from an eligible app.
+3852	93	136	#2943	open	Map	Confirm reachability from an eligible app.
+3852	94	137	#3179	open	Evidence	Check the applicable entry point and reproduce offline.
+3852	95	138	#3028	checked	Prior	Checked in source. No new verification claimed.
+3852	96	139	#3023	checked	Prior	Checked in source. No new verification claimed.
+3853	1	34	#3181	open	Map	Confirm reachability from an eligible app.
+3853	2	35	#3184	open	Map	Confirm reachability from an eligible app.
+3853	3	36	#3147	open	Evidence	Check the applicable entry point and reproduce offline.
+3853	4	37	#3151	open	Evidence	Check the applicable entry point and reproduce offline.
+3853	5	38	#2697	checked	Prior	Checked in source. No new verification claimed.
+3853	6	39	#2437	open	Evidence	Check the applicable entry point and reproduce offline.
+3853	7	40	#3484	open	Evidence	Check the applicable entry point and reproduce offline.
+3853	8	41	#3499	open	Evidence	Check the applicable entry point and reproduce offline.
+3853	9	42	#3146	open	Excluded	Outside the five-app scope.
+3853	10	43	#3327	open	Excluded	Outside the five-app scope.
+3853	11	44	#2854	checked	Prior	Checked in source. No new verification claimed.
+3853	12	45	#3418	open	Map	Confirm reachability from an eligible app.
+3853	13	46	#3513	open	Map	Confirm reachability from an eligible app.
+3853	14	47	#3553	open	Map	Confirm reachability from an eligible app.
+3853	15	48	#2730	open	Map	Confirm reachability from an eligible app.
+3853	16	49	#2731	open	Map	Confirm reachability from an eligible app.
+3853	17	50	#3559	open	Map	Confirm reachability from an eligible app.
+3853	18	51	#3568	open	Map	Confirm reachability from an eligible app.
+3853	19	54	#3655	open	Map	Confirm reachability from an eligible app.
+3853	20	55	#2727	open	Map	Confirm reachability from an eligible app.
+3853	21	56	#3667	open	Map	Confirm reachability from an eligible app.
+3853	22	57	#3689	checked	Prior	Checked in source. No new verification claimed.
+3853	23	58	#3701	open	Map	Confirm reachability from an eligible app.
+3853	24	59	#3736	open	Excluded	Outside the five-app scope.
+3853	25	60	#2691	checked	Prior	Checked in source. No new verification claimed.
+3853	26	61	#2735	open	Map	Confirm reachability from an eligible app.
+3853	27	62	#2695	checked	Prior	Checked in source. No new verification claimed.
+3853	28	63	#3803	checked	Prior	Checked in source. No new verification claimed.
+3854	1	34	#2789	open	Map	Confirm reachability from an eligible app.
+3854	2	35	#3193	open	Map	Confirm reachability from an eligible app.
+3854	3	36	#3210	open	Map	Confirm reachability from an eligible app.
+3854	4	37	#3216	open	Excluded	Outside the five-app scope.
+3854	5	38	#3231	open	Excluded	Outside the five-app scope.
+3854	6	39	#3031	open	Map	Confirm reachability from an eligible app.
+3854	7	40	#2924	open	Map	Confirm reachability from an eligible app.
+3854	8	41	#2641	open	Map	Confirm reachability from an eligible app.
+3854	9	42	#3046	open	Map	Confirm reachability from an eligible app.
+3854	10	43	#3119	open	Map	Confirm reachability from an eligible app.
+3854	11	44	#3120	open	Map	Confirm reachability from an eligible app.
+3854	12	45	#2341	open	Map	Confirm reachability from an eligible app.
+3854	13	46	#3267	open	Map	Confirm reachability from an eligible app.
+3854	14	47	#3316	checked	Prior	Checked in source. No new verification claimed.
+3854	15	48	#3575	open	Excluded	Outside the five-app scope.
+3854	16	49	#2707	open	Excluded	Outside the five-app scope.
+3854	17	50	#3563	open	Excluded	Outside the five-app scope.
+3854	18	51	#3277	open	Excluded	Outside the five-app scope.
+3854	19	54	#3421	open	Map	Confirm reachability from an eligible app.
+3854	20	55	#2720	open	Map	Confirm reachability from an eligible app.
+3854	21	56	#2744	open	Map	Confirm reachability from an eligible app.
+3854	22	57	#3471	open	Map	Confirm reachability from an eligible app.
+3854	23	58	#3510	open	Map	Confirm reachability from an eligible app.
+3854	24	59	#3527	open	Map	Confirm reachability from an eligible app.
+3854	25	60	#3512	open	Map	Confirm reachability from an eligible app.
+3854	26	61	#3539	open	Map	Confirm reachability from an eligible app.
+3854	27	62	#3571	open	Map	Confirm reachability from an eligible app.
+3854	28	63	#3591	open	Map	Confirm reachability from an eligible app.
+3854	29	64	#3664	checked	Prior	Checked in source. No new verification claimed.
+3854	30	65	#3688	open	Excluded	Outside the five-app scope.
+3854	31	66	#3716	open	Excluded	Outside the five-app scope.
+3854	32	67	#3711	open	Excluded	Outside the five-app scope.
+3854	33	68	#3718	open	Excluded	Outside the five-app scope.
+3854	34	69	#3722	open	Excluded	Outside the five-app scope.
+3854	35	70	#3725	open	Excluded	Outside the five-app scope.
+3854	36	71	#3730	open	Excluded	Outside the five-app scope.
+3854	37	74	#3742	open	Excluded	Outside the five-app scope.
+3854	38	75	#3748	open	Excluded	Outside the five-app scope.
+3854	39	76	#3781	open	Excluded	Outside the five-app scope.
+3854	40	77	#2700	open	Map	Confirm reachability from an eligible app.
+3854	41	78	#2795	open	Excluded	Outside the five-app scope.
+3854	42	79	#3016	open	Evidence	Check the applicable entry point and reproduce offline.
+3855	1	34	#3256	open	Excluded	Outside the five-app scope.
+3855	2	35	#3207	open	Excluded	Outside the five-app scope.
+3855	3	36	#3030	open	Map	Confirm reachability from an eligible app.
+3855	4	37	#2841	open	Map	Confirm reachability from an eligible app.
+3855	5	38	#2996	open	Map	Confirm reachability from an eligible app.
+3855	6	39	#3091	open	Map	Confirm reachability from an eligible app.
+3855	7	40	#3654	open	Map	Confirm reachability from an eligible app.
+3855	8	41	#3491	open	Evidence	Check the applicable entry point and reproduce offline.
+3855	9	42	#2876	open	Map	Confirm reachability from an eligible app.
+3855	10	43	#3507	open	Map	Confirm reachability from an eligible app.
+3855	11	44	#3516	open	Map	Confirm reachability from an eligible app.
+3855	12	45	#3519	open	Map	Confirm reachability from an eligible app.
+3855	13	46	#3556	open	Map	Confirm reachability from an eligible app.
+3855	14	47	#3593	checked	Prior	Checked in source. No new verification claimed.
+3855	15	48	#3670	open	Map	Confirm reachability from an eligible app.
+3855	16	49	#3727	open	Excluded	Outside the five-app scope.
+3855	17	50	#3735	open	Excluded	Outside the five-app scope.
+3855	18	51	#3751	open	Excluded	Outside the five-app scope.
+3855	19	54	#3760	open	Excluded	Outside the five-app scope.
+3855	20	55	#3762	open	Excluded	Outside the five-app scope.
+3855	21	56	#3772	open	Excluded	Outside the five-app scope.
+3855	22	57	#3769	open	Excluded	Outside the five-app scope.
+3855	23	58	#2671	open	Map	Confirm reachability from an eligible app.
+3855	24	59	#2703	open	Map	Confirm reachability from an eligible app.
+3855	25	60	#2679	checked	Prior	Checked in source. No new verification claimed.
+3855	26	61	#2733	open	Map	Confirm reachability from an eligible app.
+3855	27	62	#2678	checked	Prior	Checked in source. No new verification claimed.
+3855	28	63	#2681	checked	Prior	Checked in source. No new verification claimed.
+3855	29	64	#2685	checked	Prior	Checked in source. No new verification claimed.
+3855	30	65	#3799	checked	Prior	Checked in source. No new verification claimed.
+3855	31	66	#3183	open	Map	Confirm reachability from an eligible app.
+3855	32	67	#2438	open	Needs	Needs evidence. #4224 preserves drafts. Persistence latency is separate.
+3855	33	68	#3387	open	Active	Active #4217. Same snapshot rebuild as queue row 42.
+3856	1	34	#3253	open	Map	Confirm reachability from an eligible app.
+3856	2	35	#3154	open	Map	Confirm reachability from an eligible app.
+3856	3	36	#3797	checked	Prior	Checked in source. No new verification claimed.
+3856	4	37	#3199	open	Excluded	Outside the five-app scope.
+3856	5	38	#3222	open	Excluded	Outside the five-app scope.
+3856	6	39	#3247	checked	Prior	Checked in source. No new verification claimed.
+3856	7	40	#3260	open	Excluded	Outside the five-app scope.
+3856	8	41	#3149	open	Needs	Needs evidence. Check repeated capture-button reads at normal playback entry.
+3856	9	42	#2462	open	Map	Confirm reachability from an eligible app.
+3856	10	43	#3029	open	Map	Confirm reachability from an eligible app.
+3856	11	44	#2640	open	Map	Confirm reachability from an eligible app.
+3856	12	45	#2463	open	Map	Confirm reachability from an eligible app.
+3856	13	46	#3037	open	Map	Confirm reachability from an eligible app.
+3856	14	47	#3052	open	Map	Confirm reachability from an eligible app.
+3856	15	48	#3051	open	Map	Confirm reachability from an eligible app.
+3856	16	49	#3048	open	Map	Confirm reachability from an eligible app.
+3856	17	50	#3050	open	Map	Confirm reachability from an eligible app.
+3856	18	51	#2686	open	Map	Confirm reachability from an eligible app.
+3856	19	54	#3061	open	Map	Confirm reachability from an eligible app.
+3856	20	55	#3066	open	Map	Confirm reachability from an eligible app.
+3856	21	56	#3077	open	Map	Confirm reachability from an eligible app.
+3856	22	57	#3067	open	Map	Confirm reachability from an eligible app.
+3856	23	58	#3069	open	Map	Confirm reachability from an eligible app.
+3856	24	59	#3087	open	Map	Confirm reachability from an eligible app.
+3856	25	60	#3106	open	Map	Confirm reachability from an eligible app.
+3856	26	61	#3108	open	Map	Confirm reachability from an eligible app.
+3856	27	62	#3102	checked	Prior	Checked in source. No new verification claimed.
+3856	28	63	#2813	checked	Prior	Checked in source. No new verification claimed.
+3856	29	64	#3663	open	Map	Confirm reachability from an eligible app.
+3856	30	65	#2962	open	Excluded	Outside the five-app scope.
+3856	31	66	#3535	open	Evidence	Check the applicable entry point and reproduce offline.
+3856	32	67	#3211	open	Evidence	Check the applicable entry point and reproduce offline.
+3856	33	68	#3372	open	Evidence	Check the applicable entry point and reproduce offline.
+3856	34	69	#3419	open	Active	Active #4219 with row 43. 130,000 UI file checks reduced to zero in the 30,000-entry test.
+3856	35	70	#3443	open	Evidence	Check the applicable entry point and reproduce offline.
+3856	36	71	#3619	open	Evidence	Check the applicable entry point and reproduce offline.
+3856	37	74	#2446	open	Map	Confirm reachability from an eligible app.
+3856	38	75	#2667	open	Map	Confirm reachability from an eligible app.
+3856	39	76	#3601	open	Excluded	Outside the five-app scope.
+3856	40	77	#3132	open	Excluded	Outside the five-app scope.
+3856	41	78	#3288	open	Excluded	Outside the five-app scope.
+3856	42	79	#3346	open	Excluded	Outside the five-app scope.
+3856	43	80	#3643	open	Map	Confirm reachability from an eligible app.
+3856	44	81	#2856	open	Map	Confirm reachability from an eligible app.
+3856	45	82	#2498	open	Map	Confirm reachability from an eligible app.
+3856	46	83	#2778	open	Map	Confirm reachability from an eligible app.
+3856	47	84	#3633	open	Map	Confirm reachability from an eligible app.
+3856	48	85	#2900	open	Map	Confirm reachability from an eligible app.
+3856	49	86	#2666	checked	Prior	Checked in source. No new verification claimed.
+3856	50	87	#3449	open	Excluded	Outside the five-app scope.
+3856	51	88	#3490	open	Map	Confirm reachability from an eligible app.
+3856	52	89	#3496	open	Map	Confirm reachability from an eligible app.
+3856	53	90	#3536	open	Map	Confirm reachability from an eligible app.
+3856	54	91	#3585	open	Map	Confirm reachability from an eligible app.
+3856	55	94	#3681	open	Map	Confirm reachability from an eligible app.
+3856	56	95	#3691	checked	Prior	Checked in source. No new verification claimed.
+3856	57	96	#3695	open	Map	Confirm reachability from an eligible app.
+3856	58	97	#3698	open	Map	Confirm reachability from an eligible app.
+3856	59	98	#3734	open	Excluded	Outside the five-app scope.
+3856	60	99	#3746	open	Excluded	Outside the five-app scope.
+3856	61	100	#2737	open	Map	Confirm reachability from an eligible app.
+3856	62	101	#3059	open	Map	Confirm reachability from an eligible app.
+3856	63	102	#2673	open	Map	Confirm reachability from an eligible app.
+3856	64	103	#2652	checked	Prior	Checked in source. No new verification claimed.
+3856	65	104	#2883	open	Map	Confirm reachability from an eligible app.
+3856	66	105	#2674	open	Map	Confirm reachability from an eligible app.
+3856	67	106	#2732	open	Map	Confirm reachability from an eligible app.
+3856	68	107	#2346	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	1	34	#3537	open	Map	Confirm reachability from an eligible app.
+3857	2	35	#3032	open	Map	Confirm reachability from an eligible app.
+3857	3	36	#2929	open	Map	Confirm reachability from an eligible app.
+3857	4	37	#2922	open	Map	Confirm reachability from an eligible app.
+3857	5	38	#2845	open	Map	Confirm reachability from an eligible app.
+3857	6	39	#2844	checked	Prior	Checked in source. No new verification claimed.
+3857	7	40	#3043	open	Map	Confirm reachability from an eligible app.
+3857	8	41	#3039	open	Map	Confirm reachability from an eligible app.
+3857	9	42	#2736	open	Map	Confirm reachability from an eligible app.
+3857	10	43	#2963	open	Map	Confirm reachability from an eligible app.
+3857	11	44	#2974	open	Map	Confirm reachability from an eligible app.
+3857	12	45	#2941	open	Map	Confirm reachability from an eligible app.
+3857	13	46	#3064	open	Map	Confirm reachability from an eligible app.
+3857	14	47	#3003	open	Map	Confirm reachability from an eligible app.
+3857	15	48	#3093	open	Map	Confirm reachability from an eligible app.
+3857	16	49	#3092	open	Map	Confirm reachability from an eligible app.
+3857	17	50	#3100	open	Map	Confirm reachability from an eligible app.
+3857	18	51	#3098	open	Map	Confirm reachability from an eligible app.
+3857	19	54	#3111	open	Map	Confirm reachability from an eligible app.
+3857	20	55	#2669	open	Map	Confirm reachability from an eligible app.
+3857	21	56	#3169	open	Map	Confirm reachability from an eligible app.
+3857	22	57	#2928	open	Map	Confirm reachability from an eligible app.
+3857	23	58	#2931	open	Map	Confirm reachability from an eligible app.
+3857	24	59	#2477	open	Map	Confirm reachability from an eligible app.
+3857	25	60	#2951	open	Excluded	Outside the five-app scope.
+3857	26	61	#2953	open	Excluded	Outside the five-app scope.
+3857	27	62	#2991	open	Excluded	Outside the five-app scope.
+3857	28	63	#2967	open	Excluded	Outside the five-app scope.
+3857	29	64	#3004	open	Excluded	Outside the five-app scope.
+3857	30	65	#3203	open	Excluded	Outside the five-app scope.
+3857	31	66	#3024	open	Map	Confirm reachability from an eligible app.
+3857	32	67	#3668	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	33	68	#3236	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	34	69	#3238	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	35	70	#3538	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	36	71	#3262	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	37	74	#3378	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	38	75	#3671	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	39	76	#3584	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	40	77	#3009	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	41	78	#3612	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	42	79	#3441	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	43	80	#3447	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	44	81	#3613	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	45	82	#3495	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	46	83	#3632	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	47	84	#3628	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	48	85	#3375	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	49	86	#3570	open	Evidence	Check the applicable entry point and reproduce offline.
+3857	50	87	#3629	open	Map	Confirm reachability from an eligible app.
+3857	51	88	#3627	open	Map	Confirm reachability from an eligible app.
+3857	52	89	#3299	open	Map	Confirm reachability from an eligible app.
+3857	53	90	#2500	open	Map	Confirm reachability from an eligible app.
+3857	54	91	#3307	open	Map	Confirm reachability from an eligible app.
+3857	55	94	#2489	open	Map	Confirm reachability from an eligible app.
+3857	56	95	#2699	open	Needs	Needs evidence for time comparison in follow reconciliation, using controlled timestamps.
+3857	57	96	#3592	open	Excluded	Outside the five-app scope.
+3857	58	97	#3589	open	Excluded	Outside the five-app scope.
+3857	59	98	#3128	open	Excluded	Outside the five-app scope.
+3857	60	99	#3125	open	Excluded	Outside the five-app scope.
+3857	61	100	#3129	open	Excluded	Outside the five-app scope.
+3857	62	101	#3127	open	Excluded	Outside the five-app scope.
+3857	63	102	#3142	open	Excluded	Outside the five-app scope.
+3857	64	103	#3138	open	Excluded	Outside the five-app scope.
+3857	65	104	#3140	open	Excluded	Outside the five-app scope.
+3857	66	105	#3134	open	Excluded	Outside the five-app scope.
+3857	67	106	#3282	open	Excluded	Outside the five-app scope.
+3857	68	107	#3284	open	Excluded	Outside the five-app scope.
+3857	69	108	#3271	open	Excluded	Outside the five-app scope.
+3857	70	109	#3279	open	Excluded	Outside the five-app scope.
+3857	71	110	#3300	open	Excluded	Outside the five-app scope.
+3857	72	111	#3321	open	Excluded	Outside the five-app scope.
+3857	73	114	#3329	open	Excluded	Outside the five-app scope.
+3857	74	115	#3350	open	Excluded	Outside the five-app scope.
+3857	75	116	#3360	open	Excluded	Outside the five-app scope.
+3857	76	117	#2853	open	Map	Confirm reachability from an eligible app.
+3857	77	118	#2859	open	Map	Confirm reachability from an eligible app.
+3857	78	119	#2862	open	Map	Confirm reachability from an eligible app.
+3857	79	120	#3639	open	Map	Confirm reachability from an eligible app.
+3857	80	121	#2772	open	Map	Confirm reachability from an eligible app.
+3857	81	122	#2868	open	Map	Confirm reachability from an eligible app.
+3857	82	123	#3635	open	Map	Confirm reachability from an eligible app.
+3857	83	124	#3634	open	Map	Confirm reachability from an eligible app.
+3857	84	125	#2880	open	Map	Confirm reachability from an eligible app.
+3857	85	126	#2773	open	Map	Confirm reachability from an eligible app.
+3857	86	127	#2892	open	Map	Confirm reachability from an eligible app.
+3857	87	128	#3409	open	Map	Confirm reachability from an eligible app.
+3857	88	129	#3477	open	Map	Confirm reachability from an eligible app.
+3857	89	130	#3498	open	Map	Confirm reachability from an eligible app.
+3857	90	131	#3562	open	Map	Confirm reachability from an eligible app.
+3857	91	134	#3766	open	Excluded	Outside the five-app scope.
+3857	92	135	#3788	checked	Prior	Checked in source. No new verification claimed.
+3858	1	34	#3195	open	Excluded	Outside the five-app scope.
+3858	2	35	#3223	open	Excluded	Outside the five-app scope.
+3858	3	36	#3233	open	Excluded	Outside the five-app scope.
+3858	4	37	#3252	open	Excluded	Outside the five-app scope.
+3858	5	38	#3245	checked	Prior	Checked in source. No new verification claimed.
+3858	6	39	#2905	open	Map	Confirm reachability from an eligible app.
+3858	7	40	#3041	open	Map	Confirm reachability from an eligible app.
+3858	8	41	#2956	open	Map	Confirm reachability from an eligible app.
+3858	9	42	#2952	open	Map	Confirm reachability from an eligible app.
+3858	10	43	#2961	open	Map	Confirm reachability from an eligible app.
+3858	11	44	#2692	open	Map	Confirm reachability from an eligible app.
+3858	12	45	#2665	open	Map	Confirm reachability from an eligible app.
+3858	13	46	#3649	open	Map	Confirm reachability from an eligible app.
+3858	14	47	#3017	open	Map	Confirm reachability from an eligible app.
+3858	15	48	#3228	open	Evidence	Check the applicable entry point and reproduce offline.
+3858	16	49	#3458	open	Evidence	Check the applicable entry point and reproduce offline.
+3858	17	50	#3386	open	Map	Confirm reachability from an eligible app.
+3858	18	51	#3557	open	Excluded	Outside the five-app scope.
+3858	19	54	#2852	open	Excluded	Outside the five-app scope.
+3858	20	55	#3354	open	Excluded	Outside the five-app scope.
+3858	21	56	#2493	open	Map	Confirm reachability from an eligible app.
+3858	22	57	#2775	open	Map	Confirm reachability from an eligible app.
+3858	23	58	#2887	open	Map	Confirm reachability from an eligible app.
+3858	24	59	#2704	open	Map	Confirm reachability from an eligible app.
+3858	25	60	#3599	open	Map	Confirm reachability from an eligible app.
+3858	26	61	#3793	checked	Prior	Checked in source. No new verification claimed.
+3859	1	34	#3240	open	Evidence	Check the applicable entry point and reproduce offline.
+3859	2	35	#3526	checked	Prior	Checked in source. No new verification claimed.
+3859	3	36	#3177	checked	Prior	Checked in source. No new verification claimed.
+3859	4	37	#3532	checked	Verified	#4203 c2c2194d. UTC and New York 49 each, Kathmandu 19.
+3859	5	38	#3268	checked	Verified	#4203 c2c2194d. UTC and New York 49 each, Kathmandu 19.
+3859	6	39	#3416	open	Evidence	Check the applicable entry point and reproduce offline.
+3859	7	40	#3413	open	Evidence	Check the applicable entry point and reproduce offline.
+3859	8	41	#3546	open	Evidence	Check the applicable entry point and reproduce offline.
+3859	9	42	#3366	open	Excluded	Outside the five-app scope.
+3860	1	34	#2436	open	Map	Confirm reachability from an eligible app.
+3860	2	35	#3150	open	Map	Confirm reachability from an eligible app.
+3860	3	36	#2955	open	Excluded	Outside the five-app scope.
+3860	4	37	#2849	open	Excluded	Outside the five-app scope.
+3860	5	38	#3040	open	Confirmed	Confirmed #4233. Five initial lock failures, 41 passes for Cast and Radio with OS ownership. Mixed versions still depend on marker age.
+3860	6	39	#2396	open	Map	Confirm reachability from an eligible app.
+3860	7	40	#3054	open	Map	Confirm reachability from an eligible app.
+3860	8	41	#3123	open	Map	Confirm reachability from an eligible app.
+3860	9	42	#2333	open	Map	Confirm reachability from an eligible app.
+3860	10	43	#2360	open	Map	Confirm reachability from an eligible app.
+3860	11	44	#3518	open	Needs	Needs evidence. Radio wake watcher callback exception. #4168 changes do not prove full recovery.
+3860	12	45	#3624	open	Map	Confirm reachability from an eligible app.
+3860	13	46	#3324	open	Excluded	Outside the five-app scope.
+3860	14	47	#3348	open	Excluded	Outside the five-app scope.
+3860	15	48	#3437	open	Confirmed	Confirmed #4231. Four synthetic Capture Stop and reconnect regressions passed after repair.
+3860	16	49	#3446	checked	Prior	Checked in source. No new verification claimed.
+3860	17	50	#3576	open	Map	Confirm reachability from an eligible app.
+3860	18	51	#3739	open	Excluded	Outside the five-app scope.
+3860	19	54	#2921	open	Active	Active #4219. Row 60, late overlapping folder scans and save/reload.
+3861	1	34	#3212	open	Excluded	Outside the five-app scope.
+3861	2	35	#2842	open	Map	Confirm reachability from an eligible app.
+3861	3	36	#3045	open	Map	Confirm reachability from an eligible app.
+3861	4	37	#3255	open	Evidence	Check the applicable entry point and reproduce offline.
+3861	5	38	#3001	open	Map	Confirm reachability from an eligible app.
+3861	6	39	#2356	open	Map	Confirm reachability from an eligible app.
+3861	7	40	#3083	open	Map	Confirm reachability from an eligible app.
+3861	8	41	#2476	open	Evidence	Check the applicable entry point and reproduce offline.
+3861	9	42	#3402	open	Evidence	Check the applicable entry point and reproduce offline.
+3861	10	43	#3622	open	Evidence	Check the applicable entry point and reproduce offline.
+3861	11	44	#3301	open	Map	Confirm reachability from an eligible app.
+3861	12	45	#2386	open	Map	Confirm reachability from an eligible app.
+3861	13	46	#3403	open	Map	Confirm reachability from an eligible app.
+3861	14	47	#3463	open	Map	Confirm reachability from an eligible app.
+3861	15	48	#3547	open	Map	Confirm reachability from an eligible app.
+3861	16	49	#3785	checked	Prior	Checked in source. No new verification claimed.
+3861	17	50	#2693	open	Excluded	Outside the five-app scope.
+3861	18	51	#3060	open	Excluded	Outside the five-app scope.
+3861	19	54	#2964	open	Evidence	Check the applicable entry point and reproduce offline.
+3862	1	34	#2832	open	Evidence	Check the applicable entry point and reproduce offline.
+3862	2	35	#2621	open	Evidence	Check the applicable entry point and reproduce offline.
+3862	3	36	#2798	open	Map	Confirm reachability from an eligible app.
+3869	1	34	#2345	open	Map	Confirm reachability from an eligible app.
+3869	2	35	#2347	open	Map	Confirm reachability from an eligible app.
+3869	3	36	#2348	open	Map	Confirm reachability from an eligible app.
+3869	4	37	#2351	open	Map	Confirm reachability from an eligible app.
+3869	5	38	#2755	open	Map	Confirm reachability from an eligible app.
+3869	6	39	#2759	open	Map	Confirm reachability from an eligible app.
+3869	7	40	#3246	open	Map	Confirm reachability from an eligible app.
+3869	8	41	#3577	open	Map	Confirm reachability from an eligible app.
+3869	9	42	#3157	open	Excluded	Outside the five-app scope.
+3869	10	43	#3159	open	Map	Confirm reachability from an eligible app.
+3869	11	44	#3190	open	Map	Confirm reachability from an eligible app.
+3869	12	45	#3170	open	Map	Confirm reachability from an eligible app.
+3869	13	46	#3188	open	Map	Confirm reachability from an eligible app.
+3869	14	47	#3161	checked	Prior	Checked in source. No new verification claimed.
+3869	15	48	#3214	checked	Prior	Checked in source. No new verification claimed.
+3869	16	49	#3243	open	Excluded	Outside the five-app scope.
+3869	17	50	#3027	open	Map	Confirm reachability from an eligible app.
+3869	18	51	#2914	open	Map	Confirm reachability from an eligible app.
+3869	19	54	#2470	open	Map	Confirm reachability from an eligible app.
+3869	20	55	#3044	open	Map	Confirm reachability from an eligible app.
+3869	21	56	#2465	open	Map	Confirm reachability from an eligible app.
+3869	22	57	#2966	open	Map	Confirm reachability from an eligible app.
+3869	23	58	#2939	open	Map	Confirm reachability from an eligible app.
+3869	24	59	#2980	open	Map	Confirm reachability from an eligible app.
+3869	25	60	#2958	open	Map	Confirm reachability from an eligible app.
+3869	26	61	#2688	open	Map	Confirm reachability from an eligible app.
+3869	27	62	#2949	open	Map	Confirm reachability from an eligible app.
+3869	28	63	#3049	open	Map	Confirm reachability from an eligible app.
+3869	29	64	#2409	open	Map	Confirm reachability from an eligible app.
+3869	30	65	#3078	open	Map	Confirm reachability from an eligible app.
+3869	31	66	#3075	open	Map	Confirm reachability from an eligible app.
+3869	32	67	#3074	open	Map	Confirm reachability from an eligible app.
+3869	33	68	#2992	open	Map	Confirm reachability from an eligible app.
+3869	34	69	#3086	open	Map	Confirm reachability from an eligible app.
+3869	35	70	#3089	open	Map	Confirm reachability from an eligible app.
+3869	36	71	#3094	open	Map	Confirm reachability from an eligible app.
+3869	37	74	#3109	open	Map	Confirm reachability from an eligible app.
+3869	38	75	#3113	open	Map	Confirm reachability from an eligible app.
+3869	39	76	#3110	open	Map	Confirm reachability from an eligible app.
+3869	40	77	#3116	open	Map	Confirm reachability from an eligible app.
+3869	41	78	#3117	open	Map	Confirm reachability from an eligible app.
+3869	42	79	#2492	open	Map	Confirm reachability from an eligible app.
+3869	43	80	#3604	open	Map	Confirm reachability from an eligible app.
+3869	44	81	#3626	open	Map	Confirm reachability from an eligible app.
+3869	45	82	#2488	open	Map	Confirm reachability from an eligible app.
+3869	46	83	#3406	open	Evidence	Check the applicable entry point and reproduce offline.
+3869	47	84	#2417	checked	Prior	Checked in source. No new verification claimed.
+3869	48	85	#2723	open	Map	Confirm reachability from an eligible app.
+3869	49	86	#3415	open	Map	Confirm reachability from an eligible app.
+3869	50	87	#2433	open	Map	Confirm reachability from an eligible app.
+3869	51	88	#2722	checked	Prior	Checked in source. No new verification claimed.
+3869	52	89	#3452	open	Map	Confirm reachability from an eligible app.
+3869	53	90	#3459	open	Map	Confirm reachability from an eligible app.
+3869	54	91	#2725	open	Map	Confirm reachability from an eligible app.
+3869	55	94	#2721	open	Map	Confirm reachability from an eligible app.
+3869	56	95	#3478	open	Map	Confirm reachability from an eligible app.
+3869	57	96	#3488	open	Map	Confirm reachability from an eligible app.
+3869	58	97	#3492	open	Map	Confirm reachability from an eligible app.
+3869	59	98	#3500	open	Map	Confirm reachability from an eligible app.
+3869	60	99	#2358	open	Map	Confirm reachability from an eligible app.
+3816	1	4	quill/ui/go_to_dialog.py:126-152	open	Map	Confirm reachability from an eligible app.
+3816	2	5	quill/ui/header_footer_dialog.py:119-129	open	Map	Confirm reachability from an eligible app.
+3816	3	6	quill/ui/guided_speech_dialog.py:148-150 and 158	open	Map	Confirm reachability from an eligible app.
+3816	4	7	quill/ui/hosted_ai_app_ask.py:361-392	open	Map	Confirm reachability from an eligible app.
+3816	5	8	quill/ui/hosted_ai_service.py:247-318	open	Map	Confirm reachability from an eligible app.
+3816	6	9	quill/ui/info_pages.py:330-373	open	Map	Confirm reachability from an eligible app.
+3816	7	10	excluded scope	open	Excluded	Outside the five-app scope.
+3816	8	11	quill/ui/mastodon_social_dialogs.py:72,82,97-100,115	open	Map	Confirm reachability from an eligible app.
+3816	9	12	quill/ui/pronunciation_dictionary_dialog.py:356-359	open	Map	Confirm reachability from an eligible app.
+3816	10	13	quill/ui/remote_sites_dialog.py:97-125, 249-257	open	Map	Confirm reachability from an eligible app.
+3816	11	14	quill/ui/quillin_wizard.py:170-304	open	Map	Confirm reachability from an eligible app.
+3816	12	15	quill/ui/recovery_dialog.py:150, 202	open	Map	Confirm reachability from an eligible app.
+3816	13	16	quill/ui/recovery_dialog.py:336, 342, 354	open	Map	Confirm reachability from an eligible app.
+3816	14	17	quill/ui/searchable_picker.py:163-170	open	Map	Confirm reachability from an eligible app.
+3816	15	18	excluded scope	open	Excluded	Outside the five-app scope.
+3816	16	19	quill/ui/setup_wizard_pages.py:704-712, 816-837, 1131-1138, 1163-1165	open	Map	Confirm reachability from an eligible app.
+3816	17	20	quill/ui/simple_open_dialog.py:253-277, 362-383	open	Map	Confirm reachability from an eligible app.
+3816	18	21	quill/ui/skill_library_dialog.py:229-289, 296-301, 423-432	open	Map	Confirm reachability from an eligible app.
+3816	19	22	quill/ui/spotify/connect_dialog.py:263-289	open	Map	Confirm reachability from an eligible app.
+3816	20	23	excluded scope	open	Excluded	Outside the five-app scope.
+3816	21	24	quill/ui/sticky_notes.py:263, 314-331	open	Map	Confirm reachability from an eligible app.
+3816	22	25	excluded scope	open	Excluded	Outside the five-app scope.
+3816	23	26	quill/ui/table_studio.py:251-254, 382-400	open	Map	Confirm reachability from an eligible app.
+3816	24	27	quill/ui/vision_prompt_manager_dialog.py:120-125,307-331,404-409	open	Map	Confirm reachability from an eligible app.
+3816	25	28	excluded scope	open	Excluded	Outside the five-app scope.
+3816	26	29	excluded scope	open	Excluded	Outside the five-app scope.
+3816	27	30	manager_phase4.py:328 sets _current_show=None	open	Map	Confirm reachability from an eligible app.
+3816	28	31	excluded scope	open	Excluded	Outside the five-app scope.
+3816	29	32	quill/ui/go_to_dialog.py:143-182	open	Map	Confirm reachability from an eligible app.
+3816	30	33	quill/ui/heading_organizer_dialog.py:328-342, 370	open	Map	Confirm reachability from an eligible app.
+3816	31	34	quill/ui/guided_speech_dialog.py:149	open	Map	Confirm reachability from an eligible app.
+3816	32	35	quill/ui/hosted_ai_connections.py:281, 316-321, 355-389	open	Map	Confirm reachability from an eligible app.
+3816	33	36	quill/ui/hosted_ai_saved_chats.py:98-107, 124-147	open	Map	Confirm reachability from an eligible app.
+3816	34	37	excluded scope	open	Excluded	Outside the five-app scope.
+3816	35	38	quill/ui/hygiene_dialog.py:256-295,236-246	open	Map	Confirm reachability from an eligible app.
+3816	36	39	quill/ui/hygiene_dialog.py:281-283	open	Map	Confirm reachability from an eligible app.
+3816	37	40	quill/ui/inline_notes_list_dialog.py:68-74	open	Map	Confirm reachability from an eligible app.
+3816	38	41	quill/ui/local_ai_wizard.py:141-170, 238-256	open	Map	Confirm reachability from an eligible app.
+3816	39	42	quill/ui/mastodon_dialogs.py:387-398, 473-501	open	Map	Confirm reachability from an eligible app.
+3816	40	43	quill/ui/notification_center.py:240-249	open	Map	Confirm reachability from an eligible app.
+3816	41	44	excluded scope	open	Excluded	Outside the five-app scope.
+3816	42	45	quill/ui/project_task_window.py:372-379, 381-386, 315-323	open	Map	Confirm reachability from an eligible app.
+3816	43	46	excluded scope	open	Excluded	Outside the five-app scope.
+3816	44	47	quill/ui/spelling_voice_dialog.py:197,222	open	Map	Confirm reachability from an eligible app.
+3816	45	48	quill/ui/ssh_dialogs.py:488-501	open	Map	Confirm reachability from an eligible app.
+3816	46	49	quill/ui/spelling_review_dialog.py:351-371,373-407,469	open	Map	Confirm reachability from an eligible app.
+3816	47	50	quill/ui/status_dialog.py:136-156,201-202	open	Map	Confirm reachability from an eligible app.
+3816	48	51	quill/ui/sticky_notes_browser.py:161-164	open	Map	Confirm reachability from an eligible app.
+3816	49	52	excluded scope	open	Excluded	Outside the five-app scope.
+3816	50	53	quill/ui/sync_places_command.py:114-123	open	Map	Confirm reachability from an eligible app.
+3816	51	54	quill/ui/table_studio.py:103, 206-208, 290-293, 336, 436	open	Map	Confirm reachability from an eligible app.
+3816	52	55	quill/ui/transcript_actions_ui.py:89-104, 152-168	open	Map	Confirm reachability from an eligible app.
+3816	53	56	quill/ui/translated_speech_export_dialog.py:85 and 113	open	Map	Confirm reachability from an eligible app.
+3816	54	57	quill/ui/transcription_queue_window.py:194-221, timer at 137-140	open	Map	Confirm reachability from an eligible app.
+3816	55	58	quill/ui/window_menu.py:370-372	open	Map	Confirm reachability from an eligible app.
+3816	56	59	quill/ui/whats_new.py:84-98, 121-125	open	Map	Confirm reachability from an eligible app.
+3816	57	60	excluded scope	open	Excluded	Outside the five-app scope.
+3816	58	61	excluded scope	open	Excluded	Outside the five-app scope.
+3816	59	62	excluded scope	open	Excluded	Outside the five-app scope.
+3816	60	63	excluded scope	open	Excluded	Outside the five-app scope.
+3816	61	64	excluded scope	open	Excluded	Outside the five-app scope.
+3817	1	4	excluded scope	open	Excluded	Outside the five-app scope.
+3817	2	5	quill/ui/hosted_ai_own_key.py:288-295, 414-416	open	Map	Confirm reachability from an eligible app.
+3817	3	6	quill/ui/library_dialog.py:261-296, 417-447	open	Map	Confirm reachability from an eligible app.
+3817	4	7	quill/ui/local_ai_wizard.py:225-236, 258-288, 310-333, 376-380	open	Map	Confirm reachability from an eligible app.
+3817	5	8	quill/ui/mastodon_dialogs.py:188-206, 233-297, 417-471	open	Map	Confirm reachability from an eligible app.
+3817	6	9	excluded scope	open	Excluded	Outside the five-app scope.
+3817	7	10	excluded scope	open	Excluded	Outside the five-app scope.
+3817	8	11	quill/ui/skill_library_dialog.py:401-413	open	Map	Confirm reachability from an eligible app.
+3817	9	12	quill/ui/spotify/browse_dialog.py:156-168	open	Map	Confirm reachability from an eligible app.
+3817	10	13	quill/ui/ssh_dialogs.py:450-470,472-486,444	open	Map	Confirm reachability from an eligible app.
+3817	11	14	quill/ui/status_dialog.py:107,113,213-217	open	Map	Confirm reachability from an eligible app.
+3817	12	15	quill/ui/sync_places_dialog.py:236-250, 386-401, 414-431	open	Map	Confirm reachability from an eligible app.
+3817	13	16	quill/ui/transcription_queue_runtime.py:57-89, 260-281	open	Map	Confirm reachability from an eligible app.
+3817	14	17	quill/ui/voice_browser_dialog.py:316,328-333,366-375,480-482 	open	Map	Confirm reachability from an eligible app.
+3817	15	18	quill/ui/word_view.py:301-308, 402-416	open	Map	Confirm reachability from an eligible app.
+3817	16	19	excluded scope	open	Excluded	Outside the five-app scope.
+3817	17	20	excluded scope	open	Excluded	Outside the five-app scope.
+3817	18	21	excluded scope	open	Excluded	Outside the five-app scope.
+3817	19	22	excluded scope	open	Excluded	Outside the five-app scope.
+3817	20	23	excluded scope	open	Excluded	Outside the five-app scope.
+3817	21	24	quill/ui/highlight_commands.py:87-122, 133-149	open	Map	Confirm reachability from an eligible app.
+3817	22	25	quill/ui/hosted_ai_chatgpt.py:191-237	open	Map	Confirm reachability from an eligible app.
+3817	23	26	quill/ui/hosted_ai_connections.py:174-205, 157-171	open	Map	Confirm reachability from an eligible app.
+3817	24	27	quill/ui/inkwell_expansion.py:368-391	open	Map	Confirm reachability from an eligible app.
+3817	25	28	quill/ui/problems_commands.py:220-231	open	Map	Confirm reachability from an eligible app.
+3817	26	29	quill/ui/project_task_commands.py:115	open	Map	Confirm reachability from an eligible app.
+3817	27	30	quill/ui/simple_open_dialog.py:448-490	open	Map	Confirm reachability from an eligible app.
+3817	28	31	quill/ui/spotify/web_player.py:373-382,435-440	open	Map	Confirm reachability from an eligible app.
+3817	29	32	quill/ui/sticky_notes_browser.py:146-151	open	Map	Confirm reachability from an eligible app.
+3817	30	33	excluded scope	open	Excluded	Outside the five-app scope.
+3817	31	34	quill/ui/train_style_dialog.py:83-89, 100-109, 111-119, 137-163, 165-173	open	Map	Confirm reachability from an eligible app.
+3817	32	35	quill/ui/vault_dialogs.py:155-182,212	open	Map	Confirm reachability from an eligible app.
+3817	33	36	excluded scope	open	Excluded	Outside the five-app scope.
+3817	34	37	excluded scope	open	Excluded	Outside the five-app scope.
+3817	35	38	excluded scope	open	Excluded	Outside the five-app scope.
+3817	36	39	excluded scope	open	Excluded	Outside the five-app scope.
+3817	37	40	excluded scope	open	Excluded	Outside the five-app scope.
+3817	38	41	excluded scope	open	Excluded	Outside the five-app scope.
+3817	39	42	excluded scope	open	Excluded	Outside the five-app scope.
+3817	40	43	excluded scope	open	Excluded	Outside the five-app scope.
+3817	41	44	excluded scope	open	Excluded	Outside the five-app scope.
+3817	42	45	excluded scope	open	Excluded	Outside the five-app scope.
+3817	43	46	quill/ui/workbench_properties_sheet.py:391-402,503-517	open	Map	Confirm reachability from an eligible app.
+3817	44	47	manager_downloads.py:95-116, manager_dialog.py:411-424	open	Map	Confirm reachability from an eligible app.
+3817	45	48	manager_phase4.py:186-197,213-218,293-305	open	Map	Confirm reachability from an eligible app.
+3818	1	4	excluded scope	open	Excluded	Outside the five-app scope.
+3818	2	5	quill/ui/open_guard.py:47-56	open	Map	Confirm reachability from an eligible app.
+3818	3	6	quill/ui/richedit_printing.py:73-80	open	Map	Confirm reachability from an eligible app.
+3818	4	7	quill/ui/sound_scheme_dialog.py:176, 441-467	open	Map	Confirm reachability from an eligible app.
+3818	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3818	6	9	excluded scope	open	Excluded	Outside the five-app scope.
+3818	7	10	excluded scope	open	Excluded	Outside the five-app scope.
+3818	8	11	excluded scope	open	Excluded	Outside the five-app scope.
+3818	9	12	excluded scope	open	Excluded	Outside the five-app scope.
+3818	10	13	excluded scope	open	Excluded	Outside the five-app scope.
+3818	11	14	excluded scope	open	Excluded	Outside the five-app scope.
+3818	12	15	excluded scope	open	Excluded	Outside the five-app scope.
+3818	13	16	excluded scope	open	Excluded	Outside the five-app scope.
+3818	14	17	quill/ui/hosted_ai_result.py:152-158	open	Map	Confirm reachability from an eligible app.
+3818	15	18	quill/ui/inline_notes_commands.py:469-499	open	Map	Confirm reachability from an eligible app.
+3818	16	19	quill/ui/insert_image_dialog.py:256-266,281-289	open	Map	Confirm reachability from an eligible app.
+3818	17	20	quill/ui/library_dialog.py:251-259, 261-296, 298-306	open	Map	Confirm reachability from an eligible app.
+3818	18	21	excluded scope	open	Excluded	Outside the five-app scope.
+3818	19	22	quill/ui/markdown_clipboard_copy.py:48	open	Map	Confirm reachability from an eligible app.
+3818	20	23	quill/ui/quillin_prefs_dialog.py:236-239 and 289-296	open	Map	Confirm reachability from an eligible app.
+3818	21	24	quill/ui/quick_insert_dialog.py:112-134 and 153-159	open	Map	Confirm reachability from an eligible app.
+3818	22	25	quill/ui/replace_jobs.py:125-139 with quill/core/replace_jobs.py load_replace_jobs	open	Map	Confirm reachability from an eligible app.
+3818	23	26	excluded scope	open	Excluded	Outside the five-app scope.
+3818	24	27	quill/ui/session_browser.py:94-107	open	Map	Confirm reachability from an eligible app.
+3818	25	28	quill/ui/settings_live_switches.py:58-70	open	Map	Confirm reachability from an eligible app.
+3818	26	29	quill/ui/setup_wizard_pages.py:1181-1213	open	Map	Confirm reachability from an eligible app.
+3818	27	30	quill/ui/ssh_dialogs.py:358-371	open	Map	Confirm reachability from an eligible app.
+3818	28	31	excluded scope	open	Excluded	Outside the five-app scope.
+3818	29	32	excluded scope	open	Excluded	Outside the five-app scope.
+3818	30	33	excluded scope	open	Excluded	Outside the five-app scope.
+3818	31	34	excluded scope	open	Excluded	Outside the five-app scope.
+3818	32	35	excluded scope	open	Excluded	Outside the five-app scope.
+3818	33	36	excluded scope	open	Excluded	Outside the five-app scope.
+3818	34	37	excluded scope	open	Excluded	Outside the five-app scope.
+3818	35	38	excluded scope	open	Excluded	Outside the five-app scope.
+3818	36	39	excluded scope	open	Excluded	Outside the five-app scope.
+3818	37	40	excluded scope	open	Excluded	Outside the five-app scope.
+3818	38	41	excluded scope	open	Excluded	Outside the five-app scope.
+3818	39	42	excluded scope	open	Excluded	Outside the five-app scope.
+3818	40	43	excluded scope	open	Excluded	Outside the five-app scope.
+3818	41	44	excluded scope	open	Excluded	Outside the five-app scope.
+3819	1	4	quill/ui/hosted_ai_answers.py:136-144	open	Map	Confirm reachability from an eligible app.
+3819	2	5	quill/ui/hosted_ai_chat.py:266-305, 314-350, 440-477	open	Map	Confirm reachability from an eligible app.
+3819	3	6	quill/ui/inline_notes_commands.py:110-120,198-201,387-399	open	Map	Confirm reachability from an eligible app.
+3819	4	7	excluded scope	open	Excluded	Outside the five-app scope.
+3819	5	8	quill/ui/palette.py:220-250, 288-297, 454-478, 491-497	open	Map	Confirm reachability from an eligible app.
+3819	6	9	quill/ui/special_character_dialog.py:57-68, 212-226	open	Map	Confirm reachability from an eligible app.
+3819	7	10	excluded scope	open	Excluded	Outside the five-app scope.
+3819	8	11	quill/ui/transcript_reader.py:83-93	open	Map	Confirm reachability from an eligible app.
+3819	9	12	quill/ui/translated_speech_runner.py:147-154, 157-207	open	Map	Confirm reachability from an eligible app.
+3819	10	13	excluded scope	open	Excluded	Outside the five-app scope.
+3819	11	14	quill/ui/word_tools_window.py:150-163	open	Map	Confirm reachability from an eligible app.
+3819	12	15	excluded scope	open	Excluded	Outside the five-app scope.
+3819	13	16	quill/ui/global_hotkeys_dialog.py:69-71	open	Map	Confirm reachability from an eligible app.
+3819	14	17	quill/ui/hosted_ai_chat.py:314-321	open	Map	Confirm reachability from an eligible app.
+3819	15	18	quill/ui/lookup_window.py:165-175, 196-204	open	Map	Confirm reachability from an eligible app.
+3819	16	19	quill/ui/list_speech_dialog.py:354-382	open	Map	Confirm reachability from an eligible app.
+3819	17	20	quill/ui/notes_reader.py:201-204	open	Map	Confirm reachability from an eligible app.
+3819	18	21	quill/ui/page_break.py:63-65	open	Map	Confirm reachability from an eligible app.
+3819	19	22	quill/ui/profile_picker.py:64-65, 104-113	open	Map	Confirm reachability from an eligible app.
+3819	20	23	quill/ui/pronunciation_dictionary_dialog.py:311-313	open	Map	Confirm reachability from an eligible app.
+3819	21	24	quill/ui/quillin_hub_submit.py:52-55, 89-123, 162	open	Map	Confirm reachability from an eligible app.
+3819	22	25	quill/ui/reveal_codes_pane.py:360-375	open	Map	Confirm reachability from an eligible app.
+3819	23	26	excluded scope	open	Excluded	Outside the five-app scope.
+3819	24	27	quill/ui/speech_player_dialog.py:62-67, 94-101	open	Map	Confirm reachability from an eligible app.
+3819	25	28	quill/ui/ssml_builder_dialog.py:87,133-142	open	Map	Confirm reachability from an eligible app.
+3819	26	29	quill/ui/speech_providers_dialog.py:177-181,465-467	open	Map	Confirm reachability from an eligible app.
+3819	27	30	quill/ui/sticky_notes.py:274-293,372-399	open	Map	Confirm reachability from an eligible app.
+3819	28	31	excluded scope	open	Excluded	Outside the five-app scope.
+3819	29	32	quill/ui/sync_places_command.py:245-251, 292-301	open	Map	Confirm reachability from an eligible app.
+3819	30	33	quill/ui/verbosity_library.py:94-125	open	Map	Confirm reachability from an eligible app.
+3819	31	34	quill/ui/verbosity_history.py:140-144	open	Map	Confirm reachability from an eligible app.
+3819	32	35	excluded scope	open	Excluded	Outside the five-app scope.
+3819	33	36	excluded scope	open	Excluded	Outside the five-app scope.
+3819	34	37	excluded scope	open	Excluded	Outside the five-app scope.
+3819	35	38	excluded scope	open	Excluded	Outside the five-app scope.
+3819	36	39	excluded scope	open	Excluded	Outside the five-app scope.
+3819	37	40	excluded scope	open	Excluded	Outside the five-app scope.
+3819	38	41	manager_downloads.py:95-116	open	Map	Confirm reachability from an eligible app.
+3820	1	4	quill/ui/hosted_ai_connections.py:258, 439-451	open	Map	Confirm reachability from an eligible app.
+3820	2	5	quill/ui/pronunciation_dictionary_dialog.py:239 and 264	open	Map	Confirm reachability from an eligible app.
+3820	3	6	quill/ui/setup_wizard_pages.py:617-625, 705	open	Map	Confirm reachability from an eligible app.
+3820	4	7	quill/ui/ssml_builder_dialog.py:66-75,104,112	open	Map	Confirm reachability from an eligible app.
+3820	5	8	quill/ui/window_menu.py:364-379	open	Map	Confirm reachability from an eligible app.
+3820	6	9	quill/ui/word_tools_commands.py:145-181, 536-541	open	Map	Confirm reachability from an eligible app.
+3820	7	10	excluded scope	open	Excluded	Outside the five-app scope.
+3820	8	11	excluded scope	open	Excluded	Outside the five-app scope.
+3820	9	12	excluded scope	open	Excluded	Outside the five-app scope.
+3820	10	13	excluded scope	open	Excluded	Outside the five-app scope.
+3820	11	14	quill/ui/workbench_frame_commands.py:160-177,201-229,231-244	open	Map	Confirm reachability from an eligible app.
+3820	12	15	excluded scope	open	Excluded	Outside the five-app scope.
+3820	13	16	manager_dialog.py:179,198,229,248,282-309,849-851 and manager_phase4.py:98-129	open	Map	Confirm reachability from an eligible app.
+3820	14	17	quill/ui/inline_notes_commands.py:364-383	open	Map	Confirm reachability from an eligible app.
+3820	15	18	quill/ui/notes_reader.py:405-415	open	Map	Confirm reachability from an eligible app.
+3820	16	19	quill/ui/problems_dialog.py:131-136	open	Map	Confirm reachability from an eligible app.
+3820	17	20	quill/ui/problems_dialog.py:100-103, 159-162	open	Map	Confirm reachability from an eligible app.
+3820	18	21	quill/ui/quillin_prefs_dialog.py:131-148 and 196-206	open	Map	Confirm reachability from an eligible app.
+3820	19	22	quill/ui/session_restore_dialog.py:343-355, 311-335	open	Map	Confirm reachability from an eligible app.
+3820	20	23	excluded scope	open	Excluded	Outside the five-app scope.
+3820	21	24	excluded scope	open	Excluded	Outside the five-app scope.
+3820	22	25	quill/ui/word_tools_commands.py:576-580	open	Map	Confirm reachability from an eligible app.
+3820	23	26	excluded scope	open	Excluded	Outside the five-app scope.
+3820	24	27	excluded scope	open	Excluded	Outside the five-app scope.
+3820	25	28	quill/ui/work_persona_dialog.py:244-262,270-281	open	Map	Confirm reachability from an eligible app.
+3820	26	29	quill/ui/workbench_frame_help.py:194-198	open	Map	Confirm reachability from an eligible app.
+3820	27	30	quill/ui/workbench_frame_help.py:116-117	open	Map	Confirm reachability from an eligible app.
+3821	1	4	quill/ui/hosted_ai_pad.py:144-153, 235-255, 291-314, 407-419	open	Map	Confirm reachability from an eligible app.
+3821	2	5	quill/ui/richedit_printing.py:151-168	open	Map	Confirm reachability from an eligible app.
+3821	3	6	excluded scope	open	Excluded	Outside the five-app scope.
+3821	4	7	excluded scope	open	Excluded	Outside the five-app scope.
+3821	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3821	6	9	excluded scope	open	Excluded	Outside the five-app scope.
+3821	7	10	excluded scope	open	Excluded	Outside the five-app scope.
+3821	8	11	quill/ui/html_paste_cleaner.py:109-130	open	Map	Confirm reachability from an eligible app.
+3821	9	12	quill/ui/spotify/web_player.py:135-140,289-297,331-335	open	Map	Confirm reachability from an eligible app.
+3821	10	13	excluded scope	open	Excluded	Outside the five-app scope.
+3821	11	14	excluded scope	open	Excluded	Outside the five-app scope.
+3821	12	15	excluded scope	open	Excluded	Outside the five-app scope.
+3821	13	16	excluded scope	open	Excluded	Outside the five-app scope.
+3821	14	17	excluded scope	open	Excluded	Outside the five-app scope.
+3822	1	4	excluded scope	open	Excluded	Outside the five-app scope.
+3822	2	5	quill/ui/verbosity_prefs.py:233-339	open	Map	Confirm reachability from an eligible app.
+3822	3	6	excluded scope	open	Excluded	Outside the five-app scope.
+3822	4	7	excluded scope	open	Excluded	Outside the five-app scope.
+3822	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3822	6	9	quill/ui/hosted_ai_connection_route.py:109-184, 286-291, 322-324	open	Map	Confirm reachability from an eligible app.
+3822	7	10	quill/ui/persistence_reporting.py:36-43	open	Map	Confirm reachability from an eligible app.
+3822	8	11	quill/ui/recent_documents_dialog.py:89-92	open	Map	Confirm reachability from an eligible app.
+3822	9	12	excluded scope	open	Excluded	Outside the five-app scope.
+3822	10	13	quill/ui/update_download.py:269-271	open	Map	Confirm reachability from an eligible app.
+3822	11	14	excluded scope	open	Excluded	Outside the five-app scope.
+3822	12	15	excluded scope	open	Excluded	Outside the five-app scope.
+3822	13	16	excluded scope	open	Excluded	Outside the five-app scope.
+3823	1	4	quill/ui/inline_notes_commands.py:271-298	open	Map	Confirm reachability from an eligible app.
+3823	2	5	excluded scope	open	Excluded	Outside the five-app scope.
+3823	3	6	quill/ui/workbench_frame_commands.py:416-424	open	Map	Confirm reachability from an eligible app.
+3823	4	7	quill/ui/word_view.py:396-404	open	Map	Confirm reachability from an eligible app.
+3823	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3824	1	4	quill/ui/richedit_editing.py:511-518	open	Map	Confirm reachability from an eligible app.
+3824	2	5	quill/ui/richedit_editing.py:329-358	open	Map	Confirm reachability from an eligible app.
+3824	3	6	excluded scope	open	Excluded	Outside the five-app scope.
+3824	4	7	excluded scope	open	Excluded	Outside the five-app scope.
+3824	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3825	1	4	quill/ui/prompt_library_dialog.py:315-333, 335-355, 227-228	open	Map	Confirm reachability from an eligible app.
+3825	2	5	quill/ui/hosted_ai_chat.py:479-489	open	Map	Confirm reachability from an eligible app.
+3825	3	6	quill/ui/pronunciation_dictionary_dialog.py:499-503	open	Map	Confirm reachability from an eligible app.
+3832	1	4	quill/ui/main_frame.py:2348-2393	open	Map	Confirm reachability from an eligible app.
+3832	2	5	quill/ui/main_frame.py:11039-11058	open	Map	Confirm reachability from an eligible app.
+3832	3	6	quill/ui/main_frame_image.py:496-510	open	Map	Confirm reachability from an eligible app.
+3832	4	7	quill/ui/main_frame_image.py:47-68, 73-96, 313-340	open	Evidence	Check the applicable entry point and reproduce offline.
+3832	5	8	quill/ui/main_frame_local_git.py:76-84, 328-339	open	Map	Confirm reachability from an eligible app.
+3832	6	9	quill/ui/main_frame_preferences.py:366-378	open	Map	Confirm reachability from an eligible app.
+3832	7	10	quill/ui/main_frame_quillins_host.py:142-152	open	Map	Confirm reachability from an eligible app.
+3832	8	11	quill/ui/main_frame_statusbar.py:944-955, 595-600	open	Map	Confirm reachability from an eligible app.
+3832	9	12	quill/ui/main_frame_watch_profile.py:508-520	open	Map	Confirm reachability from an eligible app.
+3832	10	13	quill/ui/main_frame_watch_profile.py:500-505	open	Map	Confirm reachability from an eligible app.
+3832	11	14	quill/ui/main_frame.py:6623-6666	open	Map	Confirm reachability from an eligible app.
+3832	12	15	quill/ui/main_frame.py:7110-7125,7180-7183	open	Map	Confirm reachability from an eligible app.
+3832	13	16	quill/ui/main_frame.py:9971-9983	open	Map	Confirm reachability from an eligible app.
+3832	14	17	quill/ui/main_frame.py:8340-8406	open	Map	Confirm reachability from an eligible app.
+3832	15	18	quill/ui/main_frame.py:7979-7985	open	Map	Confirm reachability from an eligible app.
+3832	16	19	quill/ui/main_frame.py:9121-9167	open	Map	Confirm reachability from an eligible app.
+3832	17	20	quill/ui/main_frame.py:12582-12631, 12830-12842	open	Map	Confirm reachability from an eligible app.
+3832	18	21	quill/ui/main_frame.py:12668	open	Map	Confirm reachability from an eligible app.
+3832	19	22	quill/ui/main_frame_braille.py:228-244	open	Map	Confirm reachability from an eligible app.
+3832	20	23	quill/ui/main_frame_compare.py:94,171-185 vs 329-352,465-471	open	Map	Confirm reachability from an eligible app.
+3832	21	24	quill/ui/main_frame_compare.py:498-504, 249-251	open	Map	Confirm reachability from an eligible app.
+3832	22	25	quill/ui/main_frame_copy_tray.py:316-325	open	Map	Confirm reachability from an eligible app.
+3832	23	26	quill/ui/main_frame_copy_tray.py:329-358	open	Map	Confirm reachability from an eligible app.
+3832	24	27	quill/ui/main_frame_copy_tray.py:69	open	Map	Confirm reachability from an eligible app.
+3832	25	28	quill/ui/main_frame_github.py:81-93,206-223	open	Map	Confirm reachability from an eligible app.
+3832	26	29	quill/ui/main_frame_keymap_io.py:95-158, 258-298, 350-370	open	Map	Confirm reachability from an eligible app.
+3832	27	30	excluded scope	open	Excluded	Outside the five-app scope.
+3832	28	31	quill/ui/main_frame_onboarding_flow.py:52-59	open	Map	Confirm reachability from an eligible app.
+3832	29	32	quill/ui/main_frame_podcasts.py:401-411	open	Evidence	Check the applicable entry point and reproduce offline.
+3832	30	33	quill/ui/main_frame_preferences.py:1339-1384 vs 1480-1526	open	Map	Confirm reachability from an eligible app.
+3832	31	34	quill/ui/main_frame_preferences.py:1172-1196, 1459-1471	open	Map	Confirm reachability from an eligible app.
+3832	32	35	quill/ui/main_frame_quillins.py:388-399	open	Map	Confirm reachability from an eligible app.
+3832	33	36	quill/ui/main_frame_read_aloud.py:495-502	open	Map	Confirm reachability from an eligible app.
+3832	34	37	quill/ui/main_frame_sessions.py:336-357	open	Map	Confirm reachability from an eligible app.
+3832	35	38	quill/ui/main_frame_spellcheck.py:482-496	open	Map	Confirm reachability from an eligible app.
+3832	36	39	quill/ui/main_frame_verbosity.py:219	open	Map	Confirm reachability from an eligible app.
+3833	1	4	quill/ui/main_frame.py:2434-2441	open	Map	Confirm reachability from an eligible app.
+3833	2	5	quill/ui/main_frame.py:10615-10651, 10691-10727, 10744-10768	open	Map	Confirm reachability from an eligible app.
+3833	3	6	quill/ui/main_frame.py:14190	open	Map	Confirm reachability from an eligible app.
+3833	4	7	excluded scope	open	Excluded	Outside the five-app scope.
+3833	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3833	6	9	quill/ui/main_frame_hygiene.py:154-176	open	Map	Confirm reachability from an eligible app.
+3833	7	10	quill/ui/main_frame_power_tools.py:914-937	open	Map	Confirm reachability from an eligible app.
+3833	8	11	quill/ui/main_frame_preferences.py:1082, 1368-1372, 1496-1500	open	Map	Confirm reachability from an eligible app.
+3833	9	12	quill/ui/main_frame_print.py:62-72,290-305	open	Map	Confirm reachability from an eligible app.
+3833	10	13	quill/ui/main_frame_restore_points.py:198-202	open	Map	Confirm reachability from an eligible app.
+3833	11	14	quill/ui/main_frame_section_move.py:139 and :169	open	Map	Confirm reachability from an eligible app.
+3833	12	15	quill/ui/main_frame_ssh.py:144-159, 184-190	open	Map	Confirm reachability from an eligible app.
+3833	13	16	quill/ui/main_frame_vault.py:675-699	open	Map	Confirm reachability from an eligible app.
+3833	14	17	quill/ui/main_frame_weather.py:456-476, 478-513, 586-621	open	Verified	Verified #4098 1c474f87. Monitor restart, delayed poll and timer cleanup job 150513614603.
+3833	15	18	quill/ui/main_frame_work_persona.py:50-57	open	Map	Confirm reachability from an eligible app.
+3833	16	19	quill/ui/main_frame_story_studio.py:143-145 and 166-172	open	Map	Confirm reachability from an eligible app.
+3833	17	20	quill/ui/main_frame.py:5371-5373	open	Map	Confirm reachability from an eligible app.
+3833	18	21	quill/ui/main_frame_browse.py:155-194	open	Map	Confirm reachability from an eligible app.
+3833	19	22	quill/ui/main_frame_compare.py:221	open	Map	Confirm reachability from an eligible app.
+3833	20	23	excluded scope	open	Excluded	Outside the five-app scope.
+3833	21	24	quill/ui/main_frame_devtools.py:86-102	open	Map	Confirm reachability from an eligible app.
+3833	22	25	quill/ui/main_frame_list_manager.py:134-152	open	Map	Confirm reachability from an eligible app.
+3833	23	26	quill/ui/main_frame_open_sources.py:107-131	open	Map	Confirm reachability from an eligible app.
+3833	24	27	quill/ui/main_frame_podcast_save.py:72-73	open	Needs	Needs evidence. Main rejects a save while loading. Confirm a completion can reach this during startup.
+3833	25	28	quill/ui/main_frame_preferences.py:1161	open	Map	Confirm reachability from an eligible app.
+3833	26	29	quill/ui/main_frame_power_tools.py:797-808	open	Map	Confirm reachability from an eligible app.
+3833	27	30	quill/ui/main_frame_remote_files.py:142-160	open	Map	Confirm reachability from an eligible app.
+3833	28	31	excluded scope	open	Excluded	Outside the five-app scope.
+3833	29	32	quill/ui/main_frame_speech_models.py:90-116	open	Map	Confirm reachability from an eligible app.
+3833	30	33	quill/ui/main_frame_voice_preview.py:234-255 and 143-160	open	Map	Confirm reachability from an eligible app.
+3833	31	34	quill/ui/main_frame_watch_folder.py:511-516	open	Map	Confirm reachability from an eligible app.
+3833	32	35	quill/ui/main_frame_weather.py:232-247, 285-295, 345-356	open	Verified	Verified #4098 1c474f87. Three NOAA and Quick failure paths job 150513614603.
+3834	1	4	quill/ui/main_frame.py:5171-5175, 5284-5290, 5385	open	Map	Confirm reachability from an eligible app.
+3834	2	5	quill/ui/main_frame.py:11039-11058, 11104-11123	open	Map	Confirm reachability from an eligible app.
+3834	3	6	quill/ui/main_frame_braille.py:945-983	open	Map	Confirm reachability from an eligible app.
+3834	4	7	quill/ui/main_frame_browse_pages.py:47-58	open	Map	Confirm reachability from an eligible app.
+3834	5	8	quill/ui/main_frame_diagnostics.py:44-60	open	Map	Confirm reachability from an eligible app.
+3834	6	9	quill/ui/main_frame_local_git.py:256-287	open	Map	Confirm reachability from an eligible app.
+3834	7	10	quill/ui/main_frame_mastodon_social.py:96-102, 154-160, 67-85, 127-138	open	Map	Confirm reachability from an eligible app.
+3834	8	11	quill/ui/main_frame_quillins.py:757-949	open	Map	Confirm reachability from an eligible app.
+3834	9	12	quill/ui/main_frame_restore_points.py:98-103	open	Map	Confirm reachability from an eligible app.
+3834	10	13	quill/ui/main_frame_remote_files.py:131-134, 159, 217, 236-291	open	Map	Confirm reachability from an eligible app.
+3834	11	14	quill/ui/main_frame_speech_voice.py:25-66,139-171	open	Map	Confirm reachability from an eligible app.
+3834	12	15	quill/ui/main_frame_speech_hub.py:370-479 shadows quill/ui/main_frame_speech_downl	open	Map	Confirm reachability from an eligible app.
+3834	13	16	quill/ui/main_frame_updates.py:462-474	open	Map	Confirm reachability from an eligible app.
+3834	14	17	quill/ui/main_frame_vault.py:64-87	open	Map	Confirm reachability from an eligible app.
+3834	15	18	quill/ui/main_frame_worktrees.py:102-106, 111-146, 148-185	open	Map	Confirm reachability from an eligible app.
+3834	16	19	quill/ui/main_frame.py:5779-5786, 5827-5836, 5949-5955	open	Map	Confirm reachability from an eligible app.
+3834	17	20	quill/ui/main_frame_bookmarks.py:107-129, 181-221, 494-508	open	Map	Confirm reachability from an eligible app.
+3834	18	21	excluded scope	open	Excluded	Outside the five-app scope.
+3834	19	22	quill/ui/main_frame_notebook.py:416-459, 349-355	open	Map	Confirm reachability from an eligible app.
+3834	20	23	quill/ui/main_frame_onboarding_flow.py:147-171	open	Map	Confirm reachability from an eligible app.
+3834	21	24	quill/ui/main_frame_remote_files.py:197-225	open	Map	Confirm reachability from an eligible app.
+3834	22	25	quill/ui/main_frame_review.py:80-125	open	Map	Confirm reachability from an eligible app.
+3834	23	26	quill/ui/main_frame_radio.py:643-648, 175-189	open	Evidence	Check the applicable entry point and reproduce offline.
+3834	24	27	excluded scope	open	Excluded	Outside the five-app scope.
+3834	25	28	quill/ui/main_frame_speech_downloads.py:590-594,1551-1554	open	Map	Confirm reachability from an eligible app.
+3835	1	4	quill/ui/main_frame.py:10038-10054	open	Map	Confirm reachability from an eligible app.
+3835	2	5	quill/ui/main_frame_braille_phase3.py:216-220, 233-238, 266-275	open	Map	Confirm reachability from an eligible app.
+3835	3	6	quill/ui/main_frame_braille.py:77-84 with main_frame_braille_phase2.py:74-85	open	Map	Confirm reachability from an eligible app.
+3835	4	7	quill/ui/main_frame_emoji_picker.py:306-322	open	Map	Confirm reachability from an eligible app.
+3835	5	8	quill/ui/main_frame_format_codes.py:303-304,366-367,416-417,447-448,464-465,514-51	open	Map	Confirm reachability from an eligible app.
+3835	6	9	quill/ui/main_frame_read_aloud.py:405-479	open	Map	Confirm reachability from an eligible app.
+3835	7	10	quill/ui/main_frame_speech_voice.py:598-674,676-709	open	Map	Confirm reachability from an eligible app.
+3835	8	11	quill/ui/main_frame.py:6289-6327	open	Map	Confirm reachability from an eligible app.
+3835	9	12	quill/ui/main_frame_braille.py:481-484	open	Map	Confirm reachability from an eligible app.
+3835	10	13	quill/ui/main_frame_bw.py:691-696	open	Map	Confirm reachability from an eligible app.
+3835	11	14	quill/ui/main_frame_cues.py:176-202	open	Map	Confirm reachability from an eligible app.
+3835	12	15	quill/ui/main_frame_emoji_picker.py:191-228	open	Map	Confirm reachability from an eligible app.
+3835	13	16	excluded scope	open	Excluded	Outside the five-app scope.
+3835	14	17	excluded scope	open	Excluded	Outside the five-app scope.
+3835	15	18	quill/ui/main_frame_podcast_session.py:464-553	open	Evidence	Check the applicable entry point and reproduce offline.
+3835	16	19	quill/ui/main_frame_preferences.py:755-763	open	Map	Confirm reachability from an eligible app.
+3835	17	20	quill/ui/main_frame_power_tools.py:305-331	open	Map	Confirm reachability from an eligible app.
+3835	18	21	quill/ui/main_frame_read_aloud.py:413-418, 467-477	open	Map	Confirm reachability from an eligible app.
+3835	19	22	quill/ui/main_frame_spell_context.py:68-77	open	Map	Confirm reachability from an eligible app.
+3835	20	23	quill/ui/main_frame_statusbar.py:1054-1065	open	Map	Confirm reachability from an eligible app.
+3835	21	24	quill/ui/main_frame_spellcheck.py:289-336	open	Map	Confirm reachability from an eligible app.
+3835	22	25	quill/ui/main_frame_sr_watchdog.py:55-72	open	Map	Confirm reachability from an eligible app.
+3835	23	26	quill/ui/main_frame_vault.py:830-837 and 839-861	open	Map	Confirm reachability from an eligible app.
+3836	1	4	quill/ui/main_frame_github.py:297-355	open	Map	Confirm reachability from an eligible app.
+3836	2	5	quill/ui/main_frame_keymap_io.py:339-342	open	Map	Confirm reachability from an eligible app.
+3836	3	6	quill/ui/main_frame_menu.py:1371-1379, 2322-2625, 2819-2831, 3191	open	Map	Confirm reachability from an eligible app.
+3836	4	7	quill/ui/main_frame_numbered_bookmarks.py:100-134	open	Map	Confirm reachability from an eligible app.
+3836	5	8	excluded scope	open	Excluded	Outside the five-app scope.
+3836	6	9	quill/ui/main_frame.py:3024-3034 with _menu_label at 4018-4070	open	Map	Confirm reachability from an eligible app.
+3836	7	10	quill/ui/main_frame.py:2491-2493	open	Map	Confirm reachability from an eligible app.
+3836	8	11	quill/ui/main_frame.py:3472-3477	open	Map	Confirm reachability from an eligible app.
+3836	9	12	quill/ui/main_frame_braille.py:102-105, 667-680	open	Map	Confirm reachability from an eligible app.
+3836	10	13	quill/ui/main_frame_ai_actions.py:201-214	open	Map	Confirm reachability from an eligible app.
+3836	11	14	quill/ui/main_frame_command_key.py:33-47	open	Map	Confirm reachability from an eligible app.
+3836	12	15	excluded scope	open	Excluded	Outside the five-app scope.
+3836	13	16	quill/ui/main_frame_keymap_io.py:72-73, 388-389	open	Map	Confirm reachability from an eligible app.
+3836	14	17	quill/ui/main_frame_hosted_ai.py:139-149	open	Map	Confirm reachability from an eligible app.
+3836	15	18	quill/ui/main_frame_menu.py:281 and 2135	open	Map	Confirm reachability from an eligible app.
+3836	16	19	excluded scope	open	Excluded	Outside the five-app scope.
+3836	17	20	quill/ui/main_frame_podcasts.py:383-392,402-410	open	Evidence	Check the applicable entry point and reproduce offline.
+3836	18	21	quill/ui/main_frame_power_tools_menu.py:838-849, 833-836	open	Map	Confirm reachability from an eligible app.
+3836	19	22	quill/ui/main_frame_radio.py:1182-1235, 1333-1343	open	Evidence	Check the applicable entry point and reproduce offline.
+3836	20	23	quill/ui/main_frame_spell_context.py:204-217	open	Map	Confirm reachability from an eligible app.
+3836	21	24	quill/ui/main_frame_weather.py:72	open	Evidence	Check the applicable entry point and reproduce offline.
+3837	1	4	quill/ui/main_frame_compare.py:407-442	open	Map	Confirm reachability from an eligible app.
+3837	2	5	quill/ui/main_frame_hygiene.py:163-166	open	Map	Confirm reachability from an eligible app.
+3837	3	6	quill/ui/main_frame_list_manager.py:283-317	open	Map	Confirm reachability from an eligible app.
+3837	4	7	quill/ui/main_frame_numbered_bookmarks.py:270-291	open	Map	Confirm reachability from an eligible app.
+3837	5	8	quill/ui/main_frame_print.py:290-323 vs 245-270	open	Map	Confirm reachability from an eligible app.
+3837	6	9	quill/ui/main_frame_quick_insert.py:46-58	open	Map	Confirm reachability from an eligible app.
+3837	7	10	quill/ui/main_frame.py:7613-7618	open	Map	Confirm reachability from an eligible app.
+3837	8	11	quill/ui/main_frame_github.py:422-441	open	Map	Confirm reachability from an eligible app.
+3837	9	12	quill/ui/main_frame_gh_bridge.py:222-241	open	Map	Confirm reachability from an eligible app.
+3837	10	13	excluded scope	open	Excluded	Outside the five-app scope.
+3837	11	14	quill/ui/main_frame_language_detect.py:93-96, 104-106	open	Map	Confirm reachability from an eligible app.
+3837	12	15	quill/ui/main_frame_magical.py:67-87	open	Map	Confirm reachability from an eligible app.
+3837	13	16	quill/ui/main_frame_list_manager.py:371	open	Map	Confirm reachability from an eligible app.
+3837	14	17	quill/ui/main_frame_undo.py:77-92 with main_frame.py:2273-2292	open	Map	Confirm reachability from an eligible app.
+3838	1	4	quill/ui/main_frame.py:2383-2386 with quill/ui/main_frame_read_aloud.py:91-106	open	Map	Confirm reachability from an eligible app.
+3838	2	5	excluded scope	open	Excluded	Outside the five-app scope.
+3838	3	6	quill/ui/main_frame_table_nav.py:233 and 260-262	open	Map	Confirm reachability from an eligible app.
+3838	4	7	quill/ui/main_frame.py:13714-13748	open	Map	Confirm reachability from an eligible app.
+3838	5	8	quill/ui/main_frame_quillins.py:244-252,326-339,584-611	open	Map	Confirm reachability from an eligible app.
+3838	6	9	quill/ui/main_frame_preview.py:174-224,250	open	Map	Confirm reachability from an eligible app.
+3838	7	10	quill/ui/main_frame_preview.py:80-135	open	Map	Confirm reachability from an eligible app.
+3838	8	11	excluded scope	open	Excluded	Outside the five-app scope.
+3839	1	4	quill/ui/main_frame_statusbar.py:170-185	open	Map	Confirm reachability from an eligible app.
+3839	2	5	quill/ui/main_frame.py:2031	open	Map	Confirm reachability from an eligible app.
+3839	3	6	quill/ui/main_frame_notebook.py:311	open	Map	Confirm reachability from an eligible app.
+3839	4	7	quill/ui/main_frame_statusbar.py:1190, 1243-1246, 1260-1266	open	Map	Confirm reachability from an eligible app.
+3840	1	4	quill/ui/main_frame.py:7867-7870	open	Map	Confirm reachability from an eligible app.
+3840	2	5	quill/ui/main_frame_abbreviations.py:288-322 vs 65-146	open	Map	Confirm reachability from an eligible app.
+3840	3	6	quill/ui/main_frame_go_to.py:117-123	open	Map	Confirm reachability from an eligible app.
+3840	4	7	quill/ui/main_frame_reveal_codes.py:170-185	open	Map	Confirm reachability from an eligible app.
+3841	1	4	quill/ui/main_frame_browse.py:63-153,496-536	open	Map	Confirm reachability from an eligible app.
+3841	2	5	quill/ui/main_frame_abbreviations.py:114-126, 193-220, 307-319	open	Map	Confirm reachability from an eligible app.
+3841	3	6	excluded scope	open	Excluded	Outside the five-app scope.
+3841	4	7	quill/ui/main_frame_search.py:257-259 and :207-209	open	Map	Confirm reachability from an eligible app.
+2246	1	8	#2233	open	Map	Confirm reachability from an eligible app.
+2246	2	9	#2234	open	Evidence	Check the applicable entry point and reproduce offline.
+2246	3	10	#2235	open	Excluded	Outside the five-app scope.
+2246	4	11	#2236	open	Evidence	Check the applicable entry point and reproduce offline.
+2246	5	12	#2237	open	Evidence	Check the applicable entry point and reproduce offline.
+2246	6	13	#2238	open	Excluded	Outside the five-app scope.
+2246	7	14	#2239	open	Excluded	Outside the five-app scope.
+2246	8	15	#2240	open	Excluded	Outside the five-app scope.
+2246	9	16	#2241	open	Map	Confirm reachability from an eligible app.
+2246	10	17	#2242	open	Map	Confirm reachability from an eligible app.
+2246	11	18	#2243	open	Map	Confirm reachability from an eligible app.
+2246	12	19	#2244	open	Excluded	Outside the five-app scope.
+2246	13	20	#2245	open	Map	Confirm reachability from an eligible app.
+2232	1	9	#2220	open	Evidence	Check the applicable entry point and reproduce offline.
+2232	2	10	#2221	open	Excluded	Outside the five-app scope.
+2232	3	11	#2222	open	Evidence	Check the applicable entry point and reproduce offline.
+2232	4	12	#2223	open	Evidence	Check the applicable entry point and reproduce offline.
+2232	5	13	#2224	open	Excluded	Outside the five-app scope.
+2232	6	14	#2225	open	Excluded	Outside the five-app scope.
+2232	7	15	#2226	open	Excluded	Outside the five-app scope.
+2232	8	16	#2227	open	Map	Confirm reachability from an eligible app.
+2232	9	17	#2228	open	Map	Confirm reachability from an eligible app.
+2232	10	18	#2229	open	Map	Confirm reachability from an eligible app.
+2232	11	19	#2230	open	Excluded	Outside the five-app scope.
+2232	12	20	#2231	open	Map	Confirm reachability from an eligible app.
+2262	1	12	#2257	open	Map	Confirm reachability from an eligible app.
+2262	2	13	#2258	open	Map	Confirm reachability from an eligible app.
+2262	3	14	#2259	open	Excluded	Outside the five-app scope.
+2262	4	15	#2260	open	Excluded	Outside the five-app scope.
+2262	5	16	#2261	open	Map	Confirm reachability from an eligible app.
+2262	6	19	#2247	open	Evidence	Check the applicable entry point and reproduce offline.
+2262	7	20	#2248	open	Excluded	Outside the five-app scope.
+2262	8	21	#2249	open	Evidence	Check the applicable entry point and reproduce offline.
+2262	9	22	#2250	open	Evidence	Check the applicable entry point and reproduce offline.
+2262	10	23	#2251	open	Excluded	Outside the five-app scope.
+2262	11	24	#2252	open	Excluded	Outside the five-app scope.
+2262	12	25	#2253	open	Excluded	Outside the five-app scope.
+2262	13	26	#2254	open	Map	Confirm reachability from an eligible app.
+2262	14	27	#2255	open	Map	Confirm reachability from an eligible app.
+2262	15	28	#2256	open	Excluded	Outside the five-app scope.
+3964	1	13	check 1	open	Confirmed	Confirmed #4207. Nine edition failures, 28 passes. Need Windows evidence.
+3964	2	14	check 2	checked	Prior	Checked in source. No new verification claimed.
+3964	3	15	check 3	open	Needs	Needs evidence. Test standard-user upgrades separately from existing machine installations.
+3964	4	16	check 4	open	Active	Active #4208. Check paired app launch and correct runtime after uninstall.
+3964	5	17	check 5	open	Confirmed	Confirmed #4216. Interrupted upgrades can retire the previous profile. Seven initial failures, eight passes.
+3964	6	18	check 6	open	Deferred	Deferred publication. Provide backup and same-edition steps for installed legacy binaries.
+3964	7	19	check 7	open	Partial	Partial #4175. Direct helper passed on Windows. Keyboard-driven full path remains, manual AT deferred.
+1693	1	27	wx.Window.SetAccessibleName	open	Map	Confirm reachability from an eligible app.
+1693	2	28	check 2	open	Map	Confirm reachability from an eligible app.
+1693	3	29	check 3	open	Map	Confirm reachability from an eligible app.
+1693	4	30	docs/ACCESSIBILITY.md	open	Map	Confirm reachability from an eligible app.
+1694	1	21	check 1	open	Deferred	Manual or live acceptance deferred.
+1694	2	22	accessibility	open	Deferred	Manual or live acceptance deferred.
+1694	3	23	docs/accessibility-testing.md	open	Deferred	Manual or live acceptance deferred.
+1703	1	17	check 1	open	Map	Confirm reachability from an eligible app.
+1703	2	18	check 2	open	Map	Confirm reachability from an eligible app.
+1729	1	13	check 1	open	Map	Confirm reachability from an eligible app.
+1729	2	14	check 2	open	Map	Confirm reachability from an eligible app.
+1729	3	15	good first issue	open	Map	Confirm reachability from an eligible app.
+1729	4	16	check 4	open	Map	Confirm reachability from an eligible app.
+1729	5	17	check 5	open	Map	Confirm reachability from an eligible app.
+1729	6	18	check 6	open	Map	Confirm reachability from an eligible app.
+1729	7	19	check 7	open	Map	Confirm reachability from an eligible app.
+1729	8	20	check 8	open	Map	Confirm reachability from an eligible app.
+1729	9	21	check 9	open	Map	Confirm reachability from an eligible app.
+3972	1	13	check 1	open	Map	Confirm reachability from an eligible app.
+3972	2	14	check 2	open	Map	Confirm reachability from an eligible app.
+3972	3	15	good first issue	open	Map	Confirm reachability from an eligible app.
+3972	4	16	check 4	open	Map	Confirm reachability from an eligible app.
+3972	5	17	check 5	open	Map	Confirm reachability from an eligible app.
+3972	6	18	check 6	open	Map	Confirm reachability from an eligible app.
+3972	7	19	check 7	open	Map	Confirm reachability from an eligible app.
+3972	8	20	check 8	open	Map	Confirm reachability from an eligible app.
+3972	9	21	check 9	open	Map	Confirm reachability from an eligible app.
