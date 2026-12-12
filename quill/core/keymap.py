@@ -1687,18 +1687,17 @@ def merge_keymaps(raw: object) -> dict[str, str]:
                     _QUILL_LEADER_PREFIX
                 ):
                     normalized = DEFAULT_KEYMAP["edit.find"]
-            # An empty binding needs care: in a current-epoch delta it is a
-            # deliberately CLEARED binding, not an absent one. The file is a
-            # delta, so a command the user never touched is simply absent (it
-            # keeps its DEFAULT_KEYMAP value copied into ``merged`` above); a
-            # command that appears with "" was explicitly unbound in the editor
-            # and must STAY unbound, or the next launch silently restores the
-            # default chord and drops the user's reassignment. Persist the
-            # unbind only when the command actually has a non-empty default to
-            # override; a pre-epoch (legacy full-snapshot) file is still treated
-            # as "use default" so a newly-added default can reach upgraders.
+            # In a current-epoch delta "" is a deliberately CLEARED binding, not
+            # an absent one: a command never touched is absent (it keeps the
+            # DEFAULT_KEYMAP value in ``merged``), and one unbound in the editor
+            # must STAY unbound or the next launch restores its default. That
+            # holds for an app-only command too (Radio's radio.pause, default in
+            # APP_KEYMAPS), whose clear was dropped here and came back (#3031).
+            # An empty shipped default has nothing to override; a pre-epoch file
+            # still means "use default" so a newly-added default reaches upgraders.
+            shipped = DEFAULT_KEYMAP.get(command_id)
             if not normalized.strip():
-                if not is_pre_epoch and DEFAULT_KEYMAP.get(command_id, "").strip():
+                if not is_pre_epoch and (shipped is None or shipped.strip()):
                     merged[command_id] = ""
                     chosen.add(command_id)
                 continue
