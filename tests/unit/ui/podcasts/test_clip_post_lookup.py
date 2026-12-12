@@ -17,7 +17,7 @@ from quill.ui.podcasts.clips_window import ClipsWindow
 
 
 @pytest.fixture
-def clips(monkeypatch, tmp_path):
+def clips(monkeypatch, tmp_path, wx_call_after):
     ui = get_ident()
     queue, callbacks = [], []
     window = ClipsWindow.__new__(ClipsWindow)
@@ -43,7 +43,7 @@ def clips(monkeypatch, tmp_path):
     monkeypatch.setattr(client, "_http_json", Mock(side_effect=AssertionError("no requests")))
     monkeypatch.setattr(accounts, "access_token_for", Mock(side_effect=AssertionError("no token")))
     monkeypatch.setattr(chapter_list_open, "_episode_cues", lambda *_: [])
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: callbacks.append((fn, args)))
+    wx_call_after(lambda fn, *args: callbacks.append((fn, args)))
     monkeypatch.setattr(flow, "_ask", Mock(return_value=wx.ID_NO))
     dialog = Mock()
     dialog.return_value.show.return_value = wx.ID_CANCEL
