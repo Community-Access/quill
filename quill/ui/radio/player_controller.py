@@ -1042,7 +1042,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         self._set_state(RadioPlayerState.PLAYING, message=live_reconnect.announce_recovery(self))
         station = self._state.station
         # A station dial tuning only passed through is not a listen to count.
-        counted = self._on_register_click and not getattr(self, "dial_quiet", False)
+        counted = self._on_register_click and live_reconnect.first_load(self)
         if station is not None and station.station_uuid and counted:
             uuid = station.station_uuid
             threading.Thread(  # GATE-40-OK: fire-and-forget click-count etiquette ping
