@@ -93,11 +93,15 @@ def needs_install(
       shipped. Build ids are ISO dates (``yyyy-mm-dd``), so a plain string
       compare orders them.
 
-    A newer-or-equal installed build is left in place, so installing an older app
+    Reinstall the same build if its executable is missing. Keep a newer
+    build even if it needs its own repair, so installing an older app
     beside a newer one never downgrades the shared runtime.
     """
     if installed_version(runtime_dir) != str(required_version):
         return True
     if required_build:
-        return (installed_build(runtime_dir) or "") < str(required_build)
+        build = installed_build(runtime_dir) or ""
+        if build == str(required_build):
+            return not (runtime_dir / "QuillVilleRuntime.exe").is_file()
+        return build < str(required_build)
     return False
