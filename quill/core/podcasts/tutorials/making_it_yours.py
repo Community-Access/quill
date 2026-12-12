@@ -50,9 +50,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="File a podcast into it",
                 body=(
-                    "Go to a podcast, open its menu and choose Move to Folder, then "
-                    "pick the folder. If you delete a folder later, its podcasts just "
-                    "move out of it, so you never lose one that way."
+                    "Go to a podcast, open its menu and choose Move to Folder. Select the "
+                    "destination in the tree and press Enter. In the preview, Enter in "
+                    "Find folders lets you review matches first. Clear the search to "
+                    "choose Library (top level). If you delete a folder later, its "
+                    "podcasts just move out of it, so you never lose one that way."
                 ),
                 keys=("Shift+F10", "Enter"),
                 hear="The podcast in its new folder.",
