@@ -288,6 +288,7 @@ def restore_backup(
     data_dir: Path,
     *,
     downloads_dir: Path | None = None,
+    only_data: frozenset[str] | None = None,
 ) -> RestoreResult:
     """Restore the state files (and any episodes) from *src* into the data dir.
 
@@ -298,6 +299,9 @@ def restore_backup(
     """
     data_dir = Path(data_dir)
     allowed = set(CAST_DATA_FILES)
+    # A channel rollback can narrow the restore to files this app owns.
+    if only_data is not None:
+        allowed.intersection_update(only_data)
     restored_data: list[str] = []
     restored_episodes: list[str] = []
     try:
