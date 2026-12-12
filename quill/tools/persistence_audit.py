@@ -258,7 +258,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # not cache, and the reason the store is atomic like the rest.
     "core/radio/reminders.py::save_reminders": "content",
     # 2026-10-11: the same history written from a worker; Undo Recovery's schema-checked marker.
-    "core/radio/history_store.py::save_history_snapshot": "content",
+    "core/radio/history_store.py::write_profile": "content",
     "core/undo_recovery.py::prepare_restore": "versioned",
     # An observed log of what each station played, not user-authored config:
     # every field is additive with a tolerant loader, there is no default whose
