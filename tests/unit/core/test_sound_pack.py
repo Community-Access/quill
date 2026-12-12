@@ -269,6 +269,185 @@ def test_load_nonexistent_path_raises(tmp_path: Path) -> None:
 
 
 # ---------------------------------------------------------------------------
+# load_sound_pack - damaged or unreadable packs (#3098)
+#
+# The contract is "raises SoundPackError when a pack cannot be loaded", and
+# SoundManager catches only SoundPackError. Anything else escaping the loader
+# breaks startup or Settings apply instead of falling back to the silent
+# "(error)" pack.
+# ---------------------------------------------------------------------------
+
+
+def _write_dir_pack(base: Path, manifest: object, wavs: dict[str, bytes] | None = None) -> Path:
+    base.mkdir(parents=True, exist_ok=True)
+    (base / "manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
+    for name, data in (wavs or {}).items():
+        (base / name).write_bytes(data)
+    return base
+
+
+def test_normal_dir_and_zip_packs_still_load(tmp_path: Path) -> None:
+    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+    folder = _write_dir_pack(tmp_path / "dir", manifest, {"save.wav": _EMPTY_WAV})
+    qsp = tmp_path / "pack.qsp"
+    qsp.write_bytes(_make_zip(manifest, {"save.wav": _EMPTY_WAV}))
+
+    for path in (folder, qsp):
+        pack = load_sound_pack(path)
+        assert pack.events == {"document_saved": _EMPTY_WAV}
+
+
+@pytest.mark.parametrize(
+    "manifest",
+    [
+        _valid_manifest(name=5),
+        _valid_manifest(events=["expand.wav"]),
+        _valid_manifest(events={"abbreviation_expanded": 7}),
+        _valid_manifest(author=["A"]),
+        "just a string",
+        None,
+    ],
+    ids=["name-int", "events-list", "event-path-int", "author-list", "string", "null"],
+)
+def test_wrongly_typed_manifest_is_reported(tmp_path: Path, manifest: object) -> None:
+    folder = _write_dir_pack(tmp_path / "p", manifest)
+    with pytest.raises(SoundPackError, match="invalid manifest"):
+        load_sound_pack(folder)
+
+
+def test_bad_json_in_directory_pack_is_reported(tmp_path: Path) -> None:
+    (tmp_path / "manifest.json").write_bytes(b"{not json")
+    with pytest.raises(SoundPackError, match="not valid JSON"):
+        load_sound_pack(tmp_path)
+
+
+def test_manifest_not_utf8_is_reported(tmp_path: Path) -> None:
+    (tmp_path / "manifest.json").write_bytes(b"\xff\xfe\x00\xd8garbage")
+    with pytest.raises(SoundPackError):
+        load_sound_pack(tmp_path)
+
+
+def test_deeply_nested_manifest_is_reported(tmp_path: Path) -> None:
+    (tmp_path / "manifest.json").write_text("[" * 200_000 + "]" * 200_000)
+    with pytest.raises(SoundPackError):
+        load_sound_pack(tmp_path)
+
+
+def test_manifest_with_bad_crc_is_reported(tmp_path: Path) -> None:
+    text = json.dumps(_valid_manifest(events={}))
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
+        zf.writestr("manifest.json", text)
+    data = bytearray(buf.getvalue())
+    at = data.find(b'"Test Pack"')
+    assert at > 0
+    data[at + 1] ^= 0x20  # flip one byte of the stored member: the CRC no longer matches
+    qsp = tmp_path / "crc.qsp"
+    qsp.write_bytes(bytes(data))
+
+    with pytest.raises(SoundPackError):
+        load_sound_pack(qsp)
+
+
+@pytest.mark.parametrize(
+    "exc",
+    [
+        PermissionError(13, "locked"),
+        OSError(22, "cloud file not available"),
+        zipfile.BadZipFile("Bad CRC-32"),
+        RuntimeError("File is encrypted, password required"),
+        NotImplementedError("That compression method is not supported"),
+    ],
+    ids=["permission", "oserror", "badzip", "encrypted", "unsupported-compression"],
+)
+def test_unreadable_manifest_in_zip_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, exc: BaseException
+) -> None:
+    from quill.core import sound_pack as mod
+
+    qsp = tmp_path / "p.qsp"
+    qsp.write_bytes(_make_zip(_valid_manifest(events={})))
+
+    def boom(self: object, name: str) -> bytes:
+        raise exc
+
+    monkeypatch.setattr(mod._ZipReader, "read", boom)
+    with pytest.raises(SoundPackError) as info:
+        load_sound_pack(qsp)
+    assert info.value.__cause__ is exc
+
+
+def test_unreadable_manifest_in_directory_is_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core import sound_pack as mod
+
+    folder = _write_dir_pack(tmp_path / "p", _valid_manifest(events={}))
+
+    def boom(self: object, name: str) -> bytes:
+        raise PermissionError(13, "locked", name)
+
+    monkeypatch.setattr(mod._DirReader, "read", boom)
+    with pytest.raises(SoundPackError, match="manifest.json"):
+        load_sound_pack(folder)
+
+
+def test_locked_archive_is_reported(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core import sound_pack as mod
+
+    qsp = tmp_path / "p.qsp"
+    qsp.write_bytes(_make_zip(_valid_manifest(events={})))
+
+    def locked(*_a: object, **_k: object) -> zipfile.ZipFile:
+        raise PermissionError(13, "The process cannot access the file", str(qsp))
+
+    monkeypatch.setattr(mod.zipfile, "ZipFile", locked)
+    with pytest.raises(SoundPackError):
+        load_sound_pack(qsp)
+
+
+def test_unreadable_clip_is_reported_not_dropped(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A clip that exists but cannot be read is damage, not absence.
+
+    A missing clip is still dropped (documented above); one that is present and
+    fails to read used to vanish with only a log line.
+    """
+    from quill.core import sound_pack as mod
+
+    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+    folder = _write_dir_pack(tmp_path / "p", manifest, {"save.wav": _EMPTY_WAV})
+    real_read = mod._DirReader.read
+
+    def read(self: object, name: str) -> bytes:
+        if name == "save.wav":
+            raise PermissionError(13, "locked", name)
+        return real_read(self, name)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(mod._DirReader, "read", read)
+    with pytest.raises(SoundPackError, match="document_saved"):
+        load_sound_pack(folder)
+
+
+def test_damaged_clip_in_zip_is_reported(tmp_path: Path) -> None:
+    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w", compression=zipfile.ZIP_STORED) as zf:
+        zf.writestr("manifest.json", json.dumps(manifest))
+        zf.writestr("save.wav", _EMPTY_WAV)
+    data = bytearray(buf.getvalue())
+    at = data.find(b"WAVEfmt")
+    assert at > 0
+    data[at] ^= 0x20
+    qsp = tmp_path / "clip.qsp"
+    qsp.write_bytes(bytes(data))
+
+    with pytest.raises(SoundPackError, match="document_saved"):
+        load_sound_pack(qsp)
+
+
+# ---------------------------------------------------------------------------
 # SoundPack dataclass
 # ---------------------------------------------------------------------------
 
