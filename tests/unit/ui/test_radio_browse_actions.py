@@ -190,7 +190,12 @@ def test_adding_a_server_probes_first_and_stores_it(monkeypatch: pytest.MonkeyPa
 
     added: list[str] = []
     monkeypatch.setattr(my_servers, "probe", lambda root, safe_mode=False: (root, 4))
-    monkeypatch.setattr(my_servers.ServerStore, "add", lambda self, url, name="": added.append(url))
+
+    def add(self, url: str, name: str = ""):
+        added.append(url)
+        return my_servers.Server(url, name)
+
+    monkeypatch.setattr(my_servers.ServerStore, "add", add)
 
     host = _Host(typed="http://stream.example.org:8000")
     browse_actions.perform(host, "addserver")
@@ -456,3 +461,37 @@ def test_the_podcast_index_search_row_asks_that_one_directory(
     assert runs == [("the Podcast Index", ("Podcast Index",))]
     # Derived from the source table rather than a second list to keep in step.
     assert any(t.seed_id == "podcastindex" for t in federated_browse.TARGETS)
+
+
+def test_add_server_keeps_account_details_out_of_speech_probe_and_profile(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    from quill.core.radio import my_servers
+
+    requests = []
+    monkeypatch.setattr(my_servers, "app_data_dir", lambda: tmp_path)
+
+    def status(url: str) -> str:
+        requests.append(url)
+        return '{"icestats":{"source":{"mount":"/talk"}}}'
+
+    monkeypatch.setattr(my_servers, "_fetch", status)
+    host = _Host(typed="https://listener@ice.example:8000/talk?channel=private")
+    browse_actions.perform(host, "addserver")
+    assert requests == ["https://ice.example:8000/status-json.xsl"]
+    assert host.reloaded == ["myservers"]
+    assert all("listener" not in text and "private" not in text for text in host.said)
+    assert "listener" not in (tmp_path / "radio-my-servers.json").read_text(encoding="utf-8")
+    assert my_servers.ServerStore().all()[0].display_name == "ice.example:8000"
+
+
+def test_add_server_does_not_report_success_when_saving_fails(monkeypatch: pytest.MonkeyPatch):
+    from quill.core.radio import my_servers
+
+    monkeypatch.setattr(my_servers, "probe", lambda root, safe_mode=False: (root, 1))
+    monkeypatch.setattr(my_servers.ServerStore, "add", lambda self, url: None)
+    host = _Host(typed="http://listener@ice.example")
+    browse_actions.perform(host, "addserver")
+    assert host.reloaded == []
+    assert "could not be saved" in host.said[-1]
+    assert all("listener" not in text for text in host.said)
