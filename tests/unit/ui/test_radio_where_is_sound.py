@@ -47,7 +47,7 @@ def radio(request: pytest.FixtureRequest, monkeypatch: pytest.MonkeyPatch):
     made = _make(monkeypatch, output_device="")
     monkeypatch.setattr(
         guard,
-        "list_audio_devices",
+        "cached_output_devices",
         lambda: [(HEADSET, "Headphones (Logi USB Headset)"), (SPEAKERS, "Speakers (Realtek)")],
     )
     made["controller"]._engine = made["mpv"]  # mpv is playing, and it routes
