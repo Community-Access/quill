@@ -390,6 +390,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         outer.Add(folder_row, 0, wx.EXPAND | wx.ALL, 10)
         outer.Add(wx.StaticText(panel, label="Sound tracks"), 0, wx.LEFT | wx.RIGHT, 10)
         self.stems = wx.Choice(panel, choices=[name for _key, name in TRACK_CHOICES])
+        set_accessible_name(self.stems, "Sound tracks")
         kept = preferences.get("tracks") or ("both" if preferences.get("keep_stems") else "mix")
         self.stems.SetSelection([key for key, _name in TRACK_CHOICES].index(kept))
         self.stems.SetHelpText("Separate tracks: a WAV per source, lined up with the video.")
