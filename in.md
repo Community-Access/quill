@@ -1,10 +1,28 @@
 # QUILL release work • 12 December 2026
 
-Decision at 04:36 UTC on main `6665bd3efd07e0198d47fb29c92ee969666a83fc` with local verification updates below. **Hold release.** Work on Cast first and Radio next. Follow #4164 in order for clearance. Check installation, runtime and recovery first, then library preservation, then network and privacy, then UI lifetime and responsiveness. The intended handoff remains Radio Beta before Cast. Publishing and the subsequent soak are separate decisions. This log supplements #2273 and #2262. [Prior evidence and original plan](https://github.com/Community-Access/quill/blob/b2d24a9319937cb08be716af6f8bc63e4e5d65ce/in.md).
+Inventory at 04:36 UTC on main `6665bd3efd07e0198d47fb29c92ee969666a83fc` with local verification updates below. **Hold release.** Work on Cast first and Radio next. Follow #4164 in order for clearance. Check installation, runtime and recovery first, then library preservation, then network and privacy, then UI lifetime and responsiveness. The intended handoff remains Radio Beta before Cast. Publishing and the subsequent soak are separate decisions. This log supplements #2273 and #2262. [Prior evidence and original plan](https://github.com/Community-Access/quill/blob/b2d24a9319937cb08be716af6f8bc63e4e5d65ce/in.md).
+
+## Integration checkpoint at 05:02 UTC
+
+**18 active commitments remain in scope.** Keep iHeart on with its present defaults and behavior. #3955 remains open, #4205 is paused, and no provider authorization or permission to publish follows from this deferral. The 71 deferred UI rows have a different unit and are unchanged.
+
+The current local combination `9e8779ef8e191569df1629f88caf59c675605472` leaves #4205 out and includes #4207, #4208 and #4209. Across the changed tests and two additional update entry points, 473 passed, 16 skipped and the same two Windows-only checks failed on Linux. The docs artifact check and type checks on 26 core files passed. This supersedes the earlier integration for product behavior.
+
+The main branch was still `6665bd3e` at the integration check. The table below records the earlier results on a disposable combined tree, `b46bbdb14b2c3f29e3bbb399ae0d70a94a0d7ad8`, with 20 open PRs. No release channel changed.
+
+| Scope | Evidence |
+|---|---|
+| #4164 and #4163 combined | All 20 heads merged locally without conflicts. Across 37 changed test files, 452 passed, 16 skipped and two Windows updater tests failed on Linux because of Windows path semantics and the absence of cmd.exe. [Both passed on Windows for #4175](https://github.com/Community-Access/quill/actions/runs/48928700368/job/150488101793). The combined tree still needs Windows validation. |
+| Preservation and order | 223 checks passed together, including RFC 2822 sorting in quick plays and queue selection, retention, stale saves, Radio conflicts, note transactions and the local schedule. These overlap the first run. The persistence audit classified 339 sites, with one stale entry and 16 versioning backlog entries. Ruff and formatting passed across 104 files, strict type checks passed on 25 core files, module and documentation checks passed. |
+| Windows selection | Subsequent #4207 on `6e1c595d` found two more paths within gate 9. A portable launcher could be mistaken for its installed shared runtime. A missing ZIP could produce a Setup offer. Nine Check for Updates cases failed first, 28 focused checks passed after the change with local release fixtures. The old executable remains unchanged. |
+| CI | #4170, #4175, #4176, #4177 and #4178 passed 14 jobs each. The required Windows coverage job was still queued for each. #4179 had a required unrelated sign-in test failure on shard 7. Retry that job through the usual workflow when the run finishes. |
+| Website | Merges to main that touch docs trigger GitHub Pages. [#4168](https://github.com/Community-Access/quill/actions/runs/48927356568/job/150480988237) and [#4172](https://github.com/Community-Access/quill/actions/runs/48929427708/job/150487759649) triggered successful automatic deployments. Hold #4176, #4178 and #4209 pending clearance for website publication. No app release was made. |
+
+For historical comparison only, the earlier combined tree used #4170, #4175, #4176, #4177, #4178, #4179, #4181, #4184, #4185, #4186, #4187, #4193, #4199, #4200, #4201, #4202, #4203, #4204, #4205 and #4206. It excludes #4207, the held Community Picks patch and the follow-up Cast guide. The main-branch inventory below stays at its stated snapshot until the fixes land.
 
 ## What still blocks release?
 
-The working set has 19 commitments. The first twelve are five P0 groups, three P1 groups and four release checks for Cast and Radio. Seven parallel Capture requirements complete the set. A PR number indicates work in review unless a merge is recorded below.
+Keep the original 19 IDs for traceability. Five P0 groups, three P1 groups, three active release checks and seven parallel Capture requirements remain in scope. ID 11 is deferred. A PR number indicates work in review unless a merge is recorded below.
 
 | ID | Blocks Cast or Radio? | User impact and evidence | Remaining work |
 |---|---|---|---|
@@ -12,22 +30,24 @@ The working set has 19 commitments. The first twelve are five P0 groups, three P
 | 2 | Yes | Podcast downloads must respect destination policy at initial and redirected requests. #4185 passed 155 offline checks. | Verify CI and merge without removing ordinary HTTP support. |
 | 3 | Yes | An edit after Community Picks approval needs a fresh review. Local `1ae7d847` failed closed on missing or ambiguous history. Eight regressions reproduced, 199 checks passed after repair. | Publication hold. The main-branch script path can trigger a signing and publishing workflow. Obtain a safe integration route before landing. |
 | 4 | Yes | #3844 member #3242 could delete the sole local copy of an import via retention or Recently Expired. #4199 reproduced ten losses with disposable files. All 144 checks passed after repair including reclaimable downloads. | Verify CI and merge. |
-| 5 | Yes | #3843 member #3249 needs serialized note edits, strict reads and preservation of unknown fields in #4186. #3558 is a separate acceptance test within this group. #4166 already stops stale Radio writes. #4200 retries a single conflict against the same show and refuses an unreadable library. | Verify both PRs. Radio browse and refresh passed 57 checks including another writer changing position, follows, folders and interval. |
-| 6 | Yes | Cast schedules used the wrong hour near DST. #3859 members #3532 and #3268 failed eight checks. Local `2d27ffe1` passed 49 checks each in UTC and New York and 19 in Kathmandu. | Land local calendar and weekday corrections. Verify ordering independently. |
-| 7 | Yes | Cast actions can lose edits or block operation. #4177 retains play position through refresh, #4178 protects existing exports, #4179 rechecks a late feed lookup, #4181 clears stale episode targets, #4186 guards note deletion, #4187 and #4193 move slow work off the UI. Filtered filing could choose the library root by mistake. | Land scoped changes. Four folder regressions reproduced and 29 checks passed on `399cb513`. Real FFmpeg exported new numbered names while preserving originals. |
+| 5 | Yes | #3843 member #3249 needs serialized note edits, strict reads and preservation of unknown fields in #4186. #3558 is a separate acceptance test within this group. #4166 already stops stale Radio writes. #4200 retries a single conflict against the same show and refuses an unreadable library. | Verify both PRs. #4186 passed 89 checks including two real processes writing a disposable store. Radio browse and refresh passed 57 checks including another writer changing position, follows, folders and interval. |
+| 6 | Yes | Cast schedules used the wrong hour near DST. #3859 members #3532 and #3268 failed eight checks. Local `2d27ffe1` passed 49 checks each in UTC and New York and 19 in Kathmandu. | #4203 awaits CI. Independent ordering tests passed in the combined tree. |
+| 7 | Yes | Cast actions can lose edits or block operation. #4177 retains play position through refresh, #4178 protects existing exports, #4179 rechecks a late feed lookup, #4181 clears stale episode targets, #4186 guards note deletion, #4187 and #4193 move slow work off the UI. Filtered filing could choose the library root by mistake. | Land scoped changes. Four folder regressions reproduced and 29 checks passed on #4204. Real FFmpeg exported new numbered names while preserving originals. |
 | 8 | Yes | Radio catalog outages or incomplete input could replace usable data. #4184 covers acceptance and recovery with fixtures. | Verify CI and merge. No live catalog change. |
-| 9 | Yes | Windows installation, upgrade, restart and rollback passed on a disposable preview below. | Verify final candidate and remaining recovery scenarios in #3964. |
-| 10 | Yes | Cast Play through Radio must survive a damaged earlier queue entry. Local `ebe57d40` reproduced a timer exception and passed 124 focused checks with a synthetic profile. | Land handoff guards and verify actual process coexistence on Windows. |
-| 11 | Yes | #3955 requires an accurate iHeart support boundary. | Confirm effective behavior and document a tested limitation or obtain the maintainer decision. |
-| 12 | Yes | Stable users need accurate instructions. #4168 separates Radio 3.0.4 guidance from preview work. | Recheck release-facing guides against the integrated builds and the actual live link before release. |
+| 9 | Yes | Windows installation, upgrade, restart and rollback passed on a disposable preview below. | Verify #4207 and #4208, the final candidate and remaining recovery scenarios in #3964. |
+| 10 | Yes | Cast Play through Radio must survive a damaged earlier queue entry. Local `ebe57d40` reproduced a timer exception and passed 124 focused checks with a synthetic profile. | Land #4202 and verify actual process coexistence on [#4208 hosted Windows](https://github.com/Community-Access/quill/actions/runs/48933593674). The historical baseline passed a fresh installed and portable rollback with both profiles intact. The paired candidate remains pending. |
+| 11 | No | Deferred by the release owner. Keep iHeart unchanged. | Leave #3955 and #4205 open and paused. |
+| 12 | Yes | Stable users need accurate instructions. #4168 separates Radio 3.0.4 guidance from preview work. | Combined Cast guide and tutorials in #4209 passed HTML parity, ZIP, XHTML and docs checks. Recheck release-facing guides against the integrated builds and the actual live link before release. |
 
 ## Capture #4163
+
+#4206 at `31f43f1b` integrates items 14–19 on the exact head of #4170. The combined focused run passed 164 checks with 32 skips. A broader pass had 380 passes, 82 skips and one wx test that could not open a Linux display. [Windows packaging](https://github.com/Community-Access/quill/actions/runs/48932882483/job/150499194331) passed. Installed and portable main windows opened and exited cleanly, with isolated portable data. Synthetic preflight, first packet, pause, resume and unmute checks confirm that startup mute also covers the recording probe. The guide and PRD have HTML and EPUB copies.
 
 These seven commitments apply to Capture. None is a separate Cast or Radio release condition.
 
 | ID | Blocks Cast or Radio? | Feature | Evidence still needed |
 |---|---|---|---|
-| 13 | No | #4170, default-off system audio with explicit default-No consent, no automatic fallback and separate mic. | 38 focused checks and Windows package run 48928600300 passed. Verify remaining CI and Windows routing. |
+| 13 | No | #4170, default-off system audio with explicit default-No consent, no automatic fallback and separate mic. | 38 focused checks and Windows package run 48928600300 passed. Verify remaining CI and physical Windows routing. |
 | 14 | No | Select a verified app file before launch, reject changed files, ambiguous matches and unapproved sources. | 44 offline checks passed. Integrate startup mute and verify on Windows. |
 | 15 | No | Persist source choices, track assignments, levels, positions and mute without persisting system audio consent. | Recheck restored devices and app identities in the combined host. |
 | 16 | No | Stereo placement by source or track with exact values and Center. | 39 focused controls and FFmpeg checks passed. Verify final combined mix. |
@@ -151,6 +171,6 @@ Of the original 96 unchecked UI rows, 16 were verified and 80 remain in the nine
 | #3812 | `quill/ui/podcasts/storage_delete.py:74-107` | Deferred |
 | #3812 | `quill/ui/radio/favorite_hotkeys_ui.py:43-50, 79` | Deferred |
 | #3812 | `quill/ui/radio/youtube_video_window.py:267-279,296-321` | Deferred |
-| #3814 | `quill/ui/podcasts/folder_picker_dialog.py:227-256, 162, 150-151, 329-331` | Folder target |
+| #3814 | `quill/ui/podcasts/folder_picker_dialog.py:227-256, 162, 150-151, 329-331` | #4204 |
 | #3814 | `quill/ui/podcasts/episode_list.py:304-307 with 539-545` | #4181 |
 | #3814 | `quill/ui/radio/youtube_live_chat_window.py:264-296` | Deferred |
