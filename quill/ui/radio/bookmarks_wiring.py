@@ -28,6 +28,7 @@ from typing import Any
 
 from quill.core import bookmark_anchors, bookmark_ops
 from quill.core.media.bookmarks import MediaBookmark
+from quill.ui.radio.playback_state import current_station
 
 
 def target_for(host: Any) -> tuple[str, int, str]:
@@ -38,7 +39,7 @@ def target_for(host: Any) -> tuple[str, int, str]:
     """
     controller = getattr(host, "_radio_controller", None)
     state = getattr(controller, "state", None)
-    station = getattr(state, "station", None)
+    station = current_station(state)
     if controller is None or station is None:
         return ("", 0, "")
     position = 0
@@ -63,10 +64,12 @@ def _anchor_for(station: Any, url: str) -> str:
     source = str(getattr(station, "source", "") or "").lower()
     if getattr(station, "episode_guid", "") and getattr(station, "show_id", ""):
         return bookmark_anchors.for_episode(station.show_id, station.episode_guid)
-    if "recording" in source or url.lower().endswith((".mp3", ".ogg", ".opus", ".m4a", ".flac")):
-        return bookmark_anchors.for_recording(url)
     if "youtube" in source or "youtube.com" in url or "youtu.be" in url:
         return bookmark_anchors.for_video(url)
+    # A live broadcast may end in .mp3, and a finished recording may have
+    # no extension. Preserve the source label used by older recording rows.
+    if getattr(station, "is_recording", False) or source.strip() in {"recording", "recordings"}:
+        return bookmark_anchors.for_recording(url)
     return bookmark_anchors.for_station(url)
 
 
