@@ -23,7 +23,7 @@ GitHub issues remain the record of decisions and verified exits.
    8faee30. Recheck before editing. Outstanding areas include system audio with
    disclosure, early inclusion, verified presets, pan by source or track, tests,
    live rehearsal, original samples and comparison with undo.
-4. **Weather** needs a reproduction of blank braille and a check of speech parity.
+4. **Weather** needs automated plain-control and alert navigation coverage.
 5. **Scan** needs blank-page tests against faint and sparse originals. Never
    discard a page on uncertain evidence.
 
@@ -44,9 +44,7 @@ GitHub issues remain the record of decisions and verified exits.
   Upgrade real Radio 3.0.4, compare stations, favorites and settings, recover
   after failure, and check coexistence and uninstall. Check shared channel data
   and separate runtime slots. A shared runtime defect holds both promotions.
-- Record keyboard, speech, focus and braille on NVDA, JAWS and Narrator (#2261)
-  for both apps, including transfer and restart. Real audio devices, scanner
-  hardware, braille displays and approved live integrations remain untested.
+- Real audio devices, scanner hardware and approved live integrations remain untested.
   Each app needs a separate week of Beta observation, staggered entry and its
   own exit evidence. No builds or channel changes are authorized by this log.
 
@@ -100,3 +98,27 @@ track tests passed with FFmpeg, including offset pulses on two grouped
 sources, a separate opposite-polarity source, silent intervals and gain.
 Zero percent means a gain of minus 60 decibels. Use mute for silence.
 The remaining #4163 controls and actual Windows device tests are open.
+
+[System audio](https://github.com/Community-Access/quill/pull/4170)
+adds a separate opt-in with a default-No privacy confirmation. Choose either
+the full mix or selected apps. Recording the full mix can capture other apps,
+alerts and screen reader speech. The microphone stays independent. Test the
+Windows loopback device, microphone-only capture and actual recorded files
+on hardware. The 121 local checks used substituted controls where needed.
+The updated guide and PRD include HTML and EPUB. The Capture package workflow
+passed on #4169, which does not include this second change.
+
+## Deferred manual matrix
+
+On 2026-12-12 Jeff deferred hands-on screen reader testing. These sessions have
+not run here and do not hold otherwise verified fixes or related issue closure.
+Keep automated accessibility checks in CI. For each row, later record the
+Windows build, app version, JAWS, NVDA or Narrator version, display and result.
+
+| App | Keyboard and focus | Speech and braille |
+| --- | --- | --- |
+| Cast | Follow, queue, export and transfer | Selected episode and failures |
+| Radio | Accept lineup, search, tune and restart | Current station and status |
+| Capture | Change source, mute and start | Privacy prompt and recorded sources |
+| Weather | Open long reports and jump to alerts | Read lines and track caret on a display |
+| Scan | Review a page, skip and undo | Page number, text and recovery |
