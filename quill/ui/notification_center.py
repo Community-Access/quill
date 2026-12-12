@@ -239,14 +239,17 @@ def open_notification_center(host: Any, *, on_open: Any = None, path: Path | Non
 
     shower = getattr(host, "_show_modal_dialog", None)
     if not callable(shower):
-        shower = getattr(host, "_dictation_run_modal", None)
-    if callable(shower):
-        shower(dialog, TITLE)
-    else:
-        try:
+        alternate = getattr(host, "_dictation_run_modal", None)
+        if callable(alternate):
+            alternate(dialog, TITLE)
+            return
+    try:
+        if callable(shower):
+            shower(dialog, TITLE)
+        else:
             dialog.ShowModal()
-        finally:
-            dialog.Destroy()
+    finally:
+        dialog.Destroy()
 
 
 class NotificationCenterMixin:
