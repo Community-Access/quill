@@ -320,20 +320,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
-                title="Report a station that is genuinely dead",
+                title="Review a station report before sending",
                 body=(
-                    "Report Bad Station, on the station's own menu in Browse or "
-                    "Search, opens Get Help from Support with the station's name, "
-                    "stream, source and country already filled in. Only the "
-                    "station's details are included, never your name, your email "
-                    "or anything about your files."
+                    "In Browse or Search, open the station's menu and choose "
+                    "Report Bad Station. In Get Help from Support, review Subject "
+                    "and What happened. Older versions can include a private feed "
+                    "link. Remove any private details before choosing Send."
                 ),
                 keys=("Shift+F10",),
-                hear="A report form with the station's details already in it.",
+                hear="A support form with a subject and station details.",
                 note=(
-                    "Directories hide stations they think are broken. So if a "
-                    "station works for the directory but not for you, only you "
-                    "can let us know."
+                    "In the 4.0 preview, withheld for privacy means Radio had a "
+                    "stream address. If you hear none resolved, Radio had no "
+                    "address. Leave links out and describe what you heard."
                 ),
             ),
             Step(

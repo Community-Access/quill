@@ -243,10 +243,52 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
-<p>All notable changes to Quill Radio are documented here. See
-<code>docs/release-notes-4.0.md</code> (Help &gt; Release Notes,
-Shift+F1) for the fuller narrative version of the latest release.</p>
-<h2 id="unreleased---2026-11-07">[Unreleased] - 2026-11-07</h2>
+<p><strong>Current Stable release: 3.0.4, published 2026-09-28.</strong>
+Press <strong>Alt+F1</strong> to check your Radio version and
+<strong>Shift+F1</strong> to read its release notes. The 4.0 preview and
+the development builds listed below have not been published as Stable.
+No intermediate 3.1 or 3.2 download is required.</p>
+<h2 id="unreleased">Unreleased</h2>
+<h3 id="station-reports-and-privacy">Station reports and privacy</h3>
+<p>In the 4.0 preview, <strong>Report Bad Station</strong> indicates
+whether Radio found a stream address. It omits stream, homepage and feed
+links and filters the station details and app title. Review the subject
+and message before sending, especially if you add details yourself.
+(#3555)</p>
+<h3 id="help-and-updates">Help and updates</h3>
+<h4 id="choosing-the-right-instructions">Choosing the right
+instructions</h4>
+<p>The 4.0 preview separates its release notes from the 3.0 series. In
+an installed or portable copy, <strong>Help &gt; Release Notes</strong>
+uses the Radio version reported by <strong>Help &gt; About</strong>,
+even when the shared runtime is newer. The guide explains how to check
+the edition, keep a backup and recover if an older updater closes Radio
+without completing an update.</p>
+<h3 id="fixes-in-the-40-preview">Fixes in the 4.0 preview</h3>
+<h4 id="favorites-and-playback">Favorites and playback</h4>
+<ul>
+<li>A portable import that cannot finish copying favorites now reports
+the failure and keeps the earlier profile available for another
+attempt.</li>
+<li>A delayed device retry no longer takes over after you stop playback
+or choose another station. Cancelling a wake timer also cancels its
+pending action.</li>
+<li>A search that finishes late no longer replaces a newer result
+list.</li>
+</ul>
+<h3
+id="youtube-live-streams-no-longer-keep-buffering-2026-12-08">YouTube
+live streams no longer keep buffering (2026-12-08)</h3>
+<ul>
+<li><strong>A YouTube live stream plays straight through.</strong> It
+used to say “buffering” every few seconds and wait longer than it
+played, because a reconnect setting meant for ordinary internet radio
+treated the end of each five-second piece of a YouTube live stream as a
+dropped connection and waited up to half a minute before going on.
+YouTube streams no longer get that setting; radio stations, including
+HLS stations such as KFI, keep it. Checked against a live YouTube event:
+no stalls in 35 seconds, where it had stalled three times in 90.</li>
+</ul>
 <h3 id="no-more-quillville-menu-2026-12-01">No more QuillVille menu
 (2026-12-01)</h3>
 <ul>
@@ -480,38 +522,11 @@ problem with a title.</li>
 longer cuts off other sounds, and a sound played while it runs no longer
 stops it for good.</li>
 </ul>
-<h2 id="320---2026-10-03">[3.2.0] - 2026-10-03</h2>
-<p>Testing rebuild: <strong>3.2.0 (build 5)</strong>. The packages have
-not been published yet.</p>
-<p>3.2.0 was prepared on 2026-10-03. Builds 2 to 5 are testing rebuilds
-of it, and everything they added belongs to 3.2.0, so it is grouped
-below by subject rather than by build. A date in brackets says when a
-change arrived.</p>
-<p><strong>Everything 3.1 was going to be, and the two things that
-stopped an update from arriving.</strong> Check for Updates now reads
-the version this computer actually installed instead of the version the
-shared runtime happens to carry, so it stops offering an update you
-already have; and Install and restart survives the launcher closing, so
-a one-click update installs instead of quietly doing nothing. It was
-prepared as 3.1.1 and never published under that number, so it ships as
-3.2.0 (see below). <strong>Five new things, and fourteen fixes.</strong>
-Quill Radio checks your subscribed podcasts on its own and tells you
-what arrived, in the way each podcast asks for; there is a list of
-everything you have been told; you can leave yourself a note on any
-station or podcast; and Ask QUILL Radio answers questions about what is
-playing, on the ChatGPT plan you already pay for; and a Website button
-beside Play and Stop opens the station’s own site. Then: the sound card
-switches, or says why it cannot and puts the setting back; Windows Media
-gets a route to a device of its own; Preferences names only the engines
-this copy has; a minimized window comes back when its menu item or key
-asks for it; a stale “start with Windows” entry is repaired by the
-installer rather than waiting for a launch; Preferences opens in a blink
-instead of two seconds; and four smaller things that came in the same
-week. <strong>Also in 3.2.0:</strong> Apple’s podcast categories fill up
-and the Podcast Index says why when it cannot; browsing long lists stays
-smooth; Preferences has Find a setting; Undo History lists the last ten
-things you can take back; and a few choices can be shared with your
-other Quill apps.</p>
+<h2 id="earlier-development-work-for-the-40-preview">Earlier development
+work for the 4.0 preview</h2>
+<p>The 3.2.0 test builds were never published. The entries below record
+the development history. They are not instructions to download a test
+build.</p>
 <h3 id="ai-menu-and-the-station-catalogue-2026-11-03">AI menu and the
 station catalogue (2026-11-03)</h3>
 <ul>
@@ -674,22 +689,11 @@ and Ctrl+Alt+Shift+R kept for Quill Radio.</li>
 </ul>
 <h3 id="updating-and-installing">Updating and installing</h3>
 <ul>
-<li><strong>Why 3.2.0, straight from 3.0.4.</strong> This release was
-prepared as 3.1.1 (and before that 3.1.0) and never published under
-either number, so there was never a public 3.1 and the next published
-version is 3.2.0. It also settles the old muddle: Quill Radio’s number
-sat at 3.1.0 in the shared source for four days while QUILL Lite 1.1 was
-released, so the runtime Lite installed carries a Quill Radio that calls
-itself 3.1.0; 3.2.0 is above anything a runtime can already claim, so
-every copy is offered it (<code>scripts/check_sibling_versions.py</code>
-fails a release build that would repeat this).</li>
-<li><strong>This one update is by hand, once.</strong> A copy of 3.0.4
-or earlier still runs the old helper, and that helper is what this
-release replaces – so Install and restart cannot install 3.2.0
-<em>from</em> 3.0.4. Download
-<code>Quill-Radio-Setup-Shared-3.2.0.exe</code> and run it, or unpack
-the portable zip over your copy, this once. Every update after this one
-installs itself.</li>
+<li><strong>Updating from 3.0.4.</strong> Stay on Stable until a newer
+Stable release is available. If the updater closes Radio without
+finishing, check Help &gt; About before trying again. Back up the
+existing profile and follow the published instructions for the same
+edition.</li>
 <li><strong>Check for Updates knows which version you
 installed.</strong> A listener reported that Check for Updates kept
 offering an update after that update was installed. Every QuillVille
@@ -1539,10 +1543,10 @@ Quill’s own bell, mirroring Notify Me About This Podcast: off for every
 channel until you turn it on, checked on the podcast schedule (the same
 timer, the same launch check, one channel at a time, a flat listing of
 the five newest uploads), the first look a baseline rather than news,
-and each new upload one Notifications entry, “New on <channel>:
-<title>”, with one desktop notice and one sound per check under the same
-quiet hours. Enter on the notice plays the video. Stop Following turns
-the bell off too
+and each new upload one Notifications entry, “New on &lt;channel&gt;:
+&lt;title&gt;”, with one desktop notice and one sound per check under
+the same quiet hours. Enter on the notice plays the video. Stop
+Following turns the bell off too
 (<code>quill/core/radio/youtube_channel_alerts.py</code>).</li>
 <li><strong>My YouTube, with your own sign-in (Preferences, off by
 default).</strong> <strong>Use my YouTube sign-in from my web
@@ -2693,7 +2697,7 @@ says per branch “Answers from your catalog, updated 2 hours ago” or
 announces itself once per session, then gets out of the way.</li>
 <li><strong>Rankings stay honest</strong>: Popular/Trending are
 live-first, and the catalog’s vote-snapshot fallback labels every row
-“as of <age>”.</li>
+“as of &lt;age&gt;”.</li>
 <li><strong>Your stations are structurally safe</strong>: favorites,
 custom stations, My Servers and YouTube channels live in their own
 files, no catalog code path touches them, and a byte-identity test
@@ -4552,14 +4556,10 @@ sound card the radio plays through without opening full Preferences. It
 applies immediately and is stored in the same place the Preferences
 setting uses, so the two always agree. (Needs the mpv playback engine,
 like the Preferences setting.)</li>
-<li><strong>Report Bad Station (#1218).</strong> RadioBrowser hides
-stations its own checker believes are dead, so a station that plays for
-the directory but fails for you is one only you can flag. <strong>Report
-Bad Station…</strong> on a station’s context menu (Browse Stations and
-Search Stations) opens the normal Report a Bug flow pre-filled with that
-station’s details – name, stream, source, country – so the report is
-complete on the first message. The body carries station metadata only:
-never your name, email, or file paths.</li>
+<li><strong>Report Bad Station (#1218).</strong> Browse Stations and
+Search Stations added a way to report a station that fails to play.
+These earlier versions can include the stream address. Review the draft
+and remove private links before sending.</li>
 <li><strong>The scheduled-recordings list is ordered by when each
 recording next occurs (#1220)</strong> – soonest first, rather than the
 order you entered them – and each row shows the stream’s host in
@@ -5390,9 +5390,9 @@ a recording; everything else reconnects within the existing attempt
 budget, and the recent-stderr tail is cleared whenever ffmpeg shows it
 reconnected, so a recovered-from error can’t strand a later drop.</li>
 <li><strong>It is now obvious when recording has begun.</strong> Record
-Now and Record Station announce “Recording started: <station>” (not the
-label-like “Recording <station>”), so pressing the command gives an
-unmistakable spoken confirmation.</li>
+Now and Record Station announce “Recording started: &lt;station&gt;”
+(not the label-like “Recording &lt;station&gt;”), so pressing the
+command gives an unmistakable spoken confirmation.</li>
 <li><strong>Review and copy What’s Playing.</strong> A new “What’s
 Playing - Review and Copy…” command (Media menu / Command Palette) opens
 a small accessible dialog showing the current title and artist in a

@@ -542,10 +542,10 @@ Stations sometimes stop working. You will learn what the status line is telling 
    - You should hear: Muted, or the volume level. Then the new volume as you change it.
    - Worth knowing: Ctrl+M and Ctrl+Up are the main window's keys. Ctrl+Shift+O also mutes, there and in every other window.
 
-5. **Report a station that is genuinely dead.** Report Bad Station, on the station's own menu in Browse or Search, opens Get Help from Support with the station's name, stream, source and country already filled in. Only the station's details are included, never your name, your email or anything about your files.
+5. **Review a station report before sending.** In Browse or Search, open the station's menu and choose Report Bad Station. In Get Help from Support, review Subject and What happened. Older versions can include a private feed link. Remove any private details before choosing Send.
    - Keys: Shift+F10
-   - You should hear: A report form with the station's details already in it.
-   - Worth knowing: Directories hide stations they think are broken. So if a station works for the directory but not for you, only you can let us know.
+   - You should hear: A support form with a subject and station details.
+   - Worth knowing: In the 4.0 preview, withheld for privacy means Radio had a stream address. If you hear none resolved, Radio had no address. Leave links out and describe what you heard.
 
 6. **Look up what you missed.** If a problem was spoken while you were in another window, Recent Problems still has it, with the reason and the time. Retry tries the selected one again, and Copy All copies the list as text for a message to support.
    - Keys: Ctrl+Alt+Shift+P
@@ -1810,10 +1810,10 @@ Keep a copy of everything you have set up, move it to another computer, stay up 
    - Keys: Ctrl+,
    - You should hear: The Data Folder window, and afterwards an offer to Restart Now or Later.
 
-4. **Stay up to date without being nagged.** Check for Updates, on the Help menu, checks whether there is a newer version and tells you what changed. It downloads it, telling you how far along it is, then offers Install now or Open folder. Quill Radio also checks quietly when it opens, no more than once a day, and only speaks up if it finds something.
+4. **Stay up to date without being nagged.** Open Help, Check for Updates. Compare the offered version with Help, About. On Stable, wait for a newer Stable release. If the same version and build are offered again, press Escape and keep your current copy.
    - Keys: Ctrl+Alt+U
    - You should hear: Either the new version and what changed, or You are up to date, and your version.
-   - Worth knowing: Quill Radio comes in two downloads: the installer, Quill-Radio-Setup-Shared, and the portable zip, Quill-Radio-Portable. Check for Updates knows which one you have and offers you the same kind again.
+   - Worth knowing: Use Quill-Radio-Setup-Shared for an installed copy or Quill-Radio-Portable for a portable copy. If the edition differs, cancel. Back up your data before changing versions.
 
 5. **Keep it playing while you work.** Send to Tray, on the Station menu, hides the window and keeps everything running. Ctrl+Alt+Shift+R shows or hides it from anywhere in Windows. The tray icon's menu has what is playing now, play and stop, mute, your favorites and recently played stations in their folders, recording, scheduling and Browse Stations.
    - Keys: Ctrl+W, Ctrl+Alt+Shift+R

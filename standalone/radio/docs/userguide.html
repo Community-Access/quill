@@ -243,8 +243,8 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-radio-user-guide">Quill Radio User Guide</h1>
-<p>Version 4.0.0, the beta, November 2026. The last published version is
-3.0.4. Help &gt; About (Alt+F1) shows the exact build you have.</p>
+<p>The published Stable version is 3.0.4. This guide includes a 4.0
+preview. Help &gt; About (Alt+F1) shows the exact build you have.</p>
 <p><strong>Installing Stable?</strong> The <a
 href="https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4">Radio
 3.0.4 release page</a> has the installer, portable ZIP and checksums.
@@ -458,8 +458,9 @@ runs that one file on its own. Quill Radio notices, tells you, and asks
 you to extract the whole zip first.</p>
 <h4 id="what-a-portable-copy-keeps-to-itself">What a portable copy keeps
 to itself</h4>
-<p>A portable copy writes nothing to the computer it runs on. That is
-true from the very first launch, and there is nothing to switch on.</p>
+<p>A portable copy keeps its Radio profile beside the program. Choose a
+folder you can write to, and back up the whole folder before you move or
+update it.</p>
 <ul>
 <li>Your settings, favorites, history, logs and caches live in the
 <code>data</code> folder beside <code>QuillRadio.exe</code>.</li>
@@ -495,9 +496,14 @@ Quill Radio then opens with your favorites in the list.</li>
 </ol>
 <p>Good to know:</p>
 <ul>
-<li>Your earlier copy is only read, never changed, and nothing is
-written to the computer.</li>
-<li>You are asked once. Your answer is remembered either way.</li>
+<li>The earlier profile stays where it is. After choosing
+<strong>Yes</strong>, check the favorites list before you retire the
+earlier copy.</li>
+<li>In the 4.0 preview, if you hear “Could not finish copying
+favorites”, keep the earlier profile. Check free space and whether Radio
+can write to the portable <code>data</code> folder. A failed copy does
+not count as a completed import. Choosing <strong>No</strong>
+deliberately skips the import.</li>
 <li>The installed copy needs none of this. It reads the same profile 2.x
 did, so your favorites are simply there.</li>
 </ul>
@@ -8922,16 +8928,12 @@ by itself.</li>
 or <strong>Close</strong> (Escape) to leave it.</li>
 </ul></li>
 </ol>
-<p>Quill Radio offers the download that matches your copy: the portable
-zip for a portable copy, and the installer for everyone else. <strong>A
-portable copy updates itself where it is</strong>: the new version takes
-the old folder’s place, and the <code>data</code> folder, with your
-favorites, settings, history and recordings, moves across untouched. The
-old version is kept beside it, in a folder ending in
-<code>.previous</code>, until the new one has started three times or for
-a week, so a failed update can put it back. The installer updates
-quietly and doesn’t ask for administrator permission, because Quill
-Radio is installed for you alone.</p>
+<p>Check the file name before installing. An installed copy uses
+<code>Quill-Radio-Setup-Shared-&lt;version&gt;.exe</code>. A portable
+copy uses <code>Quill-Radio-Portable-&lt;version&gt;.zip</code>. If the
+offered file is for the wrong edition, close the offer. Keep your
+existing copy and its data. After a restart, check <strong>Help &gt;
+About</strong> and confirm the version actually changed.</p>
 <p>Quill Radio also checks quietly once a day when it opens. It only
 speaks when it finds something. Turn it off with <strong>Check for
 updates automatically on launch</strong> in Preferences.</p>
@@ -8988,16 +8990,14 @@ the <strong>I understand</strong> box, and choose <strong>Move to
 Beta</strong> (or <strong>Move to Dev</strong>). <strong>Stay on
 Stable</strong>, or Escape, changes nothing.</li>
 </ol>
-<p>A final-numbered Beta candidate is Authenticode-signed. Dev builds
-and explicitly prerelease versions are not signed, so Windows
-SmartScreen can warn. Use that bypass only when Radio offered the file
-through its signed update list.</p>
+<p>If Windows warns about an unexpected file, stop. Compare the file and
+version with the instructions for the release you chose before
+continuing.</p>
 <p>Before it moves, Quill Radio saves a copy of your favorites, history
 and settings. If it cannot, it stays where it is and tells you why. Your
-recordings are not copied, and updates do not change them. Then it
-checks for updates on the new channel straight away and offers you the
-newest version there, if there is one. Nothing is installed unless you
-say so.</p>
+recordings need a separate backup. Then it checks for updates on the new
+channel straight away and offers you the newest version there, if there
+is one. Nothing is installed unless you say so.</p>
 <p><strong>When QUILL Lite or QUILL Cast is installed too.</strong>
 These apps run on one shared engine on your computer. When an app moves
 to Beta or Dev, it gets its own copy of that engine, so the apps you
@@ -9020,21 +9020,21 @@ choose when to install. It waits instead of downloading on a metered
 connection, during Quiet Hours, and while you are recording. Update
 History tells you why it waited. On Stable nothing changes: Quill Radio
 tells you about a new version and downloads it only when you ask.</p>
-<p><strong>If an update doesn’t start.</strong> After an update, Quill
-Radio checks that the new version really opens. If it doesn’t open
-within two minutes, the update undoes itself and puts back the version
-you had, and the next time Quill Radio starts it tells you so. If the
-new version is still running but stuck, it is closed first. Nothing of
-yours is changed, and Update History has the details. If the installer
-itself doesn’t finish, nothing is changed at all: Quill Radio opens
-again straight away as the version you had and tells you the update
-could not be installed. To make this possible, Quill Radio keeps a copy
-of the installer for the version you have: on Beta and Dev for as long
-as you have that version, and on Stable for a week or three starts after
-each update. That copy takes about 200 MB of disk space, which Stable
-gives back once the week or the three starts are up. After an update,
-the previous installer is kept until the new version has started three
-times, or for a week, and then it is deleted.</p>
+<p><strong>If an update doesn’t start</strong></p>
+<ol type="1">
+<li>Reopen Radio from the same shortcut or portable folder. Press
+<strong>Alt+F1</strong> to hear which version started. If the previous
+version opens, check <strong>Update History</strong> in the Release
+Channel window if available.</li>
+<li>If Radio cannot start, keep the installer or the entire previous
+portable folder and your backup. Keep any recovery folder ending in
+<code>.previous</code>. Avoid replacing the <code>data</code> folder or
+deleting the shared runtime.</li>
+<li>Record the exact error and whether you used the installer or
+portable ZIP. Ask support for recovery instructions for that edition
+before retrying. After recovery check your favorites, podcast
+subscriptions and recordings.</li>
+</ol>
 <p><strong>Coming back to Stable.</strong> Open Release Channel again
 and choose <strong>Stable</strong>.</p>
 <ul>
@@ -9111,9 +9111,16 @@ fine, Quill Radio says nothing about any of this.</p>
 <li><strong>User Guide</strong> (Ctrl+F1) opens this guide in your web
 browser. Use your browser’s heading keys to move between chapters, and
 Ctrl+F to find a word.</li>
-<li><strong>Release Notes</strong> (Shift+F1) opens what is new in this
-version: what changed, what was fixed, and what to know when you
-upgrade.</li>
+<li><strong>Release Notes</strong> (Shift+F1) opens the notes for the
+Radio version in <strong>Help &gt; About</strong>. The 3.0 notes cover
+updates through 3.0.4. The 4.0 preview has separate notes.</li>
+<li><strong>What’s New</strong> (Ctrl+Shift+F1) opens the changelog.
+Entries under <strong>Unreleased</strong> describe preview work. To see
+what shipped, find the heading for your installed version.</li>
+<li>If a document is missing from an installed copy, check whether you
+chose <strong>Documentation</strong> in the installer. For a portable
+copy, check that you extracted the entire ZIP, including the
+<code>docs</code> folder.</li>
 <li><strong>Product Requirements…</strong> (Alt+Shift+F1) opens the
 design record: what Quill Radio promises, and why. You do not need it to
 use the app.</li>
@@ -9211,10 +9218,10 @@ is not</h4>
 <ul>
 <li>Included: what you typed, the kind of message, Quill Radio’s name
 and version, your Windows version, and the screen reader you chose.</li>
-<li>Not included: your favorites, recordings, listening history,
-passwords, or any file. If support needs more, they will ask, and
-<strong>Copy All</strong> in <strong>Recent Problems</strong>
-(Ctrl+Alt+Shift+P) gives them the details without any passwords.</li>
+<li>Radio does not attach your files, favorites, recordings or listening
+history. If you paste details from <strong>Recent Problems</strong>
+(Ctrl+Alt+Shift+P), read them first and remove private information,
+including passwords.</li>
 <li>It is an ordinary email from your own account to Community Access.
 Nothing is posted publicly, and Quill Radio itself does not send
 anything.</li>
@@ -9225,9 +9232,22 @@ to the address you sent from. To close the window without writing
 anything, press <strong>Escape</strong> or choose
 <strong>Cancel</strong>.</p>
 <p><strong>Report Bad Station</strong> (Shift+F10 on a station in Browse
-Stations or Search Stations) opens this same window with the station’s
-name, stream, source and country already filled in. It never includes
-your name, email or file paths.</p>
+Stations or Search Stations) opens this same window. Check
+<strong>Subject</strong> (Alt+U) and <strong>What happened</strong>
+(Alt+H) before choosing <strong>Send</strong>. Older versions, including
+3.0.4, may fill in an address that gives access to a private feed.
+Remove any private links or personal details. A station’s public name
+and what you heard when you tried to play it can help support
+investigate.</p>
+<p>In the <strong>4.0 preview</strong>, Radio leaves stream, homepage
+and podcast feed addresses out of the generated report. On the
+<strong>Stream URL</strong> line, <strong>(withheld for
+privacy)</strong> means Radio had an address. <strong>(none
+resolved)</strong> means it could not find one. Neither tells you
+whether playback succeeded. Radio also filters the station details and
+app title. If the name appears as <strong>Unknown station</strong>, you
+can type a public name. Check anything you add yourself, because the
+message may also go to your clipboard.</p>
 <p>Writing to <a
 href="mailto:support@community-access.org">support@community-access.org</a>
 yourself, from any email account, works just as well.</p>
@@ -9377,9 +9397,11 @@ again, and can look on the station’s own website (see “When a station
 will not play” in Chapter 6). If it still fails, search for it again, or
 add it again as your own station. If a station is simply dead, press
 <strong>Shift+F10</strong> on it in Browse Stations or Search Stations
-and choose <strong>Report Bad Station…</strong>. The report is filled in
-with the station’s name, stream, source and country, and never your
-name, email or file paths.</li>
+and choose <strong>Report Bad Station…</strong>. Review
+<strong>Subject</strong> and <strong>What happened</strong> and remove
+private links before choosing <strong>Send</strong>. If the preview says
+<strong>(withheld for privacy)</strong>, leave the address out. Describe
+what happened when you tried to play the station.</li>
 <li><strong>A station plays for twenty or thirty seconds, then
 stops.</strong> This was a real problem, fixed in 3.0. Some stations,
 iHeart’s especially, arrive in short pieces, and one missed piece used
