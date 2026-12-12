@@ -10,11 +10,9 @@ you go rather than something you meet.
 credential store (DPAPI on Windows), like every other secret QUILL holds, and
 ``podcasts.json`` records nothing about them at all -- not even that they exist.
 
-**The secret field is masked, and there is a way to hear it.** Masking is right
-for a shoulder-surfing risk and wrong for a screen reader: a field that reads as
-"dot dot dot dot" cannot be proof-read. So the box is masked by default and
-"Read It Back" says the value once, a character group at a time, which is what
-somebody typing a long random string from another window actually needs.
+Keep the secret masked. Only its character count may reach announcements,
+which can also appear in history, logs or a connected display. Show personal
+credentials only, never the application's fallback key or secret.
 """
 
 from __future__ import annotations
@@ -70,15 +68,15 @@ class DirectoryCredentialsDialog:
         grid.Add(self._key, 1, wx.EXPAND)
         grid.Add(wx.StaticText(self.dialog, label="S&ecret:"), 0, wx.ALIGN_CENTER_VERTICAL)
         self._secret = wx.TextCtrl(self.dialog, value=secret, style=wx.TE_PASSWORD)
-        self._secret.SetName("Your Podcast Index API secret. Press Read It Back to hear it.")
+        self._secret.SetName("Your Podcast Index API secret. Press Alt+R to check its length.")
         grid.Add(self._secret, 1, wx.EXPAND)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
-        speak_btn = wx.Button(self.dialog, label="&Read It Back")
-        speak_btn.SetName("Say the secret out loud once, so you can check what you typed")
+        review_btn = wx.Button(self.dialog, label="&Review Secret Length")
+        review_btn.SetName("Review secret length without revealing its value")
         clear_btn = wx.Button(self.dialog, label="&Forget These")
-        buttons.Add(speak_btn, 0, wx.RIGHT, 6)
+        buttons.Add(review_btn, 0, wx.RIGHT, 6)
         buttons.Add(clear_btn, 0)
         buttons.AddStretchSpacer()
         buttons.Add(wx.Button(self.dialog, wx.ID_OK, "&Save"), 0, wx.RIGHT, 6)
@@ -88,20 +86,17 @@ class DirectoryCredentialsDialog:
         self.dialog.SetSizer(root)
         self.dialog.Fit()
 
-        speak_btn.Bind(wx.EVT_BUTTON, lambda _e: self._read_back())
+        review_btn.Bind(wx.EVT_BUTTON, lambda _e: self._review_length())
         clear_btn.Bind(wx.EVT_BUTTON, lambda _e: self._forget())
         self.dialog.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
 
-    def _read_back(self) -> None:
+    def _review_length(self) -> None:
         value = self._secret.GetValue().strip()
         if not value:
-            self._announce("There is no secret to read.")
+            self._announce("No secret entered.")
             return
-        # In groups of four, with spaces: a screen reader reading thirty-two
-        # characters as one run is unfollowable, and this is exactly what
-        # somebody copying from another window needs to check.
-        grouped = " ".join(value[index : index + 4] for index in range(0, len(value), 4))
-        self._announce(grouped)
+        unit = "character" if len(value) == 1 else "characters"
+        self._announce(f"Secret length is {len(value)} {unit}.")
 
     def _forget(self) -> None:
         self._key.SetValue("")
@@ -132,11 +127,18 @@ class DirectoryCredentialsDialog:
 
 def open_directory_credentials(host: Any) -> None:
     """The command: edit the credentials, and store them where secrets go."""
-    from quill.core.podcasts.podcast_index import CREDENTIAL_KEY, CREDENTIAL_KEY_SECRET
-    from quill.ui.podcasts.preview_command import podcast_index_credentials
+    from quill.core.podcasts.podcast_index import (
+        CREDENTIAL_KEY,
+        CREDENTIAL_KEY_SECRET,
+        stored_credentials,
+    )
 
     announce = getattr(host, "_announce", None) or (lambda _m: None)
-    key, secret = podcast_index_credentials()
+    try:
+        key, secret = stored_credentials()
+    except (RuntimeError, OSError):
+        announce("The secure credential store is unavailable.")
+        return
     edited = DirectoryCredentialsDialog(
         getattr(host, "frame", None) or host,
         key=key,
@@ -146,6 +148,12 @@ def open_directory_credentials(host: Any) -> None:
     if edited is None:
         return
     new_key, new_secret = edited
+    if edited == (key, secret):
+        announce("Podcast Index credentials unchanged.")
+        return
+    if bool(new_key) != bool(new_secret):
+        announce("Enter both the key and secret, or clear both. Credentials unchanged.")
+        return
     try:
         from quill.platform.windows.credential_manager import (
             delete_generic_credential,
@@ -163,8 +171,8 @@ def open_directory_credentials(host: Any) -> None:
                 save_generic_credential(name, value)
             else:
                 delete_generic_credential(name)
-    except OSError as error:  # pragma: no cover - platform dependent
-        announce(f"Those credentials could not be saved: {error}")
+    except (RuntimeError, OSError):
+        announce("Those credentials could not be saved. Check the secure credential store.")
         return
     announce(
         "Podcast Index credentials saved."

@@ -155,7 +155,9 @@ class FolderWatchMixin:
         if folder is None or getattr(self, "_safe_mode", False):
             return
         busy: set[str] = self.__dict__.setdefault("_folder_scans", set())
+        pending = self.__dict__.setdefault("_folder_scan_requests", {})
         if folder_id in busy:
+            pending[folder_id] = pending.get(folder_id, True) and quiet_when_nothing
             return
         busy.add(folder_id)
         known = wf.known_hashes(library)
@@ -163,14 +165,27 @@ class FolderWatchMixin:
         def _work(**_kwargs: object) -> wf.Plan:
             return wf.plan(folder, known)
 
-        def _done(_op: str, result: object) -> None:
+        def _finish() -> None:
             busy.discard(folder_id)
-            if isinstance(result, wf.Plan):
-                self._apply_folder_plan(result, quiet_when_nothing=quiet_when_nothing)
+            quiet = pending.pop(folder_id, None)
+            if quiet is None or getattr(self, "_cast_closing", False):
+                return
+            current = wf.find(self._podcast_library, folder_id)
+            if current is not None and not current.paused:
+                self.scan_watched_folder_now(folder_id, quiet_when_nothing=quiet)
+
+        def _done(_op: str, result: object) -> None:
+            try:
+                if isinstance(result, wf.Plan):
+                    self._apply_folder_plan(result, quiet_when_nothing=quiet_when_nothing)
+            finally:
+                _finish()
 
         def _failed(_op: str, error: object) -> None:
-            busy.discard(folder_id)
-            self._folder_problem(folder, f"{folder.display_name()} could not be read: {error}")
+            try:
+                self._folder_problem(folder, f"{folder.display_name()} could not be read: {error}")
+            finally:
+                _finish()
 
         self._task_manager.submit(
             f"watched-folder-{folder_id}", _work, on_success=_done, on_failure=_failed
@@ -181,13 +196,17 @@ class FolderWatchMixin:
         folder = wf.find(library, result.folder_id)
         if folder is None:
             return
-        if result.problem:
-            self._folder_problem(folder, result.problem)
-            return
-        self.__dict__.setdefault("_folder_problems_said", set()).discard(folder.id)
         added = wf.apply(library, folder, result)
         if result.seen or added:
+            moves = self.__dict__.setdefault("_pending_folder_moves", [])
+            moves.extend(a.move for a in result.arrivals if a.move is not None)
             self._save_podcast_library()
+        if result.problem:
+            self._folder_problem(folder, result.problem)
+            if not added:
+                return
+        else:
+            self.__dict__.setdefault("_folder_problems_said", set()).discard(folder.id)
         if not added:
             if not quiet_when_nothing:
                 waiting = (
@@ -205,6 +224,22 @@ class FolderWatchMixin:
         window = getattr(self, "_watched_folders_window", None)
         if window is not None and window.frame.IsShown():
             window.refresh(keep=window._list.GetSelection())
+
+    def _finish_folder_moves(self, data_dir: Path) -> None:
+        moves = self.__dict__.pop("_pending_folder_moves", [])
+        if not moves or getattr(self, "_cast_closing", False):
+            return
+
+        def _work(**_kwargs: object) -> int:
+            return wf.finish_moves(data_dir, moves)
+
+        def _done(_op: str, count: object) -> None:
+            if count != len(moves):
+                self._announce("Some originals could not be moved. Check the watched folder.")
+
+        self._task_manager.submit(
+            "finish-watched-folder-moves", _work, on_success=_done, on_failure=_done
+        )
 
     def _arrivals_follow_through(
         self, folder: wf.WatchedFolder, added: list[tuple[Any, Any]]
