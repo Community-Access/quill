@@ -3859,9 +3859,10 @@ box, the status line, <strong>Radio volume</strong>,
 Favorites</strong>, <strong>More Stations</strong>, <strong>Add Custom
 Station…</strong>, <strong>Find Streams from a Website…</strong> and
 <strong>Refresh</strong>. In the Music Genres category, Refresh reads
-the genre list again. Shift+F10 on a result offers Play or Stop, Add to
-or Remove from Favorites, Open Website, Edit Website… and Report Bad
-Station….</p>
+the genre list again. In Search Results, Refresh requests the iHeart
+directory if iHeart is on in Search Sources. It does not rerun your
+search. Shift+F10 on a result offers Play or Stop, Add to or Remove from
+Favorites, Open Website, Edit Website… and Report Bad Station….</p>
 <p>An edited address is a local correction in this Radio profile; it
 does not change the directory’s station record. Choose <strong>Edit
 Website…</strong> again and leave the address blank to remove the
@@ -3937,8 +3938,26 @@ Default</strong> puts things back as they started.</li>
 <li>Press <strong>Escape</strong> or choose <strong>Close</strong>.
 Quill Radio tells you which sources it will search.</li>
 </ol>
-<p>A source that is off is never asked by Search Stations, so searching
-is quicker and quieter. The libraries are not on this list.</p>
+<p>Your choices apply to the next station name search, even if Search
+Stations is already open. The <strong>Source</strong> filter in the
+results only changes which rows you see. The libraries are separate.</p>
+<p><strong>To leave iHeart out of directory searches</strong>, turn it
+off in two places.</p>
+<ol type="1">
+<li>In <strong>Search Sources</strong>, turn off
+<strong>iHeart</strong>. This stops new iHeart name searches and
+directory refreshes in Search Stations.</li>
+<li>In <strong>Choose Browse Sources</strong>, turn off
+<strong>iHeart</strong> too. This hides its branch and leaves it out of
+<strong>Search All Sources</strong> directory searches.</li>
+</ol>
+<p>Both choices start on. With iHeart enabled, Radio can send search
+words to iHeart, look up stations and play a stream in Radio. A request
+already in progress may finish. These settings do not block a web
+address you enter, remove favorites or prevent a saved stream from
+playing. To listen on a website instead, use <strong>Open
+Website</strong> when the station has a website and check the address in
+your browser.</p>
 <h3 id="choosing-your-sources">Choosing your sources</h3>
 <h4 id="choose-browse-sources-step-by-step">Choose Browse Sources, step
 by step</h4>
@@ -3961,10 +3980,10 @@ Default</strong> goes back to what a new installation shows.</li>
 choice is already saved. If Browse Stations is open, it rebuilds at
 once, and you hear “Browse Stations has been updated.”</li>
 </ol>
-<p>A branch that is off is not in the tree at all, and is never
-contacted, not while you browse and not when you search: <strong>Search
-All Sources</strong> asks only the sources you show. A source added in a
-later version shows up unless you hide it.</p>
+<p>A branch that is off disappears from the tree. <strong>Search All
+Sources</strong> skips hidden directories when you search by name.
+<strong>Search Stations</strong> has its own <strong>Search
+Sources</strong> list.</p>
 <p>You can also tidy up from the tree itself: press
 <strong>Delete</strong> on a top-level branch, or press
 <strong>Shift+F10</strong> on it and choose <strong>Hide This
@@ -4039,8 +4058,8 @@ them, and the Project Gutenberg audiobook shelf. Everything else stays
 live and needs the internet, each for a reason: <strong>Apple
 Podcasts</strong> (Apple’s terms do not allow storing its charts),
 <strong>TuneIn</strong> (its folders may not be stored),
-<strong>iHeart</strong> (its terms do not allow storing its listings),
-the <strong>Internet Archive</strong> (far too large),
+<strong>iHeart</strong> (Radio looks up listings online), the
+<strong>Internet Archive</strong> (far too large),
 <strong>LibriVox</strong> (live for now), and the <strong>music
 charts</strong> (out of date the moment they are stored).</p>
 <p>In Browse Stations, the details box tells you for each branch:
@@ -4076,8 +4095,8 @@ Catalog Status…</strong>). Your cursor is in the <strong>Sources and
 what is stored</strong> list (Alt+S).</li>
 <li>Arrow through it. Each source tells you what is stored and how fresh
 it is, such as “Radio Browser: 62,375 stations, updated 2 hours ago”, or
-why it is live only, such as “iHeart: live only; its terms do not allow
-storing its listings”.</li>
+why it is live only. For iHeart you hear “Live only. Radio keeps this
+directory out of the offline catalog.”</li>
 <li>Choose <strong>Update Now</strong> (Alt+U) to bring it up to date
 now. The window closes and the update runs.</li>
 <li>Or choose <strong>Rebuild From Shipped Snapshot</strong> (Alt+P) to
@@ -8743,16 +8762,17 @@ engine, use the <strong>ffmpeg</strong> that comes with Quill Radio. On
 the classic engine, Sound Enhancements plays through a small relay on
 your own computer that nothing outside can reach. On the mpv engine, the
 enhancements happen inside the player.</li>
-<li><strong>Searching and browsing for stations</strong> talks to public
-directories, none of which need a key or an account: RadioBrowser,
+<li><strong>Searching and browsing for stations</strong> can send search
+words and station requests to directories including RadioBrowser,
 iHeart, TuneIn, SHOUTcast, Live365, Radio Paradise, a community M3U list
 on GitHub, iptv.org, the Internet Archive, LibriVox, Project Gutenberg,
 AudioPub, Audius, Mixcloud, ccMixter, IPRD, Apple’s podcast storefront
 and Podcast Index. Xiph and Wikidata start switched off. <strong>Choose
-Browse Sources</strong> lists every one, each saying whether it is on. A
-branch that is off is never contacted while you browse, and not to
-refresh the catalog either. <strong>Search All Sources</strong> asks
-every directory.</li>
+Browse Sources</strong> controls which branches you see and which
+directories <strong>Search All Sources</strong> asks. For <strong>Search
+Stations</strong>, use <strong>Search Sources</strong>. Typing a web
+address can still send a request to that site and check its streams,
+even with the corresponding directory turned off.</li>
 <li><strong>Identify This Song</strong> sends your AcoustID key and a
 fingerprint of the last minute of sound to AcoustID, only when you press
 Ctrl+K. No audio is sent, and with no key entered (where it starts)

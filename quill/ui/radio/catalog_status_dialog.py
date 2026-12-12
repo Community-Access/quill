@@ -1,11 +1,7 @@
 """Station Catalog Status: every source, its class, its age, its health.
 
-The complete answer to "what is stored on this computer, and what is not" -
-the cached-versus-live boundary the catalog UX rule says must be visible in
-the product, not buried in a design document. Each row is one whole spoken
-sentence, and a live-only source states *why* it is live-only, because the
-honest reason ("iHeart's terms do not allow storing its listings") reads
-better than an unexplained gap.
+The cached-versus-live boundary should be visible to listeners. Describe the
+app's storage behavior separately from any review of provider permissions.
 
 House ListBox pattern; read-only rows; three actions: Update Now, Update This
 Source, and Rebuild From Shipped Snapshot (which touches nothing the listener
@@ -24,7 +20,7 @@ TITLE = "Station Catalog Status"
 #: Why each live-only branch is live-only, in one honest sentence.
 LIVE_ONLY = [
     ("TuneIn", "Live only; its directory is a remote tree that may not be stored."),
-    ("iHeart", "Live only; its terms do not allow storing its listings."),
+    ("iHeart", "Live only. Radio keeps this directory out of the offline catalog."),
     ("Podcasts (Apple)", "Live only; charts are rankings, and Apple's terms bar storing them."),
     ("Internet Archive", "Live only; its collections run to half a million items."),
     (

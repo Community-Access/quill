@@ -1,38 +1,14 @@
-"""iHeart directory client: a public-sitemap station index + lazy stream
-resolution. No API, no key.
+"""iHeart directory requests and station-page resolution.
 
-iHeart publishes a standard XML sitemap (``https://www.iheart.com/sitemap.xml``;
-robots permits ``/sitemap/`` and ``/live/``) whose index points to a single
-``livestations`` sub-sitemap listing every live station's page URL of the form
-``https://www.iheart.com/live/<slug>-<id>/``. A directory refresh is therefore
-just two GETs -- the stable index, then the current livestations sub-sitemap --
-yielding the whole station list (id, human name from the slug, page URL). New or
-removed stations are picked up because the index's livestations entry lives at a
-dated path that iHeart republishes.
+Name search sends the query to the relevance API and uses the returned IDs
+to request station metadata and native stream URLs. City and genre browsing
+use the content API. Manual directory refresh reads the XML sitemap index
+and its live-stations sitemap. A station page can also supply a stream URL.
 
-Each station page embeds its real, directly playable stream as a literal quoted
-string in an inline ``<script>`` -- either the iHeart-native HLS
-(``stream.revma.ihrhls.com/zc<id>/hls.m3u8``) or, for Triton-aggregated
-stations, a StreamTheWorld redirect
-(``playerservices.streamtheworld.com/api/livestream-redirect/<mount>.m3u8``).
-So a station's stream is resolved **lazily, on demand** with one page GET (the
-same inline-string extraction :mod:`quill.core.radio.link_finder` already does),
-never by bulk-fetching thousands of pages just to refresh the list.
-
-Browse-by-genre uses iHeart's free, keyless JSON content API
-(``us.api.iheart.com``): ``/content/genre`` for the genre list and
-``/content/liveStations?genreId=`` for one genre's stations, where each row
-already embeds its own stream URLs -- so a genre's stations resolve in a single
-GET, no per-station page fetch. The XML sitemap has no genre data, which is why
-the browse path uses this API while Search stays on the sitemap.
-
-Every request is a plain HTTPS GET of a public iHeart endpoint -- no browser, no
-JavaScript, no key or auth -- resolving only what the sitemap, each page, or the
-content API already advertise. Requests funnel through the single reviewed
-egress site (:func:`_fetch` -- see ``quill/tools/network_egress_audit.py``),
-HTTPS-only over a verified TLS context with a bounded timeout, reached only by
-an explicit refresh/browse/play action and disabled in Safe Mode via
-:func:`refuse_in_safe_mode`. wx-free, strict-typed.
+These HTTPS requests require no account or API key. That describes the
+protocol only. Permission for directory access, storage, playback and other
+uses is a separate review (#3955). Requests go through :func:`_fetch` after
+the Safe Mode check.
 """
 
 from __future__ import annotations
@@ -47,7 +23,7 @@ from quill.core.radio.models import RadioStation
 from quill.core.url_guard import host_matches, web_url
 
 _SITEMAP_INDEX = "https://www.iheart.com/sitemap.xml"
-#: iHeart's free, keyless JSON content API, used for browse-by-genre (the XML
+#: iHeart's keyless JSON content API, used for browse-by-genre (the XML
 #: sitemap carries no category). Genres list + live stations for one genre;
 #: each station row embeds its own stream URLs, so no per-station page GET.
 _API_GENRES = "https://us.api.iheart.com/api/v2/content/genre"
@@ -399,10 +375,7 @@ def parse_search_station_ids(json_text: str) -> list[int]:
 def search_stations(query: str, *, limit: int = 15, safe_mode: bool = False) -> list[RadioStation]:
     """Stations for *query*, by iHeart's own relevance search. Two GETs.
 
-    The service's search API is both the fastest route and the most compliant
-    one: the terms reading that barred bulk-copying the directory (PRD, class
-    B) is exactly why a search should ask the service rather than filter a
-    local copy of it. Ranked ids come from ``/api/v3/search/all``; one batch
+    Ranked ids come from ``/api/v3/search/all``. One batch
     ``liveStations/<id,id,...>`` GET returns those stations with their streams
     already embedded, parsed by the same :func:`parse_genre_stations` the genre
     browse uses. Never raises into a search fan-out.

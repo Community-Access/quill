@@ -14,6 +14,7 @@ from quill.ui.radio.station_browser_dialog import StationBrowserDialog
 def _fake(submitted: list[Any]) -> Any:
     return SimpleNamespace(
         _safe_mode=False,
+        _source_on=lambda source: source == "iheart",
         _iheart_index_cache=["cached"],
         _refresh_btn=SimpleNamespace(Enable=lambda _v: None),
         _status=SimpleNamespace(SetLabel=lambda _t: None),

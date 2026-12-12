@@ -3130,7 +3130,9 @@ After the results, Tab reaches a **Station details** box, the status line,
 **Radio volume**, **Mute**, **Play** (reads **Stop** while the selected station
 plays), **Add to Favorites**, **More Stations**, **Add Custom Station...**,
 **Find Streams from a Website...** and **Refresh**. In the Music Genres
-category, Refresh reads the genre list again. Shift+F10 on a result offers
+category, Refresh reads the genre list again. In Search Results, Refresh
+requests the iHeart directory if iHeart is on in Search Sources. It does
+not rerun your search. Shift+F10 on a result offers
 Play or Stop, Add to or Remove from Favorites, Open Website, Edit Website...
 and Report Bad Station....
 
@@ -3201,8 +3203,23 @@ what the YouTube one finds.
 5. Press **Escape** or choose **Close**. Quill Radio tells you which sources it
    will search.
 
-A source that is off is never asked by Search Stations, so searching is
-quicker and quieter. The libraries are not on this list.
+Your choices apply to the next station name search, even if Search Stations
+is already open. The **Source** filter in the results only changes which
+rows you see. The libraries are separate.
+
+**To leave iHeart out of directory searches**, turn it off in two places.
+
+1. In **Search Sources**, turn off **iHeart**. This stops new iHeart name
+   searches and directory refreshes in Search Stations.
+2. In **Choose Browse Sources**, turn off **iHeart** too. This hides its
+   branch and leaves it out of **Search All Sources** directory searches.
+
+Both choices start on. With iHeart enabled, Radio can send search words to
+iHeart, look up stations and play a stream in Radio. A request already in
+progress may finish. These settings do not block a web address you enter,
+remove favorites or prevent a saved stream from playing. To listen on a
+website instead, use **Open Website** when the station has a website and
+check the address in your browser.
 
 ### Choosing your sources
 
@@ -3224,9 +3241,9 @@ If Browse Stations has branches you never use, you can tidy them away.
    Browse Stations is open, it rebuilds at once, and you hear "Browse Stations
    has been updated."
 
-A branch that is off is not in the tree at all, and is never contacted, not
-while you browse and not when you search: **Search All Sources** asks only the
-sources you show. A source added in a later version shows up unless you hide it.
+A branch that is off disappears from the tree. **Search All Sources** skips
+hidden directories when you search by name. **Search Stations** has its own
+**Search Sources** list.
 
 You can also tidy up from the tree itself: press **Delete** on a top-level
 branch, or press **Shift+F10** on it and choose **Hide This Source**. **Reset
@@ -3293,7 +3310,7 @@ The catalog holds Radio Browser's stations and every way of browsing them,
 and the Project Gutenberg audiobook shelf. Everything else stays live
 and needs the internet, each for a reason: **Apple Podcasts** (Apple's terms
 do not allow storing its charts), **TuneIn** (its folders may not be stored),
-**iHeart** (its terms do not allow storing its listings), the **Internet
+**iHeart** (Radio looks up listings online), the **Internet
 Archive** (far too large), **LibriVox** (live for now), and the **music
 charts** (out of date the moment they are stored).
 
@@ -3328,8 +3345,8 @@ the catalog's copy steps in, and every such row says how old it is, such as
    cursor is in the **Sources and what is stored** list (Alt+S).
 2. Arrow through it. Each source tells you what is stored and how fresh it is,
    such as "Radio Browser: 62,375 stations, updated 2 hours ago", or why it is
-   live only, such as "iHeart: live only; its terms do not allow storing its
-   listings".
+   live only. For iHeart you hear “Live only. Radio keeps this directory out
+   of the offline catalog.”
 3. Choose **Update Now** (Alt+U) to bring it up to date now. The window closes
    and the update runs.
 4. Or choose **Rebuild From Shipped Snapshot** (Alt+P) to put back the catalog
@@ -7438,16 +7455,17 @@ plainly.
   Enhancements plays through a small relay on your own computer that nothing
   outside can reach. On the mpv engine, the enhancements happen inside the
   player.
-- **Searching and browsing for stations** talks to public directories, none of
-  which need a key or an account: RadioBrowser, iHeart, TuneIn,
+- **Searching and browsing for stations** can send search words and
+  station requests to directories including RadioBrowser, iHeart, TuneIn,
   SHOUTcast, Live365, Radio Paradise, a community M3U list on GitHub,
   iptv.org, the Internet Archive, LibriVox, Project Gutenberg, AudioPub,
   Audius, Mixcloud, ccMixter, IPRD, Apple's podcast storefront and Podcast
   Index.
-  Xiph and Wikidata start switched off. **Choose Browse Sources** lists every
-  one, each saying whether it is on. A branch that is off is never contacted
-  while you browse, and not to refresh the catalog either. **Search All
-  Sources** asks every directory.
+  Xiph and Wikidata start switched off. **Choose Browse Sources** controls
+  which branches you see and which directories **Search All Sources** asks.
+  For **Search Stations**, use **Search Sources**. Typing a web address can
+  still send a request to that site and check its streams, even with the
+  corresponding directory turned off.
 - **Identify This Song** sends your AcoustID key and a fingerprint of the
   last minute of sound to AcoustID, only when you press Ctrl+K. No audio is
   sent, and with no key entered (where it starts) nothing is sent at all. If
