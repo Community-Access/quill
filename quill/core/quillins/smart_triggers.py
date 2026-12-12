@@ -18,8 +18,23 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-# ^=name(...)$ — name starts with a letter; args captured raw for later split.
-_LINE_RE = re.compile(r"^\s*=([A-Za-z][A-Za-z0-9_]*)\((.*)\)\s*$")
+# The one trigger-name grammar. Manifest validation (``validation.py``) and the
+# runtime parser and index below all use it, so a name the linter accepts is a
+# name a user can type, and a name the runtime cannot resolve fails the lint.
+# Declared names are lowercase; what the user types is matched case-insensitively
+# and lowered before lookup, so ``=RAND(5)`` reaches the ``rand`` trigger.
+_NAME_GRAMMAR = r"[a-z][a-z0-9._-]*"
+SMART_TRIGGER_NAME_RULE = f"^{_NAME_GRAMMAR}$"
+SMART_TRIGGER_NAME_PATTERN = re.compile(rf"\A{_NAME_GRAMMAR}\Z")
+
+# ^=name(...)$ — the name follows the grammar above in any case; args are
+# captured raw for later split.
+_LINE_RE = re.compile(rf"^\s*=({_NAME_GRAMMAR})\((.*)\)\s*$", re.IGNORECASE)
+
+
+def is_valid_smart_trigger_name(name: str) -> bool:
+    """Return True when *name* is a declarable trigger name (the shared rule)."""
+    return SMART_TRIGGER_NAME_PATTERN.match(name) is not None
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +82,7 @@ def parse_smart_trigger_line(line: str) -> SmartTriggerMatch | None:
     match = _LINE_RE.match(line)
     if match is None:
         return None
-    name = match.group(1)
+    name = match.group(1).lower()
     raw_args = match.group(2).strip()
     if not raw_args:
         return SmartTriggerMatch(name, [])
@@ -88,7 +103,7 @@ def smart_trigger_def_from_dict(data: object, quillin_id: str) -> SmartTriggerDe
         return None
     name = str(data.get("trigger", "")).strip()
     command_id = str(data.get("command", "")).strip()
-    if not name or not command_id:
+    if not command_id or not is_valid_smart_trigger_name(name):
         return None
     return SmartTriggerDef(
         name=name,

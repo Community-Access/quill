@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from quill.core.quillins.smart_triggers import (
     SmartTriggerDef,
     SmartTriggerResolution,
@@ -162,3 +164,95 @@ class TestResolveSmartTrigger:
         match = parse_smart_trigger_line("=rand(1, 2, 3)")
         assert match is not None
         assert resolve_smart_trigger(match, self._index(), is_enabled=lambda d: True) is None
+
+
+# ---------------------------------------------------------------------------
+# One name rule for validation and runtime (finding #3283)
+# ---------------------------------------------------------------------------
+
+
+def _manifest_with_trigger(name: str, **extra: object) -> dict[str, object]:
+    trigger: dict[str, object] = {
+        "trigger": name,
+        "command": "ext.triggers.insert",
+        "syntax": f"={name}(count)",
+        "description": "Inserts something.",
+    }
+    trigger.update(extra)
+    return {
+        "schema": "quill.extension/1",
+        "id": "com.example.triggers",
+        "name": "Triggers",
+        "version": "1.0.0",
+        "capabilities": ["editor.write", "ui.announce", "ui.command"],
+        "main": "extension.py",
+        "contributes": {
+            "commands": [
+                {
+                    "id": "ext.triggers.insert",
+                    "title": "Insert From Trigger",
+                    "run": {"handler": "on_trigger"},
+                }
+            ],
+            "smart_triggers": [trigger],
+        },
+    }
+
+
+def _index_for(manifest: dict[str, object]) -> dict[str, SmartTriggerDef]:
+    from quill.core.quillins.validation import parse_manifest
+
+    parsed = parse_manifest(manifest)
+    return build_smart_trigger_index([(parsed.id, parsed.contributes.smart_triggers)])
+
+
+def _resolve_typed(manifest: dict[str, object], line: str) -> SmartTriggerResolution | None:
+    index = _index_for(manifest)
+    match = parse_smart_trigger_line(line)
+    if match is None:
+        return None
+    return resolve_smart_trigger(match, index, is_enabled=lambda d: True)
+
+
+# Every separator the validator allows (".", "-", "_") plus digits.
+_ACCEPTED_NAMES = ["rand", "my-tool", "a.b", "snake_case", "x1", "a.b-c_d9"]
+# Names the runtime cannot resolve, which validation must therefore reject.
+_REJECTED_NAMES = ["Rand", "RAND", "1rand", "_x", "-x", ".x", "my tool", "a/b", "a+b", "a(b"]
+
+
+class TestValidatorAndRuntimeShareOneNameRule:
+    def test_validator_uses_the_runtime_pattern(self) -> None:
+        from quill.core.quillins import smart_triggers, validation
+
+        assert validation._SMART_TRIGGER_NAME_PATTERN is smart_triggers.SMART_TRIGGER_NAME_PATTERN
+
+    @pytest.mark.parametrize("name", _ACCEPTED_NAMES)
+    def test_accepted_name_resolves_when_typed(self, name: str) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        manifest = _manifest_with_trigger(name)
+        assert validate_manifest(manifest) == []
+        result = _resolve_typed(manifest, f"={name}(3)")
+        assert result is not None
+        assert result.definition.name == name
+        assert result.args == ["3"]
+
+    @pytest.mark.parametrize("name", _ACCEPTED_NAMES)
+    def test_typed_name_is_case_insensitive(self, name: str) -> None:
+        manifest = _manifest_with_trigger(name)
+        for typed in (name.upper(), name.title()):
+            result = _resolve_typed(manifest, f"={typed}()")
+            assert result is not None, typed
+            assert result.definition.name == name
+
+    @pytest.mark.parametrize("name", _REJECTED_NAMES)
+    def test_rejected_name_fails_validation(self, name: str) -> None:
+        from quill.core.quillins.validation import validate_manifest
+
+        errors = validate_manifest(_manifest_with_trigger(name))
+        assert any("trigger must match" in e for e in errors), errors
+
+    @pytest.mark.parametrize("name", _REJECTED_NAMES)
+    def test_rejected_name_never_enters_the_runtime_index(self, name: str) -> None:
+        index = build_smart_trigger_index([("com.a", [{"trigger": name, "command": "a.x"}])])
+        assert index == {}
