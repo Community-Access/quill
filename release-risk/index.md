@@ -2,11 +2,11 @@
 
 ## [#3842 evidence ledger](https://github.com/Community-Access/quill/issues/3842)
 
-[Distinct findings](findings.tsv) as of 15:23 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
+[Distinct findings](findings.tsv) as of 16:27 UTC on 12 December 2026. Source positions use issue number and one-based body line separated by a dot. Zero means a standalone report. Use the original member number, location, title and source URL if a later issue edit moves the line. Keep the finding ID fixed when updating a result. For a joined record, read every referenced criterion before checking any source row. Queue numbers are historical cross-references, with 82 and 83 represented by the source trackers. The TSV is plain tab-separated UTF-8 without CSV quoting.
 
 The 1,734 positions include the original 1,451 checklist lines, nine November rows carried forward to #3972, 163 Cast and Radio review rows, 78 #3865 members, 22 #4164 conditions, packages and concrete findings, seven #4163 audio requirements and four standalone reports. The nine carry-forwards link directly to #1729. December retains distinct acceptance. Where source wording or reachability differs, keep the unmatched item independent. Similar code locations alone prove nothing.
 
-The 1,706 records include 209 verified with run evidence, 239 checked by the source without fresh verification, 44 pending verification, 864 unresolved, 329 excluded at inventory, 7 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
+The 1,706 records include 215 verified with run evidence, 239 checked by the source without fresh verification, 38 pending verification, 864 unresolved, 329 excluded at inventory, 7 deferred, two publication holds and 12 composite release gates. These statuses describe evidence, not authorization. The current product restriction in [the work log](../in.md) applies to every row, including historical and unresolved entries. The original 83-ticket index below covers issues without checklists as well. Do not add the separate 83-entry app view.
 
 - #4164 source lines 323–325 decompose into linked tests for scheduling, ordering, CSV, read-back, clip posting, note actions and filtered filing. Line 322 has separate device and search outcomes.
 - #3843 member #2800 retains separate programme parsing and viewing-history recovery. #3845 member #3425 and #3865 member #3616 share the ICY status condition only. Redirect policy and the read deadline remain separate.
@@ -115,7 +115,7 @@ for r in rows:
     if r["state"]=="verified":
         assert "/actions/runs/" in r["evidence_or_remaining_check"]
 assert sum(',' in row['source_rows'] for row in rows)==32
-assert sum(row['state']=='verified' for row in rows)==209
+assert sum(row['state']=='verified' for row in rows)==215
 assert sum(len(r['queue'].split(',')) for r in rows if r['queue'] and r['state']=='verified')==64
 print(len(expected),"source rows",len(rows),"records",Counter(r["state"] for r in rows))
 ```
