@@ -99,6 +99,10 @@ def remember(host: Any) -> None:
     station = getattr(state, "station", None)
     if not is_recording(station):
         return
+    # The label changes before a video resolves. A stopped engine may still
+    # report the previous recording's position, even after a failed resolve.
+    if station is getattr(host, "_unloaded_video", None):
+        return
     try:
         if not host.is_seekable():
             return
