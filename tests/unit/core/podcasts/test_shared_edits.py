@@ -82,7 +82,7 @@ def test_stale_whole_save_cannot_erase_a_radio_subscription(tmp_path):
 
 
 def test_interrupted_save_releases_lock_and_preserves_revision(tmp_path, monkeypatch):
-    from quill.core.podcasts import library_transaction
+    from quill.core import storage
 
     library = load_library(tmp_path)
     save_library(tmp_path, library)
@@ -93,7 +93,7 @@ def test_interrupted_save_releases_lock_and_preserves_revision(tmp_path, monkeyp
         raise OSError("disk full")
 
     with monkeypatch.context() as patch:
-        patch.setattr(library_transaction, "write_json_atomic", full)
+        patch.setattr(storage, "write_json_atomic", full)
         with pytest.raises(OSError, match="disk full"):
             save_library(tmp_path, library)
     assert library_path(tmp_path).read_bytes() == original

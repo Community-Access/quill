@@ -10,9 +10,9 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core import storage
 from quill.core.error_codes import CodedError
 from quill.core.persistence_outcome import guarded_write
-from quill.core.storage import write_json_atomic
 
 _INTERVAL = "check_interval_minutes"
 
@@ -106,7 +106,7 @@ class LibraryRevision:
                 ):
                     updated = {**data, "settings": {**settings, _INTERVAL: disk[_INTERVAL]}}
             stamp = _stamp(updated)
-            write_json_atomic(path, updated)
+            storage.write_json_atomic(path, updated)
             self.stamp = stamp
             self.local_interval = local
 
@@ -120,7 +120,7 @@ def save_interval(path: Path, minutes: int) -> None:
             settings = data.setdefault("settings", {})
             if isinstance(settings, dict):
                 settings[_INTERVAL] = minutes
-                write_json_atomic(path, data)
+                storage.write_json_atomic(path, data)
 
     guarded_write("your podcast check interval", path, write)
 
