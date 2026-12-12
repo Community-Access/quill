@@ -113,7 +113,7 @@ class PlayQueueDialog:
                 lambda: group.move_to_top(self),
             ),
             (
-                "Move to Botto&m",
+                "Mo&ve to Bottom",
                 "Move everything selected to the end of the queue, keeping the order it is in now.",
                 lambda: group.move_to_bottom(self),
             ),
