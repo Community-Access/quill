@@ -35,6 +35,7 @@ from quill.core.demo_recording import (
     SoundSource,
     validate_plan,
 )
+from quill.core.demo_tracks import TRACK_CHOICES
 from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
@@ -387,9 +388,11 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         browse.Bind(wx.EVT_BUTTON, self._browse)
         folder_row.Add(browse, 0)
         outer.Add(folder_row, 0, wx.EXPAND | wx.ALL, 10)
-        self.stems = wx.CheckBox(panel, label="Also keep each sound source as its own WAV file")
-        self.stems.SetValue(bool(preferences.get("keep_stems", False)))
-        self.stems.SetHelpText("Beside the video, keep one WAV per sound source for later editing.")
+        outer.Add(wx.StaticText(panel, label="Sound tracks"), 0, wx.LEFT | wx.RIGHT, 10)
+        self.stems = wx.Choice(panel, choices=[name for _key, name in TRACK_CHOICES])
+        kept = preferences.get("tracks") or ("both" if preferences.get("keep_stems") else "mix")
+        self.stems.SetSelection([key for key, _name in TRACK_CHOICES].index(kept))
+        self.stems.SetHelpText("Separate tracks: a WAV per source, lined up with the video.")
         outer.Add(self.stems, 0, wx.LEFT | wx.RIGHT, 10)
         self.keep_awake = wx.CheckBox(panel, label="Keep the computer awake while recording")
         self.keep_awake.SetValue(bool(preferences.get("keep_awake", True)))
@@ -587,7 +590,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
                 face_alerts=self.face_alerts.GetValue(),
                 mirrored=self.mirrored.GetValue(),
             ),
-            keep_stems=self.stems.GetValue(),
+            tracks=TRACK_CHOICES[max(0, self.stems.GetSelection())][0],
             countdown=spin_value(self.countdown),
             studio_process_id=self.callbacks.studio_pid,
             screen_reader=reader,

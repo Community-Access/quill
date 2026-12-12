@@ -21,6 +21,7 @@ from quill.core.capture_app_list import (
     db_to_percent,
     included_sources,
     merge_rows,
+    next_track,
     percent_to_db,
     row_cells,
     visible_rows,
@@ -29,7 +30,22 @@ from quill.core.demo_recording import SoundSource
 from quill.ui.dpi import dip
 from quill.ui.spoken_name import set_spoken_name
 
-__all__ = ["CaptureAppAudio", "CaptureWhatsRecorded", "level_control"]
+__all__ = ["CaptureAppAudio", "CaptureWhatsRecorded", "level_control", "track_control"]
+
+
+def track_control(panel: wx.Window, name: str, on_change: Callable[[int], None]) -> wx.SpinCtrl:
+    """A track number, 1 to 16, for separate tracks (quill.core.demo_tracks)."""
+    from quill.core.demo_tracks import TRACK_MAX
+
+    spin = wx.SpinCtrl(panel, min=1, max=TRACK_MAX, initial=1)
+    set_spoken_name(spin, name)
+
+    def changed(_event: wx.Event) -> None:
+        on_change(spin.GetValue())
+
+    spin.Bind(wx.EVT_SPINCTRL, changed)
+    spin.Bind(wx.EVT_TEXT, changed)
+    return spin
 
 
 def level_control(panel: wx.Window, name: str, on_change: Callable[[int], None]) -> wx.SpinCtrl:
@@ -90,7 +106,7 @@ class CaptureAppAudio:
             "leave it out. Several apps can be included. If an app is not listed, let "
             "it play a sound and refresh.",
         )
-        columns = (("App", 210), ("Recording", 100), ("Level", 60), ("Now", 70))
+        columns = (("App", 190), ("Recording", 95), ("Level", 55), ("Track", 65), ("Now", 65))
         for column, (title, width) in enumerate(columns):
             self.app_audio.InsertColumn(column, title, width=dip(panel, width))
         self.app_audio.SetMinSize(wx.Size(-1, dip(panel, 110)))
@@ -103,6 +119,12 @@ class CaptureAppAudio:
             "How loud the selected app is in the recording, from 0 to 200 percent; 100 "
             "is as it plays. Arrows change it by 5, Page Up and Page Down by 10, or type "
             "a number. It changes the recording only, never what you hear.",
+        )
+        self.app_track = label(
+            "Selected app's track",
+            track_control(panel, "Selected app's track", self._app_track_changed),
+            "With separate tracks (Preferences, File format), the track this app is "
+            "saved on, 1 to 16. Apps with the same number share a track.",
         )
 
     def _app_rows_refreshed(self, sources: Sequence[SoundSource], playing: Collection[int]) -> None:
@@ -140,8 +162,20 @@ class CaptureAppAudio:
             self.app_level.SetValue(
                 db_to_percent(self._app_rows[index].source.level_db) if index is not None else 100
             )
+            track = self._app_rows[index].source.track if index is not None else 0
+            self.app_track.SetValue(track or 1)
         finally:
             self._showing_app_level = False
+        self._enable_app_track()
+
+    def _enable_app_track(self) -> None:
+        index = self._focused_app()
+        self.app_track.Enable(
+            self.app_filter.IsEnabled()
+            and self._tracks_on()
+            and index is not None
+            and self._app_rows[index].included
+        )
 
     def _app_level_changed(self, percent: int) -> None:
         index = self._focused_app()
@@ -167,9 +201,34 @@ class CaptureAppAudio:
             return
         event.Skip()
 
-    def _cells(self, index: int) -> tuple[str, str, str, str]:
+    def _cells(self, index: int) -> tuple[str, str, str, str, str]:
         row = self._app_rows[index]
-        return row_cells(row, muted=row.source.source_id in getattr(self, "_muted_apps", set()))
+        return row_cells(
+            row,
+            muted=row.source.source_id in getattr(self, "_muted_apps", set()),
+            tracks=self._tracks_on(),
+        )
+
+    def _tracks_on(self) -> bool:
+        return getattr(self, "_capture_tracks", "mix") != "mix"
+
+    def _tracks_changed(self) -> None:
+        """Sound tracks changed in Preferences: the Track column and boxes follow."""
+        for position, index in enumerate(self._app_view):
+            self.app_audio.SetItem(position, 3, self._cells(index)[3])
+        self._enable_controls()  # type: ignore[attr-defined]
+        self._show_selection()  # type: ignore[attr-defined]
+
+    def _app_track_changed(self, number: int) -> None:
+        index = self._focused_app()
+        if index is None or self._showing_app_level:
+            return
+        row = self._app_rows[index]
+        if number == row.source.track:
+            return
+        self._app_rows[index] = replace(row, source=replace(row.source, track=number))
+        self.app_audio.SetItem(self._app_view.index(index), 3, self._cells(index)[3])
+        self._show_selection()  # type: ignore[attr-defined]
 
     def _toggle_app(self) -> None:
         index = self._focused_app()
@@ -179,8 +238,15 @@ class CaptureAppAudio:
             self._toggle_app_mute(index)  # during a take Space mutes, it cannot add
             return
         row = self._app_rows[index]
-        self._app_rows[index] = AppRow(row.source, row.playing, not row.included)
+        source = row.source
+        if not row.included and not source.track:
+            # Included: the next free track, so separate tracks just work.
+            mic = self.mic_track.GetValue() if hasattr(self, "mic_track") else 1
+            source = replace(source, track=next_track(self._app_rows, mic))
+        self._app_rows[index] = AppRow(source, row.playing, not row.included)
         position = self._app_view.index(index)
+        self.app_audio.SetItem(position, 3, self._cells(index)[3])
+        self._show_app_level()
         # The focused row's Recording cell changes in place; the row stays put.
         self.app_audio.SetItem(position, 1, self._cells(index)[1])
         self._show_selection()  # type: ignore[attr-defined]
@@ -239,6 +305,7 @@ class CaptureAppAudio:
         self.app_filter.Enable(enabled)
         self.app_audio.Enable(enabled or live)  # during a take, Space mutes an app
         self.app_level.Enable(enabled and self._focused_app() is not None)
+        self._enable_app_track()
 
 
 class CaptureWhatsRecorded:

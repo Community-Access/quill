@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Sound tracks: one mixed track, separate tracks, or both** (2026-12-11), shared with QUILL Capture, replaces Also keep each sound source as its own WAV file. Each source's WAV now starts with the video and lasts as long, silent where the source was, so the tracks line up in a multitrack editor; before, each file began when its source did.
+
 - **Opens a recording from QUILL Capture** (2026-12-11). Capture's **Edit in Studio** opens its last saved recording in the Chapter Workbench. If Studio is already running, that copy opens it as soon as no dialog is open in it, rather than refusing a second Studio. (Behind it: `--open <file>` on Studio's command line.)
 
 - **Status bar arrows stay in the bar** (2026-12-11). In the interactive status bar (F6), Right on the last cell, or Left on the first, used to move focus out of the bar into the window; it now stays.

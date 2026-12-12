@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- **One mixed track, separate tracks, or both**, for multitrack editing (Preferences > File format, **Sound tracks**). Each source has a track number (Microphone track; Selected app's track and a Track column for programs); sources with the same number share a track. Tracks are WAV files beside the recording, named by number and source, all starting together and the same length, so they line up in any editor.
 - **Mute a program in the recording**: while recording, Space on it in Application audio, or **Mute every app** (Alt+Shift+M, and an optional global shortcut) for every program at once. The microphone keeps recording, and a muted program's place is kept as silence.
 - **A recording level for each source**, in percent: a Level column and **Selected app's level** for apps, and **Microphone level** for your voice. 0 to 200, arrows by 5, Page Up and Page Down by 10, or type it. It changes the recording only, never what you hear.
 - **What's Being Recorded?** (Recording menu, Alt+Shift+A) says the microphone and each included app: contributing, quiet, muted, disconnected or not running, judged from the sound actually reaching the file. Before a take it says what would be recorded.

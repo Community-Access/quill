@@ -114,6 +114,9 @@ class SoundSource:
     #: Microphone only: gain, high-pass, gate, compressor and limiter, run on
     #: the device thread (drop.md G1). ``None`` leaves the sound untouched.
     processing: MicProcessing | None = None
+    #: Which separate track this source is on (``quill.core.demo_tracks``);
+    #: sources with the same number share one. 0 is a track of its own.
+    track: int = 0
 
     def spoken(self) -> str:
         level = "" if abs(self.level_db) < 0.05 else f", level {self.level_db:+.0f} dB"
@@ -153,6 +156,8 @@ class DemoPlan:
     sources: tuple[SoundSource, ...] = ()
     camera: CameraSetup = field(default_factory=CameraSetup)
     keep_stems: bool = False
+    #: "mix" (one mixed track), "separate" or "both" (``quill.core.demo_tracks``).
+    tracks: str = "mix"
     countdown: int = 3
     studio_process_id: int = 0
     #: The screen reader the user named (its executable), even if left out.

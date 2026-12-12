@@ -38,6 +38,7 @@ _SAVED_SOURCE_KEYS = (
     "process_name",
     "endpoint_id",
     "channel_mode",
+    "track",
 )
 
 
@@ -63,6 +64,7 @@ def preferences_from_plan(plan: DemoPlan) -> dict[str, Any]:
         "pointer": plan.pointer,
         "size_ceiling": plan.size_ceiling,
         "keep_stems": plan.keep_stems,
+        "tracks": plan.tracks,
         "countdown": plan.countdown,
         "screen_reader": plan.screen_reader,
         "sources": sources,

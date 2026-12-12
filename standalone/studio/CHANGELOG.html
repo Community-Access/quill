@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Changelog</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="changelog">Changelog</h1>
+<p>All notable changes to QUILL Studio are documented in this file.</p>
+<p>The format is based on <a
+href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
+this project adheres to <a
+href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="200---built-not-yet-released">[2.0.0] - built, not yet
+released</h2>
+<ul>
+<li><p><strong>Sound tracks: one mixed track, separate tracks, or
+both</strong> (2026-12-11), shared with QUILL Capture, replaces Also
+keep each sound source as its own WAV file. Each source’s WAV now starts
+with the video and lasts as long, silent where the source was, so the
+tracks line up in a multitrack editor; before, each file began when its
+source did.</p></li>
+<li><p><strong>Opens a recording from QUILL Capture</strong>
+(2026-12-11). Capture’s <strong>Edit in Studio</strong> opens its last
+saved recording in the Chapter Workbench. If Studio is already running,
+that copy opens it as soon as no dialog is open in it, rather than
+refusing a second Studio. (Behind it: <code>--open &lt;file&gt;</code>
+on Studio’s command line.)</p></li>
+<li><p><strong>Status bar arrows stay in the bar</strong> (2026-12-11).
+In the interactive status bar (F6), Right on the last cell, or Left on
+the first, used to move focus out of the bar into the window; it now
+stays.</p></li>
+<li><p><strong>Broadcasting and markers, from the QUILL Capture
+review</strong> (2026-12-11). Mute everything public no longer silences
+the saved copy, and with Loudness on the copy gets the same loudness as
+the stream. The Broadcast live window has a microphone choice for the
+stream, remembered by name and never swapped for another, and Hear the
+broadcast on, to hear exactly what listeners hear (Alt+Shift+H). Who is
+listening (Ctrl+Alt+Shift+A) reads each server’s public listener count
+without sending a password. A second screen reader, or one started
+during the show, silences system sound for listeners until it closes,
+and the check says which reader is kept out. Demonstration markers are
+also saved as a CUE sheet, which the Chapter Workbench offers as
+chapters. <strong>Microphone sound…</strong> in Record a demonstration
+(gain, rumble filter, gate, compressor, limiter) is the same window as
+QUILL Capture’s, for recordings and broadcasts alike; the rumble filter
+and limiter are on to begin with. The screen-reader guard now looks ten
+times a second, so a reader that starts is held back before its sound
+leaves the mixer.</p></li>
+<li><p><strong>Broadcast live to several servers at once</strong>
+(2026-12-10). Other servers in the Broadcast live window sends the same
+show to more servers or mounts, each with its own name said aloud,
+password, secure connection and optional sound quality, and its own
+connection, so one failing costs only its listeners. The saved copy can
+be FLAC, WAV or MP3 and can start a new file every 15 to 120 minutes;
+titles can come from a now-playing file and are listed with their times
+beside the copy. Opus is now always sent at 48 kHz. A now-playing file
+whose title a server refuses is said once rather than every two seconds.
+Broadcasting is now shared with QUILL Capture.</p></li>
+<li><p><strong>Describe from Camera</strong> (Ctrl+Alt+C, in the AI
+menu, 2026-12-09). Hold a letter, a label or a packet up to the camera
+and hear what it says. You are asked every time before the camera turns
+on, with No as the default; you hear when the camera is on and when the
+picture is taken; a camera that does not start or sends no picture in
+time is turned off and nothing is sent; and the picture is kept nowhere
+unless you choose Save the Picture. Off in Safe Mode. QuillBeacon has
+the same command on the same key.</p></li>
+</ul>
+<p>QUILL Studio 2.0.0 is the next Studio release after Audio Studio
+1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 for
+the QUILL Studio rename. Shared-runtime compatibility does not require
+matching the other apps’ version numbers.</p>
+<p>This version is built but not yet published: Audio Studio is not
+offered in the QuillVille menu, and there is no 2.0.0 download page.
+Everything below is in the build.</p>
+<p>Testing build: <strong>2.0.0 (build 2)</strong>. Builds since the
+first have not been published.</p>
+<h3 id="copy-picture-with-description-2026-12-09">Copy Picture with
+Description (2026-12-09)</h3>
+<ul>
+<li><strong>Copy Picture with Description</strong> (Ctrl+Shift+F6, on
+the AI menu) copies a described picture so its description arrives as
+alt text in Word, Outlook or a web editor. Choose the format once: the
+picture with its description as alt text, a bitmap, PNG, the description
+as text, the picture as a file, or all of them at once. You hear once
+which was copied. Nothing is sent, and your picture is never changed.
+The idea is from Kelly Ford’s QuickDescribe.</li>
+</ul>
+<h3 id="fixes-from-the-november-review-2026-11-09">Fixes from the
+November review (2026-11-09)</h3>
+<ul>
+<li><strong>Closing Studio while you are on air asks first</strong>
+(2026-11-09). A live broadcast now counts as work in progress, so Alt+F4
+says the show is still running and asks before it takes you off air. If
+you do quit, the Live broadcast window goes with it and the microphone
+is handed back; before, Studio could stay running with no window, and
+other apps found the microphone still taken.</li>
+<li><strong>Broadcast Live cannot start twice</strong> (2026-11-09).
+While Studio is still connecting, pressing Broadcast Live again says
+Studio is already going live, instead of starting a second stream that
+could not be stopped.</li>
+<li><strong>A failed go-live no longer freezes Studio</strong>
+(2026-11-09). When the server refuses the stream, Studio tidies up in
+the background and says why, rather than locking up for up to 17
+seconds.</li>
+<li><strong>The saved copy of a long show keeps recording</strong>
+(2026-11-09). The copy saved during a broadcast could stall after a long
+time on air; it no longer does.</li>
+<li><strong>Make a Video asks before replacing a video</strong>
+(2026-11-09). If a video of that name is already there, Studio asks
+whether to replace it. No keeps both and saves the new one under another
+name. A video that fails to finish no longer leaves a broken file
+behind, and the earlier video is kept.</li>
+<li><strong>A failed screenshot or automatic AI look is spoken</strong>
+(2026-11-09). Before, it only changed the status bar, so you never heard
+it.</li>
+<li><strong>Asking AI about two videos with the same name</strong>
+(2026-11-09). Each video now gets its own set of frames, so a question
+about one never shows the AI pictures from the other.</li>
+</ul>
+<h3 id="ai-menu-2026-11-03">AI menu (2026-11-03)</h3>
+<ul>
+<li><strong>One AI menu, the same in every app</strong> (2026-11-03).
+The AI menu now reads in four groups, in the same order in every
+QuillVille app: the ways to ask; what this app’s AI does; Which AI Am I
+Using and Choose Your AI; and <strong>Accounts and Usage</strong>, a
+submenu holding Use My Own AI Key, Use My ChatGPT Subscription, Usage
+and the Privacy Agreement (and, where the app has them, Connect or Sign
+Out and Web Searches Left). Every command keeps its key wherever it now
+sits.</li>
+<li><strong>Your own key is not only OpenAI</strong> (2026-11-03).
+Before you have saved a key, Choose Your AI’s own-key row now names
+every service it can use: OpenAI, Google Gemini, Anthropic Claude,
+OpenRouter, Ollama Cloud, a service of your own, or Ollama on this
+computer, which is free and sends nothing. It used to say only
+OpenAI.</li>
+</ul>
+<h3 id="phonon-voices-2026-11-02">Phonon voices (2026-11-02)</h3>
+<ul>
+<li><strong>Phonon, a new offline voice for narration</strong>
+(2026-11-02). Gradium’s Phonon 31m comes with Studio: 37 English voices
+plus its own default, nothing to download, and nothing sent anywhere.
+Pick <strong>Phonon (neural, offline)</strong> in the Speech Hub or the
+narration wizard. It starts speaking quickly and handles numbers, dates
+and email addresses on its own. Its speed runs from 0.85 to 1.3 times
+normal, because past that the voice breaks up. It needs a processor from
+about 2015 or later; on an older one the voices say “needs a newer
+computer” and Studio suggests Piper. Phonon is free under Apache 2.0 and
+builds on Pocket TTS and the Mimi codec by Kyutai.</li>
+</ul>
+<h3 id="vs-code-signals-sound-scheme-2026-11-02">VS Code Signals sound
+scheme (2026-11-02)</h3>
+<ul>
+<li><strong>A second sound scheme: VS Code Signals</strong>
+(2026-11-02). QUILL Studio plays the QUILL family’s sound scheme, and
+there are now two: Ink, still the default, and VS Code Signals, the
+accessibility signal sounds from Visual Studio Code, used under the MIT
+licence. Choose in the Sound Scheme window of QUILL or QUILL Lite, or in
+QUILL’s setup wizard, and QUILL Studio plays it from the next time it
+starts. Anything it has no sound for stays quiet, or is spoken
+instead.</li>
+</ul>
+<h3
+id="describe-a-folder-describe-again-and-save-described-copies-2026-11-01">Describe
+a Folder, Describe Again and Save Described Copies (2026-11-01)</h3>
+<p>These follow the approach of Kelly Ford’s Image Description Toolkit,
+and the prompt styles are his.</p>
+<ul>
+<li><strong>Describe a Folder</strong> (Ctrl+Shift+F5, AI menu)
+describes every picture in a folder, one at a time, in the prompt style
+you choose, and opens all the descriptions in QUILL as one document with
+a heading per picture. Before anything is sent, one question says how
+many pictures will go and to whom. Each run stops at a limit you set, 25
+to begin with on a plan. Progress is spoken now and then as counts.
+<strong>Stop Describing the Folder</strong> (Alt+Shift+F5) stops after
+the picture in hand.</li>
+<li><strong>It picks up where it stopped.</strong> Each description is
+kept in its own small file under Studio’s data, never in your picture
+folder, so running the same folder again sends only what isn’t described
+yet.</li>
+<li><strong>Photo details go along, if you like.</strong> The date,
+camera and lens are read from the picture on this computer and sent with
+it, so a description can say when it was taken. The GPS location goes
+only if you check a box that starts unchecked every time. No place name
+is ever looked up.</li>
+<li><strong>Describe Again</strong> (Ctrl+Alt+F5) adds a description in
+another style, or from another AI chosen first, to the last picture, a
+folder or one picture of it, and keeps the earlier ones beside it to
+compare.</li>
+<li><strong>Save Described Copies</strong> (Ctrl+Alt+F6) writes each
+description into a copy of its picture, in a folder you choose, so the
+words travel with the photo. JPEG and PNG get the description; your
+pictures are never changed.</li>
+<li><strong>Your own OpenAI or Anthropic Claude key now sees
+pictures</strong>, as a Gemini key already did, so Describe a Picture
+and the rest work with it.</li>
+<li><strong>A described copy keeps the photo’s other details.</strong>
+When a picture already carries XMP details from a photo library, such as
+a rating, keywords or people’s names, Save Described Copies now adds the
+description to them instead of replacing them. Only a description
+already there gives way to the new one. This works for JPEG and
+PNG.</li>
+<li><strong>Describe a Picture sends the photo details too.</strong>
+Ctrl+F5 now sends the picture’s date, camera and lens, read on this
+computer, the same as Describe a Folder and Describe Again, and you hear
+which of them went. The GPS location never goes with Describe a Picture;
+it goes only from Describe a Folder or Describe Again, and only when you
+check that box.</li>
+<li><strong>Recover unfinished recordings moved to
+Ctrl+Alt+Shift+N.</strong> It shared Ctrl+Alt+Shift+L with Narrate a
+Document in Another Language, so one of the two never worked from the
+keyboard. Narrate keeps Ctrl+Alt+Shift+L.</li>
+</ul>
+<h3
+id="recording-pre-flight-check-and-narrate-a-recording-2026-11-01">Recording
+Pre-flight Check and Narrate a Recording (2026-11-01)</h3>
+<ul>
+<li><strong>Recording Pre-flight Check</strong> (Ctrl+3, AI menu). Press
+it and Enter, and GitHub Copilot or Codex goes over your set-up and
+answers with a short checklist in plain words. It reads Record a
+Demonstration’s own check, made fresh, and the Studio Mixer’s devices
+and levels. It may look at one picture of what would be recorded, only
+with an AI that can see and only after you say yes, and it may open the
+Studio Mixer for you, also after a yes. Sound and video never
+leave.</li>
+<li><strong>Narrate a Recording</strong> (Ctrl+Shift+3, AI menu) writes
+an accessible narrative of the last recording, or one you choose: what
+is seen and said, with times, from the captions beside it and from
+contact sheets of up to 16 frames, each asked about first. You read it
+in full, then it is saved as Markdown beside the video, never over an
+existing file, and opened in QUILL.</li>
+</ul>
+<h3 id="watching-for-changes-2026-11-01">Watching for changes
+(2026-11-01)</h3>
+<ul>
+<li><strong>Start Watching for Changes</strong> (Ctrl+F9) and
+<strong>Stop Watching for Changes</strong> (Ctrl+Shift+F9), on the AI
+menu. Studio watches the target you last chose in Capture screen, or the
+whole screen without Studio in it, and says one sentence when it
+changes. A small picture is compared on this computer every 4 seconds;
+changed words are read with OCR on this computer and nothing is sent.
+The AI in use is asked only when the words don’t explain the change,
+with before and after as one picture, at most once a minute and 30 times
+a watch, and then the watch stops and says so. Start and Stop are
+spoken. Closing Studio ends it, and it is off in Safe Mode. The first
+picture asks the usual picture question, and each question counts in AI
+Usage.</li>
+</ul>
+<h3 id="choose-your-ai-ask-and-describe-a-picture-2026-11-01">Choose
+Your AI, Ask and Describe a Picture (2026-11-01)</h3>
+<ul>
+<li><strong>One AI choice, the family’s.</strong> The AI menu has Choose
+Your AI (Ctrl+4), Which AI Am I Using (Ctrl+8; twice opens Choose Your
+AI), Ask (Ctrl+6), AI Usage, Use My Own AI Key and Privacy Agreement,
+the same rows as the editors. Studio’s old question about which AI
+should read a picture is gone: every picture goes to the AI chosen
+there. Studio still signs in as QUILL Studio, and an existing sign-in
+stays in use.</li>
+<li><strong>Ask about your setup.</strong> Ask sends the last pre-flight
+check, what it measured, the last recording check, the recording running
+now and the name of the open book. Never a picture or sound.</li>
+<li><strong>Describe a Picture</strong> (Ctrl+F5) describes one picture,
+or one frame of a video at the time you give, fitted to the AI in use.
+The same picture asked about again sends nothing.</li>
+<li><strong>Pictures are asked about once per connection.</strong> The
+first picture on a connection says where pictures go and asks Yes or No,
+No the default, and asks again when the company changes. Screenshots are
+still confirmed every time. A connection that cannot see sends nothing
+and offers the switch.</li>
+<li><strong>Use My ChatGPT Subscription</strong> moved from the Capture
+menu to the AI menu and now has a key, Alt+F5.</li>
+<li><strong>An AI cell</strong> ends the status bar: press Enter on it
+to open Choose Your AI.</li>
+</ul>
+<h3
+id="live-broadcast-a-slow-link-short-gaps-and-proof-of-air-2026-10-31">Live
+broadcast: a slow link, short gaps and proof of air (2026-10-31)</h3>
+<p>These lessons come from Tony Gebhard’s TG Drop Deck, an MIT-licensed
+broadcast cart program. Studio’s code is its own; the lessons are
+his.</p>
+<ul>
+<li><strong>A slow connection no longer stalls the saved copy.</strong>
+The stream and the saved copy each have their own queue and their own
+writer, so a slow upload can hold up only the stream. The mix and the
+saved copy keep going. Up to about 30 seconds of stream is held while
+listeners fall behind, and Studio says once when they are 5 seconds
+behind. After that the oldest stream sound is dropped, counted, and said
+once. Only the stream ever loses sound this way. (BCAST-026)</li>
+<li><strong>No more tiny gaps from bursty sources.</strong> Each source
+in the stream fills to 100 ms before it is played, and again after it
+runs dry, so sound that arrives in small bursts is no longer cut into
+gaps you hear as a change in pitch. A source that runs ahead is trimmed
+back to that 100 ms, instead of drifting to 2 seconds late. The status
+shows short gaps and trims when there are any. (MX-186)</li>
+<li><strong>The stream keeps time with the microphone.</strong> The mix
+still runs on a timer, because loopback sound stops arriving when
+nothing is playing. The timer is now corrected against the sound the
+microphone actually delivers, so the two clocks no longer drift apart
+over a long show.</li>
+<li><strong>“On air” means sound is reaching the server.</strong> Studio
+says “On air” and “The stream is back on air” only after the server has
+taken 2 seconds of encoded sound, not as soon as the connection opens.
+If the server stops taking sound, Studio says so once, and the status
+shows that you are off air. (BCAST-027)</li>
+<li><strong>A refused password stops the retries.</strong> If the server
+refuses the user name or password on any attempt, not only the first,
+Studio stops trying and gives the reason.</li>
+</ul>
+<h3
+id="sound-capture-that-notices-what-windows-does-not-say-with-thanks-to-tony-gebhard-2026-10-31">Sound
+capture that notices what Windows does not say, with thanks to Tony
+Gebhard (2026-10-31)</h3>
+<p>These fixes come from lessons Tony Gebhard published in <a
+href="https://github.com/tonygeb23/tg-drop-deck">TG Drop Deck</a>, his
+free, MIT-licensed live-show deck. Two small pieces of its code are
+adapted here, with his copyright and licence kept in the files and in
+the third-party notices.</p>
+<ul>
+<li><strong>A restarted screen reader stays out of “system sound without
+the screen reader”.</strong> Studio checks every second that the
+left-out screen reader is still running. When it restarts, system sound
+is muted at once, you hear that it is muted, the moment is marked, and
+it comes back once the new screen reader is left out too. Before, a
+restarted NVDA or JAWS was recorded, or heard on a live stream, and
+nothing said so.</li>
+<li><strong>A program that quits is noticed.</strong> Windows keeps
+recording silence from a program that has gone. Studio now checks every
+two seconds, says that the program quit, marks it, and records it again
+when it starts. The user guide already promised this; now it is
+true.</li>
+<li><strong>A lost sound card comes back.</strong> A whole-sound-card
+source that is unplugged or changes format is reopened by its Windows
+identity when it returns, and the message names the card.</li>
+<li><strong>Microphone channels.</strong> A new Microphone channels
+choice records input 1, input 2, or both inputs mixed (the default), so
+a microphone on one input of a two-input interface is no longer only in
+the left ear. The check says when a source is in one ear only.</li>
+<li><strong>Timing from the sound, not the wall clock.</strong> Each
+source is placed by the sound card’s own clock against a clock that
+never jumps. Silence is added only where sound really stopped arriving,
+not every few minutes because a device’s clock runs a little slow. Each
+source’s sample count and drift are written to the check report.</li>
+<li><strong>Lost audio is said while you record.</strong> Gaps Windows
+reports, microphone overflows, and stretches of more than half a second
+with no sound arriving are counted, the first of each is said at once,
+and every count is in the report.</li>
+<li><strong>More microphones open.</strong> A microphone that will not
+open at 48 kHz is opened at 44.1 kHz or its own rate and converted, and
+one that is busy under WASAPI is tried as the same device under
+DirectSound, then MME. You are told which was used. A microphone is
+saved with its Windows identity as well as its name; if only the name
+matches, Studio says so.</li>
+<li><strong>One bad device name no longer empties the microphone
+list,</strong> and every thread that opens a sound stream sets up
+Windows COM first, which a background check needs while the setup window
+is open.</li>
+</ul>
+<h3
+id="display-scaling-named-controls-licensing-and-packaging-2026-10-27-to-2026-10-31">Display
+scaling, named controls, licensing and packaging (2026-10-27 to
+2026-10-31)</h3>
+<ul>
+<li><strong>Shared-runtime licensing.</strong> Installed editions use
+the QuillVille Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0
+through the shared GLOW dependency; Studio does not itself expose GLOW.
+Its exact source, and that of every other GPL, LGPL or AGPL part, is
+published with each release. Portable editions leave GLOW, and with it
+PyMuPDF, out. See Licences and Notices.</li>
+<li><strong>Chapter sound provenance.</strong> The default
+page-turn-like cue is now generated from scratch by QUILL rather than
+using a recording with unconfirmed origin. Custom chapter sounds remain
+available.</li>
+<li><strong>Speech packaging.</strong> Studio portable builds now copy
+only supported speech engine folders, rather than all speech data. QUILL
+no longer distributes the legacy DECtalk voice engine, and its files
+left the repository on 2026-11-01. A copy you install yourself still
+works.</li>
+<li><strong>Shared Windows runtime.</strong> Windows OCR and Media
+projections move to PyWinRT 4.0.3 and the Windows SDK 10.0.28000.2705
+line. The Windows Media engine releases device references and event
+handlers on shutdown.</li>
+<li><strong>Production planning.</strong> The consolidated Studio plan
+proposes a shared Converter round trip and reviewable local or
+explicitly consented cloud transcription. These proposals are not
+delivered features.</li>
+<li><strong>Controls that had no label now have a spoken name</strong>
+(2026-10-30). JAWS, NVDA and Narrator used to announce them as a bare
+role, such as “edit” or “list”. Now they say what they are: the choices
+and number boxes in Convert Audio, the summary of your choices at the
+end of the wizard, and the translation voice and languages to export in
+the translated speech export.</li>
+<li><strong>Sharp text at any display scaling</strong> (2026-10-31).
+QUILL Studio now handles each monitor’s scaling itself instead of
+letting Windows stretch it, so text stays sharp at 125, 150 and 200
+percent and on monitors with different scaling, and windows and list
+columns keep their proportions. Setting the environment variable
+<code>QUILL_DPI_UNAWARE</code> to <code>1</code> turns this off, for
+diagnosing a display problem (#1702). User guide: “Text looks blurry, or
+a window is the wrong size”.</li>
+<li><strong>Pygments in the notices</strong> (2026-10-31). The shared
+runtime now bundles Pygments, which QUILL and QUILL Lite use to read
+code and web pages for spell check, so QUILL Studio’s third-party
+notices list it.</li>
+</ul>
+<h3 id="the-new-name-quill-studio">The new name: QUILL Studio</h3>
+<ul>
+<li>Rename the application to <strong>QUILL Studio</strong>. Window,
+tray, wizard, runtime chooser, installer display name and shortcuts use
+the new name. Existing audiobook workflows and shortcuts are
+preserved.</li>
+<li>Keep the installer AppId, application identity, launcher, package
+import, release artifact names, shared runtime registration and data
+paths stable for in-place upgrades. Legacy names remain recognized by
+context help, and the original command-line entry point remains
+available alongside <code>quill-studio</code>.</li>
+<li>Installer upgrades remove the old product shortcuts before creating
+the new names. Installer execution and screen-reader acceptance still
+require a Windows release verification run.</li>
+</ul>
+<h3
+id="screenshots-global-hotkeys-and-ai-inspection-2026-10-26">Screenshots,
+global hotkeys and AI inspection (2026-10-26)</h3>
+<ul>
+<li><strong>Choose exactly what to capture.</strong> Select a named
+visible window (listed by title), an individual display, the full
+desktop across all displays, the active window after a delay, or a
+rectangle entered as Left, Top, Width and Height in physical pixels. The
+window list stays short by default by showing top-level task windows
+(similar to Alt+Tab); enable the advanced “show all windows” option when
+you need tool windows or helper dialogs, and use the window properties
+view for process IDs and identifiers. Negative coordinates support
+displays left of or above the primary display. Refresh the target list
+without silently substituting a desktop capture for a missing target.
+Restore minimized windows before selecting them.</li>
+<li><strong>Delayed, immediate and repeat capture.</strong> Set a
+2-to-60-second delay and an absolute output folder, start, and cancel
+while capture is pending. Immediate commands capture the active window
+or full desktop. Repeat the last selected target with its chosen folder
+and delay. Completion is announced without moving focus away from the
+application being captured.</li>
+<li><strong>Guided capture without pixel calculations.</strong>
+Recommend the whole named window; guided regions derive Whole source,
+Top/Bottom/Left/Right half or Middle quarter from a named source. Read a
+selectable, announced capture plan explaining exclusions, overlap and
+review steps. Keep exact coordinates optional under advanced settings,
+initialize them from the selected portion, reject moved/resized/replaced
+source windows and keep actions available beside scrolling content.
+Richer user-guide examples, troubleshooting and a PRD coverage audit
+distinguish this from still-pending UIA selection, annotations and full
+screenshot acceptance.</li>
+<li><strong>Configurable global screenshot hotkeys.</strong> Capture
+&gt; Capture global hotkeys offers active-window, full-desktop,
+repeat-last-target and cancellation actions while Studio is in the tray
+or another application is active. Assign or clear keys in the shared
+native manager. No global capture key is registered by default. Windows
+registration conflicts are reported, only successful registrations
+dispatch, unrelated apps’ saved bindings are preserved, keys are
+released on exit, and Safe Mode leaves global registration
+inactive.</li>
+<li><strong>Keyboard discovery.</strong> Every capture action is in the
+Capture menu and command palette, with app-scoped in-app shortcuts.
+Capture keeps the established library focus, audiobook journeys, F6
+status, preferences and existing menus. New native controls have
+accessible names and F1 help.</li>
+<li><strong>Capture the selected window rather than an unrelated
+desktop.</strong> Named windows use direct window-handle capture.
+Recheck process identity, display availability/layout and rectangle
+bounds. A closed, hidden or minimized window, changed identity,
+disconnected display, invalid rectangle, capture failure or dimension
+mismatch reports a failure instead of broadening the source. Shared
+legacy screen capture also rejects invalid target names and handles
+negative-monitor window rectangles.</li>
+<li><strong>PNG files and objective evidence.</strong> Save each
+screenshot with a unique PNG name. Reopen and fully decode the saved
+bytes; record dimensions, image format, byte count, SHA-256, timestamp,
+requested target and OS-reported source/bounds/backend metadata. Report
+uniform pixels as a possible capture problem. Save JSON and readable
+Markdown verification reports; keep privacy, completeness and visual
+correctness explicitly unverified. Successful file decoding does not
+prove that protected or GPU content was captured correctly.</li>
+<li><strong>Persistent native Screenshot Inspector.</strong> Review the
+source, hash, objective checks and selectable conversation in one
+keyboard-operable window. Open the latest screenshot or reopen a saved
+PNG; recover prior saved observations only when the sidecar’s image hash
+matches. Copy the image to the clipboard, save an updated evidence
+report or export a text description and conversation.</li>
+<li><strong>Offline OCR.</strong> Read screenshot text through QUILL’s
+existing local OCR service. Show recognition confidence only when the
+backend supplies it, and state when it is unavailable. OCR errors are
+visible and announced; uncertain recognition does not become a verified
+claim. This slice does not derive keyboard semantics or UIA element
+positions from pixels.</li>
+<li><strong>Seven rich screenshot prompt presets.</strong> Orientation
+and overview; controls and navigation; exact text/errors/tables; framing
+and capture problems; possible sensitive information; alt text and
+extended description; and chart/diagram explanation. Also use the
+existing shared image styles and your saved custom prompts. Edit or
+extend prompt instructions, ask your own separate question, and
+add/edit/delete reusable prompts through Manage prompts.</li>
+<li><strong>Chat about the intended screenshot.</strong> Ask follow-up
+questions in the same conversation. Each request uses the reviewed
+image’s exact bytes and prior observations, not a fresh capture of
+whichever application is now active. Hash-check a private temporary
+snapshot before sending and remove it afterward. Changed files are
+rejected. Replies arrive asynchronously without closing the chat,
+questions remain editable while waiting, duplicate sends are guarded,
+and failures preserve the screenshot and conversation.</li>
+<li><strong>Configured AI providers.</strong> Screenshot AI uses QUILL’s
+shared AI connection settings, model selection, provider-specific
+credentials and vision transport: OpenAI, Google Gemini, Anthropic
+Claude, OpenRouter, Ollama (local or cloud), and compatible custom
+endpoints. Select the provider and an image-capable model through the
+shared AI setup. Studio does not require Ollama or maintain a separate
+provider configuration. Provider/model image support still applies; a
+text-only model cannot inspect screenshots. Changing the connection
+pauses previously approved automatic uploads.</li>
+<li><strong>Explicit AI sharing and Safe Mode.</strong> Manual AI
+requests identify the effective provider, model and endpoint and ask
+before transmitting the complete image. There is no automatic redaction.
+A sensitive-information prompt reviews an image already sent to that
+provider and cannot certify safe sharing. AI Off and Safe Mode block AI
+requests while local capture, OCR and file checks remain available.
+Closing chat cancels unsent work; already sent requests may finish.</li>
+<li><strong>Optional automatic AI.</strong> Off by default. A separate
+approval covers future user-triggered Studio screenshots, including
+full-desktop capture and globally triggered screenshots. Save the chosen
+automatic prompt and any edited instructions. Bind approval to the
+effective provider/model/endpoint; pause on connection changes. Recheck
+permission, cancellation and AI availability before queued uploads.
+Disable future/unsent automatic work without claiming to recall images
+already sent. Background results remain associated with their screenshot
+and are available in its inspector and evidence report.</li>
+<li><strong>Shared architecture and documented acceptance.</strong>
+Reuse QUILL’s existing OCR, provider transport, credential storage,
+prompt library, announcements, task manager, hotkey manager and atomic
+storage. Add target/privacy/grounding tests and an opt-in real Windows
+test that captures only its own named fixture window and checks expected
+pixels. This is an implementation milestone, not a published release or
+a claim of live-model or screen-reader certification.</li>
+<li><strong>Still pending.</strong> JAWS/NVDA/Narrator/braille
+acceptance; live-provider, mixed-DPI, installer/portable and resource
+testing; UIA-element and scrolling/sequence capture;
+annotation/redaction editing and screenshot comparison; and the later
+video demonstration with optional sound. None is represented as already
+delivered by this milestone.</li>
+</ul>
+<h3
+id="lessons-from-tg-drop-deck-with-thanks-to-tony-gebhard-2026-10-31">Lessons
+from TG Drop Deck, with thanks to Tony Gebhard (2026-10-31)</h3>
+<p>Tony Gebhard’s <a href="https://github.com/tonygeb23/tg-drop-deck">TG
+Drop Deck</a>, an accessible, open-source (MIT) live audio playout app,
+writes down the interface bugs it found the hard way. Studio checked
+itself against those notes and fixed these, with thanks to Tony. No TG
+Drop Deck code was copied; these are its lessons, written again for
+Studio.</p>
+<ul>
+<li><strong>Start and stop are heard whole.</strong> A sentence raised
+from a menu or the tray icon’s menu now waits until the menu has closed
+and the screen reader has said where focus went, so it is no longer cut
+off. The status bar shows it at once. Sentences put the state first,
+such as “Recording started” and “Recording stopped”, and none reads out
+a file path: when a broadcast ends you hear “Broadcast ended. A copy was
+saved.”, and the saved copy’s path is in the status bar (UX-013).</li>
+<li><strong>Moving through a list changes nothing.</strong> The Studio
+Mixer, the broadcast window’s sound list and Record a demonstration’s
+sound sources show the selected row’s volume, sound card, level and mute
+in their controls. Those controls are now written under a guard, so
+showing a row can never run the handler for a change you make, and
+arrowing through a list can never mute, move or re-level what it passes.
+Showing a row in the broadcast window no longer makes a passed check
+stale either (UX-014).</li>
+<li><strong>A failing timer is no longer silent.</strong> Every timer in
+Studio (the status windows’ once-a-second refresh, the camera check, the
+end-of-chapter sleep timer, the voice preview cue and the spoken note)
+now logs a failure, and the main window shows it in the status bar,
+instead of stopping without a word. A timer that fails every time it
+runs is reported once.</li>
+<li><strong>Every preference has a test that watches it work.</strong>
+Each of Studio’s preferences is now changed by a test that observes the
+behaviour it controls, and a new preference without one fails the build.
+All seven were found to be read (UX-015).</li>
+<li><strong>A camera that is starting is not a fault.</strong> A webcam
+takes about half a second to send its first picture, and its first
+pictures are often dark. “Your face left the camera view”, and “No face
+in view” in Check camera framing, now wait until the camera has been
+sending pictures for a second and a half, counted from the frames
+actually read, so the start of every recording no longer gives a false
+alarm (VIDEO-003).</li>
+</ul>
+<h3
+id="lessons-from-quick-describe-with-thanks-to-kelly-ford-2026-10-30">Lessons
+from Quick Describe, with thanks to Kelly Ford (2026-10-30)</h3>
+<p>Kelly Ford’s <a
+href="https://github.com/TheIdeaPlace/QuickDescribe">Quick Describe</a>,
+a free, open-source app that describes the screen with Windows’ own AI,
+shares what it learned the hard way. Studio adopted these lessons, with
+thanks to Kelly for the ideas and for giving so much to the
+community.</p>
+<ul>
+<li><strong>The Recording status window and magnifiers.</strong> Keeping
+a window out of a recording can also hide it from a magnifier and from
+screen sharing. Record a demonstration has a new check box, Let
+magnifiers and screen sharing see the Recording status window, off by
+default; the check says when it is on, because the window is then
+recorded too if it is inside what you record.</li>
+<li><strong>Ask AI about a video reads more clearly, and guesses
+less.</strong> Fewer frames are now drawn bigger (4 frames at 960 pixels
+wide each, 16 at 512), so no sheet is wider than about 2048 pixels and a
+provider has little reason to shrink it. Frame times are drawn in a
+larger font, so answers can cite them. The AI is told to quote text only
+where it can read it clearly, to say when text is too small, and not to
+describe what happened between frames. Quick Describe found that a
+picture shrunk until a model accepts it comes back with invented
+text.</li>
+<li><strong>A face detector that stops answering is replaced.</strong>
+Check camera framing starts a fresh detector after a failure, and after
+three failures in a row says once that framing advice has stopped,
+instead of going quiet. Quick Describe found that Windows’ AI can report
+itself ready while it has stopped answering.</li>
+<li><strong>“Automatic screenshot AI is paused” is said once,</strong>
+not with every screenshot, until automatic AI can run again. A
+limitation repeated with each result is noise.</li>
+<li><strong>Your user name leaves diagnostic bundles.</strong> Paths
+were already cut at the user folder; now the name on its own is replaced
+too, as a whole word only, so a user called Al does not turn Alt into a
+placeholder.</li>
+<li><strong>No garbled text.</strong> A new test fails if any of the
+app’s text, or any app’s user guide, has text garbled by a wrong
+encoding, such as a dash turned into three characters a screen reader
+reads out one by one.</li>
+</ul>
+<h3
+id="video-colour-sync-and-one-stream-at-a-time-lessons-from-tg-drop-deck-with-thanks-to-tony-gebhard-2026-10-31">Video
+colour, sync and one stream at a time: lessons from TG Drop Deck, with
+thanks to Tony Gebhard (2026-10-31)</h3>
+<p>Tony Gebhard (TG Studios) wrote <a
+href="https://github.com/tonygeb23/tg-drop-deck">TG Drop Deck</a>, an
+MIT-licensed recorder, and published what he measured and fixed along
+the way. These changes follow his lessons; no code was copied.</p>
+<ul>
+<li><strong>Colours look right in every player (VIDEO-004).</strong>
+Every H.264 video Studio writes, from Record a demonstration and from
+Make a YouTube video from a picture and sound, now converts its picture
+with the BT.709 colour matrix to limited range and says so in the file.
+Before, the conversion used the older standard and wrote no colour tags,
+so players guessed, and the picture could look washed out: pure red came
+out at a brightness of 81 where it should be 63. The camera’s picture is
+converted the same way. The after-check now reads the tags back from the
+finished file, and a test decodes white, red and blue and checks them
+against 235, 63 and 32.</li>
+<li><strong>One stream’s failure no longer ends the others
+(REC-024).</strong> If the screen capture, the camera, or one sound
+source stops while you record, you hear which one, it is marked, and
+everything else keeps recording. The result is Needs review and names
+that stream, for example “Camera stopped early”. Before, a screen
+capture or a full-picture camera that stopped ended the whole recording.
+A camera that cannot start no longer stops the screen recording either,
+and when a picture stream wrote nothing at all, the sound from that
+stretch is kept over a black picture rather than thrown away. Studio
+stops and saves only when nothing is left recording.</li>
+<li><strong>A sound source whose clock drifts is stretched to fit
+(REC-022, the mix half).</strong> When the recording measured that a
+source’s sound card ran fast or slow by more than 20 milliseconds over a
+stretch, the mix stretches that source to fit the picture, keeping its
+pitch, and the report has a new Timing section saying which source, by
+how much and the correction applied. Where no measurement was recorded,
+nothing changes.</li>
+<li><strong>Sync is measured from the decoded picture and sound
+(VERIFY-009).</strong> Studio has a new measurement that finds a white
+flash and a tone in the decoded file, not in its headers, and reports
+the offset between them at the start, middle and end, and the drift per
+minute. A clip whose tone is 40 milliseconds late is read back within a
+millisecond. The test recording does not show a flash and tone yet, so
+this is not yet part of the after-check.</li>
+</ul>
+<h3 id="ask-ai-about-pictures-on-your-chatgpt-plan-2026-10-31">Ask AI
+about pictures on your ChatGPT plan (2026-10-31)</h3>
+<ul>
+<li><strong>Studio can read pictures on your ChatGPT plan, with no API
+key.</strong> The Screenshot Inspector’s Ask AI, automatic screenshot
+analysis and Ask AI questions about a video all use the plan once Studio
+is signed in.</li>
+<li><strong>Signing in is one step from where you are.</strong> With no
+AI set up, asking about a picture offers Sign in with your ChatGPT plan
+instead of stopping with a refusal. Saying yes opens Use My ChatGPT
+Subscription, the same window QUILL uses. Studio signs in on its own, as
+QUILL Studio, and never uses the sign-in QUILL or QUILL Lite made; if
+one of them is signed in, the offer says so, because the browser is then
+usually one Allow away. The window is also on the Capture menu, for
+choosing the model or signing out.</li>
+<li><strong>With a plan and an AI provider, Studio asks which to
+use</strong> each time, starting on the one you chose last. With only
+one, it doesn’t ask.</li>
+<li><strong>The approval question names your plan and account,</strong>
+says the picture goes straight to OpenAI on your account, and says it
+counts toward your plan’s usage with no separate charge.</li>
+<li><strong>Pictures the plan can’t take are converted first.</strong> A
+picture over 20 MB, wider or taller than 4096 pixels, or not PNG, JPEG,
+WebP or GIF is scaled and converted before it is sent. Ordinary
+screenshots and video frame sheets go as they are. A video is still one
+sheet of 4 to 16 frames, never a stream.</li>
+<li><strong>When the plan says no, Studio says so and stops.</strong> A
+used-up plan offers to open ChatGPT’s Usage settings; Studio never moves
+to your API key by itself, so to use another AI you ask again and choose
+it. A request the plan doesn’t take for other apps is explained and not
+retried. A sign-in OpenAI no longer accepts tells you where to sign in
+again.</li>
+<li>Making a picture with AI still needs an OpenAI or Gemini API key;
+ChatGPT plans don’t make pictures for other apps. Safe Mode and AI Off
+block all of this, as before.</li>
+</ul>
+<h3 id="record-a-demonstration-2026-10-29">Record a demonstration
+(2026-10-29)</h3>
+<ul>
+<li><strong>Screen, sound and camera as one checked video.</strong>
+Capture &gt; Record a demonstration (Ctrl+Alt+Shift+V) records a named
+window, one display or the full desktop to an MP4 (H.264 and AAC)
+through the bundled FFmpeg, using desktop duplication where it can reach
+the display and the GDI grabber otherwise. Frame rate 15 to 60, an
+optional 1080p or 720p ceiling, the mouse pointer on or off, a spoken
+countdown, and Studio’s own windows kept out of the picture.</li>
+<li><strong>You choose every sound, and your screen reader stays
+private.</strong> Sound sources are a list with a state column: the
+target program’s own sound (Windows process loopback), system sound with
+the screen reader left out by default, the microphone of your choice,
+screen reader speech (with confirmation), and any other program playing
+sound. Each has its own level. The microphone and screen reader always
+start left out, the microphone’s on state is never saved, and Studio’s
+own process is never recorded.</li>
+<li><strong>Screen, camera and sound in any combination.</strong> Two
+check boxes, Include the screen picture and Include the camera picture,
+with the Sound sources list: screen only, screen with a camera corner,
+camera filling the picture, or sound only (M4A, MP3, WAV, FLAC or Opus).
+A video with no sound source gets a silent soundtrack unless you turn
+that off. The after-check expects exactly the streams you chose.</li>
+<li><strong>Keep awake and Do Not Disturb.</strong> On by default while
+recording; put back exactly as they were when you stop, and after a
+crash on the next launch.</li>
+<li><strong>A picture and sound as a YouTube video.</strong> Capture
+&gt; Make a YouTube video from a picture and sound (Ctrl+Alt+Shift+Y),
+also offered after a sound-only recording: shape (YouTube, square,
+vertical or the picture’s own size), an optional slow zoom and sound
+wave, chapters from the recording’s markers, and a title and description
+saved beside the video ready for YouTube’s upload page. The sound is
+used exactly as it is.</li>
+<li><strong>ASIO sound cards.</strong> Use ASIO sound cards, in Studio
+&gt; Preferences (after restarting Studio), lists an interface’s ASIO
+inputs as microphones, first and marked “(ASIO)”. Off by default.</li>
+<li><strong>Record a whole sound card.</strong> Add a program’s sound
+also offers “Everything playing on” each sound card, recorded by Windows
+loopback; the check warns when the screen reader may be on it.</li>
+<li><strong>Ready for a long recording.</strong> The check also records
+three seconds at your settings and warns if the computer drops frames,
+warns on battery (with the charge and time left) and when Windows Update
+is waiting to restart. The quick test can last from 5 seconds to 10
+minutes, as a rehearsal.</li>
+<li><strong>Captions and a transcript for a recording.</strong> The
+result window’s Make captions and a transcript saves SRT, VTT and a
+plain transcript beside the file, transcribed on this computer.</li>
+<li><strong>Ask AI about a video.</strong> Capture &gt; Ask AI questions
+about a video (Ctrl+Alt+Shift+K): the whole video or a stretch, as
+labelled frames with the transcript of that stretch, in the Screenshot
+Inspector’s conversation, with its approval and Safe Mode rules.</li>
+<li><strong>Make a picture with AI.</strong> Capture &gt; New picture
+with AI (Ctrl+Alt+Shift+J), with OpenAI or Google Gemini: describe it,
+ask for changes in words, keep every version, and hear an independent
+description of each from your vision model. Every request is approved
+first; AI off and Safe Mode refuse it.</li>
+<li><strong>Broadcast live to Icecast or SHOUTcast.</strong> Capture
+&gt; Broadcast live (Ctrl+Alt+Shift+G): server and show details,
+plain-word quality presets with Custom (format, bit rate, stereo or
+mono, sample rate), loudness, a stream-only list of sounds with their
+own levels (the screen reader asks first), an optional saved copy, a
+spoken check and a private connection test. While live: now-playing
+title, Mute everything public (Ctrl+Alt+Shift+Z), Stop
+(Ctrl+Alt+Shift+E), automatic reconnect. Passwords stay in Windows
+Credential Manager.</li>
+<li><strong>Studio Mixer.</strong> One window (Ctrl+Alt+Shift+M) with a
+Programs tab (each program’s volume, mute and sound card, so a program
+can move to another card as in Windows Settings) and a Devices tab
+(default and communications devices, recording level and mute).</li>
+<li><strong>Camera and face framing.</strong> Add your camera in any
+corner, or record the camera alone. Check camera framing
+(Ctrl+Alt+Shift+C) says whether your face is in view and which way to
+move, and during a recording Studio can say when your face leaves the
+view and returns. Face detection is Windows’ own, on this computer; no
+frame is saved by the check.</li>
+<li><strong>One spoken check before you start.</strong> Check takes a
+trial picture, opens each source, looks for digital silence (a blocked
+microphone), the microphone lock, the camera, FFmpeg’s real
+capabilities, the folder and its free space, and system-wide keys. Stops
+block the start; Warns are named. Any change afterwards asks for a new
+check. A 5-second test records and checks the exact setup.</li>
+<li><strong>Control from anywhere.</strong> Pause and resume as separate
+segments, markers, microphone mute, a status line, emergency stop and
+discard, from the Capture menu, the tray (without restoring Studio) and
+a focus-safe Recording status window. All join the opt-in system-wide
+hotkey list; none is assigned by default.</li>
+<li><strong>Independent check and recovery.</strong> After Stop the
+finished file is reopened and checked (streams, length, frame count,
+decoding at start, middle and end, black stretches, each source’s level,
+SHA-256) and reported as Verified, Needs review or Failed in one
+sentence and in JSON and Markdown reports beside it. Failures during a
+recording are spoken once and marked. Recordings are written as
+crash-safe segments in a hidden folder, and Capture &gt; Recover
+unfinished recordings finishes any that a crash left behind.</li>
+<li><strong>Still pending.</strong> Window targets record the window’s
+screen area (Windows.Graphics.Capture is not yet used, so a covering
+window is recorded and movement is not followed); JAWS, NVDA, Narrator
+and braille acceptance; long-recording audio and video alignment on
+reference hardware; and a live check of face detection with a person in
+front of the camera.</li>
+</ul>
+<h3 id="sound-volume-and-the-sliders">Sound, volume and the sliders</h3>
+<ul>
+<li><strong>Slider Keys: choose which way the arrow keys move a
+slider</strong> (2026-10-26). <strong>Studio &gt; Preferences…</strong>
+(Ctrl+,) has a <strong>Slider Keys…</strong> button with two choices.
+<strong>Up is more</strong>, the default: Up, Page Up and Home raise the
+volume, Home being the top (100 percent), and Down, Page Down and End
+lower it, End being 0. Until now Home went to the bottom of the slider,
+so a full volume read as the bottom of the scale. Or <strong>As Windows
+sliders</strong>: the trackbar’s own keys, where Down, Page Down and End
+raise it. Right is always more and Left less. It is one choice for every
+Quill app with a volume slider (QUILL Studio, Quill Radio, QUILL Cast
+and Quill Media Player), so changing it in one changes it in the others
+at the next key press. Each key press also tells the screen reader the
+new value, so it is never read from before the key. Ctrl+Up and
+Ctrl+Down, the volume keys that work from anywhere in the apps that have
+them, are not changed.</li>
+<li><strong>Where Audio Studio’s own sounds play, and Alt+Shift+M to
+turn them off.</strong> <strong>Studio &gt; Preferences &gt; App Sounds
+Play On…</strong> offers System default, None (no sounds), or any sound
+card or headset by name. After a change one sound plays on the new card,
+so you hear where it went. If that card is unplugged the sounds play on
+the system default until it is back, and Audio Studio says so once.
+<strong>Alt+Shift+M</strong> turns Audio Studio’s sounds off and back on
+where they were, and <strong>Studio &gt; App Sounds</strong> shows a
+check mark while they are on. Each QUILL app keeps its own choice;
+“Share these choices with my other Quill apps” keeps them in step. Your
+screen reader is never moved. Asked for on QUILLVille by Rick
+Lewis.</li>
+</ul>
+<h3 id="help-and-the-user-guide">Help and the user guide</h3>
+<ul>
+<li><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1, 2026-10-25)
+opens this changelog in your browser, the same command every app in the
+QuillVille family now has.</li>
+</ul>
+<h3 id="downloads-installing-and-updating">Downloads, installing and
+updating</h3>
+<ul>
+<li><strong>Two downloads, nothing else</strong> (2026-10-11). QUILL
+Audio Studio now comes as the installer and the portable zip. The small
+Lite installer and the Companion zip are gone. If you used the Lite
+installer, take the installer; if you used the Companion zip, take the
+portable zip. Check for Updates already offers the right one.</li>
+</ul>
+<h3 id="also-added-in-200">Also added in 2.0.0</h3>
+<ul>
+<li><p><strong>QUILL Audio Studio has its own icon.</strong> It used to
+ship a byte-identical copy of Quill Radio’s broadcast-wave icon, carried
+over when the standalone shell was scaffolded, so two products wore one
+face in the taskbar, in Alt+Tab and in the tray. Audio Studio’s icon is
+now a three-bar waveform on a slate tile – the same rounded shape and
+amber accent as the rest of the QuillVille family, with its own
+silhouette and its own colour. The waveform was re-cut once before
+shipping: at 16x16 five bars merged into a solid slab, so there are
+three, with real gaps between them, which is what makes a waveform read
+as bars rather than as a block.</p></li>
+<li><p><strong>The QuillVille Runtime – install Python once, and every
+Quill app starts instantly.</strong> Every QuillVille app (QUILL, Quill
+Radio, Quill Weather, and QUILL Audio Studio) now shares one Python
+runtime, the QuillVille Runtime, installed once per user and reused by
+all of them. Install it a single time and every app you add afterward
+launches immediately. The runtime is reference-counted: it is removed
+only when the last app that needs it is uninstalled. Alongside the
+existing full portable and full installer builds, two new lightweight
+editions arrive that ride the shared runtime:</p>
+<ul>
+<li><strong>Companion edition</strong>
+(<code>QUILL-Audio-Studio-Companion-&lt;version&gt;.zip</code>, about 2
+to 3 MB) – just the app and its docs. The first time you launch it, if
+the QuillVille Runtime is not already installed, it offers to download
+and install it (about 230 MB, once) with a fully accessible progress
+bar; after that, this app and every other QuillVille app start
+instantly.</li>
+<li><strong>Thin installer</strong> (the <code>-Lite</code> setup) – a
+tiny installer that downloads the shared runtime only if it is not
+already present, then installs the app.</li>
+<li>The <strong>full portable</strong> edition is now named
+<code>QUILL-Audio-Studio-Portable-Lean-&lt;version&gt;.zip</code> (about
+675 MB): fully self-contained, runs from a USB stick with no
+installation and no internet, bundling a genuine unmodified copy of
+Python plus the offline speech and text-to-speech engines (whisper.cpp,
+DECtalk, eSpeak-NG, Piper, and neural Kokoro). The <strong>full
+installer</strong>
+(<code>QUILL-Audio-Studio-Setup-Shared-&lt;version&gt;.exe</code>)
+installs the shared runtime, if it is not already present, plus the
+app.</li>
+</ul></li>
+<li><p><strong>Accessible runtime downloads.</strong> Whenever the
+QuillVille Runtime is downloaded – by an installer or by an app’s own
+first launch – it shows a fully accessible progress bar that works with
+NVDA, JAWS, and Narrator, announcing progress as a percentage.</p></li>
+<li><p><strong>Update in one click – Audio Studio installs it and
+restarts itself.</strong> When an update is available, choose Download,
+then <strong>Install and restart now</strong>: Audio Studio applies the
+update (extracting the new portable files over your folder, or running
+the installer silently) and relaunches automatically, keeping all your
+settings and data. No more closing the app, unzipping, and swapping
+folders by hand. Shared across every Quill app.</p></li>
+<li><p><strong>A status bar you can read, and a running job you can
+follow from the tray.</strong> The status bar is now arrow-navigable:
+press <strong>F6</strong> to move focus into it, Left and Right to move
+between cells, Enter to act on one, Escape or a second F6 to leave. Its
+cells are Activity, Progress, Sleep timer, Your books, and Time, so
+“what is going on right now” is always one key away instead of something
+you have to guess at. The Progress cell carries a live narration or
+build run – percentage, files, and the current step – and the same text
+is written to the system-tray tooltip, so a long run stays reviewable
+with the window minimized. <strong>View &gt; Show Status Bar</strong>
+turns it on or off, and the choice is remembered.</p></li>
+<li><p><strong>Convert Audio, right in the Studio.</strong>
+<strong>Voices &gt; Convert Audio…</strong> builds a queue of files and
+folders and converts them between formats – MP3, M4A/M4B, Opus, Ogg,
+FLAC, WAV, AAC and more – pulling the audio track out of video files
+(MP4, MKV, MOV, WebM and the rest) along the way. It uses the ffmpeg the
+Studio already bundles, so nothing new to install, nothing leaves your
+machine, and it works in Safe Mode. Ten presets cover the usual jobs
+(Just convert, MP3 at three bitrates, Podcast, Audiobook M4B, Voice
+memo, Web voice Opus, Archival FLAC, and Hearing-aid mono); the queue
+only ever offers formats your ffmpeg can actually encode, so a batch
+cannot die half way for a missing encoder; conversion runs off the UI
+thread with several workers, a real Cancel, and a spoken summary that
+<strong>names the files that failed</strong> instead of quietly claiming
+success.</p></li>
+<li><p><strong>Advanced processing for a conversion.</strong> The
+converter’s Advanced panel adds loudness normalization (Audiobook/ACX at
+-20 LUFS or Podcast/streaming at -16 LUFS), gain, a high-pass filter,
+silence trimming, pitch-preserving tempo, a compressor, a night-mode
+leveler, fade in and fade out, and a safety limiter. Everything is off
+or neutral by default, so a plain conversion stays a plain
+conversion.</p></li>
+<li><p><strong>Convert from a link.</strong> <strong>Voices &gt; Convert
+from URL…</strong> takes a YouTube link (and the many other sites yt-dlp
+supports), downloads the audio, and drops it straight into the
+converter. The downloader is never bundled: it installs on demand after
+a one-time consent and rights notice. Unavailable in Safe Mode.</p></li>
+<li><p><strong>Announcements now reach your braille display.</strong>
+Reported by a braille user: messages the Studio speaks never appeared in
+braille. The diagnosis was blunter than the report – nothing had ever
+been sent to a braille display at all. Braille is now routed at the same
+point as speech, so every message is covered at once. Three rules govern
+it: braille never costs speech (an unplugged display, a reader that
+rejects the call, a bridge without the capability all degrade to “spoke
+but did not braille”, never to silence); nothing is truncated, because
+clipping would drop the end of the very thing you asked for; and an
+identical message inside two seconds does not steal the display twice,
+since a flash message replaces whatever is under your fingers. A burst
+of different messages no longer flickers past faster than cell one can
+be read – the first message of a quiet period writes instantly, and
+anything landing within the next 150 milliseconds settles to the newest
+rather than each shoving the last aside, with errors exempt and always
+written through at once.</p></li>
+<li><p><strong>Every announcement channel in one place.</strong> Speech,
+braille, sound, and the status line are now delivered by one shared
+announcement service, the same one QUILL uses, so a message the Studio
+makes reaches every channel you rely on instead of only the ones that
+happened to be wired. Announcements are also recorded, so a message that
+passed while you were reading something else is not simply gone. New
+shared accessibility settings control the braille style (the full spoken
+string, or the compact position-first form), how long an identical
+braille message is held back, whether an error sticks on the display
+instead of flashing past, whether the companion apps play sound cues,
+whether a cue stands in for speech while Quiet Mode is on, and which
+severities interrupt speech. They live in the store the Studio shares
+with QUILL, so setting them in QUILL’s Preferences applies here
+too.</p></li>
+</ul>
+<h3 id="also-changed-in-200">Also changed in 2.0.0</h3>
+<ul>
+<li><strong>Fewer antivirus false positives.</strong> The app’s launcher
+is now a genuine, tiny native program, and the bundled Python is the
+official unmodified build. Earlier versions used a renamed and modified
+copy of Python’s <code>pythonw.exe</code> as the launcher, which some
+antivirus tools flagged as a false positive. That pattern is completely
+gone, so the Quill apps are far less likely to be flagged.</li>
+<li><strong>Audio Studio is now built straight from QUILL’s own
+source.</strong> The app used to be assembled from a copy of QUILL’s
+audio code kept in a separate repository and re-synced by hand. It is
+now built directly from the QUILL package, so the Studio and QUILL’s
+built-in Audio Studio can never drift apart and a fix upstream is in the
+next Studio build with nothing to copy across. Nothing changes for you
+except that the two stay in step.</li>
+<li><strong>Updates come from one place, per app.</strong> <strong>Help
+&gt; Check for Updates…</strong> now looks at the shared QUILL project
+releases and picks out Audio Studio’s own download for the flavor you
+run, so each Quill app updates on its own schedule without needing a
+repository of its own. An update to Quill Radio is never mistaken for an
+update to the Studio.</li>
+<li><strong>Piper voices download from the project’s own
+mirror.</strong> All 39 Piper voices are now served from the project’s
+signed component mirror rather than a third-party model host, so voice
+downloads no longer depend on an outside service being up or reachable
+from your network.</li>
+<li><strong>Shared components are counted, not guessed.</strong> Audio
+Studio declares the components it needs (ffmpeg) when it starts, and the
+shared store keeps a count per component, so uninstalling one Quill app
+can never take away something another app still needs.</li>
+<li><strong>A smaller download.</strong> The build now leaves out the
+large libraries the Studio never loads, so the installer and the
+portable zip are meaningfully lighter without giving anything up.</li>
+<li><strong>A choice at install time.</strong> The installer offers
+Full, Compact (program only, no bundled documentation), and Custom
+setups; the shared runtime and the app itself are always installed, and
+only the packaged documentation is optional.</li>
+</ul>
+<h3 id="fixed-in-200">Fixed in 2.0.0</h3>
+<ul>
+<li><strong>Up is more on every slider.</strong> The player’s Position
+and Volume sliders answered Up with less, because a Windows slider on
+its own treats Up as “towards the start”, the left end. A Quill Radio
+listener reported the volume slider as backwards, and the fix is
+family-wide: Up and Page Up now raise every slider in every QuillVille
+app and Down and Page Down lower it; Left, Right, Home and End are
+unchanged (<code>quill/ui/slider_keys.py</code>, 2026-09-28, with a gate
+that fails the build for a new slider without it). Since 2026-10-26 Home
+and End follow Up and Down as well, and the direction is the family’s
+Slider Keys choice (see Sound, volume and the sliders above).</li>
+<li><strong>Kokoro narration no longer stops mid-run on a portable
+copy.</strong> A long, dense passage could overrun the neural model’s
+input window; the Studio then fell back to a heavyweight code path that
+a portable copy does not carry, and reported “Kokoro voices need one
+more component” for a component you had already installed – 29 chapters
+into a run. The Studio now re-splits that one passage at safe boundaries
+and carries on, so a portable narration completes; the per-passage size
+limit is capped below the model’s window everywhere it is used,
+including translated editions; and when a passage genuinely cannot be
+synthesized the message names the real cause and where to find the
+report instead of pointing at a download you do not need.</li>
+<li><strong>A conversion’s progress reaches the tray.</strong> Converter
+progress is reported through the same channel as a narration run, so it
+appears in the status bar’s Progress cell and the tray tooltip rather
+than only inside the dialog.</li>
+</ul>
+<h2 id="100---2026-07-18">[1.0.0] - 2026-07-18</h2>
+<p>First release: the QUILL editor’s Audio Studio as a self-contained
+standalone app for Windows and macOS, screen-reader-first
+throughout.</p>
+<h3 id="added">Added</h3>
+<ul>
+<li>Standalone app frame (<code>quillas.apps.studio</code>): home window
+with the three journey buttons and a “Your books” library, menu bar,
+status bar with spoken 25/50/75 percent run milestones, system tray
+(Open Audio Studio, Resume last book), Ctrl+Shift+P command palette, and
+in-app update checks against this repo’s GitHub releases.</li>
+<li>The Audio Studio wizard with three journeys: Narrate Documents
+(source/filters, engine + voice with previews, round-robin rotation,
+voice casting rules, translated editions, chapter shaping with title
+preview, output and diagnostics, book details with Open Library /
+MusicBrainz lookup, plain-sentence summary), Build From Recordings
+(folder of audio to one chaptered master, library mode, silence
+trimming, pre-build chapter review), and Edit a Book.</li>
+<li>The Chapter Workbench: chapter-aware player (mpv engine with
+wx.media fallback, resume positions, pitch-preserved speed, “Where am
+I?”), split at playhead, set start to playhead, merge, rename, restore,
+silence-based chapter proposals, AI-proposed chapter titles (local
+transcription, text-only to the configured AI, reviewable), ACX check,
+chapter list import/export in five formats, split into per-chapter
+files, in-place MP3 saves and lossless M4B Save As.</li>
+<li>The listening layer: the home-window “Your books” library is a tree
+(Favorites, In Progress, Recently Played, Inbox, plus your own folders)
+that populates as you open books, with a keyboard-complete context menu
+(Open, Reveal in Folder, Favorite, Move to Folder, New Folder, Remove)
+built on <code>quillas/ui/audio_studio/library_tree.py</code> over
+<code>quillas/core/audio_studio/library.py</code>; Resume on launch
+(Studio menu, opt-in) that reopens the most recently played book at its
+saved position, silently skipping if the file is gone; a Recently Played
+submenu (Studio menu); media keys while a Workbench is open (Play/Pause,
+Stop, Next chapter, Previous chapter route to the active player,
+unregistered on exit); per-book volume and mute (each book remembers its
+own level and mute state, Ctrl+M toggles mute); a Sleep Timer (Book
+Tools menu) that stops playback after N minutes or at the end of the
+current chapter, with a cancellable watcher; and a Play Queue (Book
+Tools menu) that auto-advances to the next book when the current one
+finishes and the Workbench is closed.
+<code>open_book_in_workbench</code> threads optional host callbacks
+(<code>on_player_ready</code>, <code>on_finished</code>,
+<code>on_volume</code>, <code>on_mute</code>, <code>on_closed</code>) to
+the player so the shell drives media keys, per-book prefs, history, and
+queue auto-advance.</li>
+<li>Voice engines with on-demand downloads: Windows SAPI 5, DECtalk,
+Piper, Kokoro, eSpeak-NG, macOS say; ElevenLabs (installs on demand) and
+OpenAI/Gemini/ElevenLabs cloud voices with user-supplied keys. Speech
+Hub, Manage Speech Models, Pronunciation Dictionaries, Download Optional
+Components (with Test/Remove), and Get FFmpeg in the Voices menu. A
+“Generating preview, please wait” spoken cue for slow live previews (on
+by default).</li>
+<li>AI menu with the Set Up AI wizard (cloud provider with your own key,
+or local via Ollama) powering AI chapter titles, translated editions,
+and cloud narration voices.</li>
+<li>Book Tools menu: Publish a Finished Book (local RSS feed, folder
+show feed with accessible show notes, SFTP upload with Credential
+Manager storage, Auphonic mastering), Make a Podcast Feed From a Folder,
+ACX Compliance Check with plain-language recommendations, plus Sleep
+Timer, Play Queue, and Mute Playback.</li>
+<li><code>.quilljob</code> job files: save an exact run from the summary
+page; re-run it from Studio &gt; Open Job File or the wizard’s first
+page.</li>
+<li>Preferences (Ctrl+Comma): automatic update checks, Alt+F4-to-tray
+(opt-in), spoken run milestones, and the close-window policy (Ask when
+work is running / Exit / Minimize to Tray), stored app-locally so shared
+QUILL settings stay untouched.</li>
+<li>Save-a-diagnostics-bundle offer after a component-install failure: a
+redacted zip support can read.</li>
+<li>Safe Mode (<code>QUILL_SAFE_MODE=1</code> or
+<code>--safe-mode</code>): disables AI, publishing, and component
+downloads.</li>
+<li>Shared data store with QUILL, Quill Radio, and QUILL Cast
+(<code>%APPDATA%\Quill</code>), with full portable mode via a
+<code>data</code> folder next to the exe containing a
+<code>storage-mode.json</code> marker
+(<code>{"mode": "portable"}</code>).</li>
+<li>Packaging: PyInstaller onedir build
+(<code>quill-audio-studio.spec</code>, <code>launcher.py</code>), Inno
+Setup installer (<code>installer/quill-audio-studio.iss</code>),
+portable zip, bundled ffmpeg and mpv; vendoring tooling
+(<code>scripts/vendor_from_quill.py</code>,
+<code>scripts/vendor_tests.py</code>) to re-sync from the QUILL
+monorepo; vendored unit test suite.</li>
+</ul>
+</main>
+</body>
+</html>

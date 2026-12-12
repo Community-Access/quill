@@ -9,7 +9,7 @@ from pathlib import Path
 
 import wx
 
-from quill.apps.capture_app_audio import level_control
+from quill.apps.capture_app_audio import level_control, track_control
 from quill.core.capture_app_list import db_to_percent, percent_to_db
 from quill.core.capture_devices import (
     WINDOWS_DEFAULT,
@@ -57,6 +57,14 @@ class CaptureSources:
             "type a number. Microphone sound's gain works before its filters; this sets "
             "the balance against the apps in the finished file.",
         )
+        self.mic_track = label(
+            "Microphone track",
+            track_control(
+                self._source_panel, "Microphone track", lambda _number: self._show_selection()
+            ),
+            "With separate tracks (Preferences, File format), the track your microphone "
+            "is saved on, 1 to 16. Track 1 to begin with.",
+        )
         self.mic_sound_btn = button(
             # No access key (GATE-14): every letter in the name is taken, and Alt+I
             # opens the AI menu in every QuillVille app. Tab reaches it.
@@ -68,6 +76,7 @@ class CaptureSources:
         )
 
     def _enable_mic_controls(self, idle_with_sound, with_sound):
+        self.mic_track.Enable(idle_with_sound and self._tracks_on())
         self.mic_channels.Enable(idle_with_sound)
         self.mic_level.Enable(idle_with_sound)
         self.mic_sound_btn.Enable(with_sound)
@@ -433,6 +442,8 @@ class CaptureSources:
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
             microphone_level_db=percent_to_db(self.mic_level.GetValue()),
+            tracks=getattr(self, "_capture_tracks", "mix"),
+            microphone_track=self.mic_track.GetValue(),
             sound_format=getattr(self, "_capture_sound_format", "m4a"),
             window_recording=bool(getattr(self, "_capture_window_recording", False)),
         )
@@ -509,6 +520,7 @@ class CaptureSources:
         self._set_message(
             f"{video}. Camera: {camera_status}. Microphone {microphone}. "
             f"Application audio: {app}. Screen-reader audio: {reader}. "
+            f"{_tracks_line(request)}"
             f"A microphone can pick up sound from nearby speakers.\nSave folder: {request.folder}",
             announce=False,
         )
@@ -553,3 +565,27 @@ def _at_level(level_db):
     """Words for a level someone set, such as " at 30 percent"; none at 100."""
     percent = db_to_percent(level_db)
     return "" if percent == 100 else f" at {percent} percent"
+
+
+def _tracks_line(request):
+    """Recording details with separate tracks: which source goes on which track."""
+    from quill.core.demo_recording import SoundSource
+    from quill.core.demo_tracks import describe_tracks
+
+    if request.tracks == "mix" or request.mode == "video":
+        return ""
+    sources = []
+    if request.microphone:
+        label = request.microphone_device or "Microphone"
+        sources.append(
+            SoundSource("microphone", label, "microphone", track=request.microphone_track)
+        )
+    sources += list(request.application_audio)
+    if request.reader_audio is not None:
+        sources.append(request.reader_audio)
+    kept = (
+        "separate tracks only"
+        if request.tracks == "separate"
+        else "a mixed track and separate tracks"
+    )
+    return f"Sound: {kept}. {describe_tracks(sources)}. " if sources else ""

@@ -941,7 +941,7 @@ Tips for good framing: sit an arm's length from the camera, put a light in front
 - **Include the mouse pointer** is on by default.
 - **Countdown** is how many seconds Studio counts aloud before it starts, so you have time to move to the program you are demonstrating.
 - **Save in** is your Videos folder, in a QUILL Studio folder, unless you choose another one. The name is "Demo -", the target, and the date and time. An existing file is never replaced.
-- **Also keep each sound source as its own WAV file** keeps a separate file per source beside the video, so the microphone and the program can be edited separately later.
+- **Sound tracks** is **One mixed track** (the default), **Separate tracks**, or **Both: one mixed track and separate tracks**. With either of the last two, each sound source is also saved as its own WAV file beside the video, such as "Demo - Track 2 - Microphone.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. The video always keeps its mixed sound. (This was **Also keep each sound source as its own WAV file**; that setting becomes Both.)
 
 ### Keeping the computer awake and notifications quiet
 

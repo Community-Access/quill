@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Capture changelog</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-capture-changelog">QUILL Capture changelog</h1>
+<h2 id="unreleased">Unreleased</h2>
+<ul>
+<li><p><strong>One mixed track, separate tracks, or both</strong>, for
+multitrack editing (Preferences &gt; File format, <strong>Sound
+tracks</strong>). Each source has a track number (Microphone track;
+Selected app’s track and a Track column for programs); sources with the
+same number share a track. Tracks are WAV files beside the recording,
+named by number and source, all starting together and the same length,
+so they line up in any editor.</p></li>
+<li><p><strong>Mute a program in the recording</strong>: while
+recording, Space on it in Application audio, or <strong>Mute every
+app</strong> (Alt+Shift+M, and an optional global shortcut) for every
+program at once. The microphone keeps recording, and a muted program’s
+place is kept as silence.</p></li>
+<li><p><strong>A recording level for each source</strong>, in percent: a
+Level column and <strong>Selected app’s level</strong> for apps, and
+<strong>Microphone level</strong> for your voice. 0 to 200, arrows by 5,
+Page Up and Page Down by 10, or type it. It changes the recording only,
+never what you hear.</p></li>
+<li><p><strong>What’s Being Recorded?</strong> (Recording menu,
+Alt+Shift+A) says the microphone and each included app: contributing,
+quiet, muted, disconnected or not running, judged from the sound
+actually reaching the file. Before a take it says what would be
+recorded.</p></li>
+<li><p><strong>Several apps at once.</strong> Application audio is now a
+list: Space includes or leaves out a program, a Now column says which
+are playing, and <strong>Show apps</strong> filters to All apps, Playing
+now or Included. Rows keep their place across refreshes.</p></li>
+<li><p>After a save, <strong>Edit in Studio</strong> opens the recording
+in QUILL Studio’s Chapter Workbench (a Studio already running opens it
+too), and <strong>Record again</strong> records another take with the
+same choices.</p></li>
+<li><p><strong>Choose windows…</strong> beside an app’s windows lets you
+leave some of them out of the recording, in two lists (Recorded windows
+and Left out); at least one stays recorded.</p></li>
+<li><p>Window recording (one window, an app’s windows, two windows side
+by side) is now an experimental setting, Preferences &gt; Experimental,
+off to begin with, instead of the <code>QUILL_CAPTURE_TEST_WINDOW</code>
+environment variable.</p></li>
+<li><p>The tray tooltip, Recording status and the status bar say
+<strong>Saving</strong>, <strong>Starting</strong> and
+<strong>Error</strong> (until your next action), not just Busy; the tray
+menu has <strong>Rehearse checked setup</strong>.</p></li>
+<li><p>The last camera framing result stays in the status bar’s Sources
+cell while that camera is chosen, and the cell’s menu can say it
+again.</p></li>
+<li><p>After a recording is saved, focus moves to <strong>Play last
+file</strong>; when nothing could be saved, to Recording details, which
+says why.</p></li>
+<li><p>Added a <strong>Time</strong> cell to the status bar while
+recording: elapsed time, pauses left out, never announced, and held
+still while it has focus so the screen reader is not interrupted each
+second.</p></li>
+<li><p>Added <strong>Windows default microphone</strong> as a choice in
+Microphone device, naming the device it stands for now; Check resolves
+it and the take keeps that device even if Windows changes its default. A
+microphone chosen by name is still never replaced by the
+default.</p></li>
+<li><p>Application audio lists programs by their own names (“Visual
+Studio Code”, “Microsoft Teams (web content)”) rather than “Code.exe
+(process 57824)”; process numbers appear only for two copies of one
+program. Fixed: JAWS’s speech process (fsSynth32.exe) was offered as an
+ordinary program, which would record JAWS’s speech without the
+screen-reader warning; and another running Capture was offered.</p></li>
+<li><p>Fixed: the arrow keys in the interactive status bar (F6) now stay
+in the bar: Right on the last cell, or Left on the first, used to move
+focus out of the bar into the window. The numeric keypad’s arrows, Home
+and End work there too.</p></li>
+<li><p>Added Microphone channels (both inputs mixed, Input 1 only, Input
+2 only) and Microphone sound (gain, 80 Hz rumble filter, gate,
+compressor, limiter; rumble filter and limiter on by default), applied
+live in recordings and broadcasts
+(<code>quill/core/mic_processing.py</code>,
+<code>quill/ui/mic_sound_dialog.py</code>). A microphone that sends
+nothing for 3 seconds is said once, and its return once. Capture’s
+microphone list asks about each device on its own, so one bad device no
+longer empties it.</p></li>
+<li><p>Added Mark this moment (Ctrl+Alt+Shift+B, tray, optional global
+shortcut), saved in a CUE sheet beside the recording; live black and
+frozen picture warnings; a one-ear check in the saved recording’s
+verification; and a sound-only file format choice (M4A, MP3, WAV, FLAC,
+Opus).</p></li>
+<li><p>Broadcast: a microphone choice for the stream, remembered by name
+and never swapped for another; a guard that keeps every screen reader
+off the air; Hear the broadcast (Alt+Shift+H); Who is listening
+(Ctrl+Alt+Shift+A); the check says which screen reader is kept out.
+Shared with QUILL Studio.</p></li>
+<li><p>Fixed: Mute everything public silenced the saved copy too; the
+saved copy was not loudness-processed when the stream was; closing while
+live asked from inside the close event, which can fail silently with a
+screen reader running.</p></li>
+<li><p>The screen-reader guard looks ten times a second rather than
+twice, so a reader that starts during a show is held back before any of
+its sound leaves the mixer; QUILL Studio gains the same Microphone sound
+window.</p></li>
+<li><p>Announcements raised from a menu wait until the menu has closed
+(UX-013); a missing save folder is no longer read out as a full
+path.</p></li>
+<li><p>Added Broadcast live (Broadcast menu; Ctrl+Alt+Shift+G, Z and E,
+Studio’s keys): Icecast and SHOUTcast, plain or secure, to several
+servers at once, each with its own connection, password and optional
+quality. A saved copy as FLAC, WAV or MP3, optionally split every 15 to
+120 minutes; titles typed or read from a now-playing file, sent to every
+server and listed with their times beside the copy. Shared with QUILL
+Studio (<code>quill/ui/broadcast_live.py</code>). Recording and
+broadcasting are one at a time; closing while live asks first.</p></li>
+<li><p>The Screen source help no longer mentions window choices that are
+not offered.</p></li>
+<li><p>Added Check last recording (Ctrl+Shift+F5): the saved file’s
+check, a few moments of the picture marked blank or read with local
+Windows OCR, and words to look for. Nothing is sent. Where Windows text
+recognition is not available, it says so and each word reads “Not
+checked” rather than “Not found”. The installer and portable builds now
+include Windows text recognition.</p></li>
+<li><p>Added the family AI menu: Ask about the last check (text only,
+never the recording, a path, a window title or screen text) and Ask
+About a Moment (Ctrl+F5), one approved frame on the reviewed-picture
+route QUILL Scan uses. Copilot and Codex are not offered.</p></li>
+<li><p>Moved Change save folder to Alt+G and Five-second rehearsal to
+Alt+O, so Alt+I opens the AI menu as in the other QuillVille
+apps.</p></li>
+<li><p>Added optional global recording shortcuts with exact-source
+checks, real Pause and Resume, and separate Hide and Show Picture
+controls.</p></li>
+<li><p>Added a standalone source launcher backed by Studio’s shared
+recording engine.</p></li>
+<li><p>Added audio, video and combined capture, source checks, a
+five-second rehearsal with local playback and discard, and a reusable
+local preset.</p></li>
+<li><p>Added a separate Hide screen action and microphone control, plus
+command palette and contextual help.</p></li>
+<li><p>Added named application audio and screen-reader audio choices.
+Include microphone needs a named microphone and never falls back to the
+Windows default.</p></li>
+<li><p>Added Announce recording status, Focus capture sources, Open save
+folder, Repeat last announcement, and Copy Report in Check last
+recording.</p></li>
+<li><p>Added the camera mirror-image setting to Check Camera
+Framing.</p></li>
+<li><p>Added full-frame camera recording, optional presenter inset, and
+local spoken camera framing.</p></li>
+<li><p>Added developer-only isolated window experiments, including two
+explicitly chosen windows side by side. No desktop fallback is used for
+these choices.</p></li>
+<li><p>Added opt-in system tray controls, interactive F6 status fields
+and context menus, and a Capture-only signed update check. The source
+preview does not offer installation.</p></li>
+<li><p>Added configurable recording start and stop cues.</p></li>
+<li><p>Added user guide, keyboard reference, release notes, announcement
+draft and Windows verification checklist. A public installer and Windows
+screen-reader verification are not included.</p></li>
+<li><p>Added a source-test batch launcher and Windows x64 installer and
+portable ZIP build definitions. Portable startup does not fall back to
+AppData.</p></li>
+<li><p>Added searchable native Preferences and Capture-only microphone
+and camera visibility.</p></li>
+</ul>
+</main>
+</body>
+</html>

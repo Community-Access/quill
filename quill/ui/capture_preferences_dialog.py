@@ -99,6 +99,23 @@ class CapturePreferencesDialog:
         )
         self.sound_format.SetSelection(self._format_keys.index(self._initial_format))
         recording.GetSizer().Add(self.sound_format, 0, wx.EXPAND | wx.ALL, 8)
+        from quill.core.demo_tracks import TRACK_CHOICES
+
+        self._track_keys = [key for key, _name in TRACK_CHOICES]
+        self._initial_tracks = getattr(owner, "_capture_tracks", "mix")
+        tracks_label = wx.StaticText(recording, label="Sound &tracks:")
+        recording.GetSizer().Add(tracks_label, 0, wx.LEFT | wx.RIGHT, 8)
+        self.tracks = wx.Choice(recording, choices=[name for _key, name in TRACK_CHOICES])
+        set_spoken_name(self.tracks, "Sound tracks")
+        self.tracks.SetHelpText(
+            "One mixed track is a single file to play or share. Separate tracks also "
+            "save each track as a WAV file beside the recording, all starting together "
+            "and the same length, for editing in a multitrack editor; give each source "
+            "a track number in the main window. Separate tracks on a sound-only "
+            "recording keep only the tracks; a video always keeps its mixed sound."
+        )
+        self.tracks.SetSelection(self._track_keys.index(self._initial_tracks))
+        recording.GetSizer().Add(self.tracks, 0, wx.EXPAND | wx.ALL, 8)
         experimental = self._page("experimental", "Experimental")
         self._initial_windows = bool(getattr(owner, "_capture_window_recording", False))
         self._checkbox(
@@ -239,11 +256,17 @@ class CapturePreferencesDialog:
             applied.append("System tray preference")
         sound_format = self._format_keys[max(0, self.sound_format.GetSelection())]
         windows = self._checks["window_recording"].GetValue()
-        if sound_format != self._initial_format or windows != self._initial_windows:
+        tracks = self._track_keys[max(0, self.tracks.GetSelection())]
+        if (
+            sound_format != self._initial_format
+            or windows != self._initial_windows
+            or tracks != self._initial_tracks
+        ):
             settings = {
                 **owner._capture_recording_settings(),
                 "sound_format": sound_format,
                 "window_recording": windows,
+                "tracks": tracks,
             }
             if not saved(lambda: write_json_atomic(owner._capture_recording_file, settings)):
                 owner._announce(
@@ -257,6 +280,11 @@ class CapturePreferencesDialog:
                 return False
             if sound_format != self._initial_format:
                 applied.append("Sound-only file format")
+            if tracks != self._initial_tracks:
+                applied.append("Sound tracks")
+                owner._capture_tracks = tracks
+                self._initial_tracks = tracks
+                getattr(owner, "_tracks_changed", lambda: None)()  # track numbers appear
             if windows != self._initial_windows:
                 applied.append("Window recording")
                 owner._capture_window_recording = windows

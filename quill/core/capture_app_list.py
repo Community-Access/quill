@@ -28,6 +28,7 @@ __all__ = [
     "AppRow",
     "included_sources",
     "merge_rows",
+    "next_track",
     "row_cells",
     "visible_rows",
 ]
@@ -78,8 +79,8 @@ def merge_rows(
     merged = [
         replace(
             row,
-            # The person's level stays; the session list knows nothing of it.
-            source=replace(fresh[row.key], level_db=row.source.level_db),
+            # The person's level and track stay; the session list knows neither.
+            source=replace(fresh[row.key], level_db=row.source.level_db, track=row.source.track),
             playing=row.source.process_id in playing,
         )
         for row in rows
@@ -103,15 +104,24 @@ def visible_rows(rows: Sequence[AppRow], app_filter: int) -> list[int]:
     return list(range(len(rows)))
 
 
-def row_cells(row: AppRow, *, muted: bool = False) -> tuple[str, str, str, str]:
+def row_cells(
+    row: AppRow, *, muted: bool = False, tracks: bool = False
+) -> tuple[str, str, str, str, str]:
     """What a row reads: the app, whether it is recorded (or muted in this take),
-    its level, whether it plays now."""
+    its level, its track (only with separate tracks), whether it plays now."""
     return (
         row.source.label,
         ("Muted" if muted else "Recorded") if row.included else "Not recorded",
         f"{db_to_percent(row.source.level_db)}%",
+        f"Track {row.source.track}" if tracks and row.included and row.source.track else "",
         "Playing" if row.playing else "Quiet",
     )
+
+
+def next_track(rows: Sequence[AppRow], microphone_track: int) -> int:
+    """The track an app gets when it is included: after every track in use."""
+    used = [row.source.track for row in rows if row.included] + [microphone_track]
+    return min(max(used, default=0) + 1, 16)
 
 
 def included_sources(rows: Sequence[AppRow]) -> tuple[SoundSource, ...]:

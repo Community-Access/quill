@@ -62,6 +62,9 @@ def subject(monkeypatch, tmp_path):
     dialog._format_keys = ["m4a", "mp3", "wav", "flac", "opus"]
     dialog._initial_format = "m4a"
     dialog.sound_format = Mock(GetSelection=Mock(return_value=0))
+    dialog._track_keys = ["mix", "separate", "both"]
+    dialog._initial_tracks = "mix"
+    dialog.tracks = Mock(GetSelection=Mock(return_value=0))
     dialog.dialog, dialog._origin, dialog.after_close = Mock(), Mock(), None
     return module, dialog
 
@@ -126,6 +129,7 @@ def test_the_sound_only_format_is_saved_and_used_for_the_next_recording(subject)
     assert json.loads(owner._capture_recording_file.read_text()) == {
         "sound_format": "flac",
         "window_recording": False,
+        "tracks": "mix",
     }
     assert owner._capture_sound_format == "flac"
     owner._announce.assert_called_once_with("Capture preferences saved.")
@@ -209,6 +213,25 @@ def test_window_recording_is_a_setting_that_keeps_the_format_and_refreshes(subje
     assert json.loads(owner._capture_recording_file.read_text()) == {
         "sound_format": "flac",  # one save never drops the other setting
         "window_recording": True,
+        "tracks": "mix",
     }
     assert owner._capture_window_recording is True
     owner._refresh_sources.assert_called_once_with()  # the window choices appear now
+
+
+def test_sound_tracks_are_saved_and_the_list_follows(subject):
+    """missing.md: one track, separate tracks or both, for multitrack editing."""
+    import json
+
+    _, dialog = subject
+    owner = dialog.owner
+    dialog._checks["stop"].GetValue.return_value = True
+    dialog._checks["minimize"].GetValue.return_value = False
+    owner._capture_tracks = "mix"
+    owner._tracks_changed = Mock()
+    dialog.tracks.GetSelection.return_value = dialog._track_keys.index("both")
+    assert dialog._apply()
+    saved = json.loads(owner._capture_recording_file.read_text())
+    assert saved["tracks"] == "both" and saved["sound_format"] == "m4a"
+    assert owner._capture_tracks == "both"
+    owner._tracks_changed.assert_called_once_with()  # the Track column appears now

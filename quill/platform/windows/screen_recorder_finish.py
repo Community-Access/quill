@@ -47,6 +47,7 @@ from quill.core.demo_recording_verify import (
     save_reports,
     sha256_file,
 )
+from quill.core.demo_tracks import tracks_wanted
 from quill.platform.windows.demo_audio import level_from_wav
 from quill.stability.safe_subprocess import run_subprocess_safely
 
@@ -107,6 +108,8 @@ def finalize(
     labels = {source.source_id: source for source in plan.enabled_sources()}
     stems: dict[str, list[Path]] = {key: [] for key in labels}
     corrections: list[DriftCorrection] = []
+    #: Each segment's folder, length and inputs by source, for separate tracks.
+    pieces: list[tuple[Path, float, dict[str, AudioInput]]] = []
     for segment in session.segments:
         if cancellation is not None:
             cancellation.raise_if_cancelled()
@@ -128,6 +131,7 @@ def finalize(
         video_start = segment.video_start
         timing = segment_timing(segment)
         sources = []
+        used: list[str] = []
         for source_id in labels:
             wav = folder / f"{source_id}.wav"
             if not wav.is_file():
@@ -145,8 +149,10 @@ def finalize(
                 corrections.append(correction)
             tempo = correction.tempo if correction is not None else 1.0
             sources.append(AudioInput(wav, labels[source_id].level_db, offset, tempo))
+            used.append(source_id)
         if picture is None and not sources:
             continue
+        pieces.append((folder, duration, dict(zip(used, sources, strict=True))))
         if not plan.has_picture:
             if not sources:
                 continue
@@ -218,8 +224,8 @@ def finalize(
     verification.source_timing = source_timing_summary(
         session.segments, {key: source.label for key, source in labels.items()}
     )
-    if plan.keep_stems:
-        _write_stems(ffmpeg, final, stems, labels)
+    if tracks_wanted(plan.tracks, plan.keep_stems):
+        _separate_tracks(ffmpeg, work, final, plan, pieces, labels, verification)
     save_reports(final, verification, plan, markers)
     if verification.state == "Failed":
         session.state = "failed"
@@ -263,40 +269,88 @@ def _one_ear(files: list[Path]) -> str:
         return ""
 
 
-def _write_stems(
-    ffmpeg: str, final: Path, stems: dict[str, list[Path]], labels: dict[str, Any]
+def _separate_tracks(
+    ffmpeg: str,
+    work: Path,
+    final: Path,
+    plan: Any,
+    pieces: list[tuple[Path, float, dict[str, AudioInput]]],
+    labels: dict[str, Any],
+    verification: Any,
 ) -> None:
-    from quill.core.demo_recording import short_target_name
+    """Write each track beside the recording, aligned with it (quill.core.demo_tracks).
 
-    for source_id, files in stems.items():
-        if not files:
-            continue
-        name = short_target_name(labels[source_id].label)
-        target = unique_path(final.with_name(f"{final.stem} - {name}.wav"))
-        if len(files) == 1:
-            shutil.copyfile(files[0], target)
-            continue
-        listing = files[0].parent.parent / f"stem-{source_id}.txt"
-        listing.write_text(concat_list(files), encoding="utf-8")
-        _run(
-            [
-                ffmpeg,
-                "-hide_banner",
-                "-y",
-                "-loglevel",
-                "error",
-                "-f",
-                "concat",
-                "-safe",
-                "0",
-                "-i",
-                str(listing),
-                "-c",
-                "copy",
-                str(target),
-            ],
-            600,
+    Each track is mixed segment by segment with the same offsets, drift
+    corrections and levels as the recording, padded to every segment's full
+    length, then joined, so it starts with the recording and lasts as long.
+    With "separate" on a sound-only take the mixed file is not kept once every
+    track is safely written, and the result points at the first track; a take
+    with a picture keeps its mixed sound, so the video plays anywhere.
+    """
+    from quill.core.demo_tracks import (
+        assign_tracks,
+        silence_command,
+        track_file_name,
+        track_segment_command,
+    )
+
+    tracks = assign_tracks(list(labels.values()))
+    written: list[Path] = []
+    try:
+        for number, members in tracks:
+            ids = [source.source_id for source in members]
+            parts = []
+            for folder, duration, inputs in pieces:
+                part = folder / f"track-{number}.wav"
+                chosen = [inputs[i] for i in ids if i in inputs]
+                command = (
+                    track_segment_command(ffmpeg, part, sources=chosen, duration=duration)
+                    if chosen
+                    else silence_command(ffmpeg, part, duration=duration)
+                )
+                result = _run(command, max(120.0, duration * 4 + 60))
+                if result.returncode != 0 or not part.is_file():
+                    raise DemoRecordingError(f"Track {number} could not be made.")
+                parts.append(part)
+            listing = work / f"track-{number}.txt"
+            listing.write_text(concat_list(parts), encoding="utf-8")
+            target = unique_path(final.with_name(track_file_name(final, number, members)))
+            result = _run(
+                [
+                    ffmpeg,
+                    "-hide_banner",
+                    "-y",
+                    "-loglevel",
+                    "error",
+                    "-f",
+                    "concat",
+                    "-safe",
+                    "0",
+                    "-i",
+                    str(listing),
+                    "-c",
+                    "copy",
+                    str(target),
+                ],
+                600,
+            )
+            if result.returncode != 0 or not target.is_file():
+                raise DemoRecordingError(f"Track {number} could not be saved.")
+            written.append(target)
+    except DemoRecordingError as error:
+        said = error.args[0] if error.args else "A track could not be made."  # no code
+        verification.sentence += f" {said} The mixed recording is kept."
+        return
+    count = len(written)
+    noun = "track is" if count == 1 else "tracks are"
+    if plan.tracks == "separate" and not plan.has_picture and written:
+        final.unlink(missing_ok=True)
+        verification.path = str(written[0])
+        verification.sentence += (
+            f" {count} separate {noun} saved in its place, the first one ready to play."
         )
+    else:
+        verification.sentence += f" {count} separate {noun} saved beside it."
 
 
 def verify(

@@ -1241,7 +1241,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 334 audited sites (11 help-elsewhere, 323 helped).
+Control coverage: 335 audited sites (11 help-elsewhere, 324 helped).
 
 ### Every window, and what it is for
 
@@ -1693,7 +1693,7 @@ Control coverage: 334 audited sites (11 help-elsewhere, 323 helped).
 - `self.pointer`: Draw the mouse pointer in the video.
 - `self.folder`: An absolute folder for the video and its check reports. An existing file is never replaced.
 - `browse`: Choose the save folder.
-- `self.stems`: Beside the video, keep one WAV per sound source for later editing.
+- `self.stems`: Separate tracks: a WAV per source, lined up with the video.
 - `self.keep_awake`: Stop the computer sleeping, the screen turning off and the screen saver starting while you record or stream. Released as soon as you stop.
 - `self.do_not_disturb`: Silence Windows notifications so none slides into the picture or the sound. Studio puts Do Not Disturb back the way it was when you stop, even after a crash.
 - `self.show_status`: Studio keeps its windows out of the recording, which can also hide them from a magnifier and from screen sharing. Check this to keep the Recording status window visible; it is then recorded too if it is inside what you record.

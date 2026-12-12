@@ -42,6 +42,10 @@ class QuickCaptureRequest:
     microphone_processing: MicProcessing | None = None
     #: How loud the microphone is in the recording, in dB (0 is as it comes in).
     microphone_level_db: float = 0.0
+    #: "mix", "separate" or "both" (quill.core.demo_tracks); Preferences > File format.
+    tracks: str = "mix"
+    #: The microphone's track number when tracks are separate (apps carry theirs).
+    microphone_track: int = 1
     #: The file format of a sound-only recording (drop.md G9); a picture is MP4.
     sound_format: SoundFormat = "m4a"
     #: Preferences > Experimental: one window, an app's windows, two windows.
@@ -113,6 +117,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
                 else "mix",
                 processing=request.microphone_processing,
                 level_db=request.microphone_level_db,
+                track=request.microphone_track,
             )
         )
     if sound:
@@ -164,6 +169,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
         studio_process_id=recorder_pid,
         silent_track=False,
         sound_format=request.sound_format if request.sound_format in SOUND_FORMATS else "m4a",
+        tracks=request.tracks if request.tracks in ("mix", "separate", "both") else "mix",
         countdown=0,
         do_not_disturb=False,
     )

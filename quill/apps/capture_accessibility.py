@@ -50,6 +50,7 @@ class CaptureAccessibility:
         self._capture_recording_file = app_data_dir() / "capture-recording.json"
         self._capture_sound_format = self._read_capture_sound_format()
         self._capture_window_recording = self._read_capture_window_recording()
+        self._capture_tracks = self._read_capture_tracks()
         # Native RegisterHotKey IDs must be positive and <= 0xBFFF; wx auto
         # IDs may be negative. These IDs are private to Capture’s HWND.
         self._capture_hotkey_ids = {
@@ -80,11 +81,18 @@ class CaptureAccessibility:
         data = read_json(self._capture_recording_file, {})
         return bool(data.get("window_recording")) if isinstance(data, dict) else False
 
+    def _read_capture_tracks(self):
+        """One mixed track, separate tracks or both (quill.core.demo_tracks); mix to begin."""
+        data = read_json(self._capture_recording_file, {})
+        value = data.get("tracks") if isinstance(data, dict) else None
+        return value if value in ("mix", "separate", "both") else "mix"
+
     def _capture_recording_settings(self):
         """Everything kept in capture-recording.json, so one save never drops another."""
         return {
             "sound_format": self._capture_sound_format,
             "window_recording": self._capture_window_recording,
+            "tracks": self._capture_tracks,
         }
 
     def _capture_cue(self, kind):

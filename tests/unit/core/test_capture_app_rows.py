@@ -50,8 +50,8 @@ def test_filters_and_cells():
     assert visible_rows(rows, 0) == [0, 1, 2]
     assert visible_rows(rows, 1) == [0]
     assert visible_rows(rows, 2) == [1]
-    assert row_cells(rows[0]) == ("Music", "Not recorded", "100%", "Playing")
-    assert row_cells(rows[1]) == ("Browser", "Recorded", "100%", "Quiet")
+    assert row_cells(rows[0]) == ("Music", "Not recorded", "100%", "", "Playing")
+    assert row_cells(rows[1]) == ("Browser", "Recorded", "100%", "", "Quiet")
     assert included_sources(rows) == (BROWSER,)
 
 

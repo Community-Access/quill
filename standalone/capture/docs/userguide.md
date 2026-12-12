@@ -24,6 +24,10 @@ Beside each recording, Capture also saves its check, as `<file name>.verificatio
 
 A recording with a picture is always MP4. For a recording without one, choose the file type in **Preferences > File format**, **Sound-only file format**: M4A (the default), MP3, WAV, FLAC or Opus. The next recording uses the new choice; run **Check** again before using the global Start shortcut.
 
+### One track, separate tracks, or both
+
+For editing in a multitrack editor, choose **Preferences > File format**, **Sound tracks**: **One mixed track** (the default: one file to play or share), **Separate tracks**, or **Both: one mixed track and separate tracks**. With separate tracks or both, each source has a track number. Your microphone is on track 1 to begin with; change it in **Microphone track**, after Microphone level. Each program you include goes on the next free track, and the **Track** column in Application audio says which; to change it, select the program and Tab to **Selected app's track**. Sources with the same number share a track, so you can put the microphone on track 1 and music and a browser together on track 2. Recording details names every track before you start. Separate tracks are WAV files beside the recording, named by track number and source, such as "Talk - Track 2 - Music and Browser.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. With **Separate tracks**, a recording with no picture keeps only the tracks, and Play and Edit in Studio use the first track; a video always keeps its mixed sound too, so it still plays anywhere. If a track cannot be made, the mixed recording is kept and Capture says so.
+
 ## Your microphone
 
 **Microphone channels** says which input of the microphone device is recorded. **Both inputs mixed** suits most microphones and is the default. On a two-input interface with your microphone plugged into one input, choose **Input 1 only** or **Input 2 only**, so it is recorded at full level in both ears. **Check** tells you when it hears sound on one input only, and which to choose.

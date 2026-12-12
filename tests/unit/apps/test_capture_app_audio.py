@@ -42,7 +42,7 @@ def capture(wx_session_app, wx_call_after, quill_data_dir, monkeypatch, closed_m
 
 def rows(capture):
     return [
-        tuple(capture.app_audio.GetItemText(r, c) for c in range(4))
+        tuple(capture.app_audio.GetItemText(r, c) for c in range(5))
         for r in range(capture.app_audio.GetItemCount())
     ]
 
@@ -61,7 +61,7 @@ def test_space_includes_several_apps_and_all_are_recorded(capture):
 def test_playing_now_and_included_filters(capture):
     capture.app_filter.SetSelection(1)
     capture._fill_app_audio()
-    assert rows(capture) == [("Browser", "Not recorded", "100%", "Playing")]
+    assert rows(capture) == [("Browser", "Not recorded", "100%", "", "Playing")]
     capture.app_filter.SetSelection(2)
     capture._fill_app_audio()
     assert rows(capture)[0][0].startswith("No app is included yet")
@@ -75,7 +75,7 @@ def test_leaving_an_app_out_under_included_keeps_its_row(capture):
     capture.app_filter.SetSelection(2)
     capture._fill_app_audio()
     capture._toggle_app()  # leave Browser out again
-    assert rows(capture) == [("Browser", "Not recorded", "100%", "Playing")]  # still there
+    assert rows(capture) == [("Browser", "Not recorded", "100%", "", "Playing")]  # still there
     assert capture._request().application_audio == ()
 
 
@@ -84,8 +84,8 @@ def test_a_refresh_keeps_the_focused_app_and_its_choice(capture):
     capture._toggle_app()
     capture._app_rows_refreshed([app(30, "Game"), app(20, "Browser")], set())
     assert rows(capture) == [
-        ("Browser", "Recorded", "100%", "Quiet"),
-        ("Game", "Not recorded", "100%", "Quiet"),
+        ("Browser", "Recorded", "100%", "", "Quiet"),
+        ("Game", "Not recorded", "100%", "", "Quiet"),
     ]
     assert capture.app_audio.GetFirstSelected() == 0
 
@@ -207,3 +207,42 @@ def test_mute_all_app_audio_is_in_the_menu_and_can_be_a_global_shortcut(capture)
     ]
     assert "Mute ever&y app\tAlt+Shift+M" in labels
     assert "capture.mute_apps" in CAPTURE_HOTKEY_NAMES
+
+
+def test_included_apps_get_the_next_tracks_shown_only_with_separate_tracks(capture):
+    capture.app_audio.Select(0)
+    capture._toggle_app()
+    capture.app_audio.Select(2)
+    capture._toggle_app()
+    assert [r[3] for r in rows(capture)] == ["", "", ""]  # one mixed track: no column text
+    assert not capture.app_track.IsEnabled()
+    capture._capture_tracks = "separate"
+    capture._tracks_changed()
+    assert [r[3] for r in rows(capture)] == ["Track 2", "", "Track 3"]  # microphone is 1
+    request = capture._request()
+    assert request.tracks == "separate" and request.microphone_track == 1
+    assert [s.track for s in request.application_audio] == [2, 3]
+
+
+def test_the_track_box_puts_two_apps_on_one_track_and_a_refresh_keeps_it(capture):
+    capture._capture_tracks = "both"
+    capture.app_audio.Select(0)
+    capture._toggle_app()
+    capture.app_audio.Select(2)
+    capture._toggle_app()
+    capture._show_app_level()
+    assert capture.app_track.IsEnabled() and capture.app_track.GetValue() == 3
+    capture._app_track_changed(2)  # Game joins Music on track 2
+    assert rows(capture)[2][3] == "Track 2"
+    capture._app_rows_refreshed([app(10, "Music"), app(20, "Browser"), app(30, "Game")], set())
+    assert [s.track for s in capture._request().application_audio] == [2, 2]
+
+
+def test_recording_details_say_which_source_is_on_which_track(capture):
+    capture._capture_tracks = "both"
+    capture.app_audio.Select(0)
+    capture._toggle_app()
+    capture._show_selection()
+    assert "Sound: a mixed track and separate tracks. Track 2, Music." in (
+        capture.details.GetValue()
+    )
