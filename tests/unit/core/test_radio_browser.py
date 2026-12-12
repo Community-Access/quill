@@ -344,3 +344,12 @@ def test_fetch_genre_stations_queries_the_tag_endpoint(monkeypatch: pytest.Monke
 def test_fetch_genre_stations_refuses_in_safe_mode() -> None:
     with pytest.raises(RadioBrowserError):
         rb.fetch_genre_stations("jazz", safe_mode=True)
+
+
+def test_empty_response_is_not_a_valid_last_station_page(monkeypatch: pytest.MonkeyPatch) -> None:
+    _stub_mirrors(monkeypatch, ["mirror.example.org"])
+    monkeypatch.setattr(rb.urllib.request, "urlopen", lambda *a, **k: _FakeResponse(b""))
+    with pytest.raises(RadioBrowserError):
+        rb.fetch_station_page(10_000)
+    monkeypatch.setattr(rb.urllib.request, "urlopen", lambda *a, **k: _FakeResponse(b"[]"))
+    assert rb.fetch_station_page(10_000) == []

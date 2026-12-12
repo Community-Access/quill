@@ -129,7 +129,7 @@ def _http_json(url_path: str) -> object:
                 payload = read_bounded(resp, _MAX_RESPONSE_BYTES).decode("utf-8")
             # An unreadable reply (an HTML error page, bad JSON) is one sick
             # mirror, not the end of the directory: try the next (#3450).
-            return json.loads(payload) if payload else []
+            return json.loads(payload) if payload else None
         except (
             urllib.error.URLError,
             TimeoutError,
@@ -214,7 +214,11 @@ def fetch_station_page(
     refuse_in_safe_mode(safe_mode)
     path = f"/json/stations?hidebroken=true&limit={int(limit)}&offset={int(offset)}"
     data = _http_json(path)
-    return [entry for entry in data if isinstance(entry, dict)] if isinstance(data, list) else []
+    # Pagination uses the raw page length to detect the end. An error object
+    # or a filtered malformed row must never masquerade as a final short page.
+    if not isinstance(data, list) or not all(isinstance(entry, dict) for entry in data):
+        raise RadioBrowserError("The station directory returned an invalid page.")
+    return data
 
 
 def stations_from_json(data: object) -> list[RadioStation]:
