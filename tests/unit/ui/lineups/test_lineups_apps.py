@@ -274,3 +274,95 @@ def test_tuning_something_else_lets_go_of_the_lineup_for_the_next_key() -> None:
     app._radio_controller.play_station(RadioStation(name="Other", stream_url="http://other"))
     bounded_playback_ui.next_chapter(app)  # the old lineup must not take over again
     assert app._radio_controller.played == ["News", "Other"]
+
+
+@pytest.mark.parametrize("portable", [False, True])
+@pytest.mark.parametrize("bad_earlier_request", [False, True])
+def test_cast_play_through_radio_timer_and_restart(
+    quill_data_dir, monkeypatch, portable, bad_earlier_request
+) -> None:
+    """Run Play through the real per-app queue, with playback and launch stood in."""
+    import json
+
+    from quill.apps.radio import RadioAppFrame
+    from quill.core import app_launcher, ipc
+    from quill.core.lineups.handoff import FOLDER
+    from quill.ui.lineups.commands_play import LineupsArrangePlayMixin
+    from quill.ui.podcasts.lineups_host import CastLineupsHost
+    from quill.ui.radio import track_end
+
+    cast_dir = quill_data_dir / "QuillCast"
+    radio_dir = quill_data_dir / "QuillRadio" if portable else cast_dir
+    cast_dir.mkdir()
+    radio_dir.mkdir(exist_ok=True)
+    cast_exe = cast_dir / "QuillCast.exe"
+    radio_exe = radio_dir / "QuillRadio.exe"
+    cast_exe.touch()
+    radio_exe.touch()
+    monkeypatch.setattr(app_launcher, "sys", SimpleNamespace(frozen=True, executable=str(cast_exe)))
+    assert app_launcher.build_launch_argv("radio") == [str(radio_exe)]
+    launched = []
+    monkeypatch.setattr(app_launcher, "launch_app", lambda key: launched.append(key) or True)
+
+    store = LineupStore(quill_data_dir)
+    _, created = store.update(ops.create_lineup("Shared"))
+    items = [_facts(key) for key in ("skip", "news", "music", "talk")]
+    book, _ = store.update(
+        ops.add_items(created.lineup_id, items, payloads={i.ref: i.payload for i in items})
+    )
+    lineup = book.find(created.lineup_id)
+    refs = [item.ref for item in items]
+    cast = LineupsArrangePlayMixin()
+    cast._lineups_host = CastLineupsHost(_CastApp(_cast_library()))
+    cast.current_lineup = lambda: lineup
+    cast.focused_ref = lambda: refs[1]
+    cast.visible_refs = lambda: refs
+    cast.facts_for = lambda ref: (None, items[refs.index(ref)])
+    said = []
+    cast._say = said.append
+
+    ipc.enqueue_open_request(None, slot="cast")
+    if bad_earlier_request:
+        # An interrupted earlier handoff must not discard a newer Play in the same poll.
+        old = write_request(quill_data_dir, created.lineup_id, [refs[0].token])
+        raw = json.loads(old.read_text(encoding="utf-8"))
+        raw["at"] = "unknown"
+        old.write_text(json.dumps(raw), encoding="utf-8")
+        ipc.enqueue_open_request(old, action=ACTION, slot="radio")
+    cast.cmd_play()
+    assert launched == ["radio"]
+    assert said == ["Sent 3 items to Quill Radio to play."]
+    # Another window removes Music before Radio reads the selected rows.
+    store.update(ops.remove_rows(created.lineup_id, [refs[2]]))
+    saved = store.path.read_bytes()
+    radio = _RadioApp()
+    RadioAppFrame._on_ipc_timer(radio, None)
+    assert radio._radio_controller.played == ["News"]
+    track_end.handle(radio._radio_controller)
+    assert radio._radio_controller.played == ["News", "Talk"]
+    assert playback.stop_after(radio) == "Stops after this item."
+    track_end.handle(radio._radio_controller)
+    assert radio._radio_controller.state.state == RadioPlayerState.STOPPED
+    assert ipc.drain_open_requests(slot="cast") == [None]
+    assert not list((quill_data_dir / FOLDER).iterdir())
+    restarted = _RadioApp()
+    RadioAppFrame._on_ipc_timer(restarted, None)
+    assert restarted._radio_controller.played == []
+    assert LineupStore(quill_data_dir).load().find(created.lineup_id) is not None
+    assert store.path.read_bytes() == saved
+
+
+def test_handoff_when_every_requested_row_has_gone_keeps_current_playback(quill_data_dir):
+    from quill.ui.radio.lineups_commands import play_handoff
+
+    radio = _RadioApp()
+    current = _facts("current")
+    playback.start(radio, _lineup(current), [current.ref], 0, [current])
+    session = playback.session_of(radio._radio_controller)
+    store = LineupStore(quill_data_dir)
+    _, created = store.update(ops.create_lineup("Shared"))
+    path = write_request(quill_data_dir, created.lineup_id, ["station:removed"])
+    play_handoff(radio, path)
+    assert radio.said[-1] == "The items Quill Cast asked for are no longer in this lineup."
+    assert radio._radio_controller.played == ["Current"]
+    assert playback.session_of(radio._radio_controller) is session
