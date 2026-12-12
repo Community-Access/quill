@@ -10,7 +10,6 @@ is held. :mod:`quill.core.radio.recording` re-exports the public names, so
 from __future__ import annotations
 
 import logging
-import os
 import re
 import subprocess
 from datetime import datetime
@@ -20,6 +19,7 @@ from quill.core import http_client
 from quill.core.safe_filename import safe_file_stem
 from quill.core.speech.ffmpeg import find_ffprobe
 from quill.stability.redaction import format_args_for_log
+from quill.stability.safe_subprocess import run_subprocess_safely
 
 logger = logging.getLogger(__name__)
 
@@ -339,20 +339,14 @@ def probe_capture_extension(stream_url: str) -> str:
     ffprobe = find_ffprobe()
     if ffprobe is None:
         return raw_capture_extension("")
-    extra_kwargs: dict = {}
-    if os.name == "nt":
-        extra_kwargs["creationflags"] = subprocess.CREATE_NO_WINDOW
     try:
-        completed = subprocess.run(
+        completed = run_subprocess_safely(
             build_probe_codec_command(ffprobe, stream_url, user_agent=http_client.user_agent()),
-            capture_output=True,
-            text=True,
-            timeout=_PROBE_TIMEOUT_SECONDS,
-            check=False,
-            **extra_kwargs,
+            timeout_seconds=_PROBE_TIMEOUT_SECONDS,
         )
     except (OSError, subprocess.SubprocessError) as exc:
-        logger.debug("ffprobe failed for raw-capture probe: %s", exc)
+        # TimeoutExpired includes the full stream address in its message.
+        logger.debug("ffprobe failed for raw-capture probe: %s", type(exc).__name__)
         return raw_capture_extension("")
     codec = parse_probe_codec(completed.stdout)
     if not codec:

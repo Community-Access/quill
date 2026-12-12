@@ -190,7 +190,10 @@ class CaptureStatus:
             else ("selected" if request.target and request.mode != "audio" else "off")
         )
         camera = "on" if request.camera_device and request.mode != "audio" else "off"
-        return f"Screen {screen}; camera {camera}; microphone {microphone}"
+        status = f"Screen {screen}; camera {camera}; microphone {microphone}"
+        if getattr(request, "system_audio", False):
+            return status + "; all system audio selected, including possible screen-reader speech"
+        return status
 
     def _output_status(self):
         return self._path.name if self._path else str(self._folder)

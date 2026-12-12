@@ -1444,7 +1444,10 @@ file.</li>
 </ul>
 <p>With several chapters selected, <strong>Save as MP3</strong> asks for
 a folder and writes one file per chapter. Cast says each chapter as it
-is saved. Press Escape to stop.</p>
+is saved. Press Escape to stop. If two chapters have the same name, or
+that name is already in the folder, Cast adds a number such as (2).
+Files already in the folder stay intact. A failed conversion leaves no
+partial audio file. Completed files stay saved.</p>
 <p>Open <strong>Transcript</strong> to get a chapter’s words.
 <strong>Copy This Chapter’s Transcript</strong> takes them from the
 episode’s own transcript when it has one. When it has none, <strong>Make
@@ -1510,6 +1513,10 @@ the podcast, episode and clip tagged in, and a short fade at each end),
 copy the transcript, copy the quote with credit, copy the link at that
 time, and delete. <strong>All Clips</strong> shows every clip from every
 episode.</p>
+<p>When you save several clips to a folder, each clip uses its own
+episode’s file extension in the original format. Cast adds a number to
+repeated names and keeps existing files. To replace a file, save a
+single clip and confirm the replacement in the Save dialog.</p>
 <h4 id="posting-a-clip-to-mastodon">Posting a clip to Mastodon</h4>
 <p>In the Clips window, choose <strong>Post to Mastodon…</strong> from
 the Applications key. The episode must be downloaded: the clip is cut

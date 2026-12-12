@@ -1,30 +1,12 @@
-# PyInstaller spec for the Quill Radio onedir build.
-# Build with: scripts/build_release.ps1 (stages ffmpeg/docs/data, zips the
-# portable, compiles the installer) or pyinstaller quill-radio.spec directly.
+# Legacy Radio-only PyInstaller recipe. Retained for reference.
 #
-# Onedir, not onefile, on purpose: one built folder feeds BOTH products --
-# zip it for the portable, point Inno Setup at it for the system install --
-# and the app starts instantly instead of re-extracting ~175 MB to a temp
-# folder on every launch. collect_all("quill") brings the entire quill
-# package -- code and package data (schemas, sounds, bundled quillins,
-# and assets) -- so nothing the
-# shared feature code needs is missing.
-#
-# As of 2026-07-24, the entry-point EXE is NOT produced by PyInstaller
-# anymore -- it is replaced by the native QuillVille launcher
-# (quill-radio.exe, ~50-200 KB, compiled from quill/native/launcher/) which
-# is placed at the onedir root by scripts/build_release.ps1 after
-# PyInstaller runs. The PyInstaller COLLECT below still produces
-# `_internal/` (the Python interpreter and the quill package code); the
-# native launcher sits beside it and spawns it. The launcher name matches
-# this spec's prior EXE name so the Inno installer ({app}\QuillRadio.exe)
-# and the portable-mode evidence check in
-# quill/core/storage_mode.py continue to work unchanged.
-#
-# The icon= field below is preserved for PyInstaller's PYZ phase (it
-# stamps the icon onto the COLLECT scratch, which the native launcher
-# builder can also pick up). The native launcher's own VERSIONINFO icon
-# is set by build_native_launcher.py from quill-radio.ico.
+# To build the Radio installer or portable ZIP, use
+# standalone/radio/scripts/build_release.ps1 from the repository.
+# That script reuses the shared runtime or invokes
+# standalone/runtime/build_runtime.ps1, which runs PyInstaller with
+# standalone/runtime/quillville-runtime.spec. Make packaging changes there
+# and verify the resulting Radio launchers. Running this legacy recipe
+# directly produces a different layout with different collected files.
 
 import os
 
@@ -113,19 +95,8 @@ assert_toc_clean(a.pure)
 
 pyz = PYZ(a.pure)
 
-# COLLECT-only build: PyInstaller produces the onedir's _internal/ tree
-# (Python interpreter + the quill package), but the user-facing entry
-# EXE is the native QuillVille launcher (quill-radio.exe) -- built
-# separately by scripts/build_native_launcher.py and placed at the
-# onedir root by scripts/build_release.ps1. The launcher is a
-# process-spawn shim that resolves a Python interpreter and runs
-# `python -m quill.apps.radio` -- see quill/native/launcher/README.md.
-#
-# The EXE() below is a PyInstaller-required placeholder -- COLLECT()
-# refuses to run without one -- and is overwritten by the native
-# launcher at the same path. The placeholder keeps the product's
-# AppExeName name so the Inno installer ({app}\QuillRadio.exe) and the
-# storage_mode._has_portable_evidence allowlist still resolve.
+# This placeholder is part of the old COLLECT layout. The release
+# script builds the native launcher separately from this recipe.
 exe = EXE(
     pyz,
     a.scripts,

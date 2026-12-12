@@ -10,10 +10,19 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from quill.core.radio.favorites import RadioFavoritesStore
+from quill.core.radio.favorites import FavoriteStation, RadioFavoritesStore, is_place
 from quill.core.radio.models import RadioStation
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.spin_value import spin_value
+
+
+def _has_stream(station: RadioStation) -> bool:
+    return not is_place(station) and bool(station.stream_url.strip())
+
+
+def recording_favorites(favorites: object | None) -> list[FavoriteStation]:
+    """Keep labels and stations together when excluding saved browse branches."""
+    return [f for f in getattr(favorites, "favorites", []) or [] if _has_stream(f.station)]
 
 
 class RecordStationDialog:
@@ -34,10 +43,13 @@ class RecordStationDialog:
         self._announce = announce_cb or (lambda _m: None)
         self._result: tuple[RadioStation, int] | None = None
 
-        self._stations: list[RadioStation] = [f.station for f in favorites.favorites]
-        labels = [f.display_label for f in favorites.favorites]
-        if now_playing is not None and all(
-            s.stream_url != now_playing.stream_url for s in self._stations
+        available = recording_favorites(favorites)
+        self._stations = [f.station for f in available]
+        labels = [f.display_label for f in available]
+        if (
+            now_playing is not None
+            and _has_stream(now_playing)
+            and all(s.stream_url != now_playing.stream_url for s in self._stations)
         ):
             self._stations.insert(0, now_playing)
             labels.insert(0, f"{now_playing.display_name} (now playing)")

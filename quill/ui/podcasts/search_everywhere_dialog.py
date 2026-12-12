@@ -24,10 +24,29 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from quill.core.podcasts.filtering import SearchResult
+from quill.core.podcasts.episode_notes import EpisodeNote
+from quill.core.podcasts.filtering import SearchResult, transcript_matches
+from quill.core.podcasts.transcript_index import TranscriptMatch
+from quill.stability.task_manager import CancellationToken, QuillTask, TaskManager
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts.say_status import say_status
+from quill.ui.surface_lifetime import window_is_going
+
+
+def _search_files(
+    query: str,
+    *,
+    cancellation_token: CancellationToken,
+    **_kwargs: object,
+) -> tuple[list[EpisodeNote], list[TranscriptMatch]]:
+    """The worker only sees local files and a query. The live library stays on the UI thread."""
+    from quill.core.podcasts.episode_notes import load_episode_notes
+    from quill.core.podcasts.transcripts import cached_transcript_rows
+
+    notes = load_episode_notes()
+    rows = cached_transcript_rows(cancel=cancellation_token.is_cancelled)
+    return notes, transcript_matches(query, rows)
 
 
 class SearchEverywhereDialog:
@@ -38,7 +57,7 @@ class SearchEverywhereDialog:
         self,
         parent: object,
         *,
-        on_search: Callable[[str], list[SearchResult]],
+        on_search: Callable[[str, list[EpisodeNote], list[TranscriptMatch]], list[SearchResult]],
         announce_cb: Callable[[str], None] | None = None,
         recent_searches: tuple[str, ...] = (),
         on_recent_searches_changed: Callable[[tuple[str, ...]], None] | None = None,
@@ -131,8 +150,9 @@ class SearchEverywhereDialog:
     def _reset_results(self) -> None:
         """Emptying the field empties the list -- results for text that is no
         longer there must not linger looking current."""
-        if not self._results:
+        if not self._results and self._pending is None:
             return
+        self._cancel_search()
         self._results = []
         self._list.Clear()
         say_status(self._status, "", speak=False)
@@ -150,27 +170,71 @@ class SearchEverywhereDialog:
         )
         from quill.ui.dialog_contract import show_modal_dialog
 
+        self._tasks = TaskManager(max_workers=1)
+        self._pending: QuillTask | None = None
         try:
             answer = show_modal_dialog(self.dialog, "Search Everywhere", announce=self._announce)
             return self._result if answer == self._wx.ID_OK else None
         finally:
+            self._cancel_search()
+            self._tasks.shutdown(wait=False, cancel_pending=True)
             self.dialog.Destroy()
+
+    def _cancel_search(self) -> None:
+        task, self._pending = self._pending, None
+        if task is not None:
+            self._tasks.cancel(task.operation_id)
 
     def _on_search_click(self, _event: object) -> None:
         query = self._query_ctrl.GetValue().strip()
+        self._cancel_search()
         self._list.Clear()
-        self._results = self._on_search(query) if query else []
-        for result in self._results:
+        self._results = []
+        if not query:
+            say_status(self._status, "", speak=False)
+            self._announce("Type something to search.")
+            return
+        self._remember(query)
+        say_status(self._status, "Searching...", self._announce)
+
+        def current(operation: str) -> bool:
+            if self._pending is None or self._pending.operation_id != operation:
+                return False
+            self._pending = None
+            if window_is_going(self.dialog):
+                return False
+            if self._query_ctrl.GetValue().strip() != query:
+                say_status(self._status, "", speak=False)
+                return False
+            return True
+
+        def found(operation: str, data: tuple[list[EpisodeNote], list[TranscriptMatch]]) -> None:
+            if current(operation):
+                self._show_results(query, self._on_search(query, *data))
+
+        def failed(operation: str, _error: BaseException) -> None:
+            if current(operation):
+                say_status(
+                    self._status, "Could not finish finding matches. Try again.", self._announce
+                )
+
+        self._pending = self._tasks.submit(
+            "podcast-search-everywhere",
+            _search_files,
+            query=query,
+            on_success=found,
+            on_failure=failed,
+        )
+
+    def _show_results(self, query: str, results: list[SearchResult]) -> None:
+        self._results = results
+        for result in results:
             self._list.Append(result.label)
-        if self._results:
+        if results:
             self._list.SetSelection(0)
-        count = len(self._results)
-        if query:
-            self._remember(query)
-        text = f'{count} result(s) for "{query}".' if query else ""
+        text = f'{len(results)} result(s) for "{query}".'
         say_status(self._status, text, speak=False)
-        # Always spoken, even when the count is the same as last time.
-        self._announce(text or "Type something to search.")
+        self._announce(text)
 
     def _on_recent_picked(self, event: object) -> None:
         """Run a search the listener has run before."""

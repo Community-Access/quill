@@ -216,6 +216,10 @@ def _cue_source(
         if not allow_fetch:
             return []
 
+        # An allowed lookup gets one attempt per inference, even if a provider
+        # raises and the cascade continues. A cache-only miss above must still
+        # let a later tier fetch. A successful source replaces this empty result.
+        state["cues"] = []
         if budget.may_fetch_transcript and not safe_mode and episode is not None:
             fetched = _fetch_cues(show, episode, show_id, guid, safe_mode)
             if fetched:

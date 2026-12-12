@@ -99,8 +99,10 @@ _COUNTRIES = json.dumps([
 @pytest.fixture(autouse=True)
 def _fresh_memo():
     iptv.reset_for_tests()
+    xmltv.reset_for_tests()
     yield
     iptv.reset_for_tests()
+    xmltv.reset_for_tests()
 
 
 def _rows():
@@ -225,6 +227,66 @@ def test_offsets_are_honoured() -> None:
     assert xmltv.parse_instant("20260827120000 +0200") == datetime(2026, 8, 27, 10, 0, tzinfo=UTC)
     assert xmltv.parse_instant("202608271200") is None or True  # short form tolerated below
     assert xmltv.parse_instant("junk") is None
+
+
+@pytest.mark.parametrize("stamp", ["00010101000000 +0100", "99991231235959 -0100"])
+def test_out_of_range_programme_does_not_break_tv_browse_or_search(tmp_path, monkeypatch, stamp):
+    guide_file = tmp_path / xmltv.GUIDE_FILE_NAME
+    guide_file.write_text(_GUIDE.replace("junk", stamp), encoding="utf-8")
+    monkeypatch.setattr(xmltv, "guide_path", lambda: guide_file)
+    monkeypatch.setattr(iptv, "fetch_rows", lambda **_kw: _rows())
+    at = datetime(2026, 8, 27, 12, 30, tzinfo=UTC)
+    note = xmltv.now_next_note
+    monkeypatch.setattr(xmltv, "now_next_note", lambda channel: note(channel, at))
+
+    for branch in ("tvcountry:GB", "tvcategory:general"):
+        (node,) = bs.browse(branch)
+        assert node.station is not None and node.station.notes.startswith("Now: News at Noon.")
+    (station,) = iptv.search_stations("bbc")
+    assert station.name == "BBC One" and "Next: Gardeners' Hour." in station.notes
+    assert "Broken.uk" not in xmltv.load_guide()
+
+
+def test_failed_guide_parse_is_cached_until_the_file_changes(tmp_path, monkeypatch):
+    import os
+
+    guide_file = tmp_path / xmltv.GUIDE_FILE_NAME
+    guide_file.write_text(_GUIDE, encoding="utf-8")
+    stamp = guide_file.stat().st_mtime_ns
+    monkeypatch.setattr(xmltv, "guide_path", lambda: guide_file)
+    monkeypatch.setattr(iptv, "fetch_rows", lambda **_kw: _rows())
+    parse = xmltv.parse_guide
+    calls = []
+
+    def fail_once(text):
+        calls.append(1)
+        if len(calls) == 1:
+            raise OverflowError("invalid guide time")
+        return parse(text)
+
+    monkeypatch.setattr(xmltv, "parse_guide", fail_once)
+    stations = iptv.fetch_channels()
+    assert len(stations) == 3 and not any(station.notes for station in stations)
+    assert len(iptv.search_stations("kids")) == 2
+    assert len(calls) == 1
+    # Some filesystems preserve the timestamp across a small edit.
+    guide_file.write_text(_GUIDE + " ", encoding="utf-8")
+    os.utime(guide_file, ns=(stamp, stamp))
+    recovered = xmltv.load_guide()
+    assert sorted(recovered) == ["BBCOne.uk"]
+    assert len(recovered["BBCOne.uk"]) == 2
+    assert len(calls) == 2
+
+
+def test_guide_note_failure_keeps_the_channel_playable(monkeypatch):
+    monkeypatch.setattr(iptv, "fetch_rows", lambda **_kw: _rows())
+
+    def fail(_channel):
+        raise OSError("guide unavailable")
+
+    monkeypatch.setattr(xmltv, "now_next_note", fail)
+    (station,) = iptv.search_stations("bbc")
+    assert station.stream_url and station.notes == ""
 
 
 def test_a_hostile_or_broken_guide_is_an_empty_guide() -> None:

@@ -508,3 +508,23 @@ def test_a_month_that_has_listings_never_reaches_for_the_one_before(monkeypatch)
 
     assert [e.summary for e in events] == ["August programme"]
     assert asked == [(2026, 8)]
+
+
+@pytest.mark.parametrize("bad", [None, 7, "ACB Media 5", {}])
+def test_cache_keeps_programmes_without_guessing_a_damaged_category(monkeypatch, bad):
+    from types import SimpleNamespace
+
+    from quill.core.radio import directory_cache
+
+    rows = [
+        {"start": "2026-12-12T12:00:00Z", "summary": "Music", "categories": bad},
+        {"start": "2026-12-12T13:00:00Z", "summary": "News", "categories": ["ACB Media 4"]},
+    ]
+    entry = SimpleNamespace(payload=rows, age_seconds=lambda: 15)
+    monkeypatch.setattr(directory_cache, "load", lambda key: entry)
+    events, age = acb_calendar.fetch_schedule(safe_mode=True)
+    assert age == 15
+    assert [(event.summary, event.categories) for event in events] == [
+        ("Music", ()),
+        ("News", ("ACB Media 4",)),
+    ]

@@ -34,6 +34,7 @@ import wx
 from quill.ui.podcasts.jump_back_wiring import note_jump
 from quill.ui.podcasts.now_playing_info import refresh_info_field
 from quill.ui.podcasts.now_playing_layout import SPEEDS, TITLE, build_controls
+from quill.ui.podcasts.now_playing_note import NowPlayingNoteMixin
 from quill.ui.podcasts.now_playing_peer import _install_peer
 from quill.ui.podcasts.now_playing_time import (
     _NUDGE_MS,
@@ -46,7 +47,7 @@ from quill.ui.podcasts.now_playing_time import (
 __all__ = ["SKIP_MS", "SPEEDS", "TITLE", "NowPlayingWindow", "open_now_playing"]
 
 
-class NowPlayingWindow:
+class NowPlayingWindow(NowPlayingNoteMixin):
     """The peer window over the host's controller, library and timer."""
 
     def __init__(self, host: Any) -> None:
@@ -54,7 +55,6 @@ class NowPlayingWindow:
         self._loaded_key: tuple[str, str] | None = None
         self._last_chapter: int = -1
         self._slider_dragging = False
-        self._note_key: tuple[str, str] | None = None
 
         build_controls(self, host)
         self._bind()
@@ -158,11 +158,18 @@ class NowPlayingWindow:
             if state is not None and state.show_id and state.episode_guid
             else None
         )
-        if key != self._loaded_key or full:
-            if key != self._loaded_key and not self._save_note():
-                return
-            self._loaded_key = key
+        available = key if episode is not None else None
+        note_ready = self._refresh_note(available, episode, full=full)
+        # If metadata is still loading and a draft is pending, retain its heading.
+        # Live readouts always follow the controller.
+        if (available != self._loaded_key or full) and (
+            note_ready or episode is not None or key is None
+        ):
+            self._loaded_key = available
             self._load_episode(show, episode, state)
+        if not self._speed.HasFocus():
+            self._refresh_speed()
+        self._refresh_volume()
         self._refresh_transport(controller, state)
         self._refresh_position(controller)
         self._refresh_chapter_status(controller)
@@ -177,8 +184,6 @@ class NowPlayingWindow:
             self.notes.set_notes("", title="", podcast="")
             self._chapters.DeleteAllItems()
             self._chapters_caption.SetLabel("&Chapters:")
-            self._note.SetValue("")
-            self._note_key = None
             self._favorite.SetLabel("Add to F&avorites")
             for button in (self._favorite, self._played, self._share, self._about):
                 button.Enable(False)
@@ -193,13 +198,9 @@ class NowPlayingWindow:
             podcast=str(getattr(show, "title", "")),
         )
         self._fill_chapters()
-        self._note_key = (str(state.show_id), str(state.episode_guid))
-        self._note.SetValue(self._episode_note_text())
         self._refresh_favorite(show)
         for button in (self._played, self._share, self._about):
             button.Enable(True)
-        self._refresh_speed()
-        self._refresh_volume()
 
     def _playing_from(self, show: Any, state: Any) -> str:
         try:
@@ -240,21 +241,34 @@ class NowPlayingWindow:
             length = int(controller.length_ms())
         except Exception:  # noqa: BLE001 - a controller mid-load has no numbers yet
             return
-        self._time.SetLabel(f"{_ms_text(position)} of {_ms_text(length)}")
+        label = f"{_ms_text(position)} of {_ms_text(length)}"
+        if self._time.GetLabel() != label:
+            self._time.SetLabel(label)
         if length > 0 and not self._slider_dragging and not self._slider.HasFocus():
-            self._slider.SetRange(0, max(1, length // 1000))
-            self._slider.SetValue(position // 1000)
+            limit = max(1, length // 1000)
+            if self._slider.GetMax() != limit:
+                self._slider.SetRange(0, limit)
+            if self._slider.GetValue() != position // 1000:
+                self._slider.SetValue(position // 1000)
 
     def _refresh_speed(self) -> None:
         try:
             from quill.ui.podcasts.speed import current_speed
 
-            speed = float(current_speed(self._host))
+            speed = float(getattr(self._controller(), "rate", None) or current_speed(self._host))
         except Exception:  # noqa: BLE001
             return
-        nearest = min(range(len(self._speeds)), key=lambda i: abs(self._speeds[i] - speed))
-        if self._speed.GetSelection() != nearest:
-            self._speed.SetSelection(nearest)
+        # Keep a single exact entry before Custom for non-preset keyboard speeds.
+        if speed not in self._speeds:
+            if len(self._speeds) == len(SPEEDS):
+                self._speed.Insert(f"{speed:g}x", len(SPEEDS))
+                self._speeds.append(speed)
+            else:
+                self._speed.SetString(len(SPEEDS), f"{speed:g}x")
+                self._speeds[-1] = speed
+        index = self._speeds.index(speed)
+        if self._speed.GetSelection() != index:
+            self._speed.SetSelection(index)
 
     def _refresh_volume(self) -> None:
         controller = self._controller()
@@ -489,36 +503,6 @@ class NowPlayingWindow:
         refresh = getattr(self._host, "_refresh_statusbar", None)
         if callable(refresh):
             refresh()
-
-    # -- your note ----------------------------------------------------------------------
-
-    def _episode_note_text(self) -> str:
-        if self._note_key is None:
-            return ""
-        from quill.core.podcasts.episode_notes import episode_level_note, load_episode_notes
-
-        note = episode_level_note(load_episode_notes(), *self._note_key)
-        return note.text if note is not None else ""
-
-    def _on_note_blur(self, event: Any) -> None:
-        event.Skip()
-        self._save_note()
-
-    def _save_note(self) -> bool:
-        """Save the current draft before its episode key can change."""
-        if self._note_key is None:
-            return True
-        from quill.core.podcasts.episode_notes import set_episode_level_note
-
-        text = self._note.GetValue().strip()
-        try:
-            changed = set_episode_level_note(self._note_key[0], self._note_key[1], text)
-        except Exception:  # noqa: BLE001 - a note that cannot be written is said, not raised
-            self._host._announce("Your note could not be saved.")
-            return False
-        if changed:
-            self._host._announce("Note saved." if text else "Note removed.")
-        return True
 
     def _remember_copy_format(self, fmt: str) -> None:
         history = getattr(self._host, "_podcast_history", None)

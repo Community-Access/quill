@@ -28,7 +28,7 @@ import re
 import urllib.parse
 from dataclasses import dataclass
 
-__all__ = ["HlsReading", "read_hls", "sniff_codec"]
+__all__ = ["HlsReading", "id3_tag_length", "read_hls", "sniff_codec"]
 
 #: How far into the bytes a frame sync is looked for. A stream joined mid-frame
 #: starts with the tail of one; anything past this is not an audio stream.
@@ -92,12 +92,15 @@ def _framed_codec(data: bytes) -> str:
     return ""
 
 
-def _skip_id3(data: bytes) -> bytes:
-    """*data* without a leading ID3v2 tag (its size is a 28-bit syncsafe integer)."""
-    if len(data) >= 10 and data[:3] == b"ID3":
-        size = (data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9]
-        return data[10 + size :]
-    return data
+def id3_tag_length(data: bytes) -> int:
+    """Total bytes claimed by a leading ID3v2 tag, even beyond this sample."""
+    if len(data) < 10 or data[:3] != b"ID3" or data[3] not in (2, 3, 4):
+        return 0
+    if data[4] == 255 or any(byte & 0x80 for byte in data[6:10]):
+        return 0
+    size = (data[6] << 21) | (data[7] << 14) | (data[8] << 7) | data[9]
+    footer = 10 if data[3] == 4 and data[5] & 0x10 else 0
+    return 10 + size + footer
 
 
 def sniff_codec(data: bytes) -> str:
@@ -106,7 +109,7 @@ def sniff_codec(data: bytes) -> str:
     Answers one of ``MP3``, ``MP2``, ``AAC``, ``Ogg Opus``, ``Ogg Vorbis``,
     ``Ogg FLAC``, ``Ogg``, ``FLAC`` or ``WAV``.
     """
-    data = _skip_id3(data)
+    data = data[id3_tag_length(data) :]
     if not data:
         return ""
     ogg = data.find(b"OggS", 0, _SYNC_SEARCH_BYTES)

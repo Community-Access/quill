@@ -6,7 +6,9 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Literal
 
+from quill.core.capture_app_identity import is_waiting_app
 from quill.core.capture_window_group import PAIR_CANVAS, WindowGroup, WindowIdentity, WindowPair
+from quill.core.demo_pan import PanSettings, apply_pan
 from quill.core.demo_recording import SOUND_FORMATS, CameraSetup, DemoPlan, SoundFormat, SoundSource
 from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
@@ -50,6 +52,53 @@ class QuickCaptureRequest:
     sound_format: SoundFormat = "m4a"
     #: Preferences > Experimental: one window, an app's windows, two windows.
     window_recording: bool = False
+    # A separate, explicitly reviewed choice. Never infer it from a missing PID.
+    system_audio: bool = False
+    pan: PanSettings | None = None
+    # Keep selected inputs open for unmute, but never write their sound before it.
+    muted_source_ids: frozenset[str] = frozenset()
+
+
+def system_source() -> SoundSource:
+    """Use the recorder's system loopback, excluding the recorder process tree."""
+    return SoundSource("system", "All system audio", "system", enabled=True)
+
+
+def _add_process(
+    sources: list[SoundSource], picked: SoundSource, kind: str, recorder_pid: int
+) -> None:
+    # The only PID-less choice is a pinned app. The device adapter checks the
+    # file again at open and before accepting audio from each new process.
+    waiting = kind == "application" and is_waiting_app(picked)
+    if picked.kind != kind or not picked.enabled or not picked.source_id.strip():
+        raise ValueError("That audio source is not a verified individual process.")
+    if not waiting and (
+        picked.process_path
+        or picked.process_file_id
+        or picked.process_id <= 0
+        or picked.process_id == recorder_pid
+        or not picked.process_name.strip()
+        or picked.process_created is None
+        or picked.process_created <= 0
+    ):
+        raise ValueError("That audio source is not a verified individual process.")
+    for source in sources:
+        # A live instance can overlap a file selection now or after restart.
+        # Two explicitly chosen live PIDs of one program remain independent.
+        if (
+            source.source_id.casefold() == picked.source_id.casefold()
+            or (picked.process_id and source.process_id == picked.process_id)
+            or (
+                picked.process_path
+                and picked.process_path.casefold() == source.process_path.casefold()
+            )
+            or (
+                (waiting or source.process_path)
+                and picked.process_name.casefold() == source.process_name.casefold()
+            )
+        ):
+            raise ValueError("The same audio process cannot be included twice.")
+    sources.append(picked if waiting else replace(picked, follow_restarts=False))
 
 
 def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
@@ -120,25 +169,19 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
                 track=request.microphone_track,
             )
         )
+    if sound and request.system_audio:
+        if request.application_audio or request.reader_audio is not None:
+            raise ValueError("Choose either All system audio or individual audio sources.")
+        sources.append(system_source())
     if sound:
         for picked, kind in (
             *((app, "application") for app in request.application_audio),
             (request.reader_audio, "screen_reader"),
         ):
-            if picked is None:
-                continue
-            if (
-                picked.kind != kind
-                or not picked.enabled
-                or picked.process_id <= 0
-                or picked.process_id == recorder_pid
-                or not picked.process_name.strip()
-                or picked.process_created is None
-            ):
-                raise ValueError("That audio source is not a verified individual process.")
-            if any(source.process_id == picked.process_id for source in sources):
-                raise ValueError("The same audio process cannot be included twice.")
-            sources.append(replace(picked, follow_restarts=False))
+            if picked is not None:
+                _add_process(sources, picked, kind, recorder_pid)
+        if request.muted_source_ids - {s.source_id for s in sources}:
+            raise ValueError("Review the muted sources again before recording.")
         if not sources:
             raise ValueError("Choose a microphone or a specific audio source.")
     return DemoPlan(
@@ -165,7 +208,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
         target_identity=target.label if target else "",
         screen=target is not None,
         camera=camera,
-        sources=tuple(sources),
+        sources=apply_pan(sources, request.pan),
         studio_process_id=recorder_pid,
         silent_track=False,
         sound_format=request.sound_format if request.sound_format in SOUND_FORMATS else "m4a",

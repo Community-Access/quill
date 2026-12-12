@@ -188,6 +188,7 @@ def export_playlist(host: Any, playlist_id: str) -> bool:
     import wx
 
     from quill.core.radio.local_media_files import EXPORT_WILDCARD, export_m3u
+    from quill.core.storage import write_bytes_atomic
 
     playlist = _playlist(host, playlist_id)
     if playlist is None:
@@ -208,7 +209,15 @@ def export_playlist(host: Any, playlist_id: str) -> bool:
     text = export_m3u(playlist, playlist_dir=target.parent)
     encoding = "utf-8" if target.suffix.lower() == ".m3u8" else "cp1252"
     try:
-        target.write_bytes(text.encode(encoding, errors="replace"))
+        write_bytes_atomic(target, text.encode(encoding))
+    except UnicodeEncodeError:
+        ui.announce(
+            host,
+            "Nothing was saved. Choose M3U8 to keep every character in titles and file names."
+            if encoding == "cp1252"
+            else "The playlist could not be saved. Check the characters in titles and file names.",
+        )
+        return False
     except OSError as error:
         ui.announce(host, f"The playlist could not be saved: {error}.")
         return False

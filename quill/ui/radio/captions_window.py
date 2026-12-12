@@ -108,6 +108,7 @@ class CaptionsWindow:
 
         self._follow = wx.CheckBox(self._frame, label="&Follow playback")
         self._follow.SetValue(True)
+        self._follow.Bind(wx.EVT_CHECKBOX, lambda _event: self.tick())
         self._follow.SetHelpText(
             "On, the view moves to the caption being spoken. Off, it holds "
             "still so you can read back without the player moving you."
@@ -172,7 +173,9 @@ class CaptionsWindow:
         Returns rather than announces: the caller (and the tests) can tell
         whether anything moved, and nothing is spoken either way.
         """
-        if self._position_ms is None or not self._cues:
+        # Even a same-length SetValue resets a reader's selection and scroll.
+        # Keep the displayed index too, so resuming catches up in one repaint.
+        if not self._follow.GetValue() or self._position_ms is None or not self._cues:
             return False
         try:
             position = int(self._position_ms())
@@ -184,11 +187,8 @@ class CaptionsWindow:
         self._current = index
         text = live_captions.visible_text(self._cues, index)
         self._text.SetValue(text or WAITING)
-        if self._follow.GetValue():
-            # The caret ends on the newest line, which is what a braille
-            # display follows and where a sighted reader is looking.
-            self._text.SetInsertionPointEnd()
-            self._text.ShowPosition(self._text.GetLastPosition())
+        self._text.SetInsertionPointEnd()
+        self._text.ShowPosition(self._text.GetLastPosition())
         return True
 
     def current_caption(self) -> str:
@@ -208,5 +208,6 @@ class CaptionsWindow:
 
     def _on_close(self, event: Any) -> None:
         self._timer.Stop()
-        self._on_closed()
+        closed, self._on_closed = self._on_closed, lambda: None
+        closed()
         event.Skip()

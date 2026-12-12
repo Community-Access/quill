@@ -409,6 +409,11 @@ def _events_from(payload: object) -> list[CalendarEvent]:
         start = _moment(row.get("start"))
         if start is None:
             continue
+        # Category names identify streams. Keep the programme without a
+        # playback target if an older cache has an unreadable category list.
+        categories = row.get("categories")
+        if not isinstance(categories, list):
+            categories = []
         events.append(
             CalendarEvent(
                 uid=str(row.get("uid", "") or ""),
@@ -417,9 +422,7 @@ def _events_from(payload: object) -> list[CalendarEvent]:
                 end=_moment(row.get("end")),
                 description=str(row.get("description", "") or ""),
                 location=str(row.get("location", "") or ""),
-                categories=tuple(
-                    str(name) for name in row.get("categories", []) if isinstance(name, str)
-                ),
+                categories=tuple(name for name in categories if isinstance(name, str)),
                 url=str(row.get("url", "") or ""),
             )
         )

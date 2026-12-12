@@ -47,7 +47,7 @@ class RecordingsQueueMixin:
         self._list.Select(row)
         self._list.Focus(row)
         entry = self._entries[row]
-        station = RadioStation(name=entry.name, stream_url=str(entry.path))
+        station = RadioStation(name=entry.name, stream_url=str(entry.path), is_recording=True)
         self._controller.play_station(station)
         self._queue_row = row
         self._queue_token = getattr(self._controller, "play_token", None)

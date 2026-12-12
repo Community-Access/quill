@@ -14,15 +14,9 @@ Audio Studio's normal ``create_engine()`` (mpv-preferred, wx.media
 fallback) rather than being restricted to the wx.media-only backend Radio
 needs for its infinite live streams.
 
-Sound Enhancements (EQ preset + compressor, see ``core/audio_enhance.py``)
-reuses the same ffmpeg relay Radio uses, with one extra wrinkle: episodes
-support seeking and a duration/scrub bar, which a live one-way relay has
-neither of natively. Seeking while enhanced restarts the relay with an
-ffmpeg ``-ss`` offset (:meth:`seek` falls through to a fresh
-:meth:`play_episode`-shaped reload rather than the engine's own instant
-seek); the reported duration comes from an independent ``ffprobe`` call
-(:func:`~quill.core.audio_enhance.probe_source_duration_ms`) rather than the
-engine, since the relay's own MP3 output never declares one.
+Sound Enhancements use an ffmpeg relay. Seeking restarts the relay at the
+new offset. Its live output does not declare a duration, so Cast probes
+the original episode in the background while playback starts.
 """
 
 from __future__ import annotations
@@ -31,6 +25,7 @@ import logging
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum, auto
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 import wx
@@ -46,6 +41,7 @@ from quill.core.podcasts.outro_skip import crossed_outro_boundary
 from quill.core.spotify.models import is_spotify_uri
 from quill.ui.audio.audio_engine import AudioEngine, create_engine
 from quill.ui.media.output_device_mixin import OutputDeviceMixin
+from quill.ui.podcasts.player_duration import EpisodeDuration
 from quill.ui.podcasts.player_spotify import PodcastSpotifyEngineMixin
 from quill.ui.podcasts.player_transport import PodcastTransportMixin
 from quill.ui.podcasts.player_volume import PodcastPlayerVolumeMixin
@@ -162,12 +158,7 @@ class PodcastPlayerController(
         self._eq_treble_db = 0.0
         self._compressor_enabled: bool | str = False  # or a level (compressor_levels)
         self._smart_speed_enabled = False
-        #: Where the audio comes out (stereo / mono / left / right). Shared
-        #: vocabulary with Quill Radio -- see quill.core.audio.channel_mode.
-        #: This is an accessibility setting before it is a sound one: mono
-        #: keeps hard-panned content audible to someone listening with one
-        #: ear, and the single-ear modes leave the other ear free for a
-        #: screen reader.
+        #: Stereo, mono or one ear only (see quill.core.audio.channel_mode).
         self._channel_mode = "stereo"
         #: The raw (unfiltered) source of whatever is loaded, so a seek or an
         #: enhancement change can restart the relay from the same episode.
@@ -175,13 +166,7 @@ class PodcastPlayerController(
         #: The engine's own position is relative to wherever the current
         #: relay was started (an ffmpeg -ss offset), not the episode start.
         self._enhanced_offset_ms = 0
-        #: Probed independently via ffprobe -- the relay's own MP3 output
-        #: never declares a duration for the engine to compute one from.
-        self._enhanced_duration_ms = 0
-        #: The sound card Cast plays through ("" = whatever Windows gives
-        #: the app), saved in PodcastSettings and handed to the engine at
-        #: construction so the first episode of a session already plays
-        #: where the last one did.
+        #: The saved output device applies to the very first episode.
         self._output_device = (output_device or "").strip()
         self._engine: AudioEngine | None = create_engine(
             parent,
@@ -214,6 +199,10 @@ class PodcastPlayerController(
         from quill.ui.surface_lifetime import stop_timer_on_destroy
 
         stop_timer_on_destroy(parent, self._outro_poll_timer)  # a destroy that skips close
+
+    @cached_property
+    def _duration(self) -> EpisodeDuration:
+        return EpisodeDuration()
 
     @property
     def state(self) -> PodcastPlaybackState:
@@ -254,6 +243,7 @@ class PodcastPlayerController(
             except Exception:  # noqa: BLE001 - a sibling-stop must never block play
                 pass
         self._checkpoint_current(leaving=True)
+        self._duration.clear()
         if bass_db is not None:
             self._eq_bass_db = bass_db
         if mid_db is not None:
@@ -273,7 +263,6 @@ class PodcastPlayerController(
         self._state.title = title
         self._set_state(PodcastPlayerState.LOADING)
         self._enhanced_source = source
-        self._enhanced_duration_ms = probe_source_duration_ms(source) if self._is_enhanced() else 0
         self._auto_skip_outro_ms = max(0, int(auto_skip_outro_ms))
         self._finished_within_s = max(0, int(finished_within_s))
         self._outro_fired, self._outro_last_ms = False, None
@@ -322,6 +311,7 @@ class PodcastPlayerController(
         self._enhance_relay.stop()
         self._enhanced_offset_ms = 0
         if not self._is_enhanced():
+            self._duration.clear()
             return source
         try:
             url = self._enhance_relay.start(
@@ -335,8 +325,11 @@ class PodcastPlayerController(
                 start_seconds=start_ms / 1000.0,
             )
             self._enhanced_offset_ms = start_ms
+            if not self._recovered_from:  # a partial cache is not the full episode
+                self._duration.request(source, probe_source_duration_ms)
             return url
         except EnhanceError as error:
+            self._duration.clear()
             if self._on_enhance_error is not None:
                 self._on_enhance_error(str(error))
             return source
@@ -367,7 +360,6 @@ class PodcastPlayerController(
             self._channel_mode = normalize_channel_mode(channel_mode)
         if not source or self._state.show_id is None:
             return
-        self._enhanced_duration_ms = probe_source_duration_ms(source) if self._is_enhanced() else 0
         self._pending_play_after_load = was_playing
         self._set_state(PodcastPlayerState.LOADING)
         self._start_load(source, start_ms=current_position)
@@ -414,7 +406,6 @@ class PodcastPlayerController(
         self._state.episode_guid = None
         self._state.title = ""
         self._enhanced_source = ""
-        self._enhanced_duration_ms = 0
         self._set_state(PodcastPlayerState.STOPPED)
 
     def seek(self, ms: int) -> None:
@@ -444,8 +435,9 @@ class PodcastPlayerController(
         return self._engine.position_ms()
 
     def length_ms(self) -> int:
-        if self._is_enhanced() and self._enhanced_duration_ms:
-            return self._enhanced_duration_ms
+        duration = self._duration.milliseconds()
+        if duration is not None:
+            return duration
         return self._engine.length_ms() if self._engine is not None else 0
 
     def is_playing(self) -> bool:
@@ -470,6 +462,7 @@ class PodcastPlayerController(
             self._checkpoint_current(leaving=True)
         except Exception:  # noqa: BLE001 - never block app close
             _log.exception("podcast position checkpoint failed during shutdown")
+        self._duration.shutdown()
         released: list[AudioEngine] = []
         for engine in (self._engine, self._stream_engine, self._spotify_engine):
             if engine is None or any(engine is previous for previous in released):
@@ -603,6 +596,8 @@ class PodcastPlayerController(
     # -- internal -----------------------------------------------------------
 
     def _set_state(self, state: PodcastPlayerState, *, message: str = "") -> None:
+        if state in (PodcastPlayerState.STOPPED, PodcastPlayerState.ERROR):
+            self._duration.clear()
         self._state.state = state
         self._state.message = message
         if self._on_state_changed is not None:

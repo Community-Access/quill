@@ -154,9 +154,35 @@ class _Preview:
         self.ctx.controller.seek(self.render.start_ms)
         if not self.ctx.controller.is_playing():
             self.ctx.controller.toggle_play_pause()
-        self.timer.Start(100)
+        if self.timer.Start(100) is False:
+            self.finish("The clip preview could not start.")
+
+    def _same_episode(self) -> bool:
+        from quill.ui.podcasts.player_controller import PodcastPlayerState
+
+        host = self.ctx.host
+        if (
+            getattr(host, "_cast_closing", False)
+            or getattr(host, "_cast_closed", False)
+            or host._podcast_controller is not self.ctx.controller
+        ):
+            return False
+        state = self.ctx.controller.state
+        if (state.show_id, state.episode_guid) != self.ctx.key:
+            return False
+        return getattr(state, "state", None) not in (
+            PodcastPlayerState.STOPPED,
+            PodcastPlayerState.ERROR,
+        )
 
     def _tick(self, _event: Any) -> None:
+        # EOF clears the episode ids and may advance to a different episode
+        # before this timer fires. Never seek or pause the new player.
+        if self.ctx.host._clip_preview is not self:
+            return
+        if not self._same_episode():
+            self.release()
+            return
         if self.ctx.position() < self.render.end_ms:
             return
         if self.loop:
@@ -164,25 +190,46 @@ class _Preview:
             return
         self.finish(f"End of clip, {cl.spoken_length(self.render.length_ms)}")
 
-    def finish(self, said: str) -> None:
+    def release(self) -> None:
+        if self.ctx.host._clip_preview is self:
+            self.ctx.host._clip_preview = None
         self.timer.Stop()
+        self.timer.Unbind(wx.EVT_TIMER, handler=self._tick)
+
+    def finish(self, said: str) -> None:
+        if self.ctx.host._clip_preview is not self:
+            return
+        self.release()
+        if not self._same_episode():
+            return
         if self.ctx.controller.is_playing():
             self.ctx.controller.toggle_play_pause()
         self.ctx.controller.seek(self.back_to)
         if said:
             self.ctx.host._announce(said)
-        self.ctx.host._clip_preview = None
 
 
 def _play_range(ctx: Context, start_ms: int, end_ms: int, *, loop: bool, said: str) -> None:
     stop_preview(ctx.host, quiet=True)
     back_to = ctx.position()
-    render = cl.ClipRender(max(0, start_ms), max(end_ms, start_ms + cl.MIN_CLIP_MS), 0)
+    first = max(0, start_ms)
+    end = max(end_ms, first + cl.MIN_CLIP_MS)
+    duration = ctx.duration()
+    if duration > 0:
+        end = min(end, duration)
+        if first >= end:
+            ctx.host._announce("There is no audio left at this position.")
+            return
+    render = cl.ClipRender(first, end, 0)
     running = _Preview(ctx, render, loop, back_to)
     ctx.host._clip_preview = running
     if said:
         ctx.host._announce(said)
-    running.start()
+    try:
+        running.start()
+    except Exception:
+        running.release()
+        raise
 
 
 def preview(host: Any, clip: cl.Clip | None = None, *, loop: bool = False) -> None:

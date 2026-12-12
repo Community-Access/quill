@@ -34,7 +34,7 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field, replace
 from typing import Any
 
@@ -365,24 +365,32 @@ def search_everything(
     workers = max_workers if max_workers > 0 else min(24, max(1, len(wanted)))
     pool = ThreadPoolExecutor(max_workers=workers)
     pending = {pool.submit(_one, target): target for target in wanted}
+
+    def _collect(done: Future[tuple[SearchTarget, list[BrowseNode], str]]) -> None:
+        source = pending[done]
+        result.asked.append(source.label)
+        try:
+            target, nodes, why = done.result()
+        except Exception as error:  # noqa: BLE001 - keep every other source
+            result.failed.append((source.label, str(error) or "could not be searched"))
+            return
+        by_target[target.seed_id] = nodes
+        if why:
+            result.failed.append((target.label, why))
+
     try:
-        for future in as_completed(pending, timeout=max(0.5, deadline_seconds)):
-            try:
-                target, nodes, why = future.result()
-            except Exception as error:  # noqa: BLE001 - a route must never raise here
-                straggler = pending[future]
-                result.asked.append(straggler.label)
-                result.failed.append((straggler.label, str(error) or "could not be searched"))
-                continue
-            by_target[target.seed_id] = nodes
-            result.asked.append(target.label)
-            if why:
-                result.failed.append((target.label, why))
+        for future in as_completed(tuple(pending), timeout=max(0.5, deadline_seconds)):
+            _collect(future)
+            del pending[future]
     except TimeoutError:
         pass
     finally:
         for future, target in pending.items():
-            if not future.done():
+            # A result can become ready after the iterator timed out. Never
+            # wait for a slow search, but account for every target exactly once.
+            if future.done():
+                _collect(future)
+            else:
                 # Named, never silently dropped: a source that ran out of time
                 # is a source worth asking again, and a listener reading a
                 # short list deserves to know which one is missing from it.

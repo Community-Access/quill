@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.podcasts.chapters import PodcastChapter
+from quill.core.speech.reuse_core import is_cue_index
 
 __all__ = [
     "TimedCue",
@@ -88,7 +89,6 @@ PODCAST_SILENCE = SilenceParams()
 _VTT_TIMING = re.compile(
     r"^(?:(?P<h1>\d{1,2}):)?(?P<m1>\d{1,2}):(?P<s1>\d{2})[.,](?P<ms1>\d{1,3})\s*-->"
 )
-_SRT_INDEX = re.compile(r"^\d+$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -133,9 +133,10 @@ def parse_timed_cues(text: str, transcript_type: str = "") -> list[TimedCue]:
     cues: list[TimedCue] = []
     pending_ms: int | None = None
     pending: list[str] = []
-    for raw_line in stripped.splitlines():
+    lines = stripped.splitlines()
+    for index, raw_line in enumerate(lines):
         line = raw_line.strip()
-        if not line or line == "WEBVTT" or _SRT_INDEX.match(line):
+        if not line or is_cue_index(lines, index):
             continue
         timing = _VTT_TIMING.match(line)
         if timing is not None:

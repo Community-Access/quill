@@ -11,6 +11,7 @@ and reads what it needs from its ``source``. Nothing here announces on focus
 
 from __future__ import annotations
 
+import tempfile
 import threading
 from collections.abc import Callable
 from pathlib import Path
@@ -229,24 +230,26 @@ def save_chapters(window: Any, rows: list[cl.ChapterRow], *, fmt: str, join: boo
         if target is None:
             return
 
+        replace = target.exists()
+        if replace and audio.resolve() == target.resolve():
+            window._say("Choose a different name to keep the original episode.")
+            return
+
         def work(job: Job) -> Path:
-            with_dir = Path(target).parent
-            pieces: list[Path] = []
-            try:
+            with tempfile.TemporaryDirectory(dir=target.parent, prefix=".quill-join-") as scratch:
+                with_dir = Path(scratch)
+                pieces: list[Path] = []
                 for step, row in enumerate(rows, 1):
                     if job.cancel.is_set():
                         raise ca.ChapterAudioError("Cancelled.")
                     _say_later(window, f"Cutting chapter {step} of {len(rows)}: {row.title}.")
                     piece = with_dir / f".quill-part-{step}.{ext}"
-                    # Listed before the cut: a cut that fails part-way leaves a
-                    # partial file, and cancelling must not leave scratch behind.
                     pieces.append(piece)
                     ca.cut_chapter(audio, piece, row.start_ms, row.end_ms, fmt=fmt)
                 tags = ca.ChapterTags(source.podcast_title, source.episode_title, label, 0, 0)
-                return ca.join_files(pieces, target, fmt=fmt, tags=tags)
-            finally:
-                for piece in pieces:
-                    piece.unlink(missing_ok=True)
+                staged = with_dir / f"joined{target.suffix}"
+                ca.join_files(pieces, staged, fmt=fmt, tags=tags)
+                return ca.publish_audio(staged, target, replace=replace)
 
         _spawn(window, "chapter-join", work, lambda path: window._say(f"Saved {path.name}."))
         return
@@ -261,6 +264,8 @@ def save_chapters(window: Any, rows: list[cl.ChapterRow], *, fmt: str, join: boo
             return
         targets = [(row, folder / name_for(row)) for row in rows]
 
+    replace = len(targets) == 1 and targets[0][1].exists()
+
     def work_each(job: Job) -> list[Path]:
         done: list[Path] = []
         for step, (row, path) in enumerate(targets, 1):
@@ -268,7 +273,15 @@ def save_chapters(window: Any, rows: list[cl.ChapterRow], *, fmt: str, join: boo
                 raise ca.ChapterAudioError("Cancelled.")
             _say_later(window, f"Saving chapter {step} of {len(targets)}: {row.title}.")
             done.append(
-                ca.cut_chapter(audio, path, row.start_ms, row.end_ms, fmt=fmt, tags=tags_for(row))
+                ca.save_cut(
+                    audio,
+                    path,
+                    row.start_ms,
+                    row.end_ms,
+                    fmt=fmt,
+                    tags=tags_for(row),
+                    replace=replace,
+                )
             )
         return done
 

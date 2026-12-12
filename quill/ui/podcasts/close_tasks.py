@@ -33,8 +33,11 @@ def begin(host: Any, *, forced: bool = False) -> bool:
         report = ShutdownReport("cast", "QUILL Cast")
         host._cast_close_report = report
         steps: list[tuple[str, str, Any]] = []
+        from quill.ui.podcasts.clip_host import stop_preview
         from quill.ui.podcasts.episode_cursor_ui import flush_cursor
 
+        # The preview owns its timer outside the frame's timer collection.
+        steps.append(("clip_preview", BEST_EFFORT, lambda: stop_preview(host, quiet=True)))
         steps.append(("episode_cursor", BEST_EFFORT, lambda: flush_cursor(host)))
         steps.append((
             "quillins",

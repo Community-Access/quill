@@ -131,28 +131,45 @@ def find_new_feed_for(host: Any, show_id: str, *, on_replaced: Callable[[], None
         host._announce("Finding podcasts is disabled in Safe Mode.")
         return
     from quill.core.podcasts import new_feed_finder
+    from quill.core.podcasts.models import PodcastShow
     from quill.ui.podcasts.preview_command import podcast_index_credentials
 
     key, secret = podcast_index_credentials()
     settings = getattr(library, "settings", None)
     source = str(getattr(settings, "directory_source", "both") or "both")
     title = str(show.title or "")
+    # The worker only needs the original title and address. Never search with
+    # a live subscription that another command can change while it waits.
+    query = PodcastShow(id=show_id, title=title, feed_url=show.feed_url)
     # Said before, not after: the search takes a few seconds and reads feeds.
     host._announce(f"Looking for a new feed for {title}...")
 
     def _work(**_kwargs: object) -> new_feed_finder.FindResult:
         return new_feed_finder.find_new_feed(
-            show, safe_mode=False, source=source, key=key, secret=secret
+            query, safe_mode=False, source=source, key=key, secret=secret
         )
 
+    def _current() -> PodcastShow | None:
+        current: PodcastShow | None = host._podcast_library.find_show(show_id)
+        if current is None:
+            host._announce(f"You no longer follow {title}. No feed was replaced.")
+            return None
+        if current.feed_url != query.feed_url:
+            host._announce(f"The feed address for {current.title} changed. No feed was replaced.")
+            return None
+        return current
+
     def _done(_op: str, found: new_feed_finder.FindResult) -> None:
-        summary = found.summary(title)
+        current = _current()
+        if current is None:
+            return
+        summary = found.summary(current.title)
         if not found.candidates:
             host._announce(summary)
             return
         dialog = NewFeedDialog(
             host.frame,
-            show_title=title,
+            show_title=current.title,
             summary=summary,
             candidates=found.candidates,
             announce=host._announce,
@@ -160,9 +177,14 @@ def find_new_feed_for(host: Any, show_id: str, *, on_replaced: Callable[[], None
         chosen = dialog.show()
         if not chosen:
             return
-        new_feed_finder.replace_feed(library, show, chosen)
+        # Modal dialogs run an event loop. Another refresh or unfollow may
+        # have changed the library since we offered the verified candidates.
+        current = _current()
+        if current is None:
+            return
+        new_feed_finder.replace_feed(host._podcast_library, current, chosen)
         host._save_podcast_library()
-        host._announce(f"{title} now follows the new feed. Checking it now.")
+        host._announce(f"{current.title} now follows the new feed. Checking it now.")
         from quill.ui.podcasts.feed_refresh import refresh_feed
 
         refresh_feed(host, show_id)
