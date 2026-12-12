@@ -16,13 +16,13 @@ def _coerce_int(value: object, default: int = 0) -> int:
     """Best-effort ``int(value)`` for a loosely-typed JSON/dict field."""
     if isinstance(value, bool):
         return default
-    if isinstance(value, (int, float)):
-        return int(value)
-    if isinstance(value, str):
-        try:
-            return int(float(value)) if value.strip() else default
-        except ValueError:
-            return default
+    try:
+        if isinstance(value, (int, float)):
+            return int(value)
+        if isinstance(value, str) and value.strip():
+            return int(float(value))
+    except (ValueError, OverflowError):
+        return default
     return default
 
 

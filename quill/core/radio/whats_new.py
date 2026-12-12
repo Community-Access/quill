@@ -55,7 +55,10 @@ class WhatsNew:
 
 def _episode_count(title: str) -> int:
     head = title.split(" ", 1)[0]
-    return int(head) if head.isdigit() else 1
+    try:
+        return int(head) if head.isdecimal() else 1
+    except ValueError:
+        return 1
 
 
 def gather(entries: Iterable[Notification], *, app: str = APP) -> WhatsNew:
