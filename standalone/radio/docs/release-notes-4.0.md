@@ -445,6 +445,11 @@ happens Quill Radio says so in one sentence and suggests what to try: close
 the browser, choose Firefox, or use a cookies.txt file. The user guide's
 "When the YouTube sign-in does not work" goes through each message.
 
+### Browsing TV channels without a working guide
+
+You can browse and search for channels even if the local XMLTV file
+cannot be read. Replace the file to restore programme details.
+
 ### Checking a backup before restoring
 
 Press **Ctrl+Alt+Shift+W** to choose a backup. If the file cannot be opened

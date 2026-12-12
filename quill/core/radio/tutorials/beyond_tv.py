@@ -111,7 +111,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "covers then gets a Now and Next line in its details. It "
                     "works offline, updates when you replace the file, and is "
                     "never downloaded from anywhere. Delete the file and the "
-                    "lines go away."
+                    "lines go away. If the guide cannot be read, you can still "
+                    "browse and search for channels. Replace the guide to try again."
                 ),
                 hear="Now, and Next, in the details of a channel the guide covers.",
                 note=(

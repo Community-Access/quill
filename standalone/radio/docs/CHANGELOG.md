@@ -7,6 +7,9 @@ published as Stable. No intermediate 3.1 or 3.2 download is required.
 
 ## Unreleased
 
+- **TV guide.** A damaged local XMLTV file no longer interrupts browsing
+  and search. Radio checks again when you replace the file. (#4235)
+
 - **Restore from Backup.** Radio explains a missing file or damaged contents
   list before asking to replace stations, subscriptions or settings. (#4295)
 

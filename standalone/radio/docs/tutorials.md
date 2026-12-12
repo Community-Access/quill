@@ -1156,7 +1156,7 @@ Find a TV channel by country, category or ZIP code, play it with the same keys y
    - Keys: Ctrl+Shift+A
    - You should hear: The track list, your language first.
 
-7. **Give yourself a programme guide.** If you have an XMLTV guide file, name it tv_guide.xml and put it in your Quill Radio data folder. Every channel it covers then gets a Now and Next line in its details. It works offline, updates when you replace the file, and is never downloaded from anywhere. Delete the file and the lines go away.
+7. **Give yourself a programme guide.** If you have an XMLTV guide file, name it tv_guide.xml and put it in your Quill Radio data folder. Every channel it covers then gets a Now and Next line in its details. It works offline, updates when you replace the file, and is never downloaded from anywhere. Delete the file and the lines go away. If the guide cannot be read, you can still browse and search for channels. Replace the guide to try again.
    - You should hear: Now, and Next, in the details of a channel the guide covers.
    - Worth knowing: There is no single TV guide for the whole world. Guides are made by each country and provider, so you choose the one that suits you.
 

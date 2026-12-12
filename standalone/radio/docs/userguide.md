@@ -4877,6 +4877,12 @@ the lines go away.
 4. In Browse Stations, arrow to a channel the guide covers. The details box,
    after the tree, now has a "Now: ... Next: ..." line.
 
+If the line is missing in the preview, check that the guide covers the
+channel and today's date. Radio skips programmes with unusable times.
+You can still browse and search for channels if the guide cannot be read.
+Replace the damaged file with a complete copy under the same name, then
+check the channel details again.
+
 ### Weather radio
 
 Weather has an app of its own, **Quill Weather**, with its own guide. Open it
