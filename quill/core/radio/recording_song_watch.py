@@ -11,9 +11,9 @@ finished file into one file per song (the setting on), or keeps them in a
 small log beside the recording (the setting off), so **Split into Songs** in
 the Recordings window can cut it later (:mod:`quill.core.radio.recording_song_log`).
 
-A stream that has said no title at all for :data:`QUIET_POLLS` polls is asked
-only every :data:`QUIET_POLL_SECONDS` after that: plenty of streams carry no
-ICY titles, and asking one every ten seconds for three hours is noise.
+After consecutive empty or failed reads the interval doubles up to
+:data:`QUIET_POLL_SECONDS`, even when the stream previously supplied titles.
+A valid title restores the normal recording interval.
 
 Why its own watcher, rather than the title poll the player already runs: a
 recording is often not the station you are listening to -- a scheduled show
@@ -69,8 +69,7 @@ __all__ = ["POLL_SECONDS", "QUIET_POLLS", "QUIET_POLL_SECONDS", "SongSplitter", 
 #: about a thousand tiny requests rather than ten thousand.
 POLL_SECONDS = 10.0
 
-#: Polls with no title ever heard before the watcher slows down, and how often
-#: it asks after that. A talk show that turns into music later is still heard.
+#: Bound the counter during long outages. Stop always interrupts the wait.
 QUIET_POLLS = 6
 QUIET_POLL_SECONDS = 60.0
 
@@ -144,17 +143,16 @@ class _Watch:
     def _run(self) -> None:
         while not self.stopped.is_set():
             self.poll_once()
-            quiet = self.empty_polls >= QUIET_POLLS and not self.timeline.first_title
-            self.stopped.wait(max(self._poll, QUIET_POLL_SECONDS) if quiet else self._poll)
+            delay = self._poll * 2 ** max(0, self.empty_polls - 1)
+            self.stopped.wait(max(self._poll, min(delay, QUIET_POLL_SECONDS)))
 
     def poll_once(self) -> None:
         try:
-            title = self._read(self._url)
+            title = self._read(self._url).strip()
         except Exception:  # noqa: BLE001 - a missed title must never touch the recording
             logger.debug("song watch: title read failed", exc_info=True)
-            return
-        if not title:
-            self.empty_polls += 1
+            title = ""
+        self.empty_polls = 0 if title else min(QUIET_POLLS, self.empty_polls + 1)
         with self.lock:
             if self.timeline.hear(title, self._clock()):
                 logger.info("song watch: change at %.1fs", self.timeline.changes[-1].offset)
