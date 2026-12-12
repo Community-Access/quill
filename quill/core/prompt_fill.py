@@ -12,22 +12,27 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
+import re
+
 __all__ = ["PROMPTS_FILE", "fill_prompt"]
 
 #: The file the library is kept in, under whichever app's data folder.
 PROMPTS_FILE = "prompts.json"
 
 
-def fill_prompt(text: str, *, selection: str, document: str = "", title: str = "") -> str:
-    """*text* with ``{selection}``, ``{document}`` and ``{title}`` filled in.
+_FIELD = re.compile(r"\{(selection|document|title|context)\}")
 
-    ``{selection}`` is the input text; ``{document}`` is the whole document, or
-    the input text when there is no document; ``{title}`` is the document's
-    title, or nothing.
+
+def fill_prompt(
+    text: str, *, selection: str, document: str = "", title: str = "", context: str | None = None
+) -> str:
+    """Fill only the placeholders in the original template.
+
+    A document field defaults to the input text. Only the family prompt
+    library supplies context. A field name inside a replacement is ordinary
+    text and must never cause more of the document to be sent.
     """
-    return (
-        text
-        .replace("{selection}", selection)
-        .replace("{document}", document or selection)
-        .replace("{title}", title)
-    )
+    fields = {"selection": selection, "document": document or selection, "title": title}
+    if context is not None:
+        fields["context"] = context
+    return _FIELD.sub(lambda match: fields.get(match[1], match[0]), text)
