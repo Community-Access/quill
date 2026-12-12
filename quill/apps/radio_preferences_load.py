@@ -57,18 +57,17 @@ def _load_shared_check_minutes(fallback_minutes: int) -> int:
     return fallback_minutes
 
 
-def save_shared_check_minutes(minutes: int) -> None:
-    """Write the cadence where QUILL Cast will see it. Best effort."""
-    try:
-        from quill.core.paths import app_data_dir
-        from quill.core.podcasts.subscriptions import load_library, save_library
+def save_shared_check_minutes(minutes: int) -> bool:
+    """Keep unreadable data intact and let Preferences report any failure."""
+    from quill.core.paths import app_data_dir
+    from quill.core.podcasts.library_transaction import PodcastLibraryReadError, save_interval
+    from quill.core.podcasts.subscriptions import library_path
 
-        data_dir = app_data_dir()
-        library = load_library(data_dir)
-        library.settings.check_interval_minutes = int(minutes)
-        save_library(data_dir, library)
-    except Exception:  # noqa: BLE001 - losing the share beats losing the save
-        return
+    try:
+        save_interval(library_path(app_data_dir()), int(minutes))
+    except (OSError, ValueError, PodcastLibraryReadError):
+        return False
+    return True
 
 
 class PreferencesDataLoad:

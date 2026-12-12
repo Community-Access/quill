@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from quill.core.podcasts.library_transaction import LibraryRevision
 from quill.core.podcasts.watched_folders import serialise as serialise_watched
 
 if TYPE_CHECKING:
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, slots=True)
 class LibraryPayload:
     data: dict[str, object]
+    revision: LibraryRevision = field(default_factory=LibraryRevision, compare=False)
 
 
 def serialize(library: PodcastLibrary) -> dict[str, object]:
