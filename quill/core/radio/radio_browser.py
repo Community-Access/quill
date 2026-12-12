@@ -27,6 +27,8 @@ import random
 import re
 import socket
 import ssl
+import threading
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -34,8 +36,10 @@ import urllib.request
 from quill.core import http_client
 from quill.core.download import DownloadError, read_bounded
 from quill.core.error_codes import CodedError
-from quill.core.radio.models import RadioStation, _coerce_int, is_retired_somafm_station
-from quill.core.url_guard import web_url
+from quill.core.net_retry import retry_after
+from quill.core.radio.models import RadioStation, _coerce_int
+from quill.core.radio.radio_browser_station import _coerce_check as _coerce_check
+from quill.core.radio.radio_browser_station import _station_from_json
 
 _ALL_HOSTS = "all.api.radio-browser.info"
 #: A RadioBrowser station id. Used to keep other directories' ids out of the
@@ -47,6 +51,11 @@ _MAX_RESPONSE_BYTES = 12 * 1024 * 1024
 _DEFAULT_LIMIT = 50
 
 _cached_mirrors: list[str] | None = None
+_mirror_lock = threading.Lock()
+_discovery: threading.Event | None = None
+_DISCOVERY_WAIT = 1.0
+_retry_until = 0.0
+_BUSY = "The station directory is busy. Please try again later."
 
 
 class RadioBrowserError(CodedError):
@@ -70,22 +79,8 @@ def refuse_in_safe_mode(safe_mode: bool) -> None:
         )
 
 
-def _resolve_mirrors() -> list[str]:
-    """Every current RadioBrowser mirror host, shuffled, resolved once and
-    cached for the process. Mirrors the project's own documented recipe
-    (https://api.radio-browser.info/, ``serverlist_python3.py``): a DNS
-    lookup of ``all.api.radio-browser.info`` returns every mirror's IP;
-    reverse-resolving each IP gives a real hostname (needed for TLS
-    certificate validation -- the mirrors don't serve valid certs for a bare
-    IP); the caller then tries hosts in random order and fails over to the
-    next on error, which spreads load fairly instead of hammering one
-    hardcoded host, as FastPlay does. Falls back to the round-robin host
-    itself if DNS resolution fails outright (still a working endpoint, just
-    without client-side load spreading).
-    """
-    global _cached_mirrors
-    if _cached_mirrors is not None:
-        return _cached_mirrors
+def _discover_mirrors() -> list[str]:
+    """Find TLS hostnames using the Radio Browser forward and reverse DNS recipe."""
     hosts: list[str] = []
     try:
         addr_info = socket.getaddrinfo(_ALL_HOSTS, 80, 0, 0, socket.IPPROTO_TCP)
@@ -103,20 +98,71 @@ def _resolve_mirrors() -> list[str]:
                 hosts.append(hostname)
     except OSError:
         pass
-    if not hosts:
-        hosts = [_ALL_HOSTS]
     random.shuffle(hosts)
-    _cached_mirrors = hosts
     return hosts
+
+
+def _finish_discovery(done: threading.Event) -> None:
+    global _cached_mirrors, _discovery
+    try:
+        hosts = _discover_mirrors()
+        with _mirror_lock:
+            if hosts and _cached_mirrors is None:
+                _cached_mirrors = hosts
+    finally:
+        with _mirror_lock:
+            _discovery = None
+            done.set()
+
+
+def _resolve_mirrors() -> list[str]:
+    """Bound the wait for optional discovery, even when the OS resolver stalls."""
+    global _discovery
+    with _mirror_lock:
+        if _cached_mirrors:
+            return _cached_mirrors
+        if _discovery is None:
+            # Share a single lookup. OS DNS has no reliable cancellation, so
+            # neither a second action nor app shutdown should need to join it.
+            _discovery = threading.Event()
+            try:
+                threading.Thread(
+                    target=_finish_discovery, args=(_discovery,), name="RadioMirrorDNS", daemon=True
+                ).start()
+            except RuntimeError:
+                _discovery = None
+                return [_ALL_HOSTS]
+        pending = _discovery
+    pending.wait(_DISCOVERY_WAIT)
+    with _mirror_lock:
+        return _cached_mirrors or [_ALL_HOSTS]
+
+
+def _check_backoff() -> None:
+    with _mirror_lock:
+        if time.monotonic() < _retry_until:
+            raise RadioBrowserError(_BUSY)
+
+
+def _demote_mirror(host: str) -> None:
+    """Try this host last next time, without disturbing concurrent readers."""
+    global _cached_mirrors
+    with _mirror_lock:
+        hosts = _cached_mirrors
+        if hosts and host in hosts and hosts[-1] != host:
+            _cached_mirrors = [other for other in hosts if other != host] + [host]
 
 
 def _http_json(url_path: str) -> object:
     """One HTTPS GET (given a path+query, mirror host chosen internally)
     returning decoded JSON -- the reviewed egress site. Tries each known
-    mirror in turn, per RadioBrowser's own documented failover recipe;
-    raises only once every mirror has failed."""
+    mirror in turn unless the service asks us to wait."""
+    global _retry_until, _cached_mirrors
     last_error: BaseException | None = None
-    for host in _resolve_mirrors():
+    _check_backoff()
+    mirrors = _resolve_mirrors()
+    for host in mirrors:
+        _check_backoff()
         url = f"https://{host}{url_path}"
         request = urllib.request.Request(
             url, headers={"User-Agent": http_client.user_agent(), "Accept": "application/json"}
@@ -130,6 +176,16 @@ def _http_json(url_path: str) -> object:
             # An unreadable reply (an HTML error page, bad JSON) is one sick
             # mirror, not the end of the directory: try the next (#3450).
             return json.loads(payload) if payload else None
+        except urllib.error.HTTPError as error:
+            with error:
+                delay = retry_after(error)
+                if error.code == 429 or delay is not None:
+                    until = time.monotonic() + (delay if delay is not None else 5.0)
+                    with _mirror_lock:
+                        _retry_until = max(_retry_until, until)
+                    raise RadioBrowserError(_BUSY) from error
+                last_error = error
+            _demote_mirror(host)
         except (
             urllib.error.URLError,
             TimeoutError,
@@ -140,64 +196,12 @@ def _http_json(url_path: str) -> object:
             ValueError,  # UnicodeDecodeError and JSONDecodeError are both ValueErrors
         ) as error:
             last_error = error
+            _demote_mirror(host)
             continue
+    with _mirror_lock:
+        if _cached_mirrors and set(_cached_mirrors) == set(mirrors):
+            _cached_mirrors = None
     raise RadioBrowserError(f"Could not reach the station directory: {last_error}")
-
-
-def _coerce_check(value: object) -> bool | None:
-    """Radio Browser's ``lastcheckok`` as a tri-state, or ``None`` if absent.
-
-    Absent must stay ``None`` rather than collapsing to False: "nobody has
-    checked" and "the check failed" are the difference between a row that says
-    nothing and a row that warns you off a station, and the API omits the field
-    on some endpoints. It arrives as ``1``/``0`` today and has been seen as
-    ``"1"`` and as a JSON boolean, so all three are read rather than trusting
-    one shape of a field this app does not control.
-    """
-    if value is None:
-        return None
-    if isinstance(value, bool):
-        return value
-    if isinstance(value, (int, float)):
-        return bool(value)
-    text = str(value).strip().lower()
-    if text in {"1", "true", "yes"}:
-        return True
-    if text in {"0", "false", "no"}:
-        return False
-    return None
-
-
-def _station_from_json(entry: dict[str, object]) -> RadioStation | None:
-    name = str(entry.get("name", "")).strip()
-    # A community directory is not trusted: only http(s) stream addresses reach
-    # the player (a UNC or file path would leak the user's NTLM hash).
-    stream_url = web_url(str(entry.get("url_resolved") or entry.get("url") or ""))
-    homepage = web_url(str(entry.get("homepage", "")))
-    if (
-        not name
-        or not stream_url
-        or is_retired_somafm_station(stream_url=stream_url, homepage=homepage)
-    ):
-        return None
-    tags_raw = str(entry.get("tags", ""))
-    tags = tuple(t.strip() for t in tags_raw.split(",") if t.strip())
-    bitrate = _coerce_int(entry.get("bitrate"))
-    votes = _coerce_int(entry.get("votes"))
-    return RadioStation(
-        name=name,
-        stream_url=stream_url,
-        station_uuid=str(entry.get("stationuuid", "")),
-        homepage=homepage,
-        favicon=str(entry.get("favicon", "")),
-        country=str(entry.get("country", "")),
-        language=str(entry.get("language", "")),
-        tags=tags,
-        codec=str(entry.get("codec", "")),
-        bitrate_kbps=bitrate,
-        votes=votes,
-        last_check_ok=_coerce_check(entry.get("lastcheckok")),
-    )
 
 
 def fetch_station_page(

@@ -33,7 +33,6 @@ present and inert.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from pathlib import Path
 from typing import Any
 
 from quill.ui.dialog_contract import apply_modal_ids
@@ -58,7 +57,7 @@ class ChapterListDialog:
         announce: Callable[[str], None],
         go_to_chapter: Callable[[int], bool],
         transport_host: object | None = None,
-        audio_path: Path | None = None,
+        preview: Any = None,
         source_label: str = "published by the uploader",
         item_kind: str = "video",
         length_ms: int = 0,
@@ -70,12 +69,7 @@ class ChapterListDialog:
         self._source_label = source_label
         self._item_kind = item_kind
         self._length_ms = max(0, int(length_ms or 0))
-        self._preview: Any = None
-        if audio_path is not None and audio_path.is_file():
-            from quill.ui.media.chapter_preview import ChapterPreviewPlayer
-
-            player = ChapterPreviewPlayer(audio_path)
-            self._preview = player if player.is_available else None
+        self._preview = preview
         self._chapters = list(chapters)
         self._current = current_index
         self._announce = announce

@@ -26,6 +26,7 @@ import threading
 from pathlib import Path
 from typing import Any
 
+from quill.core.radio.download_prefs import DownloadPrefs
 from quill.core.radio.download_queue import FAILED, DownloadQueue, QueueItem
 
 
@@ -48,7 +49,7 @@ def _announce(host: Any, message: str) -> None:
         announce(message)
 
 
-def _prefs(host: Any):
+def _prefs(host: Any) -> DownloadPrefs:
     from quill.core.paths import app_data_dir
     from quill.core.radio import download_prefs
 
@@ -56,7 +57,8 @@ def _prefs(host: Any):
     if cached is None:
         cached = download_prefs.load(app_data_dir())
         host._download_prefs = cached
-    return cached
+    prefs: DownloadPrefs = cached
+    return prefs
 
 
 def destination_for(host: Any, station: Any, *, work: str = "", author: str = "") -> Path:
@@ -198,6 +200,9 @@ def pump(host: Any) -> bool:
         _announce(host, f"{item.name} could not be downloaded here. Try the main Radio window.")
         return False
 
+    # Clearing completed rows or retrying a book can leave the same row
+    # count. Only a new run earns another summary, never an idle pump.
+    host._download_summary_said = None
     queue.start(item)
     cancel = threading.Event()
     host._download_cancel = cancel

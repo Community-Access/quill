@@ -46,11 +46,11 @@ logger = logging.getLogger(__name__)
 #: a transient 403 Forbidden (an expired or rotating CDN token -- common, and
 #: recoverable) or a 408/409 are treated as transient and DO reconnect, so a
 #: hiccup no longer cuts a recording short after a minute.
-FATAL_STDERR_RE = re.compile(
-    r"(?i)(no space left|disk full|enospc|read-only|"
-    r"server returned 4(?:04|10|51)|http error 4(?:04|10|51)|http/[0-9.]+ 4(?:04|10|51)|"
-    r"404 not found|410 gone|451 unavailable)"
+_TERMINAL_HTTP = (
+    r"\b(?:(?:server returned|http error|http/[0-9.]+)\s+4(?:04|10|51)|"
+    r"404 not found|410 gone|451 unavailable)\b"
 )
+FATAL_STDERR_RE = re.compile(rf"(?i)(no space left|disk full|enospc|read-only|{_TERMINAL_HTTP})")
 
 #: Evidence in ffmpeg's stderr that it (re)connected and is making forward
 #: progress -- an ``Opening '...' for reading`` reconnect line, or a progress
@@ -71,10 +71,13 @@ MIN_USEFUL_CAPTURE_BYTES = 8_192
 #: refused the connection" answers that where an exit code does not.
 _EMPTY_CAPTURE_REASONS: tuple[tuple[re.Pattern[str], str], ...] = (
     (re.compile(r"(?i)(403 forbidden|server returned 403)"), "the station refused the connection"),
-    (re.compile(r"(?i)(404 not found|410 gone|451)"), "that stream address is no longer there"),
+    (re.compile(_TERMINAL_HTTP, re.IGNORECASE), "that stream address is no longer there"),
     (re.compile(r"(?i)(no space left|disk full|enospc)"), "the disk is full"),
     (re.compile(r"(?i)(read-only|permission denied)"), "that folder could not be written to"),
-    (re.compile(r"(?i)(connection|timed out|timeout|refused|reset)"), "the connection failed"),
+    (
+        re.compile(r"(?i)(connection|timed out|timeout|refused|reset|failed to resolve hostname)"),
+        "the connection failed",
+    ),
     (
         re.compile(r"(?i)(invalid data|could not find codec|does not contain)"),
         "the stream was in a form it could not record",

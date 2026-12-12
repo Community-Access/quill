@@ -20,7 +20,7 @@ from datetime import UTC, datetime, timedelta
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastFolder, PodcastShow
 from quill.core.podcasts.models_filters import SCOPE_INBOX
-from quill.core.podcasts.published_date import published_key
+from quill.core.podcasts.published_date import parse_published, published_key
 from quill.core.podcasts.subscriptions import PodcastLibrary, new_id
 
 
@@ -261,14 +261,6 @@ TRIMMED_MARKER = "\x00trimmed"
 REMOVED_MARKER = "\x00removed"
 
 
-def _episode_moment(episode: PodcastEpisode) -> datetime | None:
-    try:
-        parsed = datetime.fromisoformat((episode.published or "").strip())
-    except ValueError:
-        return None
-    return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
-
-
 def is_trimmed(library: PodcastLibrary, show: PodcastShow, episode: PodcastEpisode) -> bool:
     """Whether an Inbox cap (rather than the listener) removed this episode."""
     return library.inbox_assignments.get(inbox_key(show.id, episode.guid)) == TRIMMED_MARKER
@@ -370,7 +362,7 @@ def trim_inbox(
         cutoff = moment - timedelta(hours=age_hours) if age_hours > 0 else None
         for index, episode in enumerate(candidates):
             too_many = max_episodes > 0 and index >= max_episodes
-            stamped = _episode_moment(episode)
+            stamped = parse_published(episode.published)
             too_old = cutoff is not None and stamped is not None and stamped < cutoff
             if not (too_many or too_old):
                 continue

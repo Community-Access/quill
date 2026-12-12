@@ -106,14 +106,26 @@ def build(monkeypatch, tmp_path):
         [[{"name": "unusable stream", "url": "no-url"}]],
         [TimeoutError("unavailable")],
         [[_station("A"), _station("B")], TimeoutError("interrupted")],
+        [[_station("A")], TimeoutError("short then interrupted")],
+        [[_station("A")], [_station("A")]],
         [[_station("A"), _station("B")], {"error": "unavailable"}],
         [[_station("A"), _station("B")], [None]],
     ],
-    ids=["empty", "filtered", "unusable", "offline", "interrupted", "wrong-shape", "bad-row"],
+    ids=[
+        "empty",
+        "filtered",
+        "unusable",
+        "offline",
+        "interrupted",
+        "short-then-error",
+        "repeated",
+        "wrong-shape",
+        "bad-row",
+    ],
 )
 def test_a_failed_build_preserves_the_last_good_seed_and_can_retry(build, tmp_path, pages):
     out, run = build
-    assert run([_station("Previous")]) == 0
+    assert run([_station("Previous")], []) == 0
     previous = {p.name: p.read_bytes() for p in out.iterdir()}
     assert run(*pages) != 0
     assert {p.name: p.read_bytes() for p in out.iterdir()} == previous
@@ -145,5 +157,5 @@ def test_one_complete_source_cannot_mask_a_second_outage(build, monkeypatch):
     included = [spec for spec in sources.station_specs() if spec.id == "radio_browser"]
     included.append(sources.SourceSpec("fixture", "Test source", unavailable))
     monkeypatch.setattr(sources, "station_specs", lambda: included)
-    assert run([_station("North")]) != 0
+    assert run([_station("North")], []) != 0
     assert not out.exists()

@@ -63,6 +63,32 @@ def test_safe_mode_prefetches_nothing_that_needs_the_network() -> None:
     assert host.fetched == []
 
 
+def test_safe_mode_treats_more_stations_as_local_when_the_catalog_is_gone(monkeypatch) -> None:
+    from types import SimpleNamespace
+
+    from quill.core.radio import browse_sources
+    from quill.ui.radio.browse_tree_dialog import BrowseTreeDialog
+
+    page = browse_sources.make_id("catalogpage", "rbcountry", "2", "Japan")
+    host = _Host(safe_mode=True)
+    browse_prefetch.note_selected(host, {"node_id": page, "loaded": False})
+    assert host.fetched == [page]
+    calls = []
+    monkeypatch.setitem(
+        browse_sources._HANDLERS, "catalogpage", lambda *_a, **_kw: calls.append("directory")
+    )
+    assert browse_sources.browse(page, catalog=None, safe_mode=True) == []
+    assert browse_sources.browse(page, catalog=object(), safe_mode=True) == []
+    assert calls == []
+    dialog = SimpleNamespace(_safe_mode=True, _node_data=lambda node: node)
+    summary = BrowseTreeDialog._children_summary
+    assert (
+        summary(dialog, {"node_id": page, "label": "More stations"}, 0)
+        == "Nothing in More stations."
+    )
+    assert "disabled in Safe Mode" in summary(dialog, {"node_id": "tunein"}, 0)
+
+
 def test_read_ahead_is_bounded() -> None:
     host = _Host()
     browse_prefetch.read_ahead(host, [f"n{i}" for i in range(20)])

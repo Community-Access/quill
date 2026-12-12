@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from quill.core.media.progress_words import percent_through
+
 
 @dataclass(slots=True)
 class PlayerInfo:
@@ -69,9 +71,7 @@ def spoken_duration(ms: int) -> str:
 
 def percent_complete(position_ms: int, duration_ms: int) -> int:
     """How far through, 0-100. Zero when the duration is unknown."""
-    if duration_ms <= 0 or position_ms <= 0:
-        return 0
-    return max(0, min(100, round(position_ms * 100 / duration_ms)))
+    return percent_through(position_ms, duration_ms) or 0
 
 
 def format_speed(speed: float) -> str:

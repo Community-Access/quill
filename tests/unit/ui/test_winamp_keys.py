@@ -117,3 +117,8 @@ def test_normalize_key_code() -> None:
 )
 def test_parse_time_to_ms(typed: str, expected: int | None) -> None:
     assert wk.parse_time_to_ms(typed) == expected
+
+
+def test_jump_to_time_declines_invalid_numbers_without_seeking() -> None:
+    for value in ("²", "1_0:00", "1:+2", "9" * 5000, "9" * 5000 + "s"):
+        assert wk.parse_time_to_ms(value) is None

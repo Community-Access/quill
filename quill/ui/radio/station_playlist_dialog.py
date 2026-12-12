@@ -89,7 +89,7 @@ class StationPlaylistDialog:
         show_modal_dialog: Callable,
         copy_to_clipboard: Callable[[str], bool],
         announce: Callable[[str], None],
-        send_to_clip_library: Callable[[str, str], bool],
+        send_to_clip_library: Callable[[str, str], bool | None],
         request_facts: Callable[[SongPlay, Callable[[str], None]], None] | None = None,
         request_lyrics: Callable[[SongPlay | None], None] | None = None,
     ) -> None:
@@ -222,7 +222,10 @@ class StationPlaylistDialog:
         song = self.selected()
         if song is None:
             return
-        if self._send_to_clips(song.clip_text(), self._station_name):
+        result = self._send_to_clips(song.clip_text(), self._station_name)
+        if result is None:
+            self._announce("Could not save the song to the Clip Library. Try again later.")
+        elif result:
             self._announce(f"Kept {song.display()} in the Clip Library.")
         else:
             self._announce("Already in the Clip Library.")

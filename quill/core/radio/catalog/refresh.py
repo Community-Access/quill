@@ -128,6 +128,9 @@ def refresh(
             seen: set[str] = set()
             hasher = hashlib.sha256()
             added = updated = 0
+            # A later page can fail after earlier pages have already changed
+            # names and URLs. Keep the previous rows for just this source.
+            writer.connection.execute("SAVEPOINT station_source")
             try:
                 for page in spec.fetch_pages():
                     if should_stop is not None and should_stop():
@@ -144,11 +147,14 @@ def refresh(
                     added += sum(1 for row in fresh if row.key not in existing)
                     updated += sum(1 for row in fresh if row.key in existing)
             except Exception as error:  # noqa: BLE001 - one source down != a failed refresh
+                writer.connection.execute("ROLLBACK TO station_source")
+                writer.connection.execute("RELEASE station_source")
                 logger.warning("Catalog source %s failed: %s", spec.id, error)
                 outcome.status = "stale"
                 outcome.error = _plain_reason(error)
                 writer.record_source(spec.id, status="stale", error=outcome.error, now=moment)
                 continue
+            writer.connection.execute("RELEASE station_source")
             if stopped:
                 break
             digest = hasher.hexdigest()

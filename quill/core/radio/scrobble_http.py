@@ -40,6 +40,7 @@ class ScrobbleNetworkError(CodedError):
 class Reply:
     status: int
     text: str
+    retry_after: str = ""
 
 
 def post(
@@ -77,9 +78,16 @@ def post(
     except urllib.error.HTTPError as error:
         try:
             text = error.read(_MAX_BYTES).decode("utf-8", errors="replace")
-        except OSError:
+        except (OSError, http.client.HTTPException):
             text = ""
-        return Reply(int(error.code), text)
+        finally:
+            error.close()
+        delay = (
+            str(error.headers.get("Retry-After", "") or "")
+            if error.code in (429, 503) and error.headers is not None
+            else ""
+        )
+        return Reply(int(error.code), text, delay)
     except (
         urllib.error.URLError,
         TimeoutError,

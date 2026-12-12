@@ -1578,6 +1578,11 @@
       "current": 2,
       "shape": {
         "dataclass:quill.core.radio.history:RadioHistory": {
+          "quill.core.radio.history:ProfileRecovery": {
+            "copy": "Path | None",
+            "digest": "bytes | None",
+            "repaired": "bool"
+          },
           "quill.core.radio.history:RadioHistory": {
             "stations": "list[RadioStation]",
             "resume_on_launch": "bool",
@@ -1674,7 +1679,8 @@
             "ai_connection": "str",
             "ai_copilot_model": "str",
             "ai_codex_model": "str",
-            "ai_picture_consent": "list[str]"
+            "ai_picture_consent": "list[str]",
+            "_recovery": "ProfileRecovery | None"
           },
           "quill.core.radio.models:RadioStation": {
             "name": "str",
@@ -1712,7 +1718,7 @@
         "function:quill.core.radio.history_store:save_history": "sha256:ab4ddc8289ea7635"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Radio profile recovery keeps save permission in memory only. Saved keys are unchanged (#2800)."
     },
     "shared.listens": {
       "current": 1,

@@ -174,7 +174,9 @@ def copy_recording(
         except OSError as exc:
             reason = REASON_CLOUD_ONLY if cloud else classify_error(exc, path, stat=stat)
             return SkippedFile(path.name, reason, str(exc)), False
-        info = zipfile.ZipInfo.from_file(path, RECORDINGS_PREFIX + path.name)
+        info = zipfile.ZipInfo.from_file(
+            path, RECORDINGS_PREFIX + path.name, strict_timestamps=False
+        )
         info.compress_type = zipfile.ZIP_STORED  # audio does not compress
         # A write failure is the backup's own file and propagates (the whole
         # backup fails); a read failure half-way is this recording's, and is

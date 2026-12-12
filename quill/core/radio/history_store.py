@@ -19,15 +19,19 @@ from __future__ import annotations
 import json
 import math
 from copy import deepcopy
+from hashlib import sha256
 from pathlib import Path
 
-from quill.core.audio_enhance import EQ_PRESETS
+from quill.core.audio_enhance import EQ_PRESETS, clamp_eq_gain
+from quill.core.optilab import clamp_optilab_input
 from quill.core.podcasts import transcript_export
 from quill.core.radio import browse_visibility, recent_websites, timeshift, website_overrides
 from quill.core.radio import search_sources as search_sources_model
+from quill.core.radio.bounded_prefs import clamp_speed
 from quill.core.radio.history import (
     _FILE_NAME,
     _MAX_ENTRIES,
+    ProfileRecovery,
     RadioHistory,
     RadioOnboardingState,
     _coerce_float,
@@ -92,16 +96,30 @@ def load_history(data_dir: Path) -> RadioHistory:
     beside itself before anything can save over it, and Radio says so once its
     window is up (:mod:`quill.core.settings_recovery`).
     """
+    path = _store_path(data_dir)
     try:
-        raw = json.loads(_store_path(data_dir).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        original = path.read_bytes()
+    except FileNotFoundError:
         return RadioHistory()
+    except OSError:
+        # A locked file may be perfectly healthy. Do not infer permission to
+        # share plays or save defaults just because the lock later clears.
+        return RadioHistory(share_play_counts=False, _recovery=ProfileRecovery())
+
     history = RadioHistory()
-    raw, damaged = _finite_only(raw)
-    if damaged:
+    try:
+        raw, damaged = _finite_only(json.loads(original.decode("utf-8")))
+    except (ValueError, RecursionError):
+        raw, damaged = None, True
+    if damaged or not isinstance(raw, dict):
         from quill.core.settings_recovery import keep_damaged
 
-        keep_damaged(_store_path(data_dir), app="Quill Radio")
+        try:
+            copy = keep_damaged(path, app="Quill Radio")
+        except OSError:
+            copy = None
+        history._recovery = ProfileRecovery(copy, sha256(original).digest())
+        history.share_play_counts = False
     if isinstance(raw, dict):
         history.resume_on_launch = bool(raw.get("resume_on_launch", False))
         history.announce_track_titles = bool(raw.get("announce_track_titles", False))
@@ -120,8 +138,8 @@ def load_history(data_dir: Path) -> RadioHistory:
         history.find_streams_sounds = bool(raw.get("find_streams_sounds", True))
         history.find_streams_fallback = bool(raw.get("find_streams_fallback", False))
         history.skip_silence = bool(raw.get("skip_silence", False))
-        history.recording_speed = _coerce_float(raw.get("recording_speed"), 1.0) or 1.0
-        history.youtube_speed = _coerce_float(raw.get("youtube_speed"), 1.0) or 1.0
+        history.recording_speed = clamp_speed(_coerce_float(raw.get("recording_speed"), 1.0) or 1.0)
+        history.youtube_speed = clamp_speed(_coerce_float(raw.get("youtube_speed"), 1.0) or 1.0)
         history.recordings_shuffle = bool(raw.get("recordings_shuffle", False))
         history.recordings_repeat = normalize_repeat_mode(raw.get("recordings_repeat"))
         # A source introduced since this choice was made was never rejected --
@@ -172,9 +190,9 @@ def load_history(data_dir: Path) -> RadioHistory:
         history.check_updates_on_startup = bool(raw.get("check_updates_on_startup", True))
         history.last_update_check = str(raw.get("last_update_check", ""))
         if "eq_bass_db" in raw or "eq_mid_db" in raw or "eq_treble_db" in raw:
-            history.eq_bass_db = _coerce_float(raw.get("eq_bass_db"), 0.0)
-            history.eq_mid_db = _coerce_float(raw.get("eq_mid_db"), 0.0)
-            history.eq_treble_db = _coerce_float(raw.get("eq_treble_db"), 0.0)
+            history.eq_bass_db = clamp_eq_gain(_coerce_float(raw.get("eq_bass_db"), 0.0))
+            history.eq_mid_db = clamp_eq_gain(_coerce_float(raw.get("eq_mid_db"), 0.0))
+            history.eq_treble_db = clamp_eq_gain(_coerce_float(raw.get("eq_treble_db"), 0.0))
         elif isinstance(raw.get("eq_preset"), str):
             # One-time migration: a file saved before the three-band sliders
             # only remembered a preset name.
@@ -231,10 +249,9 @@ def load_history(data_dir: Path) -> RadioHistory:
             if raw_optilab_mode in ("off", "podcast", "stream", "limiter")
             else "off"
         )
-        try:
-            history.optilab_input_db = float(raw.get("optilab_input_db", 0.0) or 0.0)
-        except (TypeError, ValueError):
-            history.optilab_input_db = 0.0
+        history.optilab_input_db = clamp_optilab_input(
+            _coerce_float(raw.get("optilab_input_db"), 0.0)
+        )
         try:
             raw_adapt = int(raw.get("optilab_auto_adapt", 0) or 0)
             history.optilab_auto_adapt = max(0, min(100, raw_adapt))
@@ -324,9 +341,16 @@ def _load_dial(history: RadioHistory, raw: dict[str, object]) -> None:
     history.dial_remember_volume = stored.remember_volume
 
 
-def snapshot_history(history: RadioHistory) -> dict[str, object]:
+class TicketedSnapshot(dict[str, object]):
+    """A detached snapshot numbered when it was taken (:mod:`quill.core.ordered_save`)."""
+
+    ticket: int | None = None
+    recovery: ProfileRecovery | None = None
+
+
+def snapshot_history(history: RadioHistory) -> TicketedSnapshot:
     """Return a detached JSON-ready snapshot of a history record."""
-    return deepcopy({
+    payload = deepcopy({
         "resume_on_launch": history.resume_on_launch,
         "announce_track_titles": history.announce_track_titles,
         "share_play_counts": history.share_play_counts,
@@ -433,19 +457,16 @@ def snapshot_history(history: RadioHistory) -> dict[str, object]:
         "ai_picture_consent": list(history.ai_picture_consent),
         "stations": [station.to_dict() for station in history.stations],
     })
-
-
-class TicketedSnapshot(dict[str, object]):
-    """A detached snapshot numbered when it was taken (:mod:`quill.core.ordered_save`)."""
-
-    ticket: int | None = None
+    snapshot = TicketedSnapshot(payload)
+    snapshot.recovery = history._recovery
+    return snapshot
 
 
 def ticketed_snapshot(data_dir: Path, history: RadioHistory) -> TicketedSnapshot:
     """Snapshot *history* for the background writer, numbered as it is taken."""
     from quill.core.ordered_save import take_ticket
 
-    snapshot = TicketedSnapshot(snapshot_history(history))
+    snapshot = snapshot_history(history)
     snapshot.ticket = take_ticket(_store_path(data_dir))
     return snapshot
 
@@ -462,11 +483,25 @@ def save_history_snapshot(data_dir: Path, snapshot: dict[str, object]) -> None:
     from quill.core.persistence_outcome import guarded_write
 
     path = _store_path(data_dir)
+
+    def write_profile() -> None:
+        # Check under the ordered writer, including on an Activity retry.
+        # A copy can fail, be removed, or belong to an earlier damaged file.
+        recovery = snapshot.recovery if isinstance(snapshot, TicketedSnapshot) else None
+        if recovery is not None and not recovery.repaired:
+            if (
+                recovery.copy is None
+                or sha256(recovery.copy.read_bytes()).digest() != recovery.digest
+                or sha256(path.read_bytes()).digest() != recovery.digest
+            ):
+                raise OSError("Radio settings could not be recovered safely. Reopen Radio.")
+        storage.write_json_atomic(path, snapshot)
+        if recovery is not None:
+            recovery.repaired = True
+
     ordered_write(
         path,
-        lambda: guarded_write(
-            "Quill Radio's settings", path, lambda: storage.write_json_atomic(path, snapshot)
-        ),
+        lambda: guarded_write("Quill Radio's settings", path, write_profile),
         ticket=getattr(snapshot, "ticket", None),
     )
 

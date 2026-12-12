@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Protocol
 
 from quill.core.fragment import Fragment
-from quill.core.storage import write_json_atomic
+from quill.core.storage import read_json_strict, write_json_atomic
 
 __all__ = ["ClipEntry", "ClipLibrary", "empty_reason"]
 
@@ -79,10 +79,11 @@ class ClipLibrary:
     _FILENAME = "clip_library.json"
     _VERSION = 1
 
-    def __init__(self, data_dir: Path) -> None:
+    def __init__(self, data_dir: Path, *, strict: bool = False) -> None:
+        """With strict=True, refuse to edit a library we could not read in full."""
         self._path = data_dir / self._FILENAME
         self._entries: list[ClipEntry] = []
-        self._load()
+        self._load(strict=strict)
 
     # -- write --
 
@@ -226,14 +227,30 @@ class ClipLibrary:
             },
         )
 
-    def _load(self) -> None:
-        if not self._path.exists():
+    def _load(self, *, strict: bool = False) -> None:
+        if not strict and not self._path.exists():
             return
         try:
-            raw: dict = json.loads(self._path.read_text(encoding="utf-8"))
+            if strict:
+                raw = read_json_strict(self._path, {"entries": []})
+                if (
+                    not isinstance(raw, dict)
+                    or raw.get("version", self._VERSION) != self._VERSION
+                    or not isinstance(raw.get("entries"), list)
+                    or len(raw["entries"]) > self.CAPACITY
+                ):
+                    raise ValueError("Unrecognized Clip Library format.")
+            else:
+                raw = json.loads(self._path.read_text(encoding="utf-8"))
             entries: list[ClipEntry] = []
             for item in raw.get("entries", [])[: self.CAPACITY]:
                 frag_data = item.get("fragment", {})
+                if strict and (
+                    not isinstance(frag_data, dict)
+                    or not isinstance(frag_data.get("markup"), str)
+                    or not frag_data["markup"].strip()
+                ):
+                    raise ValueError("Unreadable Clip Library entry.")
                 if not isinstance(frag_data, dict):
                     continue
                 entries.append(
@@ -251,8 +268,9 @@ class ClipLibrary:
                     )
                 )
             self._entries = entries
-        except Exception:  # noqa: BLE001 - corrupt data -- start fresh
-            pass
+        except Exception:  # noqa: BLE001 - keep the default forgiving load for existing callers
+            if strict:
+                raise
 
     def _check(self, index: int) -> None:
         if not 0 <= index < len(self._entries):

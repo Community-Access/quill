@@ -252,7 +252,7 @@ unsigned and are given to testers directly.</p>
 <h2 id="make-your-first-recording">Make your first recording</h2>
 <p>Capture opens on <strong>Recording mode</strong>, set to
 <strong>Video and audio</strong>. Tab moves through the choices below
-it; each button has its own Alt key.</p>
+it. Press Ctrl+Shift+P to find a command by name.</p>
 <ol type="1">
 <li>In <strong>Recording mode</strong>, use the arrow keys to choose
 <strong>Audio only</strong>, <strong>Video only</strong>, or
@@ -260,68 +260,36 @@ it; each button has its own Alt key.</p>
 <li>In <strong>Screen source</strong>, choose one display unless you
 deliberately want the whole desktop.</li>
 <li>To record your voice, check <strong>Include microphone</strong>,
-then choose your microphone in <strong>Microphone device</strong>. Both
-are needed. The first choice in the list, <strong>Windows default
-microphone</strong>, says which device that is now, for example “Windows
-default microphone (now: Logi USB Headset)”, and records whichever
-microphone Windows has as its default when you press
-<strong>Check</strong>; the selection summary says “Windows default, now
-Logi USB Headset”. Either way, the device Check found is the one
-recorded for the whole take, even if Windows changes its default
-meanwhile, and a microphone you chose by name is never swapped for the
-default. <strong>Microphone channels</strong> and <strong>Microphone
-sound</strong> follow it; see <a href="#your-microphone">Your
-microphone</a>.</li>
-<li>To include programs’ sound, go to the <strong>Application
-audio</strong> list, move to a program and press <strong>Space</strong>:
-its <strong>Recording</strong> column changes from “Not recorded” to
-“Recorded”. Include as many programs as you like; Space again leaves one
-out. The <strong>Level</strong> column shows how loud each program will
-be in the recording. To change it, select the program, then Tab to
-<strong>Selected app’s level, percent</strong>: 100 is as it plays, the
-arrows change it by 5, Page Up and Page Down by 10, or type any number
-from 0 to 200. <strong>Microphone level, percent</strong>, after
-Microphone channels, does the same for your voice. A level changes the
-recording only, never what you hear, and Recording details names any
-level that is not 100 percent, such as “Music at 30 percent”. At 0
-percent a signal remains at minus 60 decibels. To keep a source private,
-leave it out. For silence during a take, use mute. The
-<strong>Now</strong> column says whether the program was playing at the
-last refresh. While recording, the list stays available:
-<strong>Space</strong> on a program in the recording mutes it in the
-recording, and its Recording column says <strong>Muted</strong>; Space
-again brings it back. Its place in the recording is kept as silence.
-<strong>Recording &gt; Mute every app</strong> (Alt+Shift+M) mutes every
-program at once and leaves your microphone recording; you can also give
-it a global shortcut. Mutes last until the take ends. At any time,
-<strong>Recording &gt; What’s Being Recorded?</strong> (Alt+Shift+A)
-says each source in a sentence: while recording, which are contributing
-(their sound is reaching the file now) and which are quiet, muted,
-disconnected or not running; before a take, which included apps are
-playing now. <strong>Show apps</strong>, just before the list, chooses
-<strong>All apps</strong>, <strong>Playing now</strong> or
-<strong>Included</strong>; the rows stay in place while you work, and
-change only when you choose a filter or refresh. For screen-reader
-speech, choose it in <strong>Screen-reader audio</strong>. Programs are
-listed by the names they give themselves, such as “Visual Studio Code”
-or “Microsoft Outlook”; sound from a program’s built-in web page is
-listed under that program, such as “Microsoft Teams (web content)”. Two
-copies of one program are told apart by their process numbers. A screen
-reader is only ever offered under <strong>Screen-reader audio</strong>,
-with its warning, never as an ordinary program, and neither is another
-copy of Capture. If a running app is missing, have it play a sound, then
-choose <strong>Refresh sources</strong> (Alt+E).</li>
+then choose a device in <strong>Microphone device</strong>. Choose a
+named microphone if you need that specific input. <strong>Windows
+default microphone</strong> shows the current default, for example
+“Windows default microphone (now: Logi USB Headset)”. Capture resolves
+this choice when checking and again when starting. If Windows changes
+its default between those actions, the input can change. Once the take
+starts, the chosen device stays fixed. See <a
+href="#your-microphone">Your microphone</a> for channel and sound
+controls.</li>
+<li>For sound from a particular program, select its row in
+<strong>Application audio</strong> and press <strong>Space</strong>.
+Repeat for each program you want. For a program that hasn’t played yet,
+use <strong>Choose app file…</strong>. See <a
+href="#choose-what-you-record">Choose what you record</a> for levels,
+mute and stereo position. You can record just the microphone by leaving
+out every other source.</li>
 <li>Choose <strong>Check</strong> (Alt+C) and read <strong>Recording
 details</strong>. Confirm what is included. A display recording can
 include notifications and any window shown on that display. The
 microphone can pick up sounds from your speakers; headphones help with
 that acoustic pickup. They cannot keep speech out of a digital system
 recording.</li>
-<li>Choose <strong>Five-second rehearsal</strong> (Alt+O), then
-<strong>Play last file</strong> (Alt+P), if you want to hear or see what
-will be recorded. <strong>Discard last rehearsal</strong> (Alt+L)
-removes it. You keep one rehearsal at a time, so discard it before you
-rehearse again. A rehearsal cannot be paused.</li>
+<li>To hear your mix without making a file, <a
+href="#try-the-mix-on-headphones">try it on headphones</a>. To check a
+file, including the picture when selected, choose <strong>Five-second
+rehearsal</strong> (Alt+O), then <strong>Play last file</strong>
+(Alt+P), if you want to hear or see what will be recorded.
+<strong>Discard last rehearsal</strong> (Alt+L) removes it. You keep one
+rehearsal at a time, so discard it before you rehearse again. A
+rehearsal cannot be paused.</li>
 <li>Choose <strong>Record</strong> (Alt+D). At the end, choose
 <strong>Stop and save</strong> (Alt+T). Wait for the saved-file message;
 focus then moves to <strong>Play last file</strong>, so Enter plays it.
@@ -334,16 +302,95 @@ saved, focus moves to <strong>Recording details</strong> instead, which
 says why. To check the file without watching it, see <a
 href="#check-what-was-recorded">Check what was recorded</a>.</li>
 </ol>
+<h3 id="choose-what-you-record">Choose what you record</h3>
+<p><strong>Application audio</strong> and <strong>Screen-reader
+audio</strong> are separate choices. Leave both out for microphone-only
+sound. To include a screen reader, choose it under <strong>Screen-reader
+audio</strong> and review the privacy warning. Check where private
+speech could come from before recording any shared desktop, call or
+browser.</p>
+<p>Use <strong>Show apps</strong> to choose <strong>All apps</strong>,
+<strong>Playing now</strong> or <strong>Included</strong>. Use Up and
+Down in the list. The <strong>Now</strong> column describes playback at
+the last refresh. The <strong>Recording</strong> column shows your
+choice. An app can be playing while excluded or quiet while included.
+Press <strong>Space</strong> before the take to switch between
+<strong>Recorded</strong> and <strong>Not recorded</strong>. A quiet
+source can join later.</p>
+<p>If a program is missing, let it play and choose <strong>Refresh
+sources</strong> (Alt+E), or choose its file as described below. Two
+running copies can have the same name. Use the process number to
+distinguish them. A program’s built-in web page may appear under that
+program, for example Microsoft Teams (web content). An app recording may
+include other windows, tabs and child processes belonging to the same
+program. Choosing one window for the picture does not narrow its
+audio.</p>
+<h4 id="choose-a-program-before-it-plays">Choose a program before it
+plays</h4>
+<ol type="1">
+<li>Use <strong>Choose app file…</strong> to select the program’s local
+<code>.exe</code> file. Capture checks the file without launching
+it.</li>
+<li>Read the path and the warning about child processes and restarts.
+The default answer is <strong>No</strong>. Choose <strong>Yes</strong>
+only if you intend to include this program whenever the verified copy
+runs during the take.</li>
+<li>Find the row marked <strong>(when running)</strong>.
+<strong>Waiting</strong> identifies a file choice. Start the program
+yourself when ready. Capture waits in silence if the program is closed.
+When it restarts, Capture checks its identity again.</li>
+<li>If more than one independent copy is running, close the extra
+copies. If the program was replaced or updated, exclude the old row with
+<strong>Space</strong>, then choose the file again. To remove an
+excluded file choice from the setup, select it and press
+<strong>Delete</strong>. Save the setup again if you want to keep that
+change.</li>
+</ol>
+<p>If Capture cannot verify or isolate an app, review it or leave it
+out. Capture never turns on <strong>All system audio</strong> to
+compensate. Only choose system audio when you want the much broader
+recording described below.</p>
+<h4 id="set-the-level-and-starting-mute">Set the level and starting
+mute</h4>
+<p>Select a row and Tab to <strong>Selected app’s level,
+percent</strong>. <strong>Microphone level, percent</strong> adjusts
+your voice independently. Type a number from 0 to 200, use the arrows in
+steps of 5, or use Page Up and Page Down in steps of 10. At 100 percent
+the input level is unchanged. A setting of 30 percent can put music
+behind narration. Listen for distortion if you boost a loud source.
+These settings affect the recording and the headphone rehearsal. They
+leave Windows volume and the player’s own sound unchanged.</p>
+<p><strong>Zero percent still passes a signal at −60 dB.</strong>
+Exclude the source to keep it private. For an included app that should
+start silently, check <strong>Start selected app muted</strong>. During
+a take, <strong>Space</strong> on that row toggles mute. The source
+keeps its place on the timeline. You can check the
+<strong>Recording</strong> column for <strong>Muted</strong>.</p>
+<h4 id="set-stereo-position">Set stereo position</h4>
+<p>Open <strong>Stereo position</strong> with sound sources included. In
+<strong>Position by</strong>, choose <strong>Source</strong> to move one
+input or <strong>Track</strong> to move the sources sharing a track
+together. Choose the <strong>Source or track</strong>, then type a whole
+number or use the arrows. The range runs from −100 at the left through 0
+at the center to 100 at the right. <strong>Left</strong>,
+<strong>Center</strong> and <strong>Right</strong> set those positions
+directly.</p>
+<p>For a tutorial, leave the microphone centered and set music to 20 on
+the right. Choose <strong>OK</strong> to hear the change in the active
+rehearsal. Only the selected positioning mode applies.
+<strong>Cancel</strong> leaves the original settings intact. Use
+<strong>Check rehearsal in mono</strong> to hear how the balance holds
+up in both ears.</p>
 <h3 id="record-all-system-audio">Record all system audio</h3>
-<p>Leave individual apps out and set <strong>Screen-reader
-audio</strong> to <strong>Do not include screen-reader audio</strong>.
-Tab to <strong>All system audio</strong>, press Space and listen to the
-warning. <strong>No</strong> is the default. Choosing
-<strong>Yes</strong> can record speech from a screen reader,
-notifications and sound outside a selected window. The setting for a
-separate reader track cannot remove speech from system audio. If you
-need private speech, leave this box unchecked and select individual
-programs.</p>
+<p><strong>All system audio</strong> starts off. Leave individual apps
+out and set <strong>Screen-reader audio</strong> to <strong>Do not
+include screen-reader audio</strong>. Tab to <strong>All system
+audio</strong>, press Space and listen to the warning.
+<strong>No</strong> is the default. Choosing <strong>Yes</strong> can
+record speech from a screen reader, notifications and sound outside a
+selected window. The setting for a separate reader track cannot remove
+speech from system audio. If you need private speech, leave this box
+unchecked and select individual programs.</p>
 <p>The microphone stays independent. Use <strong>Check</strong> and
 <strong>What’s Being Recorded?</strong> (Alt+Shift+A) before you start.
 <strong>Mute every app</strong> (Alt+Shift+M) silences the system track
@@ -351,20 +398,97 @@ without muting the microphone. Press it again to restore playback to the
 recording. Selecting Video only or loading a setup turns off system
 recording. Rehearsals have the same privacy limits as recordings. Live
 broadcasting has its own controls.</p>
+<h3 id="try-the-mix-on-headphones">Try the mix on headphones</h3>
+<p>Connect headphones and make them the default Windows playback device.
+Begin at a comfortable listening volume. An open microphone can pick up
+speakers and cause feedback. Headphones cannot prevent a digital system
+recording from including private speech. When Capture asks whether your
+headphones are connected and selected, <strong>No</strong> is the
+default. If the wrong device is selected, cancel and correct it before
+continuing.</p>
+<p>Choose <strong>Audio only</strong> or <strong>Video and
+audio</strong>. The <strong>Mix</strong> menu and the command palette
+(Ctrl+Shift+P) offer the rehearsal commands.</p>
+<ul>
+<li><strong>Test this source</strong> plays a short two-note chime at
+the selected row’s level and stereo position. You can try a quiet or
+closed app. The chime cannot tell you whether the program itself is
+connected or playing. <strong>Back to sources</strong> returns to the
+list.</li>
+<li>For live sound, set <strong>Rehearsal audio</strong> to <strong>Live
+sources</strong>, then choose <strong>Rehearse the mix</strong>. Speak
+into the chosen microphone or play a selected app. Adjust recording
+levels, mute or stereo position to hear the result. Changing the
+approved sources can stop the rehearsal. Review them and start
+again.</li>
+<li>To practice without taking sound from a program or microphone,
+select <strong>Music sample</strong>, <strong>Speech sample</strong> or
+<strong>Music and speech samples</strong> and choose <strong>Rehearse
+the mix</strong>. The samples work offline. The combined option uses
+speech for the microphone and music for another source. A missing part
+can play as a sample without adding an input to your recording. Leave
+<strong>Loop samples until stopped</strong> unchecked to play once, or
+check it before starting to repeat the samples.</li>
+<li><strong>Rehearsal volume, percent</strong> controls playback within
+a digital peak limit. Adjust the headphones themselves for a comfortable
+listening level. <strong>Check rehearsal in mono</strong> lets you hear
+the combined sound. Neither changes the recording.</li>
+</ul>
+<p>Choose <strong>Stop rehearsal</strong> or press
+<strong>Ctrl+Shift+F8</strong> in Capture. Escape also stops playback
+when a control is not using that key. Monitoring ends after five minutes
+without an adjustment or restart. If the headphones disconnect, stop and
+check your Windows output before starting again. Wait for rehearsal to
+stop before recording or broadcasting.</p>
+<h4 id="compare-the-same-five-seconds">Compare the same five
+seconds</h4>
+<ol type="1">
+<li>Select the real sources you want to check, then choose
+<strong>Capture a rehearsal</strong>. After you confirm the headphones,
+Capture holds five seconds of the selected audio in memory and plays it
+back. The excerpt can contain private speech. No picture is taken.</li>
+<li>Change one recording level or stereo position. Choose <strong>Play
+from beginning</strong> for the same passage at the new settings. This
+command can also restart an offline sample. It cannot rewind a live
+app.</li>
+<li>Choose <strong>Compare with previous settings</strong> to hear the
+previous adjustment. Choose it again to hear the current one. Comparison
+leaves the controls as you set them. <strong>Undo last
+adjustment</strong> restores the preceding level or position.</li>
+<li><strong>Stop rehearsal</strong> stops playback. Choose
+<strong>Discard captured audio</strong> to clear the excerpt. Changing
+inputs or mute, beginning a new rehearsal, checking sources, starting a
+take or exiting can also clear it. Capture never adds this excerpt to
+<strong>Play last file</strong> or saves it as a recording.</li>
+</ol>
+<p>To inspect a file with video or check your final file format, use
+<strong>Recording &gt; Five-second rehearsal</strong> (Alt+O) instead.
+Play the saved trial with <strong>Play last file</strong> and remove
+that file with <strong>Discard last rehearsal</strong>.</p>
 <h3 id="during-a-take">During a take</h3>
 <p>While recording, <strong>Mute microphone</strong> (Alt+M),
 <strong>Pause</strong> (Alt+U) and <strong>Hide screen</strong> (Alt+N)
 are on the main window too.</p>
+<p><strong>Recording &gt; Mute every app</strong> (Alt+Shift+M) silences
+the app or system sound while the microphone continues. Use the command
+again to restore the approved sound. You can assign a global shortcut. A
+mute made during the take ends with that take. The separate
+<strong>Start selected app muted</strong> choice applies to future takes
+until changed.</p>
+<p>Use <strong>Recording &gt; What’s Being Recorded?</strong>
+(Alt+Shift+A) before and during a take. A source that is included can be
+waiting, quiet, muted or disconnected. Listen for which sources are
+contributing. Hiding the picture leaves audio recording.</p>
 <h3 id="where-your-files-go">Where your files go</h3>
 <p>Recordings go to a <code>capture-recordings</code> folder and
-rehearsals to a separate <code>capture-rehearsals</code> folder, inside
-Capture’s data folder. That is <code>%APPDATA%\QUILL Capture</code> for
-the installed edition and the <code>data</code> folder beside
-<code>QuillCapture.exe</code> for the portable one. <strong>Change save
-folder</strong> (Alt+G) chooses another folder for recordings.
-<strong>File &gt; Open save folder</strong> opens the folder in File
-Explorer, and so does Enter on the <strong>Saved</strong> field of the
-status bar.</p>
+file-based <strong>Five-second rehearsal</strong> trials to a separate
+<code>capture-rehearsals</code> folder, inside Capture’s data folder.
+That is <code>%APPDATA%\QUILL Capture</code> for the installed edition
+and the <code>data</code> folder beside <code>QuillCapture.exe</code>
+for the portable one. <strong>Change save folder</strong> (Alt+G)
+chooses another folder for recordings. <strong>File &gt; Open save
+folder</strong> opens the folder in File Explorer, and so does Enter on
+the <strong>Saved</strong> field of the status bar.</p>
 <p>Beside each recording, Capture also saves its check, as
 <code>&lt;file name&gt;.verification.json</code> and <code>.md</code>.
 Keep them with the recording: Check last recording reads them. If you
@@ -821,14 +945,30 @@ microphone</strong> separately. When you’re ready, use <strong>Show
 screen</strong>. If Capture cannot confirm the picture is hidden, stop
 and save before revealing private information.</p>
 <h2 id="reuse-a-setup">Reuse a setup</h2>
-<p>Choose <strong>Save choices as preset</strong> (Alt+S, or
-<strong>File &gt; Save choices as preset</strong>) to keep the recording
-mode, whether to include the microphone, and the save folder. Capture
-loads them the next time it opens. It does not save which display,
-window, camera or microphone you chose, so choose those again and run
-<strong>Check</strong> before you start. A preset is not permission to
-use a newly connected device, to record a different display, or to start
-automatically.</p>
+<p>Choose <strong>File &gt; Save choices as preset</strong> (Alt+S)
+while idle. Capture stores one setup locally and loads it for review on
+the next launch. Saving again replaces that setup. If you included a
+running app, Capture asks whether the same verified executable may be
+included after restarts. Choose <strong>No</strong> to leave the
+existing preset unchanged.</p>
+<p>The setup can remember the recording mode and folder, microphone
+selection, channels, level and track, sound track mode, stereo positions
+and selected app files. It stores the file path and identity, inclusion,
+level, starting mute and track for each saved app. Excluded file choices
+can remain in the setup for later use. To forget one, exclude the row,
+press <strong>Delete</strong> on it and save again. Protect the data
+folder if those paths are sensitive.</p>
+<p>At the next launch, review <strong>Application audio</strong> and
+<strong>Microphone device</strong>. A saved <strong>Windows default
+microphone</strong> choice follows the current Windows setting. Missing,
+changed or ambiguous app choices may be omitted. Select them again only
+after checking the file. If the saved microphone is unavailable, choose
+the intended device yourself. Choose the screen, windows or camera
+again. <strong>Screen-reader audio</strong> and <strong>All system
+audio</strong> require fresh choices. The setup cannot start a recording
+or carry over temporary <strong>Mute every app</strong> state. Run
+<strong>Check</strong> and listen to <strong>What’s Being
+Recorded?</strong> before starting.</p>
 <h2
 id="single-window-app-window-and-two-window-recording">Single-window,
 app-window, and two-window recording</h2>
@@ -1048,6 +1188,12 @@ then the <strong>Accounts and Usage</strong> submenu: <strong>Use My
 ChatGPT Subscription</strong> (Alt+F5), <strong>Use My Own AI
 Key</strong> (Alt+F2), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
 <strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
+<li><strong>Mix</strong> includes <strong>Test this source</strong>,
+<strong>Back to sources</strong>, <strong>Play from beginning</strong>,
+<strong>Stop rehearsal</strong> (Ctrl+Shift+F8), <strong>Rehearse the
+mix</strong>, <strong>Capture a rehearsal</strong>, <strong>Compare with
+previous settings</strong>, <strong>Undo last adjustment</strong> and
+<strong>Discard captured audio</strong>.</li>
 <li><strong>Help:</strong> <strong>Command Palette</strong>
 (Ctrl+Shift+P), this <strong>User Guide</strong> (Ctrl+F1), the
 <strong>Keyboard Reference</strong>, the <strong>Release Notes</strong>,
@@ -1095,8 +1241,9 @@ stopped.</li>
 recording or saving, so a take is never lost by accident. Choose
 <strong>Stop and save</strong>, wait for the saved-file message, then
 close.</li>
-<li><strong>A second rehearsal will not start:</strong> choose
-<strong>Discard last rehearsal</strong> (Alt+L) first.</li>
+<li><strong>A second file trial will not start.</strong> Choose
+<strong>Discard last rehearsal</strong> (Alt+L) first. For temporary
+audio, use <strong>Discard captured audio</strong> instead.</li>
 <li><strong>Your save needs attention:</strong> read the status and keep
 any recovery file named there. Select a folder you can write to before
 trying again.</li>
@@ -1173,10 +1320,12 @@ and Save before changing shortcuts or device visibility.</p>
 <h2 id="show-only-the-devices-you-use">Show only the devices you
 use</h2>
 <p>Newly discovered cameras and microphones with a verifiable Windows
-identity appear in Capture’s source choices. Include Microphone now also
-needs a named microphone. A new or returning device does not
-automatically replace the one you chose. If a selected device is
-unavailable, choose another one and check the setup before starting.</p>
+identity appear in Capture’s source choices. If you check
+<strong>Include microphone</strong>, choose a named input or explicitly
+select <strong>Windows default microphone</strong>. A new or returning
+device does not automatically replace the one you chose. If a selected
+device is unavailable, choose another one and check the setup before
+starting.</p>
 <p>From Preferences, choose <strong>Devices</strong> and then
 <strong>Manage hidden devices</strong>. You can also choose
 <strong>Manage device visibility</strong> from the context menu of

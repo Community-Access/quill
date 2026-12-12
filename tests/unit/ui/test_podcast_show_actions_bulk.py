@@ -194,3 +194,26 @@ def test_remove_all_episodes_prompt_no_downloaded_files_skips_second_prompt(
     result = remove_all_episodes_prompt(None, _FakeQueue(), show, announce=lambda _m: None)
     assert result is True
     assert len(calls) == 1  # only the "remove?" prompt, no "delete files?" follow-up
+
+
+def test_remove_all_updates_queue_totals_for_only_the_selected_show(monkeypatch, tmp_path):
+    from quill.core.podcasts.download_queue import PodcastDownloadQueue
+
+    monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: wx.YES)
+    show = _show([_episode("one"), _episode("two")])
+    queue = PodcastDownloadQueue()
+    queue.pause_all()
+    try:
+        for guid, owner in (("one", show.id), ("two", show.id), ("other", "show-2")):
+            queue.enqueue(
+                guid, show_id=owner, episode_guid=guid, url="", destination=tmp_path / guid
+            )
+        queue.pause_item("two")
+        assert remove_all_episodes_prompt(None, queue, show, announce=lambda _: None)
+        assert not show.episodes
+        assert queue.count("cancelled") == 2
+        assert queue.count("paused") == 0 and queue.count("queued") == 1
+        assert queue.get("other").status == "queued"
+    finally:
+        queue.shutdown()
+        queue._worker.join(timeout=5)

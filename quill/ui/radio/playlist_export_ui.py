@@ -21,15 +21,15 @@ def export_favorites_to_playlist(frame: Any) -> None:
     """Write the listener's favorite stations to an M3U playlist they choose."""
     import wx
 
-    from quill.core.radio.playlist_export import export_m3u
+    from quill.core.radio.playlist_export import export_m3u, playlist_url, skipped_streams
+    from quill.core.storage import write_text_atomic
 
     store = frame._radio_favorites
     favorites = store.favorites_in_display_order()
-    playable = [f for f in favorites if (f.station.stream_url or "").strip()]
+    playable = [f for f in favorites if playlist_url(f.station.stream_url)]
     if not playable:
         frame._show_message_box(
-            "You have no favorite stations to export yet. Add some stations to "
-            "your favorites first.",
+            "No favorite stations have a usable stream address to export.",
             "Export Favorites",
             wx.OK | wx.ICON_INFORMATION,
         )
@@ -47,7 +47,7 @@ def export_favorites_to_playlist(frame: Any) -> None:
         destination = Path(file_dialog.GetPath())
 
     try:
-        destination.write_text(export_m3u(playable), encoding="utf-8")
+        write_text_atomic(destination, export_m3u(playable))
     except OSError as exc:
         frame._announce(f"Could not write the playlist: {exc}.")
         return
@@ -58,6 +58,7 @@ def export_favorites_to_playlist(frame: Any) -> None:
     report_outcome(
         frame,
         "Export Playlist",
-        written_result(f"Exported {len(playable)} {plural}", destination),  # and where (FUX-04)
+        written_result(f"Exported {len(playable)} {plural}", destination)
+        + skipped_streams(len(favorites) - len(playable)),
         path=destination,
     )

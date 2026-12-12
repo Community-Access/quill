@@ -106,7 +106,12 @@ def copy_earlier_data(earlier: EarlierData, bundle_data: Path) -> tuple[str, ...
             source = earlier.source / name
             if not source.is_file() or (name != _FAVORITES and (bundle_data / name).exists()):
                 continue
-            shutil.copyfile(source, staging / name)
+            if name == "radio-local-media.json":
+                from quill.core.radio.local_media_resume import portable_bytes
+
+                (staging / name).write_bytes(portable_bytes(source))
+            else:
+                shutil.copyfile(source, staging / name)
         if _favorite_count(staging) != earlier.favorites or not earlier.favorites:
             return ()
         if not _replaceable(bundle_data / _FAVORITES):

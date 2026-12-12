@@ -69,13 +69,14 @@ def parse_instant(value: str) -> datetime | None:
     offset = match.group(7)
     try:
         instant = datetime(year, month, day, hour, minute, second, tzinfo=UTC)
-    except ValueError:
+        if offset:
+            sign = 1 if offset[0] == "+" else -1
+            delta = timedelta(hours=int(offset[1:3]), minutes=int(offset[3:5]))
+            instant -= sign * delta
+        return instant
+    except (ValueError, OverflowError):
+        # A valid local date can move outside years 1..9999 in UTC.
         return None
-    if offset:
-        sign = 1 if offset[0] == "+" else -1
-        delta = timedelta(hours=int(offset[1:3]), minutes=int(offset[3:5]))
-        instant -= sign * delta
-    return instant
 
 
 def parse_guide(text: str) -> dict[str, list[Programme]]:
@@ -138,7 +139,7 @@ def note_for(guide: dict[str, list[Programme]], channel: str, at: datetime) -> s
 
 # --- the listener's own guide file -------------------------------------------
 
-_loaded: tuple[Path, float, dict[str, list[Programme]]] | None = None
+_loaded: tuple[Path, tuple[int, int], dict[str, list[Programme]]] | None = None
 
 
 def guide_path() -> Path:
@@ -164,14 +165,19 @@ def load_guide() -> dict[str, list[Programme]]:
         return {}
     if stat.st_size > MAX_GUIDE_BYTES:
         return {}
-    stamp = float(stat.st_mtime_ns) + float(stat.st_size)
-    if _loaded is not None and _loaded[0] == path and _loaded[1] == stamp:
-        return _loaded[2]
+    stamp = (stat.st_mtime_ns, stat.st_size)
+    cached = _loaded
+    if cached is not None and cached[0] == path and cached[1] == stamp:
+        return cached[2]
     try:
         text = path.read_text(encoding="utf-8", errors="replace")
     except OSError:
         return {}
-    guide = parse_guide(text)
+    try:
+        guide = parse_guide(text)
+    except (LookupError, ValueError, OverflowError):
+        # Remember a failed parse too, so each channel does not parse it again.
+        guide = {}
     _loaded = (path, stamp, guide)
     return guide
 

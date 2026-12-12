@@ -23,16 +23,13 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
-import json
 import logging
 import math
 import threading
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
-from typing import Literal
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from quill.core.radio.recording import (
@@ -42,90 +39,19 @@ from quill.core.radio.recording import (
     RecordingLimitError,
     RecordingSettings,
 )
+from quill.core.radio.recording_schedule_entry import RecordingScheduleEntry
+from quill.core.radio.recording_schedule_entry import Recurrence as Recurrence
 from quill.core.radio.schedule_folder import settings_for_folder
+from quill.core.radio.schedule_storage import load_schedule as load_schedule
+from quill.core.radio.schedule_storage import save_schedule as save_schedule
 
 logger = logging.getLogger(__name__)
 
-Recurrence = Literal["once", "daily", "weekly"]
-
 _POLL_SECONDS = 20.0
-_FILE_NAME = "radio_recording_schedule.json"
 
 
 def new_id() -> str:
     return uuid.uuid4().hex
-
-
-@dataclass(slots=True)
-class RecordingScheduleEntry:
-    """One scheduled recording.
-
-    ``run_at`` is an ISO ``YYYY-MM-DDTHH:MM`` moment for ``"once"``; for
-    ``"daily"``/``"weekly"`` only its ``HH:MM`` time-of-day is read. ``weekday``
-    (0=Monday..6=Sunday) only matters for ``"weekly"``. ``timezone`` is an IANA
-    zone name (e.g. ``"America/New_York"``); empty means the machine's local
-    time, and the entry's wall-clock time is interpreted in that zone so a
-    Pacific user can record an Eastern show at the right local moment.
-    ``last_fired_date`` (an ISO date in the entry's zone) guards against firing
-    more than once for the same day -- for ``"once"`` it also means "already
-    used," and R2 additionally sets ``enabled=False`` on a successful once-fire.
-    ``folder`` is where this schedule's recordings are saved; empty means the
-    recordings folder from Recording Settings (quill-radio #21).
-    """
-
-    id: str
-    station_name: str
-    stream_url: str
-    recurrence: Recurrence
-    run_at: str
-    weekday: int = -1
-    duration_minutes: int = 60
-    timezone: str = ""
-    enabled: bool = True
-    last_fired_date: str = ""
-    folder: str = ""
-
-    def to_dict(self) -> dict[str, object]:
-        return {
-            "id": self.id,
-            "station_name": self.station_name,
-            "stream_url": self.stream_url,
-            "recurrence": self.recurrence,
-            "run_at": self.run_at,
-            "weekday": self.weekday,
-            "duration_minutes": self.duration_minutes,
-            "timezone": self.timezone,
-            "enabled": self.enabled,
-            "last_fired_date": self.last_fired_date,
-            "folder": self.folder,
-        }
-
-    @classmethod
-    def from_dict(cls, data: dict[str, object]) -> RecordingScheduleEntry | None:
-        entry_id = str(data.get("id", "")).strip()
-        station_name = str(data.get("station_name", "")).strip()
-        stream_url = str(data.get("stream_url", "")).strip()
-        run_at = str(data.get("run_at", "")).strip()
-        recurrence = str(data.get("recurrence", "once"))
-        if not entry_id or not station_name or not stream_url or not run_at:
-            return None
-        if recurrence not in ("once", "daily", "weekly"):
-            recurrence = "once"
-        weekday = data.get("weekday")
-        duration = data.get("duration_minutes")
-        return cls(
-            id=entry_id,
-            station_name=station_name,
-            stream_url=stream_url,
-            recurrence=recurrence,  # type: ignore[arg-type]
-            run_at=run_at,
-            weekday=int(weekday) if isinstance(weekday, (int, float)) else -1,
-            duration_minutes=int(duration) if isinstance(duration, (int, float)) else 60,
-            timezone=str(data.get("timezone", "")).strip(),
-            enabled=bool(data.get("enabled", True)),
-            last_fired_date=str(data.get("last_fired_date", "")),
-            folder=str(data.get("folder", "") or "").strip(),
-        )
 
 
 def _time_of_day(run_at: str) -> tuple[int, int] | None:
@@ -305,7 +231,15 @@ def _occurrence_date_in_zone(entry: RecordingScheduleEntry, start: datetime) -> 
 def due_entries(
     entries: list[RecordingScheduleEntry], now: datetime
 ) -> list[RecordingScheduleEntry]:
-    return [entry for entry in entries if is_due(entry, now)]
+    due = []
+    for entry in entries:
+        try:
+            if is_due(entry, now):
+                due.append(entry)
+        except (OverflowError, ValueError, OSError):
+            # A single impossible local time must not stop this poll.
+            continue
+    return due
 
 
 def remaining_minutes(entry: RecordingScheduleEntry, now: datetime) -> int:
@@ -324,36 +258,6 @@ def remaining_minutes(entry: RecordingScheduleEntry, now: datetime) -> int:
     end = start + timedelta(minutes=max(1, entry.duration_minutes))
     left = math.ceil((end - now_abs).total_seconds() / 60)
     return max(1, left)
-
-
-def _store_path(data_dir: Path) -> Path:
-    return data_dir / _FILE_NAME
-
-
-def load_schedule(data_dir: Path) -> list[RecordingScheduleEntry]:
-    """Read the saved schedule (an absent or broken file reads as empty)."""
-    path = _store_path(data_dir)
-    try:
-        raw = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return []
-    if not isinstance(raw, list):
-        return []
-    entries: list[RecordingScheduleEntry] = []
-    for item in raw:
-        if not isinstance(item, dict):
-            continue
-        entry = RecordingScheduleEntry.from_dict(item)
-        if entry is not None:
-            entries.append(entry)
-    return entries
-
-
-def save_schedule(data_dir: Path, entries: list[RecordingScheduleEntry]) -> None:
-    """Persist the schedule atomically."""
-    from quill.core.storage import write_json_atomic
-
-    write_json_atomic(_store_path(data_dir), [e.to_dict() for e in entries])
 
 
 class RecordingScheduler:
@@ -394,16 +298,38 @@ class RecordingScheduler:
 
     def add(self, entry: RecordingScheduleEntry) -> None:
         with self._lock:
+            save_schedule(self._data_dir, [*self.entries, entry])
             self.entries.append(entry)
-            save_schedule(self._data_dir, self.entries)
+
+    def add_calendar_recording(
+        self, entry: RecordingScheduleEntry
+    ) -> RecordingScheduleEntry | None:
+        """Add once per channel and local start, or return the existing job unchanged.
+
+        Schedule Recording includes seconds, Calendar uses minutes. Keep a user's
+        chosen folder, duration and disabled state on a repeated confirmation.
+        """
+        with self._lock:
+            for existing in self.entries:
+                if (
+                    existing.recurrence == "once"
+                    and existing.stream_url == entry.stream_url
+                    and existing.timezone == entry.timezone
+                    and existing.run_at in (entry.run_at, entry.run_at + ":00")
+                ):
+                    return existing
+            self.add(entry)
+            return None
 
     def update(self, entry: RecordingScheduleEntry) -> bool:
         """Replace the entry with the same id in place; ``False`` if absent."""
         with self._lock:
             for index, existing in enumerate(self.entries):
                 if existing.id == entry.id:
+                    pending = self.entries.copy()
+                    pending[index] = entry
+                    save_schedule(self._data_dir, pending)
                     self.entries[index] = entry
-                    save_schedule(self._data_dir, self.entries)
                     return True
         return False
 
