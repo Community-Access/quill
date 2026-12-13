@@ -23,6 +23,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime, timedelta
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 from quill.core.radio import song_marks
@@ -246,12 +247,27 @@ def save_songs(app: Any, which: Which) -> None:
     load = extras.loads
 
     def _write(**_kwargs: object) -> list[Path]:
-        folder.mkdir(parents=True, exist_ok=True)
+        from quill.core.radio.recording_outcome import finalize_move
+
         written: list[Path] = []
-        for song, path in planned:
-            if not extras.dump(song.start, song.end, str(path), load=load):
-                break
-            written.append(path)
+        folder.mkdir(parents=True, exist_ok=True)
+        try:
+            # mpv chooses the container from the extension and can leave bytes
+            # behind on failure. Only publish complete dumps, never over a file
+            # another save created since plan_files chose the names.
+            with TemporaryDirectory(dir=folder, prefix=".quill-songs-") as staging:
+                for index, (song, path) in enumerate(planned):
+                    temp = Path(staging) / f"{index}{path.suffix}"
+                    if not extras.dump(song.start, song.end, str(temp), load=load):
+                        break
+                    if not temp.stat().st_size:
+                        break
+                    saved = finalize_move(temp, path)
+                    if saved == temp:
+                        break
+                    written.append(saved)
+        except OSError as error:
+            _log.warning("Could not finish saving buffered songs (%s)", type(error).__name__)
         return written
 
     def _done(_op: str, written: object) -> None:
@@ -274,14 +290,16 @@ def save_songs(app: Any, which: Which) -> None:
 
 def describe_saved(planned: list[tuple[Song, Path]], written: list[Path], folder: Path) -> str:
     """What one save says when it finishes (pure)."""
-    if not written:
+    if len(written) < len(planned):
+        failed = _title(planned[len(written)][0].title)
+        problem = f"{failed} could not be saved."
         if len(planned) == 1:
-            return f"{_title(planned[0][0].title)} could not be saved."
-        return "The songs could not be saved."
+            return problem
+        where = f" to {folder.name}" if written else ""
+        remaining = " Saving stopped there." if len(written) + 1 < len(planned) else ""
+        return f"Saved {len(written)} of {len(planned)} songs{where}. {problem}{remaining}"
     if len(planned) == 1:
         return f"Saved {_title(planned[0][0].title)} to {folder.name}."
-    if len(written) < len(planned):
-        return f"Saved {len(written)} of {len(planned)} songs to {folder.name}; the rest failed."
     return f"Saved {len(written)} songs to {folder.name}."
 
 
