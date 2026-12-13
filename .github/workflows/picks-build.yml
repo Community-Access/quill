@@ -71,6 +71,8 @@ jobs:
           # A label alone cannot approve a later edit. Collect the body, last
           # edit and label history together on every rebuild, even on dispatch.
           # Keep both open suggestions and those closed after review.
+          # The single-quoted query holds GraphQL variables ($owner, $repo), not shell ones.
+          # shellcheck disable=SC2016
           gh api graphql --paginate --slurp \
             -f owner="${GITHUB_REPOSITORY%/*}" -f repo="${GITHUB_REPOSITORY#*/}" \
             -f query='

@@ -249,3 +249,94 @@ def test_decline_legacy_import_round_trips(legacy_setup: tuple[Path, Path]) -> N
     assert data_location.legacy_data_import_declined(legacy) is False
     data_location.decline_legacy_data_import(legacy)
     assert data_location.legacy_data_import_declined(legacy) is True
+
+
+@pytest.mark.parametrize("failure", ["second-entry", "mode"])
+def test_next_launch_keeps_the_profile_and_retries_after_a_lock(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    target = tmp_path / "Moved Profile"
+    files = {"settings.json": b'{"theme":"dark"}', "keymap.json": b'{"cast":"F8"}'}
+    for name, data in files.items():
+        (current_data_dir / name).write_bytes(data)
+    data_location.request_data_location_change("custom", target)
+    real_move = data_location.shutil.move
+    moved = 0
+
+    def busy(source, dest):
+        nonlocal moved
+        if Path(source).parent == current_data_dir:
+            moved += 1
+            if failure == "second-entry" and moved >= 2:
+                raise OSError("profile busy")
+        return real_move(source, dest)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("mode busy")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(data_location.shutil, "move", busy)
+        if failure == "mode":
+            patch.setattr(storage_mode, "save_storage_mode", unavailable)
+        data_location.apply_pending_at_launch()
+
+    assert app_data_dir() == current_data_dir
+    assert data_location.pending_data_location_target() == target
+    assert "Could not move" in (data_location.pop_pending_migration_notice() or "")
+    for name, data in files.items():
+        assert (current_data_dir / name).read_bytes() == data
+        assert not (target / name).exists()
+
+    data_location.apply_pending_at_launch()
+    assert app_data_dir() == target
+    for name, data in files.items():
+        assert (target / name).read_bytes() == data
+    assert not (current_data_dir / "pending-data-location.json").exists()
+    assert data_location.pending_data_location_target() is None
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_launch_refuses_an_overlapping_or_conflicting_destination(
+    current_data_dir: Path, tmp_path: Path, nested: bool
+) -> None:
+    target = current_data_dir / "subfolder" if nested else tmp_path / "existing"
+    (current_data_dir / "settings.json").write_bytes(b"original")
+    (current_data_dir / "keymap.json").write_bytes(b"keys")
+    if not nested:
+        target.mkdir()
+        (target / "keymap.json").write_bytes(b"other")
+    data_location.request_data_location_change("custom", target)
+    data_location.apply_pending_at_launch()
+    assert app_data_dir() == current_data_dir
+    assert (current_data_dir / "settings.json").read_bytes() == b"original"
+    assert (current_data_dir / "keymap.json").read_bytes() == b"keys"
+    assert "Could not move" in (data_location.pop_pending_migration_notice() or "")
+    if nested:
+        assert not target.exists()
+    else:
+        assert (target / "keymap.json").read_bytes() == b"other"
+        assert not (target / "settings.json").exists()
+
+
+def test_rollback_never_replaces_a_newer_file_in_the_original_profile(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "destination"
+    original = current_data_dir / "settings.json"
+    original.write_bytes(b"before")
+    (current_data_dir / "keymap.json").write_bytes(b"keys")
+    data_location.request_data_location_change("custom", target)
+
+    def concurrent_write(*args, **kwargs):
+        original.write_bytes(b"concurrent")
+        raise OSError("mode locked")
+
+    monkeypatch.setattr(storage_mode, "save_storage_mode", concurrent_write)
+    data_location.apply_pending_at_launch()
+
+    assert original.read_bytes() == b"concurrent"
+    assert (target / "settings.json").read_bytes() == b"before"
+    assert (current_data_dir / "keymap.json").read_bytes() == b"keys"
+    notice = data_location.pop_pending_migration_notice() or ""
+    assert "Check both folders" in notice and "settings.json" in notice
+    assert data_location.pending_data_location_target() == target
