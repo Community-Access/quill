@@ -61,7 +61,7 @@ class _Host(KeymapEditorMixin):
 @pytest.fixture
 def saved(monkeypatch: pytest.MonkeyPatch) -> list[dict[str, str]]:
     calls: list[dict[str, str]] = []
-    monkeypatch.setattr(keymap_editor, "save_keymap", lambda km: calls.append(dict(km)))
+    monkeypatch.setattr(keymap_editor, "save_keymap", lambda km, **_kw: calls.append(dict(km)))
     return calls
 
 

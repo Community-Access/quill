@@ -23,6 +23,7 @@ from quill.core.browser_preview import (
     browser_choice_label_for_value,
     browser_choice_value_for_label,
 )
+from quill.core.feature_store import profile_import_failure
 from quill.core.features import (
     export_feature_profile_file,
     import_feature_profile_file,
@@ -1244,10 +1245,8 @@ class PreferencesMixin:
                                 source = Path(file_dialog.GetPath())
                             try:
                                 warnings = import_feature_profile_file(self.features, source)
-                            except (OSError, ValueError):
-                                self._set_status(
-                                    f"Could not read a feature profile from {source.name}"
-                                )
+                            except (OSError, ValueError) as exc:  # #2643: says which
+                                self._set_status(profile_import_failure(exc, source.name))
                                 return
                             self._apply_accelerators()
                             self._build_menu()

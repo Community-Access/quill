@@ -300,14 +300,14 @@ class AppShellFrame(
     def _apply_app_keymap(self, app_id: str) -> None:
         """Merge this app's own menu accelerators in as defaults (in memory).
 
-        App keys, not editor keys: Quill Radio has no bold, so Ctrl+B is
-        Browse Stations there while QUILL keeps it for formatting. The rule
-        for *which* defaults apply is pure and lives in ``core.keymap``.
-        """
+        App keys, not editor keys: Ctrl+B is Browse Stations in Quill Radio and
+        Bold in QUILL. The rule is pure: ``core.app_keymap_overrides``."""
         from quill.core.app_keymaps import app_keymap_overrides
+        from quill.core.keymap import saved_clears
 
         self._app_keymap_id = app_id  # who is asking, for Dictate Here (D-16)
-        self.keymap.update(app_keymap_overrides(app_id, self.keymap))
+        cleared = frozenset() if getattr(self, "_safe_mode", False) else saved_clears()  # #4362
+        self.keymap.update(app_keymap_overrides(app_id, self.keymap, cleared=cleared))
 
     def _menu_label(self, title: str, command_id: str) -> str:
         binding = self._binding_for(command_id)

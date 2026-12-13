@@ -560,7 +560,7 @@ class BwSpeechMixin:
         from quill.core.bw_speech import list_models as bw_list_models
         from quill.core.bw_speech import machine_guidance as bw_machine_guidance
         from quill.core.bw_speech import recommended_model_id as bw_recommended_model_id
-        from quill.core.bw_speech import remove_model_sentence
+        from quill.core.bw_speech import remove_model_status as bw_remove_model_status
 
         models = bw_list_models()
         downloaded = bw_downloaded_model_ids()
@@ -689,7 +689,7 @@ class BwSpeechMixin:
             return
 
         if action == "Remove downloaded model":
-            self._set_status(remove_model_sentence(spec))  # failure included (#3835)
+            self._set_status(bw_remove_model_status(spec))
             return
 
         if action == "Show status":
