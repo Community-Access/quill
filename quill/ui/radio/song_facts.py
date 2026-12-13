@@ -27,6 +27,7 @@ Three rules, and they are the reason this is opt-in rather than automatic:
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from typing import Any
 
 NOT_FOUND = "MusicBrainz has nothing more about that song."
@@ -40,7 +41,9 @@ def describe(song: Any, facts: Any) -> str:
     return f"{heard}, {detail}." if detail else NOT_FOUND
 
 
-def request(host: Any, song: Any, show: Any = None) -> None:
+def request(
+    host: Any, song: Any, show: Any = None, *, active: Callable[[], bool] | None = None
+) -> None:
     """Look *song* up, speak what came back, and hand the text to *show*.
 
     ``host`` is the **frame**, which owns the task manager, Safe Mode and the
@@ -67,14 +70,19 @@ def request(host: Any, song: Any, show: Any = None) -> None:
     def _work(**_kwargs: Any) -> Any:
         return musicbrainz.lookup(song.artist, song.title, safe_mode=False)
 
+    def deliver(facts: object) -> None:
+        # Check at dispatch, since a window can close after CallAfter queued us.
+        if active is None or active():
+            _arrived(host, song, facts, show)
+
     def _ok(_op: str, facts: object) -> None:
-        host._wx.CallAfter(_arrived, host, song, facts, show)
+        host._wx.CallAfter(deliver, facts)
 
     def _failed(_op: str, _error: BaseException) -> None:
         # Deliberately not the error text: a listener asking "what album is
         # this?" is not served by an HTTP message, and the honest answer to a
         # failed optional lookup is that we do not know.
-        host._wx.CallAfter(host._announce, NOT_FOUND)
+        host._wx.CallAfter(deliver, None)
 
     task_manager.submit("radio-song-facts", _work, on_success=_ok, on_failure=_failed)
 

@@ -13,7 +13,9 @@ from __future__ import annotations
 
 RADIO_FINDING_EGRESS: dict[str, str] = {
     "core/net_public.py::_connect_pinned": (
-        "Single egress site for 'Find Streams from a Website...' "
+        "Direct connections shared with Cast episode downloads "
+        "(see core/podcasts/download_queue.py::_fetch_chunked for the consent, "
+        "resume and redirect policy). Radio uses this site for 'Find Streams from a Website...' "
         "(core/radio/link_finder.py::_http_get and ::_probe, both through "
         "net_public.fetch): fetches the "
         "one page the user typed to look for a station's own stream link "

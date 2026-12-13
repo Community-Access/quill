@@ -146,3 +146,48 @@ def test_the_report_says_how_the_transcript_was_obtained() -> None:
     evidence["transcript"] = {"cues": cues, "transcribed": True}
     ui._segment_cues(cues, for_budget("thorough"), 3_600_000, evidence)
     assert evidence["examined"]["transcript"].endswith(", transcribed on this machine")
+
+
+def test_deep_chapter_run_does_not_repeat_an_empty_transcription(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from quill.ui.podcasts import chapter_inference_ui
+
+    monkeypatch.setattr(chapter_inference_ui, "_cached_answer", lambda *_args: None)
+    monkeypatch.setattr("quill.core.podcasts.transcripts.load_cached_transcript_vtt", lambda *_: "")
+    monkeypatch.setattr("quill.core.podcasts.transcripts.load_cached_transcript", lambda *_: "")
+    transcribe = Mock(return_value=[])
+    monkeypatch.setattr(ui, "_transcribe_cues", transcribe)
+    episode = SimpleNamespace(description="Topics for this week", transcript_url="")
+    for attempt in (1, 2):
+        chapter_inference_ui.infer_chapters(
+            "s", "g", episode=episode, audio_path=None, total_ms=600_000, budget=for_budget("deep")
+        )
+        # No reuse across explicit runs. Within each run every tier shares the miss.
+        assert transcribe.call_count == attempt
+
+
+def test_failed_published_transcript_is_tried_once_even_after_a_cache_miss(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from quill.core.podcasts import transcripts
+    from quill.ui.podcasts import chapter_inference_ui
+
+    monkeypatch.setattr(chapter_inference_ui, "_cached_answer", lambda *_args: None)
+    monkeypatch.setattr(transcripts, "load_cached_transcript_vtt", lambda *_: "")
+    monkeypatch.setattr(transcripts, "load_cached_transcript", lambda *_: "")
+    fetch = Mock(side_effect=transcripts.TranscriptError("unavailable"))
+    monkeypatch.setattr(transcripts, "fetch_transcript_cues", fetch)
+    episode = SimpleNamespace(description="Topics", transcript_url="https://example.invalid/t.vtt")
+    chapter_inference_ui.infer_chapters(
+        "s", "g", episode=episode, audio_path=None, total_ms=600_000, budget=for_budget("thorough")
+    )
+    fetch.assert_called_once()
+    # No description means the cache-only tier runs before the permitted fetch.
+    episode.description = ""
+    chapter_inference_ui.infer_chapters(
+        "s", "g", episode=episode, audio_path=None, total_ms=600_000, budget=for_budget("thorough")
+    )
+    assert fetch.call_count == 2

@@ -20,28 +20,19 @@ not know existed.
 
 from __future__ import annotations
 
-from quill.core.podcasts.filtering import search_everywhere
+from quill.core.podcasts.filtering import SearchResult, search_everywhere
 
 
 class SearchEverywhereMixin:
     """Podcasts > Search Everywhere, for the Podcast Manager."""
 
     def _on_search_everywhere(self) -> None:
-        from quill.core.podcasts.episode_notes import load_episode_notes
-        from quill.core.podcasts.transcripts import iter_cached_transcripts
         from quill.ui.podcasts.search_everywhere_dialog import SearchEverywhereDialog
 
-        try:
-            transcripts = list(iter_cached_transcripts())
-        except Exception:  # noqa: BLE001 - a broken cache must not block search
-            transcripts = []
         dialog = SearchEverywhereDialog(
             self.dialog,
-            on_search=lambda query: search_everywhere(
-                self._library,
-                query,
-                episode_notes=load_episode_notes(),
-                transcripts=transcripts,
+            on_search=lambda query, notes, hits: search_everywhere(
+                self._library, query, episode_notes=notes, transcript_hits=hits
             ),
             announce_cb=self._announce,
             # The searches already run, on the box's down arrow (list.md 5.5).
@@ -80,15 +71,15 @@ class SearchEverywhereMixin:
         if callable(saver):
             saver()
 
-    def _select_search_result(self, result: object) -> None:
+    def _select_search_result(self, result: SearchResult) -> None:
         """Land the tree/list selection on a Search Everywhere hit."""
-        show = self._library.find_show(getattr(result, "show_id", "") or "")
+        show = self._library.find_show(result.show.id)
         if show is None:
             return
         self.refresh_tree()
         self._restore_tree_anchor(("show", show.id))
-        guid = getattr(result, "episode_guid", "") or ""
-        if guid:
+        guid = result.episode.guid if result.episode else ""
+        if guid and self._current_show is show:
             for row, episode in enumerate(self._current_episodes):
                 if episode.guid == guid:
                     self._episodes.Select(row)

@@ -32,6 +32,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.radio.folder_actions import is_in_folder
 from quill.ui.dpi import dip_size
 
 __all__ = ["LABEL", "build", "describe", "edit_note", "edit_tags", "refresh"]
@@ -107,12 +108,18 @@ def describe_folder(store: Any, path: str) -> str:
     name = str(path or "").strip()
     if not name:
         return ""
+    held = 0
+    nested = False
     try:
-        held = sum(1 for fav in getattr(store, "favorites", []) if fav.folder == name)
+        for favorite in store.favorites:
+            if is_in_folder(favorite.folder, name):
+                held += 1
+                nested = nested or favorite.folder.strip("/") != name.strip("/")
     except Exception:  # noqa: BLE001 - a count is not worth failing a selection over
-        held = 0
+        return f"Folder: {name}"
     plural = "station" if held == 1 else "stations"
-    return f"Folder: {name}\n{held} {plural}."
+    scope = " including subfolders" if nested else ""
+    return f"Folder: {name}\n{held} {plural}{scope}."
 
 
 def refresh(dialog: Any) -> None:

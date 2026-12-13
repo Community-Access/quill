@@ -391,7 +391,9 @@ class LibrarySearchIndex:
         hits.extend(self._newest(titled(), cap - len(hits), KIND_EPISODE))
         total += counter[0]
 
-        # Your notes, in the order they were written.
+        # Track only matching personal notes, including those beyond the
+        # display cap. Title matches can be checked directly in the index.
+        personal: set[tuple[_ShowRecord, int]] = set()
         for count, note in enumerate(notes):
             if count % _CANCEL_STRIDE == 0:
                 stop.tick()
@@ -402,21 +404,27 @@ class LibrarySearchIndex:
             if noted_in is None:
                 continue
             index = noted_in.position_of(str(getattr(note, "episode_guid", "")))
-            if index < 0 or is_hidden(noted_in, noted_in.episodes[index]):
+            if (
+                index < 0
+                or (noted_in, index) in personal
+                or noted_in.title_matches(index, needle)
+                or is_hidden(noted_in, noted_in.episodes[index])
+            ):
                 continue
+            personal.add((noted_in, index))
             total += 1
             if len(hits) < cap:
                 lines = text.splitlines()
                 hits.append(self._hit(KIND_NOTE, noted_in, index, lines[0] if lines else ""))
 
-        # Show notes, for episodes their title did not already find.
+        # Show notes, for episodes still unmatched.
         counter[0] = 0
 
         def noted() -> Iterator[tuple[str, str, int, _ShowRecord, int]]:
             for sequence, record in enumerate(records):
                 stop.tick()
                 for index in _matching_positions(record.notes_hay, record.notes_starts, needle):
-                    if record.title_matches(index, needle):
+                    if (record, index) in personal or record.title_matches(index, needle):
                         continue
                     episode = record.episodes[index]
                     if is_hidden(record, episode):
@@ -438,6 +446,7 @@ class LibrarySearchIndex:
             index = heard_in.position_of(str(match.episode_guid))
             if (
                 index < 0
+                or (heard_in, index) in personal
                 or heard_in.title_matches(index, needle)
                 or heard_in.notes_match(index, needle)
             ):

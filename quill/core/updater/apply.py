@@ -446,6 +446,12 @@ def _age_out(updates: Path, moment: datetime) -> None:
         setup.unlink(missing_ok=True)
     old_folder = Path(str(previous.get("folder") or ""))
     if previous.get("folder") and old_folder.name.endswith(".previous") and old_folder.is_dir():
-        shutil.rmtree(old_folder, ignore_errors=True)
+        # A recovered or interrupted portable copy may now contain user data.
+        try:
+            (old_folder / "data").lstat()
+        except FileNotFoundError:
+            shutil.rmtree(old_folder, ignore_errors=True)
+        except OSError:
+            pass  # An unreadable backup is not safe to discard.
     state.pop("previous", None)
     _write(folder / _STATE, state)

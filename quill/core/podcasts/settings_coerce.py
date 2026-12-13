@@ -16,6 +16,8 @@ wx-free, strict-typed, pure.
 
 from __future__ import annotations
 
+import math
+
 __all__ = ["coerce_float", "normalize_alert_mode", "normalize_boost_level", "one_of"]
 
 
@@ -35,17 +37,24 @@ def coerce_float(value: object, default: float) -> float:
     ``bool`` is rejected explicitly because it is an ``int`` in Python, and a
     stored ``true`` becoming ``1.0`` is a speed of 1x arriving from a field that
     never held a speed.
+
+    Non-finite values read as *default* too: ``json.loads`` accepts ``NaN``,
+    ``Infinity`` and ``1e999``, and a speed of infinity made ``clamp_speed``
+    raise out of ``load_library`` -- one hand-edited field took the whole
+    podcast library down at startup (finding #3246).
     """
     if isinstance(value, bool):
         return default
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value) if value.strip() else default
-        except ValueError:
+    try:
+        if isinstance(value, (int, float)):
+            number = float(value)
+        elif isinstance(value, str) and value.strip():
+            number = float(value)
+        else:
             return default
-    return default
+    except (ValueError, OverflowError):
+        return default
+    return number if math.isfinite(number) else default
 
 
 def normalize_alert_mode(value: object) -> str:

@@ -68,16 +68,24 @@ def expand(
 
     interval = max(1, _int(parts.get("INTERVAL"), 1))
     count = _int(parts.get("COUNT"), 0)
-    until = _timestamp(parts.get("UNTIL", ""))
+    try:
+        until = _timestamp(parts.get("UNTIL", ""))
+    except (ValueError, OverflowError):
+        until = None
     days = _byday(parts.get("BYDAY", ""))
     skipped = _exdates(exdates)
 
-    starts = _starts(event.start, freq, interval, days, window_start, window_end, until, count)
     out: list[Any] = []
-    for start in starts:
-        if start in skipped:
-            continue
-        out.append(_occurrence(event, start))
+    try:
+        anchor = getattr(event, "recurrence_start", event.start)
+        starts = _starts(anchor, freq, interval, days, window_start, window_end, until, count)
+        for local in starts:
+            start = local.astimezone(UTC)
+            if start not in skipped:
+                out.append(_occurrence(event, start))
+    except (ValueError, OverflowError):
+        # A rule can step past year 9999. Keep the valid anchor below.
+        pass
     # DTSTART is always the first instance of a recurrence set (RFC 5545
     # 3.8.5.3), whatever the rule says afterwards. This is not pedantry: the
     # first real RRULE ACB published carries an UNTIL that falls *before* the
@@ -274,7 +282,10 @@ def _exdates(value: str) -> set[datetime]:
     """The ``EXDATE`` moments a series skips -- a cancelled week."""
     out: set[datetime] = set()
     for chunk in str(value or "").split(","):
-        moment = _timestamp(chunk)
+        try:
+            moment = _timestamp(chunk)
+        except (ValueError, OverflowError):
+            continue
         if moment is not None:
             out.add(moment)
     return out

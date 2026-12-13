@@ -14,12 +14,15 @@ Nothing here touches a widget except :func:`_item_key`, which only asks a
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Any
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.core.safe_filename import audio_suffix, safe_file_stem, short_discriminator
 
 __all__ = [
+    "active_download",
+    "download_id",
     "episode_destination",
     "item_key",
     "shows_episodes",
@@ -29,6 +32,22 @@ __all__ = [
 
 def _slug(text: str) -> str:
     return safe_file_stem(text, max_chars=80, fallback="show")
+
+
+def active_download(queue: Any, item_id: str) -> bool:
+    """Starting again must not replace an active or deliberately paused transfer."""
+    lookup = getattr(queue, "get", None)
+    item = lookup(item_id) if callable(lookup) else None
+    return getattr(item, "status", None) in ("queued", "downloading", "paused")
+
+
+def download_id(show: PodcastShow | None, episode: PodcastEpisode) -> str:
+    """Feed refresh and manual commands must address the same transfer.
+
+    An episode GUID is unique only within its own subscription. A row with
+    no owning show cannot start or control a subscription's download.
+    """
+    return f"{show.id}:{episode.guid}" if show is not None else ""
 
 
 def episode_destination(download_root: Path, show: PodcastShow, episode: PodcastEpisode) -> Path:

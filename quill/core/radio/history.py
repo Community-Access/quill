@@ -9,6 +9,7 @@ wx-free, strict-typed.
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from pathlib import Path
 
 from quill.core.radio.models import RadioStation
 from quill.core.radio.onboarding import RadioOnboardingState
@@ -27,16 +28,18 @@ def _coerce_int(value: object, default: int) -> int:
 
 
 def _coerce_float(value: object, default: float) -> float:
-    if isinstance(value, bool):
-        return default
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value) if value.strip() else default
-        except ValueError:
-            return default
-    return default
+    from quill.core.radio.stored_numbers import finite_float
+
+    return finite_float(value, default)
+
+
+@dataclass(slots=True)
+class ProfileRecovery:
+    """Save permission for a single failed load, shared with its queued snapshots."""
+
+    copy: Path | None = None
+    digest: bytes | None = None
+    repaired: bool = False
 
 
 @dataclass(slots=True)
@@ -443,6 +446,10 @@ class RadioHistory:
     #: Connections said Yes to for pictures (codex.md 10B.4), as ``consent_key``
     #: writes them: Describe the Video asks once per connection.
     ai_picture_consent: list[str] = field(default_factory=list)
+
+    # Session-only. Reloading a healthy profile must never authorize a pending
+    # snapshot taken from defaults after a failed read.
+    _recovery: ProfileRecovery | None = field(default=None, repr=False, compare=False)
 
     def record(self, station: RadioStation) -> None:
         """Note that *station* just played; it moves to the front."""

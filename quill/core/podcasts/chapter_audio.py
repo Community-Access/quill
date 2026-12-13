@@ -20,6 +20,7 @@ Windows: no reserved characters, no trailing dot or space, no device names.
 
 from __future__ import annotations
 
+import os
 import re
 import tempfile
 from collections.abc import Callable, Sequence
@@ -47,6 +48,8 @@ __all__ = [
     "cut_chapter",
     "join_args",
     "join_files",
+    "publish_audio",
+    "save_cut",
     "transcribe_chapter",
 ]
 
@@ -194,6 +197,45 @@ def cut_chapter(
     if not target.is_file():
         raise ChapterAudioError("ffmpeg finished but wrote no file.")
     return target
+
+
+def publish_audio(staged: Path, target: Path, *, replace: bool) -> Path:
+    """Claim a free name atomically. Only an approved single-file save may replace."""
+    if replace:
+        return staged.replace(target)
+    from quill.core.safe_paths import unique_path
+
+    for _ in range(32):
+        candidate = unique_path(target.parent, target.name)
+        try:
+            if os.name == "nt":
+                staged.rename(candidate)  # Windows refuses a concurrent destination.
+            else:
+                os.link(staged, candidate)
+        except FileExistsError:
+            continue
+        return candidate
+    raise ChapterAudioError("The folder kept changing. Try saving to another folder.")
+
+
+def save_cut(
+    source: Path,
+    target: Path,
+    start_ms: int,
+    end_ms: int,
+    *,
+    fmt: str,
+    tags: ChapterTags,
+    replace: bool,
+    audio_filter: str = "",
+) -> Path:
+    """Keep partial encodes away from the destination and the original episode."""
+    if replace and source.resolve() == target.resolve():
+        raise ChapterAudioError("Choose a different name to keep the original episode.")
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".quill-audio-") as scratch:
+        staged = Path(scratch) / f"cut{target.suffix}"
+        cut_chapter(source, staged, start_ms, end_ms, fmt=fmt, tags=tags, audio_filter=audio_filter)
+        return publish_audio(staged, target, replace=replace)
 
 
 def join_args(

@@ -164,6 +164,27 @@ def test_active_transfer_protection_survives_queue_expiration(library):
     assert not any(("show", "e1") in target.references for target in proposal.downloads)
 
 
+def test_maintenance_inbox_age_uses_rss_instants_and_keeps_unknown_dates(library):
+    moment = datetime(2026, 10, 6, 12, tzinfo=UTC)
+    show = library.shows[0]
+    show.route_to_inbox = True
+    library.apply_show_override(show, inbox_age_limit_hours=24)
+    earlier, boundary = show.episodes[1:3]
+    earlier.published = "Mon, 05 Oct 2026 13:59:59 +0200"
+    boundary.published = "Mon, 05 Oct 2026 05:00:00 -0700"
+
+    def trimmed():
+        plan = storage.plan_storage(copy.deepcopy(library), mode="maintenance", now=moment)
+        return [change.key for change in plan.inbox]
+
+    assert trimmed() == [("show", earlier.guid)]
+    earlier.published = "unknown"
+    boundary.published = "2026-10-05T11:59:59Z"
+    assert trimmed() == [("show", boundary.guid)]
+    boundary.position_ms = 1000
+    assert trimmed() == []
+
+
 def test_storage_pin_does_not_turn_downloads_into_fake_inbox_queue_members(library):
     show = library.shows[0]
     show.route_to_inbox = True

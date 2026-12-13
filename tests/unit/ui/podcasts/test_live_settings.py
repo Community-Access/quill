@@ -183,3 +183,91 @@ def test_every_save_carries_it(monkeypatch) -> None:
 def test_the_podcast_speed_box_steps_like_speed_up() -> None:
     speed = definition("speed")
     assert (speed.step, speed.digits) == (0.05, 2)
+
+
+def test_failed_equaliser_retries_through_the_next_library_save(monkeypatch):
+    from unittest.mock import Mock
+
+    from quill.ui.main_frame_podcast_save import PodcastLibrarySaveMixin
+
+    host, library, show, controller = _playing()
+    host._podcast_library_is_large = lambda: False
+    host._flush_podcast_library = Mock()
+    host._podcast_download_queue = Mock()
+    save = PodcastLibrarySaveMixin._save_podcast_library
+    apply = Mock(side_effect=[RuntimeError("busy"), None])
+    monkeypatch.setattr(controller, "set_enhancement", apply)
+    assert set_value(library, definition("speed"), 1.5, level=LEVEL_SHOW, scope_id=show.id)
+    assert set_value(library, definition("eq_bass_db"), 4.0, level=LEVEL_SHOW, scope_id=show.id)
+    save(host)
+    save(host)
+    save(host)
+    assert apply.call_count == 2
+    assert apply.call_args.kwargs["bass_db"] == 4.0
+    assert controller.rates == [1.5]
+    assert host._flush_podcast_library.call_count == 3
+
+
+def test_missing_setter_retries_only_the_latest_audio_for_this_episode(monkeypatch):
+    host, library, show, controller = _playing()
+    with monkeypatch.context() as patch:
+        patch.setattr(controller, "set_enhancement", None)
+        library.apply_show_override(show, compressor_enabled=True)
+        assert reapply_saved_settings(host) == []
+    library.apply_show_override(show, compression_level="strong")
+    assert "compressor_enabled" in reapply_saved_settings(host)
+    assert controller.enhancements[-1]["compressor_enabled"] == "strong"
+    assert reapply_saved_settings(host) == []
+
+
+def test_reverted_audio_does_not_reload_after_failed_push(monkeypatch):
+    host, library, show, controller = _playing()
+    with monkeypatch.context() as patch:
+        patch.setattr(controller, "set_enhancement", None)
+        library.apply_show_override(show, eq_mid_db=4.0)
+        assert reapply_saved_settings(host) == []
+    library.apply_show_override(show, eq_mid_db=0.0)
+    assert reapply_saved_settings(host) == []
+    assert controller.enhancements == []
+
+
+def test_failed_compressor_level_change_retries_only_while_enabled(monkeypatch):
+    host, library, show, controller = _playing()
+    library.apply_show_override(show, compression_level="balanced")
+    assert reapply_saved_settings(host) == []
+    library.apply_show_override(show, compressor_enabled=True)
+    assert "compressor_enabled" in reapply_saved_settings(host)
+    with monkeypatch.context() as patch:
+        patch.setattr(controller, "set_enhancement", None)
+        library.apply_show_override(show, compression_level="strong")
+        assert reapply_saved_settings(host) == []
+    assert reapply_saved_settings(host) == ["compression_level"]
+    assert controller.enhancements[-1]["compressor_enabled"] == "strong"
+
+
+def test_explicit_refusal_does_not_clear_a_pending_sound_change(monkeypatch):
+    host, library, show, controller = _playing()
+    library.apply_show_override(show, eq_treble_db=3.0)
+    with monkeypatch.context() as patch:
+        patch.setattr(controller, "set_enhancement", lambda **kwargs: False)
+        assert reapply_saved_settings(host) == []
+    assert reapply_saved_settings(host) == ["eq_treble_db"]
+    assert reapply_saved_settings(host) == []
+    assert len(controller.enhancements) == 1
+
+
+def test_an_episode_switch_during_audio_update_keeps_the_new_episode_settings(monkeypatch):
+    host, library, show, controller = _playing()
+    library.apply_show_override(show, eq_mid_db=4.0)
+    other = PodcastShow(id="s2", title="Other", feed_url="https://example.invalid/other")
+    library.add_show(other)
+
+    def switch_episode(**kwargs):
+        controller.play_episode(show_id=other.id, episode_guid="e2")
+        remember_applied(controller, library.effective_settings(other))
+
+    with monkeypatch.context() as patch:
+        patch.setattr(controller, "set_enhancement", switch_episode)
+        reapply_saved_settings(host)
+    assert reapply_saved_settings(host) == []
+    assert controller.enhancements == []

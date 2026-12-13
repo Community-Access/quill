@@ -12,7 +12,11 @@ asked for, and an installed user handed the zip gets a second copy that
 updates nothing. Reported by a user on 2026-08-16 ("fix the installer upgrade
 so it doesn't show the wrong installer") and in #1100 before that.
 
-The answer comes from, in order of how much the evidence is worth:
+For Radio, Cast and Weather, use the folder containing the app's own launcher
+when available. Only fall back to the runtime root for older launches
+without that evidence. An explicit folder always takes precedence.
+
+Two kinds of evidence identify the edition in that folder.
 
 1. **A marker the installer wrote** (``quill-edition.txt`` beside the app).
    Exact, because the thing that installed the app is the only thing that
@@ -104,7 +108,14 @@ def is_inno_install(root: Path) -> bool:
 def detect(root: Path | None = None) -> str:
     """Which edition is running, or "" when this is not a packaged build."""
     if root is None:
-        root = app_root()
+        # Use the same verified launcher that the update helper will replace.
+        # A legacy portable launcher may have started a shared runtime with
+        # its own installer marker in QUILL_APP_ROOT (#3964).
+        from quill.core.self_update import launcher_exe, main_module
+
+        modules = {"quill.apps.radio", "quill.apps.podcasts", "quill.apps.weather"}
+        launcher = launcher_exe() if main_module() in modules else None
+        root = launcher.parent if launcher is not None else app_root()
     if root is None:
         return ""
     marker = read_marker(root)

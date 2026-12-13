@@ -146,12 +146,12 @@
   ],
   "quill-data": [
     "__init__.py",
+    "ai_check",
     "axe",
     "emoji_catalog.json",
     "github_api",
     "noaa_directory.json",
     "notices",
-    "radio-catalog",
     "radio_networks.json",
     "radio_networks.license.txt",
     "reading_services.json",

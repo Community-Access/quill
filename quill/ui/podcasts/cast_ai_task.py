@@ -155,22 +155,32 @@ def cast_task_tools(
     episodes: dict[str, tuple[str, str]] = {}
     find = search or _directory_search
     read_feed = fetch or _fetch_feed
-    library = host._podcast_library
-    safe_mode = bool(getattr(host, "_safe_mode", False))
+    shown_ids: dict[str, str] = {}
 
-    def followed() -> list[Any]:
-        return list(ctx.on_ui(lambda: list(library.shows), []) or [])
+    def on_ui[T](fn: Callable[[], T]) -> T:
+        """Run a complete library operation. Only detached results leave the UI."""
+        result: T | None = ctx.on_ui(fn, None)
+        if result is None:
+            raise ToolError("The task was stopped.")
+        return result
 
-    def show_for(args: dict[str, Any], key: str = "show") -> Any:
-        wanted = str(args.get(key, "") or "").strip()
-        shows = followed()
-        if wanted.upper().startswith("F") and wanted[1:].isdigit():
-            index = int(wanted[1:]) - 1
-            if 0 <= index < len(shows):
-                return shows[index]
-        folded = wanted.casefold()
-        for show in shows:
-            if folded and str(show.title).casefold() == folded:
+    # These resolvers return live records or read them, only inside on_ui.
+    def show_for(args: dict[str, Any]) -> Any:
+        library = host._podcast_library
+        wanted = str(args.get("show", "") or "").strip()
+        key = wanted.upper()
+        if key.startswith("F") and key[1:].isdigit():
+            if key not in shown_ids:
+                index = int(key[1:]) - 1
+                if 0 <= index < len(library.shows):
+                    shown_ids[key] = library.shows[index].id
+            if key in shown_ids:
+                show = library.find_show(shown_ids[key])
+                if show is None:
+                    raise ToolError("The podcast list changed. Use podcasts_list_followed again.")
+                return show
+        for show in library.shows:
+            if wanted and str(show.title).casefold() == wanted.casefold():
                 return show
         raise ToolError(
             f"You do not follow a podcast called {wanted or 'that'}. Use "
@@ -178,10 +188,10 @@ def cast_task_tools(
         )
 
     def folder_for(name: str) -> str | None:
-        if name.strip().casefold() in _TOP:
-            return None
         folded = name.strip().casefold()
-        for folder in ctx.on_ui(lambda: list(library.folders), []) or []:
+        if folded in _TOP:
+            return None
+        for folder in host._podcast_library.folders:
             if str(folder.name).casefold() == folded:
                 return str(folder.id)
         raise ToolError(f"There is no folder called {name}. Make it with podcasts_new_folder.")
@@ -192,9 +202,11 @@ def cast_task_tools(
             return found[wanted]
         raise ToolError("Use podcasts_find_shows first, and pass its id, such as P1.")
 
-    def name_of(args: dict[str, Any], key: str, resolve: Callable[[dict[str, Any]], Any]) -> str:
+    def name_of(args: dict[str, Any], key: str) -> str:
         try:
-            return str(resolve(args).title)
+            if key == "show":
+                return on_ui(lambda: str(show_for(args).title))
+            return str(result_for(args).title)
         except ToolError:
             return str(args.get(key, "") or "that podcast")
 
@@ -204,13 +216,14 @@ def cast_task_tools(
         query = " ".join(str(args.get("query", "") or "").split())
         if not query:
             raise ToolError("Say what to look for: a name, a subject, a host.")
+        safe_mode = on_ui(lambda: bool(getattr(host, "_safe_mode", False)))
         if safe_mode:
             raise ToolError("Finding podcasts is off in Safe Mode.")
         result = find(query, safe_mode)
         rows = list(getattr(result, "results", []) or [])[:_FIND_LIMIT]
         if not rows:
             return str(getattr(result, "summary", lambda: "")() or f"No podcasts matched {query}.")
-        mine = {str(show.feed_url) for show in followed() if show.feed_url}
+        mine = on_ui(lambda: {str(s.feed_url) for s in host._podcast_library.shows if s.feed_url})
         lines = [f"{_plural(len(rows), 'podcast')} for {query}:"]
         for row in rows:
             key = f"P{len(found) + 1}"
@@ -228,8 +241,11 @@ def cast_task_tools(
 
     def list_followed(_args: dict[str, Any]) -> str:
         def read() -> tuple[list[str], list[str]]:
+            library = host._podcast_library
             rows = []
+            shown_ids.clear()
             for index, show in enumerate(library.shows, start=1):
+                shown_ids[f"F{index}"] = show.id
                 unplayed = sum(1 for e in show.episodes if not e.played)
                 line = f"F{index}. {show.title}. In {_folder_name(library, show.folder_id)}"
                 line += f". {_plural(unplayed, 'episode')} not played"
@@ -238,14 +254,14 @@ def cast_task_tools(
                 rows.append(line + ".")
             return rows, [str(f.name) for f in library.folders]
 
-        rows, folders = ctx.on_ui(read, ([], [])) or ([], [])
+        rows, folders = on_ui(read)
         if not rows:
             return "No podcasts are followed yet."
         lines = [f"{_plural(len(rows), 'podcast')} followed:", *rows]
         lines.append(f"Folders: {', '.join(folders)}." if folders else "There are no folders.")
         return "\n".join(lines)
 
-    def recent_episodes(args: dict[str, Any]) -> str:
+    def read_episodes(args: dict[str, Any]) -> str:
         from quill.core.podcasts.episode_filters import newest_episodes
 
         show = show_for(args)
@@ -253,7 +269,7 @@ def cast_task_tools(
             limit = max(1, min(30, int(args.get("count", _EPISODE_LIMIT) or _EPISODE_LIMIT)))
         except (TypeError, ValueError):
             limit = _EPISODE_LIMIT
-        newest = ctx.on_ui(lambda: newest_episodes(list(show.episodes), limit), []) or []
+        newest = newest_episodes(list(show.episodes), limit)
         if not newest:
             return f"{show.title} has no episodes yet."
         lines = [f"The newest {_plural(len(newest), 'episode')} of {show.title}:"]
@@ -271,8 +287,9 @@ def cast_task_tools(
 
     def follow_show(args: dict[str, Any]) -> str:
         row = result_for(args)
-        if ctx.on_ui(lambda: library.find_show_by_feed_url(row.feed_url), None) is not None:
+        if on_ui(lambda: host._podcast_library.find_show_by_feed_url(row.feed_url) is not None):
             raise ToolError(f"You already follow {row.title}.")
+        safe_mode = on_ui(lambda: bool(getattr(host, "_safe_mode", False)))
         try:
             info = read_feed(row.feed_url, safe_mode)
         except Exception as error:  # noqa: BLE001 - the model reads why
@@ -302,71 +319,82 @@ def cast_task_tools(
                 tags=info.tags,
                 episodes=info.episodes,
             )
+            library = host._podcast_library
             if not library.add_show(show):
-                return f"You already follow {show.title}."
-            _apply_backfill(library, show)
+                raise ToolError(f"You already follow {show.title}.")
+            warnings: list[str] = []
+            _apply_backfill(library, show, warnings.append)
+            result = f"Now following {show.title}, {_plural(len(show.episodes), 'episode')}."
             _save(host)
-            return ""
+            return " ".join([result, *warnings])
 
-        problem = ctx.on_ui(add, "The task was stopped.")
-        if problem:
-            raise ToolError(problem)
-        return f"Now following {info.title or row.title}, {_plural(len(info.episodes), 'episode')}."
+        return on_ui(add)
 
     def new_folder(args: dict[str, Any]) -> str:
         name = " ".join(str(args.get("name", "") or "").split())
         if not name or name.casefold() in _TOP:
             raise ToolError("Give the new folder a name.")
         parent_name = str(args.get("inside", "") or "")
-        parent = folder_for(parent_name)
-        names = [str(f.name).casefold() for f in ctx.on_ui(lambda: list(library.folders), [])]
-        if name.casefold() in names:
-            raise ToolError(f"There is already a folder called {name}.")
-        where = _folder_name(library, parent)
+
+        def destination() -> tuple[str | None, str]:
+            library = host._podcast_library
+            parent = folder_for(parent_name)
+            if any(name.casefold() == str(f.name).casefold() for f in library.folders):
+                raise ToolError(f"There is already a folder called {name}.")
+            return parent, _folder_name(library, parent)
+
+        parent, where = on_ui(destination)
         if not ctx.preview(f"New folder {name}", f"Make a folder: {name}\nInside: {where}"):
             raise ToolError(_NOT_APPLIED)
 
-        def add() -> None:
-            library.add_folder(name, parent_folder_id=parent)
+        def add() -> str:
+            if destination() != (parent, where):
+                raise ToolError("The destination changed. Review the folder again.")
+            host._podcast_library.add_folder(name, parent_folder_id=parent)
             _save(host)
+            return f"Made the folder {name}, in {where}."
 
-        ctx.on_ui(add, None)
-        return f"Made the folder {name}, in {where}."
+        return on_ui(add)
 
     def move_to_folder(args: dict[str, Any]) -> str:
         from quill.core.podcasts import folder_membership
 
-        show = show_for(args)
-        target = folder_for(str(args.get("folder", "") or ""))
-        source = show.folder_id
-        if source == target:
-            raise ToolError(f"{show.title} is already in {_folder_name(library, target)}.")
-        text = (
-            f"Move: {show.title}\nFrom: {_folder_name(library, source)}\n"
-            f"To: {_folder_name(library, target)}"
-        )
-        if not ctx.preview(f"Move {show.title}", text):
+        def plan() -> tuple[str, str, str | None, str | None, str, str]:
+            library = host._podcast_library
+            show = show_for(args)
+            target = folder_for(str(args.get("folder", "") or ""))
+            source = show.folder_id
+            where = _folder_name(library, target)
+            if source == target:
+                raise ToolError(f"{show.title} is already in {where}.")
+            return show.id, show.title, source, target, _folder_name(library, source), where
+
+        expected = on_ui(plan)
+        show_id, title, source, target, before, where = expected
+        text = f"Move: {title}\nFrom: {before}\nTo: {where}"
+        if not ctx.preview(f"Move {title}", text):
             raise ToolError(_NOT_APPLIED)
 
         def move() -> str:
+            if plan() != expected:
+                raise ToolError("The podcast or folder changed. Review the move again.")
+            library = host._podcast_library
+            show = library.find_show(show_id)
             try:
                 changed = folder_membership.move_to(library, show, target, source=source)
             except ValueError as error:
-                return str(error)
+                raise ToolError(str(error)) from error
             if not changed:
-                return "The podcast is already in that folder."
+                raise ToolError("The podcast is already in that folder.")
             _save(host)
-            return ""
+            return f"Moved {title} to {where}."
 
-        problem = ctx.on_ui(move, "The task was stopped.")
-        if problem:
-            raise ToolError(problem)
-        return f"Moved {show.title} to {_folder_name(library, target)}."
+        return on_ui(move)
 
     def episode_for(args: dict[str, Any]) -> tuple[Any, Any]:
         wanted = str(args.get("episode", "") or "").strip().upper()
         ids = episodes.get(wanted)
-        show = ctx.on_ui(lambda: library.find_show(ids[0]), None) if ids else None
+        show = host._podcast_library.find_show(ids[0]) if ids else None
         episode = show.find_episode(ids[1]) if show is not None and ids else None
         if episode is None:
             raise ToolError("Use podcasts_recent_episodes first, and pass its id, such as E1.")
@@ -375,26 +403,27 @@ def cast_task_tools(
     def queue_episode(args: dict[str, Any]) -> str:
         from quill.core.podcasts import queue as queue_ops
 
-        show, episode = episode_for(args)
+        def add() -> str:
+            show, episode = episode_for(args)
+            title = episode.title
+            if not queue_ops.add_to_queue(
+                host._podcast_library, show.id, episode.guid, reason="an AI task you asked for"
+            ):
+                raise ToolError(f"{title} is already in the Play Queue.")
+            _save(host)
+            return f"Added {title} to the Play Queue."
 
-        def add() -> bool:
-            added = queue_ops.add_to_queue(
-                library, show.id, episode.guid, reason="an AI task you asked for"
-            )
-            if added:
-                _save(host)
-            return bool(added)
-
-        if not ctx.on_ui(add, False):
-            raise ToolError(f"{episode.title} is already in the Play Queue.")
-        return f"Added {episode.title} to the Play Queue."
+        return on_ui(add)
 
     def queue_summary(args: dict[str, Any]) -> str:
-        try:
+        def read() -> str:
             show, episode = episode_for(args)
+            return f"Add {episode.title} from {show.title} to the Play Queue."
+
+        try:
+            return on_ui(read)
         except ToolError:
             return "Add an episode to the Play Queue."
-        return f"Add {episode.title} from {show.title} to the Play Queue."
 
     show_arg = {"type": "string", "description": "The podcast's id from the followed list (F1)."}
     write = {
@@ -430,7 +459,7 @@ def cast_task_tools(
         FamilyTool(
             name=f"{APP}.recent_episodes",
             description="List a followed podcast's newest episodes, with an id such as E1.",
-            handler=recent_episodes,
+            handler=lambda args: on_ui(lambda: read_episodes(args)),
             parameters=_schema(
                 {
                     "show": show_arg,
@@ -452,7 +481,7 @@ def cast_task_tools(
                 {"result": {"type": "string", "description": "The id Find gave it (P1)."}},
                 ("result",),
             ),
-            summarize=lambda a: f"Follow the podcast {name_of(a, 'result', result_for)}.",
+            summarize=lambda a: f"Follow the podcast {name_of(a, 'result')}.",
             **write,  # type: ignore[arg-type]
         ),
         FamilyTool(
@@ -493,8 +522,7 @@ def cast_task_tools(
                 ("show", "folder"),
             ),
             summarize=lambda a: (
-                f"Move {name_of(a, 'show', show_for)} to "
-                f"{_target_words(str(a.get('folder', '') or ''))}."
+                f"Move {name_of(a, 'show')} to {_target_words(str(a.get('folder', '') or ''))}."
             ),
             **write,  # type: ignore[arg-type]
         ),
