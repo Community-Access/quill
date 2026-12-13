@@ -7,6 +7,12 @@ across restarts: it is schema-validated, persisted atomically, and recoverable.
 An atomic *claim* guarantees no item is processed twice even across overlapping
 profiles.
 
+What has been processed is remembered apart from the list the user sees
+(#3116): a processed-file record keyed on path plus size and modification time
+is persisted with the queue, so neither Clear Finished nor a restart makes a
+done file run its action again, while a file that really changed under the same
+name is new work.
+
 This module is UI-framework-agnostic: no ``wx`` imports. The queue emits events
 through a caller-supplied listener so the Watch Queue Monitor (WATCH-4) can
 render and announce changes without the core knowing about the UI.
@@ -26,7 +32,9 @@ from .storage import read_json, write_json_atomic
 
 logger = logging.getLogger(__name__)
 
-SCHEMA_VERSION = 1
+#: 2 added the ``processed`` record (#3116); a version 1 file is migrated on load
+#: by seeding that record from its done and skipped items.
+SCHEMA_VERSION = 2
 
 # Lifecycle states.
 STATE_QUEUED = "queued"
@@ -40,6 +48,31 @@ _TERMINAL_STATES = frozenset({STATE_DONE, STATE_SKIPPED})
 _DEFAULT_MAX_ATTEMPTS = 3
 _DEFAULT_BASE_BACKOFF = 5.0
 _MAX_BACKOFF = 300.0
+
+#: How many processed-file signatures are kept; the oldest are dropped first.
+_MAX_PROCESSED = 50_000
+
+#: ``(size, mtime_ns)`` of a file, or ``(-1, -1)`` when it cannot be read.
+FileSignature = tuple[int, int]
+
+_NO_SIGNATURE: FileSignature = (-1, -1)
+
+
+def file_signature(path: str | Path) -> FileSignature:
+    """The size and modification time that identify one version of *path*."""
+    try:
+        stat = Path(path).stat()
+    except OSError:
+        return _NO_SIGNATURE
+    return (int(stat.st_size), int(stat.st_mtime_ns))
+
+
+def _canonical(source_path: Path) -> str:
+    try:
+        return str(source_path.resolve())
+    except OSError:
+        return str(source_path)
+
 
 #: Listener signature: ``(event_name, item)``. ``item`` may be ``None`` for
 #: queue-wide events such as ``"cleared"``.
@@ -150,7 +183,14 @@ class WatchQueue:
         self._lock = threading.RLock()
         self._items: dict[str, QueueItem] = {}
         self._order: list[str] = []
+        # Sources with a live (queued, processing or failed) item: the in-flight
+        # de-dup that stops overlapping profiles claiming one file twice.
         self._known_sources: set[str] = set()
+        # Every file already processed or deliberately ignored, with the
+        # signature it had then. Independent of the display list and persisted,
+        # so tidying the list or restarting never re-runs an action (#3116).
+        self._processed: dict[str, FileSignature] = {}
+        self._primed_paths: set[str] = set()
         # Files claimed by prime() — present at start and intentionally ignored
         # because their profile has process_existing off. Surfaced as a monitor
         # hint so an "empty" queue is self-explanatory.
@@ -166,15 +206,17 @@ class WatchQueue:
         """Add a new item for ``source_path``; returns ``None`` if already known.
 
         The de-duplication key is the resolved source path, so a file is claimed
-        exactly once even when several overlapping profiles all see it.
+        exactly once even when several overlapping profiles all see it. A file
+        already processed (or primed) is skipped while its size and modification
+        time are unchanged, and becomes new work once either changes.
         """
-        try:
-            canonical = str(source_path.resolve())
-        except OSError:
-            canonical = str(source_path)
+        canonical = _canonical(source_path)
+        signature = file_signature(canonical)
         now = self._clock()
         with self._lock:
             if canonical in self._known_sources:
+                return None
+            if self._processed.get(canonical) == signature:
                 return None
             item = QueueItem(
                 item_id=uuid.uuid4().hex,
@@ -195,20 +237,31 @@ class WatchQueue:
         return item
 
     def prime(self, source_path: Path) -> None:
-        """Reserve ``source_path``'s de-dup slot without enqueuing an item.
+        """Mark ``source_path``, as it is now, as not to be actioned.
 
-        Used when a profile ignores pre-existing files: the slot is claimed so
-        the file is never actioned, but no queue item (and no monitor noise) is
-        created for it.
+        Used when a profile ignores pre-existing files, and for QUILL's own
+        outputs inside a watched folder: the file is recorded as processed so it
+        is never actioned until it changes, but no queue item (and no monitor
+        noise) is created for it.
         """
-        try:
-            canonical = str(source_path.resolve())
-        except OSError:
-            canonical = str(source_path)
+        self.prime_many([source_path])
+
+    def prime_many(self, source_paths: Iterable[Path]) -> None:
+        """:meth:`prime` each path, persisting once rather than once per file."""
+        signed = [(path, file_signature(path)) for path in map(_canonical, source_paths)]
         with self._lock:
-            if canonical not in self._known_sources:
-                self._known_sources.add(canonical)
-                self._primed_count += 1
+            changed = False
+            for canonical, signature in signed:
+                if canonical in self._known_sources:
+                    continue
+                if canonical not in self._primed_paths:
+                    self._primed_paths.add(canonical)
+                    self._primed_count += 1
+                if self._processed.get(canonical) != signature:
+                    self._remember_locked(canonical, signature)
+                    changed = True
+            if changed:
+                self._save_locked()
 
     def primed_count(self) -> int:
         """How many pre-existing files have been primed (claimed and ignored)."""
@@ -296,8 +349,17 @@ class WatchQueue:
         now = self._clock()
         with self._lock:
             item = self._items.get(item_id)
+            source = item.source_path if item is not None else ""
+        # Signed after the action, so an action that rewrites its source in
+        # place does not make that file look new on the next poll.
+        signature = file_signature(source) if source else _NO_SIGNATURE
+        with self._lock:
+            item = self._items.get(item_id)
             if item is None:
                 return
+            if state in _TERMINAL_STATES and item.source_path:
+                self._known_sources.discard(item.source_path)
+                self._remember_locked(item.source_path, signature)
             finished = replace(
                 item,
                 state=state,
@@ -367,7 +429,11 @@ class WatchQueue:
     # -- clearing --------------------------------------------------------
 
     def clear_finished(self) -> int:
-        """Drop terminal (done/skipped) items; returns how many were removed."""
+        """Drop terminal (done/skipped) items; returns how many were removed.
+
+        Only the list is tidied: the processed-file record keeps those files
+        from being actioned again (#3116).
+        """
         removed = 0
         with self._lock:
             keep_order: list[str] = []
@@ -375,7 +441,6 @@ class WatchQueue:
                 item = self._items[item_id]
                 if item.state in _TERMINAL_STATES:
                     del self._items[item_id]
-                    self._known_sources.discard(item.source_path)
                     removed += 1
                 else:
                     keep_order.append(item_id)
@@ -387,7 +452,11 @@ class WatchQueue:
         return removed
 
     def clear_all(self) -> int:
-        """Remove every item regardless of state; returns how many were removed."""
+        """Remove every item regardless of state; returns how many were removed.
+
+        Files already processed stay remembered; a queued or failed file that
+        was never processed is offered again by the next scan.
+        """
         with self._lock:
             removed = len(self._order)
             self._items.clear()
@@ -400,6 +469,14 @@ class WatchQueue:
         return removed
 
     # -- persistence -----------------------------------------------------
+
+    def _remember_locked(self, canonical: str, signature: FileSignature) -> None:
+        self._processed.pop(canonical, None)
+        self._processed[canonical] = signature
+        overflow = len(self._processed) - _MAX_PROCESSED
+        if overflow > 0:
+            for stale in list(self._processed)[:overflow]:
+                del self._processed[stale]
 
     def _emit(self, event: str, item: QueueItem | None) -> None:
         if self._listener is None:
@@ -415,6 +492,9 @@ class WatchQueue:
         payload = {
             "schema_version": SCHEMA_VERSION,
             "items": [self._items[item_id].to_dict() for item_id in self._order],
+            "processed": [
+                [path, size, mtime_ns] for path, (size, mtime_ns) in self._processed.items()
+            ],
         }
         try:
             write_json_atomic(self._storage_path, payload)
@@ -430,6 +510,12 @@ class WatchQueue:
             return
         if not isinstance(raw, dict):
             return
+        raw_processed = raw.get("processed")
+        if isinstance(raw_processed, list):
+            for row in raw_processed:
+                if isinstance(row, list) and len(row) == 3 and isinstance(row[0], str):
+                    signature = (_as_int(row[1], -1), _as_int(row[2], -1))
+                    self._remember_locked(row[0], signature)
         raw_items = raw.get("items")
         if not isinstance(raw_items, Iterable):
             return
@@ -441,12 +527,19 @@ class WatchQueue:
                 continue
             self._items[item.item_id] = item
             self._order.append(item.item_id)
-            if item.source_path and item.state not in _TERMINAL_STATES:
+            if not item.source_path:
+                continue
+            if item.state not in _TERMINAL_STATES:
                 self._known_sources.add(item.source_path)
+            elif item.source_path not in self._processed:
+                # A version 1 file has no processed record: seed it from the
+                # done and skipped items so the upgrade itself re-runs nothing.
+                self._remember_locked(item.source_path, file_signature(item.source_path))
 
 
 __all__ = [
     "SCHEMA_VERSION",
+    "FileSignature",
     "STATE_DONE",
     "STATE_FAILED",
     "STATE_PROCESSING",
@@ -455,4 +548,5 @@ __all__ = [
     "QueueItem",
     "QueueListener",
     "WatchQueue",
+    "file_signature",
 ]

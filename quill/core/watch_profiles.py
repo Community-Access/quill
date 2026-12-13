@@ -470,11 +470,11 @@ class WatchManager:
 
     def _poll_loop(self, profile: WatchProfile, stop_event: threading.Event) -> None:
         if not profile.process_existing:
-            # Reserve the de-dup slot for files present at startup so they are
-            # ignored until they change, without enqueuing or actioning them.
+            # Record files present at startup as processed so they are ignored
+            # until they change, without enqueuing or actioning them. One
+            # persisted write for the whole folder, not one per file.
             try:
-                for path in iter_matching_files(profile):
-                    self._queue.prime(path)
+                self._queue.prime_many(iter_matching_files(profile))
             except Exception as error:  # never let prescan crash the poller
                 logger.exception("Watch prescan failed for profile %s", profile.profile_id)
                 self._record_error(profile.profile_id, error)
