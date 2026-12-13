@@ -93,7 +93,7 @@ def space_problem() -> str:
 def ram_advice() -> str:
     # A performance recommendation only. Never reject a usable CPU-only machine.
     try:
-        import psutil
+        import psutil  # type: ignore[import-untyped,unused-ignore]
 
         total = psutil.virtual_memory().total
     except (ImportError, OSError, RuntimeError):
