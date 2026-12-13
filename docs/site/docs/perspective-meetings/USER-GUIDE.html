@@ -371,6 +371,19 @@ projects.</li>
 <p>Help &gt; About includes partnership information and browser links.
 Links ask before opening.</p>
 <h2 id="run-the-application">Run the application</h2>
+<p>Choose the <a
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.0.0/Perspective-Meetings-2.0.0-setup.exe">Windows
+installer</a> or the <a
+href="https://github.com/Community-Access/perspective-meetings-windows/releases/download/v2.0.0/Perspective-Meetings-2.0.0-portable.zip">portable
+ZIP</a>. The installer and the app inside the portable ZIP are digitally
+signed.</p>
+<p>To install, open the installer and follow its instructions, then open
+Perspective Meetings from the Start menu. To use the portable edition,
+extract the ZIP to a writable folder and open <strong>Perspective
+Meetings.exe</strong> inside it. The portable edition keeps its data in
+that folder, so keep the folder and its data together when moving or
+backing it up.</p>
+<h3 id="run-from-source">Run from source</h3>
 <p>To run from source, you need a Windows computer, a checkout of this
 repository, Python 3.10 or later and internet access to install the
 project’s dependencies. A supported wxPython version is installed as a
@@ -404,11 +417,11 @@ reports how to install missing dependencies; it does not install them
 automatically. If both launchers exist, the batch file may choose
 <code>python</code>; install dependencies for that interpreter or start
 the module with the interpreter you configured. This is a
-developer/source launch. Unsigned development build instructions are in
-the <a href="packaging/README.html">packaging guide</a>; the installer
-is not yet validated. The project requires Python 3.10 or later and
-wxPython 4.2 or later; the exact Windows, Python and architecture
-support matrix has not been established.</p>
+developer/source launch. Development and signed release build
+instructions are in the <a href="packaging/README.html">packaging
+guide</a>. The project requires Python 3.10 or later and wxPython 4.2 or
+later; the exact Windows, Python and architecture support matrix has not
+been established.</p>
 <p>The meeting database is stored under
 <code>%LOCALAPPDATA%\Perspective Meetings</code>. The daily calendar
 uses a separate database in the same directory. If the library cannot be
