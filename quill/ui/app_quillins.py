@@ -53,9 +53,24 @@ class QuillinsAppMixin:
             features=self.features,
             keymap=self.keymap,
             safe_mode=self._safe_mode,
+            background=self._run_quillin_in_background,
         )
         self._app_host = host
         return host
+
+    def _run_quillin_in_background(self, name: str, work: Any) -> None:
+        """Run a Quillin handler command on the task manager (#3274).
+
+        A handler spawns a worker interpreter, handshakes, may wait on a
+        consent dialog and waits up to 5 s to close it; on the UI thread that
+        froze the window. Effects come back through ``announce`` and the
+        marshalled host services and consent dialog.
+        """
+        manager = getattr(self, "_task_manager", None)
+        if manager is None:
+            work()
+            return
+        manager.submit(name, lambda **_kw: work())
 
     def _finish_app_quillins(self) -> None:
         """Load contributions and put them on the already-visible menu bar."""
@@ -220,8 +235,11 @@ class QuillinsAppMixin:
             item = selected()
             details.SetValue(self._quillin_detail_text(item))
             has_item = item is not None
-            enable_button.Enable(has_item and third_party_on)
-            disable_button.Enable(has_item and third_party_on)
+            # A bundled Quillin can be switched off without the SEC-8
+            # third-party unlock; third-party rows still need it (#2706).
+            switchable = has_item and (bool(getattr(item, "bundled", False)) or third_party_on)
+            enable_button.Enable(switchable)
+            disable_button.Enable(switchable)
             reload_button.Enable(has_item)
             remove_button.Enable(has_item and third_party_on)
 

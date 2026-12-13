@@ -86,6 +86,17 @@ def test_runtime_gates_bundled_and_third_party_separately() -> None:
     assert "THIRD_PARTY_PLUGINS_FEATURE" in enabled
 
 
+def test_manager_lets_a_bundled_row_be_disabled_with_third_party_locked() -> None:
+    # #2706: Enable/Disable were greyed out whenever the SEC-8 lock was on (the
+    # default build), so a bundled Quillin had no off switch. A bundled row is
+    # switchable; a third-party row still needs the unlock.
+    refresh = _QUILLINS[_QUILLINS.index("def refresh_details") :][:700]
+    assert 'getattr(item, "bundled", False)' in refresh
+    assert "self._quillins_enabled()" in refresh
+    assert "enable_button.Enable(switchable)" in refresh
+    assert "disable_button.Enable(switchable)" in refresh
+
+
 def test_run_command_runs_bundled_but_refuses_disabled_third_party() -> None:
     run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:900]
     # Bundled commands run regardless of the SEC-8 flag; third-party do not.

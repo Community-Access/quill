@@ -29,6 +29,7 @@ does not model). See the design note in the accompanying report.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -47,7 +48,11 @@ from quill.core.quillins.model import (
     CAP_STUDIO_PIPELINE,
     ExtensionManifest,
 )
-from quill.core.quillins.registry import ContributionRegistry, build_registry
+from quill.core.quillins.registry import (
+    ContributionRegistry,
+    build_registry,
+    index_winning_commands,
+)
 from quill.core.quillins.snippets import SnippetContext, expand_snippet
 
 #: Storage key a ``podcast.feed.auth`` handler writes its resulting header to.
@@ -188,6 +193,7 @@ class QuillinAppHost:
         keymap: dict[str, str] | None = None,
         safe_mode: bool = False,
         root: Path | None = None,
+        background: Callable[[str, Callable[[], None]], None] | None = None,
     ) -> None:
         self._app_id = app_id
         self._services = services
@@ -214,6 +220,12 @@ class QuillinAppHost:
         self._directory_provider_ids: set[str] = set()
         self._pipeline_step_ids: set[str] = set()
         self._resolver_ids: set[str] = set()
+        # #3274: ``background(name, work)`` runs a handler command off the UI
+        # thread (the app's task manager); None runs it inline. A command
+        # already running is refused, not queued, and says so once per run.
+        self._background = background
+        self._running_lock = threading.Lock()
+        self._running: dict[str, bool] = {}  # command id -> "still running" said
 
     # -- discovery -----------------------------------------------------------
     @property
@@ -267,16 +279,15 @@ class QuillinAppHost:
         registry = build_registry(manifests, host_keymap=self._keymap)
         self._registry = registry
 
-        bundled_ids = {manifest.id for manifest in bundled_manifests}
+        # The registry's winner of each command id, never the last contributor (#3278).
+        self._command_index, self._bundled_command_ids = index_winning_commands(
+            registry, manifests, installed, bundled_manifests
+        )
         for manifest in manifests:
             entry = installed.get(manifest.id)
             if entry is None:
                 continue
             directory = entry.directory
-            for command in manifest.contributes.commands:
-                self._command_index[command.id] = (manifest, directory)
-                if manifest.id in bundled_ids:
-                    self._bundled_command_ids.add(command.id)
             if manifest.contributes.document_events:
                 self._event_index[manifest.id] = (manifest, directory)
             self._register_feed_auth_providers(manifest, directory)
@@ -357,7 +368,30 @@ class QuillinAppHost:
         if command.is_snippet and command.snippet is not None:
             self._run_snippet(command.snippet)
             return
-        self._run_handler(manifest, directory, command_id, context)
+        with self._running_lock:
+            said = self._running.get(command_id)
+            self._running[command_id] = said is not None
+        if said is not None:
+            if not said:
+                self._frame.announce(f"{command.title} is still running.")
+            return
+
+        def _work() -> None:
+            try:
+                self._run_handler(manifest, directory, command_id, context)
+            finally:
+                with self._running_lock:
+                    self._running.pop(command_id, None)
+
+        if self._background is None:
+            _work()
+            return
+        try:
+            self._background(f"quillin-command:{command_id}", _work)
+        except Exception as error:  # noqa: BLE001 - the pool refused the work
+            with self._running_lock:
+                self._running.pop(command_id, None)
+            self._frame.announce(f"Quillin error: {error}")
 
     def _run_snippet(self, body: str) -> None:
         """Expand a snippet and hand the result to the clipboard (no editor here)."""
