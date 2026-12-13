@@ -214,7 +214,9 @@ class ScanPreferencesDialog(wx.Dialog):
             return "Set up Tesseract"
         if spec.id == DOCLING_ID:
             return (
-                "Choose Install Granite Docling" if docling_setup.supported() else "Set up Docling"
+                "Choose Install Granite Docling"
+                if docling_setup.supported()
+                else "Automatic setup requires Windows x64. Use manual setup or choose RapidOCR"
             )
         if spec.id == RAPIDOCR_V6_ID:
             return "Included in packaged releases; unavailable in this source environment"
@@ -353,9 +355,15 @@ class ScanPreferencesDialog(wx.Dialog):
         from quill.core.net_metered import METERED, connection_cost
 
         if granite:
+            problem = docling_setup.space_problem()
+            if problem:
+                self._tell(problem, warning=True)
+                return
+            advice = docling_setup.ram_advice()
+            warning = f"{advice}\n\n" if advice else ""
             cost = "This connection is metered. " if connection_cost() == METERED else ""
             if self._ask(
-                f"{cost}Install Granite Docling 258M for offline OCR?\n\n"
+                f"{warning}{cost}Install Granite Docling 258M for offline OCR?\n\n"
                 "QUILL will download and run uv, Python, Docling and PyTorch from PyPI, "
                 "GitHub and PyTorch, and download IBM's Apache 2.0 model from Hugging Face. "
                 "The download can be several GB. Allow at least 12 GB of free space.\n\n"
