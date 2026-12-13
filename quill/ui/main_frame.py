@@ -10047,12 +10047,15 @@ class MainFrame(
             self._set_status("Anchor links are not yet supported")
             return
 
-        import webbrowser
         from urllib.parse import urlparse
 
-        host = urlparse(target).netloc or target
-        self._set_status(f"Opening {host}...")
-        webbrowser.open(target)
+        from quill.core.safe_url import is_safe_external_url, open_with_notice
+
+        # Web and mail addresses only: webbrowser.open would launch a local
+        # program or a file:// / UNC target from the document (#3835).
+        if is_safe_external_url(target):
+            self._set_status(f"Opening {urlparse(target).netloc or target}...")
+        open_with_notice(target, self._announce)
 
     def _active_tab(self):
         index = self._active_tab_index if self._active_tab_index >= 0 else self._current_tab_index()
