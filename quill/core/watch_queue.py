@@ -236,17 +236,18 @@ class WatchQueue:
         self._emit("enqueued", item)
         return item
 
-    def prime(self, source_path: Path) -> None:
+    def prime(self, source_path: Path, *, count: bool = True) -> None:
         """Mark ``source_path``, as it is now, as not to be actioned.
 
         Used when a profile ignores pre-existing files, and for QUILL's own
         outputs inside a watched folder: the file is recorded as processed so it
         is never actioned until it changes, but no queue item (and no monitor
-        noise) is created for it.
+        noise) is created for it. ``count=False`` (QUILL's own outputs) keeps it
+        out of :meth:`primed_count`, which reports pre-existing files ignored.
         """
-        self.prime_many([source_path])
+        self.prime_many([source_path], count=count)
 
-    def prime_many(self, source_paths: Iterable[Path]) -> None:
+    def prime_many(self, source_paths: Iterable[Path], *, count: bool = True) -> None:
         """:meth:`prime` each path, persisting once rather than once per file."""
         signed = [(path, file_signature(path)) for path in map(_canonical, source_paths)]
         with self._lock:
@@ -254,7 +255,7 @@ class WatchQueue:
             for canonical, signature in signed:
                 if canonical in self._known_sources:
                     continue
-                if canonical not in self._primed_paths:
+                if count and canonical not in self._primed_paths:
                     self._primed_paths.add(canonical)
                     self._primed_count += 1
                 if self._processed.get(canonical) != signature:

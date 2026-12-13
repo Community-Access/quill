@@ -316,3 +316,12 @@ def test_skipped_is_terminal_and_clearable(tmp_path: Path) -> None:
     queue.mark_skipped(item.item_id, "feature off")
     assert queue.get(item.item_id).state == STATE_SKIPPED
     assert queue.clear_finished() == 1
+
+
+def test_prime_of_own_output_is_not_counted_as_an_ignored_existing_file(tmp_path: Path) -> None:
+    queue = WatchQueue()
+    output = tmp_path / "a (2).txt"
+    output.write_text("copy", encoding="utf-8")
+    queue.prime(output, count=False)
+    assert queue.primed_count() == 0
+    assert queue.enqueue(output, "p1", "copy") is None

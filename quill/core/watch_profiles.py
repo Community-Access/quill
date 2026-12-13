@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import fnmatch
 import logging
+import os
 import threading
 import time
 import uuid
@@ -245,13 +246,54 @@ def is_generated_output_name(name: str) -> bool:
     return stem.endswith(_GENERATED_MARKERS)
 
 
+def _own_output_folders(profile: WatchProfile, folder: Path) -> list[tuple[str, ...]]:
+    """Subfolders of *folder* that QUILL itself writes into for *profile* (#3117).
+
+    The post-action move destination and a Move or Copy action's destination
+    receive this profile's own output; scanning them would act on every result
+    again, and again, without end. Returned as normalised path parts relative
+    to *folder*. A destination equal to the folder cannot be excluded without
+    excluding everything; the worker's claim on each output covers that case.
+    """
+    destinations: list[str] = []
+    if profile.post_action == POST_MOVE and profile.post_action_destination:
+        destinations.append(profile.post_action_destination)
+    option = profile.action_options.get("destination")
+    if isinstance(option, str) and option.strip():
+        destinations.append(option.strip())
+    if not destinations:
+        return []
+    try:
+        root = folder.resolve()
+    except OSError:
+        return []
+    excluded: list[tuple[str, ...]] = []
+    for destination in destinations:
+        try:
+            relative = Path(destination).expanduser().resolve().relative_to(root)
+        except (OSError, ValueError):
+            continue
+        if relative.parts:
+            excluded.append(tuple(os.path.normcase(part) for part in relative.parts))
+    return excluded
+
+
+def _is_under(candidate: Path, folder: Path, excluded: list[tuple[str, ...]]) -> bool:
+    try:
+        parts = tuple(os.path.normcase(part) for part in candidate.relative_to(folder).parts)
+    except ValueError:
+        return False
+    return any(parts[: len(prefix)] == prefix for prefix in excluded)
+
+
 def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> Iterable[Path]:
     """Yield files in ``profile``'s folder that pass its filters.
 
     Applies the suffix set, minimum size, and minimum settle age so partially
-    written files are skipped until they stop changing. Returns nothing when the
-    folder is missing rather than raising, so a transiently unavailable network
-    share never crashes the poller.
+    written files are skipped until they stop changing. Files in a subfolder the
+    profile itself writes into (its move or copy destination) are never offered.
+    Returns nothing when the folder is missing rather than raising, so a
+    transiently unavailable network share never crashes the poller.
     """
     folder = Path(profile.folder_path).expanduser()
     if not folder.is_dir():
@@ -260,9 +302,12 @@ def iter_matching_files(profile: WatchProfile, *, now: float | None = None) -> I
     suffixes = set(profile.suffixes)
     patterns = profile.name_patterns
     pattern = "**/*" if profile.include_subfolders else "*"
+    excluded = _own_output_folders(profile, folder) if profile.include_subfolders else []
     candidates: list[Path] = []
     for candidate in folder.glob(pattern):
         if not candidate.is_file():
+            continue
+        if excluded and _is_under(candidate, folder, excluded):
             continue
         if is_generated_output_name(candidate.name):
             continue
