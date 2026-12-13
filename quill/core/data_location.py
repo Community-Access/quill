@@ -13,11 +13,14 @@ or anything else resolves :func:`quill.core.paths.app_data_dir` -- by
 
 from __future__ import annotations
 
+import logging
 import os
 import shutil
+import sys
 from pathlib import Path
 
 from quill.core import data_location_copy, storage_mode
+from quill.core.error_codes import CodedError
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, retry_on_transient_lock, write_json_atomic
 
@@ -47,6 +50,20 @@ _LEGACY_IMPORT_SKIP = frozenset({
 })
 
 _VALID_MODES = {"appdata", "portable", "custom"}
+
+logger = logging.getLogger(__name__)
+
+#: How long a second app waits for another app's move to finish (polling the
+#: move lock) before telling the user. Bounded: a launch never hangs on it.
+MOVE_WAIT_SECONDS = 5.0
+MOVE_IN_PROGRESS_MESSAGE = "QUILL is moving your data, try again in a moment."
+
+
+class DataMoveInProgressError(CodedError):
+    """Another QuillVille app is still moving the shared data folder."""
+
+    code = "QUILL-CORE-DATAFOLDER-MOVE-BUSY"
+    user_hint = "Try again in a moment."
 
 
 def _appdata_target() -> Path:
@@ -131,8 +148,12 @@ def apply_pending_data_location_migration() -> None:
     marker = current / _PENDING_MARKER_NAME
     if not marker.exists():
         return
+    locked = False
     try:
-        with guarded_write(marker, require_lock=True):
+        # The lock is held for the whole move by whichever app is applying
+        # it, so a timeout here means that move is still running.
+        with guarded_write(marker, require_lock=True, timeout_s=MOVE_WAIT_SECONDS):
+            locked = True
             document = read_json(marker, default=None)
             if not isinstance(document, dict):
                 return
@@ -163,8 +184,11 @@ def apply_pending_data_location_migration() -> None:
                     f"{', '.join(leftovers)}. You can delete them yourself."
                 )
             _write_migration_notice(target, message)
+    except TimeoutError as error:
+        if not locked:
+            raise DataMoveInProgressError(f"Another app is moving {current}") from error
     except OSError:
-        # A different launcher owns the move or the notice cannot be written.
+        # The lock or the notice is unavailable; the move stays pending.
         return
 
 
@@ -210,9 +234,40 @@ def apply_pending_at_launch() -> None:
     reads a single data file. Without this, only a QUILL launch applied the
     move, and a Radio-only user's queued Data Folder change simply never
     happened.
+
+    A move another app is still applying is waited for (up to
+    :data:`MOVE_WAIT_SECONDS`); if it is still running, the user is told and
+    this app exits rather than carrying on in the old folder, whose contents
+    are about to stop being the active ones.
     """
-    apply_pending_data_location_migration()
+    try:
+        apply_pending_data_location_migration()
+    except DataMoveInProgressError as error:
+        logger.warning("Startup stopped: %s", error)
+        _tell_user_move_in_progress(MOVE_IN_PROGRESS_MESSAGE)
+        raise SystemExit(0) from None  # told the user; not a crash to report
     apply_pending_legacy_import()
+
+
+def _tell_user_move_in_progress(message: str) -> None:
+    """Say so before any window exists: a native message box.
+
+    This runs before ``wx.App`` (and so before the announcement service), so
+    the native box is the app's message path here, as for the crash floor
+    and the Convert verb: every screen reader speaks and brailles it.
+    """
+    if sys.platform != "win32":
+        print(message, file=sys.stderr)
+        return
+    try:
+        import ctypes
+
+        user32 = getattr(ctypes, "windll").user32  # noqa: B009 - Windows only
+        # MB_ICONINFORMATION | MB_SETFOREGROUND | MB_TOPMOST: launched from a
+        # shortcut, the box must not open behind whatever had focus.
+        user32.MessageBoxW(0, message, "QUILL", 0x40 | 0x10000 | 0x40000)
+    except Exception:  # noqa: BLE001 - a message never blocks the exit
+        print(message, file=sys.stderr)
 
 
 def pop_pending_migration_notice() -> str | None:

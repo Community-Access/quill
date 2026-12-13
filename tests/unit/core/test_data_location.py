@@ -414,3 +414,71 @@ def test_a_move_to_another_drive_resumes_after_a_partial_copy(
     assert not (current_data_dir / "settings.json").exists()
     assert not logs.exists()
     assert data_location.pending_data_location_target() is None
+
+
+# --- a second app launched while a move is running ------------------------------
+
+
+def test_the_wait_for_another_apps_move_is_bounded() -> None:
+    assert 0 < data_location.MOVE_WAIT_SECONDS <= 5
+
+
+def test_a_second_app_says_a_move_is_running_and_does_not_start_in_the_old_folder(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.file_lock import guarded_write
+
+    (current_data_dir / "settings.json").write_bytes(b"settings")
+    target = tmp_path / "moving-to"
+    data_location.request_data_location_change("custom", target)
+    marker = current_data_dir / "pending-data-location.json"
+    told: list[str] = []
+    monkeypatch.setattr(data_location, "MOVE_WAIT_SECONDS", 0.3, raising=False)
+    monkeypatch.setattr(data_location, "_tell_user_move_in_progress", told.append, raising=False)
+
+    # Another app holds the move lock for the whole of its move.
+    with guarded_write(marker, require_lock=True):
+        with pytest.raises(SystemExit) as stopped:
+            data_location.apply_pending_at_launch()
+
+    assert stopped.value.code == 0  # the user was told; not a crash to report
+    assert told == ["QUILL is moving your data, try again in a moment."]
+    # The waiting app touched nothing: the move is still the other app's.
+    assert (current_data_dir / "settings.json").read_bytes() == b"settings"
+    assert not (target / "settings.json").exists()
+    assert data_location.pending_data_location_target() == target.resolve()
+
+
+def test_a_second_app_carries_on_when_the_move_finishes_within_the_wait(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from quill.core.file_lock import guarded_write
+
+    (current_data_dir / "settings.json").write_bytes(b"settings")
+    target = tmp_path / "moving-to"
+    data_location.request_data_location_change("custom", target)
+    marker = current_data_dir / "pending-data-location.json"
+    told: list[str] = []
+    monkeypatch.setattr(data_location, "_tell_user_move_in_progress", told.append)
+    holding, release = threading.Event(), threading.Event()
+
+    def other_app() -> None:
+        with guarded_write(marker, require_lock=True):
+            holding.set()
+            release.wait(5)
+
+    thread = threading.Thread(target=other_app)
+    thread.start()
+    try:
+        assert holding.wait(5)
+        threading.Timer(0.3, release.set).start()
+        data_location.apply_pending_at_launch()  # waits, then applies the move
+    finally:
+        release.set()
+        thread.join(5)
+
+    assert told == []
+    assert app_data_dir() == target.resolve()
+    assert (target / "settings.json").read_bytes() == b"settings"
