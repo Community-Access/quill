@@ -522,7 +522,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # read but never written back over (which is how a preference silently
     # disappears when two machines run different builds).
     "core/expansion/settings.py::save_settings": "versioned",
-    "core/quillin_settings.py::save_settings": "versioned",
+    "core/quillin_settings.py::_edit": "versioned",
     "core/quillins/loader.py::save_state": "versioned",
     "core/remote_sites.py::save_sites": "versioned",
     "core/ssh/sites.py::save_sites": "versioned",
