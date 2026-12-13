@@ -41,12 +41,13 @@ def export_episode_audio(
     *,
     announce: Callable[[str], None],
     wx: Any = None,
+    task_manager: Any = None,
     on_finished: Callable[[], None] | None = None,
 ) -> bool:
     """Save the episode's audio somewhere, fetching it first if need be.
 
-    Returns whether the save dialog was reached *in this call* -- False when a
-    download had to start, which is not a failure and says so out loud.
+    Returns whether a save was requested in this call. Completion is announced
+    after the background copy. A pending download or cancelled dialog returns False.
 
     *on_finished* is the caller's chance to re-read the row (the download
     changed it), and runs however the export ended.
@@ -60,11 +61,20 @@ def export_episode_audio(
     # the app leaves the record behind, and fetching it again is the useful
     # answer to that -- not a copy that raises.
     if _existing_path(episode) is not None:
-        return _save_now(parent, show, episode, announce=announce, wx=wx, on_finished=on_finished)
+        return _save_now(
+            parent,
+            show,
+            episode,
+            announce=announce,
+            wx=wx,
+            task_manager=task_manager,
+            on_finished=on_finished,
+        )
 
+    from quill.ui.podcasts.manager_lookups import download_id
     from quill.ui.podcasts.show_actions import enqueue_episode_download
 
-    item_id = str(episode.guid)
+    item_id = download_id(show, episode)
     enqueue_episode_download(download_queue, download_root, show, episode, item_id=item_id)
     announce(audio_export.preparing(str(episode.title)))
     _wait_for(
@@ -75,6 +85,7 @@ def export_episode_audio(
         item_id=item_id,
         announce=announce,
         wx=wx,
+        task_manager=task_manager,
         on_finished=on_finished,
     )
     return False
@@ -121,6 +132,7 @@ def _wait_for(
     item_id: str,
     announce: Callable[[str], None],
     wx: Any,
+    task_manager: Any,
     on_finished: Callable[[], None] | None,
 ) -> Any:
     """Poll the queue until the file lands, then open the save dialog."""
@@ -136,7 +148,7 @@ def _wait_for(
     live.append(timer)
     waited = {"seconds": 0.0}
 
-    def _stop() -> None:
+    def _stop(*, finished: bool) -> None:
         try:
             if timer.IsRunning():
                 timer.Stop()
@@ -146,7 +158,7 @@ def _wait_for(
         detach()
         if timer in live:
             live.remove(timer)
-        if on_finished is not None:
+        if finished and on_finished is not None:
             on_finished()
 
     def _on_tick(event: Any) -> None:
@@ -160,14 +172,22 @@ def _wait_for(
         state = audio_export.poll_state(item, waited["seconds"])
         if state == audio_export.WAITING:
             return
-        _stop()
+        _stop(finished=state != audio_export.READY)
         title = str(episode.title)
         if state == audio_export.READY:
             # The queue writes the path onto the episode as it completes; if
             # it somehow did not, the row itself knows where it put the file.
-            if not audio_export.has_audio(episode):
+            if _existing_path(episode) is None:
                 episode.downloaded_path = str(getattr(item, "destination", "") or "")
-            _save_now(parent, show, episode, announce=announce, wx=wx, on_finished=None)
+            _save_now(
+                parent,
+                show,
+                episode,
+                announce=announce,
+                wx=wx,
+                task_manager=task_manager,
+                on_finished=on_finished,
+            )
             return
         if state == audio_export.FAILED:
             announce(audio_export.failed(title, str(getattr(item, "error", "") or "")))
@@ -194,43 +214,101 @@ def _save_now(
     *,
     announce: Callable[[str], None],
     wx: Any,
+    task_manager: Any,
     on_finished: Callable[[], None] | None,
 ) -> bool:
-    import shutil
+    def finish() -> None:
+        if on_finished is not None:
+            on_finished()
 
     source = _existing_path(episode)
+    title = str(episode.title)
     if source is None:
-        announce(audio_export.missing_file(str(episode.title)))
-        if on_finished is not None:
-            on_finished()
+        announce(audio_export.missing_file(title))
+        finish()
         return False
     suggested = audio_export.suggested_filename(show, episode, source.suffix)
-    try:
-        with wx.FileDialog(
-            parent,
-            message="Save episode audio as",
-            defaultFile=suggested,
-            wildcard=f"Audio file (*{source.suffix})|*{source.suffix}|All files (*.*)|*.*",
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-        ) as dialog:
-            if dialog.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-                return False
-            destination = Path(dialog.GetPath())
-        try:
-            # Copied, never moved: QUILL Cast goes on managing its own
-            # downloaded copy (retention, storage caps, Remove Downloaded
-            # Copy), and the saved one is the listener's, outside all of it.
-            shutil.copy2(source, destination)
-        except OSError as error:
-            announce(f"Could not save the audio: {error}")
+    with wx.FileDialog(
+        parent,
+        message="Save episode audio as",
+        defaultFile=suggested,
+        wildcard=f"Audio file (*{source.suffix})|*{source.suffix}|All files (*.*)|*.*",
+        # Confirm after the worker has identified the file this would replace.
+        style=wx.FD_SAVE,
+    ) as dialog:
+        if dialog.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
+            finish()
             return False
-        from quill.core.action_feedback import written_result
+        destination = Path(dialog.GetPath())
 
-        announce(written_result(f"Saved {episode.title}", destination))  # FUX-04: and where
-        return True
-    finally:
-        if on_finished is not None:
-            on_finished()
+    from quill.core.action_feedback import written_result
+    from quill.core.podcasts.episode_audio_copy import save_copy
+    from quill.stability.task_manager import CancelledError
+    from quill.ui.off_thread import shared_task_manager
+    from quill.ui.surface_lifetime import lifetime_for, window_is_going
+
+    manager = task_manager or shared_task_manager()
+    lifetime = lifetime_for(parent) if parent is not None else None
+
+    def alive() -> bool:
+        return lifetime is None or (lifetime.is_alive and not window_is_going(parent))
+
+    def failed(_operation: str, error: BaseException) -> None:
+        if not alive():
+            return
+        if isinstance(error, CancelledError):
+            announce(f"Cancelled saving {title}.")
+        else:
+            announce(f"Could not save the audio: {error}")
+        finish()
+
+    def completed(_operation: str, result: Any) -> None:
+        if not alive():
+            return
+        if isinstance(result, Path):
+            announce(written_result(f"Saved {title}", result))
+            finish()
+            return
+        from quill.ui.dialog_contract import show_message_box
+
+        answer = show_message_box(
+            f"{destination} already exists. Replace this file with {title}?",
+            "Save Episode Audio As",
+            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            parent,
+            announce=announce,
+        )
+        if not alive():
+            return
+        if answer == wx.YES:
+            submit(result)
+        else:
+            announce("Kept the existing file.")
+            finish()
+
+    def submit(approved: Any = None) -> None:
+        def copy(*, cancellation_token: Any, **_kwargs: Any) -> Any:
+            return save_copy(
+                source,
+                destination,
+                approved=approved,
+                check_cancelled=cancellation_token.raise_if_cancelled,
+            )
+
+        try:
+            manager.submit(
+                "cast-save-episode-audio",
+                copy,
+                ui_lifetime=lifetime,
+                on_success=completed,
+                on_failure=failed,
+            )
+        except RuntimeError as error:
+            failed("submit", error)
+
+    announce(f"Saving {title}.")
+    submit()
+    return True
 
 
 def _existing_path(episode: Any) -> Path | None:

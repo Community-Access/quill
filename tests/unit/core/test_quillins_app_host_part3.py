@@ -232,3 +232,35 @@ def test_bundled_beacon_resolver_end_to_end() -> None:
         assert resolution["layer"] == "quillin"
     finally:
         host.shutdown()
+
+
+def test_two_simultaneous_radio_searches_keep_their_own_station_rows(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    host = _make_host("radio", root=None)
+    host.load()
+    both_finished = Barrier(2, timeout=20)
+    invoke = app_host_module.ExtensionHost.invoke_event
+
+    def finish_together(worker, handler, context):
+        result = invoke(worker, handler, context)
+        both_finished.wait()
+        return result
+
+    monkeypatch.setattr(app_host_module.ExtensionHost, "invoke_event", finish_together)
+    try:
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            first, second = executor.map(
+                directory_search.directory_provider_stations, ["Voices", "Access"]
+            )
+        assert [s.name for s in first] == ["Community Voices FM"]
+        assert [s.name for s in second] == ["Local Access Radio"]
+        assert all(
+            app_host_module.DIRECTORY_RESULT_KEY not in store
+            for store in host._storage_data.values()
+        )
+    finally:
+        host.shutdown()

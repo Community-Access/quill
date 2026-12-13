@@ -898,3 +898,53 @@ def test_separate_retries_report_each_result_and_preserve_moved_selection(no_pro
     failed("fetch", FeedReaderError("Temporary failure"))
     assert "First" in host.spoken[-1] and "Failing" in host.spoken[-1]
     assert window._selected_row().show_id == "two"
+
+
+def test_stop_feed_refresh_releases_the_reader_before_parsing(monkeypatch) -> None:
+    from contextlib import nullcontext
+
+    from quill.stability.task_manager import CancelledError
+    from quill.ui.podcasts import check_run
+
+    show = PodcastShow(id="s1", title="Test Show", feed_url="https://radio.example/feed")
+    host = _Host(show)
+    pending = _Queued()
+    host._podcast_feed_tasks = pending
+    monkeypatch.setattr("quill.ui.activity_window.report_result", lambda *a, **kw: None)
+    monkeypatch.setattr(feed_refresh, "prepare_feed_request", lambda *a: True)
+    calls = []
+
+    class StopAfterFirst:
+        def read(self, _size: int) -> bytes:
+            calls.append(1)
+            assert len(calls) == 1
+            check_run.cancel_remaining(host)
+            return b"<rss/>"
+
+    monkeypatch.setattr(
+        feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **kw: nullcontext(StopAfterFirst())
+    )
+    monkeypatch.setattr(
+        feed_reader, "parse_feed", lambda _: pytest.fail("read continued after Stop")
+    )
+    check_run.start(host, ["s1"])
+    feed_refresh.refresh_feed(host, "s1")
+    work, _, _ = pending.jobs[0]
+    with pytest.raises(CancelledError):
+        work()
+    assert calls == [1]
+    assert host._check_run is None
+    assert not host.saved
+
+    # Starting a new check must not reuse the previous generation's Stop.
+    import io
+
+    host._podcast_feed_tasks = pending
+    monkeypatch.setattr(
+        feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **kw: io.BytesIO(b"<rss/>")
+    )
+    expected = FeedInfo(title="Test Show", homepage="", artwork_url="", episodes=[])
+    monkeypatch.setattr(feed_reader, "parse_feed", lambda _: expected)
+    feed_refresh.refresh_feed(host, "s1")
+    fresh, _, _ = pending.jobs[0]
+    assert fresh() is expected

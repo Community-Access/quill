@@ -50,9 +50,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="File a podcast into it",
                 body=(
-                    "Go to a podcast, open its menu and choose Move to Folder, then "
-                    "pick the folder. If you delete a folder later, its podcasts just "
-                    "move out of it, so you never lose one that way."
+                    "Go to a podcast, open its menu and choose Move to Folder. Select the "
+                    "destination in the tree and press Enter. In the preview, Enter in "
+                    "Find folders lets you review matches first. Clear the search to "
+                    "choose Library (top level). If you delete a folder later, its "
+                    "podcasts just move out of it, so you never lose one that way."
                 ),
                 keys=("Shift+F10", "Enter"),
                 hear="The podcast in its new folder.",
@@ -234,8 +236,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Restore from a Backup asks for the file. Before it changes "
                     "anything, it tells you when the backup was made and how many "
-                    "podcasts it holds. It replaces the library on this computer, and "
-                    "you do not need to restart Cast."
+                    "podcasts it holds. Leave No selected to cancel. Yes replaces "
+                    "your current library. If an error names a recovery folder, "
+                    "keep it until you have checked your library."
                 ),
                 keys=("Ctrl+Alt+F12",),
                 hear="When the backup was made, and how many podcasts it holds.",
