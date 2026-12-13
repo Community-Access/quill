@@ -55,3 +55,12 @@ def test_mute_all_app_audio_leaves_the_microphone():
     assert rec.marks == ["Every app muted"]
     rec.set_apps_muted(False)
     assert not any(s.muted for s in rec.sources)
+
+
+def test_system_mute_leaves_microphone_alone_and_restores_the_same_source():
+    rec = recorder()
+    rec.sources = [rec.sources[0], _Source("system", "system", "All system audio")]
+    assert rec.set_apps_muted(True) == 1
+    assert [s.state for s in rec.source_states()] == ["contributing", "muted"]
+    assert rec.set_apps_muted(False) == 1
+    assert [s.state for s in rec.source_states()] == ["contributing", "contributing"]

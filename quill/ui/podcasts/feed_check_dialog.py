@@ -44,7 +44,7 @@ from typing import Any
 
 from quill.ui.dpi import dip_size
 
-__all__ = ["FeedCheckWindow", "open_feed_check"]
+__all__ = ["FeedCheckWindow", "feed_answered", "open_feed_check"]
 
 _COLUMNS: tuple[tuple[str, int], ...] = (
     # Status second, not last. The row is read out column by column, and a
@@ -90,6 +90,8 @@ class FeedCheckWindow:
         self._change_schedule = change_schedule
         self._find_new_feed = find_new_feed
         self._rows: list[Any] = []
+        self._retrying: set[str] = set()
+        self._retry_batch: set[str] = set()
 
         self.frame = wx.Frame(parent, title="Feed Check", size=dip_size(parent, 1000, 480))
         self.frame.SetMinSize(dip_size(self.frame, 720, 420))
@@ -177,31 +179,73 @@ class FeedCheckWindow:
     # -- the report -------------------------------------------------------- #
 
     def _reload(self, *, keep_index: int = -1) -> None:
-        """Rebuild the list from the live bookkeeping.
-
-        *keep_index* restores the cursor after a retry, because a report that
-        reshuffles under a screen-reader cursor is unusable -- and a retry changes
-        a row's rank, so the list genuinely does reorder.
-        """
+        """Rebuild from live bookkeeping when opened or after a settings change."""
         from quill.core.podcasts import feed_health
 
         self._rows = feed_health.rows(self._library)
         self._list.DeleteAllItems()
         for index, row in enumerate(self._rows):
             self._list.InsertItem(index, row.title)
-            self._list.SetItem(index, 1, row.status)
-            self._list.SetItem(index, 2, row.checked_ago)
-            self._list.SetItem(index, 3, row.published_ago)
-            self._list.SetItem(index, 4, row.schedule)
-            self._list.SetItem(index, 5, row.next_check)
-        said = feed_health.summary(self._rows)
-        self._summary.SetLabel(said)
-        self._retry_all_btn.Enable(bool(feed_health.failing_rows(self._rows)))
+            self._set_columns(index, row)
+        self._update_summary()
         if self._rows:
             wanted = keep_index if 0 <= keep_index < len(self._rows) else 0
             self._list.Select(wanted)
             self._list.Focus(wanted)
-        return None
+
+    def _set_columns(self, index: int, row: Any) -> None:
+        self._list.SetItem(index, 1, row.status)
+        self._list.SetItem(index, 2, row.checked_ago)
+        self._list.SetItem(index, 3, row.published_ago)
+        self._list.SetItem(index, 4, row.schedule)
+        self._list.SetItem(index, 5, row.next_check)
+
+    def _update_summary(self) -> str:
+        from quill.core.podcasts import feed_health
+
+        said = feed_health.summary(self._rows)
+        self._summary.SetLabel(said)
+        self._retry_all_btn.Enable(any(row.is_failing for row in self._rows))
+        return said
+
+    def before_hide(self) -> None:
+        self._retrying.clear()
+        self._retry_batch.clear()
+
+    def _answered(self, show: Any) -> None:
+        """Refresh only the answering show, preserving the selected podcast by ID."""
+        from bisect import bisect_right
+
+        from quill.core.podcasts import feed_health
+
+        index = next((i for i, item in enumerate(self._rows) if item.show_id == show.id), None)
+        if index is None:
+            return
+        selected = self._selected_row()
+        row = feed_health.row_for(self._library, show)
+        self._rows.pop(index)
+        target = bisect_right(self._rows, feed_health.sort_key(row), key=feed_health.sort_key)
+        self._rows.insert(target, row)
+        if target == index:
+            self._list.SetItem(index, 0, row.title)
+        else:
+            self._list.DeleteItem(index)
+            self._list.InsertItem(target, row.title)
+        self._set_columns(target, row)
+        if target != index and selected is not None:
+            wanted = target if selected.show_id == show.id else self._rows.index(selected)
+            if self._list.GetFirstSelected() != wanted:
+                self._list.Select(wanted)
+                self._list.Focus(wanted)
+        self._on_selected(None)
+        summary = self._update_summary()
+        if show.id in self._retrying:
+            self._retrying.remove(show.id)
+            self._announce(f"{row.title}. {row.status}")
+        if show.id in self._retry_batch:
+            self._retry_batch.remove(show.id)
+            if not self._retry_batch:
+                self._announce(summary)
 
     def _selected_row(self) -> Any:
         index = self._list.GetFirstSelected()
@@ -255,12 +299,11 @@ class FeedCheckWindow:
         if self._safe_mode:
             self._announce("Checking a feed is disabled in Safe Mode.")
             return
-        index = self._list.GetFirstSelected()
+        self._retrying.add(row.show_id)
         # Said before, not after: the refresh is asynchronous, so an announcement
         # afterwards would arrive before anything had happened and read as a result.
         self._announce(f"Checking {row.title}")
         self._retry(row.show_id)
-        self._reload(keep_index=index)
 
     def _on_retry_all(self) -> None:
         """Retry every failing feed. Quiet feeds are deliberately left alone."""
@@ -273,13 +316,13 @@ class FeedCheckWindow:
         if not failing:
             self._announce("Nothing is failing, so there is nothing to retry.")
             return
-        for row in failing:
-            self._retry(row.show_id)
+        self._retry_batch = {row.show_id for row in failing}
         self._announce(
             f"Checking {len(failing)} failing feed{'' if len(failing) == 1 else 's'}. "
             "The list updates as each one answers."
         )
-        self._reload()
+        for row in failing:
+            self._retry(row.show_id)
 
     def _on_copy(self) -> None:
         """Copy the feed address, and say so.
@@ -357,6 +400,18 @@ class FeedCheckWindow:
 
     def summary(self) -> str:
         return str(self._summary.GetLabel())
+
+
+def feed_answered(host: Any, show: Any) -> None:
+    """The refresh has updated live bookkeeping on the UI thread."""
+    window = host.__dict__.get("_feed_check_window")
+    if window is None or window._library is not host._podcast_library:
+        return
+    try:
+        if window.frame.IsShown():
+            window._answered(show)
+    except RuntimeError:  # The peer was destroyed while the check ran.
+        pass
 
 
 def _change_schedule(host: Any, show_id: str) -> bool:

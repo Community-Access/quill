@@ -4,7 +4,7 @@ import ctypes
 import logging
 import sys
 from ctypes import wintypes
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from quill.platform.credential_validation import validate_credential_identifier
 
@@ -21,7 +21,9 @@ logger = logging.getLogger(__name__)
 class StoredCredential:
     target_name: str
     user_name: str
-    secret: str
+    #: Kept out of ``repr`` so a logged or crash-bundled credential never
+    #: carries the secret.
+    secret: str = field(repr=False)
 
 
 if _IS_WINDOWS:
@@ -118,20 +120,45 @@ def load_generic_credential(target_name: str) -> StoredCredential | None:
 
 
 def _decode_credential_blob(blob: bytes) -> str:
-    """Decode a credential blob without ever letting the raw secret escape.
+    r"""Decode a credential blob without ever letting the raw secret escape.
 
-    A strict ``blob.decode("utf-8")`` raises ``UnicodeDecodeError`` on a
-    UTF-16LE blob (what Windows tools commonly write), and that exception's
-    ``.object`` attribute carries the raw secret bytes up the stack into logs
-    and crash bundles. Try UTF-8, then UTF-16LE, and finally fall back to a
-    lossy UTF-8 decode -- none of which raise, so the secret never rides an
-    exception.
+    QUILL writes UTF-8, but credentials seeded by Windows tools (``cmdkey``,
+    the Credential Manager control panel) hold UTF-16LE. An ASCII UTF-16LE
+    blob such as ``b"a\x00b\x00"`` is *also* valid UTF-8 -- it decodes to
+    ``"a\x00b\x00"`` -- so "UTF-8 succeeded" is not enough (#2745). The
+    rule is:
+
+    1. A strict UTF-8 decode that contains no NUL is returned as is. A real
+       secret never holds U+0000, so a valid UTF-8 secret is never second-
+       guessed.
+    2. Otherwise, an even-length blob that strictly decodes as UTF-16LE with
+       no NUL left (after dropping a trailing terminator and a BOM) is
+       UTF-16LE.
+    3. Otherwise the UTF-8 result stands, or failing that a lossy UTF-8
+       decode.
+
+    Every step uses non-raising or caught decodes, so the secret never rides
+    a ``UnicodeDecodeError`` (whose ``.object`` holds the raw bytes) into a
+    log or crash bundle; nothing here logs the value.
     """
-    for encoding in ("utf-8", "utf-16-le"):
+    try:
+        as_utf8: str | None = blob.decode("utf-8")
+    except UnicodeDecodeError:
+        as_utf8 = None
+    if as_utf8 is not None and "\x00" not in as_utf8:
+        return as_utf8
+    if len(blob) % 2 == 0:
         try:
-            return blob.decode(encoding)
+            as_utf16 = blob.decode("utf-16-le")
         except UnicodeDecodeError:
-            continue
+            as_utf16 = None
+        if as_utf16 is not None:
+            as_utf16 = as_utf16.removeprefix("\ufeff").rstrip("\x00")
+            if "\x00" not in as_utf16:
+                logger.debug("Credential blob decoded as UTF-16LE")
+                return as_utf16
+    if as_utf8 is not None:
+        return as_utf8
     return blob.decode("utf-8", errors="replace")
 
 

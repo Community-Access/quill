@@ -409,7 +409,7 @@ class PodcastsMixin(
                 id=item_id,
             )
             self._retain_podcast_menu_ids(item_id)
-        menu.AppendSubMenu(sub, "Recently &Played")
+        menu.AppendSubMenu(sub, "Recently Played")
 
     def _play_recent_podcast_entry(self, entry: podcast_history.PlayedEpisode) -> None:
         show = self._podcast_library.find_show(entry.show_id)
@@ -871,14 +871,19 @@ class PodcastsMixin(
         if not text:
             return
         from quill.core.podcasts.episode_notes import add_episode_note
+        from quill.core.storage import StoreUnreadableError
 
         position = self._podcast_controller.position_ms()
-        add_episode_note(
-            show_id=state.show_id,
-            episode_guid=state.episode_guid,
-            position_ms=position,
-            text=text,
-        )
+        try:
+            add_episode_note(
+                show_id=state.show_id,
+                episode_guid=state.episode_guid,
+                position_ms=position,
+                text=text,
+            )
+        except (OSError, StoreUnreadableError):
+            self._announce("Could not save the note. Your existing notes were left unchanged.")
+            return
         minutes, seconds = divmod(position // 1000, 60)
         self._announce(f"Note saved at {minutes}:{seconds:02d}")
 

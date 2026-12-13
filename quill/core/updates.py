@@ -457,20 +457,30 @@ def _app_asset_url(
             continue
         candidates.append((name, url))
     from quill.core.install_edition import INSTALLER_FULL, PORTABLE, detect, matches_asset
+    from quill.core.release_catalog import product
 
+    # These launchers update their portable folder in place. Existing callers
+    # with other installer flows keep their own missing-edition fallback.
+    preserve_edition = any(
+        low == product(key).lookup_asset_prefix.lower() for key in ("radio", "cast", "weather")
+    )
     if match_edition:
         edition = detect()
         if edition:
             for name, url in candidates:
                 if matches_asset(edition, name, app_prefix=app_prefix):
                     return url
+            if preserve_edition and edition == PORTABLE:
+                # A release may be only partly uploaded. Never change an
+                # existing portable copy into a Setup offer (#3964).
+                return ""
     installer = portable = ""
     for name, url in candidates:
         if "-portable-" in name and matches_asset(PORTABLE, name, app_prefix=app_prefix):
             portable = url
         elif "-setup-" in name and matches_asset(INSTALLER_FULL, name, app_prefix=app_prefix):
             installer = url
-    if prefer_portable and portable:
+    if prefer_portable and (portable or preserve_edition):
         return portable
     return installer or portable
 

@@ -16,8 +16,10 @@ this module is the wording and the wx wiring.
 
 from __future__ import annotations
 
-from pathlib import Path
 from typing import Any
+
+from quill.ui.radio import chapter_discovery
+from quill.ui.radio.chapter_discovery import find as _found_chapters
 
 #: Said whenever a transport command lands on a live stream.
 LIVE_REFUSAL = "This is a live stream, so there is no timeline to move along."
@@ -269,34 +271,69 @@ def _announce_chapter(host: Any, index: int, chapters: list[Any] | None = None) 
         )
 
 
-def _found_chapters(controller: Any) -> tuple[list[Any], str]:
-    """Chapters that already exist for what plays but were not published with it.
+def _discover(host: Any, direction: int) -> None:
+    """A held key has one pending move. Zero requests the chapter list instead."""
+    from quill.ui.surface_lifetime import window_is_going
 
-    The file's own chapter frames, or the list QUILL Cast worked out earlier
-    (:mod:`quill.core.radio.chapter_lookup`). The Chapters list has offered
-    these since 2026-10; Next and Previous Chapter now reach the same ones, so
-    the list and the keys never disagree about whether there are chapters.
-    """
-    from quill.core.paths import app_data_dir
-    from quill.core.radio.chapter_lookup import chapters_for_media, identify_episode
+    controller = _controller(host)
+    media = chapter_discovery.snapshot(controller)
+    request = getattr(host, "_radio_chapter_request", None)
+    if (
+        request is not None
+        and request.media == media
+        and not (request.task and request.task.future.cancelled())
+    ):
+        request.direction = direction
+        if request.result is not None:
+            _use_found(host, request)
+        return
 
-    station = getattr(getattr(controller, "state", None), "station", None)
-    show_id, guid = "", ""
-    try:
-        if station is not None:
-            show_id, guid = identify_episode(
-                app_data_dir(),
-                str(getattr(station, "homepage", "") or ""),
-                str(getattr(station, "stream_url", "") or ""),
-            )
-        return chapters_for_media(
-            local_media_path(controller),
-            show_id=show_id,
-            episode_guid=guid,
-            media_url=str(getattr(station, "stream_url", "") or "") if station is not None else "",
-        )
-    except Exception:  # noqa: BLE001 - a lookup that fails is simply no chapters
-        return [], ""
+    request = chapter_discovery.Request(media, direction)
+    host._radio_chapter_request = request
+    window = _parent(host)
+
+    def current() -> bool:
+        if host._radio_chapter_request is not request:
+            return False
+        if (
+            (window is not None and window_is_going(window))
+            or _controller(host) is not controller
+            or not controller.is_seekable()
+            or controller.chapters()
+            or chapter_discovery.snapshot(controller) != media
+        ):
+            host._radio_chapter_request = None
+            return False
+        return True
+
+    def ready(_operation: str, result: tuple[list[Any], str]) -> None:
+        if current():
+            request.task = None
+            request.result = result
+            _use_found(host, request)
+
+    def failed(_operation: str, _error: BaseException) -> None:
+        if current():
+            host._radio_chapter_request = None
+            host._announce("Chapters could not be read. Try again.")
+
+    if not media.searchable:
+        ready("", _found_chapters(media))
+        return
+    request.task = chapter_discovery.submit(
+        host, lambda **_kw: _found_chapters(media), ready, failed
+    )
+
+
+def _use_found(host: Any, request: chapter_discovery.Request) -> None:
+    chapters, where = request.result or ([], "")
+    if not chapters:
+        if not request.direction or not _playlist_step(host, request.direction):
+            host._announce(NO_CHAPTERS)
+    elif request.direction:
+        _step_found_chapters(host, request.direction, chapters)
+    else:
+        _show_chapters(host, chapters, request.media, where)
 
 
 def _position_ms(controller: Any) -> int:
@@ -307,22 +344,17 @@ def _position_ms(controller: Any) -> int:
     return int(engine.position_ms()) if engine is not None else 0
 
 
-def _step_found_chapters(host: Any, direction: int) -> bool:
-    """Next/Previous over :func:`_found_chapters`. False when there are none."""
+def _step_found_chapters(host: Any, direction: int, chapters: list[Any]) -> None:
+    from quill.core.podcasts.chapter_words import chapter_index_at
+
     controller = _controller(host)
-    chapters, _where = _found_chapters(controller)
-    if not chapters:
-        return False
     position = _position_ms(controller)
-    current = -1
-    for index, chapter in enumerate(chapters):
-        if int(getattr(chapter, "start_ms", 0)) <= position:
-            current = index
+    current = chapter_index_at(chapters, position)
     if direction > 0:
         target = current + 1
         if target >= len(chapters):
             host._announce(LAST_CHAPTER)
-            return True
+            return
     else:
         target = max(0, current)
         start = int(getattr(chapters[target], "start_ms", 0))
@@ -330,13 +362,12 @@ def _step_found_chapters(host: Any, direction: int) -> bool:
         if position - start <= _CHAPTER_RESTART_MS:
             if target == 0:
                 host._announce(FIRST_CHAPTER)
-                return True
+                return
             target -= 1
     if not controller.seek_to(int(getattr(chapters[target], "start_ms", 0))):
         host._announce(LIVE_REFUSAL)
-        return True
+        return
     _announce_chapter(host, target, chapters)
-    return True
 
 
 #: Matches ``player_controller._CHAPTER_RESTART_MS``.
@@ -394,8 +425,7 @@ def next_chapter(host: Any) -> None:
         return
     controller = _controller(host)
     if not controller.chapters():
-        if not _step_found_chapters(host, 1) and not _playlist_step(host, 1):
-            host._announce(NO_CHAPTERS)
+        _discover(host, 1)
         return
     if controller.current_chapter_index() >= len(controller.chapters()) - 1:
         if not _playlist_step(host, 1):
@@ -417,8 +447,7 @@ def previous_chapter(host: Any) -> None:
         return
     controller = _controller(host)
     if not controller.chapters():
-        if not _step_found_chapters(host, -1) and not _playlist_step(host, -1):
-            host._announce(NO_CHAPTERS)
+        _discover(host, -1)
         return
     if controller.current_chapter_index() == 0 and _within_restart(controller):
         host._announce(FIRST_CHAPTER)
@@ -428,32 +457,6 @@ def previous_chapter(host: Any) -> None:
         host._announce(NO_CHAPTERS)
         return
     _announce_chapter(host, index)
-
-
-def local_media_path(controller: Any) -> Path | None:
-    """The file being played, when there is one. ``None`` for a live stream.
-
-    Preview cuts a slice out of a file, so it needs a file. A stream has no
-    bytes on disk to cut and never will, which is why Preview is absent rather
-    than disabled there.
-    """
-    try:
-        url = str(controller.current_playback_url() or "")
-    except Exception:  # noqa: BLE001 - a controller with nothing loaded is not an error
-        return None
-    if not url:
-        return None
-    if url.lower().startswith("file:///"):
-        from urllib.parse import unquote, urlparse
-
-        url = unquote(urlparse(url).path).lstrip("/")
-    elif "://" in url:
-        return None
-    try:
-        path = Path(url)
-        return path if path.is_file() else None
-    except OSError:
-        return None
 
 
 def _is_video(controller: Any) -> bool:
@@ -486,29 +489,81 @@ def open_chapters(host: Any) -> None:
         return
     controller = _controller(host)
     chapters = controller.chapters()
-    audio_path = local_media_path(controller)
-    video = _is_video(controller)
-    # "The uploader" and "this video" are YouTube's words; a podcast episode's
-    # chapters were published by the podcast (Jeff, 2026-11-27).
-    source_label = "published by the uploader" if video else "published by the podcast"
     if not chapters:
-        found, where = _found_chapters(controller)
-        if found:
-            chapters, source_label = found, where
-    if not chapters:
-        host._announce(NO_CHAPTERS)
+        _discover(host, 0)
         return
+    _show_chapters(host, chapters, chapter_discovery.snapshot(controller))
+
+
+def _show_chapters(
+    host: Any, chapters: list[Any], media: chapter_discovery.Media, found: str | None = None
+) -> None:
+    """Probe local preview support off the UI thread, only when opening the list."""
+    from quill.ui.surface_lifetime import window_is_going
+
+    if media.local is None:
+        _display_list(host, chapters, media, found, None)
+        return
+    pending = getattr(host, "_radio_chapter_preview", None)
+    if (
+        pending
+        and pending.media == media
+        and not (pending.task and pending.task.future.cancelled())
+    ):
+        return
+    pending = chapter_discovery.Request(media, 0)
+    host._radio_chapter_preview = pending
+    window = _parent(host)
+
+    def prepare(**_kw: Any) -> Any:
+        from quill.ui.media.chapter_preview import ChapterPreviewPlayer
+
+        player = ChapterPreviewPlayer(media.local)
+        return player if player.is_available else None
+
+    def ready(_operation: str, preview: Any) -> None:
+        if host._radio_chapter_preview is not pending:
+            return
+        host._radio_chapter_preview = None
+        if window is not None and window_is_going(window):
+            return
+        controller = _controller(host)
+        if chapter_discovery.snapshot(controller) == media and controller.is_seekable():
+            _display_list(host, chapters, media, found, preview)
+
+    pending.task = chapter_discovery.submit(
+        host, prepare, ready, lambda op, _error: ready(op, None)
+    )
+
+
+def _display_list(
+    host: Any, chapters: list[Any], media: chapter_discovery.Media, found: str | None, preview: Any
+) -> None:
+    from quill.core.podcasts.chapter_words import chapter_index_at
     from quill.ui.radio.chapter_list_dialog import ChapterListDialog
+
+    controller = _controller(host)
+    video = _is_video(controller)
+    source_label = found or ("published by the uploader" if video else "published by the podcast")
+
+    def jump(index: int) -> bool:
+        if not 0 <= index < len(chapters) or chapter_discovery.snapshot(_controller(host)) != media:
+            return False
+        if found is None:
+            return bool(controller.go_to_chapter(index))
+        return bool(controller.seek_to(chapters[index].start_ms))
 
     dialog = ChapterListDialog(
         _parent(host),
         chapters=chapters,
-        current_index=controller.current_chapter_index(),
+        current_index=controller.current_chapter_index()
+        if found is None
+        else chapter_index_at(chapters, _position_ms(controller)),
         show_modal_dialog=lambda d, title: _show_modal(host, d, title),
         announce=host._announce,
-        go_to_chapter=controller.go_to_chapter,
+        go_to_chapter=jump,
         transport_host=host,
-        audio_path=audio_path,
+        preview=preview,
         source_label=source_label,
         item_kind="video" if video else "episode",
         length_ms=_length_ms(controller),

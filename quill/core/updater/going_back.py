@@ -209,6 +209,18 @@ def assess_return(
             security_floor=feed.security_floor,
         )
     kept = shared_formats_kept(app_key, channels)
+    if verdict and verdict.blockers:
+        protected = set(kept)
+        if app_key == "radio":
+            protected.update(f.id for f in FORMATS if f.owner == "shared")
+        unchanged = tuple(k for k in verdict.blockers if k in protected)
+        if unchanged:
+            verdict = Verdict(
+                "unsafe",
+                blockers=verdict.blockers,
+                losses=verdict.losses,
+                reason=f"the saved copy cannot replace the newer {format_words(unchanged)}",
+            )
     return ReturnAssessment(
         app_key=app_key,
         installed=installed,
@@ -226,8 +238,8 @@ def authorize_downgrade(
     """The Stable build to install, or :class:`UnsafeDowngradeError` saying why not.
 
     Allowed when the verdict is safe; safe-with-losses once the person has
-    confirmed it; and anything at all right after a saved copy was restored,
-    because the files on disk are then the old ones.
+    confirmed it, or after restoring compatible data. A restore never
+    changes the eligibility of the target release itself.
     """
     stable = assessment.stable
     if stable is None or assessment.verdict is None:
@@ -235,6 +247,8 @@ def authorize_downgrade(
     if stable.revoked:
         raise UnsafeDowngradeError(f"{stable.version} has been withdrawn")
     verdict = assessment.verdict
+    if verdict.reason:
+        raise UnsafeDowngradeError(verdict.reason)
     if (
         restored
         or verdict.kind == "safe"

@@ -182,6 +182,9 @@ def test_enhanced_playback_reports_probed_duration(monkeypatch: pytest.MonkeyPat
     controller, fake_engine, _fake_relay = _make_controller(monkeypatch, probed_duration_ms=45_000)
     _set_enhancement(controller, PODCAST, compressor_enabled=True)
     _play(controller, fake_engine)
+    task = controller._duration.task
+    assert task is not None
+    task.future.result(timeout=2)
     assert controller.length_ms() == 45_000
 
 

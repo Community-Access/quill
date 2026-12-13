@@ -10,6 +10,7 @@ OS task scheduler. wx-free, strict-typed.
 from __future__ import annotations
 
 import json
+import logging
 import threading
 from collections.abc import Callable
 from dataclasses import dataclass, replace
@@ -17,6 +18,8 @@ from datetime import datetime
 from pathlib import Path
 
 from quill.core.radio.models import RadioStation
+
+logger = logging.getLogger(__name__)
 
 _FILE_NAME = "radio_wake_timer.json"
 _CHECK_SECONDS = 20.0
@@ -62,7 +65,7 @@ def load_wake_setting(data_dir: Path) -> WakeUpSetting:
     recurrence = str(raw.get("recurrence", "once"))
     return WakeUpSetting(
         enabled=bool(raw.get("enabled", False)),
-        time_of_day=str(raw.get("time_of_day", "")),
+        time_of_day=parse_time_of_day(str(raw.get("time_of_day", ""))),
         recurrence=recurrence if recurrence in ("once", "daily") else "once",
         station=station,
         last_fired_date=str(raw.get("last_fired_date", "")),
@@ -104,25 +107,27 @@ def parse_time_of_day(text: str) -> str:
     return ""
 
 
-def should_fire(setting: WakeUpSetting, now: datetime) -> bool:
-    """Pure check the watcher thread (and tests) run: is it wake-up time?"""
+def _due_date(setting: WakeUpSetting, now: datetime) -> str:
+    """Return the local date of an unclaimed alarm in the five-minute grace window."""
     if not setting.is_ready:
-        return False
-    if setting.last_fired_date == now.strftime("%Y-%m-%d"):
-        return False
-    return now.strftime("%H:%M") >= setting.time_of_day and (
-        # Only within the same hour-ish window: a wake-up set for 07:00
-        # must not fire when the app first opens at 21:30 that day.
-        _minutes(now.strftime("%H:%M")) - _minutes(setting.time_of_day) <= 5
-    )
+        return ""
+    target = parse_time_of_day(setting.time_of_day)
+    if not target:
+        return ""
+    # Walk real minutes, including the current one, so a clock change cannot
+    # invent a skipped time. A repeated hour still has just one claim per date.
+    stamp = now.timestamp()
+    for minutes_ago in range(6):
+        local = datetime.fromtimestamp(stamp - 60 * minutes_ago, tz=now.tzinfo)
+        if local.strftime("%H:%M") == target:
+            day = local.date().isoformat()
+            return day if day != setting.last_fired_date else ""
+    return ""
 
 
-def _minutes(hhmm: str) -> int:
-    hours, _, minutes = hhmm.partition(":")
-    try:
-        return int(hours) * 60 + int(minutes)
-    except ValueError:
-        return -1
+def should_fire(setting: WakeUpSetting, now: datetime) -> bool:
+    """Whether a wake-up is due and has not already fired for its scheduled date."""
+    return bool(_due_date(setting, now))
 
 
 class WakeUpWatcher:
@@ -152,25 +157,31 @@ class WakeUpWatcher:
 
     def _run(self) -> None:
         while not self._stop.wait(_CHECK_SECONDS):
-            if not self._can_run():
-                continue
-            setting = load_wake_setting(self._data_dir)
-            now = datetime.now()
-            if not should_fire(setting, now):
-                continue
-            if not self._can_run() or self._stop.is_set():
-                continue
-            fired = replace(
-                setting,
-                last_fired_date=now.strftime("%Y-%m-%d"),
-                enabled=setting.recurrence == "daily",
-            )
             try:
-                if not save_wake_setting(self._data_dir, fired, expected=setting):
-                    continue
-            except OSError:
-                # A busy profile must not permanently kill automatic wake-ups.
-                # Retry on the next tick, still subject to the five-minute window.
-                continue
-            if setting.station is not None and self._can_run() and not self._stop.is_set():
-                self._on_wake(setting.station)
+                self._check_once()
+            except Exception as error:  # noqa: BLE001 - one failed poll cannot end future alarms
+                # Host exceptions can include station URLs or profile paths.
+                logger.warning(
+                    "Radio wake check failed (%s). Watching continues.", type(error).__name__
+                )
+
+    def _check_once(self) -> None:
+        if not self._can_run():
+            return
+        setting = load_wake_setting(self._data_dir)
+        due_date = _due_date(setting, datetime.now())
+        if not due_date:
+            return
+        if not self._can_run() or self._stop.is_set():
+            return
+        fired = replace(
+            setting,
+            last_fired_date=due_date,
+            enabled=setting.recurrence == "daily",
+        )
+        # A failed save leaves the alarm eligible for a later poll. Once claimed,
+        # never replay it on a dispatch error: the host may already have queued it.
+        if not save_wake_setting(self._data_dir, fired, expected=setting):
+            return
+        if setting.station is not None and self._can_run() and not self._stop.is_set():
+            self._on_wake(setting.station)

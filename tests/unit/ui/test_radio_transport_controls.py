@@ -86,16 +86,13 @@ def test_a_recording_is_bounded_so_pause_is_offered() -> None:
 
 
 def test_a_stopped_player_reads_play_even_with_a_station_still_loaded() -> None:
-    """The label probe is narrower than the "may this verb run" probe.
-
-    ``_state`` keeps a loaded station counting as playing so Stop is not
-    refused; a *label* that did the same would say Stop with nothing on.
-    """
-    from quill.ui.radio import transport_face
+    """Stop retains a selection for Play, but the transport is idle."""
+    from quill.ui.radio import transport_face, transport_keys
     from quill.ui.radio.playback_state import RadioPlayerState
 
-    primary, pause = transport_face.faces(_radio_host(RadioPlayerState.STOPPED))
-
+    host = _radio_host(RadioPlayerState.STOPPED)
+    primary, pause = transport_face.faces(host)
+    assert transport_keys._state(host) == (False, False)
     assert primary.plain == "Play"
     assert not pause.enabled
 

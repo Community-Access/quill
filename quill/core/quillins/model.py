@@ -259,6 +259,18 @@ class CapabilityError(QuillinError):
             message = f"{message} ({detail})"
         super().__init__(message)
 
+    @classmethod
+    def from_message(cls, message: str) -> CapabilityError:
+        """Decode both dispatcher text and a coded worker reply exactly once."""
+        text = message.removeprefix(f"[{cls.code}] ")
+        prefix = "Capability not granted: "
+        if text.casefold().startswith(prefix.casefold()):
+            text = text[len(prefix) :]
+        capability, separator, detail = text.partition(" (")
+        if separator and detail.endswith(")"):
+            return cls(capability, detail=detail[:-1])
+        return cls(text)
+
 
 class ConsentDeniedError(QuillinError):
     """A consent-gated action (filesystem/network) was refused by the user."""

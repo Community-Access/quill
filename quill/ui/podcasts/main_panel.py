@@ -371,7 +371,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         show, episode = pair
         controller = self._podcast_controller
         state = controller.state
-        if state.show_id and state.episode_guid == episode.guid:
+        if state.show_id == show.id and state.episode_guid == episode.guid:
             controller.seek(int(ms))
             self._announce(f"At {format_spoken(int(ms))}.")
             return

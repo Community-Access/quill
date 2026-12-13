@@ -202,9 +202,10 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "Reached only via the dedicated download worker, itself only fed by "
         "explicit user actions (Download, auto-download on a show the user "
         "set to download mode) -- never a silent background fetch the user "
-        "didn't opt into for that show. HTTPS-only over a verified TLS "
-        "context with a bounded timeout; supports resumable Range requests "
-        "for the per-item pause/resume controls."
+        "didn't opt into for that show. Public HTTP or verified HTTPS with a "
+        "timeout and Range support. net_public checks each destination, pins "
+        "direct connections and checks local answers behind configured proxies. "
+        "Maximum five redirects. No HTTPS downgrade or cross-origin credentials."
     ),
     "core/podcasts/feed_reader.py::_fetch_once": (
         "Single egress site for podcast subscribing/refreshing: fetches one "

@@ -43,6 +43,8 @@ class CaptureTransport:
         self._task_manager.submit(name, worker, on_success=ready, on_failure=failed)
 
     def _check(self):
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            return
         self._checked_request = None
         request = self._request()
 
@@ -61,6 +63,8 @@ class CaptureTransport:
         self._submit("Check recording", work, ready)
 
     def _start(self, rehearsal=False):
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            return
         request = self._request()
         if rehearsal and self._last_rehearsal:
             self._set_message("Discard the previous rehearsal before starting another.")
@@ -98,6 +102,7 @@ class CaptureTransport:
         def ready(result):
             self._record_starting = False
             self._session, self._active_rehearsal = result
+            self._muted_apps = set(request.muted_source_ids)
             self._muted = False
             self._hidden = False
             self.hide_btn.SetLabel("Hide scree&n")
