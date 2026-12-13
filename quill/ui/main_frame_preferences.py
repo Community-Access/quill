@@ -754,11 +754,11 @@ class PreferencesMixin:
                     control_index[spec.key] = (page_index, cb)
                     cb.Bind(wx.EVT_CHECKBOX, _mark_dirty)
                     if spec.key == "braille_editor_hide_border":
-                        # Unchecking breaks braille cell alignment; warn at
-                        # decision time and re-check unless the user confirms.
-                        def _on_border_toggle(_event: object, _cb=cb) -> None:
+                        # Warn before unchecking (cells misalign); Skip lets _mark_dirty run.
+                        def _on_border_toggle(event: object, _cb=cb) -> None:
                             if not _cb.GetValue() and not self._confirm_show_editor_border():
                                 _cb.SetValue(True)
+                            event.Skip()  # else Apply never enables (#3835)
 
                         cb.Bind(wx.EVT_CHECKBOX, _on_border_toggle)
                     return
