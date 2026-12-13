@@ -12,7 +12,7 @@ and changelog are in `docs/`.
 
 From the repository root, with QUILL's wxPython dependencies installed, run
 `python -m standalone.quillscan.launcher`. The workspace opens without a
-scanner. Acquisition needs the pneuma-pagescan 0.1.0 wheel built by the
+scanner. Acquisition needs the pneuma-pagescan 0.1.1 wheel built by the
 `quillscan-pagescan.yml` workflow.
 
 ## Build

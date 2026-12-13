@@ -57,6 +57,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 | Alt+Shift+F3 | Check AI Description: describe the sample picture that comes with Scan and check the answer, sent only after you confirm. |
 | Ctrl+Alt+Shift+S | Find a Setting or Command. |
+| Ctrl+Alt+U | Check for updates. |
+| Ctrl+Alt+F2 | Report an issue to QUILL support, in your own mail program. |
 | Shift+F10 or the Menu key | Open the context menu for the focused control. |
 | Alt+F4 | Close QUILL Scan. |
 
@@ -105,7 +107,7 @@ F3 and Shift+F3 wrap around, select the match and say the page and position, suc
 
 ## Search and help
 
-Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control, and Ctrl+F1 opens the user guide. Help also opens the local guide and this reference. Browser heading navigation and Ctrl+F work in their HTML editions.
+Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control, and Ctrl+F1 opens the user guide. Help also opens the local guide and this reference, checks for updates (Ctrl+Alt+U), and reaches support: **Report an issue** (Ctrl+Alt+F2) writes a report in your mail program, and **Email support** opens a blank message to support@community-access.org. Browser heading navigation and Ctrl+F work in their HTML editions.
 
 ## Recover an interrupted session
 

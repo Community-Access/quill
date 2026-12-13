@@ -31,7 +31,7 @@ jobs:
           architecture: x64
       - uses: actions/download-artifact@v8
         with:
-          name: pagescan-0.1.0-amd64
+          name: pagescan-0.1.1-amd64
           path: wheels
       - name: Freeze and compile the unsigned installer
         env:

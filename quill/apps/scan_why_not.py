@@ -277,6 +277,9 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "guide": (),
     "keys": (),
     "changes": (),
+    "updates": (),  # not while busy: an install closes Scan
+    "report_issue": (),
+    "email_support": (),
     "about": (),
 }
 
@@ -295,6 +298,8 @@ WHILE_BUSY = frozenset({
     "guide",
     "keys",
     "changes",
+    "report_issue",
+    "email_support",
     "about",
     "tray_settings",
     "tray_hide",

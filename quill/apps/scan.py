@@ -29,6 +29,7 @@ from quill.apps.scan_find import FindRepeat
 from quill.apps.scan_flatbeds import FlatbedSearch, scanners_found_message
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_go import ScanGo
+from quill.apps.scan_help_commands import ScanHelpCommands
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_menu_table import ScanMenus
 from quill.apps.scan_ocr_compare import OcrComparison
@@ -100,6 +101,7 @@ class ScanWindow(
     FindRepeat,
     RepeatMessage,
     ScanAiMixin,
+    ScanHelpCommands,
     ScanMenus,
     wx.Frame,
 ):

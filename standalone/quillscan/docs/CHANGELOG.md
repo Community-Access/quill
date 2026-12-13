@@ -1,5 +1,14 @@
 # QUILL Scan changelog
 
+## 1.1.1
+
+Updates from inside Scan, a way to reach support from the Help menu, and a scanner that was hidden comes back.
+
+- **A USB scanner is no longer hidden behind a network printer (issue #4423).** On a computer with a USB scanner and a network printer that Windows installs twice (through WSD and through its eSCL driver), the scanning library Scan uses could mistake the USB scanner for the printer's second entry and leave it out of the Flatbed scanner list, while listing the printer twice. Reported with an Epson Perfection V39 beside a Brother DCP-L2550DW. Scan now checks the library's list against the scanners Windows itself reports: a scanner that was left out comes back, and the printer's second entry is listed once. Thank you to its reporter, whose evidence found the cause.
+- **Help > Check for updates (Ctrl+Alt+U).** Scan can now tell you when a newer version is out. It shows what changed, downloads it when you say so, checks it against its published SHA-256, and offers to install it and restart. An installed copy gets the installer and a portable copy the portable ZIP.
+- **Help > Report an issue (Ctrl+Alt+F2) and Help > Email support.** Report an issue opens the QUILL support form and writes the whole report, with your versions, into your own mail program; Email support opens a blank message. Both go to support@community-access.org, and nothing is sent until you press Send.
+- **A scanner that is off or asleep says so.** Scan now uses PageScan 0.1.1, which reports a scanner that is off, asleep or unplugged as not found, and Scan says "Scanner not found. Turn it on, then refresh scanners." instead of a general scanner error.
+
 ## 1.1.0
 
 A page called blank now says who judged it and why, files come in on one key, the status window copies text, fewer pages are lost to blank-page skipping, and a safer searchable PDF.

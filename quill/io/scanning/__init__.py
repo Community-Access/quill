@@ -1,4 +1,4 @@
-"""Single flatbed acquisition using the optional PageScan 0.1.0 GUI API."""
+"""Single flatbed acquisition using the optional PageScan 0.1.1 GUI API."""
 
 from collections.abc import Callable
 from importlib import import_module
@@ -35,13 +35,21 @@ class ScanEvent(Protocol):
 
 def discover_flatbeds() -> list[Flatbed]:
     """Return friendly names and explicit source IDs. Run on a worker."""
+    from quill.io.scanning.wia_recovery import FLATBED_SOURCE, reconcile, wia_scanners
+
     backend = import_module("pagescan")
-    return [
+    devices = list(backend.list_scanners())
+    # PageScan can hide a USB scanner as a network scanner's twin (#4423): ask
+    # Windows which scanners exist, restore any hidden one, drop the real twin.
+    drop, restore = reconcile([(device.id, device.name) for device in devices], wia_scanners())
+    rows = [
         (device.name, device.id, source.id)
-        for device in backend.list_scanners()
+        for device in devices
+        if device.id.casefold() not in drop
         for source in device.sources
         if source.kind == "flatbed"
     ]
+    return rows + [(name, device_id, FLATBED_SOURCE) for device_id, name in restore]
 
 
 def start_flatbed(
@@ -83,6 +91,8 @@ def start_flatbed(
                     "cancelled": "Scanning stopped.",
                     "feeder_jam": "Paper jam. Check the scanner.",
                     "feeder_empty": "Feeder empty. Check the scanner source.",
+                    # PageScan 0.1.1: off, asleep, unplugged, or back under a new ID.
+                    "not_found": "Scanner not found. Turn it on, then refresh scanners.",
                 }.get(event.error.code, "Scanner error. Check the connection and refresh scanners.")
             if not issue and (page is None or event.number != 1):
                 issue = "Incomplete acquisition. Check the scanner."
