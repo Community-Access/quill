@@ -74,7 +74,13 @@ def preference_changes(history: Any, before: dict[str, object]) -> dict[str, obj
 
 def after_preferences(host: Any, app_id: str, history: Any, changes: dict[str, object]) -> None:
     """After Preferences saved: join or leave, or publish what changed."""
-    adopted = apply_preferences(app_id, history, changes)
+    from quill.core.storage import StoreUnreadableError
+
+    try:
+        adopted = apply_preferences(app_id, history, changes)
+    except (OSError, StoreUnreadableError):
+        host._announce("Could not save shared preferences. Try sharing these choices again.")
+        return
     if adopted:
         _save(app_id, history, _radio_save(host, app_id))
         host._announce(f"Now using your shared choice for {family.words_for(adopted)}.")
@@ -93,8 +99,8 @@ def apply_preferences(
     if data_dir is None:
         data_dir = app_data_dir()
     on = bool(getattr(history, "share_family_prefs", False))
-    if "share_family_prefs" in changes and on != family.is_sharing(data_dir, app_id):
-        return family.set_sharing(data_dir, app_id, on, history)
+    if "share_family_prefs" in changes:
+        return family.set_sharing(data_dir, app_id, on, history, changed=changes.keys())
     if on:
         family.publish(data_dir, app_id, history, changed=changes.keys())
     return []
