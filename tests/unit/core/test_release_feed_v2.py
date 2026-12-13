@@ -428,3 +428,109 @@ def test_a_missing_signature_file_never_falls_back_to_the_unsigned_path(
             state_dir=tmp_path,
             keys=[bytes(key.verify_key)],
         )
+
+
+@pytest.mark.parametrize("interrupted", ["radio.json", "radio.json.sig"])
+def test_interrupted_cache_keeps_a_complete_verified_pair(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    key,
+    interrupted: str,
+) -> None:
+    from quill.core import storage
+    from quill.core.updater.feed_fetch import cached_feed
+
+    options = dict(keys=[bytes(key.verify_key)], state_dir=tmp_path, now=NOW)
+    first = _feed()
+    fresh = _feed(dev="3.4.0-dev.20261021.1")
+    assert fetch_feed("radio", get=_server(first, key), **options).usable
+    replace = storage._atomic_replace
+
+    def busy(temp, target):
+        if target.name == interrupted:
+            raise PermissionError("busy")
+        replace(temp, target)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(storage, "_atomic_replace", busy)
+        assert fetch_feed("radio", get=_server(fresh, key), **options).usable
+
+    def offline(_url):
+        raise OSError("offline")
+
+    result = fetch_feed("radio", get=offline, **options)
+    assert result.status == "offline"
+    assert result.feed.sequence == fresh.sequence
+    assert cached_feed("radio", **options).sequence == fresh.sequence
+    assert fetch_feed("radio", get=_server(fresh, key), **options).usable
+    cache = tmp_path / "feed-cache"
+    assert {p.name for p in cache.iterdir()} == {"radio.json", "radio.json.sig"}
+    assert cached_feed("radio", **options).sequence == fresh.sequence
+
+
+def test_busy_state_never_replaces_another_apps_record(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    key,
+) -> None:
+    state = tmp_path / "feed-state.json"
+    original = b'{"version":1,"apps":{"cast":{"sequence":17}}}'
+    state.write_bytes(original)
+    read = Path.read_text
+
+    def busy(path, *args, **kwargs):
+        if path == state:
+            raise PermissionError("busy")
+        return read(path, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", busy)
+    fetch_feed(
+        "radio",
+        get=_server(_feed(), key),
+        keys=[bytes(key.verify_key)],
+        state_dir=tmp_path,
+        now=NOW,
+    )
+    assert state.read_bytes() == original
+
+
+def test_interrupted_before_pair_never_offers_an_older_cache(
+    tmp_path: Path, key, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core import storage
+    from quill.core.updater.feed_fetch import cached_feed
+
+    options = dict(keys=[bytes(key.verify_key)], state_dir=tmp_path, now=NOW)
+    assert fetch_feed("radio", get=_server(_feed(), key), **options).usable
+    replace = storage._atomic_replace
+
+    def busy(temp, target):
+        if target.name == "radio.pending":
+            raise PermissionError("busy")
+        replace(temp, target)
+
+    monkeypatch.setattr(storage, "_atomic_replace", busy)
+    fresh = _feed(dev="3.4.0-dev.20261021.1")
+    assert fetch_feed("radio", get=_server(fresh, key), **options).usable
+
+    def offline(_url):
+        raise OSError("offline")
+
+    assert cached_feed("radio", **options) is None
+    assert not fetch_feed("radio", get=offline, **options).usable
+
+
+def test_slow_response_does_not_reverse_a_concurrent_update(tmp_path: Path, key) -> None:
+    from quill.core.updater.feed_fetch import cached_feed
+
+    options = dict(keys=[bytes(key.verify_key)], state_dir=tmp_path, now=NOW)
+    fresh = _feed(dev="3.4.0-dev.20261021.1")
+    slow = _server(_feed(), key)
+
+    def delayed(url):
+        if url.endswith(".sig"):
+            assert fetch_feed("radio", get=_server(fresh, key), **options).usable
+        return slow(url)
+
+    assert fetch_feed("radio", get=delayed, **options).status == "invalid"
+    assert cached_feed("radio", **options).sequence == fresh.sequence
