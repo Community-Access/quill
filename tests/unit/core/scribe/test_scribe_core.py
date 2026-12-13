@@ -385,6 +385,51 @@ def test_a_job_uploads_converts_each_format_and_downloads(
     assert Library(tmp_path / "scribe" / "library.json").files_for(job.document_id)
 
 
+def test_two_library_instances_do_not_lose_each_others_records(tmp_path: Path) -> None:
+    """#3690: the UI and the worker each hold a Library; the lock must be shared."""
+    path = tmp_path / "library.json"
+    first, second = Library(path), Library(path)
+    for n in range(4):
+        (tmp_path / f"{n}.docx").write_text("x", encoding="utf-8")
+    threads = [
+        threading.Thread(target=lib.record, args=(f"doc{n}", "T", "docx", tmp_path / f"{n}.docx"))
+        for n, lib in enumerate((first, second, first, second))
+    ]
+    assert first._lock is second._lock
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(first.document_ids()) == ["doc0", "doc1", "doc2", "doc3"]
+
+
+def test_a_library_that_could_not_be_read_is_not_recorded_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.storage import StoreUnreadableError
+
+    path = tmp_path / "library.json"
+    Library(path).record("keep", "Kept", "docx", tmp_path / "a.docx")
+    before = path.read_bytes()
+    real = Path.read_text
+
+    def locked(self: Path, *args: object, **kwargs: object) -> str:
+        if self == path:
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", locked)
+    with pytest.raises(StoreUnreadableError):
+        Library(path).record("new", "New", "docx", tmp_path / "b.docx")
+    monkeypatch.setattr(Path, "read_text", real)
+    assert path.read_bytes() == before
+
+    path.write_text("[1, 2]", encoding="utf-8")
+    Library(path).record("new", "New", "docx", tmp_path / "b.docx")
+    assert (tmp_path / "library.json.bad-1").read_text(encoding="utf-8") == "[1, 2]"
+    assert Library(path).document_ids() == ["new"]
+
+
 def test_several_files_are_one_batch_sent_one_after_another(tmp_path: Path) -> None:
     queue = q.FamilyQueue(tmp_path / "scribe")
     queue.add([_job(tmp_path, "a.pdf"), _job(tmp_path, "b.pdf")])
