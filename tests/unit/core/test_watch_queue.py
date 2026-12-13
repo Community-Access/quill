@@ -147,16 +147,99 @@ def test_clear_finished_removes_only_terminal(tmp_path: Path) -> None:
     assert remaining == {b.item_id}
 
 
-def test_clear_finished_frees_dedup_so_file_can_requeue(tmp_path: Path) -> None:
+def _process(queue: WatchQueue, source: Path) -> None:
+    item = queue.enqueue(source, "p1", "open")
+    assert item is not None
+    claimed = queue.claim_next()
+    assert claimed is not None and claimed.item_id == item.item_id
+    queue.mark_done(item.item_id)
+
+
+def _rewrite(source: Path, text: str) -> None:
+    """Change *source* so its size and modification time both differ."""
+    import os
+
+    before = source.stat().st_mtime_ns
+    source.write_text(text, encoding="utf-8")
+    os.utime(source, ns=(before + 5_000_000_000, before + 5_000_000_000))
+
+
+def test_clear_finished_does_not_forget_processed_files(tmp_path: Path) -> None:
+    """#3116: Clear Finished tidies the list; it must not re-run every action."""
     queue = WatchQueue()
     source = tmp_path / "a.txt"
-    first = queue.enqueue(source, "p1", "open")
-    assert first is not None
-    queue.claim_next()
-    queue.mark_done(first.item_id)
+    source.write_text("one", encoding="utf-8")
+    _process(queue, source)
+    assert queue.clear_finished() == 1
+    assert queue.enqueue(source, "p1", "open") is None
+    assert queue.items() == []
+
+
+def test_processed_record_survives_a_restart(tmp_path: Path) -> None:
+    """#3116: a done file is not re-queued after the app restarts."""
+    store = tmp_path / "queue.json"
+    source = tmp_path / "a.txt"
+    source.write_text("one", encoding="utf-8")
+    _process(WatchQueue(storage_path=store), source)
+
+    reloaded = WatchQueue(storage_path=store)
+    assert reloaded.enqueue(source, "p1", "open") is None
+    reloaded.clear_finished()
+    again = WatchQueue(storage_path=store)
+    assert again.enqueue(source, "p1", "open") is None
+
+
+def test_a_changed_file_is_processed_again(tmp_path: Path) -> None:
+    """#3116: the record is path + size + mtime, so a replaced file is new work."""
+    store = tmp_path / "queue.json"
+    queue = WatchQueue(storage_path=store)
+    source = tmp_path / "scan.pdf"
+    source.write_text("one", encoding="utf-8")
+    _process(queue, source)
+    _rewrite(source, "a different scan")
+    assert queue.enqueue(source, "p1", "open") is not None
+    # And across a restart too.
+    queue2 = WatchQueue(storage_path=tmp_path / "q2.json")
+    _process(queue2, source)
+    _rewrite(source, "a third, longer scan")
+    assert WatchQueue(storage_path=tmp_path / "q2.json").enqueue(source, "p1", "open") is not None
+
+
+def test_prime_ignores_a_file_until_it_changes(tmp_path: Path) -> None:
+    queue = WatchQueue()
+    source = tmp_path / "a.txt"
+    source.write_text("one", encoding="utf-8")
+    queue.prime(source)
+    assert queue.enqueue(source, "p1", "open") is None
+    _rewrite(source, "changed")
+    assert queue.enqueue(source, "p1", "open") is not None
+
+
+def test_version_one_file_done_items_are_not_rerun(tmp_path: Path) -> None:
+    """A queue written before the processed record existed still remembers its done files."""
+    import json
+
+    source = tmp_path / "a.txt"
+    source.write_text("one", encoding="utf-8")
+    store = tmp_path / "queue.json"
+    store.write_text(
+        json.dumps({
+            "schema_version": 1,
+            "items": [
+                {
+                    "item_id": "x",
+                    "source_path": str(source.resolve()),
+                    "profile_id": "p1",
+                    "action_id": "open",
+                    "state": "done",
+                }
+            ],
+        }),
+        encoding="utf-8",
+    )
+    queue = WatchQueue(storage_path=store)
     queue.clear_finished()
-    again = queue.enqueue(source, "p1", "open")
-    assert again is not None
+    assert queue.enqueue(source, "p1", "open") is None
 
 
 def test_counts_reports_each_state(tmp_path: Path) -> None:
@@ -233,3 +316,12 @@ def test_skipped_is_terminal_and_clearable(tmp_path: Path) -> None:
     queue.mark_skipped(item.item_id, "feature off")
     assert queue.get(item.item_id).state == STATE_SKIPPED
     assert queue.clear_finished() == 1
+
+
+def test_prime_of_own_output_is_not_counted_as_an_ignored_existing_file(tmp_path: Path) -> None:
+    queue = WatchQueue()
+    output = tmp_path / "a (2).txt"
+    output.write_text("copy", encoding="utf-8")
+    queue.prime(output, count=False)
+    assert queue.primed_count() == 0
+    assert queue.enqueue(output, "p1", "copy") is None

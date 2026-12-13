@@ -124,6 +124,9 @@ class WatchWorker:
             return
         self._claim_own_output(profile, outcome.result_path)
         result_path = self._apply_post_action(profile, Path(item.source_path), outcome.result_path)
+        if result_path is not None and result_path != outcome.result_path:
+            # The post-action move target is this profile's output too (#3117).
+            self._claim_own_output(profile, result_path)
         self._queue.mark_done(
             item.item_id, outcome.message, str(result_path) if result_path else ""
         )
@@ -145,7 +148,7 @@ class WatchWorker:
         except OSError:
             return
         if resolved.is_relative_to(folder):
-            self._queue.prime(resolved)
+            self._queue.prime(resolved, count=False)
 
     def _apply_post_action(
         self, profile: WatchProfile, source: Path, action_result: Path | None

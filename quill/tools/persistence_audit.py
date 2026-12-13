@@ -368,7 +368,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/diagnostics.py::record_diagnostic_event": "cache",
     "core/sessions.py::add_recent_session": "cache",
     "core/sessions.py::clear_recent_sessions": "cache",
-    "core/watch_queue.py::_save_locked": "cache",
+    "core/watch_queue.py::_save_locked": "versioned",  # #3116 processed record, v1 migrated
     "core/ai/activity_log.py::append": "cache",
     # Resumable batch-run record (#1323): regenerable model results keyed by unit
     # id so an interrupted bulk run resumes instead of restarting. It stamps its
