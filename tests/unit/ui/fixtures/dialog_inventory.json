@@ -942,6 +942,7 @@
   "quill/ui/podcasts/year_review_dialog.py::YearInReviewWindow._save::wx.FileDialog": "native",
   "quill/ui/preview_dialog.py::AccessibleHtmlDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/print_studio_dialog.py::PrintStudioDialog.__init__::wx.Dialog": "hardened_custom",
+  "quill/ui/problems_dialog.py::_confirm_clear::wx.MessageDialog": "native",
   "quill/ui/problems_dialog.py::show_recent_problems::wx.Dialog": "hardened_custom",
   "quill/ui/profile_picker.py::ProfilePickerDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/project_command_dialog.py::AllowedCommandsDialog::subclass:wx.Dialog": "hardened_custom",

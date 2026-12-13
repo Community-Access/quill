@@ -26,6 +26,14 @@ from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
 from quill.ui.dpi import dip_size
 
 TITLE = "Recent Problems"
+CLEAR_TITLE = "Clear Recent Problems"
+
+#: Retry's own help, restored whenever the highlighted row can be retried.
+RETRY_HELP = (
+    "Tries the highlighted row again -- re-reads the feed, re-queues the "
+    "download, reconnects the stream. Available only for rows this app "
+    "knows how to retry."
+)
 
 #: kind -> handler(problem) -> spoken outcome. Registered by each app for the
 #: kinds it can actually retry; an unclaimed kind has no Retry.
@@ -62,6 +70,37 @@ def retry(problem: problem_log.Problem) -> str:
         return f"Could not retry {problem.subject or 'it'}: {error}."
 
 
+def retry_help_text(problem: problem_log.Problem | None) -> str:
+    """Retry's help for the highlighted *problem*.
+
+    A dimmed verb says which state dimmed it (11.2); a live one says what it
+    does. Both directions matter: setting only the dimmed text left Retry
+    describing the last unretryable row after a retryable one was chosen.
+    """
+    if problem is not None and not can_retry(problem):
+        return f"This app cannot retry a {problem.kind} problem from here."
+    return RETRY_HELP
+
+
+def clear_question(count: int) -> str:
+    """The confirmation asked before Clear List deletes the saved log."""
+    rows = "1 problem row" if count == 1 else f"{count} problem rows"
+    return (
+        f"Clear all {rows}? This deletes the saved list of recent problems "
+        "and cannot be undone. It does not fix anything."
+    )
+
+
+def _confirm_clear(host: Any, parent: Any, count: int) -> bool:
+    """Yes deletes; No, Escape and the close box keep the list (No is default)."""
+    import wx
+
+    style = wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
+    with wx.MessageDialog(parent, clear_question(count), CLEAR_TITLE, style) as dialog:
+        answer = host._show_modal_dialog(dialog, CLEAR_TITLE)
+    return bool(answer == wx.ID_YES)
+
+
 def show_recent_problems(host: Any) -> None:
     """Open the Recent Problems window. Modal, house pattern."""
     import wx
@@ -87,11 +126,7 @@ def show_recent_problems(host: Any) -> None:
 
     row_sizer = wx.BoxSizer(wx.HORIZONTAL)
     retry_btn = wx.Button(dialog, label="&Retry")
-    retry_btn.SetHelpText(
-        "Tries the highlighted row again -- re-reads the feed, re-queues the "
-        "download, reconnects the stream. Available only for rows this app "
-        "knows how to retry."
-    )
+    retry_btn.SetHelpText(RETRY_HELP)
     copy_btn = wx.Button(dialog, label="&Copy All")
     copy_btn.SetHelpText(
         "Copies the whole list as text, for a bug report. It contains addresses "
@@ -99,8 +134,9 @@ def show_recent_problems(host: Any) -> None:
     )
     clear_btn = wx.Button(dialog, label="C&lear List")
     clear_btn.SetHelpText(
-        "Empties the list. It does not fix anything and does not stop the "
-        "problems being recorded again next time they happen."
+        "Empties the list, after asking first: the saved list is deleted. It "
+        "does not fix anything and does not stop the problems being recorded "
+        "again next time they happen."
     )
     close_btn = wx.Button(dialog, wx.ID_CLOSE, label="Cl&ose")
     close_btn.SetHelpText("Closes Recent Problems. The list is kept.")
@@ -131,9 +167,7 @@ def show_recent_problems(host: Any) -> None:
     def _sync_retry() -> None:
         current = _selected()
         retry_btn.Enable(can_retry(current))
-        if current is not None and not can_retry(current):
-            # 11.2 applies here too: a dimmed verb says which state dimmed it.
-            retry_btn.SetHelpText(f"This app cannot retry a {current.kind} problem from here.")
+        retry_btn.SetHelpText(retry_help_text(current))
 
     def _on_retry(_event: Any) -> None:
         current = _selected()
@@ -157,8 +191,14 @@ def show_recent_problems(host: Any) -> None:
         host._announce(f"Copied {len(live)} problem row(s).")
 
     def _on_clear(_event: Any) -> None:
+        if not live:
+            return
+        if not _confirm_clear(host, dialog, len(live)):
+            # Kept: focus returns to Clear List, which the reader says.
+            return
         removed = problem_log.clear_problems(data_dir)
         _refresh()
+        clear_btn.Enable(bool(live))
         host._announce(f"Cleared {removed} problem row(s).")
 
     retry_btn.Bind(wx.EVT_BUTTON, _on_retry)
