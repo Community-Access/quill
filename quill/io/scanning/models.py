@@ -5,6 +5,11 @@ the source of truth for descriptions, licences, privacy promises, pinned
 optional assets and recommendations, so a model cannot look different in the
 Preferences dialog, diagnostics and the release notes.
 
+Before adding an engine or changing its runtime, verify its platform, CPU,
+GPU, RAM and disk requirements. Check hard limits before downloads, explain
+warnings and alternatives in Preferences, and test that blocked setup does
+no network work. Validate the runtime offline before marking it ready.
+
 wx-free and strict-typed.
 """
 
@@ -343,6 +348,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         experimental=True,
         setup=(
             "On Windows x64 choose Install Granite Docling. Allow 12 GB of free space. "
+            "QUILL recommends 8 GB of RAM. A dedicated GPU is optional. "
             "For manual setup install Docling in your own environment, then run "
             '"docling models download granite_docling" explicitly. Add the Docling '
             "executable folder to PATH, or set QUILL_DOCLING_PATH."

@@ -189,6 +189,8 @@ def test_granite_requires_confirmation_then_uses_task_manager(dialog, monkeypatc
     setup = scan_ocr_settings.docling_setup
     monkeypatch.setattr(setup, "supported", lambda: True)
     monkeypatch.setattr(setup, "installed", lambda: False)
+    monkeypatch.setattr(setup, "space_problem", lambda: "")
+    monkeypatch.setattr(setup, "ram_advice", lambda: "Low memory warning")
     monkeypatch.setattr(net_metered, "connection_cost", lambda: net_metered.METERED)
     monkeypatch.setattr(setup, "install", lambda progress, cancel: progress(0.25, "Installing"))
     stand.selected = lambda: MODEL_BY_ID[DOCLING_ID]
@@ -198,8 +200,24 @@ def test_granite_requires_confirmation_then_uses_task_manager(dialog, monkeypatc
     stand._ask = lambda question: questions.append(question)
     dialog_type._on_setup(stand, None)
     assert not submitted and "metered" in questions[0] and "12 GB" in questions[0]
+    assert "Low memory warning" in questions[0]
     stand._ask = lambda _: True
     dialog_type._on_setup(stand, None)
     [(_, work, options)] = submitted
     work(progress_callback=lambda step: options["on_progress"]("op", step))
     assert "Installing" in said[-1]
+
+
+def test_granite_space_warning_precedes_consent(dialog, monkeypatch):
+    from quill.io.scanning.models import DOCLING_ID, MODEL_BY_ID
+
+    stand, submitted, said = dialog
+    setup = scan_ocr_settings.docling_setup
+    monkeypatch.setattr(setup, "supported", lambda: True)
+    monkeypatch.setattr(setup, "installed", lambda: False)
+    monkeypatch.setattr(setup, "space_problem", lambda: "Free 12 GB")
+    stand.selected = lambda: MODEL_BY_ID[DOCLING_ID]
+    stand._tell = lambda message, warning: said.append((message, warning))
+    scan_ocr_settings.ScanPreferencesDialog._on_setup(stand, None)
+    assert said == [("Free 12 GB", True)]
+    assert not submitted

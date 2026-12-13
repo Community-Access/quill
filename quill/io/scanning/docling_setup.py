@@ -76,6 +76,34 @@ def supported() -> bool:
     return sys.platform == "win32" and platform.machine().lower() in {"amd64", "x86_64"}
 
 
+def space_problem() -> str:
+    try:
+        free = shutil.disk_usage(model_store.existing_ancestor(folder())).free
+    except OSError:
+        return "Cannot check free space. Check the installation drive or choose RapidOCR."
+    if free < 12 * 1024**3:
+        return "Free at least 12 GB for Granite Docling setup or choose RapidOCR."
+    return ""
+
+
+def ram_advice() -> str:
+    # A performance recommendation only. Never reject a usable CPU-only machine.
+    try:
+        import psutil
+
+        total = psutil.virtual_memory().total
+    except (ImportError, OSError, RuntimeError):
+        total = 0
+    if not total:
+        return "QUILL could not check memory. We recommend 8 GB of RAM for Granite."
+    if total < 8 * 1024**3:
+        return (
+            "Windows reports less than 8 GB of usable RAM. Granite may be slow or run "
+            "out of memory. You can continue or choose RapidOCR."
+        )
+    return ""
+
+
 def folder() -> Path:
     return model_store.model_folder(DOCLING_ID).absolute() / "managed"
 
@@ -109,10 +137,18 @@ def _check(cancel: Cancel) -> None:
         raise DownloadCancelled("Granite Docling setup stopped.")
 
 
-def _run(args: list[str], env: dict[str, str], cancel: Cancel, stage: str) -> None:
+def _run(
+    args: list[str],
+    env: dict[str, str],
+    cancel: Cancel,
+    stage: str,
+    *,
+    timeout: int = 1800,
+    failure: str = "",
+) -> None:
     _check(cancel)
     process = spawn_subprocess_safely(args, cwd=str(folder()), env=env)
-    deadline = monotonic() + 1800
+    deadline = monotonic() + timeout
     with process:
         try:
             while True:
@@ -130,7 +166,8 @@ def _run(args: list[str], env: dict[str, str], cancel: Cancel, stage: str) -> No
                 process.communicate()
         if process.returncode:
             raise model_store.ModelDownloadError(
-                f"{stage} failed. Check your connection and free space, then retry setup."
+                failure
+                or f"{stage} failed. Check your connection and free space, then retry setup."
             )
 
 
@@ -196,12 +233,33 @@ def install(progress: model_store.Progress, cancel: Cancel) -> None:
         return
     root = folder()
     root.mkdir(parents=True, exist_ok=True)
-    if shutil.disk_usage(root).free < 12 * 1024**3:
-        raise model_store.ModelDownloadError("Free at least 12 GB for Docling setup and retry.")
+    problem = space_problem()
+    if problem:
+        raise model_store.ModelDownloadError(problem)
     _check(cancel)
     (root / "ready").unlink(missing_ok=True)
     progress(0.01, "Downloading the verified installer")
     _runtime(root, progress, cancel)
+    # Probe the installed wheel in a child process before fetching the weights.
+    # Its CPU requirements can change independently of the model.
+    progress(0.50, "Checking PyTorch on this computer")
+    _run(
+        [
+            str(executable().with_name("python.exe")),
+            "-I",
+            "-c",
+            "import torch; x = torch.ones((64, 64), device='cpu'); "
+            "raise SystemExit(int((x @ x)[0, 0].item() != 64))",
+        ],
+        dict(os.environ),
+        cancel,
+        "PyTorch CPU check",
+        timeout=120,
+        failure=(
+            "PyTorch could not run a CPU calculation on this computer. "
+            "Check the runtime installation or choose RapidOCR."
+        ),
+    )
     snapshot = _repo() / "snapshots" / _REVISION
     snapshot.mkdir(parents=True, exist_ok=True)
     total = sum(size for _, size, _ in _FILES)
