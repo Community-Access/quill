@@ -382,16 +382,35 @@ def _load_sound_pack(path: Path) -> SoundPack:
     raise SoundPackError(f"{path}: does not exist")
 
 
-class _TooLarge(Exception):  # noqa: N818 - private signal, never escapes the loader
+class _PackSignal(CodedError):
+    """Private loader signal: coded for GATE-EC, but its text stays uncoded.
+
+    These never escape the loader; each is re-raised as a
+    :class:`SoundPackError` (which carries its own code) or recorded in
+    :attr:`SoundPack.skipped_clips`, both of which embed this message, so a
+    second ``[code]`` prefix would only garble that text.
+    """
+
+    code = "QUILL-AUDIO-SOUND-PACK-SIGNAL"
+
+    def __str__(self) -> str:
+        return Exception.__str__(self)
+
+
+class _TooLarge(_PackSignal):  # noqa: N818 - private signal, never escapes the loader
     """One member is over its own byte limit.
 
     For the manifest this is pack-fatal; for a clip the clip is skipped and
     reported, like any other damaged clip (#3098).
     """
 
+    code = "QUILL-AUDIO-SOUND-PACK-MEMBER-TOO-LARGE"
 
-class _OverBudget(Exception):  # noqa: N818 - private signal, always re-raised as SoundPackError
+
+class _OverBudget(_PackSignal):  # noqa: N818 - private signal, always re-raised as SoundPackError
     """The pack as a whole is over its total byte budget: always pack-fatal."""
+
+    code = "QUILL-AUDIO-SOUND-PACK-OVER-BUDGET"
 
 
 class _ReadBudget:
