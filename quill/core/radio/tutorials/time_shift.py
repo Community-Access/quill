@@ -102,6 +102,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 command="radio.save_previous_song",
                 keys=("Ctrl+Alt+F7", "Ctrl+Alt+F5"),
                 hear="Saved, and the title. For all of them, how many songs were saved.",
+                note=(
+                    "If Save All stops, listen for the title that could not be saved. "
+                    "The songs saved before it stay in your recordings folder."
+                ),
             ),
         ),
         closing=(

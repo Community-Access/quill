@@ -496,3 +496,33 @@ def test_notifications_and_watched_folders_return_to_their_opener(cast) -> None:
         _escape(window.frame)
         assert not window.frame.IsShown()
         assert opener.focused >= 1
+
+
+def test_window_menu_default_focus_moves_focus_to_the_peer_control(cast, monkeypatch) -> None:
+    """Ctrl+number back into a hidden peer lands on its own control (#4366 fallout).
+
+    The window manager's *focus* callable must put the focus somewhere. It was
+    handed ``focus_target`` itself, which only names a control, so a peer
+    reached again by traversal stayed on whatever wxMSW restored -- the Close
+    button that hid Feed Refresh Progress -- instead of its status.
+    """
+    cast.open_podcast_statistics()
+    window = cast._podcast_stats_window
+    target = _Opener()
+    monkeypatch.setattr(window, "focus_target", lambda: target)
+    default = cast._windows._default_focus[cast._windows.key_for(window.frame)]
+    default()
+    assert target.focused == 1
+
+
+def test_a_peer_shown_again_keeps_focus_from_the_deferred_close_refocus(cast) -> None:
+    from quill.ui.podcasts import peer_window
+
+    cast.open_podcast_statistics()
+    window = cast._podcast_stats_window
+    opener = _Opener()
+    peer_window._refocus(opener, window.frame)  # reopened before the deferral ran
+    assert opener.focused == 0
+    window.frame.Hide()
+    peer_window._refocus(opener, window.frame)
+    assert opener.focused == 1
