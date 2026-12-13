@@ -22,9 +22,11 @@ from quill.core.replace_jobs import (
     ReplaceJobError,
     describe_run,
     load_replace_jobs,
+    load_replace_jobs_for_edit,
     run_job,
     save_replace_jobs,
 )
+from quill.core.storage import StoreUnreadableError
 
 # The windows live in their own module (GATE-11); imported by name here, so a
 # test replaces them in this module, where the commands look them up.
@@ -123,7 +125,11 @@ class ReplaceJobsMixin:
     def cmd_manage_replace_jobs(self) -> None:
         """Make, edit, rename and delete saved replace jobs."""
         path = self._replace_jobs_file()
-        jobs = load_replace_jobs(path)
+        try:
+            jobs = load_replace_jobs_for_edit(path)
+        except StoreUnreadableError as error:
+            self._replace_jobs_say(f"{error.args[0]} Nothing was changed")
+            return
         changed = manage_replace_jobs(
             self._replace_jobs_parent(), jobs, self._replace_jobs_show_modal
         )
