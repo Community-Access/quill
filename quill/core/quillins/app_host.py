@@ -29,6 +29,7 @@ does not model). See the design note in the accompanying report.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -188,6 +189,7 @@ class QuillinAppHost:
         keymap: dict[str, str] | None = None,
         safe_mode: bool = False,
         root: Path | None = None,
+        background: Callable[[str, Callable[[], None]], None] | None = None,
     ) -> None:
         self._app_id = app_id
         self._services = services
@@ -214,6 +216,12 @@ class QuillinAppHost:
         self._directory_provider_ids: set[str] = set()
         self._pipeline_step_ids: set[str] = set()
         self._resolver_ids: set[str] = set()
+        # #3274: ``background(name, work)`` runs a handler command off the UI
+        # thread (the app's task manager); None runs it inline. A command
+        # already running is refused, not queued, and says so once per run.
+        self._background = background
+        self._running_lock = threading.Lock()
+        self._running: dict[str, bool] = {}  # command id -> "still running" said
 
     # -- discovery -----------------------------------------------------------
     @property
@@ -357,7 +365,30 @@ class QuillinAppHost:
         if command.is_snippet and command.snippet is not None:
             self._run_snippet(command.snippet)
             return
-        self._run_handler(manifest, directory, command_id, context)
+        with self._running_lock:
+            said = self._running.get(command_id)
+            self._running[command_id] = said is not None
+        if said is not None:
+            if not said:
+                self._frame.announce(f"{command.title} is still running.")
+            return
+
+        def _work() -> None:
+            try:
+                self._run_handler(manifest, directory, command_id, context)
+            finally:
+                with self._running_lock:
+                    self._running.pop(command_id, None)
+
+        if self._background is None:
+            _work()
+            return
+        try:
+            self._background(f"quillin-command:{command_id}", _work)
+        except Exception as error:  # noqa: BLE001 - the pool refused the work
+            with self._running_lock:
+                self._running.pop(command_id, None)
+            self._frame.announce(f"Quillin error: {error}")
 
     def _run_snippet(self, body: str) -> None:
         """Expand a snippet and hand the result to the clipboard (no editor here)."""
