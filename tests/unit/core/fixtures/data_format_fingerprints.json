@@ -646,11 +646,11 @@
     "quill.keymap": {
       "current": 1,
       "shape": {
-        "function:quill.core.keymap:_persisted_keymap_document": "sha256:a5c54fc8f894ca2f",
+        "function:quill.core.keymap:_persisted_keymap_document": "sha256:71ff2325d2289b04",
         "constant:quill.core.keymap:KEYMAP_DEFAULTS_EPOCH": "1"
       },
       "classification": "additive, compatible",
-      "note": "fingerprint method moved from ast.dump to ast.unparse (Python 3.12/3.13 stable); shape unchanged"
+      "note": "#4362: a clear of an app chord whose DEFAULT_KEYMAP value is empty is now kept as an explicit \"\" entry; older builds ignore it (they treat it as the default) and a rewrite by one drops it"
     },
     "quill.settings": {
       "current": 2,

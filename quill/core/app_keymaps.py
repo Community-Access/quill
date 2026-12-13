@@ -237,8 +237,10 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
 })
 
 
-def app_keymap_overrides(app_id: str, keymap: dict[str, str]) -> dict[str, str]:
-    """Return the app defaults while preserving the listener's custom keys."""
+def app_keymap_overrides(
+    app_id: str, keymap: dict[str, str], *, cleared: frozenset[str] = frozenset()
+) -> dict[str, str]:
+    """App defaults, keeping custom keys and *cleared* (``keymap.saved_clears``)."""
     return calculate_app_keymap_overrides(
-        app_id, keymap, app_keymaps=APP_KEYMAPS, default_keymap=DEFAULT_KEYMAP
+        app_id, keymap, app_keymaps=APP_KEYMAPS, default_keymap=DEFAULT_KEYMAP, cleared=cleared
     )

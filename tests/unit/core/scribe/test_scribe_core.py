@@ -34,7 +34,7 @@ from quill.core.scribe.model import (
     visible_groups,
 )
 from quill.core.scribe.runner import QueueService, default_channel_opener
-from quill.core.secrets import SecretsManager
+from quill.core.secrets import SecretsManager, SecretsWipeIncomplete
 from tests.unit.core.scribe.fake_scribe import (
     BASE,
     FakeClock,
@@ -304,6 +304,44 @@ def test_a_refused_refresh_wipes_the_session(server: FakeScribe) -> None:
     with pytest.raises(e.ScribeSignInError):
         session.force_refresh()
     assert not session.is_signed_in()
+
+
+class _StuckTokens(MemorySecrets):
+    """The vault keeps the Scribe tokens entry however often it is deleted."""
+
+    def delete(self, cred_name: str) -> bool:
+        return False if cred_name == "quill-scribe-tokens" else super().delete(cred_name)
+
+
+def _stuck_session(server: FakeScribe) -> ScribeSession:
+    session = ScribeSession(
+        secrets=SecretsManager(_StuckTokens()),
+        poster=server.poster,
+        client_id="cid",
+        base_url=BASE,
+    )
+    session.exchange("good-code", "http://127.0.0.1/scribe/callback", "v" * 43)
+    return session
+
+
+def test_a_sign_out_that_leaves_a_token_raises_instead_of_reporting_success(
+    server: FakeScribe,
+) -> None:
+    session = _stuck_session(server)
+    with pytest.raises(SecretsWipeIncomplete) as raised:
+        session.sign_out()
+    assert raised.value.remaining == ("tokens",)
+    assert "refresh-token-1" not in str(raised.value)
+    assert session.is_signed_in()
+
+
+def test_a_refused_refresh_with_a_stuck_wipe_is_still_a_sign_in_error(
+    server: FakeScribe,
+) -> None:
+    session = _stuck_session(server)
+    server.refresh_token = "something else"
+    with pytest.raises(e.ScribeSignInError):  # not SecretsWipeIncomplete
+        session.force_refresh()
 
 
 def test_no_client_id_means_not_available(monkeypatch: pytest.MonkeyPatch) -> None:
