@@ -193,3 +193,70 @@ def test_an_import_names_what_the_file_did_not_hold(tmp_path: Path) -> None:
     assert report.tally.done == 1
     assert {item.reason for item in report.skipped} == {"not in this setup file"}
     assert len(report.left_out) == len(setup_transfer.ITEMS) - 1
+
+
+def test_failed_export_keeps_the_original_setup(tmp_path: Path, monkeypatch) -> None:
+    data = tmp_path / "data"
+    data.mkdir()
+    _seed(data, **{"radio_favorites.json": {"favorites": []}})
+    target = tmp_path / "mine.quillsetup"
+    setup_transfer.export_setup(data, target, app="Radio", stamped="first")
+    before = target.read_bytes()
+    write = zipfile.ZipFile.writestr
+
+    def interrupted(archive, name, *args, **kwargs):
+        if name == setup_transfer.MANIFEST_NAME:
+            raise OSError("destination full")
+        return write(archive, name, *args, **kwargs)
+
+    monkeypatch.setattr(zipfile.ZipFile, "writestr", interrupted)
+    result = setup_transfer.export_setup(data, target, app="Cast", stamped="again")
+    assert result.failed == 1 and result.done == 0
+    assert target.read_bytes() == before
+    assert set(tmp_path.iterdir()) == {target, data}
+
+
+def test_an_unreadable_entry_preserves_the_actual_restore_counts(
+    tmp_path: Path, monkeypatch
+) -> None:
+    import zlib
+
+    data = tmp_path / "data"
+    data.mkdir()
+    names = [item.filename for item in setup_transfer.ITEMS[:3]]
+    _seed(data, **{name: {"saved": i} for i, name in enumerate(names)})
+    target = tmp_path / "mine.quillsetup"
+    setup_transfer.export_setup(data, target, app="Radio", stamped="x")
+    read = zipfile.ZipFile.read
+
+    for error in (
+        zipfile.BadZipFile,
+        zlib.error,
+        RuntimeError,
+        NotImplementedError,
+        RecursionError,
+    ):
+
+        def interrupted(archive, name, *args, failure=error, **kwargs):
+            if name == names[1]:
+                raise failure("unavailable")
+            return read(archive, name, *args, **kwargs)
+
+        monkeypatch.setattr(zipfile.ZipFile, "read", interrupted)
+        dest = tmp_path / error.__name__
+        dest.mkdir()
+        _seed(dest, **{names[1]: {"keep": True}})
+        result = setup_transfer.import_setup_report(target, dest)
+        assert result.tally.done == 2 and result.tally.failed == 1
+        assert len(result.failed) == 1 and "favorite stations" in result.failed[0].name
+        assert json.loads((dest / names[0]).read_text()) == {"saved": 0}
+        assert json.loads((dest / names[1]).read_text()) == {"keep": True}
+        assert json.loads((dest / names[2]).read_text()) == {"saved": 2}
+
+
+def test_preview_applies_the_same_archive_budget_as_import(tmp_path: Path, monkeypatch) -> None:
+    target = tmp_path / "mine.quillsetup"
+    setup_transfer.export_setup(tmp_path, target, app="Cast", stamped="earlier")
+    monkeypatch.setattr(setup_transfer, "_IMPORT_MAX_UNCOMPRESSED", 1)
+    assert setup_transfer.read_manifest(target) == {}
+    assert setup_transfer.import_setup(target, tmp_path).failed == 1

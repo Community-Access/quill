@@ -24,6 +24,7 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass, field
 
 from quill.core.podcasts.models_queue import coerce_int as _coerce_int
@@ -40,9 +41,13 @@ def _episode_speed(value: object) -> float:
 
     try:
         speed = float(value)  # type: ignore[arg-type]
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return 0.0
-    return 0.0 if speed <= 0 else clamp_speed(speed)
+    # NaN and Infinity (which json.loads accepts) inherit too: clamp_speed
+    # rounds, and rounding infinity raised out of load_library (#3246).
+    if not math.isfinite(speed) or speed <= 0:
+        return 0.0
+    return clamp_speed(speed)
 
 
 @dataclass(slots=True)

@@ -243,13 +243,54 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
-<p>All notable changes to QUILL Cast are documented here. QUILL Cast 2.0
-is the first release most people will meet, so its release notes
-(<code>docs/release-notes-2.0.md</code>, Help &gt; Release Notes in the
-app) are written as a welcome for new users rather than a list of
-changes; this file keeps the engineering record. The 1.x release notes
-were retired on 2026-10-03.</p>
+<p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens this
+record. <strong>Help &gt; Release Notes</strong> (Ctrl+Alt+R) introduces
+the 2.0 preview. Check <strong>Help &gt; About QUILL Cast</strong> for
+the build you are running.</p>
 <h2 id="unreleased">Unreleased</h2>
+<ul>
+<li><p><strong>Smart Playlist Rules</strong> counts matching episodes
+after you pause typing. Alt+I sets the age limit in days and Alt+U sets
+the minimum length. In the Play Queue, Alt+M marks a move and Alt+V
+moves the selection to the bottom. (#4218)</p></li>
+<li><p><strong>Now Playing</strong> keeps responding while it saves a
+note after you leave the field. If saving fails, the field keeps the
+draft for another try. (#4296)</p></li>
+<li><p><strong>Restore from a Backup</strong> starts on No, checks
+incoming files before replacing the library and tries to undo changes
+after a failed write. A message names any recovery folder you need to
+keep. (#4297)</p></li>
+<li><p><strong>Choosing a folder.</strong> Enter in <strong>Find
+folders</strong> moves to the matches for review. Choose the destination
+in the tree and press Enter there. An empty search result cannot move or
+copy items to the top level. Clear the filter before choosing
+<strong>Library (top level)</strong> or <strong>Inbox (top
+level)</strong>.</p></li>
+</ul>
+<h3 id="listening-and-keeping-a-passage">Listening and keeping a
+passage</h3>
+<h4 id="chapter-list-and-temporary-skips">Chapter List and temporary
+skips</h4>
+<p>Choose <strong>Episode &gt; Chapter List…</strong> while an episode
+plays. Each row gives the title before the start time. Enter plays from
+there. <strong>Shift+F10</strong> opens the chapter menu. Choose
+<strong>Skip &gt; Skip While Playing</strong> to mark or unmark one
+chapter. <strong>Skip &gt; Stop Skipping Any</strong> clears these
+marks. Changing episodes clears them too. <strong>Skip This Chapter
+Now</strong> jumps past the current chapter once.</p>
+<h4 id="clips">Clips</h4>
+<p>Mark the start and end in Now Playing with <code>[</code> and
+<code>]</code> outside text fields. Return to the main window and choose
+<strong>Episode &gt; Make Clip…</strong> to adjust the range in the Clip
+Editor. Press Enter to save. Choose <strong>Episode &gt; Clips…</strong>
+for the saved list. If the commands are missing, check
+<strong>Transcripts and chapters</strong> in <strong>View &gt; Customize
+Features</strong>.</p>
+<h3 id="setup-and-offline-help">Setup and offline help</h3>
+<h4 id="documentation">Documentation</h4>
+<p>Choose Full or select Documentation during Custom setup to keep the
+local guide, release notes and What’s New. Compact leaves out the books.
+Desktop and launch options in the shared installer start unchecked.</p>
 <h3
 id="an-episode-says-when-its-download-failed-or-its-file-has-gone-2026-11-28">An
 episode says when its download failed or its file has gone
@@ -795,7 +836,7 @@ Selecting Podcasts in Places does not automatically move focus into the
 tree, and Up Arrow at the first list row stays in that list. Podcast
 context menus expose Refresh Feed. Opening an empty podcast starts a
 check before treating it as genuinely empty.</li>
-<li>Playback letters now work only in Now Playing. Main library, Places,
+<li>Winamp playback letters work in Now Playing. Main library, Places,
 and episode lists keep their letter typeahead; Shift+Right scanning
 moves with the other player keys. This fixes C announcing “Nothing is
 playing” when trying to jump to a podcast.</li>
@@ -929,29 +970,6 @@ forward and it moves with you instead of cutting you off early.
 down and on the Episode menu, and it also undoes any fade already in
 progress, because the point of extending is that you are still
 listening.</li>
-</ul>
-<h4 id="winamp-keys-and-chapters-you-can-skip">Winamp keys and chapters
-you can skip</h4>
-<ul>
-<li><strong>The classic transport letters work in QUILL Cast.</strong>
-<code>X</code> play, <code>C</code> pause, <code>V</code> stop,
-<code>B</code> next, <code>Z</code> previous; Left/Right seek 5 seconds
-and Shift+Left/Right seek 30; <code>T</code> switches between elapsed
-and remaining; <code>J</code> jumps to an episode by name and
-<code>Ctrl+J</code> to a time; <code>L</code> opens what is selected.
-Exactly the keys Quill Radio’s recordings player uses, from the same
-shared map – the whole value of muscle memory is that it does not have
-to be relearned per app. On by default, with one Preferences checkbox to
-turn the letters off if you would rather use them for list
-typeahead.</li>
-<li><strong>Mark chapters to skip.</strong> In the Chapters dialog for
-the episode you are playing, <strong>Skip This Chapter</strong> marks
-the ad break, the sponsor read, or the outro; playback jumps past it and
-says “Skipping chapter:” and its name. Marks last for the listening
-session only – a chapter you skipped in yesterday’s episode says nothing
-about today’s. Consecutive marked chapters are stepped over together,
-and marking everything to the end simply finishes the episode normally,
-so auto-advance and delete-after-play still fire.</li>
 </ul>
 <h4 id="bookmarks-and-your-notes">Bookmarks and your notes</h4>
 <p><strong>Bookmark This Moment</strong> on the Episode menu marks where
@@ -1863,13 +1881,13 @@ you: if marking a show played fired your delete-after-play rule, the
 undo brings those files back too. It is one step, not a stack, and where
 something cannot come back (a private feed’s stored password is deleted
 deliberately) the offer says so in the same breath.</p></li>
-<li><p><strong>Recent Problems (Help, Ctrl+Alt+Shift+P).</strong> Feeds
-that failed and downloads that died, each with its reason, its time, and
-a Retry. Announcements are transient by design, which is right until the
-sentence you needed went past while you were in another window or
-asleep; that was the single place this app was not screen-reader-first.
-A feed failing on each of six checks reads as one row with a fresh time,
-but a <em>different</em> reason gets its own row. Copy All is for a bug
+<li><p><strong>Help &gt; Recent Problems.</strong> Feeds that failed and
+downloads that died, each with its reason, its time, and a Retry.
+Announcements are transient by design, which is right until the sentence
+you needed went past while you were in another window or asleep; that
+was the single place this app was not screen-reader-first. A feed
+failing on each of six checks reads as one row with a fresh time, but a
+<em>different</em> reason gets its own row. Copy All is for a bug
 report: addresses and error messages, never passwords. Nothing leaves
 this computer.</p></li>
 <li><p><strong>Quiet hours (Help, Ctrl+Alt+Shift+Z).</strong> A window –
@@ -2053,26 +2071,11 @@ Quiet Hours and while Quill Radio records.</li>
 engine</strong> (about 335 MB, gone when the last app returns to
 Stable), so moving one app never touches the others. The “move together”
 rule is lifted for installs that have it.</li>
-<li><strong>A failed update undoes itself</strong> and says so the next
-time Cast starts; Update History records it.</li>
-<li>Updates come from a signed list of versions, with downloads checked
-against it and resumed when interrupted.</li>
-<li><strong>Updating keeps your library where QUILL Cast looks for
-it.</strong> A portable copy now updates by putting the new version in
-the old folder’s place and moving your <code>data</code> folder across.
-Run for the first time before release, the new way would have put your
-data one folder too deep, and the old in-place copy would have deleted
-it, because every portable zip carries its own small <code>data</code>
-folder. Both are fixed.</li>
-<li><strong>A failed update undoes itself properly.</strong> If the new
-version is stuck, it is closed before the old one is put back, and an
-undo that can’t finish leaves things as they were instead of saying it
-went back. The installer runs quietly as you, with no administrator
-prompt; if it doesn’t finish, Cast opens again as the version you had
-and tells you the update could not be installed.</li>
-<li><strong>The Beta engine’s 335 MB come back.</strong> When the last
-app on Beta returns to Stable, its separate copy of the shared engine is
-removed, as the Release Channel window promised.</li>
+<li><strong>Upgrade and recovery.</strong> The updater attempts to
+restore the earlier version if the new one fails to start. Check Update
+History and verify your library after restarting. For a portable copy,
+keep your backup and any recovery folders until you have checked your
+data.</li>
 <li><strong>Runs on Python 3.14, and older runtimes are cleaned
 up.</strong> The shared QuillVille runtime this build installs is Python
 3.14. The installer then removes older runtimes (Python 3.13) that no
@@ -2225,13 +2228,9 @@ User Guide.</li>
 </ul>
 <h2 id="107">1.0.7</h2>
 <ul>
-<li><strong>Update in one click – QUILL Cast installs it and restarts
-itself.</strong> When an update is available, choose Download, then
-<strong>Install and restart now</strong>: QUILL Cast applies the update
-(extracting the new portable files over your folder, or running the
-installer silently) and relaunches automatically, keeping all your
-shows, downloads, and settings. No more closing the app, unzipping, and
-swapping folders by hand. Shared across every Quill app.</li>
+<li><strong>Install and restart now</strong> closes Cast and starts the
+update. Save a backup before updating and check the installed version
+afterward.</li>
 </ul>
 <h2 id="106">1.0.6</h2>
 <ul>
