@@ -2305,7 +2305,7 @@ Control coverage: 116 audited sites (116 helped).
 
 ## Quill Converter
 
-Control coverage: 78 audited sites (78 helped).
+Control coverage: 79 audited sites (79 helped).
 
 ### Every window, and what it is for
 
@@ -2424,6 +2424,7 @@ Control coverage: 78 audited sites (78 helped).
 #### (module level) (`quill/apps/converter_picture.py`)
 
 - `safe`: Review flattened redactions and optionally embed approved text in a new PNG.
+- `studio`: Open the selected frame, then the other one, in QUILL Studio's picture inspector. Nothing is sent anywhere. Without Studio, offers to save a copy.
 - `choice`: Use the arrow keys to select the source or the encoded picture.
 - `report`: Read the measured properties and track losses of the local sample.
 - `save`: Save the selected frame to a new local PNG file for inspection.

@@ -688,6 +688,9 @@ shows.</li>
 picture as PNG…</strong> (Alt+S) and give a new file name. The saved
 frame is at most 960 pixels wide. Press <strong>Escape</strong> to close
 the comparison.</li>
+<li>To look closer in QUILL Studio, choose <strong>Inspect in QUILL
+Studio…</strong> (Alt+I). See “Inspect the frames in QUILL Studio”
+below.</li>
 <li>After a full conversion, select the queue item and press
 <strong>Alt+Enter</strong> to read the properties of its finished output
 from the last batch.</li>
@@ -697,6 +700,33 @@ Change the container only and Broadcast polish cannot supply this
 preview; it says “Picture comparison requires a video re-encode with
 local encoder settings.” A track is called described audio when its
 metadata marks it that way.</p>
+<h4 id="inspect-the-frames-in-quill-studio">Inspect the frames in QUILL
+Studio</h4>
+<p>QUILL Studio’s picture inspector can look at a frame more closely
+than Quill Converter does. Quill Converter only hands the frames over,
+and only when you ask; it does not describe them itself and sends
+nothing anywhere.</p>
+<ul>
+<li>In <strong>Compare pictures</strong>, select <strong>Source</strong>
+or <strong>Converted</strong> and choose <strong>Inspect in QUILL
+Studio…</strong> (Alt+I).</li>
+<li>Or, after closing the comparison, press
+<strong>Ctrl+Alt+Shift+O</strong> (<strong>Convert &gt; Inspect Compared
+Frames in Studio…</strong>). It uses the last comparison and starts with
+the converted frame. If you have not compared a picture yet, it says
+“Compare a converted picture first, with Ctrl+Alt+P.”</li>
+</ul>
+<p>QUILL Studio opens your chosen frame in its inspector. When you close
+the inspector, the other frame opens. If Studio is already running, it
+opens them once you close any window open in it. Anything after that, AI
+included, follows Studio’s own settings and asks Studio’s own questions.
+Quill Converter keeps both frames as PNG files in its data folder, under
+<code>converter-studio-frames</code>, for a week.</p>
+<p>If QUILL Studio is not installed beside Quill Converter, you are told
+so and asked whether to save the selected picture as a PNG instead.
+Choose <strong>Yes</strong> to pick a file name; you can open that copy
+in Studio later with its <strong>Open picture in Inspector…</strong>
+command (Ctrl+Alt+Shift+O in Studio).</p>
 <h4 id="save-a-safe-copy-of-a-frame">Save a safe copy of a frame</h4>
 <p><strong>Save safe copy of selected frame…</strong> (Alt+F) makes a
 new PNG you can share. First it asks for black rectangles to cover
@@ -769,12 +799,11 @@ sentence about where the picture will go helps any suggestion fit.</li>
 Short (one sentence, the default), Medium (two or three sentences) or
 Long / extended description. Each length keeps its own words.</li>
 <li><strong>Suggest alt text…</strong> (Alt+S), described below.</li>
-<li><strong>AI draft for review</strong> (Alt+D), read only: a
-suggestion, when you asked for one.</li>
-<li><strong>Reviewed text</strong> (Alt+R): your own words for the
-chosen length. Ctrl+A, then Ctrl+C, copies them.</li>
-<li><strong>Save reviewed text as…</strong> (Alt+A) saves the words for
-the chosen length in a new text file.</li>
+<li><strong>Alternative text</strong> (Alt+T): the words for the chosen
+length. Write them, or let a suggestion arrive here to read and change.
+There is one box, so nothing has to be copied across.</li>
+<li><strong>Save alternative text as…</strong> (Alt+A) saves the words
+for the chosen length in a new text file.</li>
 <li><strong>Copy picture with description…</strong> (Alt+W) copies the
 picture with the words for the chosen length as its alt text, in the
 format you choose, as described above.</li>
@@ -796,19 +825,20 @@ not describe pictures. The purpose steers what the AI writes.
 <strong>Suggest alt text</strong> first shows the selected picture’s
 fingerprint, the service, the endpoint, the model, the instructions and
 the separate API billing, and asks once. Approving sends the reviewed
-PNG pixels and those instructions once, for all four lengths. The drafts
-appear in <strong>AI draft for review</strong> as plain words: any
-Markdown, such as stars for bold or hashes for headings, and any
-invisible characters are removed first. Copy the words you want into
-<strong>Reviewed text</strong> yourself. If you change the purpose,
-drafts written for the old one are cleared.</p>
+PNG pixels and those instructions once, for all four lengths. The
+suggestion arrives in the <strong>Alternative text</strong> box as plain
+words: any Markdown, such as stars for bold or hashes for headings, and
+any invisible characters are removed first. Lengths with no words get
+theirs too; if the box held words of your own, you are asked first
+whether to replace them. If you change the purpose, drafts written for
+the old one are cleared.</p>
 <p>If the question names an unexpected service or model, choose
 <strong>No</strong>. You can still type or copy text. If a request fails
-or returns incomplete drafts, your reviewed words stay in their fields.
-Choosing <strong>Suggest alt text</strong> again starts a new approval
-and may cost again. Safe Mode keeps suggestions off. To keep words
-beyond this review, save a text file or embed the reviewed description
-before closing.</p>
+or returns incomplete drafts, your words stay as they were. Choosing
+<strong>Suggest alt text</strong> again starts a new approval and may
+cost again. Safe Mode keeps suggestions off. To keep words beyond this
+review, save a text file or embed the reviewed description before
+closing.</p>
 <p>If a destination already exists, choose another file name. To check
 another set of rectangles, go back and review the new version before
 attaching its text. Press <strong>F1</strong> for help with the focused

@@ -125,6 +125,15 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     from quill.apps.converter_picture import preview_picture
 
     add(convert_menu, "Compare Converted &Picture...\tCtrl+Alt+P", lambda: preview_picture(host))
+    # The last comparison's frames, in QUILL Studio's Inspector (#4154). Its key
+    # is in APP_KEYMAPS["converter"], so the label follows a rebinding.
+    from quill.apps.converter_studio import inspect_last_comparison
+
+    add(
+        convert_menu,
+        host._menu_label("&Inspect Compared Frames in Studio...", "converter.frames_to_studio"),
+        lambda: inspect_last_comparison(host),
+    )
     add(convert_menu, "Pre&view with Your Settings\tCtrl+P", lambda: host.preview(original=False))
     add(convert_menu, "Preview &Original\tCtrl+Shift+P", lambda: host.preview(original=True))
     convert_menu.AppendSeparator()

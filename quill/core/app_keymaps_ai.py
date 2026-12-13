@@ -50,6 +50,10 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
         # Will This Play on My Device? (codex.md 10E.7): D for device, free here.
         "converter.ai_will_play": "Ctrl+Shift+D",
+        # Inspect Compared Frames in Studio (#4154), not an AI row: this is the
+        # app's one keymap table. Studio's Open Picture in Inspector key, for
+        # the same verb (rule 2), and free on Converter's bar.
+        "converter.frames_to_studio": "Ctrl+Alt+Shift+O",
     },
     # Quill Media Player's AI rows (codex.md Phase 3); its other keys are
     # literal labels in player_menus.py.
