@@ -512,8 +512,9 @@ class BrailleCommandsMixin:
         self._announce("This is not a braille document.")
 
     def _say(self, message: str) -> None:
+        # One call: _announce already writes the status bar, and _set_status
+        # would hand the same text to the announcer a second time (#3835).
         self._announce(message)
-        self._set_status(message)
 
     # ------------------------------------------------------------------
     # Status commands

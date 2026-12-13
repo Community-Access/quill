@@ -6284,7 +6284,6 @@ class MainFrame(
 
     def _switch_document(self, reverse: bool) -> None:
         if len(self._document_tabs) < 2:
-            self._announce("Only one document open")
             self._set_status("No other open document to switch to")
             return
         current_index = self._current_tab_index()
@@ -6292,13 +6291,11 @@ class MainFrame(
         target_index = (current_index + step) % len(self._document_tabs)
         self._select_tab(target_index)
         name = self.document.name
-        self._announce(f"Switched to {name}")
         self._set_status(f"Switched to {name}")
 
     def speak_window_title(self) -> None:
         title = self.frame.GetTitle()
         self._announce(title)
-        self._set_status(title)
 
     def speak_full_path(self) -> None:
         path = self.document.path
@@ -6307,7 +6304,6 @@ class MainFrame(
         else:
             msg = str(path)
         self._announce(msg)
-        self._set_status(msg)
 
     def speak_status_summary(self) -> None:
         name = self.document.name
@@ -6320,7 +6316,6 @@ class MainFrame(
         parts.extend([modified, f"encoding {encoding}"])
         msg = ". ".join(parts)
         self._announce(msg)
-        self._set_status(msg)
 
     # ------------------------------------------------------------------
     # Compare mode (#193/#194) — keyboard-first diff navigation
