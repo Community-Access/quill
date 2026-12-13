@@ -86,6 +86,7 @@ def app(monkeypatch: pytest.MonkeyPatch, tmp_path, wx_session_app, wx_call_after
     mixin._quillin_app_id = "cast"
     mixin._app_host = None
     mixin._quillin_menu_items = []
+    mixin._quillin_command_ids = []  # as _init_app_quillins sets it (#3263)
     mixin.commands = Mock()
     mixin.announced = []
     mixin._announce = lambda message: mixin.announced.append((
