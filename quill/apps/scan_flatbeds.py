@@ -1,10 +1,26 @@
-"""Windows flatbed picker. WIA is usable without waiting for the optional probe."""
+"""TWAIN rows beside the ordinary WIA (PageScan) flatbed search, never in its way.
+
+``ScanWindow.refresh`` still owns the WIA answer and every rule Scan 1.0 shipped
+with: a lone scanner is chosen and becomes the default, a saved default is
+reselected, no scanner moves F5 to the camera, and F5 with nothing chosen scans
+once one is found. This module only adds the optional TWAIN probe, which runs in
+its own child process and may answer before or after WIA:
+
+* WIA rows always come first, so their positions never move when TWAIN rows
+  arrive, and the picker is appended to rather than rebuilt (no focus change).
+* A TWAIN source is never chosen automatically. It is chosen only when it is the
+  one you chose before (or your saved default) and it is still there.
+* While that remembered TWAIN source has not answered yet, the lone-scanner rule
+  waits, so a slow probe cannot quietly move F5 onto a different scanner.
+"""
 
 import threading
 from collections import Counter
 
 from quill.io.scanning import twain
 from quill.io.scanning.preferences import find_source
+
+NOT_FOUND = -1  # wx.NOT_FOUND, without importing wx into this helper
 
 
 def choices(wia, extra):
@@ -25,100 +41,120 @@ def choices(wia, extra):
     return result
 
 
+def _count(rows):
+    return "1 TWAIN scanner" if len(rows) == 1 else f"{len(rows)} TWAIN scanners"
+
+
 class FlatbedSearch:
-    def __init__(self, frame, post, wia):
+    def __init__(self, frame, post):
         self.frame = frame
         self.post = post
-        self.wia = wia
         self.stop = threading.Event()
         self.wanted = None
+        self.quiet = False
+        self.pending = False
+        self.primary = None  # the WIA rows, once the ordinary search has answered
+        self.extra = []
+        self.problem = ""
 
     def cancel(self):
         self.stop.set()
 
-    def selected(self):
-        index = self.frame.scanners.GetSelection()
-        if 0 <= index < len(self.frame.devices):
-            return self.frame.devices[index][1:]
-        return None
-
-    def refresh(self, quiet=False):
-        frame = self.frame
+    def start(self, wanted, quiet=False):
+        """Begin the optional probe beside a WIA search that is starting now."""
         self.cancel()
         self.stop = stop = threading.Event()
-        self.wanted = self.selected() or self.wanted or frame.preferred
-        frame.busy = True
-        if not quiet:
-            frame.say("Finding flatbed scanners.")
+        self.wanted = wanted
+        self.quiet = quiet
         self.pending = True
         self.primary = None
         self.extra = []
         self.problem = ""
 
-        def optional():
-            rows, problem = twain.discover(stop)
+        def probe():
+            try:
+                rows, problem = twain.discover(stop)
+            except Exception:  # noqa: BLE001 - the probe is optional; WIA carries on
+                rows, problem = [], twain.FAILED
             if not stop.is_set():
-                self.post(arrived, rows, problem)
+                self.post(self.arrived, stop, rows, problem)
 
-        def arrived(rows, problem):
-            if stop.is_set() or frame.closed:
-                return
-            self.pending = False
-            self.extra, self.problem = rows, problem
-            if self.primary is not None:
-                self.display(late=True)
+        # Not a daemon: discover() reaps its child within six seconds, and a
+        # daemon thread could leave the child running when Scan exits.
+        threading.Thread(target=probe, name="TWAIN discovery", daemon=False).start()
 
-        def found(result):
-            if stop.is_set() or frame.closed:
-                return
-            frame.busy = False
-            self.failed = result.exception() is not None
-            self.primary = [] if self.failed else result.result()
-            self.display(late=False)
+    def holds(self, wanted):
+        """True while *wanted* is a TWAIN source the probe has not answered for."""
+        return self.pending and wanted is not None and twain.is_twain(*wanted)
 
-        threading.Thread(target=optional, name="TWAIN discovery", daemon=False).start()
-        frame.worker(self.wia, found)
+    def merge(self, wia):
+        """The list to show once WIA answers: its rows first, then any TWAIN rows."""
+        self.primary = list(wia)
+        return choices(self.primary, self.extra)
 
-    def display(self, *, late):
+    def note(self):
+        """What a finished WIA search adds when TWAIN already answered."""
+        if self.extra:
+            return f"{_count(self.extra)} also found."
+        if self.problem and self.problem != twain.MISSING:
+            return self.problem
+        return ""
+
+    def arrived(self, stop, rows, problem):
+        frame = self.frame
+        if stop.is_set() or frame.closed:
+            return
+        self.pending = False
+        self.extra, self.problem = rows, problem
+        if self.primary is not None:  # otherwise the WIA answer merges them
+            self.late()
+
+    def summary(self, rows, index):
+        """Say what TWAIN added, which row is chosen, and what to press."""
+        message = f"{_count(self.extra)} {'also ' if self.primary else ''}found."
+        if index != NOT_FOUND:
+            message += f" Selected {rows[index][0]}."
+        else:
+            message += " Choose a scanner with Alt+C, then press F5."
+        if self.problem:
+            message += " " + self.problem
+        return message
+
+    def late(self):
+        """TWAIN answered after WIA: append, and never move focus or a choice."""
         frame = self.frame
         picker = frame.scanners
-        self.wanted = self.selected() or self.wanted
         rows = choices(self.primary, self.extra)
-        index = find_source(rows, self.wanted)
-        if late:
-            # Append without rebuilding the native choice or moving focus.
-            for i, (label, *_) in enumerate(rows):
-                if i >= len(frame.devices):
-                    picker.Append(label)
-                elif label != frame.devices[i][0]:
-                    picker.SetString(i, label)
-        else:
-            picker.SetItems([row[0] for row in rows])
+        for i, (label, *_) in enumerate(rows):
+            if i >= picker.GetCount():
+                picker.Append(label)
+            elif label != frame.devices[i][0]:
+                picker.SetString(i, label)
         frame.devices = rows
-        if picker.GetSelection() != index:
-            picker.SetSelection(index)
-        frame.source.flatbed_count(rows)
-        if frame.busy or (late and not self.extra and rows and self.problem in ("", twain.MISSING)):
-            return
-        if not rows:
-            message = "No flatbed scanner found. Check the connection and press F4."
-        else:
+        index = picker.GetSelection()
+        held = index == NOT_FOUND and self.wanted is not None and twain.is_twain(*self.wanted)
+        if index == NOT_FOUND and self.wanted is not None:
+            index = find_source(rows, self.wanted)
+            if index != NOT_FOUND:
+                picker.SetSelection(index)
+                held = False
+        if self.extra:
+            message = self.summary(rows, index)
+            if held:
+                message = "Your TWAIN scanner was not found. " + message
+        elif held:
+            # Never chosen for you instead: a vanished TWAIN source needs a new choice.
             message = (
-                "1 flatbed scanner found."
-                if len(rows) == 1
-                else f"{len(rows)} flatbed scanners found."
+                "Your TWAIN scanner was not found. Choose a scanner with Alt+C, then press F5."
             )
-            if index >= 0:
-                message += f" Selected {rows[index][0]}."
-            else:
-                message += " Choose a scanner with Alt+C, then press F5."
-        if self.failed:
-            message += " Windows scanner discovery failed."
-        if self.pending and not rows:
-            message = "Still looking for TWAIN scanners."
-        elif self.problem:
-            message += " " + self.problem
-        if frame.first_model_note:
-            message += " " + frame.first_model_note
-            frame.first_model_note = ""
+        elif self.problem and self.problem != twain.MISSING and not self.quiet:
+            message = self.problem
+        else:
+            return
+        if not self.primary and (self.extra or held):
+            # WIA found nothing, so TWAIN's answer decides the flatbed choice: the
+            # same move to the camera, or back, that a WIA answer makes.
+            message = frame.source.found(rows, None, message)
+        elif self.extra:
+            frame.source.flatbed_count(rows)
         frame.say(message)

@@ -17,6 +17,7 @@ from collections import Counter
 from ctypes import wintypes
 from typing import Any
 
+from quill.core.error_codes import CodedError
 from quill.io.scanning.twain import SWITCH
 
 Word, Dword, Handle, Text = c.c_uint16, c.c_uint32, c.c_void_p, c.c_char * 34
@@ -84,8 +85,8 @@ class Transfers(Packed):
     _fields_ = [("count", Word), ("reserved", Dword)]
 
 
-class DriverError(Exception):
-    pass
+class DriverError(CodedError):
+    code = "QUILL-IO-SCAN-TWAIN-DRIVER"
 
 
 class Stopped(DriverError):

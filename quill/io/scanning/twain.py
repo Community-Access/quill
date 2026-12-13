@@ -12,6 +12,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.error_codes import CodedError
 from quill.io.scanning import Flatbed
 
 SOURCE = "twain:flatbed"
@@ -23,8 +24,18 @@ FAILED = "TWAIN could not use that source. Check the scanner and press F4."
 AMBIGUOUS = "TWAIN could not distinguish identical sources. Choose another scanner."
 
 
-class TwainError(Exception):
-    """Only local, user-safe messages are delivered to the UI."""
+class TwainError(CodedError):
+    """Only local, user-safe messages are delivered to the UI.
+
+    ``str()`` carries the triage code; the UI takes :attr:`message`, the bare
+    sentence it was raised with.
+    """
+
+    code = "QUILL-IO-SCAN-TWAIN-FAILED"
+
+    @property
+    def message(self) -> str:
+        return str(self.args[0]) if self.args else FAILED
 
 
 @dataclass(frozen=True)
@@ -96,7 +107,7 @@ def discover(stop: threading.Event) -> tuple[list[Flatbed], str]:
             rows.append((name, "twain:" + key, SOURCE))
         return rows, AMBIGUOUS if payload["ambiguous"] else ""
     except TwainError as error:
-        return [], str(error)
+        return [], error.message
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError):
         return [], FAILED
 
@@ -123,7 +134,7 @@ class Acquisition:
             try:
                 page = _page(_run(device.removeprefix("twain:"), self.stop, 90))
             except TwainError as error:
-                finished(None, str(error))
+                finished(None, error.message)
             except Exception:  # noqa: BLE001 - driver, child or decoder failure
                 finished(None, FAILED)
             else:

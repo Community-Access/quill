@@ -26,12 +26,19 @@ class FrozenDiscovery(unittest.TestCase):
         exe = Path("standalone/quillscan/dist/QuillScan/QuillScan.exe").resolve(strict=True)
         frozen = SimpleNamespace(frozen=True, executable=str(exe), platform=sys.platform)
         app = wx.App(False)
-        # Suppress startup refresh only. The menu must bind the real F4 callback.
+        # Skip the startup refresh only. Every later call, including the F4 menu
+        # binding made while this patch is in place, runs the real refresh.
         wia = ("Office flatbed", "synthetic-wia", "glass")
-        with (
-            patch("quill.apps.scan.discover_flatbeds", return_value=[wia]),
-            patch("quill.apps.scan.FlatbedSearch.refresh"),
-        ):
+        real_refresh = ScanWindow.refresh
+        started = []
+
+        def refresh_after_startup(window, *args, **kwargs):
+            if not started:
+                started.append(True)
+                return None
+            return real_refresh(window, *args, **kwargs)
+
+        with patch.object(ScanWindow, "refresh", refresh_after_startup):
             frame = ScanWindow()
         frame.Show()
         try:
@@ -40,7 +47,11 @@ class FrozenDiscovery(unittest.TestCase):
             wx.Yield()
             self.assertIs(wx.Window.FindFocus(), frame.scanners)
             search = frame.flatbed_search
-            with patch.object(twain, "sys", frozen):
+            with (
+                patch.object(twain, "sys", frozen),
+                patch("quill.apps.scan.discover_flatbeds", return_value=[wia]),
+                patch("quill.apps.scan.save_default") as saved,
+            ):
                 frame.ProcessCommand(frame.commands["refresh"].GetId())
                 deadline = time.monotonic() + 15
                 while frame.busy or search.pending:
@@ -49,10 +60,10 @@ class FrozenDiscovery(unittest.TestCase):
                     time.sleep(0.02)
             self.assertEqual(search.problem, twain.MISSING)
             self.assertEqual(frame.devices, [wia])
-            self.assertEqual(frame.scanners.GetSelection(), wx.NOT_FOUND)
+            # Scan 1.0's rule is kept: a lone WIA scanner is chosen and saved.
+            self.assertEqual(frame.scanners.GetSelection(), 0)
+            saved.assert_called_once()
             self.assertIs(wx.Window.FindFocus(), frame.scanners)
-            frame.scanners.SetSelection(0)
-            frame.flatbed_chosen()
             with patch("quill.apps.scan.start_flatbed") as start:
                 frame.ProcessCommand(frame.commands["scan"].GetId())
                 start.assert_called_once()
