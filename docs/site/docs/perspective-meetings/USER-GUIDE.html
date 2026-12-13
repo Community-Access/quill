@@ -1,0 +1,1143 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Perspective Meetings for Windows user guide</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="perspective-meetings-for-windows-user-guide">Perspective
+Meetings for Windows user guide</h1>
+<p>This guide describes Windows version 2.0. It is a local meeting-link
+library with a separate daily calendar. It does not require Outlook or a
+Microsoft account. Some planned release features are not yet available;
+see <a href="#current-limitations">current limitations</a>.</p>
+<h2 id="choose-where-to-start">Choose where to start</h2>
+<ul>
+<li><a href="#run-the-application">Run the application</a> for source
+setup.</li>
+<li><a href="#try-your-first-meeting-and-folder">Try your first meeting
+and folder</a> for a safe practice exercise.</li>
+<li><a href="#back-up-your-data">Back up your data</a> before replacing
+important data.</li>
+<li><a href="#use-the-local-calendar">Use the local calendar</a> or
+review <a href="#icloud-calendar">iCloud Calendar</a>, including
+supported operations and limitations.</li>
+<li><a href="#keyboard-reference">Keyboard reference</a> and <a
+href="#privacy-and-troubleshooting">privacy and troubleshooting</a> for
+quick help.</li>
+</ul>
+<h2 id="partnership-and-techopolis">Partnership and Techopolis</h2>
+<p>Perspective Meetings for Windows is developed in partnership with <a
+href="https://techopolis.app/">Techopolis</a>, building on the original
+Apple app created by Michael Doise. We could not have done this without
+the Techopolis team’s work, creativity, accessibility commitment and
+innovation. Thank you to Michael Doise, Taylor Arndt and the Techopolis
+team for helping make this Windows companion possible.</p>
+<p>Special thanks to Michael Babcock for his tremendous and valued
+feedback.</p>
+<p>The <a
+href="https://github.com/Techopolis/perspective-meetings/tree/main/apple">shared
+Apple source repository</a> contains the iPhone, iPad and Mac
+implementation. See also <a
+href="https://techopolis.app/apps/perspective-meetings">Perspective
+Meetings for Apple devices</a>. We plan to integrate Perspective
+Meetings into the <a
+href="https://github.com/Community-Access/quill">QUILL family</a>
+alongside QUILL Tasks in the future. That integration is not implemented
+in this build.</p>
+<p>Explore more Techopolis projects:</p>
+<ul>
+<li><a href="https://www.perspectiveconnect.com/">Perspective
+Connect</a>, a workspace for teams and AI agents with channels, messages
+and shared handoffs.</li>
+<li><a
+href="https://techopolis.app/apps/perspective-intelligence">Perspective
+Intelligence</a>, accessible AI tools for Apple devices.</li>
+<li><a
+href="https://techopolis.app/apps/perspective-transcribe">Perspective
+Transcribe</a>, recording, transcription and summaries.</li>
+<li><a href="https://techopolis.app/apps/perspective-tasks">Perspective
+Tasks</a>, an Apple task app distinct from QUILL Tasks.</li>
+<li><a href="https://techopolis.app/apps/start-navigating">Start
+Navigating</a>, indoor route recording and guidance.</li>
+<li><a href="https://techopolis.app/apps/beyond-the-gallery">Beyond The
+Gallery</a>, a community for discovering and sharing shortcuts.</li>
+<li><a href="https://perspectiveapps.net/">Perspective Apps</a> and <a
+href="https://github.com/Techopolis">Techopolis on GitHub</a>, for more
+projects.</li>
+</ul>
+<p>Help &gt; About includes partnership information and browser links.
+Links ask before opening.</p>
+<h2 id="run-the-application">Run the application</h2>
+<p>To run from source, you need a Windows computer, a checkout of this
+repository, Python 3.10 or later and internet access to install the
+project’s dependencies. A supported wxPython version is installed as a
+project dependency. Python’s launcher must be available on PATH.</p>
+<ol type="1">
+<li>In File Explorer, open the root folder of <strong>your</strong>
+checkout. Open a PowerShell terminal in that folder. Do not copy a path
+from another person’s computer.</li>
+<li>Run the following commands. The first installs the project and
+dependencies; the second opens the app:</li>
+</ol>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m pip install <span class="op">-</span>e <span class="op">.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m perspective_meetings</span></code></pre></div>
+<ol start="3" type="1">
+<li>If <code>python</code> is not available but <code>py</code> is, use
+<code>py -3 -m pip install -e .</code> and then
+<code>py -3 -m perspective_meetings</code> instead. Use the same Python
+environment for installation and launch. If neither command works,
+install Python and make its launcher available on PATH before trying
+again.</li>
+<li>Later, run the launch command from the same directory, or
+double-click <code>run.bat</code> in the checkout root.</li>
+</ol>
+<p>If the app is already running in your Windows session, launching it
+again brings its existing window forward, including from the system
+tray.</p>
+<p>The batch launcher uses <code>python</code> on PATH or falls back to
+the Windows <code>py -3</code> launcher. It checks for wxPython and
+reports how to install missing dependencies; it does not install them
+automatically. If both launchers exist, the batch file may choose
+<code>python</code>; install dependencies for that interpreter or start
+the module with the interpreter you configured. This is a
+developer/source launch. Unsigned development build instructions are in
+the <a href="packaging/README.html">packaging guide</a>; the installer
+is not yet validated. The project requires Python 3.10 or later and
+wxPython 4.2 or later; the exact Windows, Python and architecture
+support matrix has not been established.</p>
+<p>The meeting database is stored under
+<code>%LOCALAPPDATA%\Perspective Meetings</code>. The daily calendar
+uses a separate database in the same directory. If the library cannot be
+opened, the application reports an error instead of replacing it.</p>
+<h2 id="meetings-and-calendar-events">Meetings and calendar events</h2>
+<p>A <strong>saved meeting</strong> is a reusable name and link in your
+meeting library. Saving one does not put anything on a calendar, set a
+date or time, or invite anyone. Use it to find and join the same meeting
+link again.</p>
+<p>A <strong>calendar event</strong> has a date and time and can include
+a meeting link. It can occur once or repeat daily or weekly for a
+specified number of occurrences. Local events stay on this computer and
+cannot send invitations. iCloud events are stored on iCloud; invitations
+require the separate opt-in and confirmation described below.</p>
+<p>To turn a saved meeting into a calendar event, select it and choose
+<strong>Meeting &gt; Create Local Calendar Event from Selected
+Meeting</strong> or <strong>Meeting &gt; Create iCloud Calendar Event
+from Selected Meeting</strong>. The app copies the name and link into an
+unsaved event draft. Enter the date, time and repeat settings, then save
+or create the event. The saved meeting and event are separate: changing
+one does not automatically update the other.</p>
+<h2 id="try-your-first-meeting-and-folder">Try your first meeting and
+folder</h2>
+<p>This exercise uses a fictional link and does not join a real
+meeting.</p>
+<ol type="1">
+<li>Choose <strong>Top level</strong> in Location. Press Ctrl+Shift+N,
+type <code>Practice</code>, and confirm. The new folder is selected in
+Subfolders, but is not opened.</li>
+<li>Press Enter in Subfolders to open <code>Practice</code>. Press
+Ctrl+N, enter <code>Example standup</code> as the name and
+<code>https://example.org/standup</code> as the link, then choose
+OK.</li>
+<li>Press Ctrl+2 to focus Meetings, select the example and press Enter.
+Details appear; no meeting is joined. Close details, then press Alt+Left
+to return to Top level. The <code>Practice</code> folder shows one
+direct active meeting.</li>
+<li>Choose <strong>All Meetings</strong>, press Ctrl+E, search for
+<code>Example</code>, and press Escape to clear the filter. To remove
+the practice meeting, select it and choose Edit &gt; Delete Meeting. It
+moves to Trash. Select Trash and choose Edit &gt; Restore Meeting if you
+want it back at the top level.</li>
+</ol>
+<p>When using a real link, join only after selecting the meeting and
+explicitly choosing <strong>Join Meeting</strong>. The meeting provider
+or browser handles what happens next.</p>
+<h2 id="find-your-way-around">Find your way around</h2>
+<p>Use <strong>View &gt; Meetings</strong>, <strong>Events</strong>, or
+<strong>iCloud Contacts</strong> to switch between the main views. The
+current view is checked. Ctrl+Alt+1, Ctrl+Alt+2, and Ctrl+Alt+3 switch
+to Meetings, Events, and iCloud Contacts respectively. When leaving an
+edited view, confirm whether to discard unsaved changes.</p>
+<p>The Meetings view contains:</p>
+<ol type="1">
+<li><strong>Location:</strong> choose All Meetings, Top level, Trash, or
+a folder.</li>
+<li><strong>Search meetings and folders:</strong> filter the current
+location. Search uses names and folder paths, not links. Trash search
+uses meeting names. Press Escape in Search to clear the filter.</li>
+<li><strong>Subfolders:</strong> browse direct child folders. Press
+Enter or choose Open Folder to enter one; press Alt+Left or choose Go Up
+One Level to return to its parent, with the folder you left selected.
+Each folder shows its count of active meetings directly inside it,
+excluding nested folders and Trash. The title bar shows the current
+location. The location summary gives the meeting and subfolder counts
+when you browse.</li>
+<li><strong>Meetings:</strong> choose a meeting. Its folder path is
+shown beside its name. Duplicate names are allowed. Each location
+remembers its selected meeting while the app is running.</li>
+<li><strong>New Meeting</strong>, <strong>Details</strong>, and
+<strong>Join Meeting</strong> buttons.</li>
+<li>A menu bar and a status bar with the current location and result
+counts.</li>
+</ol>
+<p>Use Tab and Shift+Tab to move between controls and the arrow keys to
+navigate lists. Press Enter in the meetings list to view details.
+Opening details does not join the meeting. To join, choose Meeting &gt;
+Join Meeting or press Ctrl+J. Windows opens the registered handler only
+after that explicit action. Use the context-menu key or Shift+F10 on a
+meeting or calendar event to access its available actions, including
+scheduling, exporting, editing or joining.</p>
+<p>The File, Edit, View, Meeting, Calendar, Contacts, Tools and Help
+menus offer the same commands as the command palette. Press
+Ctrl+Shift+P, type words from a command name, alias or shortcut, and use
+the arrow keys and Enter to run a result. Menu commands that need a
+selected meeting or folder are disabled until one is selected; the
+palette shows unavailable commands with the reason they cannot run.
+Escape closes the palette. F6 displays the current status.</p>
+<p>Press F1 on a control in the main window, meeting or folder editor,
+command palette or local calendar for offline context help. F1 in the
+New Folder and Move Meeting dialogs gives dialog-level guidance. Help
+opens in a resizable window with selectable, read-only text, including
+window and control context when available. Use arrow keys to read, Tab
+to reach Close, and Escape to return to the previous control without
+saving or discarding your input. Help &gt; User Guide opens a short
+in-app guide; Help &gt; What’s New summarizes the application. Help &gt;
+Check for Updates opens a manual signed-metadata checker; this build has
+no production update feed or trust configuration, and the checker does
+not compare installed versions or download or install updates. Help &gt;
+Open Project Releases Page asks to open the project’s releases website
+instead. The detailed guide is this file. Native Windows file dialogs
+and message boxes are owned by the system, so app-specific F1 help is
+not guaranteed inside them.</p>
+<h2 id="save-and-organize-meetings">Save and organize meetings</h2>
+<ol type="1">
+<li>Press Ctrl+N or choose File &gt; New Meeting.</li>
+<li>Enter a name, complete meeting link and destination folder.</li>
+<li>Choose OK. The link’s query string and fragment are preserved.</li>
+</ol>
+<p>The editor and meeting details show the detected meeting type. Zoom,
+Microsoft Teams, Google Meet, Webex, FaceTime, GoTo Meeting, Jitsi Meet
+and legacy BlueJeans links are recognized for known provider domains.
+Unrecognized or self-hosted links show Other. Detection is offline and
+does not check whether a link is safe.</p>
+<p>While creating a new meeting, if you switch away and return with a
+supported link on the clipboard, the app offers to paste it, with Yes
+selected by default. In File &gt; Preferences, you can enable automatic
+pasting into an empty link field. If the field already contains text,
+the app still asks before replacing it. The same unchanged clipboard
+value is not repeatedly offered. Press F6 to read the clipboard
+suggestion status, or type or paste manually at any time. The clipboard
+may contain private links; the prompt does not display them.</p>
+<p>Supported link schemes are HTTP, HTTPS, Zoom (<code>zoommtg</code>,
+<code>zoomus</code>), Microsoft Teams (<code>msteams</code>), Webex
+(<code>webex</code>, <code>wbx</code>), FaceTime and FaceTime Audio.
+Some schemes require a registered Windows handler. If Windows cannot
+open a link, the app reports an error; installing a meeting application
+is separate.</p>
+<p>Select a meeting and use Edit &gt; Edit Meeting to change it, or Edit
+&gt; Move Meeting to choose a different folder. Copy Meeting Link warns
+that the link may contain a password before copying it to the clipboard.
+Clipboard contents may be visible to other software.</p>
+<p>To create a folder, select its parent in Location and press
+Ctrl+Shift+E or Ctrl+Shift+N. With All Meetings, Top level or Trash
+selected, the new folder is top-level. After creation, the new folder is
+selected in Subfolders without opening it, so you can create another
+folder at the same level. Creating from Trash shows the top level.
+Folder names must be nonblank and unique among siblings after
+normalization. Select a subfolder and use its context menu, Edit &gt;
+Edit Selected Subfolder, or open it and use Edit &gt; Edit Current
+Folder to rename it or choose a new parent. A folder cannot be moved
+inside itself or one of its descendants. Meetings and child folders stay
+with the moved folder. In the subfolder list, the context menu also
+offers Open and Delete. Deleting the selected folder promotes its direct
+meetings and child folders to its parent; a conflicting sibling folder
+name prevents deletion.</p>
+<p>To remove a meeting, choose Edit &gt; Delete Meeting and confirm. It
+moves to Trash and is excluded from normal search and export. Select
+Trash, select the meeting and choose Edit &gt; Restore Meeting to return
+it to the top level. Permanent deletion and emptying Trash are not
+implemented.</p>
+<h2 id="import-and-export-meetings">Import and export meetings</h2>
+<p>To import a Perspective Meetings version 1 JSON transfer file:</p>
+<ol type="1">
+<li>Back up your meeting library first if it contains data you need to
+keep.</li>
+<li>Choose File &gt; Import Meetings and select the file. The app
+validates the complete file and previews folders and meetings to add and
+meetings to skip.</li>
+<li>Review the counts and confirm to import, or cancel to leave the
+library unchanged. The app reports the result.</li>
+</ol>
+<p>Existing meeting IDs are kept, including records in Trash. Distinct
+meetings with the same name are retained. Folder IDs are matched first,
+then normalized sibling names; existing local folder names and locations
+are kept.</p>
+<p>Use File &gt; Export Meetings to export all active meetings and all
+folders, including empty folders. Confirm the privacy warning and choose
+a <strong>new</strong> filename. Existing files are not overwritten. The
+JSON file is not encrypted and may contain passcodes; use a trusted
+channel and handle it as sensitive.</p>
+<p>The source checkout includes a synthetic test export at
+<code>examples\iphone-test-export.json</code> for iPhone testing; it is
+not included in the packaged app. Compatibility has not yet been
+verified on an iPhone. These files provide manual transfer, not
+automatic synchronization. Calendar events are not included.</p>
+<p>To share one active meeting rather than the whole library, select it
+and choose Export Selected Meeting. The file contains that meeting and
+its ancestor folders, not other meetings. It has the same privacy
+warning and does not overwrite an existing file.</p>
+<p>To exchange a calendar event rather than a meeting-library archive,
+select a meeting and choose Meeting &gt; Export Calendar Event (.ics).
+Enter a title and start and end dates and times in UTC, then review and
+confirm the preview. The new iCalendar file includes the complete
+meeting link and may contain a passcode. It is not encrypted and does
+not itself send invitations. Importing the file in another calendar
+application is not guaranteed.</p>
+<h2 id="back-up-your-data">Back up your data</h2>
+<ol type="1">
+<li>Choose <strong>File &gt; Back Up…</strong>. Select any combination
+of the meeting library, local calendar events, iCloud calendar events
+and iCloud contacts. The meeting library includes folders and
+Trash.</li>
+<li>If you selected events, enter the first and last dates to include;
+both dates are included. Local events use local dates; iCloud events use
+your saved default iCloud time zone, or UTC if none is set.</li>
+<li>If prompted, provide your Apple Account and app-specific password.
+Choose a <strong>new</strong> ZIP filename in a private location.
+Existing files are not overwritten. Cancel waits for the current network
+request to finish.</li>
+</ol>
+<p>The ZIP is <strong>not encrypted</strong> and can contain meeting
+links, passcodes, event details and contacts. Temporary unencrypted
+local snapshot files are also used during backup and restore. Keep your
+backups private. The meeting-library snapshot is complete; event dates
+do not filter it or contacts. A local recurring series is retained in
+full if an occurrence overlaps the range. Complex iCloud resources are
+retained whole, sometimes including occurrences outside the range.
+iCloud collections are checked individually, not as one atomic snapshot.
+Cloud data is exported in the ZIP and is not restored to iCloud by this
+app.</p>
+<h3 id="restore-a-combined-backup">Restore a combined backup</h3>
+<ol type="1">
+<li>Back up your current data first. Choose <strong>File &gt; Restore
+Combined Backup…</strong> and select a combined ZIP. The app checks its
+contents and local databases.</li>
+<li>Choose whether to restore the meeting library, local calendar, or
+both. iCloud events and contacts are export-only and will not be
+changed.</li>
+<li>Read the replacement warning and confirm only when ready. Each
+selected local component is replaced in full, including the library’s
+Trash. A date-limited calendar backup omits unrelated events outside its
+range, so those current events will be removed when the calendar is
+replaced.</li>
+</ol>
+<p>If you select both components and the second restore fails, the first
+may already have been applied. The app reports what was restored.
+Unsaved calendar edits require a separate discard confirmation.</p>
+<p>Older SQLite meeting-library backups can still be restored with
+<strong>File &gt; Restore Backup</strong>. This replaces the library,
+including Trash, but does not change the local calendar. The calendar
+also retains its own backup and restore controls.</p>
+<h2 id="back-up-icloud-contacts">Back up iCloud contacts</h2>
+<p>Choose File &gt; Back Up iCloud Contacts, review the privacy warning,
+and choose a new <code>.vcf</code> file in a secure location. The saved
+iCloud account is used when available; otherwise, enter an Apple Account
+and app-specific password. All discovered iCloud address books are
+combined into one vCard file, including contact properties the app
+cannot edit. The file is unencrypted and can contain photos and other
+sensitive information. Existing files are not overwritten. The backup
+does not include calendars or preserve separate address books; restoring
+contacts depends on the importing app and is not guaranteed. Cancelling
+waits for the current network request; if saving has already begun, it
+may finish.</p>
+<h2 id="tray-startup-and-notifications">Tray, startup and
+notifications</h2>
+<p>File &gt; Preferences can enable <strong>Minimize to system
+tray</strong>, which is off by default. Minimizing then hides the
+window; click the tray icon once to reopen it, or use the tray menu to
+reopen it or exit. Closing the window, File &gt; Exit and Ctrl+Q quit
+the app. If the icon cannot be created, the window will not hide.
+Previous minimize-to-tray preferences are preserved; the former
+close-to-tray option no longer applies. Preferences can also opt the
+current Windows user into startup at sign-in. Reminder notifications use
+generic text without event details. The app must be running and the
+device awake for reminders.</p>
+<h3 id="configure-meeting-reminders">Configure meeting reminders</h3>
+<ol type="1">
+<li>Choose File &gt; Preferences. Under <strong>Reminder
+delivery</strong>, choose the reminder window, Windows notifications,
+both, or neither. New installations default to both. Windows controls
+whether notifications appear.</li>
+<li>Under <strong>Reminder event scope</strong>, choose all supported
+events or selected local reminders only. The latter uses reminders
+explicitly added to local events; it does not select iCloud events.</li>
+<li>Enter one or more distinct lead times in minutes, separated by
+commas: <code>60, 30, 15</code> requests notices at those intervals
+before an event. Enter a default snooze interval from 1 to 1440 minutes.
+The initial defaults are 15 minutes before and five minutes snooze.</li>
+<li>To include supported iCloud calendar events, use <strong>Manage
+iCloud account</strong> to save your account and optionally remember its
+app-specific password; background reminders require the remembered
+password. Then enable <strong>iCloud calendar event reminders</strong>
+and select all events. Background access is off until explicitly
+enabled. Choose OK to save the preferences.</li>
+<li>When a reminder is due, the reminder window lists its title, source,
+start time and whether joining is available. Select it to choose
+<strong>Join Meeting</strong>, <strong>Snooze</strong>, or
+<strong>Dismiss</strong>. Join opens a supported link only when you
+choose it. Snooze accepts a different interval for that action. Dismiss
+stops further automatic notices for that occurrence; changing its start
+time reschedules it. A separately scheduled local reminder can still
+become due later. Close or Hide leaves reminders pending.</li>
+<li>To review due reminders yourself, choose Calendar &gt; <strong>View
+Due Reminders</strong>. Calendar &gt; <strong>Manage Local
+Reminders</strong> manages explicitly added local reminders. Local
+reminders for the same event are combined in the reminder window.</li>
+</ol>
+<p>These are Perspective Meetings notifications, not alarms saved to
+iCloud Calendar or tasks in Apple Reminders; snooze and dismissal do not
+sync to other devices. The app checks iCloud in the background
+approximately once per minute and reports incomplete or failed
+refreshes. Unsupported iCloud events may be omitted, and declined
+invitations are not filtered. iCloud must be reachable, and reminders
+can be delayed or missed while the app is closed, the device is asleep,
+or Windows suppresses notifications. Reminders expire when their event
+ends. Only one app instance can run reminders for the same data folder.
+Automatic reminder acknowledgement and snooze state is stored separately
+from local calendar backups.</p>
+<p>Preferences also offers a calendar date format. The default follows
+the Windows regional short date; ISO (year-month-day), month/day/year
+and day/month/year can be selected explicitly. Reopen calendar windows
+after changing it. The date field labels show the expected format; ISO
+dates are also accepted. If the Windows format is unavailable or
+unsupported (for example a non-Gregorian calendar or a two-digit year),
+the app says so and uses ISO instead. Times and time zones are
+unchanged; saved dates and provider data remain in ISO format.</p>
+<p>Tools &gt; Test Notification asks before requesting a Windows
+notification. A successful request does not guarantee delivery: Windows
+notification settings and operating-system support determine whether it
+appears.</p>
+<h3 id="planned-settings-and-quiet-controls">Planned settings and quiet
+controls</h3>
+<p>The current build does <strong>not</strong> yet provide configurable
+notification sounds, manual quiet mode, scheduled quiet hours, or
+verified app-level Do Not Disturb detection. These are planned, not
+settings you can turn on today. Windows notification settings may
+independently affect whether notifications appear or make sound; the
+app’s current behavior has not been validated against every Windows
+quiet state.</p>
+<p>The planned experience includes a categorized, keyboard-accessible
+Settings window; sound selection and an explicit preview; manual and
+scheduled quiet mode; and respect for Windows Do Not Disturb. Due
+reminders would remain available in the app without a burst of delayed
+sounds after quiet time ends. The app must still be running and the
+device awake unless a separately implemented and validated background
+mechanism becomes available.</p>
+<h2 id="use-the-local-calendar">Use the local calendar</h2>
+<p>Press Ctrl+Shift+C or choose <strong>View &gt; Events</strong>. The
+calendar displays local events in day, week, month or agenda view. Enter
+an agenda date in the format shown beside the field and choose Show
+date, or use Previous, Next and Today. Ctrl+G focuses the date field;
+enter a date and press Enter. Choose a jump interval of day, week, month
+or year, then use Previous and Next or Alt+Left and Alt+Right. The
+default interval follows the current view. At the end of a month or on
+leap day, jumps use the last valid day of the destination month. Select
+an event and press Enter or choose Event details to read its available
+details without editing it or opening its link. The list and details may
+contain private meeting links. Viewing details does not discard an
+unsaved draft.</p>
+<p>Choose New event, enter a title, optional meeting link, date, and
+start and end times in 24-hour <code>HH:MM</code> format, then choose
+Save event. Choose Ends the next day for an overnight event. Select Join
+selected event to open its saved link explicitly; saving and reminders
+never join a meeting. In the Events view, New event opens a compact
+local-event form; Ctrl+Enter saves it. New iCloud event opens the iCloud
+form, using the currently selected iCloud calendar when available. Use
+the iCloud calendar selector to switch which iCloud events are shown;
+Combined view continues to include local events. From a selected
+meeting, Ctrl+Shift+L starts a local event and Ctrl+Shift+I starts an
+iCloud event, carrying over its title and link. From the library,
+Meeting &gt; Create Local Calendar Event from Selected Meeting opens an
+unsaved local event draft prefilled with that meeting’s name and link;
+enter the date and times and choose Save event. This does not schedule
+an external meeting or send an invitation. Select a local event and
+choose Edit selected to load its fields, or Delete selected and confirm
+to remove it. Unsaved changes prompt before an action that would discard
+them. The calendar is local and separate from the meeting library. When
+creating an event, Repeat supports a finite daily or weekly series of 2
+to 366 occurrences at intervals of 1 to 30 days or weeks. When editing
+or deleting a recurring event, choose one occurrence or the whole
+remaining series. Optionally enable a separate reminder and enter its
+lead time before saving an event. Calendar &gt; Manage Local Reminders
+lists reminders and lets you add another reminder for an event that
+already has one, edit, delete, snooze or dismiss it. Reminders appear in
+the app only while it is running and the device is awake; they are not
+guaranteed and overdue reminders expire at the end of the event. The
+calendar uses system-local wall time. Daylight-saving transitions and
+clock changes have not been independently validated.</p>
+<p>Use the calendar’s backup and restore buttons for its separate,
+unencrypted database. Restoring replaces calendar events and reminders
+but not meetings. Calendar backups can include complete links and
+passcodes. Time-zone conversion, monthly or indefinite recurrence and
+local-calendar invitations are not supported.</p>
+<h2 id="google-and-outlook-calendars">Google and Outlook calendars</h2>
+<p>Google and Outlook calendar integrations are hidden in this build.
+Their menus and controls are hidden, and the calendar does not
+automatically connect to or refresh either provider. Local events and
+reminders still work. The experimental code is retained for future
+development.</p>
+<p>Connection credentials, synchronization journals and cached data from
+older builds are not removed or revoked by this change. Some Google sync
+data, including meeting links, may be stored unencrypted. This build
+provides no in-app disconnect control; use your Google or Microsoft
+account’s connected-app settings if you want to revoke access, and
+safeguard any local data.</p>
+<h2 id="icloud-calendar">iCloud Calendar</h2>
+<p>Connecting and discovering calendars have been reported to work with
+a live iCloud account. Real-account event changes are not yet confirmed;
+back up important calendar data before trying them. For a source
+installation, run <code>python -m pip install -e ".[icloud]"</code> from
+the <code>windows</code> directory, using <code>py -3</code> instead of
+<code>python</code> if that is how you installed and start the app. File
+&gt; Preferences &gt; Manage iCloud account explains how to create an
+app-specific password and saves your account email. You can optionally
+save the app-specific password with Windows user-bound protection. In
+the portable edition the protected account is in the portable data
+folder, but its password normally cannot be opened on another PC or
+Windows account. Use <strong>Find iCloud calendars</strong> in account
+settings to choose a default calendar and time zone, then save. The app
+supports one saved iCloud account. Calendar &gt; Open iCloud Calendar
+opens a separate session. When both credentials are saved, it uses the
+saved calendar list and moves focus to the event title; otherwise, enter
+the missing credentials and choose Connect. Calendar discovery happens
+only when you choose <strong>Refresh iCloud calendars</strong>, or when
+you find calendars in settings. Calendar options start collapsed. Expand
+them to select or create a calendar. The selected or saved default
+calendar is used when available. Saved calendar choices may become
+outdated; refresh them if a calendar changes or an operation fails.
+Choose Refresh events to load or reload the selected calendar without
+interrupting navigation through the calendar list. While iCloud is
+working, focus moves to the read-only status field, and returns to the
+results when they are ready. If an operation fails, read the status
+field and tab to continue. If you did not choose to remember the
+password, enter it again for each session.</p>
+<h3 id="create-an-icloud-calendar">Create an iCloud calendar</h3>
+<ol type="1">
+<li>Open Calendar &gt; Open iCloud Calendar. If your account and
+password are not saved, enter them and choose
+<strong>Connect</strong>.</li>
+<li>Expand <strong>Choose or create an iCloud calendar</strong>, choose
+<strong>Create new iCloud calendar</strong>, then enter a name. Review
+the confirmation before accepting; this creates a calendar in your
+iCloud account, not just on this computer.</li>
+<li>Wait for the status to say the calendar was created and selected in
+<strong>iCloud calendar</strong>. Choose <strong>Refresh events</strong>
+to browse it.</li>
+<li>If the result is uncertain, check iCloud or Apple Calendar before
+trying again so you do not accidentally create a second calendar.</li>
+</ol>
+<p>To start from a saved meeting, select it and choose Meeting &gt;
+Create iCloud Calendar Event from Selected Meeting. The unsaved draft
+includes its title and link. Select an existing calendar (a single
+calendar is selected automatically), or create one with <strong>Create
+new iCloud calendar</strong> in the calendar options. Press Escape
+within an expanded section to collapse it and return to its heading.
+Enter the start date, start time, end date and end time; times use
+24-hour HH:MM format. Choose the event’s IANA time zone from the
+dropdown or type its name; the saved default is used, or UTC when none
+is set. Choose a duration to calculate the end automatically, including
+overnight; choose Custom to enter the end yourself. When a duration is
+selected, changing the start recalculates the end even if you edited it.
+The end must be later than the start; overnight events can end at an
+earlier clock time on a later date. Choose <strong>Create event</strong>
+at the bottom of the window and review the confirmation. You can also
+press Ctrl+Enter from anywhere in the iCloud window. Creation is
+confirmed unless you previously chose to skip that non-invitation
+confirmation.</p>
+<p>Eligible non-destructive confirmations can be skipped in future by
+selecting <strong>Do not show this confirmation again</strong> and
+choosing Yes. File &gt; Preferences &gt; <strong>Restore confirmation
+prompts</strong> shows them again. Deletion, replacement, discarding
+unsaved changes and invitation confirmations always remain explicit.</p>
+<p>Choose Contacts &gt; Open iCloud Contacts to browse an address book
+and edit supported fields on existing contacts, including names,
+organization, job title, role, nickname, birthday, phonetic names,
+notes, email addresses, phone numbers, addresses, URLs and related
+names. For email, phone, address, URL and related-name entries, select a
+standard label or type a custom one. Birthdays use YYYY-MM-DD. Use
+<strong>Add entry</strong> or <strong>Remove entry</strong> to stage
+changes, then review and confirm <strong>Save changes</strong>. Removing
+an address or organization removes the entire entry, including its
+components. To change a staged addition, remove it and add it again.</p>
+<p>The app preserves unchanged vCard fields, including photos, and
+checks the contact’s server version before saving. Unsupported
+properties are listed by name and group without displaying their
+contents. It does not create or delete contacts or edit photos. When an
+account and app-specific password are saved in Preferences, Contacts
+opens without showing the sign-in form. Otherwise, enter the missing
+account information when prompted. Only vCard 3.0 contacts can be
+edited; other versions, some complex cards and shared labels must be
+edited in Apple Contacts. Contacts are accessed directly on iCloud and
+are not stored as an offline address book. If sign-in is rejected, close
+Contacts, check the Apple Account email and app-specific password in
+Preferences, then reconnect. Contact search becomes available after an
+address book has loaded; a failed connection does not mean there are no
+matching contacts. If several address books are found, select one before
+searching. Use <strong>Contact columns</strong> to choose and reorder
+the name, email-address and email-count columns. In an opened contact,
+<strong>Field types</strong> controls the visibility and order of fields
+across contacts. Hiding a field does not delete it or discard its
+unsaved changes. These view choices are saved in the app data folder,
+without contact details. Contact actions provides sorting and commands;
+the context-menu key or Shift+F10 also opens the menu. After searching,
+press Down Arrow or Enter to move into the matching contacts.</p>
+<p>Choose Select contacts for a new event to pick email addresses, or
+type an address in <strong>Recipient email address</strong> and choose
+<strong>Add email recipient</strong>. You can combine typed addresses
+and contacts, and remove individual recipients. With Send invitations
+unchecked, selected names and email addresses are saved as plain text in
+the event description, not as calendar attendees; no invitations are
+sent. To ask iCloud to send invitations, check the box and confirm
+separately after reviewing the event and recipients. The meeting link
+and event details may be shared with invitees. The app requires iCloud
+to advertise automatic scheduling, and iCloud controls delivery. If an
+operation’s outcome is uncertain, check Apple Calendar before trying
+again. Contacts have appeared in a live account; contact editing and
+invitation delivery are not yet confirmed with a live account.</p>
+<p>Events are read and changed directly on iCloud, not copied from the
+local calendar. Create, load, edit or delete timed events with an IANA
+time zone; daily and weekly series have a finite occurrence count. Edits
+and deletions require confirmation. A changed server version blocks the
+operation and requires review. Events with unsupported recurrence or
+attendees cannot be edited or deleted here, including events created
+with invitations. Use Apple Calendar for those events. Selecting
+contacts and the meeting-link field apply to new events only; they do
+not update a loaded event. Offline editing is not available. Do not
+enter your main Apple Account password into Perspective Meetings.</p>
+<h3 id="combined-calendar">Combined calendar</h3>
+<p>The View menu opens the Local, iCloud, or Combined calendar; the
+calendar source control also switches between them. Configure your
+iCloud account in Preferences first. If you did not save its
+app-specific password, you can enter it for the current calendar
+session.</p>
+<p>When viewing iCloud or Combined, use <strong>iCloud calendar</strong>
+to switch between all calendars and a single calendar without reloading.
+Combined continues to show local events. The separate search and
+recurring-events windows search across calendars.</p>
+<p>Use the calendar’s column controls to choose, reorder and sort
+displayed columns. The event context menu provides actions and sorting.
+Alt+Shift+Left and Alt+Shift+Right move to the previous or next event,
+starting at the selected event or the displayed date.</p>
+<p>Choose Recurring events to browse series or individual occurrences
+from Local, iCloud, or both. The view is read-only. Choose the inclusive
+date range for occurrences and Refresh recurring events to load them.
+Unsupported patterns, exceptions and truncated results are reported
+rather than silently treated as complete; use the original calendar to
+make changes.</p>
+<p>Choose Find events or press Ctrl+F in the calendar to search titles,
+descriptions and participants within an inclusive date range. Search the
+current source or Local and iCloud together. Local events do not store
+descriptions or participants, so those fields cannot match local events.
+Search reports skipped events and limits. iCloud recurring search
+supports all-day, UTC and supported IANA time-zone daily, weekly,
+monthly and yearly series; unsupported rules, time zones or exceptions
+may be omitted. Recurring iCloud results are read-only.</p>
+<p>The combined view currently omits recurring iCloud events and some
+unsupported event types; check its source status and use Apple Calendar
+for those events. It can change an eligible iCloud event’s title or
+delete it after confirmation, but cannot create or reschedule iCloud
+events there. Use the separate iCloud Calendar window for supported
+event creation and editing.</p>
+<h2 id="choose-your-information-and-settings">Choose your information
+and settings</h2>
+<p>The calendar and contacts tables let you choose which fields are
+displayed and their order. This also shapes the information presented to
+a screen reader.</p>
+<ol type="1">
+<li>In the calendar, choose <strong>Choose columns</strong>. In iCloud
+Contacts, choose <strong>Contact columns</strong>.</li>
+<li>In the calendar, use the arrow keys to select a field and Space to
+show or hide it. In Contacts, select an item in the visible or hidden
+list and use <strong>Hide selected column</strong> or <strong>Show
+selected column</strong>. Choose <strong>Move up</strong> or
+<strong>Move down</strong> to change the order. At least one item must
+remain visible.</li>
+<li>Choose OK to apply your choices, or Cancel to leave them unchanged.
+In the calendar, use <strong>Sort by</strong> and <strong>Sort
+order</strong> to arrange the events. Contact actions provides contact
+sorting.</li>
+<li>Browse the updated list. If the order does not suit you, open the
+columns dialog again and adjust it.</li>
+</ol>
+<p>File &gt; Preferences controls minimizing to the tray, starting at
+Windows sign-in, reminder delivery, event scope, notice and snooze
+intervals, background iCloud calendar reminders, automatic clipboard
+pasting into an empty new-meeting link field, the calendar date format,
+and the iCloud account. Changes to the main Preferences controls apply
+when you choose OK; Cancel leaves those controls unchanged. iCloud
+account changes are saved separately. Reopen calendar windows after
+changing the date format.</p>
+<p>Notification sounds and quiet controls are planned; they are not
+currently available as preferences.</p>
+<h2 id="keyboard-reference">Keyboard reference</h2>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+N</td>
+<td>New meeting</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+E or Ctrl+Shift+N</td>
+<td>New folder</td>
+</tr>
+<tr>
+<td>Ctrl+E</td>
+<td>Focus Search</td>
+</tr>
+<tr>
+<td>Escape in Search</td>
+<td>Clear the search filter</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+M</td>
+<td>Edit selected meeting</td>
+</tr>
+<tr>
+<td>Ctrl+J</td>
+<td>Explicitly join selected meeting</td>
+</tr>
+<tr>
+<td>Enter in meetings</td>
+<td>View details</td>
+</tr>
+<tr>
+<td>Alt+Left in the main window</td>
+<td>Go up one folder level</td>
+</tr>
+<tr>
+<td>Ctrl+1</td>
+<td>Focus Subfolders</td>
+</tr>
+<tr>
+<td>Ctrl+2</td>
+<td>Focus Meetings</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+1</td>
+<td>Show Meetings view</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+2</td>
+<td>Show Events view</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+3</td>
+<td>Show iCloud Contacts view</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+C</td>
+<td>Show Events view</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find events while the calendar is open</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+P</td>
+<td>Open command palette</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+F2</td>
+<td>Get Help from Support</td>
+</tr>
+<tr>
+<td>F5</td>
+<td>Refresh the current view</td>
+</tr>
+<tr>
+<td>F6</td>
+<td>Display status</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Context help for the focused control</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+U</td>
+<td>Ask to open the project’s releases page in a browser</td>
+</tr>
+<tr>
+<td>Ctrl+Q</td>
+<td>Exit</td>
+</tr>
+</tbody>
+</table>
+<p>The releases-page command does not download, verify or install an
+update.</p>
+<h2 id="privacy-and-troubleshooting">Privacy and troubleshooting</h2>
+<ul>
+<li>Local diagnostic logs record operation names, outcomes, timings,
+counts and selected HTTP status codes. They do not intentionally include
+meeting links, event text, account names, tokens or passwords. Logs stay
+on this device; they are rotated and older files are eventually removed.
+Review a log before sharing it, including its timestamps. Help &gt; Open
+Log Folder opens their location.</li>
+<li>Meeting links and transfer files can contain passwords. Do not
+include private links in issue reports. JSON exports and SQLite backups
+are not encrypted.</li>
+<li>If Join is unavailable, select an active meeting and check that its
+link is valid. If no application is registered for the link’s scheme,
+Windows may not be able to open it.</li>
+<li>If import fails, check the file’s version, size, UUIDs, folder
+references, names and links against the transfer specification. The
+10,000,000-byte limit applies to the whole file.</li>
+<li>If a meeting seems missing, clear Search with Escape and check All
+Meetings and Trash. A restored meeting returns to the top level.</li>
+<li>If the app does not start, launch it from PowerShell using the same
+Python interpreter in which you installed the project. Read the
+displayed error; the batch launcher does not automatically install
+missing dependencies.</li>
+<li>If an iCloud operation reports an uncertain result, check the
+original calendar or address book before retrying. Do not retry a create
+or delete blindly. Live event and contact changes are not yet
+confirmed.</li>
+<li>For a storage error, check that the local data directory is writable
+and that another process is not locking the database. Do not delete the
+database as a troubleshooting step without first safeguarding the
+data.</li>
+<li>For private help, choose <strong>Help &gt; Get Help from
+Support…</strong> or press Ctrl+Alt+F2. Choose a message type, enter a
+subject and describe what happened. Expected behavior, reproduction
+steps, an alternate reply address and your screen reader are optional.
+The draft includes the app and Windows versions; it does not
+automatically attach logs or data. <strong>Open email draft</strong>
+hands the message to your mail program; you must send it there. If there
+is no configured mail program, use <strong>Copy message</strong> and
+paste it into your usual email service to write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.
+A long message requires your permission to copy it to the clipboard so
+you can paste the complete text into the draft. Review the message and
+remove anything private before sending.</li>
+<li>Help &gt; Report a Problem asks before opening the issue page.
+Review anything you submit and remove private links; GitHub issues are
+public.</li>
+</ul>
+<h2 id="current-limitations">Current limitations</h2>
+<p>Reminders require the app to be running and the device awake. Outlook
+and Google integration is hidden; there is no automatic synchronization
+or configured verified updater. iPhone transfer compatibility and
+supported Windows versions are not yet established. See the <a
+href="RELEASE-NOTES.html">release notes</a> and <a
+href="CHANGELOG.html">changelog</a>.</p>
+</main>
+</body>
+</html>

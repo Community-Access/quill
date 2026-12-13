@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Perspective Meetings for Windows 2.0.0</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="perspective-meetings-for-windows-200">Perspective Meetings for
+Windows 2.0.0</h1>
+<p>Your calendar, your contacts and your meeting links should be where
+you need them—and usable in the way that works for you. Perspective
+Meetings for Windows is designed for people who are blind or have low
+vision, with keyboard-friendly navigation and screen readers in mind. It
+brings meeting links together with a local calendar and direct iCloud
+calendar and contacts access, without requiring Outlook.</p>
+<p>Developed in partnership with Techopolis, this companion would not be
+possible without its work and innovation. Thank you to Michael Doise and
+Taylor Arndt for their contributions. See the <a
+href="USER-GUIDE.html#partnership-and-techopolis">partnership and
+Techopolis attribution</a>, including the planned QUILL family
+connection.</p>
+<p>Special thanks to Michael Babcock for his tremendous and valued
+feedback.</p>
+<h2 id="built-with-community-for-community">Built with community, for
+community</h2>
+<p>The best tools grow from the people who use them. This project brings
+community experience and Techopolis innovation together around a simple
+idea: everyday tasks should feel less complicated, and your information
+should be easier to reach. We are excited to keep listening, learning
+and building alongside the community as this partnership opens the door
+to what comes next.</p>
+<h2 id="bring-your-meetings-with-you">Bring your meetings with you</h2>
+<p>Save a link once, then organize meetings in multiple folders that
+make sense to you: work, family, community groups, or anything else.
+Create folders inside folders, move or rename them without losing their
+contents, and see how many active meetings are directly inside each one.
+The same meeting name can appear in different folders, with its path
+helping you tell them apart. Search, browse and review details without
+accidentally joining; join only when you choose to.</p>
+<p>Import and export let you move a version 1 meeting library by hand,
+preview an import before applying it, or share a selected meeting
+without exporting the whole library. These files are not encrypted and
+can contain passcodes. They are a manual transfer, not automatic
+sync.</p>
+<h2 id="your-icloud-calendar-and-contacts-on-windows">Your iCloud
+calendar and contacts on Windows</h2>
+<p>Connect using an Apple Account and an app-specific password to work
+directly with iCloud. Create a named iCloud calendar, browse and manage
+supported calendar events, view contacts, and edit supported fields on
+existing contacts. Search, column choices and keyboard-oriented controls
+are intended to make information easier to find and use. You can also
+start a calendar event from a saved meeting link and find people in your
+iCloud contacts by name or email. Choose whether to invite them: sending
+invitations is opt-in, requires a separate confirmation and depends on
+iCloud. Without opt-in, the selected contact details are recorded as
+plain text in the event description, not added as attendees. Event
+details and links may be shared with invitees.</p>
+<p>Choose a default iCloud calendar or choose one each time, and set a
+default IANA time zone for new events. Refresh the calendar list and
+events on demand. For a new timed event, choose a 15-, 30-, 45-, 60-,
+90- or 120-minute duration, or enter a custom end date and time;
+<strong>Custom</strong> is selected initially. A preset calculates the
+end from the start and supports crossing midnight.</p>
+<p>Some recurring events, attendee-bearing events and contact formats
+cannot be edited here. Back up important data first. See the <a
+href="USER-GUIDE.html#icloud-calendar">iCloud guide</a> for the
+supported operations and limitations.</p>
+<h2 id="choose-what-matters-to-you">Choose what matters to you</h2>
+<p>Show or hide calendar and contact columns, put them in the order you
+prefer, and sort or search your results. Your choices shape the
+information displayed and presented to your screen reader. Choose a
+calendar date format, tray and startup behavior, generic Windows
+notifications, and whether an empty meeting-link field can be filled
+from the clipboard automatically.</p>
+<h2 id="a-person-to-ask-for-help">A person to ask for help</h2>
+<p>Choose <strong>Help &gt; Get Help from Support…</strong> or press
+Ctrl+Alt+F2 to prepare a message to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.
+Your mail program opens an editable draft; the app does not send the
+email. You can copy the message for webmail, and long messages can be
+copied in full for pasting. <strong>Help &gt; Report a Problem</strong>
+offers the public GitHub issue page separately.</p>
+<h2 id="backups-and-confirmation-prompts">Backups and confirmation
+prompts</h2>
+<p><strong>File &gt; Back Up…</strong> creates an unencrypted ZIP.
+Select any combination of the meeting library (including folders and
+Trash), local calendar events and reminders, iCloud calendar events, and
+iCloud contacts. Event dates use an inclusive range: local events use
+local dates, and iCloud events use the saved default iCloud time zone.
+Complete local recurring series and some complex iCloud resources can
+include data outside the selected range.</p>
+<p><strong>File &gt; Restore Combined Backup…</strong> validates the ZIP
+and lets you choose whether to replace the entire meeting library and/or
+local calendar. Restore is local-only: iCloud events and contacts in the
+ZIP are export-only. A date-limited local calendar backup does not
+contain events outside its range; replacing the calendar removes its
+other current events. Deletion and replacement require explicit
+confirmation. If restoring both local components and one restore fails,
+the other may already have been applied. The SQLite library restore,
+calendar-only backup and restore, and contact export remain available.
+ZIP, database backup and export files are not encrypted and may contain
+private links, event details or contacts; keep them secure.</p>
+<p>Eligible non-destructive confirmation prompts can be remembered
+individually. Use <strong>Preferences &gt; Restore confirmation
+prompts</strong> to show them again.</p>
+<h2 id="stay-in-control-of-reminders">Stay in control of reminders</h2>
+<p>Choose a modeless reminder window with Join, Snooze and Dismiss, a
+generic Windows notification, both, or neither. Reminder delivery and
+notice settings are configurable. You can use explicitly selected local
+reminders; supported iCloud calendar events can be included when
+background access is enabled and an app-specific password is saved.
+Reminders run only while the app is running and the device is awake.
+They do not create iCloud Calendar alarms or Apple Reminders tasks and
+do not sync snooze or dismissal to other devices.</p>
+<h2 id="what-is-available">What is available</h2>
+<ul>
+<li>Create, edit, find, organize and explicitly join local meeting
+links. Browse, rename and move nested folders; their contents remain
+with them.</li>
+<li>Identify common providers offline and offer to paste a supported
+clipboard link when returning to an in-progress new meeting. Optional
+automatic pasting applies only to an empty field; replacing text
+requires confirmation.</li>
+<li>Browse direct active-meeting counts, use Alt+Left to go up a folder,
+Ctrl+E to focus Search and Escape to clear it.</li>
+<li>Use a native menu bar, searchable command palette, status and
+offline control-specific F1 help in app windows; Help also includes
+What’s New.</li>
+<li>Schedule local linked events, including overnight and finite
+daily/weekly repeats, with day, week, month and agenda views and
+optional reminders.</li>
+<li>Configure the default iCloud calendar and time zone; refresh
+available calendars and events on demand. New iCloud events support
+preset or custom durations.</li>
+<li>Jump by day, week, month or year, focus the date field with Ctrl+G,
+and inspect selected event details without changing the event.</li>
+<li>Import and export Perspective Meetings version 1 JSON files.
+Existing meeting IDs, including those in Trash, are retained on
+import.</li>
+<li>Create an iCloud calendar and access supported calendar events and
+existing contacts directly; account setup and live-operation caveats
+apply.</li>
+<li>Create a ZIP backup with selected meeting-library, local calendar,
+iCloud event and iCloud contact data; restore selected local components
+only.</li>
+<li>Export a selected meeting as JSON or a calendar event as an
+iCalendar file.</li>
+<li>Enable optional tray behavior, sign-in startup and generic reminder
+notifications, and request a test notification.</li>
+<li>Use the official Perspective Meetings icon.</li>
+<li>Start from source with <code>run.bat</code> after installing Python
+and wxPython.</li>
+</ul>
+<p>See the <a href="USER-GUIDE.html">user guide</a> for setup and
+detailed steps and <a href="WHATS-NEW.html">what’s new</a> for a
+feature-oriented summary.</p>
+<h2 id="important-limitations">Important limitations</h2>
+<ul>
+<li>No signed release, configured trusted update feed or in-app update
+installation.</li>
+<li>Reminders require the app running and the device awake; Windows
+notification display depends on system settings.</li>
+<li>Configurable sounds, quiet mode, quiet hours and verified app-level
+Windows Do Not Disturb handling are planned; they are not available in
+this build.</li>
+<li>Google and Outlook calendar controls are hidden, and the calendar
+does not automatically refresh them. Previously saved account data and
+journals are retained. The existing integration code remains for future
+development.</li>
+<li>Local calendar time-zone conversion, monthly and indefinite
+recurrence are unsupported.</li>
+<li>JSON and backup files are unencrypted and may contain meeting
+passcodes.</li>
+<li>iCloud editing supports specific event and contact formats; see the
+iCloud guide above. Invitation delivery is controlled by iCloud.</li>
+<li>System-owned file dialogs and message boxes do not guarantee
+app-specific F1 help.</li>
+</ul>
+<p>These notes do not announce a shipping release or claim accessibility
+conformance. Supported OS versions and architectures are not yet
+established.</p>
+</main>
+</body>
+</html>
