@@ -83,11 +83,11 @@ def test_download_all_episodes_skips_downloaded_and_already_queued(tmp_path: Pat
         _episode("done", downloaded=True),
         _episode("queued"),
     ])
-    queue = _FakeQueue(in_flight={"queued"})
+    queue = _FakeQueue(in_flight={"show-1:queued"})
     announced = []
     count = download_all_episodes(queue, tmp_path, show, announce=announced.append)
     assert count == 1
-    assert [e[0] for e in queue.enqueued] == ["fresh"]
+    assert [e[0] for e in queue.enqueued] == ["show-1:fresh"]
     # Every count spoken, not just the one that started.
     assert "1 eligible" in announced[-1]
     assert "1 started" in announced[-1]

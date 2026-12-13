@@ -40,6 +40,8 @@ Four rules this window keeps:
 
 from __future__ import annotations
 
+import re
+import sys
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -109,6 +111,50 @@ def cue_index_for_offset(offsets: Sequence[int], cues: Sequence[TranscriptCue], 
     return found
 
 
+#: What a plain multi-line edit control on Windows charges two positions for:
+#: a line break (it holds CR LF while ``GetValue`` returns ``\n``) and an
+#: astral character such as an emoji (two UTF-16 code units).
+_TWO_UNITS = re.compile("[\n\U00010000-\U0010ffff]")
+
+
+def control_offset(text: str, index: int, *, platform: str | None = None) -> int:
+    """The reader's text-control position for character *index* of *text*.
+
+    Everything above -- :func:`line_starts`, Find's search -- counts Python
+    characters; the control does not (#3819). On Windows the reader's plain
+    multi-line box counts each line break and each emoji as two, so an index
+    used as a position lands early by one for every line and emoji before it.
+    Elsewhere positions are characters. Pure arithmetic rather than
+    ``XYToPosition``, which counts *wrapped* lines in a word-wrapped box.
+    *platform* defaults to ``sys.platform``.
+    """
+    index = max(0, min(index, len(text)))
+    if (platform or sys.platform) != "win32":
+        return index
+    return index + sum(1 for _ in _TWO_UNITS.finditer(text, 0, index))
+
+
+def text_offset(text: str, position: int, *, platform: str | None = None) -> int:
+    """The character index in *text* of control *position*: the inverse.
+
+    A position between the two halves of a line break or an emoji (which the
+    control should never report) maps to the character after it.
+    """
+    position = max(0, position)
+    if (platform or sys.platform) != "win32":
+        return min(position, len(text))
+    index = units = 0
+    for match in _TWO_UNITS.finditer(text):
+        gap = match.start() - index  # one unit per character before this one
+        if units + gap >= position:
+            return index + (position - units)
+        units += gap + 2
+        index = match.start() + 1
+        if units >= position:
+            return index
+    return min(index + (position - units), len(text))
+
+
 def describe_position(cue: TranscriptCue) -> str:
     """Where a cue sits, as a listener hears it."""
     return spoken_duration(cue.start_ms)
@@ -123,6 +169,10 @@ class TranscriptReader:
     transcript for something that is not playing is still worth reading, and the
     window says plainly which commands that costs.
     """
+
+    #: Whose position rules the text control follows; ``None`` is this
+    #: machine's. A seam for tests that stand in for the control.
+    _platform: str | None = None
 
     def __init__(
         self,
@@ -283,9 +333,14 @@ class TranscriptReader:
 
     # -- commands --------------------------------------------------------------
 
+    def _caret_index(self, text: str) -> int:
+        """The caret as a character index into *text*, the control's value."""
+        return text_offset(text, self._text.GetInsertionPoint(), platform=self._platform)
+
     def caret_cue_index(self) -> int:
         """Which cue the caret is in, however it got there."""
-        return cue_index_for_offset(self._offsets, self._cues, self._text.GetInsertionPoint())
+        caret = self._caret_index(self._text.GetValue())
+        return cue_index_for_offset(self._offsets, self._cues, caret)
 
     def jump_to_caret(self) -> bool:
         """Play from the line the caret is on. True when playback moved."""
@@ -314,18 +369,24 @@ class TranscriptReader:
             query = self._ask_for_query()
         if not query:
             return -1
-        haystack = self._text.GetValue().lower()
-        start = self._text.GetInsertionPoint() + 1
-        offset = haystack.find(query.lower(), start)
-        if offset < 0:
-            offset = haystack.find(query.lower())  # wrap, like every other Find
-            if offset < 0:
+        text = self._text.GetValue()
+        # Case-insensitive on the text itself, not on a lowered copy: lowering
+        # can change a string's length ("İ" becomes two characters), which
+        # would shift every later hit.
+        pattern = re.compile(re.escape(query), re.IGNORECASE)
+        match = pattern.search(text, self._caret_index(text) + 1)
+        if match is None:
+            match = pattern.search(text)  # wrap, like every other Find
+            if match is None:
                 self._announce(f"{query} was not found in this transcript.")
                 return -1
             self._announce("Searched from the beginning.")
-        self._text.SetInsertionPoint(offset)
-        self._text.SetSelection(offset, offset + len(query))
-        self._text.ShowPosition(offset)
+        offset = match.start()
+        start = control_offset(text, offset, platform=self._platform)
+        end = control_offset(text, match.end(), platform=self._platform)
+        self._text.SetInsertionPoint(start)
+        self._text.SetSelection(start, end)
+        self._text.ShowPosition(start)
         index = cue_index_for_offset(self._offsets, self._cues, offset)
         if index >= 0:
             # The cursor is already on the hit; this says *when* it was said and

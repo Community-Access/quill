@@ -79,10 +79,18 @@ def _key(source_id: object) -> str:
     return str(source_id or "").strip()
 
 
-def _update(source_id: str, **changes: object) -> SourceHealth:
+def _update(source_id: str, status: str, message: str = "") -> SourceHealth:
     with _LOCK:
         current = _HEALTH.get(source_id, SourceHealth(source_id))
-        updated = replace(current, **changes)  # type: ignore[arg-type]
+        failed = status == "error"
+        updated = replace(
+            current,
+            status=status,
+            message=message,
+            consecutive_errors=current.consecutive_errors + 1 if failed else 0,
+            error_count=current.error_count + int(failed),
+            ok_count=current.ok_count + int(not failed),
+        )
         _HEALTH[source_id] = updated
         return updated
 
@@ -97,14 +105,7 @@ def record_ok(source_id: object, *, empty: bool = False) -> SourceHealth:
     key = _key(source_id)
     if not key:
         return SourceHealth("")
-    current = health(key)
-    return _update(
-        key,
-        status="empty" if empty else "ok",
-        message="",
-        consecutive_errors=0,
-        ok_count=current.ok_count + 1,
-    )
+    return _update(key, "empty" if empty else "ok")
 
 
 def record_error(source_id: object, error: object = "") -> SourceHealth:
@@ -112,17 +113,10 @@ def record_error(source_id: object, error: object = "") -> SourceHealth:
     key = _key(source_id)
     if not key:
         return SourceHealth("")
-    current = health(key)
     text = str(error).strip() or type(error).__name__
     if len(text) > _MESSAGE_LIMIT:
         text = text[: _MESSAGE_LIMIT - 1].rstrip() + "…"
-    return _update(
-        key,
-        status="error",
-        message=text,
-        consecutive_errors=current.consecutive_errors + 1,
-        error_count=current.error_count + 1,
-    )
+    return _update(key, "error", text)
 
 
 def health(source_id: object) -> SourceHealth:

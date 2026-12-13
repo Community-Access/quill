@@ -239,8 +239,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "settings, wake-up timer and recording schedule into one "
                     "file. It asks whether to include your recordings too, which "
                     "can be large. Both commands are on the Station menu. "
-                    "Restore from Backup shows you what is in the file and asks "
-                    "before replacing anything."
+                    "Restore from Backup lists the saved items. Leave No selected "
+                    "and press Enter to cancel. If Radio cannot open the backup, "
+                    "check that it finished copying or choose another complete copy."
                 ),
                 keys=("Ctrl+Shift+U", "Ctrl+Alt+Shift+W"),
                 hear="Backing up Quill Radio, then Backup saved to, and the file's name.",
@@ -280,12 +281,10 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Stay up to date without being nagged",
                 body=(
-                    "Check for Updates, on the Help menu, checks whether there "
-                    "is a newer version and tells you what changed. It downloads "
-                    "it, telling you how far along it is, then offers Install "
-                    "now or Open folder. Quill Radio also checks quietly when it "
-                    "opens, no more than once a day, and only speaks up if it "
-                    "finds something."
+                    "Open Help, Check for Updates. Compare the offered version "
+                    "with Help, About. On Stable, wait for a newer Stable release. "
+                    "If the same version and build are offered again, press Escape "
+                    "and keep your current copy."
                 ),
                 keys=("Ctrl+Alt+U",),
                 hear=(
@@ -293,10 +292,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "your version."
                 ),
                 note=(
-                    "Quill Radio comes in two downloads: the installer, "
-                    "Quill-Radio-Setup-Shared, and the portable zip, "
-                    "Quill-Radio-Portable. Check for Updates knows which one you "
-                    "have and offers you the same kind again."
+                    "Use Quill-Radio-Setup-Shared for an installed copy or "
+                    "Quill-Radio-Portable for a portable copy. If the edition "
+                    "differs, cancel. Back up your data before changing versions."
                 ),
             ),
             Step(

@@ -91,6 +91,49 @@ def test_a_nonsense_stored_size_reads_as_unset(tmp_path: Path, junk: object) -> 
     assert geometry.restored_size((460, 360)) == (460, 360)
 
 
+@pytest.mark.parametrize(
+    "junk",
+    ["Infinity", "-Infinity", "NaN", "1e999", "1e300", "10000000000000000000000000000000000000000"],
+)
+def test_a_non_finite_or_unrepresentable_stored_size_reads_as_unset(
+    tmp_path: Path, junk: str
+) -> None:
+    """Finding #2669: one damaged width must not crash every app's startup.
+
+    Python's json reads ``Infinity``/``NaN``/``1e999`` happily, and ``int()``
+    of those raises OverflowError/ValueError. A finite number too large for a
+    window (and for the C int wx hands to Windows) is no better a size.
+    """
+    (tmp_path / STORE_NAME).write_text(
+        '{"radio": {"maximized": false, "width": ' + junk + ', "height": ' + junk + "}}",
+        encoding="utf-8",
+    )
+    geometry = load_geometry(tmp_path, "radio")
+    assert geometry.maximized is False
+    assert (geometry.width, geometry.height) == (0, 0)
+    assert geometry.restored_size((460, 360)) == (460, 360)
+
+
+def test_one_damaged_dimension_leaves_the_other_app_restoring(tmp_path: Path) -> None:
+    """A bad entry for one app is contained; an ordinary entry still restores."""
+    (tmp_path / STORE_NAME).write_text(
+        '{"radio": {"maximized": false, "width": NaN, "height": 600},'
+        ' "weather": {"maximized": false, "width": 1280, "height": 800}}',
+        encoding="utf-8",
+    )
+    assert load_geometry(tmp_path, "radio").restored_size((460, 360)) == (460, 360)
+    weather = load_geometry(tmp_path, "weather")
+    assert (weather.maximized, weather.width, weather.height) == (False, 1280, 800)
+
+
+def test_a_fractional_stored_size_still_restores(tmp_path: Path) -> None:
+    (tmp_path / STORE_NAME).write_text(
+        '{"radio": {"maximized": false, "width": 1280.6, "height": 800.2}}',
+        encoding="utf-8",
+    )
+    assert load_geometry(tmp_path, "radio").restored_size((460, 360)) == (1280, 800)
+
+
 def test_a_nonsense_stored_maximized_reads_as_the_default(tmp_path: Path) -> None:
     (tmp_path / STORE_NAME).write_text(
         json.dumps({"radio": {"maximized": "yes"}}), encoding="utf-8"
