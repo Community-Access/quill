@@ -3408,6 +3408,7 @@ class MainFrame(
             self._watch_queue_pause_button = None
         _safely("watch service", self._watch_service.stop)
         _safely("model lifecycle timer", self._stop_lifecycle_sweep_timer)
+        _safely("screen-reader watchdog", self._stop_sr_watchdog)
         _safely("global hotkeys", self._unregister_global_hotkeys)
         _safely("tray icon", self._remove_tray_icon)
         # Radio teardown (player, recorder, scheduler, wake timer, last_seen
