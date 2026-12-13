@@ -225,3 +225,76 @@ def test_submit_error_keeps_draft_unlocks_and_does_not_speak_exception(posting):
     chat.submit.side_effect = None
     chat.send_typed()
     assert chat.submit.call_count == 2
+
+
+@pytest.fixture
+def replay(chat):
+    from quill.core.radio.youtube_live_chat_reader import ChatReader
+    from quill.ui.radio.youtube_live_chat_ui import _playback_seconds
+
+    player = Mock()
+    url = "https://www.youtube.com/watch?v=abcdefghijk"
+    player.state.station.stream_url = url
+    player.is_seekable.return_value = True
+    player.position_ms.return_value = 0
+    chat._reader = ChatReader("offline")
+    chat._playback_seconds = _playback_seconds(Mock(_radio_controller=player), url)
+    return chat, player
+
+
+def test_player_clock_releases_only_due_rows_stably_even_during_chat_pause(replay):
+    chat, player = replay
+    for name, offset in [("late", 3), ("middle", 2), ("a", 1), ("b", 1), ("live", -1)]:
+        chat._reader.messages.put_nowait(lc.ChatMessage(name, name, "hi", offset_seconds=offset))
+    chat.drain()
+    assert [m.author for m in chat._shown] == ["live"]
+    chat.set_paused(True)
+    player.position_ms.return_value = 2000
+    chat.drain()
+    chat.drain()
+    assert chat._feed.unseen == 3
+    assert [m.author for m in chat._shown] == ["live"]
+    chat.set_paused(False)
+    assert [m.author for m in chat._shown] == ["a", "b", "middle"]
+    player.position_ms.return_value = 3000
+    chat.drain()
+    assert [m.author for m in chat._shown] == ["b", "middle", "late"]
+
+
+def test_long_replay_stops_reading_ahead_and_catches_up_in_bounded_turns(replay):
+    chat, player = replay
+    chat._feed = lc.ChatFeed()
+    total = lc.MAX_MESSAGES + 500
+    for start in range(0, total, 500):
+        for i in range(start, start + 500):
+            chat._reader.messages.put_nowait(
+                lc.ChatMessage(str(i), "A", "hi", offset_seconds=i + 1)
+            )
+        chat.drain()
+    for _ in range(50):
+        chat.drain()
+    assert chat._reader.messages.qsize() == 500
+    assert not chat._shown
+    player.position_ms.return_value = total * 1000
+    seen = []
+    for _ in range(total // 500):
+        chat.drain()
+        batch = chat._announcer.offer.call_args.args[0]
+        assert len(batch) == 500
+        seen.extend(int(m.message_id) for m in batch)
+    assert seen == list(range(total))
+    assert chat._reader.messages.empty()
+    assert chat._shown == chat._feed.messages
+    assert len(chat._shown) == lc.MAX_MESSAGES
+
+
+def test_playback_stops_with_rows_pending_then_shows_everything_in_order(replay):
+    chat, player = replay
+    chat._reader.messages.put_nowait(lc.ChatMessage("one", "One", "hi", offset_seconds=1))
+    chat.drain()
+    assert not chat._shown
+    player.state.station = None
+    chat._reader.messages.put_nowait(lc.ChatMessage("two", "Two", "hi", offset_seconds=2))
+    chat.drain()
+    chat.drain()
+    assert [m.author for m in chat._shown] == ["One", "Two"]

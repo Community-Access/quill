@@ -353,3 +353,32 @@ def test_empty_response_is_not_a_valid_last_station_page(monkeypatch: pytest.Mon
         rb.fetch_station_page(10_000)
     monkeypatch.setattr(rb.urllib.request, "urlopen", lambda *a, **k: _FakeResponse(b"[]"))
     assert rb.fetch_station_page(10_000) == []
+
+
+@pytest.mark.parametrize(
+    "error",
+    [TimeoutError(), http.client.IncompleteRead(b"["), http.client.BadStatusLine("offline")],
+)
+def test_next_directory_action_skips_a_failed_mirror_and_can_return_to_it(monkeypatch, error):
+    original = ["slow.example", "working.example"]
+    monkeypatch.setattr(rb, "_cached_mirrors", original)
+    calls = []
+    down = {"slow.example"}
+
+    def open_mirror(request, **kwargs):
+        calls.append(request.host)
+        if request.host in down:
+            raise error
+        return _FakeResponse(b'[{"name":"Station","url":"https://example.org/play"}]')
+
+    monkeypatch.setattr(rb.urllib.request, "urlopen", open_mirror)
+    assert search_stations("music")[0].name == "Station"
+    assert search_stations("news")[0].name == "Station"
+    assert calls == ["slow.example", "working.example", "working.example"]
+    # An in-flight catalogue reader keeps its original immutable-by-convention snapshot.
+    assert original == ["slow.example", "working.example"]
+    down.clear()
+    down.add("working.example")
+    assert search_stations("sports")[0].name == "Station"
+    assert calls[-2:] == ["working.example", "slow.example"]
+    assert rb._resolve_mirrors() == original

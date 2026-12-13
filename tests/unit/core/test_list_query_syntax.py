@@ -214,3 +214,45 @@ def test_file_patterns_combine_globs(tmp_path: Path) -> None:
     assert _names(root, "*.md & !sub/*") == ["a.md"]
     assert _names(root, '"b.txt"') == ["b.txt"]
     assert _names(root, "!") == _names(root, "*")
+
+
+def test_wildcard_pieces_stay_ordered_inside_a_word() -> None:
+    assert _found("r**d?o", "Radio")
+    assert _found("ß*?e", "STRASSEnE")
+    assert _found("a.*[v?]", "a.file[v2]")
+    assert _found("*", "")
+    assert not _found("end*demo", "Weekend\u00a0demo")
+    assert not _found("end*demo", "weekend\ndemo")
+    assert not _found("cast*station", "stationcast")
+    assert not _found("clip*play", "cliplay")
+    assert not _found("re?*d", "re d")
+    assert not matches_search("feed*episode", ["feed", "episode"])
+
+
+def test_go_to_commands_filters_a_large_list_once_per_query(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from types import SimpleNamespace
+
+    from quill.core import list_search
+    from quill.core.commands import Command
+    from quill.ui.palette import go_to_commands
+
+    compiled = []
+    compile_piece = list_search.re.compile
+
+    def record_piece(pattern, *args, **kwargs):
+        compiled.append(pattern)
+        return compile_piece(pattern, *args, **kwargs)
+
+    commands = [
+        Command(str(i), f"Open Recording{i}", None, lambda: None, "core") for i in range(2000)
+    ]
+    commands.append(Command("clip", "Open RecordingsToday", None, lambda: None, "core"))
+    with monkeypatch.context() as patch:
+        patch.setattr(
+            list_search, "re", SimpleNamespace(compile=record_piece, escape=list_search.re.escape)
+        )
+        matches = go_to_commands(commands, "rec*ing?*today", {})
+    assert [command.id for command in matches] == ["clip"]
+    assert compiled == ["rec", "ing.", "today"]

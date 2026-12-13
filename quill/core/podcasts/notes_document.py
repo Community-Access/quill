@@ -40,6 +40,7 @@ __all__ = [
     "BLOCK_HEADING",
     "BLOCK_ITEM",
     "BLOCK_PARAGRAPH",
+    "MAX_LIST_INDENT_LEVELS",
     "Block",
     "Mark",
     "NotesDocument",
@@ -70,6 +71,10 @@ _PARAGRAPHS = frozenset({
 _SKIPPED = frozenset({"script", "style", "head", "title", "noscript", "template"})
 _BOLD = frozenset({"b", "strong"})
 _ITALIC = frozenset({"i", "em", "cite"})
+
+#: The deepest a nested list item is indented, in levels of two spaces. Real
+#: show notes rarely nest past three; anything deeper reads at this indent.
+MAX_LIST_INDENT_LEVELS = 8
 
 #: A timestamp a listener would write: ``12:34``, ``1:02:03``, ``(05:00)``. Not
 #: part of a longer run of digits and colons, and not a clock time -- "10:30 am"
@@ -249,7 +254,11 @@ class _NotesParser(HTMLParser):
                 self._lists.append([0, 0])
             self._lists[-1][1] += 1
             ordered, count = self._lists[-1]
-            indent = "  " * (len(self._lists) - 1)
+            # Capped (finding #3535): an indent that grows with depth makes the
+            # text quadratic in the notes' length, so a broken or hostile feed
+            # of repeated <ul><li> froze the reader. Deeper items keep their
+            # text and marker; only the indent stops growing.
+            indent = "  " * min(len(self._lists) - 1, MAX_LIST_INDENT_LEVELS)
             self._start(BLOCK_ITEM, marker=f"{indent}{count}. " if ordered else f"{indent}- ")
         elif tag == "br":
             self._runs.append(Run("\n"))

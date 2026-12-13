@@ -77,7 +77,6 @@ class YouTubeLiveChatWindow:
         )
         self._feed = lc.ChatFeed()
         self._shown: list[lc.ChatMessage] = []
-        self._replay_wait: list[lc.ChatMessage] = []
         self._announcer = lc.ChatAnnouncer(announce, held_back=held_back)
         self._remembered_mode = lc.SPEAK_ALL
         self._can_send = can_send
@@ -254,14 +253,7 @@ class YouTubeLiveChatWindow:
         """Move what the reader has into the list; let the announcer speak."""
         if self._closed:
             return
-        incoming = self._reader.drain()
-        position = self._playback_seconds()
-        if position is not None:
-            replay = [m for m in incoming if m.offset_seconds >= 0]
-            live = [m for m in incoming if m.offset_seconds < 0]
-            self._replay_wait.extend(replay)
-            due, self._replay_wait = lc.release_replay(self._replay_wait, position)
-            incoming = live + due
+        incoming = self._feed.read_ready(self._reader.drain, self._playback_seconds())
         if incoming:
             self.receive(incoming)
         if not self._feed.paused:

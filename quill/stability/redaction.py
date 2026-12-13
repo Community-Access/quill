@@ -154,6 +154,27 @@ _NETSCAPE_COOKIE_RE = re.compile(
     r"^#?(?:HttpOnly_)?\.?[A-Za-z0-9.-]+\t(?:TRUE|FALSE)\t/[^\t]*\t(?:TRUE|FALSE)\t\d+\t"
 )
 
+# A short secret carried as a URL query value: ``?key=abc123``, ``?code=xyz``
+# (an OAuth authorization code), ``&sig=...`` and ``&sas=...`` (signed storage
+# links). "key", "code", "sig" and "sas" are not in ``_SECRET_NAME_RE`` -- alone
+# they are ordinary words -- and a short value is not token-shaped, so until
+# 2026-12 it reached a bundle and quill.log whole (review #2365). Only after a
+# "?" or "&", which is what makes it a query value and not a sentence.
+_QUERY_SECRET_RE = re.compile(
+    r"(?i)([?&](?:key|code|sig|sas|apikey|api_key|access_token|id_token|"
+    r"refresh_token|token|signature|auth|password|secret)=)[^&\s\"'#<>]+"
+)
+
+
+def redact_url_query_secrets(text: str) -> str:
+    """*text* with the value of every secret-named URL query field cut.
+
+    The field name stays (``?code=[REDACTED]``), so a report still shows which
+    request it was.
+    """
+    return _QUERY_SECRET_RE.sub(r"\1[REDACTED]", text)
+
+
 _MAX_LINE_BYTES = 4096
 
 # Flag names (normalized: leading dashes stripped, lower-cased) whose
@@ -202,7 +223,7 @@ def remember_secret(value: str) -> None:
 
 def redact_known_secrets(text: str) -> str:
     """*text* with every remembered secret replaced by ``[SECRET]``."""
-    for secret in sorted(_KNOWN_SECRETS, key=len, reverse=True):
+    for secret in sorted(tuple(_KNOWN_SECRETS), key=len, reverse=True):
         if secret in text:
             text = text.replace(secret, "[SECRET]")
     return text
@@ -219,7 +240,7 @@ def redact_source_tokens(text: str) -> str:
     text = _JWT_RE.sub("[JWT]", text)
     text = _PREFIXED_KEY_RE.sub("[TOKEN]", text)
     text = _URL_USERINFO_RE.sub(r"\1", text)
-    return text
+    return redact_url_query_secrets(text)
 
 
 def redact_url_userinfo(text: str) -> str:
@@ -239,7 +260,7 @@ def redact_command_arg(arg: str) -> str:
 
     if not arg:
         return arg
-    arg = redact_known_secrets(arg)
+    arg = redact_url_query_secrets(redact_known_secrets(arg))
     original = arg
     if _SECRET_NAME_RE.search(arg):
         return "[REDACTED]"
@@ -316,6 +337,27 @@ def redact_user_name(text: str, name: str | None = None) -> str:
         return text
     pattern = rf"(?<![\w]){re.escape(name)}(?![\w])"
     return re.sub(pattern, "<user>", text, flags=re.IGNORECASE)
+
+
+def home_folder_name() -> str:
+    """The home folder's own name when it holds a space, else ``""``.
+
+    A home folder named "Jane Doe" is cut as a path, but the sign-in name the
+    bare-name pass knows (``USERNAME``) is usually a different, single word, so
+    "Jane Doe" written on its own -- "profile of Jane Doe", a OneDrive folder
+    named after the person -- stayed in a report (review #2497). Only a name
+    with a space is returned: a one-word folder is either the sign-in name,
+    which is already cut, or a word such as "admin" whose removal would damage
+    every line that uses it.
+    """
+    try:
+        home = os.path.expanduser("~")
+    except Exception:  # noqa: BLE001 - no home folder is nothing to redact
+        return ""
+    if not home or home == "~":
+        return ""
+    name = re.split(r"[\\/]+", home.rstrip("\\/"))[-1].strip()
+    return name if " " in name else ""
 
 
 def redact_text_for_bundle(
@@ -395,7 +437,10 @@ def _line_is_pure_secret(line: str) -> bool:
     stripped = line.strip()
     if not stripped:
         return False
-    if any(secret in stripped for secret in _KNOWN_SECRETS):
+    # A snapshot: remember_secret can add from another thread while a bundle is
+    # being built, and iterating the live set then raises "Set changed size
+    # during iteration" from inside the crash reporter (review #2365).
+    if any(secret in stripped for secret in tuple(_KNOWN_SECRETS)):
         return True
     if _SECRET_NAME_RE.search(stripped):
         return True
@@ -417,6 +462,7 @@ def redact_text_for_bundle_with_stats(
     """Redact ``text`` line-by-line and return (text, stats)."""
 
     stats = BundleRedactionStats()
+    folder_name = home_folder_name()
     out: list[str] = []
     for line in text.splitlines():
         stats.lines_in += 1
@@ -425,6 +471,8 @@ def redact_text_for_bundle_with_stats(
             stats.tokens_dropped += 1
             continue
         redacted = redact_user_name(redact_command_arg(line))
+        if folder_name:
+            redacted = redact_user_name(redacted, folder_name)
         if redacted != line:
             stats.tokens_dropped += 1
         if len(redacted) > line_cap:

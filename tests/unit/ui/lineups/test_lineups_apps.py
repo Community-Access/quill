@@ -323,6 +323,9 @@ def test_cast_play_through_radio_timer_and_restart(
 
     ipc.enqueue_open_request(None, slot="cast")
     if bad_earlier_request:
+        # A partial line from an earlier launch must not lose the next Play.
+        with ipc._queue_file_path("radio").open("ab") as queue:
+            queue.write(b'{"action":"open","path":"old-\xc3"}\n')
         # An interrupted earlier handoff must not discard a newer Play in the same poll.
         old = write_request(quill_data_dir, created.lineup_id, [refs[0].token])
         raw = json.loads(old.read_text(encoding="utf-8"))
@@ -366,3 +369,26 @@ def test_handoff_when_every_requested_row_has_gone_keeps_current_playback(quill_
     assert radio.said[-1] == "The items Quill Cast asked for are no longer in this lineup."
     assert radio._radio_controller.played == ["Current"]
     assert playback.session_of(radio._radio_controller) is session
+
+
+@pytest.mark.parametrize("manual", [False, True])
+def test_play_next_precedes_up_next_on_end_or_next_key(manual):
+    from quill.ui.radio import bounded_playback_ui, track_end
+
+    app = _RadioApp()
+    player = app._radio_controller
+    player.is_seekable = lambda: False
+    player.chapters = lambda: []
+    items = [_facts("one"), _facts("two")]
+    lineup = _lineup(*items)
+    playback.start(app, lineup, [i.ref for i in items], 0, items)
+    for key, at_end in (("priority", False), ("later", True), ("last", True)):
+        item = _facts(key)
+        playback.queue(app, lineup, [item.ref], [item], at_end=at_end)
+    for _ in range(4):
+        if manual:
+            bounded_playback_ui.next_chapter(app)
+        else:
+            track_end.handle(player)
+    assert player.played == ["One", "Priority", "Later", "Last", "Two"]
+    assert playback.step(app, -1) == "Playing Last."

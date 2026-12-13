@@ -17,9 +17,9 @@ somewhere else -- is not left out::
                         "joined_at": "2026-10-03T10:00:00Z", "joined_from": "3.2.0",
                         "snapshot": "C:\\\\...\\\\radio-3.2.0-joined-beta-20261003.qrbackup"}}}
 
-An app with no entry is on Stable. An unreadable file is set aside (renamed
-``channels.json.unreadable``) and read as "everything on Stable" -- the one
-answer that can never offer somebody a build they did not ask for.
+A missing entry reads as Stable. A malformed JSON document can be set aside
+for recovery. A decoding or sharing failure leaves the original in place
+and blocks saving the fallback view.
 
 wx-free and strict-typed.
 """
@@ -32,6 +32,8 @@ import time
 from dataclasses import asdict, dataclass, field, replace
 from pathlib import Path
 from typing import Literal
+
+from quill.core.file_lock import guarded_write
 
 __all__ = [
     "BETA",
@@ -168,6 +170,9 @@ class ChannelsFile:
     #: it back would erase every other app's channel, so :func:`save_channels`
     #: refuses it (#2329).
     read_failed: bool = False
+    # Persist only the edits made since the read. An explicitly constructed
+    # document (None) supplies all of its rows as initial values.
+    _edited: frozenset[str] | None = field(default=None, repr=False, compare=False)
 
     def state(self, app_key: str) -> ChannelState:
         return self.apps.get(app_key, ChannelState())
@@ -178,7 +183,8 @@ class ChannelsFile:
     def with_state(self, app_key: str, state: ChannelState) -> ChannelsFile:
         apps = dict(self.apps)
         apps[app_key] = state
-        return replace(self, apps=apps)
+        edits = frozenset(self.apps) if self._edited is None else self._edited
+        return replace(self, apps=apps, _edited=edits | {app_key})
 
     def to_json(self) -> dict[str, object]:
         return {
@@ -196,7 +202,7 @@ class ChannelsFile:
             raise ValueError("channels.json 'apps' must be an object")
         apps = {str(key): ChannelState.from_json(value) for key, value in apps_raw.items()}
         extra = {key: value for key, value in raw.items() if key not in ("version", "apps")}
-        return cls(apps=apps, extra=extra)
+        return cls(apps=apps, extra=extra, _edited=frozenset())
 
 
 # -- where it lives -----------------------------------------------------------
@@ -240,62 +246,94 @@ _READ_RETRY_SECONDS = 0.05
 # -- reading and writing --------------------------------------------------------
 
 
-def load_channels(path: Path | None = None) -> ChannelsFile:
-    """Read ``channels.json``; a missing file is everything on Stable.
-
-    An unreadable one is renamed aside (``.unreadable``) so a person or a
-    support email can still look at it, and read as everything on Stable.
-    """
-    target = path or channels_path()
-    text = ""
+def _read_document(target: Path) -> dict[str, object]:
+    """Retry sharing errors. Only a missing file is a fresh profile."""
     for attempt in range(_READ_ATTEMPTS):
         try:
             text = target.read_text(encoding="utf-8")
             break
         except FileNotFoundError:
-            return ChannelsFile()
+            return {}
+        except UnicodeError as error:
+            raise OSError("channels.json could not be decoded") from error
         except OSError:
-            # Another app's os.replace in flight, or a scanner holding the file:
-            # wait a moment and try again before believing anything.
             if attempt + 1 == _READ_ATTEMPTS:
-                return ChannelsFile(read_failed=True)
+                raise
             time.sleep(_READ_RETRY_SECONDS)
+    raw = json.loads(text)
+    if not isinstance(raw, dict) or not isinstance(raw.get("apps", {}), dict):
+        raise ValueError("Invalid channels.json document")
+    return raw
+
+
+def load_channels(path: Path | None = None) -> ChannelsFile:
+    """Read choices, preserving unreadable bytes and previous recovery copies."""
+    target = path or channels_path()
     try:
-        return ChannelsFile.from_json(json.loads(text))
-    except (ValueError, TypeError):
         try:
-            os.replace(target, target.with_name(target.name + ".unreadable"))
-        except OSError:
-            pass
-        return ChannelsFile()
+            return ChannelsFile.from_json(_read_document(target))
+        except ValueError:
+            # Another app might have repaired the file since our first read.
+            # Check again under the writer lock before setting any bytes aside.
+            with guarded_write(target, require_lock=True, timeout_s=0.25, stale_after_s=60):
+                try:
+                    return ChannelsFile.from_json(_read_document(target))
+                except ValueError:
+                    backup = target.with_name(target.name + ".unreadable")
+                    if backup.exists():
+                        return ChannelsFile(read_failed=True)
+                    os.replace(target, backup)
+                    return ChannelsFile()
+    except OSError:
+        return ChannelsFile(read_failed=True)
 
 
 def save_channels(data: ChannelsFile, path: Path | None = None) -> None:
-    """Write ``channels.json`` atomically (temp file, then rename)."""
-    from quill.core.storage import write_json_atomic
-
+    """Merge edits from a check or dialog without replacing newer sibling rows."""
     if data.read_failed:
         raise OSError(
             "channels.json could not be read just now, so it was not rewritten "
             "(writing it would have forgotten the other apps' channels)."
         )
+    _commit(data, path)
+
+
+def _commit(data: ChannelsFile, path: Path | None) -> ChannelsFile:
+    from quill.core.storage import write_json_atomic
+
     target = path or channels_path()
-    target.parent.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(target, data.to_json())
+    # Never hold a lock across a snapshot, user confirmation or release check.
+    with guarded_write(target, require_lock=True, timeout_s=0.25, stale_after_s=60):
+        try:
+            raw = _read_document(target)
+        except ValueError as error:
+            raise OSError("channels.json could not be read, so it was not rewritten") from error
+        rows = raw.get("apps", {})
+        assert isinstance(rows, dict)
+        known = asdict(ChannelState())
+        # A new document needs every initial row, including an unchanged file
+        # explicitly saved to a new destination. Existing files get edits only.
+        keys = data.apps.keys() if not raw or data._edited is None else data._edited
+        for key in keys:
+            state = data.apps[key]
+            old = rows.get(key, {})
+            if not isinstance(old, dict):
+                raise OSError("Invalid app entry in channels.json")
+            # Retain future fields but remove defaults such as a cleared wait.
+            rows[key] = {k: v for k, v in old.items() if k not in known} | state.to_json()
+        document = {"version": _SCHEMA_VERSION, **(raw or data.extra), "apps": rows}
+        write_json_atomic(target, document)
+        return ChannelsFile.from_json(document)
 
 
 def state_for(app_key: str, path: Path | None = None) -> ChannelState:
-    """*app_key*'s channel state; Stable when nothing is stored."""
+    """An app reads as Stable when nothing is stored."""
     return load_channels(path).state(app_key)
 
 
 def update_states(changes: dict[str, ChannelState], path: Path | None = None) -> ChannelsFile:
-    """Write several apps' states in one read-modify-write; returns the result."""
-    data = load_channels(path)
-    for app_key, state in changes.items():
-        data = data.with_state(app_key, state)
-    save_channels(data, path)
-    return data
+    """Write several apps' states in one read-modify-write and return the result."""
+    return _commit(ChannelsFile(apps=changes), path)
 
 
 # -- what the channel means for an update check ---------------------------------

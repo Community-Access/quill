@@ -573,9 +573,16 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             entries = load_notifications()
             kept = [n for n in entries if n.id != notice_id]
             if len(kept) == len(entries):
+                self._announce(  # type: ignore[attr-defined]
+                    "Cast could not find this notification. Reopen Notifications and try again."
+                )
                 return
             save_notifications(kept)
-        except Exception:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001 - keep the row selected for retry
+            logger.warning("Could not remove a Cast notification (%s)", type(error).__name__)
+            self._announce(  # type: ignore[attr-defined]
+                "Cast could not remove this notification. Press Delete to try again."
+            )
             return
         self._refresh_place(keep=False)
         self._announce("Notification removed. Nothing it was about was touched.")  # type: ignore[attr-defined]

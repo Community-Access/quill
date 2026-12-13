@@ -131,6 +131,7 @@ class QuickCaptureSession:
             self.caps,
             0,
             microphone_holder=holder,
+            muted_source_ids=self.request.muted_source_ids,
             isolated_trial=self._test_isolated_encoder if self.plan.isolated_window else None,
         )
         with TemporaryDirectory(prefix="quill-capture-check-") as folder:
@@ -160,6 +161,18 @@ class QuickCaptureSession:
                 isolated_screen=self._isolated_encoder if self.plan.isolated_window else None,
             )
             recorder.auto_stop = auto_stop
+            # Set transport state before the first device callback. The same
+            # source objects carry mute across pause and subsequent segments.
+            for source in self.plan.enabled_sources():
+                if source.source_id not in self.request.muted_source_ids:
+                    continue
+                applied = (
+                    recorder.set_microphone_muted(True)
+                    if source.kind == "microphone"
+                    else recorder.set_source_muted(source.source_id, True)
+                )
+                if not applied:
+                    raise DemoRecordingError("Could not mute a selected audio source.")
             recorder.open_sources()
             recorder.start()
             self._pair_started = self.plan.isolated_pair

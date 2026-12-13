@@ -148,7 +148,8 @@ def finalize(
             if correction is not None:
                 corrections.append(correction)
             tempo = correction.tempo if correction is not None else 1.0
-            sources.append(AudioInput(wav, labels[source_id].level_db, offset, tempo))
+            source = labels[source_id]
+            sources.append(AudioInput(wav, source.level_db, offset, tempo, pan=source.pan))
             used.append(source_id)
         if picture is None and not sources:
             continue

@@ -14,9 +14,12 @@ the listener goes back into it on purpose.
 
 from __future__ import annotations
 
+from threading import Event
 from typing import Any
 
 from quill.core.radio import youtube_sponsorblock as sb
+from quill.stability.task_manager import CancellationToken
+from quill.ui.surface_lifetime import lifetime_for
 
 TITLE = "Skip Sponsor Segments"
 
@@ -42,22 +45,39 @@ class SponsorBlockWatcher:
         self.settings = sb.load()
         self._video = ""
         self._skipper = sb.Skipper()
-        self._fetching = False
+        self._lifetime = lifetime_for(app.frame)
+        self._categories = self.settings.categories
+        self._pending: Event | None = None
+        self._operation = ""
         self._timer = wx.Timer(app.frame)
         app.frame.Bind(wx.EVT_TIMER, lambda _e: self.tick(), self._timer)
         self.apply()
 
     def apply(self) -> None:
         """Start or stop ticking to match :attr:`settings`."""
-        if self.settings.enabled and self.settings.categories:
-            if not self._timer.IsRunning():
-                self._timer.Start(1000)
-        else:
-            self._timer.Stop()
-            self._video = ""
-            self._skipper = sb.Skipper()
+        if not self.settings.enabled or not self.settings.categories:
+            self.stop()
+            return
+        if self.settings.categories != self._categories:
+            self._reset()
+            self._categories = self.settings.categories
+        if not self._timer.IsRunning():
+            self._timer.Start(1000)
+
+    def _reset(self) -> None:
+        self._video = ""
+        self._skipper = sb.Skipper()
+        if self._pending is not None:
+            # Retire first. A cancellation may deliver a callback immediately.
+            self._pending.set()
+            self._pending = None
+            operation, self._operation = self._operation, ""
+            cancel = getattr(getattr(self._app, "_task_manager", None), "cancel", None)
+            if operation and callable(cancel):
+                cancel(operation)
 
     def stop(self) -> None:
+        self._reset()
         try:
             self._timer.Stop()
         except Exception:  # noqa: BLE001 - shutting down
@@ -72,13 +92,17 @@ class SponsorBlockWatcher:
         return youtube_video_id(url) or "" if url else ""
 
     def tick(self) -> None:
+        if not self._lifetime.is_alive or not self._timer.IsRunning():
+            return
         controller = getattr(self._app, "_radio_controller", None)
         if controller is None or bool(getattr(self._app, "_safe_mode", False)):
+            if self._video:
+                self._reset()
             return
         video = self._playing_video()
         if video != self._video:
+            self._reset()
             self._video = video
-            self._skipper = sb.Skipper()
             if video:
                 self._fetch(video)
             return
@@ -96,25 +120,50 @@ class SponsorBlockWatcher:
 
     def _fetch(self, video: str) -> None:
         manager = getattr(self._app, "_task_manager", None)
-        if manager is None or self._fetching:
+        if manager is None:
             return
-        self._fetching = True
+        # Identity matters even when playback goes A -> B -> A. A running
+        # request can finish after cancellation and after the new A lookup.
+        retired = self._pending = Event()
         categories = self.settings.categories
+        lifetime = self._lifetime
 
-        def _work(**_kwargs: object) -> object:
-            return sb.fetch_segments(video, categories)
+        def _work(*, cancellation_token: CancellationToken | None = None, **_kwargs: Any) -> object:
+            if cancellation_token is not None:
+                cancellation_token.raise_if_cancelled()
+            if retired.is_set() or not lifetime.is_alive:
+                return []
+            result = sb.fetch_segments(video, categories)
+            if cancellation_token is not None:
+                cancellation_token.raise_if_cancelled()
+            return result
 
-        def _ok(_op: str, found: object) -> None:
-            self._fetching = False
-            if video == self._video and isinstance(found, list):
+        def _done(_op: str, found: object) -> None:
+            if self._pending is not retired:
+                return
+            self._pending = None
+            self._operation = ""
+            if not lifetime.is_alive:
+                return
+            if (
+                getattr(self._app, "_safe_mode", False)
+                or not self.settings.enabled
+                or self.settings.categories != categories
+                or video != self._playing_video()
+            ):
+                self._reset()
+                return
+            # Failures stay quiet: an unavailable list means nothing is skipped.
+            if isinstance(found, list):
                 self._skipper = sb.Skipper(found)
 
-        def _bad(_op: str, _error: BaseException) -> None:
-            # Quietly: a video with no list is the normal case, and an
-            # unreachable list just means nothing is skipped this time.
-            self._fetching = False
-
-        manager.submit("radio-sponsorblock", _work, on_success=_ok, on_failure=_bad)
+        try:
+            task = manager.submit("radio-sponsorblock", _work, on_success=_done, on_failure=_done)
+        except RuntimeError as error:
+            _done("", error)
+            return
+        if self._pending is retired:
+            self._operation = getattr(task, "operation_id", "")
 
 
 def watcher(app: Any) -> SponsorBlockWatcher:
