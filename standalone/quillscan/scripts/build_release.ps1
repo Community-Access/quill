@@ -35,7 +35,7 @@ try {
     if ($LASTEXITCODE) { throw "Could not read QUILL dependency pins." }
     & $builder -m pip install --only-binary=:all: $Wheel @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17" "zxing-cpp==3.2.1" "pyinstaller==6.22.3"
     if ($LASTEXITCODE) { throw "Native build wheels unavailable." }
-    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --collect-all zxingcpp --collect-all prism --copy-metadata prismatoid --add-binary "$app\build\env\Lib\site-packages\prism\_native\_prism_cffi.pyd;prism\_native" --hidden-import _cffi_backend --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --add-data "$root\quill\assets\sound_packs\ink;quill\assets\sound_packs\ink" --add-data "$root\quill\data\ai_check;quill\data\ai_check" --exclude-module quill._feedback_token "$app\launcher.py"
+    & $builder -m PyInstaller --noconfirm --clean --windowed --icon "$app\assets\quill-scan.ico" --onedir --name QuillScan --paths $root --distpath "$app\dist" --workpath "$app\build\freeze" --specpath "$app\build" --hidden-import pagescan._native --hidden-import PIL.BmpImagePlugin --collect-all zxingcpp --collect-all prism --copy-metadata prismatoid --add-binary "$app\build\env\Lib\site-packages\prism\_native\_prism_cffi.pyd;prism\_native" --hidden-import _cffi_backend --collect-all pagescan --copy-metadata pneuma-pagescan --collect-all rapidocr --collect-all openvino --collect-submodules onnxruntime --collect-all pypdfium2_raw --collect-submodules winrt --add-data "$root\quill\assets\sound_packs\ink;quill\assets\sound_packs\ink" --add-data "$root\quill\data\ai_check;quill\data\ai_check" --exclude-module quill._feedback_token "$app\launcher.py"
     if ($LASTEXITCODE) { throw "Freezing QUILL Scan failed." }
     # The frozen app must carry what it loads by name at run time. PyInstaller
     # leaves a package it was told to collect under the wrong name out without
@@ -43,6 +43,11 @@ try {
     # imports as prism) shipped a build with no screen-reader speech at all.
     & $Python "$PSScriptRoot\verify_frozen_payload.py" "$app\dist\QuillScan"
     if ($LASTEXITCODE) { throw "The frozen QUILL Scan build is missing files it needs at run time." }
+    # Exercise this exact windowed executable on a disposable, driver-free runner.
+    if ($env:GITHUB_ACTIONS -eq "true" -and $env:RUNNER_ENVIRONMENT -eq "github-hosted" -and $Channel -eq "dev" -and -not $Sign -and $env:QUILL_SIGN -ne "1") {
+        & $builder -m standalone.quillscan.tests.twain_smoke
+        if ($LASTEXITCODE) { throw "Frozen TWAIN discovery or WIA fallback failed." }
+    }
     & $builder "$PSScriptRoot\stage_notices.py" "$app\dist\QuillScan\licenses"
     if ($LASTEXITCODE) { throw "Could not stage offline notices." }
     Copy-Item "$root\LICENSE" "$app\dist\QuillScan\QUILL-LICENSE.txt"

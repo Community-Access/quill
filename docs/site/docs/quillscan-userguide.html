@@ -294,20 +294,36 @@ section). <strong>Scan &gt; Scanners &gt; Windows Printers and
 scanners</strong> shows whether Windows can see it.</li>
 </ol>
 <p>QUILL Scan uses the scanner and flatbed sources PageScan receives
-from Windows. A network scanner needs an OS-recognized scanning driver.
-An IP address, a printer-only queue or a TWAIN-only device is
-insufficient. If a previously selected source disappears, choose another
-explicitly. To remember a USB or network flatbed, select it and choose
-<strong>Scan &gt; Scanners &gt; Set as default scanner</strong>. The
-same action appears in the command palette. The status confirms the
-scanner name. The app stores the device and source identifiers in your
-own settings and reselects them when you refresh or restart. If the
-default disappears, selection stays empty and the status asks you to
-refresh or choose another flatbed. Selecting another for one scan does
-not replace the saved default. To change the default, invoke Set as
-default scanner again. <strong>Scan &gt; Scanners &gt; Clear default
-scanner</strong> forgets the saved default, and Scan says “Default
-scanner cleared.”</p>
+from Windows (WIA). A network scanner needs an OS-recognized scanning
+driver. An IP address or a printer-only queue is insufficient. If a
+previously selected source disappears, choose another explicitly. To
+remember a USB or network flatbed, select it and choose <strong>Scan
+&gt; Scanners &gt; Set as default scanner</strong>. The same action
+appears in the command palette. The status confirms the scanner name.
+The app stores the device and source identifiers in your own settings
+and reselects them when you refresh or restart. If the default
+disappears, selection stays empty and the status asks you to refresh or
+choose another flatbed. Selecting another for one scan does not replace
+the saved default. To change the default, invoke Set as default scanner
+again. <strong>Scan &gt; Scanners &gt; Clear default scanner</strong>
+forgets the saved default, and Scan says “Default scanner cleared.”</p>
+<p><strong>TWAIN scanners (preview).</strong> F4 also asks the installed
+64-bit TWAIN Data Source Manager, in the background, for its sources, so
+a scanner whose maker supplies only a TWAIN driver can appear in the
+same <strong>Flatbed scanner</strong> list. WIA scanners are listed and
+usable straight away; TWAIN rows are added after them when the check
+finishes, without moving your selection or focus. When one scanner
+appears both ways, the list says “(WIA)” or “(TWAIN)” after its name:
+start with WIA. A TWAIN source is never chosen for you: choose it with
+Alt+C and the arrows, or select it and choose <strong>Set as default
+scanner</strong> to have it chosen after each F4. A TWAIN scan is one
+grayscale page at 300 DPI from the glass, with no driver window; a
+driver that insists on its own window or on the feeder refuses it. Scan
+installs no scanner software: a 32-bit-only TWAIN driver, or a computer
+without the TWAIN manager, simply lists no TWAIN rows. The TWAIN check
+gives up after six seconds, and a TWAIN scan after 90 seconds or when
+you press Escape. No scanner model has yet been confirmed with TWAIN on
+real hardware.</p>
 <p>Flatbed scans are grayscale at 300 DPI.</p>
 <h2 id="get-pages-from-scanner-camera-phone-or-files">Get pages from:
 scanner, camera, phone or files</h2>
@@ -348,8 +364,9 @@ only says the scanner is ready.</p>
 switched on and its cable is connected, or that it has joined the same
 Wi-Fi network as this computer. <strong>Scan &gt; Scanners &gt; Windows
 Printers and scanners</strong> opens the Windows page that shows whether
-Windows itself can see it; if it is not listed there, Scan cannot see it
-either. F4 looks again at once.</p>
+Windows itself can see it; if it is not listed there, Scan can reach it
+only through a TWAIN driver from its maker (see TWAIN scanners above).
+F4 looks again at once.</p>
 <h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
 keep a copy</h2>
 <ol type="1">
@@ -522,10 +539,11 @@ next</strong>, worked out from them.</p>
 the words were lost between the scanner and Scan, usually in the
 scanner’s Windows (WIA) driver. The report says so and suggests testing
 the same page in Windows Scan or Windows Fax and Scan at greyscale 300
-dots per inch, closing the scanner maker’s own program, checking the
-cable and driver, and, until it is fixed, scanning with the maker’s
-software and bringing the file in with <strong>Batch &gt; Add
-files</strong> (Ctrl+Shift+O) or a paste.</p>
+dots per inch, trying the scanner’s TWAIN entry in the F4 list if it has
+one (see TWAIN scanners, above), closing the scanner maker’s own
+program, checking the cable and driver, and, until it is fixed, scanning
+with the maker’s software and bringing the file in with <strong>Batch
+&gt; Add files</strong> (Ctrl+Shift+O) or a paste.</p>
 <p>The buttons beside the report:</p>
 <ul>
 <li><strong>Copy</strong> puts the report on the clipboard, and

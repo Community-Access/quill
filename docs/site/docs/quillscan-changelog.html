@@ -266,6 +266,21 @@ it anyway (brings a skipped page back and reads it with the blank check
 ignored), Turn off Skip blank pages, and Save diagnostic files, which
 writes the report and its measurements to a folder you choose, with the
 page picture only if you tick for it. Nothing is sent anywhere.</li>
+<li><strong>TWAIN scanners (preview, not yet tested on real
+scanners).</strong> F4 now also asks the 64-bit TWAIN Data Source
+Manager installed on this computer (TWAINDSM) for its sources, in the
+background, and lists them in the same Flatbed scanner list after the
+WIA scanners, marked “(TWAIN)” when a scanner appears both ways. WIA
+scanners are usable straight away, and everything 1.0 did with them is
+unchanged: a lone WIA scanner is still chosen for you, F5 still scans
+once one is found, and with none found F5 still moves to the camera. A
+TWAIN source is never chosen for you; choose it with Alt+C and the
+arrows, or make it your default. A TWAIN scan is one greyscale page at
+300 DPI from the glass, with no driver window. Only 64-bit (x64) TWAIN
+sources work, and Scan bundles no scanner drivers or TWAIN manager:
+without them, no TWAIN rows appear. No scanner model has been confirmed
+with TWAIN on real hardware yet. Diagnose blank page suggests trying a
+scanner’s TWAIN entry when its WIA picture came through white.</li>
 <li><strong>Add files (Batch menu, Ctrl+Shift+O).</strong> The file
 picker for pictures and PDFs, choosing several at once, now has a key
 and a shorter name (it was Add pictures or PDFs from this computer).

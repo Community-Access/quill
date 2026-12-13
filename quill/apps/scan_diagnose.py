@@ -23,7 +23,8 @@ from quill.apps.scan_reading import BlankPage
 from quill.apps.scan_version import BUILD, VERSION
 from quill.apps.scan_why_not import BUSY, NO_BLANK
 from quill.core.atomic_io import atomic_output
-from quill.io.scanning.acquisition import PageSource
+from quill.io.scanning import twain
+from quill.io.scanning.acquisition import API, COLOR, DPI, TWAIN_API, PageSource
 from quill.io.scanning.blank_diagnosis import diagnose, report, save_files
 from quill.io.scanning.models import engine_label
 from quill.stability.redaction import redact_home_folder
@@ -34,12 +35,18 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 
-__all__ = ["BlankDiagnosisDialog", "DiagnosticFilesDialog", "ScanBlankDiagnosis"]
+__all__ = ["BlankDiagnosisDialog", "DiagnosticFilesDialog", "ScanBlankDiagnosis", "flatbed_source"]
 
 TITLE = "Diagnose blank page"
 FILES_TITLE = "Save diagnostic files"
 #: The picture checkbox's words: what ticking it means, before anyone ticks it.
 PICTURE_LABEL = "Include the &page picture (it may show private information)"
+
+
+def flatbed_source(name, device, source):
+    """What a flatbed scan asks for, and by which route: WIA or TWAIN."""
+    api = TWAIN_API if twain.is_twain(device, source) else API
+    return PageSource("flatbed", name, dpi=DPI, color=COLOR, api=api)
 
 
 class BlankDiagnosisDialog(wx.Dialog):

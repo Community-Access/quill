@@ -40,7 +40,7 @@ from dataclasses import replace
 
 import wx
 
-from quill.io.scanning import discover_flatbeds
+from quill.io.scanning import discover_flatbeds, twain
 from quill.platform.windows.device_watch import DeviceWatch
 from quill.ui.accessible_group import describe_group
 
@@ -189,6 +189,11 @@ class SourceGroup:
 
     # -- what discovery found --------------------------------------------------------
 
+    def flatbed_count(self, devices):
+        self.none = not devices
+        self.buttons["flatbed"].SetLabel(flatbed_label(devices))
+        self.box.GetParent().Layout()
+
     def found(self, devices, failed, message):
         """After a search: name the flatbed, move off or back, and watch or stop.
 
@@ -260,7 +265,9 @@ class SourceGroup:
         if result.exception() is not None:
             return  # said nothing then, and says nothing now
         now = sorted(tuple(device[1:]) for device in result.result())
-        known = sorted(tuple(device[1:]) for device in self.frame.devices)
+        known = sorted(
+            tuple(device[1:]) for device in self.frame.devices if not twain.is_twain(*device[1:])
+        )
         if now != known:
             self.frame.refresh(quiet=True)  # chooses, names, says so
 

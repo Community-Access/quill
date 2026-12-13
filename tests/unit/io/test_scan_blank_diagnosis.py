@@ -11,7 +11,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-from quill.io.scanning.acquisition import API, COLOR, DPI, PageSource
+from quill.io.scanning.acquisition import API, COLOR, DPI, TWAIN_API, PageSource
 from quill.io.scanning.blank_diagnosis import diagnose, measure, next_steps, report, save_files
 
 SCANNER = PageSource("flatbed", "Canon LiDE 120", dpi=DPI, color=COLOR, api=API)
@@ -164,3 +164,14 @@ def test_saved_files_hide_the_home_folder(tmp_path):
     for name in ("report.txt", "measurements.json"):
         assert home not in (written / name).read_text(encoding="utf-8")
         assert "[PATH]" in (written / name).read_text(encoding="utf-8")
+
+
+def test_a_white_wia_scan_suggests_the_twain_entry_and_a_twain_scan_the_wia_one(tmp_path):
+    steps = " ".join(next_steps(found_for(white(tmp_path))))
+    assert "Try the scanner's TWAIN entry in the F4 list" in steps
+    assert "not yet been tested on real scanners" in steps
+    twain = PageSource("flatbed", "Epson V39", dpi=DPI, color=COLOR, api=TWAIN_API)
+    found = found_for(white(tmp_path), source=twain)
+    steps = " ".join(next_steps(found))
+    assert "the same scanner marked WIA" in steps
+    assert "TWAIN Data Source Manager" in report(found)

@@ -409,3 +409,19 @@ def test_pasted_files_use_add_pictures_too():
 
     assert "self.add_pictures(files" in inspect.getsource(scan_arrivals.ScanArrivals.paste_picture)
     assert "self.add_pictures(paths)" in inspect.getsource(scan_inbox.ScanInbox.import_images)
+
+
+def test_a_flatbed_page_records_whether_it_came_through_wia_or_twain():
+    from quill.io.scanning.acquisition import TWAIN_API
+    from quill.io.scanning.twain import SOURCE
+
+    wia = scan_diagnose.flatbed_source("Canon LiDE 120", "wia-id", "flatbed-id")
+    assert (wia.kind, wia.device, wia.dpi, wia.color, wia.api) == (
+        "flatbed",
+        "Canon LiDE 120",
+        DPI,
+        COLOR,
+        API,
+    )
+    twain = scan_diagnose.flatbed_source("Epson V39", "twain:abc", SOURCE)
+    assert twain.api == TWAIN_API

@@ -10,13 +10,15 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-__all__ = ["API", "COLOR", "DPI", "PageSource", "colour_words"]
+__all__ = ["API", "COLOR", "DPI", "TWAIN_API", "PageSource", "colour_words"]
 
 #: What Scan asks every scanner for.
 DPI = 300
 COLOR = "gray"
 #: How the request reaches the scanner.
 API = "PageScan, through Windows Image Acquisition (WIA)"
+#: A TWAIN source (quill.io.scanning.twain) asks for the same picture another way.
+TWAIN_API = "TWAIN, through the TWAIN Data Source Manager installed on this computer (TWAINDSM)"
 
 
 def colour_words(color: str) -> str:

@@ -23,7 +23,7 @@ from typing import Any
 from PIL import Image, ImageChops, ImageOps, ImageStat
 
 from quill.core.atomic_io import atomic_output
-from quill.io.scanning.acquisition import PageSource
+from quill.io.scanning.acquisition import TWAIN_API, PageSource
 from quill.io.scanning.page_quality import INK, PAPER_WHITE, blank_original
 from quill.stability.redaction import redact_home_folder, redact_text_for_bundle
 
@@ -213,6 +213,18 @@ def next_steps(found: Diagnosis) -> list[str]:
             "Windows Fax and Scan, in greyscale at 300 dots per inch. If that picture is "
             "white too, the problem is in the scanner's Windows (WIA) driver, not in Scan."
         )
+        if source.api == TWAIN_API:
+            steps.append(
+                "Try the scanner's other entry in the Flatbed scanner list: press F4, then "
+                "Alt+C, choose the same scanner marked WIA, and scan the page again."
+            )
+        else:
+            steps.append(
+                "Try the scanner's TWAIN entry in the F4 list: press F4, then Alt+C, and if "
+                "the same scanner is also listed as TWAIN, choose it and scan the page again. "
+                "TWAIN reaches the scanner through its maker's driver rather than WIA. "
+                "TWAIN support is new and has not yet been tested on real scanners."
+            )
         steps.append(
             "Close the scanner maker's own scanning program and any utility it leaves "
             "running, then scan again in Scan: some hold the scanner while they are open."
