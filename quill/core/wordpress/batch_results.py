@@ -8,7 +8,7 @@ only an explicit 2xx ``status`` is a write the site did. Defaulting a missing
 status to 200 is how Library Alt Text once reported pictures as saved when the
 site had stored nothing (#3144).
 
-Stdlib only, no wx.
+No wx.
 """
 
 from __future__ import annotations
@@ -16,7 +16,9 @@ from __future__ import annotations
 from collections.abc import Sequence
 from typing import Any
 
-__all__ = ["answer_body", "answer_ok", "answers_ok", "failed_count"]
+from quill.core.wordpress.api import WordPressApiError
+
+__all__ = ["answer_body", "answer_ok", "answers_ok", "confirm_all", "failed_count"]
 
 
 def answer_ok(answer: object) -> bool:
@@ -38,6 +40,18 @@ def answers_ok(answers: Sequence[object], count: int) -> list[bool]:
 def failed_count(answers: Sequence[object], count: int) -> int:
     """How many of *count* batched requests the site did not confirm."""
     return answers_ok(answers, count).count(False)
+
+
+def confirm_all(answers: Sequence[object], count: int, what: str) -> None:
+    """Raise unless the site confirmed all *count* writes; for a step that must not follow.
+
+    For a batch whose success a destructive next step depends on (a merge
+    deletes the old term only once every post has moved): *what* completes
+    "N of M <what>, so nothing was deleted."
+    """
+    failed = failed_count(answers, count)
+    if failed:
+        raise WordPressApiError(f"{failed} of {count} {what}, so nothing was deleted.")
 
 
 def answer_body(answer: object) -> dict[str, Any]:

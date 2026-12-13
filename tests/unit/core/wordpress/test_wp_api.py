@@ -329,7 +329,9 @@ def test_merge_moves_posts_then_deletes_the_source() -> None:
         .on(
             "POST",
             "/wp-json/batch/v1",
-            lambda req, _q: calls.append(json.loads(req.data)) or {"responses": []},
+            lambda req, _q: (
+                calls.append(json.loads(req.data)) or {"responses": [{"status": 200}] * 2}
+            ),
         )
         .on(
             "DELETE",
