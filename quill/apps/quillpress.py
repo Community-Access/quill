@@ -142,8 +142,11 @@ class QuillPressHost:
         return self._app
 
     def start_repeating(self, seconds: float, callback: Callable[[], None]) -> Callable[[], None]:
-        timer = wx.CallLater(int(seconds * 1000), callback)
-        return timer.Stop
+        # The host contract is "every *seconds*" (autosave, offline-queue retry):
+        # the shared wx.Timer, not a one-shot CallLater that fires only once.
+        from quill.ui.main_frame_wordpress import start_wx_repeating
+
+        return start_wx_repeating(self._app.frame, seconds, callback)
 
 
 class QuillPressFrame(AppShellFrame, HostedAiMixin):

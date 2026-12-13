@@ -384,7 +384,7 @@ class KeymapEditorMixin:
             for other in conflicts:
                 self.keymap[other] = ""
         self.keymap[command_id] = canonical
-        save_keymap(self.keymap)
+        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
         self._mark_keyboard_pack_custom()
         self._reload_shortcuts_from_keymap()
         self._set_status(f"Updated keybinding for {command_id}")
@@ -479,7 +479,7 @@ class KeymapEditorMixin:
         from quill.core.settings import save_settings as _save_settings
 
         _save_settings(self.settings)
-        save_keymap(self.keymap)
+        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
         self._mark_keyboard_pack_custom()
         self._reload_shortcuts_from_keymap()
         self._set_status(
@@ -657,7 +657,7 @@ class KeymapEditorMixin:
             if command_id in self.keymap:
                 del self.keymap[command_id]
                 removed += 1
-        save_keymap(self.keymap)
+        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
         self._mark_keyboard_pack_custom()
         self._reload_shortcuts_from_keymap()
         self._set_status(

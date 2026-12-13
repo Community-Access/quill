@@ -20,6 +20,7 @@ caller can pass its own ``get`` (tests always do).
 
 from __future__ import annotations
 
+import base64
 import json
 import os
 from collections.abc import Callable, Iterable, Sequence
@@ -88,45 +89,69 @@ def _high_water(state_dir: Path, app_key: str) -> int:
     try:
         raw = json.loads((state_dir / "feed-state.json").read_text(encoding="utf-8"))
         return int(raw.get("apps", {}).get(app_key, {}).get("sequence", 0))
-    except (OSError, ValueError, TypeError, AttributeError):
+    except (OSError, ValueError, TypeError, AttributeError, OverflowError, RecursionError):
         return 0
 
 
 def _remember(state_dir: Path, app_key: str, sequence: int, data: bytes, sig: str) -> None:
+    from quill.core.file_lock import guarded_write
+    from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
+
+    path = state_dir / "feed-state.json"
+    try:
+        with guarded_write(path, require_lock=True):
+            raw = read_json_strict(path, {"version": 1, "apps": {}})
+            if not isinstance(raw, dict) or raw.get("version", 1) != 1:
+                return
+            apps = raw.setdefault("apps", {})
+            if not isinstance(apps, dict):
+                return
+            entry = apps.setdefault(app_key, {})
+            if not isinstance(entry, dict):
+                return
+            previous = entry.get("sequence", 0)
+            if type(previous) is not int:
+                return
+            # Another check may have advanced the record while we waited.
+            _check_sequence(sequence, previous)
+            entry["sequence"] = sequence
+            raw["version"] = 1
+            write_json_atomic(path, raw)
+            _save_pair(state_dir / "feed-cache", app_key, data, sig)
+    except (OSError, StoreUnreadableError, RecursionError, ValueError):
+        return
+
+
+def _save_pair(cache: Path, app_key: str, data: bytes, sig: str) -> None:
+    """Keep one recoverable pair until both legacy files have been replaced."""
     from quill.core.storage import write_bytes_atomic, write_json_atomic, write_text_atomic
 
-    try:
-        path = state_dir / "feed-state.json"
-        try:
-            raw = json.loads(path.read_text(encoding="utf-8"))
-            if not isinstance(raw, dict):
-                raw = {}
-        except (OSError, ValueError):
-            raw = {}
-        found = raw.get("apps")
-        apps: dict[str, object] = dict(found) if isinstance(found, dict) else {}
-        apps[app_key] = {"sequence": max(sequence, _high_water(state_dir, app_key))}
-        raw["version"] = 1
-        raw["apps"] = apps
-        state_dir.mkdir(parents=True, exist_ok=True)
-        write_json_atomic(path, raw)
-        cache = state_dir / "feed-cache"
-        cache.mkdir(parents=True, exist_ok=True)
-        # Atomic, so a torn pair cannot fail verification and lose the offline
-        # fallback (review #2413).
-        write_bytes_atomic(cache / f"{app_key}.json", data)
-        write_text_atomic(cache / f"{app_key}.json.sig", sig, newline="\n")
-    except OSError:
-        return
+    cache.mkdir(parents=True, exist_ok=True)
+    pending = cache / f"{app_key}.pending"
+    # A separate atomic replace per file still leaves a gap between them.
+    # Preserve the exact verified bytes, including the original whitespace.
+    write_json_atomic(pending, {"data": base64.b64encode(data).decode("ascii"), "sig": sig})
+    write_bytes_atomic(cache / f"{app_key}.json", data)
+    write_text_atomic(cache / f"{app_key}.json.sig", sig, newline="\n")
+    pending.unlink(missing_ok=True)
 
 
 def _cached(state_dir: Path, app_key: str) -> tuple[bytes, str] | None:
     cache = state_dir / "feed-cache"
+    # Both readers still run the same signature, app identity and expiry checks.
+    try:
+        pending = json.loads((cache / f"{app_key}.pending").read_text(encoding="utf-8"))
+        if isinstance(pending, dict):
+            data, sig = pending.get("data"), pending.get("sig")
+            if isinstance(data, str) and isinstance(sig, str):
+                return base64.b64decode(data, validate=True), sig
+    except (OSError, ValueError, RecursionError):
+        pass
     try:
         return (cache / f"{app_key}.json").read_bytes(), (cache / f"{app_key}.json.sig").read_text(
             encoding="utf-8"
         )
-    except OSError:
+    except (OSError, UnicodeError):
         return None
 
 
@@ -182,12 +207,16 @@ def _check(
     if not verify_feed_bytes(data, sig, keys):
         raise FeedError("the list of versions was not signed by us, so it was not used")
     feed = parse_feed(data, app_key=app_key)
-    if feed.sequence < floor:
+    _check_sequence(feed.sequence, floor)
+    return feed
+
+
+def _check_sequence(sequence: int, floor: int) -> None:
+    if sequence < floor:
         raise FeedError(
             "the list of versions is older than one this computer has already seen, "
             "so it was not used"
         )
-    return feed
 
 
 def fetch_feed(
@@ -220,7 +249,7 @@ def fetch_feed(
         cached = _cached(folder, app_key)
         if cached is not None:
             try:
-                feed = _check(*cached, app_key, keys=keys, floor=0)
+                feed = _check(*cached, app_key, keys=keys, floor=floor)
             except FeedError:
                 feed = None
             if feed is not None and not feed.is_expired(moment):
@@ -236,7 +265,10 @@ def fetch_feed(
             feed,
             "the list of versions on the server is out of date, so nothing was offered",
         )
-    _remember(folder, app_key, feed.sequence, data, sig)
+    try:
+        _remember(folder, app_key, feed.sequence, data, sig)
+    except FeedError as error:
+        return FeedResult("invalid", reason=str(error))
     return FeedResult("ok", feed)
 
 
@@ -325,11 +357,12 @@ def cached_feed(
     """The last good list, re-verified, with no network -- for windows that must
     not wait on one (the Release Channel window). ``None`` when there is none,
     it does not verify, or it has expired."""
-    cached = _cached(state_dir or _state_dir(), app_key)
+    folder = state_dir or _state_dir()
+    cached = _cached(folder, app_key)
     if cached is None:
         return None
     try:
-        feed = _check(*cached, app_key, keys=keys, floor=0)
+        feed = _check(*cached, app_key, keys=keys, floor=_high_water(folder, app_key))
     except FeedError:
         return None
     return None if feed.is_expired(now) else feed

@@ -62,6 +62,15 @@ LOAD_TIMEOUT_SECONDS = 10.0
 #: is not counted -- only time spent waiting on the worker (#2658).
 INVOKE_TIMEOUT_SECONDS = 30.0
 
+#: Win32 ``CREATE_NO_WINDOW`` (spelled out: the constant exists only on Windows).
+_CREATE_NO_WINDOW = 0x08000000
+
+
+def _worker_creationflags() -> int:
+    """``CREATE_NO_WINDOW`` on Windows, 0 elsewhere (#3270)."""
+    return _CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
+
 # Maps each worker-callable API method to the capability it requires.
 _METHOD_CAPABILITY: dict[str, str] = {
     "get_text": CAP_EDITOR_READ,
@@ -435,6 +444,9 @@ class ExtensionHost:
             # Extensions talk to AI through the capability-gated API bridge,
             # never by inheriting the process's exported cloud API keys.
             env=scrubbed_child_env(),
+            # The frozen GUI has no console, so a console-subsystem python
+            # would flash a window for every Quillin run (#3270).
+            creationflags=_worker_creationflags(),
         )
         threading.Thread(  # GATE-40-OK: drains one worker's stdout so reads can time out
             target=self._drain_stdout, args=(self._process, self._lines), daemon=True

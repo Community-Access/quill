@@ -331,8 +331,22 @@ class WordPressStructureCommands(WordPressAdminBase):
             ids = sorted(chosen)
 
             def done(record: dict[str, Any]) -> None:
-                self._keep_bulk_record(profile.id, record)
-                self.host.announce(f"{count} {kind}s changed on {profile.name}.")
+                changed = int(record.get("changed", 0))
+                failed = int(record.get("failed", 0))
+                if changed:
+                    # An edit the site refused entirely leaves the last Undo in place.
+                    self._keep_bulk_record(profile.id, record)
+                said = (
+                    f"{plural(changed, kind)} changed on {profile.name}."
+                    if changed
+                    else f"No {kind}s were changed on {profile.name}."
+                )
+                if failed:
+                    said += (
+                        f" {plural(failed, kind)} could not be changed; {profile.name} "
+                        "refused them, so try those again."
+                    )
+                self.host.announce(said)
 
             self.background(  # type: ignore[attr-defined]
                 "bulk edit",
@@ -358,9 +372,20 @@ class WordPressStructureCommands(WordPressAdminBase):
             ):
                 return None
 
-            def done(n: int) -> None:
-                self._keep_bulk_record(profile.id, None)
-                self.host.announce(f"{plural(n, 'item')} put back on {profile.name}.")
+            def done(result: lib.BulkUndo) -> None:
+                self._keep_bulk_record(profile.id, result.left)
+                said = f"{plural(result.put_back, 'item')} put back on {profile.name}."
+                if result.changed_since:
+                    said += (
+                        f" {plural(result.changed_since, 'item')} changed on the site since "
+                        "and left alone."
+                    )
+                if result.failed:
+                    said += (
+                        f" {plural(result.failed, 'item')} could not be put back; "
+                        "Undo Bulk Edit can try those again."
+                    )
+                self.host.announce(said)
 
             self.background("undoing a bulk edit", lambda: lib.undo_bulk_edit(api, record), done)  # type: ignore[attr-defined]
             return None

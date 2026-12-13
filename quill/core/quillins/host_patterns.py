@@ -27,6 +27,15 @@ _LOCAL_SUFFIXES = (".localhost", ".local", ".internal", ".home.arpa")
 
 def host_pattern_ok(pattern: str) -> bool:
     """True for ``host.tld`` or ``*.host.tld``; False for anything broader."""
+    # Known gap, accepted on purpose (#3291): the rule counts labels and does
+    # not know the public suffix list, so a wildcard over a multi-label public
+    # suffix such as ``*.co.uk`` or ``*.com.au`` still passes, and covers every
+    # host registered under it. Closing it needs a public-suffix list we would
+    # have to ship and keep current. It is accepted while third-party Quillins
+    # are locked off (quill.plugins.third_party_plugins_enabled, the SEC-8
+    # ``core.third_party_plugins`` flag): until then only bundled Quillins,
+    # reviewed in this repository, reach this check. Revisit before that flag
+    # can be turned on. Pinned by test_quillin_host_patterns.py.
     host = pattern[2:] if pattern.startswith("*.") else pattern
     labels = host.split(".")
     if len(labels) < 2 or not all(_LABEL.match(label) for label in labels):
