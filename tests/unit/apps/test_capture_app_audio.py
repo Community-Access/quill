@@ -246,3 +246,23 @@ def test_recording_details_say_which_source_is_on_which_track(capture):
     assert "Sound: a mixed track and separate tracks. Track 2, Music." in (
         capture.details.GetValue()
     )
+
+
+def test_recording_request_carries_only_included_mutes_and_stereo_choices(capture):
+    from quill.core.demo_pan import PanSettings
+    from quill.core.quick_capture import build_plan
+
+    capture.app_audio.Select(0)
+    capture._toggle_app()
+    capture.app_start_muted.SetValue(True)
+    capture._start_muted_changed(None)
+    capture._capture_pan = PanSettings(sources={"app-10": -40})
+    request = capture._request()
+    assert request.muted_source_ids == {"app-10"}
+    (music,) = build_plan(request, recorder_pid=9876543).enabled_sources()
+    assert music.pan == -40
+    capture.mode.SetSelection(1)
+    assert not capture._request().muted_source_ids
+    capture.mode.SetSelection(0)
+    capture._toggle_app()
+    assert not capture._request().muted_source_ids

@@ -116,7 +116,8 @@ class StreamConnection:
 
     def open(self) -> None:
         """Connect and start this server's own queue (raises if the first try fails)."""
-        self._connect()
+        if not self._connect():
+            return
         owner = self.owner
         self.out = BlockWriter(
             f"stream-encoder-writer{'-' + self.name if self.name else ''}",
@@ -128,20 +129,37 @@ class StreamConnection:
         )
         threading.Thread(target=self._watch, daemon=True, name="stream-watch").start()
 
-    def _connect(self) -> None:
+    def _connect(self) -> bool:
+        """Keep slow login and launch outside the lock. Stop owns only published resources."""
+        if self._stop.is_set():
+            return False
         command = stream_command(self.owner.ffmpeg, self.settings, self._password)
         # Progress as key=value lines on stderr: how much audio has gone out.
         command[1:1] = ["-nostats", "-progress", "pipe:2"]
         shoutcast = self.settings.kind == "shoutcast"
-        if shoutcast:
-            self._socket = self._login()
-        progress = EncoderProgress()
-        with self._air_lock:
-            self._progress = progress
-            self.on_air = False
-            self._air_from = 0.0
-        encoder = self.owner._popen(command, stdout=shoutcast)
-        self._encoder = encoder
+        sock = self._login() if shoutcast else None
+        encoder = None
+        try:
+            if self._stop.is_set():
+                return False
+            encoder = self.owner._popen(command, stdout=shoutcast)
+            with self._air_lock:
+                if self._stop.is_set():
+                    return False
+                self._encoder, self._socket = encoder, sock
+                encoder, sock = None, None  # close() now owns both
+                self._start_readers()
+                return True
+        finally:
+            if encoder is not None or sock is not None:
+                self._dispose(encoder, sock)
+
+    def _start_readers(self) -> None:
+        """Publish the new connection under the same lock as Stop."""
+        encoder = self._encoder
+        progress = self._progress = EncoderProgress()
+        self.on_air = False
+        self._air_from = 0.0
         self._reader = threading.Thread(
             target=self._read_progress,
             args=(encoder, progress),
@@ -153,7 +171,7 @@ class StreamConnection:
         self.connected = True
         self._connected_at = time.monotonic()
         self._silence_said = False
-        if shoutcast:
+        if self._socket is not None:
             threading.Thread(
                 target=self._pump,
                 args=(encoder, self._socket, progress),
@@ -245,6 +263,8 @@ class StreamConnection:
                     self._say("Connected, but the server has taken no sound yet.", True)
                 continue
             refused = self._refused(encoder)
+            if self._stop.is_set():
+                return
             with self._air_lock:
                 self.on_air = False
             self.connected = False
@@ -261,11 +281,14 @@ class StreamConnection:
             wait = min(30.0, wait * 2)
             self.reconnects += 1
             try:
-                self._connect()
-            except StreamRefused as error:
-                self._give_up(str(error))
-                return
+                if not self._connect():
+                    return
             except StreamingError as error:
+                if self._stop.is_set():
+                    return
+                if isinstance(error, StreamRefused):
+                    self._give_up(str(error))
+                    return
                 self._say(error.args[0] if error.args else str(error), True)
 
     def _check_still_moving(self) -> None:
@@ -304,7 +327,20 @@ class StreamConnection:
         self._say(self._copy_note(f"{reason} The stream has stopped."), True)
 
     def close(self, *, graceful: bool = False) -> None:
-        encoder, self._encoder = self._encoder, None
+        with self._air_lock:
+            encoder, self._encoder = self._encoder, None
+            sock, self._socket = self._socket, None
+        self._dispose(encoder, sock, graceful=graceful)
+        if self.out is not None:
+            self.out.clear()  # a new connection starts live, not late
+
+    @staticmethod
+    def _dispose(
+        encoder: subprocess.Popen[bytes] | None,
+        sock: socket.socket | None,
+        *,
+        graceful: bool = False,
+    ) -> None:
         if encoder is not None:
             if graceful and encoder.poll() is None:
                 try:
@@ -326,17 +362,15 @@ class StreamConnection:
                         encoder.stdin.close()
                 except (OSError, ValueError):
                     pass
-        sock, self._socket = self._socket, None
         if sock is not None:
             try:
                 sock.close()
             except OSError:
                 pass
-        if self.out is not None:
-            self.out.clear()  # a new connection starts live, not late
 
     def stop(self) -> None:
-        self._stop.set()
+        with self._air_lock:
+            self._stop.set()
         stuck = False
         if self.out is not None:
             stuck = not self.out.close(drain=False, timeout=2)

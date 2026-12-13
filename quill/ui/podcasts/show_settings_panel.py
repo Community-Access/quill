@@ -66,7 +66,7 @@ class SettingControl:
     definition: SettingDef
     control: Any
     follow_button: Any = None
-    #: What the value was when the window opened, so Save writes only changes.
+    #: What the control could display before restoring any pending edit.
     original: object = None
     #: The level that answered when the window opened.
     resolved: Resolved | None = None
@@ -75,9 +75,9 @@ class SettingControl:
         """What the control currently says, coerced to the setting's kind."""
         definition = self.definition
         if definition.kind == KIND_CHOICE:
-            index = max(0, self.control.GetSelection())
+            index = self.control.GetSelection()
             values = [choice.value for choice in definition.choices]
-            return values[index] if index < len(values) else definition.default
+            return values[index] if 0 <= index < len(values) else self.original
         if definition.kind == KIND_BOOL:
             return bool(self.control.GetValue())
         if definition.kind in (KIND_INT, KIND_FLOAT):
@@ -85,6 +85,15 @@ class SettingControl:
         if definition.kind == KIND_TEXT:
             return str(self.control.GetValue())
         return self.original
+
+    def restore(self, value: object) -> None:
+        """Reapply an unsaved edit after rebuilding the category."""
+        if self.definition.kind == KIND_CHOICE:
+            values = [choice.value for choice in self.definition.choices]
+            if value in values:
+                self.control.SetSelection(values.index(value))
+        elif self.editable:
+            self.control.SetValue(value)
 
     @property
     def editable(self) -> bool:
@@ -144,10 +153,14 @@ def build_control(
     # ``SetHelpText`` below it, so every control here would snapshot as
     # ``missing`` (GATE-CAST-HELP).
     if definition.kind == KIND_CHOICE:
-        label = wx.StaticText(parent, label=label_text)
-        control = wx.Choice(parent, choices=[choice.label for choice in definition.choices])
         values = [choice.value for choice in definition.choices]
-        control.SetSelection(values.index(answer.value) if answer.value in values else 0)
+        labels = [choice.label for choice in definition.choices]
+        if answer.value not in values:
+            # The first supported option must remain an explicit choice.
+            labels.append("Keep current value (unavailable in this version)")
+        label = wx.StaticText(parent, label=label_text)
+        control = wx.Choice(parent, choices=labels)
+        control.SetSelection(values.index(answer.value) if answer.value in values else len(values))
     elif definition.kind == KIND_INT:
         label = wx.StaticText(parent, label=label_text)
         control = wx.SpinCtrl(
@@ -218,6 +231,9 @@ def _finish(
         original=answer.value,
         resolved=answer,
     )
+    # A spin may round or clamp the inherited value. Opening the panel
+    # must never turn its displayed approximation into a show override.
+    built.original = built.read()
     if definition.kind == KIND_OPAQUE or not has_override(
         library, definition, level=LEVEL_SHOW, scope_id=show.id
     ):
@@ -246,25 +262,36 @@ def _finish(
     return built
 
 
-def apply_controls(library: Any, show: Any, controls: list[SettingControl]) -> list[SettingDef]:
-    """Write back every control whose value changed; returns which changed.
-
-    Only what changed, and only as *this podcast's* opinion -- a control left
-    alone writes nothing at all, so opening this window and pressing Save does
-    not silently freeze ninety-three settings at today's shared defaults. That
-    was the old dialog's actual behaviour and the reason the four-level model
-    exists.
-    """
-    changed: list[SettingDef] = []
+def collect_edits(
+    controls: list[SettingControl], pending: dict[str, tuple[SettingDef, object]]
+) -> None:
+    """Keep only values and definitions. The controls are destroyed on a category change."""
     for built in controls:
         if not built.editable:
             continue
         value = built.read()
         if value == built.original:
-            continue
-        if set_value(library, built.definition, value, level=LEVEL_SHOW, scope_id=show.id):
-            changed.append(built.definition)
-    return changed
+            pending.pop(built.definition.id, None)
+        else:
+            pending[built.definition.id] = (built.definition, value)
+
+
+def apply_controls(
+    library: Any,
+    show: Any,
+    controls: list[SettingControl],
+    *,
+    pending: dict[str, tuple[SettingDef, object]] | None = None,
+) -> list[SettingDef]:
+    """Save this category and the other categories edited for this podcast."""
+    if pending is None:
+        pending = {}
+    collect_edits(controls, pending)
+    return [
+        definition
+        for definition, value in pending.values()
+        if set_value(library, definition, value, level=LEVEL_SHOW, scope_id=show.id)
+    ]
 
 
 def follow_again(library: Any, show: Any, definition: SettingDef) -> bool:

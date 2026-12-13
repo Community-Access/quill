@@ -62,6 +62,7 @@ class ScrobbleState:
     fresh: list[tuple[str, Listen]] = field(default_factory=list)
     #: Services whose sign-in problem has been said this session.
     warned: set[str] = field(default_factory=set)
+    save_warning: bool = False
 
 
 def _make_queue() -> ScrobbleQueue:
@@ -166,7 +167,7 @@ def _start_timer(host: Any, found: ScrobbleState) -> None:
         wx = getattr(host, "_wx", None)
         frame = getattr(host, "frame", None)
         make = getattr(wx, "Timer", None)
-        if not callable(make) or frame is None:
+        if wx is None or not callable(make) or frame is None:
             return
         found.timer = make(frame)
         frame.Bind(wx.EVT_TIMER, lambda _e: tick(host), found.timer)
@@ -255,7 +256,8 @@ def _send_due(host: Any, found: ScrobbleState, *, now: float) -> None:
     def _work(**_kwargs: Any) -> Any:
         # Queued here, on the worker, so the file write never touches the UI thread.
         for service, listen in fresh:
-            found.queue.add(service, listen)
+            if not found.queue.add(service, listen):
+                raise OSError("Could not save the waiting songs.")
         flight.queued = True
         return scrobbling.submit_due(found.queue, accounts, now=now, safe_mode=safe_mode)
 
@@ -275,7 +277,17 @@ def _send_due(host: Any, found: ScrobbleState, *, now: float) -> None:
 def _after_send(
     host: Any, found: ScrobbleState, results: list[Any], flight: _InFlight | None = None
 ) -> None:
-    """Back on the UI thread: say a lost sign-in once, and nothing else."""
+    """On the UI thread, return uncommitted songs and warn once per outage."""
+    if flight is not None and found.in_flight is flight:
+        if not flight.queued:
+            # The next tick retries. A partially saved batch is safe because
+            # the queue deduplicates by service and exact listen.
+            _give_back(found)
+            if not found.save_warning:
+                found.save_warning = True
+                host._announce("Radio could not save the waiting songs. It will retry.")
+            return
+        found.save_warning = False
     if flight is None or found.in_flight is flight:
         # A send already given up as stale must not end the one after it.
         found.sending = False
@@ -307,7 +319,10 @@ def shutdown(host: Any) -> None:
         songs = flight.songs + songs
     found.fresh = []
     for service, listen in songs:
-        found.queue.add(service, listen)
+        if not found.queue.add(service, listen):
+            found.fresh.append((service, listen))
+    if found.fresh:
+        host._announce("Radio could not save all the waiting songs before closing.")
 
 
 __all__ = [

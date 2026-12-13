@@ -18,6 +18,7 @@ import math
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass, replace
 
+from quill.core.capture_app_identity import is_waiting_app, pin_app, waiting_app
 from quill.core.demo_recording import SoundSource
 
 __all__ = [
@@ -27,6 +28,9 @@ __all__ = [
     "percent_to_db",
     "AppRow",
     "included_sources",
+    "is_waiting_app",
+    "pin_app",
+    "waiting_app",
     "merge_rows",
     "next_track",
     "row_cells",
@@ -62,8 +66,10 @@ class AppRow:
     included: bool = False
 
     @property
-    def key(self) -> tuple[int, float | None]:
-        """The exact process instance; a restarted app is a new row."""
+    def key(self) -> tuple[int, float | str | None]:
+        """The exact process instance, or an explicitly chosen file."""
+        if self.source.process_path:
+            return (0, self.source.source_id)
         return (self.source.process_id, self.source.process_created)
 
 
@@ -72,16 +78,26 @@ def merge_rows(
 ) -> list[AppRow]:
     """The list after a refresh: same order, updated states, new apps last.
 
-    An app that has quit leaves the list (its process cannot be recorded); one
-    still running keeps its row, its place and whether it is included.
+    A process selection disappears on exit. Explicit file selections stay
+    in place while waiting for the app, even across process restarts.
     """
-    fresh = {(s.process_id, s.process_created): s for s in sources}
+    fresh = {AppRow(s).key: s for s in sources}
+    # A file selection is independent of the last WASAPI sessions. A running
+    # namesake must never inherit its consent, mute, level or routing.
+    for row in rows:
+        if is_waiting_app(row.source):
+            fresh[row.key] = row.source
     merged = [
         replace(
             row,
             # The person's level and track stay; the session list knows neither.
-            source=replace(fresh[row.key], level_db=row.source.level_db, track=row.source.track),
-            playing=row.source.process_id in playing,
+            source=replace(
+                fresh[row.key],
+                level_db=row.source.level_db,
+                track=row.source.track,
+                pan=row.source.pan,
+            ),
+            playing=row.source.process_id > 0 and row.source.process_id in playing,
         )
         for row in rows
         if row.key in fresh
@@ -114,7 +130,7 @@ def row_cells(
         ("Muted" if muted else "Recorded") if row.included else "Not recorded",
         f"{db_to_percent(row.source.level_db)}%",
         f"Track {row.source.track}" if tracks and row.included and row.source.track else "",
-        "Playing" if row.playing else "Quiet",
+        "Waiting" if row.source.process_path else "Playing" if row.playing else "Quiet",
     )
 
 

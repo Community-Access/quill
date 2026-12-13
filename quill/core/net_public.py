@@ -36,6 +36,10 @@ lookup and connects for QUILL, so pinning is not possible there; the address is
 still checked first, and a name that resolves here to a private address is
 still refused.
 
+Cast also uses :func:`open_public_once` to stream an episode through the
+same address checks. Its download worker handles redirects, resume and
+progress separately from the small, bounded replies returned by :func:`fetch`.
+
 The public-only rule, the pinning and the re-checked redirects are ideas from
 Andre Louis's StreamSift (https://github.com/OnjLouis/StreamSift), written here
 in QUILL's own code. StreamSift turns proxies off; QUILL keeps them, so people
@@ -73,6 +77,7 @@ __all__ = [
     "fetch",
     "host_is_private",
     "host_is_refused",
+    "open_public_once",
 ]
 
 MAX_REDIRECTS = 5
@@ -339,13 +344,8 @@ def _read(response: http.client.HTTPResponse, max_bytes: int, deadline: float) -
     return b"".join(chunks)
 
 
-def _fetch_once(
-    url: str, max_bytes: int, timeout: float, deadline: float, headers: Mapping[str, str]
-) -> HttpReply:
-    parts = check_url(url)
-    remaining = deadline - time.monotonic()
-    if remaining <= 0:
-        raise TimeoutError("The answer took too long to arrive.")
+def _checked_opener(parts: urllib.parse.SplitResult) -> urllib.request.OpenerDirector:
+    """Build for exactly this destination. Never reuse across redirects."""
     scheme = parts.scheme.lower()
     host = parts.hostname or ""
     port = parts.port or _DEFAULT_PORTS[scheme]
@@ -362,6 +362,22 @@ def _fetch_once(
     else:
         pinned = _public_address(host, port)
         opener = _opener(_PinnedHTTPHandler(pinned), _PinnedHTTPSHandler(pinned))
+    return opener
+
+
+def open_public_once(request: urllib.request.Request, *, timeout: float) -> Any:
+    """Open one public GET for streaming, leaving redirects and closing to the caller."""
+    return _checked_opener(check_url(request.full_url)).open(request, timeout=timeout)
+
+
+def _fetch_once(
+    url: str, max_bytes: int, timeout: float, deadline: float, headers: Mapping[str, str]
+) -> HttpReply:
+    parts = check_url(url)
+    remaining = deadline - time.monotonic()
+    if remaining <= 0:
+        raise TimeoutError("The answer took too long to arrive.")
+    opener = _checked_opener(parts)
     request = urllib.request.Request(url, headers=dict(headers))
     with opener.open(request, timeout=min(timeout, remaining)) as response:
         body = _read(response, max_bytes, deadline)

@@ -218,6 +218,7 @@ class ManagerVerbsMixin:
             episode,
             announce=self._announce,
             wx=self._wx,
+            task_manager=getattr(self, "_task_manager", None),
             # However it ended: the download changed the row, and a wait that
             # finished can be several minutes after the click.
             on_finished=self._refresh_selected_episode_row,
@@ -481,16 +482,22 @@ class ManagerVerbsMixin:
     def add_note_for_playing_episode(self, text: str) -> bool:
         """Timestamped note on the playing episode (the mixin/command path)."""
         from quill.core.podcasts.episode_notes import add_episode_note
+        from quill.core.storage import StoreUnreadableError
 
         state = self._controller.state
         if not state.show_id or not state.episode_guid:
             return False
-        add_episode_note(
-            show_id=state.show_id,
-            episode_guid=state.episode_guid,
-            position_ms=self._controller.position_ms(),
-            text=text,
-        )
+        position = self._controller.position_ms()
+        try:
+            add_episode_note(
+                show_id=state.show_id,
+                episode_guid=state.episode_guid,
+                position_ms=position,
+                text=text,
+            )
+        except (OSError, StoreUnreadableError):
+            self._announce("Could not save the note. Your existing notes were left unchanged.")
+            return False
         return True
 
     def _on_read_transcript(self, show: PodcastShow, episode: PodcastEpisode) -> None:

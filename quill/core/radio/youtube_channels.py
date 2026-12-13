@@ -29,14 +29,17 @@ refuses before anything is attempted. wx-free, strict-typed.
 from __future__ import annotations
 
 import re
+from collections.abc import Iterable, Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.error_codes import CodedError
+from quill.core.file_lock import guarded_write
 from quill.core.paths import app_data_dir, yt_dlp_cache_dir
 from quill.core.radio.models import RadioStation
 from quill.core.radio.youtube_urls import is_youtube_host_url
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, read_json_strict, write_json_atomic
 
 _FILE_NAME = "radio-youtube-channels.json"
 
@@ -135,33 +138,68 @@ class ChannelStore:
                 channels.append(Channel(url=url, name=str(row.get("name", "")).strip()))
         return channels
 
+    @contextmanager
+    def _editing(self) -> Iterator[list[object]]:
+        """Serialize imports with individual edits. Never replace an unreadable profile."""
+        path = self._path()
+        try:
+            with guarded_write(path, require_lock=True, timeout_s=0.1, stale_after_s=60):
+                rows = read_json_strict(path, [])
+                if not isinstance(rows, list):
+                    raise YouTubeStoreWriteError("Your followed channels could not be read.")
+                yield rows
+        except (OSError, StoreUnreadableError) as error:
+            raise YouTubeStoreWriteError("Your followed channels could not be saved.") from error
+
+    @staticmethod
+    def _url(row: object) -> str:
+        return normalize_channel_url(str(row.get("url", ""))) if isinstance(row, dict) else ""
+
     def add(self, url: str, name: str = "") -> Channel | None:
         """Follow a channel. ``None`` when the address is not one."""
         canonical = normalize_channel_url(url)
         if not canonical:
             return None
-        channels = self.all()
-        for existing in channels:
-            if existing.url == canonical:
-                return existing
-        channel = Channel(url=canonical, name=name.strip())
-        self._write([*channels, channel])
-        return channel
+        with self._editing() as rows:
+            for row in rows:
+                if isinstance(row, dict) and self._url(row) == canonical:
+                    return Channel(canonical, str(row.get("name", "")).strip())
+            rows.append({"url": canonical, "name": name.strip()})
+            self._write(rows)
+        return Channel(canonical, name.strip())
+
+    def add_many(self, channels: Iterable[tuple[str, str]]) -> int:
+        """Append new channels in export order, keeping labels and unknown profile fields."""
+        with self._editing() as rows:
+            known = {self._url(row) for row in rows}
+            before = len(rows)
+            for url, name in channels:
+                canonical = normalize_channel_url(url)
+                if canonical and canonical not in known:
+                    rows.append({"url": canonical, "name": name.strip()})
+                    known.add(canonical)
+            if len(rows) != before:
+                self._write(rows)
+            return len(rows) - before
 
     def remove(self, url: str) -> None:
         wanted = normalize_channel_url(url)
-        self._write([c for c in self.all() if c.url != wanted])
+        if wanted:
+            with self._editing() as rows:
+                self._write([row for row in rows if self._url(row) != wanted])
 
     def rename(self, url: str, name: str) -> None:
         wanted = normalize_channel_url(url)
-        self._write([
-            Channel(url=c.url, name=name.strip()) if c.url == wanted else c for c in self.all()
-        ])
+        if wanted:
+            with self._editing() as rows:
+                for row in rows:
+                    if isinstance(row, dict) and self._url(row) == wanted:
+                        row["name"] = name.strip()
+                self._write(rows)
 
-    def _write(self, channels: list[Channel]) -> None:
-        """Save *channels*; :class:`YouTubeStoreWriteError` when it cannot."""
+    def _write(self, rows: list[object]) -> None:
         try:
-            write_json_atomic(self._path(), [{"url": c.url, "name": c.name} for c in channels])
+            write_json_atomic(self._path(), rows)
         except (OSError, TypeError, ValueError) as error:
             raise YouTubeStoreWriteError("Your followed channels could not be saved.") from error
 

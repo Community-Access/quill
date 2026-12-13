@@ -161,7 +161,7 @@ def search(
     )
     found = parse_results(info, filters.result_kind, cap=limit)
     if filters.kind == LIVE:
-        found = [result for result in found if result.is_live] or found
+        found = [result for result in found if result.is_live]
     return found
 
 

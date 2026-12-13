@@ -86,7 +86,7 @@ class CastMenuBarMixin(CastScribeMixin):
         local_id, watched_id, acb_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         self._area_row(subs_menu, "personal_audio", local_id, "Add &Personal Audio...\tCtrl+Alt+L")
         self._area_row(subs_menu, "watched_folders", watched_id, "&Watched Folders...\tCtrl+Alt+W")
-        self._area_row(subs_menu, "acb_media", acb_id, "Follow ACB Media Podcasts (&B)\tCtrl+Alt+B")
+        self._area_row(subs_menu, "acb_media", acb_id, "Follow ACB Media Podcasts\tCtrl+Alt+B")
         subs_menu.AppendSeparator()
         subs_menu.Append(settings_id, "&Settings for This Podcast...\tCtrl+Alt+,")
         # The second directory's key. Somewhere you go, not something you meet:
@@ -106,7 +106,7 @@ class CastMenuBarMixin(CastScribeMixin):
         # listener asks in their first month, and the only previous answer was to
         # re-subscribe to each one and watch.
         feed_check_id = wx.NewIdRef()
-        self._area_row(subs_menu, "feed_check", feed_check_id, "Feed C&heck...\tCtrl+Shift+C")
+        self._area_row(subs_menu, "feed_check", feed_check_id, "Feed Chec&k...\tCtrl+Shift+C")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_feed_check(), id=feed_check_id)
         self._keep_menu_ids(feed_check_id)
         quick_actions_id = wx.NewIdRef()
@@ -125,7 +125,7 @@ class CastMenuBarMixin(CastScribeMixin):
 
         columns_id = wx.NewIdRef()
         self._advanced_row(
-            subs_menu, "choose_columns", columns_id, "&Choose Columns...\tCtrl+Alt+Shift+C"
+            subs_menu, "choose_columns", columns_id, "Choose Col&umns...\tCtrl+Alt+Shift+C"
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_list_columns(self), id=columns_id)
         export_data_id, delete_data_id = wx.NewIdRef(), wx.NewIdRef()
@@ -156,7 +156,7 @@ class CastMenuBarMixin(CastScribeMixin):
             subs_menu,
             "restore",
             restore_id,
-            self._menu_label("Restore fro&m a Backup...", "app.restore"),
+            self._menu_label("Restore from a Backup...", "app.restore"),
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.back_up_cast_data(), id=backup_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.restore_cast_data(), id=restore_id)
@@ -280,7 +280,7 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_statistics(), id=stats_id)
         lineups_id = wx.NewIdRef()
         self._area_row(
-            episode_menu, "lineups", lineups_id, self._menu_label("Line&ups...", "podcasts.lineups")
+            episode_menu, "lineups", lineups_id, self._menu_label("Lineups...", "podcasts.lineups")
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_lineups(), id=lineups_id)
         self._keep_menu_ids(lineups_id)
