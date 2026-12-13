@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import json
 import logging
+import threading
 import zipfile
 import zlib
 from dataclasses import dataclass, field
@@ -455,6 +456,41 @@ class _ReadBudget:
             raise _OverBudget("makes the pack too large (over its total byte budget)")
 
 
+# ---------------------------------------------------------------------------
+# Log each bad pack member once
+# ---------------------------------------------------------------------------
+
+#: Most (pack, member) pairs remembered as already reported. Past this the set
+#: is cleared and starts again: the worst case is one more full warning per
+#: member, never unbounded memory.
+_MAX_REPORTED_MEMBERS = 256
+
+_reported_members: set[tuple[str, str]] = set()
+_reported_lock = threading.Lock()
+
+
+def _first_report(path: Path, member: str) -> bool:
+    """Return True the first time ``member`` of the pack at ``path`` fails.
+
+    A pack is reloaded whenever sound settings change, and many events may name
+    one member, so the same damage is hit again and again. The first failure is
+    logged in full; later ones get one short line, so the log does not grow by
+    a traceback on every repeat. Thread-safe and bounded.
+    """
+    key = (str(path), member)
+    with _reported_lock:
+        if key in _reported_members:
+            return False
+        if len(_reported_members) >= _MAX_REPORTED_MEMBERS:
+            _reported_members.clear()
+        _reported_members.add(key)
+        return True
+
+
+def _log_repeat(path: Path, member: str, problem: str) -> None:
+    logger.warning("sound pack %s: %s still %s (repeat)", path.name, member, problem)
+
+
 def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
     if not reader.exists(_MANIFEST_NAME):
         raise SoundPackError(f"{path}: missing {_MANIFEST_NAME}")
@@ -493,7 +529,12 @@ def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
     for event_id, wav_path_raw in events.items():
         wav_path = str(wav_path_raw)
         if not reader.exists(wav_path):
-            logger.warning("sound pack %s: missing WAV for '%s': %s", path.name, event_id, wav_path)
+            if _first_report(path, wav_path):
+                logger.warning(
+                    "sound pack %s: missing WAV for '%s': %s", path.name, event_id, wav_path
+                )
+            else:
+                _log_repeat(path, wav_path, "missing")
             continue
         # Present but unreadable, or over the per-clip size limit, is damage to
         # one clip, not to the pack: skip it, log it and record it so it is
@@ -507,22 +548,28 @@ def _load_from_reader(path: Path, reader: _PackReader) -> SoundPack:
         except _OverBudget as exc:
             raise SoundPackError(f"{path}: WAV for '{event_id}' ({wav_path}) {exc}") from None
         except _TooLarge as exc:
-            logger.warning(
-                "sound pack %s: skipped oversized WAV for '%s': %s %s",
-                path.name,
-                event_id,
-                wav_path,
-                exc,
-            )
+            if _first_report(path, wav_path):
+                logger.warning(
+                    "sound pack %s: skipped oversized WAV for '%s': %s %s",
+                    path.name,
+                    event_id,
+                    wav_path,
+                    exc,
+                )
+            else:
+                _log_repeat(path, wav_path, "too large")
             pack.skipped_clips.append(f"WAV for '{event_id}' ({wav_path}) {exc}")
         except Exception as exc:
-            logger.warning(
-                "sound pack %s: skipped unreadable WAV for '%s': %s",
-                path.name,
-                event_id,
-                wav_path,
-                exc_info=True,
-            )
+            if _first_report(path, wav_path):
+                logger.warning(
+                    "sound pack %s: skipped unreadable WAV for '%s': %s",
+                    path.name,
+                    event_id,
+                    wav_path,
+                    exc_info=True,
+                )
+            else:
+                _log_repeat(path, wav_path, "unreadable")
             pack.skipped_clips.append(f"WAV for '{event_id}' ({wav_path}) cannot be read: {exc}")
 
     logger.debug("sound pack '%s' loaded: %d event(s)", pack.name, len(pack.events))
