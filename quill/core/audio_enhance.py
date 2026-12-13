@@ -32,10 +32,12 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
+import contextlib
 import functools
 import http.server
 import logging
 import os
+import secrets
 import subprocess
 import threading
 from pathlib import Path
@@ -401,6 +403,22 @@ def probe_source_duration_ms(source: str, *, timeout_seconds: float = 15.0) -> i
         return 0
 
 
+def _reap(children: list[subprocess.Popen[bytes]]) -> None:
+    """Stop each child and wait for it, so no process handle outlives a
+    restart of the relay (#2643). Never raises."""
+    for child in children:
+        try:
+            if child.poll() is None:
+                child.terminate()
+            child.wait(timeout=5.0)
+        except subprocess.TimeoutExpired:
+            child.kill()
+            with contextlib.suppress(subprocess.TimeoutExpired):
+                child.wait(timeout=5.0)
+        except OSError:
+            pass
+
+
 class _RelayHTTPServer(http.server.ThreadingHTTPServer):
     daemon_threads = True
     allow_reuse_address = True
@@ -416,16 +434,27 @@ class _RelayHTTPHandler(http.server.BaseHTTPRequestHandler):
     """
 
     def __init__(
-        self, *args: object, source: IO[bytes] | None, read_lock: threading.Lock, **kwargs: object
+        self,
+        *args: object,
+        source: IO[bytes] | None,
+        read_lock: threading.Lock,
+        token: str = "",
+        **kwargs: object,
     ) -> None:
         self._source = source
         self._read_lock = read_lock
+        self._token = token
         super().__init__(*args, **kwargs)  # type: ignore[arg-type]
 
     def log_message(self, format: str, *args: object) -> None:  # noqa: A002 - stdlib signature
         pass  # BaseHTTPRequestHandler defaults to writing every request to stderr
 
     def do_GET(self) -> None:
+        # Another local program guessing the port gets nothing without the
+        # relay's one-time path token (#2643).
+        if self._token and self.path != f"/{self._token}/enhanced.mp3":
+            self.send_error(404)
+            return
         if self._source is None or not self._read_lock.acquire(blocking=False):
             self.send_error(409, "Sound Enhancements relay is already in use")
             return
@@ -553,23 +582,29 @@ class EnhanceRelay:
             )
         except OSError as exc:
             raise EnhanceError(f"Could not start ffmpeg: {exc}") from exc
-        read_lock = threading.Lock()
-        handler = functools.partial(_RelayHTTPHandler, source=process.stdout, read_lock=read_lock)
+        return self._serve(process, [])
+
+    def _serve(
+        self, process: subprocess.Popen[bytes], upstream: list[subprocess.Popen[bytes]]
+    ) -> str:
+        """Serve *process*'s output on loopback, behind a one-time path token."""
+        token = secrets.token_urlsafe(16)
+        handler = functools.partial(
+            _RelayHTTPHandler, source=process.stdout, read_lock=threading.Lock(), token=token
+        )
         try:
             server = _RelayHTTPServer(("127.0.0.1", 0), handler)
         except OSError as exc:
-            process.kill()
+            _reap([process, *upstream])
             raise EnhanceError(f"Could not start the Sound Enhancements relay: {exc}") from exc
         thread = threading.Thread(
             target=server.serve_forever, daemon=True, name="quill-radio-enhance-relay"
         )
         thread.start()
         with self._lock:
-            self._process = process
-            self._server = server
-            self._server_thread = thread
-        port = server.server_address[1]
-        return f"http://127.0.0.1:{port}/enhanced.mp3"
+            self._process, self._upstream = process, list(upstream)
+            self._server, self._server_thread = server, thread
+        return f"http://127.0.0.1:{server.server_address[1]}/{token}/enhanced.mp3"
 
     def _start_exact(
         self,
@@ -644,61 +679,26 @@ class EnhanceRelay:
             )
             started.append(p_encode)
         except OSError as exc:
-            for child in started:
-                child.kill()
+            _reap(started)
             raise EnhanceError(f"Could not start exact OptiLab playback: {exc}") from exc
         for handle in (p_decode.stdout, p_engine.stdout):
             if handle is not None:
                 handle.close()
-        read_lock = threading.Lock()
-        handler = functools.partial(_RelayHTTPHandler, source=p_encode.stdout, read_lock=read_lock)
-        try:
-            server = _RelayHTTPServer(("127.0.0.1", 0), handler)
-        except OSError as exc:
-            for child in started:
-                child.kill()
-            raise EnhanceError(f"Could not start the Sound Enhancements relay: {exc}") from exc
-        thread = threading.Thread(
-            target=server.serve_forever, daemon=True, name="quill-radio-enhance-relay"
-        )
-        thread.start()
-        with self._lock:
-            self._process = p_encode
-            self._upstream = [p_engine, p_decode]
-            self._server = server
-            self._server_thread = thread
-        port = server.server_address[1]
-        return f"http://127.0.0.1:{port}/enhanced.mp3"
+        return self._serve(p_encode, [p_engine, p_decode])
 
     def stop(self) -> None:
         """Stop any active relay; a no-op if idle."""
         with self._lock:
-            process = self._process
-            upstream = list(self._upstream)
-            server = self._server
-            self._process = None
-            self._upstream = []
-            self._server = None
-            self._server_thread = None
-        for child in upstream:
-            if child.poll() is None:
-                try:
-                    child.terminate()
-                except OSError:
-                    pass
+            process, upstream, server = self._process, list(self._upstream), self._server
+            self._process, self._upstream, self._server, self._server_thread = None, [], None, None
+        # Stopping the children first ends the stream the handler is reading.
+        _reap([*([process] if process is not None else []), *upstream])
         if server is not None:
             try:
                 server.shutdown()
                 server.server_close()
             except Exception:  # noqa: BLE001 - stopping must never raise
                 logger.exception("Sound Enhancements relay server shutdown failed")
-        if process is not None:
-            if process.poll() is None:
-                process.terminate()
-            try:
-                process.wait(timeout=5.0)
-            except subprocess.TimeoutExpired:
-                process.kill()
 
     def shutdown(self) -> None:
         """Called once, from the frame's close path."""

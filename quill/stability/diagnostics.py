@@ -22,6 +22,11 @@ from quill.core.paths import app_data_dir, ensure_app_directories
 
 _OPEN_HANDLES: list[TextIO] = []
 
+# How many fault-handler logs and thread dumps survive a launch (review #2497):
+# one fault log is opened per launch and one dump written per stall, and nothing
+# ever removed them. An empty fault log (a session that did not crash) is dropped.
+KEEP_DIAGNOSTIC_LOGS = 10
+
 
 def _diagnostics_dir() -> Path:
     ensure_app_directories()
@@ -38,9 +43,34 @@ def close_diagnostic_handles() -> None:
             pass
 
 
+def _prune_diagnostic_logs(diagnostics_dir: Path) -> None:
+    """Drop empty fault logs and all but the newest few of each kind. Never raises."""
+    for pattern in ("quill-faulthandler-*.log", "quill-thread-dump-*.log"):
+        kept: list[tuple[float, str, Path]] = []
+        doomed: list[Path] = []
+        try:
+            for path in diagnostics_dir.glob(pattern):
+                stat = path.stat()
+                if stat.st_size == 0 and pattern.startswith("quill-faulthandler"):
+                    doomed.append(path)
+                else:
+                    kept.append((stat.st_mtime, path.name, path))
+        except OSError:
+            continue
+        kept.sort(reverse=True)
+        doomed += [path for _mtime, _name, path in kept[KEEP_DIAGNOSTIC_LOGS:]]
+        for path in doomed:
+            try:
+                path.unlink()
+            except OSError:
+                pass  # held open by another running app of the family, or already gone
+
+
 def setup_fault_handler() -> Path:
     diagnostics_dir = _diagnostics_dir()
     diagnostics_dir.mkdir(parents=True, exist_ok=True)
+    if not _OPEN_HANDLES:  # once per process, before this launch's log exists
+        _prune_diagnostic_logs(diagnostics_dir)
     dump_file = diagnostics_dir / f"quill-faulthandler-{int(time.time())}.log"
     # Close the previous handle before enabling a new one so handles don't
     # accumulate over the lifetime of a long-running session.

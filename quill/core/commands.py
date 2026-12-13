@@ -128,6 +128,15 @@ class CommandRegistry:
             feature_id=feature_id or feature_for_command(command_id),
         )
 
+    def unregister(self, command_id: str) -> bool:
+        """Remove exactly *command_id*; False when it was not registered.
+
+        For a command whose contributor went away -- a Quillin disabled or
+        reloaded -- so the palette stops offering it, with its chord (#3263).
+        """
+        self._require_owner_thread()
+        return self._commands.pop(command_id, None) is not None
+
     def unregister_prefix(self, prefix: str) -> int:
         """Remove every command whose id starts with *prefix*; return how many.
 

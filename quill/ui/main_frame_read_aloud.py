@@ -10,6 +10,7 @@ unchanged: same ``self`` attributes, same command ids, keys and announcements.
 from __future__ import annotations
 
 import os
+import shutil
 from collections.abc import Callable
 from pathlib import Path
 
@@ -31,6 +32,9 @@ from quill.core.read_aloud import (
     synthesize_with_piper,
 )
 from quill.core.settings import save_settings
+
+#: The engines Export to Speech Audio can write a file with.
+_FILE_ENGINES = frozenset({"sapi5", "dectalk", "piper", "kokoro", "phonon", "espeak"})
 
 
 class ReadAloudMixin:
@@ -250,6 +254,20 @@ class ReadAloudMixin:
             self._set_status("Nothing to synthesize")
             return
 
+        engine_name = self.settings.read_aloud_engine.strip().lower() or "sapi5"
+        if engine_name not in _FILE_ENGINES:
+            # ElevenLabs and the macOS voice speak live only; exporting with one
+            # reported success and wrote no file (#3835).
+            self._show_message_box(
+                f"The {engine_name} voice can read aloud but cannot save speech to a "
+                "file. Choose another voice in Read Aloud Settings, then try Export "
+                "to Speech Audio again.",
+                _TITLE,
+                wx.ICON_INFORMATION | wx.OK,
+            )
+            self._set_status("Speech generation cancelled")
+            return
+
         # WAV is always available (the engines emit it directly). The compressed
         # listening formats (MP3, M4A/M4B, OGG, Opus, FLAC) need ffmpeg to encode
         # the synthesized WAV, so they only appear when ffmpeg is installed (#750).
@@ -416,65 +434,67 @@ class ReadAloudMixin:
             else:
                 tmp_dir = tempfile.mkdtemp(prefix="quill-speech-")
                 wav_target = Path(tmp_dir) / f"{_out.stem}.wav"
-            if _engine == "sapi5":
-                synthesize_to_file_with_sapi5(
-                    _out_text, wav_target, voice=_voice, rate=_rate, volume=_vol
-                )
-            elif _engine == "dectalk":
-                synthesize_to_file_with_dectalk(
-                    _out_text,
-                    wav_target,
-                    executable_path=dectalk_exe_snap,
-                    voice=_dectalk_voice,
-                    rate=_dectalk_rate,
-                )
-            elif _engine == "piper":
-                synthesize_with_piper(
-                    _out_text,
-                    wav_target,
-                    executable_path=piper_exe_snap,
-                    model_path=piper_model_snap,
-                )
-            elif _engine == "kokoro":
-                if _kokoro_install_pkg:
-                    # GATE-40-OK: runs on the export worker (this callback is the
-                    # background task body), so the ~20 MB pip install stays off
-                    # the UI thread. A failure surfaces the real installer error
-                    # via notify_on_error, not the masked fallback. (#kokoro-onnx)
-                    from quill.core.speech.engine_install import install_kokoro_onnx
-
-                    progress("Installing Kokoro component", 0, 1)
-                    install_kokoro_onnx(
-                        progress=lambda frac, msg: progress(msg, int(frac * 100), 100)
+            try:
+                if _engine == "sapi5":
+                    synthesize_to_file_with_sapi5(
+                        _out_text, wav_target, voice=_voice, rate=_rate, volume=_vol
                     )
-                synthesize_with_kokoro(
-                    _out_text, wav_target, voice=_kokoro_voice, speed=_kokoro_speed
-                )
-            elif _engine == "phonon":
-                from quill.core.speech.phonon_tts import synthesize_with_phonon
+                elif _engine == "dectalk":
+                    synthesize_to_file_with_dectalk(
+                        _out_text,
+                        wav_target,
+                        executable_path=dectalk_exe_snap,
+                        voice=_dectalk_voice,
+                        rate=_dectalk_rate,
+                    )
+                elif _engine == "piper":
+                    synthesize_with_piper(
+                        _out_text,
+                        wav_target,
+                        executable_path=piper_exe_snap,
+                        model_path=piper_model_snap,
+                    )
+                elif _engine == "kokoro":
+                    if _kokoro_install_pkg:
+                        # GATE-40-OK: runs on the export worker (this callback is the
+                        # background task body), so the ~20 MB pip install stays off
+                        # the UI thread. A failure surfaces the real installer error
+                        # via notify_on_error, not the masked fallback. (#kokoro-onnx)
+                        from quill.core.speech.engine_install import install_kokoro_onnx
 
-                synthesize_with_phonon(
-                    _out_text, wav_target, voice=_phonon_voice, speed=_phonon_speed
-                )
-            elif _engine == "espeak":
-                synthesize_with_espeak(
-                    _out_text,
-                    wav_target,
-                    executable_path=espeak_exe_snap,
-                    voice=_espeak_voice,
-                    rate=_espeak_rate,
-                )
-            if _target_fmt != "wav":
-                progress(f"Encoding {_target_fmt.upper()}", 1, 1)
-                try:
+                        progress("Installing Kokoro component", 0, 1)
+                        install_kokoro_onnx(
+                            progress=lambda frac, msg: progress(msg, int(frac * 100), 100)
+                        )
+                    synthesize_with_kokoro(
+                        _out_text, wav_target, voice=_kokoro_voice, speed=_kokoro_speed
+                    )
+                elif _engine == "phonon":
+                    from quill.core.speech.phonon_tts import synthesize_with_phonon
+
+                    synthesize_with_phonon(
+                        _out_text, wav_target, voice=_phonon_voice, speed=_phonon_speed
+                    )
+                elif _engine == "espeak":
+                    synthesize_with_espeak(
+                        _out_text,
+                        wav_target,
+                        executable_path=espeak_exe_snap,
+                        voice=_espeak_voice,
+                        rate=_espeak_rate,
+                    )
+                else:
+                    # Every engine settings accepts must be one this list knows; the
+                    # check before the file dialog is what the listener hears.
+                    raise RuntimeError(f"{_engine} cannot save speech to a file.")
+                if _target_fmt != "wav":
+                    progress(f"Encoding {_target_fmt.upper()}", 1, 1)
                     transcode_audio(wav_target, _out, _target_fmt)
-                finally:
-                    wav_target.unlink(missing_ok=True)
-                    if tmp_dir:
-                        try:
-                            Path(tmp_dir).rmdir()
-                        except OSError:
-                            pass
+            finally:
+                # A failed synthesis or encode must not leave its temp folder
+                # and partial WAV behind (#3835).
+                if tmp_dir:
+                    shutil.rmtree(tmp_dir, ignore_errors=True)
             progress("Finalizing output", 1, 1)
             return str(_out)
 

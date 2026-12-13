@@ -203,11 +203,19 @@ class BrailleProofingCommandsMixin:
     def _load_active_sidecar(self) -> tuple[Path, object] | None:
         """Return (path, BRFSidecar) for the active braille file, or None.
 
-        A missing or malformed sidecar yields a fresh BRFSidecar so the first
-        proofing action starts cleanly. Returns None (with a spoken hint) when
-        the document has not been saved to disk yet.
+        A missing sidecar yields a fresh BRFSidecar so the first proofing
+        action starts cleanly. Returns None (with a spoken reason) when the
+        document has not been saved to disk yet, and when a sidecar exists but
+        cannot be read or was written by a newer QUILL: the next save would
+        otherwise replace the listener's proofing record with an empty one
+        (#3835).
         """
-        from quill.core.brf_sidecar import BRFSidecar, BRFSidecarError, read_sidecar
+        from quill.core.brf_sidecar import (
+            SCHEMA_VERSION,
+            BRFSidecar,
+            BRFSidecarError,
+            read_sidecar,
+        )
 
         path = getattr(getattr(self, "document", None), "path", None)
         if path is None:
@@ -215,14 +223,29 @@ class BrailleProofingCommandsMixin:
             return None
         try:
             sidecar = read_sidecar(Path(path))
-        except BRFSidecarError:
+        except (BRFSidecarError, OSError):
             sidecar = None
+            unreadable = True
+        else:
+            unreadable = sidecar is not None and sidecar.schema_version > SCHEMA_VERSION
+        if unreadable:
+            self._say(
+                "The proofing record beside this braille file could not be read, "
+                "so it was left as it is and nothing was changed."
+            )
+            return None
         return Path(path), (sidecar or BRFSidecar())
 
-    def _save_active_sidecar(self, path: Path, sidecar: object) -> None:
+    def _save_active_sidecar(self, path: Path, sidecar: object) -> bool:
+        """Write the sidecar; False (said aloud) when the disk refused it."""
         from quill.core.brf_sidecar import write_sidecar
 
-        write_sidecar(path, sidecar)  # type: ignore[arg-type]
+        try:
+            write_sidecar(path, sidecar)  # type: ignore[arg-type]
+        except OSError as error:
+            self._say(f"Proofing could not be saved: {error.strerror or error}.")
+            return False
+        return True
 
     def _apply_proofing_for_page(self, action: object) -> None:
         """Resolve page + sidecar, run ``action(sidecar, page) -> message``, save."""
@@ -234,8 +257,8 @@ class BrailleProofingCommandsMixin:
             return
         path, sidecar = loaded
         message = action(sidecar, page)  # type: ignore[operator]
-        self._save_active_sidecar(path, sidecar)
-        self._say(message)
+        if self._save_active_sidecar(path, sidecar):
+            self._say(message)
 
     # --- command handlers ---------------------------------------------------
 
@@ -272,8 +295,8 @@ class BrailleProofingCommandsMixin:
                 return
             text = dialog.GetValue()
         message = brf_proofing.add_note(sidecar, page, text)
-        self._save_active_sidecar(path, sidecar)
-        self._say(message)
+        if self._save_active_sidecar(path, sidecar):
+            self._say(message)
 
     def read_proofing_progress(self) -> None:
         from quill.core import brf_proofing
@@ -359,7 +382,11 @@ class BrailleProofingCommandsMixin:
             if self._show_modal_dialog(dialog, "Export Proofing Report") != wx.ID_OK:
                 return
             target = Path(dialog.GetPath())
-        target.write_text(report, encoding="utf-8", newline="\n")
+        try:
+            target.write_text(report, encoding="utf-8", newline="\n")
+        except OSError as error:
+            self._say(f"The proofing report could not be saved: {error.strerror or error}.")
+            return
         self._say(f"Proofing report saved to {target.name}.")
 
     # --- validation commands (BR-019, #242) ---------------------------------
