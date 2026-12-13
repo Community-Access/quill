@@ -12579,7 +12579,10 @@ class MainFrame(
     def _save_snippets(self) -> None:
         if self._safe_mode:
             return
-        save_snippet_library(self._snippet_library)
+        try:  # refused when the library could not be read at startup (#2669)
+            save_snippet_library(self._snippet_library)
+        except OSError as exc:
+            self._set_status(str(exc))
 
     def _prompt_for_snippet(self, *, initial_query: str = "") -> Snippet | None:
         snippets = self._snippet_library.snippets

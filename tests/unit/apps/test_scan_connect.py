@@ -422,6 +422,46 @@ def test_sign_out_forgets_and_says_so(window, monkeypatch):
     dialog.Destroy()
 
 
+class StuckSession(FakeSession):
+    """Sign-out whose vault could not confirm the tokens are gone (#3088)."""
+
+    def __init__(self, unreadable=False, still_there=True):
+        super().__init__()
+        self.unreadable, self.still_there = unreadable, still_there
+
+    def sign_out(self):
+        from quill.core.secrets import SecretsWipeIncomplete
+
+        self.signed_in = self.still_there
+        remaining = [] if self.unreadable else ["tokens"]
+        raise SecretsWipeIncomplete("connect", remaining, 0, index_unreadable=self.unreadable)
+
+
+def test_a_partial_sign_out_is_never_said_as_signed_out(window, monkeypatch):
+    window._connect_session = StuckSession()
+    dialog = open_dialog(window, monkeypatch)
+    dialog.start()
+    dialog.sign_in_or_out()
+    said = window.said[-1]
+    assert said != scan_connect_dialog.SIGNED_OUT
+    assert said.startswith("Perspective Connect is not fully signed out")
+    assert "Sign Out again" in said and "tokens" not in said
+    assert dialog.status.GetLabel() == said
+    assert dialog.sign.GetLabel() == "Sign &out"  # a retry is one press away
+    dialog.Destroy()
+
+
+def test_an_unconfirmable_sign_out_says_so_and_shows_the_real_state(window, monkeypatch):
+    window._connect_session = StuckSession(unreadable=True, still_there=False)
+    dialog = open_dialog(window, monkeypatch)
+    dialog.start()
+    dialog.sign_in_or_out()
+    said = window.said[-1]
+    assert said.startswith("Perspective Connect could not confirm you are signed out")
+    assert dialog.sign.GetLabel() == "&Sign in"
+    dialog.Destroy()
+
+
 def done(value):
     future = Future()
     future.set_result(value)
