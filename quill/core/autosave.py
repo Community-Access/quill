@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 from datetime import UTC, datetime
 from hashlib import sha1
 from pathlib import Path
@@ -7,6 +8,8 @@ from uuid import UUID
 
 from quill.core.document import Document
 from quill.core.paths import app_data_dir
+
+_log = logging.getLogger(__name__)
 
 
 def autosave_document(document: Document, session_id: str, max_snapshots: int = 10) -> Path:
@@ -42,8 +45,7 @@ def autosave_document(document: Document, session_id: str, max_snapshots: int = 
     _note_source(autosave_root, key, document)
 
     snapshots = sorted(autosave_root.glob(f"{key}-*.snap"), reverse=True)
-    for stale in snapshots[max_snapshots:]:
-        stale.unlink(missing_ok=True)
+    _prune(snapshots[max_snapshots:])
     return target
 
 
@@ -73,9 +75,19 @@ def autosave_rich_document(
 
     write_bytes_atomic(target, rtf_bytes)
     snapshots = sorted(autosave_root.glob(f"{key}-*.rtfsnap"), reverse=True)
-    for stale in snapshots[max_snapshots:]:
-        stale.unlink(missing_ok=True)
+    _prune(snapshots[max_snapshots:])
     return target
+
+
+def _prune(stale: list[Path]) -> None:
+    """Remove old snapshots. The new one is already safe on disk, so a file
+    another program holds open (antivirus, backup) is left for the next prune
+    rather than reported as a failed autosave (#2643)."""
+    for path in stale:
+        try:
+            path.unlink(missing_ok=True)
+        except OSError as exc:
+            _log.debug("Could not remove old autosave %s: %s", path.name, exc)
 
 
 def latest_rich_autosave(document: Document, session_id: str) -> Path | None:

@@ -22,6 +22,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.quillins.conflict_report import detail_lines
+from quill.ui.quillin_ui_bridge import run_in_background
+
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 
 
@@ -33,6 +36,8 @@ class QuillinsAppMixin:
         """Arrange contribution loading after the product window is ready."""
         self._quillin_app_id = app_id
         self._quillin_menu_items: list[tuple[str, str]] = []
+        # Commands this mixin itself added, so a reload can take them back.
+        self._quillin_command_ids: list[str] = []
         self._app_host = None
         if not self._safe_mode:
             self._defer_startup_tasks((("Quillins", self._finish_app_quillins),))  # type: ignore[attr-defined]
@@ -66,23 +71,36 @@ class QuillinsAppMixin:
         froze the window. Effects come back through ``announce`` and the
         marshalled host services and consent dialog.
         """
-        manager = getattr(self, "_task_manager", None)
-        if manager is None:
-            work()
-            return
-        manager.submit(name, lambda **_kw: work())
+        run_in_background(self, name, work)
 
     def _finish_app_quillins(self) -> None:
         """Load contributions and put them on the already-visible menu bar."""
-        self._ensure_app_quillins_host().load()
+        self._load_app_quillins()
         self._reload_quillins_menu()
+
+    def _load_app_quillins(self) -> None:
+        """(Re)load contributions onto a clean slate.
+
+        ``QuillinAppHost.load()`` re-adds every contributed command each time,
+        so the menu list and the commands from the previous load go first:
+        otherwise each Reload repeats every item, and a disabled Quillin's
+        command stays in the menu and the palette running nothing (#3263).
+        """
+        self._quillin_menu_items = []
+        for command_id in getattr(self, "_quillin_command_ids", []):
+            self.commands.unregister(command_id)
+        self._quillin_command_ids = []
+        self._ensure_app_quillins_host().load()
 
     # -- AppFrameAdapter protocol (called by QuillinAppHost) -----------------
     def register_command(
         self, command_id: str, title: str, handler: Any, binding: str | None
     ) -> None:
-        # try_register never raises on a duplicate id, so a reload is safe.
-        self.commands.try_register(command_id, title, handler, binding, feature_id="core.app")
+        # try_register never raises on a duplicate id. Only a command this
+        # mixin actually added is remembered, so a reload never removes an
+        # app command that happens to share the id.
+        if self.commands.try_register(command_id, title, handler, binding, feature_id="core.app"):
+            self._quillin_command_ids.append(command_id)
 
     def add_menu_command(self, command_id: str, title: str) -> None:
         self._quillin_menu_items.append((command_id, title))
@@ -263,7 +281,7 @@ class QuillinsAppMixin:
                 chooser.SetFocus()
 
         def reload_contributions() -> None:
-            self._app_host.load()
+            self._load_app_quillins()
             self._reload_quillins_menu()
 
         def on_enable(_e: object) -> None:
@@ -399,32 +417,6 @@ class QuillinsAppMixin:
             return ()
         return tuple(registry.hotkey_conflicts_for(extension_id))
 
-    def _quillin_shortcut_lines(self, item: Any) -> list[str]:
-        """One line per contributed shortcut: active, lost (and to whom), or not loaded.
-
-        Display only (#2738): who wins a chord is decided by ``build_registry``
-        when the host loads; this reads that result and never re-decides it.
-        """
-
-        registry = self._quillin_registry()
-        active: set[tuple[str, str]] = set()
-        if registry is not None:
-            active = {(h.command_id, h.binding) for h in registry.hotkeys_for(item.id)}
-        lost = {(c.command_id, c.binding): c for c in self._quillin_lost_shortcuts(item.id)}
-        lines: list[str] = []
-        for hotkey in item.manifest.contributes.hotkeys:
-            key = (hotkey.command, hotkey.binding)
-            if key in lost:
-                lines.append(lost[key].explanation())
-            elif key in active:
-                lines.append(f"{hotkey.binding} for {hotkey.command}: active.")
-            else:
-                lines.append(
-                    f"{hotkey.binding} for {hotkey.command}: not active "
-                    "(this Quillin's contributions are not loaded)."
-                )
-        return lines
-
     def _quillin_detail_text(self, item: Any) -> str:
         if item is None:
             return "No Quillin selected."
@@ -442,9 +434,8 @@ class QuillinsAppMixin:
             lines.append(f"Capabilities: {caps}")
             command_ids = ", ".join(c.id for c in manifest.contributes.commands) or "(none)"
             lines.append(f"Commands: {command_ids}")
-            if manifest.contributes.hotkeys:
-                lines.append("Shortcuts:")
-                lines.extend(f"  - {line}" for line in self._quillin_shortcut_lines(item))
+            # The editor's Manager words, from the one source (#2738, #3278).
+            lines.extend(detail_lines(self._quillin_registry(), manifest, {}))
         lines.append(f"Enabled: {'yes' if item.enabled else 'no'}")
         if item.errors:
             lines.append("")

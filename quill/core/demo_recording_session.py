@@ -141,6 +141,15 @@ class SessionRecord:
         raw = read_json(work / SESSION_FILE, None)
         if not isinstance(raw, dict) or "output" not in raw:
             raise DemoRecordingError(f"{work.name} has no readable recording session.")
+        try:
+            return cls._from_raw(raw)
+        except (AttributeError, KeyError, TypeError, ValueError) as exc:
+            # A truncated or hand-edited session.json is named, never a crash
+            # of the recovery offer, and its pieces stay on disk (#2643).
+            raise DemoRecordingError(f"{work.name} has a damaged recording session.") from exc
+
+    @classmethod
+    def _from_raw(cls, raw: dict[str, Any]) -> SessionRecord:
         segments = [
             SegmentRecord(**{k: v for k, v in seg.items() if k in SegmentRecord.__annotations__})
             for seg in raw.get("segments", [])
@@ -212,6 +221,14 @@ def _source_from_dict(row: dict[str, Any]) -> SoundSource:
 
 
 def plan_from_dict(data: dict[str, Any]) -> DemoPlan:
+    """The plan *data* describes; :class:`DemoRecordingError` when it is damaged."""
+    try:
+        return _plan_from_dict(data)
+    except (AttributeError, KeyError, TypeError, ValueError) as exc:
+        raise DemoRecordingError("The recording's saved plan is damaged.") from exc
+
+
+def _plan_from_dict(data: dict[str, Any]) -> DemoPlan:
     sources = tuple(
         _source_from_dict(row) for row in data.get("sources", []) if isinstance(row, dict)
     )
