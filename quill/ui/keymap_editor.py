@@ -378,7 +378,7 @@ class KeymapEditorMixin:
                 "Keymap Editor",
                 wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
             )
-            if answer != wx.ID_YES:
+            if answer not in (wx.YES, wx.ID_YES):
                 self._set_status("Keymap edit cancelled")
                 return False
             for other in conflicts:
@@ -460,7 +460,7 @@ class KeymapEditorMixin:
                 "Change the QUILL Key",
                 wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
             )
-            if answer != wx.ID_YES:
+            if answer not in (wx.YES, wx.ID_YES):
                 self._set_status("QUILL key change cancelled")
                 return None
             for cid in conflicts:
@@ -645,7 +645,7 @@ class KeymapEditorMixin:
             answer = self._show_message_box(
                 summary, "Keymap Diagnostics", wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT
             )
-            if answer == wx.ID_YES:
+            if answer in (wx.YES, wx.ID_YES):
                 self._heal_keymap(report.invalid, report.unknown_commands)
         else:
             self._show_message_box(summary, "Keymap Diagnostics", wx.ICON_WARNING | wx.OK)
