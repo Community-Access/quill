@@ -5387,7 +5387,7 @@ class MainFrame(
                 "Folder exists",
                 wx.ICON_QUESTION | wx.YES_NO | wx.NO_DEFAULT,
             )
-            if confirm != wx.ID_YES:
+            if confirm not in (wx.YES, wx.ID_YES):
                 self._set_status("DAISY export cancelled")
                 return
 
