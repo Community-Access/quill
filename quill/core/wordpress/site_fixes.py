@@ -49,6 +49,7 @@ __all__ = [
     "fetch_items",
     "find_matches",
     "batch_outcomes",
+    "send_updates",
     "update_requests",
 ]
 
@@ -150,6 +151,34 @@ def update_requests(changes: list[tuple[str, int, str]]) -> list[dict[str, Any]]
         {"method": "POST", "path": f"/{kind_route(kind)}/{item_id}", "body": {"content": html}}
         for kind, item_id, html in changes
     ]
+
+
+#: WordPress takes at most this many requests in one ``batch/v1`` call.
+BATCH_CHUNK = 25
+
+
+def send_updates(api: WordPressApi, changes: list[tuple[str, int, str]]) -> tuple[list[str], str]:
+    """Send each ``(kind, id, content)``, one ``batch/v1`` request per chunk.
+
+    Returns each change's new ``modified_gmt`` ("" where it was not made) and
+    the sentence for why sending stopped ("" when it did not). Chunk by chunk,
+    rather than one ``api.batch`` over everything, so a chunk that fails after
+    earlier ones landed still leaves their outcomes known: the caller keeps an
+    Undo record for the pages that did change (#2792), and the later pages
+    are simply not sent.
+    """
+    from quill.core.wordpress.api import WordPressApiError
+
+    stamps: list[str] = []
+    for start in range(0, len(changes), BATCH_CHUNK):
+        chunk = changes[start : start + BATCH_CHUNK]
+        try:
+            answers = api.batch(update_requests(chunk))
+        except WordPressApiError as exc:
+            stamps.extend("" for _ in changes[start:])
+            return stamps, exc.plain
+        stamps.extend(batch_outcomes(answers, len(chunk)))
+    return stamps, ""
 
 
 def batch_outcomes(answers: list[dict[str, Any]], count: int) -> list[str]:
