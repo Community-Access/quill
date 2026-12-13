@@ -127,3 +127,29 @@ def test_the_main_panel_pane_follows_the_library_cursor(wx_app) -> None:
         assert host._notes_pane.field.GetValue() == "A daily show."
     finally:
         frame.Destroy()
+
+
+def test_each_copy_menu_owns_its_handlers(wx_app, monkeypatch) -> None:
+    from quill.core.podcasts import notes_export
+    from quill.ui.notes_reader import NotesReader
+
+    frame = wx.Frame(None)
+    try:
+        reader = NotesReader(wx.Panel(frame), wx.BoxSizer(wx.VERTICAL), announce=lambda _: None)
+        reader.set_notes(NOTES, title="Episode")
+        selected = []
+        monkeypatch.setattr(reader, "_copy_as", selected.append)
+
+        def choose(menu):
+            index = len(selected) % len(notes_export.FORMATS)
+            item = menu.GetMenuItems()[index]
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            assert menu.ProcessEvent(event)
+            return True
+
+        monkeypatch.setattr(reader.copy_btn, "PopupMenu", choose)
+        for _ in range(5 * len(notes_export.FORMATS)):
+            reader._on_copy_menu(None)
+        assert selected == list(notes_export.FORMATS) * 5
+    finally:
+        frame.Destroy()

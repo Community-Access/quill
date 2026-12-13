@@ -108,3 +108,36 @@ def test_sync_says_so_once_and_in_its_own_words(tmp_path: Path) -> None:
     )
     assert not any("Could not write to the sync folder" in p for p in report.problems)
     assert target.read_text(encoding="utf-8") == "written by something else"
+
+
+def test_missing_device_file_is_restored_despite_the_marker(tmp_path: Path) -> None:
+    _write(tmp_path, 1000)
+    target = device_file_path(tmp_path, "dev1")
+    target.unlink()
+    assert _write(tmp_path, 1000)
+    assert json.loads(target.read_text())["records"][0]["position_ms"] == 1000
+    assert not _write(tmp_path, 1000)
+
+
+def test_cloud_rollback_is_reported_even_without_local_changes(tmp_path: Path) -> None:
+    _write(tmp_path, 1000)
+    target = device_file_path(tmp_path, "dev1")
+    previous = target.read_bytes()
+    _write(tmp_path, 2000)
+    target.write_bytes(previous)
+    with pytest.raises(ListeningPlacesWriteError, match="left untouched"):
+        _write(tmp_path, 2000)
+    assert target.read_bytes() == previous
+
+
+def test_unrepresentable_position_does_not_stop_other_devices(tmp_path: Path) -> None:
+    from quill.core.sync.listening_places import read_other_devices
+
+    _write(tmp_path, 1000)
+    target = device_file_path(tmp_path, "dev1")
+    target.write_text(target.read_text().replace("1000", "1e999"))
+    write_device_file(
+        tmp_path, device_id="dev2", device_label="Phone", app="test/1", records=[_record(2000)]
+    )
+    files = read_other_devices(tmp_path, "dev3")
+    assert [(f.device, r.position_ms) for f in files for r in f.records] == [("dev2", 2000)]

@@ -33,6 +33,7 @@ import ctypes
 import logging
 import sys
 from ctypes import wintypes
+from time import monotonic
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -47,22 +48,22 @@ _OBJID_CLIENT = 0xFFFFFFFC
 
 _provider_cache: Any | None = None
 _provider_hwnd: int = 0
-_unavailable = False  # latched after a hard setup failure; retried per session
+_retry_after = 0.0
 #: Outcome of the last raise (S_OK, an HRESULT, or why none was made): diagnostics.
 last_result = ""
 
 
 def available() -> bool:
     """True when the UIA notification chain can be attempted on this platform."""
-    return sys.platform == "win32" and not _unavailable
+    return sys.platform == "win32" and monotonic() >= _retry_after
 
 
 def reset_for_tests() -> None:
-    global _provider_cache, _provider_hwnd, _unavailable, last_result
+    global _provider_cache, _provider_hwnd, _retry_after, last_result
     last_result = ""
     _provider_cache = None
     _provider_hwnd = 0
-    _unavailable = False
+    _retry_after = 0.0
 
 
 def announce(message: str, *, important: bool = False) -> bool:
@@ -73,8 +74,8 @@ def announce(message: str, *, important: bool = False) -> bool:
     interrupts the reader's current utterance (internal-state narration);
     routine announcements queue behind it.
     """
-    global _unavailable, last_result
-    if not message or sys.platform != "win32" or _unavailable:
+    global _retry_after, last_result
+    if not message or not available():
         return False
     try:
         provider = _own_window_provider()
@@ -95,7 +96,9 @@ def announce(message: str, *, important: bool = False) -> bool:
     except Exception as exc:  # noqa: BLE001 - the channel is best-effort
         last_result = f"raised {type(exc).__name__}"
         logger.debug("Narrator UIA notification failed: %s", exc)
-        _unavailable = True
+        # Avoid a tight loop on a missing provider. Try the next new
+        # message after the cooldown, without replaying stale speech.
+        _retry_after = monotonic() + 30.0
         return False
 
 
