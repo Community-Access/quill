@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.batch_results import failed_count
 from quill.core.wordpress.site import (
     Term,
     create_term,
@@ -328,13 +329,7 @@ def _field(taxonomy: str) -> str:
 
 def _failed_count(answers: list[dict[str, Any]], count: int) -> int:
     """How many of *count* batched requests did not come back 2xx."""
-    failed = 0
-    for index in range(count):
-        answer = answers[index] if index < len(answers) else {}
-        status = int(answer.get("status", 0) or 0)
-        if not 200 <= status < 300:
-            failed += 1
-    return failed
+    return failed_count(answers, count)
 
 
 def convert_term(api: WordPressApi, term: Term) -> tuple[Term, int]:
