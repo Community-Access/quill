@@ -25,6 +25,7 @@ from quill.core.capture_app_list import (
     percent_to_db,
     row_cells,
     visible_rows,
+    waiting_app,
 )
 from quill.core.demo_recording import SoundSource
 from quill.ui.dpi import dip
@@ -78,7 +79,7 @@ def level_control(panel: wx.Window, name: str, on_change: Callable[[int], None])
 
 
 _NOTHING = {
-    0: "No app has made sound yet. Let it play, then Refresh sources.",
+    0: "No app has made sound yet. Choose an app file or refresh after playback.",
     1: "No app is playing now. Choose All apps to see the others.",
     2: "No app is included yet. Choose All apps, then press Space on one.",
 }
@@ -89,6 +90,7 @@ class CaptureAppAudio:
 
     _app_rows: list[AppRow]
     _app_view: list[int]
+    _capture_muted: set[str]
 
     def _build_app_audio(
         self, panel: wx.Window, label: Callable[..., Any], place: Callable[..., Any]
@@ -112,8 +114,8 @@ class CaptureAppAudio:
             "Application audio",
             wx.ListCtrl(panel, style=wx.LC_REPORT | wx.LC_SINGLE_SEL),
             "Press Space to include the selected app's sound in the recording, or to "
-            "leave it out. Several apps can be included. If an app is not listed, let "
-            "it play a sound and refresh.",
+            "leave it out. Use Choose app file to include an app before it starts "
+            "or to follow it across restarts. Delete removes an excluded file choice.",
         )
         columns = (("App", 190), ("Recording", 95), ("Level", 55), ("Track", 65), ("Now", 65))
         for column, (title, width) in enumerate(columns):
@@ -121,6 +123,16 @@ class CaptureAppAudio:
         self.app_audio.SetMinSize(wx.Size(-1, dip(panel, 110)))
         self.app_audio.Bind(wx.EVT_KEY_DOWN, self._app_key)
         self.app_audio.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._show_app_level())
+        self.choose_app = place(wx.Button(panel, label="Choose app file…"))
+        self.choose_app.SetHelpText(
+            "Choose an application before it runs or makes sound. Capture waits if it quits."
+        )
+        self.choose_app.Bind(wx.EVT_BUTTON, self._choose_app_file)
+        self.app_start_muted = place(wx.CheckBox(panel, label="Start selected app muted"))
+        self.app_start_muted.SetHelpText(
+            "Keep this included app silent in the recording until you unmute it with Space."
+        )
+        self.app_start_muted.Bind(wx.EVT_CHECKBOX, self._start_muted_changed)
         self._showing_app_level = False
         self.app_level = label(
             "Selected app's level, percent",
@@ -135,6 +147,104 @@ class CaptureAppAudio:
             "With separate tracks (Preferences, File format), the track this app is "
             "saved on, 1 to 16. Apps with the same number share a track.",
         )
+
+    def _choose_app_file(self, _event: wx.Event) -> None:
+        if not self._can_choose_app():
+            return
+        self._app_choice = choice = object()
+        title = "Choose app file"
+        dialog = wx.FileDialog(
+            self.frame,
+            title,
+            wildcard="Applications (*.exe)|*.exe",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        )
+        try:
+            if self._show_modal_dialog(dialog, title) != wx.ID_OK:
+                return
+            path = dialog.GetPath()
+        finally:
+            dialog.Destroy()
+
+        def current() -> bool:
+            return choice is self._app_choice and self._can_choose_app()
+
+        def verify(**_kwargs: Any) -> SoundSource:
+            return waiting_app(path)
+
+        def ready(_task: Any, source: SoundSource) -> None:
+            if not current():
+                return
+            if (
+                self._show_message_box(
+                    f"Include audio from {source.process_path} and its child processes? "
+                    "Capture waits for this file and follows it across restarts. "
+                    "If several independent copies are running, close the extra copies first.",
+                    "Include app audio?",
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
+                == wx.YES
+                and current()
+            ):
+                self._include_file(source)
+
+        def failed(_task: Any, _error: Any) -> None:
+            if current():
+                self._announce("Choose a local app file that Capture can verify.")
+
+        self._task_manager.submit("Verify app file", verify, on_success=ready, on_failure=failed)
+
+    def _can_choose_app(self) -> bool:
+        return (
+            not self._devices_closed
+            and not self._busy
+            and self._session is None
+            and self.app_filter.IsEnabled()
+            and not self.system_audio.GetValue()
+        )
+
+    def _conflicting_app(self, source: SoundSource) -> bool:
+        return any(
+            app.process_name.casefold() == source.process_name.casefold()
+            and (app.process_path or source.process_path)
+            and app.source_id != source.source_id
+            for app in self._included_apps()
+        )
+
+    def _include_file(self, source: SoundSource) -> None:
+        if self._conflicting_app(source):
+            self._announce("Leave out the other selection for this app first.")
+            return
+        for index, row in enumerate(self._app_rows):
+            if row.source.source_id == source.source_id:
+                self._app_rows[index] = replace(row, included=True)
+                break
+        else:
+            # A fresh explicit choice supersedes an excluded old revision.
+            # Do not leave a stale file that prevents saving a new preset.
+            self._app_rows = [
+                item
+                for item in self._app_rows
+                if item.included or item.source.process_path != source.process_path
+            ]
+            index = len(self._app_rows)
+            track = next_track(self._app_rows, self.mic_track.GetValue())
+            self._app_rows.append(AppRow(replace(source, track=track), included=True))
+        self.app_filter.SetSelection(0)
+        self._fill_app_audio(index)
+        self.app_audio.SetFocus()
+        self._announce(f"{source.label} included. Capture will wait if the app closes.")
+
+    def _start_muted_changed(self, _event: wx.Event) -> None:
+        index = self._focused_app()
+        if index is None or not self._can_choose_app() or not self._app_rows[index].included:
+            return
+        muted = self._capture_muted
+        (muted.add if self.app_start_muted.GetValue() else muted.discard)(
+            self._app_rows[index].source.source_id
+        )
+        self.app_audio.SetItem(self._app_view.index(index), 1, self._cells(index)[1])
+        self._show_selection()
 
     def _choose_system_audio(self, _event: wx.Event) -> None:
         if self.system_audio.GetValue():
@@ -158,6 +268,7 @@ class CaptureAppAudio:
         focused = self._focused_app()
         key = self._app_rows[focused].key if focused is not None else None
         self._app_rows = merge_rows(self._app_rows, sources, playing)
+        self._capture_muted.intersection_update(s.source_id for s in self._included_apps())
         # Stay on the same app, wherever the refresh left it.
         self._fill_app_audio(next((i for i, r in enumerate(self._app_rows) if r.key == key), None))
 
@@ -197,6 +308,11 @@ class CaptureAppAudio:
 
     def _enable_app_track(self) -> None:
         index = self._focused_app()
+        included = index is not None and self._app_rows[index].included
+        self.app_start_muted.Enable(self.app_filter.IsEnabled() and included)
+        self.app_start_muted.SetValue(
+            index is not None and self._app_rows[index].source.source_id in self._capture_muted
+        )
         self.app_track.Enable(
             self.app_filter.IsEnabled()
             and self._tracks_on()
@@ -226,13 +342,30 @@ class CaptureAppAudio:
         if event.GetKeyCode() == wx.WXK_SPACE and not event.HasAnyModifiers():
             self._toggle_app()
             return
+        if event.GetKeyCode() == wx.WXK_DELETE and not event.HasAnyModifiers():
+            index = self._focused_app()
+            if index is not None and self._can_choose_app():
+                row = self._app_rows[index]
+                if row.source.process_path and not row.included:
+                    del self._app_rows[index]
+                    self._capture_muted.discard(row.source.source_id)
+                    self._fill_app_audio(index)
+                    self._announce("App file removed from this setup.")
+                else:
+                    self._announce("Only excluded app file choices can be removed.")
+            return
         event.Skip()
 
     def _cells(self, index: int) -> tuple[str, str, str, str, str]:
         row = self._app_rows[index]
         return row_cells(
             row,
-            muted=row.source.source_id in getattr(self, "_muted_apps", set()),
+            muted=row.source.source_id
+            in (
+                getattr(self, "_muted_apps", set())
+                if getattr(self, "_session", None) is not None
+                else self._capture_muted
+            ),
             tracks=self._tracks_on(),
         )
 
@@ -266,6 +399,13 @@ class CaptureAppAudio:
             return
         row = self._app_rows[index]
         source = row.source
+        if self.system_audio.GetValue() or self._busy:
+            return
+        if not row.included and self._conflicting_app(source):
+            self._announce("Leave out the other selection for this app first.")
+            return
+        if row.included:
+            self._capture_muted.discard(source.source_id)
         if not row.included and not source.track:
             # Included: the next free track, so separate tracks just work.
             mic = self.mic_track.GetValue() if hasattr(self, "mic_track") else 1
@@ -328,7 +468,9 @@ class CaptureAppAudio:
     def _enable_app_audio(self, enabled: bool) -> None:
         live = getattr(self, "_session", None) is not None and not getattr(self, "_busy", False)
         if getattr(self, "_session", None) is None and (
-            getattr(self, "_muted_apps", None) or getattr(self, "_apps_muted", False)
+            getattr(self, "_muted_apps", None)
+            or getattr(self, "_apps_muted", False)
+            or self._capture_muted
         ):
             # A take ended: mutes belonged to it.
             self._muted_apps, self._apps_muted = set(), False
@@ -338,7 +480,10 @@ class CaptureAppAudio:
         system = self.system_audio.GetValue()
         enabled = enabled and not system
         self.reader_audio.Enable(enabled)
+        if not enabled:
+            self._app_choice = None
         self.app_filter.Enable(enabled)
+        self.choose_app.Enable(enabled)
         self.app_audio.Enable(enabled or (live and not system))  # during a take, Space mutes an app
         self.app_level.Enable(enabled and self._focused_app() is not None)
         self._enable_app_track()
@@ -394,7 +539,11 @@ class CaptureWhatsRecorded:
             states.append(SourceState("All system audio", "included"))
         for app in request.application_audio:
             state = (
-                "playing"
+                "muted"
+                if app.source_id in getattr(request, "muted_source_ids", ())
+                else "included"
+                if app.process_path
+                else "playing"
                 if app.process_id in playing
                 else "quiet"
                 if running(app.process_id)

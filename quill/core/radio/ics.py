@@ -38,6 +38,7 @@ wx-free, strict-typed, pure. No network: the caller fetches, this reads.
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta, tzinfo
 
@@ -71,6 +72,13 @@ class CalendarEvent:
     #: which is what ACB's own export writes today.
     rrule: str = ""
     exdates: str = ""
+    # Keep public event times in UTC. Step recurrences in the named local zone.
+    recurrence_tzid: str = ""
+
+    @property
+    def recurrence_start(self) -> datetime:
+        zone = _zone(self.recurrence_tzid)
+        return self.start.astimezone(zone) if zone is not None else self.start
 
     @property
     def duration(self) -> timedelta | None:
@@ -95,19 +103,33 @@ def parse_calendar(text: str) -> list[CalendarEvent]:
     """
     events: list[CalendarEvent] = []
     current: dict[str, str] | None = None
+    depth = 0
     for line in _unfolded(text):
-        upper = line.upper()
-        if upper.startswith("BEGIN:VEVENT"):
+        upper = line.strip().upper()
+        if upper == "BEGIN:VEVENT":
             current = {}
+            depth = 0
             continue
-        if upper.startswith("END:VEVENT"):
+        if upper == "END:VEVENT":
             if current is not None:
-                event = _event_from(current)
+                try:
+                    event = _event_from(current)
+                except (ValueError, OverflowError):
+                    # A timezone conversion may exceed the datetime range.
+                    event = None
                 if event is not None:
                     events.append(event)
             current = None
             continue
         if current is None:
+            continue
+        # An alarm may provide its own SUMMARY, DESCRIPTION and DURATION.
+        if upper.startswith("BEGIN:"):
+            depth += 1
+            continue
+        if depth:
+            if upper.startswith("END:"):
+                depth -= 1
             continue
         name, value = _split_property(line)
         if not name:
@@ -120,6 +142,17 @@ def parse_calendar(text: str) -> list[CalendarEvent]:
             zone = _tzid_of(line)
             if zone:
                 current[f"{name}#TZID"] = zone
+        if name == "EXDATE" and (tzid := _tzid_of(line)):
+            # Each EXDATE line can name its own zone. Convert before joining.
+            instants: list[str] = []
+            for item in value.split(","):
+                try:
+                    stamp = parse_timestamp(item, tzid=tzid)
+                except (ValueError, OverflowError):
+                    continue
+                if stamp is not None:
+                    instants.append(stamp.isoformat())
+            value = ",".join(instants)
         if name == "EXDATE" and current.get("EXDATE"):
             # A cancelled week is one EXDATE line; three cancelled weeks are
             # three, and keeping only the last would quietly restore two of
@@ -281,6 +314,33 @@ def parse_timestamp(value: str, *, tzid: str = "") -> datetime | None:
     return moment.replace(tzinfo=UTC)
 
 
+_DURATION = re.compile(
+    r"\+?P(?:(\d+)W|(?:(\d+)D)?(?:T(?=\d)(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?)?)",
+    re.IGNORECASE,
+)
+
+
+def _event_end(fields: dict[str, str], start: datetime) -> datetime | None:
+    """Use explicit DTEND first, otherwise a positive VEVENT duration."""
+    if "DTEND" in fields:
+        return parse_timestamp(fields["DTEND"], tzid=fields.get("DTEND#TZID", ""))
+    duration = _DURATION.fullmatch(fields.get("DURATION", ""))
+    if not duration:
+        return None
+    try:
+        weeks, days, hours, minutes, seconds = map(int, duration.groups("0"))
+        # Weeks and days follow the local calendar across clock changes.
+        end = start
+        if weeks or days:
+            tzid = "" if fields["DTSTART"].upper().endswith("Z") else fields.get("DTSTART#TZID", "")
+            zone = _zone(tzid) or UTC
+            end = (start.astimezone(zone) + timedelta(weeks=weeks, days=days)).astimezone(UTC)
+        end += timedelta(hours=hours, minutes=minutes, seconds=seconds)
+    except (ValueError, OverflowError):
+        return None
+    return end if end > start else None
+
+
 def _event_from(fields: dict[str, str]) -> CalendarEvent | None:
     """One ``VEVENT``'s fields as an event, or None when it has no start.
 
@@ -299,13 +359,16 @@ def _event_from(fields: dict[str, str]) -> CalendarEvent | None:
         uid=fields.get("UID", "").strip() or f"{start.isoformat()}|{summary}",
         summary=summary or "Untitled programme",
         start=start,
-        end=parse_timestamp(fields.get("DTEND", ""), tzid=fields.get("DTEND#TZID", "")),
+        end=_event_end(fields, start),
         description=fields.get("DESCRIPTION", "").strip(),
         location=fields.get("LOCATION", "").strip(),
         categories=categories,
         url=fields.get("URL", "").strip(),
         rrule=fields.get("RRULE", "").strip(),
         exdates=fields.get("EXDATE", "").strip(),
+        recurrence_tzid=(
+            "" if fields["DTSTART"].upper().endswith("Z") else fields.get("DTSTART#TZID", "")
+        ),
     )
 
 

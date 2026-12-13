@@ -18,6 +18,7 @@ from quill.ui.dpi import dip, dip_size
 from quill.ui.notes_reader import NotesReader
 from quill.ui.podcasts.now_playing_info import bind_info_field
 from quill.ui.podcasts.now_playing_time import slider_value_words
+from quill.ui.podcasts.peer_window import peer_button as _button
 from quill.ui.slider_keys import bind_up_means_more
 from quill.ui.time_slider_accessible import speak_time_value
 
@@ -26,12 +27,6 @@ __all__ = ["SPEEDS", "TITLE", "build_controls"]
 TITLE = "Now Playing"
 #: The nine speeds the chooser offers; Custom... takes any other.
 SPEEDS: tuple[float, ...] = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
-
-
-def _button(panel: Any, label: str, help_text: str) -> Any:
-    button = wx.Button(panel, label=label)
-    button.SetHelpText(help_text)
-    return button
 
 
 def build_controls(self: Any, host: Any) -> None:

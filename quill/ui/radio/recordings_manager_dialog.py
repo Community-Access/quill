@@ -682,7 +682,7 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
             self._controller.stop()
             self._announce("Playback stopped.")
         else:
-            station = RadioStation(name=entry.name, stream_url=str(entry.path))
+            station = RadioStation(name=entry.name, stream_url=str(entry.path), is_recording=True)
             self._controller.play_station(station)
             # Joins the queue, so shuffle/repeat decide what follows it too.
             self._queue_row = self._list.GetFirstSelected()

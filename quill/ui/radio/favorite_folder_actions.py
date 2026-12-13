@@ -144,16 +144,14 @@ def export_folder(host: Any, folder: str, *, store: Any) -> bool:
     """
     import wx
 
-    from quill.core.radio.playlist_export import export_m3u
+    from quill.core.radio.playlist_export import export_m3u, playlist_url, skipped_streams
+    from quill.core.storage import write_text_atomic
 
     announce = getattr(host, "_announce", None) or (lambda _m: None)
     if store is None:
         return False
-    playable = [
-        row
-        for row in folder_actions.stations_in_folder(store, folder)
-        if str(getattr(row.station, "stream_url", "") or "").strip()
-    ]
+    favorites = list(folder_actions.stations_in_folder(store, folder))
+    playable = [row for row in favorites if playlist_url(row.station.stream_url)]
     if not playable:
         announce("There is nothing to export in that folder.")
         return False
@@ -175,7 +173,7 @@ def export_folder(host: Any, folder: str, *, store: Any) -> bool:
     from pathlib import Path
 
     try:
-        Path(destination).write_text(export_m3u(playable), encoding="utf-8")
+        write_text_atomic(Path(destination), export_m3u(playable))
     except OSError as error:
         announce(f"Could not write the playlist: {error}.")
         return False
@@ -184,6 +182,7 @@ def export_folder(host: Any, folder: str, *, store: Any) -> bool:
     from quill.ui.outcome_report import keep_outcome
 
     said = written_result(f"Exported {count} station{'' if count == 1 else 's'}", destination)
+    said += skipped_streams(len(favorites) - count)
     announce(said)  # the file and its folder, and kept with Open Folder (FUX-04)
     keep_outcome("Export Playlist", said, path=destination)
     return True

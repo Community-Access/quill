@@ -22,7 +22,9 @@ usually disabled teaches people to stop reading the menu.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from dataclasses import dataclass
+from pathlib import Path
+from typing import TYPE_CHECKING, Any
 
 from quill.core.radio import row_actions
 from quill.core.radio.browse_nodes import split_id
@@ -33,6 +35,10 @@ from quill.ui.radio import browse_transcript, source_options_menu
 from quill.ui.radio import browse_youtube_menu as yt_menu
 from quill.ui.radio.browse_row_state import folder_state as _folder_state
 from quill.ui.radio.browse_row_state import has_reminder as _has_reminder
+
+if TYPE_CHECKING:
+    from quill.core.podcasts.models import PodcastShow
+    from quill.core.podcasts.subscription_curation import ShowCuration
 
 
 def _handlers(dialog: Any, node: Any, data: dict, kind: str, args: list[str]) -> dict:
@@ -353,145 +359,184 @@ def _popup(dialog: Any, entries: list, handlers: dict) -> None:
 # --- the actions that needed somewhere to live --------------------------------
 
 
-def _resolve_feed(dialog: Any, kind: str, args: list[str]) -> str:
-    """The show's own RSS address, cached per window after the first ask."""
-    if kind in ("mypodcastshow", "pishow"):
-        # A subscribed show's node id is the feed address already -- and so is
-        # a Podcast Index show's, which is the whole advantage of a directory
-        # that indexes feeds rather than store listings.
-        return args[0] if args else ""
-    collection = args[0] if args else ""
-    if not collection:
-        return ""
-    cache = getattr(dialog, "_apple_feed_cache", None)
-    if cache is None:
-        cache = dialog._apple_feed_cache = {}
-    if collection in cache:
-        return str(cache[collection])
-    from quill.core.podcasts import apple_podcasts
+@dataclass
+class _Removal:
+    show: PodcastShow
+    position: int
+    curation: ShowCuration
+
+    def restore(self, data_dir: Path) -> None:
+        from quill.core.podcasts import subscription_curation, subscriptions
+        from quill.core.podcasts.opml_import import normalize_feed_url
+
+        library = subscriptions.load_library(data_dir, strict=True)
+        show = self.show
+        key = normalize_feed_url(show.feed_url)
+        if any(
+            s.id == show.id or (s.feed_url and normalize_feed_url(s.feed_url) == key)
+            for s in library.shows
+        ):
+            # The shared Undo runner speaks this instead of a false success.
+            raise ValueError("This show is already in your library. Its current copy was kept")
+        if show.folder_id and library.find_folder(show.folder_id) is None:
+            show.folder_id = None
+        library.shows.insert(min(self.position, len(library.shows)), show)
+        subscription_curation.restore(library, show.id, self.curation)
+        subscriptions.save_library(data_dir, library)
+
+
+def _resolve_feed(
+    kind: str, key: str, cached: str, safe_mode: bool, follow: bool
+) -> tuple[str, str, str]:
+    """Worker only. Directory failures must not poison the window's cache."""
+    from quill.core.podcasts import apple_podcasts as apple
+
+    if kind == "appleshow":
+        if follow:
+            try:
+                info = apple.resolve_show_details(key, safe_mode=safe_mode)
+            except Exception:  # noqa: BLE001 - a feed-only lookup may still work
+                info = apple.ShowDetails()
+            if info.feed_url:
+                return info.feed_url, info.artwork_url, info.homepage
+        try:
+            return cached or apple.resolve_feed_url(key, safe_mode=safe_mode), "", ""
+        except Exception:  # noqa: BLE001 - do not expose lookup details in a task failure
+            return "", "", ""
+    if follow and kind == "pishow":
+        from quill.core.podcasts import podcast_index_catalog as catalog
+
+        try:
+            facts = catalog.show_facts(key, safe_mode=safe_mode)
+        except Exception:  # noqa: BLE001 - artwork is optional, the row already has its feed
+            facts = None
+        if facts is not None:
+            return key, facts.artwork_url, facts.homepage
+    return key, "", ""
+
+
+def _feed_action(dialog: Any, kind: str, args: list[str], action: str, title: str = "") -> None:
+    from quill.core.paths import app_data_dir
+    from quill.core.podcasts import subscription_curation, subscriptions
+    from quill.core.radio.podcast_follow import UnfollowResult, follow_feed
+    from quill.ui import undo_last_ui
+    from quill.ui.radio import browse_reveal
+    from quill.ui.surface_lifetime import lifetime_for
+
+    key = args[0] if args else ""
+    if not key or kind not in row_actions.PODCAST_SHOW_KINDS:
+        dialog._announce("That show's feed address could not be found.")
+        return
+    follow = action == row_actions.SUBSCRIBE_PODCAST
+    copying = action == row_actions.COPY_FEED
+    pending = vars(dialog).setdefault("_pending_feed_actions", set())
+    identity = kind, key
+    if identity in pending:
+        dialog._announce("Still checking this podcast.")
+        return
+    cached = (getattr(dialog, "_apple_feed_cache", None) or {}).get(key, "")
+    if copying and (kind != "appleshow" or cached):
+        dialog._copy_text(cached if kind == "appleshow" else key)
+        return
+    safe_mode = dialog._safe_mode
+    data_dir = app_data_dir()
+    token = lifetime_for(dialog._surface)
+    selection = dialog._tree.GetSelection()
+    pending.add(identity)
+    if follow:
+        dialog._announce("Subscribing...")
+
+    def _work(**kwargs: Any) -> tuple[str, str, _Removal | None]:
+        if not token.is_alive:
+            return "", "", None
+        # Capture the exact revision to remove from before a slow lookup. A
+        # concurrent resubscription must win, never retry a destructive edit.
+        library = None if follow or copying else subscriptions.load_library(data_dir, strict=True)
+        feed, artwork, homepage = _resolve_feed(kind, key, cached, safe_mode, follow)
+        if not feed or not token.is_alive:
+            return "", "That show's feed address could not be found.", None
+        cancellation = kwargs.get("cancellation_token")
+        if cancellation is not None:
+            cancellation.raise_if_cancelled()
+        if copying:
+            return feed, "", None
+        if follow:
+            result = follow_feed(
+                data_dir, feed_url=feed, title=title, homepage=homepage, artwork_url=artwork
+            )
+            return feed, result.spoken, None
+        assert library is not None
+        show = library.find_show_by_feed_url(feed)
+        if show is None:
+            return feed, UnfollowResult(False, "").spoken, None
+        if not show.id or sum(s.id == show.id for s in library.shows) != 1:
+            raise ValueError("Ambiguous podcast identity")
+        removed = _Removal(
+            show, library.shows.index(show), subscription_curation.capture(library, show.id)
+        )
+        library.remove_show(show.id)
+        subscriptions.save_library(data_dir, library)
+        return feed, UnfollowResult(True, show.title or feed).spoken, removed
+
+    def _ok(_op: str, outcome: tuple[str, str, _Removal | None]) -> None:
+        pending.discard(identity)
+        if not token.is_alive or not dialog._tree:
+            return
+        feed, spoken, removed = outcome
+        if feed and kind == "appleshow":
+            if getattr(dialog, "_apple_feed_cache", None) is None:
+                dialog._apple_feed_cache = {}
+            dialog._apple_feed_cache[key] = feed
+        if feed and copying:
+            dialog._copy_text(feed)
+            return
+        # Reloading deletes the old branch. Do not dislodge a new selection.
+        stayed = dialog._tree.GetSelection() == selection
+        if removed is not None:
+
+            def _undo() -> None:
+                removed.restore(data_dir)
+                if token.is_alive and dialog._tree:
+                    browse_reveal.refetch_subscriptions(dialog)
+
+            if undo_last_ui.remember(
+                "Unsubscribe",
+                removed.show.title or feed,
+                f"{len(removed.show.episodes)} episode(s)",
+                _undo,
+            ):
+                spoken = undo_last_ui.offer(spoken)
+        if removed is not None or (feed and follow):
+            if not stayed or not browse_reveal.refetch_subscriptions(dialog):
+                spoken += " Refresh Podcasts to update the list."
+        dialog._announce(spoken)
+
+    def _failed(_op: str, _error: object) -> None:
+        pending.discard(identity)
+        if token.is_alive and dialog._tree:
+            dialog._announce(
+                "That show's feed address could not be found."
+                if copying
+                else "Could not update the podcast library. Refresh and try again."
+            )
 
     try:
-        feed = apple_podcasts.resolve_feed_url(collection, safe_mode=dialog._safe_mode)
-    except Exception:  # noqa: BLE001 - a menu action reports, never crashes
-        feed = ""
-    cache[collection] = feed
-    return feed
+        dialog._task_manager.submit("radio-browse-feed", _work, on_success=_ok, on_failure=_failed)
+    except RuntimeError as error:
+        _failed("", error)
 
 
 def _subscribe(dialog: Any, node: Any, kind: str, args: list[str]) -> None:
-    """Follow this show, into the library Quill Cast reads."""
-    dialog._announce("Subscribing...")
-    # Artwork and homepage ride along where the directory offers them, so the
-    # show arrives in Quill Cast with a tile and a site link rather than a
-    # bare title. Same lookup request the feed alone would have cost.
-    artwork, homepage = "", ""
-    if kind == "pishow":
-        # The catalogue already knows this show, and the answer is cached from
-        # rendering the row -- so the artwork and site arrive with no second
-        # request, and the subscription lands in Quill Cast complete.
-        from quill.core.podcasts import podcast_index_catalog as catalog
-
-        feed = args[0] if args else ""
-        try:
-            facts = catalog.show_facts(feed, safe_mode=dialog._safe_mode)
-        except Exception:  # noqa: BLE001 - a menu action reports, never crashes
-            facts = None
-        if facts is not None:
-            artwork, homepage = facts.artwork_url, facts.homepage
-    elif kind == "mypodcastshow":
-        feed = _resolve_feed(dialog, kind, args)
-    else:
-        from quill.core.podcasts import apple_podcasts
-
-        try:
-            details = apple_podcasts.resolve_show_details(
-                args[0] if args else "", safe_mode=dialog._safe_mode
-            )
-        except Exception:  # noqa: BLE001 - a menu action reports, never crashes
-            details = apple_podcasts.ShowDetails()
-        feed = details.feed_url or _resolve_feed(dialog, kind, args)
-        artwork, homepage = details.artwork_url, details.homepage
-        if feed:
-            # Seed the per-window cache so the reopened menu can answer
-            # "already subscribed?" offline.
-            cache = getattr(dialog, "_apple_feed_cache", None)
-            if cache is None:
-                cache = dialog._apple_feed_cache = {}
-            cache.setdefault(args[0] if args else "", feed)
-    if not feed:
-        dialog._announce("That show's feed could not be found, so it was not subscribed.")
-        return
-    from quill.core.paths import app_data_dir
-    from quill.core.radio.podcast_follow import follow_feed
-
     title = dialog._tree.GetItemText(node).split("  (")[0]
-    result = follow_feed(
-        app_data_dir(), feed_url=feed, title=title, homepage=homepage, artwork_url=artwork
-    )
-    # Subscribing is pressed on an Apple show, outside the Subscriptions
-    # subtree, so the branch has to be found rather than walked up to -- and
-    # the cursor stays where it is (browse_reveal explains why).
-    from quill.ui.radio import browse_reveal
-
-    browse_reveal.refetch_and_reveal(dialog, feed_url=feed)
-    dialog._announce(result.spoken)
+    _feed_action(dialog, kind, args, row_actions.SUBSCRIBE_PODCAST, title)
 
 
 def unsubscribe(dialog: Any, node: Any, kind: str, args: list[str]) -> None:
-    """Drop this show from the shared library, from the same menu slot that
-    subscribed it."""
-    feed = _resolve_feed(dialog, kind, args)
-    if not feed:
-        dialog._announce("That show's feed could not be found, so nothing was unsubscribed.")
-        return
-    from quill.core.paths import app_data_dir
-    from quill.core.podcasts.subscriptions import load_library, save_library
-    from quill.core.radio.podcast_follow import unfollow_feed
-    from quill.ui import undo_last_ui
-
-    # What is about to go, captured before it goes: the show object itself and
-    # its place in the library, so Ctrl+Z puts the subscription back exactly
-    # where it was rather than re-adding it at the end (11.3).
-    data_dir = app_data_dir()
-    before = load_library(data_dir)
-    doomed = before.find_show_by_feed_url(feed)
-    position = before.shows.index(doomed) if doomed is not None else 0
-    result = unfollow_feed(data_dir, feed)
-    spoken = result.spoken
-    if result.removed and doomed is not None:
-
-        def _undo() -> None:
-            library = load_library(data_dir)
-            library.shows.insert(min(position, len(library.shows)), doomed)
-            save_library(data_dir, library)
-            from quill.ui.radio import browse_reveal
-
-            browse_reveal.refetch_subscriptions(dialog)
-
-        undo_last_ui.remember(
-            "Unsubscribe",
-            doomed.title or feed,
-            f"{len(doomed.episodes)} episode(s)",
-            _undo,
-        )
-        spoken = undo_last_ui.offer(spoken)
-    if result.removed:
-        from quill.ui.radio import browse_reveal
-
-        # The row under Subscriptions is stale until the branch reloads, and
-        # leaving a show somebody just unsubscribed sitting in the list reads
-        # as the unsubscribe having failed.
-        if not browse_reveal.refetch_subscriptions(dialog) and kind == "mypodcastshow":
-            spoken += " Refresh to update the list."
-    dialog._announce(spoken)
+    _feed_action(dialog, kind, args, row_actions.UNSUBSCRIBE_PODCAST)
 
 
 def _copy_feed(dialog: Any, kind: str, args: list[str]) -> None:
-    feed = _resolve_feed(dialog, kind, args)
-    if not feed:
-        dialog._announce("That show's feed address could not be found.")
-        return
-    dialog._copy_text(feed)
+    _feed_action(dialog, kind, args, row_actions.COPY_FEED)
 
 
 def _close_search_results(dialog: Any) -> None:

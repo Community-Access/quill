@@ -148,3 +148,25 @@ def test_a_window_built_before_the_pane_existed_is_simply_skipped() -> None:
         pass
 
     favorites_details.refresh(_NoPane())  # must not raise
+
+
+def test_folder_details_count_the_same_subtree_as_play_all():
+    from quill.core.radio.favorites import RadioFavoritesStore
+    from quill.core.radio.folder_actions import stations_in_folder
+
+    store = RadioFavoritesStore()
+    for number in range(12):
+        folder = "News/Morning" if number else "News/Morning/Local"
+        store.add(RadioStation(name=f"News {number}", stream_url=str(number)), folder=folder)
+    store.add(RadioStation(name="Other", stream_url="other"), folder="Newsroom")
+    assert len(stations_in_folder(store, "News")) == 12
+    assert favorites_details.describe_folder(store, "News") == (
+        "Folder: News\n12 stations including subfolders."
+    )
+    store.add(RadioStation(name="National", stream_url="news"), folder="News")
+    assert favorites_details.describe_folder(store, "News") == (
+        "Folder: News\n13 stations including subfolders."
+    )
+    assert favorites_details.describe_folder(store, "News/Morning/Local") == (
+        "Folder: News/Morning/Local\n1 station."
+    )
