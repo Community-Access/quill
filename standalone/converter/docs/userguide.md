@@ -413,13 +413,40 @@ and no account.
 5. To inspect a frame in another app, choose **Save selected picture as
    PNG...** (Alt+S) and give a new file name. The saved frame is at most 960
    pixels wide. Press **Escape** to close the comparison.
-6. After a full conversion, select the queue item and press **Alt+Enter** to
+6. To look closer in QUILL Studio, choose **Inspect in QUILL Studio...**
+   (Alt+I). See "Inspect the frames in QUILL Studio" below.
+7. After a full conversion, select the queue item and press **Alt+Enter** to
    read the properties of its finished output from the last batch.
 
 The comparison works for video that is re-encoded. Audio-only output, Change
 the container only and Broadcast polish cannot supply this preview; it says
 "Picture comparison requires a video re-encode with local encoder settings."
 A track is called described audio when its metadata marks it that way.
+
+#### Inspect the frames in QUILL Studio
+
+QUILL Studio's picture inspector can look at a frame more closely than
+Quill Converter does. Quill Converter only hands the frames over, and only
+when you ask; it does not describe them itself and sends nothing anywhere.
+
+- In **Compare pictures**, select **Source** or **Converted** and choose
+  **Inspect in QUILL Studio...** (Alt+I).
+- Or, after closing the comparison, press **Ctrl+Alt+Shift+O** (**Convert >
+  Inspect Compared Frames in Studio...**). It uses the last comparison and
+  starts with the converted frame. If you have not compared a picture yet, it
+  says "Compare a converted picture first, with Ctrl+Alt+P."
+
+QUILL Studio opens your chosen frame in its inspector. When you close the
+inspector, the other frame opens. If Studio is already running, it opens them
+once you close any window open in it. Anything after that, AI included,
+follows Studio's own settings and asks Studio's own questions. Quill Converter
+keeps both frames as PNG files in its data folder, under
+`converter-studio-frames`, for a week.
+
+If QUILL Studio is not installed beside Quill Converter, you are told so and
+asked whether to save the selected picture as a PNG instead. Choose **Yes** to
+pick a file name; you can open that copy in Studio later with its **Open
+picture in Inspector...** command (Ctrl+Alt+Shift+O in Studio).
 
 #### Save a safe copy of a frame
 

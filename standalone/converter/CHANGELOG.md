@@ -11,6 +11,13 @@ Quill Converter is the product wrapper; the application code lives in the
 `quill/ui/converter_dialogs.py`, the shared conversion engine under
 `quill/core/audio/`, the shared Convert Audio dialog, and this folder.
 
+## Unreleased
+
+- **Inspect Compared Frames in Studio** (Ctrl+Alt+Shift+O, or Alt+I in
+  Compare pictures) hands the source and converted frames to QUILL Studio's
+  picture inspector, only when you ask. Without Studio it offers to save the
+  selected picture as a PNG instead. (#4154)
+
 ## 1.0.0
 
 The first public release. The app was first built in July 2026 as an audio

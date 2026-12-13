@@ -76,6 +76,7 @@ reached by its underlined letter or by **Find a Setting or Command**
 | --- | --- |
 | Convert Now (Stop while a job runs) | Ctrl+Enter |
 | Compare Converted Picture... | Ctrl+Alt+P |
+| Inspect Compared Frames in Studio... | Ctrl+Alt+Shift+O |
 | Preview with Your Settings | Ctrl+P |
 | Preview Original | Ctrl+Shift+P |
 | Custom Effects... | Ctrl+E |
@@ -246,6 +247,7 @@ stops it. Then the **Compare pictures** window opens:
 | Measured source and encoded sample properties | Tab |
 | Save selected picture as PNG... | Alt+S |
 | Save safe copy of selected frame... | Alt+F |
+| Inspect in QUILL Studio... | Alt+I |
 | OK (close) | Enter or Escape |
 
 The picture itself is not a Tab stop.
