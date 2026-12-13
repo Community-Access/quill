@@ -48,6 +48,9 @@ ALLOW: dict[str, str] = {
         "QUILL's menu, named beside QUILL Lite's own Tools > Dictation for comparison"
     ),
     "path:tools > speech > live": "the same QUILL path, wrapped across two lines",
+    "path:tools > git and github > local git": (
+        "QUILL's menu, named in the Developer profile to say QUILL Lite has no Local Git"
+    ),
     "path:edit > insert": "history: where Insert's rows lived before the Insert menu",
     "path:file > dictate anywhere key": "Quill Inkwell's menu, in the Dictate Anywhere chapter",
     "path:tools > customize and support > bring my quill lite settings": (
