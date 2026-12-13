@@ -143,12 +143,21 @@ class _LinkParser(HTMLParser):
         self._flush()
 
 
+def _dedupe_key(url: str) -> str:
+    """Scheme and host are case-blind; path, query and fragment are not (#2669)."""
+    scheme, sep, rest = url.rstrip("/").partition("://")
+    if not sep:
+        return url.rstrip("/").lower()
+    host, slash, tail = rest.partition("/")
+    return f"{scheme.lower()}://{host.lower()}{slash}{tail}"
+
+
 def _dedupe(links: list[Link]) -> list[Link]:
     """First mention wins, and keeps its text."""
     seen: set[str] = set()
     kept: list[Link] = []
     for link in links:
-        key = link.url.rstrip("/").lower()
+        key = _dedupe_key(link.url)
         if key in seen:
             continue
         seen.add(key)
