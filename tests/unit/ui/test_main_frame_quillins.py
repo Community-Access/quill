@@ -16,6 +16,7 @@ import quill.ui.main_frame as main_frame_module
 import quill.ui.main_frame_commands as main_frame_commands_module
 import quill.ui.main_frame_menu as main_frame_menu_module
 import quill.ui.main_frame_quillins as quillins_module
+import quill.ui.quillin_event_runner as quillin_event_runner
 
 _QUILLINS = Path(quillins_module.__file__).read_text(encoding="utf-8")
 _MENU = Path(main_frame_menu_module.__file__).read_text(encoding="utf-8")
@@ -86,6 +87,17 @@ def test_runtime_gates_bundled_and_third_party_separately() -> None:
     assert "THIRD_PARTY_PLUGINS_FEATURE" in enabled
 
 
+def test_manager_lets_a_bundled_row_be_disabled_with_third_party_locked() -> None:
+    # #2706: Enable/Disable were greyed out whenever the SEC-8 lock was on (the
+    # default build), so a bundled Quillin had no off switch. A bundled row is
+    # switchable; a third-party row still needs the unlock.
+    refresh = _QUILLINS[_QUILLINS.index("def refresh_details") :][:700]
+    assert 'getattr(item, "bundled", False)' in refresh
+    assert "self._quillins_enabled()" in refresh
+    assert "enable_button.Enable(switchable)" in refresh
+    assert "disable_button.Enable(switchable)" in refresh
+
+
 def test_run_command_runs_bundled_but_refuses_disabled_third_party() -> None:
     run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:900]
     # Bundled commands run regardless of the SEC-8 flag; third-party do not.
@@ -98,10 +110,15 @@ def test_snippet_and_handler_paths_both_exist() -> None:
     run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:1200]
     assert "_run_quillin_snippet" in run
     assert "_run_quillin_handler" in run
-    # Handler path goes through the out-of-process host.
+    # Handler path goes through the out-of-process host, built by the one
+    # factory the event runner shares, so both honour the stored grants (#2490).
     handler = _QUILLINS[_QUILLINS.index("def _run_quillin_handler") :][:600]
-    assert "ExtensionHost(" in handler
-    assert "consent=self._quillin_consent" in handler
+    assert "make_editor_host(self," in handler
+    factory = Path(quillin_event_runner.__file__).read_text(encoding="utf-8")
+    factory = factory[factory.index("def make_editor_host") :][:900]
+    assert "ExtensionHost(" in factory
+    assert "consent=frame._quillin_consent" in factory
+    assert "granted_capabilities=" in factory
 
 
 def test_consent_prompt_is_a_native_yes_no_dialog() -> None:

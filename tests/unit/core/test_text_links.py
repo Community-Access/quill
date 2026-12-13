@@ -91,3 +91,30 @@ def test_the_count_is_said_in_words_including_when_there_is_nothing() -> None:
     assert describe([]) == "No links here."
     assert describe([Link(url="https://a.example")]) == "1 link."
     assert describe([Link(url="https://a.example"), Link(url="https://b.example")]) == "2 links."
+
+
+def test_html_lists_only_the_visible_addresses_and_named_links_in_reading_order() -> None:
+    html = (
+        '<img src="https://example.org/art">'
+        "<p>https://example.org/first.</p>"
+        '<script src="https://example.org/script">https://example.org/config</script>'
+        "<style>https://example.org/style</style>"
+        '<a href="https://example.org/two">Part <b>two</b></a>'
+        "<p>https://example.org/last</p>"
+    )
+    assert find_links(html, is_html=True) == [
+        Link("https://example.org/first"),
+        Link("https://example.org/two", "Part two"),
+        Link("https://example.org/last"),
+    ]
+
+
+def test_transcript_and_show_notes_keep_a_balanced_link_with_a_long_suffix() -> None:
+    from quill.core.podcasts.notes_document import parse_notes
+
+    url = "https://example.org/Part_(one)"
+    content = "Visit " + url + ")." * 4096
+    assert find_links(content) == [Link(url)]
+    notes = parse_notes(content)
+    assert [link.url for link in notes.unique_links()] == [url]
+    assert notes.text[notes.links[0].start : notes.links[0].end] == url
