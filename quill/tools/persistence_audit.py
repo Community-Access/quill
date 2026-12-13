@@ -72,15 +72,15 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # an unreadable file reads as everything on Stable. The format ledger is the
     # machinery "safe to go back?" will be decided from: it only ever goes up.
     "core/updater/channels.py::_commit": "marker",
-    "core/data_format_ledger.py::record": "framework",
+    "core/data_format_ledger.py::_update": "framework",  # record() and lower()
     # Release channels, Phase 2: the highest feed sequence each app has seen
     # (the anti-replay mark) and the last good signed list beside it. Losing it
     # costs one replay window and an offline answer; it is re-verified on read.
     "core/updater/feed_fetch.py::_remember": "cache",
+    "core/updater/snapshots.py::_write_ledger_sidecar": "framework",  # held formats
     # Phase 4: lowering the ledger after a saved copy is restored is part of
     # the same machinery; the update helper's books (pending update, kept
     # installer, ageing) are regenerable -- losing them costs one undo.
-    "core/data_format_ledger.py::lower": "framework",
     "core/updater/apply.py::_write": "cache",
     # ear.md B3: what this device last shared. Version-stamped; losing it re-sends once.
     "core/sync/subscriptions_sync.py::_save_state": "cache",
