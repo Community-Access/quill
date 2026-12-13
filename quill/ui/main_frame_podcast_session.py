@@ -477,8 +477,9 @@ class PodcastSessionMixin:
             return
         first = show_message_box(
             f"Clear everything from this computer? This unfollows all {show_count} "
-            "podcast(s) here and clears your queue, playlists, Inbox filing, listening "
-            "statistics and recently played list on this computer only. Your phone, your "
+            "podcast(s) here and clears your queue, playlists, episode notes, Inbox filing, "
+            "listening statistics, recently played list and playback cache on this computer "
+            "only. Your phone, your "
             "other computers and the shared folder you carry your place through are not "
             "touched.",
             "Clear This Computer",
@@ -543,6 +544,21 @@ class PodcastSessionMixin:
             history_kept = True
         else:
             history_kept = False
+        # Notes and the playback cache are podcast data too, and the prompt
+        # says all of it goes (#3835).
+        from quill.core.podcasts import playback_cache
+        from quill.core.podcasts.episode_notes import save_episode_notes
+
+        try:
+            save_episode_notes([])
+        except OSError:
+            notes_kept = True
+        else:
+            notes_kept = False
+        try:
+            playback_cache.clear()
+        except OSError:
+            pass  # a cache: whatever is left evicts itself under the size cap
         self._save_podcast_library()
         from quill.core.podcasts import history as podcast_history
 
@@ -552,6 +568,9 @@ class PodcastSessionMixin:
             manager.refresh_tree()
         if history_kept:
             self._announce("Listening statistics could not be cleared. Try Clear Statistics again.")
+            return
+        if notes_kept:
+            self._announce("Everything else was cleared, but your episode notes could not be.")
             return
         self._announce(
             "Cleared all podcast data from this computer"
