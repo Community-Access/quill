@@ -319,8 +319,28 @@ def download_model(spec: SpeechModelSpec, progress: _ProgressCallback | None = N
 
 
 def remove_model(spec: SpeechModelSpec) -> bool:
+    """Delete a downloaded model: True when removed, False when not downloaded.
+
+    Raises :class:`OSError` when the folder could not be deleted -- a file
+    locked by a running transcription or a virus scanner -- rather than
+    reporting a removal that did not happen (#3835).
+    """
     path = model_path(spec)
     if not path.exists():
         return False
-    shutil.rmtree(path, ignore_errors=True)
+    shutil.rmtree(path)
     return True
+
+
+def remove_model_sentence(spec: SpeechModelSpec) -> str:
+    """Remove a downloaded model and say what happened, failure included."""
+    try:
+        removed = remove_model(spec)
+    except OSError as error:
+        return (
+            f"Could not remove {spec.name}: {error.strerror or error}. "
+            "Stop any transcription using it and try again."
+        )
+    if removed:
+        return f"Removed downloaded model {spec.name}"
+    return f"Model was not downloaded: {spec.name}"
