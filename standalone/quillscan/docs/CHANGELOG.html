@@ -243,6 +243,38 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
+<h2 id="110">1.1.0</h2>
+<p>Fewer pages lost to blank-page skipping, a safer searchable PDF, and
+steadier keys and help.</p>
+<ul>
+<li><strong>Faint and sparse pages are read, not skipped as
+blank.</strong> Scan used to decide a page was blank from a small grey
+copy of it, which could lose a page number, a single faint line, a
+narrow stroke or a yellow highlight, and skip a page that had something
+on it. It now checks the whole original, every colour and the margins
+included, and skips only a sheet that is white throughout. When in doubt
+it keeps the page and reads it. A shadow or dust can now keep an empty
+sheet too, so check the page count after a feeder scan; Page &gt;
+Arrange &gt; Undo last arrangement still brings back a skipped page, and
+Scan &gt; Scanning options &gt; Skip blank pages turns skipping
+off.</li>
+<li><strong>Save as searchable PDF never replaces a file it was not told
+to.</strong> If a file of the same name appears in the folder while Scan
+is still reading the pages, Scan now says “PDF not saved” and why,
+instead of writing over it. Replacing a file you chose in the Save
+dialog, and agreed to replace, works as before.</li>
+<li><strong>The status bar keeps its arrow keys.</strong> After F6
+reaches the status items, Right Arrow on the last item and Left Arrow on
+the first no longer walk out of the bar; the numeric keypad’s arrows,
+Home and End work there too.</li>
+<li><strong>F1 help names controls properly.</strong> A control with no
+name of its own was sometimes headed with a toolkit word such as
+“searchCtrl” or “gauge” in the F1 window; it now gets a plain
+heading.</li>
+<li><strong>A damaged saved window size no longer stops Scan from
+starting.</strong> A width or height saved as an impossible number is
+ignored, and the window opens at its normal size.</li>
+</ul>
 <h2 id="101">1.0.1</h2>
 <p>A fix for your own AI key, and a note for PEARL owners.</p>
 <ul>

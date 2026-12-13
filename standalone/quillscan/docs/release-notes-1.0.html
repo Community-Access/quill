@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Scan 1.0 release notes</title>
+  <title>QUILL Scan 1.1 release notes</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,7 +242,35 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-scan-10-release-notes">QUILL Scan 1.0 release notes</h1>
+<h1 id="quill-scan-11-release-notes">QUILL Scan 1.1 release notes</h1>
+<h2 id="what-is-new-in-11">What is new in 1.1</h2>
+<p>QUILL Scan 1.1 is about trust: a page with something on it is read,
+and a file you did not choose is never replaced.</p>
+<ul>
+<li><strong>Faint and sparse pages are read, not skipped as
+blank.</strong> Scan now checks the whole original page, every colour
+and the margins included, before deciding it is blank, and skips only a
+sheet that is white throughout. A page number, a faint line or a yellow
+highlight is enough to keep a page for reading. Because Scan now errs on
+the side of reading, a shadow or dust can keep an empty sheet too; check
+the page count after a feeder scan. <strong>Page &gt; Arrange &gt; Undo
+last arrangement</strong> still brings back a skipped page, and
+<strong>Scan &gt; Scanning options &gt; Skip blank pages</strong> turns
+skipping off.</li>
+<li><strong>Save as searchable PDF never replaces a file you did not
+agree to replace.</strong> If a file of the same name appears while Scan
+is still reading the pages, Scan says “PDF not saved” and why, rather
+than writing over it.</li>
+<li><strong>Steadier keys and help.</strong> In the status bar (F6), the
+arrow keys stay in the bar at either end, and the numeric keypad’s
+arrows, Home and End work there too. F1 help no longer heads a control
+with a toolkit word such as “searchCtrl”. And a damaged saved window
+size no longer stops Scan from starting.</li>
+</ul>
+<p>The full list is in the changelog (<strong>Help &gt; What’s
+new</strong>). Everything else below is the 1.0 tour, and all of it
+still holds.</p>
+<h2 id="earlier-updates">Earlier updates</h2>
 <p><strong>1.0.1, 10 December 2026:</strong> a Google Gemini key works
 again for new accounts. Google stopped offering the model Scan asked for
 by default, so every AI command failed with a good key; now Scan uses
@@ -250,6 +278,7 @@ the closest model your account offers whenever a provider retires one.
 Using a Freedom Scientific PEARL? It needs Freedom Scientific’s free
 Document Camera Driver (FSCamDSBridge), 64-bit, before Scan can see it;
 the user guide says how. Everything below is unchanged from 1.0.0.</p>
+<h2 id="the-10-tour">The 1.0 tour</h2>
 <p>Paper, meet words. QUILL Scan 1.0 turns the page on your scanner into
 text you can read, correct and keep, with a screen reader, a braille
 display or your own eyes. Lay a page on the glass, press

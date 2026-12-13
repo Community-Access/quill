@@ -1,5 +1,15 @@
 # QUILL Scan changelog
 
+## 1.1.0
+
+Fewer pages lost to blank-page skipping, a safer searchable PDF, and steadier keys and help.
+
+- **Faint and sparse pages are read, not skipped as blank.** Scan used to decide a page was blank from a small grey copy of it, which could lose a page number, a single faint line, a narrow stroke or a yellow highlight, and skip a page that had something on it. It now checks the whole original, every colour and the margins included, and skips only a sheet that is white throughout. When in doubt it keeps the page and reads it. A shadow or dust can now keep an empty sheet too, so check the page count after a feeder scan; Page > Arrange > Undo last arrangement still brings back a skipped page, and Scan > Scanning options > Skip blank pages turns skipping off.
+- **Save as searchable PDF never replaces a file it was not told to.** If a file of the same name appears in the folder while Scan is still reading the pages, Scan now says "PDF not saved" and why, instead of writing over it. Replacing a file you chose in the Save dialog, and agreed to replace, works as before.
+- **The status bar keeps its arrow keys.** After F6 reaches the status items, Right Arrow on the last item and Left Arrow on the first no longer walk out of the bar; the numeric keypad's arrows, Home and End work there too.
+- **F1 help names controls properly.** A control with no name of its own was sometimes headed with a toolkit word such as "searchCtrl" or "gauge" in the F1 window; it now gets a plain heading.
+- **A damaged saved window size no longer stops Scan from starting.** A width or height saved as an impossible number is ignored, and the window opens at its normal size.
+
 ## 1.0.1
 
 A fix for your own AI key, and a note for PEARL owners.
