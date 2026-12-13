@@ -31,6 +31,7 @@ from __future__ import annotations
 
 import copy
 import logging
+import threading
 from typing import Any
 
 from quill import __version__
@@ -108,6 +109,9 @@ def _enqueue_prepared_auto_downloads(host: Any, show: Any, episodes: list[Any]) 
 def shutdown_feed_checks(host: Any) -> None:
     """On close: stop the feed-check pool, dropping checks not yet started."""
     host._podcast_feed_generation = host.__dict__.get("_podcast_feed_generation", 0) + 1
+    read_stop = host.__dict__.pop("_podcast_read_stop", None)
+    if read_stop is not None:
+        read_stop.set()
     for cancel in list(host.__dict__.get("_podcast_feed_commit_cancellations", [])):
         cancel()
     for timer in host.__dict__.get("_podcast_feed_snapshot_timers", []):
@@ -290,6 +294,9 @@ def refresh_feed(host: Any, show_id: str) -> None:
 
     check_run.started(host, show_id, str(show.title))
 
+    # Signal this generation of readers without consulting wx from a worker.
+    read_stop = host.__dict__.setdefault("_podcast_read_stop", threading.Event())
+
     def _do_refresh(**_kwargs: object) -> feed_reader.FeedInfo:
         return feed_reader.fetch_and_parse_feed(
             feed_url,
@@ -298,6 +305,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             safe_mode=safe_mode,
             redirected_to=redirected_to,
             notes=notes,
+            is_cancelled=read_stop.is_set,
         )
 
     def _schedule_prepare(

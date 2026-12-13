@@ -181,8 +181,26 @@ def _show_progress_window(host: Any, run: CheckRun) -> None:
     _update_progress_window(run)
 
 
-def _update_progress_window(run: CheckRun) -> None:
+def _live_controls(run: CheckRun) -> Any:
+    """The progress window's controls, or None once wx has destroyed them.
+
+    Closing Cast destroys its child frames before the shutdown step that stops
+    a refresh still running, and a feed can answer in between; touching a
+    deleted Gauge then raised RuntimeError out of the close path.
+    """
     controls = run.progress_window
+    if not controls:
+        return None
+    from quill.ui.podcasts.peer_window import _alive
+
+    if all(_alive(control) for control in controls):
+        return controls
+    run.progress_window = None
+    return None
+
+
+def _update_progress_window(run: CheckRun) -> None:
+    controls = _live_controls(run)
     if not controls:
         return
     _window, label, gauge, _cancel = controls
@@ -278,7 +296,7 @@ def _finish(host: Any, run: CheckRun) -> None:
     if callable(refresh_tree):
         refresh_tree()
     activity.LOG.end(run.operation_id)
-    controls = run.progress_window
+    controls = _live_controls(run)
     if controls:
         controls[1].ChangeValue(finish_sentence(run))
         controls[3].Enable(False)
