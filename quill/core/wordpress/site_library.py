@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
-from quill.core.wordpress.batch_results import failed_count
+from quill.core.wordpress.batch_results import answer_body, answers_ok, failed_count
 from quill.core.wordpress.site import (
     Term,
     create_term,
@@ -22,6 +22,7 @@ from quill.core.wordpress.site import (
     list_terms,
     raw_text,
     rendered,
+    taxonomy_field,
     taxonomy_route,
 )
 
@@ -82,26 +83,74 @@ def bulk_edit(
             "path": f"/{kind_route(kind)}/{item_id}",
             "body": {field: new},
         })
-    api.batch(requests)
+    answers = api.batch(requests)
+    # Only what the site confirmed changing goes into the Undo record (#2792): an
+    # item it refused was never changed, so "putting it back" would overwrite
+    # whatever it holds now. Each change's new modified_gmt lets Undo see later edits.
+    oks = answers_ok(answers, len(ids))
+    changed = [
+        (item_id, answers[index] if index < len(answers) else {})
+        for index, item_id in enumerate(ids)
+        if oks[index] and item_id in before
+    ]
     return {
         "site_id": site_id,
         "kind": kind,
         "field": field,
-        "before": {str(k): v for k, v in before.items()},
+        "before": {str(i): before[i] for i, _a in changed},
+        "modified": {str(i): str(answer_body(a).get("modified_gmt", "") or "") for i, a in changed},
+        "changed": len(changed),
+        "failed": len(ids) - len(changed),
     }
 
 
-def undo_bulk_edit(api: WordPressApi, record: dict[str, Any]) -> int:
+@dataclass(frozen=True)
+class BulkUndo:
+    """What Undo Bulk Edit did: put back, left alone, refused, and what is still undoable."""
+
+    put_back: int
+    changed_since: int
+    failed: int
+    left: dict[str, Any] | None
+    """The record narrowed to the items the site refused, so Undo can try again; or ``None``."""
+
+
+def undo_bulk_edit(api: WordPressApi, record: dict[str, Any]) -> BulkUndo:
+    """Put back each item Bulk Edit changed, except ones changed on the site since.
+
+    An item whose ``modified_gmt`` no longer matches the one the bulk edit got
+    back was edited by someone (or something) else afterwards; writing the old
+    value over it would lose that edit, so it is left alone (#2792). A record
+    saved before stamps were kept has nothing to compare and is put back as is.
+    """
     kind = str(record.get("kind", "post"))
     field = str(record.get("field", ""))
     before = record.get("before", {}) or {}
+    stamps = record.get("modified", {}) or {}
     if not field or not before:
-        return 0
-    api.batch([
-        {"method": "POST", "path": f"/{kind_route(kind)}/{int(i)}", "body": {field: v}}
-        for i, v in before.items()
+        return BulkUndo(0, 0, 0, None)
+    ids = [int(i) for i in before]
+    if stamps:
+        now = current_values(api, kind, ids, "modified_gmt")
+        safe = [i for i in ids if str(now.get(i) or "") == str(stamps.get(str(i)) or "")]
+    else:
+        safe = ids
+    changed_since = len(ids) - len(safe)
+    if not safe:
+        return BulkUndo(0, changed_since, 0, None)
+    answers = api.batch([
+        {"method": "POST", "path": f"/{kind_route(kind)}/{i}", "body": {field: before[str(i)]}}
+        for i in safe
     ])
-    return len(before)
+    refused = [i for i, ok in zip(safe, answers_ok(answers, len(safe)), strict=True) if not ok]
+    left = None
+    if refused:
+        left = {
+            **record,
+            "before": {str(i): before[str(i)] for i in refused},
+            "modified": {str(i): stamps[str(i)] for i in refused if str(i) in stamps},
+        }
+    return BulkUndo(len(safe) - len(refused), changed_since, len(refused), left)
 
 
 # --------------------------------------------------------------------------- #
@@ -379,8 +428,34 @@ def convert_term(api: WordPressApi, term: Term) -> tuple[Term, int]:
 
 
 def unused(terms: list[Term], *, keep: int = 0) -> list[Term]:
-    """Terms no post uses, except *keep* (the default category, which cannot go)."""
+    """Terms no *published* post uses, except *keep* (the default category, which cannot go).
+
+    WordPress's ``count`` counts published posts only, so these are candidates;
+    :func:`confirm_unused` asks the site about drafts, scheduled and private posts.
+    """
     return [t for t in terms if t.count == 0 and t.id != keep]
+
+
+def confirm_unused(api: WordPressApi, terms: list[Term]) -> list[Term]:
+    """The *terms* that no post of any status uses (#2792).
+
+    A term on a draft, a scheduled post or a private post has a ``count`` of
+    0, and deleting it would quietly strip it from that post. One small
+    request per term: is there any post at all, of any status, that has it?
+    """
+    spare = []
+    for term in terms:
+        params: dict[str, object] = {
+            taxonomy_field(term.taxonomy, api): term.id,
+            "status": "any",
+            "context": "edit",
+            "per_page": 1,
+            "_fields": "id",
+        }
+        found = api.get("wp/v2/posts", **params)
+        if not (isinstance(found, list) and found):
+            spare.append(term)
+    return spare
 
 
 def delete_terms(api: WordPressApi, terms: list[Term]) -> int:
