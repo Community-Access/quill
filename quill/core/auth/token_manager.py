@@ -178,7 +178,7 @@ class TokenManager:
         error = str(response.get("error", ""))
         if error:
             if error == "invalid_grant":
-                self.wipe(prov.name)
+                self._forget_rejected(prov.name)
                 self._emit(REFRESH_FAILED, prov.name)
                 raise RefreshInvalidGrantError(f"{prov.name} refresh rejected: {error}")
             raise AuthError(f"{prov.name} refresh failed: {error}")
@@ -216,11 +216,34 @@ class TokenManager:
         self._emit(SIGNED_IN, provider)
 
     def wipe(self, provider: str) -> None:
-        """Clear every stored secret for ``provider`` (no event emitted)."""
+        """Clear every stored secret for ``provider`` (no event emitted).
+
+        Raises :class:`~quill.core.secrets.SecretsWipeIncomplete` when the vault
+        cannot be confirmed clear (#3088).
+        """
         self._secrets.wipe_namespace(provider)
 
+    def _forget_rejected(self, provider: str) -> None:
+        """Wipe a session the server has just rejected, without raising.
+
+        The caller raises its own sign-in error next; a leftover entry here is a
+        token the server already refuses, and the next refresh retries the wipe.
+        """
+        outcome = self._secrets.try_wipe_namespace(provider)
+        if not outcome.complete:
+            _logger.warning(
+                "%s session rejected; %d stored entries could not be removed yet",
+                provider,
+                len(outcome.remaining),
+            )
+
     def sign_out(self, provider: str) -> None:
-        """Best-effort revoke, then clear the session and emit ``signed_out``."""
+        """Best-effort revoke, then clear the session and emit ``signed_out``.
+
+        Raises :class:`~quill.core.secrets.SecretsWipeIncomplete` (and emits
+        nothing) when the session could not be confirmed removed: a sign-out
+        never reports success while a token may remain (#3088).
+        """
         loaded = self._load(provider)
         if self._registry.has(provider):
             prov = self._registry.get(provider)

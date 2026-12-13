@@ -276,8 +276,12 @@ def load_app_features(data_dir: Path, app_id: str) -> AppFeatureSettings:
 
 def save_app_features(data_dir: Path, settings: AppFeatureSettings) -> None:
     """Persist one app's disabled-area set without disturbing the others'."""
+    from quill.core.shared_app_record import edit_record, section
     from quill.core.storage import write_json_atomic
 
-    raw = _read_all(data_dir)
-    raw[settings.app_id] = {"disabled": sorted(settings.disabled)}
-    write_json_atomic(_store_path(data_dir), raw)
+    path = _store_path(data_dir)
+    with edit_record(path) as raw:
+        if isinstance(raw.get(settings.app_id), list):  # legacy bare disabled list
+            raw[settings.app_id] = {}
+        section(raw, settings.app_id)["disabled"] = sorted(settings.disabled)
+        write_json_atomic(path, raw)

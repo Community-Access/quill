@@ -398,6 +398,11 @@ you want to use them.
 **Choose this** if you write code and want an AI to help with it, and you want
 every change it makes shown to you first.
 
+**One difference from QUILL.** QUILL's Developer profile also turns on its
+Local Git commands, on QUILL's **Tools > Git and GitHub > Local Git** menu.
+QUILL Lite does not have Local Git. If you need it, use QUILL or the Git tool
+you already use.
+
 #### WordPad
 
 **Everything WordPad could do.** Rich text you can format, print and spell

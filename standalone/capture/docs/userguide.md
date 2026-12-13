@@ -39,7 +39,7 @@ Select a row and Tab to **Selected app's level, percent**. **Microphone level, p
 
 #### Set stereo position
 
-Open **Stereo position** with sound sources included. In **Position by**, choose **Source** to move one input or **Track** to move the sources sharing a track together. Choose the **Source or track**, then type a whole number or use the arrows. The range runs from −100 at the left through 0 at the center to 100 at the right. **Left**, **Center** and **Right** set those positions directly.
+Open **Stereo position** with sound sources included. In **Position by**, choose **Source** to move one input or **Track** to move the sources sharing a track together. Choose the **Source or track**, then type a whole number or use the keys. The range runs from −100 at the left through 0 at the center to 100 at the right. **Up** and **Down** move by 1 and **Page Up** and **Page Down** by 10; Up and Page Up move toward the right. **Home** goes to full left and **End** to full right. **Left**, **Center** and **Right** set those positions directly. After a key or one of those buttons moves the position, Capture says where it is in words, such as “30% left” or “Center”. Holding a key down says only where it stops. Typed numbers are not repeated, because your screen reader already reads them.
 
 For a tutorial, leave the microphone centered and set music to 20 on the right. Choose **OK** to hear the change in the active rehearsal. Only the selected positioning mode applies. **Cancel** leaves the original settings intact. Use **Check rehearsal in mono** to hear how the balance holds up in both ears.
 

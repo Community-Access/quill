@@ -120,7 +120,9 @@ class _FakeResponse:
         self._payload = payload
 
     def read(self, _n: int = -1) -> bytes:
-        return self._payload
+        size = _n if _n >= 0 else len(self._payload)
+        chunk, self._payload = self._payload[:size], self._payload[size:]
+        return chunk
 
     def __enter__(self) -> _FakeResponse:
         return self
