@@ -4,6 +4,8 @@ from collections.abc import Callable
 from importlib import import_module
 from typing import Protocol, cast
 
+from quill.io.scanning.acquisition import COLOR, DPI
+
 Flatbed = tuple[str, str, str]
 
 
@@ -83,5 +85,5 @@ def start_flatbed(
             finished(page, issue)
 
     return cast(
-        ScanHandle, backend.start_scan(device_id, on_event, source=source_id, dpi=300, color="gray")
+        ScanHandle, backend.start_scan(device_id, on_event, source=source_id, dpi=DPI, color=COLOR)
     )

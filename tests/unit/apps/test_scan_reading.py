@@ -239,8 +239,18 @@ def test_a_blank_sheet_is_only_flagged_when_skipping_is_off(tmp_path, ready):
     window = Window(tmp_path, {}, ScanOptions(skip_blank=False))
     window.pages = [ScanPage(drawn(tmp_path, "blank.png", False))]
     window.recognize_page(window.pages[0])
-    assert window.said[-1] == "Page 1 looks blank, so it was not read."
-    assert window.pages[0].notes == ("Blank page.",)
+    assert window.said[-1] == (
+        "Page 1 looks blank, so it was not read. Scan's blank check judged it before "
+        "RapidOCR v6 Small could read it. Read, Diagnose blank page (Ctrl+Shift+B) says why "
+        "and what to try."
+    )
+    assert window.pages[0].notes == (
+        "Blank page.",
+        "Judged blank by Scan's own check (every pixel 251 or brighter); "
+        "RapidOCR v6 Small did not run.",
+    )
+    assert window.last_blank.record is window.pages[0]
+    assert window.last_blank.index is None
 
 
 def test_the_same_sheet_twice_is_noticed(tmp_path, ready):

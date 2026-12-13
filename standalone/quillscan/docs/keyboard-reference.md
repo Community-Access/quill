@@ -25,6 +25,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Shift+C | Capture from camera. |
 | Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
+| Ctrl+Shift+O | Add files: choose pictures or PDFs on this computer to add as pages. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
 | F7 | Next line to check: select the next line the model was unsure of. |
 | Shift+F7 | Previous line to check. |
@@ -32,7 +33,8 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | F8 | Scan the next book page with the Book preset. |
 | F11 | Next heading on the page. |
 | Shift+F11 | Previous heading. |
-| F9 | Report status. |
+| F9 | Report status, with the reading model chosen and Copy Text. |
+| Ctrl+Shift+B | Diagnose blank page: why Scan judged a page blank, and what to try. |
 | Shift+F12 | Repeat the last message. |
 | Escape | Stop a scan, recognition, queue or export that is running. |
 | Ctrl+E | Move to the recognized text. |
@@ -73,7 +75,7 @@ In the main window, F6 first reaches **Get pages from** (the arrows choose Flatb
 | Shift+F5 | Scan one page the other way from the reading toggle. |
 | Escape during acquisition | Request cancellation. Wait for the scanner's response. |
 | Ctrl+S | Export the selected page's current text. |
-| F9 | Open a readable status report. |
+| F9 | Open the status window: the stage, the reading model chosen and which model read this page. Copy Text (Alt+T) copies the page's text. |
 | Shift+F12 | Repeat the last message Scan announced. |
 
 Use **File > Export > Save original page image** for the acquired PNG or **Save working image copy** for the current orientation. Press Alt+F4 to close and follow the prompt to discard temporary pages. Save anything you want to keep before closing.
@@ -250,7 +252,7 @@ Scan > Perspective Connect jobs (beta), Alt+S then N, present when Scan > Scanni
 
 ## Batch Inbox
 
-Open the Batch menu or command palette for **Add pictures or PDFs from this computer**, **Read selected pages**, **Read all waiting pages**, and **Review batch pages**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
+Open the Batch menu or command palette for **Add files** (Ctrl+Shift+O), **Read selected pages**, **Read all waiting pages**, and **Review batch pages**. Escape stops the current queue. Enter in page review jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the session after the queue finishes; Ctrl+O reopens it.
 
 ## Book, Find and feeder
 
@@ -277,7 +279,7 @@ Use **View > Minimize to tray** for one session. With **Windows+B**, find QUILL 
 
 - **Shift+F10 or Menu key** opens actions for the focused scanner, page, text editor or status cell. Escape dismisses a menu.
 - **F6** moves between areas and reaches the status items. Arrow keys move between them. Home and End select the first and last. Enter or Space opens the cell actions. Escape returns to the previous control.
-- **F9** reads the whole status. Use **View > Copy status** to copy it.
+- **F9** opens the whole status, with the reading model chosen and which model read the selected page. **Copy Text** (Alt+T) there copies the page's recognized text; **View > Copy status** copies the status itself.
 
 ## Online OCR review
 

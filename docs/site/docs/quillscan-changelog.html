@@ -244,9 +244,38 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
 <h2 id="110">1.1.0</h2>
-<p>Fewer pages lost to blank-page skipping, a safer searchable PDF, and
-steadier keys and help.</p>
+<p>A page called blank now says who judged it and why, files come in on
+one key, the status window copies text, fewer pages are lost to
+blank-page skipping, and a safer searchable PDF.</p>
 <ul>
+<li><strong>Diagnose blank page (Read menu, Ctrl+Shift+B).</strong> When
+Scan says a page looks blank, it now says which check judged it (Scan’s
+own blank check, before your reading model ran) and points here. The
+report gives the facts: the picture’s size, colour mode and resolution;
+each colour channel’s darkest, brightest and average value; how much of
+it is darker than the blank limit (251 of 255) and how much is dark
+enough to be ink; where the page came from (the scanner, flatbed or
+feeder, and the 300 dots per inch greyscale picture Scan asked for, or
+the file’s name); the reading model chosen and that it never ran; and
+your Scan and Windows versions. Then what to try, from those facts: for
+a completely white picture from a scanner, test the scanner’s Windows
+driver in Windows Scan or Windows Fax and Scan, close the maker’s
+scanning program, check the cable and driver, and meanwhile scan with
+the maker’s software and use Add files. Buttons: Copy, Save report, Read
+it anyway (brings a skipped page back and reads it with the blank check
+ignored), Turn off Skip blank pages, and Save diagnostic files, which
+writes the report and its measurements to a folder you choose, with the
+page picture only if you tick for it. Nothing is sent anywhere.</li>
+<li><strong>Add files (Batch menu, Ctrl+Shift+O).</strong> The file
+picker for pictures and PDFs, choosing several at once, now has a key
+and a shorter name (it was Add pictures or PDFs from this computer).
+Files chosen there go the same way as a pasted or dropped file.</li>
+<li><strong>The status window (F9) names the reading model and copies
+text.</strong> It was a message box; it is now a window with the status,
+the reading model chosen, and which model read the selected page, or
+that none did because the page was judged blank first. Its <strong>Copy
+Text</strong> button puts the selected page’s recognized text on the
+clipboard. Page information keeps the same blank-page note.</li>
 <li><strong>Faint and sparse pages are read, not skipped as
 blank.</strong> Scan used to decide a page was blank from a small grey
 copy of it, which could lose a page number, a single faint line, a

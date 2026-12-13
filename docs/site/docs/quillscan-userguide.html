@@ -358,7 +358,11 @@ scanner.</li>
 <li>Press <strong>F5</strong>. Acquisition captures the image.
 Recognition then runs with the reading model you chose; the first time
 Scan opens, it picks the best one already on this computer (see Choose a
-local OCR model). F9 reports the current stage.</li>
+local OCR model). F9 opens the status window: the current stage, the
+reading model chosen, and which model read the selected page (or that
+none did, because it was judged blank first). Its <strong>Copy
+Text</strong> button puts the selected page’s recognized text on the
+clipboard.</li>
 <li>When the page is ready, press <strong>Ctrl+E</strong>. The
 recognized text is in a standard multiline editor in the main window.
 Read using arrow keys or your screen reader’s text-reading commands. Use
@@ -430,7 +434,9 @@ keep an empty sheet. Check the page count after a feeder scan. Scan says
 turn off <strong>Scan &gt; Scanning options &gt; Skip blank
 pages</strong>. A page that looks blank stays in the document and is
 flagged. Select it and choose <strong>Read &gt; Read this page
-again</strong> to send it to your chosen recognition model.</li>
+again</strong> to send it to your chosen recognition model. Scan says
+which check judged the page: its own blank check, before your reading
+model ran. Page information (Alt+Enter) keeps the same note.</li>
 <li><strong>The same sheet twice is noticed.</strong> If a page looks
 the same as the one before it, Scan says so, and you can remove it with
 <strong>Page &gt; Arrange &gt; Remove this page</strong>.</li>
@@ -498,6 +504,46 @@ Scanning options</strong> too: <strong>Turn pages that are sideways or
 upside down</strong>, <strong>Say when the paper looks badly
 placed</strong> and <strong>Skip blank pages</strong>. All three are on
 by default, and Scan remembers your choices.</p>
+<h3 id="when-a-page-with-words-on-it-is-called-blank">When a page with
+words on it is called blank</h3>
+<p>Choose <strong>Read &gt; Diagnose blank page</strong> (Ctrl+Shift+B)
+after Scan says a page looks blank. It works on the page Scan just
+skipped, or on the selected page if it was kept and flagged as blank. A
+report opens in a read-only box: the picture’s size, colour mode and
+resolution, the darkest, brightest and average value of each colour
+channel, how much of the picture is darker than the blank limit (251 of
+255) and how much is dark enough to be ink, the check that judged it,
+where the page came from (the scanner’s name, flatbed or feeder, and the
+300 dots per inch greyscale picture Scan asked for, or the file’s name),
+the reading model you chose and the fact that it never ran, and your
+Scan and Windows versions. After the facts comes <strong>What to try
+next</strong>, worked out from them.</p>
+<p>When a scanner delivers a completely white picture of a printed page,
+the words were lost between the scanner and Scan, usually in the
+scanner’s Windows (WIA) driver. The report says so and suggests testing
+the same page in Windows Scan or Windows Fax and Scan at greyscale 300
+dots per inch, closing the scanner maker’s own program, checking the
+cable and driver, and, until it is fixed, scanning with the maker’s
+software and bringing the file in with <strong>Batch &gt; Add
+files</strong> (Ctrl+Shift+O) or a paste.</p>
+<p>The buttons beside the report:</p>
+<ul>
+<li><strong>Copy</strong> puts the report on the clipboard, and
+<strong>Save report</strong> saves it as a text file.</li>
+<li><strong>Read it anyway</strong> brings a skipped page back and reads
+it with your chosen model, ignoring the blank check. On a truly white
+picture it finds no text, which is itself an answer.</li>
+<li><strong>Turn off Skip blank pages</strong> keeps every sheet from
+now on. Turn it on again in <strong>Scan &gt; Scanning
+options</strong>.</li>
+<li><strong>Save diagnostic files</strong> writes a new folder, inside a
+folder you choose, with the report and a file of its measurements, for
+someone helping you. Names of folders under your user folder are
+replaced with [PATH]. The page picture goes in only if you tick
+<strong>Include the page picture</strong>; it is off each time, because
+the picture shows whatever was on the glass. Nothing is sent
+anywhere.</li>
+</ul>
 <h2 id="suggested-names-and-open-in-quill">Suggested names, and Open in
 QUILL</h2>
 <p>When you save text, a searchable PDF or a session, the Save dialog
@@ -730,7 +776,7 @@ run yet it says why and what to do instead, in one sentence. For
 example:</p>
 <ul>
 <li>“There is no page yet. Press F5 to scan one, or choose Batch, Add
-pictures or PDFs from this computer.”</li>
+files (Ctrl+Shift+O).”</li>
 <li>“Choose a scanner in the scanner list first.” or, when none was
 found, “No scanner was found. Check that it is on and connected, then
 press F4.”</li>
@@ -1947,16 +1993,15 @@ scanner</h2>
 too: see Capture a page with a camera), and reads it straight away when
 <strong>Read pages after scanning</strong> is on.</p>
 <ul>
-<li><strong>From a file.</strong> <strong>Batch &gt; Add pictures or
-PDFs from this computer</strong> accepts PNG, JPEG, HEIC (iPhone
-photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a
-page; a page that already has text of its own keeps that text instead of
-being read again, and its notes say so. Pages are drawn one at a time,
-so Escape stops a long PDF and keeps the pages already drawn. A PDF
-longer than 500 pages is refused before anything is drawn (split it, or
-add it in parts), and a very large page, such as a poster or an
-engineering drawing, is drawn smaller so it fits Scan’s 40-million-pixel
-limit.</li>
+<li><strong>From a file.</strong> <strong>Batch &gt; Add files</strong>
+(Ctrl+Shift+O) accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and
+WebP pictures, and PDFs. Each PDF page becomes a page; a page that
+already has text of its own keeps that text instead of being read again,
+and its notes say so. Pages are drawn one at a time, so Escape stops a
+long PDF and keeps the pages already drawn. A PDF longer than 500 pages
+is refused before anything is drawn (split it, or add it in parts), and
+a very large page, such as a poster or an engineering drawing, is drawn
+smaller so it fits Scan’s 40-million-pixel limit.</li>
 <li><strong>By dropping.</strong> Drag pictures or PDFs from File
 Explorer onto the Scan window.</li>
 <li><strong>By pasting.</strong> Copy a picture, a screenshot
@@ -2320,8 +2365,8 @@ camera list by its name. See “Capture a page with a camera”.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">
-<li>Open <strong>Batch &gt; Add pictures or PDFs from this
-computer</strong>. In the file picker, select pictures or PDFs. Scan
+<li>Press <strong>Ctrl+Shift+O</strong>, or open <strong>Batch &gt; Add
+files</strong>. In the file picker, select pictures or PDFs. Scan
 appends them in the order returned by the picker, after any captured
 pages. Use separate imports if you need a precise order. The source
 files stay in place. Scan stores a PNG page in the session; JPEG

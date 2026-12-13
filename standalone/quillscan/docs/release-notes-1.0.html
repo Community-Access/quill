@@ -244,9 +244,31 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-11-release-notes">QUILL Scan 1.1 release notes</h1>
 <h2 id="what-is-new-in-11">What is new in 1.1</h2>
-<p>QUILL Scan 1.1 is about trust: a page with something on it is read,
-and a file you did not choose is never replaced.</p>
+<p>QUILL Scan 1.1 is about trust: a page with something on it is read, a
+page called blank says why, and a file you did not choose is never
+replaced.</p>
 <ul>
+<li><strong>Diagnose blank page</strong> (Read menu,
+<strong>Ctrl+Shift+B</strong>). When Scan says a page looks blank, it
+now says which check judged it: its own blank check, before your reading
+model ran. Diagnose blank page shows the facts about that picture: its
+size, colour mode and resolution, how dark its darkest pixels are, how
+much of it is darker than the blank limit, where it came from and which
+reading model never got to run. Then it says what to try. If your
+scanner handed Scan a completely white picture of a printed page, the
+report says so, and walks you through testing the scanner’s Windows
+driver and working round it. <strong>Read it anyway</strong> reads the
+page with the blank check ignored, <strong>Turn off Skip blank
+pages</strong> keeps every sheet, and <strong>Save diagnostic
+files</strong> writes the report for someone helping you, with the page
+picture only if you tick for it. Nothing is sent anywhere.</li>
+<li><strong>Add files</strong> (Batch menu,
+<strong>Ctrl+Shift+O</strong>) opens the file picker for pictures and
+PDFs from anywhere in Scan; choose as many as you like.</li>
+<li><strong>The status window</strong> (<strong>F9</strong>) now names
+the reading model you chose and the one that read the selected page, and
+its <strong>Copy Text</strong> button copies that page’s recognized
+text.</li>
 <li><strong>Faint and sparse pages are read, not skipped as
 blank.</strong> Scan now checks the whole original page, every colour
 and the margins included, before deciding it is blank, and skips only a

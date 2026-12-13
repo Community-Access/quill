@@ -67,7 +67,10 @@ HELP = {
         "F5 opens Receive over Wi-Fi: take pictures with your phone and send them to "
         "Scan over this Wi-Fi network."
     ),
-    "files": "F5 asks for pictures or PDFs already on this computer and reads each as pages.",
+    "files": (
+        "F5 asks for pictures or PDFs already on this computer and reads each as pages. "
+        "Batch, Add files (Ctrl+Shift+O) does the same from anywhere in Scan."
+    ),
 }
 #: Seconds after Windows reports a device change before searching, and again:
 #: the scanning service takes a moment to take a new device in.

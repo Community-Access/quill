@@ -22,6 +22,7 @@ from quill.apps.scan_camera import ScanCamera
 from quill.apps.scan_connect import ScanConnect
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_describe import ScanDescribe
+from quill.apps.scan_diagnose import ScanBlankDiagnosis
 from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
@@ -40,11 +41,14 @@ from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
 from quill.apps.scan_source import SourceGroup
+from quill.apps.scan_status import show_status
 from quill.apps.scan_system import ScanSystem
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_output
 from quill.core.sound_events import SoundEvent
 from quill.io.scanning import discover_flatbeds, scan_paths, start_flatbed
+from quill.io.scanning.acquisition import API as ACQUISITION_API
+from quill.io.scanning.acquisition import COLOR, DPI, PageSource
 from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_id
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
@@ -54,7 +58,7 @@ from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
 from quill.ui.companion_cues import init_app_sound, post_cue
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
@@ -82,6 +86,7 @@ PAGE_LIST_HELP = (
 
 
 class ScanWindow(
+    ScanBlankDiagnosis,
     ScanReading,
     ScanReadingView,
     ScanCamera,
@@ -236,6 +241,7 @@ class ScanWindow(
             "default": selected and not self.busy,
             "raw": selected and not self.busy,
             "get_ocr": not self.busy,
+            "diagnose_blank": not self.busy and self.blank_target() is not None,
             "ocr": not self.busy,
             **dict.fromkeys(
                 ("check", "left", "right", "half", "share", "working", "retry"),
@@ -293,7 +299,7 @@ class ScanWindow(
         event.Skip()
 
     def report(self):
-        show_message_box(self.status, "QUILL Scan status", wx.OK, self)
+        show_status(self)
 
     def say(self, message):
         self.state = message
@@ -382,6 +388,9 @@ class ScanWindow(
         if self.busy or index == wx.NOT_FOUND:
             return
         self.busy = True
+        self.acquiring = PageSource(
+            "flatbed", self.devices[index][0], dpi=DPI, color=COLOR, api=ACQUISITION_API
+        )
         self.cue(SoundEvent.PRINT_STARTED)
         self.say("Acquiring page.")
         try:
@@ -435,6 +444,7 @@ class ScanWindow(
             return
         self.say("Acquisition ended. Saving image.")
         record = self.new_capture_record()
+        record.acquired = getattr(self, "acquiring", None)
 
         def spool():
             with atomic_output(record.image, require_nonempty=True) as dest:

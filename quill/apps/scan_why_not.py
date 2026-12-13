@@ -46,13 +46,15 @@ def _message(text: str) -> Callable[[Any], str]:
     return lambda _window: text
 
 
-NO_PAGE = (
-    "There is no page yet. Press F5 to scan one, or choose Batch, Add pictures or PDFs "
-    "from this computer."
+NO_PAGE = "There is no page yet. Press F5 to scan one, or choose Batch, Add files (Ctrl+Shift+O)."
+NO_BLANK = (
+    "No page has been judged blank. Diagnose blank page explains a page Scan skipped "
+    "or flagged as blank."
 )
 
 #: name -> (is met, the sentence when it is not)
 CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
+    "blank": (lambda w: w.blank_target() is not None, _message(NO_BLANK)),
     "page": (lambda w: w.current is not None, _message(NO_PAGE)),
     "pages": (lambda w: bool(w.pages), _message(NO_PAGE)),
     "two_pages": (
@@ -250,6 +252,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "preset_save": ("scanner",),
     "online_ocr": ("ai",),
     "import_images": ("room",),
+    "diagnose_blank": ("blank",),
     "ocr_chosen": ("pages", "waiting"),
     "ocr_all": ("pages", "waiting"),
     "inbox_review": ("pages",),

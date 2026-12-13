@@ -36,7 +36,7 @@ At the top of the main window is **Get pages from**, four choices that are alway
 ## Scan a page, read it and keep a copy
 
 1. Put one sheet on the glass in the orientation marked on the scanner.
-2. Press **F5**. Acquisition captures the image. Recognition then runs with the reading model you chose; the first time Scan opens, it picks the best one already on this computer (see Choose a local OCR model). F9 reports the current stage.
+2. Press **F5**. Acquisition captures the image. Recognition then runs with the reading model you chose; the first time Scan opens, it picks the best one already on this computer (see Choose a local OCR model). F9 opens the status window: the current stage, the reading model chosen, and which model read the selected page (or that none did, because it was judged blank first). Its **Copy Text** button puts the selected page's recognized text on the clipboard.
 3. When the page is ready, press **Ctrl+E**. The recognized text is in a standard multiline editor in the main window. Read using arrow keys or your screen reader's text-reading commands. Use Shift+arrows to select, Ctrl+C to copy and normal typing to correct a word. Check names, numbers and punctuation against the source where accuracy matters.
 4. Press **Ctrl+S** to save the selected page's current text as a UTF-8 text file. Choose a folder and filename. Use **File > Export > Save original page image** to keep a PNG of the original. Saving text and saving the image are separate operations.
 5. Put the next sheet on the glass and press **F5** again. You can continue reading the first page. Completion appends a new page without switching away from your reading position. Tab to **Scanned pages**, select a page with the arrows, then press Ctrl+E. Edits and the selection are kept separately for each page while the window is open.
@@ -60,7 +60,7 @@ To keep a page as a picture only, press **Shift+F5**, which scans one page witho
 Before reading a page, Scan looks at the picture, and afterwards it says anything worth knowing in the same sentence as "ready to read". It never changes the original image: anything it does is to the working copy, and the page's notes keep a record.
 
 - **Upside-down and sideways pages are turned.** When a page reads poorly or not at all, Scan tries it upside down and turned a quarter each way, and keeps a turn only when the text then reads clearly. It says "The page was upside down, so Scan turned it." **Page > Rotate > Undo rotation** turns it back.
-- **Blank pages are skipped.** Scan checks the full page, including the margins, before reading. It skips only sheets that look white throughout. A page number, a faint line or a mark at the edge can be enough to keep the page for recognition. Shadows and dust may also keep an empty sheet. Check the page count after a feeder scan. Scan says "Page 4 looks blank, so Scan skipped it." and **Page > Arrange > Undo last arrangement** brings it back. To keep every sheet, turn off **Scan > Scanning options > Skip blank pages**. A page that looks blank stays in the document and is flagged. Select it and choose **Read > Read this page again** to send it to your chosen recognition model.
+- **Blank pages are skipped.** Scan checks the full page, including the margins, before reading. It skips only sheets that look white throughout. A page number, a faint line or a mark at the edge can be enough to keep the page for recognition. Shadows and dust may also keep an empty sheet. Check the page count after a feeder scan. Scan says "Page 4 looks blank, so Scan skipped it." and **Page > Arrange > Undo last arrangement** brings it back. To keep every sheet, turn off **Scan > Scanning options > Skip blank pages**. A page that looks blank stays in the document and is flagged. Select it and choose **Read > Read this page again** to send it to your chosen recognition model. Scan says which check judged the page: its own blank check, before your reading model ran. Page information (Alt+Enter) keeps the same note.
 - **The same sheet twice is noticed.** If a page looks the same as the one before it, Scan says so, and you can remove it with **Page > Arrange > Remove this page**.
 - **Badly placed paper is mentioned.** When text runs off an edge, Scan says which, and which way to move the paper: "The right edge looks cut off. Move the paper left and scan again." A crooked page gets "The page is tilted about 5 degrees clockwise."
 
@@ -79,6 +79,19 @@ Two more switches in Scanning options, both off by default, are for long batches
 - **Say a page's summary and description when I pause on it.** As you arrow through the page list your screen reader reads each row; rest on one for a moment and Scan adds what the row does not say: the summary made when the page was read, and its description if it has one. Nothing is made again; both were kept with the page when they were first made.
 
 What Scan notices about a page can be turned off in **Scan > Scanning options** too: **Turn pages that are sideways or upside down**, **Say when the paper looks badly placed** and **Skip blank pages**. All three are on by default, and Scan remembers your choices.
+
+### When a page with words on it is called blank
+
+Choose **Read > Diagnose blank page** (Ctrl+Shift+B) after Scan says a page looks blank. It works on the page Scan just skipped, or on the selected page if it was kept and flagged as blank. A report opens in a read-only box: the picture's size, colour mode and resolution, the darkest, brightest and average value of each colour channel, how much of the picture is darker than the blank limit (251 of 255) and how much is dark enough to be ink, the check that judged it, where the page came from (the scanner's name, flatbed or feeder, and the 300 dots per inch greyscale picture Scan asked for, or the file's name), the reading model you chose and the fact that it never ran, and your Scan and Windows versions. After the facts comes **What to try next**, worked out from them.
+
+When a scanner delivers a completely white picture of a printed page, the words were lost between the scanner and Scan, usually in the scanner's Windows (WIA) driver. The report says so and suggests testing the same page in Windows Scan or Windows Fax and Scan at greyscale 300 dots per inch, closing the scanner maker's own program, checking the cable and driver, and, until it is fixed, scanning with the maker's software and bringing the file in with **Batch > Add files** (Ctrl+Shift+O) or a paste.
+
+The buttons beside the report:
+
+- **Copy** puts the report on the clipboard, and **Save report** saves it as a text file.
+- **Read it anyway** brings a skipped page back and reads it with your chosen model, ignoring the blank check. On a truly white picture it finds no text, which is itself an answer.
+- **Turn off Skip blank pages** keeps every sheet from now on. Turn it on again in **Scan > Scanning options**.
+- **Save diagnostic files** writes a new folder, inside a folder you choose, with the report and a file of its measurements, for someone helping you. Names of folders under your user folder are replaced with [PATH]. The page picture goes in only if you tick **Include the page picture**; it is off each time, because the picture shows whatever was on the glass. Nothing is sent anywhere.
 
 ## Suggested names, and Open in QUILL
 
@@ -174,7 +187,7 @@ Scan's menus never grey out a command to tell you it cannot run. Every command
 stays in its menu and answers its key, and when it cannot run yet it says why
 and what to do instead, in one sentence. For example:
 
-- "There is no page yet. Press F5 to scan one, or choose Batch, Add pictures or PDFs from this computer."
+- "There is no page yet. Press F5 to scan one, or choose Batch, Add files (Ctrl+Shift+O)."
 - "Choose a scanner in the scanner list first." or, when none was found, "No
   scanner was found. Check that it is on and connected, then press F4."
 - "This page has not been rotated, so there is nothing to undo."
@@ -635,7 +648,7 @@ The same fields come from Kelly Ford's Image Description Toolkit, which QUILL St
 
 Scan reads any picture as a page, wherever it comes from (a camera too: see Capture a page with a camera), and reads it straight away when **Read pages after scanning** is on.
 
-- **From a file.** **Batch > Add pictures or PDFs from this computer** accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so. Pages are drawn one at a time, so Escape stops a long PDF and keeps the pages already drawn. A PDF longer than 500 pages is refused before anything is drawn (split it, or add it in parts), and a very large page, such as a poster or an engineering drawing, is drawn smaller so it fits Scan's 40-million-pixel limit.
+- **From a file.** **Batch > Add files** (Ctrl+Shift+O) accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a page; a page that already has text of its own keeps that text instead of being read again, and its notes say so. Pages are drawn one at a time, so Escape stops a long PDF and keeps the pages already drawn. A PDF longer than 500 pages is refused before anything is drawn (split it, or add it in parts), and a very large page, such as a poster or an engineering drawing, is drawn smaller so it fits Scan's 40-million-pixel limit.
 - **By dropping.** Drag pictures or PDFs from File Explorer onto the Scan window.
 - **By pasting.** Copy a picture, a screenshot (Windows+Shift+S) or picture files, then press **Ctrl+V** anywhere outside the text box, or **Batch > Paste a picture as a page** (Ctrl+Shift+V) from anywhere.
 - **A whole folder.** Copy a folder in File Explorer and paste it into Scan, or drag it onto the window, and every picture and PDF in it is added as one batch, in the order you would read the file names: page 2 comes before page 10. Files that are not pictures or PDFs, such as a Word document in the same folder, are left out, and the sentence at the end says how many: "Added 12 pages from the folder Letters. 2 files were not pictures or PDFs and were skipped." The same sentence counts anything skipped when you paste or drop a mix of files.
@@ -779,7 +792,7 @@ Some phones can act as the computer's webcam (for example, Phone Link on Windows
 
 ## Batch Inbox: read a stack of local images
 
-1. Open **Batch > Add pictures or PDFs from this computer**. In the file picker, select pictures or PDFs. Scan appends them in the order returned by the picker, after any captured pages. Use separate imports if you need a precise order. The source files stay in place. Scan stores a PNG page in the session; JPEG metadata is not an archive of the original.
+1. Press **Ctrl+Shift+O**, or open **Batch > Add files**. In the file picker, select pictures or PDFs. Scan appends them in the order returned by the picker, after any captured pages. Use separate imports if you need a precise order. The source files stay in place. Scan stores a PNG page in the session; JPEG metadata is not an archive of the original.
 2. Choose **Read selected pages** or **Read all waiting pages**. In the selection dialog, use the platform’s multiple-selection keys and confirm the pages before starting. Both commands use the configured local OCR engine. Completed pages are skipped. For a deliberate second attempt on a completed page, use **Read this page again** and review the replacement.
 3. You can stay in recognized text and read or correct it while the worker processes one page at a time. With JAWS or another screen reader, use **F9** to request current status. Scan announces the batch start and end. Escape stops pending OCR. A running engine call may take time to return. Finished pages and your corrections are retained.
 4. Choose **Review batch pages**. Each row identifies a page and the available evidence: waiting, ready, empty or sparse OCR, uniform pixels, an applied source orientation tag, or an error. Press Enter on a row to move to that page and focus its editor. Use **Check this page**, working rotation and OCR retry to investigate. A rotated tag records how the image was displayed; it cannot prove the text is upright. A uniformly lit or sparsely recognized page can be intentional. Review never deletes it.

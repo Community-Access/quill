@@ -35,6 +35,19 @@ from quill.io.scanning.summary import (
 _log = logging.getLogger(__name__)
 
 
+#: Who judges a page blank, in the words a page's notes keep.
+BLANK_JUDGE = f"Scan's own check (every pixel {page_quality.PAPER_WHITE} or brighter)"
+
+
+class BlankPage(NamedTuple):
+    """The last page judged blank: *index* is where it was, when it was skipped."""
+
+    record: object
+    number: int
+    index: int | None
+    engine: str
+
+
 class Pass(NamedTuple):
     """One reading pass: the reading (None for a blank sheet), the look, a turn."""
 
@@ -117,7 +130,7 @@ class ScanReading:
             if done.looked is not None:
                 record.fingerprint = done.looked.fingerprint
             if done.outcome is None:
-                self.blank_page(record, number)
+                self.blank_page(record, number, prefs.engine)
                 return
             kept = done.outcome.kept
             if retry:
@@ -229,25 +242,37 @@ class ScanReading:
             return index
         return 0
 
-    def blank_page(self, record, number):
-        """A blank sheet is not read. Skipped by default, with undo; or only flagged."""
+    def blank_page(self, record, number, engine=""):
+        """A blank sheet is not read. Skipped by default, with undo; or only flagged.
+
+        Which check judged it, and that the reading model (*engine*) never ran,
+        is said and kept in the page's notes; Read, Diagnose blank page then
+        measures the picture and says what to try (scan_diagnose).
+        """
+        model = engine_label(engine or self.ocr.engine)
+        judged = f"Scan's blank check judged it before {model} could read it."
         record.attempted = True
-        record.notes = ("Blank page.",)
+        record.notes = ("Blank page.", f"Judged blank by {BLANK_JUDGE}; {model} did not run.")
+        why = "Read, Diagnose blank page (Ctrl+Shift+B) says why and what to try."
         if not self.options.skip_blank or not hasattr(self, "remove_record"):
-            self.finish(f"Page {number} looks blank, so it was not read.")
+            self.last_blank = BlankPage(record, number, None, engine or self.ocr.engine)
+            self.finish(f"Page {number} looks blank, so it was not read. {judged} {why}")
             return
         index = self.pages.index(record)
         self.remove_record(record)
+        self.last_blank = BlankPage(record, number, index, engine or self.ocr.engine)
 
         def undo():
-            self.pages.insert(index, record)
+            if any(page is record for page in self.pages):
+                return  # Read it anyway already brought it back
+            self.pages.insert(min(index, len(self.pages)), record)
             self.redraw_pages(record)
             self.say(f"Blank page {number} brought back.")
 
         self.remember(undo)
         self.finish(
-            f"Page {number} looks blank, so Scan skipped it. "
-            "Page, Arrange, Undo last arrangement brings it back."
+            f"Page {number} looks blank, so Scan skipped it. {judged} "
+            f"Page, Arrange, Undo last arrangement brings it back. {why}"
         )
 
     def choose_first_model(self):
