@@ -18,6 +18,7 @@ from typing import Any
 from quill.core.error_codes import user_facing_message
 from quill.core.quillins import ExtensionManifest
 from quill.core.quillins.host import ExtensionHost
+from quill.core.quillins.trust import effective_granted_capabilities
 from quill.ui.main_frame_quillins_host import _EditorHostServices
 
 #: Most handler workers allowed to be running at the same moment.
@@ -26,6 +27,26 @@ MAX_CONCURRENT_RUNS = 8
 _lock = threading.Lock()
 _running: set[tuple[str, str]] = set()
 _active = 0
+
+
+def make_editor_host(
+    frame: Any, manifest: ExtensionManifest, directory: Path, storage: dict[str, str]
+) -> ExtensionHost:
+    """The editor's worker for ``manifest``, limited to its stored grants (#2490).
+
+    ``frame._quillin_grants`` is filled when contributions load; a Quillin the
+    frame has no record of gets only what the consent prompt can still refuse.
+    """
+
+    grants = getattr(frame, "_quillin_grants", {}).get(manifest.id, ())
+    return ExtensionHost(
+        manifest,
+        directory,
+        _EditorHostServices(frame),
+        consent=frame._quillin_consent,
+        granted_capabilities=effective_granted_capabilities(manifest, grants),
+        storage=storage,
+    )
 
 
 def run_event_handler_async(
@@ -59,13 +80,7 @@ def run_event_handler_async(
 
     def _worker() -> None:
         global _active
-        host = ExtensionHost(
-            manifest,
-            directory,
-            _EditorHostServices(frame),
-            consent=frame._quillin_consent,
-            storage=storage,
-        )
+        host = make_editor_host(frame, manifest, directory, storage)
         try:
             host.start()
             host.load()

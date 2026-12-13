@@ -40,7 +40,7 @@ from quill.core.quillins import (
     build_registry,
     expand_snippet,
 )
-from quill.core.quillins.host import ExtensionHost
+from quill.core.quillins.conflict_report import detail_lines, register_commands
 from quill.core.quillins.loader import (
     discover_bundled_extensions,
     discover_extensions,
@@ -59,10 +59,10 @@ from quill.core.quillins.smart_triggers import (
     parse_smart_trigger_line,
     resolve_smart_trigger,
 )
+from quill.core.quillins.trust import index_installed_by_id
 from quill.plugins import THIRD_PARTY_PLUGINS_FEATURE
 from quill.ui.dpi import dip_size
-from quill.ui.main_frame_quillins_host import _EditorHostServices
-from quill.ui.quillin_event_runner import run_event_handler_async
+from quill.ui.quillin_event_runner import make_editor_host, run_event_handler_async
 from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
@@ -247,13 +247,15 @@ class QuillinsMenuMixin:
         self._quillin_index = {}
         self._bundled_command_ids = set()
         self._quillin_registry = None
+        self._quillin_refused: dict[str, str] = {}
         self._quillin_event_index = {}
         self._quillin_file_type_index = {}
         self._quillin_timers = {}
         self._quillin_smart_trigger_index: dict[str, SmartTriggerDef] = {}
         self._quillin_abbreviation_library: AbbreviationLibrary | None = None
 
-        installed = {item.id: item for item in self._installed_quillins()}
+        installed = index_installed_by_id(self._installed_quillins())  # bundled wins (#2490)
+        self._quillin_grants = {key: item.granted_capabilities for key, item in installed.items()}
         bundled_manifests = load_enabled_bundled_manifests(self.features)
         third_party_manifests = load_enabled_manifests(self.features)
         manifests = [*bundled_manifests, *third_party_manifests]
@@ -321,20 +323,12 @@ class QuillinsMenuMixin:
                     "quillin.enabled", quillin_id, manifest, directory
                 )
 
-        for command_id, resolved in registry.commands.items():
-            binding = next(
-                (h.binding for h in registry.hotkeys if h.command_id == command_id), None
-            )
-            try:
-                self.commands.register(
-                    command_id,
-                    resolved.command.title,
-                    lambda cid=command_id: self.run_quillin_command(cid),
-                    binding,
-                )
-            except ValueError:
-                # A duplicate id (already registered) must never crash startup.
-                continue
+        # A duplicate id never crashes startup; a lost one is logged and shown in the
+        # Manager details, never announced (#2738, GATE-13).
+        owned = self.__dict__.setdefault("_quillin_owned_ids", set())
+        self._quillin_refused = register_commands(
+            self.commands, registry, self.run_quillin_command, owned
+        )
 
     # -- execution -----------------------------------------------------------
     def run_quillin_command(self, command_id: str, context: dict[str, Any] | None = None) -> None:
@@ -457,10 +451,7 @@ class QuillinsMenuMixin:
         if not hasattr(self, "_quillin_storage_data"):
             self._quillin_storage_data: dict[str, dict[str, str]] = {}
         storage = self._quillin_storage_data.setdefault(manifest.id, {})
-        services = _EditorHostServices(self)
-        host = ExtensionHost(
-            manifest, directory, services, consent=self._quillin_consent, storage=storage
-        )
+        host = make_editor_host(self, manifest, directory, storage)
         try:
             host.start()
             host.load()
@@ -1081,6 +1072,8 @@ class QuillinsMenuMixin:
             lines.append(f"Type: {'Python handler' if manifest.is_layer_two else 'snippet only'}")
             command_ids = ", ".join(c.id for c in manifest.contributes.commands) or "(none)"
             lines.append(f"Commands: {command_ids}")
+            refused = getattr(self, "_quillin_refused", {})
+            lines.extend(detail_lines(getattr(self, "_quillin_registry", None), manifest, refused))
             doc_events = manifest.contributes.document_events
             if doc_events:
                 lines.append("Events:")

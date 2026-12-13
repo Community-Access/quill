@@ -239,10 +239,25 @@ class ScreenshotProject:
 
     @classmethod
     def load(cls, path: Path) -> ScreenshotProject:
+        """Open a saved project; a damaged or hand-edited one is a ``ValueError``.
+
+        Any other exception from a wrong shape (a list where an object belongs,
+        a missing hash, a box that is not four numbers) reached the caller as a
+        crash instead of the "could not open" message (finding #2669).
+        """
+        try:
+            return cls._load(path)
+        except (AttributeError, KeyError, TypeError, OverflowError) as exc:
+            raise ValueError("This screenshot project is damaged and cannot be opened.") from exc
+
+    @classmethod
+    def _load(cls, path: Path) -> ScreenshotProject:
         raw = read_json(path, {})
         if not isinstance(raw, dict) or raw.get("schema_version") != 1:
             raise ValueError("Unsupported screenshot project.")
         source = raw.get("source", {})
+        if not isinstance(source, dict) or not isinstance(source.get("sha256"), str):
+            raise ValueError("This screenshot project does not name its original image.")
         source_path = Path(str(source.get("path", "")))
         if str(source_path).startswith(("\\\\", "//")) or not source_path.is_absolute():
             raise ValueError("Project sources must be local absolute image paths.")
@@ -255,9 +270,12 @@ class ScreenshotProject:
             expected_sha256=str(source["sha256"]),
         )
         # Only known evidence fields; a project never executes network or command data.
+        metadata = source.get("metadata", {})
+        if not isinstance(metadata, dict):
+            raise ValueError("This screenshot project's image details are damaged.")
         evidence = replace(
             evidence,
-            metadata=source.get("metadata", {}),
+            metadata=metadata,
             captured_at=str(source.get("captured_at", evidence.captured_at)),
         )
         operations = raw.get("operations", [])

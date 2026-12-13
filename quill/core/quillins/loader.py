@@ -38,6 +38,7 @@ from quill.core.quillins.model import (
     DEFAULT_TARGETS,
     ExtensionManifest,
 )
+from quill.core.quillins.trust import bundled_ids, collision_errors, copy_then_swap
 from quill.core.quillins.validation import parse_manifest
 from quill.core.storage import read_json, write_json_atomic
 from quill.plugins import third_party_plugins_enabled
@@ -316,7 +317,7 @@ def discover_extensions(
     state = load_state(root=root)
     discovered: list[InstalledExtension] = []
     for child in sorted(directory_root.iterdir(), key=lambda path: path.name):
-        if not child.is_dir():
+        if not child.is_dir() or child.name.startswith("."):  # dot: an install in progress
             continue
         manifest, errors = _read_manifest(child)
         if not _manifest_targets_app(manifest, app_id):
@@ -334,10 +335,10 @@ def discover_extensions(
             )
         )
 
-    # Second pass: enforce ``requires`` declarations now that all manifests are known.
-    available = {
+    available = {  # second pass: enforce ``requires`` now that every manifest is known
         item.manifest.id: item.manifest.version for item in discovered if item.manifest is not None
     }
+    shipped = bundled_ids(bundled_extensions_root(root=root))  # never squat one (#2490)
     return [
         InstalledExtension(
             id=item.id,
@@ -345,7 +346,8 @@ def discover_extensions(
             manifest=item.manifest,
             enabled=item.enabled,
             granted_capabilities=item.granted_capabilities,
-            errors=item.errors + _check_requires_errors(item.manifest, available)
+            errors=collision_errors(item.id, item.directory, shipped)
+            + (item.errors + _check_requires_errors(item.manifest, available))
             if item.manifest is not None
             else item.errors,
         )
@@ -480,9 +482,7 @@ def install_extension(source_dir: Path, *, root: Path | None = None) -> str:
         raise ValueError(f"Extension id '{extension_id}' would install outside extensions root")
 
     dest_root.mkdir(parents=True, exist_ok=True)
-    if dest.exists():
-        shutil.rmtree(dest)
-    shutil.copytree(source_dir, dest)
+    copy_then_swap(source_dir, dest)  # a failed copy keeps the working version (#2490)
     # Deliberately NOT auto-enabled — the user enables it explicitly afterwards.
     return extension_id
 
@@ -576,8 +576,7 @@ def discover_bundled_extensions(
             )
         )
 
-    # Second pass: enforce ``requires`` declarations now that all manifests are known.
-    available = {
+    available = {  # second pass: enforce ``requires`` now that every manifest is known
         item.manifest.id: item.manifest.version for item in discovered if item.manifest is not None
     }
     return [
