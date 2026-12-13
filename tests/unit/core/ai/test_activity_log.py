@@ -69,6 +69,19 @@ def test_summary_is_redacted(tmp_path: Path) -> None:
     assert secret not in stored
 
 
+def test_undo_label_is_redacted(tmp_path: Path) -> None:
+    # An MCP client chooses the label, and the log now outlives the session.
+    log = _log(tmp_path)
+    secret = "sk-ABCDEF0123456789ABCDEF0123456789ABCDEF01"
+    log.append(
+        ActivityEntry.now(
+            kind="patch_applied", agent_id="x", harness="mcp", summary="s", undo_label=secret
+        )
+    )
+    stored = log.all()[0].undo_label
+    assert stored is not None and secret not in stored
+
+
 def test_recent_returns_tail(tmp_path: Path) -> None:
     log = _log(tmp_path)
     for i in range(10):

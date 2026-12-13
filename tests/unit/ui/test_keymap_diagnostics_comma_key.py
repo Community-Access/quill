@@ -21,6 +21,7 @@ _FAKE_WX = SimpleNamespace(
     OK=4,
     YES_NO=8,
     NO_DEFAULT=16,
+    YES=2,
     ID_YES=5103,
 )
 
@@ -46,7 +47,8 @@ class _Host(KeymapEditorMixin):
 
     def _show_message_box(self, message: str, _title: str, _style: int) -> int:
         self.messages.append(message)
-        return _FAKE_WX.ID_YES  # answer Yes to "Heal now?"
+        # wx.MessageBox answers wx.YES, not wx.ID_YES (#3791).
+        return _FAKE_WX.YES  # answer Yes to "Heal now?"
 
     def _set_status(self, text: str) -> None:
         self.statuses.append(text)
