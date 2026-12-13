@@ -117,14 +117,17 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Export the other way",
                 body=(
-                    "Export Favorites to Playlist saves every favorite that has a "
-                    "stream address into one M3U file, which almost any other "
+                    "Export Favorites to Playlist saves favorites with usable "
+                    "stream addresses into one M3U file, which almost any other "
                     "player can open. Importing that file again brings the "
                     "stations back, so it is also a simple way to take your list "
                     "to another computer."
                 ),
                 keys=("Ctrl+Shift+X",),
-                hear="Exported, how many stations, and the file's name.",
+                hear=(
+                    "How many stations were saved, the file's name and how many "
+                    "streams were skipped, if any."
+                ),
                 note=(
                     "An M3U file has no folders, so your folders do not come "
                     "along. To keep everything, folders included, use Back Up "
@@ -320,20 +323,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
             ),
             Step(
-                title="Report a station that is genuinely dead",
+                title="Review a station report before sending",
                 body=(
-                    "Report Bad Station, on the station's own menu in Browse or "
-                    "Search, opens Get Help from Support with the station's name, "
-                    "stream, source and country already filled in. Only the "
-                    "station's details are included, never your name, your email "
-                    "or anything about your files."
+                    "In Browse or Search, open the station's menu and choose "
+                    "Report Bad Station. In Get Help from Support, review Subject "
+                    "and What happened. Older versions can include a private feed "
+                    "link. Remove any private details before choosing Send."
                 ),
                 keys=("Shift+F10",),
-                hear="A report form with the station's details already in it.",
+                hear="A support form with a subject and station details.",
                 note=(
-                    "Directories hide stations they think are broken. So if a "
-                    "station works for the directory but not for you, only you "
-                    "can let us know."
+                    "In the 4.0 preview, withheld for privacy means Radio had a "
+                    "stream address. If you hear none resolved, Radio had no "
+                    "address. Leave links out and describe what you heard."
                 ),
             ),
             Step(

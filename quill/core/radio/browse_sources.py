@@ -660,16 +660,13 @@ def browse(
     # Clearing on entry keeps the signal (anything recorded below belongs to
     # this call) without the staleness.
     LAST_FAILURE.pop(_thread_key(), None)
-    if catalog is not None:
+    if catalog is not None or kind == "catalogpage":
         from quill.core.radio.catalog import read as catalog_read
 
-        if kind in catalog_read.AXIS_KINDS or kind in catalog_read.LIBRARY_KINDS:
-            served = catalog_read.serve(catalog, kind, args)  # type: ignore[arg-type]
-            if served is not None:
-                LAST_FAILURE.pop(_thread_key(), None)
-                return served
-        if kind == "catalogbook" and len(args) >= 2:
-            return catalog_read.book_sections(catalog, args[0], args[1])  # type: ignore[arg-type]
+        served = catalog_read.browse_local(catalog, kind, args)  # type: ignore[arg-type]
+        if served is not None:
+            LAST_FAILURE.pop(_thread_key(), None)
+            return served
     try:
         if kind == "favorites":
             return _browse_favorites(args, safe_mode=safe_mode, favorites=favorites)

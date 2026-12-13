@@ -153,7 +153,7 @@ class QuillinsAppMixin:
 
         self._ensure_app_quillins_host()
         launcher = self.frame.FindFocus() if hasattr(self.frame, "FindFocus") else None
-        installed = self._app_host.installed()
+        installed = list(self._app_host.installed())
         third_party_on = self._quillins_third_party_enabled()
 
         dialog = wx.Dialog(
@@ -210,7 +210,7 @@ class QuillinsAppMixin:
         if hasattr(dialog, "CentreOnParent"):
             dialog.CentreOnParent()
 
-        def selected() -> object | None:
+        def selected() -> Any | None:
             index = chooser.GetSelection()
             if not installed or index < 0 or index >= len(installed):
                 return None
@@ -225,6 +225,25 @@ class QuillinsAppMixin:
             reload_button.Enable(has_item)
             remove_button.Enable(has_item and third_party_on)
 
+        def reread_installed(keep_id: str | None, fallback_index: int) -> None:
+            # The host hands out fresh snapshots on every call; the list held
+            # since the dialog opened goes stale after any action (#3573).
+            installed[:] = list(self._app_host.installed())
+            chooser.Set(
+                [self._quillin_list_label(entry) for entry in installed]
+                or ["(no Quillins installed)"]
+            )
+            if installed:
+                ids = [entry.id for entry in installed]
+                index = ids.index(keep_id) if keep_id in ids else fallback_index
+                chooser.SetSelection(max(0, min(index, len(installed) - 1)))
+            refresh()
+            # A button that just went disabled (the last Quillin removed)
+            # drops focus; land it on the list rather than nowhere.
+            focused = wx.Window.FindFocus()
+            if focused is None or not focused.IsEnabled():
+                chooser.SetFocus()
+
         def reload_contributions() -> None:
             self._app_host.load()
             self._reload_quillins_menu()
@@ -237,8 +256,18 @@ class QuillinsAppMixin:
                 return
             set_enabled(item.id, True)
             reload_contributions()
-            self._announce(f"Enabled {item.id}.")
-            refresh()
+            reread_installed(item.id, chooser.GetSelection())
+            # The outcome of enabling includes a shortcut that lost its chord
+            # (#2738); which one, and to whom, is in the details.
+            lost = len(self._quillin_lost_shortcuts(item.id))
+            if lost:
+                noun = "shortcut is" if lost == 1 else "shortcuts are"
+                self._announce(
+                    f"Enabled {item.id}. {lost} {noun} not active because another "
+                    "command already uses the key; the details say which."
+                )
+            else:
+                self._announce(f"Enabled {item.id}.")
 
         def on_disable(_e: object) -> None:
             from quill.core.quillins.loader import set_enabled
@@ -248,11 +277,13 @@ class QuillinsAppMixin:
                 return
             set_enabled(item.id, False)
             reload_contributions()
+            reread_installed(item.id, chooser.GetSelection())
             self._announce(f"Disabled {item.id}.")
-            refresh()
 
         def on_reload(_e: object) -> None:
+            item = selected()
             reload_contributions()
+            reread_installed(item.id if item is not None else None, chooser.GetSelection())
             self._announce("Reloaded Quillins from disk.")
 
         def on_remove(_e: object) -> None:
@@ -274,10 +305,23 @@ class QuillinsAppMixin:
                 approved = self._show_modal_dialog(confirm, "Remove Quillin") == wx.ID_YES
             finally:
                 confirm.Destroy()
-            if approved:
-                remove_extension(item.id)
+            if not approved:
+                return
+            position = chooser.GetSelection()
+            removed = remove_extension(item.id)
+            if removed:
                 reload_contributions()
+            # Re-read either way: the row must match what is really installed.
+            reread_installed(item.id, position)
+            if removed:
                 self._announce(f"Removed {item.id}.")
+            else:
+                # Bundled Quillins live outside the extensions folder, and
+                # remove_extension refuses them; never claim a deletion.
+                self._announce(
+                    f"{item.id} was not removed. Only Quillins installed in your "
+                    "extensions folder can be removed."
+                )
 
         chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh())
         enable_button.Bind(wx.EVT_BUTTON, on_enable)
@@ -326,6 +370,43 @@ class QuillinsAppMixin:
             state = "disabled"
         return f"{name} ({state})"
 
+    def _quillin_registry(self) -> Any:
+        """The host's last resolved contributions, or None before a load."""
+
+        return getattr(getattr(self, "_app_host", None), "registry", None)
+
+    def _quillin_lost_shortcuts(self, extension_id: str) -> tuple[Any, ...]:
+        registry = self._quillin_registry()
+        if registry is None:
+            return ()
+        return tuple(registry.hotkey_conflicts_for(extension_id))
+
+    def _quillin_shortcut_lines(self, item: Any) -> list[str]:
+        """One line per contributed shortcut: active, lost (and to whom), or not loaded.
+
+        Display only (#2738): who wins a chord is decided by ``build_registry``
+        when the host loads; this reads that result and never re-decides it.
+        """
+
+        registry = self._quillin_registry()
+        active: set[tuple[str, str]] = set()
+        if registry is not None:
+            active = {(h.command_id, h.binding) for h in registry.hotkeys_for(item.id)}
+        lost = {(c.command_id, c.binding): c for c in self._quillin_lost_shortcuts(item.id)}
+        lines: list[str] = []
+        for hotkey in item.manifest.contributes.hotkeys:
+            key = (hotkey.command, hotkey.binding)
+            if key in lost:
+                lines.append(lost[key].explanation())
+            elif key in active:
+                lines.append(f"{hotkey.binding} for {hotkey.command}: active.")
+            else:
+                lines.append(
+                    f"{hotkey.binding} for {hotkey.command}: not active "
+                    "(this Quillin's contributions are not loaded)."
+                )
+        return lines
+
     def _quillin_detail_text(self, item: Any) -> str:
         if item is None:
             return "No Quillin selected."
@@ -343,6 +424,9 @@ class QuillinsAppMixin:
             lines.append(f"Capabilities: {caps}")
             command_ids = ", ".join(c.id for c in manifest.contributes.commands) or "(none)"
             lines.append(f"Commands: {command_ids}")
+            if manifest.contributes.hotkeys:
+                lines.append("Shortcuts:")
+                lines.extend(f"  - {line}" for line in self._quillin_shortcut_lines(item))
         lines.append(f"Enabled: {'yes' if item.enabled else 'no'}")
         if item.errors:
             lines.append("")

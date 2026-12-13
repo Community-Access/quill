@@ -111,7 +111,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "covers then gets a Now and Next line in its details. It "
                     "works offline, updates when you replace the file, and is "
                     "never downloaded from anywhere. Delete the file and the "
-                    "lines go away."
+                    "lines go away. If the guide cannot be read, you can still "
+                    "browse and search for channels. Replace the guide to try again."
                 ),
                 hear="Now, and Next, in the details of a channel the guide covers.",
                 note=(
@@ -215,12 +216,15 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Book it, without doing the arithmetic",
                 body=(
-                    "Record opens Schedule Recording with the channel, date, "
-                    "time and length already filled in. All you do is check "
-                    "them and press OK. It then shows up in Recordings and in "
-                    "Upcoming like any other booked recording."
+                    "Choose Record. Check the channel, date, start time and "
+                    "length in the question. Choose Yes to book the recording "
+                    "or No to go back."
                 ),
-                hear="Schedule Recording, already filled in with this programme's details.",
+                hear="The recording time, or a message that it is already scheduled.",
+                note=(
+                    "If an existing recording is disabled, it stays disabled. "
+                    "Press Ctrl+Shift+S to review it in Schedule Recording."
+                ),
             ),
             Step(
                 title="Ask what is on without opening anything",

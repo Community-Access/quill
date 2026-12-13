@@ -416,9 +416,8 @@ def variants(query: StationQuery) -> tuple[str, ...]:
     budget takes the first N and loses only breadth, never what was asked.
     """
     brand, frequency = query.brand, query.frequency
-    leads = bool(frequency) and _TOKEN.findall(_prepared(query.raw))[:1] == [
-        frequency if "." in frequency else frequency
-    ]
+    first = _TOKEN.findall(_prepared(query.raw))[:1]
+    leads = bool(first and first[0] in query.frequencies)
     pairs: list[str] = []
     if brand and frequency:
         pairs.append(f"{frequency} {brand}" if leads else f"{brand} {frequency}")

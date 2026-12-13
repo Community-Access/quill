@@ -28,16 +28,9 @@ def _coerce_int(value: object, default: int) -> int:
 
 
 def _coerce_float(value: object, default: float) -> float:
-    if isinstance(value, bool):
-        return default
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value) if value.strip() else default
-        except ValueError:
-            return default
-    return default
+    from quill.core.radio.stored_numbers import finite_float
+
+    return finite_float(value, default)
 
 
 @dataclass(slots=True)

@@ -22,10 +22,13 @@ picking, and the speech tells them it worked.
 from __future__ import annotations
 
 import time
+from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from quill.core.radio import opened_files
-from quill.core.radio.local_media import Playlist
+from quill.core.radio.local_media import Playlist, path_key
+from quill.core.radio.local_media_files import PlaylistEntry
 from quill.core.radio.opened_files import Expanded
 from quill.ui.radio import local_media_ui as ui
 
@@ -85,41 +88,70 @@ def open_launch_files(app: Any, request: opened_files.LaunchRequest) -> None:
         open_paths(app, list(request.paths), enqueue=request.enqueue)
 
 
+@dataclass
+class _Prepared:
+    expanded: Expanded
+    imports: list[tuple[str, list[PlaylistEntry]]]
+    available: frozenset[str]
+
+
+def _prepare(paths: list[str]) -> _Prepared:
+    """Read playlist metadata and probe local paths before handing off to wx."""
+    from quill.core.radio.local_media_files import read_playlist_file
+
+    expanded = opened_files.expand(paths)
+    imports = []
+    candidates = set(expanded.media)
+    for path in expanded.playlists:
+        source = Path(path)
+        try:
+            entries, _skipped = read_playlist_file(source)
+        except (OSError, ValueError):
+            continue
+        if entries:
+            imports.append((source.stem, entries))
+            # Keep missing entries in the library for Locate, but skip them
+            # when choosing what to start, even in a shuffled playlist.
+            candidates.update(entry.path for entry in entries)
+    available = set()
+    for candidate in candidates:
+        try:
+            if Path(candidate).is_file():
+                available.add(path_key(candidate))
+        except (OSError, ValueError):
+            continue
+    return _Prepared(expanded, imports, frozenset(available))
+
+
 def open_paths(app: Any, paths: list[str], *, enqueue: bool = False) -> None:
     """Look at *paths* off the UI thread, then play or add what is there."""
-    arrived = time.monotonic()
+    from quill.ui.surface_lifetime import window_is_going
 
-    def _work(**_kwargs: Any) -> Expanded:
-        return opened_files.expand(paths)
+    arrived = time.monotonic()
+    frame = getattr(app, "frame", None)
+    requested = list(paths)
+
+    def _work(**_kwargs: Any) -> _Prepared:
+        return _prepare(requested)
 
     def _ok(result: object) -> None:
-        if isinstance(result, Expanded):
+        if frame is not None and (
+            window_is_going(frame) or getattr(app, "frame", None) is not frame
+        ):
+            return
+        if isinstance(result, _Prepared):
             place(app, result, enqueue=enqueue, now=arrived)
 
     ui._submit(app, "radio-opened-files", _work, _ok)
 
 
-def _import(app: Any, path: str) -> Playlist | None:
-    """An M3U, M3U8 or PLS as a Local Media playlist, or None when it holds no files.
-
-    Opening the same playlist file again finds the copy it made last time.
-    """
-    from pathlib import Path
-
-    from quill.core.radio.local_media_files import read_playlist_file
-
-    source = Path(path)
-    try:
-        entries, _skipped = read_playlist_file(source)
-    except OSError:
-        return None
-    if not entries:
-        return None
+def _import(app: Any, name: str, entries: list[PlaylistEntry]) -> Playlist:
+    """Apply parsed entries to the current library, reusing previous imports."""
     lib = ui.library(app)
-    existing = opened_files.find_imported(lib, source.stem, [entry.path for entry in entries])
+    existing = opened_files.find_imported(lib, name, [entry.path for entry in entries])
     if existing is not None:
         return existing
-    playlist = lib.add_playlist(source.stem)
+    playlist = lib.add_playlist(name)
     for entry in entries:
         playlist.items.append(
             playlist.make_item(
@@ -129,13 +161,14 @@ def _import(app: Any, path: str) -> Playlist | None:
     return playlist
 
 
-def place(app: Any, expanded: Expanded, *, enqueue: bool = False, now: float = 0.0) -> None:
+def place(app: Any, prepared: _Prepared, *, enqueue: bool = False, now: float = 0.0) -> None:
     """Put what was found where it belongs, start it, and say so once."""
     from quill.ui.radio import local_media_playback as playback
 
     lib = ui.library(app)
+    expanded = prepared.expanded
     problems = opened_files.problem_sentence(expanded)
-    imported = [p for p in (_import(app, path) for path in expanded.playlists) if p is not None]
+    imported = [_import(app, name, entries) for name, entries in prepared.imports]
     if len(imported) < len(expanded.playlists):
         problems = _join(problems, "A playlist file named no music or video on this computer.")
     if not expanded.media:
@@ -143,7 +176,7 @@ def place(app: Any, expanded: Expanded, *, enqueue: bool = False, now: float = 0
             ui.announce(app, problems or "There was nothing there Quill Radio can play.")
             return
         ui.commit(app, browse_select=f"localplaylist:{imported[0].id}")
-        if playback.play_playlist(app, imported[0].id) and problems:
+        if playback.play_playlist(app, imported[0].id, available=prepared.available) and problems:
             ui.announce(app, problems)
         return
     for playlist in imported:
@@ -180,7 +213,7 @@ def place(app: Any, expanded: Expanded, *, enqueue: bool = False, now: float = 0
         else:
             playlist, ids = opened_files.replace_opened(lib, expanded.media)
             _save(app, playlist)
-    _start(app, playlist, ids, problems)
+    _start(app, playlist, ids, problems, prepared.available)
 
 
 def _save(app: Any, playlist: Any) -> None:
@@ -198,17 +231,20 @@ def _tail(problems: str) -> str:
     return f" {problems}" if problems else ""
 
 
-def _start(app: Any, playlist: Any, ids: list[int], problems: str) -> None:
+def _start(
+    app: Any, playlist: Any, ids: list[int], problems: str, available: frozenset[str]
+) -> None:
     """Play the first of *ids* that is there, and say what is playing, once."""
     from quill.ui.radio import local_media_playback as playback
 
-    first = None
-    for item_id in ids:
-        item = playlist.find(item_id)
-        if item is not None and item.exists():
-            first = item
-            break
-    if first is None or not playback.play_item(app, playlist.id, first.id, quiet=True):
+    wanted = set(ids)
+    first = next(
+        (item for item in playlist.items if item.id in wanted and path_key(item.path) in available),
+        None,
+    )
+    if first is None or not playback.play_item(
+        app, playlist.id, first.id, quiet=True, available=available
+    ):
         ui.announce(app, problems or "None of those files could be played.")
         return
     lead = f"Playing {first.spoken()}"

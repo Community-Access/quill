@@ -87,7 +87,12 @@ class ReturnToStableDialog(wx.Dialog):  # type: ignore[misc]
         buttons.Add(wait, 0, wx.RIGHT, 6)
         if not safe:
             default = wait
-            if assessment.snapshot is not None and assessment.stable is not None:
+            if (
+                assessment.snapshot is not None
+                and assessment.stable is not None
+                and assessment.verdict is not None
+                and not assessment.verdict.reason
+            ):
                 day = assessment.snapshot_date or "the day you joined"
                 restore = wx.Button(self, _RESTORE, label=f"&Use the copy from {day}")
                 restore.SetHelpText(

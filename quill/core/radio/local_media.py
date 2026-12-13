@@ -369,25 +369,18 @@ class LocalMediaLibrary:
 
 
 def _int(value: object, default: int = 0) -> int:
-    if isinstance(value, (int, float)):
+    if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+        return default
+    try:
         return int(value)
-    if isinstance(value, str):
-        try:
-            return int(value.strip())
-        except ValueError:
-            return default
-    return default
+    except (ValueError, OverflowError):
+        return default
 
 
 def _float(value: object) -> float:
-    if isinstance(value, (int, float)):
-        return float(value)
-    if isinstance(value, str):
-        try:
-            return float(value.strip())
-        except ValueError:
-            return 0.0
-    return 0.0
+    from quill.core.radio.stored_numbers import finite_float
+
+    return finite_float(value)
 
 
 def _parse_playlist(raw: object, used_ids: set[str]) -> Playlist | None:

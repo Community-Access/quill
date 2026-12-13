@@ -14,33 +14,43 @@ on:
     # issue's body after review, and that edit must not be re-collected, signed
     # and published without a maintainer seeing it.
     types: [labeled, unlabeled, closed]
+  pull_request:
+    paths:
+      - "scripts/build_community_picks.py"
+      - "scripts/community_picks_edits.json"
+      - ".github/workflows/picks-build.yml"
   push:
     branches: [main]
     paths:
       - "docs/picks-source.json"
       - "scripts/build_community_picks.py"
+      - "scripts/community_picks_edits.json"
       - "quill/core/schemas/community_picks.json"
       - ".github/workflows/picks-build.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   issues: read
-  pull-requests: write
 
 concurrency:
   # A burst of approvals is one rebuild, not five racing commits.
-  group: picks-build
+  group: ${{ github.event_name == 'pull_request' && format('picks-compare-{0}', github.event.number) || 'picks-build' }}
   cancel-in-progress: false
 
 jobs:
   build:
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: write
     # Skip the issue events that cannot possibly change the catalogue, so
     # ordinary issue traffic does not spend a runner.
     if: >-
-      github.event_name != 'issues' ||
+      github.event_name != 'pull_request' &&
+      (github.event_name != 'issues' ||
       contains(join(github.event.issue.labels.*.name, ','), 'pick:') ||
-      startsWith(github.event.label.name, 'pick:')
+      startsWith(github.event.label.name, 'pick:'))
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -53,37 +63,38 @@ jobs:
       - name: Install the validator
         run: python -m pip install --quiet jsonschema
 
-      - name: Collect approved suggestions
+      - &collect-approved
+        name: Collect approved suggestions
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Every approved issue, open or closed. Closed is the normal end
-          # state (approve-and-close), but an approved issue left open must
-          # still publish -- otherwise a pick silently depends on housekeeping.
-          gh issue list \
-            --repo "${{ github.repository }}" \
-            --label "pick:approved" \
-            --state all \
-            --limit 500 \
-            --json number,body,closedAt,updatedAt \
-            > approved-raw.json
-          python - <<'PY'
-          import json, pathlib
-          raw = json.loads(pathlib.Path("approved-raw.json").read_text(encoding="utf-8"))
-          # gh's camelCase -> the snake_case the builder reads, so the script
-          # takes the same shape from the CLI and from the REST API.
-          rows = [
-              {
-                  "number": row.get("number"),
-                  "body": row.get("body") or "",
-                  "closed_at": row.get("closedAt") or "",
-                  "updated_at": row.get("updatedAt") or "",
-              }
-              for row in raw
-          ]
-          pathlib.Path("approved.json").write_text(json.dumps(rows), encoding="utf-8")
-          print(f"{len(rows)} approved suggestion(s)")
-          PY
+          # A label alone cannot approve a later edit. Collect the body, last
+          # edit and label history together on every rebuild, even on dispatch.
+          # Keep both open suggestions and those closed after review.
+          gh api graphql --paginate --slurp \
+            -f owner="${GITHUB_REPOSITORY%/*}" -f repo="${GITHUB_REPOSITORY#*/}" \
+            -f query='
+              query($owner: String!, $repo: String!, $endCursor: String) {
+                repository(owner: $owner, name: $repo) {
+                  issues(
+                    first: 25, after: $endCursor, states: [OPEN, CLOSED],
+                    labels: ["pick:approved"], orderBy: {field: CREATED_AT, direction: DESC}
+                  ) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      number body closed_at: closedAt updated_at: updatedAt
+                      last_edited_at: lastEditedAt
+                      timelineItems(last: 100, itemTypes: [LABELED_EVENT, UNLABELED_EVENT]) {
+                        nodes {
+                          __typename
+                          ... on LabeledEvent { createdAt label { name } }
+                          ... on UnlabeledEvent { createdAt label { name } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }' > approved.json
 
       - name: Build and validate the catalogue
         run: python scripts/build_community_picks.py --issues-json approved.json
@@ -123,9 +134,31 @@ jobs:
           gh pr create \
             --base main --head "$BRANCH" \
             --title "chore(picks): rebuild the Community Picks catalogue" \
-            --body "Rebuilt from docs/picks-source.json plus every issue labelled \`pick:approved\`, validated against quill/core/schemas/community_picks.json and signed. Opened by picks-build.yml." \
+            --body "Rebuilt from docs/picks-source.json plus reviewed revisions of issues labelled \`pick:approved\`, validated against quill/core/schemas/community_picks.json and signed. Opened by picks-build.yml." \
             --label "dependencies"
           # Best effort: lands on its own where auto-merge is enabled, and
           # simply waits for a human where it is not.
           gh pr merge --auto --squash "$BRANCH" || \
             echo "auto-merge unavailable; the PR is open for review"
+
+  compare:
+    # Exercise the exact collector against public approvals on a PR. No
+    # credentials in the checkout, signing step, push or public site update.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Install the validator
+        run: python -m pip install --quiet jsonschema
+      - *collect-approved
+      - name: Compare both regenerated copies with the checked-in catalogue
+        run: |
+          python scripts/build_community_picks.py --issues-json approved.json
+          sha256sum docs/site/picks/v1/picks.json quill/core/data/community_picks.json
+          git diff --exit-code --stat -- docs/site/picks/v1/picks.json quill/core/data/community_picks.json

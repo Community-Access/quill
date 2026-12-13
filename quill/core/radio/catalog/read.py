@@ -45,6 +45,18 @@ def _leaves(rows: list[StationRow]) -> list[BrowseNode]:
     ]
 
 
+def browse_local(store: CatalogStore | None, kind: str, args: list[str]) -> list[BrowseNode] | None:
+    """A continuation cannot switch to a live directory if the catalog disappears."""
+    if kind == "catalogpage":
+        return (serve(store, kind, args) or []) if store is not None else []
+    if store is not None:
+        if kind in AXIS_KINDS or kind in LIBRARY_KINDS:
+            return serve(store, kind, args)
+        if kind == "catalogbook" and len(args) >= 2:
+            return book_sections(store, args[0], args[1])
+    return None
+
+
 def serve(store: CatalogStore, kind: str, args: list[str]) -> list[BrowseNode] | None:
     """Answer one browse question from the catalog, or None to go live.
 

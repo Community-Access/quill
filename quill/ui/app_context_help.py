@@ -44,24 +44,39 @@ from typing import Any
 from quill.core import control_help
 
 #: wx default window names that identify nothing -- never worth showing.
+#: Measured with wxPython (``GetName()`` of an unnamed control), not guessed:
+#: a name missing here becomes the F1 heading, so the reader says
+#: "searchCtrl" where it should fall back to the role sentence (#2731).
+#: Generic windows (panel, splitter) also answer their name from
+#: ``GetLabel()``, so :func:`_clean_label` filters through this set too.
 _DEFAULT_WX_NAMES = frozenset({
     "button",
     "check",
     "choice",
     "comboBox",
+    "datectrl",
     "dialog",
     "frame",
+    "gauge",
     "groupBox",
     "listBox",
     "listCtrl",
+    "notebook",
     "panel",
+    "radioBox",
     "radioButton",
     "scrolledpanel",
+    "searchCtrl",
     "slider",
+    "spinButton",
+    "splitterWindow",
+    "staticBitmap",
+    "staticLine",
     "staticText",
     "text",
     "treeCtrl",
     "wxSpinCtrl",
+    "wxSpinCtrlDouble",
 })
 
 #: The app's window-purpose resolver (title -> paragraph). Registered by
@@ -183,7 +198,7 @@ def _clean_label(control: Any) -> str:
     """The control's visible label, minus mnemonics and menu-style suffixes."""
     get_label = getattr(control, "GetLabel", None)
     label = get_label() if callable(get_label) else ""
-    if not isinstance(label, str):
+    if not isinstance(label, str) or label in _DEFAULT_WX_NAMES:
         return ""
     return label.replace("&", "").split("\t")[0].strip()
 
