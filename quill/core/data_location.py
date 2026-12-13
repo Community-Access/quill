@@ -17,7 +17,7 @@ import os
 import shutil
 from pathlib import Path
 
-from quill.core import storage_mode
+from quill.core import data_location_copy, storage_mode
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, retry_on_transient_lock, write_json_atomic
 
@@ -144,7 +144,7 @@ def apply_pending_data_location_migration() -> None:
             if not target.is_absolute():
                 return
             try:
-                _change_location(current, target, mode)
+                leftovers = _change_location(current, target, mode)
             except (OSError, ValueError, RuntimeError) as error:
                 _write_migration_notice(
                     current,
@@ -156,23 +156,27 @@ def apply_pending_data_location_migration() -> None:
             # roll it back or prevent startup in the new location.
             with suppress(OSError):
                 marker.unlink(missing_ok=True)
-            _write_migration_notice(target, f"Quill's data is now stored at {target}.")
+            message = f"Quill's data is now stored at {target}."
+            if leftovers:
+                message += (
+                    f" Some old files could not be removed from {current}: "
+                    f"{', '.join(leftovers)}. You can delete them yourself."
+                )
+            _write_migration_notice(target, message)
     except OSError:
         # A different launcher owns the move or the notice cannot be written.
         return
 
 
-def _move_new_entry(source: Path, target: Path) -> None:
-    def move() -> None:
-        if os.path.lexists(target):
-            raise FileExistsError(f"{target.name} already exists at the destination")
-        shutil.move(str(source), str(target))
+def _change_location(current: Path, target: Path, mode: str) -> list[str]:
+    """Copy, verify, switch, then delete the originals (``data_location_copy``).
 
-    retry_on_transient_lock(move)
-
-
-def _change_location(current: Path, target: Path, mode: str) -> None:
-    """Switch only after every entry moved. Undo completed moves on failure."""
+    The old data is never touched before the switch, so every failure up to
+    and including the switch leaves the active folder exactly as it was and
+    the move still pending. A retry after a partial copy redoes it: the
+    destination's manifest marks the half-copied entries as this move's own.
+    Returns the names of old entries that could not be removed afterwards.
+    """
     current, target = current.resolve(), target.resolve()
     if target.is_relative_to(current) or current.is_relative_to(target):
         raise ValueError("Choose a separate data folder")
@@ -184,31 +188,17 @@ def _change_location(current: Path, target: Path, mode: str) -> None:
         _PENDING_MARKER_NAME + ".lock.guard",
         _MIGRATION_NOTICE_NAME,
         "storage-mode.json",
+        data_location_copy.MOVE_MANIFEST_NAME,
     }
-    entries = [(p, target / p.name) for p in current.iterdir() if p.name.lower() not in controls]
-    for _, dest in entries:
-        if os.path.lexists(dest):
-            raise FileExistsError(f"{dest.name} already exists at the destination")
-    target.mkdir(parents=True, exist_ok=True)
-    moved: list[tuple[Path, Path]] = []
+    names = sorted(p.name for p in current.iterdir() if p.name.lower() not in controls)
+    data_location_copy.copy_into(current, target, names)
     try:
-        for source, dest in entries:
-            _move_new_entry(source, dest)
-            moved.append((source, dest))
         storage_mode.save_storage_mode(mode, path=target if mode == "custom" else None)
-    except (OSError, RuntimeError, ValueError) as error:
-        remaining = []
-        for source, dest in reversed(moved):
-            try:
-                _move_new_entry(dest, source)
-            except OSError:
-                remaining.append(dest.name)
-        if remaining:
-            raise OSError(
-                f"{error}. Check both folders before retrying. "
-                f"Could not return {', '.join(remaining)} from {target}"
-            ) from error
+    except (OSError, RuntimeError, ValueError):
+        data_location_copy.discard_copy(target, names)
         raise
+    data_location_copy.finish_copy(target)
+    return data_location_copy.delete_originals(current, names)
 
 
 def apply_pending_at_launch() -> None:
