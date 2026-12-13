@@ -185,3 +185,28 @@ def test_close_keeps_checking_and_stop_cancels_the_next_run(monkeypatch) -> None
     assert again.cancelled and not again.pending and host._check_run is None
     assert host.said[-1] == "Stopped. Checked 0 of 1 feed: nothing new."
     peer.frame.Hide.assert_called_once()
+
+
+def test_a_destroyed_progress_window_does_not_break_stop(monkeypatch) -> None:
+    """Cast's close destroys the progress window before it stops the refresh.
+
+    The stop then updated a deleted Gauge and raised RuntimeError out of the
+    shutdown step (seen when the feed-progress test left a run going).
+    """
+    monkeypatch.setattr("quill.ui.activity_window.report_result", lambda *_a: None)
+
+    class _Deleted:
+        def __bool__(self) -> bool:
+            return False
+
+        def __getattr__(self, name: str):
+            raise RuntimeError("wrapped C/C++ object has been deleted")
+
+    host = _Host()
+    run = check_run.start(host, ["s1", "s2"])
+    assert run is not None
+    run.progress_window = (_Deleted(), _Deleted(), _Deleted(), _Deleted())
+    check_run.step(host, "s1")
+    check_run.cancel_remaining(host)
+    assert host._check_run is None and run.cancelled
+    assert run.progress_window is None
