@@ -6,6 +6,7 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -23,7 +24,12 @@ _MAX_OUTPUT = 16 * 1024 * 1024
 
 
 def discover_docling(override: str = "") -> Path | None:
-    """Find a trusted local ``docling`` command; never install or download it."""
+    """Find a trusted local ``docling`` command; never install or download it.
+
+    The person's own choices come first: the executable set in Scan's settings,
+    then ``QUILL_DOCLING_PATH``. Only then QUILL's managed installation, and
+    last whatever ``docling`` is on PATH.
+    """
     candidate = Path(override.strip().strip('"')).expanduser() if override.strip() else None
     if candidate is not None:
         return candidate if candidate.is_file() else None
@@ -31,14 +37,44 @@ def discover_docling(override: str = "") -> Path | None:
     if configured:
         path = Path(configured).expanduser()
         return path if path.is_file() else None
+    from quill.io.scanning import docling_setup
+
+    if docling_setup.installed():
+        return docling_setup.executable()
     name = shutil.which("docling")
     return Path(name) if name else None
+
+
+def _offline() -> dict[str, str]:
+    environment = os.environ.copy()
+    environment.update({
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+    })
+    return environment
+
+
+def managed_environment() -> dict[str, str]:
+    from quill.io.scanning.docling_setup import folder
+
+    env = _offline()
+    env.update({
+        "HF_HOME": str(folder()),
+        "HF_HUB_CACHE": str(folder() / "hub"),
+        "USE_HUB_KERNELS": "0",
+        "PYTHONUTF8": "1",
+        "PYTHONNOUSERSITE": "1",
+    })
+    return env
 
 
 def recognize_granite_docling(
     image: Path, *, executable: str = "", cancel: Event, timeout: float = 600.0
 ) -> OcrResult:
     """Run cached Granite Docling in forced offline mode and return Markdown."""
+    from quill.io.scanning import docling_setup
+
     program = discover_docling(executable)
     if program is None:
         raise OcrFailedError(
@@ -47,14 +83,13 @@ def recognize_granite_docling(
         )
     if cancel.is_set():
         raise OcrCancelledError("OCR recognition stopped.")
-    environment = os.environ.copy()
-    environment.update({
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "HF_HUB_DISABLE_TELEMETRY": "1",
-    })
+    environment = managed_environment() if program == docling_setup.executable() else _offline()
     with TemporaryDirectory(prefix="quill-scan-docling-") as scratch_name:
         scratch = Path(scratch_name)
+        # Docling may parse an absolute Windows drive path as a URI.
+        # Supply a relative filename in the private conversion directory.
+        local_image = Path(scratch) / ("page" + image.suffix)
+        shutil.copyfile(image, local_image)
         args = [
             str(program),
             "convert",
@@ -64,7 +99,7 @@ def recognize_granite_docling(
             str(scratch),
             "--vlm-model",
             "granite_docling",
-            str(image),
+            local_image.name,
         ]
         try:
             process = spawn_subprocess_safely(args, cwd=str(scratch), env=environment)
@@ -127,6 +162,13 @@ def recognize_granite_docling(
             text = candidates[0].read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
             raise OcrFailedError("Granite Docling's result could not be read.") from exc
+    # Embedded image bytes are unreadable in plain text and can bury the
+    # rest of a page behind thousands of characters in screen readers.
+    text = re.sub(
+        r"!\[([^\]\n]*)\]\(data:image/[^;,\s]+;base64,[A-Za-z0-9+/=\s]+\)",
+        lambda match: "[" + (match[1] or "Image") + "]",
+        text,
+    )
     return OcrResult(
         text=text,
         engine="Granite Docling 258M",

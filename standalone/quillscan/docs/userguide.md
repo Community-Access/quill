@@ -341,11 +341,11 @@ Open **Read > Reading models and settings**. The **OCR models** list names every
 - **Tesseract 5** is an optional install with very broad language coverage; see the next section.
 - **PP-OCRv5 ONNX** is a larger optional model for comparison, a download of about 91 MB.
 - **PP-OCRv5 OpenVINO** is an experimental speed path for Intel computers, a download of about 51 MB.
-- **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables and formulas. QUILL Scan never downloads it. Install Docling yourself and follow the setup text in Model details.
+- **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables and formulas. On Windows x64 choose **Install Granite Docling** (Alt+S) and confirm. Allow 12 GB free. Setup downloads a private Python runtime, Docling, PyTorch and the model. It checks recognition offline using a generated image. Choose **Use Selected Model** after setup. You can also enter a separately installed Docling executable. **Remove Model** removes only the private installation. Check math and code against the original.
 
 Every one of these reads the page on your computer. No page image or recognized text is uploaded by any of them.
 
-To add an optional model, select it and choose **Set Up Model** (Alt+S). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
+To add a PP-OCRv5 model, select it and choose **Download Model** (Alt+D). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
 
 During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Set Up Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
 
