@@ -9,6 +9,7 @@ import wx.adv
 
 from quill.apps.scan import ScanWindow
 from quill.apps.scan_tray import ScanIcon
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class TrayWorkflow(unittest.TestCase):
@@ -23,7 +24,7 @@ class TrayWorkflow(unittest.TestCase):
         try:
             self.assertTrue(frame.IsShown())
             with (
-                patch("quill.apps.scan_tray.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_tray.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.MultiChoiceDialog, "GetSelections", return_value=[1]),
             ):
                 frame.ProcessCommand(frame.commands["tray_settings"].GetId())
