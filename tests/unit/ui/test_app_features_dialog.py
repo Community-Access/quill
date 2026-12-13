@@ -573,3 +573,179 @@ def test_f1_on_the_choice_answers_what_this_one_is(parent) -> None:
         help_text = dialog.profile_choice.GetHelpText()
         assert "Plain text only." in help_text
         assert "Keeps 2 of 4" in help_text
+
+
+# ---------------------------------------------------------------------------
+# Windows scaling (GATE-DPI, finding #3559): the height cap and the scroll step
+# are device-independent pixels, so at 150 and 200 percent they grow with the
+# fonts instead of leaving a short dialog with a cramped list.
+
+MANY_AREAS = tuple(
+    AppArea(f"area_{n}", f"Feature number {n}", f"What feature {n} does.") for n in range(60)
+)
+
+
+@pytest.fixture(params=[1.0, 1.5, 2.0], ids=["100", "150", "200"])
+def scale(request, monkeypatch):
+    """Simulate Windows display scaling by pinning the DPI helper's factor."""
+    import quill.ui.dpi as dpi
+
+    monkeypatch.setattr(dpi, "scale_factor", lambda _window=None: request.param)
+    return request.param
+
+
+def test_the_scroll_step_scales_with_the_display(parent, scale) -> None:
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        assert dialog.list_panel.GetScrollPixelsPerUnit() == (0, round(12 * scale))
+
+
+def test_the_height_cap_scales_with_the_display(parent, scale, monkeypatch) -> None:
+    import quill.ui.app_features_dialog as module
+
+    # A display tall enough that the work area is not what stops it.
+    monkeypatch.setattr(module, "work_area", lambda _w=None: (0, 0, 8000, 8000))
+    dialog = AppFeaturesDialog(
+        parent,
+        app_title="Demo",
+        areas=MANY_AREAS,
+        settings=AppFeatureSettings("demo"),
+        profiles=PROFILES,
+    )
+    try:
+        cap = round(640 * scale)
+        assert dialog.height_cap() == cap
+        # Sixty areas are taller than any cap, so the dialog opens at it.
+        assert dialog._opening_height() == cap
+    finally:
+        dialog.dialog.Destroy()
+
+
+def test_the_height_cap_never_passes_the_work_area(parent, scale, monkeypatch) -> None:
+    import quill.ui.app_features_dialog as module
+
+    monkeypatch.setattr(module, "work_area", lambda _w=None: (0, 0, 1024, 500))
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        assert dialog.height_cap() == 500
+
+
+def test_the_list_shows_every_row_when_they_fit(parent, scale) -> None:
+    # A ScrolledWindow asks its sizer for almost nothing, so a plain Fit left
+    # the list one row tall: four areas, and only one of them on screen.
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        needed = dialog.list_panel.GetSizer().GetMinSize().height
+        assert dialog.dialog.GetSize().height <= dialog.height_cap()
+        assert dialog.list_panel.GetSize().height >= needed
+
+
+def test_the_impact_box_grows_with_the_display(parent, scale, monkeypatch) -> None:
+    import quill.ui.dpi as dpi
+
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        scaled = dialog.profile_description.GetMinSize()
+    monkeypatch.setattr(dpi, "scale_factor", lambda _window=None: 1.0)
+    with _dialog(parent, AppFeatureSettings("demo")) as dialog:
+        base = dialog.profile_description.GetMinSize()
+    if scale == 1.0:
+        assert scaled == base
+    else:
+        assert scaled.width > base.width
+        assert scaled.height > base.height
+
+
+# ---------------------------------------------------------------------------
+# Custom means custom: a hand edit drops the profile's settings from Save (#3562)
+
+
+@contextlib.contextmanager
+def _custom_case(parent, disabled=frozenset()):
+    """The dialog over PROFILES_WITH_SETTINGS, with both settings objects to inspect."""
+    app_settings = _AppSettings()
+    settings = AppFeatureSettings("test", set(disabled))
+    dialog = AppFeaturesDialog(
+        parent,
+        app_title="Test",
+        areas=AREAS,
+        settings=settings,
+        profiles=PROFILES_WITH_SETTINGS,
+        app_settings=app_settings,
+    )
+    try:
+        yield dialog, settings, app_settings
+    finally:
+        dialog.dialog.Destroy()
+
+
+def _tick(dialog, area_id, value) -> None:
+    """What EVT_CHECKBOX does: set the box, then read the Choice back."""
+    dialog._checks[area_id].SetValue(value)
+    dialog._sync_profile_choice()
+
+
+def test_a_hand_edit_after_a_profile_does_not_apply_its_settings(parent) -> None:
+    """The dialog says "Custom: your own mix"; Save must not rewrite Ctrl+N anyway.
+
+    Choosing Rich then unticking Text size reads back as Custom. Saving used to
+    write the boxes *and* Rich's default_mode, so the user was told they were on
+    their own mix while a setting that changes what Ctrl+N creates was silently
+    rewritten.
+    """
+    with _custom_case(parent) as (dialog, settings, app_settings):
+        dialog.profile_choice.SetSelection(2)  # Rich
+        dialog._on_profile_chosen()
+        _tick(dialog, "zoom", False)
+        assert dialog.profile_choice.GetStringSelection() == CUSTOM_PROFILE
+        dialog._save()
+        assert app_settings.default_mode == "plain", "Custom must not apply Rich's setting"
+        assert settings.disabled == {"backups", "zoom"}, "the boxes as hand-chosen are saved"
+
+
+def test_a_hand_edit_after_use_profile_does_not_apply_its_settings(parent) -> None:
+    """The same, reached through the Use Profile button instead of the Choice."""
+    with _custom_case(parent) as (dialog, settings, app_settings):
+        app_settings.default_mode = "rich"  # what the user had before opening
+        dialog.profile_choice.SetSelection(1)  # Small: plain text
+        dialog._use_profile()
+        _tick(dialog, "zoom", False)
+        assert dialog.profile_choice.GetStringSelection() == CUSTOM_PROFILE
+        dialog._save()
+        assert app_settings.default_mode == "rich"
+        assert settings.disabled == {"rich_text", "spelling", "zoom"}
+
+
+def test_choosing_custom_after_a_profile_does_not_apply_its_settings(parent) -> None:
+    with _custom_case(parent) as (dialog, settings, app_settings):
+        dialog.profile_choice.SetSelection(2)  # Rich
+        dialog._on_profile_chosen()
+        dialog.profile_choice.SetSelection(len(PROFILES_WITH_SETTINGS))  # Custom
+        dialog._on_profile_chosen()
+        dialog._save()
+        assert app_settings.default_mode == "plain"
+        assert settings.disabled == set()
+
+
+def test_undoing_a_hand_edit_brings_the_profile_back(parent) -> None:
+    """Tick a box and untick it again: the boxes are Rich's, the Choice says
+    Rich, and Save applies Rich -- settings included -- as if the detour had
+    never happened."""
+    with _custom_case(parent) as (dialog, settings, app_settings):
+        dialog.profile_choice.SetSelection(2)  # Rich
+        dialog._on_profile_chosen()
+        _tick(dialog, "zoom", False)
+        _tick(dialog, "zoom", True)
+        assert dialog.profile_choice.GetStringSelection() == "Rich"
+        dialog._save()
+        assert app_settings.default_mode == "rich"
+        assert settings.disabled == {"backups"}
+
+
+def test_saving_an_unchanged_profile_applies_it_exactly(parent) -> None:
+    """The other half: no hand edit, so Save is the profile, areas and settings."""
+    with _custom_case(parent, disabled={"zoom"}) as (dialog, settings, app_settings):
+        dialog.profile_choice.SetSelection(2)  # Rich
+        dialog._on_profile_chosen()
+        dialog._sync_profile_choice()
+        assert dialog.profile_choice.GetStringSelection() == "Rich"
+        dialog._save()
+        assert app_settings.default_mode == "rich"
+        assert app_settings.theme == "dark"
+        assert settings.disabled == {"backups"}

@@ -191,7 +191,7 @@ class CastPlaceRoutesMixin:
         carry_id = wx.NewIdRef()
         label = self._menu_label  # type: ignore[attr-defined]
         subs_menu.Append(
-            carry_id, label("Carry My Place Between Mac&hines...", "media.sync_places")
+            carry_id, label("Carry My P&lace Between Machines...", "media.sync_places")
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_sync_places(), id=carry_id)  # type: ignore[attr-defined]
         self._keep_menu_ids(carry_id)  # type: ignore[attr-defined]
@@ -293,7 +293,10 @@ class CastPlaceRoutesMixin:
         self.refresh_podcast_feed(show.id)  # type: ignore[attr-defined]
 
     def _download_item_id(self, episode: Any) -> str:
-        return str(episode.guid)
+        from quill.ui.podcasts.manager_lookups import download_id
+
+        pair = self._selected_episode()  # type: ignore[attr-defined]
+        return download_id(pair[0], episode) if pair is not None and pair[1] is episode else ""
 
     def _resolved_episode_actions(self) -> list[Any]:
         from quill.ui.podcasts.context_menus import resolved_episode_actions
@@ -313,7 +316,6 @@ class CastPlaceRoutesMixin:
             self._podcast_download_root(),  # type: ignore[attr-defined]
             show,
             episode,
-            item_id=self._download_item_id(episode),
         )
         self._announce(f"Downloading {episode.title}")  # type: ignore[attr-defined]
         self._refresh_selected_episode_row()  # type: ignore[attr-defined]

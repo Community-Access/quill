@@ -23,6 +23,8 @@ from __future__ import annotations
 import json
 import os
 import sys
+import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.request import Request, urlopen
@@ -32,6 +34,7 @@ from quill.core.app_launcher import app_name, portable_sibling_dirname
 from quill.core.net import verified_ssl_context
 from quill.core.net_read import read_capped
 from quill.core.release_catalog import PRODUCTS
+from quill.core.update_digest import asset_digest_for_url, has_verified_digest
 
 #: app key -> the release-asset basename prefix each app publishes. Kept beside
 #: the launcher's app table on purpose: a new app is added in both places.
@@ -49,6 +52,7 @@ class CompanionAsset:
     filename: str
     url: str
     version: str
+    download_digest: str = ""
 
 
 def can_offer_download(app_key: str) -> bool:
@@ -113,7 +117,8 @@ def resolve_companion_asset(
             ):
                 version = str(release.get("tag_name") or release.get("name") or "").lstrip("vV")
                 kind = "portable" if portable else "installer"
-                return CompanionAsset(app_key, kind, name, url, version)
+                digest = asset_digest_for_url([asset], url)
+                return CompanionAsset(app_key, kind, name, url, version, digest)
     return None
 
 
@@ -158,7 +163,7 @@ def obtain_companion(
     asset: CompanionAsset,
     *,
     download_dir: str | os.PathLike[str] | None = None,
-    progress: object = None,
+    progress: Callable[[int, int], None] | None = None,
 ) -> ObtainResult:
     """Download the resolved asset and make the sibling runnable.
 
@@ -172,22 +177,38 @@ def obtain_companion(
     Best-effort and never raises: any failure returns ``ok=False`` with a
     human-readable message.
     """
+    if not has_verified_digest(asset):
+        return ObtainResult(
+            False,
+            "",
+            message=f"Could not verify {app_name(asset.app_key)}. The release has no valid "
+            "checksum for this package. Nothing was installed.",
+        )
+    local: Path | None = None
+    launched = False
     try:
         here = Path(sys.executable).resolve().parent
         target = Path(download_dir) if download_dir is not None else here.parent
         target.mkdir(parents=True, exist_ok=True)
-        local = target / asset.filename
+        # Reserve a unique path. Never overwrite a user's earlier download or
+        # let another simultaneous request replace our checked package.
+        suffix = ".zip" if asset.kind == "portable" else ".exe"
+        with tempfile.NamedTemporaryFile(
+            dir=target, prefix="quill-companion-", suffix=suffix, delete=False
+        ) as package:
+            local = Path(package.name)
         cb = progress if callable(progress) else None
-        updates.download_release_asset(asset.url, local, progress=cb)  # type: ignore[arg-type]
+        updates.download_release_asset(
+            asset.url,
+            local,
+            progress=cb,
+            expected_sha256=asset.download_digest,
+        )
 
         if asset.kind == "portable":
             sibling = portable_sibling_dirname(asset.app_key) or asset.app_key
             dest = here.parent  # extract the QuillWeather/ folder beside us
             updates.extract_portable_update(local, dest)
-            try:
-                local.unlink(missing_ok=True)
-            except OSError:
-                pass
             return ObtainResult(
                 True,
                 "portable",
@@ -197,6 +218,7 @@ def obtain_companion(
 
         # Installer: hand the verified .exe to the shell so Windows can elevate.
         os.startfile(str(local))  # type: ignore[attr-defined]  # noqa: S606 - our own verified release asset
+        launched = True
         return ObtainResult(
             True,
             "installer",
@@ -207,6 +229,13 @@ def obtain_companion(
         return ObtainResult(
             False, "", message=f"Could not download {app_name(asset.app_key)}: {exc}"
         )
+    finally:
+        # The Windows installer runs asynchronously and still needs its file.
+        if local is not None and not launched:
+            try:
+                local.unlink(missing_ok=True)
+            except OSError:
+                pass
 
 
 def release_page_url() -> str:

@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 from quill.ui.window_menu import WindowManager
 
 
@@ -50,8 +52,13 @@ class _FakeMenu:
 
     def __init__(self, title: str = "") -> None:
         self._title = title
+        self.handlers = []
         self._next_item_id = 5000
         self.items: list[_FakeMenuItem] = []
+
+    def Bind(self, event, handler) -> None:  # noqa: N802
+        assert event == "EVT_MENU"
+        self.handlers.append(handler)
 
     def GetTitle(self) -> str:  # noqa: N802
         return self._title
@@ -93,6 +100,7 @@ class _FakeFrame:
     def __init__(self, frame_id: int) -> None:
         self._id = frame_id
         self.calls: list[str] = []
+        self.bindings = []
         self.menu_open_handler = None
 
     def GetId(self) -> int:  # noqa: N802 - wx shape
@@ -117,6 +125,7 @@ class _FakeFrame:
         pass
 
     def Bind(self, event, handler, id=None) -> None:  # noqa: N802, A002
+        self.bindings.append((event, id, handler))
         if event == "EVT_MENU_OPEN":
             self.menu_open_handler = handler
 
@@ -312,6 +321,83 @@ def test_menu_open_rebuilds_only_the_window_menu() -> None:
     assert [item.label for item in window_menu.items] == ["&1 Quill Radio\tCtrl+1"]
     assert window_menu.items[0].checked  # the current window is checked
     assert event.skipped
+
+
+def test_reinstall_keeps_one_set_of_frame_bindings_and_targets_only_the_current_bar():
+    wm, frame, bar = _installed_manager()
+    original = list(frame.bindings)
+    for _ in range(20):
+        new_bar = _FakeMenuBar()
+        wm.install(frame, new_bar)
+    assert frame.bindings == original
+    old = bar.menus[0][0]
+    new = new_bar.menus[0][0]
+    frame.menu_open_handler(_FakeMenuOpenEvent(old))
+    assert old.items == []
+    frame.menu_open_handler(_FakeMenuOpenEvent(new))
+    assert len(new.items) == 1
+
+
+def test_opening_window_menu_many_times_keeps_only_current_targets():
+    wm, frame, bar = _installed_manager()
+    second = _FakeFrame(2)
+    wm.register(second, "Cast")
+    menu = bar.menus[0][0]
+    initial = len(frame.bindings)
+    frame.menu_open_handler(_FakeMenuOpenEvent(menu))
+    old_id = menu.items[1].GetId()
+    for _ in range(200):
+        frame.menu_open_handler(_FakeMenuOpenEvent(menu))
+    assert len(frame.bindings) == initial
+    assert len(menu.handlers) == 1
+    skipped = []
+    menu.handlers[0](SimpleNamespace(GetId=lambda: old_id, Skip=lambda: skipped.append(True)))
+    assert skipped == [True]
+    assert not second.calls
+    menu.handlers[0](SimpleNamespace(GetId=menu.items[1].GetId))
+    assert second.calls == ["Show", "Raise", "SetFocus"]
+
+
+def test_only_single_digit_window_numbers_get_access_keys_and_titles_are_escaped():
+    wm, frame, bar = _installed_manager()
+    for number in range(2, 12):
+        wm.register(_FakeFrame(number), "Rock & Roll")
+    menu = bar.menus[0][0]
+    frame.menu_open_handler(_FakeMenuOpenEvent(menu))
+    assert menu.items[8].label == "&9 Rock && Roll\tCtrl+9"
+    assert menu.items[9].label == "10 Rock && Roll"
+    assert menu.items[10].label == "11 Rock && Roll"
+
+
+def test_native_window_menu_dispatches_once_after_reinstall(monkeypatch):
+    import wx
+
+    from tests.wx_session import shared_wx_app
+
+    shared_wx_app()
+    wm = WindowManager(wx)
+    frame, second = wx.Frame(None), wx.Frame(None)
+    try:
+        wm.register(frame, "Cast")
+        wm.register(second, "Now Playing")
+        calls = []
+        monkeypatch.setattr(wm, "activate", calls.append)
+        bar = wx.MenuBar()
+        wm.install(frame, bar)
+        frame.SetMenuBar(bar)
+        replacement = wx.MenuBar()
+        wm.install(frame, replacement)
+        frame.SetMenuBar(replacement)
+        menu = replacement.GetMenu(0)
+        for _ in range(3):
+            frame.GetEventHandler().ProcessEvent(wx.MenuEvent(wx.EVT_MENU_OPEN.typeId, 0, menu))
+        assert menu.GetMenuItemCount() == 2
+        selection = menu.FindItemByPosition(1)
+        menu.ProcessEvent(wx.CommandEvent(wx.EVT_MENU.typeId, selection.GetId()))
+        assert calls == [wm.key_for(second)]
+    finally:
+        second.Destroy()
+        frame.Destroy()
 
 
 def test_menu_open_leaves_popup_context_menus_alone() -> None:

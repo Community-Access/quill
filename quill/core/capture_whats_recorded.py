@@ -42,7 +42,11 @@ class SourceState:
 
 
 def describe(
-    states: Sequence[SourceState], *, recording: bool, reader_included: bool = False
+    states: Sequence[SourceState],
+    *,
+    recording: bool,
+    reader_included: bool = False,
+    system_audio: bool = False,
 ) -> str:
     """The answer, contributing sources first, then the rest in list order."""
     if not states:
@@ -52,4 +56,6 @@ def describe(
     parts = [f"{s.label}, {_SPOKEN[s.state]}" for s in (*first, *rest)]
     lead = "Recording" if recording else "Not recording. When you record"
     reader = "screen reader in" if reader_included else "screen reader out"
+    if system_audio:
+        reader = "screen-reader speech and notifications may be recorded"
     return f"{lead}: {'; '.join(parts)}; {reader}."

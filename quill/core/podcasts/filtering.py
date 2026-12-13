@@ -4,10 +4,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
+from quill.core.podcasts.transcript_index import TranscriptMatch
 
 EPISODE_FILTER_MODES = (
     "all",
@@ -137,12 +139,31 @@ class SearchResult:
         return self.show.title
 
 
+def transcript_matches(
+    query: str, transcripts: Iterable[tuple[str, str, str]]
+) -> list[TranscriptMatch]:
+    """Match one file at a time. Keep only the IDs and short previews for the UI."""
+    needle = query.strip().casefold()
+    if not needle:
+        return []
+    matches = []
+    for show_id, guid, text in transcripts:
+        folded = text.casefold()
+        position = folded.find(needle)
+        if position >= 0:
+            shown = text if len(folded) == len(text) else folded
+            snippet = " ".join(shown[max(0, position - 30) : position + 50].split())
+            matches.append(TranscriptMatch(show_id, guid, snippet))
+    return matches
+
+
 def search_everywhere(
     library: PodcastLibrary,
     query: str,
     *,
     episode_notes: list | None = None,
     transcripts: list[tuple[str, str, str]] | None = None,
+    transcript_hits: list[TranscriptMatch] | None = None,
 ) -> list[SearchResult]:
     """Search every subscription, episode, (optionally) episode note, and
     (optionally) cached transcript for *query* (case-insensitive substring
@@ -170,12 +191,20 @@ def search_everywhere(
         predicate = hidden_for.get(show.id)
         return predicate is not None and bool(predicate(episode))  # type: ignore[operator]
 
+    if transcripts:
+        transcript_hits = transcript_matches(query, transcripts)
+    # Resolve matches during the existing episode pass. A common word can
+    # occur in every transcript, so a fresh linear lookup per hit is costly.
+    wanted = {(hit.show_id, hit.episode_guid) for hit in transcript_hits or ()}
+    matched: dict[tuple[str, str], PodcastEpisode] = {}
     results: list[SearchResult] = []
     for show in library.shows:
         if needle in show.title.casefold():
             results.append(SearchResult("show", show))
     for show in library.shows:
         for episode in show.episodes:
+            if wanted and (show.id, episode.guid) in wanted:
+                matched.setdefault((show.id, episode.guid), episode)
             if needle in episode.title.casefold() and not _hidden(show, episode):
                 results.append(SearchResult("episode", show, episode))
     if episode_notes:
@@ -191,22 +220,14 @@ def search_everywhere(
                 continue
             preview = note.text.splitlines()[0]
             results.append(SearchResult("note", note_show, note_episode, preview))
-    if transcripts:
+    if transcript_hits:
         shows_by_id = {show.id: show for show in library.shows}
-        for show_id, episode_guid, text in transcripts:
-            lowered = text.casefold()
-            position = lowered.find(needle)
-            if position < 0:
-                continue
-            t_show = shows_by_id.get(show_id)
+        for hit in transcript_hits:
+            t_show = shows_by_id.get(hit.show_id)
             if t_show is None:
                 continue
-            t_episode = t_show.find_episode(episode_guid)
+            t_episode = matched.get((hit.show_id, hit.episode_guid))
             if t_episode is None or _hidden(t_show, t_episode):
                 continue
-            # A short window around the first hit, so the result reads as
-            # "why this matched" rather than the transcript's first line.
-            start = max(0, position - 30)
-            snippet = " ".join(text[start : position + 50].split())
-            results.append(SearchResult("transcript", t_show, t_episode, snippet))
+            results.append(SearchResult("transcript", t_show, t_episode, hit.snippet))
     return results

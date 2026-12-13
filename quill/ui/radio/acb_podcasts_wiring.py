@@ -56,49 +56,53 @@ def open_picker(host: Any) -> None:
 
     tasks = getattr(host, "_task_manager", None)
 
-    def _work(**_kwargs: Any) -> Any:
-        return fetch_acb_media_catalog()
+    if tasks is None:
+        host._announce("ACB's podcast directory could not be opened. Try again later.")
+        return
 
-    def _done(_op: str, shows: Any) -> None:
-        _offer(host, list(shows))
+    def _work(**_kwargs: Any) -> Any:
+        shows = list(fetch_acb_media_catalog())
+        if not shows:
+            return shows, set()
+        return shows, {(s.feed_url or "").strip().lower() for s in _library().shows}
+
+    def _done(_op: str, result: Any) -> None:
+        if _active(host):
+            _offer(host, *result)
 
     def _failed(_op: str, error: BaseException) -> None:
-        host._announce(f"ACB's podcast directory could not be read. {error}.")
+        if _active(host):
+            host._announce("ACB's directory or your podcast library could not be read.")
 
     host._announce("Reading ACB's podcast directory...")
-    if tasks is None:
-        try:
-            _done("", _work())
-        except Exception as error:  # noqa: BLE001 - reported, never raised at a menu
-            _failed("", error)
-        return
-    tasks.submit(
-        "radio-acb-podcast-directory",
-        _work,
-        on_success=lambda op, shows: host._wx.CallAfter(_done, op, shows),
-        on_failure=lambda op, error: host._wx.CallAfter(_failed, op, error),
-    )
-
-
-def _library(host: Any) -> Any:
-    """The podcast library, loaded fresh. ``None`` when this app has none."""
     try:
-        from quill.core.paths import app_data_dir
-        from quill.core.podcasts.subscriptions import load_library
+        tasks.submit(
+            "radio-acb-podcast-directory",
+            _work,
+            on_success=lambda op, shows: host._wx.CallAfter(_done, op, shows),
+            on_failure=lambda op, error: host._wx.CallAfter(_failed, op, error),
+        )
+    except RuntimeError as error:
+        _failed("", error)
 
-        return load_library(app_data_dir())
-    except Exception:  # noqa: BLE001 - a missing library is not a crash
-        return None
+
+def _active(host: Any) -> bool:
+    from quill.ui.surface_lifetime import window_is_going
+
+    return not getattr(host, "_exit_requested", False) and not window_is_going(host.frame)
 
 
-def _offer(host: Any, shows: list[Any]) -> None:
+def _library() -> Any:
+    from quill.core.paths import app_data_dir
+    from quill.core.podcasts.subscriptions import load_library
+
+    return load_library(app_data_dir(), strict=True)
+
+
+def _offer(host: Any, shows: list[Any], subscribed: set[str]) -> None:
     if not shows:
         host._announce("ACB's podcast directory is empty just now. Try again later.")
         return
-    library = _library(host)
-    subscribed = {
-        (show.feed_url or "").strip().lower() for show in getattr(library, "shows", []) or []
-    }
     items = [
         PickableItem(
             key=show.feed_url,
@@ -117,15 +121,17 @@ def _offer(host: Any, shows: list[Any]) -> None:
     chosen = choose_from_catalogue(
         host, title=_TITLE, heading=heading, items=items, chosen_label="What you are adding"
     )
-    if not chosen:
+    if not chosen or not _active(host):
         return
-    _apply(host, chosen, library)
+    _apply(host, chosen)
 
 
-def _apply(host: Any, chosen: list[PickableItem], library: Any) -> None:
+def _apply(host: Any, chosen: list[PickableItem]) -> None:
+    from dataclasses import replace
+
     from quill.core.paths import app_data_dir
     from quill.core.podcasts.pick_apply import PickToApply, apply_picks
-    from quill.core.podcasts.subscriptions import save_library
+    from quill.core.podcasts.subscriptions import PodcastLibraryReadError, save_library
 
     picks = [
         PickToApply(
@@ -138,21 +144,56 @@ def _apply(host: Any, chosen: list[PickableItem], library: Any) -> None:
         )
         for item in chosen
     ]
-    favorites = getattr(host, "_radio_favorites", None)
-    outcome = apply_picks(
-        picks,
-        library=library,
-        favorites=favorites,
-        folder=ACB_PICKED_FOLDER,
-        stream_source="ACB Media",
-    )
-    if library is not None and outcome.subscribed:
-        save_library(app_data_dir(), library)
-    if favorites is not None and outcome.favorited:
-        save = getattr(host, "_save_radio_favorites", None)
-        if callable(save):
-            save()
-    host._announce(_said(outcome))
+
+    def _work(**_kwargs: Any) -> Any:
+        # Even an unchanged picker may have stayed open while Cast saved.
+        # Reapply only the selected feeds, once, if another writer wins.
+        for attempt in range(2):
+            library = _library()
+            outcome = apply_picks(picks, library=library, favorites=None, folder=ACB_PICKED_FOLDER)
+            if not outcome.subscribed:
+                return outcome
+            try:
+                save_library(app_data_dir(), library)
+            except PodcastLibraryReadError:
+                if attempt:
+                    raise
+            else:
+                return outcome
+
+    def _done(_op: str, outcome: Any) -> None:
+        if not _active(host):
+            return
+        # Favorites belong to the live Radio window. Touch them only after
+        # the subscription save succeeded, using the latest in-memory store.
+        additions = apply_picks(
+            picks,
+            library=None,
+            favorites=getattr(host, "_radio_favorites", None),
+            folder=ACB_PICKED_FOLDER,
+            stream_source="ACB Media",
+        )
+        if additions.favorited:
+            try:
+                host._save_radio_favorites()
+            except OSError:
+                host._announce("Subscriptions are up to date, but Favorites could not be saved.")
+                return
+        host._announce(_said(replace(outcome, favorited=additions.favorited)))
+
+    def _failed(_op: str, error: BaseException) -> None:
+        if _active(host):
+            host._announce("Your podcast subscriptions could not be saved. Try again.")
+
+    try:
+        host._task_manager.submit(
+            "radio-acb-podcast-save",
+            _work,
+            on_success=lambda op, result: host._wx.CallAfter(_done, op, result),
+            on_failure=lambda op, error: host._wx.CallAfter(_failed, op, error),
+        )
+    except RuntimeError as error:
+        _failed("", error)
 
 
 def _said(outcome: Any) -> str:

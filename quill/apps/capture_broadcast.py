@@ -70,6 +70,8 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
         self._set_status(text)  # type: ignore[attr-defined]
 
     def _broadcast_refusal(self) -> str:
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            return "Stop rehearsal before starting a broadcast."
         if (
             getattr(self, "_session", None) is not None
             or getattr(self, "_busy", False)
@@ -136,6 +138,10 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
 
     def _capture_close(self, event: Any) -> None:
         """EVT_CLOSE: wait for a save; while live, the shared deferred question."""
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            if event.CanVeto():
+                event.Veto()
+                return
         if self._session is not None or self._busy:
             if event.CanVeto():
                 event.Veto()
