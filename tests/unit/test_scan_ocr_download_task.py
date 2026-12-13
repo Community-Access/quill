@@ -152,6 +152,8 @@ def test_the_freeze_collects_the_bundled_ocr_engine_and_its_models():
         encoding="utf-8"
     )
     assert "--collect-all rapidocr" in script and "--collect-all openvino" in script
+    # Granite Docling setup installs only from this hashed lock.
+    assert "quill\\io\\scanning\\docling_requirements.txt;quill\\io\\scanning" in script
 
 
 class Box:
@@ -203,3 +205,17 @@ def test_granite_requires_confirmation_then_uses_task_manager(dialog, monkeypatc
     [(_, work, options)] = submitted
     work(progress_callback=lambda step: options["on_progress"]("op", step))
     assert "Installing" in said[-1]
+
+
+def test_finished_granite_setup_keeps_the_persons_docling_executable(dialog):
+    from quill.io.scanning.models import DOCLING_ID, MODEL_BY_ID
+
+    stand, _submitted, said = dialog
+    stand.docling = Box("D:\Tools\docling.exe")
+    stand.docling.ChangeValue = stand.docling.SetValue = lambda value: setattr(
+        stand.docling, "value", value
+    )
+    stand.models = Field()
+    stand._download_finished(MODEL_BY_ID[DOCLING_ID], None)
+    assert stand.docling.GetValue() == "D:\Tools\docling.exe"
+    assert said[-1].endswith("is ready for OCR.")

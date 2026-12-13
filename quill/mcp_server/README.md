@@ -67,13 +67,36 @@ before retrying and reopen saved documents after a session loss.
 * Use a client supporting MCP form elicitation for protected actions. Missing
   or declined approval prevents the action.
 
+## Approvals depend on your MCP client
+
+Every protected action -- a document or project write, a project command, a
+camera, scanner or clipboard capture, sharing a page picture, or opening a
+desktop app -- asks for approval through the MCP client's form elicitation.
+Quill cannot see who answered that form. **If your client is set to accept
+elicitation requests automatically, every write and every command is approved
+without you seeing it.** Turn off any auto-accept, "yolo" or always-allow mode
+for elicitation in the client before connecting it to Quill, and do not pass
+--allow-commands to a server whose client you have not checked.
+
+## Safe Mode and the activity log
+
+The server does not start in Safe Mode (QUILL_SAFE_MODE=1 or --safe-mode). It
+prints the reason on standard error and exits, offering no tools.
+
+Tool calls, approvals and applied edits are recorded in mcp-activity.json in
+the logs folder of the Quill data folder. Free text is redacted the same way
+as Quill's other logs, and only the newest 1,000 entries are kept.
+
 ## Optional Granite Docling OCR on Windows
 
 In QUILL Scan on Windows x64, open **Read > Reading models and settings**.
 Choose **Granite Docling 258M**, then **Install Granite Docling** and confirm.
 Setup includes a private Python runtime and an offline test with a generated
-image. Allow 12 GB of free space. The server finds the managed installation
-automatically when it runs as the same user with the same model folder.
+image. Every package is installed from a hashed lock (CPU-only PyTorch), so a
+package that does not match its recorded SHA-256 is refused. Allow 12 GB of free space. The server finds the managed installation
+automatically when it runs as the same user with the same model folder. A
+Docling executable chosen in Scan's settings, or QUILL_DOCLING_PATH, is used
+before the managed installation, which is used before docling on PATH.
 
 For manual setup, install Docling in a separate environment and cache
 the ibm-granite/granite-docling-258M model before use. Set QUILL_DOCLING_PATH

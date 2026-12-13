@@ -160,7 +160,7 @@ class Scan:
         return {"pages": numbers}
 
     def scan_capture(self, device: str, source: str, duplex: bool = False, ocr: bool = True):
-        """Scan the selected Windows flatbed or feeder from scan_devices. Load paper first."""
+        """With consent, scan a Windows flatbed or feeder from scan_devices. Load paper first."""
         start = len(self.pages)
         budget = self._remaining()
         if start >= MAX_PAGES or budget <= 0:
@@ -168,6 +168,16 @@ class Scan:
         feeder = next(
             (f for f in discover_feeders() if (f.device, f.source) == (device, source)), None
         )
+        flatbed = None
+        if feeder is None:
+            flatbed = next((d for d in discover_flatbeds() if d[1:] == (device, source)), None)
+            if duplex or flatbed is None:
+                raise ValueError("Choose a listed flatbed or feeder and supported sides.")
+        # A scanner reads whatever paper is in it, exactly as the camera reads
+        # what is in front of it, so it needs the same approval.
+        name = feeder.name if feeder else flatbed[0]
+        if not self.confirm(f"Scan from {name} for the connected agent?"):
+            raise ValueError("Scanning declined.")
         if feeder:
             paths = []
             status = spool_feeder(
@@ -177,8 +187,6 @@ class Scan:
             if not paths:
                 raise ValueError(status)
             return dict(status=status, result=self._added(start, ocr))
-        if duplex or not any(d[1:] == (device, source) for d in discover_flatbeds()):
-            raise ValueError("Choose a listed flatbed or feeder and supported sides.")
         done = Event()
         outcome = []
 

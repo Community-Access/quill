@@ -1,6 +1,7 @@
 """Round-trip the actual MCP wire and check file and approval boundaries."""
 
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -19,10 +20,19 @@ from quill.mcp_server.server import Session
 
 
 @pytest.fixture
-def session(tmp_path):
+def session(tmp_path, quill_data_dir):
     root = tmp_path / "files"
     root.mkdir()
     return Session(root, tmp_path)
+
+
+def isolated_env(tmp_path):
+    """A child server writes its activity log to the test's data folder."""
+    return {
+        **{k: v for k, v in os.environ.items() if k.startswith(("SYSTEMROOT", "PYTHON"))},
+        "QUILL_DEV_BUILD": "1",
+        "QUILL_DATA_DIR": str(tmp_path / "data"),
+    }
 
 
 def test_registry(session):
@@ -121,6 +131,7 @@ def test_stdio(tmp_path):
             "--root",
             str(tmp_path),
         ],
+        env=isolated_env(tmp_path),
     )
     decisions = []
 
@@ -152,6 +163,9 @@ def test_stdio(tmp_path):
             assert json.loads(state.content[0].text)["words"] == 1
 
     anyio.run(run)
+    # The activity log outlives the session, under the data folder's logs.
+    log = tmp_path / "data" / "logs" / "mcp-activity.json"
+    assert log.is_file() and json.loads(log.read_text(encoding="utf-8"))
 
 
 def test_relay_offline_then_online(tmp_path):
@@ -186,6 +200,7 @@ def test_relay_offline_then_online(tmp_path):
             "--root",
             str(tmp_path),
         ],
+        env=isolated_env(tmp_path),
     )
 
     async def run():
@@ -226,3 +241,61 @@ def test_large_pdf_selection(session):
     assert source.read_bytes() == original
     with pytest.raises(ValueError):
         scan.scan_import(["long.pdf"], pages=[1] * 499)
+
+
+def test_activity_log_is_kept_under_data_logs_and_redacted(session, quill_data_dir):
+    from quill.mcp_server.server import activity_path
+
+    assert activity_path() == quill_data_dir / "logs" / "mcp-activity.json"
+    session.review.confirm = lambda message: True
+    secret = "sk-" + "A" * 40
+    session.execute("doc_new", {"text": "original"})
+    session.execute("doc_apply_patch", {"original": "original", "proposed": "new", "label": secret})
+    text = activity_path().read_text(encoding="utf-8")
+    assert json.loads(text) and secret not in text
+
+
+@pytest.mark.parametrize(
+    ("environment", "argv"),
+    [({"QUILL_SAFE_MODE": "1"}, []), ({}, ["--safe-mode"])],
+)
+def test_safe_mode_refuses_to_start(tmp_path, monkeypatch, capsys, environment, argv):
+    from quill.mcp_server import __main__ as entry
+
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    for key, value in environment.items():
+        monkeypatch.setenv(key, value)
+    started = []
+    monkeypatch.setattr(entry, "Session", lambda *a, **k: started.append(a))
+    root = tmp_path / "root"
+    with pytest.raises(SystemExit) as stopped:
+        entry.main([*argv, "--root", str(root)])
+    assert stopped.value.code != 0 and not started and not root.exists()
+    assert "Safe Mode" in capsys.readouterr().err
+
+
+class Feeder:
+    name, device, source = "Office feeder", "dev", "adf"
+
+
+@pytest.mark.parametrize("kind", ["feeder", "flatbed"])
+def test_scanner_capture_needs_approval(session, monkeypatch, kind):
+    from quill.mcp_server import scan as scan_module
+
+    asked, captured = [], []
+    feeders = [Feeder()] if kind == "feeder" else []
+    flatbeds = [] if kind == "feeder" else [("Desk flatbed", "dev", "adf")]
+    monkeypatch.setattr(scan_module, "discover_feeders", lambda: feeders)
+    monkeypatch.setattr(scan_module, "discover_flatbeds", lambda: flatbeds)
+    monkeypatch.setattr(scan_module, "spool_feeder", lambda *a: captured.append(a))
+    monkeypatch.setattr(scan_module, "start_flatbed", lambda *a: captured.append(a))
+
+    def decline(message):
+        asked.append(message)
+        return False
+
+    session.scan.confirm = decline
+    with pytest.raises(ValueError, match="declined"):
+        session.scan.scan_capture("dev", "adf")
+    assert not captured and len(asked) == 1
+    assert ("Office feeder" if kind == "feeder" else "Desk flatbed") in asked[0]

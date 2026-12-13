@@ -70,6 +70,10 @@ _FILES = (
     ("vocab.json", 1612698, "e2bad0ce74e6ddfece426ef99e18067f4a6c3d4e65bb6dd9cfd638450cca0142"),
 )
 Cancel = Callable[[], bool]
+# Every package and its SHA-256, for Windows x64 and the private Python 3.12
+# (docling_requirements.in says how to regenerate it).
+LOCK = Path(__file__).with_name("docling_requirements.txt")
+PYTHON = "3.12"
 
 
 def supported() -> bool:
@@ -134,6 +138,23 @@ def _run(args: list[str], env: dict[str, str], cancel: Cancel, stage: str) -> No
             )
 
 
+def install_command(prefix: list[str]) -> list[str]:
+    """``uv pip install`` from the hashed lock: every wheel checked, CPU PyTorch."""
+    return [
+        *prefix,
+        "pip",
+        "install",
+        "--python",
+        str(executable().with_name("python.exe")),
+        "--only-binary=:all:",
+        "--require-hashes",
+        # Docling's VLM needs PyTorch; take the CPU build, never CUDA.
+        "--torch-backend=cpu",
+        "-r",
+        str(LOCK),
+    ]
+
+
 def _runtime(root: Path, progress: model_store.Progress, cancel: Cancel) -> None:
     # Use an isolated Python even in a frozen QuillScan.exe with no system Python.
     env = {k: v for k, v in os.environ.items() if not k.startswith(("UV_", "PYTHON", "PIP_"))}
@@ -161,29 +182,13 @@ def _runtime(root: Path, progress: model_store.Progress, cancel: Cancel) -> None
         prefix = [str(uv), "--no-config"]
         progress(0.10, "Setting up private Python")
         _run(
-            [*prefix, "venv", "--managed-python", "--python", "3.12", "--allow-existing", "env"],
+            [*prefix, "venv", "--managed-python", "--python", PYTHON, "--allow-existing", "env"],
             env,
             cancel,
             "Python setup",
         )
-        progress(0.25, "Installing Docling and PyTorch. This can take several minutes.")
-        _run(
-            [
-                *prefix,
-                "pip",
-                "install",
-                "--python",
-                str(executable().with_name("python.exe")),
-                "--only-binary=:all:",
-                "--torch-backend=auto",
-                "docling[vlm]==2.158.0",
-                "transformers==5.27.1",
-                "torch==2.15.0",
-            ],
-            env,
-            cancel,
-            "Docling installation",
-        )
+        progress(0.25, "Installing Docling and PyTorch for CPU. This can take several minutes.")
+        _run(install_command(prefix), env, cancel, "Docling installation")
     shutil.rmtree(root / "cache", ignore_errors=True)
 
 
@@ -194,6 +199,10 @@ def install(progress: model_store.Progress, cancel: Cancel) -> None:
         raise model_store.ModelDownloadError("Automatic Docling setup requires Windows x64.")
     if installed():
         return
+    if not LOCK.is_file():
+        raise model_store.ModelDownloadError(
+            "This copy of QUILL is missing Docling's package list."
+        )
     root = folder()
     root.mkdir(parents=True, exist_ok=True)
     if shutil.disk_usage(root).free < 12 * 1024**3:

@@ -376,6 +376,7 @@ added, upgraded or replaced.
   progress, cancellation and errors through native controls. Generated math and
   code need review. The Model Context Protocol (MCP) client supplies its own
   approval interface. If it cannot present the form, Quill declines the action.
+  A client set to accept forms automatically approves every action unseen.
 - **wxPython 4.3.2** (wxWidgets 3.3.4): every window and control. On Windows it
   uses native Win32 controls, so names, roles and states reach screen readers
   through Microsoft Active Accessibility and UI Automation; a control's name is

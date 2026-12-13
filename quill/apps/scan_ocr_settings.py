@@ -11,6 +11,7 @@ import wx
 
 from quill.core.release_assets import DownloadCancelled
 from quill.io.scanning import docling_setup, model_store
+from quill.io.scanning.docling_engine import discover_docling
 from quill.io.scanning.models import (
     CATALOGUE,
     DOCLING_ID,
@@ -201,8 +202,10 @@ class ScanPreferencesDialog(wx.Dialog):
         draft = prefs or self.draft(spec)
         if spec.is_downloadable:
             return "Ready on this computer" if model_store.installed(spec) else "Not downloaded"
-        if spec.id == DOCLING_ID and not draft.docling_executable and docling_setup.installed():
-            return "Installed by QUILL and tested offline"
+        if spec.id == DOCLING_ID and docling_setup.installed():
+            found = discover_docling(draft.docling_executable)
+            if found == docling_setup.executable():
+                return "Installed by QUILL and tested offline"
         if engine_available(draft, spec.id):
             if spec.id == DOCLING_ID:
                 return "External Docling found. Check that the model is cached."
@@ -262,8 +265,6 @@ class ScanPreferencesDialog(wx.Dialog):
         if spec.id == RAPIDOCR_V6_ID:
             return "Found: included with QUILL Scan."
         if spec.id == DOCLING_ID:
-            from quill.io.scanning.docling_engine import discover_docling
-
             found = discover_docling(self.docling.GetValue().strip())
             return f"Found: {found}" if found else "Not found: no Docling command on this computer."
         if spec.is_downloadable:
@@ -444,8 +445,8 @@ class ScanPreferencesDialog(wx.Dialog):
             self.progress.SetValue(str(error))
             self._host._announce(str(error))
         else:
-            if spec.id == DOCLING_ID:
-                self.docling.ChangeValue("")
+            # The person's Docling executable field is theirs: it keeps
+            # priority over the managed install, so setup never blanks it.
             self.gauge.SetValue(100)
             self.progress.SetValue(f"{spec.name} is ready.")
             self._host._announce(f"{spec.name} is ready for OCR.")

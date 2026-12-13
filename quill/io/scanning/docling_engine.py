@@ -24,18 +24,23 @@ _MAX_OUTPUT = 16 * 1024 * 1024
 
 
 def discover_docling(override: str = "") -> Path | None:
-    """Find a trusted local ``docling`` command; never install or download it."""
+    """Find a trusted local ``docling`` command; never install or download it.
+
+    The person's own choices come first: the executable set in Scan's settings,
+    then ``QUILL_DOCLING_PATH``. Only then QUILL's managed installation, and
+    last whatever ``docling`` is on PATH.
+    """
     candidate = Path(override.strip().strip('"')).expanduser() if override.strip() else None
     if candidate is not None:
         return candidate if candidate.is_file() else None
-    from quill.io.scanning import docling_setup
-
-    if docling_setup.installed():
-        return docling_setup.executable()
     configured = os.environ.get("QUILL_DOCLING_PATH", "").strip().strip('"')
     if configured:
         path = Path(configured).expanduser()
         return path if path.is_file() else None
+    from quill.io.scanning import docling_setup
+
+    if docling_setup.installed():
+        return docling_setup.executable()
     name = shutil.which("docling")
     return Path(name) if name else None
 

@@ -19,14 +19,26 @@ from quill.core.ai.permissions import PermissionBroker, RiskLevel
 from quill.core.ai.project import Project
 from quill.core.ai.project_tools import project_tools
 from quill.core.ai.tool_gateway import AgentIdentity
+from quill.core.paths import app_data_dir
 from quill.mcp_server.desktop import Desktop
 from quill.mcp_server.hosts import Editor, Review, workspace
 from quill.mcp_server.prompts import Prompts
 from quill.mcp_server.scan import Scan
 
 
+def activity_path():
+    """The MCP activity log: <data>/logs, kept after the session ends.
+
+    ActivityLog redacts every entry and keeps only the newest 1,000, so the
+    file stays bounded however long the server runs.
+    """
+    return app_data_dir() / "logs" / "mcp-activity.json"
+
+
 class Session:
-    def __init__(self, root, scratch, *, desktop_post=None, commands=False, scan_only=False):
+    def __init__(
+        self, root, scratch, *, desktop_post=None, commands=False, scan_only=False, activity=None
+    ):
         self.server = Server(
             "quill",
             instructions=(
@@ -55,7 +67,7 @@ class Session:
             self.expose(self.prompts, "quill_")
             self.expose(self.editor, "doc_")
             broker = PermissionBroker()
-            activity = ActivityLog(scratch / "activity.jsonl")
+            activity = ActivityLog(activity or activity_path())
             who = AgentIdentity("quill-mcp", RiskLevel.MEDIUM, "mcp")
             docs, gateway = build_document_tools(
                 self.editor, broker, activity, who, names=tool_names()
