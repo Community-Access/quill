@@ -31,6 +31,7 @@ from quill.core.storage import read_json, write_json_atomic
 from quill.core.wordpress.batch_results import answer_body, answer_ok
 from quill.core.wordpress.local import now_stamp
 from quill.core.wordpress.site import kind_route, raw_text
+from quill.core.wordpress.store_guard import CHANGE_LOCK, read_for_change
 
 if TYPE_CHECKING:
     from quill.core.wordpress.api import WordPressApi
@@ -420,12 +421,21 @@ class FixRecordStore:
     def _write(self, site_id: str, fixes: list[SiteFix]) -> None:
         write_json_atomic(self._path(site_id), [asdict(f) for f in fixes[: self.LIMIT]])
 
+    def _for_change(self, site_id: str) -> list[SiteFix]:
+        # The earlier fixes' "before" text is the only copy of those pages:
+        # a file that could not be read raises rather than reading as [] (#3269).
+        raw = read_for_change(self._path(site_id), list)
+        return [SiteFix.from_dict(r) for r in raw if isinstance(r, dict)]
+
     def add(self, fix: SiteFix) -> None:
-        self._write(fix.site_id, [fix, *self.load(fix.site_id)])
+        """Record *fix*; :class:`StoreUnreadableError` when the record could not be read."""
+        with CHANGE_LOCK:
+            self._write(fix.site_id, [fix, *self._for_change(fix.site_id)])
 
     def mark_undone(self, site_id: str, fix_id: str) -> None:
-        fixes = self.load(site_id)
-        for fix in fixes:
-            if fix.id == fix_id:
-                fix.undone = now_stamp()
-        self._write(site_id, fixes)
+        with CHANGE_LOCK:
+            fixes = self._for_change(site_id)
+            for fix in fixes:
+                if fix.id == fix_id:
+                    fix.undone = now_stamp()
+            self._write(site_id, fixes)
