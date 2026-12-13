@@ -66,3 +66,18 @@ before retrying and reopen saved documents after a session loss.
   retain their own access to user files, accounts and devices.
 * Use a client supporting MCP form elicitation for protected actions. Missing
   or declined approval prevents the action.
+
+## Optional Granite Docling OCR on Windows
+
+Install Docling with its VLM dependencies in a separate environment and cache
+the ibm-granite/granite-docling-258M model before use. Set QUILL_DOCLING_PATH
+to the absolute path to docling.exe for the signed-in user. On Windows with
+Transformers 5.27.1, USE_HUB_KERNELS=0 in that environment allows standard
+PyTorch GPU inference without optional Triton kernels.
+
+Start a fresh session. Look for granite-docling-258m in scan_status, then test
+one page with scan_recognize and that engine. Check the returned problem field
+and inspect the text. Discovery verifies the executable only. Quill runs the
+model offline. Allow time for model startup and generation, up to 600 seconds
+per page. Use single-page requests for technical material and check formulas
+and indentation against the source.

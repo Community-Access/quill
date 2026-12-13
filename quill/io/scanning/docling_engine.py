@@ -6,6 +6,7 @@ wx-free and strict-typed.
 from __future__ import annotations
 
 import os
+import re
 import shutil
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -55,6 +56,10 @@ def recognize_granite_docling(
     })
     with TemporaryDirectory(prefix="quill-scan-docling-") as scratch_name:
         scratch = Path(scratch_name)
+        # Docling may parse an absolute Windows drive path as a URI.
+        # Supply a relative filename in the private conversion directory.
+        local_image = Path(scratch) / ("page" + image.suffix)
+        shutil.copyfile(image, local_image)
         args = [
             str(program),
             "convert",
@@ -64,7 +69,7 @@ def recognize_granite_docling(
             str(scratch),
             "--vlm-model",
             "granite_docling",
-            str(image),
+            local_image.name,
         ]
         try:
             process = spawn_subprocess_safely(args, cwd=str(scratch), env=environment)
@@ -127,6 +132,13 @@ def recognize_granite_docling(
             text = candidates[0].read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
             raise OcrFailedError("Granite Docling's result could not be read.") from exc
+    # Embedded image bytes are unreadable in plain text and can bury the
+    # rest of a page behind thousands of characters in screen readers.
+    text = re.sub(
+        r"!\[([^\]\n]*)\]\(data:image/[^;,\s]+;base64,[A-Za-z0-9+/=\s]+\)",
+        lambda match: "[" + (match[1] or "Image") + "]",
+        text,
+    )
     return OcrResult(
         text=text,
         engine="Granite Docling 258M",
