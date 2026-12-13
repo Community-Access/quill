@@ -1,0 +1,199 @@
+name: Scan 4172 native import proof
+on:
+  push:
+    branches: ['codex/scan-4172-native-import-9def81da']
+    paths: ['.github/workflows/scan-4172-native-import-proof.yml']
+permissions:
+  contents: read
+jobs:
+  synthetic:
+    runs-on: windows-2022
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: '1'
+      PYTHONUNBUFFERED: '1'
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: '9def81da1b74f64f6b387bbe2ac6f3fb43e4ca37'
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Verify pinned source and install Scan native runtime dependencies
+        shell: pwsh
+        run: |
+          $head = git rev-parse HEAD
+          if ($head -ne '9def81da1b74f64f6b387bbe2ac6f3fb43e4ca37') { throw "Unexpected checkout" }
+          Write-Host "Pinned app $head on $env:RUNNER_NAME, $env:ImageOS $env:ImageVersion"
+          $packages = python -c "import tomllib; e=tomllib.load(open('pyproject.toml','rb'))['project']['optional-dependencies']; print(next(x for x in e['ui'] if x.startswith('wxPython=='))); print(*e['ocr'],sep='\n')"
+          if ($LASTEXITCODE) { throw 'Cannot read OCR requirements' }
+          python -m pip install --only-binary=:all: @packages "websockets==15.0.1" "truststore==0.10.4" "Pillow==13.0.0" "pypdf==6.21.4" "pypdfium2==5.13.0" "prismatoid==0.18.2" "comtypes==1.4.17"
+          if ($LASTEXITCODE) { throw 'Native runtime installation failed' }
+      - name: Exercise native Scan import and retry then simulated flatbed F5 and undo
+        shell: python
+        run: |
+          import hashlib
+          import os
+          from pathlib import Path
+          from PIL import Image, ImageDraw, ImageFont, ImageOps
+
+          def digest(path):
+              return hashlib.sha256(path.read_bytes()).hexdigest()
+
+          def fixtures(root):
+              paths = []
+              for name, lines, size, shade in [
+                  ("ordinary", ["Garden Library", "Summer Reading", "Monday Morning", "Green Meadow", "Paper Lantern", "Open Book"], 116, 0),
+                  ("faint", ["Spring Notes"], 70, 177),
+                  ("white", [], 70, 255),
+              ]:
+                  path = root / (name + ".png")
+                  with Image.new("RGB", (2550, 3300), "white") as image:
+                      draw = ImageDraw.Draw(image)
+                      font = ImageFont.truetype("arial.ttf" if os.name == "nt" else "DejaVuSans.ttf", size)
+                      for i, line in enumerate(lines):
+                          draw.text((250, 360 + i * 265), line, font=font, fill=(shade,) * 3)
+                      image.save(path, dpi=(300, 300))
+                      # Reproduce the former inner-thumbnail measurement on these synthetic pages.
+                      thumb = ImageOps.grayscale(image)
+                      thumb.thumbnail((600, 600))
+                      w, h = thumb.size
+                      x, y = max(1,round(w*.015)), max(1,round(h*.015))
+                      hist = thumb.crop((x, y, w-x, h-y)).histogram()
+                      share = sum(hist[:111]) / sum(hist)
+                      print("FIXTURE", name, image.size, digest(path), "old dark share", share, flush=True)
+                      assert (share < .002) == (name != "ordinary")
+                  paths.append(path)
+              return paths
+
+          import sys, time, platform
+          from importlib.metadata import version
+          from types import SimpleNamespace
+          from unittest.mock import patch
+          from tempfile import TemporaryDirectory
+          sys.path.insert(0, os.getcwd())
+          import wx
+          from quill.apps.scan import ScanWindow
+          from quill.io.scanning import rapidocr_engine, page_quality
+          from quill.io.scanning.models import RAPIDOCR_V6_ID
+
+          def report(*data):
+              print("SCAN_PROOF", *data, flush=True)
+
+          def exercise(frame, paths):
+              report("default", frame.ocr.engine, frame.first_model_note, platform.platform(), wx.version(), version("rapidocr"), version("onnxruntime"))
+              from importlib.util import find_spec
+              assets = Path(find_spec("rapidocr").origin).parent
+              report("installed ONNX files", sorted(p.name for p in assets.rglob("*.onnx")))
+              assert frame.ocr.engine == RAPIDOCR_V6_ID == "rapidocr-v6-small"
+              assert frame.options.read_after_scan and frame.options.skip_blank
+              assert [page_quality.look(p).blank for p in paths] == [False,False,True]
+              assert not frame.pages
+              real_read = frame.read_working_page
+              calls = []
+              def trace(record, turns, prefs, stop):
+                  report("enter", phase, digest(record.image), turns, prefs.engine)
+                  result = real_read(record, turns, prefs, stop)
+                  calls.append((digest(record.image), result.executable, result.text))
+                  report("returned", phase, result.engine, result.executable, repr(result.text[:200]))
+                  return result
+
+              def command(key):
+                  frame.update()
+                  item = frame.commands[key]
+                  assert item.IsEnabled(), (key, frame.state)
+                  frame.ProcessCommand(item.GetId())
+                  deadline = time.monotonic() + 160
+                  while frame.busy and time.monotonic() < deadline:
+                      wx.Yield()
+                      time.sleep(.015)
+                  assert not frame.busy, (key, frame.state)
+                  report("finished", phase, key, len(frame.pages), frame.state[:200])
+
+              def verify_call(entries, path):
+                  assert entries and entries[0][:2] == (digest(path), RAPIDOCR_V6_ID), entries
+                  if path == paths[0]:
+                      assert set(entries[0][2].casefold().split()) & set("garden library summer reading monday morning green meadow paper lantern open book".split()), entries[0][2]
+
+              def retry(page):
+                  assert frame.current is page
+                  before = len(calls)
+                  command("retry")
+                  verify_call(calls[before:], paths[2])
+                  assert len(calls) == before+1 and not page.problem and page.attempted
+                  assert frame.current is page and page in frame.pages
+                  report("PASS retry", phase, "white retained and OCR returned")
+
+              phase = "import_images"
+              with (patch.object(frame, "read_working_page", side_effect=trace),
+                    patch.object(rapidocr_engine, "recognize_rapidocr_v6", wraps=rapidocr_engine.recognize_rapidocr_v6) as v6):
+                  with (patch("quill.apps.scan_inbox.show_modal_dialog", return_value=wx.ID_OK),
+                        patch.object(wx.FileDialog, "GetPaths", return_value=list(map(str, paths)))):
+                      command("import_images")
+                  report("review", frame.inbox_rows(), "RapidOCR calls", v6.call_count)
+                  assert len(frame.pages) == len(calls) == v6.call_count == 3
+                  for page, path, call in zip(frame.pages, paths, calls, strict=True):
+                      assert digest(page.image) == digest(path)
+                      assert page.attempted and not page.problem, page.problem
+                      verify_call([call], path)
+                      assert page.original.strip() == call[2].strip()
+                  assert "blank" not in frame.inbox_rows()[1].lower()
+                  assert "may be blank" in frame.inbox_rows()[2] and "no words" in frame.inbox_rows()[2]
+                  assert not frame.pages[2].original.strip()
+                  report("PASS import", "ordinary and faint retained, uniform white flagged")
+                  phase = "import_retry"
+                  frame.select_page(2)
+                  retry(frame.pages[2])
+
+                  # Only PageScan device events are simulated. Use the actual F5 command and spooler.
+                  frame.devices = [("Synthetic flatbed", "fixture", "flatbed")]
+                  frame.scanners.SetItems(["Synthetic flatbed"])
+                  frame.scanners.SetSelection(0)
+                  frame.source.select("flatbed")
+                  for path in paths:
+                      phase = "simulated_F5_" + path.stem
+                      data = path.read_bytes()
+                      before, count, history = len(calls), len(frame.pages), len(frame.move_history)
+                      def start(device, notify, **kw):
+                          assert device == "fixture" and kw["source"] == "flatbed"
+                          handle = SimpleNamespace(cancel=lambda:None)
+                          page = SimpleNamespace(width=2550, height=3300, to_png=lambda: data)
+                          notify(SimpleNamespace(kind="page", number=1, page=page, scan=handle))
+                          notify(SimpleNamespace(kind="done", number=1, error=None))
+                          return handle
+                      with patch("quill.io.scanning.import_module", return_value=SimpleNamespace(start_scan=start)):
+                          command("scan")
+                      if path == paths[2]:
+                          assert len(calls) == before and len(frame.pages) == count
+                          assert len(frame.move_history) == history + 1
+                          command("undo_move")
+                          assert len(frame.pages) == count + 1
+                          assert digest(frame.current.image) == digest(path) and "Blank page." in frame.current.notes
+                          report("PASS simulated F5 white skipped before OCR and restored")
+                          phase = "simulated_F5_retry"
+                          retry(frame.current)
+                      else:
+                          assert len(frame.pages) == count + 1 and digest(frame.pages[-1].image) == digest(path)
+                          assert frame.pages[-1].attempted and not frame.pages[-1].problem
+                          verify_call(calls[before:], path)
+                          report("PASS", phase, "first OCR equal to import", calls[before] == calls[paths.index(path)])
+                  report("PASS complete", "RapidOCR calls", v6.call_count, "total model returns", len(calls))
+                  assert v6.call_count >= 7
+
+          with TemporaryDirectory() as temp:
+              root = Path(temp)
+              os.environ["APPDATA"] = str(root/"roaming")
+              os.environ["LOCALAPPDATA"] = str(root/"local")
+              paths = fixtures(root)
+              app = wx.App(False)
+              with patch.object(ScanWindow, "refresh"):
+                  frame = ScanWindow()
+              frame.Show()
+              try:
+                  exercise(frame, paths)
+              finally:
+                  frame.unsaved = False
+                  frame.Close()
+                  app.ProcessPendingEvents()
