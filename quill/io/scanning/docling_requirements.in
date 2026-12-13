@@ -1,0 +1,8 @@
+# The packages docling_setup installs into QUILL Scan's private Granite Docling
+# runtime. Docling's VLM pipeline runs the model through Transformers, which
+# needs PyTorch; the lock pins the CPU-only build. Regenerate the hashed lock
+# beside it from this folder (resolver metadata only; nothing is installed):
+#   uv pip compile docling_requirements.in --no-config --generate-hashes --python-version 3.12 --python-platform x86_64-pc-windows-msvc --torch-backend cpu --only-binary :all: --emit-index-url -o docling_requirements.txt
+docling[vlm]==2.158.0
+transformers==5.27.1
+torch==2.15.0

@@ -9,6 +9,11 @@ QUILL Scan 1.1 is about trust: a page with something on it is read, a page calle
 - **Add files** (Batch menu, **Ctrl+Shift+O**) opens the file picker for pictures and PDFs from anywhere in Scan; choose as many as you like.
 - **The status window** (**F9**) now names the reading model you chose and the one that read the selected page, and its **Copy Text** button copies that page's recognized text.
 - **Faint and sparse pages are read, not skipped as blank.** Scan now checks the whole original page, every colour and the margins included, before deciding it is blank, and skips only a sheet that is white throughout. A page number, a faint line or a yellow highlight is enough to keep a page for reading. Because Scan now errs on the side of reading, a shadow or dust can keep an empty sheet too; check the page count after a feeder scan. **Page > Arrange > Undo last arrangement** still brings back a skipped page, and **Scan > Scanning options > Skip blank pages** turns skipping off: then every page is read, even one that looks blank.
+- **Granite Docling in one step.** On Windows x64, **Read > Reading models and settings** now installs Granite Docling, the experimental model for pages with tables, formulas and code. Select it and choose **Install Granite Docling** (**Alt+S**).
+  - Scan checks for 12 GB free before it asks you anything. If the room isn't there, nothing is downloaded and it suggests RapidOCR instead.
+  - It installs only CPU-only software from a fixed, checksum-verified list, and it tests your processor before it fetches the model.
+  - A Docling you installed yourself still comes first.
+  - Pictures inside a page now come back as a short marker rather than a wall of encoded data.
 - **Save as searchable PDF never replaces a file you did not agree to replace.** If a file of the same name appears while Scan is still reading the pages, Scan says "PDF not saved" and why, rather than writing over it.
 - **Steadier keys and help.** In the status bar (F6), the arrow keys stay in the bar at either end, and the numeric keypad's arrows, Home and End work there too. F1 help no longer heads a control with a toolkit word such as "searchCtrl". And a damaged saved window size no longer stops Scan from starting.
 

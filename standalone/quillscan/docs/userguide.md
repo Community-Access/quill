@@ -356,13 +356,21 @@ Open **Read > Reading models and settings**. The **OCR models** list names every
 - **Tesseract 5** is an optional install with very broad language coverage; see the next section.
 - **PP-OCRv5 ONNX** is a larger optional model for comparison, a download of about 91 MB.
 - **PP-OCRv5 OpenVINO** is an experimental speed path for Intel computers, a download of about 51 MB.
-- **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables and formulas. QUILL Scan never downloads it. Install Docling yourself and follow the setup text in Model details.
+- **Granite Docling 258M** is experimental and produces structured Markdown for pages with tables, formulas and code. On Windows x64, select it and choose **Install Granite Docling** (Alt+S).
+  - **Before it asks you anything**, Scan checks that the drive has 12 GB free. If it hasn't, or Scan can't tell, it says so and suggests RapidOCR, and nothing is downloaded. With less than 8 GB of memory, Scan warns that Granite may be slow or run out of memory; you can still go ahead.
+  - **When you confirm**, setup downloads a private Python runtime, Docling, CPU-only PyTorch and the model, several gigabytes in all. Every package comes from a fixed list and is checked against its SHA-256 before it is installed, and so is each model file. Nothing that needs a graphics card is downloaded.
+  - **Before the model files are fetched**, setup checks that PyTorch can calculate on this computer's processor. If it can't, setup stops, says why, and suggests RapidOCR, so you don't wait for a model that couldn't run.
+  - **Last**, setup reads a generated test image offline to prove recognition works. Then choose **Use Selected Model**.
+  - **If you already installed Docling yourself**, enter its executable in the Docling box. Scan always uses the program you name there first. Next comes the QUILL_DOCLING_PATH environment variable, then the private installation, then Docling on your PATH. Setup never clears what you entered.
+  - A picture inside a page comes back as a short marker, its description in square brackets or "[Image]", instead of a long run of image data in your text.
+  - **Remove Model** removes only the private installation.
+  - Check math and code against the original page.
 
 Every one of these reads the page on your computer. No page image or recognized text is uploaded by any of them.
 
-To add an optional model, select it and choose **Set Up Model** (Alt+S). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
+To add a PP-OCRv5 model, select it and choose **Download Model** (Alt+D). Scan asks before anything is fetched. The question names the source address, the download size, the size on disk, the folder it is saved in and the licence. If Windows reports a metered connection, Scan asks about that first. Only the model files are downloaded, and each file is checked against a pinned SHA-256 before it is used. Model downloads are turned off in Safe Mode.
 
-During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Set Up Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
+During a download, focus moves to **Cancel Download** (Alt+W). **Progress** (Alt+P) holds the current percentage, and Scan speaks the progress at each quarter. Cancelling keeps what has arrived, so choosing Download Model again carries on. A failed download says why and leaves your pages and settings unchanged. **Remove Model** (Alt+R) deletes a downloaded model after a confirmation that gives the space it frees.
 
 When the model you want is ready, choose **Use Selected Model** (Alt+U) or press Enter. If the selected model is not ready, Scan says so and keeps the dialog open. **Close** or Escape leaves your current model unchanged. While a model is downloading, wait or cancel the download before choosing a model. The new model is used for the next page you scan, and **Read > Read this page again** applies it to a page you already have. To try a model on one page without changing your choice, use **Read this page again with** in the page's context menu (see Use context menus).
 

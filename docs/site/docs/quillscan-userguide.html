@@ -1178,14 +1178,44 @@ comparison, a download of about 91 MB.</li>
 <li><strong>PP-OCRv5 OpenVINO</strong> is an experimental speed path for
 Intel computers, a download of about 51 MB.</li>
 <li><strong>Granite Docling 258M</strong> is experimental and produces
-structured Markdown for pages with tables and formulas. QUILL Scan never
-downloads it. Install Docling yourself and follow the setup text in
-Model details.</li>
+structured Markdown for pages with tables, formulas and code. On Windows
+x64, select it and choose <strong>Install Granite Docling</strong>
+(Alt+S).
+<ul>
+<li><strong>Before it asks you anything</strong>, Scan checks that the
+drive has 12 GB free. If it hasn’t, or Scan can’t tell, it says so and
+suggests RapidOCR, and nothing is downloaded. With less than 8 GB of
+memory, Scan warns that Granite may be slow or run out of memory; you
+can still go ahead.</li>
+<li><strong>When you confirm</strong>, setup downloads a private Python
+runtime, Docling, CPU-only PyTorch and the model, several gigabytes in
+all. Every package comes from a fixed list and is checked against its
+SHA-256 before it is installed, and so is each model file. Nothing that
+needs a graphics card is downloaded.</li>
+<li><strong>Before the model files are fetched</strong>, setup checks
+that PyTorch can calculate on this computer’s processor. If it can’t,
+setup stops, says why, and suggests RapidOCR, so you don’t wait for a
+model that couldn’t run.</li>
+<li><strong>Last</strong>, setup reads a generated test image offline to
+prove recognition works. Then choose <strong>Use Selected
+Model</strong>.</li>
+<li><strong>If you already installed Docling yourself</strong>, enter
+its executable in the Docling box. Scan always uses the program you name
+there first. Next comes the QUILL_DOCLING_PATH environment variable,
+then the private installation, then Docling on your PATH. Setup never
+clears what you entered.</li>
+<li>A picture inside a page comes back as a short marker, its
+description in square brackets or “[Image]”, instead of a long run of
+image data in your text.</li>
+<li><strong>Remove Model</strong> removes only the private
+installation.</li>
+<li>Check math and code against the original page.</li>
+</ul></li>
 </ul>
 <p>Every one of these reads the page on your computer. No page image or
 recognized text is uploaded by any of them.</p>
-<p>To add an optional model, select it and choose <strong>Set Up
-Model</strong> (Alt+S). Scan asks before anything is fetched. The
+<p>To add a PP-OCRv5 model, select it and choose <strong>Download
+Model</strong> (Alt+D). Scan asks before anything is fetched. The
 question names the source address, the download size, the size on disk,
 the folder it is saved in and the licence. If Windows reports a metered
 connection, Scan asks about that first. Only the model files are
@@ -1194,7 +1224,7 @@ is used. Model downloads are turned off in Safe Mode.</p>
 <p>During a download, focus moves to <strong>Cancel Download</strong>
 (Alt+W). <strong>Progress</strong> (Alt+P) holds the current percentage,
 and Scan speaks the progress at each quarter. Cancelling keeps what has
-arrived, so choosing Set Up Model again carries on. A failed download
+arrived, so choosing Download Model again carries on. A failed download
 says why and leaves your pages and settings unchanged. <strong>Remove
 Model</strong> (Alt+R) deletes a downloaded model after a confirmation
 that gives the space it frees.</p>

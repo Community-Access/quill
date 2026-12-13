@@ -21,6 +21,7 @@ from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
 from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRESS
 from quill.tools.network_egress_entries_radio_listening import RADIO_LISTENING_EGRESS
+from quill.tools.network_egress_entries_scan import SCAN_EGRESS
 from quill.tools.network_egress_entries_scribe import SCRIBE_EGRESS
 from quill.tools.network_egress_entries_speech import SPEECH_EGRESS
 from quill.tools.network_egress_entries_weather import WEATHER_SOURCES_EGRESS
@@ -790,6 +791,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
 _NON_AST_EGRESS: dict[str, str] = {
     # The Copilot SDK native runtime and the commands a person approves for an agent.
     **AGENT_EGRESS,
+    **SCAN_EGRESS,  # QUILL Scan's Granite Docling setup (uv) and offline runs
     "core/lsp/client.py::start": (
         "None, by design: a note so nobody has to wonder. The language servers "
         "(tools/language-servers, run by the bundled tools/nodejs/node.exe, or "

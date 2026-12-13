@@ -315,6 +315,31 @@ to.</strong> If a file of the same name appears in the folder while Scan
 is still reading the pages, Scan now says “PDF not saved” and why,
 instead of writing over it. Replacing a file you chose in the Save
 dialog, and agreed to replace, works as before.</li>
+<li><strong>Granite Docling installs in one step (Windows x64).</strong>
+In Read &gt; Reading models and settings, select Granite Docling 258M
+and choose Install Granite Docling (Alt+S).
+<ul>
+<li>Before asking, Scan checks for 12 GB free and suggests RapidOCR if
+there isn’t room. It warns, without refusing, when the computer has less
+than 8 GB of memory.</li>
+<li>Setup installs a private Python, Docling and CPU-only PyTorch from a
+fixed list, with every package checked against its SHA-256, and
+downloads the model files, each checked against a pinned SHA-256.
+Nothing for a graphics card is downloaded.</li>
+<li>It tests a PyTorch calculation on the processor before fetching the
+model, and it proves recognition offline on a generated image.</li>
+<li>A Docling you installed yourself still comes first: Scan uses the
+program named in Scan’s own Docling setting, then QUILL_DOCLING_PATH,
+then the private install, then PATH. Setup never clears that
+setting.</li>
+<li>Remove Model removes only the private install. Model setup is off in
+Safe Mode.</li>
+</ul></li>
+<li><strong>Granite Docling text is cleaner.</strong> An image inside a
+page comes back as a short marker, its description in square brackets or
+“[Image]”, instead of thousands of characters of encoded picture data. A
+page whose full Windows path Docling used to misread as a web address is
+now read.</li>
 <li><strong>The status bar keeps its arrow keys.</strong> After F6
 reaches the status items, Right Arrow on the last item and Left Arrow on
 the first no longer walk out of the bar; the numeric keypad’s arrows,
