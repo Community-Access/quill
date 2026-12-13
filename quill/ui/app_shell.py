@@ -15,6 +15,7 @@ for free. See docs/planning/apps.md for the design rationale.
 
 from __future__ import annotations
 
+import contextlib
 import subprocess
 import sys
 from collections.abc import Callable
@@ -439,6 +440,7 @@ class AppShellFrame(
             # minimize or to defer a confirm would be ignored by the OS AND skip
             # shutdown, stranding a stale resume marker and leaking the recorder.
             shutdown()
+            self._release_app_hotkeys()
             event.Skip()
             return
         if getattr(self, "_closing_in_progress", False):
@@ -464,6 +466,7 @@ class AppShellFrame(
         if shutdown() is False:
             event.Veto()
             return
+        self._release_app_hotkeys()  # media and Show/Hide keys (#3585)
         event.Skip()
 
     def _run_close_confirm(self, confirm: Callable[[], str | None]) -> None:
@@ -566,13 +569,12 @@ class AppShellFrame(
     def _register_media_keys(self, handlers: dict[str, Callable[[], None]]) -> None:
         """Keyboard media keys drive this app even from the tray (Windows).
 
-        RegisterHotKey is system-wide, so while the app runs it owns the
-        media keys it registers -- exactly the appliance behavior asked for.
-        Keys are released automatically when the frame is destroyed; a key
-        another app already grabbed simply stays theirs (registration fails
-        quietly rather than fighting over it)."""
+        RegisterHotKey is system-wide, so the app owns the keys it registers
+        until ``_unregister_media_keys``; a key another app already grabbed
+        stays theirs (registration fails quietly rather than fighting)."""
         if not sys.platform.startswith("win"):
             return
+        self._unregister_media_keys()  # a second start replaces, never stacks
         self._media_key_ids: list[int] = []
         base = 0x7A00  # arbitrary app-local hotkey-id space
         for offset, (action, handler) in enumerate(sorted(handlers.items())):
@@ -605,6 +607,7 @@ class AppShellFrame(
         if parsed is None:
             return False
         flags, key_code = parsed
+        self._release_tray_hotkey()  # re-registering replaces, never stacks
         try:
             if not self.frame.RegisterHotKey(self._TRAY_TOGGLE_HOTKEY_ID, flags, key_code):
                 return False
@@ -618,11 +621,14 @@ class AppShellFrame(
 
     def _release_tray_hotkey(self) -> None:
         if getattr(self, "_tray_hotkey_registered", False):
-            try:
-                self.frame.UnregisterHotKey(self._TRAY_TOGGLE_HOTKEY_ID)
-            except Exception:  # noqa: BLE001 - shutdown must never block
-                pass
+            self._release_hotkey(self._TRAY_TOGGLE_HOTKEY_ID)
             self._tray_hotkey_registered = False
+
+    def _release_hotkey(self, hotkey_id: int) -> None:  # and its handler; never raises
+        with contextlib.suppress(Exception):
+            self.frame.UnregisterHotKey(hotkey_id)
+        with contextlib.suppress(Exception):
+            self.frame.Unbind(wx.EVT_HOTKEY, id=hotkey_id)
 
     def toggle_window_to_tray(self) -> None:
         """Hide the window to the tray if it is showing, or bring it back if it is
@@ -635,14 +641,14 @@ class AppShellFrame(
             self._restore_from_tray()
             self._announce(f"{frame.GetTitle()} shown.")
 
-    def _unregister_media_keys(self) -> None:
-        self._release_tray_hotkey()
+    def _unregister_media_keys(self) -> None:  # media only; Studio stops per book (#3585)
         for hotkey_id in getattr(self, "_media_key_ids", []):
-            try:
-                self.frame.UnregisterHotKey(hotkey_id)
-            except Exception:  # noqa: BLE001 - shutdown must never block
-                pass
+            self._release_hotkey(hotkey_id)
         self._media_key_ids = []
+
+    def _release_app_hotkeys(self) -> None:  # app shutdown: every key we hold
+        self._unregister_media_keys()
+        self._release_tray_hotkey()
 
     # -- bundled documentation (Help > User Guide / Release Notes / PRD) --------
 

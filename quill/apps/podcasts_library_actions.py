@@ -426,7 +426,9 @@ class CastLibraryActionsMixin:
         if episode.downloaded_path:
             self._announce(f"{episode.title} is already downloaded.")
             return
-        if self._podcast_download_queue.get(episode.guid) is not None:
+        from quill.ui.podcasts.manager_lookups import download_id
+
+        if self._podcast_download_queue.get(download_id(show, episode)) is not None:
             self._announce(f"{episode.title} is already in the download queue.")
             return
         enqueue_episode_download(

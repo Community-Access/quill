@@ -21,9 +21,11 @@ from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
+from threading import Lock
 
 from quill.core.paths import app_data_dir
 from quill.core.podcasts.library_transaction import _exclusive
+from quill.core.podcasts.models_queue import coerce_int
 from quill.core.storage import (
     StoreUnreadableError,
     read_json,
@@ -33,6 +35,9 @@ from quill.core.storage import (
 )
 
 _FILENAME = "podcast_episode_notes.json"
+# Local edits can queue directly behind the current writer. Polling the
+# filesystem instead spends the OS retry budget on our own active commit.
+_LOCAL_WRITER = Lock()
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,7 +77,7 @@ class EpisodeNote:
             note_id=note_id,
             show_id=show_id,
             episode_guid=episode_guid,
-            position_ms=int(position_ms) if isinstance(position_ms, (int, float)) else 0,
+            position_ms=coerce_int(position_ms, 0) if isinstance(position_ms, (int, float)) else 0,
             text=text,
             created_at=str(data.get("created_at", "")),
         )
@@ -104,6 +109,9 @@ def _edit_notes() -> Iterator[list[EpisodeNote]]:
     """Hold a sibling lock from the strict read through replacement across processes."""
     path = episode_notes_path()
     with ExitStack() as stack:
+        if not _LOCAL_WRITER.acquire(timeout=0.6):
+            raise TimeoutError("Another episode note is still saving. Please try again.")
+        stack.callback(_LOCAL_WRITER.release)
         retry_on_transient_lock(lambda: stack.enter_context(_exclusive(path)))
         raw = read_json_strict(path, default=[])
         if not isinstance(raw, list):

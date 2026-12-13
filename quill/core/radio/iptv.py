@@ -348,7 +348,11 @@ def _guide_note(channel_id: str) -> str:
     """ "Now / Next" for a channel, from the listener's own XMLTV file if any."""
     from quill.core.radio import xmltv
 
-    return xmltv.now_next_note(channel_id)
+    try:
+        return xmltv.now_next_note(channel_id)
+    except (OSError, LookupError, ValueError, OverflowError):
+        # Guide notes are optional. The stream can still be played.
+        return ""
 
 
 def fetch_channels(*, safe_mode: bool = False, refresh: bool = False) -> list[RadioStation]:
