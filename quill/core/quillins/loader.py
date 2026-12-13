@@ -335,8 +335,7 @@ def discover_extensions(
             )
         )
 
-    # Second pass: enforce ``requires`` declarations now that all manifests are known.
-    available = {
+    available = {  # second pass: enforce ``requires`` now that every manifest is known
         item.manifest.id: item.manifest.version for item in discovered if item.manifest is not None
     }
     shipped = bundled_ids(bundled_extensions_root(root=root))  # never squat one (#2490)
@@ -577,8 +576,7 @@ def discover_bundled_extensions(
             )
         )
 
-    # Second pass: enforce ``requires`` declarations now that all manifests are known.
-    available = {
+    available = {  # second pass: enforce ``requires`` now that every manifest is known
         item.manifest.id: item.manifest.version for item in discovered if item.manifest is not None
     }
     return [
