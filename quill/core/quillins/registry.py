@@ -18,6 +18,8 @@ from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Protocol
 
 from quill.core.keymap import find_keymap_conflict
 from quill.core.quillins.model import (
@@ -180,12 +182,27 @@ def build_registry(
                 continue
             commands[command.id] = ResolvedCommand(extension_id=extension_id, command=command)
 
-        _register_menus(manifest.contributes.menus, extension_id, local_titles, commands, menus)
+        # A command id this Quillin declared but lost to an earlier one (#3278)
+        # takes its menu, context-menu and hotkey entries with it: they would
+        # otherwise sit in the menus and keymap under this Quillin's name while
+        # running the winner's code.
+        lost = {cid for cid in local_titles if commands[cid].extension_id != extension_id}
+        _register_menus(
+            tuple(m for m in manifest.contributes.menus if m.command not in lost),
+            extension_id,
+            local_titles,
+            commands,
+            menus,
+        )
         _register_context(
-            manifest.contributes.context_menu, extension_id, local_titles, commands, context_menu
+            tuple(c for c in manifest.contributes.context_menu if c.command not in lost),
+            extension_id,
+            local_titles,
+            commands,
+            context_menu,
         )
         _register_hotkeys(
-            manifest.contributes.hotkeys,
+            tuple(h for h in manifest.contributes.hotkeys if h.command not in lost),
             extension_id,
             accepted_bindings,
             hotkeys,
@@ -200,6 +217,45 @@ def build_registry(
         hotkeys=tuple(hotkeys),
         conflicts=tuple(conflicts),
     )
+
+
+class _Installed(Protocol):
+    @property
+    def directory(self) -> Path: ...
+
+
+def index_winning_commands(
+    registry: ContributionRegistry,
+    manifests: Iterable[ExtensionManifest],
+    installed: Mapping[str, _Installed],
+    bundled_manifests: Iterable[ExtensionManifest],
+) -> tuple[dict[str, tuple[ExtensionManifest, Path]], set[str]]:
+    """Map each command id to the Quillin that *won* it, for a host to run.
+
+    Returns ``({command_id: (manifest, directory)}, bundled_command_ids)``. The
+    first contributor keeps a shared ``ext.*`` id (#3278), so a host must index
+    the registry's winner rather than whichever manifest it saw last: otherwise a
+    later third-party Quillin takes over a bundled command's id -- running its
+    own code under that name, or inheriting the bundled status that runs without
+    the SEC-8 unlock. ``installed`` maps a Quillin id to its install (anything
+    with a ``directory``); a winner with no install is left out.
+    """
+
+    by_id: dict[str, ExtensionManifest] = {}
+    for manifest in manifests:
+        by_id.setdefault(manifest.id, manifest)
+    bundled = {manifest.id for manifest in bundled_manifests}
+    index: dict[str, tuple[ExtensionManifest, Path]] = {}
+    bundled_commands: set[str] = set()
+    for command_id, resolved in registry.commands.items():
+        winner = by_id.get(resolved.extension_id)
+        entry = installed.get(resolved.extension_id)
+        if winner is None or entry is None:
+            continue
+        index[command_id] = (winner, entry.directory)
+        if resolved.extension_id in bundled:
+            bundled_commands.add(command_id)
+    return index, bundled_commands
 
 
 def _title_for(

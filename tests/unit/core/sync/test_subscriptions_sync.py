@@ -361,3 +361,80 @@ def test_the_device_only_list_round_trips_and_is_never_shared() -> None:
     assert again.local_only == ["sub:abc"]
     assert again.new_podcasts_sync is False
     assert again.subscription_policy().local_only == frozenset({"sub:abc"})
+
+
+def _exchange(tmp: Path, device: str, *rows: dict) -> None:
+    lp.write_device_file(
+        tmp / "remote",
+        device_id=device,
+        device_label="Phone",
+        app="test/1",
+        records=[],
+        extra_rows=list(rows),
+    )
+
+
+def _follow(title: str, when: str) -> dict:
+    return {
+        "id": subscription_id(FEED),
+        "kind": "subscription",
+        "feed_url": FEED,
+        "title": title,
+        "updated_at": when,
+    }
+
+
+def test_incomplete_addresses_cannot_displace_a_valid_follow(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    _exchange(tmp_path, "aaaaaaaa", _follow("News", "2026-10-03T10:00:00Z"))
+    bad = _follow("Draft", "2026-10-04T10:00:00Z")
+    _exchange(
+        tmp_path,
+        "cccccccc",
+        dict(bad, feed_url="https://feeds.example.com:port/show"),
+        dict(bad, alt_urls=["https://feeds.example.com:port/show"]),
+        dict(bad, alt_urls=42),
+        dict(bad, updated_at="unknown"),
+    )
+    library = PodcastLibrary()
+    _sync(tmp_path, "laptop", "bbbbbbbb", library)
+    assert [(s.title, s.feed_url) for s in library.shows] == [("News", FEED)]
+
+
+def test_newest_follow_uses_instants_and_retains_fractions(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    _exchange(tmp_path, "aaaaaaaa", _follow("Offset", "2026-10-03T10:59:00+01:00"))
+    _exchange(tmp_path, "cccccccc", _follow("Whole", "2026-10-03T10:00:00Z"))
+    _exchange(tmp_path, "dddddddd", _follow("Latest", "2026-10-03T10:00:00.123Z"))
+    library = PodcastLibrary()
+    _sync(tmp_path, "laptop", "bbbbbbbb", library)
+    assert [s.title for s in library.shows] == ["Latest"]
+    row = next(r for r in _rows(tmp_path, "bbbbbbbb") if r["id"] == subscription_id(FEED))
+    assert row["updated_at"] == "2026-10-03T10:00:00.123Z"
+
+
+def test_a_later_wall_clock_cannot_undo_a_newer_local_follow(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    library = _desk()
+    _sync(tmp_path, "laptop", "bbbbbbbb", library)
+    row = next(r for r in _rows(tmp_path, "bbbbbbbb") if r["id"] == subscription_id(FEED))
+    from datetime import datetime, timedelta, timezone
+
+    at = datetime.fromisoformat(row["updated_at"]) - timedelta(minutes=5)
+    earlier = at.astimezone(timezone(timedelta(hours=1))).isoformat()
+    _exchange(tmp_path, "aaaaaaaa", {"id": row["id"], "deleted": True, "updated_at": earlier})
+    _sync(tmp_path, "laptop", "bbbbbbbb", library)
+    assert [s.feed_url for s in library.shows] == [FEED]
+
+
+def test_equal_instants_preserve_the_unfollow_and_ignore_broken_newer_rows(tmp_path: Path) -> None:
+    _setup(tmp_path)
+    _exchange(tmp_path, "aaaaaaaa", _follow("News", "2026-10-03T10:00:00Z"))
+    _exchange(
+        tmp_path,
+        "cccccccc",
+        {"id": subscription_id(FEED), "deleted": True, "updated_at": "2026-10-03T09:00:00-01:00"},
+    )
+    library = PodcastLibrary()
+    _sync(tmp_path, "laptop", "bbbbbbbb", library)
+    assert not library.shows
