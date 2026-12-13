@@ -12,6 +12,18 @@ engine under `quill/core/audio/` -- so a fix to the engine lands in QUILL's
 Audio Studio at the same time. The `standalone/converter` folder carries only
 the launcher, installer, icon and these documents.
 
+## Unreleased
+
+- **Inspect the compared frames in QUILL Studio.** In **Compare pictures**,
+  **Inspect in QUILL Studio...** (Alt+I) opens the selected frame in QUILL
+  Studio's picture inspector, then the other frame when you close it.
+  **Convert > Inspect Compared Frames in Studio...** (Ctrl+Alt+Shift+O) does
+  the same for the last comparison, starting with the converted frame. A
+  Studio already running is handed the frames. Nothing is described, captioned
+  or sent by Quill Converter; everything after the handover is Studio's. If
+  Studio is not installed, you are told so and offered a PNG copy of the
+  selected frame instead. (#4154)
+
 ## 1.0.0
 
 The first public release of Quill Converter, for Windows x64: sound to sound,

@@ -31,3 +31,17 @@ def test_a_handover_that_cannot_be_written_says_so(tmp_path):
     blocked = tmp_path / "file"
     blocked.write_text("not a folder")
     assert not app_handoff.post("studio", tmp_path / "x.m4a", base=blocked)
+
+
+def test_open_arguments_reads_every_file_in_order():
+    argv = ["--open", "C:/a.png", "--safe-mode", "--open", "C:/b.png", "--open"]
+    assert app_handoff.open_arguments(argv) == [Path("C:/a.png"), Path("C:/b.png")]
+    assert app_handoff.open_arguments([]) == []
+
+
+def test_posts_in_the_same_tick_keep_their_order(tmp_path, monkeypatch):
+    monkeypatch.setattr(app_handoff.time, "time_ns", lambda: 5)
+    names = [tmp_path / f"{n}.png" for n in ("z", "a", "m")]
+    for path in names:
+        assert app_handoff.post("studio", path, base=tmp_path)
+    assert app_handoff.take("studio", base=tmp_path) == [p.resolve() for p in names]

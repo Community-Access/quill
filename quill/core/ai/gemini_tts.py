@@ -31,6 +31,7 @@ from quill.core.ai.tts import (
 )
 from quill.core.ai.tts_chunk import chunk_text
 from quill.core.assistant_ai import gemini_model_id
+from quill.core.atomic_io import atomic_output
 from quill.core.net import verified_ssl_context
 from quill.core.safe_redirect import Request, urlopen
 
@@ -187,11 +188,11 @@ def export_to_wav(
     wav = synthesize_wav_bytes(
         text, api_key, model=model, voice=voice, cancel_event=cancel_event, on_progress=on_progress
     )
-    out = Path(output_path)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(wav)
-    if not out.exists() or out.stat().st_size <= 44:
+    if len(wav) <= 44:  # a bare WAV header: no audio, so never replace a good file
         raise TTSError("Export produced an empty file.")
+    # Staged beside the target and moved into place whole (#2339).
+    with atomic_output(Path(output_path)) as temp:
+        temp.write_bytes(wav)
 
 
 def speak_text(

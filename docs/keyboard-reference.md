@@ -1021,6 +1021,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F3 | Check AI Description... | `ai.check_description` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Ctrl+Alt+Shift+O | Inspect Compared Frames in Studio... | `converter.frames_to_studio` |
 | Ctrl+F3 | Make This Right for My Player... | `tools.hosted_ai_task` |
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |

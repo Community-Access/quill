@@ -149,6 +149,7 @@ class LineupStore:
 
         self._acquire()
         try:
+            self._require_readable()
             book = self.load()
             if self._future:
                 raise LineupStoreError(
@@ -164,8 +165,42 @@ class LineupStore:
         finally:
             self._release()
 
+    def _require_readable(self) -> None:
+        """Under the lock: the file is there and readable, or absent -- never "unreadable".
+
+        :meth:`load` reads an unreadable file (a sharing violation, an antivirus
+        scan) as an empty book, which is right for showing the lineups and
+        disastrous for changing them: the operation would be applied to nothing
+        and saved over every lineup on disk. A transient lock gets the same
+        retries a save does; a lasting one refuses the change.
+        """
+        from quill.core.storage import retry_on_transient_lock
+
+        if not self.path.exists():
+            return
+        try:
+            retry_on_transient_lock(self.path.read_bytes)
+        except OSError as exc:
+            raise LineupStoreError(
+                f"The lineups could not be read, so nothing was changed: {exc}"
+            ) from exc
+
+    def _lock_holder(self) -> tuple[int, int] | None:
+        """Which lock file is there now (file id, last write), or None when there is none."""
+        try:
+            info = self.lock_path.stat()
+        except OSError:
+            return None
+        return (info.st_ino, info.st_mtime_ns)
+
     def _acquire(self) -> None:
+        # The wait is for one save by the other app, not for its whole batch:
+        # a writer that releases retakes the lock before a waiter's next poll,
+        # so a lock that keeps changing hands is progress, and each new holder
+        # restarts the wait. Only one lock held for LOCK_WAIT_SECONDS gives up
+        # (CI, 2026-12-13: a starved writer used to lose every change it made).
         deadline = self._clock() + LOCK_WAIT_SECONDS
+        holder: tuple[int, int] | None = None
         self.path.parent.mkdir(parents=True, exist_ok=True)
         while True:
             try:
@@ -181,6 +216,11 @@ class LineupStore:
                     except OSError:
                         pass
                     continue
+                current = self._lock_holder()
+                if current is not None and current != holder:
+                    if holder is not None:
+                        deadline = self._clock() + LOCK_WAIT_SECONDS
+                    holder = current
                 if self._clock() >= deadline:
                     raise LineupStoreError(
                         "The lineups are being saved by the other app; try again in a moment."

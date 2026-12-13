@@ -45,7 +45,11 @@ _TITLE_SOURCE_DIRS = ("quill/ui",)
 
 #: Single files outside those directories that name commands the same way: the
 #: WordPress rows, whose titles both editors' menus read (wordpress/menu.py).
-_TITLE_SOURCE_FILES = ("quill/core/wordpress/menu.py", "quill/apps/quillville_menus.py")
+_TITLE_SOURCE_FILES = (
+    "quill/core/wordpress/menu.py",
+    "quill/apps/quillville_menus.py",
+    "quill/apps/converter_menu.py",  # Inspect Compared Frames in Studio (#4154)
+)
 
 _APP_DISPLAY = {
     "radio": "Quill Radio",

@@ -729,16 +729,16 @@ class PowerToolsActionsMixin(
         import wx
 
         from quill.core.fragment import render_fragment
+        from quill.ui.outcome_announce import write_clipboard_text
 
         frag = self._email_fragment()
         if not frag.markup.strip():
             self._set_status("Nothing to copy: the document is empty.")
             return
-        text = render_fragment(frag, self._email_format())
-        if wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-            wx.TheClipboard.Close()
-        self._set_status("Copied to the clipboard as an email body.")
+        if write_clipboard_text(wx, render_fragment(frag, self._email_format())):
+            self._set_status("Copied to the clipboard as an email body.")
+        else:  # never "Copied" over an empty clipboard another program holds
+            self._set_status("Could not copy: another program is using the clipboard.")
 
     # ------------------------------------------- AutoOutline (#894)
 

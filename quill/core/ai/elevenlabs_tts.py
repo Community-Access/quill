@@ -25,6 +25,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.ai.tts import TTSAuthError, TTSCancelledError, TTSError, chunk_text
+from quill.core.atomic_io import atomic_output
 
 # Default ElevenLabs model. ``eleven_multilingual_v2`` is the high-quality narration
 # model; ``eleven_turbo_v2_5`` is the faster/cheaper option.
@@ -224,16 +225,17 @@ def export_audio(
     out = out if out.suffix.lower() == ".mp3" else out.with_suffix(".mp3")
     out.parent.mkdir(parents=True, exist_ok=True)
     total = len(chunks)
-    with out.open("wb") as handle:
+    written = 0
+    # Written beside the target and moved into place only when every chunk
+    # arrived: a cancel or a provider error (401, 429, network) never truncates
+    # an earlier export of the same name or leaves partial audio (#2339).
+    with atomic_output(out) as temp, temp.open("wb") as handle:
         for index, chunk in enumerate(chunks):
             if cancel_event is not None and cancel_event.is_set():
-                handle.close()
-                out.unlink(missing_ok=True)
                 raise TTSCancelledError("Export cancelled by user.")
-            handle.write(_synthesize_chunk(client, chunk, voice=voice, model=model))
+            written += handle.write(_synthesize_chunk(client, chunk, voice=voice, model=model))
             if on_progress is not None:
                 on_progress(index + 1, total)
-    if not out.exists() or out.stat().st_size == 0:
-        out.unlink(missing_ok=True)
-        raise TTSError("ElevenLabs export produced an empty file.")
+        if written == 0:
+            raise TTSError("ElevenLabs export produced an empty file.")
     return out
