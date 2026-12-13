@@ -255,7 +255,11 @@ def test_drain_stderr_logs_lines_redacted_and_by_severity(caplog: pytest.LogCapt
     assert any("Failed to reconnect" in r.getMessage() for r in warnings)
     assert any("Opening" in r.getMessage() for r in debugs)
     assert not any("a1b2c3d4e5f6" in r.getMessage() for r in caplog.records)
-    assert any("[TOKEN]" in r.getMessage() for r in debugs)
+    # The field name stays and the value goes: since #3848 a secret-named
+    # query value reads "[REDACTED]" whatever its shape (it was "[TOKEN]" when
+    # only the 32-plus hex shape was cut), so a report still shows which
+    # request it was.
+    assert any("s?token=[REDACTED]" in r.getMessage() for r in debugs)
 
 
 def test_finalize_move_relocates_finished_recording(tmp_path: Path) -> None:

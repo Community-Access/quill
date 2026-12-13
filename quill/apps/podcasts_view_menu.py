@@ -362,20 +362,30 @@ class CastViewMenuMixin:
         The shared dialog every other app in the family uses, so the surface a
         listener already knows from Radio behaves identically here.
         """
+        from copy import deepcopy
+
         from quill.core.app_features import save_app_features
         from quill.core.paths import app_data_dir
+        from quill.core.storage import StoreUnreadableError
         from quill.ui.app_features_dialog import AppFeaturesDialog
+
+        draft = deepcopy(self._cast_app_features())
 
         dialog = AppFeaturesDialog(
             self.frame,
             app_title="QUILL Cast",
             areas=CAST_AREAS,
-            settings=self._cast_app_features(),
+            settings=draft,
             profiles=cast_features.PROFILES,
             announce_cb=self._announce,
         )
         if dialog.show():
-            save_app_features(app_data_dir(), self._cast_app_features())
+            try:
+                save_app_features(app_data_dir(), draft)
+            except (OSError, StoreUnreadableError):
+                self._announce("Could not save feature settings. Your changes were not applied.")
+                return
+            self._app_features = draft
             # Now, not at the next launch: the menus, the places and Go To follow
             # the switches at once; the status bar's cells follow at the next
             # launch, and the sentence says so.
