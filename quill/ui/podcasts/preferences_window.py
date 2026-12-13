@@ -42,6 +42,7 @@ from quill.core.podcasts.settings_types import (
     SettingDef,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.spin_value import spin_value
 
 __all__ = ["AppRow", "CastPreferencesWindow", "SECTIONS", "section_of", "TITLE"]
 
@@ -161,7 +162,7 @@ class _Built:
             if kind == KIND_BOOL:
                 return bool(self.control.GetValue())
             if kind in (KIND_INT, KIND_FLOAT):
-                return self.definition.coerce(self.control.GetValue())
+                return self.definition.coerce(spin_value(self.control))
             if kind == KIND_TEXT:
                 return str(self.control.GetValue())
             return self.original
@@ -305,12 +306,11 @@ class CastPreferencesWindow:
         """Keep what the listener changed in the section about to be rebuilt."""
         for built in self._built:
             value = built.read()
+            changes = self._changed_defs if built.definition is not None else self._changed_app
             if value == built.original:
-                continue
-            if built.definition is not None:
-                self._changed_defs[built.definition.id] = value
-            elif built.row is not None:
-                self._changed_app[built.row.key] = value
+                changes.pop(built.key, None)
+            else:
+                changes[built.key] = value
 
     def _on_section(self) -> None:
         self._remember()
@@ -469,9 +469,9 @@ class CastPreferencesWindow:
             )
             low = float(definition.minimum) if definition.minimum is not None else 0.0
             high = float(definition.maximum) if definition.maximum is not None else 1000.0
-            control = wx.SpinCtrlDouble(
-                self._panel, min=low, max=high, initial=float(definition.coerce(value)), inc=0.1
-            )  # type: ignore[arg-type]
+            control = wx.SpinCtrlDouble(self._panel, min=low, max=high, inc=definition.step or 0.1)
+            control.SetDigits(definition.digits or 1)
+            control.SetValue(float(definition.coerce(value)))  # type: ignore[arg-type]
         elif kind == KIND_TEXT:
             grid.Add(
                 wx.StaticText(self._panel, label=self._key(definition.label)),

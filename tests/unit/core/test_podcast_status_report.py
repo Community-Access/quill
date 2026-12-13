@@ -85,7 +85,6 @@ def test_download_task_rows_resolves_episode_titles_and_progress() -> None:
             started_at="2026-07-13T00:00:00+00:00",
         )
         queue._items["item1"] = item  # direct injection: avoid a real network fetch
-        queue._order.append("item1")
 
         rows = download_task_rows(queue, library)
 
@@ -113,7 +112,6 @@ def test_download_task_rows_falls_back_to_guid_for_unknown_episode() -> None:
             status="failed",
         )
         queue._items["item1"] = item
-        queue._order.append("item1")
 
         rows = download_task_rows(queue, library)
 
@@ -122,3 +120,23 @@ def test_download_task_rows_falls_back_to_guid_for_unknown_episode() -> None:
         assert rows[0][2] == "-"
     finally:
         queue.shutdown()
+
+
+def test_status_page_lists_a_retried_download_once(tmp_path: Path) -> None:
+    queue = PodcastDownloadQueue()
+    queue.pause_all()
+    try:
+        for _ in range(2):
+            queue.enqueue(
+                "same",
+                show_id="s",
+                episode_guid="episode",
+                url="",
+                destination=tmp_path / "episode",
+            )
+        rows = download_task_rows(queue, PodcastLibrary())
+        assert len(rows) == 1
+        assert "episode" in rows[0][0]
+    finally:
+        queue.shutdown()
+        queue._worker.join(timeout=5)

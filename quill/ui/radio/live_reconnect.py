@@ -44,6 +44,7 @@ Four rules it must not break:
 
 from __future__ import annotations
 
+from time import monotonic
 from typing import Any
 
 #: How many times a dropped live station is retried before Quill Radio stops
@@ -51,6 +52,10 @@ from typing import Any
 #: refresh that missed, and short enough that a station taken off the air is
 #: reported within half a minute rather than retried into the evening.
 MAX_ATTEMPTS = 3
+# One minute of uninterrupted playback earns a fresh short backoff. Even
+# intermittent drops cannot use more than three full retry cycles per play.
+_STABLE_SECONDS = 60
+MAX_ATTEMPTS_PER_PLAY = 3 * MAX_ATTEMPTS
 
 #: Delay before each attempt, in milliseconds, widening as attempts fail.
 #: The first is short because most drops are momentary; the last is long
@@ -63,8 +68,19 @@ def _attempts(host: Any) -> int:
 
 
 def reset(host: Any) -> None:
-    """Forget the attempt count. Called whenever a stream successfully loads."""
+    """Start a fresh budget for a deliberate play or a dial selection."""
     host._live_reconnect_attempts = 0
+    host._live_reconnect_total = 0
+    host._live_reconnect_loaded_at = None
+
+
+def first_load(host: Any) -> bool:
+    """Count at most one directory click per deliberate play, including retries."""
+    token = host._play_token
+    if getattr(host, "_last_loaded_play_token", None) == token:
+        return False
+    host._last_loaded_play_token = token
+    return not getattr(host, "dial_quiet", False)
 
 
 def _is_bounded(host: Any) -> bool:
@@ -104,11 +120,18 @@ def handle_finished(host: Any) -> bool:
         # "finished" and "stopped here" cannot disagree.
         return False
 
+    loaded_at = getattr(host, "_live_reconnect_loaded_at", None)
+    if loaded_at is not None and monotonic() - loaded_at >= _STABLE_SECONDS:
+        host._live_reconnect_attempts = 0
+    host._live_reconnect_loaded_at = None
     attempt = _attempts(host) + 1
-    if attempt > MAX_ATTEMPTS:
-        reset(host)
+    total = getattr(host, "_live_reconnect_total", 0)
+    previous_cycles = total - (attempt - 1)
+    limit = min(MAX_ATTEMPTS, MAX_ATTEMPTS_PER_PLAY - previous_cycles)
+    if attempt > limit:
         return False
     host._live_reconnect_attempts = attempt
+    host._live_reconnect_total = total + 1
 
     name = getattr(station, "display_name", "") or "the station"
     # RECONNECTING rather than CONNECTING. Both are true of the wire; only one
@@ -119,7 +142,7 @@ def handle_finished(host: Any) -> bool:
     # written into a field nothing read.
     host._set_state(
         RadioPlayerState.RECONNECTING,
-        message=f"Reconnecting to {name}. Attempt {attempt} of {MAX_ATTEMPTS}.",
+        message=f"Reconnecting to {name}. Attempt {attempt} of {limit}.",
     )
     delay = BACKOFF_MS[min(attempt - 1, len(BACKOFF_MS) - 1)]
     token = int(getattr(host, "_play_token", 0))
@@ -156,11 +179,13 @@ def _retry(host: Any, token: int) -> None:
 
     url = host._resolve_playback_url(station)
     if url and host._engine.load(url):
-        # Loading is not yet playing: _on_loaded announces the recovery and
-        # clears the counter, so nothing here claims a success it cannot see.
+        # Only the loaded callback can announce recovery.
         return
-    if _attempts(host) >= MAX_ATTEMPTS:
-        reset(host)
+    if _attempts(host) >= MAX_ATTEMPTS or host._live_reconnect_total >= MAX_ATTEMPTS_PER_PLAY:
+        attempts = _attempts(host)
+        tries = "1 attempt" if attempts == 1 else f"{attempts} attempts"
+        host._live_reconnect_attempts = 0
+        host._live_reconnect_total = MAX_ATTEMPTS_PER_PLAY
         name = getattr(station, "display_name", "") or "That station"
         # A drop that outlasted every retry is exactly the failure worth a
         # second look an hour later, so it is written down as well as said
@@ -172,15 +197,12 @@ def _retry(host: Any, token: int) -> None:
             app_data_dir(),
             problem_log.KIND_STREAM,
             name,
-            f"dropped and could not be reconnected after {MAX_ATTEMPTS} attempts",
+            f"dropped and could not be reconnected after {tries}",
             target=str(getattr(station, "stream_url", "") or ""),
         )
         host._set_state(
             RadioPlayerState.STOPPED,
-            message=(
-                f"{name} could not be reconnected after {MAX_ATTEMPTS} attempts. "
-                "It may be off the air."
-            ),
+            message=f"{name} could not be reconnected after {tries}. It may be off the air.",
         )
         return
     # Still have attempts left: fall back through the same door, which
@@ -192,7 +214,7 @@ def announce_recovery(host: Any) -> str:
     """The message for a load that followed a reconnect, or "".
 
     Kept here so ``_on_loaded`` does not have to know how reconnects are
-    counted -- it asks for the words and clears the state in one call.
+    counted. Remember the first load time so duplicate signals cannot extend it.
     """
     from quill.ui.radio import output_device_guard
 
@@ -200,9 +222,9 @@ def announce_recovery(host: Any) -> str:
     # the one place every successful load passes through outside the
     # controller, which is at its GATE-11 ceiling.
     output_device_guard.rescue_settled(host, loaded=True)
-    if _attempts(host) <= 0:
+    if _attempts(host) <= 0 or getattr(host, "_live_reconnect_loaded_at", None) is not None:
         return ""
-    reset(host)
+    host._live_reconnect_loaded_at = monotonic()
     station = getattr(getattr(host, "_state", None), "station", None)
     name = getattr(station, "display_name", "") or "the station"
     return f"Reconnected to {name}."

@@ -147,6 +147,8 @@ def _window_closed(host: Any) -> None:
 
 def close_for_stop(host: Any) -> None:
     """Close the window because playback stopped. Silent: the stop already spoke."""
+    if getattr(host, "_captions_on", False) or getattr(host, "_captions_window", None):
+        _captions_off(host, announce=False)
     window = getattr(host, "_video_window", None)
     if window is None:
         return
@@ -249,7 +251,10 @@ def toggle_captions(host: Any) -> None:
     The picture keeps its own captions when the picture is showing -- the two
     are the same track, and nobody has to choose.
     """
-    if getattr(host, "_captions_window", None) is not None:
+    if (
+        getattr(host, "_captions_window", None) is not None
+        or getattr(host, "_captions_request", None) is not None
+    ):
         _captions_off(host)
         return
     controller = getattr(host, "_radio_controller", None) or getattr(host, "_controller", None)
@@ -257,6 +262,8 @@ def toggle_captions(host: Any) -> None:
     if not url:
         host._announce("This video has no captions published.")
         return
+    request = host._captions_request = object()
+    stream = _stream(host)
     host._captions_on = True
     engine = _engine(host)
     if engine is not None:
@@ -271,7 +278,28 @@ def toggle_captions(host: Any) -> None:
 
         return transcripts_module.fetch_transcript_cues(url, "application/json")
 
+    def _take_request() -> bool:
+        from quill.ui.surface_lifetime import window_is_going
+
+        if getattr(host, "_captions_request", None) is not request:
+            return False  # switched off or superseded while the track loaded
+        host._captions_request = None
+        frame = getattr(host, "frame", None)
+        if frame is not None and window_is_going(frame):
+            return False
+        current = getattr(host, "_radio_controller", None) or getattr(host, "_controller", None)
+        if (
+            current is not controller
+            or _stream(host) is not stream
+            or current.caption_track()[0] != url
+        ):
+            _captions_off(host, announce=False)
+            return False
+        return True
+
     def _ok(_op: str, result: object) -> None:
+        if not _take_request():
+            return
         cues = list(result) if isinstance(result, list) else []
         if not cues:
             host._announce(
@@ -282,9 +310,13 @@ def toggle_captions(host: Any) -> None:
         _open_captions_window(host, cues, automatic=automatic)
 
     def _failed(_op: str, error: BaseException) -> None:
-        host._announce(f"The captions could not be fetched. {error}.")
+        if _take_request():
+            host._announce(f"The captions could not be fetched. {error}.")
 
-    host._task_manager.submit("radio-captions", _work, on_success=_ok, on_failure=_failed)
+    try:
+        host._task_manager.submit("radio-captions", _work, on_success=_ok, on_failure=_failed)
+    except RuntimeError as error:
+        _failed("", error)
 
 
 def _open_captions_window(host: Any, cues: list, *, automatic: bool) -> None:
@@ -305,7 +337,7 @@ def _open_captions_window(host: Any, cues: list, *, automatic: bool) -> None:
         size_percent=style.clamped().size_percent,
         is_automatic=automatic,
         announce=host._announce,
-        on_closed=lambda: _captions_window_closed(host),
+        on_closed=lambda: _captions_window_closed(host, window),
     )
     host._captions_window = window
     window.show()
@@ -317,9 +349,10 @@ def _open_captions_window(host: Any, cues: list, *, automatic: bool) -> None:
     )
 
 
-def _captions_off(host: Any) -> None:
+def _captions_off(host: Any, *, announce: bool = True) -> None:
     """Captions off: the window goes, and so does the picture's own overlay."""
     window = getattr(host, "_captions_window", None)
+    host._captions_request = None
     host._captions_on = False
     host._captions_window = None
     engine = _engine(host)
@@ -327,18 +360,21 @@ def _captions_off(host: Any) -> None:
         engine.set_subtitles_visible(False)
     if window is not None:
         window.close()
-    host._announce("Captions off.")
+    if announce:
+        host._announce("Captions off.")
 
 
-def _captions_window_closed(host: Any) -> None:
+def _captions_window_closed(host: Any, window: Any = None) -> None:
     """The listener closed the Captions window: that means captions off.
 
     A window somebody closed and a setting still switched on is the app
     disagreeing with itself -- and the next Ctrl+Shift+K would then read as
     doing nothing.
     """
-    if getattr(host, "_captions_window", None) is None:
-        return  # _captions_off already did this
+    current = getattr(host, "_captions_window", None)
+    if current is None or (window is not None and current is not window):
+        return
+    host._captions_window = None  # already closing, do not call Close again
     _captions_off(host)
 
 

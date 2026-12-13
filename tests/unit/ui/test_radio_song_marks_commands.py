@@ -127,7 +127,7 @@ class _Host:
 
 
 @pytest.fixture
-def host(tmp_path: Path, wx_session_app: Any, wx_call_after: Any) -> _Host:
+def host(tmp_path: Path, wx_call_after: Any) -> _Host:
     wx_call_after()
     engine = _Engine()
     marks = engine.live_extras.marks
@@ -190,7 +190,7 @@ def test_no_marks_is_said_rather_than_silence(host: _Host) -> None:
     assert host.said == [song_marks_ui.NO_MARKS]
 
 
-def test_refusals_without_a_buffer(tmp_path: Path, wx_session_app: Any) -> None:
+def test_refusals_without_a_buffer(tmp_path: Path) -> None:
     nothing = _Host(_Controller(None), tmp_path)
     nothing._radio_controller._state = type("S", (), {"station": None})()
     song_marks_ui.previous_song(nothing)
@@ -234,8 +234,9 @@ def test_save_current_song_writes_one_file_named_like_a_recording(
     song_marks_ui.save_current(host)
     dump = _engine(host).mpv.commands[-1]
     assert dump[:3] == ("dump-cache", "100.000", "200.000")
-    written = Path(dump[3])
-    assert written.parent == tmp_path
+    assert Path(dump[3]).suffix == ".mp3"
+    (written,) = tmp_path.iterdir()
+    assert written.read_bytes() == b"ID3"
     assert written.name.startswith("Jazz 24 - ")
     assert written.name.endswith(" - Artist - Bravo.mp3")
     assert host.said == [f"Saved Bravo by Artist to {tmp_path.name}."]
@@ -272,14 +273,16 @@ def test_a_station_change_mid_save_never_saves_from_the_new_buffer(
     song_marks_ui.save_all(host)
     dumps = [c for c in mpv.commands if c[0] == "dump-cache"]
     assert len(dumps) == 1, "the other two positions belong to the old buffer"
-    assert host.said == [f"Saved 1 of 3 songs to {tmp_path.name}; the rest failed."]
+    assert host.said == [
+        f"Saved 1 of 3 songs to {tmp_path.name}. Bravo by Artist could not be saved. "
+        "Saving stopped there."
+    ]
 
 
-def test_saving_the_same_song_twice_never_overwrites(host: _Host) -> None:
+def test_saving_the_same_song_twice_never_overwrites(host: _Host, tmp_path: Path) -> None:
     song_marks_ui.save_current(host)
     song_marks_ui.save_current(host)
-    dumps = [c[3] for c in _engine(host).mpv.commands if c[0] == "dump-cache"]
-    assert dumps[0] != dumps[1]
+    assert [p.read_bytes() for p in tmp_path.glob("*.mp3")] == [b"ID3", b"ID3"]
 
 
 def test_save_previous_at_the_oldest_song_says_so(host: _Host) -> None:
@@ -383,3 +386,72 @@ def test_note_title_is_silent_and_safe_without_mpv(tmp_path: Path) -> None:
     quiet = _Host(_Controller(None, mpv_active=False), tmp_path)
     song_marks_ui.note_title(quiet, "Artist - Delta")
     assert quiet.said == []
+
+
+def test_failed_second_dump_keeps_only_complete_songs_and_identifies_the_failure(
+    host: _Host, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from unittest.mock import Mock
+
+    from quill.ui import outcome_report
+
+    kept = Mock()
+    monkeypatch.setattr(outcome_report, "keep_outcome", kept)
+    original = tmp_path / "old.mp3"
+    original.write_bytes(b"kept")
+    mpv = _engine(host).mpv
+    dump = mpv.command
+
+    def disk_full(*args: str) -> None:
+        dump(*args)
+        if args[1] == "100.000":
+            raise OSError("disk full after a partial write")
+
+    monkeypatch.setattr(mpv, "command", disk_full)
+    song_marks_ui.save_all(host)
+    assert original.read_bytes() == b"kept"
+    songs = [path for path in tmp_path.iterdir() if path != original]
+    assert len(songs) == 1
+    assert "Alpha" in songs[0].name and songs[0].read_bytes() == b"ID3"
+    assert len(mpv.commands) == 2
+    assert "1 of 3" in host.said[-1] and "Bravo by Artist" in host.said[-1]
+    assert kept.call_args.kwargs["partial"] is True
+
+
+def test_empty_dump_is_a_failed_save(
+    host: _Host, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(_engine(host).mpv, "command", lambda *args: Path(args[3]).touch())
+    song_marks_ui.save_current(host)
+    assert list(tmp_path.iterdir()) == []
+    assert host.said == ["Bravo by Artist could not be saved."]
+
+
+def test_publishing_never_replaces_a_song_added_during_the_dump(
+    host: _Host, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    plan = song_marks_ui.plan_files
+    planned = []
+
+    def plan_then_create(*args, **kwargs):
+        result = plan(*args, **kwargs)
+        planned.append(result[0][1])
+        planned[0].write_bytes(b"another recording")
+        return result
+
+    monkeypatch.setattr(song_marks_ui, "plan_files", plan_then_create)
+    song_marks_ui.save_current(host)
+    assert planned[0].read_bytes() == b"another recording"
+    assert sorted(p.read_bytes() for p in tmp_path.iterdir()) == [b"ID3", b"another recording"]
+
+
+def test_unpublished_song_is_not_reported_as_saved(
+    host: _Host, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.radio import recording_outcome
+
+    # finalize_move returns the staged source when the destination is unavailable.
+    monkeypatch.setattr(recording_outcome, "finalize_move", lambda src, dst: src)
+    song_marks_ui.save_current(host)
+    assert not list(tmp_path.iterdir())
+    assert host.said == ["Bravo by Artist could not be saved."]

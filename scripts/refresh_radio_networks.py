@@ -24,6 +24,10 @@ maintainer's tool, run by hand. It refuses to run under pytest or in CI,
 because a test or a build that depends on 500 strangers' servers is a test
 that fails for no reason.
 
+With --drop-dead each network must have at least one responding channel.
+If an entire network fails, keep the snapshot and retry later. Use --report
+to review failed channels even when the tool refuses to prune the list.
+
 Usage::
 
     python scripts/refresh_radio_networks.py              # probe, report dead
@@ -373,11 +377,15 @@ def save(doc: dict[str, Any], path: Path = SNAPSHOT) -> None:
         handle.write("\n")
 
 
-def _drop(doc: dict[str, Any], dead: Iterable[tuple[str, dict[str, str], str]]) -> None:
+def _drop(doc: dict[str, Any], dead: Iterable[tuple[str, dict[str, str], str]]) -> bool:
+    """Require a successful stream from each network before pruning any rows."""
     gone = {id(channel) for _name, channel, _why in dead}
-    for network in doc["networks"]:
-        network["channels"] = [ch for ch in network["channels"] if id(ch) not in gone]
-    doc["networks"] = [net for net in doc["networks"] if net["channels"]]
+    kept = [[ch for ch in network["channels"] if id(ch) not in gone] for network in doc["networks"]]
+    if not kept or not all(kept):
+        return False
+    for network, channels in zip(doc["networks"], kept, strict=True):
+        network["channels"] = channels
+    return True
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -392,6 +400,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", type=Path, help="write the dead list here as JSON")
     args = parser.parse_args(argv)
     doc = json.loads(SNAPSHOT.read_text(encoding="utf-8"))
+    if args.report and args.report.exists() and args.report.samefile(SNAPSHOT):
+        parser.error("Choose a report file separate from the network snapshot.")
     if args.refresh:
         refresh(doc)
     dead = run_probe(doc, upgrade_http=args.upgrade_http)
@@ -417,12 +427,24 @@ def main(argv: list[str] | None = None) -> int:
             ),
             encoding="utf-8",
         )
-    if args.drop_dead:
-        _drop(doc, dead)
-    if args.write:
+    return _apply_results(doc, dead, drop_dead=args.drop_dead, write=args.write, path=SNAPSHOT)
+
+
+def _apply_results(
+    doc: dict[str, Any],
+    dead: list[tuple[str, dict[str, str], str]],
+    *,
+    drop_dead: bool,
+    write: bool,
+    path: Path,
+) -> int:
+    if drop_dead and not _drop(doc, dead):
+        print("No audio from an entire network. Snapshot unchanged. Check connectivity and retry.")
+        return 1
+    if write:
         doc["checked"] = date.today().isoformat()
-        save(doc)
-        print(f"Wrote {SNAPSHOT}")
+        save(doc, path)
+        print(f"Wrote {path}")
     return 0
 
 

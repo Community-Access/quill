@@ -19,6 +19,11 @@ from quill.core.radio.models import is_retired_somafm_station
 #: (whole-dump loading measured 217 MB).
 PAGE_SIZE = 10_000
 
+#: A runaway mirror must not keep a refresh alive indefinitely (#2754).
+#: This permits 100,000 stations even at the observed 1,000-row cap.
+#: Reaching the limit with more data fails the source, never truncates it.
+MAX_DUMP_PAGES = 100
+
 #: Politeness gap between dump pages, seconds.
 PAGE_GAP_SECONDS = 0.5
 
@@ -74,14 +79,23 @@ def _radio_browser_pages() -> Iterator[list[StationRow]]:
     from quill.core.radio import radio_browser
 
     offset = 0
-    while True:
+    seen: set[str] = set()
+    for page in range(MAX_DUMP_PAGES + 1):
+        # Mirrors can cap the requested limit. Only an empty page confirms
+        # completion. Advance by the raw count, including any filtered rows.
         raw = radio_browser.fetch_station_page(offset, PAGE_SIZE)
+        if not raw:
+            return
+        if page == MAX_DUMP_PAGES:
+            raise radio_browser.RadioBrowserError("Station directory exceeded the page limit.")
         rows = [row for row in (row_from_radio_browser(e) for e in raw) if row is not None]
         if rows:
+            keys = {row.key for row in rows}
+            if keys <= seen:
+                raise radio_browser.RadioBrowserError("Station directory repeated a page.")
+            seen.update(keys)
             yield rows
-        if len(raw) < PAGE_SIZE:
-            return
-        offset += PAGE_SIZE
+        offset += len(raw)
         time.sleep(PAGE_GAP_SECONDS)
 
 

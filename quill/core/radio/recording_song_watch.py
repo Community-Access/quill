@@ -11,9 +11,9 @@ finished file into one file per song (the setting on), or keeps them in a
 small log beside the recording (the setting off), so **Split into Songs** in
 the Recordings window can cut it later (:mod:`quill.core.radio.recording_song_log`).
 
-A stream that has said no title at all for :data:`QUIET_POLLS` polls is asked
-only every :data:`QUIET_POLL_SECONDS` after that: plenty of streams carry no
-ICY titles, and asking one every ten seconds for three hours is noise.
+After consecutive empty or failed reads the interval doubles up to
+:data:`QUIET_POLL_SECONDS`, even when the stream previously supplied titles.
+A valid title restores the normal recording interval.
 
 Why its own watcher, rather than the title poll the player already runs: a
 recording is often not the station you are listening to -- a scheduled show
@@ -69,8 +69,7 @@ __all__ = ["POLL_SECONDS", "QUIET_POLLS", "QUIET_POLL_SECONDS", "SongSplitter", 
 #: about a thousand tiny requests rather than ten thousand.
 POLL_SECONDS = 10.0
 
-#: Polls with no title ever heard before the watcher slows down, and how often
-#: it asks after that. A talk show that turns into music later is still heard.
+#: Bound the counter during long outages. Stop always interrupts the wait.
 QUIET_POLLS = 6
 QUIET_POLL_SECONDS = 60.0
 
@@ -129,6 +128,8 @@ class _Watch:
         split: bool = True,
     ) -> None:
         self.timeline = timeline
+        self.part_started: float | None = timeline.started
+        self.captured = 0.0
         #: Whether this recording is cut when it ends (the setting on) or
         #: only has its song changes kept beside it for later.
         self.split = split
@@ -144,18 +145,21 @@ class _Watch:
     def _run(self) -> None:
         while not self.stopped.is_set():
             self.poll_once()
-            quiet = self.empty_polls >= QUIET_POLLS and not self.timeline.first_title
-            self.stopped.wait(max(self._poll, QUIET_POLL_SECONDS) if quiet else self._poll)
+            delay = self._poll * 2 ** max(0, self.empty_polls - 1)
+            self.stopped.wait(max(self._poll, min(delay, QUIET_POLL_SECONDS)))
 
     def poll_once(self) -> None:
+        if self.stopped.is_set():
+            return
         try:
-            title = self._read(self._url)
+            title = self._read(self._url).strip()
         except Exception:  # noqa: BLE001 - a missed title must never touch the recording
             logger.debug("song watch: title read failed", exc_info=True)
-            return
-        if not title:
-            self.empty_polls += 1
+            title = ""
+        self.empty_polls = 0 if title else min(QUIET_POLLS, self.empty_polls + 1)
         with self.lock:
+            if self.stopped.is_set():  # A read started during capture can finish after it.
+                return
             if self.timeline.hear(title, self._clock()):
                 logger.info("song watch: change at %.1fs", self.timeline.changes[-1].offset)
 
@@ -216,6 +220,8 @@ class SongSplitter:
             if continuation:
                 if existing is not None:
                     existing.timeline.interrupted = True
+                    if existing.part_started is None:
+                        existing.part_started = self._clock()
                 return
             if existing is not None:
                 return
@@ -232,6 +238,20 @@ class SongSplitter:
             watch = self._watches.get(job_id)
         if watch is not None:
             watch.poll_once()
+
+    def part_ended(self, job_id: str) -> None:
+        """Freeze the song timeline when ffmpeg exits, before any post-processing.
+
+        A reconnect already rules out splitting. Keep its interrupted marker
+        until finish, but stop reading the station as soon as capture ends.
+        """
+        ended = self._clock()
+        with self._lock:
+            watch = self._watches.get(job_id)
+            if watch is not None and watch.part_started is not None:
+                watch.stopped.set()
+                watch.captured += ended - watch.part_started
+                watch.part_started = None
 
     def _stop(self, job_id: str) -> _Watch | None:
         with self._lock:
@@ -263,7 +283,9 @@ class SongSplitter:
             return ""
         with watch.lock:
             timeline = watch.timeline
-            duration = self._clock() - timeline.started
+            duration = watch.captured
+            if watch.part_started is not None:
+                duration += self._clock() - watch.part_started
             changes = list(timeline.changes)
             first = timeline.first_title
             interrupted = timeline.interrupted

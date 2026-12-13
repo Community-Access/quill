@@ -26,6 +26,22 @@ class _PreparedRefresh:
     episode_before: set[str] | None = None
 
 
+def _routing_scope(library: Any, show: Any) -> tuple[list[str], dict[str, Any]]:
+    """Only this feed and its folder chain can supply per-show settings.
+
+    Used for both taking the snapshot and deciding if the result is still
+    current. Include non-record settings such as the destination playlist.
+    """
+    from quill.core.podcasts.settings_resolver import folder_chain, scope_key
+    from quill.core.podcasts.settings_types import LEVEL_FOLDER, LEVEL_SHOW
+
+    ancestors = folder_chain(library, show.folder_id)
+    keys = [scope_key(LEVEL_SHOW, show.id)]
+    keys.extend(scope_key(LEVEL_FOLDER, folder_id) for folder_id in ancestors)
+    overrides = library.scope_overrides
+    return ancestors, {key: overrides[key] for key in keys if key in overrides}
+
+
 def _snapshot_for_refresh(
     library: Any, show: Any, *, copied_show: Any | None = None
 ) -> tuple[Any, dict[str, str], dict[str, set[tuple[str, str]]]]:
@@ -38,8 +54,14 @@ def _snapshot_for_refresh(
     snapshot.last_auto_check = library.last_auto_check
     snapshot.extra_settings = copy.deepcopy(library.extra_settings)
     snapshot.show_labels = {show.id: list(library.show_labels.get(show.id, []))}
-    snapshot.folders = copy.deepcopy(library.folders)
-    snapshot.scope_overrides = copy.deepcopy(library.scope_overrides)
+    source = snapshot.shows[0]
+    ancestors, overrides = _routing_scope(library, source)
+    snapshot.folders = [
+        copy.deepcopy(folder)
+        for folder_id in ancestors
+        if (folder := library.find_folder(folder_id)) is not None
+    ]
+    snapshot.scope_overrides = copy.deepcopy(overrides)
     snapshot.show_check_state = {show.id: copy.deepcopy(library.show_check_state.get(show.id, {}))}
     snapshot.episode_filters = (
         {show.id: copy.deepcopy(library.episode_filters[show.id])}
@@ -60,28 +82,31 @@ def _snapshot_for_refresh(
     snapshot.recently_expired = copy.deepcopy([
         entry for entry in library.recently_expired if entry.show_id == show.id
     ])
-    snapshot.inbox_folders = copy.deepcopy(library.inbox_folders)
+    # Inbox membership and resurfacing consult assignment markers, never
+    # the presentation tree of inbox folders.
     inbox_prefix = f"{show.id}\n"
     snapshot.inbox_assignments = {
         key: value
         for key, value in library.inbox_assignments.items()
         if key.startswith(inbox_prefix)
     }
+    from quill.core.podcasts.models_playlists import Playlist
     from quill.core.podcasts.show_policy import default_playlist
 
-    playlist_name = default_playlist(library, show)
-    relevant_playlists = (
-        [
-            playlist
-            for playlist in library.playlists
-            if playlist.name == playlist_name and playlist.kind == "manual"
-        ]
-        if playlist_name
-        else []
-    )
-    snapshot.playlists = copy.deepcopy(relevant_playlists)
-    if not isinstance(snapshot, PodcastLibrary):
-        raise TypeError("Podcast library snapshot has an unexpected type")
+    # A manual destination needs only this show's existing keys for deduplication.
+    # The commit merges additions into the full, current list by playlist ID.
+    playlist_name = default_playlist(snapshot, source)
+    if playlist_name:
+        for playlist in library.playlists:
+            if playlist.name == playlist_name and playlist.kind == "manual":
+                snapshot.playlists.append(
+                    Playlist(
+                        id=playlist.id,
+                        name=playlist.name,
+                        items=[copy.deepcopy(i) for i in playlist.items if i.show_id == show.id],
+                    )
+                )
+                break
 
     assignment_before = dict(snapshot.inbox_assignments)
     playlist_items_before = {
@@ -283,7 +308,7 @@ def _same_routing(live: Any, working: Any, show_id: str) -> bool:
         and current.inbox_default_folder_id == original.inbox_default_folder_id
         and current.auto_queue == original.auto_queue
         and live.extra_settings == working.extra_settings
-        and live.scope_overrides == working.scope_overrides
+        and _routing_scope(live, current) == _routing_scope(working, original)
         and live.episode_filters.get(show_id) == working.episode_filters.get(show_id)
         and live.episode_filter_exceptions.get(show_id)
         == working.episode_filter_exceptions.get(show_id)

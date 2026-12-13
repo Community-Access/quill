@@ -23,7 +23,6 @@ from __future__ import annotations
 
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.sorting import sort_episodes
-from quill.ui.dialog_contract import show_message_box
 
 
 class ManagerActionsMixin:
@@ -96,13 +95,14 @@ class ManagerActionsMixin:
         self._announce(message)
 
     def _on_bulk_download(self) -> None:
+        from quill.ui.podcasts.manager_lookups import download_id
         from quill.ui.podcasts.show_actions import enqueue_episode_download
 
         queued = 0
         for _index, show, episode in self._selected_rows():
             if episode.downloaded_path:
                 continue
-            item_id = self._download_item_id(episode)
+            item_id = download_id(show, episode)
             if self._download_queue.get(item_id) is not None:
                 continue
             enqueue_episode_download(
@@ -301,20 +301,20 @@ class ManagerActionsMixin:
         )
 
     def _on_mark_all_played(self, show: PodcastShow) -> None:
-        wx = self._wx
         unplayed = [e for e in show.episodes if not e.played]
         if not unplayed:
             self._announce(f"Every episode of {show.title} is already played.")
             return
-        answer = show_message_box(
-            f"Mark all {len(unplayed)} unplayed episode(s) of {show.title} as played? "
-            "They stay in your library; downloaded files are not deleted.",
-            "Mark All as Played",
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+        from quill.ui.podcasts.mark_played_confirm_dialog import confirm_cast_played
+
+        if not confirm_cast_played(
             self.dialog,
+            library=self._library,
+            show=show,
+            unplayed=unplayed,
+            cancel_default=True,
             announce=self._announce,
-        )
-        if answer != wx.YES:
+        ):
             return
         from quill.core.podcasts import retention
         from quill.core.podcasts.position_sync import mark_played

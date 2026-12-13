@@ -35,6 +35,7 @@ from collections.abc import Callable
 from typing import Any
 
 from quill.core.radio import transport_commands
+from quill.ui.radio.playback_state import current_station
 
 
 def _accelerator(wx: Any, key: str, command_id: int) -> Any:
@@ -220,7 +221,7 @@ def _describe_state(state: Any) -> tuple[bool, bool]:
     stream has none of the three, which is the distinction ``needs_bounded``
     exists to draw.
     """
-    station = getattr(state, "station", None)
+    station = current_station(state)
     if station is not None:
         return True, bool(getattr(station, "is_recording", False))
     if not hasattr(state, "episode_guid"):

@@ -26,7 +26,9 @@ noise.
 
 from __future__ import annotations
 
+import math
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
@@ -35,6 +37,7 @@ from quill.core.podcasts.chapter_scoring import SOURCE_LABELS, ChapterAnswer, de
 from quill.core.podcasts.chapter_sources import MIN_EPISODE_MS, show_identity
 from quill.core.podcasts.chapters import PodcastChapter
 from quill.core.podcasts.playback_cache import local_audio_path
+from quill.ui.surface_lifetime import lifetime_for
 
 #: Never speak more often than this while working.
 PROGRESS_INTERVAL_SECONDS = 20.0
@@ -47,20 +50,46 @@ class SpokenProgress:
     actually in is announced once the throttle opens rather than being lost.
     """
 
-    def __init__(self, announce: Any, *, interval: float = PROGRESS_INTERVAL_SECONDS) -> None:
-        self._announce = announce
+    def __init__(
+        self, host: Any, alive: Callable[[], bool], *, interval: float = PROGRESS_INTERVAL_SECONDS
+    ) -> None:
+        self._host = host
+        self._alive = alive
         self._interval = interval
-        self._last = 0.0
+        self._last: float | None = None
+        self._timer: Any = None
+        self._pending = ""
+        self._finished = False
 
-    def stage(self, message: str, *, force: bool = False) -> None:
-        now = time.monotonic()
-        if not force and now - self._last < self._interval:
+    def stage(self, message: str) -> None:
+        """UI only. Keep one timer and the latest description of a long stage."""
+        if self._finished or not self._alive():
             return
-        self._last = now
+        self._pending = message
+        if self._timer is not None:
+            return
+        if self._last is not None:
+            delay = self._last + self._interval - time.monotonic()
+            if delay > 0:
+                self._timer = self._host._wx.CallLater(math.ceil(delay * 1000), self._speak)
+                return
+        self._speak()
+
+    def _speak(self) -> None:
+        self._timer = None
+        if self._finished or not self._alive():
+            return
+        self._last = time.monotonic()
         try:
-            self._announce(message)
+            self._host._announce(self._pending)
         except Exception:  # noqa: BLE001 - progress must never break the work
             return
+
+    def finish(self) -> None:
+        self._finished = True
+        if self._timer is not None:
+            self._timer.Stop()
+            self._timer = None
 
 
 def _estimate(total_ms: int, budget: inference_budget.InferenceBudget) -> str:
@@ -114,20 +143,28 @@ def analyse_chapters_for_episode(host: Any, show: Any, episode: Any) -> None:
     budget = _budget_for(host, show)
     audio_path = local_audio_path(show, episode)
     safe_mode = bool(getattr(host, "_safe_mode", False))
-    progress = SpokenProgress(getattr(host, "_announce", lambda _m: None))
+    lifetime = getattr(host, "_cast_ui_lifetime", None) or lifetime_for(host.frame)
+
+    def _alive() -> bool:
+        return (
+            lifetime.is_alive
+            and not getattr(host, "_cast_closing", False)
+            and not getattr(host, "_cast_closed", False)
+        )
+
+    progress = SpokenProgress(host, _alive)
 
     progress.stage(
         f"Analysing this episode for chapters. This will take {_estimate(total_ms, budget)}. "
-        "I will say when it is done.",
-        force=True,
+        "I will say when it is done."
     )
 
-    def _work(**_kwargs: object) -> ChapterAnswer:
+    def _work(*, progress_callback: Callable[[str], None], **_kwargs: object) -> ChapterAnswer:
         from quill.core.speech.ffmpeg import find_ffmpeg
         from quill.ui.podcasts.chapter_inference_ui import infer_chapters
 
         ffmpeg = (find_ffmpeg() or "") if budget.may_scan_audio else ""
-        progress.stage("Reading what the publisher provided...", force=True)
+        progress_callback("Reading what the publisher provided...")
         answer = infer_chapters(
             show_id,
             guid,
@@ -138,22 +175,31 @@ def analyse_chapters_for_episode(host: Any, show: Any, episode: Any) -> None:
             show=show,
             episode=episode,
             safe_mode=safe_mode,
-            progress=lambda message: progress.stage(message, force=True),
+            progress=progress_callback,
         )
-        progress.stage("Working out where the sections are...", force=True)
+        progress_callback("Working out where the sections are...")
         return answer
 
     def _done(_op: str, result: object) -> None:
-        answer = result if isinstance(result, ChapterAnswer) else ChapterAnswer()
-        host._wx.CallAfter(_review, host, show, episode, show_id, guid, total_ms, answer)
+        progress.finish()
+        if _alive():
+            answer = result if isinstance(result, ChapterAnswer) else ChapterAnswer()
+            _review(host, show, episode, show_id, guid, total_ms, answer)
 
     def _failed(*_args: object) -> None:
         from quill.ui.podcasts.failure_report import report_failure
 
-        report_failure(host, "Could not analyse this episode for chapters.")
+        progress.finish()
+        if _alive():
+            report_failure(host, "Could not analyse this episode for chapters.")
 
     host._task_manager.submit(
-        "podcast-chapter-analysis", _work, on_success=_done, on_failure=_failed
+        "podcast-chapter-analysis",
+        _work,
+        on_progress=lambda _op, message: progress.stage(message),
+        on_success=_done,
+        on_failure=_failed,
+        ui_lifetime=lifetime,
     )
 
 

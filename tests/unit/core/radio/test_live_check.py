@@ -211,3 +211,20 @@ def test_concurrency_is_bounded() -> None:
 
     check_urls([f"https://k.example/{n}" for n in range(10)], get, workers=3)
     assert peak <= 3
+
+
+@pytest.mark.parametrize("major", [2, 3, 4])
+def test_id3_size_can_fill_or_exceed_the_sample(major):
+    tag = b"ID3" + bytes([major, 0, 0, 0, 0, 1, 0]) + bytes(128)
+    for size in (11, len(tag)):
+        verdict, follow = verdict_from_reply(HttpReply(200, {}, tag[:size]), "https://k.example")
+        assert verdict.state == UNCHECKED and not follow
+    assert (
+        verdict_from_reply(HttpReply(200, {}, tag + _bytes("mp3_prefix.bin")), "")[0].codec == "MP3"
+    )
+
+
+@pytest.mark.parametrize("header", [b"ID3", b"ID3\x08", b"ID3\x03\0\0\xff", b"ID3\x04\xff"])
+def test_invalid_or_short_id3_header_does_not_rescue_non_audio(header):
+    data = header if len(header) == 3 else header.ljust(10, b"\0") + b"text"
+    assert verdict_from_reply(HttpReply(200, {}, data), "")[0].state == NOT_AUDIO

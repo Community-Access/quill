@@ -116,3 +116,52 @@ def test_a_recording_due_now_says_so() -> None:
     assert describe([_entry("11:00")], datetime(2026, 8, 15, 11, 0)) == (
         "A scheduled recording is due now."
     )
+
+
+def test_once_recording_expires_at_the_end_of_its_retry_window() -> None:
+    entry = _entry("23:30", recurrence="once")
+    entry.duration_minutes = 60
+    end = datetime(2026, 1, 2, 0, 30)
+    assert seconds_until_next([entry], end - timedelta(seconds=1)) == 0
+    assert seconds_until_next([entry], end) is None
+    assert not is_imminent([entry], end)
+    assert next_wake_moment([entry], end) is None
+    assert describe([entry], end) == "No recordings are scheduled."
+
+
+def test_fired_once_recording_cannot_hide_the_next_recording() -> None:
+    spent = _entry("11:00", recurrence="once")
+    spent.last_fired_date = "2026-01-01"  # legacy profiles may leave it enabled
+    now = datetime(2026, 1, 1, 11, 2)
+    entries = [spent, _entry("12:00")]
+    assert not is_imminent(entries, now)
+    assert next_wake_moment(entries, now) == datetime(2026, 1, 1, 11, 58)
+
+
+def test_radio_releases_standby_and_removes_a_missed_wake_task(monkeypatch) -> None:
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from quill.core import paths
+    from quill.platform.windows import recording_wake_task as task
+    from quill.ui.radio import schedule_wake_ui as ui
+
+    now = datetime(2026, 1, 3, 10)
+    host = SimpleNamespace(
+        _radio_history=SimpleNamespace(),
+        _radio_scheduler=SimpleNamespace(entries=[_entry("11:00", recurrence="once")]),
+    )
+    monkeypatch.setattr(ui, "datetime", SimpleNamespace(now=lambda: now))
+    monkeypatch.setattr(paths, "portable_bundle_root", lambda: None)
+    monkeypatch.setattr(task, "is_windows", lambda: True)
+    register, unregister = Mock(), Mock()
+    monkeypatch.setattr(task, "register", register)
+    monkeypatch.setattr(task, "unregister", unregister)
+    ui.refresh_wake_task(host)
+    register.assert_not_called()
+    unregister.assert_called_once_with()
+    assert not ui.recording_is_imminent(host)
+    assert ui.describe_next(host) == "No recordings are scheduled."
+    host._radio_scheduler.entries.append(_entry("11:00"))
+    ui.refresh_wake_task(host)
+    register.assert_called_once_with(datetime(2026, 1, 3, 10, 58))
