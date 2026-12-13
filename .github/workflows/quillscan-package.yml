@@ -120,7 +120,15 @@ jobs:
           '@ | & $python -
           if ($LASTEXITCODE) { throw 'CPU recognition failed' }
       - name: Exercise native page order and undo
-        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.assembly_smoke
+        run: |
+          ./standalone/quillscan/build/env/Scripts/python.exe -X faulthandler -m standalone.quillscan.tests.assembly_smoke
+          $code = $LASTEXITCODE
+          if ($code) {
+            # The app's own log holds what a silent exit does not print.
+            Get-ChildItem "$env:APPDATA\QUILL Scan", "$env:LOCALAPPDATA\QuillVille" -Recurse -Include *.log, *.txt -ErrorAction SilentlyContinue |
+              ForEach-Object { "==== $($_.FullName)"; Get-Content -LiteralPath $_.FullName -Tail 80 }
+            exit $code
+          }
       - name: Exercise native feeder choice and simulated duplex scan
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.feeder_smoke
       - name: Exercise native book capture and document Find
