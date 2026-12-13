@@ -41,7 +41,9 @@ class _Response:
         self.url = url
 
     def read(self, _size: int = -1) -> bytes:
-        return self._payload
+        size = _size if _size >= 0 else len(self._payload)
+        chunk, self._payload = self._payload[:size], self._payload[size:]
+        return chunk
 
     def __enter__(self) -> _Response:
         return self

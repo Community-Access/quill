@@ -283,3 +283,30 @@ def test_find_everything_searches_transcripts_through_the_index(shows, tmp_path:
     )
     assert _kinds(outcome) == [("transcript", "d3")]
     assert outcome.hits[0].snippet.startswith("a long talk about lighthouses")
+
+
+@pytest.mark.parametrize("cap", [0, 1, 10])
+def test_personal_note_counts_once_at_the_best_rank_even_beyond_the_cap(shows, cap) -> None:
+    index = LibrarySearchIndex()
+    index.sync(shows)
+    notes = [
+        SimpleNamespace(show_id="h", episode_guid="h2", text="Harbour in the title"),
+        SimpleNamespace(show_id="d", episode_guid="d1", text="Harbour first note"),
+        SimpleNamespace(show_id="d", episode_guid="d1", text="Harbour again"),
+        SimpleNamespace(show_id="d", episode_guid="d2", text="Harbour in transcript"),
+    ]
+    hits, total = index.search(
+        "harbour",
+        notes=notes,
+        transcripts=[TranscriptMatch("d", "d2", "harbour")],
+        cap=cap,
+    )
+    expected = [
+        ("show", "", ""),
+        ("episode", "h2", ""),
+        ("note", "d1", "Harbour first note"),
+        ("note", "d2", "Harbour in transcript"),
+        ("show_notes", "h1", ""),
+    ]
+    assert total == len(expected)
+    assert [(hit.kind, hit.episode_guid, hit.snippet) for hit in hits] == expected[:cap]

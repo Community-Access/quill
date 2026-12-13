@@ -66,6 +66,28 @@ _JSON3 = json.dumps({
 }).encode()
 
 
+@pytest.mark.parametrize(
+    ("kind", "raw"),
+    [
+        (
+            "text/vtt",
+            b"WEBVTT\n\n1\n00:01.000 --> 00:02.000\n123\n\n2\n00:02.000 --> 00:03.000\nWEBVTT\n",
+        ),
+        (
+            "application/x-subrip",
+            b"1\n00:00:01,000 --> 00:00:02,000\n123\n\n2\n00:00:02,000 --> 00:00:03,000\nWEBVTT\n",
+        ),
+    ],
+)
+def test_numeric_and_header_like_words_are_spoken_content(kind, raw):
+    from quill.core.podcasts.chapter_inference import parse_timed_cues
+
+    expected = ["123", "WEBVTT"]
+    assert parse_transcript(raw, kind).splitlines() == expected
+    assert [cue.text for cue in parse_transcript_cues(raw, kind)] == expected
+    assert [cue.text for cue in parse_timed_cues(raw.decode(), kind)] == expected
+
+
 def test_webvtt_becomes_timed_cues_with_markup_stripped() -> None:
     cues = parse_transcript_cues(_VTT, "text/vtt")
     assert len(cues) == 2

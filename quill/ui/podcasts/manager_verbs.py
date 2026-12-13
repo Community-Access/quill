@@ -218,6 +218,7 @@ class ManagerVerbsMixin:
             episode,
             announce=self._announce,
             wx=self._wx,
+            task_manager=getattr(self, "_task_manager", None),
             # However it ended: the download changed the row, and a wait that
             # finished can be several minutes after the click.
             on_finished=self._refresh_selected_episode_row,

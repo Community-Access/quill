@@ -119,3 +119,192 @@ def test_webvtt_is_written_with_its_header_and_srt_without_one() -> None:
 def test_writing_an_empty_transcript_is_not_an_error() -> None:
     assert cues_to_srt([]) == ""
     assert cues_to_vtt([]).strip() == "WEBVTT"
+
+
+# -- control positions (#3819, "transcript caret and Find") -------------------
+#
+# A plain multi-line wx.TextCtrl on Windows counts positions in UTF-16 code
+# units and counts each line break as two (it holds CR LF; GetValue returns
+# "\n"). The reader used Python string indices as control positions, so an
+# emoji early in a transcript -- or simply every line above the caret -- moved
+# Find's selection, the cue the caret is in, and the moment Enter seeks to.
+
+from quill.ui.transcript_reader import (  # noqa: E402
+    TranscriptReader,
+    control_offset,
+    text_offset,
+)
+
+_EMOJI = "\U0001f600"
+
+
+def _plain_units(char: str) -> int:
+    """What a plain Windows edit control charges for *char*."""
+    return 2 if char == "\n" or ord(char) > 0xFFFF else 1
+
+
+class _FakePlainEdit:
+    """A plain multi-line Windows edit control, modelled in its own units."""
+
+    def __init__(self, value: str) -> None:
+        self.value = value
+        self.selection = (0, 0)
+
+    def _index(self, position: int) -> int:
+        units = 0
+        for index, char in enumerate(self.value):
+            if units >= position:
+                return index
+            units += _plain_units(char)
+        return len(self.value)
+
+    def GetValue(self) -> str:  # noqa: N802 - wx API
+        return self.value
+
+    def GetInsertionPoint(self) -> int:  # noqa: N802
+        return self.selection[0]
+
+    def SetInsertionPoint(self, position: int) -> None:  # noqa: N802
+        self.selection = (position, position)
+
+    def SetSelection(self, start: int, end: int) -> None:  # noqa: N802
+        self.selection = (start, end)
+
+    def ShowPosition(self, position: int) -> None:  # noqa: N802
+        pass
+
+    def GetStringSelection(self) -> str:  # noqa: N802
+        start, end = self.selection
+        return self.value[self._index(start) : self._index(end)]
+
+
+def _reader_over(cues: list[TranscriptCue], platform: str) -> tuple[TranscriptReader, list]:
+    """A reader wired to a fake control, without building its window."""
+    said: list[str] = []
+    seeks: list[int] = []
+    reader = TranscriptReader.__new__(TranscriptReader)
+    reader._cues = list(cues)
+    reader._offsets = line_starts(cues)
+    reader._text = _FakePlainEdit(cues_to_text(cues))
+    reader._announce = said.append
+    reader._seek_to_ms = lambda ms: seeks.append(ms) or True
+    reader._platform = platform
+    return reader, seeks
+
+
+_ASCII_CUES = [
+    TranscriptCue(0, 4_000, "Hello there"),
+    TranscriptCue(4_000, 8_000, "Second line"),
+    TranscriptCue(8_000, 12_000, "the needle is here"),
+]
+
+_EMOJI_CUES = [
+    TranscriptCue(0, 4_000, f"Welcome {_EMOJI} to the show {_EMOJI}{_EMOJI}"),
+    TranscriptCue(4_000, 8_000, "Second line"),
+    TranscriptCue(8_000, 12_000, "the needle is here"),
+]
+
+
+def test_off_windows_positions_are_plain_indices() -> None:
+    text = f"a{_EMOJI}b\nc"
+    for index in range(len(text) + 1):
+        assert control_offset(text, index, platform="linux") == index
+        assert text_offset(text, index, platform="linux") == index
+
+
+def test_on_windows_an_emoji_and_a_line_break_each_cost_two_units() -> None:
+    text = f"a{_EMOJI}b\nc"
+    assert [control_offset(text, i, platform="win32") for i in range(len(text) + 1)] == [
+        0,
+        1,
+        3,
+        4,
+        6,
+        7,
+    ]
+
+
+def test_on_windows_every_index_round_trips() -> None:
+    text = f"{_EMOJI}{_EMOJI}x\n\n{_EMOJI} y\nz"
+    for index in range(len(text) + 1):
+        position = control_offset(text, index, platform="win32")
+        assert text_offset(text, position, platform="win32") == index
+
+
+def test_a_position_past_the_end_clamps_to_the_text() -> None:
+    assert text_offset("ab\nc", 99, platform="win32") == 4
+    assert control_offset("ab\nc", 99, platform="win32") == 5
+
+
+@pytest.mark.parametrize("platform", ["linux", "win32"])
+def test_an_ascii_transcript_finds_and_seeks_as_before(platform: str) -> None:
+    reader, seeks = _reader_over(_ASCII_CUES, platform)
+    if platform != "win32":
+        # The fake is a Windows control; off Windows, positions are indices.
+        reader._text._index = lambda position: position  # type: ignore[method-assign]
+    assert reader.find("needle") == 2
+    assert reader._text.GetStringSelection() == "needle"
+    assert reader.caret_cue_index() == 2
+    assert reader.jump_to_caret() is True
+    assert seeks == [8_000]
+
+
+def test_an_emoji_before_the_match_still_selects_the_match() -> None:
+    reader, seeks = _reader_over(_EMOJI_CUES, "win32")
+    assert reader.find("needle") == 2
+    assert reader._text.GetStringSelection() == "needle"
+    assert reader.caret_cue_index() == 2
+    assert reader.jump_to_caret() is True
+    assert seeks == [8_000]
+
+
+def test_an_emoji_inside_the_match_is_selected_whole() -> None:
+    reader, _seeks = _reader_over(_EMOJI_CUES, "win32")
+    assert reader.find(f"show {_EMOJI}{_EMOJI}") == 0
+    assert reader._text.GetStringSelection() == f"show {_EMOJI}{_EMOJI}"
+
+
+def test_find_again_moves_past_the_hit_rather_than_finding_it_twice() -> None:
+    cues = [
+        TranscriptCue(0, 1_000, f"{_EMOJI} needle one"),
+        TranscriptCue(1_000, 2_000, "nothing"),
+        TranscriptCue(2_000, 3_000, f"{_EMOJI} needle two"),
+    ]
+    reader, _seeks = _reader_over(cues, "win32")
+    assert reader.find("needle") == 0
+    assert reader.find("needle") == 2
+    assert reader.find("needle") == 0  # wrapped
+
+
+def test_a_case_change_that_alters_length_does_not_shift_the_match() -> None:
+    # "İ".lower() is two code points; searching a lowered copy of the
+    # text shifted every later hit by one.
+    cues = [TranscriptCue(0, 1_000, "İstanbul"), TranscriptCue(1_000, 2_000, "Needle here")]
+    reader, _seeks = _reader_over(cues, "win32")
+    assert reader.find("needle") == 1
+    assert reader._text.GetStringSelection() == "Needle"
+
+
+def test_the_real_control_selects_the_match_after_an_emoji(wx_session_app) -> None:
+    # The fake above encodes what a plain Windows edit control does; this
+    # holds the real one to it, wherever the suite runs.
+    wx = pytest.importorskip("wx")
+    frame = wx.Frame(None)
+    seeks: list[int] = []
+    try:
+        reader = TranscriptReader(
+            frame,
+            title="Episode",
+            cues=_EMOJI_CUES,
+            seek_to_ms=lambda ms: seeks.append(ms) or True,
+        )
+        assert reader.find("needle") == 2
+        assert reader._text.GetStringSelection() == "needle"
+        assert reader.caret_cue_index() == 2
+        assert reader.jump_to_caret() is True
+        assert seeks == [8_000]
+        assert reader.find(f"show {_EMOJI}{_EMOJI}") == 0
+        assert reader._text.GetStringSelection() == f"show {_EMOJI}{_EMOJI}"
+        reader.dialog.Destroy()
+    finally:
+        frame.Destroy()

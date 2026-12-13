@@ -30,6 +30,7 @@ from quill.core.net import verified_ssl_context
 from quill.core.net_public import host_is_private
 from quill.core.podcasts import feed_auth, transport
 from quill.core.podcasts.time_values import ms_or_none, seconds_to_ms_or_none
+from quill.core.speech.reuse_core import is_cue_index
 
 _TIMEOUT_SECONDS = 15.0
 _MAX_BYTES = 10_000_000
@@ -37,7 +38,6 @@ _MAX_BYTES = 10_000_000
 #: A WebVTT/SRT cue line: a sequence number, or a "00:00:01.000 --> 00:00:04.000"
 #: timing line. Anything else is spoken text to keep.
 _VTT_TIMING_RE = re.compile(r"^\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->\s*\d{2}:\d{2}:\d{2}[.,]\d{3}")
-_SRT_INDEX_RE = re.compile(r"^\d+$")
 
 #: The same cue-timing line, but capturing, for the timed-cue parser. Hours are
 #: optional because plenty of real WebVTT writes ``00:04.000 --> 00:08.000``.
@@ -207,7 +207,8 @@ def _parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
             if body:
                 cues.append(TranscriptCue(pending[0], pending[1], body))
 
-    for raw_line in text.splitlines():
+    lines = text.splitlines()
+    for index, raw_line in enumerate(lines):
         line = raw_line.strip()
         timing = _CUE_TIMING_RE.search(line)
         if timing:
@@ -216,7 +217,7 @@ def _parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
             groups = timing.groups()
             pending = (_timestamp_ms(*groups[:4]), _timestamp_ms(*groups[4:]))
             continue
-        if not line or line == "WEBVTT" or _SRT_INDEX_RE.match(line):
+        if not line or is_cue_index(lines, index):
             continue
         if line.startswith(("NOTE ", "STYLE", "REGION")):
             continue  # WebVTT blocks that are not spoken content
