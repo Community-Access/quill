@@ -353,7 +353,7 @@ class ApiDispatcher:
 
 def _raise_for_error(error_kind: str, message: str) -> None:
     if error_kind == "CapabilityError":
-        raise CapabilityError(message)
+        raise CapabilityError.from_message(message)
     if error_kind == "ConsentDeniedError":
         raise ConsentDeniedError(message)
     if error_kind == "ApiVersionError":
