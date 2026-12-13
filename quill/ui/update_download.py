@@ -119,10 +119,17 @@ def download_and_offer_install(
     falls back to opening its web page, which is the only remaining honest
     answer.
     """
+    from quill.core.updater.preflight import is_setup_asset, no_portable_update_text
     from quill.core.updates import download_release_asset
 
     url = str(getattr(release, "download_url", "") or "")
     version = str(getattr(release, "version", "") or "")
+    if portable and is_setup_asset(url):
+        # Never fetch Setup for a portable copy (#3964): say so, change nothing.
+        show_message_box(
+            no_portable_update_text(version), "Check for Updates", wx.ICON_INFORMATION | wx.OK
+        )
+        return
     if "/releases/download/" not in url:
         import webbrowser
 
