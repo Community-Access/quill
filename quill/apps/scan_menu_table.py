@@ -80,7 +80,7 @@ TOGGLE_SPEECH = {
     ),
     "skip_blank": (
         "Blank pages will be skipped. Ctrl+Z brings one back.",
-        "Blank pages will be kept and flagged.",
+        "Every page will be read, even ones that look blank.",
     ),
     "book_mode": (
         "Book mode on. F5 scans the next book page.",
@@ -146,6 +146,7 @@ class ScanMenus:
             *self.camera_commands(),
             *self.phone_wifi_commands(),
             *self.connect_commands(),
+            *self.diagnose_commands(),
         ]
         return {key: (label, action) for key, label, action in rows}
 
@@ -391,6 +392,7 @@ class ScanMenus:
                     row("previous_heading", "Previous h&eading\tShift+F11"),
                     None,
                     row("compare", "&Compare reading models on this page..."),
+                    row("diagnose_blank", "&Diagnose blank page...\tCtrl+Shift+B"),
                     None,
                     row("revise", "Re&vise this copy with AI..."),
                     row("online_ocr", "Try &online OCR..."),
@@ -408,7 +410,7 @@ class ScanMenus:
             (
                 "&Batch",
                 [
-                    row("import_images", "&Add pictures or PDFs from this computer..."),
+                    row("import_images", "&Add files...\tCtrl+Shift+O"),
                     row("paste_picture", "&Paste a picture as a page\tCtrl+Shift+V"),
                     row("batch_report", "&Batch report..."),
                     row("ocr_chosen", "&Read selected pages..."),

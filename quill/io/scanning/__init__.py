@@ -4,6 +4,8 @@ from collections.abc import Callable
 from importlib import import_module
 from typing import Protocol, cast
 
+from quill.io.scanning.acquisition import COLOR, DPI
+
 Flatbed = tuple[str, str, str]
 
 
@@ -50,6 +52,10 @@ def start_flatbed(
     PageScan serializes events. Keep just one decoded page until done; the
     caller must schedule encoding and recognition outside the event callback.
     """
+    from quill.io.scanning import twain
+
+    if twain.is_twain(device_id, source_id):
+        return twain.Acquisition(device_id, finished)
     backend = import_module("pagescan")
     page: CapturedPage | None = None
     issue = ""
@@ -83,5 +89,5 @@ def start_flatbed(
             finished(page, issue)
 
     return cast(
-        ScanHandle, backend.start_scan(device_id, on_event, source=source_id, dpi=300, color="gray")
+        ScanHandle, backend.start_scan(device_id, on_event, source=source_id, dpi=DPI, color=COLOR)
     )

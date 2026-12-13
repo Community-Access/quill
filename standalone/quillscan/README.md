@@ -1,6 +1,6 @@
 # QUILL Scan
 
-QUILL Scan 1.0 turns paper on a scanner into a page image and editable text,
+QUILL Scan 1.1 turns paper on a scanner into a page image and editable text,
 for Windows x64. Scanning and recognition run on your computer, and every
 online command asks first. Perspective Connect jobs, a beta
 feature behind **Scan > Scanning options > Show beta features**, receive pages

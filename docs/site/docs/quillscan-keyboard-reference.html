@@ -279,7 +279,7 @@ Ctrl+V pastes. Changes belong to the selected page.</p>
 </tr>
 <tr>
 <td>F4</td>
-<td>Refresh scanners.</td>
+<td>Refresh scanners, including installed TWAIN sources.</td>
 </tr>
 <tr>
 <td>F5</td>
@@ -335,6 +335,11 @@ picture with its description as alt text for Word.</td>
 <td>Paste a picture as a page, from anywhere.</td>
 </tr>
 <tr>
+<td>Ctrl+Shift+O</td>
+<td>Add files: choose pictures or PDFs on this computer to add as
+pages.</td>
+</tr>
+<tr>
 <td>Ctrl+Shift+Q</td>
 <td>Open the text of every page in QUILL (or QUILL Lite).</td>
 </tr>
@@ -366,7 +371,12 @@ letter.</td>
 </tr>
 <tr>
 <td>F9</td>
-<td>Report status.</td>
+<td>Report status, with the reading model chosen and Copy Text.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+B</td>
+<td>Diagnose blank page: why Scan judged a page blank, and what to
+try.</td>
 </tr>
 <tr>
 <td>Shift+F12</td>
@@ -504,7 +514,8 @@ is chosen), Alt+G to the <strong>Pages</strong> list and Alt+T to the
 <td>F4</td>
 <td>Refresh flatbed sources. Scan says how many it found, and selects a
 lone scanner and saves it as your default; with several, choose one
-(Alt+C reaches the list).</td>
+(Alt+C reaches the list). TWAIN sources are added after the others when
+found and are never chosen for you.</td>
 </tr>
 <tr>
 <td>F5</td>
@@ -529,7 +540,9 @@ model; with it off, Scan keeps the picture only.</td>
 </tr>
 <tr>
 <td>F9</td>
-<td>Open a readable status report.</td>
+<td>Open the status window: the stage, the reading model chosen and
+which model read this page. Copy Text (Alt+T) copies the page’s
+text.</td>
 </tr>
 <tr>
 <td>Shift+F12</td>
@@ -1012,12 +1025,12 @@ Alt+O.</td>
 </tbody>
 </table>
 <h2 id="batch-inbox">Batch Inbox</h2>
-<p>Open the Batch menu or command palette for <strong>Add pictures or
-PDFs from this computer</strong>, <strong>Read selected pages</strong>,
-<strong>Read all waiting pages</strong>, and <strong>Review batch
-pages</strong>. Escape stops the current queue. Enter in page review
-jumps to the selected editor. F9 reports status. Ctrl+Shift+S saves the
-session after the queue finishes; Ctrl+O reopens it.</p>
+<p>Open the Batch menu or command palette for <strong>Add files</strong>
+(Ctrl+Shift+O), <strong>Read selected pages</strong>, <strong>Read all
+waiting pages</strong>, and <strong>Review batch pages</strong>. Escape
+stops the current queue. Enter in page review jumps to the selected
+editor. F9 reports status. Ctrl+Shift+S saves the session after the
+queue finishes; Ctrl+O reopens it.</p>
 <h2 id="book-find-and-feeder">Book, Find and feeder</h2>
 <ul>
 <li><strong>F8</strong> captures one page using the saved Book preset.
@@ -1078,8 +1091,10 @@ scanner, page, text editor or status cell. Escape dismisses a menu.</li>
 items. Arrow keys move between them. Home and End select the first and
 last. Enter or Space opens the cell actions. Escape returns to the
 previous control.</li>
-<li><strong>F9</strong> reads the whole status. Use <strong>View &gt;
-Copy status</strong> to copy it.</li>
+<li><strong>F9</strong> opens the whole status, with the reading model
+chosen and which model read the selected page. <strong>Copy
+Text</strong> (Alt+T) there copies the page’s recognized text;
+<strong>View &gt; Copy status</strong> copies the status itself.</li>
 </ul>
 <h2 id="online-ocr-review">Online OCR review</h2>
 <p>Open the Read menu or command palette and choose <strong>Try online

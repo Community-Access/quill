@@ -251,7 +251,7 @@ keep. Lay a page on the scanner, press <strong>F5</strong>, and a moment
 later the text is waiting in an ordinary editor, ready for your screen
 reader, your braille display or your eyes. Each scan adds a page to the
 same window, so a whole stack becomes one document.</p>
-<p>This guide covers QUILL Scan 1.0 for Windows x64. Run the installer
+<p>This guide covers QUILL Scan 1.1 for Windows x64. Run the installer
 and open <strong>QUILL Scan</strong> from the Start menu, or unpack the
 portable ZIP into a folder of your own and run
 <code>QuillScan.exe</code> there. The portable copy keeps everything it
@@ -294,20 +294,36 @@ section). <strong>Scan &gt; Scanners &gt; Windows Printers and
 scanners</strong> shows whether Windows can see it.</li>
 </ol>
 <p>QUILL Scan uses the scanner and flatbed sources PageScan receives
-from Windows. A network scanner needs an OS-recognized scanning driver.
-An IP address, a printer-only queue or a TWAIN-only device is
-insufficient. If a previously selected source disappears, choose another
-explicitly. To remember a USB or network flatbed, select it and choose
-<strong>Scan &gt; Scanners &gt; Set as default scanner</strong>. The
-same action appears in the command palette. The status confirms the
-scanner name. The app stores the device and source identifiers in your
-own settings and reselects them when you refresh or restart. If the
-default disappears, selection stays empty and the status asks you to
-refresh or choose another flatbed. Selecting another for one scan does
-not replace the saved default. To change the default, invoke Set as
-default scanner again. <strong>Scan &gt; Scanners &gt; Clear default
-scanner</strong> forgets the saved default, and Scan says “Default
-scanner cleared.”</p>
+from Windows (WIA). A network scanner needs an OS-recognized scanning
+driver. An IP address or a printer-only queue is insufficient. If a
+previously selected source disappears, choose another explicitly. To
+remember a USB or network flatbed, select it and choose <strong>Scan
+&gt; Scanners &gt; Set as default scanner</strong>. The same action
+appears in the command palette. The status confirms the scanner name.
+The app stores the device and source identifiers in your own settings
+and reselects them when you refresh or restart. If the default
+disappears, selection stays empty and the status asks you to refresh or
+choose another flatbed. Selecting another for one scan does not replace
+the saved default. To change the default, invoke Set as default scanner
+again. <strong>Scan &gt; Scanners &gt; Clear default scanner</strong>
+forgets the saved default, and Scan says “Default scanner cleared.”</p>
+<p><strong>TWAIN scanners (preview).</strong> F4 also asks the installed
+64-bit TWAIN Data Source Manager, in the background, for its sources, so
+a scanner whose maker supplies only a TWAIN driver can appear in the
+same <strong>Flatbed scanner</strong> list. WIA scanners are listed and
+usable straight away; TWAIN rows are added after them when the check
+finishes, without moving your selection or focus. When one scanner
+appears both ways, the list says “(WIA)” or “(TWAIN)” after its name:
+start with WIA. A TWAIN source is never chosen for you: choose it with
+Alt+C and the arrows, or select it and choose <strong>Set as default
+scanner</strong> to have it chosen after each F4. A TWAIN scan is one
+grayscale page at 300 DPI from the glass, with no driver window; a
+driver that insists on its own window or on the feeder refuses it. Scan
+installs no scanner software: a 32-bit-only TWAIN driver, or a computer
+without the TWAIN manager, simply lists no TWAIN rows. The TWAIN check
+gives up after six seconds, and a TWAIN scan after 90 seconds or when
+you press Escape. No scanner model has yet been confirmed with TWAIN on
+real hardware.</p>
 <p>Flatbed scans are grayscale at 300 DPI.</p>
 <h2 id="get-pages-from-scanner-camera-phone-or-files">Get pages from:
 scanner, camera, phone or files</h2>
@@ -348,8 +364,9 @@ only says the scanner is ready.</p>
 switched on and its cable is connected, or that it has joined the same
 Wi-Fi network as this computer. <strong>Scan &gt; Scanners &gt; Windows
 Printers and scanners</strong> opens the Windows page that shows whether
-Windows itself can see it; if it is not listed there, Scan cannot see it
-either. F4 looks again at once.</p>
+Windows itself can see it; if it is not listed there, Scan can reach it
+only through a TWAIN driver from its maker (see TWAIN scanners above).
+F4 looks again at once.</p>
 <h2 id="scan-a-page-read-it-and-keep-a-copy">Scan a page, read it and
 keep a copy</h2>
 <ol type="1">
@@ -358,7 +375,11 @@ scanner.</li>
 <li>Press <strong>F5</strong>. Acquisition captures the image.
 Recognition then runs with the reading model you chose; the first time
 Scan opens, it picks the best one already on this computer (see Choose a
-local OCR model). F9 reports the current stage.</li>
+local OCR model). F9 opens the status window: the current stage, the
+reading model chosen, and which model read the selected page (or that
+none did, because it was judged blank first). Its <strong>Copy
+Text</strong> button puts the selected page’s recognized text on the
+clipboard.</li>
 <li>When the page is ready, press <strong>Ctrl+E</strong>. The
 recognized text is in a standard multiline editor in the main window.
 Read using arrow keys or your screen reader’s text-reading commands. Use
@@ -426,11 +447,15 @@ white throughout. A page number, a faint line or a mark at the edge can
 be enough to keep the page for recognition. Shadows and dust may also
 keep an empty sheet. Check the page count after a feeder scan. Scan says
 “Page 4 looks blank, so Scan skipped it.” and <strong>Page &gt; Arrange
-&gt; Undo last arrangement</strong> brings it back. To keep every sheet,
+&gt; Undo last arrangement</strong> brings it back. To read every page,
 turn off <strong>Scan &gt; Scanning options &gt; Skip blank
-pages</strong>. A page that looks blank stays in the document and is
-flagged. Select it and choose <strong>Read &gt; Read this page
-again</strong> to send it to your chosen recognition model.</li>
+pages</strong>. Then a page that looks blank stays in the document and
+is read by your chosen recognition model like any other; its page
+information (Alt+Enter) notes that it looked blank to Scan’s check and
+was read anyway. If the reading finds no text, Scan says that the page
+looked blank and was read anyway. When Scan does skip a page, it says
+which check judged it: its own blank check, before your reading model
+ran. Page information keeps the same note.</li>
 <li><strong>The same sheet twice is noticed.</strong> If a page looks
 the same as the one before it, Scan says so, and you can remove it with
 <strong>Page &gt; Arrange &gt; Remove this page</strong>.</li>
@@ -498,6 +523,49 @@ Scanning options</strong> too: <strong>Turn pages that are sideways or
 upside down</strong>, <strong>Say when the paper looks badly
 placed</strong> and <strong>Skip blank pages</strong>. All three are on
 by default, and Scan remembers your choices.</p>
+<h3 id="when-a-page-with-words-on-it-is-called-blank">When a page with
+words on it is called blank</h3>
+<p>Choose <strong>Read &gt; Diagnose blank page</strong> (Ctrl+Shift+B)
+after Scan says a page looks blank. It works on the page Scan just
+skipped, or on the selected page if it was judged blank and not read;
+with Skip blank pages off, it also works on a page that looked blank and
+was read anyway but had no text found on it. A report opens in a
+read-only box: the picture’s size, colour mode and resolution, the
+darkest, brightest and average value of each colour channel, how much of
+the picture is darker than the blank limit (251 of 255) and how much is
+dark enough to be ink, the check that judged it, where the page came
+from (the scanner’s name, flatbed or feeder, and the 300 dots per inch
+greyscale picture Scan asked for, or the file’s name), the reading model
+you chose and whether it ran, and your Scan and Windows versions. After
+the facts comes <strong>What to try next</strong>, worked out from
+them.</p>
+<p>When a scanner delivers a completely white picture of a printed page,
+the words were lost between the scanner and Scan, usually in the
+scanner’s Windows (WIA) driver. The report says so and suggests testing
+the same page in Windows Scan or Windows Fax and Scan at greyscale 300
+dots per inch, trying the scanner’s TWAIN entry in the F4 list if it has
+one (see TWAIN scanners, above), closing the scanner maker’s own
+program, checking the cable and driver, and, until it is fixed, scanning
+with the maker’s software and bringing the file in with <strong>Batch
+&gt; Add files</strong> (Ctrl+Shift+O) or a paste.</p>
+<p>The buttons beside the report:</p>
+<ul>
+<li><strong>Copy</strong> puts the report on the clipboard, and
+<strong>Save report</strong> saves it as a text file.</li>
+<li><strong>Read it anyway</strong> brings a skipped page back and reads
+it with your chosen model, ignoring the blank check. On a truly white
+picture it finds no text, which is itself an answer.</li>
+<li><strong>Turn off Skip blank pages</strong> makes Scan read every
+page from now on, even ones that look blank, instead of skipping them.
+Turn it on again in <strong>Scan &gt; Scanning options</strong>.</li>
+<li><strong>Save diagnostic files</strong> writes a new folder, inside a
+folder you choose, with the report and a file of its measurements, for
+someone helping you. Names of folders under your user folder are
+replaced with [PATH]. The page picture goes in only if you check
+<strong>Include the page picture</strong>; it is off each time, because
+the picture shows whatever was on the glass. Nothing is sent
+anywhere.</li>
+</ul>
 <h2 id="suggested-names-and-open-in-quill">Suggested names, and Open in
 QUILL</h2>
 <p>When you save text, a searchable PDF or a session, the Save dialog
@@ -730,7 +798,7 @@ run yet it says why and what to do instead, in one sentence. For
 example:</p>
 <ul>
 <li>“There is no page yet. Press F5 to scan one, or choose Batch, Add
-pictures or PDFs from this computer.”</li>
+files (Ctrl+Shift+O).”</li>
 <li>“Choose a scanner in the scanner list first.” or, when none was
 found, “No scanner was found. Check that it is on and connected, then
 press F4.”</li>
@@ -1110,14 +1178,39 @@ comparison, a download of about 91 MB.</li>
 <li><strong>PP-OCRv5 OpenVINO</strong> is an experimental speed path for
 Intel computers, a download of about 51 MB.</li>
 <li><strong>Granite Docling 258M</strong> is experimental and produces
-structured Markdown for pages with tables and formulas. On Windows x64
-choose <strong>Install Granite Docling</strong> (Alt+S) and confirm.
-Allow 12 GB free. Setup downloads a private Python runtime, Docling,
-PyTorch and the model. It checks recognition offline using a generated
-image. Choose <strong>Use Selected Model</strong> after setup. You can
-also enter a separately installed Docling executable. <strong>Remove
-Model</strong> removes only the private installation. Check math and
-code against the original.</li>
+structured Markdown for pages with tables, formulas and code. On Windows
+x64, select it and choose <strong>Install Granite Docling</strong>
+(Alt+S).
+<ul>
+<li><strong>Before it asks you anything</strong>, Scan checks that the
+drive has 12 GB free. If it hasn’t, or Scan can’t tell, it says so and
+suggests RapidOCR, and nothing is downloaded. With less than 8 GB of
+memory, Scan warns that Granite may be slow or run out of memory; you
+can still go ahead.</li>
+<li><strong>When you confirm</strong>, setup downloads a private Python
+runtime, Docling, CPU-only PyTorch and the model, several gigabytes in
+all. Every package comes from a fixed list and is checked against its
+SHA-256 before it is installed, and so is each model file. Nothing that
+needs a graphics card is downloaded.</li>
+<li><strong>Before the model files are fetched</strong>, setup checks
+that PyTorch can calculate on this computer’s processor. If it can’t,
+setup stops, says why, and suggests RapidOCR, so you don’t wait for a
+model that couldn’t run.</li>
+<li><strong>Last</strong>, setup reads a generated test image offline to
+prove recognition works. Then choose <strong>Use Selected
+Model</strong>.</li>
+<li><strong>If you already installed Docling yourself</strong>, enter
+its executable in the Docling box. Scan always uses the program you name
+there first. Next comes the QUILL_DOCLING_PATH environment variable,
+then the private installation, then Docling on your PATH. Setup never
+clears what you entered.</li>
+<li>A picture inside a page comes back as a short marker, its
+description in square brackets or “[Image]”, instead of a long run of
+image data in your text.</li>
+<li><strong>Remove Model</strong> removes only the private
+installation.</li>
+<li>Check math and code against the original page.</li>
+</ul></li>
 </ul>
 <p>Every one of these reads the page on your computer. No page image or
 recognized text is uploaded by any of them.</p>
@@ -1131,7 +1224,7 @@ is used. Model downloads are turned off in Safe Mode.</p>
 <p>During a download, focus moves to <strong>Cancel Download</strong>
 (Alt+W). <strong>Progress</strong> (Alt+P) holds the current percentage,
 and Scan speaks the progress at each quarter. Cancelling keeps what has
-arrived, so choosing Set Up Model again carries on. A failed download
+arrived, so choosing Download Model again carries on. A failed download
 says why and leaves your pages and settings unchanged. <strong>Remove
 Model</strong> (Alt+R) deletes a downloaded model after a confirmation
 that gives the space it frees.</p>
@@ -1952,16 +2045,15 @@ scanner</h2>
 too: see Capture a page with a camera), and reads it straight away when
 <strong>Read pages after scanning</strong> is on.</p>
 <ul>
-<li><strong>From a file.</strong> <strong>Batch &gt; Add pictures or
-PDFs from this computer</strong> accepts PNG, JPEG, HEIC (iPhone
-photos), BMP, TIFF and WebP pictures, and PDFs. Each PDF page becomes a
-page; a page that already has text of its own keeps that text instead of
-being read again, and its notes say so. Pages are drawn one at a time,
-so Escape stops a long PDF and keeps the pages already drawn. A PDF
-longer than 500 pages is refused before anything is drawn (split it, or
-add it in parts), and a very large page, such as a poster or an
-engineering drawing, is drawn smaller so it fits Scan’s 40-million-pixel
-limit.</li>
+<li><strong>From a file.</strong> <strong>Batch &gt; Add files</strong>
+(Ctrl+Shift+O) accepts PNG, JPEG, HEIC (iPhone photos), BMP, TIFF and
+WebP pictures, and PDFs. Each PDF page becomes a page; a page that
+already has text of its own keeps that text instead of being read again,
+and its notes say so. Pages are drawn one at a time, so Escape stops a
+long PDF and keeps the pages already drawn. A PDF longer than 500 pages
+is refused before anything is drawn (split it, or add it in parts), and
+a very large page, such as a poster or an engineering drawing, is drawn
+smaller so it fits Scan’s 40-million-pixel limit.</li>
 <li><strong>By dropping.</strong> Drag pictures or PDFs from File
 Explorer onto the Scan window.</li>
 <li><strong>By pasting.</strong> Copy a picture, a screenshot
@@ -2325,8 +2417,8 @@ camera list by its name. See “Capture a page with a camera”.</p>
 <h2 id="batch-inbox-read-a-stack-of-local-images">Batch Inbox: read a
 stack of local images</h2>
 <ol type="1">
-<li>Open <strong>Batch &gt; Add pictures or PDFs from this
-computer</strong>. In the file picker, select pictures or PDFs. Scan
+<li>Press <strong>Ctrl+Shift+O</strong>, or open <strong>Batch &gt; Add
+files</strong>. In the file picker, select pictures or PDFs. Scan
 appends them in the order returned by the picker, after any captured
 pages. Use separate imports if you need a precise order. The source
 files stay in place. Scan stores a PNG page in the session; JPEG
@@ -2490,7 +2582,10 @@ searchable text recognized from those exact pictures, so your
 corrections are not in it; the question before saving says so. Use
 <strong>Save all text</strong>, or <strong>Save page text</strong>
 (Ctrl+S) for one page, when you need the corrected wording. Choosing a
-file that already exists asks before replacing it.</p>
+file that already exists asks before replacing it. If you chose a new
+name and a file with that name appears in the folder while Scan is still
+reading the pages, Scan does not replace it: it says “PDF not saved” and
+why, and you can save again under another name.</p>
 <p>OCR may omit words. After export, search for a distinctive word on
 each page and check the page order. If a page has no recognized text,
 export stops and reports its number. Check that page’s orientation,

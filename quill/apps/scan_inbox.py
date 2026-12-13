@@ -11,6 +11,7 @@ from quill.apps.scan_assembly import AssemblyCommands
 from quill.apps.scan_folders import KEPT, Cancelled, FolderChoice
 from quill.apps.scan_online import OnlineOcrCommands
 from quill.io.ocr import ocr_image
+from quill.io.scanning.acquisition import PageSource
 from quill.io.scanning.alt_text import offer_file_alt_text
 from quill.io.scanning.barcodes import note as code_note
 from quill.io.scanning.barcodes import read_codes
@@ -68,7 +69,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         return [
             *self.assembly_commands(),
             ("online_ocr", "Try online OCR...", self.try_online_ocr),
-            ("import_images", "Add pictures or PDFs from this computer...", self.import_images),
+            ("import_images", "Add files...", self.import_images),
             ("ocr_chosen", "Read selected pages...", lambda: self.batch_ocr(True)),
             ("ocr_all", "Read all waiting pages", lambda: self.batch_ocr(False)),
             ("inbox_review", "Review batch pages...", self.inbox_review),
@@ -108,11 +109,11 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             return
         with wx.FileDialog(
             self,
-            "Add pictures or PDFs",
+            "Add files: pictures or PDFs",
             wildcard=OPEN_WILDCARD,
             style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
         ) as dialog:
-            if show_modal_dialog(dialog, "Add pictures or PDFs") != wx.ID_OK:
+            if show_modal_dialog(dialog, "Add files") != wx.ID_OK:
                 return
             paths = [Path(p) for p in dialog.GetPaths()]
         self.add_pictures(paths)
@@ -210,6 +211,11 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     return
                 record.import_evidence, offered = result.result()
                 carried += int(offered)
+                record.acquired = (
+                    PageSource("camera")
+                    if origin == "from the camera"
+                    else PageSource("file", file_name=incoming.name)
+                )
                 if incoming.picture in originals and not _scan_made(incoming.picture):
                     record.source_file = str(incoming.picture)
                 if incoming.text:
