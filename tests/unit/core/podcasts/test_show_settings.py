@@ -611,3 +611,32 @@ def test_the_feed_reader_keeps_the_publishers_numbering() -> None:
     assert (episode.season, episode.episode_number) == (2, 14)
     assert episode.episode_type == "bonus"
     assert episode.number_label() == "Season 2, episode 14"
+
+
+@pytest.mark.parametrize(
+    ("setting_id", "stored"),
+    [
+        ("inbox_max_episodes", "inf"),
+        ("inbox_max_episodes", 10**350),
+        ("speed", 10**350),
+        ("speed", "NaN"),
+        ("speed", "-inf"),
+        ("playback_mode", ["stream"]),
+        ("playback_mode", {"value": "stream"}),
+    ],
+)
+def test_invalid_override_leaves_other_values_and_raw_data_intact(library, setting_id, stored):
+    show = library.find_show("s-daily")
+    definition = _def(setting_id)
+    raw = {setting_id: stored, "queue_age_limit_days": 17}
+    library.scope_overrides["show:s-daily"] = raw.copy()
+    assert value_of(library, definition, show=show) == definition.default
+    assert value_of(library, _def("queue_age_limit_days"), show=show) == 17
+    assert library.scope_overrides["show:s-daily"] == raw
+
+
+def test_finite_overrides_keep_their_precision_and_use_existing_limits(library):
+    show = library.find_show("s-daily")
+    library.scope_overrides["show:s-daily"] = {"speed": "1.375", "inbox_max_episodes": 1200}
+    assert value_of(library, _def("speed"), show=show) == 1.375
+    assert value_of(library, _def("inbox_max_episodes"), show=show) == 999
