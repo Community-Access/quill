@@ -117,3 +117,10 @@ def test_summary_when_nothing_is_playing() -> None:
 
 def test_summary_for_a_stream_omits_remaining() -> None:
     assert player_info_summary(_info(duration_ms=0)) == "Episode 12, 1 minute in."
+
+
+def test_player_report_does_not_announce_completion_early() -> None:
+    info = PlayerInfo(position_ms=995, duration_ms=1000)
+    assert "Progress: 99 percent" in player_info_text(info)
+    info.position_ms = 1000
+    assert "Progress: 100 percent" in player_info_text(info)

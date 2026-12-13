@@ -18,8 +18,23 @@ import re
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
-# ^=name(...)$ — name starts with a letter; args captured raw for later split.
-_LINE_RE = re.compile(r"^\s*=([A-Za-z][A-Za-z0-9_]*)\((.*)\)\s*$")
+# The one trigger-name grammar. Manifest validation (``validation.py``) and the
+# runtime parser and index below all use it, so a name the linter accepts is a
+# name a user can type, and a name the runtime cannot resolve fails the lint.
+# Declared names are lowercase; what the user types is matched case-insensitively
+# and lowered before lookup, so ``=RAND(5)`` reaches the ``rand`` trigger.
+_NAME_GRAMMAR = r"[a-z][a-z0-9._-]*"
+SMART_TRIGGER_NAME_RULE = f"^{_NAME_GRAMMAR}$"
+SMART_TRIGGER_NAME_PATTERN = re.compile(rf"\A{_NAME_GRAMMAR}\Z")
+
+# ^=name(...)$ — the name follows the grammar above in any case; args are
+# captured raw for later split.
+_LINE_RE = re.compile(rf"^\s*=({_NAME_GRAMMAR})\((.*)\)\s*$", re.IGNORECASE)
+
+
+def is_valid_smart_trigger_name(name: str) -> bool:
+    """Return True when *name* is a declarable trigger name (the shared rule)."""
+    return SMART_TRIGGER_NAME_PATTERN.match(name) is not None
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +82,7 @@ def parse_smart_trigger_line(line: str) -> SmartTriggerMatch | None:
     match = _LINE_RE.match(line)
     if match is None:
         return None
-    name = match.group(1)
+    name = match.group(1).lower()
     raw_args = match.group(2).strip()
     if not raw_args:
         return SmartTriggerMatch(name, [])
@@ -76,10 +91,39 @@ def parse_smart_trigger_line(line: str) -> SmartTriggerMatch | None:
     return SmartTriggerMatch(name, args)
 
 
-def _optional_int(value: object) -> int | None:
-    if isinstance(value, bool) or not isinstance(value, int):
-        return None
-    return value
+def _is_arg_bound(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+
+
+def smart_trigger_contract_problems(data: dict[object, object]) -> list[str]:
+    """Return what is wrong with a trigger's argument bounds and default state.
+
+    The one rule for ``min_args``, ``max_args`` and ``enabled_by_default``:
+    manifest validation reports each problem (prefixed with the entry's label),
+    and the runtime index skips an entry with any problem rather than dropping
+    the bound or guessing the default. Bounds are nonnegative integers (``True``
+    is not ``1``) with ``min_args <= max_args``; ``enabled_by_default`` is a real
+    boolean, so ``"false"`` or ``0`` can never turn a trigger on.
+    """
+    problems: list[str] = []
+    for key in ("min_args", "max_args"):
+        if key in data and not _is_arg_bound(data[key]):
+            problems.append(f"{key} must be a nonnegative integer (got {data[key]!r})")
+    min_args = data.get("min_args")
+    max_args = data.get("max_args")
+    if (
+        _is_arg_bound(min_args)
+        and _is_arg_bound(max_args)
+        and isinstance(min_args, int)
+        and isinstance(max_args, int)
+        and min_args > max_args
+    ):
+        problems.append(f"min_args ({min_args}) must not exceed max_args ({max_args})")
+    if "enabled_by_default" in data and not isinstance(data["enabled_by_default"], bool):
+        problems.append(
+            f"enabled_by_default must be a boolean (got {data['enabled_by_default']!r})"
+        )
+    return problems
 
 
 def smart_trigger_def_from_dict(data: object, quillin_id: str) -> SmartTriggerDef | None:
@@ -88,15 +132,20 @@ def smart_trigger_def_from_dict(data: object, quillin_id: str) -> SmartTriggerDe
         return None
     name = str(data.get("trigger", "")).strip()
     command_id = str(data.get("command", "")).strip()
-    if not name or not command_id:
+    if not command_id or not is_valid_smart_trigger_name(name):
         return None
+    if smart_trigger_contract_problems(data):
+        return None
+    enabled_by_default = data.get("enabled_by_default", True)
+    min_args = data.get("min_args")
+    max_args = data.get("max_args")
     return SmartTriggerDef(
         name=name,
         command_id=command_id,
         quillin_id=quillin_id,
-        enabled_by_default=bool(data.get("enabled_by_default", True)),
-        min_args=_optional_int(data.get("min_args")),
-        max_args=_optional_int(data.get("max_args")),
+        enabled_by_default=enabled_by_default is True,
+        min_args=min_args if isinstance(min_args, int) else None,
+        max_args=max_args if isinstance(max_args, int) else None,
     )
 
 

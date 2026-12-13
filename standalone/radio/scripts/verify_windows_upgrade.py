@@ -72,25 +72,45 @@ def asset(root: Path, version: str, portable: bool) -> Path:
 
 def seed(profile: Path, nickname: str) -> None:
     profile.mkdir(parents=True, exist_ok=True)
-    station = {"name": "Station", "stream_url": "https://example.org/play", "station_uuid": "id"}
+    station = {
+        "name": "Station",
+        "stream_url": "https://fixture.invalid/play",
+        "station_uuid": "id",
+    }
     favorite = {"station": station, "folder": "Jazz", "custom_name": nickname, "volume_percent": 32}
     episode = {
         "guid": "episode-1",
         "title": "Night set",
-        "audio_url": "https://example.org/one",
+        "audio_url": "https://fixture.invalid/one",
         "duration_seconds": 600,
         "position_ms": 123000,
     }
     show = {
         "id": "show-1",
         "title": nickname,
-        "feed_url": "https://example.org/feed",
+        "feed_url": "https://fixture.invalid/feed",
         "episodes": [episode],
     }
     data = {
         "podcasts_library.json": {"shows": [show], "settings": {"check_interval_minutes": 0}},
         "radio_favorites.json": {"folders": ["Jazz"], "favorites": [favorite]},
+        "podcast_history.json": {
+            "check_updates_on_startup": False,
+            "podcast_check_enabled": False,
+            "podcast_check_interval_minutes": 0,
+            "resume_on_launch": False,
+            "close_action": "exit",
+            "onboarding": {"completed_first_run": True},
+        },
         "radio_history.json": {
+            "check_updates_on_startup": False,
+            "catalog_enabled": False,
+            "catalog_refresh_on_startup": False,
+            "catalog_refresh_hours": 0,
+            "podcast_refresh_minutes": 0,
+            "podcast_refresh_on_launch": False,
+            "resume_on_launch": False,
+            "onboarding": {"completed_first_run": True},
             "volume_percent": 42,
             "close_action": "exit",
             "favorites_sort": "manual",
@@ -202,16 +222,24 @@ def apply(root: Path, folder: Path, source: Path, portable: bool, target: str) -
     close_radio(folder, portable)
 
 
-def main() -> None:
+def require_runner() -> None:
     if (
         sys.platform != "win32"
         or os.environ.get("GITHUB_ACTIONS") != "true"
+        or os.environ.get("RUNNER_OS") != "Windows"
+        or os.environ.get("RUNNER_ENVIRONMENT") != "github-hosted"
+        or os.environ.get("GITHUB_REPOSITORY", "").casefold() != "community-access/quill"
+        or os.environ.get("QUILL_DATA_DIR")
         or os.environ.get("RADIO_TEST_RUNNER") != "github-hosted"
         or not __debug__
     ):
         raise RuntimeError(
             "Only run on a fresh GitHub-hosted Windows runner with assertions enabled"
         )
+
+
+def main() -> None:
+    require_runner()
     host = Path(os.environ["APPDATA"]) / "Quill"
     if host.exists() or (Path(os.environ["LOCALAPPDATA"]) / "QuillVille").exists():
         raise RuntimeError("This test needs a clean profile")
@@ -259,6 +287,10 @@ def main() -> None:
     print("Missing installer recovered to 3.0.4.", flush=True)
     apply(root, installed, update, False, DEV)
     verify(host, "Installed")
+    if DEV != BASELINE:
+        from standalone.radio.scripts.verify_windows_coexistence import check
+
+        check(root, installed, host, DEV)
     print("Installed upgrade passed. Checking portable isolation.", flush=True)
     old_zip = asset(root, OLD, True)
     dev_zip = asset(root, DEV, True)

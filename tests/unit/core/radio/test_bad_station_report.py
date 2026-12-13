@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pytest
+
 from quill.core.radio.bad_station_report import build_bad_station_report
 from quill.core.radio.models import RadioStation
 
@@ -24,7 +26,7 @@ def test_body_leads_with_the_problem_and_names_the_station() -> None:
     assert "will not play" in body
 
 
-def test_body_includes_stream_url_and_identifying_fields() -> None:
+def test_body_retains_station_details_but_withholds_addresses() -> None:
     _, body = build_bad_station_report(
         _station(
             station_uuid="abc-123",
@@ -34,11 +36,12 @@ def test_body_includes_stream_url_and_identifying_fields() -> None:
             homepage="http://waai.example",
         )
     )
-    assert "Stream URL: http://x/waai" in body
+    assert "http://x/waai" not in body
+    assert "Stream URL: (withheld for privacy)" in body
     assert "Station UUID: abc-123" in body
     assert "Source: Radio Browser" in body
     assert "Format: MP3 128 kbps" in body
-    assert "Homepage: http://waai.example" in body
+    assert "waai.example" not in body
 
 
 def test_sparse_station_omits_empty_fields() -> None:
@@ -62,3 +65,36 @@ def test_body_carries_no_pii() -> None:
     lowered = body.lower()
     assert "email" not in lowered
     assert "appdata" not in lowered
+
+
+@pytest.mark.parametrize("field", ["name", "country", "source", "codec", "station_uuid"])
+def test_address_in_display_metadata_never_reaches_prefill(field: str) -> None:
+    address = "https://listen.invalid/episode/preview?edition=evening#chapter"
+    station = _station(**{field: f"Evening Live {address}"})
+    summary, body = build_bad_station_report(station)
+    for text in (summary, body):
+        assert "listen.invalid" not in text
+        assert "preview" not in text
+        assert "edition" not in text
+        assert "chapter" not in text
+
+
+def test_local_address_and_path_are_omitted_even_without_a_directory_name() -> None:
+    station = _station(
+        name="Summer Mix",
+        stream_url="library/album/audio.ogg",
+        homepage="library/album/index",
+        station_uuid="browse:library/album/audio",
+    )
+    summary, body = build_bad_station_report(station)
+    assert "Summer Mix" in summary
+    assert "album" not in body
+    assert station.stream_url == "library/album/audio.ogg"
+
+
+def test_report_lines_use_outbound_redaction() -> None:
+    summary, body = build_bad_station_report(
+        _station(name="Jazz\nNight", country="West", source="local@example.invalid")
+    )
+    assert summary == "Bad station: Jazz Night (West)"
+    assert "example.invalid" not in body

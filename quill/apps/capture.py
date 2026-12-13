@@ -162,7 +162,7 @@ class CaptureFrame(
         self.camera.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self.mic_device.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
         self._build_mic_controls(label, button)
-        self._build_app_audio(panel, label, place)
+        self._build_audio_mix(panel, label, place, button)
         self.reader_audio = label(
             "Screen-reader audio",
             wx.Choice(panel),
@@ -365,6 +365,7 @@ class CaptureFrame(
                     ("recording_sounds", "Record&ing Sounds…", self._configure_capture_cues, None),
                 ),
             ),
+            ("Mi&x", self._mix_rehearsal.menu_rows()),
             (
                 "&Help",
                 (
@@ -519,6 +520,7 @@ class CaptureFrame(
         self.mic_device.Enable(idle and mode != "video")
         self._enable_mic_controls(idle and mode != "video", mode != "video")
         self._enable_app_audio(idle and mode != "video")
+        self._mix_rehearsal.enable(idle and mode != "video")
         paused = self._session is not None and self._session.paused
         self.pause_btn.SetLabel("Res&ume" if paused else "Pa&use")
         self.pause_btn.Enable(

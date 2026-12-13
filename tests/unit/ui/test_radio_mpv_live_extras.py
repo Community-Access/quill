@@ -159,3 +159,16 @@ def test_seek_and_dump_go_to_mpv_and_failures_are_false() -> None:
     assert not extras.seek_to(1.0)
     assert not extras.dump(1.0, 2.0, "C:/y.mp3")
     assert extras.codec() == "mp3"
+
+
+def test_title_waits_for_an_available_playhead_then_marks_once():
+    mpv = FakeMpv()
+    extras = _extras(mpv, ["A - One"])
+    mpv.doubles["time-pos"] = None
+    _ticks(extras)
+    assert not extras.marks.marks
+    mpv.doubles["time-pos"] = 42.0
+    _ticks(extras)
+    mpv.doubles["time-pos"] = 52.0
+    _ticks(extras)
+    assert [(m.title, m.position) for m in extras.marks.marks] == [("A - One", 42.0)]

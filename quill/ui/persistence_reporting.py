@@ -17,6 +17,7 @@ failure the listener goes on believing in.
 
 from __future__ import annotations
 
+import logging
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -26,21 +27,83 @@ from quill.core import activity, persistence_outcome
 from quill.core.persistence_outcome import WriteOutcome
 from quill.ui.activity_window import report_result
 
+_log = logging.getLogger(__name__)
+
 #: Seconds before the same file's failure is spoken again.
 REPEAT_SECONDS = 60.0
 
 
-def open_folder_action(path: Path) -> Callable[[], str]:
-    """An Open Folder action that selects *path* in File Explorer."""
+def _nearest_existing(path: Path) -> Path | None:
+    """*path*, else its nearest ancestor that exists; ``None`` when nothing does.
+
+    Worker thread only: on a disconnected share each probe can wait for the
+    network to time out. A probe that raises (a share refusing access) counts
+    as missing and the walk moves up.
+    """
+    candidate = path
+    while True:
+        try:
+            if candidate.exists():
+                return candidate
+        except OSError:
+            pass
+        parent = candidate.parent
+        if parent == candidate:
+            return None
+        candidate = parent
+
+
+def open_folder_action(
+    path: Path, *, announce: Callable[[str], None] | None = None
+) -> Callable[[], str]:
+    """An Open Folder action that selects *path* in File Explorer (#3822).
+
+    The press returns at once: finding what still exists and starting Explorer
+    both run on a task-manager worker, because either can wait as long as a
+    disconnected network drive takes to time out, and the Activity window would
+    be frozen and silent for all of it. The outcome comes back on the UI thread
+    through ``wx.CallAfter``:
+
+    * opened as asked -- nothing more is said, because Explorer's own window
+      taking focus is what the screen reader announces (GATE-13);
+    * the folder is gone -- the nearest folder that still exists is opened,
+      and that substitution is said, since nothing else would say it;
+    * nothing could be reached, or Explorer would not start -- said as a
+      failure, never as "Opened".
+
+    *announce* is the host's announcement route (speech and braille); without
+    one a failure is only logged.
+    """
+
+    def work() -> Path:
+        from quill.core import file_manager
+
+        target = _nearest_existing(path)
+        if target is None:
+            raise FileNotFoundError(f"{path.parent} cannot be reached")
+        file_manager.reveal_in_file_manager(target)
+        return target
+
+    def say(message: str) -> None:
+        if announce is not None:
+            announce(message)
+        else:
+            _log.warning("Open Folder: %s", message)
+
+    def done(target: Path) -> None:
+        if target in (path, path.parent):
+            return
+        say(f"The folder holding {path.name} no longer exists. Opened {target} instead.")
+
+    def failed(error: BaseException) -> None:
+        reason = str(error).rstrip(".") or type(error).__name__
+        say(f"Could not open the folder holding {path.name}: {reason}.")
 
     def run() -> str:
-        import subprocess
+        from quill.ui.off_thread import run_off_thread
 
-        from quill.core.file_manager import reveal_command
-
-        target = path if path.exists() else path.parent
-        subprocess.Popen(reveal_command(str(target)))  # noqa: S603 - our own argv
-        return f"Opened the folder holding {path.name}."
+        run_off_thread(work, done, failed=failed, name="open-folder")
+        return f"Opening the folder holding {path.name}."
 
     return run
 
@@ -96,7 +159,9 @@ class PersistenceReporter:
             return
         self._failing[outcome.path] = now
         actions: dict[str, Callable[[], str | None]] = {
-            activity.OPEN_FOLDER.id: open_folder_action(outcome.path)
+            activity.OPEN_FOLDER.id: open_folder_action(
+                outcome.path, announce=getattr(self._host, "_announce", None)
+            )
         }
         next_actions = [activity.OPEN_FOLDER]
         if outcome.retry is not None:

@@ -20,6 +20,7 @@ from quill.ui.radio import local_media_edit_ui as edit_ui
 from quill.ui.radio import local_media_manage as manage
 from quill.ui.radio import local_media_playback as playback
 from quill.ui.radio import local_media_ui as ui
+from quill.ui.radio.local_media_rows import FilePresence
 
 __all__ = ["LocalMediaCommandsMixin"]
 
@@ -28,6 +29,7 @@ class LocalMediaCommandsMixin:
     """The window's verbs. The host class supplies the selection helpers."""
 
     _host: Any
+    _presence: FilePresence
 
     # The window supplies _playlist, _rows, _focus_row, _playlists_focused,
     # reload and _win; this class only ever calls them.
@@ -482,4 +484,7 @@ class LocalMediaCommandsMixin:
     def cmd_summary(self) -> None:
         playlist = self._need_playlist()
         if playlist is not None:
-            ui.announce(self._host, playback.summary_sentence(self._host, playlist))
+            missing = self._presence.count(playlist)
+            ui.announce(
+                self._host, playback.summary_sentence(self._host, playlist, missing_count=missing)
+            )

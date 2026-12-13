@@ -297,14 +297,13 @@ class PodcastSessionMixin:
         if not unplayed:
             self._announce(f"Every episode of {show.title} is already played.")
             return
-        from quill.ui.podcasts.mark_played_confirm_dialog import confirm_mark_all_played
+        from quill.ui.podcasts.mark_played_confirm_dialog import confirm_cast_played
 
-        if not confirm_mark_all_played(
+        if not confirm_cast_played(
             self.frame,
-            message=(
-                f"Mark all {len(unplayed)} unplayed episode(s) of {show.title} as played? "
-                "They stay in your library; downloaded files are not deleted."
-            ),
+            library=self._podcast_library,
+            show=show,
+            unplayed=unplayed,
             announce=self._announce,
         ):
             return
