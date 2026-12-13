@@ -28,6 +28,7 @@ from typing import Any
 from quill.apps.beacon import sync_crypto as crypto
 from quill.apps.beacon.sync import FolderTransport, SyncEngine
 from quill.core.net import configure_ssl_trust
+from quill.core.sync.engine import TOMBSTONE_CONFLICT_FIELD
 
 CONFIG_NAME = "sync_config.json"
 BACKUP_DIR = "sync_backups"
@@ -449,8 +450,14 @@ class SyncController:
             b = self.store.get_beacon(target["entity_id"])
             if b is None:
                 return {"error": "beacon no longer exists"}
-            b.note = target[choice]
-            self.store.put_beacon(b)
+            if target["field"] == TOMBSTONE_CONFLICT_FIELD:
+                # A delete that lost to a newer edit here (#2489): "remote"
+                # carries the delete out; the other choices keep the beacon.
+                if choice == "remote":
+                    self.store.trash(b.beacon_id)
+            else:
+                b.note = target[choice]
+                self.store.put_beacon(b)
         except Exception as ex:
             return {"error": f"could not apply: {ex}"}
         target["resolved"] = True

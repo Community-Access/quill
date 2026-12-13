@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import queue
 import types
 
 import pytest
@@ -84,10 +85,22 @@ def test_self_voice_while_a_reader_runs_is_counted() -> None:
     assert block["speech_route_self_voice_utterances"] == 2
 
 
-def test_the_worker_counts_an_utterance_spoken_across_a_reader_starting(monkeypatch) -> None:
-    # The #2435 race: the guard says "no reader", the reader starts, and the
-    # next check (as Speak begins) says there is one. The count is the proof.
-    answers = iter([False, True])
+@pytest.mark.parametrize(
+    "checks, expected, overlap",
+    [
+        ([True], [], 0),
+        ([False, True], [], 0),
+        ([False, False, True], ["hello"], 1),
+        ([False, False, False], ["hello"], 0),
+    ],
+)
+def test_the_worker_counts_an_utterance_spoken_across_a_reader_starting(
+    monkeypatch, checks, expected, overlap
+) -> None:
+    # A reader already detected before Speak must suppress delivery. A reader
+    # starting during a synchronous utterance still appears in diagnostics.
+    answers = iter(checks)
+    monkeypatch.setattr(prism_bridge, "_tts_queue", queue.Queue())
     monkeypatch.setattr(prism_bridge, "_screen_reader_active", lambda: next(answers))
     spoken: list[str] = []
     voice = types.SimpleNamespace(Speak=lambda msg, flags: spoken.append(msg))
@@ -96,8 +109,11 @@ def test_the_worker_counts_an_utterance_spoken_across_a_reader_starting(monkeypa
     prism_bridge._tts_queue.put("hello")
     prism_bridge._tts_queue.put(None)
     prism_bridge._tts_worker_loop()
-    assert spoken == ["hello"]
-    assert speech_route.diagnostics_block()["speech_route_self_voice_while_reader"] == 1
+    assert spoken == expected
+    assert prism_bridge._tts_queue.unfinished_tasks == 0
+    block = speech_route.diagnostics_block()
+    assert block["speech_route_self_voice_utterances"] == len(expected)
+    assert block["speech_route_self_voice_while_reader"] == overlap
 
 
 def test_uia_result_is_recorded_as_s_ok_hresult_or_failure(monkeypatch) -> None:
@@ -116,3 +132,29 @@ def test_uia_result_is_recorded_as_s_ok_hresult_or_failure(monkeypatch) -> None:
     monkeypatch.setattr(narrator_announce, "_own_window_provider", lambda: None)
     assert narrator_announce.announce("hi") is False
     assert narrator_announce.last_result == "no window provider"
+
+
+def test_notification_failure_can_recover_without_restarting(monkeypatch):
+    clock = [50.0]
+    calls = []
+    monkeypatch.setattr(narrator_announce, "sys", types.SimpleNamespace(platform="win32"))
+    monkeypatch.setattr(narrator_announce, "monotonic", lambda: clock[0], raising=False)
+    monkeypatch.setattr(narrator_announce, "_own_window_provider", lambda: object())
+
+    def notify(*args):
+        calls.append(args[3].value)
+        if len(calls) == 1:
+            raise OSError("temporary failure")
+        return 0
+
+    api = types.SimpleNamespace(UiaRaiseNotificationEvent=notify)
+    monkeypatch.setattr(narrator_announce.ctypes, "WinDLL", lambda *a, **kw: api, raising=False)
+    assert not narrator_announce.announce("first")
+    assert narrator_announce.last_result == "raised OSError"
+    assert not narrator_announce.available()
+    assert not narrator_announce.announce("during cooldown")
+    clock[0] += 30.0
+    assert narrator_announce.available()
+    assert narrator_announce.announce("next")
+    assert calls == ["first", "next"]
+    assert narrator_announce.last_result == "S_OK"

@@ -3408,6 +3408,7 @@ class MainFrame(
             self._watch_queue_pause_button = None
         _safely("watch service", self._watch_service.stop)
         _safely("model lifecycle timer", self._stop_lifecycle_sweep_timer)
+        _safely("screen-reader watchdog", self._stop_sr_watchdog)
         _safely("global hotkeys", self._unregister_global_hotkeys)
         _safely("tray icon", self._remove_tray_icon)
         # Radio teardown (player, recorder, scheduler, wake timer, last_seen
@@ -6284,7 +6285,6 @@ class MainFrame(
 
     def _switch_document(self, reverse: bool) -> None:
         if len(self._document_tabs) < 2:
-            self._announce("Only one document open")
             self._set_status("No other open document to switch to")
             return
         current_index = self._current_tab_index()
@@ -6292,13 +6292,11 @@ class MainFrame(
         target_index = (current_index + step) % len(self._document_tabs)
         self._select_tab(target_index)
         name = self.document.name
-        self._announce(f"Switched to {name}")
         self._set_status(f"Switched to {name}")
 
     def speak_window_title(self) -> None:
         title = self.frame.GetTitle()
         self._announce(title)
-        self._set_status(title)
 
     def speak_full_path(self) -> None:
         path = self.document.path
@@ -6307,7 +6305,6 @@ class MainFrame(
         else:
             msg = str(path)
         self._announce(msg)
-        self._set_status(msg)
 
     def speak_status_summary(self) -> None:
         name = self.document.name
@@ -6320,7 +6317,6 @@ class MainFrame(
         parts.extend([modified, f"encoding {encoding}"])
         msg = ". ".join(parts)
         self._announce(msg)
-        self._set_status(msg)
 
     # ------------------------------------------------------------------
     # Compare mode (#193/#194) — keyboard-first diff navigation
@@ -10047,12 +10043,15 @@ class MainFrame(
             self._set_status("Anchor links are not yet supported")
             return
 
-        import webbrowser
         from urllib.parse import urlparse
 
-        host = urlparse(target).netloc or target
-        self._set_status(f"Opening {host}...")
-        webbrowser.open(target)
+        from quill.core.safe_url import is_safe_external_url, open_with_notice
+
+        # Web and mail addresses only: webbrowser.open would launch a local
+        # program or a file:// / UNC target from the document (#3835).
+        if is_safe_external_url(target):
+            self._set_status(f"Opening {urlparse(target).netloc or target}...")
+        open_with_notice(target, self._announce)
 
     def _active_tab(self):
         index = self._active_tab_index if self._active_tab_index >= 0 else self._current_tab_index()
@@ -12579,7 +12578,10 @@ class MainFrame(
     def _save_snippets(self) -> None:
         if self._safe_mode:
             return
-        save_snippet_library(self._snippet_library)
+        try:  # refused when the library could not be read at startup (#2669)
+            save_snippet_library(self._snippet_library)
+        except OSError as exc:
+            self._set_status(str(exc))
 
     def _prompt_for_snippet(self, *, initial_query: str = "") -> Snippet | None:
         snippets = self._snippet_library.snippets
