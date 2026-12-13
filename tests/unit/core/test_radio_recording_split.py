@@ -481,3 +481,75 @@ def test_the_recorder_says_nothing_extra_with_the_setting_off(
     assert ended.wait(10)
     time.sleep(0.2)
     assert notes == []
+
+
+@pytest.mark.parametrize("split", [True, False])
+def test_recorder_does_not_count_post_processing_as_captured_audio(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, split: bool
+) -> None:
+    from quill.core.radio.recording_song_log import load_song_log
+
+    monkeypatch.setattr(recording, "find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(recording.subprocess, "Popen", lambda args, **_kw: _Process(Path(args[-1])))
+    clock = _Clock()
+    plans: list[SplitPlan] = []
+    done = threading.Event()
+    recorder = RadioRecorder()
+    recorder._openings = _quiet_guard()
+    recorder._songs = _splitter(["A", "B", "B", "C", "After capture"], clock, plans)
+    original_finish = recorder._songs.finish
+
+    def finish(job_id: str, path: Path | None, *, lead_trim: float) -> str:
+        try:
+            return original_finish(job_id, path, lead_trim=lead_trim)
+        finally:
+            done.set()
+
+    def slow_processing(_job: object, _path: Path) -> None:
+        clock.now += 210.0
+        recorder._songs.poll_now(job_id)
+
+    monkeypatch.setattr(recorder._songs, "finish", finish)
+    monkeypatch.setattr(recorder, "_apply_exact_optilab", slow_processing)
+    monkeypatch.setattr(recorder._openings, "take_lead_trim", lambda _id: 5.0)
+    recorder.start(
+        station_name="WXYZ",
+        stream_url="http://example.test/live",
+        settings=RecordingSettings(destination_root=str(tmp_path), split_at_song_changes=split),
+        duration_minutes=60,
+    )
+    job = recorder.active_jobs()[0]
+    job_id = job.job_id
+    for clock.now in (10.0, 70.0, 85.0, 95.0):
+        recorder._songs.poll_now(job_id)
+    clock.now = 100.0
+    recorder.stop()
+    assert done.wait(10)
+    if split:
+        # Cuts at 40 and 90 seconds. Drop the last 10-second fragment, then trim.
+        assert plans[0].cuts == (35.0,)
+    else:
+        log = load_song_log(job.final_destination)
+        assert log is not None
+        assert log.duration == 95.0
+        assert [change.offset for change in log.changes] == [35.0, 85.0]
+
+
+def test_interrupted_song_log_counts_only_the_two_captures(tmp_path: Path) -> None:
+    from quill.core.radio.recording_song_log import load_song_log
+
+    clock = _Clock()
+    splitter = _splitter([], clock, [])
+    splitter.connection("job", "http://x.test/live", enabled=False, continuation=False)
+    clock.now = 45.0
+    splitter.part_ended("job")
+    clock.now = 60.0
+    splitter.connection("job", "http://x.test/live", enabled=False, continuation=True)
+    clock.now = 90.0
+    splitter.part_ended("job")
+    clock.now = 180.0
+    source = _source(tmp_path)
+    splitter.finish("job", source)
+    log = load_song_log(source)
+    assert log is not None and log.interrupted
+    assert log.duration == 75.0

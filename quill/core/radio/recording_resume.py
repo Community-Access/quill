@@ -101,7 +101,7 @@ class ActiveRecordingMarker:
                 entry_id=str(data.get("entry_id", "") or ""),
                 job_id=str(data.get("job_id", "") or ""),
             )
-        except (TypeError, ValueError):
+        except (TypeError, ValueError, OverflowError):
             return None
 
     @property

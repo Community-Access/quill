@@ -45,7 +45,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 
 from quill.core.net_public import HttpReply, NotPublicAddress, RefusedAddress
-from quill.core.radio.audio_sniff import read_hls, sniff_codec
+from quill.core.radio.audio_sniff import id3_tag_length, read_hls, sniff_codec
 
 __all__ = [
     "LIVE",
@@ -180,6 +180,8 @@ def verdict_from_reply(reply: HttpReply, url: str) -> tuple[Verdict, str]:
     if codec:
         state = FILE if _header(headers, "content-length").strip() else LIVE
         return heard(state, codec), ""
+    if reply.body and id3_tag_length(reply.body) >= len(reply.body):
+        return Verdict(UNCHECKED, note="the sample contains only an ID3 tag"), ""
     text = reply.body.decode("utf-8", errors="replace")
     base = reply.final_url or url
     hls = read_hls(text, base)

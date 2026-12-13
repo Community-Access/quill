@@ -11,11 +11,48 @@ from __future__ import annotations
 import logging
 import os
 import shutil
+import threading
 import urllib.parse
 from collections.abc import Callable
+from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Literal
 
 _log = logging.getLogger("quill.core.podcasts.download_queue")
+
+
+DownloadStatus = Literal["queued", "downloading", "paused", "completed", "failed", "cancelled"]
+
+
+@dataclass(slots=True)
+class DownloadItem:
+    """One queued/in-flight/finished episode download."""
+
+    item_id: str
+    show_id: str
+    episode_guid: str
+    url: str
+    destination: Path
+    status: DownloadStatus = "queued"
+    bytes_downloaded: int = 0
+    total_bytes: int = 0
+    error_message: str = ""
+    #: ISO timestamps for the Status page's task rows ("" until reached).
+    started_at: str = ""
+    finished_at: str = ""
+    #: How many reconnect attempts this item has used after a dropped
+    #: connection (0 = still on the first, uninterrupted attempt).
+    reconnect_attempts: int = 0
+    #: The last failure's kind: "" (none), "network", "disk" or "refused".
+    error_kind: str = ""
+    #: Ready "Authorization" header value for private feeds ("" = none).
+    #: Computed by the enqueueing UI via feed_auth.auth_header_for_url, so
+    #: the same-host gate has already been applied by the time it's here.
+    #: Session-only by construction (DownloadItem is never persisted), and
+    #: repr=False so a logged/debugged item can never print the credential.
+    auth_header: str = field(default="", repr=False)
+    _pause_event: threading.Event = field(default_factory=threading.Event, repr=False)
+    _cancel_event: threading.Event = field(default_factory=threading.Event, repr=False)
 
 
 def free_space_text(folder: Path) -> str:

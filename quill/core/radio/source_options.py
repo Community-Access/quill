@@ -38,6 +38,7 @@ this module never touches storage.
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 
 
@@ -210,21 +211,25 @@ def describe(key: object, stored: object) -> str:
 # The app sets this once when history loads and again whenever an option
 # changes; tests set it directly. Nothing here reads or writes storage.
 
+_LOCK = threading.Lock()
 _CURRENT: dict[str, str] = {}
 
 
 def current() -> dict[str, str]:
     """The option values in force in this process."""
-    return dict(_CURRENT)
+    with _LOCK:
+        return dict(_CURRENT)
 
 
 def set_current(stored: object) -> dict[str, str]:
     """Replace the values in force with *stored*, cleaned. Returns them."""
-    _CURRENT.clear()
-    _CURRENT.update(normalize(stored))
-    return dict(_CURRENT)
+    global _CURRENT
+    cleaned = normalize(stored)
+    with _LOCK:
+        _CURRENT = cleaned
+    return dict(cleaned)
 
 
 def chosen(key: object) -> str:
     """The value in force for *key*, or its default."""
-    return value(_CURRENT, key)
+    return value(current(), key)

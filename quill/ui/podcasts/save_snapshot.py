@@ -100,7 +100,16 @@ def coherent_chunks(
                         if (index + 1) % 128 == 0:
                             yield
                     episode_indices[show_id] = indices
+                # A refresh can replace this episode list while the index yields.
+                # Let the outer loop rebuild the show before applying any edits.
+                if show_id in changes.shows:
+                    return
                 source_episode = source_show.find_episode(guid) if source_show is not None else None
+                if source_show is not None and source_episode is None and guid not in indices:
+                    # The refreshed copy already reflects the removal. A pending
+                    # position edit must neither revive it nor abort other edits.
+                    del changes.episodes[key]
+                    continue
                 if source_episode is None or guid not in indices:
                     raise RuntimeError("An episode disappeared while preparing a scoped save")
                 target_episodes[indices[guid]] = (

@@ -273,3 +273,13 @@ def test_but_a_working_http_copy_beats_a_dead_https_one(monkeypatch: pytest.Monk
     )
     candidates = lf.scan_page_for_streams("k.example", check_live=True).candidates
     assert [(c.url, c.check) for c in candidates] == [("http://s.example:8000/live.mp3", "live")]
+
+
+def test_large_id3_tag_keeps_the_station_available_without_confirming_audio(monkeypatch):
+    url = "https://k.example/live.mp3"
+    monkeypatch.setattr(lf, "_fetch_html", lambda _: f'<audio src="{url}"></audio>')
+    prefix = b"ID3\x04\0\0\0\x04\0\0" + bytes(8192)
+    monkeypatch.setattr(lf, "_probe", _probe_from({url: HttpReply(200, {}, prefix)}))
+    result = lf.scan_page_for_streams("k.example", check_live=True)
+    assert [(c.url, c.check, c.codec) for c in result.candidates] == [(url, "not checked", "")]
+    assert not result.left_out

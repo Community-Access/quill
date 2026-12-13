@@ -821,9 +821,6 @@ class PodcastManagerDialog(
             self._episodes.Focus(row)
             self._episodes.EnsureVisible(row)
 
-    def _download_item_id(self, episode: PodcastEpisode) -> str:
-        return episode.guid
-
     def _verb_selected_episode(self) -> PodcastEpisode | None:
         return self._selected_episode()
 

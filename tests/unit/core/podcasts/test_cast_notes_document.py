@@ -7,10 +7,13 @@ checked against the text it claims to cover.
 
 from __future__ import annotations
 
+import time
+
 from quill.core import text_links
 from quill.core.podcasts.notes_document import (
     BLOCK_HEADING,
     BLOCK_ITEM,
+    MAX_LIST_INDENT_LEVELS,
     parse_notes,
     timestamp_spans,
 )
@@ -133,3 +136,39 @@ def test_headings_are_blocks_too() -> None:
     assert doc.blocks[0].kind == BLOCK_HEADING
     assert doc.text == "Title\n\nBody"
     assert (0, 5, "heading") in doc.styles
+
+
+def test_ordinary_nested_lists_indent_two_spaces_a_level() -> None:
+    doc = parse_notes(
+        "<ul><li>Top<ul><li>Middle<ol start='3'><li>Deep</li><li>Deeper</li></ol>"
+        "</li></ul></li><li>Back</li></ul>"
+    )
+    assert doc.text == "- Top\n  - Middle\n    3. Deep\n    4. Deeper\n- Back"
+
+
+def test_indentation_stops_growing_at_the_cap_but_every_item_is_kept() -> None:
+    # Finding #3535: the indent grew with depth, so a broken or hostile feed of
+    # repeated <ul><li> built text quadratic in its own length (4,000 levels of
+    # 36 KB input made 16 M characters) and froze the reader on the UI thread.
+    depth = 4000
+    doc = parse_notes("".join(f"<ul><li>item{n}" for n in range(depth)) + "</ul>" * depth)
+    lines = doc.text.split("\n")
+    assert len(lines) == depth
+    for n, line in enumerate(lines):
+        assert line.endswith(f"- item{n}")
+    widest = max(len(line) - len(line.lstrip(" ")) for line in lines)
+    assert widest == 2 * MAX_LIST_INDENT_LEVELS
+    # Linear, not quadratic: every line is its cap-wide indent, marker and text.
+    assert len(doc.text) < depth * (2 * MAX_LIST_INDENT_LEVELS + 16)
+
+
+def test_a_deeply_nested_list_opens_quickly() -> None:
+    depth = 20000
+    notes = "".join(f"<ul><li>i{n}" for n in range(depth)) + "</ul>" * depth
+    began = time.perf_counter()
+    doc = parse_notes(notes)
+    elapsed = time.perf_counter() - began
+    assert doc.text.count("\n") == depth - 1
+    assert f"i{depth - 1}" in doc.text
+    # Uncapped this was about 400 M characters; generous for a slow CI runner.
+    assert elapsed < 10.0

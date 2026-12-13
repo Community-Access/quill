@@ -465,25 +465,24 @@ class AddPodcastWindow:
                     f"Following {show.title}, but its password could not be saved: "
                     f"{user_facing_message(error)} Use Feed credentials to enter it again."
                 )
-        self._on_library_changed()
-        backfilled = _apply_backfill(self._library, show)
-        # The fuller sentence (with the back-catalogue) is spoken below.
-        say_status(
-            self._status,
-            f"Now following {show.title} ({len(show.episodes)} episodes).",
-            speak=False,
-        )
         from quill.core.podcasts.follow_words import followed
+        from quill.ui.outcome_report import keep_outcome, report_outcome
 
-        message = followed(show.title)
-        if backfilled:
-            message += (
-                f"; {backfilled} back-catalogue episode"
-                f"{'' if backfilled == 1 else 's'} queued for download"
+        warnings: list[str] = []
+        backfilled = _apply_backfill(self._library, show, warnings.append)
+        self._on_library_changed()  # Save the download choices with the new show.
+        message = followed(show.title, backfilled=backfilled)
+        if warnings:
+            message += f". {warnings[0]}"
+            say_status(self._status, message, self._announce)
+            keep_outcome("Follow", message, object_name=show.title, partial=True)
+        else:
+            say_status(
+                self._status,
+                f"Now following {show.title} ({len(show.episodes)} episodes).",
+                speak=False,
             )
-        from quill.ui.outcome_report import report_outcome
-
-        report_outcome(self, "Follow", message, object_name=show.title)
+            report_outcome(self, "Follow", message, object_name=show.title)
         self._url_ctrl.SetValue("")
         if result_index is not None and 0 <= result_index < self._results.GetItemCount():
             # The follow finishes off the UI thread's turn: the Following cell and

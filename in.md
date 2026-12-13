@@ -1,338 +1,244 @@
-# QUILL release work log
+# QUILL release work • 12 December 2026
 
-Updated 2026-12-12 UTC. Starting point on main was `8faee30`. This log supplements
-[the master plan](https://github.com/Community-Access/quill/issues/2273) and
-[the release program](https://github.com/Community-Access/quill/issues/2262).
-GitHub issues remain the record of decisions and verified exits.
+## [Start with #3842](https://github.com/Community-Access/quill/issues/3842) • 08:14 UTC, 12 December
 
-## P0 first, 2026-12-12
+Use #3842 to choose and update work. This file is its evidence ledger. #4164 and #4163 retain the release and audio acceptance criteria. The original families retain their exact wording and checkboxes. Only Cast, Radio, Capture and genuinely shared code remain active. Earlier evidence for other products is historical. #4255 covers mixed report paths and stays unmerged under the narrowed scope. No product work is authorized by an inventory entry.
 
-Follow [#4164, Phase 1](https://github.com/Community-Access/quill/issues/4164)
-in this order. Parallel checks do not change the critical path.
+[One row per finding](release-risk/findings.tsv) · [Coverage and validation](release-risk/index.md) · [Original shared snapshot](release-risk/members.tsv)
 
-1. **Update, installer, runtime and recovery** (#3964, #3850). Verify the real
-   3.0.4 installed and portable editions, restart, isolation and rollback first.
-   This is the release blocker. See the Windows checkpoints below.
-2. **Library preservation** (#3843, #3844). Verify stale writes, failed reads,
-   shared schedules, recording moves and backups.
-3. **Network, privacy and secrets.** Review feed credentials and destinations,
-   export safety and the announcement path before any release.
-4. **Shared UI lifetime and blocking.** Check shutdown, delayed callbacks,
-   stale responses and long operations.
+The crosswalk preserves 1,734 source rows from 66 tickets in 1,708 records. These include process requirements, historical fixes, out-of-scope rows and unverified reports. They are not a count of outstanding bugs. The first 12 rows follow the initial #3842 list. Twenty-six records join two or more source rows. Four compound source rows map to separate criteria and three aggregate release rows are covered by links. **34 records have verified evidence.** Of 83 entries in the Cast and Radio view, 81 have crosswalk references. Entries 82 and 83 are the source trackers #4164 and #3865. Do not add the shared inventory count to this view.
 
-Work on Cast and Radio takes priority, followed by Capture blockers, then
-severe Weather and Scan regressions. Keep #4170 and general documentation
-paused. The release plan still prefers Radio Beta before Cast. No publication.
+**Latest source checks on main `6cfeb418`.** #3854 member #3016 matches #3808 stream recovery. #3865 member #3011 matches #3811 Recordings Stop. #3847 member #3026 matches #3806 temporary recording cleanup. All three newly checked rows reference the original fixes, #4106 and #3943, and the [Windows recovery and cleanup tests](https://github.com/Community-Access/quill/actions/runs/48932507647/job/150519134326) or [Stop tests](https://github.com/Community-Access/quill/actions/runs/48932507647/job/150519134320). Twelve local tests passed. Closing during a simulated busy recording also retried cleanup after the handle was released. #4164 now links 16 passing checks for stale search and device changes on #4168. Website scans, genre loads and discarded TuneIn roots still require #4241.
 
-## Windows upgrade checkpoints for #3964
+**Active verification.** The owner deferred every human-only test, including interactive Cast playback, live-service scenarios requiring a person, manual keyboard or assistive technology checks and physical hardware. None was marked passed. Signing stays deferred. Automated keyboard, accessibility, synthetic handoff and hosted Windows checks remain required. Once #4208 passes normal CI and lands, combine its [installed and portable upgrade, restart, rollback and paired launcher evidence](https://github.com/Community-Access/quill/actions/runs/48942846994/job/150531693332) with #4202's Cast command test for the automated handoff gate. No human playback is required. Keep edition selection, interrupted recovery and the integrated candidate separate. #3964 remains open for coverage beyond the Radio preview. No publication or channel change is authorized.
 
-[PR #4175](https://github.com/Community-Access/quill/pull/4175) uses read-only
-permissions on disposable GitHub-hosted Windows 2022. The
-[first run](https://github.com/Community-Access/quill/actions/runs/48922925533)
-and the [expanded run](https://github.com/Community-Access/quill/actions/runs/48923099691)
-were queued. Await actual results. Head 072c9eae includes the following checks.
+Inventory at 04:36 UTC on main `6665bd3efd07e0198d47fb29c92ee969666a83fc` with local verification updates below. **Hold release.** Work on Cast first and Radio next. Follow #4164 in order for clearance. Check installation, runtime and recovery first, then library preservation, then network and privacy, then UI lifetime and responsiveness. The intended handoff remains Radio Beta before Cast. Publishing and the subsequent soak are separate decisions. This log supplements #2273 and #2262. [Prior evidence and original plan](https://github.com/Community-Access/quill/blob/b2d24a9319937cb08be716af6f8bc63e4e5d65ce/in.md).
 
-- Verify all four public SHA-256 digests pinned in the test. Use the official
-  3.0.4 and existing 3.0.5-dev.20261208.1 installer and portable packages.
-  The Dev package predates the fixes. Repeat with a new candidate later.
-- Seed separate profiles. Compare station identity, folder, nickname, station
-  and global volume, close behavior, podcast subscription, manual polling and
-  a 123-second resume point. Open actual Radio windows using the launchers.
-- With a missing installer, expect the helper to report failure and restart
-  the original app. Verify the old executable and profile before proceeding.
-  A missing PowerShell process result must not turn into a successful update.
-- Apply Dev with the checked-out update helper, then update the portable copy
-  alongside the installation. Return each to 3.0.4. Check launcher identity,
-  profiles after each restart, and preservation after uninstall.
-- Separate evidence still needed for the old download UI, standard-account
-  elevation behavior, automatic failed-start rollback, actual new candidate
-  and hardware. The smoke test does not change a feed or upload artifacts.
-  Linux passed the synthetic profile checks and rejected a non-hosted run.
-  The broad helper run passed 141, skipped 12 and failed four Windows-specific
-  assertions on paths, cmd.exe and platform asset choice. Require Windows CI.
+## User-reported P0 triage • 08:04 UTC, 12 December
 
-## Verified checklist changes on main
+These reports have priority for verification. None currently establishes a blocker in Cast, Radio, Weather, Scan or Capture. The station suggestion #4025 stays at 79. Review used main `6cfeb4180bda2b9977d2b91280f218c052c03d5b` and the [offline command regressions in #4255](https://github.com/Community-Access/quill/pull/4255) at `65204dd8`. Local checks passed 31 cases with two display-dependent cases deselected. No private profile, credentials, live support submission or provider access was used.
 
-Three previously unchecked [#3807](https://github.com/Community-Access/quill/issues/3807)
-rows from [#3911](https://github.com/Community-Access/quill/commit/16448ab99dfd3286a2d225c8056e6b3e0c439759)
-were checked on main 2ac3a636. Twenty remain open. No family issue closed.
+1. **[#4157](https://github.com/Community-Access/quill/issues/4157) • Open for Windows results.** A queued status update could abort layout on the old portable build. #1502 (`56bfce5f`) guards the reported status bar Layout call. The test runs a queued update, raises the reported wx assertion or a dead-window error and checks that another refresh and speech can proceed. The original 0.9.0 timing and hardware were not recreated. The existing #4255 run remains pending. No further editor-only work.
+2. **[#4156](https://github.com/Community-Access/quill/issues/4156) • Closed completed.** Direct commit [1926e1e3](https://github.com/Community-Access/quill/commit/1926e1e34bf1996c7745572699426e0c50f3530b) addresses the retired Gemini default. The Add command with a simulated retired model lists once and verifies one replacement. An OpenRouter workspace requiring its own provider keys needs account configuration. The command explains where to configure them, avoids repeated retries and saves no failed setup. [22 Windows model checks](https://github.com/Community-Access/quill/actions/runs/48932507647/job/150519134326) passed. This does not imply live account access.
+3. **[#3983](https://github.com/Community-Access/quill/issues/3983) • Closed completed.** Following #4092 (`106f4808`), Help → Get Help from Support binds the original command to the shared form. Dispatch of the registered menu handler reached that dialog exactly once. [Two Windows regressions](https://github.com/Community-Access/quill/actions/runs/48932507647/job/150519134130) confirmed plain Edit controls and Shift+Down, Shift+End and Ctrl+Shift+End in What happened, What you expected and Steps to reproduce. Subject is single-line. Reporter retest, screen reader and braille were not performed.
 
-| Row | Focused verification |
-| --- | --- |
-| Review Chapters, chapter_review_dialog.py 137 and 159–164 | Thirty selection callbacks emitted no duplicate announcement. |
-| Save Transcript and Open in Editor, transcript_actions.py 166–244 | Empty and whitespace completions preserved existing content, skipped editor handoff and announced no text. |
-| More Stations, search_paging.py 61–64 | Failure announced once with retry enabled. |
+**Queue progress.** All 78 original rows have a PR reference. Nine are verified on main. The latest is #4186 at `6cfeb418`, covering deletion confirmation, clipboard feedback, selection and concurrent note writes. [Windows CI](https://github.com/Community-Access/quill/actions/runs/48932507647) passed. #4256 covers the last previously unassigned row, playback resume writes during track changes. The 69 outstanding rows still require verification. #4182 now includes updated help files and remains held because merging them can deploy the public site. #4176, #4178 and #4209 also have publication-sensitive changes. Use #4210 and #4211 for the two fixes already landed separately. The shared risk inventory retains its original counts. #4156 is separate from that inventory.
 
-Fifteen pagination, refresh and date checks passed. The #3808 background
-refresh row from [#4107](https://github.com/Community-Access/quill/commit/c36065e07c6dc3498fa7f8489c6e00b00818471e)
-was already checked. It covers reloading before save after a fetch.
-[#4110](https://github.com/Community-Access/quill/commit/4495fd11fe67139afc595eee22da5133ec3362f2)
-changed Inbox sorting. A valid RFC 2822 date still returned no timestamp from
-the age check in inbox.py, so #3859 row #3240 stays open. Queue #3526 and
-unheard #3177 await #4167. Closed child references do not count again.
+## 07:36 UTC • 12 December
 
-## P0 risk matrix
+Main `df7ebb4c` includes [#4187](https://github.com/Community-Access/quill/pull/4187) at `0bf5a886`. The clip lookup no longer holds the UI while waiting for a service. The [Windows worker and cancellation checks](https://github.com/Community-Access/quill/actions/runs/48935506746/job/150524997092) passed all 14 cases and the original #3810 row is checked. In-flight work may continue until its timeout.
 
-Jeff deferred code signing, certificate work and hands-on screen reader
-sessions. Use unsigned test packages for upgrade and rollback validation
-where available. This does not authorize a public build, release or feed change.
+**Windows upgrade and coexistence.** On #4208 at `d90b24e6`, the [historical baseline](https://github.com/Community-Access/quill/actions/runs/48942846994/job/150531693080) and [paired candidate](https://github.com/Community-Access/quill/actions/runs/48942846994/job/150531693332) both passed. The second job recorded Cast and Radio sharing the 3.14-dev runtime. Both windows opened twice and Radio processed both offline requests. After removing Cast, only Radio was registered and its launcher still worked. Installed and portable rollback to 3.0.4 preserved both profiles. This run exercised IPC with a synthetic missing station. It did not drive the Cast menu or play a stream. Full PR checks and final integrated build verification remain.
 
-| User risk | Reproduction or evidence | Fix and checks | Still required |
-| --- | --- | --- | --- |
-| Radio Preferences or stale Cast save loses library edits | Change the schedule and save an older Cast window, also test a failed read | #4166, both save orders, error reporting and safe startup migration at e61eaa4 | Fresh CI, Windows upgrade and timing |
-| Portable Radio loses profile data or routes a later station to the wrong device | Start with a partial file or interrupt a copy. Stop or change output mid-retry | #4168, ten reproduced failures, 72 passed including synthetic 3.0.4 backup and restore | Real installation and output devices |
-| Cancelled alarm still plays, or alarms stop after a write error | Cancel while a watcher is preparing to play. Make a profile busy for one write | #4168 now checks the saved alarm while locked and retries transient failures. 48 focused tests passed | Test actual concurrent processes and audio |
-| Listening history overwritten or spreadsheet export unsafe | Append to an unreadable log and export formula-like titles | #4167, 157 initial checks and 137 after adding Radio Stop, locked saves and clear failure paths | Verify the refreshed branch after #4169 |
-| Move removes recordings before library save | Import two subfolders, block the second destination or fail the save | #4173, seven regressions before the fix. Verify saved path, digest and original before cleanup | Windows locks, network drives, concurrent changes and shutdown |
-| Personal or application secret reaches announcements | Synthetic credentials in the Podcast Index command | #4173, two failures before the fix. Personal values only, report length only | Windows storage checks with disposable values |
-| Studio handoff callback survives shutdown | Timer and ownership CI failures on main | #4169 includes stop, guard and typed values. All four workflows passed | Merged at 2ac3a636. Verify dependent branches |
-| Upgrade breaks Radio launch or removes required runtime | Legacy shortcut and startup reference tests | #4174, 228 checks passed. Guard against malformed registrations, stale uninstall and missed Unicode or variable paths | Unsigned Inno and Radio launcher run pending. Full Windows upgrade, rollback and profiles remain open |
-| Scan discards a marked page before OCR | Five synthetic cases lost through the reading command | #4172, full-resolution check, 143 passed, barcode and camera imports skipped | Windows version gate passed. Verify the rebuilt installer, scanner and real recognition |
-| Weather report navigation misses the alert | Two failed command checks with a supplementary character | #4171, 106 focused checks passed, 3 Windows skips and 23 deselected | Native EDIT check. No hands-on reader claim |
+**Owner decisions.** #1694 and #2585 were closed as not planned. #2247–#2256 are closed as process tickets. #2262 remains open for engineering and decisions. #2260 remains open and has no eligible product work in this pass. #2261 remains open. [Windows Find Streams checks](https://github.com/Community-Access/quill/actions/runs/48935506746/job/150524997241) and [Cast Clips tests](https://github.com/Community-Access/quill/actions/runs/48935506746/job/150524996960) provide automated coverage only. No live post, sign-in, timed session, outreach or manual reader test took place. #2221–#2230 were consolidated as duplicates into #2232. Queue entries 80 and 81 remain separate there, sharing the #4164 release documentation check. #2231 and #4056 retain distinct scope.
 
-## P0 follow-up on December 12, 2026
+## 07:26 UTC • 12 December
 
-**Landed on main.** [#4169](https://github.com/Community-Access/quill/pull/4169)
-merged as [2ac3a636](https://github.com/Community-Access/quill/commit/2ac3a636e1d7ba426bfeec76a6db239f9f696b04)
-from tested head `d41becb56cdbcdb2e6e66560a59bb1154ccff747`, based on
-`8faee30665896df271bc5a6fcd273f71e5e478e4`. PR CI, Security CI,
-Accessibility CI and Windows Capture packaging all passed. No discussion,
-review findings or unresolved threads appeared. Kelly Ford had been requested.
-Jeff then authorized merging fully verified fixes with a formal approval still
-pending. GitHub accepted the normal merge with the expected head specified.
-The fetched main tree matched the tested tree exactly. No self-review.
-The remaining Audio Sources features in #4163 are outside this P0 fix.
+[Shared risk index](release-risk/index.md) and [member evidence](release-risk/members.tsv) cover the 83 tickets from #3842. This separate inventory has 1,451 source rows. Mapping and offline checks are still required where indicated. Work through verified small fixes first, prioritizing Preferences, unresponsive windows and large regressions. Keep release checks and Capture moving in parallel.
 
-**Dependent verification.** Main was merged into the existing PR branches
-using the actual common parent, preserving their individual changes. The
-11-file incoming change matched the local Git merge tree for every branch.
-New CI must be green on the current head before each merge. Earlier failures
-and retries are retained below for diagnosis.
+On main `1ee85334`, #4179 and #4211 bring the original queue to seven verified rows (2, 15, 19, 57, 58, 71 and 72). #4179 passed 59 focused checks. #4211 passed six for preserving existing chapter and clip exports. The original #3806 and #3808 rows now carry the evidence. #4210 passed Windows command and updater checks. #4208 tests a paired installation after an earlier uninstall failure. #4216 covers interrupted recovery. Both need independent Windows results.
 
-| PR | Refreshed head | What must pass |
-| --- | --- | --- |
-| [#4166](https://github.com/Community-Access/quill/pull/4166) | 980623ce | Shared edits and migration |
-| [#4167](https://github.com/Community-Access/quill/pull/4167) | 2e8ca67f | History and exports, including prior Node timeouts |
-| [#4173](https://github.com/Community-Access/quill/pull/4173) | e3329923 | Watched folder recovery, credential privacy and full tests |
-| [#4168](https://github.com/Community-Access/quill/pull/4168) | cb9bb34c | Portable startup, device routing and wake-up timer |
-| [#4174](https://github.com/Community-Access/quill/pull/4174) | 660d37c2 | Runtime references, Inno setup and launcher |
-| [#4171](https://github.com/Community-Access/quill/pull/4171) | 407e5d70 | Alert placement on a native control |
-| [#4172](https://github.com/Community-Access/quill/pull/4172) | c1801e0e | Blank-page detection and unsigned Windows package |
+The [Capture package](https://github.com/Community-Access/quill/actions/runs/48945817039) passed on #4206 at `ee7d2cd6` after correcting the missing Stop rehearsal shortcut inventory. Full CI remains pending. Physical audio devices are untested. #4231 separately addresses a pending reconnect after Stop.
 
-No issues closed in this pass. The last open rows of #3809 and #3813
-require landed evidence from #4167 and #4173 respectively. Six underlying
-issues (#2888, #3617, #3259, #3526, #3177 and #3266) were already closed
-and remain represented by family checklists. Record the matching rows only
-after each fix lands.
+## Master queue • 83 entries
 
-**Combined verification.** On main plus #4165 at b07b09d, #4166 at e61eaa4,
-#4167 at 69453f7, #4168 at 687b8b9, #4169 at d41becb, #4171 at 04a23d8,
-#4172 at 18dd65d, #4173 at fd7e90d and #4174 at e540727, the local Linux
-run passed 2,235 tests in 80 seconds, skipped 59 and excluded one native
-spin test. The test worktree excluded #4170. The results cover the six
-Capture and Studio regressions, library and history saves, alarm and output
-routing, portable recovery, installer contracts, alerts and page handling.
-Individual GitHub branch checks and Windows hardware validation remain open.
+The 78 original rows remain individually traceable below. Five additions follow. Trackers 82 and 83 organize existing work. They do not add two new product defects. Preferences, freezes and serious performance issues come first. Technical release checks and Capture remain active. The owner has closed #3955, #2249 and #2250 as **not planned**. These were administrative closures without verified fixes. Keep #4205 paused and leave provider behavior unchanged. Publication requires new direction.
 
-- **Cast.** The [Windows rerun](https://github.com/Community-Access/quill/actions/runs/48918916275/job/150459855159)
-  passed all five WordPress loopback cases on #4173. All five passed locally
-  with Node 24.24.0. The shard still failed Capture persistence. On #4167
-  [two Node word-count checks](https://github.com/Community-Access/quill/actions/runs/48919456437/job/150454715157)
-  timed out. All 13 tests in that module passed locally. Keep the checks.
-- **Radio.** A failed Windows wake test on #4173 prompted review. Its original
-  timing failure remains unexplained. Separately reproduced two faults on
-  #4168. A stale watcher could overwrite an alarm cancellation and start
-  playback. A failed write could stop all future wake-ups. At 687b8b9 the
-  watcher compares the file under lock before acting. The dialog warns if
-  disabling a timer fails. Tests wait for observed events on a fixed clock.
-- **Shared installer.** A surviving version marker could conceal a missing
-  executable. At e540727 on #4174, a same-build reinstall repairs that file
-  and an older sibling leaves a newer build intact. Uninstall ignores
-  unfamiliar slots before constructing a path. Two checks failed before
-  repair. The focused run passed 124, with 31 native skips. [Windows PR CI](https://github.com/Community-Access/quill/actions/runs/48922157176)
-  initially queued the Inno fragment test. The current test exercises setup, a synthetic 3.0.4 layout and the built
-  Radio launcher with a process recorder. It checks Stable, Beta, repair,
-  return to Stable and two profile files. The actual 3.0.4 installer,
-  real Radio UI, full rollback and concurrent uninstall still need testing.
-- **Scan.** On #4172 the unsigned Dev package checks all apps with no release
-  declared. A stale source still fails. A release must advance Scan.
-  [The Windows version check passed](https://github.com/Community-Access/quill/actions/runs/48921115164/job/150460876831)
-  with 1.0.1 build 1. The next failure was a missing truststore import
-  in the host Python. At 18dd65d the verified FFmpeg download uses the
-  pinned builder environment. All 25 local build checks passed.
-  [Windows package run](https://github.com/Community-Access/quill/actions/runs/48921750161)
-  must confirm installation, both launches and uninstall.
+| ID | Scope | Evidence and outstanding work |
+|---:|---|---|
+| 79 | [Radio #4025](https://github.com/Community-Access/quill/issues/4025) | Disco Magic. The [station’s public listing](https://discomagic.ru/radio/all) describes a round-the-clock mixed music channel. [Radiyoo](https://www.radiyoo.com/sender/disco-magic) lists the submitted HTTPS endpoint as MP3 at 192 kbps. The submitted block parsed and passed the catalogue schema in memory with a synthetic date. No duplicate in the checked-in seed. Direct playback and location remain unverified. Candidate for owner review only. No label, approval, publication or closure. |
+| 80 | [Radio in #2232](https://github.com/Community-Access/quill/issues/2232#radio--source-2222) | Source #2222. #4229 depends on #4228. Shares gate 12. Review #4168 and the remaining Stable versus preview release notes, including Shift+F1, startup, updates, resume, catalog, search, chapters, navigation and macOS notes. The public link marked 3.0 currently targets a 4.0 preview. |
+| 81 | [Cast in #2232](https://github.com/Community-Access/quill/issues/2232#cast--source-2223) | Source #2223. Shares gate 12. Reuse #4211 and #4212, with website work held in #4209. Preserve title-before-time, Chapters, transcript, summary, clip editor and posting, playback keys and identical shared material. |
+| 82 | [Joint #4164](https://github.com/Community-Access/quill/issues/4164) | Keep the four shared engineering phases and the acceptance criteria in the source issue, including installed and portable recovery, library integrity, downloads, privacy, lifecycle, handoff and outstanding real Windows evidence. Publication and soak remain separate. |
+| 83 | [Mixed #3865](https://github.com/Community-Access/quill/issues/3865) | Only Cast and Radio work. Preserve the original criteria. Cross-check #3549 against #4189 for both pause and replay, and catalog rows against #4217. Do not close on partial completion. Defer unrelated components. |
 
-## Earlier integration runs
+For 80 and 81 retain **all** source criteria. Reconcile visible changes since the last documentation pass, guide, tutorials, PRD, F1 and generated references, What’s New, release notes, both changelogs, matching bundled Markdown, HTML, EPUB and website editions. Check commands through the product, failure paths and coverage gates after the last code change. Record code defects separately. The shared audit and Radio precede final Cast documentation sign-off. No website updates in this change.
 
-Local integration of #4166, #4167, #4168 and #4169 passed 1,645 tests, with
-23 skips and one native spin test excluded. This includes the shared save
-failure reporting contract and the six failing checks observed on #4167.
-This combination exists only in a test worktree. No owner approval, merge,
-issue closure, deployment or Windows upgrade is implied.
+At this snapshot #3865 has the following unchecked direct Cast and Radio path references. Keep mixed and shared entries in the source issue for reachability review. #3232, #3022, #3264, #3561, #3552, #3564, #3580, #3587, #3399, #3597, #3422, #3590, #3616, #2350, #3005, #3493, #3520, #3549, #2448, #3534, #3410, #3407, #3673, #2926, #3020, #3011.
 
-A second local run also included #4171 through #4174 and the updated #4167.
-It passed 2,124 checks, skipped 41 and excluded one native spin test.
-It predates the latest output routing and portable migration work in #4168.
-The 76 checks specific to #4173 include a failed save, an interrupted batch,
-a changed original, a damaged copy and masked credential handling. The Scan
-package stopped at GATE-SIBVER. Source already matches a published version.
-The gate is intact and the version and release channels are unchanged.
+## Verified changes through 06:59 UTC
 
-## Initial P0 verification before the first merge
+Main `c2c2194d` includes #4203 for #3859 local clock and daylight saving behavior, #4180 for Radio Recordings lifetime, and #4191 for Cast clip preview shutdown. The first four rows cleared in the 78-row snapshot are 57, 58, 71 and 72. #4216 reproduced a separate loss of a portable Radio recovery profile under gate 9. Seven cases failed before repair. The eight focused recovery checks pass locally. Windows batch behavior remains pending.
 
-Local integration against main `8faee30` combined the work log with these
-review heads on 2026-12-12. The PR commits use the same trees as the local
-branches. No changes were made to release channels. #4170 remains separate.
+The category roundtrip suite for #4214 reproduced four failures and passed 63. #4215 had 15 initial failures and 152 passes including temporary library reload. #4217 had 62 passing catalog checks. #4218 counted 50,000 synthetic matches off the UI thread. On #4219, two reloads, a marker tick and summary across 30,000 synthetic items went from 130,000 file checks on the UI thread to zero. Only the selected list was checked by a worker. These are fixture measurements.
 
-| Review | Head | Evidence |
-| --- | --- | --- |
-| [Library](https://github.com/Community-Access/quill/pull/4166) | e61eaa4 | An older Radio schedule must not undo a manual choice. Four migration failures reproduced before the change. 1,596 checks passed with two skips, then 12 shared-edit checks passed including a late migration. |
-| [History](https://github.com/Community-Access/quill/pull/4167) | 69453f7 | Both apps serialize history changes. Stop preserves unreadable Radio data. When the lock stays busy a statistics entry can be missed. |
-| [Radio setup and routing](https://github.com/Community-Access/quill/pull/4168) | 926a52d | The portable offer stages files and installs favorites last. An interrupted device retry cannot change the next station's preference. |
-| [Capture and Studio](https://github.com/Community-Access/quill/pull/4169) | d41becb | The four workflows are green. Review was pending at this point. |
-| [Weather](https://github.com/Community-Access/quill/pull/4171) | 04a23d8 | Correct Unicode offsets in Active Alerts. The plain EDIT change was already on main. |
-| [Scan](https://github.com/Community-Access/quill/pull/4172) | cc98877 | Five examples now reach recognition. Dust can cause extra OCR. |
-| [Cast safety](https://github.com/Community-Access/quill/pull/4173) | fd7e90d | Original removal waits for a saved local episode and matching content. Alt+R reports secret length. Concurrent filesystem changes at final removal still need review. |
-| [Runtime](https://github.com/Community-Access/quill/pull/4174) | dd1d84c | Unregister requires proof of the last matching departure. A damaged reference map blocks cleanup. The uninstaller acts after the Python process returns. Test concurrent setup on Windows. |
+## Earlier checkpoint at 06:50 UTC
 
-- **Integrated checks.** 2,191 passed, 41 skipped and one native spin test
-  excluded in 83 seconds on Linux. Another 110 focused checks passed for URL
-  rules, private-feed credentials, transport, Radio Browser and iHeart fixtures.
-  This does not establish third-party authorization or initial destination
-  policy for all sources. No live service checks.
-- **Large library.** A synthetic 20,001-episode library occupied 13,950,871
-  bytes. The Radio interval write took 0.322 seconds, the Cast resave 0.562
-  seconds and reopen 0.190 seconds. All episodes and the interval survived.
-  These are individual local measurements, not Windows launch timings.
-- **Migration.** Compared the published Radio 3.0.4 source at `73a20cb8` with
-  main. The installer AppId stayed the same. The shared Python moved from
-  3.13.15 to 3.14.8. The synthetic 3.0.4 profile retained station identity,
-  folder, nickname, per-station and global volume, output device, close action
-  and sort order through portable startup, save, reopen, backup and restore.
-  The original profile stayed unchanged. The 13 [compiled Inno channel checks](https://github.com/Community-Access/quill/actions/runs/48916862684/job/150445902237)
-  passed on #4169. That harness stops before installation. Real unsigned
-  installed and portable upgrade, launch, rollback, profile comparison and
-  uninstall are still open. Signing and manual reader sessions are deferred.
-- **Landing.** Obtain required owner review for #4169 and confirm it lands
-  before rechecking branches affected by its six baseline failures. Verify
-  each PR head, required checks and review separately. See the follow-up above for Scan.
-  No issue closure yet.
+On main `12254800321b6355c7dc5c32e90a64b5497dff68`, #4188 cleared both Preferences rows in #3811. [Native Windows checks](https://github.com/Community-Access/quill/actions/runs/48930340384/job/150490788364) preserved 1.15 at 0.05 increments and verified that switching sections, reverting an edit and saving kept unrelated changes. The 78-row queue below supersedes the prior deferral.
 
-## Earlier work order and evidence
+The local integration tree `09387b7f78e5fa73c803416ffdd6e1595f6ee343` used main at d7b26dd3 and the product changes including #4207 and #4208. It predates the Preferences and tutorial updates. There were 527 passes and 17 skips. Two Windows-only updater tests failed on Linux, one on path separators and one requiring cmd.exe. The earlier Windows pass is linked below.
 
-1. **Cast** under [the joint review](https://github.com/Community-Access/quill/issues/4164).
-   Check shared library preservation, feed dates, scheduling, download destinations,
-   private feed credentials, watched folders and exports. Test follow, refresh,
-   download, play, resume and lineup transfer. Record results in
-   [Cast 2.0](https://github.com/Community-Access/quill/issues/2250).
-   Earshot sync remains Michael's follow-up outside the Beta gate.
-2. **Radio** shares that library. Initial inspection found a non-strict load before
-   writing the check interval in radio_preferences_load.py. Test unreadable data,
-   interrupted writes and concurrent edits first. Then test Find Streams, tuning,
-   device changes, recording stop and restart. Record upgrade evidence in
-   [Radio 4.0](https://github.com/Community-Access/quill/issues/2249).
-3. **Capture** under [Audio Sources](https://github.com/Community-Access/quill/issues/4163).
-   Main already has multi-app selection, levels, mute and separate tracks through
-   8faee30. Recheck before editing. Outstanding areas include system audio with
-   disclosure, early inclusion, verified presets, pan by source or track, tests,
-   live rehearsal, original samples and comparison with undo.
-4. **Weather** needs automated plain-control and alert navigation coverage.
-5. **Scan** needs blank-page tests against faint and sparse originals. Never
-   discard a page on uncertain evidence.
+- **1–5.** #4210 carries the checksum fix separately from the website. #4185 landed at 133343c6 with 155 offline download checks. Hold the Community Picks patch at 1ae7d847 to avoid automatic publication. #4199 and #4186 await checks. Radio refresh #4200 landed at d7b26dd3. A single retry preserved edits to position, follows, folder and interval in 57 focused checks.
+- **6–8.** #4203 awaits checks. #4177 landed at cf06cff6 and #4181 at 0afd317d. #4211 separates safe export from the website. See the queue for outstanding Cast operations. #4184 landed at d3499b55 with 75 catalog checks. A successful partial upstream response can still limit coverage.
+- **9–10.** #4175 landed at 37c93ea8. #4207 is in review. The first [paired Windows run](https://github.com/Community-Access/quill/actions/runs/48933593674/job/150501514248) opened both apps twice and Radio consumed both offline requests. The sole Radio reference check failed after Cast removal. [Rerun on d90b24e6](https://github.com/Community-Access/quill/actions/runs/48942846994) waits for Inno’s post-uninstall step with the same exact reference requirement. Its historical baseline passed. #4202 landed at 31928099 after 124 focused checks and CI. No live stream playback was exercised.
+- **11–12.** #3955 stays deferred. #4212 keeps the Cast guide and three matching in-app lessons separate from the public site. The original book failed generated parity. All 11 Cast tutorial checks passed locally after correction. Hold #4209, #4176 and #4178.
+- **13–19.** #4170 landed at db180b04 with 38 focused tests and Windows CI. #4206 at f182f56 covers the remaining six. [Windows installed and portable startup](https://github.com/Community-Access/quill/actions/runs/48940425798/job/150523785502) passed. The changed UI passed 77 local checks with one native skip. CI is outstanding. Physical routing and real-device listening remain untested.
 
-## Open gates
+The following sections preserve earlier observations. This checkpoint and the live queue take precedence over their original status.
 
-- Preserve the Weather, Converter, Radio, Cast release sequence. Radio receives
-  Cast lineups. A joint announcement and narrower scope require owner decisions.
-  The live review families #3806 through #3814 have 96 unchecked rows across
-  nine issues. Reconcile by cause against #3843 through #3869. Closed consolidated
-  children do not prove a fix. Coordinate with open PRs #4145, #4147 and #4148
-  on secrets and shortcuts. Keep unrelated product and deferred work open.
-- Resolve iHeart authorization (#3955) and verify the #3813 privacy fix.
-  Check redirects, credential scope, redacted errors and safe recovery. Complete
-  audits, app issues, green checks and documentation (#2222 and #2223).
-- Windows verification outstanding (#3964, #2257 and #2258). Record exact merged
-  commit, hashes, runtime inventory, feed dry run, launch time,
-  installed and portable clean launch, persistence and clean exit including tray.
-  Upgrade real Radio 3.0.4, compare stations, favorites and settings, recover
-  after failure, and check coexistence and uninstall. Check shared channel data
-  and separate runtime slots. A shared runtime defect holds both promotions.
-- Real audio devices, scanner hardware and approved live integrations remain untested.
-  Each app needs a separate week of Beta observation, staggered entry and its
-  own exit evidence. No builds or channel changes are authorized by this log.
+## Earlier integration checkpoint at 05:02 UTC
 
-## Review results on 2026-12-12
+**18 active commitments remain in scope.** Keep iHeart on with its present defaults and behavior. The owner subsequently closed #3955 as not planned, #4205 is paused, and no provider authorization or permission to publish follows from this deferral. The 71 deferred UI rows have a different unit and are unchanged.
 
-These are branch checks. Merge, Windows checks and any outstanding reviews
-are separate decisions. The Linux tests used Python 3.13 with wxPython
-4.2.3 where needed. Native Windows controls and reader speech remain unverified.
+The current local combination `9e8779ef8e191569df1629f88caf59c675605472` leaves #4205 out and includes #4207, #4208 and #4209. Across the changed tests and two additional update entry points, 473 passed, 16 skipped and the same two Windows-only checks failed on Linux. The docs artifact check and type checks on 26 core files passed. This supersedes the earlier integration for product behavior.
 
-### Cast and the shared library
+The main branch was still `6665bd3e` at the integration check. The table below records the earlier results on a disposable combined tree, `b46bbdb14b2c3f29e3bbb399ae0d70a94a0d7ad8`, with 20 open PRs. No release channel changed.
 
-- [Shared save changes](https://github.com/Community-Access/quill/pull/4166)
-  reproduced six failures. Radio Preferences now writes only a changed interval
-  and reports failure. Cast keeps that interval on a later snapshot. A stale
-  whole-library write is refused. Preserve pending work before reopening.
-  Two processes tested both save orders. Tests also cover interrupted writes,
-  lock release, unreadable data and another Radio subscription. The initial
-  extended run passed 1,559 tests with two skips for synthetic tags and local
-  Downcast data. The follow-up moved revision state outside the stored model.
-  All 21 format, module-size and transaction checks then passed. A Linux mypy
-  run reported errors in Windows and other dependencies. Measure large libraries
-  and real lock contention on Windows. Backup restore and old binaries need
-  separate tests.
-- [Listening history and exports](https://github.com/Community-Access/quill/pull/4167)
-  passed 157 tests. Selected queue rows and unheard picks compare RSS and Atom
-  dates as instants. A broken log blocks appending. Spreadsheet-sensitive text
-  is prefixed with an apostrophe and embedded line breaks remain in their cells.
-  An export releases both event bindings. Feed Check already binds its menu
-  locally and destroys it. Confirm repeated saves and cancellation in Windows.
-  The alternate enclosure gets its own authorization check on main (#3012).
-  Initial network destination policy, schedule time zones, watched-folder moves
-  and collision-safe chapter exports still need review.
+| Scope | Evidence |
+|---|---|
+| #4164 and #4163 combined | All 20 heads merged locally without conflicts. Across 37 changed test files, 452 passed, 16 skipped and two Windows updater tests failed on Linux because of Windows path semantics and the absence of cmd.exe. [Both passed on Windows for #4175](https://github.com/Community-Access/quill/actions/runs/48928700368/job/150488101793). The combined tree still needs Windows validation. |
+| Preservation and order | 223 checks passed together, including RFC 2822 sorting in quick plays and queue selection, retention, stale saves, Radio conflicts, note transactions and the local schedule. These overlap the first run. The persistence audit classified 339 sites, with one stale entry and 16 versioning backlog entries. Ruff and formatting passed across 104 files, strict type checks passed on 25 core files, module and documentation checks passed. |
+| Windows selection | Subsequent #4207 on `6e1c595d` found two more paths within gate 9. A portable launcher could be mistaken for its installed shared runtime. A missing ZIP could produce a Setup offer. Nine Check for Updates cases failed first, 28 focused checks passed after the change with local release fixtures. The old executable remains unchanged. |
+| CI | #4170, #4175, #4176, #4177 and #4178 passed 14 jobs each. The required Windows coverage job was still queued for each. #4179 had a required unrelated sign-in test failure on shard 7. Retry that job through the usual workflow when the run finishes. |
+| Website | Merges to main that touch docs trigger GitHub Pages. [#4168](https://github.com/Community-Access/quill/actions/runs/48927356568/job/150480988237) and [#4172](https://github.com/Community-Access/quill/actions/runs/48929427708/job/150487759649) triggered successful automatic deployments. Hold #4176, #4178 and #4209 pending clearance for website publication. No app release was made. |
 
-### Radio
+For historical comparison only, the earlier combined tree used #4170, #4175, #4176, #4177, #4178, #4179, #4181, #4184, #4185, #4186, #4187, #4193, #4199, #4200, #4201, #4202, #4203, #4204, #4205 and #4206. It excludes #4207, the held Community Picks patch and the follow-up Cast guide. The main-branch inventory below stays at its stated snapshot until the fixes land.
 
-[Search and setup guidance](https://github.com/Community-Access/quill/pull/4168)
-reproduced old results replacing a new search and results returning after
-clearing. Only the current request can now update the tree and announcements.
-The 76 checks included search, mute, scrobbling and site links. The Stable
-page offered 3.0.4 but linked into 4.0 preview instructions. Updated chapters
-1 and 16, rendered HTML and EPUB and checked the site copy. Test the real
-older updater before promising automatic migration. No web publication here.
+## What still blocks release?
 
-### Capture and Studio
+Keep the original 19 IDs for traceability. Five P0 groups, three P1 groups, three active release checks and seven parallel Capture requirements remain in scope. ID 11 is deferred. A PR number indicates work in review unless a merge is recorded below.
 
-[Audio controls and handoff](https://github.com/Community-Access/quill/pull/4169)
-addresses failures on main in typed levels and tracks, accessible names,
-persistence classification and Studio timer shutdown. The local run passed
-49 tests, skipped 21 and excluded one display-dependent spin test. Seven
-track tests passed with FFmpeg, including offset pulses on two grouped
-sources, a separate opposite-polarity source, silent intervals and gain.
-Zero percent means a gain of minus 60 decibels. Use mute for silence.
-The remaining #4163 controls and actual Windows device tests are open.
+| ID | Blocks Cast or Radio? | User impact and evidence | Remaining work |
+|---|---|---|---|
+| 1 | Yes | Companion setup needs a published checksum. #4210 landed at 1ee85334 with a digest check in the actual download path. | Verified on Windows. #3850 has broader coverage. |
+| 2 | Yes | Podcast downloads must respect destination policy at initial and redirected requests. #4185 passed 155 offline checks. | Landed at 133343c6, retaining HTTP support. |
+| 3 | Yes | An edit after Community Picks approval needs a fresh review. Local `1ae7d847` failed closed on missing or ambiguous history. Eight regressions reproduced, 199 checks passed after repair. | Publication hold. The main-branch script path can trigger a signing and publishing workflow. Obtain a safe integration route before landing. |
+| 4 | Yes | #3844 member #3242 could delete the sole local copy of an import via retention or Recently Expired. #4199 reproduced ten losses with disposable files. All 144 checks passed after repair including reclaimable downloads. | Verify CI and merge. |
+| 5 | Yes | #3843 member #3249 needs serialized note edits, strict reads and preservation of unknown fields in #4186. #3558 is a separate acceptance test within this group. #4166 already stops stale Radio writes. #4200 retries a single conflict against the same show and refuses an unreadable library. | #4200 landed at d7b26dd3. #4186 landed at 6cfeb418 and passed 89 checks including two real processes writing a disposable store. Radio browse and refresh passed 57 checks including another writer changing position, follows, folders and interval. |
+| 6 | Yes | Cast schedules used the wrong hour near DST. #3859 members #3532 and #3268 failed eight checks. Local `2d27ffe1` passed 49 checks each in UTC and New York and 19 in Kathmandu. | #4203 landed at c2c2194d. Independent ordering tests passed in the combined tree. |
+| 7 | Yes | Cast actions can lose edits or block operation. #4177 retains play position through refresh, #4211 protects existing exports, #4179 rechecks a late feed lookup, #4181 clears stale episode targets, #4186 guards note deletion, #4187 and #4193 move slow work off the UI. Filtered filing could choose the library root by mistake. | Land scoped changes. Four folder regressions reproduced and 29 checks passed on #4204. Real FFmpeg exported new numbered names while preserving originals. |
+| 8 | Yes | Radio catalog outages or incomplete input could replace usable data. #4184 covers acceptance and recovery with fixtures. | Landed at d3499b55. No live catalog change. |
+| 9 | Yes | Windows installation, upgrade, restart and rollback passed on a disposable preview below. | Verify #4207 and #4208, the final candidate and remaining recovery scenarios in #3964. |
+| 10 | Yes | Cast Play through Radio must survive a damaged earlier queue entry. Local `ebe57d40` reproduced a timer exception and passed 124 focused checks with a synthetic profile. | #4202 landed at 31928099. The [#4208 paired Windows candidate](https://github.com/Community-Access/quill/actions/runs/48942846994) passed coexistence and rollback. Use the automated Cast command and the paired Windows evidence. Check final integrated packages. |
+| 11 | No | Deferred by the release owner. Keep iHeart unchanged. | #3955 closed as not planned. Leave #4205 paused. |
+| 12 | Yes | Stable users need accurate instructions. #4168 separates Radio 3.0.4 guidance from preview work. | Combined Cast guide and tutorials in #4209 passed HTML parity, ZIP, XHTML and docs checks. Recheck release-facing guides against the integrated builds and the actual live link before release. |
 
-[System audio](https://github.com/Community-Access/quill/pull/4170)
-adds a separate opt-in with a default-No privacy confirmation. Choose either
-the full mix or selected apps. Recording the full mix can capture other apps,
-alerts and screen reader speech. The microphone stays independent. Test the
-Windows loopback device, microphone-only capture and actual recorded files
-on hardware. The 121 local checks used substituted controls where needed.
-The updated guide and PRD include HTML and EPUB. The Capture package workflow
-passed on #4169, which does not include this second change.
+## Capture #4163
 
-## Deferred manual matrix
+The owner will test physical loopback, headphone isolation, monitoring and hardware loss later. These untested hardware scenarios and manual reader checks are deferred for #4163. Automated Windows, accessibility and controlled audio checks still apply. The separate Windows upgrade and coexistence requirements are unchanged.
 
-On 2026-12-12 Jeff deferred hands-on screen reader testing. These sessions have
-not run here and do not hold otherwise verified fixes or related issue closure.
-Keep automated accessibility checks in CI. For each row, later record the
-Windows build, app version, JAWS, NVDA or Narrator version, display and result.
+#4206 initially at `31f43f1b` integrates items 14–19 on the exact head of #4170. The combined focused run passed 164 checks with 32 skips. A broader pass had 380 passes, 82 skips and one wx test that could not open a Linux display. [Windows packaging](https://github.com/Community-Access/quill/actions/runs/48932882483/job/150499194331) passed. Installed and portable main windows opened and exited cleanly, with isolated portable data. Synthetic preflight, first packet, pause, resume and unmute checks confirm that startup mute also covers the recording probe. The guide and PRD have HTML and EPUB copies.
 
-| App | Keyboard and focus | Speech and braille |
-| --- | --- | --- |
-| Cast | Follow, queue, export and transfer | Selected episode and failures |
-| Radio | Accept lineup, search, tune and restart | Current station and status |
-| Capture | Change source, mute and start | Privacy prompt and recorded sources |
-| Weather | Open long reports and jump to alerts | Read lines and track caret on a display |
-| Scan | Review a page, skip and undo | Page number, text and recovery |
+These seven commitments apply to Capture. None is a separate Cast or Radio release condition.
+
+| ID | Blocks Cast or Radio? | Feature | Evidence still needed |
+|---|---|---|---|
+| 13 | No | #4170, default-off system audio with explicit default-No consent, no automatic fallback and separate mic. | 38 focused checks and Windows package run 48928600300 passed. #4170 landed. Physical Windows routing remains untested. |
+| 14 | No | Select a verified app file before launch, reject changed files, ambiguous matches and unapproved sources. | 44 offline checks passed. Integrate startup mute and verify on Windows. |
+| 15 | No | Persist source choices, track assignments, levels, positions and mute without persisting system audio consent. | Recheck restored devices and app identities in the combined host. |
+| 16 | No | Stereo placement by source or track with exact values and Center. | 39 focused controls and FFmpeg checks passed. Verify final combined mix. |
+| 17 | No | Test one source using its gain and position without recording the sound. | Synthetic chime tests passed. Check actual routing and isolation. |
+| 18 | No | Live monitor plus original offline music and speech. | Synthetic headphone sink passed channel and gain checks. Physical devices remain untested. |
+| 19 | No | Replay a five-second excerpt, compare and undo. | Synthetic monitor produced 240,000 stereo frames and discarded the excerpt. Check integrated controls, cancellation and device loss. |
+
+Zero percent level represents a −60 dB floor. Mute is a separate control. All device and process tests above used controlled substitutes unless explicitly identified as Windows package runs.
+
+## Windows evidence
+
+[#4175 hosted candidate](https://github.com/Community-Access/quill/actions/runs/48928700354/job/150485383666) and [baseline](https://github.com/Community-Access/quill/actions/runs/48928700354/job/150485383930) passed on `c1cad70796b3515753ffa7d2cf9eadaf2186e440`. The pinned official 3.0.4 installed and portable launchers opened visible windows before and after the upgrade to unsigned 3.0.5-dev.20261212.6 and rollback. Installed runtime changed from 3.13 to 3.14-dev and back. The portable copy used its own pythonw. Separate synthetic profiles retained stations, nicknames, folder, volumes, podcast subscription, manual refresh, sort and 123-second resume through restart, rollback and uninstall. Missing setup recovery was exercised.
+
+- Setup SHA-256 `d19ea5a615e26691d327e66fe76c419f7a73611d01ea2c4e9a90842584287115`
+- Portable SHA-256 `05af303eeaf8a143f9b18e859d334e7dbf40da0c7fd5645f1dbdbe3fd65f2f1d`
+- The old portable launcher failed from a path with spaces. The baseline used a simple path. The updated launcher passed the spaced path check. This exercised the checked-out update helper. The old download UI, standard-account prompts, failure on first launch and a final 4.0 build remain unverified.
+
+## Landed evidence
+
+- #4169 `2ac3a636`, #4166 `b19ee099` shared library revision protection, #4168 `1647d4a3` Radio device, search, portable, alarms and guide, #4174 `18e124f3` runtime repair. #3964 exit-to-tray has 11 Windows checks and 12 local command combinations.
+- #4173 `9480349a` closed #3813 after 63 focused checks and [Windows privacy and list tests](https://github.com/Community-Access/quill/actions/runs/48922141124/job/150463684030). #4167 `8e859df2` closed #3809 after all 23 rows, 44 focused checks and 101 popup lifetime checks with [Windows CI](https://github.com/Community-Access/quill/actions/runs/48922135451/job/150463778585).
+- Weather #4171 `82afd098` passed 75 native Windows alert tests. Scan #4172 `6665bd3e` passed 157 with two skips plus [unsigned Windows setup, OCR, PDF, two launches and uninstall](https://github.com/Community-Access/quill/actions/runs/48925807799/job/150476841329). Physical braille and scanner hardware remain untested.
+- #3811 newest remembered search now uses index zero. #3907 `21456403` passed the focused newest-query regression on main.
+
+## Queue boundaries
+
+At the snapshot above, 16 directly relevant open issues or trackers were #4164, #3806, #3807, #3808, #3810, #3811, #3812, #3814, #2222, #2223, #2249, #2250, #2247, #3996, #4163 and #3955. Another 23 shared or mixed trackers contain related references. They are #3865, #4056, #3964, #3843, #3844, #3845, #3846, #3847, #3848, #3850, #3852, #3854, #3855, #3859, #3862, #2257, #2258, #2261, #2262, #2273, #2233, #2246 and #3842. These are source IDs, with overlapping criteria. No excluded-product count was inferred from the repository total.
+
+## Cast and Radio queue • 12 December, 08:04 UTC update
+
+The requested 78 rows comprise 36 Cast and 42 Radio findings. This snapshot follows 18 earlier checks from the original 96, including #4177 and #4181. Seven overlap the release work above. Keep each once here. Queueing a report is not a reproduction or an additional launch condition. 9 of these 78 are verified on main and 69 remain open. The prior 71-row deferral is superseded.
+
+Start with Preferences and missed saves, then freezes and major performance problems. Keep the existing launch checks and Capture work moving. Rows in the same source file can have separate acceptance criteria. The linked family retains each full report, including any truncated source references in the original. Row numbers below stay fixed when the work is sorted. A PR with no verification mark still needs review or checks.
+
+| Row | App | Family | Original location | Report | Progress |
+|---:|---|---|---|---|---|
+| 57 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/preferences_window.py:304-313, 344-346, 527-530` | Preferences: reverting a changed row to its original value in a later visit leaves the earlier change in the saved result | Verified #4188 at 12254800 |
+| 58 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/preferences_window.py:464-474, 306-313` | Preferences float rows ignore the definition's step/digits (speed is 0.05 with 2 digits): spinner shows 1.2 for 1.15 and Save then counts it as changed | Verified #4188 at 12254800 |
+| 17 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/show_settings_dialog.py:268-307, 405-406; show_settings_panel.py:249-267` | Settings for This Podcast: switching category silently discards unsaved edits in the previous category | #4214 with row 66 |
+| 66 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/show_settings_panel.py:146-166, 74-87, 249-267` | Per-podcast settings panel writes untouched controls whose resolved value is not representable in the control | #4214 with row 17 |
+| 21 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/podcast_settings_dialog.py:129-133, 386-394, 513-516` | Podcast Settings: Always sync checkbox and 'Every episode' auto-download are one value, so unticking the checkbox alone is silently ignored | #4215 with row 20 |
+| 20 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/live_settings.py:95-102, 143-157` | Failed push of audio settings to the playing episode is recorded as applied and never retried | #4215 with row 21 |
+| 36 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/now_playing_window.py:149-170,201-202,248-263` | Now Playing Speed chooser and Volume slider go stale: they are refreshed only when the episode changes | #4224 |
+| 37 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/playlist_rules_dialog.py:106-188, 250-267; quill/ui/podcasts/playlist_ru` | Smart Playlist live preview count goes stale for the core rules, is never announced, and recomputes the whole library on every keystroke on the UI thread | #4218 with row 59 |
+| 38 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/player_controller.py:276, 370; quill/ui/podcasts/player_volume.py:91-110` | Enhancement setup runs ffprobe (up to 15 s timeout, network URL) synchronously on the UI thread when an episode starts or Skip Silence/channel mode changes | #4225 |
+| 43 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/local_media_rows.py:30-47; quill/ui/radio/local_media_window.py:286-311, 38` | Local Media runs a file-system stat per item on the UI thread for every row refresh | #4219 with row 60 |
+| 42 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/catalog_status_dialog.py:47-52,128-145; quill/core/radio/catalog/seed.py:11` | Rebuild From Shipped Snapshot destroys the catalog on the UI thread while a background refresh may be using it, and mislabels every failure | #4217 with row 51 |
+| 51 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/catalog_ui.py:118-152,169-208` | Startup catalog refresh is not covered by the running flag, so it can run concurrently with a tick refresh of the same source | #4217 with row 42 |
+| 49 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/feed_refresh_snapshot.py:29-91; quill/ui/podcasts/feed_refresh.py:288-29` | Feed refresh snapshot deep-copies library-wide structures on the UI thread for every feed in a sweep | #4223 |
+| 47 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/episode_selection.py:52-54,69-70` | Select All and Invert Selection loop over Select() for every row of a virtual list (up to 20,000 rows) on the UI thread | #4220 |
+| 35 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/manager_search_everywhere.py:34-45 (iter_cached_transcripts in quill/cor` | Search Everywhere reads every cached transcript from disk on the UI thread, and one undecodable file silently disables transcript search | #4193 |
+| 34 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/clip_post_flow.py:77, 152-153` | Mastodon clip post does blocking HTTPS calls (up to 30 s each) on the UI thread before the compose dialog | Verified #4187 at 0bf5a886 |
+| 55 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/youtube_live_chat_window.py:229,304-315` | Live chat filter box rebuilds up to 5000 rows on every keystroke, with no Freeze and no debounce | #4189 with rows 62 and 78 |
+| 78 | Radio | [#3814](https://github.com/Community-Access/quill/issues/3814) | `radio/youtube_live_chat_window.py:264-296` | Live chat list and _shown grow without bound while the feed is capped at 5000 | #4189 with rows 55 and 62 |
+| 6 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/captions_window.py:169-192,109-115` | Captions window rewrites the whole transcript with SetValue every cue, so Follow Playback off does not hold still | #4248 |
+| 5 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/now_playing_window.py:149-165,507-521` | Now Playing stops refreshing and re-announces 'note could not be saved' every second when the note save fails | #4224 |
+| 40 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/bounded_playback_ui.py:349-376, 387-416, 466-486, 554-576` | Next/Previous Chapter do disk I/O (episode lookup plus audio tag parsing) on the UI thread on every key press | #4227 |
+| 39 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/acb_podcasts_wiring.py:83-122 (_library, _offer), 125-155 (_apply)` | ACB Media picker loads the podcast library on the UI thread before a long modal and saves that stale copy afterwards | #4222 |
+| 41 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/browse_tree_menu.py:381-437 (_subscribe), 356-378 (_resolve_feed), 440-446 ` | Subscribe and Unsubscribe on Apple/Podcast Index rows run network lookups synchronously on the UI thread | #4226 |
+| 44 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/test_recording_controls.py:285-305, 354-381, 275` | Hear the Test decodes non-WAV test recordings with ffmpeg, and probes with ffprobe, on the UI thread | #4246 |
+| 48 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/export_audio.py:221` | Save Episode Audio As copies the file with shutil.copy2 on the UI thread | #4234 |
+| 52 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/local_media_playback.py:205-211` | Every track start rewrites the whole Local Media library JSON on the UI thread | #4256 |
+| 53 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/output_device_guard.py:83-90, 134, 169-171, 198, 204-205, 226` | output_device_guard.device_label spins up a libmpv handle on the UI thread several times per change or rescue, only to build log lines | #4221 |
+| 54 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/opened_files_ui.py:102-129, 138, 201-212` | Opening files from Explorer reads playlists and stats every file on the UI thread, despite the module's off-thread promise | #4246 |
+| 56 | Radio | [#3810](https://github.com/Community-Access/quill/issues/3810) | `radio/youtube_takeout_ui.py:91-98 with quill/core/radio/youtube_channels.py:126-1` | Takeout subscription import rewrites the channel file once per channel, on the UI thread | #4254 |
+| 74 | Cast | [#3812](https://github.com/Community-Access/quill/issues/3812) | `podcasts/storage_delete.py:74-107` | DeletionGate re-arms a 1 ms UI timer for the whole file deletion and restarts the permission scan on every pass | #4244 |
+| 60 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/local_media_ui.py:369-402; quill/ui/radio/local_media_window.py:388-392; qu` | Folder rescan races itself: overlapping scans add the same new files twice, and every playlist selection change starts a recursive scan | #4219 with row 43 |
+| 62 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/youtube_live_chat_window.py:435-455; youtube_live_chat_ui.py:87-104` | Live chat send box can post duplicate messages: no in-flight guard, and the box is cleared only after success | #4189 with rows 55 and 78 |
+| 59 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/playlist_rules_dialog.py:139,152; quill/ui/podcasts/playlist_rules_extra` | Access-key collisions in Smart Playlist Rules and in the Play Queue button row | #4218 including Play Queue |
+| 71 | Cast | [#3812](https://github.com/Community-Access/quill/issues/3812) | `podcasts/clip_host.py:145-175, 112-123, 189-194; quill/ui/podcasts/close_tasks.py` | Clip preview timer never ends when the range runs past the stream and is not stopped when Cast closes | Verified #4191 at b0fedc63 |
+| 72 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/recordings_manager_dialog.py:93-96, 107, 194-197` | Embedded Recordings view binds EVT_TIMER and EVT_CLOSE unscoped on the shared main frame | Verified #4180 at f8792057 |
+| 1 | Cast | [#3806](https://github.com/Community-Access/quill/issues/3806) | `podcasts/chapter_analysis.py:186-205; quill/ui/podcasts/check_run.py:102-148` | Review dialog player leaks if dialog construction fails; peer progress window has no Close button | #4182 held for site publication |
+| 2 | Cast | [#3806](https://github.com/Community-Access/quill/issues/3806) | `podcasts/new_feed_dialog.py:119-169` | Find New Feed replaces the feed on a show object that may have been unfollowed while the search ran | Verified #4179 at c255edc8 |
+| 4 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/episode_notes_dialog.py:123-156` | Deleting an episode note is immediate and permanent: no confirmation, selection resets to the first note, and Copy announces success even if the clipboard failed | Verified #4186 at 6cfeb418 |
+| 15 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/chapter_list_actions.py:255-270 (name_for, work_each); quill/core/podcas` | Saving several chapters to a folder silently overwrites files (duplicate chapter titles, existing files) | Verified #4211 at bd30a13f |
+| 19 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/clips_window.py:289-293, 329-363, 297-318` | Saving several clips to a folder overwrites existing and same-named files silently and uses the first clip's extension for all | Verified #4211 at bd30a13f |
+| 77 | Cast | [#3814](https://github.com/Community-Access/quill/issues/3814) | `podcasts/folder_picker_dialog.py:227-256, 162, 150-151, 329-331` | Move to Folder picker: typing a filter and pressing Enter files the show at the library top level | #4204 |
+| 3 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/feed_check_dialog.py:251-282,354-356; quill/ui/podcasts/peer_window.py:8` | Feed Check says the list updates as each retry answers, but nothing refreshes it after the first instant | #4223 |
+| 7 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/favorites_manager_dialog.py:257, 372, 426-427` | Favorites search filters the tree on every keystroke and never says how many matched | #4243 |
+| 8 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/transport_keys.py:223-233, 391-412; quill/ui/radio/player_controller.py:925` | Stopped Radio still reads as 'playing' in the player panel and transport gate because the station is kept after Stop | #4250 |
+| 9 | Cast | [#3807](https://github.com/Community-Access/quill/issues/3807) | `podcasts/main_panel.py:372-377` | Enter on a timestamp in show notes seeks the playing episode of a different podcast when GUIDs match | #4240 |
+| 10 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/bookmarks_wiring.py:63-70, 104-123` | A live station whose URL ends in .mp3/.ogg/.opus/.m4a/.flac is bookmarked as a recording, so Go There seeks into a live stream | #4250 |
+| 11 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/browse_actions.py:275-287, 311-326` | Add Playlist / Add Video say 'Added' and re-fetch details when the link was already saved | #4254 |
+| 12 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/download_runner.py:267-288, 339` | Download queue summary is skipped for a second batch of the same size | #4249 |
+| 13 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/song_history_commands.py:109-111 and song_history_dialog.py:363-368` | Send to Clip Library announces a failed write as 'Already in the Clip Library' | #4252 |
+| 14 | Radio | [#3807](https://github.com/Community-Access/quill/issues/3807) | `radio/station_browser_dialog.py:856-888` | Genre list load has no staleness guard: a late answer fills the genre picker for the wrong source or category | #4241 |
+| 16 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/clip_editor_dialog.py:225-226 (also docstring lines 3-5, help text 45-53` | Clip Editor Start/End fields swallow the S and W keys, so the documented '+45s' relative time cannot be typed | #4247 |
+| 18 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/chapter_cues.py:194-235` | A failed transcript fetch or transcription is not memoised, so later tiers redo it | #4247 |
+| 22 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/places_host.py:566-578` | Dismissing a notification that fails to save is silent: the Delete key appears to do nothing | #4245 |
+| 23 | Cast | [#3808](https://github.com/Community-Access/quill/issues/3808) | `podcasts/subscription_backfill.py:21-26` | Back-catalogue backfill failure is swallowed with no log or message | #4245 |
+| 24 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/calendar_dialog.py:340-347,536-546` | Refreshing the schedule silently resets the Channel and Date filters but keeps the search text | #4253 |
+| 25 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/local_media_manage.py:209-223` | Export as M3U (non-.m3u8) silently corrupts non-cp1252 file names with '?' | #4242 |
+| 26 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/scrobble_commands.py:249-266, 275-281` | Scrobbled songs are silently lost when the queue write fails before the send | #4249 |
+| 27 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/schedule_recording_dialog.py:609-618, 664-673; quill/ui/radio/schedule_mark` | Editing or toggling a schedule fails silently when the update callback returns False | #4253 |
+| 28 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/second_output_ui.py:98-111` | Second-output start leaves the object marked active when the mpv engine cannot be created | #4221 |
+| 29 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/song_marks_ui.py:248-255` | Save Songs leaves a partial file behind when a dump fails mid-list and reports it only as a count | #4242 |
+| 30 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/station_browser_dialog.py:916-946, 948-952` | TuneIn tree: a late child fetch for a discarded tree root calls DeleteChildren on a deleted item | #4241 |
+| 31 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/station_browser_dialog.py:714-772, 1119-1121` | Website scan results are not tied to a search request, so a scan finishing late overwrites a newer search | #4241 |
+| 32 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/video_commands.py:238-318` | Pressing Captions twice before the first fetch returns opens two Captions windows and orphans the first | #4248 |
+| 33 | Radio | [#3808](https://github.com/Community-Access/quill/issues/3808) | `radio/youtube_comments_window.py:227-245,195-205` | YouTube Comments: a failed Load More or sort change leaves the window's state advanced past what was fetched | #4254 |
+| 45 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/cast_ai_task.py:325,341-345,369-370 (also 232-239 is correct)` | Find and Follow tools read and write Cast's library structures from the worker thread | #4245 |
+| 46 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/chapter_analysis.py:119-143 and 55-63` | Chapter analysis announces progress from the worker thread, and its throttle is defeated by force=True | #4244 |
+| 50 | Cast | [#3810](https://github.com/Community-Access/quill/issues/3810) | `podcasts/refresh_audio_command.py:46-47, 67-108` | Refresh Episode Audio acts on show/episode objects that may have been removed while the feed was fetched | #4234 |
+| 61 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/youtube_sponsorblock_ui.py:74-117` | SponsorBlock watcher never fetches segments for a video started while the previous fetch is in flight | #4251 |
+| 63 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/export_audio.py:67-68; quill/ui/podcasts/feed_refresh.py:93-103; quill/u` | Cast has two download item ids for one episode (guid vs show:guid), so auto-download and Save Audio As / Download can run the same file twice | #4234 |
+| 64 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/manager_actions.py:303-316 vs mark_played_confirm_dialog.py:21-40` | Manager's Mark All as Played ignores the shared 'Don't ask me again' preference that confirm_mark_all_played exists to enforce | #4240 |
+| 65 | Cast | [#3811](https://github.com/Community-Access/quill/issues/3811) | `podcasts/palette_commands.py:78-101` | Duplicate command registrations in register_podcast_commands are dead code that misleads | #4247 |
+| 67 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/browse_tree_menu.py:463-469` | Unsubscribe undo re-inserts the captured show without checking whether it was re-subscribed, producing a duplicate subscription | #4226 |
+| 68 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/calendar_verbs.py:116-178` | Calendar Record verb appends a duplicate recording each time it is confirmed | #4253 |
+| 69 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/favorites_details.py:105-115` | Details pane counts only direct children of a folder, but the folder actions include sub-folders | #4243 |
+| 70 | Radio | [#3811](https://github.com/Community-Access/quill/issues/3811) | `radio/mpv_live_extras.py:139-148` | LiveExtras marks a title as seen before it knows the playhead, so a title first seen while time-pos is unavailable is never marked | #4252 |
+| 73 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/song_history_dialog.py:398-412, quill/ui/radio/song_facts.py:82-86, song_hi` | Song History background/details callbacks touch destroyed widgets when the window is closed while a lookup is pending | #4252 |
+| 75 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/favorite_hotkeys_ui.py:43-50, 79` | Favorite system-wide keys are re-bound on every re-register and never unbound | #4243 |
+| 76 | Radio | [#3812](https://github.com/Community-Access/quill/issues/3812) | `radio/youtube_video_window.py:267-279,296-321` | YouTube Video window action callbacks touch destroyed controls after the window is closed | #4248 |
+
+### Kept separate
+
+#3955 is closed as not planned. #4205 stays paused with no iHeart changes. Other products, GitHub integration, WordPress, QUILLPress and Auphonic remain outside this work. No duplicate consolidation. #3525 public OAuth import remains disabled. Keep mandatory CI. Signing and hands-on JAWS, NVDA, Narrator and braille checks are deferred. #4163 retains the microphone keys, button announcements, application inclusion and track controls for later testing.

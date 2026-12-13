@@ -220,10 +220,15 @@ def _as_json(facts: RecordingFacts) -> dict:
 def _from_json(payload: object) -> RecordingFacts:
     if not isinstance(payload, dict):
         return RecordingFacts()
+    raw_length = payload.get("length_ms")
+    try:
+        length = max(0, int(raw_length)) if isinstance(raw_length, (str, int)) else 0
+    except ValueError:
+        length = 0
     return RecordingFacts(
         title=str(payload.get("title", "")),
         artist=str(payload.get("artist", "")),
         release=str(payload.get("release", "")),
         year=str(payload.get("year", "")),
-        length_ms=int(payload.get("length_ms") or 0),
+        length_ms=0 if isinstance(raw_length, bool) else length,
     )

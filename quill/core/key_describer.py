@@ -8,6 +8,8 @@ responsible only for turning a live key event into an accelerator string.
 
 from __future__ import annotations
 
+from quill.core.keymap_query import split_chord_segments
+
 __all__ = ["command_for_accelerator", "describe", "normalize_accelerator"]
 
 
@@ -15,9 +17,10 @@ def normalize_accelerator(accelerator: str) -> str:
     """Normalize an accelerator for case- and spacing-insensitive comparison.
 
     ``"Ctrl + Shift+P"`` and ``"ctrl+shift+p"`` compare equal. Multi-chord
-    sequences separated by commas are normalized chord-by-chord.
+    sequences separated by commas are normalized chord-by-chord; a comma that
+    is itself the key (``"Ctrl+,"``) stays the key.
     """
-    chords = [chord.strip() for chord in accelerator.split(",")]
+    chords = split_chord_segments(accelerator)
     normalized_chords = []
     for chord in chords:
         parts = [part.strip().lower() for part in chord.split("+") if part.strip()]

@@ -1,6 +1,8 @@
 # QUILL Cast -- Product Requirements
 
-Version 2.0.0. Status, 2026-11-09: going out as a public beta, not yet a full release. Everything in the changelog's 2.0.0 section is built and documented.
+Version 2.0.0 preview. Use Help > About QUILL Cast to identify the build.
+These requirements describe the preview, including features that older
+installations may lack.
 
 **Distribution licensing:** Installed Cast editions use the QuillVille
 Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW, although
@@ -41,7 +43,7 @@ In scope (all reused from upstream):
 - Playback: transport, chapters, volume boost, sleep-timer-safe restore, reliable position saves.
 - Feed-provided transcripts (Podcasting 2.0; VTT/SRT/JSON), cached; episode notes with timestamp jump.
 - **Bulk actions across the Inbox** (§14): File N to Inbox Folder, Add N to Playlist, Remove N Downloaded Copies -- alongside the queue/download/played trio 1.1.0 shipped.
-- **The `.opml` file association** (§14): an opt-in installer task plus a path accepted on the command line, so a subscription list exported from another app opens by double-clicking it.
+- **OPML import** (§14) accepts a subscription list from another player.
 - **Hold-to-scan at 4x** (§14): Shift+Right held scans forward and releases back to the exact speed you were at, announced at both edges.
 - **Continue Listening** (QUILL PRD §5.84i): one list of everything started and unfinished, across every provider the running app has.
 - **The rest of the Podcasting 2.0 namespace** (§13): people, soundbites, live items, podroll, funding, location and alternate enclosures, read from the feed and surfaced through **About This Episode...**. Soundbites additionally feed the chapter cascade as an authored tier.
@@ -59,7 +61,6 @@ Out of scope, by decision (D-1, "basic level of functionality"):
 - Speech transcription engines for transcripts or dictation (whisper.cpp / Faster Whisper / the QUILL speech models). Feed transcripts are plain downloads and remain fully functional; generating a transcript to read from audio is full-QUILL territory. Two deliberate exceptions, neither an engine choice the listener sees: the small bundled Vosk English model, used only to find chapters when **How long to spend looking** is **As long as it takes** (section 16, `Deep transcribes locally`; Vosk does nothing else anywhere in the family since 2026-10-13), and Edit > Dictate Here (Ctrl+F11), which asks QUILL Transcribe to dictate with whatever engine it uses (section 23.28) rather than adding one here.
 - QUILL's editor, AI assistants, braille translation stacks (liblouis tables, BRF authoring), neural TTS voice stacks (Kokoro/Piper), Pandoc conversions. The installer excludes their payloads outright. Braille *announcements* are in scope and are not part of those payloads: they are written through the screen reader's own bridge, which requires no translation stack here.
 - "Send Show Notes to Editor" copies to the clipboard instead (documented standalone difference).
-- QUILL's update extras (signed manifest feed, portable zip swaps, version skipping). Check for Updates downloads the installer in-app and offers Install now; the rest stays in QUILL.
 
 ## 4. Accessibility requirements
 
@@ -76,20 +77,27 @@ Out of scope, by decision (D-1, "basic level of functionality"):
 
 ## 5. Packaging requirements
 
-- P-1. PyInstaller onedir build with the app's own icon; Inno Setup installer
-  with its own AppId, installs to its own directory ({autopf}\QUILL Cast), and
-  is fixed to current-user privileges with no all-users override.
-- P-2. Everything bundled, nothing downloaded at install or runtime: the onedir build carries the whole quill package and data (`collect_all("quill")`); ffmpeg installs to {app}\tools\ffmpeg, found via the wrapper exporting QUILL_APP_ROOT. A portable zip ships the same onedir build plus a `data\` folder that switches storage to travel with the app.
-- P-3. Uninstall never deletes `%APPDATA%\Quill` -- QUILL or Quill Radio may still use it. Only the full QUILL uninstaller owns that decision.
-- P-4. Upgrade hygiene: the installer wipes its own `{app}\_internal` tree before re-laying files so module renames upstream never leave stale imports.
+- P-1. Setup-Shared uses Inno Setup to install the Cast launcher and shared
+  QuillVille runtime for the current Windows account.
+- P-2. Full includes the offline books. Compact omits them. Custom offers a
+  Documentation component. Desktop icon and launch checkboxes start clear.
+- P-3. Preserve the listener's subscriptions, downloads, notes and shared
+  runtime dependencies when uninstalling Cast.
+- P-4. The portable ZIP contains the standalone program and its `data`
+  directory. Keep the directory together during backup and recovery.
 - P-5. Windows startup is opt-in and per-user. Only an installed Windows copy may add or remove Cast's entry under the signed-in account's Run key; a portable copy never changes startup settings. This does not require administrator rights.
 
 ## 6. Update requirements
 
-- U-1. Help > Check for Updates queries the shared repository's GitHub releases for this app's own asset (newest stable vs running version), downloads it in-app with spoken 25/50/75 percent milestones, and offers Install now / Open folder. A manual check that finds nothing newer shows a dialog, not only a spoken announcement.
-- U-2. Release artifacts are named `QUILL-Cast-Setup-<version>.exe` and tagged `v<version>` so the check can compare. Each app carries its own asset prefix so every QuillVille app updates independently from the shared repository.
-- U-3. A throttled silent check runs once a day on launch, quiet unless a real update exists; Preferences (Ctrl+,) turns it off.
-- U-4. **Install and restart now**: QUILL Cast applies an update itself -- extracting portable files over the existing folder, or running the installer silently -- and relaunches, preserving shows, downloads, and settings. Shared with the rest of the family.
+- U-1. Help > Check for Updates should match the running build, channel and
+  edition. Offer a manual result when no update is available.
+- U-2. The release builder names the two packages
+  `QUILL-Cast-Setup-Shared-<version>.exe` and `QUILL-Cast-Portable-<version>.zip`.
+- U-3. A portable update requires the matching ZIP. If Setup appears for
+  a portable copy, cancel the update.
+- U-4. Install and restart now should close Cast fully and reopen the
+  correct launcher. Verify library, downloads, settings and playback
+  positions after restart and recovery.
 
 ## 7. Non-goals
 
@@ -223,9 +231,16 @@ evicted.
 real subscription list actually reaches -- with a pruning export that writes
 the source file back without the feeds that no longer answer (§9).
 
-**Winamp classic transport keys**, shared with Quill Radio's recordings
-player rather than reimplemented: `Z X C V B`, arrows to seek, `J`, `Ctrl+J`,
-`T`, `L`. On by default, one Preferences checkbox to turn off.
+**Winamp playback keys.** In Now Playing, forward eligible keys to the
+player outside text entry. Keep typeahead in the main lists. Preferences >
+Playing controls the optional letters.
+
+**Chapters and clips.** Episode > Chapter List, Make Clip and Clips belong
+to Transcripts and chapters in Customize Features. Display the title before
+the time. Bind Skip While Playing and Stop Skipping Any to the Chapter List
+row menu. Keep temporary skip marks scoped to the playing episode. Teach
+menu routes because the displayed accelerators also appear on Add Personal
+Audio, Media Tools and Recent Problems respectively.
 
 **Two correctness fixes**:
 finishing a mid-queue episode now continues from the slot after it instead of
@@ -529,17 +544,9 @@ unsubscribing are different things to want. The shared
 `retention.remove_downloaded_copy` is now the one implementation, so the single
 and bulk paths cannot drift.
 
-**The `.opml` association** (`core/podcasts/opml_cli.py`, an opt-in
-`[Tasks]`/`[Registry]` pair in the installer). An OPML file is how one podcast
-app hands its whole subscription list to another, and Cast could only receive
-one through a file picker inside a dialog inside a menu. The task is
-**unchecked** by default -- taking over a file type without being asked is how
-an installer earns a reputation -- and uninstalling gives the extension back
-rather than leaving a dead handler. Only `.opml` is claimed, though the command
-line also accepts `.xml`: that extension belongs to no single application and
-claiming it would break unrelated files. The import is deferred with `CallAfter`
-so the window exists before a modal appears over it, or the app looks like it
-failed to start.
+**OPML import.** `core/podcasts/opml_cli.py` handles subscription lists.
+The Setup-Shared installer registers the `quill-cast` URL scheme. Its
+optional desktop shortcut does not assign the `.opml` file association.
 
 **Hold-to-scan** (`core/podcasts/scan_hold.py`,
 `ui/podcasts/scan_hold_control.py`). Skipping in fixed jumps answers "get me
@@ -1600,8 +1607,8 @@ has gestures, the Command Palette where iOS has Siri.
 ### 23.22 Why it is queued, and choices shared with Quill Radio (qc.md X-04, X-05; 2026-10-03)
 
 - A queue slot carries an optional `reason` (`QueueItem.reason`, written only
-  when set): Auto-Queue, "the lineup <name>", "your listening run", "a watched
-  folder". The Play Queue place adds "; queued by <reason>" to the row's
+  when set): Auto-Queue, "the lineup &lt;name&gt;", "your listening run", "a watched
+  folder". The Play Queue place adds "; queued by &lt;reason&gt;" to the row's
   status. A slot the listener added has no reason and says nothing extra.
 - Preferences > The window: **Share these choices with my other Quill apps**
   (`share_family_prefs`, off). Shared through `quill/core/family_preferences.py`
@@ -1841,8 +1848,8 @@ frame the Manager-shaped names (`_library`, `_controller`, `_episodes`,
 the frame unchanged. Rows are filled by column id, which fixed the Manager's
 cross-show fill writing by position. The selection contract
 (`_selected_tree_data`, `_selected_show`, `_selected_episode`) reads whichever
-pane is up, so the tree's context menus, the button row, the Winamp letters and
-the notes pane follow both. `manager_dialog.py` stays for QUILL's editor, which
+pane is up, so the tree's context menus, the button row and the notes pane
+follow both. Winamp letters belong to Now Playing. `manager_dialog.py` stays for QUILL's editor, which
 still opens it; Cast has no door to it.
 
 Notifications (5b): `core/podcasts/notices.py` -- six kinds as the notice
@@ -1990,7 +1997,7 @@ surface that is not there is a setting that lies.
 ### 23.10 The object is in the label (2026-10-01)
 
 The same rule renamed the per-setting revert button in Settings for This
-Podcast from "Follow" to "Use shared default for <setting>" (its inert
+Podcast from "Follow" to "Use shared default for &lt;setting&gt;" (its inert
 `SetName` removed), and the bulk button to "Use Shared &Defaults".
 
 The 2026-09-30 "Play what?" fix put the object in the button's accessible name.
@@ -2284,7 +2291,7 @@ saving to one and looking in the other.
 
 - L-19. Save Lineup... saves the queue's order as a Lineup of hand-added
   episodes. Saving over a name that exists replaces its rows and keeps its
-  rules. It says "Saved lineup <name>: N episodes, in this order." or
+  rules. It says "Saved lineup &lt;name&gt;: N episodes, in this order." or
   "Replaced lineup ...".
 - L-20. Apply Lineup... offers every Lineup with episodes and puts them at the
   front of the queue through the same `apply_lineup`, counting what it applied

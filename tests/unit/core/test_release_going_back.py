@@ -421,3 +421,231 @@ def test_an_apostrophe_in_the_installer_path_is_escaped_for_powershell() -> None
     forward = next(line for line in script.splitlines() if "Start-Process" in line)
     assert "O'Brien" not in forward.replace("O''Brien", "")
     assert "O''Brien" in forward
+
+
+@pytest.mark.parametrize("existing", [True, False])
+def test_cast_restore_never_writes_a_shared_file_being_kept(tmp_path, monkeypatch, existing):
+    from quill.core.podcasts import backup
+
+    shared = tmp_path / "media_bookmarks.json"
+    own = tmp_path / "podcasts_library.json"
+    shared.write_bytes(b'{"version": 1}')
+    own.write_bytes(b'{"shows":[]}')
+    copy = take_snapshot("cast", "2.0.0", "joined-beta", data=tmp_path, now=NOW)
+    if existing:
+        shared.write_bytes(b'{"version": 2}')
+    else:
+        shared.unlink()
+    write = backup.write_bytes_atomic
+    seen = []
+
+    def tracked(path, payload):
+        seen.append(path)
+        write(path, payload)
+
+    monkeypatch.setattr(backup, "write_bytes_atomic", tracked)
+    result = restore_snapshot(
+        "cast",
+        copy,
+        version_now="2.1.0-beta.1",
+        data=tmp_path,
+        keep_shared=("shared.media_bookmarks",),
+        now=NOW + timedelta(seconds=2),
+    )
+    assert seen == [own]
+    assert result.restored == (own.name,)
+    assert shared.exists() == existing
+    if existing:
+        assert shared.read_bytes() == b'{"version": 2}'
+
+
+def test_sibling_save_during_cast_rollback_survives(tmp_path, monkeypatch):
+    from quill.core.podcasts import backup
+
+    shared = tmp_path / "media_bookmarks.json"
+    shared.write_bytes(b"[]")
+    (tmp_path / "podcasts_library.json").write_bytes(b'{"shows":[]}')
+    copy = take_snapshot("cast", "2.0.0", "joined-beta", data=tmp_path, now=NOW)
+    original = backup.restore_backup
+
+    def sibling(*args, **kwargs):
+        result = original(*args, **kwargs)
+        shared.write_bytes(b'["new bookmark"]')
+        return result
+
+    monkeypatch.setattr(backup, "restore_backup", sibling)
+    restore_snapshot(
+        "cast",
+        copy,
+        version_now="2.1.0-beta.1",
+        data=tmp_path,
+        keep_shared=("shared.media_bookmarks",),
+        now=NOW + timedelta(seconds=2),
+    )
+    assert shared.read_bytes() == b'["new bookmark"]'
+
+
+def test_radio_rollback_from_an_older_full_copy_preserves_cast(tmp_path):
+    from quill.core.radio.backup import create_backup
+
+    library = tmp_path / "podcasts_library.json"
+    favorites = tmp_path / "radio_favorites.json"
+    library.write_bytes(b'{"shows":[]}')
+    favorites.write_bytes(b'["old favorite"]')
+    copy = create_backup(tmp_path, tmp_path / "earlier.qrbackup", include_recordings=False)
+    library.write_bytes(b'{"shows":["new show"]}')
+    favorites.write_bytes(b'["new favorite"]')
+    result = restore_snapshot("radio", copy, version_now="3.1.0-beta.1", data=tmp_path, now=NOW)
+    assert favorites.read_bytes() == b'["old favorite"]'
+    assert library.read_bytes() == b'{"shows":["new show"]}'
+    assert library.name not in result.restored
+
+
+def test_rollback_does_not_lower_the_format_of_files_it_did_not_restore(tmp_path):
+    from dataclasses import replace
+
+    (tmp_path / "radio_favorites.json").write_bytes(b"[]")
+    record(tmp_path, formats_for("radio"), "radio old")
+    copy = take_snapshot("radio", "3.0.4", "joined-beta", data=tmp_path, now=NOW)
+    shared = next(fmt for fmt in formats_for("radio") if fmt.id == "shared.listens")
+    record(tmp_path, [replace(shared, current=shared.current + 1)], "cast newer")
+    restore_snapshot("radio", copy, version_now="3.1.0-beta.1", data=tmp_path, now=NOW)
+    assert read_ledger(tmp_path).high(shared.id) == shared.current + 1
+
+
+def test_return_explains_a_target_restriction_without_offering_restore(tmp_path):
+    from dataclasses import replace
+
+    saved = tmp_path / "old.qrbackup"
+    saved.write_bytes(b"copy")
+    assessment = assess_return(
+        "radio",
+        "3.4.0-beta.1",
+        replace(_feed({"radio.favorites": 1}), security_floor="3.3.0"),
+        ChannelState(channel="beta", snapshot=str(saved)),
+        [],
+        {},
+    )
+    assert assessment.verdict and assessment.verdict.reason
+    text = return_text(assessment, "QUILL Radio", "beta")
+    assert "Wait for Stable" in text and "Use the copy" not in text
+    with pytest.raises(UnsafeDowngradeError):
+        authorize_downgrade(assessment, restored=True)
+
+
+def test_radio_cannot_fix_newer_shared_bookmarks_by_restoring_its_own_settings(tmp_path):
+    copy = tmp_path / "old.qrbackup"
+    copy.write_bytes(b"settings")
+    result = assess_return(
+        "radio",
+        "3.4.0-beta.1",
+        _feed({"radio.favorites": 1, "shared.media_bookmarks": 1}),
+        ChannelState(channel="beta", snapshot=str(copy)),
+        [_ledger(shared_media_bookmarks=2)],
+        {},
+    )
+    assert "Use the copy" not in return_text(result, "Radio", "beta")
+    with pytest.raises(UnsafeDowngradeError, match="bookmarks"):
+        authorize_downgrade(result, restored=True)
+
+
+@pytest.mark.parametrize("case", ["incomplete", "sibling_changed", "compatible", "write_error"])
+def test_stable_flow_checks_the_restored_data_before_handling_the_installer(
+    tmp_path, monkeypatch, case
+):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from quill.core import data_format_ledger
+    from quill.core.updater import feed_fetch, snapshots
+    from quill.core.updater.channels import ChannelsFile
+    from quill.core.updater.switch import SwitchRequest, plan_switch
+    from quill.ui.updates import going_back_flow as flow
+    from quill.ui.updates import return_to_stable_dialog as dialog
+
+    favorites = tmp_path / "radio_favorites.json"
+    favorites.write_bytes(b'["earlier"]')
+    saved = take_snapshot("radio", "3.2.0", "joined-beta", data=tmp_path, now=NOW)
+    favorites.write_bytes(b'["newer"]')
+    state = ChannelState(channel="beta", snapshot=str(saved))
+    channels = ChannelsFile({"radio": state})
+    plan = plan_switch(SwitchRequest("radio", "stable", "3.4.0-beta.1"), states=channels.apps)
+    if case == "sibling_changed":
+        changed = channels.with_state("cast", ChannelState(channel="beta"))
+        monkeypatch.setattr(flow, "load_channels", Mock(side_effect=[channels, changed]))
+    else:
+        monkeypatch.setattr(flow, "load_channels", lambda: channels)
+    write = Mock()
+    install = Mock()
+    told = Mock()
+    monkeypatch.setattr(flow, "save_channels", write)
+    monkeypatch.setattr(flow, "_tell", told)
+    monkeypatch.setattr(flow, "_portable", lambda _app: False)
+    monkeypatch.setattr(flow.history, "record", Mock())
+    monkeypatch.setattr(feed_fetch, "cached_feed", lambda _key: _feed({"radio.favorites": 1}))
+    monkeypatch.setattr(
+        feed_fetch, "offers_from_feed", lambda *a, **k: [SimpleNamespace(version="3.2.0")]
+    )
+    monkeypatch.setattr(data_format_ledger, "ledger_folder", lambda _key: tmp_path)
+    if case == "compatible":
+        data_format_ledger.lower(tmp_path, {"radio.favorites": 2}, "old beta")
+        saved.with_name(saved.name + ".ledger.json").unlink(missing_ok=True)
+    else:
+        monkeypatch.setattr(
+            data_format_ledger, "read_ledger", lambda _folder: _ledger(radio_favorites=2)
+        )
+    if case == "write_error":
+        from quill.core.radio import backup
+
+        monkeypatch.setattr(backup, "write_bytes_atomic", Mock(side_effect=PermissionError()))
+    monkeypatch.setattr(snapshots, "data_folder", lambda _key: tmp_path)
+    box = Mock()
+    box.answer.return_value = "restore"
+    monkeypatch.setattr(dialog, "ReturnToStableDialog", Mock(return_value=box))
+    result = flow.go_back(
+        None, plan, show_modal=Mock(), announce=Mock(), install_release=install, wait=Mock()
+    )
+    assert result is not None
+    if case == "compatible":
+        assert result.changed
+        write.assert_called_once()
+        install.assert_called_once()
+        assert read_ledger(tmp_path).high("radio.favorites") == 1
+    else:
+        assert result.cancelled
+        write.assert_not_called()
+        install.assert_not_called()
+        if case == "sibling_changed":
+            assert favorites.read_bytes() == b'["newer"]'
+            assert not list((tmp_path / "channel-snapshots").glob("*before-restore*"))
+            return
+        assert "before-restore" in told.call_args.args[1]
+    expected = b'["newer"]' if case == "write_error" else b'["earlier"]'
+    assert favorites.read_bytes() == expected
+    before = next((tmp_path / "channel-snapshots").glob("*before-restore*.qrbackup"))
+    with zipfile.ZipFile(before) as archive:
+        assert archive.read("data/radio_favorites.json") == b'["newer"]'
+
+
+@pytest.mark.parametrize("app", ["cast", "radio"])
+def test_same_second_retry_keeps_previous_recovery_copy(tmp_path, monkeypatch, app):
+    from quill.core.updater import snapshots
+
+    def save():
+        return take_snapshot(app, "3.0.4", "joined-beta", data=tmp_path, now=NOW)
+
+    first = save()
+    original = first.read_bytes()
+    second = save()
+    assert first != second
+
+    def failed(source, dest, version):
+        dest.write_bytes(b"partial")
+        raise OSError("could not finish saving")
+
+    monkeypatch.setitem(snapshots._ADAPTERS, app, failed)
+    with pytest.raises(snapshots.SnapshotError, match="could not finish saving"):
+        save()
+    assert first.read_bytes() == original
+    assert zipfile.is_zipfile(second)
+    assert set(first.parent.glob(f"*{first.suffix}")) == {first, second}

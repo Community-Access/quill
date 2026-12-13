@@ -71,7 +71,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # version-stamped file for the family; unknown keys are carried forward and
     # an unreadable file reads as everything on Stable. The format ledger is the
     # machinery "safe to go back?" will be decided from: it only ever goes up.
-    "core/updater/channels.py::save_channels": "marker",
+    "core/updater/channels.py::_commit": "marker",
     "core/data_format_ledger.py::record": "framework",
     # Release channels, Phase 2: the highest feed sequence each app has seen
     # (the anti-replay mark) and the last good signed list beside it. Losing it
@@ -258,7 +258,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # not cache, and the reason the store is atomic like the rest.
     "core/radio/reminders.py::save_reminders": "content",
     # 2026-10-11: the same history written from a worker; Undo Recovery's schema-checked marker.
-    "core/radio/history_store.py::save_history_snapshot": "content",
+    "core/radio/history_store.py::write_profile": "content",
     "core/undo_recovery.py::prepare_restore": "versioned",
     # An observed log of what each station played, not user-authored config:
     # every field is additive with a tolerant loader, there is no default whose
@@ -286,13 +286,14 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/profile_heartbeat.py::note_profile_use": "marker",
     "core/radio/wake_timer.py::save_wake_setting": "content",
     "core/radio/recording.py::save_recording_settings": "content",
-    "core/radio/recording_schedule.py::save_schedule": "content",
+    "core/radio/schedule_storage.py::save_schedule": "content",
     "core/podcasts/history.py::_write": "content",  # save_history's write, in order
     # Item 43: which episode was selected in each feed. A convenience the
     # listener would notice losing but can rebuild by arrowing; a damaged file
     # reads as an empty memory.
     "core/podcasts/episode_cursor.py::save": "cache",
     "core/podcasts/episode_notes.py::save_episode_notes": "content",
+    "core/podcasts/episode_notes.py::_edit_notes": "content",
     # Quick Actions (1.1.0): the listener's own ordering of the episode,
     # podcast, and queue action lists. Content -- it is a preference they
     # arranged by hand and would notice losing -- but it self-repairs against

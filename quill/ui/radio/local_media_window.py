@@ -34,7 +34,14 @@ from quill.ui.radio import local_media_follow as follow
 from quill.ui.radio import local_media_playback as playback
 from quill.ui.radio import local_media_ui as ui
 from quill.ui.radio import local_media_window_menu as menus
-from quill.ui.radio.local_media_rows import PAUSED, PLAYING, SURFACE, cells
+from quill.ui.radio.local_media_rows import (
+    PAUSED,
+    PLAYING,
+    SURFACE,
+    FilePresence,
+    cells,
+    update_titles,
+)
 from quill.ui.radio.local_media_window_commands import LocalMediaCommandsMixin
 
 __all__ = ["EMPTY_SENTENCE", "TITLE", "LocalMediaWindow"]
@@ -76,6 +83,7 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
         self._marker: tuple[str, int, str] = ("", 0, "")
         self._empty: tuple[bool, bool] | None = None
         self._shown_id = ""
+        self._presence = FilePresence()
         if self._modeless:
             self._win = wx.Frame(None, title=TITLE, style=wx.DEFAULT_FRAME_STYLE)
             self._surface = wx.Panel(self._win, style=wx.TAB_TRAVERSAL)
@@ -251,10 +259,12 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
         wanted = select_playlist or (current.id if current is not None else "")
         if not wanted and lib.playlists:
             wanted = lib.playlists[0].id
-        labels = [f"{p.name}, {_summary(p)}" for p in lib.playlists]
+        self._presence.select(lib.find(wanted))
+        labels = [self._presence.label(p) for p in lib.playlists]
         ids = [p.id for p in lib.playlists]
         follow.fill_playlists(self, labels, ids, wanted)
         playlist = self._playlist()
+        self._presence.select(playlist)
         same = playlist is not None and playlist.id == self._shown_id
         keep = same and select_rows is None and not select_item
         keep_ids = self._selected_ids() if keep else []
@@ -272,13 +282,17 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
             if select_item:
                 select_rows = [playlist.index_of(select_item)]
             if select_rows is None:
-                rows = [playlist.index_of(i) for i in keep_ids]
+                positions = (
+                    {item_id: i for i, item_id in enumerate(self._item_ids)} if keep_ids else {}
+                )
+                rows = [positions.get(i, -1) for i in keep_ids]
                 follow.keep_reader(self, anchor, focused, rows, say_gone=say_gone)
             else:
                 self._select_rows([row for row in select_rows if row >= 0])
         self._show_state(lib.total_items() == 0, bool(lib.playlists), focus)
         self._update_status(playlist)
         self._sync_checks(playlist)
+        self._presence.check(self, playlist)
 
     def _selected_ids(self) -> list[int]:
         return [self._item_ids[row] for row in self._rows() if row < len(self._item_ids)]
@@ -301,6 +315,7 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
                 marker[2]
                 if playlist is not None and marker[0] == playlist.id and marker[1] == item.id
                 else "",
+                exists=item.path not in self._presence.missing,
             )
             for item in items
         ]
@@ -352,7 +367,13 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
             target.SetFocus()
 
     def _update_status(self, playlist: Playlist | None) -> None:
-        text = "" if playlist is None else playback.summary_sentence(self._host, playlist)
+        text = (
+            ""
+            if playlist is None
+            else playback.summary_sentence(
+                self._host, playlist, missing_count=self._presence.count(playlist)
+            )
+        )
         if self._status.GetLabel() != text:
             self._status.SetLabel(text)
 
@@ -381,15 +402,15 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
         """Keep "playing" on the right row. Rows are rewritten, never reselected."""
         if self._current_marker() == self._marker:
             return
-        self._fill_items(self._playlist())
-        self._update_status(self._playlist())
-        self._sync_checks(self._playlist())
+        playlist = self._playlist()
+        if playlist is not None:
+            update_titles(self, playlist)
+        self._update_status(playlist)
+        self._sync_checks(playlist)
 
     def _on_playlist_chosen(self) -> None:
         playlist = self._playlist()
         self.reload(select_rows=[0] if playlist is not None and playlist.items else [])
-        if playlist is not None and playlist.folder and playlist.watch:
-            ui.rescan_folder(self._host, playlist.id, quiet=True)
 
     # -- keys and menus ---------------------------------------------------------------------
 
@@ -542,6 +563,7 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
 
     def _teardown(self) -> None:
         self._torn_down = True
+        self._presence.cancel()
         self._timer.Stop()
         ui.unregister_window(self._host, self)
 
@@ -559,9 +581,3 @@ class LocalMediaWindow(LocalMediaCommandsMixin):
         self._win.Destroy()
         if previous:
             self._windows.activate(previous)
-
-
-def _summary(playlist: Playlist) -> str:
-    from quill.core.radio.local_media import summary
-
-    return summary(playlist)

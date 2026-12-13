@@ -1,46 +1,84 @@
-"""A lock file, for the read-modify-write two processes can both be inside.
+"""Bounded cross-process locks for shared read-modify-write operations.
 
-QUILL and QUILL Lite are separate processes that share files when the listener
-asks them to -- one personal dictionary (``share_quill_dictionary``), one
-abbreviation library (``share_quill_abbreviations``). Every one of those is
-read-modify-write: load the list, add an entry, write the list back. Two apps
-open at once, two words taught within a moment of each other, and one of them is
-simply gone, because the second read happened before the first write and the
-second write put back a list that never had the first word in it (bad.md S10).
-
-A lock *file* rather than a lock object, because the two are separate processes
-and an in-process lock is invisible across that boundary.
-``O_CREAT | O_EXCL`` is the one thing every filesystem agrees is atomic.
-
-**It never blocks forever.** The original shared-dictionary callers proceed
-after the timeout and say so in the log: losing one taught word to a race is a
-smaller failure than an editor that will not let you teach one at all. Durable
-queues opt into ``require_lock=True`` instead, so they report contention rather
-than commit an unlocked read-modify-write. Both paths can discard a lock old
-enough to be from a crashed process.
+A permanent, empty sibling of the historical lock marker carries an OS lock.
+The kernel drops that lock at close or process exit. Never unlink the sibling:
+a waiter might already have it open, and a new file would split the writers
+between two independent locks. Only the OS owner may check, replace or clean
+up the short-lived marker used by older builds.
 """
 
 from __future__ import annotations
 
+import errno
 import logging
 import os
+import secrets
+import sys
 import time
 from collections.abc import Callable, Iterator
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
+from typing import BinaryIO
 
 __all__ = ["DEFAULT_LOCK_TIMEOUT_S", "guarded_write"]
 
 logger = logging.getLogger(__name__)
 
-#: How long to wait for another process to finish before going ahead anyway.
-#: Two seconds is far longer than any of these writes takes and short enough
-#: that a stale lock is not a hang somebody has to diagnose.
 DEFAULT_LOCK_TIMEOUT_S = 2.0
-
-#: How often to look again while waiting. Short enough that the common case --
-#: the other process finishing immediately -- costs nothing measurable.
 _POLL_S = 0.02
+_LEGACY_STALE_S = 30.0
+_PREFIX = b"quill-guard-v1:"
+
+
+def _try_lock(handle: BinaryIO) -> bool:
+    """Nonblocking, on a distinct open file description for each writer."""
+    try:
+        if sys.platform == "win32":
+            import msvcrt
+
+            handle.seek(0)
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError as error:
+        if error.errno in (errno.EAGAIN, errno.EACCES, errno.EDEADLK):
+            return False
+        raise
+    return True
+
+
+def _claim_marker(path: Path, stale_s: float, clock: Callable[[], float]) -> bytes | None:
+    """Under the OS lock, recover a previous owner or respect a legacy writer."""
+    token = _PREFIX + secrets.token_hex(16).encode("ascii")
+    try:
+        with path.open("rb") as existing:
+            previous = existing.read(len(token) + 1)
+            # A marked owner cannot still hold the OS lock we just acquired.
+            # Only an older build's marker needs the historical age heuristic.
+            if not previous.startswith(_PREFIX):
+                if clock() - os.fstat(existing.fileno()).st_mtime <= stale_s:
+                    return None
+        path.unlink()
+    except FileNotFoundError:
+        pass
+    try:
+        with path.open("xb") as marker:
+            marker.write(token)
+    except FileExistsError:
+        # An older build won the race to create the compatibility marker.
+        return None
+    return token
+
+
+def _release_marker(path: Path, token: bytes) -> None:
+    # Runs before closing the OS lock. A replaced marker belongs to someone else.
+    with suppress(OSError):
+        with path.open("rb") as marker:
+            if marker.read(len(token) + 1) != token:
+                return
+        path.unlink()
 
 
 @contextmanager
@@ -53,51 +91,39 @@ def guarded_write(
     clock: Callable[[], float] = time.time,
     require_lock: bool = False,
 ) -> Iterator[None]:
-    """Hold a lock beside *path* for the duration of the block.
+    """Hold the same lock across both the read and the subsequent write.
 
-    Read and write must both happen *inside* the block, not either side of it:
-    the point is that nothing else rewrites the file between the two.
-
-    Most callers retain the original best-effort behaviour after
-    *timeout_s*. A durable queue can set ``require_lock=True`` so it reports
-    contention instead of writing without the cross-process lock. Durable
-    callers may also name their historical lock file and discard it only after
-    ``stale_after_s``; the lock file is otherwise never removed by a waiter.
+    Durable callers set require_lock=True to fail on timeout or lock error.
+    Best-effort callers retain their bounded wait and unlocked fallback.
+    stale_after_s only ages out markers from older builds (default 30 s).
+    It never revokes a live OS lock, even if the system clock jumps forward.
     """
-    lock_path = lock_path or path.with_name(path.name + ".lock")
-    handle: int | None = None
+    marker = lock_path or path.with_name(path.name + ".lock")
+    guard = marker.with_name(marker.name + ".guard")
+    stale_s = _LEGACY_STALE_S if stale_after_s is None else stale_after_s
     deadline = time.monotonic() + timeout_s
-    while True:
-        try:
-            lock_path.parent.mkdir(parents=True, exist_ok=True)
-            handle = os.open(str(lock_path), os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            break
-        except FileExistsError:
-            if stale_after_s is not None:
-                try:
-                    if clock() - lock_path.stat().st_mtime > stale_after_s:
-                        lock_path.unlink(missing_ok=True)
-                        continue
-                except OSError:
-                    pass
-            if time.monotonic() >= deadline:
-                if require_lock:
-                    raise TimeoutError(f"timed out waiting for the lock at {lock_path}") from None
-                logger.warning("Lock %s is stale; writing anyway", lock_path)
-                break
-            time.sleep(_POLL_S)
-        except OSError:
-            # An unwritable folder is the caller's problem to report, not one to
-            # turn into a hang here.
-            if require_lock:
-                raise
-            break
-    try:
-        yield
-    finally:
-        if handle is not None:
+    with ExitStack() as held:
+        while True:
             try:
-                os.close(handle)
-                lock_path.unlink(missing_ok=True)
+                marker.parent.mkdir(parents=True, exist_ok=True)
+                handle = held.enter_context(guard.open("a+b"))
+                if _try_lock(handle):
+                    token = _claim_marker(marker, stale_s, clock)
+                    if token is not None:
+                        held.callback(_release_marker, marker, token)
+                        break
             except OSError:
-                pass
+                if require_lock:
+                    raise
+                held.close()
+                break
+            # Drop the handle before sleeping, including on legacy contention.
+            held.close()
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                if require_lock:
+                    raise TimeoutError(f"timed out waiting for the lock at {marker}")
+                logger.warning("Lock %s is busy; writing anyway", marker)
+                break
+            time.sleep(min(_POLL_S, remaining))
+        yield

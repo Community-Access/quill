@@ -209,7 +209,10 @@ def dedupe(rows: list[RadioStation]) -> list[RadioStation]:
     seen: set[str] = set()
     kept: list[RadioStation] = []
     for row in rows:
-        key = (row.stream_url or row.homepage or f"{row.name}|{row.source}").strip().lower()
+        # A LibriVox result opens a particular edition, even when two
+        # editions have the same title and neither has a stream yet.
+        book = row.station_uuid if row.station_uuid.startswith("librivoxbook:") else ""
+        key = (row.stream_url or row.homepage or book or f"{row.name}|{row.source}").strip().lower()
         if key in seen:
             continue
         seen.add(key)
