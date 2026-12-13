@@ -102,8 +102,13 @@ class Scan:
                 result[key] = {"unavailable": str(exc)}
         return result
 
-    def scan_import(self, paths: list[str], ocr: bool = True, engine: str = ""):
-        """Append workspace pictures and PDFs in order. Preserve embedded text and OCR the rest."""
+    def scan_import(
+        self, paths: list[str], ocr: bool = True, engine: str = "", pages: list[int] | None = None
+    ):
+        """Append images or PDFs, preserving embedded text. For one PDF, pages selects
+        one-based source pages in order (e.g. [1, 2000, 4213]). Up to 500 session pages.
+        Read the returned session page numbers with scan_text. The original is unchanged.
+        """
         sources = [self.project.resolve(p) for p in paths]
         if not sources or not all(p.is_file() and accepted(p) for p in sources):
             raise ValueError("Choose existing pictures or PDFs inside the workspace.")
@@ -111,6 +116,21 @@ class Scan:
         remaining = self._remaining()
         new = []
         with TemporaryDirectory(dir=self.scratch) as tmp:
+            if pages is not None:
+                if len(sources) != 1 or sources[0].suffix.lower() != ".pdf":
+                    raise ValueError("Page selection requires exactly one PDF.")
+                if not pages or len(pages) > MAX_PAGES - start:
+                    raise ValueError(f"Choose 1 to {MAX_PAGES - start} PDF pages for this session.")
+                import pypdfium2 as pdfium
+
+                selected = Path(tmp) / "selected.pdf"
+                with pdfium.PdfDocument(str(sources[0])) as original:
+                    if any(type(i) is not int or not 1 <= i <= len(original) for i in pages):
+                        raise ValueError(f"PDF page numbers must be between 1 and {len(original)}.")
+                    with pdfium.PdfDocument.new() as subset:
+                        subset.import_pages(original, [i - 1 for i in pages])
+                        subset.save(str(selected))
+                sources = [selected]
             for source in sources:
                 for item in expand([source], Path(tmp) / uuid4().hex, self.stop.is_set):
                     if start + len(new) >= MAX_PAGES:
@@ -122,7 +142,14 @@ class Scan:
                         page.recognize(item.text)
                     new.append(page)
         self.pages.extend(new)
-        return self._added(start, ocr, engine)
+        result = self._added(start, ocr, engine)
+        if pages is not None:
+            if ocr:
+                for row, number in zip(result, pages, strict=False):
+                    row["source_page"] = number
+            else:
+                result["source_pages"] = pages[: len(new)]
+        return result
 
     def _added(self, start, ocr, engine=""):
         numbers = list(range(start + 1, len(self.pages) + 1))

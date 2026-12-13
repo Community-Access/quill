@@ -1110,14 +1110,19 @@ comparison, a download of about 91 MB.</li>
 <li><strong>PP-OCRv5 OpenVINO</strong> is an experimental speed path for
 Intel computers, a download of about 51 MB.</li>
 <li><strong>Granite Docling 258M</strong> is experimental and produces
-structured Markdown for pages with tables and formulas. QUILL Scan never
-downloads it. Install Docling yourself and follow the setup text in
-Model details.</li>
+structured Markdown for pages with tables and formulas. On Windows x64
+choose <strong>Install Granite Docling</strong> (Alt+S) and confirm.
+Allow 12 GB free. Setup downloads a private Python runtime, Docling,
+PyTorch and the model. It checks recognition offline using a generated
+image. Choose <strong>Use Selected Model</strong> after setup. You can
+also enter a separately installed Docling executable. <strong>Remove
+Model</strong> removes only the private installation. Check math and
+code against the original.</li>
 </ul>
 <p>Every one of these reads the page on your computer. No page image or
 recognized text is uploaded by any of them.</p>
-<p>To add an optional model, select it and choose <strong>Set Up
-Model</strong> (Alt+S). Scan asks before anything is fetched. The
+<p>To add a PP-OCRv5 model, select it and choose <strong>Download
+Model</strong> (Alt+D). Scan asks before anything is fetched. The
 question names the source address, the download size, the size on disk,
 the folder it is saved in and the licence. If Windows reports a metered
 connection, Scan asks about that first. Only the model files are

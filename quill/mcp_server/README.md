@@ -69,7 +69,13 @@ before retrying and reopen saved documents after a session loss.
 
 ## Optional Granite Docling OCR on Windows
 
-Install Docling with its VLM dependencies in a separate environment and cache
+In QUILL Scan on Windows x64, open **Read > Reading models and settings**.
+Choose **Granite Docling 258M**, then **Install Granite Docling** and confirm.
+Setup includes a private Python runtime and an offline test with a generated
+image. Allow 12 GB of free space. The server finds the managed installation
+automatically when it runs as the same user with the same model folder.
+
+For manual setup, install Docling in a separate environment and cache
 the ibm-granite/granite-docling-258M model before use. Set QUILL_DOCLING_PATH
 to the absolute path to docling.exe for the signed-in user. On Windows with
 Transformers 5.27.1, USE_HUB_KERNELS=0 in that environment allows standard
@@ -81,3 +87,18 @@ and inspect the text. Discovery verifies the executable only. Quill runs the
 model offline. Allow time for model startup and generation, up to 600 seconds
 per page. Use single-page requests for technical material and check formulas
 and indentation against the source.
+
+## Reading a selection from a large PDF
+
+Pass a single PDF and a list of one-based page numbers to scan_import.
+
+```json
+{"paths": ["reference.pdf"], "pages": [1, 2000, 4213]}
+```
+
+The file stays intact. Only selected pages enter the session, in request order.
+For an empty session, scan_text page 2 now reads source page 2000. The result
+maps each session page to its source page. With ocr set to false, the two lists
+are pages and source_pages. Existing PDF text is preserved. Use scan_recognize
+to run a different engine on a session page. Export and clear before exceeding
+500 session pages. Refresh the relay catalog after updating the server.

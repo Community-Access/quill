@@ -28,6 +28,10 @@ def discover_docling(override: str = "") -> Path | None:
     candidate = Path(override.strip().strip('"')).expanduser() if override.strip() else None
     if candidate is not None:
         return candidate if candidate.is_file() else None
+    from quill.io.scanning import docling_setup
+
+    if docling_setup.installed():
+        return docling_setup.executable()
     configured = os.environ.get("QUILL_DOCLING_PATH", "").strip().strip('"')
     if configured:
         path = Path(configured).expanduser()
@@ -36,10 +40,36 @@ def discover_docling(override: str = "") -> Path | None:
     return Path(name) if name else None
 
 
+def _offline() -> dict[str, str]:
+    environment = os.environ.copy()
+    environment.update({
+        "HF_HUB_OFFLINE": "1",
+        "TRANSFORMERS_OFFLINE": "1",
+        "HF_HUB_DISABLE_TELEMETRY": "1",
+    })
+    return environment
+
+
+def managed_environment() -> dict[str, str]:
+    from quill.io.scanning.docling_setup import folder
+
+    env = _offline()
+    env.update({
+        "HF_HOME": str(folder()),
+        "HF_HUB_CACHE": str(folder() / "hub"),
+        "USE_HUB_KERNELS": "0",
+        "PYTHONUTF8": "1",
+        "PYTHONNOUSERSITE": "1",
+    })
+    return env
+
+
 def recognize_granite_docling(
     image: Path, *, executable: str = "", cancel: Event, timeout: float = 600.0
 ) -> OcrResult:
     """Run cached Granite Docling in forced offline mode and return Markdown."""
+    from quill.io.scanning import docling_setup
+
     program = discover_docling(executable)
     if program is None:
         raise OcrFailedError(
@@ -48,12 +78,7 @@ def recognize_granite_docling(
         )
     if cancel.is_set():
         raise OcrCancelledError("OCR recognition stopped.")
-    environment = os.environ.copy()
-    environment.update({
-        "HF_HUB_OFFLINE": "1",
-        "TRANSFORMERS_OFFLINE": "1",
-        "HF_HUB_DISABLE_TELEMETRY": "1",
-    })
+    environment = managed_environment() if program == docling_setup.executable() else _offline()
     with TemporaryDirectory(prefix="quill-scan-docling-") as scratch_name:
         scratch = Path(scratch_name)
         # Docling may parse an absolute Windows drive path as a URI.

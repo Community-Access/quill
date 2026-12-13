@@ -179,3 +179,27 @@ def test_tesseract_details_say_what_to_do_when_not_found(monkeypatch):
     text = scan_ocr_settings.ScanPreferencesDialog._tesseract_location(stand)
     assert seen == ["D:\OCR"]
     assert text.startswith("Not found") and "Tesseract executable" in text
+
+
+def test_granite_requires_confirmation_then_uses_task_manager(dialog, monkeypatch):
+    from quill.core import net_metered
+    from quill.io.scanning.models import DOCLING_ID, MODEL_BY_ID
+
+    stand, submitted, said = dialog
+    setup = scan_ocr_settings.docling_setup
+    monkeypatch.setattr(setup, "supported", lambda: True)
+    monkeypatch.setattr(setup, "installed", lambda: False)
+    monkeypatch.setattr(net_metered, "connection_cost", lambda: net_metered.METERED)
+    monkeypatch.setattr(setup, "install", lambda progress, cancel: progress(0.25, "Installing"))
+    stand.selected = lambda: MODEL_BY_ID[DOCLING_ID]
+    dialog_type = scan_ocr_settings.ScanPreferencesDialog
+    stand._begin_download = lambda spec: dialog_type._begin_download(stand, spec)
+    questions = []
+    stand._ask = lambda question: questions.append(question)
+    dialog_type._on_setup(stand, None)
+    assert not submitted and "metered" in questions[0] and "12 GB" in questions[0]
+    stand._ask = lambda _: True
+    dialog_type._on_setup(stand, None)
+    [(_, work, options)] = submitted
+    work(progress_callback=lambda step: options["on_progress"]("op", step))
+    assert "Installing" in said[-1]

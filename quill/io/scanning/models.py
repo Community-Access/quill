@@ -333,7 +333,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         languages="English-centric document understanding.",
         privacy=(
             "QUILL invokes only a local Docling executable and forces Hugging Face/Transformers "
-            "offline mode during recognition. The model itself must be installed separately."
+            "offline mode during recognition. Setup requires your confirmation."
         ),
         licence="Apache-2.0",
         licence_url="https://huggingface.co/ibm-granite/granite-docling-258M",
@@ -342,7 +342,8 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         disk_bytes=490 * _MIB,
         experimental=True,
         setup=(
-            "Install Docling in an environment of your choice, then run "
+            "On Windows x64 choose Install Granite Docling. Allow 12 GB of free space. "
+            "For manual setup install Docling in your own environment, then run "
             '"docling models download granite_docling" explicitly. Add the Docling '
             "executable folder to PATH, or set QUILL_DOCLING_PATH."
         ),

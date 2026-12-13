@@ -200,3 +200,29 @@ def test_relay_offline_then_online(tmp_path):
             assert not (await client.call_tool("doc_new", {"text": "online"})).isError
 
     anyio.run(run)
+
+
+def test_large_pdf_selection(session):
+    pdfium = pytest.importorskip("pypdfium2")
+    source = session.project.root / "long.pdf"
+    with pdfium.PdfDocument.new() as book:
+        for i in range(501):
+            book.new_page(120 if i == 500 else 72, 72).close()
+        book.save(str(source))
+    original = source.read_bytes()
+    scan = session.scan
+    for pages in ([], [0], [-1], [502], [1] * 501):
+        with pytest.raises(ValueError):
+            scan.scan_import(["long.pdf"], pages=pages)
+    with pytest.raises(ValueError):
+        scan.scan_import(["long.pdf", "long.pdf"], pages=[1])
+    assert not scan.pages
+    assert scan.scan_import(["long.pdf"], ocr=False, pages=[501, 1]) == {
+        "pages": [1, 2],
+        "source_pages": [501, 1],
+    }
+    with Image.open(scan.pages[0].image) as last, Image.open(scan.pages[1].image) as first:
+        assert last.width > first.width
+    assert source.read_bytes() == original
+    with pytest.raises(ValueError):
+        scan.scan_import(["long.pdf"], pages=[1] * 499)
