@@ -301,6 +301,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "megabytes. Older versions thin out first (a full week is kept, then "
         "one per day, then one per week), and the newest five versions are "
         "always kept regardless of this limit.",
+        minimum=10,
+        maximum=5000,
         keywords=("restore", "version", "disk", "space", "limit", "history"),
     ),
     SettingSpec(
@@ -436,6 +438,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "How long a copy of unsaved work is kept before it is deleted. Only "
         "the previous session is ever offered back, so older copies are "
         "unreachable and simply accumulate. 0 keeps everything for ever.",
+        minimum=0,
+        maximum=3650,
         keywords=("recovery", "autosave", "cleanup", "days", "unsaved"),
     ),
     SettingSpec(
@@ -2017,6 +2021,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "gives you more time to think; shorter feels snappier. 0 uses the "
         "engine default.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=10000,
         keywords=("voice conversation", "silence", "timing"),
     ),
     SettingSpec(
@@ -2027,6 +2033,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "A brief beat after QUILL recognizes a command during which you can "
         "say 'cancel' before it runs, in milliseconds. 0 acts immediately.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=5000,
         keywords=("voice conversation", "cancel", "review", "timing"),
     ),
     SettingSpec(
@@ -2038,6 +2046,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "in milliseconds, so you can chain commands without re-arming. "
         "0 turns off the follow-up window.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=60000,
         keywords=("voice conversation", "follow-up", "timing"),
     ),
     SettingSpec(
@@ -2048,6 +2058,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "How often a soft tick plays while QUILL is working, in milliseconds, "
         "so a wait is never silent. 0 turns off the tick.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=10000,
         keywords=("voice conversation", "thinking", "tick", "timing"),
     ),
     SettingSpec(
@@ -2287,6 +2299,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "the first as a single press. Applies to Copy Tray and Command Palette "
         "multi-press actions, and Document Statistics' second press. 300 ms "
         "suits fast typists; 500 ms helps motor control differences. Default: 400.",
+        minimum=100,
+        maximum=1000,
         keywords=("multi press", "double press", "copy tray", "keyboard", "timer"),
     ),
     # --- Administration: developer tools, security, updates, and settings management ---
