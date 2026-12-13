@@ -40,7 +40,6 @@ from quill.core.quillins import (
     build_registry,
     expand_snippet,
 )
-from quill.core.quillins.host import ExtensionHost
 from quill.core.quillins.loader import (
     discover_bundled_extensions,
     discover_extensions,
@@ -52,17 +51,17 @@ from quill.core.quillins.loader import (
     set_enabled,
     set_event_enabled,
 )
-from quill.core.quillins.registry import ContributionRegistry
+from quill.core.quillins.registry import ContributionRegistry, index_winning_commands
 from quill.core.quillins.smart_triggers import (
     SmartTriggerDef,
     build_smart_trigger_index,
     parse_smart_trigger_line,
     resolve_smart_trigger,
 )
+from quill.core.quillins.trust import index_installed_by_id
 from quill.plugins import THIRD_PARTY_PLUGINS_FEATURE
 from quill.ui.dpi import dip_size
-from quill.ui.main_frame_quillins_host import _EditorHostServices
-from quill.ui.quillin_event_runner import run_event_handler_async
+from quill.ui.quillin_event_runner import make_editor_host, run_event_handler_async
 from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
@@ -213,8 +212,8 @@ class QuillinsMenuMixin:
     def _installed_quillins(self) -> list[Any]:
         """All discovered Quillins: bundled (Tier C) first, then third-party.
 
-        Bundled Quillins ship enabled and are independent of the SEC-8
-        third-party lock; third-party entries appear only when that flag is on.
+        Bundled Quillins ship enabled (a saved Disable wins) apart from the SEC-8
+        lock; third-party entries appear only when that flag is on.
         """
 
         installed = list(discover_bundled_extensions(self.features))
@@ -224,10 +223,9 @@ class QuillinsMenuMixin:
     def _register_quillin_contributions(self) -> None:
         """Load enabled Quillins and register their commands.
 
-        Bundled Quillins (Tier C) are always loaded behind the on-by-default
-        ``core.bundled_quillins`` flag; third-party Quillins are loaded only when
-        the SEC-8 ``core.third_party_plugins`` flag is enabled. Both feed the one
-        shared registry so their ids collide-detect uniformly.
+        Bundled Quillins (Tier C) load unless disabled, behind ``core.bundled_quillins``;
+        third-party ones only when the SEC-8 ``core.third_party_plugins`` flag is on.
+        Both feed one shared registry so their ids collide-detect uniformly.
         """
         from quill.core.speech.quillin_providers import register_quillin_transcription_providers
 
@@ -254,7 +252,8 @@ class QuillinsMenuMixin:
         self._quillin_smart_trigger_index: dict[str, SmartTriggerDef] = {}
         self._quillin_abbreviation_library: AbbreviationLibrary | None = None
 
-        installed = {item.id: item for item in self._installed_quillins()}
+        installed = index_installed_by_id(self._installed_quillins())  # bundled wins (#2490)
+        self._quillin_grants = {key: item.granted_capabilities for key, item in installed.items()}
         bundled_manifests = load_enabled_bundled_manifests(self.features)
         third_party_manifests = load_enabled_manifests(self.features)
         manifests = [*bundled_manifests, *third_party_manifests]
@@ -265,14 +264,12 @@ class QuillinsMenuMixin:
         registry = build_registry(manifests, host_keymap=self.keymap)
         self._quillin_registry = registry
 
-        bundled_ids = {manifest.id for manifest in bundled_manifests}
+        self._quillin_index, self._bundled_command_ids = index_winning_commands(
+            registry, manifests, installed, bundled_manifests
+        )
         for manifest in manifests:
             entry = installed.get(manifest.id)
             if entry is not None:
-                for command in manifest.contributes.commands:
-                    self._quillin_index[command.id] = (manifest, entry.directory)
-                    if manifest.id in bundled_ids:
-                        self._bundled_command_ids.add(command.id)
                 if manifest.contributes.sound_pack:
                     from quill.ui import sound_manager
 
@@ -404,7 +401,9 @@ class QuillinsMenuMixin:
         loaded, the third-party flag (for non-bundled commands), and the
         Quillin's own ``enable_<name>`` setting (default: the manifest default).
         """
-        if definition.command_id not in self._quillin_index:
+        indexed = self._quillin_index.get(definition.command_id)
+        # A trigger whose Quillin lost this command id never fires the winner (#3278).
+        if indexed is None or indexed[0].id != definition.quillin_id:
             return False
         if definition.command_id not in self._bundled_command_ids and not self._quillins_enabled():
             return False
@@ -458,10 +457,7 @@ class QuillinsMenuMixin:
         if not hasattr(self, "_quillin_storage_data"):
             self._quillin_storage_data: dict[str, dict[str, str]] = {}
         storage = self._quillin_storage_data.setdefault(manifest.id, {})
-        services = _EditorHostServices(self)
-        host = ExtensionHost(
-            manifest, directory, services, consent=self._quillin_consent, storage=storage
-        )
+        host = make_editor_host(self, manifest, directory, storage)
         try:
             host.start()
             host.load()
@@ -808,11 +804,12 @@ class QuillinsMenuMixin:
             item = selected_extension()
             details.SetValue(self._quillin_detail_text(item))
             has_item = item is not None
-            enable_button.Enable(has_item and self._quillins_enabled())
-            disable_button.Enable(has_item and self._quillins_enabled())
+            # A bundled row switches without the SEC-8 unlock (#2706).
+            switchable = has_item and (getattr(item, "bundled", False) or self._quillins_enabled())
+            enable_button.Enable(switchable)
+            disable_button.Enable(switchable)
             has_events = (
-                has_item
-                and item is not None
+                item is not None
                 and item.manifest is not None
                 and bool(item.manifest.contributes.document_events)
             )
