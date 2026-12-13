@@ -52,13 +52,34 @@ def go_to_commands(commands: list[Command], query: str, usage: dict) -> list[Com
     return rank_commands(commands, query, usage)
 
 
+def _list_has_focus(wx: object, results: object) -> bool:
+    """True when keyboard focus is in the palette's results list.
+
+    There the list's own arrow keys apply and the screen reader speaks each
+    selection change itself, so the palette must neither steal the keys nor
+    echo the row (GATE-13, #3819).
+    """
+    window = getattr(wx, "Window", None)
+    find_focus = getattr(window, "FindFocus", None)
+    if not callable(find_focus):
+        return False
+    try:
+        return find_focus() is results
+    except Exception:  # noqa: BLE001 - no focus answer means "not the list"
+        return False
+
+
 class CommandPaletteDialog:
     """Searchable command palette.
 
     Borrowed UX patterns from ChapterForge's palette:
-    - Unavailable commands shown dimmed with ``- `` prefix (discoverability).
-    - Per-item screen-reader announcement on Down/Up navigation.
-    - Actionable status label: count + top match + keyboard instructions.
+    - Unavailable commands carry the reason in the row's own text, so the
+      screen reader says it when it speaks the row.
+    - Down/Up in Search move into the list; the focus move is what speaks the
+      row, and arrowing within the list is left to the list (GATE-13: the
+      palette never repeats a selection the reader already announced).
+    - Actionable status label: count + top match + keyboard instructions,
+      announced as the search changes, because focus stays in Search then.
     - Cancel button to clear query in one press.
     - Accessible control names readable by NVDA/JAWS without focus.
     - Refuses to run unavailable commands and announces why.
@@ -233,16 +254,16 @@ class CommandPaletteDialog:
             self._on_accept(event)
             return
         n = self.results.GetCount()
-        if key_code == wx.WXK_DOWN and n > 0:
+        if key_code in (wx.WXK_DOWN, wx.WXK_UP) and n > 0 and not _list_has_focus(wx, self.results):
+            # From Search: step the selection and move focus into the list.
+            # The focus move makes the screen reader speak the row, so the
+            # palette says nothing (GATE-13). Inside the list the keys fall
+            # through to the native control, which announces its own moves.
             cur = self.results.GetSelection()
-            nxt = min(cur + 1, n - 1) if cur >= 0 else 0
-            self.results.SetSelection(nxt)
-            self.results.SetFocus()
-            self._announce_at(nxt)
-            return
-        if key_code == wx.WXK_UP and n > 0:
-            cur = self.results.GetSelection()
-            nxt = max(cur - 1, 0) if cur >= 0 else n - 1
+            if key_code == wx.WXK_DOWN:
+                nxt = min(cur + 1, n - 1) if cur >= 0 else 0
+            else:
+                nxt = max(cur - 1, 0) if cur >= 0 else n - 1
             self.results.SetSelection(nxt)
             self.results.SetFocus()
             self._announce_at(nxt)
@@ -250,26 +271,27 @@ class CommandPaletteDialog:
         event.Skip()
 
     def _announce_at(self, index: int) -> None:
+        """Show the row at *index* in the status line -- silently.
+
+        The list row itself carries the title, the shortcut and any
+        unavailable reason, and the reader speaks it as the row gains focus or
+        selection; announcing it too was the #3819 double-speak.
+        """
         if 0 <= index < len(self._filtered_commands):
             command = self._filtered_commands[index]
             suffix = self._unavailable_suffix(command)
-            # Speak the shortcut with the title so the palette teaches the
-            # keystroke while it dispatches -- the visual list already shows
-            # it, and screen-reader users must hear the same information.
             binding = self._binding(command)
             binding_part = f", {binding}" if binding else ""
-            msg = f"{command.title}{binding_part}{suffix}"
-            if self._announce_fn is not None:
-                self._announce_fn(msg)
-            else:
-                self.status.SetLabel(msg)
+            self.status.SetLabel(f"{command.title}{binding_part}{suffix}")
 
     def _refresh_results(self) -> None:
         labels = []
         for command in self._filtered_commands:
             binding = self._binding(command)
             label = f"{command.title} [{binding}]" if binding else command.title
-            labels.append(label)
+            # The reader speaks the row, and nothing else does now, so the row
+            # says why a command cannot run.
+            labels.append(label + self._unavailable_suffix(command))
         self.results.Set(labels)
         if labels:
             self.results.SetSelection(0)
@@ -294,7 +316,8 @@ class CommandPaletteDialog:
             suffix = self._unavailable_suffix(command)
             binding = self._binding(command)
             binding_part = f", {binding}" if binding else ""
-            self._set_status(f"Selected: {command.title}{binding_part}{suffix}")
+            # Label only: the list just announced this selection (GATE-13).
+            self.status.SetLabel(f"Selected: {command.title}{binding_part}{suffix}")
 
     def _run_selected(self) -> None:
         selected = self.results.GetSelection()
@@ -323,8 +346,9 @@ class GoToAnythingDialog:
     Accepts the same query prefixes as :class:`CommandPaletteDialog` plus a
     ``#`` prefix to restrict results to document headings only.
     Same ChapterForge-inspired UX improvements as CommandPaletteDialog:
-    per-item announcement on navigation, actionable status, cancel button,
-    accessible control names.
+    arrows from Search into the list (the reader speaks the rows; the dialog
+    does not repeat them), an announced actionable status while typing, cancel
+    button, accessible control names.
     """
 
     def __init__(
@@ -461,16 +485,14 @@ class GoToAnythingDialog:
             self._on_accept(event)
             return
         n = self.results.GetCount()
-        if key_code == wx.WXK_DOWN and n > 0:
+        if key_code in (wx.WXK_DOWN, wx.WXK_UP) and n > 0 and not _list_has_focus(wx, self.results):
+            # Same contract as the Command Palette: from Search, move into the
+            # list and let the focus move speak; inside it, the list's own.
             cur = self.results.GetSelection()
-            nxt = min(cur + 1, n - 1) if cur >= 0 else 0
-            self.results.SetSelection(nxt)
-            self.results.SetFocus()
-            self._announce_at(nxt)
-            return
-        if key_code == wx.WXK_UP and n > 0:
-            cur = self.results.GetSelection()
-            nxt = max(cur - 1, 0) if cur >= 0 else n - 1
+            if key_code == wx.WXK_DOWN:
+                nxt = min(cur + 1, n - 1) if cur >= 0 else 0
+            else:
+                nxt = max(cur - 1, 0) if cur >= 0 else n - 1
             self.results.SetSelection(nxt)
             self.results.SetFocus()
             self._announce_at(nxt)
@@ -478,15 +500,12 @@ class GoToAnythingDialog:
         event.Skip()
 
     def _announce_at(self, index: int) -> None:
+        """Show the row at *index* in the status line, without speaking it."""
         if 0 <= index < len(self._filtered_results):
             item = self._filtered_results[index]
             kind = str(item.get("kind", ""))
             label = str(item.get("label", ""))
-            msg = f"{kind}: {label}"
-            if self._announce_fn is not None:
-                self._announce_fn(msg)
-            else:
-                self.status.SetLabel(msg)
+            self.status.SetLabel(f"{kind}: {label}")
 
     def _on_result_selected(self, _event: object) -> None:
         sel = self.results.GetSelection()
@@ -494,7 +513,8 @@ class GoToAnythingDialog:
             item = self._filtered_results[sel]
             kind = str(item.get("kind", ""))
             label = str(item.get("label", ""))
-            self._set_status(f"[{kind}] {label}")
+            # Label only: the list just announced this selection (GATE-13).
+            self.status.SetLabel(f"[{kind}] {label}")
 
     def _binding(self, command: object) -> str:
         """This command's keystroke, live from the keymap where there is one."""

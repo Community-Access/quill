@@ -33,7 +33,7 @@ from __future__ import annotations
 import os
 from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 from quill.core.radio.local_media import (
     LocalMediaLibrary,
@@ -238,7 +238,7 @@ def expand(
 
 
 def _name(path: str) -> str:
-    return Path(path).name or path
+    return PureWindowsPath(path).name or path
 
 
 def problem_sentence(expanded: Expanded) -> str:

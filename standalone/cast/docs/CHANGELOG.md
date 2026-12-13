@@ -1,8 +1,55 @@
 # Changelog
 
-All notable changes to QUILL Cast are documented here. QUILL Cast 2.0 is the first release most people will meet, so its release notes (`docs/release-notes-2.0.md`, Help > Release Notes in the app) are written as a welcome for new users rather than a list of changes; this file keeps the engineering record. The 1.x release notes were retired on 2026-10-03.
+**Help > What's New** (Ctrl+Shift+F1) opens this record. **Help > Release
+Notes** (Ctrl+Alt+R) introduces the 2.0 preview. Check **Help > About QUILL
+Cast** for the build you are running.
 
 ## Unreleased
+
+- **Smart Playlist Rules** counts matching episodes after you pause typing.
+  Alt+I sets the age limit in days and Alt+U sets the minimum length. In the
+  Play Queue, Alt+M marks a move and Alt+V moves the selection to the bottom.
+  (#4218)
+
+- **Now Playing** keeps responding while it saves a note after you leave
+  the field. If saving fails, the field keeps the draft for another try. (#4296)
+
+- **Restore from a Backup** starts on No, checks incoming files before
+  replacing the library and tries to undo changes after a failed write.
+  A message names any recovery folder you need to keep. (#4297)
+
+- **Choosing a folder.** Enter in **Find folders** moves to the matches
+  for review. Choose the destination in the tree and press Enter there.
+  An empty search result cannot move or copy items to the top level.
+  Clear the filter before choosing **Library (top level)** or **Inbox (top level)**.
+
+### Listening and keeping a passage
+
+#### Chapter List and temporary skips
+
+Choose **Episode > Chapter List...** while an episode plays. Each row gives
+the title before the start time. Enter plays from there. **Shift+F10** opens
+the chapter menu. Choose **Skip > Skip While Playing** to mark or unmark
+one chapter. **Skip > Stop Skipping Any** clears these marks. Changing
+episodes clears them too. **Skip This Chapter Now** jumps past the current
+chapter once.
+
+#### Clips
+
+Mark the start and end in Now Playing with `[` and `]` outside text fields.
+Return to the main window and choose **Episode > Make Clip...** to adjust
+the range in the Clip Editor. Press Enter to save. Choose **Episode >
+Clips...** for the saved list. If the commands are missing, check
+**Transcripts and chapters** in **View > Customize Features**.
+
+### Setup and offline help
+
+#### Documentation
+
+Choose Full or select Documentation during Custom setup to keep the local
+guide, release notes and What's New. Compact leaves out the books. Desktop
+and launch options in the shared installer start unchecked.
+
 
 ### An episode says when its download failed or its file has gone (2026-11-28)
 
@@ -474,7 +521,7 @@ And some fixes you will be glad you never meet:
   Places does not automatically move focus into the tree, and Up Arrow at the
   first list row stays in that list. Podcast context menus expose Refresh Feed.
   Opening an empty podcast starts a check before treating it as genuinely empty.
-- Playback letters now work only in Now Playing. Main library, Places, and
+- Winamp playback letters work in Now Playing. Main library, Places, and
   episode lists keep their letter typeahead; Shift+Right scanning moves with
   the other player keys. This fixes C announcing "Nothing is playing" when
   trying to jump to a podcast.
@@ -553,11 +600,6 @@ again next launch would be overriding that with a guess.
 - **Playback speed is a real range.** 0.5x to 5.0x in tenths, replacing six fixed choices that stopped at 2.0x. **Speed Up** (Ctrl+Shift+Up), **Speed Down** (Ctrl+Shift+Down), and **Reset Speed to Normal** (Ctrl+Shift+0) change it from the keyboard while you listen, and say which speed and whose -- the playing podcast's own, or the shared default when nothing is playing.
 - **Mark All as Played...**, per podcast, always confirmed by name and count. The episodes stay in your library and downloaded files are not deleted; they simply leave the Inbox, because the Inbox is unplayed episodes and these are no longer that.
 - **Sleep timer: "End of this episode"** is now a choice in the timer, and it follows the episode rather than a clock -- seek forward and it moves with you instead of cutting you off early. **Extend 5 Minutes** appears on the timer while it counts down and on the Episode menu, and it also undoes any fade already in progress, because the point of extending is that you are still listening.
-
-#### Winamp keys and chapters you can skip
-
-- **The classic transport letters work in QUILL Cast.** `X` play, `C` pause, `V` stop, `B` next, `Z` previous; Left/Right seek 5 seconds and Shift+Left/Right seek 30; `T` switches between elapsed and remaining; `J` jumps to an episode by name and `Ctrl+J` to a time; `L` opens what is selected. Exactly the keys Quill Radio's recordings player uses, from the same shared map -- the whole value of muscle memory is that it does not have to be relearned per app. On by default, with one Preferences checkbox to turn the letters off if you would rather use them for list typeahead.
-- **Mark chapters to skip.** In the Chapters dialog for the episode you are playing, **Skip This Chapter** marks the ad break, the sponsor read, or the outro; playback jumps past it and says "Skipping chapter:" and its name. Marks last for the listening session only -- a chapter you skipped in yesterday's episode says nothing about today's. Consecutive marked chapters are stepped over together, and marking everything to the end simply finishes the episode normally, so auto-advance and delete-after-play still fire.
 
 #### Bookmarks and your notes
 
@@ -1144,7 +1186,7 @@ them here sets them there.
   cannot come back (a private feed's stored password is deleted deliberately)
   the offer says so in the same breath.
 
-- **Recent Problems (Help, Ctrl+Alt+Shift+P).** Feeds that failed and
+- **Help > Recent Problems.** Feeds that failed and
   downloads that died, each with its reason, its time, and a Retry.
   Announcements are transient by design, which is right until the sentence you
   needed went past while you were in another window or asleep; that was the
@@ -1314,13 +1356,10 @@ rule the rest of the settings were rewritten to earlier today.
 - **Beta and Dev get their own copy of the shared engine** (about 335 MB, gone
   when the last app returns to Stable), so moving one app never touches the
   others. The "move together" rule is lifted for installs that have it.
-- **A failed update undoes itself** and says so the next time Cast starts;
-  Update History records it.
-- Updates come from a signed list of versions, with downloads checked against
-  it and resumed when interrupted.
-- **Updating keeps your library where QUILL Cast looks for it.** A portable copy now updates by putting the new version in the old folder's place and moving your `data` folder across. Run for the first time before release, the new way would have put your data one folder too deep, and the old in-place copy would have deleted it, because every portable zip carries its own small `data` folder. Both are fixed.
-- **A failed update undoes itself properly.** If the new version is stuck, it is closed before the old one is put back, and an undo that can't finish leaves things as they were instead of saying it went back. The installer runs quietly as you, with no administrator prompt; if it doesn't finish, Cast opens again as the version you had and tells you the update could not be installed.
-- **The Beta engine's 335 MB come back.** When the last app on Beta returns to Stable, its separate copy of the shared engine is removed, as the Release Channel window promised.
+- **Upgrade and recovery.** The updater attempts to restore the earlier
+  version if the new one fails to start. Check Update History and verify
+  your library after restarting. For a portable copy, keep your backup and
+  any recovery folders until you have checked your data.
 - **Runs on Python 3.14, and older runtimes are cleaned up.** The shared QuillVille
   runtime this build installs is Python 3.14. The installer then removes older
   runtimes (Python 3.13) that no installed QuillVille app uses any more; one that
@@ -1432,7 +1471,7 @@ rule the rest of the settings were rewritten to earlier today.
 
 ## 1.0.7
 
-- **Update in one click -- QUILL Cast installs it and restarts itself.** When an update is available, choose Download, then **Install and restart now**: QUILL Cast applies the update (extracting the new portable files over your folder, or running the installer silently) and relaunches automatically, keeping all your shows, downloads, and settings. No more closing the app, unzipping, and swapping folders by hand. Shared across every Quill app.
+- **Install and restart now** closes Cast and starts the update. Save a backup before updating and check the installed version afterward.
 
 ## 1.0.6
 

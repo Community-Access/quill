@@ -37,6 +37,7 @@ __all__ = [
     "find_keymap_conflicts",
     "parse_binding",
     "rewrite_chord_prefixes",
+    "split_chord_segments",
 ]
 
 #: Modifier spellings we accept, mapped to their canonical label. Windows-first
@@ -185,6 +186,31 @@ def _parse_segment(text: str, *, quill_key_prefix: str | None) -> _Segment | Non
     return _Segment(modifiers=frozenset(modifiers), key=key)
 
 
+def split_chord_segments(text: str) -> list[str]:
+    """Split a binding into its multi-step segments, keeping the comma *key*.
+
+    A comma separates the steps of a QUILL-key chord (``"Ctrl+Shift+Grave, S"``),
+    but it is also a key in its own right (``"Ctrl+,"`` is Preferences). A comma
+    is the key when it stands where a key belongs: right after a ``+`` or at the
+    start of a step (``"Ctrl+Shift+Grave, ,"``). Anywhere else it separates.
+    Splitting blindly on ``","`` read ``"Ctrl+,"`` as ``"Ctrl+"`` with no key, so
+    five shipped defaults were "unreadable" and Heal deleted them (#3046).
+    Returned segments are stripped; empty ones are dropped.
+    """
+    segments: list[str] = []
+    current = ""
+    for char in text:
+        pending = current.strip()
+        if char == "," and pending and not pending.endswith("+"):
+            segments.append(pending)
+            current = ""
+            continue
+        current += char
+    if current.strip():
+        segments.append(current.strip())
+    return segments
+
+
 def parse_binding(text: str | None, *, quill_key_prefix: str | None = None) -> Binding | None:
     """Parse a human-typed binding into a validated :class:`Binding`, or None.
 
@@ -198,7 +224,7 @@ def parse_binding(text: str | None, *, quill_key_prefix: str | None = None) -> B
     raw = text.strip()
     if not raw:
         return None
-    parts = [part.strip() for part in raw.split(",") if part.strip()]
+    parts = split_chord_segments(raw)
     if not parts or len(parts) > 2:
         return None
     segments: list[_Segment] = []
