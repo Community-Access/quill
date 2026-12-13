@@ -203,6 +203,33 @@ def test_turn_off_skip_blank_pages_from_the_report(tmp_path, frames, shown):
     assert window.flipped == ["skip_blank"]
 
 
+def test_turn_off_skip_blank_pages_says_pages_will_be_read(tmp_path, frames, shown):
+    window = scanned_blank(tmp_path, frames)
+    window.diagnose_blank()
+    _title, dialog = shown.seen[-1]
+    help_text = dialog.buttons["skip"].GetHelpText()
+    assert "read every page" in help_text
+    assert "Read every page from now on" in dialog.body.GetValue()
+
+
+def test_with_skipping_off_a_blank_looking_page_is_read_and_can_be_diagnosed(
+    tmp_path, frames, shown
+):
+    empty = {RAPIDOCR_V6_ID: OcrResult(text="", engine="x", lines=[])}
+    window = scanned_blank(tmp_path, frames, ScanOptions(auto_turn=False, skip_blank=False), empty)
+    record = window.current
+    assert window.pages == [record] and record.reading is not None
+    assert "It looked blank to Scan's check and was read anyway" in window.said[-1]
+    assert window.blank_target().record is record
+    window.diagnose_blank()
+    _title, dialog = shown.seen[-1]
+    text = dialog.body.GetValue()
+    assert "read it anyway, because Skip blank pages is off" in text
+    assert "RapidOCR v6 Small ran and found no text." in text
+    assert "It never ran" not in text
+    assert not dialog.buttons["skip"].IsEnabled()  # already off
+
+
 def test_copy_puts_the_report_on_the_clipboard(tmp_path, frames, shown, monkeypatch):
     window = scanned_blank(tmp_path, frames)
     copied = []

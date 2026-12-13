@@ -49,7 +49,7 @@ def _message(text: str) -> Callable[[Any], str]:
 NO_PAGE = "There is no page yet. Press F5 to scan one, or choose Batch, Add files (Ctrl+Shift+O)."
 NO_BLANK = (
     "No page has been judged blank. Diagnose blank page explains a page Scan skipped "
-    "or flagged as blank."
+    "as blank, or one that looked blank and was read with no text found."
 )
 
 #: name -> (is met, the sentence when it is not)

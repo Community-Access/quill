@@ -447,13 +447,15 @@ white throughout. A page number, a faint line or a mark at the edge can
 be enough to keep the page for recognition. Shadows and dust may also
 keep an empty sheet. Check the page count after a feeder scan. Scan says
 “Page 4 looks blank, so Scan skipped it.” and <strong>Page &gt; Arrange
-&gt; Undo last arrangement</strong> brings it back. To keep every sheet,
+&gt; Undo last arrangement</strong> brings it back. To read every page,
 turn off <strong>Scan &gt; Scanning options &gt; Skip blank
-pages</strong>. A page that looks blank stays in the document and is
-flagged. Select it and choose <strong>Read &gt; Read this page
-again</strong> to send it to your chosen recognition model. Scan says
-which check judged the page: its own blank check, before your reading
-model ran. Page information (Alt+Enter) keeps the same note.</li>
+pages</strong>. Then a page that looks blank stays in the document and
+is read by your chosen recognition model like any other; its page
+information (Alt+Enter) notes that it looked blank to Scan’s check and
+was read anyway. If the reading finds no text, Scan says that the page
+looked blank and was read anyway. When Scan does skip a page, it says
+which check judged it: its own blank check, before your reading model
+ran. Page information keeps the same note.</li>
 <li><strong>The same sheet twice is noticed.</strong> If a page looks
 the same as the one before it, Scan says so, and you can remove it with
 <strong>Page &gt; Arrange &gt; Remove this page</strong>.</li>
@@ -525,16 +527,18 @@ by default, and Scan remembers your choices.</p>
 words on it is called blank</h3>
 <p>Choose <strong>Read &gt; Diagnose blank page</strong> (Ctrl+Shift+B)
 after Scan says a page looks blank. It works on the page Scan just
-skipped, or on the selected page if it was kept and flagged as blank. A
-report opens in a read-only box: the picture’s size, colour mode and
-resolution, the darkest, brightest and average value of each colour
-channel, how much of the picture is darker than the blank limit (251 of
-255) and how much is dark enough to be ink, the check that judged it,
-where the page came from (the scanner’s name, flatbed or feeder, and the
-300 dots per inch greyscale picture Scan asked for, or the file’s name),
-the reading model you chose and the fact that it never ran, and your
-Scan and Windows versions. After the facts comes <strong>What to try
-next</strong>, worked out from them.</p>
+skipped, or on the selected page if it was judged blank and not read;
+with Skip blank pages off, it also works on a page that looked blank and
+was read anyway but had no text found on it. A report opens in a
+read-only box: the picture’s size, colour mode and resolution, the
+darkest, brightest and average value of each colour channel, how much of
+the picture is darker than the blank limit (251 of 255) and how much is
+dark enough to be ink, the check that judged it, where the page came
+from (the scanner’s name, flatbed or feeder, and the 300 dots per inch
+greyscale picture Scan asked for, or the file’s name), the reading model
+you chose and whether it ran, and your Scan and Windows versions. After
+the facts comes <strong>What to try next</strong>, worked out from
+them.</p>
 <p>When a scanner delivers a completely white picture of a printed page,
 the words were lost between the scanner and Scan, usually in the
 scanner’s Windows (WIA) driver. The report says so and suggests testing
@@ -551,13 +555,13 @@ with the maker’s software and bringing the file in with <strong>Batch
 <li><strong>Read it anyway</strong> brings a skipped page back and reads
 it with your chosen model, ignoring the blank check. On a truly white
 picture it finds no text, which is itself an answer.</li>
-<li><strong>Turn off Skip blank pages</strong> keeps every sheet from
-now on. Turn it on again in <strong>Scan &gt; Scanning
-options</strong>.</li>
+<li><strong>Turn off Skip blank pages</strong> makes Scan read every
+page from now on, even ones that look blank, instead of skipping them.
+Turn it on again in <strong>Scan &gt; Scanning options</strong>.</li>
 <li><strong>Save diagnostic files</strong> writes a new folder, inside a
 folder you choose, with the report and a file of its measurements, for
 someone helping you. Names of folders under your user folder are
-replaced with [PATH]. The page picture goes in only if you tick
+replaced with [PATH]. The page picture goes in only if you check
 <strong>Include the page picture</strong>; it is off each time, because
 the picture shows whatever was on the glass. Nothing is sent
 anywhere.</li>

@@ -1,6 +1,8 @@
 """Read, Diagnose blank page (Ctrl+Shift+B): why Scan judged a page blank.
 
-A page is judged blank before any reading model runs (``page_quality``). When a
+A page is judged blank before any reading model runs (``page_quality``); with
+Skip blank pages on it is skipped, and with it off it is read anyway (a reading
+that then finds no text can be diagnosed too). When a
 scanner's Windows driver hands Scan an all-white picture of a printed page, the
 person hears "looks blank" and has nowhere to go. This window measures the
 picture and shows a plain report (``quill.io.scanning.blank_diagnosis``): the
@@ -19,7 +21,7 @@ from pathlib import Path
 import wx
 
 from quill.apps.scan_context import copy_text
-from quill.apps.scan_reading import BlankPage
+from quill.apps.scan_reading import LOOKED_BLANK_NOTE, BlankPage
 from quill.apps.scan_version import BUILD, VERSION
 from quill.apps.scan_why_not import BUSY, NO_BLANK
 from quill.core.atomic_io import atomic_output
@@ -82,15 +84,15 @@ class BlankDiagnosisDialog(wx.Dialog):
             (
                 "skip",
                 "Turn &off Skip blank pages",
-                "Keep every sheet from now on: Scan stops skipping pages that look blank. "
-                "Turn it on again in Scan, Scanning options.",
+                "From now on Scan will read every page, even ones that look blank, "
+                "instead of skipping them. Turn it on again in Scan, Scanning options.",
                 self.on_skip,
             ),
             (
                 "files",
                 "Save &diagnostic files...",
                 "Write the report and its measurements to a folder you choose. The page "
-                "picture goes in only if you tick for it. Nothing is sent.",
+                "picture goes in only if you check the box for it. Nothing is sent.",
                 self.on_files,
             ),
         )
@@ -153,7 +155,7 @@ class DiagnosticFilesDialog(wx.Dialog):
         self.picture = wx.CheckBox(self, label=PICTURE_LABEL)
         self.picture.SetValue(False)
         self.picture.SetHelpText(
-            "Off unless you tick it. The page picture shows whatever was on the glass, "
+            "Off unless you check it. The page picture shows whatever was on the glass, "
             "which may include names, addresses, numbers or signatures."
         )
         root.Add(self.picture, 0, wx.ALL, 8)
@@ -164,6 +166,17 @@ class DiagnosticFilesDialog(wx.Dialog):
         self.picture.SetFocus()
 
 
+def diagnosable(page):
+    """Whether *page* is one Diagnose blank page can explain.
+
+    Judged blank and not read (skipped, or flagged); or, with Skip blank pages
+    off, read anyway because it looked blank, and the reading found no text.
+    """
+    if page.reading is None:
+        return "Blank page." in page.notes
+    return LOOKED_BLANK_NOTE in page.notes and not (page.reading.text or "").strip()
+
+
 class ScanBlankDiagnosis:
     def diagnose_commands(self):
         return [("diagnose_blank", "Diagnose blank page...", self.diagnose_blank)]
@@ -171,19 +184,13 @@ class ScanBlankDiagnosis:
     def blank_target(self):
         """The page to diagnose: the current page if it was judged blank, else the last."""
         page = self.current
-        if (
-            page is not None
-            and any(p is page for p in self.pages)
-            and page.reading is None
-            and "Blank page." in page.notes
-        ):
+        if page is not None and any(p is page for p in self.pages) and diagnosable(page):
             number = next(i for i, p in enumerate(self.pages, 1) if p is page)
-            return BlankPage(page, number, None, self.ocr.engine)
+            engine = page.reading.model_id if page.reading is not None else self.ocr.engine
+            return BlankPage(page, number, None, engine)
         last = getattr(self, "last_blank", None)
-        if last is None or "Blank page." not in last.record.notes:
-            return None
-        if last.record.reading is not None:
-            return None  # read since, so no longer a blank page
+        if last is None or not diagnosable(last.record):
+            return None  # read since (with text), so no longer a blank page
         return last
 
     def diagnose_blank(self):
@@ -207,6 +214,7 @@ class ScanBlankDiagnosis:
                 source=source,
                 engine=engine_label(target.engine),
                 app_version=f"{VERSION} (build {BUILD})",
+                read=record.reading is not None,
             )
 
         def measured(result):

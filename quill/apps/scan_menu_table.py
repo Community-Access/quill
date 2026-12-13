@@ -80,7 +80,7 @@ TOGGLE_SPEECH = {
     ),
     "skip_blank": (
         "Blank pages will be skipped. Ctrl+Z brings one back.",
-        "Blank pages will be kept and flagged.",
+        "Every page will be read, even ones that look blank.",
     ),
     "book_mode": (
         "Book mode on. F5 scans the next book page.",

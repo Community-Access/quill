@@ -26,7 +26,7 @@ class ScanOptions:
     auto_turn: bool = True
     #: Check placement after each scan and say when the paper looks cut off or tilted.
     placement_warnings: bool = True
-    #: Skip blank pages from the feeder (they can be brought back); off only flags them.
+    #: Skip pages that look blank (they can be brought back); off reads every page.
     skip_blank: bool = True
     #: Say a short summary (who from, date, amount due) before the text.
     summary_first: bool = True

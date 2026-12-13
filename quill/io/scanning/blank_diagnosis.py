@@ -105,6 +105,8 @@ class Diagnosis:
     engine: str
     app_version: str
     windows: str
+    #: Read anyway, because Skip blank pages was off, and the reading found no text.
+    read: bool = False
 
 
 def windows_version() -> str:
@@ -171,6 +173,7 @@ def diagnose(
     engine: str,
     app_version: str,
     windows: str | None = None,
+    read: bool = False,
 ) -> Diagnosis:
     """Measure the page and gather what the report says about it."""
     return Diagnosis(
@@ -181,6 +184,7 @@ def diagnose(
         engine=engine,
         app_version=app_version,
         windows=windows if windows is not None else windows_version(),
+        read=read,
     )
 
 
@@ -195,13 +199,22 @@ def next_steps(found: Diagnosis) -> list[str]:
     """What to try, from the facts; each step names a real command in Scan."""
     m, source = found.measurements, found.source
     steps: list[str] = []
-    read = (
-        "Read it anyway: the Read it anyway button in this window brings the page back "
-        "and reads it with the blank check ignored."
-        if found.skipped
-        else "Read it anyway: the Read it anyway button in this window, or Read, Read this "
-        "page again, reads the page with the blank check ignored."
-    )
+    if found.read:
+        read = (
+            f"Try another reading model: {found.engine} already read this page and found "
+            "no text. In the page's context menu (the Applications key), Read this page "
+            "again with reads it once with the model you choose."
+        )
+    elif found.skipped:
+        read = (
+            "Read it anyway: the Read it anyway button in this window brings the page back "
+            "and reads it with the blank check ignored."
+        )
+    else:
+        read = (
+            "Read it anyway: the Read it anyway button in this window, or Read, Read this "
+            "page again, reads the page with the blank check ignored."
+        )
     if m.blank and m.pure_white and source.scanner:
         steps.append(
             "The scanner gave Scan a completely white picture: there is nothing on it for "
@@ -265,9 +278,11 @@ def next_steps(found: Diagnosis) -> list[str]:
         )
     if m.blank and m.pure_white:
         steps.insert(1, read)
-    steps.append(
-        "To keep every sheet from now on, turn off Scan, Scanning options, Skip blank pages."
-    )
+    if not found.read:  # read anyway means Skip blank pages is already off
+        steps.append(
+            "Read every page from now on, even ones that look blank: turn off Scan, "
+            "Scanning options, Skip blank pages."
+        )
     return steps
 
 
@@ -277,6 +292,11 @@ def report(found: Diagnosis) -> str:
     rows = [f"Blank page diagnosis, page {found.page_number}"]
     if not m.blank:
         rows.append("Verdict: this picture is not blank by Scan's check.")
+    elif found.read:
+        rows.append(
+            "Verdict: Scan's blank check judged this page blank, and Scan kept it and read "
+            "it anyway, because Skip blank pages is off. The reading found no text."
+        )
     elif found.skipped:
         rows.append("Verdict: Scan judged this page blank and skipped it before reading.")
     else:
@@ -303,7 +323,11 @@ def report(found: Diagnosis) -> str:
         f"Pixels at {INK} or darker, what Scan counts as ink: {_percent(m.below_ink, m.pixels)}."
     )
     rows.append(f"Source: {found.source.sentence()}")
-    if m.blank:
+    if found.read:
+        rows.append(
+            f"Reading model selected: {found.engine}. {found.engine} ran and found no text."
+        )
+    elif m.blank:
         rows.append(
             f"Reading model selected: {found.engine}. It never ran, because the page was "
             "judged blank before reading."

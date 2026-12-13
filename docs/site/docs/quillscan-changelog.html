@@ -263,9 +263,10 @@ driver in Windows Scan or Windows Fax and Scan, close the maker’s
 scanning program, check the cable and driver, and meanwhile scan with
 the maker’s software and use Add files. Buttons: Copy, Save report, Read
 it anyway (brings a skipped page back and reads it with the blank check
-ignored), Turn off Skip blank pages, and Save diagnostic files, which
-writes the report and its measurements to a folder you choose, with the
-page picture only if you tick for it. Nothing is sent anywhere.</li>
+ignored), Turn off Skip blank pages (so every page is read), and Save
+diagnostic files, which writes the report and its measurements to a
+folder you choose, with the page picture only if you check the box for
+it. Nothing is sent anywhere.</li>
 <li><strong>TWAIN scanners (preview, not yet tested on real
 scanners).</strong> F4 now also asks the 64-bit TWAIN Data Source
 Manager installed on this computer (TWAINDSM) for its sources, in the
@@ -302,6 +303,13 @@ sheet too, so check the page count after a feeder scan; Page &gt;
 Arrange &gt; Undo last arrangement still brings back a skipped page, and
 Scan &gt; Scanning options &gt; Skip blank pages turns skipping
 off.</li>
+<li><strong>Skip blank pages off now means every page is read.</strong>
+With the option off, a page that looked blank used to be kept but still
+not read (“Page 1 looks blank, so it was not read.”). Now it is read by
+your reading model like any other page. Its page information notes that
+it looked blank to Scan’s check and was read anyway, and if the reading
+finds no text, Scan says so and why, and Diagnose blank page can explain
+it.</li>
 <li><strong>Save as searchable PDF never replaces a file it was not told
 to.</strong> If a file of the same name appears in the folder while Scan
 is still reading the pages, Scan now says “PDF not saved” and why,
