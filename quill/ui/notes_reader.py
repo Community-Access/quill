@@ -199,9 +199,11 @@ class NotesReader:
         self.field.SetInsertionPoint(0)
         count = self._doc.link_count
         self.links_btn.Enable(count > 0)
-        self.links_btn.SetName(
-            f"Links, {count} in these notes" if count else "Links, none in these notes"
-        )
+        from quill.ui.spoken_name import set_spoken_name
+
+        name = f"Links, {count} in these notes" if count else "Links, none in these notes"
+        self.links_btn.SetName(name)
+        set_spoken_name(self.links_btn, name)
         self.copy_btn.Enable(not self._doc.is_empty)
         self.browser_btn.Enable(bool((html or "").strip()))
 
@@ -409,15 +411,17 @@ class NotesReader:
 
     def _on_copy_menu(self, _event: Any) -> None:
         menu = wx.Menu()
-        current = notes_export.normalize_format(self._copy_format())
-        for fmt in notes_export.FORMATS:
-            label = notes_export.FORMAT_LABELS[fmt]
-            item = menu.AppendRadioItem(wx.ID_ANY, f"Copy as {label}")
-            if fmt == current:
-                item.Check(True)
-            self.copy_btn.Bind(wx.EVT_MENU, lambda _e, chosen=fmt: self._copy_as(chosen), item)
-        self.copy_btn.PopupMenu(menu)
-        menu.Destroy()
+        try:
+            current = notes_export.normalize_format(self._copy_format())
+            for fmt in notes_export.FORMATS:
+                label = notes_export.FORMAT_LABELS[fmt]
+                item = menu.AppendRadioItem(wx.ID_ANY, f"Copy as {label}")
+                if fmt == current:
+                    item.Check(True)
+                menu.Bind(wx.EVT_MENU, lambda _e, chosen=fmt: self._copy_as(chosen), item)
+            self.copy_btn.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def _copy_as(self, fmt: str) -> None:
         if self._set_copy_format is not None:
