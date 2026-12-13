@@ -81,8 +81,14 @@ def find_changelog(app: str, *, folders: list[Path] | None = None) -> Path | Non
     return None
 
 
-def _rendered(path: Path, title: str) -> Path:
-    """*path* itself when it is HTML; otherwise a rendered copy in the data folder."""
+def _rendered(path: Path, title: str, app: str) -> Path:
+    """*path* itself when it is HTML; otherwise a rendered copy in the data folder.
+
+    The copy is named for *app*, never for the changelog's folder: every
+    standalone app keeps its Markdown changelog in a folder called ``docs``, so
+    a folder-named cache was one file all of them overwrote, and the apps took
+    turns showing each other's history.
+    """
     if path.suffix.lower() == ".html":
         return path
     from quill.core.browser_preview import render_preview_html
@@ -91,7 +97,8 @@ def _rendered(path: Path, title: str) -> Path:
     html = render_preview_html(title, path.read_text(encoding="utf-8"), "markdown")
     target_dir = app_data_dir() / "whats-new"
     target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / f"{path.parent.name}-CHANGELOG.html"
+    safe_app = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in app) or "app"
+    target = target_dir / f"{safe_app}-CHANGELOG.html"
     temp = target.with_suffix(".tmp")
     temp.write_text(html, encoding="utf-8")
     os.replace(temp, target)
@@ -119,8 +126,10 @@ def open_whats_new(
         announce(f"{title} was not found in this build.")
         return False
     try:
-        target = _rendered(found, title)
-    except OSError as error:
+        target = _rendered(found, title, app)
+    except (OSError, UnicodeDecodeError) as error:
+        # A changelog saved in another encoding is a file that cannot be
+        # shown, said as such -- not a traceback out of a Help menu row.
         announce(f"Could not open {title}: {error}")
         return False
     if open_url(target.as_uri()):

@@ -29,7 +29,7 @@ import ast
 import json
 import re
 import shutil
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 from quill.core.paths import app_data_dir
@@ -145,6 +145,7 @@ class InstalledExtension:
     enabled: bool
     granted_capabilities: tuple[str, ...] = ()
     errors: tuple[str, ...] = ()
+    bundled: bool = False  # Tier C: switchable without the SEC-8 unlock (#2706)
 
     @property
     def is_valid(self) -> bool:
@@ -153,7 +154,12 @@ class InstalledExtension:
 
 @dataclass(slots=True)
 class _ExtensionStateEntry:
-    enabled: bool = False
+    # None: no choice saved (a grant or event toggle made the entry); third-party
+    # reads it as off, bundled as on, so only a real Disable stops one (#2706).
+    enabled: bool | None = None
+    # Set only by ``set_enabled``: older builds wrote ``enabled: false`` on any
+    # event or grant toggle, so a bundled Quillin obeys only a marked choice.
+    enabled_explicit: bool = False
     granted_capabilities: tuple[str, ...] = ()
     # Events the user has explicitly disabled for this Quillin. Checked
     # at dispatch time; ``enabled_by_default: false`` starts events here.
@@ -170,17 +176,17 @@ class ExtensionState:
         return self.entries.get(extension_id, _ExtensionStateEntry())
 
     def to_dict(self) -> dict[str, object]:
-        return {
-            "schema_version": STATE_SCHEMA_VERSION,
-            "extensions": {
-                extension_id: {
-                    "enabled": entry.enabled,
-                    "granted_capabilities": list(entry.granted_capabilities),
-                    "disabled_events": sorted(entry.disabled_events),
-                }
-                for extension_id, entry in sorted(self.entries.items())
-            },
-        }
+        extensions: dict[str, object] = {}
+        for extension_id, entry in sorted(self.entries.items()):
+            record: dict[str, object] = {}
+            if entry.enabled is not None:
+                record["enabled"] = entry.enabled
+            if entry.enabled_explicit:
+                record["enabled_explicit"] = True
+            record["granted_capabilities"] = list(entry.granted_capabilities)
+            record["disabled_events"] = sorted(entry.disabled_events)
+            extensions[extension_id] = record
+        return {"schema_version": STATE_SCHEMA_VERSION, "extensions": extensions}
 
 
 def extensions_root(*, root: Path | None = None) -> Path:
@@ -207,7 +213,8 @@ def load_state(*, root: Path | None = None) -> ExtensionState:
     for extension_id, value in extensions.items():
         if not isinstance(extension_id, str) or not isinstance(value, dict):
             continue
-        enabled = bool(value.get("enabled", False))
+        raw_enabled = value.get("enabled")
+        enabled = None if raw_enabled is None else bool(raw_enabled)
         raw_caps = value.get("granted_capabilities", [])
         caps = (
             tuple(item for item in raw_caps if isinstance(item, str))
@@ -222,6 +229,7 @@ def load_state(*, root: Path | None = None) -> ExtensionState:
         )
         state.entries[extension_id] = _ExtensionStateEntry(
             enabled=enabled,
+            enabled_explicit=enabled is not None and value.get("enabled_explicit") is True,
             granted_capabilities=caps,
             disabled_events=disabled_events,
         )
@@ -321,7 +329,7 @@ def discover_extensions(
                 id=extension_id,
                 directory=child,
                 manifest=manifest,
-                enabled=entry.enabled,
+                enabled=bool(entry.enabled),
                 granted_capabilities=entry.granted_capabilities,
                 errors=errors,
             )
@@ -366,6 +374,7 @@ def set_enabled(extension_id: str, enabled: bool, *, root: Path | None = None) -
     state = load_state(root=root)
     entry = state.entries.get(extension_id, _ExtensionStateEntry())
     entry.enabled = enabled
+    entry.enabled_explicit = True
     state.entries[extension_id] = entry
     save_state(state, root=root)
     return state
@@ -531,10 +540,10 @@ def discover_bundled_extensions(
     """Discover QUILL's bundled Quillins (Tier C) that target ``app_id``.
 
     Returns an empty list unless ``core.bundled_quillins`` is enabled. Each
-    bundled Quillin is reported as ``enabled=True`` with its non-consent
-    capabilities pre-granted; invalid manifests are surfaced with their errors so
-    the Manager can show them. ``app_id`` defaults to the editor, so existing
-    editor callers see every (targets-less) bundled Quillin unchanged.
+    bundled Quillin is enabled unless ``state.json`` holds an explicit Disable
+    (``enabled_explicit``, #2706), with its non-consent capabilities pre-granted;
+    invalid manifests are surfaced with their errors so the Manager can show them.
+    ``app_id`` defaults to the editor, so editor callers see every bundled Quillin.
     """
 
     if not bundled_quillins_enabled(features):
@@ -544,6 +553,7 @@ def discover_bundled_extensions(
     if not directory_root.exists():
         return []
 
+    state = load_state()
     discovered: list[InstalledExtension] = []
     for child in sorted(directory_root.iterdir(), key=lambda path: path.name):
         if not child.is_dir():
@@ -553,14 +563,17 @@ def discover_bundled_extensions(
             continue
         extension_id = manifest.id if manifest is not None else child.name
         granted = _bundled_granted_capabilities(manifest) if manifest is not None else ()
+        entry = state.entry(extension_id)
         discovered.append(
             InstalledExtension(
                 id=extension_id,
                 directory=child,
                 manifest=manifest,
-                enabled=True,
+                # An unmarked legacy ``enabled: false`` is ambiguous: keep it on.
+                enabled=bool(entry.enabled) if entry.enabled_explicit else True,
                 granted_capabilities=granted,
                 errors=errors,
+                bundled=True,
             )
         )
 
@@ -569,16 +582,9 @@ def discover_bundled_extensions(
         item.manifest.id: item.manifest.version for item in discovered if item.manifest is not None
     }
     return [
-        InstalledExtension(
-            id=item.id,
-            directory=item.directory,
-            manifest=item.manifest,
-            enabled=item.enabled,
-            granted_capabilities=item.granted_capabilities,
-            errors=item.errors + _check_requires_errors(item.manifest, available)
-            if item.manifest is not None
-            else item.errors,
-        )
+        replace(item, errors=item.errors + _check_requires_errors(item.manifest, available))
+        if item.manifest is not None
+        else item
         for item in discovered
     ]
 
@@ -586,10 +592,10 @@ def discover_bundled_extensions(
 def load_enabled_bundled_manifests(
     features: object, *, root: Path | None = None, app_id: str = EDITOR_APP_ID
 ) -> list[ExtensionManifest]:
-    """Return validated manifests for all valid bundled Quillins (flag-gated)."""
+    """Return validated manifests for enabled, valid bundled Quillins (flag-gated)."""
 
     manifests: list[ExtensionManifest] = []
     for installed in discover_bundled_extensions(features, root=root, app_id=app_id):
-        if installed.manifest is not None and installed.is_valid:
+        if installed.enabled and installed.manifest is not None and installed.is_valid:
             manifests.append(installed.manifest)
     return manifests
