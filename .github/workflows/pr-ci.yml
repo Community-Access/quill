@@ -152,13 +152,20 @@ jobs:
         # list. Measured effect on a single-process run of tests\unit\ui:
         # 71 failed / 25 errors and handles pinned at the 10,000 ceiling,
         # became 2609 passed / 0 failed with handles peaking at 523.
-        # -n 4 --dist=loadfile is kept for wall-clock and because loadfile
-        # keeps each file's tests together so module-scoped wx_app fixtures
-        # still work -- no longer as a handle workaround.
+        # -n 4 is kept for wall-clock, no longer as a handle workaround.
+        #
+        # --dist=loadgroup, not loadfile (2026-12-13): loadfile ignores
+        # xdist_group, so the machine_global mark (tests/conftest.py
+        # pytest_collection_modifyitems) did nothing here, and files driving
+        # the real Windows clipboard ran at once on one runner --
+        # test_copy_as_email_body_puts_rendered_text_on_the_clipboard read an
+        # empty clipboard. Under loadgroup every unmarked test's group is its
+        # own file, so each file still stays on one worker (module-scoped
+        # wx_app fixtures still work), and the machine_global files share one.
         env:
           QUILL_TEST_SHARD: ${{ matrix.shard }}/8
         run: |
-          pytest tests\unit tests\accessibility -q -n 4 --dist=loadfile `
+          pytest tests\unit tests\accessibility -q -n 4 --dist=loadgroup `
             --timeout=300 --timeout-method=thread `
             --ignore=tests\unit\core\test_thesaurus.py `
             --ignore=tests\unit\ui\test_dialog_inventory.py `

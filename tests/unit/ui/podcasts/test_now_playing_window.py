@@ -383,10 +383,16 @@ def test_failed_save_keeps_the_current_draft_and_episode_during_refresh(host, mo
     assert host.announcements[-1] == "Your note could not be saved."
 
 
-def test_the_copy_format_chosen_from_the_button_menu_is_remembered(host) -> None:
+def test_the_copy_format_chosen_from_the_button_menu_is_remembered(host, monkeypatch) -> None:
+    from tests.real_output_guard import FakeClipboard
+
+    clipboard = FakeClipboard()  # never the machine's: another worker may be reading it
+    monkeypatch.setattr(wx, "TheClipboard", clipboard)
     window = _open(host)
 
     window.notes._copy_as("markdown")
+
+    assert clipboard.text
 
     assert host._podcast_history.notes_copy_format == "markdown"
     assert "save_history" in host.calls
