@@ -590,3 +590,230 @@ def test_unregister_events_removes_a_batch() -> None:
     assert "c" not in remaining
     assert "b" in remaining
     assert "d" in remaining
+
+
+# ---------------------------------------------------------------------------
+# Burst bound (#2603): background sounds in a burst do not stack over speech,
+# and nothing else -- above all no keyboard-driven cue -- is ever capped
+# ---------------------------------------------------------------------------
+
+
+class _FakeClock:
+    """A clock the test moves by hand, so no test sleeps or races."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+def _burst_player(*event_ids: str) -> tuple[SoundPlayer, _RecordingBackend, _FakeClock]:
+    backend = _RecordingBackend()
+    clock = _FakeClock()
+    pack = SoundPack(
+        name="Burst",
+        author="",
+        description="",
+        license="",
+        events={eid: eid.encode() for eid in event_ids},
+    )
+    player = SoundPlayer(backend=backend, clock=clock)
+    player.load_pack(pack)
+    return player, backend, clock
+
+
+#: Ten distinct background events: a Cast refresh after sleep, in miniature.
+_BACKGROUND = [
+    "cast_new_episodes",
+    "cast_download_complete",
+    "progress_25",
+    "progress_50",
+    "progress_75",
+    "progress_100",
+    "progress_tick",
+    "radio_search_working",
+    "conversation_thinking_tick",
+    "windows_dictation_working",
+]
+
+
+def _spend_the_budget(player: SoundPlayer, clock: _FakeClock) -> None:
+    for event_id in _BACKGROUND:
+        player.play(event_id)
+        clock.now += 0.02
+
+
+def test_a_burst_of_distinct_background_events_plays_at_most_the_bound() -> None:
+    from quill.platform.earcon_burst import BACKGROUND_BURST_MAX
+
+    player, backend, clock = _burst_player(*_BACKGROUND)
+    _spend_the_budget(player, clock)
+    assert backend.played == [e.encode() for e in _BACKGROUND[:BACKGROUND_BURST_MAX]]
+
+
+def test_spaced_background_events_all_play() -> None:
+    from quill.platform.earcon_burst import BACKGROUND_BURST_WINDOW_S
+
+    player, backend, clock = _burst_player(*_BACKGROUND)
+    for event_id in _BACKGROUND:
+        player.play(event_id)
+        clock.now += BACKGROUND_BURST_WINDOW_S / 2
+    assert len(backend.played) == len(_BACKGROUND)
+
+
+def test_the_bound_recovers_once_the_window_has_passed() -> None:
+    from quill.platform.earcon_burst import BACKGROUND_BURST_MAX, BACKGROUND_BURST_WINDOW_S
+
+    player, backend, clock = _burst_player(*_BACKGROUND)
+    for event_id in _BACKGROUND[:-1]:
+        player.play(event_id)
+    clock.now += BACKGROUND_BURST_WINDOW_S
+    player.play(_BACKGROUND[-1])
+    assert len(backend.played) == BACKGROUND_BURST_MAX + 1
+
+
+def test_every_non_background_event_in_the_catalogue_plays_mid_burst() -> None:
+    """The cap is opt-in by event: everything outside the list is never capped.
+
+    Copy, cut, paste, undo, heading and table cues, search results, errors and
+    alerts -- every catalogue event that is not background -- played one after
+    another, 10 ms apart, straight after the background budget is spent.
+    """
+    from quill.core.sound_events import SoundEvent
+    from quill.platform.earcon_burst import is_background
+
+    others = [str(e) for e in SoundEvent if not is_background(str(e))]
+    player, backend, clock = _burst_player(*_BACKGROUND, *others)
+    _spend_the_budget(player, clock)
+    for event_id in others:
+        player.play(event_id)
+        clock.now += 0.01
+    assert backend.played[-len(others) :] == [e.encode() for e in others]
+
+
+def test_uncapped_sounds_do_not_spend_the_background_budget() -> None:
+    from quill.platform.earcon_burst import BACKGROUND_BURST_MAX
+
+    player, backend, clock = _burst_player(*_BACKGROUND, "text_copied", "heading_jumped")
+    player.play("text_copied")
+    player.play("heading_jumped")
+    clock.now += 0.1
+    _spend_the_budget(player, clock)
+    assert len(backend.played) == 2 + BACKGROUND_BURST_MAX
+
+
+def test_preview_is_outside_the_burst_bound() -> None:
+    player, backend, clock = _burst_player(*_BACKGROUND)
+    _spend_the_budget(player, clock)
+    player.preview_wav(b"preview")
+    assert backend.played[-1] == b"preview"
+
+
+def test_the_background_list_is_exactly_the_reviewed_set() -> None:
+    """Frozen: widening the cap to a new event is a decision, not a side effect.
+
+    Every entry must be a real catalogue event, none may be an error, failure,
+    warning or alert, and none of the keyboard-driven cues may ever join it.
+    """
+    from quill.core.sound_events import SoundEvent
+    from quill.platform.earcon_burst import BACKGROUND_EVENTS
+
+    progress = {f"progress_{n}" for n in range(5, 101, 5)}
+    assert BACKGROUND_EVENTS == {
+        "cast_new_episodes",
+        "cast_download_complete",
+        *progress,
+        "progress_tick",
+        "radio_search_working",
+        "windows_dictation_working",
+        "conversation_thinking_tick",
+        "keepalive",
+    }
+    assert BACKGROUND_EVENTS <= {str(e) for e in SoundEvent}
+    assert not [e for e in BACKGROUND_EVENTS if e in {"error", "warning"}]
+    assert not [e for e in BACKGROUND_EVENTS if e.endswith(("_error", "_failed", "_alert"))]
+    keyboard = {
+        "text_cut",
+        "text_copied",
+        "text_pasted",
+        "text_deleted",
+        "undo_performed",
+        "redo_performed",
+        "nothing_to_undo",
+        "heading_jumped",
+        "table_entered",
+        "list_entered",
+        "document_top",
+        "document_bottom",
+        "selection_started",
+        "selection_completed",
+        "search_found",
+        "search_not_found",
+        "search_wrapped",
+        "quill_key_pressed",
+        "cast_download_started",
+    }
+    assert not BACKGROUND_EVENTS & keyboard
+
+
+class _ClipboardEvent:
+    """What wx hands EVT_TEXT_COPY: the handler must Skip() it."""
+
+    def __init__(self) -> None:
+        self.skipped = False
+
+    def Skip(self) -> None:  # noqa: N802 - wx API shape
+        self.skipped = True
+
+
+def test_ctrl_c_copy_cue_plays_through_its_real_call_path_during_a_background_burst(
+    monkeypatch,
+) -> None:
+    """The review's regression: drive Ctrl+C's own call path, not a flag.
+
+    The background burst goes in through ``companion_cues.post_cue``, the call
+    Cast's feed check makes (podcast_refresh.py). Then Ctrl+C in QUILL: the
+    EVT_TEXT_COPY handler ``CueMixin.bind_clipboard_cues`` installs ->
+    ``action`` -> ``cue`` -> ``sound_manager.post_sound`` -> ``SoundPlayer.play``
+    -> backend. QUILL Lite's Copy All (Ctrl+F8, ``_cue`` -> ``post_cue``) and a
+    heading jump follow. Fake backend and fake clock throughout.
+    """
+    from types import SimpleNamespace
+
+    from quill.apps.lite_window_commands import DocumentCommandsMixin
+    from quill.core.sound_events import SoundEvent
+    from quill.platform.earcon_burst import BACKGROUND_BURST_MAX
+    from quill.ui import sound_manager
+    from quill.ui.companion_cues import post_cue
+    from quill.ui.main_frame_cues import CueMixin
+
+    player, backend, clock = _burst_player(*_BACKGROUND, "text_copied", "heading_jumped")
+    manager = sound_manager._SoundManager.__new__(sound_manager._SoundManager)
+    manager.player = player
+    manager.enabled = True
+    manager._indent_event_ids = frozenset()
+    monkeypatch.setattr(sound_manager, "_manager", manager)
+    monkeypatch.setattr(sound_manager, "_feedback_mode", "sound")
+
+    for event_id in _BACKGROUND:  # the burst, through the production entry point
+        post_cue(event_id)
+        clock.now += 0.02
+    assert len(backend.played) == BACKGROUND_BURST_MAX  # the cap really is spent
+
+    class _Frame(CueMixin):
+        settings = SimpleNamespace(action_feedback="sound")
+
+    copy_handler = _Frame()._clipboard_cue(SoundEvent.TEXT_COPIED)
+    event = _ClipboardEvent()
+    copy_handler(event)  # Ctrl+C
+    assert backend.played[-1] == b"text_copied"
+    assert event.skipped
+
+    clock.now += 0.1  # past the same-event cooldown, still inside the burst window
+    DocumentCommandsMixin._cue(None, SoundEvent.TEXT_COPIED)  # QUILL Lite's Ctrl+F8
+    assert backend.played[-1] == b"text_copied"
+
+    _Frame().cue(SoundEvent.HEADING_JUMPED)
+    assert backend.played[-1] == b"heading_jumped"
+    assert len(backend.played) == BACKGROUND_BURST_MAX + 3
