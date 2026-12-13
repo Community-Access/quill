@@ -480,7 +480,7 @@ class BrailleCommandsMixin:
 
         try:
             sidecar = read_sidecar(Path(str(path)))
-        except BRFSidecarError:
+        except (BRFSidecarError, OSError):  # a locked or vanished sidecar (#3835)
             sidecar = None
         offset = restore_offset(
             sidecar,
