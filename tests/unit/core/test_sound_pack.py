@@ -577,3 +577,180 @@ def test_ink_pack_maps_every_identity_event_to_a_real_file() -> None:
         assert event_id in known, f"{event_id} missing from SoundEvent"
         assert event_id in events, f"{event_id} missing from the Ink manifest"
         assert (pack_dir / events[event_id]).exists(), f"{events[event_id]} not generated"
+
+
+# ---------------------------------------------------------------------------
+# load_sound_pack - bounds (#2662, remaining limits)
+#
+# The drive-relative path guard and check_zip_safety (#3900) are tested above
+# and in test_safe_paths_call_sites.py. These cover what was still unbounded:
+# manifest and clip bytes, the number of events, and many events re-reading
+# one member. Limits are lowered with monkeypatch so the fixtures stay small.
+# ---------------------------------------------------------------------------
+
+
+def _zip_path(tmp_path: Path, manifest: dict[str, object], wavs: dict[str, bytes]) -> Path:
+    qsp = tmp_path / "pack.qsp"
+    qsp.write_bytes(_make_zip(manifest, wavs))
+    return qsp
+
+
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+def test_oversized_manifest_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    from quill.core import sound_pack as mod
+
+    monkeypatch.setattr(mod, "_MAX_MANIFEST_BYTES", 32)
+    manifest = _valid_manifest(events={})
+    path = (
+        _write_dir_pack(tmp_path / "p", manifest)
+        if kind == "dir"
+        else _zip_path(tmp_path, manifest, {})
+    )
+    with pytest.raises(SoundPackError, match="manifest.json"):
+        load_sound_pack(path)
+
+
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+def test_oversized_clip_is_skipped_and_reported(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """An oversized clip is one bad clip, not a bad pack: skip it, keep the rest."""
+    from quill.core import sound_pack as mod
+
+    monkeypatch.setattr(mod, "_MAX_CLIP_BYTES", len(_EMPTY_WAV) - 1)
+    manifest = _valid_manifest(events={"document_saved": "save.wav", "document_opened": "o.wav"})
+    wavs = {"save.wav": _EMPTY_WAV, "o.wav": b"RIFF"}
+    path = (
+        _write_dir_pack(tmp_path / "p", manifest, wavs)
+        if kind == "dir"
+        else _zip_path(tmp_path, manifest, wavs)
+    )
+    pack = load_sound_pack(path)
+    assert pack.events == {"document_opened": b"RIFF"}
+    assert len(pack.skipped_clips) == 1
+    assert "document_saved" in pack.skipped_clips[0]
+    assert "too large" in pack.skipped_clips[0]
+
+
+def test_clip_at_the_limit_still_loads(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core import sound_pack as mod
+
+    monkeypatch.setattr(mod, "_MAX_CLIP_BYTES", len(_EMPTY_WAV))
+    monkeypatch.setattr(mod, "_MAX_MANIFEST_BYTES", 4096)
+    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+    folder = _write_dir_pack(tmp_path / "p", manifest, {"save.wav": _EMPTY_WAV})
+    assert load_sound_pack(folder).events == {"document_saved": _EMPTY_WAV}
+
+
+def test_directory_clip_read_is_bounded_even_if_size_lies(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A file that grows after it is measured is still read only up to the cap."""
+    from quill.core import sound_pack as mod
+
+    monkeypatch.setattr(mod, "_MAX_CLIP_BYTES", 16)
+    manifest = _valid_manifest(events={"document_saved": "save.wav"})
+    folder = _write_dir_pack(tmp_path / "p", manifest, {"save.wav": b"x" * 4096})
+    real_size = mod._DirReader.size
+
+    def lying_size(self: object, name: str) -> int:
+        return 1 if name == "save.wav" else real_size(self, name)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(mod._DirReader, "size", lying_size)
+    pack = load_sound_pack(folder)
+    assert pack.events == {}
+    assert len(pack.skipped_clips) == 1
+    assert "document_saved" in pack.skipped_clips[0]
+
+
+def test_too_many_events_are_refused(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core import sound_pack as mod
+
+    monkeypatch.setattr(mod, "_MAX_EVENTS", 3)
+    events = {f"e{i}": "save.wav" for i in range(4)}
+    assert any("events" in e for e in validate_manifest(_valid_manifest(events=events)))
+    folder = _write_dir_pack(
+        tmp_path / "p", _valid_manifest(events=events), {"save.wav": _EMPTY_WAV}
+    )
+    with pytest.raises(SoundPackError, match="invalid manifest"):
+        load_sound_pack(folder)
+
+
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+def test_many_events_on_one_member_read_it_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    from quill.core import sound_pack as mod
+
+    events = {f"e{i}": "save.wav" for i in range(20)}
+    manifest = _valid_manifest(events=events)
+    wavs = {"save.wav": _EMPTY_WAV}
+    path = (
+        _write_dir_pack(tmp_path / "p", manifest, wavs)
+        if kind == "dir"
+        else _zip_path(tmp_path, manifest, wavs)
+    )
+    reader_cls = mod._DirReader if kind == "dir" else mod._ZipReader
+    real_read = reader_cls.read
+    reads: list[str] = []
+
+    def counting_read(self: object, name: str) -> bytes:
+        reads.append(name)
+        return real_read(self, name)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(reader_cls, "read", counting_read)
+    pack = load_sound_pack(path)
+    assert len(pack.events) == 20
+    assert reads.count("save.wav") == 1
+
+
+@pytest.mark.parametrize("kind", ["dir", "zip"])
+def test_many_events_on_one_bad_member_read_it_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
+) -> None:
+    """A damaged member named by many events is read once and skipped for each."""
+    from quill.core import sound_pack as mod
+
+    events = {f"e{i}": "save.wav" for i in range(20)}
+    manifest = _valid_manifest(events=events)
+    wavs = {"save.wav": _EMPTY_WAV}
+    path = (
+        _write_dir_pack(tmp_path / "p", manifest, wavs)
+        if kind == "dir"
+        else _zip_path(tmp_path, manifest, wavs)
+    )
+    reader_cls = mod._DirReader if kind == "dir" else mod._ZipReader
+    real_read = reader_cls.read
+    reads: list[str] = []
+
+    def failing_read(self: object, name: str) -> bytes:
+        if name == "save.wav":
+            reads.append(name)
+            raise OSError(5, "damaged", name)
+        return real_read(self, name)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(reader_cls, "read", failing_read)
+    pack = load_sound_pack(path)
+    assert pack.events == {}
+    assert len(pack.skipped_clips) == 20
+    assert reads == ["save.wav"]
+
+
+def test_total_bytes_read_is_bounded_for_directory_packs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Directory packs never pass through check_zip_safety, so the loader caps them."""
+    from quill.core import sound_pack as mod
+
+    manifest = _valid_manifest(events={"a": "a.wav", "b": "b.wav", "c": "c.wav"})
+    folder = _write_dir_pack(
+        tmp_path / "p", manifest, {"a.wav": _EMPTY_WAV, "b.wav": _EMPTY_WAV, "c.wav": _EMPTY_WAV}
+    )
+    manifest_size = (folder / "manifest.json").stat().st_size
+    monkeypatch.setattr(mod, "_MAX_PACK_UNCOMPRESSED", manifest_size + 2 * len(_EMPTY_WAV))
+    # Going over the whole pack's budget is a hostile or broken pack, not one
+    # bad clip: it stays pack-fatal, unlike an oversized clip.
+    with pytest.raises(SoundPackError, match="total byte budget"):
+        load_sound_pack(folder)

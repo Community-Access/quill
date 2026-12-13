@@ -28,7 +28,7 @@ from quill.core.connect.errors import (
     ConnectSignInError,
     ConnectSignInLocalError,
 )
-from quill.core.secrets import SecretRef, SecretsManager
+from quill.core.secrets import SecretRef, SecretsManager, SecretsWipeIncomplete
 
 from .fakes import FakePoster, FakeWaiter, MemorySecrets
 
@@ -237,6 +237,35 @@ def test_sign_out_revokes_then_forgets() -> None:
         )
     ]
     assert not session.is_signed_in()
+
+
+class _StuckTokens(MemorySecrets):
+    """The vault keeps the tokens entry however often it is deleted."""
+
+    def delete(self, cred_name: str) -> bool:
+        return False if cred_name == f"quill-{NAMESPACE}-tokens" else super().delete(cred_name)
+
+
+def _stuck_session(poster: FakePoster) -> tuple[ConnectSession, SecretsManager]:
+    secrets = SecretsManager(_StuckTokens())
+    return ConnectSession(QUILL_SCAN, secrets=secrets, poster=poster, now=lambda: 1000.0), secrets
+
+
+def test_a_sign_out_that_leaves_a_token_raises_instead_of_reporting_success() -> None:
+    session, secrets = _stuck_session(FakePoster({}))
+    _store(secrets, access_token="a1", refresh_token="r1", expires_at=5000.0)
+    with pytest.raises(SecretsWipeIncomplete) as raised:
+        session.sign_out()
+    assert raised.value.remaining == ("tokens",)
+    assert "r1" not in str(raised.value) and "a1" not in str(raised.value)
+    assert session.is_signed_in()  # still true, so Sign out stays on offer
+
+
+def test_invalid_grant_with_a_stuck_wipe_still_asks_to_sign_in_again() -> None:
+    session, secrets = _stuck_session(FakePoster({"error": "invalid_grant"}))
+    _store(secrets, access_token="a1", refresh_token="r1", expires_at=5000.0)
+    with pytest.raises(ConnectSignInError):  # not SecretsWipeIncomplete
+        session.force_refresh()
 
 
 def test_an_http_service_address_is_refused() -> None:
