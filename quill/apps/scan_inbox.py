@@ -103,7 +103,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 self.select_page(dialog.GetSelection())
                 self.editor.SetFocus()
 
-    def import_images(self):
+    def import_images(self, *, recognize=False):
         if self.busy:
             return
         with wx.FileDialog(
@@ -115,9 +115,11 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             if show_modal_dialog(dialog, "Add pictures or PDFs") != wx.ID_OK:
                 return
             paths = [Path(p) for p in dialog.GetPaths()]
-        self.add_pictures(paths)
+        self.add_pictures(paths, recognize=recognize)
 
-    def add_pictures(self, paths, origin="", then=None, read=True, caption=""):
+    def add_pictures(
+        self, paths, origin="", then=None, read=True, caption="", *, recognize=False
+    ):
         """Add pictures and PDF pages to the document, then read what needs it.
 
         The one way in for the file dialog, a drop, a paste and the phone
@@ -187,7 +189,13 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 self.finish(f"Added {pages}{(' ' + origin) if origin else ''}{left}.{own}{after}")
                 if then is not None:
                     then()
-                if added and read and not stop.is_set() and self.options.read_after_scan:
+                if added and recognize and not stop.is_set():
+                    incoming_pages = self.pages[-added:]
+                    if any(needs_ocr(p) for p in incoming_pages):
+                        self.batch_ocr(False, incoming_pages=incoming_pages)
+                    else:
+                        self.focus_import(incoming_pages)
+                elif added and read and not stop.is_set() and self.options.read_after_scan:
                     if any(needs_ocr(p) for p in self.pages):
                         self.batch_ocr(False)
                 return
@@ -232,10 +240,17 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
         self.worker(lambda: expand(paths, Path(self.storage.name), stop.is_set), expanded)
         return True
 
-    def batch_ocr(self, choose, quiet=False):
+    def focus_import(self, pages):
+        for page in pages:
+            if page.corrected:
+                self.select_page(self.pages.index(page))
+                self.editor.SetFocus()
+                break
+
+    def batch_ocr(self, choose, quiet=False, *, incoming_pages=None):
         if self.busy:
             return
-        selected = list(self.pages)
+        selected = list(self.pages) if incoming_pages is None else incoming_pages
         if choose:
             with wx.MultiChoiceDialog(
                 self,
@@ -282,6 +297,8 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                     f"Batch ended. {done} recognized, {failed} failed, {len(queue)} waiting. "
                     "Choose Batch, Review batch pages for details." + codes_said()
                 )
+                if incoming_pages and not stop.is_set():
+                    self.focus_import(incoming_pages)
                 return
             page = queue[0]
             turns = page.turns

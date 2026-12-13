@@ -257,7 +257,7 @@ class ScanArrivals:
 
     # -- paste ----------------------------------------------------------------
 
-    def paste_picture(self):
+    def paste_picture(self, *, recognize=False):
         """A picture or picture files on the clipboard become pages."""
         bitmap, files = None, []
         clipboard = wx.TheClipboard
@@ -275,8 +275,9 @@ class ScanArrivals:
                     bitmap = data.GetBitmap()
         finally:
             clipboard.Close()
+        options = {"recognize": True} if recognize else {}
         if files:
-            self.add_pictures(files, "from the clipboard")
+            self.add_pictures(files, "from the clipboard", **options)
             return
         if bitmap is None or not bitmap.IsOk():
             self.say("There is no picture on the clipboard. Copy a picture or a screenshot first.")
@@ -285,7 +286,7 @@ class ScanArrivals:
         if not bitmap.SaveFile(str(target), wx.BITMAP_TYPE_PNG):
             self.say("Could not keep the pasted picture. Check available disk space.")
             return
-        self.add_pictures([target], "from the clipboard")
+        self.add_pictures([target], "from the clipboard", **options)
 
     def clipboard_has_picture(self):
         clipboard = wx.TheClipboard

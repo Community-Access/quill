@@ -61,6 +61,8 @@ class ScanOptions:
     #: Where F5 gets the next page (scan_source): flatbed, camera, phone or files.
     source: str = "flatbed"
 
+    startup: str = "welcome"
+
     @classmethod
     def load(cls, path: Path) -> Self:
         try:
@@ -74,6 +76,9 @@ class ScanOptions:
             for field in fields(cls)
             if type(raw.get(field.name)) is type(field.default)  # bool stays bool, str str
         }
+        # Existing installations opened directly into the workspace.
+        if kept.get("startup") not in ("welcome", "workspace", "flatbed", "files", "camera"):
+            kept["startup"] = "workspace"
         return cls(**kept)
 
     def save(self, path: Path) -> None:

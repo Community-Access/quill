@@ -109,7 +109,7 @@ class ScanWindow(
     ScanMenus,
     wx.Frame,
 ):
-    def __init__(self):
+    def __init__(self, *, explorer=False):
         super().__init__(None, title="QUILL Scan")
         self.frame = self
         self.pool = ThreadPoolExecutor(max_workers=1)
@@ -183,7 +183,7 @@ class ScanWindow(
         self.start_background()
         self.Bind(wx.EVT_CLOSE, self.close)
         self.update()
-        self.refresh()
+        self.explorer_launch = explorer
         self.start_recovery()
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
@@ -560,7 +560,10 @@ def main():
     logs = scan_paths.logs_dir()
     log_listener = configure_logging(logs)
     try:
-        ScanWindow().tray.launch(hidden="--tray" in sys.argv[1:])
+        from quill.apps.scan_start import launch
+
+        args = sys.argv[1:]
+        launch(ScanWindow(explorer=args[:1] == ["--recognize"]), args)
         app.MainLoop()
     finally:
         log_listener.stop()

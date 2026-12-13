@@ -129,14 +129,18 @@ jobs:
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.inbox_smoke
       - name: Exercise Scan tray activation and failure recovery
         run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.tray_smoke
+      - name: Exercise start screen and Explorer recognition
+        run: ./standalone/quillscan/build/env/Scripts/python.exe -m standalone.quillscan.tests.start_smoke
       - name: Install, launch twice and uninstall
         run: |
           $exe = (Get-ChildItem standalone/quillscan/dist/QuillScan-Setup-*.exe).FullName
           $dest = "$env:RUNNER_TEMP\QuillScanInstalled"
           $setup = Start-Process $exe -ArgumentList "/VERYSILENT /NORESTART /DIR=`"$dest`"" -Wait -PassThru
           if ($setup.ExitCode) { throw 'Installation failed' }
+          $verb = 'HKCU:\Software\Classes\SystemFileAssociations\.pdf\shell\QuillScan.Recognize'
+          if ((Get-Item "$verb\command").GetValue('') -ne ('"' + $dest + '\QuillScan.exe" --recognize "%1"')) { throw 'Explorer command missing' }
           foreach ($launch in 1..2) {
-            $p = Start-Process "$dest\QuillScan.exe" -PassThru
+            $p = Start-Process "$dest\QuillScan.exe" -ArgumentList "--workspace" -PassThru
             $deadline = (Get-Date).AddSeconds(90)
             do { Start-Sleep 1; $p.Refresh() } until ($p.HasExited -or $p.MainWindowTitle -eq 'QUILL Scan' -or (Get-Date) -gt $deadline)
             if ($p.MainWindowTitle -ne 'QUILL Scan') { throw 'Installed main window missing' }
@@ -144,7 +148,7 @@ jobs:
             if (-not $p.CloseMainWindow() -or -not $p.WaitForExit(30000) -or $p.ExitCode) { throw 'Installed app failed to close' }
           }
           $remove = Start-Process "$dest\unins000.exe" -ArgumentList '/VERYSILENT /NORESTART' -Wait -PassThru
-          if ($remove.ExitCode -or (Test-Path "$dest\QuillScan.exe")) { throw 'Uninstall failed' }
+          if ($remove.ExitCode -or (Test-Path $verb) -or (Test-Path "$dest\QuillScan.exe")) { throw 'Uninstall failed' }
       # Unsigned test builds for hands-on checks. Not a release: nothing here is
       # tagged, published or offered by Check for Updates.
       - name: Upload the unsigned installer and portable zip

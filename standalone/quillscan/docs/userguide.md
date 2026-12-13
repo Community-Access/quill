@@ -8,11 +8,23 @@ This guide covers QUILL Scan 1.0 for Windows x64. Run the installer and open **Q
 
 **Pictures for anyone who can see the screen.** Beside the recognized text, the main window shows the current page as it was scanned, turned the way you turned it. The camera window shows what the camera sees as it sees it, and the Picture Maker shows the chosen version. The pictures are for a sighted friend, family member or colleague looking with you: they are never a stop for Tab or F6, and your screen reader says nothing about them, because the words beside each one (the text, the guidance, the description) already say what it shows.
 
+## Start with a task
+
+On a new installation, **Welcome to QUILL Scan** opens with **Recognize text from a file** focused. Press Enter to choose pictures or PDFs. You can also scan a document, recognize a copied screenshot, take a picture, receive pages from a phone, open a saved session or enter the full workspace. Press Escape to go to the workspace. Use **View > Start screen** to return.
+
+Choose **View > Startup preferences** to start with this screen, the workspace with your last selected source, the scanning workspace, a file picker or the camera. Choosing the scanning workspace waits for you to start a scan. Existing options files keep the workspace as the default. Starting in the system tray and recovering interrupted work take priority over this preference.
+
+### Recognize text from File Explorer
+
+With the installed Windows version, select a picture or PDF, press **Shift+F10** and choose **Recognize text with QUILL Scan**. If needed, choose **Show more options** first. This opens the file directly, even if you normally start in the tray. Windows can open a separate window for each selected file. To read several files together, select them in the start screen's file picker.
+
+The recognition commands read the new pages locally even when **Read pages after scanning** is off. Text already in a PDF is kept. Focus moves to the first new page with text when recognition finishes. The portable version leaves Explorer unchanged.
+
 ## Connect a scanner
 
 1. Turn on the scanner. Connect its USB cable, or connect your computer and the scanner to the same local network.
 2. In Windows Settings, open Bluetooth & devices, then Printers & scanners. Confirm Windows recognizes the scanner. Try a flatbed scan in Windows Scan if the device appears there.
-3. Open QUILL Scan. Scan looks for scanners as it opens and says how many it found. When there is exactly one, it is selected for you, saved as your default scanner, and Scan says its name, so F5 is ready. A default you already saved is never replaced this way. With more than one, Tab to **Flatbed scanner** (Alt+C) and use the arrow keys to choose a device. F4 looks again after connecting or waking a scanner, and says the count again.
+3. Open the full workspace in QUILL Scan. Scan looks for scanners and says how many it found. When there is exactly one, it is selected for you, saved as your default scanner, and Scan says its name, so F5 is ready. A default you already saved is never replaced this way. With more than one, Tab to **Flatbed scanner** (Alt+C) and use the arrow keys to choose a device. F4 looks again after connecting or waking a scanner, and says the count again.
 4. If no scanner is found, Scan says so, moves **Get pages from** to the camera and keeps watching for one (see the next section). **Scan > Scanners > Windows Printers and scanners** shows whether Windows can see it.
 
 QUILL Scan uses the scanner and flatbed sources PageScan receives from Windows. A network scanner needs an OS-recognized scanning driver. An IP address, a printer-only queue or a TWAIN-only device is insufficient. If a previously selected source disappears, choose another explicitly. To remember a USB or network flatbed, select it and choose **Scan > Scanners > Set as default scanner**. The same action appears in the command palette. The status confirms the scanner name. The app stores the device and source identifiers in your own settings and reselects them when you refresh or restart. If the default disappears, selection stays empty and the status asks you to refresh or choose another flatbed. Selecting another for one scan does not replace the saved default. To change the default, invoke Set as default scanner again. **Scan > Scanners > Clear default scanner** forgets the saved default, and Scan says "Default scanner cleared."

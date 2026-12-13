@@ -1,5 +1,13 @@
 # QUILL Scan keyboard reference
 
+## Choose a starting task
+
+Open **View > Start screen**. Tab and Shift+Tab move between buttons. Enter activates the focused button. Escape opens the workspace.
+
+On the start screen, press Alt+F for a file, Alt+B for the clipboard, Alt+S to scan, Alt+C for the camera, Alt+P for a phone, Alt+O for a saved session, Alt+W for the workspace or Alt+E for startup preferences.
+
+In File Explorer, select a picture or PDF and press Shift+F10. Choose **Recognize text with QUILL Scan**. This command is available with the Windows installer.
+
 ## Move around the workspace
 
 Tab and Shift+Tab move between the scanner selector, page list and text editor. Arrow keys select a scanner or page. Delete in the page list removes the selected page (see Put pages in order in the user guide). Ctrl+E moves directly to the recognized text. Alt reaches the menu bar. Editor navigation follows native text conventions: arrows move, Shift extends selection, Ctrl+A selects all, Ctrl+C copies, and Ctrl+V pastes. Changes belong to the selected page.

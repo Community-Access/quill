@@ -21,6 +21,7 @@ from typing import NamedTuple
 
 import wx
 
+from quill.apps import scan_start
 from quill.apps.scan_about import show_about
 from quill.apps.scan_afterwards import open_label
 from quill.io.scanning.options import ScanOptions
@@ -196,6 +197,8 @@ class ScanMenus:
             (
                 "&View",
                 [
+                    ("start_screen", "&Start screen...", lambda: scan_start.start_screen(self)),
+                    ("startup", "Start&up preferences...", lambda: scan_start.configure(self)),
                     ("editor", "Focus page &text\tCtrl+E", self.editor.SetFocus),
                     row("next_area", "&Next area\tF6"),
                     row("previous_area", "&Previous area\tShift+F6"),

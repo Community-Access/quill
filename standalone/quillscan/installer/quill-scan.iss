@@ -17,6 +17,7 @@ AppVersion={#ScanVersion}
 AppPublisher=Community Access
 DefaultDirName={localappdata}\Programs\QUILL Scan
 PrivilegesRequired=lowest
+ChangesAssociations=yes
 ArchitecturesAllowed={#TargetArch}
 ArchitecturesInstallIn64BitMode={#TargetArch}
 OutputDir=..\dist
@@ -32,3 +33,36 @@ Source: "..\dist\QuillScan\*"; DestDir: "{app}"; Flags: recursesubdirs createall
 
 [Icons]
 Name: "{autoprograms}\QUILL Scan"; Filename: "{app}\QuillScan.exe"
+
+[Registry]
+; Per-user verbs only. Leave default applications and other Quill verbs intact.
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.png\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.jpg\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.jpeg\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.heic\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.heic\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.heic\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.heif\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.heif\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.heif\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.bmp\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.tif\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.tiff\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.webp\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\QuillScan.Recognize"; ValueType: string; ValueName: ""; ValueData: "Recognize text with QUILL Scan"; Flags: uninsdeletekey
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\QuillScan.Recognize"; ValueType: string; ValueName: "MultiSelectModel"; ValueData: "Document"
+Root: HKCU; Subkey: "Software\Classes\SystemFileAssociations\.pdf\shell\QuillScan.Recognize\command"; ValueType: string; ValueName: ""; ValueData: """{app}\QuillScan.exe"" --recognize ""%1"""

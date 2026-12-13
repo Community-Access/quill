@@ -72,7 +72,7 @@ class SessionRecovery:
         self.recovery_timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, self.recovery_tick, self.recovery_timer)
         self.recovery_timer.Start(INTERVAL_MS)
-        if self.recovery_found is not None:
+        if self.recovery_found is not None and not getattr(self, "explorer_launch", False):
             wx.CallAfter(self.offer_recovery)
 
     def next_interrupted(self):
