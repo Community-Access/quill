@@ -372,20 +372,6 @@ class TidyRow:
         return f"{verb}: {self.title} -- {self.reason}"
 
 
-def _newest(show: Any) -> datetime | None:
-    newest: datetime | None = None
-    for episode in getattr(show, "episodes", []):
-        try:
-            stamp = datetime.fromisoformat(str(episode.published).replace("Z", "+00:00"))
-        except ValueError:
-            continue
-        if stamp.tzinfo is None:
-            stamp = stamp.replace(tzinfo=UTC)
-        if newest is None or stamp > newest:
-            newest = stamp
-    return newest
-
-
 def tidy_rows(
     library: Any,
     *,
@@ -394,7 +380,11 @@ def tidy_rows(
     dormant_days: int = 365,
 ) -> list[TidyRow]:
     """Podcasts that look finished, doubled up, or broken -- with a reason each."""
+    from quill.core.podcasts.check_state import newest_episode_date
+
     moment = now or datetime.now(UTC)
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=UTC)
     rows: list[TidyRow] = []
     seen_titles: dict[str, str] = {}
     for show in library.shows:
@@ -416,7 +406,7 @@ def tidy_rows(
         if failing and show.id in failing:
             rows.append(TidyRow(show.id, show.title, "its feed keeps failing", "pause"))
             continue
-        newest = _newest(show)
+        newest = newest_episode_date(show)
         if newest is not None and (moment - newest).days >= dormant_days and not show.paused:
             years = (moment - newest).days // 365
             when = f"{years} year{'s' if years != 1 else ''}" if years else "a year"
