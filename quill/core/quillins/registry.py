@@ -37,6 +37,32 @@ class Conflict:
     extension_id: str
     detail: str
     conflicting_with: str
+    # Hotkey conflicts also say which chord lost and who kept it (#2738), so a
+    # surface can explain the loss instead of listing the shortcut as working.
+    # ``winner_extension_id`` is the Quillin that kept the chord, or "" when it
+    # is a built-in binding of the host (the editor or the app).
+    command_id: str = ""
+    binding: str = ""
+    winner_extension_id: str = ""
+
+    def explanation(self) -> str:
+        """One plain sentence saying what did not register and why."""
+
+        if self.kind == "hotkey":
+            chord = self.binding or self.detail
+            command = self.command_id or self.detail
+            if self.winner_extension_id:
+                owner = (
+                    f"the Quillin {self.winner_extension_id} already uses it "
+                    f"for {self.conflicting_with}"
+                )
+            else:
+                owner = f"it is already a built-in shortcut ({self.conflicting_with})"
+            return f"{chord} for {command} is not active: {owner}."
+        return (
+            f"Command {self.detail} is not active: the Quillin "
+            f"{self.conflicting_with} already contributes it."
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +115,18 @@ class ContributionRegistry:
 
         return {hotkey.command_id: hotkey.binding for hotkey in self.hotkeys}
 
+    def hotkeys_for(self, extension_id: str) -> tuple[ResolvedHotkey, ...]:
+        """The shortcuts ``extension_id`` contributed that won and are active."""
+
+        return tuple(h for h in self.hotkeys if h.extension_id == extension_id)
+
+    def hotkey_conflicts_for(self, extension_id: str) -> tuple[Conflict, ...]:
+        """The shortcuts ``extension_id`` contributed that lost a conflict."""
+
+        return tuple(
+            c for c in self.conflicts if c.kind == "hotkey" and c.extension_id == extension_id
+        )
+
 
 def _normalize_binding(binding: str) -> str:
     return binding.strip().upper()
@@ -118,6 +156,10 @@ def build_registry(
     # Accumulates accepted extension bindings so cross-extension collisions are
     # detected with the same logic used against the host keymap.
     accepted_bindings: dict[str, str] = dict(base_keymap)
+    # Which Quillin owns each accepted extension binding; a command id absent
+    # here is the host's own. Reporting only: the winner is still whichever
+    # binding find_keymap_conflict finds first, exactly as before.
+    binding_owners: dict[str, str] = {}
 
     for manifest in manifests:
         extension_id = manifest.id
@@ -148,6 +190,7 @@ def build_registry(
             accepted_bindings,
             hotkeys,
             conflicts,
+            binding_owners,
         )
 
     return ContributionRegistry(
@@ -214,6 +257,7 @@ def _register_hotkeys(
     accepted_bindings: dict[str, str],
     out: list[ResolvedHotkey],
     conflicts: list[Conflict],
+    binding_owners: dict[str, str],
 ) -> None:
     for hotkey in contributions:
         existing_command = find_keymap_conflict(accepted_bindings, hotkey.command, hotkey.binding)
@@ -224,10 +268,14 @@ def _register_hotkeys(
                     extension_id=extension_id,
                     detail=f"{hotkey.command} -> {hotkey.binding}",
                     conflicting_with=existing_command,
+                    command_id=hotkey.command,
+                    binding=hotkey.binding,
+                    winner_extension_id=binding_owners.get(existing_command, ""),
                 )
             )
             continue
         accepted_bindings[hotkey.command] = _normalize_binding(hotkey.binding)
+        binding_owners[hotkey.command] = extension_id
         out.append(
             ResolvedHotkey(
                 extension_id=extension_id,

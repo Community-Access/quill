@@ -39,7 +39,14 @@ from typing import Any
 
 import wx
 
-__all__ = ["open_peer", "close_peer"]
+__all__ = ["open_peer", "close_peer", "peer_button"]
+
+
+def peer_button(panel: Any, label: str, help_text: str) -> Any:
+    """Build a peer action with its own F1 help, like the Now Playing controls."""
+    button = wx.Button(panel, label=label)
+    button.SetHelpText(help_text)
+    return button
 
 
 def _alive(window: Any) -> bool:

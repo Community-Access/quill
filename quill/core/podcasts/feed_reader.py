@@ -30,6 +30,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable
 from dataclasses import dataclass, field
+from typing import BinaryIO
 
 import feedparser
 
@@ -44,6 +45,8 @@ from quill.core.podcasts.namespace_tags import NamespaceTags
 from quill.stability.task_manager import CancelledError
 
 _TIMEOUT_SECONDS = 15.0
+# Cover every try for a single feed, including the optional HTTPS upgrade.
+_FEED_BUDGET_SECONDS = 120.0
 #: The secure try at a plain-http address is a courtesy, so it gets one
 #: attempt and a shorter wait: a host with no https listener should cost
 #: seconds, not a whole retry schedule, before the address it gave is used.
@@ -221,7 +224,14 @@ def _failure(error: BaseException, *, had_credentials: bool) -> FeedReaderError:
 
 
 def _attempt(
-    address: str, headers: dict[str, str], *, timeout: float, retry: bool, context: ssl.SSLContext
+    address: str,
+    headers: dict[str, str],
+    *,
+    timeout: float,
+    retry: bool,
+    context: ssl.SSLContext,
+    deadline: float,
+    is_cancelled: Callable[[], bool] | None,
 ) -> tuple[bytes, list[tuple[int, str]], str, str]:
     """One address: ``(payload, redirect hops, etag, last_modified)``.
 
@@ -233,9 +243,10 @@ def _attempt(
 
     def _fetch_once() -> tuple[bytes, str, str]:
         """One attempt. The reviewed egress site; the retry wraps it."""
+        _check_read(deadline, is_cancelled)
         with feed_auth.recording_redirects() as followed:
             with feed_auth.urlopen_auth_safe(request, timeout=timeout, context=context) as resp:
-                payload: bytes = resp.read(_MAX_BYTES + 1)
+                payload = _read_bounded(resp, deadline, is_cancelled)
                 info = getattr(resp, "headers", None)
                 etag = str(info.get("ETag", "") or "") if info is not None else ""
                 modified = str(info.get("Last-Modified", "") or "") if info is not None else ""
@@ -253,16 +264,12 @@ def _fetch_feed_bytes(
     password: str = "",
     redirected_to: list[str] | None = None,
     notes: FetchNotes | None = None,
+    is_cancelled: Callable[[], bool] | None = None,
 ) -> bytes:
     """One HTTPS GET returning raw feed bytes -- the reviewed egress site.
 
-    Retried on a transient failure (:mod:`quill.core.net_retry`): a refresh
-    that fails because a podcast host was briefly overloaded looks exactly
-    like a feed that has stopped publishing, and the listener has no way to
-    tell the two apart. Two retries, a second and then two seconds later.
-
-    A 401/403 is **not** retried -- asking three times with the same answer
-    only delays the sentence that says what is wrong.
+    Retry transient failures twice via net_retry. Authentication failures
+    are final. All attempts share one elapsed time budget.
 
     **https first** (:func:`transport.attempts_for`, check.md bug 14): a plain
     http address is first asked for over https, once and briefly; only when
@@ -304,6 +311,7 @@ def _fetch_feed_bytes(
     #: decision the listener makes per podcast (``follow_redirects``), not one
     #: a fetch makes for them -- and a saved username and password are never
     #: carried to a new host whatever they chose.
+    deadline = time.monotonic() + _FEED_BUDGET_SECONDS
     for address in transport.attempts_for(url):
         upgrade = address != url
         try:
@@ -312,6 +320,8 @@ def _fetch_feed_bytes(
                 headers,
                 timeout=_UPGRADE_TIMEOUT_SECONDS if upgrade else _TIMEOUT_SECONDS,
                 retry=not upgrade,
+                deadline=deadline,
+                is_cancelled=is_cancelled,
                 context=context,
             )
         except urllib.error.HTTPError as error:
@@ -344,23 +354,41 @@ def _fetch_feed_bytes(
     )
 
 
-def _read_bounded(response: object, deadline: float | None, is_cancelled: object) -> bytes:
-    """Read a response in chunks while honoring cancellation and a deadline."""
-    if deadline is None and not callable(is_cancelled):
-        raw = response.read(_MAX_BYTES)  # type: ignore[attr-defined]
+def _check_read(deadline: float | None, is_cancelled: Callable[[], bool] | None) -> None:
+    if is_cancelled is not None and is_cancelled():
+        raise CancelledError()
+    if deadline is not None and time.monotonic() >= deadline:
+        raise FeedTimeoutError(
+            feed_problems.sentence_for(feed_problems.TIMEOUT), kind=feed_problems.TIMEOUT
+        )
+
+
+def _read_bounded(
+    response: BinaryIO, deadline: float | None, is_cancelled: Callable[[], bool] | None
+) -> bytes:
+    """Yield control between socket reads and retain one byte to detect truncation."""
+    if deadline is None and is_cancelled is None:
+        raw = response.read(_MAX_BYTES)
         if not isinstance(raw, bytes):
             raise TypeError("Podcast feed response did not return bytes.")
         return raw
-    chunks: list[bytes] = []
+    # HTTPResponse.read1 returns after one socket read, even for a short body.
+    read = getattr(response, "read1", None) or response.read
+    body = bytearray()
+    limit = _MAX_BYTES + 1
     while True:
-        if callable(is_cancelled) and is_cancelled():
-            raise CancelledError()
-        if deadline is not None and time.monotonic() >= deadline:
-            raise FeedTimeoutError("Podcast feed took too long to answer.")
-        chunk = response.read(64 * 1024)  # type: ignore[attr-defined]
+        _check_read(deadline, is_cancelled)
+        remaining = limit - len(body)
+        if remaining <= 0:
+            break
+        chunk = read(min(64 * 1024, remaining))
+        if not isinstance(chunk, bytes):
+            raise TypeError("Podcast feed response did not return bytes.")
         if not chunk:
-            return b"".join(chunks)
-        chunks.append(chunk)
+            _check_read(deadline, is_cancelled)
+            break
+        body.extend(chunk[:remaining])
+    return bytes(body)
 
 
 def _parse_number(raw: object) -> int:
@@ -553,7 +581,12 @@ def fetch_and_parse_feed(
         raise CancelledError()
     notes = notes if notes is not None else FetchNotes()
     raw_bytes = _fetch_feed_bytes(
-        url, username=username, password=password, redirected_to=redirected_to, notes=notes
+        url,
+        username=username,
+        password=password,
+        redirected_to=redirected_to,
+        notes=notes,
+        is_cancelled=is_cancelled,
     )
     if notes.not_modified:
         return FeedInfo(title="", homepage="", artwork_url="", episodes=[], not_modified=True)
