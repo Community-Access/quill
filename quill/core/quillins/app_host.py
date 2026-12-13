@@ -49,6 +49,7 @@ from quill.core.quillins.model import (
 )
 from quill.core.quillins.registry import ContributionRegistry, build_registry
 from quill.core.quillins.snippets import SnippetContext, expand_snippet
+from quill.core.quillins.trust import effective_granted_capabilities, index_installed_by_id
 
 #: Storage key a ``podcast.feed.auth`` handler writes its resulting header to.
 #: The out-of-process worker discards a handler's *return* value, so a feed-auth
@@ -205,6 +206,8 @@ class QuillinAppHost:
         self._bundled_command_ids: set[str] = set()
         # quillin id -> {key: value} persistent-per-run storage (as in the editor)
         self._storage_data: dict[str, dict[str, str]] = {}
+        # quillin id -> the capabilities its stored state grants (#2490)
+        self._grants: dict[str, tuple[str, ...]] = {}
         # quillin id -> (manifest, directory) for document/app event subscriptions
         self._event_index: dict[str, tuple[ExtensionManifest, Path]] = {}
         self._timers: list[_RepeatingTimer] = []
@@ -253,7 +256,8 @@ class QuillinAppHost:
             self._frame.announce("Quillins are disabled in Safe Mode.")
             return
 
-        installed = {item.id: item for item in self.installed()}
+        installed = index_installed_by_id(self.installed())  # bundled wins an id (#2490)
+        self._grants = {key: item.granted_capabilities for key, item in installed.items()}
         bundled_manifests = load_enabled_bundled_manifests(
             self._features, root=self._root, app_id=self._app_id
         )
@@ -396,6 +400,9 @@ class QuillinAppHost:
             directory,
             self._services,
             consent=self._consent,
+            granted_capabilities=effective_granted_capabilities(
+                manifest, self._grants.get(manifest.id, ())
+            ),
             storage=storage,
             result_key=result_key,
         )
