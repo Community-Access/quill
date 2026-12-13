@@ -12,9 +12,15 @@ from quill.core.feature_command_map import (
     DEVELOPER_COMMAND_PREFIXES,
     DEVELOPER_COMMANDS,
 )
+from quill.core.feature_store import (
+    coerce_bool,
+    read_features_store,
+    read_profile_file,
+    refused_save,
+)
 from quill.core.i18n import LazyStr, lazy_gettext
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import write_json_atomic
 
 FEATURE_STATE_ON = "on"
 FEATURE_STATE_QUIET = "quiet"
@@ -438,8 +444,7 @@ def import_feature_profile_file(manager: FeatureManager, path: Path) -> list[str
     missing, empty, or not a supported profile document.
     """
 
-    raw = read_json(path, default=None)
-    return manager.import_profile_data(raw)
+    return manager.import_profile_data(read_profile_file(path))
 
 
 def reset_feature_profile_store() -> None:
@@ -539,6 +544,8 @@ class FeatureManager:
     #: after a successful redemption; an unlocked id escapes its definition's
     #: ``locked_off`` gate -- that override is the entire point of a code.
     unlocked_feature_ids: frozenset[str] = frozenset()
+    #: features.json could not be read at load, so save() must not replace it (#2643).
+    _store_unreadable: bool = field(default=False, init=False, repr=False, compare=False)
 
     @staticmethod
     def _load_unlocked_feature_ids() -> frozenset[str]:
@@ -555,9 +562,13 @@ class FeatureManager:
     def load(cls, *, persistent: bool = True) -> FeatureManager:
         if not persistent:
             return cls()
-        raw = read_json(features_path(), default={})
-        if not isinstance(raw, dict):
-            return cls()
+        raw, savable = read_features_store(features_path())
+        manager = cls._from_raw(raw)
+        manager._store_unreadable = not savable
+        return manager
+
+    @classmethod
+    def _from_raw(cls, raw: dict[str, Any]) -> FeatureManager:
         active_profile_id = str(raw.get("active_profile_id", DEFAULT_PROFILE_ID))
         if active_profile_id not in PROFILE_DEFINITIONS:
             active_profile_id = DEFAULT_PROFILE_ID
@@ -565,7 +576,7 @@ class FeatureManager:
         if previous_profile_id not in PROFILE_DEFINITIONS:
             previous_profile_id = None
         overrides = _normalize_states(raw.get("overrides"))
-        show_quiet_features = bool(raw.get("show_quiet_features", True))
+        show_quiet_features = coerce_bool(raw.get("show_quiet_features"), True)
         return cls(
             active_profile_id=active_profile_id,
             previous_profile_id=previous_profile_id,
@@ -589,6 +600,8 @@ class FeatureManager:
         self.unlocked_feature_ids = frozenset(self.unlocked_feature_ids | set(feature_ids))
 
     def save(self) -> None:
+        if self._store_unreadable:
+            raise refused_save(features_path())
         write_json_atomic(
             features_path(),
             {
@@ -912,7 +925,7 @@ class FeatureManager:
         if previous_profile_id not in PROFILE_DEFINITIONS:
             previous_profile_id = None
         overrides = _normalize_states(raw.get("overrides"))
-        show_quiet_features = bool(raw.get("show_quiet_features", True))
+        show_quiet_features = coerce_bool(raw.get("show_quiet_features"), True)
         self.active_profile_id = active_profile_id
         self.previous_profile_id = previous_profile_id
         self.overrides = {
