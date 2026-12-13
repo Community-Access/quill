@@ -1,7 +1,7 @@
 """Build the Community Picks catalogue from the curated source + approved issues.
 
 One input path into the catalogue, whatever route an entry took to get there:
-``docs/picks-source.json`` for bulk curation, and every issue labelled
+``docs/picks-source.json`` for bulk curation, and reviewed revisions of issues labelled
 ``pick:approved`` for the ones suggested from inside Radio, from the website,
 or added by a maintainer on the review page. Both carry the same
 machine-readable block, parsed by ``core.pick_suggestion.parse_issue_body``.
@@ -14,8 +14,11 @@ never disagree:
 * ``quill/core/data/community_picks.json`` -- the copy bundled in the app, so
   the picker works offline and on first run.
 
-Run by ``.github/workflows/picks-build.yml``; runnable by hand with
-``--issues-json`` (or with neither, to rebuild from the source alone).
+Use the paginated issue snapshot from ``.github/workflows/picks-build.yml``
+with ``--issues-json``. Omitting the flag rebuilds from the curated source
+alone. Flat lists of bodies have no review history and cannot be used.
+If a suggestion is held, check its current content, then remove and reapply
+``pick:approved`` only after accepting the revision.
 
 Usage::
 
@@ -26,6 +29,7 @@ Usage::
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import sys
 import unicodedata
@@ -38,6 +42,10 @@ SOURCE = _ROOT / "docs" / "picks-source.json"
 SITE = _ROOT / "docs" / "site" / "picks" / "v1" / "picks.json"
 BUNDLED = _ROOT / "quill" / "core" / "data" / "community_picks.json"
 SCHEMA = _ROOT / "quill" / "core" / "schemas" / "community_picks.json"
+
+# Preserve editorial redactions without retaining the original personal text.
+# A replacement applies only to one reviewed description from one issue.
+EDITS = Path(__file__).with_name("community_picks_edits.json")
 
 DEFAULT_COLLECTION_ID = "community"
 DEFAULT_COLLECTION_TITLE = "Community suggestions"
@@ -57,6 +65,61 @@ def slug(text: str) -> str:
     while "--" in out:
         out = out.replace("--", "-")
     return out.strip("-")[:64].strip("-")
+
+
+def _instant(value: Any) -> datetime | None:
+    if not isinstance(value, str):
+        return None
+    try:
+        stamp = datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return stamp if stamp.tzinfo is not None else None
+
+
+def reviewed_revision(issue: dict[str, Any]) -> bool:
+    """Only a label applied after the last edit covers the body being collected.
+
+    Closing, commenting and other labels change updatedAt. They neither approve
+    nor invalidate a suggestion. lastEditedAt is null for an unedited issue.
+    A timestamp tie is ambiguous. Remove and reapply pick:approved after review.
+    """
+    if "last_edited_at" not in issue:
+        return False
+    history = issue.get("timelineItems")
+    events = history.get("nodes") if isinstance(history, dict) else None
+    if not isinstance(events, list):
+        return False
+    for event in reversed(events):
+        if not isinstance(event, dict) or not isinstance(event.get("label"), dict):
+            return False
+        if event["label"].get("name") != "pick:approved":
+            continue
+        approval = _instant(event.get("createdAt"))
+        if event.get("__typename") != "LabeledEvent" or approval is None:
+            return False
+        if issue["last_edited_at"] is None:
+            return True
+        edit = _instant(issue["last_edited_at"])
+        return edit is not None and edit < approval
+    # No proof, including when the approval fell outside the latest 100 events.
+    return False
+
+
+def read_issues(path: Path) -> list[dict[str, Any]]:
+    """Require a complete paginated response before replacing either catalogue."""
+    pages = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(pages, list) or not pages:
+        raise ValueError("Missing Community Picks query response")
+    issues: list[dict[str, Any]] = []
+    for index, page in enumerate(pages):
+        if page.get("errors"):
+            raise ValueError("Community Picks query returned errors")
+        connection = page["data"]["repository"]["issues"]
+        if connection["pageInfo"]["hasNextPage"] is not (index + 1 < len(pages)):
+            raise ValueError("Incomplete Community Picks query response")
+        issues.extend(connection["nodes"])
+    return issues
 
 
 def _item_from_issue(issue: dict[str, Any]) -> tuple[str, dict[str, Any]] | None:
@@ -111,12 +174,21 @@ def build(issues: list[dict[str, Any]]) -> dict[str, Any]:
     }
     seen_ids = {item["id"] for collection in collections for item in collection["items"]}
 
+    edits = json.loads(EDITS.read_text(encoding="utf-8")) if issues else {}
     for issue in issues:
+        if not reviewed_revision(issue):
+            print(f"  held #{issue.get('number')}: review again and reapply pick:approved")
+            continue
         parsed = _item_from_issue(issue)
         if parsed is None:
             print(f"  skipped #{issue.get('number')}: no readable pick block")
             continue
         wanted, item = parsed
+        edit = edits.get(str(issue["number"]))
+        if edit and "description" in item:
+            digest = hashlib.sha256(item["description"].encode("utf-8")).hexdigest()
+            if digest == edit["description_sha256"]:
+                item["description"] = edit["published_description"]
         target = (item.get("feed_url") or item.get("stream_url") or "").lower()
         if target in seen:
             print(f"  skipped #{issue.get('number')}: {item['title']} is already listed")
@@ -184,14 +256,16 @@ def validate(document: dict[str, Any]) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--issues-json", type=Path, help="approved issues, as the GitHub API returns them"
+        "--issues-json",
+        type=Path,
+        help="paginated GraphQL results with label history and last edit",
     )
     parser.add_argument("--check", action="store_true", help="validate and write nothing")
     args = parser.parse_args()
 
     issues: list[dict[str, Any]] = []
-    if args.issues_json and args.issues_json.is_file():
-        issues = json.loads(args.issues_json.read_text(encoding="utf-8")) or []
+    if args.issues_json:
+        issues = read_issues(args.issues_json)
     print(f"building from {SOURCE.name} + {len(issues)} approved issue(s)")
 
     document = build(issues)

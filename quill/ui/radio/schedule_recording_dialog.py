@@ -611,7 +611,7 @@ class ScheduleRecordingDialog:
         if entry is None:
             return
         updated = replace(entry, enabled=not entry.enabled)
-        if self._on_update(updated):
+        if schedule_marks.save_change(self, updated):
             self._entries = [updated if e.id == updated.id else e for e in self._entries]
             self._refresh_list(keep_id=updated.id)
             state = "enabled" if updated.enabled else "disabled"
@@ -635,8 +635,7 @@ class ScheduleRecordingDialog:
         if error:
             self._status.SetLabel(error)
             if error == folder_problem(self._folder_ctrl.GetValue()):
-                # Focus stays on the Add button, so the reader would not say
-                # the status line; the folder refusal is spoken (GATE-12).
+                # Focus stays on Add, so speak the folder refusal (GATE-12).
                 self._announce(error)
             return None
         return entry
@@ -662,7 +661,7 @@ class ScheduleRecordingDialog:
         if entry is None:
             return
         if self._editing_id:
-            if self._on_update(entry):
+            if schedule_marks.save_change(self, entry):
                 self._entries = [entry if e.id == entry.id else e for e in self._entries]
                 self._enter_add_mode()
                 self._refresh_list(keep_id=entry.id)
@@ -671,7 +670,8 @@ class ScheduleRecordingDialog:
                 self._announce(f"Saved changes to {entry.station_name}.")
                 self._focus_saved_entry()
             return
-        self._on_add(entry)
+        if not schedule_marks.save_change(self, entry, adding=True):
+            return
         self._entries.append(entry)
         self._refresh_list(keep_id=entry.id)
         self._reset_form()

@@ -1,15 +1,12 @@
 from __future__ import annotations
 
-import contextlib
 import json
 import os
-import threading
-import time
-from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+from quill.core.file_lock import guarded_write
 from quill.core.paths import app_data_dir
 
 # Held open for the lifetime of the primary instance. The OS releases the
@@ -185,12 +182,9 @@ def enqueue_open_request(
 ) -> None:
     queue_path = _queue_file_path(slot)
     queue_path.parent.mkdir(parents=True, exist_ok=True)
-    # H-4-core-2: serialize concurrent writes via a dedicated side-car lock
-    # file (*.lock) that always has content at byte 0 so msvcrt.locking can
-    # work reliably. The data file itself is written with plain open("a") after
-    # the lock is acquired; the JSON line is always < PIPE_BUF so the underlying
-    # write is atomic once we own the lock.
-    with _queue_write_lock(queue_path):
+    # Keep the append handle inside the same cross-process lock as the rename.
+    # Otherwise a POSIX writer can append to a file already claimed for reading.
+    with guarded_write(queue_path, require_lock=True):
         with queue_path.open("a", encoding="utf-8", newline="\n") as handle:
             payload = (
                 {"action": "show"}
@@ -208,35 +202,31 @@ def enqueue_open_request(
 
 def drain_open_requests(slot: str = "") -> list[OpenRequest | None]:
     queue_path = _queue_file_path(slot)
-    if not queue_path.exists():
+    claimed = queue_path.with_name(queue_path.name + ".draining")
+    if not queue_path.exists() and not claimed.exists():
         return []
-    # Claim the whole file atomically instead of read-then-delete: a request a
-    # second launch appended between the two used to be deleted unread. After
-    # the rename, a later append starts a fresh queue file that the next drain
-    # picks up. Windows refuses the rename while a writer has the file open, so
-    # retry briefly.
-    claimed = queue_path.with_name(f"{queue_path.name}.draining-{os.getpid()}")
-    for attempt in range(10):
-        try:
-            os.replace(queue_path, claimed)
-            break
-        except FileNotFoundError:
-            return []
-        except PermissionError:
-            if attempt == 9:
-                return []  # still busy: the next poll drains it
-            time.sleep(0.02)
     try:
-        lines = claimed.read_text(encoding="utf-8").splitlines()
-    finally:
-        claimed.unlink(missing_ok=True)
+        # The UI timer never waits for a writer or another drain. Finish an
+        # earlier interrupted read before claiming the next batch. The separate
+        # reader lock lets new launches enqueue as soon as the rename finishes.
+        with guarded_write(claimed, timeout_s=0, require_lock=True):
+            if not claimed.exists():
+                with guarded_write(queue_path, timeout_s=0, require_lock=True):
+                    os.replace(queue_path, claimed)
+            text = claimed.read_text(encoding="utf-8", errors="surrogateescape")
+            claimed.unlink()
+    except OSError:
+        # A busy writer, a temporary read error or a failed unlink leaves
+        # the batch available to the next poll without dispatching it twice.
+        return []
     requests: list[OpenRequest | None] = []
-    for line in lines:
+    for line in text.split("\n"):
         if not line.strip():
             continue
         try:
-            raw = json.loads(line)
-        except json.JSONDecodeError:
+            # Reject only the damaged line. Never invent a replacement path.
+            raw = json.loads(line.encode("utf-8"))
+        except (ValueError, RecursionError):
             continue
         if not isinstance(raw, dict):
             continue
@@ -256,22 +246,6 @@ def drain_open_requests(slot: str = "") -> list[OpenRequest | None]:
                 )
             )
     return requests
-
-
-# H-4-core-2: in-process lock for enqueue.  Multiple threads in the same
-# process (e.g., two background tasks both triggering "open file" events)
-# serialize here.  Cross-process writes (two secondary QUILL instances) rely
-# on the fact that a single JSON line is always < PIPE_BUF (4 KiB on all
-# supported platforms) so the underlying kernel write is already atomic.
-_enqueue_lock = threading.Lock()
-
-
-@contextlib.contextmanager
-def _queue_write_lock(queue_path: Path) -> Iterator[None]:
-    """Serialize concurrent in-process enqueue calls."""
-    _ = queue_path
-    with _enqueue_lock:
-        yield
 
 
 def _lock_file_path(slot: str = "") -> Path:

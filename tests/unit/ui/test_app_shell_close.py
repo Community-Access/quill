@@ -25,6 +25,7 @@ def _host(*, close_action: str = "ask", exit_requested: bool = False) -> Any:
         _wx=SimpleNamespace(CallAfter=lambda fn, *a: deferred.append((fn, a))),
         frame=SimpleNamespace(Close=lambda: calls.append("frame.Close")),
         _send_to_tray=lambda: calls.append("send_to_tray"),
+        _release_app_hotkeys=lambda: None,  # covered in test_app_shell_hotkeys.py
     )
     host._deferred = deferred  # type: ignore[attr-defined]
     host._calls = calls  # type: ignore[attr-defined]

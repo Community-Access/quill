@@ -409,7 +409,7 @@ class PodcastsMixin(
                 id=item_id,
             )
             self._retain_podcast_menu_ids(item_id)
-        menu.AppendSubMenu(sub, "Recently &Played")
+        menu.AppendSubMenu(sub, "Recently Played")
 
     def _play_recent_podcast_entry(self, entry: podcast_history.PlayedEpisode) -> None:
         show = self._podcast_library.find_show(entry.show_id)
