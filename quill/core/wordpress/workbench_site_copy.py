@@ -210,7 +210,7 @@ def _existing(
     name = str(raw.get("name", "") or "")
     if kind in ("term", "menu") and name:
         try:
-            found = _listed(target.get(route, search=name))
+            found = _listed(target.get(route, search=name, per_page=100))
         except WordPressApiError:
             found = []
         match = next(
