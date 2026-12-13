@@ -28,6 +28,7 @@ from typing import TYPE_CHECKING, Any
 
 from quill.core.error_codes import CodedError
 from quill.core.storage import read_json, write_json_atomic
+from quill.core.wordpress.batch_results import answer_body, answer_ok
 from quill.core.wordpress.local import now_stamp
 from quill.core.wordpress.site import kind_route, raw_text
 
@@ -156,10 +157,8 @@ def batch_outcomes(answers: list[dict[str, Any]], count: int) -> list[str]:
     stamps: list[str] = []
     for index in range(count):
         answer = answers[index] if index < len(answers) else {}
-        status = int(answer.get("status", 0) or 0)
-        body = answer.get("body", {})
-        ok = 200 <= status < 300 and isinstance(body, dict)
-        stamps.append(str(body.get("modified_gmt", "") or "?") if ok else "")
+        ok = answer_ok(answer) and isinstance(answer.get("body", {}), dict)
+        stamps.append(str(answer_body(answer).get("modified_gmt", "") or "?") if ok else "")
     return stamps
 
 
