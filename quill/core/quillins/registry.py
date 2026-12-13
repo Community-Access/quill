@@ -46,6 +46,9 @@ class Conflict:
     command_id: str = ""
     binding: str = ""
     winner_extension_id: str = ""
+    # A command conflict also names the Quillin that kept the id, by its
+    # display name, so the Manager can say who (#3278); "" falls back to the id.
+    winner_name: str = ""
 
     def explanation(self) -> str:
         """One plain sentence saying what did not register and why."""
@@ -61,10 +64,8 @@ class Conflict:
             else:
                 owner = f"it is already a built-in shortcut ({self.conflicting_with})"
             return f"{chord} for {command} is not active: {owner}."
-        return (
-            f"Command {self.detail} is not active: the Quillin "
-            f"{self.conflicting_with} already contributes it."
-        )
+        winner = self.winner_name or self.conflicting_with
+        return f"Another Quillin, {winner}, already provides this command."
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,9 +163,11 @@ def build_registry(
     # here is the host's own. Reporting only: the winner is still whichever
     # binding find_keymap_conflict finds first, exactly as before.
     binding_owners: dict[str, str] = {}
+    names: dict[str, str] = {}  # extension id -> display name, for conflict wording
 
     for manifest in manifests:
         extension_id = manifest.id
+        names.setdefault(extension_id, manifest.name or extension_id)
         local_titles: dict[str, str] = {}
 
         for command in manifest.contributes.commands:
@@ -177,6 +180,7 @@ def build_registry(
                         extension_id=extension_id,
                         detail=command.id,
                         conflicting_with=existing.extension_id,
+                        winner_name=names.get(existing.extension_id, ""),
                     )
                 )
                 continue

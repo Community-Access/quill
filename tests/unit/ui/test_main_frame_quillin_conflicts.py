@@ -165,5 +165,45 @@ def test_a_command_id_another_quillin_kept_is_reported(load, tmp_path: Path) -> 
     editor._register_quillin_contributions()
 
     text = _details(editor, beta, tmp_path)
-    assert "Command ext.shared.run is not active: the Quillin alpha already contributes it." in text
+    assert (
+        "Commands not active:\n  - Run beta: Another Quillin, alpha, already provides this command."
+        in text
+    )
     assert "Ctrl+Alt+Shift+B for ext.shared.run: not active (its command is not active)." in text
+
+
+def _named(manifest: ExtensionManifest, name: str) -> ExtensionManifest:
+    return ExtensionManifest(
+        id=manifest.id, name=name, version=manifest.version, contributes=manifest.contributes
+    )
+
+
+_EXPECTED = "Another Quillin, Alpha Tools, already provides this command."
+
+
+def test_editor_manager_names_the_winning_quillin(load, tmp_path: Path) -> None:
+    alpha = _named(_manifest("alpha", "ext.shared.run", "Ctrl+Alt+Shift+A"), "Alpha Tools")
+    beta = _named(_manifest("beta", "ext.shared.run", "Ctrl+Alt+Shift+B"), "Beta Tools")
+    editor = load([alpha, beta])
+    editor._register_quillin_contributions()
+
+    text = _details(editor, beta, tmp_path)
+    assert f"  - Run beta: {_EXPECTED}" in text.splitlines()
+    assert "Another Quillin" not in _details(editor, alpha, tmp_path)
+
+
+def test_companion_manager_uses_the_same_words(tmp_path: Path) -> None:
+    from quill.core.quillins.registry import build_registry
+    from quill.ui.app_quillins import QuillinsAppMixin
+
+    alpha = _named(_manifest("alpha", "ext.shared.run", "Ctrl+Alt+Shift+A"), "Alpha Tools")
+    beta = _named(_manifest("beta", "ext.shared.run", "Ctrl+Alt+Shift+B"), "Beta Tools")
+    app = QuillinsAppMixin()
+    app._app_host = SimpleNamespace(registry=build_registry([alpha, beta]))
+    item = SimpleNamespace(id=beta.id, directory=tmp_path, manifest=beta, enabled=True, errors=())
+
+    lines = app._quillin_detail_text(item).splitlines()
+    assert f"  - Run beta: {_EXPECTED}" in lines
+    assert "  - Ctrl+Alt+Shift+B for ext.shared.run: not active (its command is not active)." in (
+        lines
+    )

@@ -22,6 +22,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.quillins.conflict_report import detail_lines
+
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 
 
@@ -418,32 +420,6 @@ class QuillinsAppMixin:
             return ()
         return tuple(registry.hotkey_conflicts_for(extension_id))
 
-    def _quillin_shortcut_lines(self, item: Any) -> list[str]:
-        """One line per contributed shortcut: active, lost (and to whom), or not loaded.
-
-        Display only (#2738): who wins a chord is decided by ``build_registry``
-        when the host loads; this reads that result and never re-decides it.
-        """
-
-        registry = self._quillin_registry()
-        active: set[tuple[str, str]] = set()
-        if registry is not None:
-            active = {(h.command_id, h.binding) for h in registry.hotkeys_for(item.id)}
-        lost = {(c.command_id, c.binding): c for c in self._quillin_lost_shortcuts(item.id)}
-        lines: list[str] = []
-        for hotkey in item.manifest.contributes.hotkeys:
-            key = (hotkey.command, hotkey.binding)
-            if key in lost:
-                lines.append(lost[key].explanation())
-            elif key in active:
-                lines.append(f"{hotkey.binding} for {hotkey.command}: active.")
-            else:
-                lines.append(
-                    f"{hotkey.binding} for {hotkey.command}: not active "
-                    "(this Quillin's contributions are not loaded)."
-                )
-        return lines
-
     def _quillin_detail_text(self, item: Any) -> str:
         if item is None:
             return "No Quillin selected."
@@ -461,9 +437,8 @@ class QuillinsAppMixin:
             lines.append(f"Capabilities: {caps}")
             command_ids = ", ".join(c.id for c in manifest.contributes.commands) or "(none)"
             lines.append(f"Commands: {command_ids}")
-            if manifest.contributes.hotkeys:
-                lines.append("Shortcuts:")
-                lines.extend(f"  - {line}" for line in self._quillin_shortcut_lines(item))
+            # The editor's Manager words, from the one source (#2738, #3278).
+            lines.extend(detail_lines(self._quillin_registry(), manifest, {}))
         lines.append(f"Enabled: {'yes' if item.enabled else 'no'}")
         if item.errors:
             lines.append("")
