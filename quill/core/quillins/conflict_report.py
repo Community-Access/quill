@@ -87,6 +87,7 @@ def detail_lines(
     """Manager detail lines: commands that are not active, then every shortcut."""
 
     extension_id = manifest.id
+    titles = {c.id: c.title for c in manifest.contributes.commands}
     lost_commands: dict[str, str] = {}
     lost_chords: dict[tuple[str, str], str] = {}
     active: set[tuple[str, str]] = set()
@@ -98,7 +99,8 @@ def detail_lines(
                 key = (conflict.command_id, conflict.binding)
                 lost_chords[key] = conflict.explanation()
             else:
-                lost_commands[conflict.detail] = conflict.explanation()
+                title = titles.get(conflict.detail) or conflict.detail
+                lost_commands[conflict.detail] = f"{title}: {conflict.explanation()}"
         active = {
             (h.command_id, h.binding) for h in registry.hotkeys if h.extension_id == extension_id
         }
