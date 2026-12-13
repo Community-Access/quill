@@ -1,0 +1,202 @@
+"""Round-trip the actual MCP wire and check file and approval boundaries."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+pytest.importorskip("mcp")
+import anyio
+from mcp import ClientSession, StdioServerParameters, types
+from mcp.client.stdio import stdio_client
+from PIL import Image
+
+from quill.core.ai.agent_tools import tool_names
+from quill.core.ai.project import ProjectError
+from quill.core.command_catalogue import agent_ok_ids
+from quill.mcp_server.server import Session
+
+
+@pytest.fixture
+def session(tmp_path):
+    root = tmp_path / "files"
+    root.mkdir()
+    return Session(root, tmp_path)
+
+
+def test_registry(session):
+    assert {"doc_" + name for name in tool_names()} <= session.catalog.keys()
+    assert {
+        "project_edit",
+        "project_review",
+        "project_delete",
+        "project_point_to",
+    } <= session.catalog.keys()
+    assert "scan_import" in session.catalog
+    assert "desktop_run" not in session.catalog
+    assert "write_summarize" in session.prompts.items
+
+
+def test_desktop_catalogue_without_opening_windows(tmp_path):
+    pytest.importorskip("wx")
+    s = Session(tmp_path, tmp_path, desktop_post=lambda fn: fn())
+    assert {
+        "player_go_to",
+        "studio_contact_sheet",
+        "studio_preview_still",
+        "beacon_move",
+        "transcribe_read_transcript",
+        "podcasts_find_shows",
+        "radio_list_favorites",
+        "inkwell_choose_document",
+        "converter_list_formats",
+    } <= s.catalog.keys()
+    assert set(s.desktop.desktop_commands()) == set(agent_ok_ids()) | set(agent_ok_ids("lite"))
+    assert all(a.instance is None for a in s.desktop.apps.values())
+    with pytest.raises(Exception, match="listed|desktop_commands"):
+        s.desktop.desktop_run("unsafe.unknown")
+
+
+@pytest.mark.parametrize("name", ["../outside.png", ".env", "/tmp/foreign.png"])
+def test_workspace_boundary(session, name):
+    with pytest.raises(ProjectError):
+        session.scan.scan_import([name])
+    with pytest.raises(ProjectError):
+        session.editor.doc_save_as(name)
+
+
+def test_symlink_escape(session, tmp_path):
+    target = tmp_path / "outside.txt"
+    target.write_text("private")
+    try:
+        (session.project.root / "link.txt").symlink_to(target)
+    except OSError:
+        pytest.skip("symlinks unavailable")
+    with pytest.raises(ProjectError):
+        session.editor.doc_open("link.txt")
+
+
+def test_scan_round_trip(session):
+    scan = session.scan
+    root = session.project.root
+    for name in ("one.png", "two.png"):
+        Image.new("RGB", (64, 48), "white").save(root / name)
+    scan.scan_import(["one.png", "two.png"], ocr=False)
+    scan.scan_correct(1, "One", "")
+    scan.scan_correct(2, "Two", "")
+    with pytest.raises(ValueError):
+        scan.scan_correct(1, "Oops", "wrong")
+    scan.scan_arrange([2, 1])
+    scan.scan_rotate(1, "right")
+    scan.scan_export("saved.qscan")
+    scan.scan_export("text.txt")
+    assert (root / "text.txt").read_text() == "Two\n\f\nOne"
+    with pytest.raises(FileExistsError):
+        scan.scan_export("text.txt")
+    scan.scan_clear()
+    scan.scan_open_session("saved.qscan")
+    assert scan.scan_text(1)["text"] == "Two"
+    assert scan.scan_text(2, original=True)["text"] == ""
+    scan.scan_to_editor()
+    assert session.editor.get_document() == "Two\n\nOne"
+    assert scan.scan_inspect(1)["quality"]["blank"]
+
+
+def test_staged_changes_and_decline(session):
+    session.review.confirm = lambda message: False
+    session.execute("project_create", {"path": "new.md", "text": "example"})
+    assert session.runner.changes.pending
+    session.execute("project_review", {})
+    assert not (session.project.root / "new.md").exists()
+    with pytest.raises(ValueError, match="allow-commands"):
+        session.execute("project_run", {"command": "whoami", "reason": "test"})
+
+
+def test_stdio(tmp_path):
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=[
+            str(Path(__file__).resolve().parents[2] / "scripts" / "quill_mcp.py"),
+            "--root",
+            str(tmp_path),
+        ],
+    )
+    decisions = []
+
+    async def approve(ctx, params):
+        decisions.append(params.message)
+        return types.ElicitResult(action="accept", content={"approve": True})
+
+    async def run():
+        async with (
+            stdio_client(params) as io,
+            ClientSession(*io, elicitation_callback=approve) as client,
+        ):
+            await client.initialize()
+            assert any(t.name == "scan_status" for t in (await client.list_tools()).tools)
+            prompt = await client.get_prompt("write_summarize", {"context": "a short example"})
+            assert "a short example" in prompt.messages[0].content.text
+            assert (await client.call_tool("scan_text", {"page": "bad"})).isError
+            assert (await client.call_tool("doc_open", {"path": "../outside.txt"})).isError
+            await client.call_tool("doc_new", {"text": "original"})
+            change = await client.call_tool(
+                "doc_apply_patch", {"original": "original", "proposed": "new"}
+            )
+            assert not change.isError and decisions
+            assert (await client.call_tool("doc_read_document", {})).content[0].text == "new"
+            saved = await client.call_tool("doc_save_as", {"path": "draft.md"})
+            assert not saved.isError and (tmp_path / "draft.md").read_text() == "new"
+            assert (await client.call_tool("doc_save_as", {"path": "draft.md"})).isError
+            state = await client.call_tool("doc_statistics", {})
+            assert json.loads(state.content[0].text)["words"] == 1
+
+    anyio.run(run)
+
+
+def test_relay_offline_then_online(tmp_path):
+    scripts = Path(__file__).resolve().parents[2] / "scripts"
+    marker = tmp_path / "attempted"
+    remote = tmp_path / "remote.py"
+    remote.write_text(
+        "import runpy, sys\nfrom pathlib import Path\n"
+        f"marker = Path({str(marker)!r})\n"
+        "if not marker.exists():\n    marker.touch()\n    sys.exit(1)\n"
+        "sys.argv = sys.argv[1:]\nrunpy.run_path(sys.argv[0], run_name='__main__')\n",
+        encoding="utf-8",
+    )
+    cache = tmp_path / "catalog.json"
+    cache.write_text(
+        json.dumps({
+            "tools": {"tools": [{"name": "doc_new", "inputSchema": {"type": "object"}}]},
+            "prompts": {"prompts": [{"name": "write_summarize"}]},
+        }),
+        encoding="utf-8",
+    )
+    params = StdioServerParameters(
+        command=sys.executable,
+        args=[
+            str(scripts / "quill_ssh_mcp.py"),
+            "--cache",
+            str(cache),
+            "--",
+            sys.executable,
+            str(remote),
+            str(scripts / "quill_mcp.py"),
+            "--root",
+            str(tmp_path),
+        ],
+    )
+
+    async def run():
+        async with stdio_client(params) as streams, ClientSession(*streams) as client:
+            await client.initialize()
+            assert (await client.list_tools()).tools[0].name == "doc_new"
+            assert (await client.list_prompts()).prompts[0].name == "write_summarize"
+            assert not marker.exists()
+            failed = await client.call_tool("doc_new", {})
+            assert failed.isError and "Cannot reach Windows" in failed.content[0].text
+            assert marker.exists() and (await client.list_tools()).tools
+            assert not (await client.call_tool("doc_new", {"text": "online"})).isError
+
+    anyio.run(run)
