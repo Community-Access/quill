@@ -104,7 +104,7 @@ def open_peer(
         windows.register(
             window.frame,
             window.frame.GetTitle() or window.TITLE,
-            focus=window.focus_target,
+            focus=lambda: _focus_target(window),
             on_show=refresh_again if callable(refresh_again) else None,
         )
     from quill.ui.dialog_contract import show_modeless_surface
@@ -137,7 +137,7 @@ def close_peer(host: Any, window: Any) -> None:
         if _alive(top) and top is not window.frame:
             top.Raise()
         opener.SetFocus()
-        wx.CallAfter(_refocus, opener)
+        wx.CallAfter(_refocus, opener, window.frame)
         return
     fallback = getattr(host, "_focus_cast_initial_control", None)
     if callable(fallback):
@@ -151,11 +151,33 @@ def close_peer(host: Any, window: Any) -> None:
         focus_primary_control(frame)
 
 
-def _refocus(control: Any) -> None:
+def _refocus(control: Any, closed: Any = None) -> None:
     # wxMSW hands focus to the newly active window after the hide settles, so
     # the first SetFocus can be overwritten; a second, identical one sticks.
+    # Not when the peer was shown again before this ran (reopened from the
+    # Window menu at once): pulling focus back to the opener would strand the
+    # listener outside the window they just asked for.
+    if _alive(closed) and closed.IsShown():
+        return
     if _alive(control) and control.IsShownOnScreen():
         control.SetFocus()
+
+
+def _focus_target(window: Any) -> Any:
+    """Put focus on the peer's own control -- the Window menu's default focus.
+
+    The window manager's *focus* callable must move the focus, not name a
+    control. Handing it ``focus_target`` itself (which only returns one) left
+    a peer reached again by Ctrl+number or Ctrl+Tab on whatever wxMSW restored
+    -- the Close button that hid it, say -- instead of the control it is for.
+    """
+    target = window.focus_target()
+    if _alive(target):
+        target.SetFocus()
+        return target
+    from quill.ui.dialog_contract import focus_primary_control
+
+    return focus_primary_control(window.frame)
 
 
 def _install(host: Any, window: Any) -> None:
