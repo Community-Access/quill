@@ -47,7 +47,11 @@ from quill.core.quillins.model import (
     CAP_STUDIO_PIPELINE,
     ExtensionManifest,
 )
-from quill.core.quillins.registry import ContributionRegistry, build_registry
+from quill.core.quillins.registry import (
+    ContributionRegistry,
+    build_registry,
+    index_winning_commands,
+)
 from quill.core.quillins.snippets import SnippetContext, expand_snippet
 
 #: Storage key a ``podcast.feed.auth`` handler writes its resulting header to.
@@ -267,16 +271,15 @@ class QuillinAppHost:
         registry = build_registry(manifests, host_keymap=self._keymap)
         self._registry = registry
 
-        bundled_ids = {manifest.id for manifest in bundled_manifests}
+        # The registry's winner of each command id, never the last contributor (#3278).
+        self._command_index, self._bundled_command_ids = index_winning_commands(
+            registry, manifests, installed, bundled_manifests
+        )
         for manifest in manifests:
             entry = installed.get(manifest.id)
             if entry is None:
                 continue
             directory = entry.directory
-            for command in manifest.contributes.commands:
-                self._command_index[command.id] = (manifest, directory)
-                if manifest.id in bundled_ids:
-                    self._bundled_command_ids.add(command.id)
             if manifest.contributes.document_events:
                 self._event_index[manifest.id] = (manifest, directory)
             self._register_feed_auth_providers(manifest, directory)
