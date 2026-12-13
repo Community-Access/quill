@@ -66,6 +66,11 @@ from quill.core.quillins.model import (
     StatusBarContribution,
     TranscriptionProviderContribution,
 )
+from quill.core.quillins.smart_triggers import (
+    SMART_TRIGGER_NAME_PATTERN,
+    SMART_TRIGGER_NAME_RULE,
+    smart_trigger_contract_problems,
+)
 
 #: The pipeline stages a studio.pipeline step may attach to (schema enum mirror).
 _PIPELINE_STAGES: frozenset[str] = frozenset({"pre", "master", "post"})
@@ -76,7 +81,7 @@ _VERSION_PATTERN = re.compile(r"^\d+\.\d+\.\d+$")
 _MAIN_PYTHON_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.py$")
 _MAIN_JS_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.js$")
 _MAIN_PATTERN = re.compile(r"^[A-Za-z0-9_./-]+\.(py|js)$")
-_SMART_TRIGGER_NAME_PATTERN = re.compile(r"^[a-z][a-z0-9._-]*$")
+_SMART_TRIGGER_NAME_PATTERN = SMART_TRIGGER_NAME_PATTERN
 
 _TOP_LEVEL_KEYS = frozenset({
     "schema",
@@ -502,7 +507,9 @@ def _validate_smart_triggers(raw: object, errors: list[str]) -> tuple[object, ..
         trigger = _require_str(item.get("trigger"), f"{label}.trigger", errors)
         if trigger is not None:
             if not _SMART_TRIGGER_NAME_PATTERN.match(trigger):
-                errors.append(f"{label}.trigger must match '^[a-z][a-z0-9._-]*$' (got '{trigger}')")
+                errors.append(
+                    f"{label}.trigger must match '{SMART_TRIGGER_NAME_RULE}' (got '{trigger}')"
+                )
             elif len(trigger) > 64:
                 errors.append(f"{label}.trigger must be at most 64 characters")
             elif trigger in seen_names:
@@ -514,10 +521,8 @@ def _validate_smart_triggers(raw: object, errors: list[str]) -> tuple[object, ..
         desc = _require_str(item.get("description"), f"{label}.description", errors)
         if desc is not None and len(desc) > 200:
             errors.append(f"{label}.description must be at most 200 characters")
-        min_args = item.get("min_args")
-        max_args = item.get("max_args")
-        if isinstance(min_args, int) and isinstance(max_args, int) and min_args > max_args:
-            errors.append(f"{label}.min_args ({min_args}) must not exceed max_args ({max_args})")
+        for problem in smart_trigger_contract_problems(item):
+            errors.append(f"{label}.{problem}")
         if "file_extensions" in item:
             _validate_file_extensions_list(
                 item["file_extensions"], f"{label}.file_extensions", errors

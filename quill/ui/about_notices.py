@@ -116,8 +116,14 @@ def quill_notices_text(project_root: Path, pyproject_path: Path) -> str:
     candidates = [folder / NOTICES_FILE for folder in app_folders()]
     candidates.append(project_root / "docs" / "legal" / "THIRD-PARTY-NOTICES-QUILL.txt")
     for candidate in candidates:
-        if candidate.is_file():
-            return candidate.read_text(encoding="utf-8")
+        # A locked file, an offline drive or a file that is not UTF-8 is not
+        # a usable notices file: try the next one rather than raise out of
+        # the Help menu, as find_notices does (#3502).
+        try:
+            if candidate.is_file():
+                return candidate.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
     if not pyproject_path.exists():
         return "# Third-Party Notices\n\nDependency metadata is not available in this build.\n"
     return compliance.render_full_third_party_notices(pyproject_path, project_root)

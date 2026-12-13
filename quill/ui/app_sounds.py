@@ -191,8 +191,9 @@ def apply(host: Any, *, preview: bool = False) -> None:
         post_cue(SoundEvent.SOUND_ON)
 
 
-def _save(host: Any, value: Any) -> None:
+def _save(host: Any, value: Any) -> bool:
     from quill.core import app_sounds_store, family_preferences
+    from quill.core.storage import StoreUnreadableError
 
     data_dir = _data_dir()
     app = _app_id(host)
@@ -204,7 +205,15 @@ def _save(host: Any, value: Any) -> None:
             ]
     except Exception:  # noqa: BLE001 - not sharing is the safe reading
         share_with = []
-    app_sounds_store.save(data_dir, app, value, share_with=share_with)
+    try:
+        app_sounds_store.save(data_dir, app, value, share_with=share_with)
+    except (OSError, StoreUnreadableError):
+        _sync_menu(host)
+        announce = getattr(host, "_announce", None)
+        if callable(announce):
+            announce("Could not save the app sound choice. It has not changed. Try again.")
+        return False
+    return True
 
 
 def _where(host: Any, choice: str) -> str:
@@ -232,12 +241,13 @@ def toggle(host: Any) -> None:
     choice, remembered = toggled(
         saved.choice, saved.remembered, has_own_audio=_own_device(host) is not None
     )
+    if not _save(host, AppSoundChoice(choice, remembered)):
+        return
     if choice == NONE:
         from quill.core.sound_events import SoundEvent
         from quill.ui.companion_cues import post_cue
 
         post_cue(SoundEvent.SOUND_OFF)  # the last sound, where they were playing
-    _save(host, AppSoundChoice(choice, remembered))
     apply(host, preview=choice != NONE)
     announce = getattr(host, "_announce", None)
     if callable(announce):
@@ -279,7 +289,8 @@ def choose(host: Any) -> None:
         announce("App sounds unchanged.")
         return
     remembered = saved.choice if chosen == app_sound_route.NONE else None
-    _save(host, AppSoundChoice(chosen, remembered))
+    if not _save(host, AppSoundChoice(chosen, remembered)):
+        return
     apply(host, preview=True)
     if chosen == app_sound_route.NONE:
         announce(f"{_name(host)}'s sounds off. Alt+Shift+M turns them back on.")

@@ -1,7 +1,7 @@
 """Approved suggestions become catalogue entries, and bad ones do not.
 
 The pipeline behind Community Picks: `docs/picks-source.json` for bulk
-curation plus every issue labelled `pick:approved`, merged into one document
+curation plus reviewed revisions labelled `pick:approved`, merged into one document
 and validated against the schema before it can be published.
 
 This is the step where public text becomes something Radio will act on, so the
@@ -10,6 +10,7 @@ tests are mostly about what it refuses.
 
 from __future__ import annotations
 
+import hashlib
 import importlib.util
 import json
 from pathlib import Path
@@ -30,7 +31,118 @@ def _module() -> Any:
 
 
 def _issue(number: int, body: str, closed: str = "2026-08-25T12:00:00Z") -> dict[str, Any]:
-    return {"number": number, "body": body, "closed_at": closed, "updated_at": closed}
+    return {
+        "number": number,
+        "body": body,
+        "closed_at": closed,
+        "updated_at": closed,
+        "last_edited_at": None,
+        "timelineItems": {"nodes": [_event("LabeledEvent", "2026-01-01T00:00:00Z")]},
+    }
+
+
+def _event(kind: str, at: str, name: str = "pick:approved") -> dict[str, Any]:
+    return {"__typename": kind, "createdAt": at, "label": {"name": name}}
+
+
+def _titles(document: dict[str, Any]) -> list[str]:
+    return [item["title"] for c in document["collections"] for item in c["items"]]
+
+
+@pytest.mark.parametrize("edited", ["2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z"])
+def test_rebuild_holds_edits_until_explicit_reapproval(edited: str) -> None:
+    module = _module()
+    revised = _issue(1, _suggestion_body(title="Revised suggestion"))
+    revised["last_edited_at"] = edited
+    history = revised["timelineItems"]["nodes"]
+    history.append(_event("LabeledEvent", "2026-01-03T00:00:00Z", "other"))
+    fresh = _issue(2, _suggestion_body(title="Other suggestion", url="http://example.org/other"))
+    titles = _titles(module.build([revised, fresh]))
+    assert "Revised suggestion" not in titles
+    assert "Other suggestion" in titles
+    history.append(_event("UnlabeledEvent", "2026-01-04T00:00:00Z"))
+    assert "Revised suggestion" not in _titles(module.build([revised]))
+    history.append(_event("LabeledEvent", "2026-01-05T00:00:00Z"))
+    assert "Revised suggestion" in _titles(module.build([revised]))
+
+
+def test_public_description_edits_are_bound_to_the_reviewed_issue_and_text(
+    tmp_path, monkeypatch
+) -> None:
+    builder = _module()
+    edits = tmp_path / "edits.json"
+    edits.write_text(
+        json.dumps({
+            "1": {
+                "description_sha256": hashlib.sha256(b"Original").hexdigest(),
+                "published_description": "Edited",
+            }
+        }),
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(builder, "EDITS", edits)
+
+    def description(number, text, edited=None):
+        from quill.core.pick_suggestion import Suggestion, issue_body
+
+        body = issue_body(
+            Suggestion(
+                type="stream", title="Sample station", url="https://example.org/a", description=text
+            )
+        )
+        issue = _issue(number, body)
+        issue["last_edited_at"] = edited
+        return next(
+            (
+                i["description"]
+                for c in builder.build([issue])["collections"]
+                for i in c["items"]
+                if i["title"] == "Sample station"
+            ),
+            None,
+        )
+
+    assert description(1, "Original") == "Edited"
+    assert description(2, "Original") == "Original"
+    assert description(1, "Different") == "Different"
+    assert description(1, "Original", "2026-02-01T00:00:00Z") is None
+
+
+def test_issue_metadata_changes_do_not_revoke_approval() -> None:
+    issue = _issue(1, _suggestion_body(), closed="")
+    issue["updated_at"] = "2026-03-01T00:00:00Z"
+    issue["last_edited_at"] = "2025-12-31T19:59:59-04:00"
+    assert "A Brand New Show" in _titles(_module().build([issue]))
+
+
+@pytest.mark.parametrize("missing", ["last_edited_at", "timelineItems"])
+def test_unverified_legacy_issue_input_cannot_publish(missing: str) -> None:
+    issue = _issue(1, _suggestion_body())
+    del issue[missing]
+    assert "A Brand New Show" not in _titles(_module().build([issue]))
+
+
+@pytest.mark.parametrize("stamp", ["", "not a timestamp", "2026-01-01T00:00:00"])
+def test_invalid_approval_time_is_not_review_evidence(stamp: str) -> None:
+    issue = _issue(1, _suggestion_body())
+    issue["timelineItems"]["nodes"][0]["createdAt"] = stamp
+    assert "A Brand New Show" not in _titles(_module().build([issue]))
+
+
+def test_an_invalid_edit_stamp_does_not_mean_unedited() -> None:
+    issue = _issue(1, _suggestion_body())
+    issue["last_edited_at"] = ""
+    assert "A Brand New Show" not in _titles(_module().build([issue]))
+
+
+def test_missing_or_removed_label_history_is_not_an_approval() -> None:
+    issue = _issue(1, _suggestion_body())
+    module = _module()
+    history = issue["timelineItems"]["nodes"]
+    history.append(_event("UnlabeledEvent", "2026-01-05T00:00:00Z"))
+    assert "A Brand New Show" not in _titles(module.build([issue]))
+    history.clear()
+    assert "A Brand New Show" not in _titles(module.build([issue]))
 
 
 def _suggestion_body(**over: Any) -> str:
@@ -191,8 +303,28 @@ def test_the_workflow_publishes_approved_issues_whether_open_or_closed() -> None
     depends on somebody remembering to close it."""
     workflow = (_ROOT / ".github" / "workflows" / "picks-build.yml").read_text(encoding="utf-8")
 
-    assert '--label "pick:approved"' in workflow
-    assert "--state all" in workflow
+    assert 'labels: ["pick:approved"]' in workflow
+    assert "states: [OPEN, CLOSED]" in workflow
+    assert "last_edited_at: lastEditedAt" in workflow
+    assert "itemTypes: [LABELED_EVENT, UNLABELED_EVENT]" in workflow
+    assert "gh api graphql --paginate --slurp" in workflow
+
+
+def test_pull_request_comparison_uses_the_same_collector_without_publication() -> None:
+    import yaml
+
+    workflow = yaml.safe_load((_ROOT / ".github/workflows/picks-build.yml").read_text("utf-8"))
+    build = workflow["jobs"]["build"]
+    compare = workflow["jobs"]["compare"]
+    assert workflow["permissions"] == {"contents": "read", "issues": "read"}
+    assert "permissions" not in compare
+    assert compare["if"] == "github.event_name == 'pull_request'"
+    assert build["if"].startswith("github.event_name != 'pull_request' &&")
+    collector = next(s for s in build["steps"] if s.get("name") == "Collect approved suggestions")
+    assert collector in compare["steps"]
+    assert "git diff --exit-code" in compare["steps"][-1]["run"]
+    assert "PICKS_SIGNING_KEY" not in str(compare)
+    assert "git push" not in str(compare)
 
 
 def test_the_workflow_validates_and_signs_before_it_publishes() -> None:
@@ -263,3 +395,36 @@ def test_no_published_catalogue_means_a_fresh_stamp(tmp_path: Path) -> None:
     builder = _module()
     document = builder.build([])
     assert builder.keep_unchanged_timestamp(document, tmp_path / "missing.json") is document
+
+
+def _page(issues: list[dict[str, Any]], more: bool) -> dict[str, Any]:
+    connection = {"nodes": issues, "pageInfo": {"hasNextPage": more}}
+    return {"data": {"repository": {"issues": connection}}}
+
+
+def test_cli_collects_only_reviewed_revisions_across_pages(tmp_path, monkeypatch):
+    import sys
+
+    builder = _module()
+    old = _issue(1, _suggestion_body(title="Updated podcast"))
+    old["last_edited_at"] = "2026-02-01T00:00:00Z"
+    other = _issue(2, _suggestion_body(title="Different podcast"))
+    path = tmp_path / "approved.json"
+    path.write_text(json.dumps([_page([old], True), _page([other], False)]), encoding="utf-8")
+    builder.SITE = tmp_path / "site.json"
+    builder.BUNDLED = tmp_path / "app.json"
+    builder._ROOT = tmp_path
+    monkeypatch.setattr(sys, "argv", ["builder", "--issues-json", str(path)])
+    assert builder.main() == 0
+    assert builder.SITE.read_bytes() == builder.BUNDLED.read_bytes()
+    titles = _titles(json.loads(builder.SITE.read_text(encoding="utf-8")))
+    assert "Different podcast" in titles
+    assert "Updated podcast" not in titles
+
+
+@pytest.mark.parametrize("pages", [[], [_page([], True)], [dict(_page([], False), errors=[{}])]])
+def test_missing_or_partial_pages_cannot_replace_the_catalogue(tmp_path, pages):
+    path = tmp_path / "approved.json"
+    path.write_text(json.dumps(pages), encoding="utf-8")
+    with pytest.raises(ValueError):
+        _module().read_issues(path)

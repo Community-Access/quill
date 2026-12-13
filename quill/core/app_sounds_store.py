@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any
 
 from quill.core import app_sound_route
 
@@ -100,12 +99,13 @@ def save(
     as written, and that app's :func:`load` reads it as the system default --
     the nearest thing it has.
     """
+    from quill.core.shared_app_record import edit_record, section
     from quill.core.storage import write_json_atomic
 
-    record: dict[str, Any] = {
-        name: {"choice": choice, "remembered": remembered}
-        for name, (choice, remembered) in _read(data_dir).items()
-    }
-    for name in (app, *share_with):
-        record[name] = {"choice": value.choice, "remembered": value.remembered}
-    write_json_atomic(data_dir / FILE_NAME, {"version": 1, "apps": record})
+    path = data_dir / FILE_NAME
+    with edit_record(path, recover_sounds_for=app) as raw:
+        raw.setdefault("version", 1)
+        record = section(raw, "apps")
+        for name in (app, *share_with):
+            section(record, name).update(choice=value.choice, remembered=value.remembered)
+        write_json_atomic(path, raw)
