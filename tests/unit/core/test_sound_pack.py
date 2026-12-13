@@ -470,6 +470,59 @@ def test_missing_clip_is_dropped_without_a_skipped_entry(tmp_path: Path) -> None
     assert pack.skipped_clips == []
 
 
+def test_repeat_failures_of_one_member_log_one_short_line(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    """The first failure of a pack member is logged in full, repeats in one line.
+
+    A pack is reloaded every time sound settings change, and many events can
+    name one member, so the same damage is hit again and again. Before this the
+    full warning (with traceback) was logged on every hit and the log grew with
+    each repeat.
+    """
+    from quill.core import sound_pack as mod
+
+    # raising=False: start from a clean slate without failing on a module that has none.
+    monkeypatch.setattr(mod, "_reported_members", set(), raising=False)
+    manifest = _valid_manifest(events={"document_saved": "save.wav", "document_opened": "save.wav"})
+    folder = _write_dir_pack(tmp_path / "p", manifest, {"save.wav": _EMPTY_WAV})
+
+    real_read = mod._DirReader.read
+
+    def read(self: object, name: str) -> bytes:
+        if name == "save.wav":
+            raise PermissionError(13, "locked", name)
+        return real_read(self, name)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(mod._DirReader, "read", read)
+    with caplog.at_level(logging.WARNING, logger="quill.core.sound_pack"):
+        first = load_sound_pack(folder)
+        second = load_sound_pack(folder)
+
+    # Reporting in skipped_clips is unchanged: every event, every load.
+    assert len(first.skipped_clips) == 2
+    assert len(second.skipped_clips) == 2
+    records = [r for r in caplog.records if r.name == "quill.core.sound_pack"]
+    full = [r for r in records if r.exc_info]
+    short = [r for r in records if "(repeat)" in r.getMessage()]
+    assert len(full) == 1
+    assert "skipped unreadable WAV" in full[0].getMessage()
+    assert len(short) == 3
+    assert all(r.exc_info is None for r in short)
+    assert short[0].getMessage() == "sound pack p: save.wav still unreadable (repeat)"
+
+
+def test_reported_member_memory_is_bounded(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The set of already-reported members cannot grow without limit."""
+    from quill.core import sound_pack as mod
+
+    monkeypatch.setattr(mod, "_reported_members", set())
+    for i in range(mod._MAX_REPORTED_MEMBERS * 3):
+        assert mod._first_report(Path("pack.qsp"), f"clip{i}.wav")
+    assert len(mod._reported_members) <= mod._MAX_REPORTED_MEMBERS
+    assert not mod._first_report(Path("pack.qsp"), f"clip{mod._MAX_REPORTED_MEMBERS * 3 - 1}.wav")
+
+
 # ---------------------------------------------------------------------------
 # SoundPack dataclass
 # ---------------------------------------------------------------------------
