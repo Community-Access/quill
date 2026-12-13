@@ -48,6 +48,9 @@ class _Host(EmojiPickerMixin):
     def _binding_for(self, _command_id: str) -> str:
         return ""
 
+    def _refuse_edit_if_read_only(self) -> None:
+        """A writable document: the read-only case is test_inserters_honour_read_only."""
+
     def _announce(self, message: str) -> None:
         self.announcements.append(message)
 

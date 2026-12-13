@@ -33,6 +33,7 @@ from quill.core import format_ops as _fmt
 from quill.core.cursor_address import (
     offset_for_percent,
 )
+from quill.core.datetime_insert import NOTEPAD_DATETIME_FORMAT, format_datetime
 from quill.core.document import Document
 from quill.core.html_to_markdown import extract_cf_html_fragment, html_to_markdown
 from quill.core.indent_infer import (
@@ -323,8 +324,7 @@ class PowerToolsActionsMixin(
         no focus moved, no control was named -- so without it F5 is a keystroke
         after which something has silently appeared.
         """
-        from quill.core.datetime_insert import NOTEPAD_DATETIME_FORMAT, format_datetime
-
+        self._refuse_edit_if_read_only()  # the registry says why (#3835)
         stamp = format_datetime(datetime.now(), NOTEPAD_DATETIME_FORMAT)
         self.editor.WriteText(stamp)
         self.document.set_text(self.editor.GetValue())

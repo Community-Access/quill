@@ -306,6 +306,9 @@ class EmojiPickerMixin:
     def insert_emoji(self) -> None:
         from quill.core import emoji_data
 
+        # Before the picker, not after: choosing an emoji for a document that
+        # cannot take it is wasted work (#3835). The registry says why.
+        self._refuse_edit_if_read_only()
         if not emoji_data.is_available():
             self._show_message_box(
                 "The emoji catalog could not be loaded, so Insert Emoji is unavailable. "
