@@ -86,7 +86,21 @@ SECRET_NAME_PATTERNS: tuple[str, ...] = (
     "_netrc",
     ".git-credentials",
     ".htpasswd",
+    # Terraform state holds every resource's outputs, passwords included, in
+    # plain text; variable files are where people put the provider keys.
+    "*.tfstate",
+    "*.tfstate.backup",
+    "*.tfvars",
+    "*.tfvars.json",
+    # ASP.NET's per-environment overrides (appsettings.Development.json) are
+    # where connection strings go; the shared appsettings.json stays readable.
+    "appsettings.*.json",
 )
+
+#: Names that are secrets only inside a particular folder, as consecutive parts
+#: (matched case-insensitively): ``docker/config.json`` is ordinary, Docker's
+#: own ``.docker/config.json`` holds registry logins.
+SECRET_PATH_PARTS: tuple[tuple[str, ...], ...] = ((".docker", "config.json"),)
 
 #: Folders whose whole contents are secret, or are git's own machinery.
 SECRET_DIRS: frozenset[str] = frozenset({".ssh", ".aws", ".gnupg", ".azure", ".git"})
@@ -199,6 +213,11 @@ def is_secret_path(rel: str) -> bool:
         if low in SECRET_DIRS and index == len(parts) - 1:
             return True
         if any(fnmatch.fnmatchcase(low, pattern) for pattern in SECRET_NAME_PATTERNS):
+            return True
+    lowered = tuple(p.lower() for p in parts)
+    for run in SECRET_PATH_PARTS:
+        width = len(run)
+        if any(lowered[i : i + width] == run for i in range(len(lowered) - width + 1)):
             return True
     return False
 
