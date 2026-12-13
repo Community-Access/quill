@@ -150,6 +150,7 @@ class ApiDispatcher:
         consent: ConsentCallback = _always_deny,
         granted_capabilities: tuple[str, ...] | None = None,
         storage: dict[str, str] | None = None,
+        result_key: str | None = None,
         extension_dir: Path | None = None,
     ) -> None:
         self._services = services
@@ -159,6 +160,10 @@ class ApiDispatcher:
             granted = manifest.capabilities
         self._granted: frozenset[str] = frozenset(granted)
         self._storage: dict[str, str] = storage if storage is not None else {}
+        # Fetch and search workers for the same extension can finish together.
+        # Keep their return values out of the extension's shared storage.
+        self._result_key = result_key
+        self._reply: dict[str, str] = {}
         self._net_allowed_hosts: tuple[str, ...] = manifest.net_allowed_hosts
         # Containment root for fs.read/fs.write. When set (always, in production,
         # via ExtensionHost), every filesystem path is resolved and must stay
@@ -169,6 +174,9 @@ class ApiDispatcher:
         # Settings of a manifest whose id the settings store refuses (tests,
         # odd third-party ids) stay in memory rather than failing the call.
         self._settings_fallback: dict[str, str] = {}
+
+    def provider_result(self) -> str:
+        return self._reply.get(self._result_key, "") if self._result_key else ""
 
     def handle(self, message: dict[str, Any]) -> dict[str, Any]:
         call_id = int(message.get("id", 0))
@@ -327,13 +335,15 @@ class ApiDispatcher:
             title = str(args[0]) if args else ""
             items = [str(i) for i in args[1]] if len(args) > 1 and isinstance(args[1], list) else []
             return services.show_choices(title, items)
-        if method == "get_storage":
-            return self._storage.get(str(args[0]))
-        if method == "set_storage":
-            self._storage[str(args[0])] = str(args[1])
-            return None
-        if method == "delete_storage":
-            self._storage.pop(str(args[0]), None)
+        if method in {"get_storage", "set_storage", "delete_storage"}:
+            key = str(args[0])
+            store = self._reply if key == self._result_key else self._storage
+            if method == "get_storage":
+                return store.get(key)
+            if method == "set_storage":
+                store[key] = str(args[1])
+            else:
+                store.pop(key, None)
             return None
         if method == "get_setting":
             # The Preferences dialog writes this store; storage is a separate
@@ -381,6 +391,7 @@ class ExtensionHost:
         granted_capabilities: tuple[str, ...] | None = None,
         python_executable: str | None = None,
         storage: dict[str, str] | None = None,
+        result_key: str | None = None,
         load_timeout: float = LOAD_TIMEOUT_SECONDS,
         invoke_timeout: float = INVOKE_TIMEOUT_SECONDS,
     ) -> None:
@@ -396,6 +407,7 @@ class ExtensionHost:
             consent=consent,
             granted_capabilities=granted_capabilities,
             storage=storage,
+            result_key=result_key,
             extension_dir=directory,
         )
         self._python = python_executable or sys.executable
@@ -453,6 +465,10 @@ class ExtensionHost:
         self._budget = self._invoke_timeout
         message = self._pump_until_result()
         return message.get("value")
+
+    def provider_result(self) -> str:
+        """Return only the result of this provider call, if it produced one."""
+        return self._dispatcher.provider_result()
 
     def invoke_event(self, handler_name: str, context: dict[str, Any]) -> Any:
         """Invoke a registered handler by name (event/timer dispatch).
