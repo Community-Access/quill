@@ -335,3 +335,82 @@ def test_a_refresh_told_to_stop_gives_up_at_the_next_page_and_swaps_nothing(
     store.reopen_if_stale()
     assert [r.key for r in store.top_voted()] == ["a"]  # nothing was swapped in
     store.close()
+
+
+def test_browse_reaches_every_counted_station_in_bounded_pages(tmp_path, monkeypatch):
+    from dataclasses import replace
+
+    from quill.core.radio import browse_sources
+
+    def offline(*args, **kwargs):
+        raise AssertionError("Local paging must not contact a live directory")
+
+    for kind in catalog_read.AXIS_KINDS:
+        monkeypatch.setitem(browse_sources._HANDLERS, kind, offline)
+    store = CatalogStore(tmp_path)
+    # Equal names and votes force a deterministic tie-break across page boundaries.
+    rows = [
+        replace(
+            _row(f"f{i:04}", name="Station", country="France"),
+            language="french",
+            codec="AAC",
+            tags="jazz,soul",
+        )
+        for i in reversed(range(2001))
+    ]
+    rows.extend(
+        replace(_row(f"u{i:04}", country="US", votes=5), state="West", tags="acid jazz")
+        for i in range(2001)
+    )
+    rows.append(_row("unspecified", country="US"))
+    refresh([_spec(rows)], store, now=1000.0)
+
+    def children(node_id):
+        return browse_sources.browse(node_id, catalog=store, safe_mode=True)
+
+    def branch(node_id, label):
+        return next(node for node in children(node_id) if node.label == label)
+
+    def urls(node):
+        result = []
+        seen = set()
+        while True:
+            assert node.node_id not in seen
+            seen.add(node.node_id)
+            page = children(node.node_id)
+            assert 0 < len(page) <= 501
+            result.extend(n.station.stream_url for n in page if n.station is not None)
+            more = [n for n in page if n.is_folder]
+            if not more:
+                return result
+            assert more == [page[-1]] and more[0].label.startswith("More")
+            node = more[0]
+
+    for kind, label in (
+        ("rbcountry", "France"),
+        ("rbgenre", "Jazz"),
+        ("rbcodec", "AAC"),
+        ("rblang", "French"),
+    ):
+        node = branch(kind, label)
+        assert node.child_count == 2001
+        assert urls(node) == [f"https://example.org/f{i:04}" for i in range(2001)]
+
+    us = branch("rbcountry", "US")
+    assert us.child_count == 2002
+    assert len(set(urls(branch(us.node_id, "West")))) == 2001
+    assert urls(branch(us.node_id, "State not listed")) == ["https://example.org/unspecified"]
+    store.close()
+
+
+def test_exactly_full_last_page_has_no_empty_continuation(tmp_path):
+    from quill.core.radio import browse_sources
+
+    store = CatalogStore(tmp_path)
+    refresh([_spec([_row(str(i), country="Japan") for i in range(1000)])], store, now=1000.0)
+    first = browse_sources.browse("rbcountry:Japan", catalog=store, safe_mode=True)
+    assert len(first) == 501 and first[-1].is_folder
+    assert browse_sources.browse(first[-1].node_id, catalog=None, safe_mode=True) == []
+    final = browse_sources.browse(first[-1].node_id, catalog=store, safe_mode=True)
+    assert len(final) == 500 and all(node.is_leaf for node in final)
+    store.close()

@@ -84,7 +84,9 @@ def remove_downloaded_copy(episode: PodcastEpisode) -> bool:
     to remove, so a bulk caller can count honestly rather than claiming work it
     did not do.
     """
-    if not episode.downloaded_path:
+    # Personal Audio may have only this managed copy. Dropping its path
+    # would also remove the episode on the next library load (#3242).
+    if not episode.downloaded_path or not episode.audio_url.strip():
         return False
     original = episode.downloaded_path
     if not _delete_file(original):
@@ -99,9 +101,9 @@ def remove_downloaded_copy(episode: PodcastEpisode) -> bool:
 def apply_keep_last_n(show: PodcastShow, settings: PodcastSettings) -> list[PodcastEpisode]:
     """For ``retention == "keep_last_n"``, delete the oldest downloaded
     episodes beyond ``retention_count``; returns the episodes pruned."""
-    if settings.retention != "keep_last_n":
+    if show.is_local or settings.retention != "keep_last_n":
         return []
-    downloaded = [e for e in show.episodes if e.downloaded_path]
+    downloaded = [e for e in show.episodes if e.downloaded_path and e.audio_url.strip()]
     if len(downloaded) <= settings.retention_count:
         return []
     downloaded.sort(key=lambda e: published_key(e.published), reverse=True)
@@ -159,7 +161,7 @@ def on_episode_played(library: Any, show: Any, episode: Any) -> bool:
     global default here as everywhere else) and returns whether a file was
     removed, so the caller knows whether to save.
     """
-    if show is None or episode is None:
+    if show is None or episode is None or show.is_local:
         return False
     try:
         settings = library.effective_settings(show)
@@ -242,7 +244,8 @@ def is_protected(
 ) -> bool:
     """Whether this download is exempt from age limits and the storage cap.
 
-    Three ways in, and all three are the same statement: **the listener has
+    Local shows and episodes without a replacement URL keep their only copy.
+    The other protections share one principle. **The listener has
     committed to this and an automatic rule must not undo a deliberate
     choice.** It is queued; it is part-played; or its whole podcast is pinned.
 
@@ -253,6 +256,8 @@ def is_protected(
     """
     from quill.core.podcasts.show_policy import is_pinned
 
+    if show.is_local or not episode.audio_url.strip():
+        return True
     if is_pinned(library, show) if pinned is None else pinned:
         return True
     if episode.position_ms > 0 and not episode.played:

@@ -7,6 +7,9 @@ choosers, so no sound device is touched and no dialog opens.
 from __future__ import annotations
 
 from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
 
 from quill.core.radio import second_output as rule
 from quill.core.radio.favorites import RadioFavoritesStore
@@ -169,3 +172,94 @@ def test_without_a_second_player_following_does_nothing() -> None:
     from quill.ui.radio import second_output_ui
 
     second_output_ui.follow(SimpleNamespace(), _state("PLAYING", "https://x.test/"))
+
+
+@pytest.mark.parametrize("command", ["toggle_background", "toggle_mirror"])
+@pytest.mark.parametrize("failure", ["factory", "device", "volume", "rejected", "load"])
+def test_failed_start_is_off_and_retry_uses_a_fresh_engine(monkeypatch, command, failure):
+    ready = _Engine()
+    app, ui = _app(ready, monkeypatch)
+    broken = Mock()
+
+    def unavailable():
+        return OSError("private driver details")
+
+    if failure == "device":
+        broken.set_audio_device.side_effect = unavailable()
+    elif failure == "volume":
+        broken.set_volume.side_effect = unavailable()
+    elif failure == "load":
+        broken.load.side_effect = unavailable()
+    else:
+        broken.load.return_value = False
+
+    app._second_engine_factory = Mock(
+        side_effect=[unavailable() if failure == "factory" else broken, ready]
+    )
+    toggle = getattr(ui, command)
+    ask = Mock(return_value=True)
+    toggle(app, choose=lambda *_: 0, ask_yes_no=ask)
+    second = app._second_output
+    assert not second.active and second.mode == rule.OFF
+    assert not second.device and not second.device_label and not second.playing_url
+    assert not second.paused and second.station is None
+    assert second._engine is None
+    assert "could not start" in app.said[-1].lower()
+    assert all("private" not in message and "is playing" not in message for message in app.said)
+    if failure != "factory":
+        broken.close.assert_called_once()
+        broken.terminate.assert_called_once()
+    ui.follow(app, _state("PLAYING", "https://elsewhere.test"))
+    assert app._second_engine_factory.call_count == 1
+    toggle(app, choose=lambda *_: 0, ask_yes_no=ask)
+    ask.assert_not_called()
+    assert second.active and second._engine is ready and second.playing_url
+
+
+def test_failed_setup_stays_off_even_when_teardown_raises(monkeypatch):
+    broken = Mock()
+    broken.set_audio_device.side_effect = OSError()
+    broken.close.side_effect = OSError()
+    broken.terminate.side_effect = OSError()
+    app, ui = _app(broken, monkeypatch)
+    ui.toggle_mirror(app, choose=lambda *_: 0)
+    broken.terminate.assert_called_once()
+    assert not app._second_output.active
+    assert app._second_output._engine is None
+    assert "could not start" in app.said[-1].lower()
+
+
+def test_async_error_disables_only_the_failed_player_not_its_replacement(monkeypatch):
+    from quill.ui.radio import mpv_radio_engine
+
+    app, ui = _app(_Engine(), monkeypatch)
+    app._second_engine_factory = None
+    monkeypatch.setattr(mpv_radio_engine, "mpv_output_device_available", lambda: True)
+    first, retry = Mock(), Mock()
+    factory = Mock(side_effect=[first, retry])
+    monkeypatch.setattr(mpv_radio_engine, "MpvRadioEngine", factory)
+    ui.toggle_mirror(app, choose=lambda *_: 0)
+    first_error = factory.call_args.kwargs["on_error"]
+    assert app._second_output.active
+    first_error("device disappeared")
+    assert not app._second_output.active
+    first.terminate.assert_called_once()
+    assert app.said[-1].startswith("Playback on the second device stopped")
+    ui.toggle_mirror(app, choose=lambda *_: 0)
+    first_error("late failure")
+    assert app._second_output.active
+    assert app.said[-1].startswith("Mirroring to Headphones.")
+    retry.terminate.assert_not_called()
+
+
+def test_mirror_rejects_next_load_without_changing_main_player(monkeypatch):
+    engine = Mock()
+    engine.load.side_effect = [True, False]
+    app, ui = _app(engine, monkeypatch)
+    ui.toggle_mirror(app, choose=lambda *_: 0)
+    main = app._radio_controller.state = _state("PLAYING", "https://next.test/")
+    ui.follow(app, main)
+    assert not app._second_output.active
+    assert app._radio_controller.state is main
+    engine.terminate.assert_called_once()
+    assert "second device stopped" in app.said[-1]

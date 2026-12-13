@@ -50,6 +50,7 @@ __all__ = [
     "encode",
     "from_legacy",
     "learn",
+    "local_time",
     "next_due",
     "parse_hint",
     "parse_published",
@@ -282,6 +283,15 @@ def parse_published(text: object) -> datetime | None:
     return parsed if parsed.tzinfo is not None else parsed.replace(tzinfo=UTC)
 
 
+def local_time(moment: datetime) -> datetime:
+    """Read an instant, or resolve a naive wall time, in the listener's zone.
+
+    Ask the system for the offset on this date. Reusing the offset from
+    the last check would move the next check across a daylight saving change.
+    """
+    return moment.astimezone()
+
+
 def learn(published: list[datetime]) -> Pattern | None:
     """The usual weekday and hour of the newest *published* moments.
 
@@ -289,19 +299,25 @@ def learn(published: list[datetime]) -> Pattern | None:
     a weekday only when most of them share one, otherwise "most days".
     """
     recent = sorted((moment for moment in published if moment is not None), reverse=True)
-    recent = recent[:_LEARN_FROM]
-    if len(recent) < 3:
+    local = []
+    for moment in recent[:_LEARN_FROM]:
+        try:
+            local.append(local_time(moment))
+        except (OverflowError, OSError, ValueError):
+            # A feed date outside the system clock's range cannot teach a time.
+            continue
+    if len(local) < 3:
         return None
-    hours = Counter(moment.hour for moment in recent)
+    hours = Counter(moment.hour for moment in local)
     hour, _count = hours.most_common(1)[0]
     near = sum(
-        1 for moment in recent if abs(moment.hour - hour) <= 1 or abs(moment.hour - hour) >= 23
+        1 for moment in local if abs(moment.hour - hour) <= 1 or abs(moment.hour - hour) >= 23
     )
     if near < 3:
         return None
-    weekdays = Counter(moment.weekday() for moment in recent)
+    weekdays = Counter(moment.weekday() for moment in local)
     weekday, day_count = weekdays.most_common(1)[0]
-    chosen: int | None = weekday if day_count * 2 > len(recent) else None
+    chosen: int | None = weekday if day_count * 2 > len(local) else None
     return Pattern(chosen, hour, near)
 
 
@@ -399,25 +415,29 @@ def next_due(
         )
         if pattern is None:
             return last_checked + timedelta(minutes=_OTHER_DAYS_EVERY)
-        return last_checked + timedelta(minutes=_learned_cadence(pattern, now))
+        minutes = _learned_cadence(pattern, local_time(now))
+        return last_checked.astimezone(UTC) + timedelta(minutes=minutes)
     minutes = hint.minutes if hint is not None and hint.is_known else _OTHER_DAYS_EVERY
     return last_checked + timedelta(minutes=minutes)
 
 
 def _next_set_time(schedule: Schedule, after: datetime) -> datetime | None:
-    times = sorted(schedule.times)
+    times = [time.fromisoformat(clock) for clock in schedule.times]
     if not times:
         return None
     days = set(schedule.days) if schedule.days else set(range(7))
-    for day_offset in range(0, 8):
-        day = (after + timedelta(days=day_offset)).date()
+    first_day = local_time(after).date()
+    after = after.astimezone(UTC)
+    for day_offset in range(8):
+        day = first_day + timedelta(days=day_offset)
         if day.weekday() not in days:
             continue
-        for clock in times:
-            hour, minute = (int(part) for part in clock.split(":"))
-            candidate = datetime.combine(day, time(hour, minute), tzinfo=after.tzinfo)
-            if candidate > after:
-                return candidate
+        # fold=0 runs a repeated hour once and moves a missing hour forward
+        # by the gap. A shifted 02:30 may be later than a real 03:15.
+        candidates = (local_time(datetime.combine(day, clock)).astimezone(UTC) for clock in times)
+        due = min((candidate for candidate in candidates if candidate > after), default=None)
+        if due is not None:
+            return due
     return None
 
 

@@ -63,7 +63,7 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from quill.ui.radio.mpv_radio_engine import list_audio_devices
+from quill.ui.audio.output_routing import cached_output_devices
 from quill.ui.radio.playback_state import RESTARTABLE_STATES, RadioPlayerState
 
 __all__ = [
@@ -82,10 +82,10 @@ _log = logging.getLogger(__name__)
 
 
 def device_label(device: str) -> str:
-    """What the listener calls *device*: its description, or the id itself."""
+    """Use the picker's cached label or the ID. Never open mpv just to log a route."""
     if not device:
         return "System default"
-    for name, description in list_audio_devices():
+    for name, description in cached_output_devices() or ():
         if name == device:
             return description
     return device

@@ -32,8 +32,9 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from email.utils import parsedate_to_datetime
 from typing import Any
+
+from quill.core.podcasts.published_date import parse_published
 
 # -- what a condition can look at -------------------------------------------
 
@@ -215,14 +216,9 @@ def _number_of(field: str, episode: Any, now: datetime) -> int | None:
         number = int(getattr(episode, "episode_number", 0) or 0)
         return number if number > 0 else None
     published = str(getattr(episode, "published", "") or "")
-    if not published:
+    moment = parse_published(published)
+    if moment is None:
         return None
-    try:
-        moment = parsedate_to_datetime(published)
-    except (TypeError, ValueError):
-        return None
-    if moment.tzinfo is None:
-        moment = moment.replace(tzinfo=UTC)
     return max(0, (now - moment).days)
 
 

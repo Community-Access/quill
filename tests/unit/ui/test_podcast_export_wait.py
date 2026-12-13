@@ -25,6 +25,7 @@ import pytest
 
 from quill.core.podcasts import audio_export
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+from tests.podcast_export_jobs import ExportJobs
 from tests.wx_session import shared_wx_app
 
 wx = pytest.importorskip("wx")
@@ -77,7 +78,7 @@ class _Queue:
         self.enqueued.append(item_id)
 
     def get(self, _item_id: str) -> object | None:
-        if self.status == "gone":
+        if not self.enqueued or self.status == "gone":
             return None
         return SimpleNamespace(status=self.status, destination=self.destination, error=self.error)
 
@@ -152,7 +153,7 @@ def test_a_streamed_episode_starts_a_download_and_says_it_is_preparing(frame, tm
     )
 
     assert started is False, "nothing is saved yet -- the download only just began"
-    assert queue.enqueued == ["ep1"]
+    assert queue.enqueued == ["show-1:ep1"]
     assert said == [audio_export.preparing("Episode One")]
     assert audio_export.PREPARING in said[0]
     assert _timers(frame), "and something is watching for the file"
@@ -166,7 +167,19 @@ def test_the_save_dialog_opens_when_the_download_lands(frame, tmp_path, monkeypa
     said: list[str] = []
     episode = _episode()
 
-    export_episode_audio(frame, queue, tmp_path, _show(), episode, announce=said.append, wx=wx)
+    jobs = ExportJobs()
+    refreshed = []
+    export_episode_audio(
+        frame,
+        queue,
+        tmp_path,
+        _show(),
+        episode,
+        announce=said.append,
+        wx=wx,
+        task_manager=jobs,
+        on_finished=lambda: refreshed.append(True),
+    )
 
     monkeypatch.setattr(wx, "FileDialog", _dialog_choosing(destination))
     queue.status = "completed"
@@ -174,6 +187,9 @@ def test_the_save_dialog_opens_when_the_download_lands(frame, tmp_path, monkeypa
     episode.downloaded_path = str(landed)
     _tick(frame)
 
+    assert _timers(frame) == [] and not refreshed and not destination.exists()
+    jobs.finish()
+    assert refreshed == [True]
     assert destination.read_bytes() == b"the audio"
     assert landed.exists(), "the managed copy survives -- this is a copy, not a move"
     assert any("Saved" in message for message in said)
@@ -236,6 +252,7 @@ def test_a_downloaded_episode_skips_the_wait_entirely(frame, tmp_path, monkeypat
     queue = _Queue()
     said: list[str] = []
 
+    jobs = ExportJobs()
     saved = export_episode_audio(
         frame,
         queue,
@@ -244,9 +261,12 @@ def test_a_downloaded_episode_skips_the_wait_entirely(frame, tmp_path, monkeypat
         _episode(downloaded=str(landed)),
         announce=said.append,
         wx=wx,
+        task_manager=jobs,
     )
 
     assert saved is True
+    jobs.finish()
+    assert destination.read_bytes() == landed.read_bytes()
     assert queue.enqueued == [], "nothing to fetch, so nothing is queued"
     assert not any(audio_export.PREPARING in message for message in said)
 
@@ -267,7 +287,7 @@ def test_a_download_recorded_but_missing_is_fetched_again(frame, tmp_path) -> No
         wx=wx,
     )
 
-    assert queue.enqueued == ["ep1"]
+    assert queue.enqueued == ["show-1:ep1"]
     assert audio_export.PREPARING in said[0]
 
 
