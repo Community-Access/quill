@@ -41,8 +41,6 @@ Usage::
 from __future__ import annotations
 
 import argparse
-import filecmp
-import shutil
 import sys
 from pathlib import Path
 
@@ -191,6 +189,16 @@ def planned(app_key: str | None = None) -> list[tuple[Path, Path]]:
     return pairs
 
 
+def _planned_with_keys(app_key: str | None = None) -> list[tuple[str, Path, Path]]:
+    """``planned`` with each pair's app key, which ``synced_copy`` needs."""
+    return [
+        (key, _page(key, suffix), _source(key, render))
+        for key, renders in sorted(SYNC_MAP.items())
+        if not app_key or key == app_key
+        for suffix, render in sorted(renders.items())
+    ]
+
+
 #: app key -> the folders of chapter pages beside its user guide. A guide split
 #: into chapters (quill/core/user_guide_files.py) links them from its contents
 #: page as ``<folder>/<chapter>.html``, so the site publishes them in that same
@@ -225,6 +233,27 @@ def site_copy(page: Path, source: Path) -> bytes:
     return data
 
 
+def synced_copy(app_key: str, source: Path) -> bytes:
+    """What the site serves for one of *app_key*'s renders: its sibling links renamed.
+
+    An app's documents link each other by bare name (``userguide.html``), which
+    is right beside the app. On the site every page sits in one flat ``/docs/``
+    folder, where that bare name is some *other* product's guide -- the deploy
+    flattens ``docs/**/*.html`` by basename -- so the link resolves, no gate
+    notices, and the reader lands in the wrong app (Scan's announcement sent
+    "user guide" to Audio Studio's). A link to one of the app's own synced
+    renders is renamed to its site page; anything else is left alone.
+    """
+    data = source.read_bytes()
+    for suffix, render in SYNC_MAP[app_key].items():
+        for quote in (b'"', b"'"):
+            for tail in (quote, b"#"):
+                old = b"href=" + quote + render.encode() + tail
+                new = b"href=" + quote + f"{app_key}-{suffix}.html".encode() + tail
+                data = data.replace(old, new)
+    return data
+
+
 def _out_of_date(page: Path) -> str:
     """The ``--check`` line naming *page* and whether it is stale or missing."""
     state = "stale" if page.is_file() else "missing"
@@ -252,21 +281,22 @@ def main(argv: list[str] | None = None) -> int:
     missing_sources: list[str] = []
     stale: list[str] = []
     synced = 0
-    for page, source in planned(args.app):
+    for app_key, page, source in _planned_with_keys(args.app):
         if not source.is_file():
             missing_sources.append(
                 f"  missing render: {source.relative_to(_REPO_ROOT)} "
                 f"(run standalone/{source.parents[1].name}/scripts/render_docs.ps1)"
             )
             continue
-        up_to_date = page.is_file() and filecmp.cmp(source, page, shallow=False)
+        wanted = synced_copy(app_key, source)
+        up_to_date = page.is_file() and page.read_bytes() == wanted
         if args.check:
             if not up_to_date:
                 stale.append(_out_of_date(page))
             continue
         if up_to_date:
             continue
-        shutil.copyfile(source, page)
+        page.write_bytes(wanted)
         synced += 1
         print(f"  synced {page.name} <- {source.relative_to(_REPO_ROOT)}")
 

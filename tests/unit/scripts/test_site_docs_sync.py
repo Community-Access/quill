@@ -201,3 +201,28 @@ def test_sync_then_check_is_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     _fake_tree(tmp_path, monkeypatch)
     assert sync.main([]) == 0
     assert sync.main(["--check"]) == 0
+
+
+def test_a_link_to_a_sibling_doc_becomes_its_site_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On the site every page shares one flat /docs/ folder, so Scan's
+    announcement linking ``userguide.html`` sent readers to another app's
+    guide. A link to one of the app's own synced renders is renamed; any
+    other link is left alone."""
+    source = tmp_path / "announcement.html"
+    source.write_text(
+        '<a href="userguide.html">guide</a> <a href="userguide.html#keys">keys</a> '
+        '<a href="CHANGELOG.html">log</a> <a href="https://example.org/userguide.html">x</a> '
+        '<a href="other.html">other</a>',
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(
+        sync.SYNC_MAP, "demo", {"userguide": "userguide.html", "changelog": "CHANGELOG.html"}
+    )
+    out = sync.synced_copy("demo", source).decode("utf-8")
+    assert 'href="demo-userguide.html"' in out
+    assert 'href="demo-userguide.html#keys"' in out
+    assert 'href="demo-changelog.html"' in out
+    assert 'href="https://example.org/userguide.html"' in out
+    assert 'href="other.html"' in out
