@@ -150,3 +150,25 @@ def test_a_subscription_becomes_a_normal_channel_url(tmp_path: Path) -> None:
     channels = store.all()
     assert channels[0].url == "https://www.youtube.com/channel/UCabc123"
     assert channels[0].name == "A Show"
+
+
+def test_importing_many_subscriptions_writes_the_file_once(tmp_path: Path, monkeypatch) -> None:
+    """#3525: one read-and-rewrite per channel was O(n^2) and n chances to fail."""
+    from quill.core.radio import youtube_channels
+
+    store = ChannelStore(data_dir=tmp_path)
+    store.add("https://www.youtube.com/channel/UCmine", "Already mine")
+    writes: list[int] = []
+    real = youtube_channels.write_json_atomic
+
+    def counting(path, rows, *args, **kwargs):
+        writes.append(len(rows))
+        return real(path, rows, *args, **kwargs)
+
+    monkeypatch.setattr(youtube_channels, "write_json_atomic", counting)
+    entries = [SubscriptionEntry(f"UC{n}", f"Show {n}") for n in range(50)]
+    entries.append(SubscriptionEntry("UCmine", "Already mine"))
+    entries.append(SubscriptionEntry("UC3", "Show 3"))  # listed twice by the API
+    assert import_subscriptions_into_store(entries, store) == (50, 2)
+    assert writes == [51]
+    assert len(store.all()) == 51
