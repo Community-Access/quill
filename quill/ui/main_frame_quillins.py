@@ -52,7 +52,7 @@ from quill.core.quillins.loader import (
     set_enabled,
     set_event_enabled,
 )
-from quill.core.quillins.registry import ContributionRegistry
+from quill.core.quillins.registry import ContributionRegistry, index_winning_commands
 from quill.core.quillins.smart_triggers import (
     SmartTriggerDef,
     build_smart_trigger_index,
@@ -265,14 +265,12 @@ class QuillinsMenuMixin:
         registry = build_registry(manifests, host_keymap=self.keymap)
         self._quillin_registry = registry
 
-        bundled_ids = {manifest.id for manifest in bundled_manifests}
+        self._quillin_index, self._bundled_command_ids = index_winning_commands(
+            registry, manifests, installed, bundled_manifests
+        )
         for manifest in manifests:
             entry = installed.get(manifest.id)
             if entry is not None:
-                for command in manifest.contributes.commands:
-                    self._quillin_index[command.id] = (manifest, entry.directory)
-                    if manifest.id in bundled_ids:
-                        self._bundled_command_ids.add(command.id)
                 if manifest.contributes.sound_pack:
                     from quill.ui import sound_manager
 
@@ -404,7 +402,9 @@ class QuillinsMenuMixin:
         loaded, the third-party flag (for non-bundled commands), and the
         Quillin's own ``enable_<name>`` setting (default: the manifest default).
         """
-        if definition.command_id not in self._quillin_index:
+        indexed = self._quillin_index.get(definition.command_id)
+        # A trigger whose Quillin lost this command id never fires the winner (#3278).
+        if indexed is None or indexed[0].id != definition.quillin_id:
             return False
         if definition.command_id not in self._bundled_command_ids and not self._quillins_enabled():
             return False
