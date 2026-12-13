@@ -146,7 +146,7 @@ def test_editing_refuses_a_file_that_could_not_be_read(tmp_path, monkeypatch) ->
     monkeypatch.setattr(Path, "read_text", locked)
     with pytest.raises(StoreUnreadableError):
         load_replace_jobs_for_edit(path)
-    monkeypatch.undo()
+    monkeypatch.setattr(Path, "read_text", real)
     assert path.read_bytes() == before
 
 

@@ -100,7 +100,7 @@ def test_an_unreadable_file_refuses_every_change(tmp_path: Path, monkeypatch) ->
 
     monkeypatch.setattr(Path, "read_text", locked)
     store = WorkPersonaStore(tmp_path)
-    monkeypatch.undo()
+    monkeypatch.setattr(Path, "read_text", real)
 
     assert store.unreadable
     for change in (
