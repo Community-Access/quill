@@ -250,8 +250,8 @@ I am blind, I use one every day, and I built Cast because I wanted a
 podcast app that felt as if it had been made for me. Everything in it is
 a list you can arrow through. Every row reads as a whole sentence, so
 one press of an arrow key tells you what an episode is, which podcast it
-is from and whether you have heard it. Every command has a key, and Cast
-tells you how each thing you do turned out.</p>
+is from and whether you have heard it. You can use the menus from the
+keyboard, and Cast tells you how each thing you do turned out.</p>
 <p>If you love podcasts, or would like to, and you find your way around
 Windows with JAWS, NVDA or Narrator, Cast is for you. There is no
 account to make and nothing to sign up for. You install it, open it, and
@@ -365,13 +365,39 @@ sends you one.</p>
 <p>An episode you have not listened to yet is <strong>unplayed</strong>.
 Cast uses that word everywhere, so you always know what is new to
 you.</p>
+<h3 id="choosing-an-edition-and-opening-cast">Choosing an edition and
+opening Cast</h3>
+<p>These instructions describe the <strong>2.0 preview</strong>. Check
+<strong>Help &gt; About QUILL Cast</strong> for your exact build. Use
+the edition offered for your release.</p>
+<ol type="1">
+<li>For <strong>Setup-Shared</strong>, run Setup from the Windows
+account that will use Cast. It installs Cast and the shared QuillVille
+runtime for that account.</li>
+<li>Choose <strong>Full installation</strong> for offline reading.
+<strong>Compact installation</strong> leaves out the bundled documents.
+With <strong>Custom installation</strong>, keep
+<strong>Documentation</strong> selected if you want the guide and
+release notes.</li>
+<li><strong>Create a desktop icon</strong> is optional. On the final
+page, choose <strong>Launch QUILL Cast</strong> if offered, or open
+QUILL Cast from the Start menu. Both checkboxes start clear.</li>
+</ol>
+<p>For a <strong>Portable</strong> ZIP, extract the entire archive into
+a new writable folder. Open the extracted folder and run
+<code>QUILLCast.exe</code>. Keep its <code>data</code> folder with the
+program. Before changing versions, close Cast and back up the whole
+folder. Keep the original until you have checked your podcasts and
+listening positions in the new copy. If Setup appears when you expected
+a portable update, cancel it and check the edition.</p>
+<p>If a book is missing from an installed copy, check which installation
+type you chose. Run the matching Setup again with
+<strong>Documentation</strong> selected. <strong>Help &gt; User
+Guide</strong> (Ctrl+Alt+D), <strong>Help &gt; Release Notes</strong>
+(Ctrl+Alt+R) and <strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1)
+open the bundled reading material.</p>
 <h3 id="opening-cast-for-the-first-time">Opening Cast for the first
 time</h3>
-<p>Open QUILL Cast from the Start menu.</p>
-<p>The installer is for the Windows account you are using. It does not
-offer an all-users installation, and a normal install does not require
-administrator approval. The shared runtime is installed for that account
-too.</p>
 <p>On a new install, Cast greets you with one short window called
 <strong>Welcome to QUILL Cast</strong>. It asks one question and then
 gets out of your way.</p>
@@ -1151,8 +1177,8 @@ about it.</li>
 <li><strong>Downloads</strong> pauses and resumes all your
 downloads.</li>
 <li><strong>Window</strong> lists your open Cast windows. Ctrl+1 always
-takes you back to the main window, and Ctrl+2 is always Now
-Playing.</li>
+takes you back to the main window, and Ctrl+2 selects Now Playing from
+the Window menu.</li>
 <li><strong>Help</strong> has the user guide, tutorials, the keyboard
 sheet, AI Features and ways to reach support. Chapter 8, When you need a
 hand, covers it.</li>
@@ -1373,10 +1399,13 @@ the transcript or by listening for pauses, ends with “estimated”, so you
 can tell it from one the podcast published.</p>
 <p>To see the whole list:</p>
 <ol type="1">
-<li>Press <strong>Ctrl+Alt+L</strong> while an episode plays (Episode
-&gt; <strong>Chapter List…</strong>), or arrow to an episode, press
-<strong>Shift+F10</strong> or the Applications key and choose
-<strong>Chapters…</strong>.</li>
+<li>Start an episode, then choose <strong>Episode &gt; Chapter
+List…</strong> in the main window. To inspect another episode, select it
+and press <strong>Shift+F10</strong>, then choose
+<strong>Chapters…</strong>. If you hear “This episode has no chapters”,
+try another episode. If the commands are missing, check
+<strong>Transcripts and chapters</strong> in <strong>View &gt; Customize
+Features</strong>.</li>
 <li>The Chapter List opens as its own window and stays open while you
 listen. Each row says the chapter’s name first, then where it starts,
 how long it is and its place: “Listener mail, 12:34, 6 minutes 30
@@ -1401,25 +1430,57 @@ never hear a made-up “Chapter 3”. Some podcasts mark only a few
 highlights instead of a full list. Then the list calls them
 <strong>Moments this podcast marked</strong>, so you know you are
 looking at the best bits of the episode.</p>
+<h4 id="when-two-commands-show-the-same-shortcut">When two commands show
+the same shortcut</h4>
+<p>Choose the command by name from the main menu. Press Alt, use Left
+and Right to reach the menu, then Down Arrow to the command and Enter to
+open it. These shortcuts can appear beside two commands in the
+preview.</p>
+<table>
+<thead>
+<tr>
+<th>Shortcut</th>
+<th>One menu route</th>
+<th>Other menu route</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Alt+L</td>
+<td>Episode &gt; Chapter List</td>
+<td>Podcasts &gt; Add Personal Audio</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+M</td>
+<td>Episode &gt; Make Clip</td>
+<td>Help &gt; Media Tools (Advanced)</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+P</td>
+<td>Episode &gt; Clips</td>
+<td>Help &gt; Recent Problems</td>
+</tr>
+</tbody>
+</table>
 <p>If you would rather be walked through it, Help &gt; Tutorials has a
 lesson called <strong>Chapters, and skipping what you did not come
 for</strong>.</p>
 <h4 id="skipping-a-chapter">Skipping a chapter</h4>
-<p>Every episode of a podcast has a sponsor chapter you never want to
-hear. You can tell Cast to skip it.</p>
 <ol type="1">
-<li>While the episode plays, open the Chapter List as above.</li>
-<li>Arrow to the chapter you want to miss, press the Applications key
-and choose Skip &gt; <strong>Skip While Playing</strong>. Choose it
-again to change your mind.</li>
-<li>Mark as many as you like, then close the list.</li>
+<li>Start the episode and choose <strong>Episode &gt; Chapter
+List…</strong>. Skipping works only for the episode that is
+playing.</li>
+<li>Arrow to a chapter and press <strong>Shift+F10</strong> or the
+Applications key. Choose <strong>Skip &gt; Skip While Playing</strong>.
+Cast says “Skipping” and the title. When playback reaches the chapter,
+Cast jumps past it.</li>
+<li>Repeat the command to hear “No longer skipping” and the title. To
+clear all temporary marks, choose <strong>Skip &gt; Stop Skipping
+Any</strong>. Cast says “No chapters are being skipped”.</li>
 </ol>
-<p>When playback reaches a marked chapter, Cast says “Skipping chapter”
-and its name, and jumps past it. Skip &gt; <strong>Stop Skipping
-Any</strong> clears every mark at once. To leave just the chapter that
-is playing, choose <strong>Skip This Chapter Now</strong>.</p>
-<p>The marks last for this listening session only, so tomorrow’s episode
-starts with a clean slate.</p>
+<p>Changing episodes clears these marks. To leave the current chapter
+just once, select the playing row and choose <strong>Skip &gt; Skip This
+Chapter Now</strong>.</p>
 <p>For a chapter that turns up in every episode, such as “Sponsor” or
 “Ad break”, tell the podcast once. In Settings for This Podcast
 (Ctrl+Alt+,), under Playback, type the chapter names into <strong>Skip
@@ -1431,8 +1492,11 @@ getting its words</h4>
 <p>The Chapter List can save the sound of a chapter and write down what
 is said in it. Both are cut from the downloaded file, so download the
 episode first.</p>
+<p><strong>Preview only.</strong> Earlier builds may replace an existing
+file in a batch. On those builds, save one item at a time and choose a
+new name for each one.</p>
 <p>Press the Applications key on a chapter and open
-<strong>Audio</strong>:</p>
+<strong>Audio</strong>.</p>
 <ul>
 <li><strong>Save as MP3</strong> makes an MP3 file named for the
 podcast, the episode and the chapter, tagged the same way.</li>
@@ -1493,9 +1557,9 @@ two seconds of the clip, to check an edge. <code>Alt+[</code> and
 <code>Alt+]</code> nudge an edge a tenth of a second earlier; add Shift
 for later.</li>
 <li><code>Ctrl+[</code> and <code>Ctrl+]</code> open the Clip Editor on
-that edge. Episode &gt; <strong>Make Clip…</strong> (Ctrl+Alt+Shift+M)
-opens it from the marks, or from the last thirty seconds if you marked
-nothing.</li>
+that edge. Return to the main window with Ctrl+1 and choose
+<strong>Episode &gt; Make Clip…</strong> to use both marks. Without
+marks, Cast offers up to the last thirty seconds.</li>
 </ul>
 <p>In the <strong>Clip Editor</strong>, Start and End take a typed time
 (<code>18:30</code>, <code>1:02:15</code>, or <code>+45s</code> for
@@ -1506,13 +1570,12 @@ what changed and plays that edge, and warns when it cuts into a word.
 <strong>S</strong> snaps to the nearest pause and <strong>W</strong> to
 the nearest word edge. Ctrl+Z and Ctrl+Y undo and redo, Enter saves, and
 Escape asks before throwing changes away.</p>
-<p>Episode &gt; <strong>Clips…</strong> (Ctrl+Alt+Shift+P) lists your
-clips, title first and then the time and length. The Applications key
-offers: play, loop, edit, save as MP3 or in the original format (with
-the podcast, episode and clip tagged in, and a short fade at each end),
-copy the transcript, copy the quote with credit, copy the link at that
-time, and delete. <strong>All Clips</strong> shows every clip from every
-episode.</p>
+<p><strong>Episode &gt; Clips…</strong> lists your clips, title first
+and then the time and length. The Applications key offers: play, loop,
+edit, save as MP3 or in the original format (with the podcast, episode
+and clip tagged in, and a short fade at each end), copy the transcript,
+copy the quote with credit, copy the link at that time, and delete.
+<strong>All Clips</strong> shows every clip from every episode.</p>
 <p>When you save several clips to a folder, each clip uses its own
 episode’s file extension in the original format. Cast adds a number to
 repeated names and keeps existing files. To replace a file, save a
@@ -1852,8 +1915,9 @@ volume comes straight back up.</p>
 episode that is playing, in one Tab order. It is a lovely place to sit
 for an evening without your library in the way.</p>
 <ol type="1">
-<li>Press <strong>Ctrl+2</strong> to open it. Episode &gt; Now Playing
-(Ctrl+Alt+2) opens it too.</li>
+<li>Choose <strong>Episode &gt; Now Playing</strong> or press
+<strong>Ctrl+Alt+2</strong>. In the episode list, Ctrl+2 runs the second
+Quick Action.</li>
 <li>Tab through it. You meet, in order:
 <ul>
 <li>Lines naming the podcast, the episode and where it is playing from,
@@ -1886,14 +1950,17 @@ Episode</strong>, and <strong>Extend by 5 Minutes</strong>.</li>
 Enter on any row to go there.</li>
 <li>The show notes, which work as described in the next section.</li>
 <li><strong>Your note</strong>, a box for a thought about this episode.
-Type it and move on. Cast saves it when you leave the box and says “Note
-saved”. Empty the box to remove the note.</li>
+Type it and move on. When you leave the box, Cast saves in the
+background. Listen for “Note saved.” Empty the box and move away to
+remove the note. If you hear “Your note could not be saved”, return to
+the field. The label names the episode the draft belongs to. Check the
+text and move out of the field again to retry.</li>
 <li><strong>Add to Favorites</strong>, <strong>Mark as Played</strong>,
 <strong>Share…</strong>, and <strong>About This Episode…</strong>.</li>
 </ul></li>
 <li>Press <strong>Ctrl+1</strong> to go back to the main window.</li>
 </ol>
-<p><strong>Ctrl+W</strong> or Alt+F4 hides Now Playing, and Ctrl+2
+<p><strong>Ctrl+W</strong> or Alt+F4 hides Now Playing, and Ctrl+Alt+2
 brings it back with your place intact. If you would like it to come
 forward every time an episode starts, turn on <strong>Switch to Now
 Playing when playback starts</strong> in Preferences &gt; Playing.</p>
@@ -1925,10 +1992,10 @@ it and press Enter and the episode plays from there.</li>
 <li>Where an episode has chapters and its notes list them as rows of
 time and title, Now Playing shows each as a header line, title first,
 then the time (“Listener mail, 12:34”), and leaves out the publisher’s
-own row so a chapter is not listed twice. Turn this off in Podcast
-Settings, Chapters, <strong>Show chapters as headers in the show
-notes</strong>. <strong>Alt+C</strong> in the notes moves to the chapter
-list.</li>
+own row so a chapter is not listed twice. In Preferences, search for
+<strong>Chapter headers in the show notes</strong> and clear it to keep
+the original rows. <strong>Alt+C</strong> in the notes moves to the
+chapter list.</li>
 <li><strong>Ctrl+F</strong> finds text in the notes, and
 <strong>F3</strong> finds the next match.</li>
 </ul>
@@ -2214,9 +2281,9 @@ podcast, position, length, time left, speed, whether it is streaming or
 saved on this computer, and which chapter you are in.</p>
 <h3 id="winamp-keys">Winamp keys</h3>
 <p>If your fingers learned on Winamp, the classic playback keys work in
-the <strong>Now Playing</strong> window. Open it with Ctrl+2. In the
-main window, letters belong to the focused library or episode list and
-jump to matching rows.</p>
+the <strong>Now Playing</strong> window. Choose <strong>Episode &gt; Now
+Playing</strong> (Ctrl+Alt+2). In the main window, letters belong to the
+focused library or episode list and jump to matching rows.</p>
 <table>
 <thead>
 <tr>
@@ -2246,12 +2313,12 @@ jump to matching rows.</p>
 <td>Previous episode</td>
 </tr>
 <tr>
-<td>Left or Right</td>
+<td>Left or Right on the position slider</td>
 <td>Back or forward 5 seconds</td>
 </tr>
 <tr>
-<td>Shift+Left</td>
-<td>Back 30 seconds</td>
+<td>Page Down or Page Up on the position slider</td>
+<td>Back or forward 30 seconds</td>
 </tr>
 <tr>
 <td>Hold Shift+Right</td>
@@ -2715,8 +2782,8 @@ podcast, so you get the same keys, the same bookmarks and the same “pick
 up where I left off”. They live in the <strong>Personal Audio</strong>
 place (Ctrl+Shift+U).</p>
 <ol type="1">
-<li>Choose Podcasts &gt; <strong>Add Personal Audio…</strong>
-(Ctrl+Alt+L).</li>
+<li>Choose <strong>Podcasts &gt; Add Personal Audio…</strong> from the
+main menu.</li>
 <li>Pick one or more audio files. MP3, M4B, M4A, WAV, FLAC and OGG all
 work.</li>
 <li>Type a name for the collection and press Enter.</li>
@@ -2854,8 +2921,17 @@ with your podcasts inside them.</p>
 type a name and press Enter.</li>
 <li>Go to a podcast, press Shift+F10, and choose <strong>Move to
 Folder…</strong>.</li>
-<li>Pick the folder and press Enter.</li>
+<li>Press Tab from <strong>Find folders</strong> to reach the
+<strong>Folders</strong> tree. Select the destination and press Enter or
+choose <strong>Move Here</strong>.</li>
 </ol>
+<p><strong>Preview only.</strong> To narrow the list, type part of a
+name in <strong>Find folders</strong> and press Enter to review matches.
+Your podcast stays put while you check the tree. Use the arrow keys to
+choose the right folder, then press Enter in the tree to move the
+podcast. If there are no matches, edit the search or clear it. To move a
+podcast out of a folder, clear <strong>Find folders</strong>, choose
+<strong>Library (top level)</strong> in the tree and press Enter.</p>
 <p>After moving, focus stays in the podcast tree on the next podcast in
 the source folder, or the previous one if you moved the last podcast. If
 no podcasts remain there, the containing folder is the fallback.
@@ -3157,8 +3233,15 @@ separate from your library’s folders.</p>
 <li>In the Inbox, go to an episode, or select several.</li>
 <li>Press Shift+F10 and choose <strong>File to Inbox
 Folder…</strong>.</li>
-<li>Pick a folder, or type a new name, and press Enter.</li>
+<li>Press Tab to reach the tree, choose a folder and press Enter. To
+make a folder, select its parent, choose <strong>New Folder…</strong>,
+give it a name and confirm. Check that the new folder is selected, then
+choose <strong>Move Here</strong>.</li>
 </ol>
+<p><strong>Preview only.</strong> Enter in <strong>Find folders</strong>
+takes you to the matches for review. Press Enter in the tree to file the
+episodes. To return them to <strong>Inbox (top level)</strong>, clear
+the search first and choose that row.</p>
 <p>With several episodes selected, Cast asks once for all of them. Once
 you file an episode from a podcast, Cast remembers the folder and files
 that podcast’s later episodes there too, and tells you it has done
@@ -3261,6 +3344,9 @@ suits a podcast you are working through from the start.</p>
 Preferences &gt; The window clusters it by podcast or by folder. The
 play order does not change, and each group header says what it is:
 “News, group, 4 episodes”.</p>
+<p>In the Play Queue, <strong>Alt+M</strong> marks a selection for a
+move. To send a selection straight to the end, press
+<strong>Alt+V</strong> for <strong>Move to Bottom</strong>.</p>
 <p>A group header stands for its whole group. On a header, <strong>Move
 to Top</strong> and <strong>Move to Bottom</strong> move every episode
 in the group together, in the order they were in. <strong>Mark for
@@ -3400,6 +3486,14 @@ says about how often it changes.</li>
 </ul></li>
 <li>Press <strong>Save</strong>.</li>
 </ol>
+<p><strong>Preview only.</strong> Set times and days follow your Windows
+clock. A 06:00 check stays due at six in the morning when the clocks
+change. If the clock jumps from 02:00 to 03:00, a 02:30 check becomes
+due at 03:30 that day. When an hour repeats, the check is due the first
+time only. Cast also learns the local day and hour of publication, even
+if the feed lists times in another time zone. In <strong>Feed
+Check</strong>, “today” and “tomorrow” refer to your local dates. Quiet
+Hours can still delay a check.</p>
 <p>To give one podcast its own schedule, press Shift+F10 on it and
 choose <strong>Change Schedule…</strong>, or use <strong>Check for new
 episodes</strong> in its Settings for This Podcast. When you save, Cast
@@ -3668,6 +3762,13 @@ all finished, check <strong>Notify me when downloads finish</strong> in
 Preferences &gt; Telling you. You get one notification for the whole
 batch.</p>
 <h4 id="keeping-disk-use-in-check">Keeping disk use in check</h4>
+<p><strong>Preview only.</strong> Cast keeps the audio for local shows,
+including Personal Audio, and episodes with no download address. This
+applies when you finish listening, when a queue entry expires and when
+Cast tidies by age, number of downloads or storage limit. A finished
+episode still shows as played. These files can leave you above your
+storage limit. Keep a separate copy of anything you cannot replace,
+especially before using an older build.</p>
 <p>Downloads add up. Preferences &gt; <strong>Data</strong> has two
 clean-up rules, both off until you set them:</p>
 <ul>
@@ -3762,9 +3863,9 @@ checked means every podcast.</li>
 unplayed.</li>
 <li>Fill in any of the rest, leaving 0 for “any”:
 <ul>
-<li><strong>Published within days</strong> (Alt+D), for recent episodes
+<li><strong>Published within days</strong> (Alt+I), for recent episodes
 only.</li>
-<li><strong>Minimum minutes</strong> (Alt+M) and <strong>Maximum
+<li><strong>Minimum minutes</strong> (Alt+U) and <strong>Maximum
 minutes</strong> (Alt+X), for length.</li>
 <li><strong>Title or notes contain</strong> (Alt+T), for a word or a
 name.</li>
@@ -3775,8 +3876,11 @@ name.</li>
 the window stays open so you can keep adjusting it; each later Save
 updates the same playlist. Press Escape when you are done.</li>
 </ol>
-<p>The window tells you how many episodes match as you change things.
-Every choice has its own F1 help.</p>
+<p>Press <strong>Alt+M</strong> for <strong>Match</strong> and
+<strong>Alt+D</strong> for <strong>Downloads</strong>. Pause after
+editing a rule to hear how many episodes match. You can keep typing
+while Cast counts. Press <strong>F1</strong> on a rule to read its
+help.</p>
 <h3 id="episode-filters-what-they-are-for">Episode Filters: what they
 are for</h3>
 <p>Some podcasts publish more than one thing in the same feed: a daily
@@ -4301,6 +4405,9 @@ to find chapters</strong>: where it looks.</li>
 <li><strong>Give worked-out chapters names</strong>, <strong>Say when a
 chapter scan finishes</strong> and <strong>Chapter preview
 length</strong>.</li>
+<li><strong>Chapter headers in the show notes</strong> puts the chapter
+title before its time when Cast matches a row to a chapter. Clear it to
+keep the original notes.</li>
 </ul>
 <p><strong>Telling you</strong></p>
 <ul>
@@ -5125,14 +5232,27 @@ Then do it again whenever you have spent an evening sorting folders.</p>
 <li>Press <strong>Ctrl+Alt+F12</strong> (Podcasts &gt; Restore from a
 Backup, an Advanced row).</li>
 <li>Pick the backup file.</li>
-<li>Before it does anything, Cast tells you when the backup was made and
-how many podcasts it holds. If that is the one you meant, confirm.</li>
+<li>Check the backup date and the number of podcasts. Restoring replaces
+podcasts, playlists, positions and notes on this computer. The current
+preview selects <strong>No</strong> first. Press Enter to cancel, or
+choose <strong>Yes</strong> to restore the selected backup.</li>
 </ol>
 <p>The backup replaces the library on this computer. Anything playing
 stops first, and your podcasts are back straight away, with no restart.
 Cast says what came back. If the files were restored but the window
 could not show them, it says that too, and asks you to restart Cast to
 see your library.</p>
+<p><strong>If Restore fails in the preview</strong>, keep your original
+backup. Cast needs temporary space for the incoming files and the files
+they replace. Check available space before retrying a large backup. If
+Cast reports unreadable settings or damaged episode data, try a
+different complete copy.</p>
+<p>Cast prepares the files before replacing them. If a write fails, it
+tries to put the previous files back. If another program changed a file
+or Cast could not put a previous file back, the error can name a folder
+containing recovery copies. Keep that folder, check the library and save
+any newer changes before trying again. Leave Cast open until it reports
+the result. Recovery after a power failure is unverified.</p>
 <h4 id="exporting-your-data-to-read">Exporting your data to read</h4>
 <p>Sometimes you want to look at your data, or use it in another
 program. In Advanced mode, <strong>Podcasts &gt; Export My Data</strong>
@@ -5808,16 +5928,16 @@ one sentence a row. Press Enter on a row to take its first action.
 <strong>Retry</strong> tries it again, <strong>Open Folder</strong>
 shows the file in File Explorer, and <strong>Copy Details</strong>
 copies the row for a message to support.</li>
-<li><strong>Recent Problems</strong> (<strong>Ctrl+Alt+Shift+P</strong>)
-keeps the failures from this session and earlier ones: feeds that would
-not load, downloads that failed, streams that dropped, each with its
-reason and time. <strong>Retry</strong> tries the selected one again.
-<strong>Copy All</strong> gives you the whole list as text for a message
-to support, without any passwords. <strong>Clear List</strong> empties
-it. Anything Cast tried to do on its own and could not, such as reading
-a podcast’s chapters, processing a download’s audio or looking at a
-watched folder, is written here too, even when it was not worth
-interrupting you for.</li>
+<li><strong>Help &gt; Recent Problems</strong> keeps the failures from
+this session and earlier ones: feeds that would not load, downloads that
+failed, streams that dropped, each with its reason and time.
+<strong>Retry</strong> tries the selected one again. <strong>Copy
+All</strong> gives you the whole list as text for a message to support,
+without any passwords. <strong>Clear List</strong> empties it. Anything
+Cast tried to do on its own and could not, such as reading a podcast’s
+chapters, processing a download’s audio or looking at a watched folder,
+is written here too, even when it was not worth interrupting you
+for.</li>
 </ul>
 <p>A few things take a while, and Cast keeps you posted without
 chattering. When you press F5 to check every podcast, it says how far it
@@ -5973,24 +6093,17 @@ when to install. It waits instead of downloading on a metered
 connection, during Quiet Hours, and while Quill Radio is recording.
 Update History tells you why it waited. On Stable nothing changes: Cast
 tells you about a new version and downloads it only when you ask.</p>
-<p><strong>If an update doesn’t start.</strong> After an update, Cast
-checks that the new version really opens. If it doesn’t open within two
-minutes, the update undoes itself and puts back the version you had, and
-the next time Cast starts it tells you so. If the new version is still
-running but stuck, it is closed first. Nothing of yours is changed, and
-Update History has the details. If the installer itself doesn’t finish,
-nothing is changed at all: Cast opens again straight away as the version
-you had and tells you the update could not be installed. A portable copy
-is updated by putting the new version in the old folder’s place, with
-your <code>data</code> folder moved across untouched. The installer
-updates quietly and doesn’t ask for administrator permission, because
-Cast is installed for you alone. To make this possible, Cast keeps a
-copy of the installer for the version you have: on Beta and Dev for as
-long as you have that version, and on Stable for a week or three starts
-after each update. That copy takes about 200 MB of disk space, which
-Stable gives back once the week or the three starts are up. After an
-update, the previous installer is kept until the new version has started
-three times, or for a week, and then it is deleted.</p>
+<p><strong>If an update doesn’t start.</strong> Cast checks for a
+successful launch and tries to restore the earlier version if the new
+one fails to open. If Cast reopens, read <strong>Update
+History</strong>, then check <strong>Help &gt; About QUILL Cast</strong>
+and your subscriptions, downloads and listening positions.</p>
+<p>If Cast fails to reopen or your podcasts are missing, stop before
+trying another update. Keep your backup and any portable folders ending
+in <code>.previous</code>, <code>.failed</code> or <code>.new</code>.
+One of them may contain your library. Contact support with your edition,
+the build you were updating from and what happened. Avoid sending
+private feeds or the contents of your library.</p>
 <p><strong>Coming back to Stable.</strong> Open Release Channel again
 and choose <strong>Stable</strong>.</p>
 <ul>
@@ -6021,9 +6134,8 @@ for the list of versions.</p>
 chapters in episodes that have none, and for Sound Enhancements and
 Smart Speed. It comes with Cast, so you will probably never think about
 it. If it ever goes missing, Cast tells you once when it opens.</p>
-<p><strong>Help &gt; Media Tools</strong>
-(<strong>Ctrl+Alt+Shift+M</strong>), an Advanced row, checks for it
-whenever you ask, and <strong>Help &gt; Get FFmpeg</strong>
+<p><strong>Help &gt; Media Tools</strong>, an Advanced row, checks for
+it whenever you ask, and <strong>Help &gt; Get FFmpeg</strong>
 (<strong>Ctrl+Alt+Shift+F</strong>), another Advanced row, puts it back.
 Turn on View &gt; Advanced Features (Ctrl+Alt+Shift+G) to see both and
 use their keys, or find either by name in the Command Palette
@@ -6056,10 +6168,10 @@ Activity, paste it in.</p>
 it.</p>
 <blockquote>
 <p><strong>QUILLBee’s tip:</strong> Most of these start the same way.
-Press F9 to hear what Cast said, then Ctrl+Alt+Shift+P for Recent
-Problems, which keeps the reason and the time for anything that failed,
-earlier sessions included. Between the two, you often know what went
-wrong before you read any further.</p>
+Press F9 to hear what Cast said, then choose Help &gt; Recent Problems,
+which keeps the reason and the time for anything that failed, earlier
+sessions included. Between the two, you often know what went wrong
+before you read any further.</p>
 </blockquote>
 <h4 id="a-podcast-will-not-add">A podcast will not add</h4>
 <p>Check that the address is the feed itself, and not the podcast’s web
@@ -6092,9 +6204,11 @@ episodes</h4>
 They are still unplayed in the podcast’s own episode list, and nothing
 is deleted.</p>
 <h4 id="a-download-disappeared">A download disappeared</h4>
-<p>A cleanup rule in Preferences, under Data, removed the file. The
-episode is still there, ready to download again. Cleanup never touches
-an episode in your Play Queue or one you have started.</p>
+<p>Check Preferences &gt; <strong>Data</strong> for automatic cleanup
+rules. If the episode still has a download address, try downloading it
+again. The publisher may have removed the audio. For a local file, check
+the original folder or your backup before removing the episode from
+Cast.</p>
 <h4 id="cast-did-not-pick-up-my-episode-when-it-opened">Cast did not
 pick up my episode when it opened</h4>
 <p>Resume Last Episode on Launch (Ctrl+Alt+Shift+L) only works when the
@@ -7530,12 +7644,16 @@ through the focused list, and arrows navigate its rows or tree.</p>
 <td>Z, X, C, V, B</td>
 </tr>
 <tr>
-<td>Back or forward 5 seconds</td>
+<td>Back or forward 5 seconds on the position slider</td>
 <td>Left, Right</td>
 </tr>
 <tr>
-<td>Back or forward 30 seconds</td>
-<td>Shift+Left, Shift+Right</td>
+<td>Back or forward 30 seconds on the position slider</td>
+<td>Page Down, Page Up</td>
+</tr>
+<tr>
+<td>Scan forward at four times speed</td>
+<td>Hold Shift+Right</td>
 </tr>
 <tr>
 <td>Jump to an episode, to a time</td>
@@ -7621,7 +7739,19 @@ Chapter 9.</p>
 </tr>
 <tr>
 <td>Add Personal Audio</td>
-<td>Ctrl+Alt+L</td>
+<td>Podcasts &gt; Add Personal Audio</td>
+</tr>
+<tr>
+<td>Chapter List</td>
+<td>Episode &gt; Chapter List</td>
+</tr>
+<tr>
+<td>Make Clip</td>
+<td>Episode &gt; Make Clip</td>
+</tr>
+<tr>
+<td>Clips</td>
+<td>Episode &gt; Clips</td>
 </tr>
 <tr>
 <td>Watched Folders</td>
@@ -7802,7 +7932,7 @@ Chapter 9.</p>
 </tr>
 <tr>
 <td>Recent Problems</td>
-<td>Ctrl+Alt+Shift+P</td>
+<td>Help &gt; Recent Problems</td>
 </tr>
 <tr>
 <td>Notifications window</td>
@@ -7846,7 +7976,7 @@ Chapter 9.</p>
 </tr>
 <tr>
 <td>Media Tools (Advanced)</td>
-<td>Ctrl+Alt+Shift+M</td>
+<td>Help &gt; Media Tools</td>
 </tr>
 <tr>
 <td>Get FFmpeg (Advanced)</td>

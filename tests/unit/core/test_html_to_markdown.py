@@ -78,3 +78,26 @@ def test_cf_html_payload_end_to_end() -> None:
     )
     md = html_to_markdown(payload)
     assert "## Hi" in md
+
+
+def test_an_unmatched_pre_end_does_not_lose_the_next_paragraph() -> None:
+    assert html_to_markdown("</pre><p>Guest list</p>") == "Guest list\n"
+
+
+def test_missing_link_ends_keep_both_names_and_the_final_words() -> None:
+    html = '<a href="https://example.org/a">One<a href="https://example.org/b">Two and more'
+    assert (
+        html_to_markdown(html)
+        == "[One](https://example.org/a)[Two and more](https://example.org/b)\n"
+    )
+
+
+def test_block_spacing_is_normalised_only_outside_preformatted_text() -> None:
+    html = "<p>Intro</p><pre>one  \n\n\n\n  two\n</pre><p>Next</p>"
+    assert html_to_markdown(html) == "Intro\n\n```\none  \n\n\n\n  two\n```\n\nNext\n"
+
+
+def test_font_stack_and_named_style_cannot_split_quoted_attributes() -> None:
+    html = """<div data-quill-pstyle='Studio "A"'>
+        <span style="font-family: 'Open Sans', 'Arial', sans-serif">Guest</span></div>"""
+    assert html_to_markdown(html) == '[Guest]{font-family="Open Sans"}\n'
