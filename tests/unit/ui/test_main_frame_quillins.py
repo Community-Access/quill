@@ -16,6 +16,7 @@ import quill.ui.main_frame as main_frame_module
 import quill.ui.main_frame_commands as main_frame_commands_module
 import quill.ui.main_frame_menu as main_frame_menu_module
 import quill.ui.main_frame_quillins as quillins_module
+import quill.ui.quillin_event_runner as quillin_event_runner
 
 _QUILLINS = Path(quillins_module.__file__).read_text(encoding="utf-8")
 _MENU = Path(main_frame_menu_module.__file__).read_text(encoding="utf-8")
@@ -109,10 +110,15 @@ def test_snippet_and_handler_paths_both_exist() -> None:
     run = _QUILLINS[_QUILLINS.index("def run_quillin_command") :][:1200]
     assert "_run_quillin_snippet" in run
     assert "_run_quillin_handler" in run
-    # Handler path goes through the out-of-process host.
+    # Handler path goes through the out-of-process host, built by the one
+    # factory the event runner shares, so both honour the stored grants (#2490).
     handler = _QUILLINS[_QUILLINS.index("def _run_quillin_handler") :][:600]
-    assert "ExtensionHost(" in handler
-    assert "consent=self._quillin_consent" in handler
+    assert "make_editor_host(self," in handler
+    factory = Path(quillin_event_runner.__file__).read_text(encoding="utf-8")
+    factory = factory[factory.index("def make_editor_host") :][:900]
+    assert "ExtensionHost(" in factory
+    assert "consent=frame._quillin_consent" in factory
+    assert "granted_capabilities=" in factory
 
 
 def test_consent_prompt_is_a_native_yes_no_dialog() -> None:
