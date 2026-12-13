@@ -154,3 +154,105 @@ def test_register_emoji_picker_commands() -> None:
     host._register_emoji_picker_commands()
     ids = {entry[0] for entry in host.commands.registered}
     assert ids == {"edit.insert_emoji"}
+
+
+# ---------------------------------------------------------------------------
+# Search count is spoken once typing pauses (#3835 row 12)
+# ---------------------------------------------------------------------------
+
+
+class _Timer:
+    def __init__(self, delay_ms: int, fn: Any, args: tuple) -> None:
+        self.delay_ms = delay_ms
+        self.fn = fn
+        self.args = args
+        self.stopped = False
+
+    def Stop(self) -> None:  # noqa: N802 - wx API name
+        self.stopped = True
+
+    def fire(self) -> None:
+        if not self.stopped:
+            self.fn(*self.args)
+
+
+class _TimerWx:
+    NOT_FOUND = -1
+
+    def __init__(self) -> None:
+        self.timers: list[_Timer] = []
+
+    def CallLater(self, delay_ms: int, fn: Any, *args: Any) -> _Timer:  # noqa: N802
+        timer = _Timer(delay_ms, fn, args)
+        self.timers.append(timer)
+        return timer
+
+
+def _bare_picker(results: list[Any]) -> Any:
+    """The dialog's search logic with no wx.Dialog behind it."""
+    from quill.ui.main_frame_emoji_picker import EmojiPickerDialog
+
+    picker = object.__new__(EmojiPickerDialog)
+    spoken: list[str] = []
+    picker._wx = _TimerWx()
+    picker._emoji_data = SimpleNamespace(search=lambda _query: list(results))
+    picker._fill_results = lambda _entries, *, status: None
+    picker._announce = spoken.append
+    picker._count_call = None
+    picker._categories = []
+    picker.spoken = spoken
+    return picker
+
+
+def test_search_count_is_spoken_after_a_pause_not_per_keystroke() -> None:
+    picker = _bare_picker(["a", "b", "c"])
+
+    picker._show_search("smile")
+
+    assert picker.spoken == []  # nothing while typing
+    (timer,) = picker._wx.timers
+    assert timer.delay_ms == 500
+    timer.fire()
+    assert picker.spoken == ["3 search results for “smile”."]
+
+
+def test_a_newer_search_replaces_the_pending_count() -> None:
+    picker = _bare_picker(["a"])
+
+    picker._show_search("s")
+    picker._show_search("sm")
+    for timer in picker._wx.timers:
+        timer.fire()
+
+    assert picker.spoken == ["1 search result for “sm”."]
+
+
+def test_clearing_the_search_cancels_the_pending_count() -> None:
+    picker = _bare_picker(["a"])
+    picker._search_ctrl = SimpleNamespace(GetValue=lambda: "")
+
+    picker._show_search("s")
+    picker._on_search_text(None)
+    for timer in picker._wx.timers:
+        timer.fire()
+
+    assert picker.spoken == []
+
+
+def test_closing_the_picker_cancels_the_pending_count(monkeypatch: pytest.MonkeyPatch) -> None:
+    import quill.ui.main_frame_emoji_picker as module
+
+    monkeypatch.setattr(module, "apply_modal_ids", lambda *a, **k: None)
+    monkeypatch.setattr(module, "show_modal_dialog", lambda *_a: 5101)
+    picker = _bare_picker(["a"])
+    picker._wx.ID_OK = 5100
+    picker._wx.ID_CANCEL = 5101
+    picker._chosen = None
+    picker.dialog = SimpleNamespace(CentreOnParent=lambda: None, Destroy=lambda: None)
+
+    picker._show_search("s")
+    assert picker.show() is None
+    for timer in picker._wx.timers:
+        timer.fire()
+
+    assert picker.spoken == []
