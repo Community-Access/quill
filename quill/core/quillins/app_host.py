@@ -260,6 +260,10 @@ class QuillinAppHost:
                 binding,
             )
             self._frame.add_menu_command(command_id, resolved.command.title)
+        # A lost command or shortcut is logged, never only dropped (#2738).
+        from quill.core.quillins.conflict_report import log_conflicts
+
+        log_conflicts(registry, {})
 
         # Fire quillin.enabled for any subscriber, matching the editor contract.
         for quillin_id, (manifest, directory) in list(self._event_index.items()):
