@@ -22,6 +22,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.quillin_ui_bridge import run_in_background
+
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 
 
@@ -68,11 +70,7 @@ class QuillinsAppMixin:
         froze the window. Effects come back through ``announce`` and the
         marshalled host services and consent dialog.
         """
-        manager = getattr(self, "_task_manager", None)
-        if manager is None:
-            work()
-            return
-        manager.submit(name, lambda **_kw: work())
+        run_in_background(self, name, work)
 
     def _finish_app_quillins(self) -> None:
         """Load contributions and put them on the already-visible menu bar."""

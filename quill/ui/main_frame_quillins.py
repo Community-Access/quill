@@ -62,7 +62,12 @@ from quill.core.quillins.smart_triggers import (
 from quill.core.quillins.trust import index_installed_by_id
 from quill.plugins import THIRD_PARTY_PLUGINS_FEATURE
 from quill.ui.dpi import dip_size
-from quill.ui.quillin_event_runner import make_editor_host, run_event_handler_async
+from quill.ui.quillin_event_runner import (
+    announce_on_ui,
+    make_editor_host,
+    run_command_async,
+    run_event_handler_async,
+)
 from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
@@ -354,7 +359,8 @@ class QuillinsMenuMixin:
         if command.is_snippet and command.snippet is not None:
             self._run_quillin_snippet(command.snippet)
             return
-        self._run_quillin_handler(manifest, directory, command_id, context)
+        work = lambda: self._run_quillin_handler(manifest, directory, command_id, context)  # noqa: E731
+        run_command_async(self, command_id, command.title, work)  # off the UI thread (#3274)
 
     # -- smart triggers (=name(args)) ---------------------------------------
     def dispatch_smart_trigger_line(self, line: str, line_start: int, line_end: int) -> bool:
@@ -457,7 +463,7 @@ class QuillinsMenuMixin:
             host.load()
             host.invoke(command_id, context or {})
         except Exception as error:  # surface, never crash the editor
-            self._announce(f"Quillin error: {user_facing_message(error)}")
+            announce_on_ui(self, f"Quillin error: {user_facing_message(error)}")
         finally:
             host.close()
 

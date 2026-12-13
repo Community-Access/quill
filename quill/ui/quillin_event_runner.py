@@ -12,14 +12,17 @@ hung run, so a skipped tick is only ever skipped for a bounded time.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from quill.core.error_codes import user_facing_message
 from quill.core.quillins import ExtensionManifest
+from quill.core.quillins.command_runs import CommandRuns
 from quill.core.quillins.host import ExtensionHost
 from quill.core.quillins.trust import effective_granted_capabilities
 from quill.ui.main_frame_quillins_host import _EditorHostServices
+from quill.ui.quillin_ui_bridge import run_in_background
 
 #: Most handler workers allowed to be running at the same moment.
 MAX_CONCURRENT_RUNS = 8
@@ -46,6 +49,32 @@ def make_editor_host(
         consent=frame._quillin_consent,
         granted_capabilities=effective_granted_capabilities(manifest, grants),
         storage=storage,
+    )
+
+
+def announce_on_ui(frame: Any, message: str) -> None:
+    """Announce *message* on the UI thread, from whichever thread is calling."""
+
+    _EditorHostServices(frame).announce(message)
+
+
+def run_command_async(frame: Any, command_id: str, title: str, work: Callable[[], None]) -> None:
+    """Run an editor handler command on the task manager (#3274, as Cast/Radio).
+
+    The same :class:`CommandRuns` the companion apps use: a second press while
+    it runs says "<title> is still running." once; the handler's effects reach
+    the editor through the marshalled host services and consent dialog.
+    """
+
+    runs = getattr(frame, "_quillin_command_runs", None)
+    if runs is None:
+        runs = frame._quillin_command_runs = CommandRuns()
+    runs.run(
+        command_id,
+        title,
+        work,
+        background=lambda name, job: run_in_background(frame, name, job),
+        announce=lambda message: announce_on_ui(frame, message),
     )
 
 
