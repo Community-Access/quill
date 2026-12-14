@@ -57,7 +57,7 @@ if (Test-Path $envCheck) {
     # runtime = what the shared runtime ships; packaging = the build tools that
     # produce it. Checking only [runtime] let a missing PyInstaller through: the
     # gate passed, then PyInstaller failed seconds later with a bare import error.
-    & $Python $envCheck --groups runtime,packaging --python $Python
+    & $Python $envCheck --groups runtime,packaging --python $Python --repo $quillRepo
     if ($LASTEXITCODE -ne 0) {
         throw "Build environment does not match pyproject [runtime, packaging] -- see above."
     }
