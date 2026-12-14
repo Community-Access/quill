@@ -1,0 +1,61 @@
+name: Weather 3.1 unsigned package verification
+on:
+  push:
+    branches: ['dot/weather-31-package-verification']
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: 3ec0a0f0339608abbdaa5eb26caa51c954c586a1
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.14'
+      - name: Install build dependencies
+        run: |
+          python -m pip install -e '.[runtime,packaging]'
+          if ($LASTEXITCODE -ne 0) { throw 'Dependency install failed' }
+      - name: Find or install Pandoc and Inno Setup 7
+        run: |
+          if (-not (Get-Command pandoc -ErrorAction SilentlyContinue)) {
+            choco install pandoc --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'Pandoc install failed' }
+          }
+          $candidates = @(
+            "$env:LOCALAPPDATA\Programs\Inno Setup 7\ISCC.exe",
+            "C:\Program Files (x86)\Inno Setup 7\ISCC.exe",
+            "C:\Program Files\Inno Setup 7\ISCC.exe"
+          )
+          $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          if (-not $iscc) {
+            winget install --id JRSoftware.InnoSetup.7 -e --accept-package-agreements --accept-source-agreements --disable-interactivity
+            $iscc = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
+          }
+          if (-not $iscc) { throw 'Inno Setup 7 is not available' }
+          "ISCC_PATH=$iscc" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
+      - name: Build unsigned Weather packages in the runner only
+        run: |
+          $head = git rev-parse HEAD
+          if ($head -ne '3ec0a0f0339608abbdaa5eb26caa51c954c586a1') { throw "Unexpected checkout $head" }
+          $python = (Get-Command python).Source
+          $env:QUILL_SIGN = '0'
+          ./standalone/runtime/build_runtime.ps1 -Python $python -SkipPodcastIndexCredential
+          ./standalone/weather/scripts/build_release.ps1 -Python $python -Iscc $env:ISCC_PATH -SkipSharedRuntime -SkipPublishedCheck -DevVersion '3.1.0' -Build 1
+      - name: Verify package outputs without uploading
+        run: |
+          $path = 'standalone/weather/dist'
+          $zip = Get-Item -LiteralPath "$path/Quill-Weather-Portable-3.1.0.zip"
+          $installer = Get-Item -LiteralPath "$path/Quill-Weather-Setup-Shared-3.1.0.exe"
+          if (($zip.Length -le 0) -or ($installer.Length -le 0)) { throw 'A package is empty' }
+          $listing = tar -tf $zip.FullName
+          if ($LASTEXITCODE -ne 0 -or -not ($listing -match '/QuillWeather\.exe$') -or -not ($listing -match '/pythonw\.exe$')) { throw 'Portable ZIP lacks the expected launcher or runtime' }
+          if ((Get-AuthenticodeSignature $installer.FullName).Status -ne 'NotSigned') { throw 'Expected an unsigned installer' }
+          Get-FileHash $zip.FullName, $installer.FullName | Format-List
