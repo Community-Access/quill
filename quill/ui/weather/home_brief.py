@@ -9,9 +9,7 @@ from quill.core.weather import next_hour, render
 from quill.ui.weather.report_text import alert_status_problem
 
 
-def compose(
-    label: str, report: Any, settings: Any, *, now: int, stale: bool = False
-) -> str:
+def compose(label: str, report: Any, settings: Any, *, now: int, stale: bool = False) -> str:
     """Use only matching cached data; never imply that unchecked means clear."""
     if report is None or stale:
         reason = "The saved report is out of date." if stale else "Weather has not been checked."
@@ -41,9 +39,7 @@ def compose(
     )
     checked = report.next_hour_checked
     window = (
-        next_hour.forecast_window(report.next_hour_grid, now)
-        if 0 <= now - checked <= 300
-        else None
+        next_hour.forecast_window(report.next_hour_grid, now) if 0 <= now - checked <= 300 else None
     )
     precipitation = (
         next_hour.describe_precipitation(
@@ -71,7 +67,10 @@ def open_brief(host: Any) -> None:
     if report is not None and report.location.id != place.id:
         report = None
     text = compose(
-        place.label, report, host._home_settings(), now=int(time.time()),
+        place.label,
+        report,
+        host._home_settings(),
+        now=int(time.time()),
         stale=report is not None and host._home_stale(),
     )
     TextReportDialog(

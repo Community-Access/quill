@@ -81,6 +81,29 @@ def update_alert_button(host: Any, alerts: list[Any]) -> None:
         button.GetParent().Layout()
 
 
+def record_alert_revision(host: Any, result: Any) -> None:
+    """Compare consecutive successful reports for the same selected place."""
+    from quill.core.weather.alert_revisions import summarize_revisions
+
+    previous = host._home_revision_previous
+    host._home_revision_previous = result
+    if (
+        previous is None
+        or previous.location.id != result.location.id
+        or report_text.alert_status_problem(previous)
+        or report_text.alert_status_problem(result)
+    ):
+        return
+    result.alert_revision_summaries = {
+        alert.id: previous.alert_revision_summaries[alert.id]
+        for alert in result.alerts
+        if alert.id in previous.alert_revision_summaries
+    }
+    result.alert_revision_summaries.update(
+        summarize_revisions(previous.alerts, result.alerts, result.time_zone)
+    )
+
+
 def render(host: Any, *, reset_caret: bool = False) -> None:
     place, report = host._home_location(), host._home_result
     if report is None or place is None or report.location.id != place.id or host._safe_mode:
@@ -222,11 +245,9 @@ def open_alerts(host: Any) -> None:
             )
         return
     if host._home_alert_view is not None and host._home_alert_view.alive:
-        if (
-            host._home_alert_view_place == place.id
-            and [page.alert.id for page in host._home_alert_view.pages]
-            == [alert.id for alert in alerts]
-        ):
+        if host._home_alert_view_place == place.id and [
+            page.alert.id for page in host._home_alert_view.pages
+        ] == [alert.id for alert in alerts]:
             host._home_alert_view.present()
             return
         host._home_alert_view.close()

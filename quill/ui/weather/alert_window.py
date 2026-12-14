@@ -228,7 +228,11 @@ class WeatherAlertWindow:
         return not self._closed
 
     def add(
-        self, alerts: list[Any], place: str = "", *, test: bool = False,
+        self,
+        alerts: list[Any],
+        place: str = "",
+        *,
+        test: bool = False,
         summaries: dict[str, str] | None = None,
     ) -> list[Any]:
         """Add *alerts* to the window and return the ones that were not in it.

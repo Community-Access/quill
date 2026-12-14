@@ -15,7 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Open **Weather Brief** (Ctrl+Shift+B) for current conditions, next-hour precipitation, and active alerts in one readable report.
 - **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available.
 
-- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and offers a verified GWES stream when listed.
+- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and links to matching streams listed by GWES.
 
 ### New local reports in development
 

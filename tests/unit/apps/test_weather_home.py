@@ -222,7 +222,8 @@ def test_weather_now_and_active_alerts_have_distinct_destinations(home, monkeypa
         def __init__(self, _wx, *, on_closed, **_kwargs):
             self.on_closed = on_closed
 
-        def add(self, alerts, place):
+        def add(self, alerts, place, *, summaries):
+            assert summaries == {}
             expected.append(([alert.id for alert in alerts], place))
 
         def present(self):
@@ -306,7 +307,8 @@ def test_places_menu_lists_every_place_with_its_key(home) -> None:
     assert "&3 Boise\tAlt+3" in labels
     assert "Make This the &Primary Place\tCtrl+Alt+Shift+Home" in labels
     weather = [item.GetItemLabelText() for item in _items(bar.GetMenu(2))]
-    assert "Weather Now" in weather and "Active Alerts" in weather  # no window: no "..."
+    assert "Weather Now" in weather  # switches the current pane
+    assert "Active Alerts..." in weather  # opens a separate report
 
 
 def test_every_enabled_menu_item_and_tray_item_has_a_handler(

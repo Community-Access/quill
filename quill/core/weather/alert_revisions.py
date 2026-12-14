@@ -1,4 +1,5 @@
 """Explain changes in linked, localized NWS active alerts without replacing CAP text."""
+
 from datetime import datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -37,7 +38,9 @@ def _clock(stamp: datetime, zone: str) -> str:
 
 
 def summarize_revisions(
-    previous: list[WeatherAlert], current: list[WeatherAlert], zone: str = "",
+    previous: list[WeatherAlert],
+    current: list[WeatherAlert],
+    zone: str = "",
 ) -> dict[str, str]:
     """Summaries for CAP-linked replacements only. Missing is not cancellation."""
     known = {_id(alert.id): alert for alert in previous if alert.id}
@@ -66,7 +69,8 @@ def summarize_revisions(
         if old_end is not None and new_end is not None and old_end != new_end:
             changes.append(
                 ("Extended until " if new_end > old_end else "Now ends ")
-                + _clock(new_end, zone) + "."
+                + _clock(new_end, zone)
+                + "."
             )
         if new.area_description != old.area_description:
             changes.append("Affected areas changed.")

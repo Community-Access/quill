@@ -14,6 +14,6 @@ Want the short version before you walk out the door? Press **Ctrl+Shift+B** for 
 
 We’re also working on reports that make sense only for certain places: nearby tropical systems, coastal water levels, and an aurora estimate when the sky might put on a show. The picker doesn’t need to tell Tucson the tide every morning. Satellite lightning and storm motion are still being tested, so we’re not promising them as finished public features.
 
-You can also look up local transmitters under **Weather > NOAA Weather Radio**. Quill gives you the call sign and frequency; where a matching community stream is listed, **Listen Live** opens it in your browser. Official warnings are still separate.
+You can also look up local transmitters under **Weather > NOAA Weather Radio**. Quill gives you the call sign and frequency; where a matching community stream is listed, **Listen on GWES** opens it in your browser. Official warnings are still separate.
 
 Thank you to the people who told us where they got stuck and what they wanted to hear instead. You made this a shorter walk to the forecast for everyone.

@@ -4,17 +4,25 @@ from quill.core.weather.alert_revisions import nws_references, summarize_revisio
 from quill.core.weather.models import WeatherAlert
 
 OLD = WeatherAlert(
-    "one", "Flood Warning", ends="2026-07-04T13:00:00-07:00",
-    expires="2026-07-04T13:00:00-07:00", sent="2026-07-04T12:00:00-07:00",
+    "one",
+    "Flood Warning",
+    ends="2026-07-04T13:00:00-07:00",
+    expires="2026-07-04T13:00:00-07:00",
+    sent="2026-07-04T12:00:00-07:00",
 )
 NEW = replace(OLD, id="two", references=("one",), sent="2026-07-04T12:15:00-07:00")
 
 
 def test_extension_is_based_on_hazard_end_not_cap_expiry():
     extended = replace(NEW, ends="2026-07-04T15:00:00-07:00")
-    assert "Extended until July 04 at 03:00 PM MST." in summarize_revisions(
-        [OLD], [extended], "America/Phoenix",
-    )["two"]
+    assert (
+        "Extended until July 04 at 03:00 PM MST."
+        in summarize_revisions(
+            [OLD],
+            [extended],
+            "America/Phoenix",
+        )["two"]
+    )
     assert not summarize_revisions([OLD], [replace(NEW, expires=extended.ends)])
 
 
@@ -29,7 +37,8 @@ def test_baselines_unrelated_events_and_duplicates_are_silent():
 
 def test_full_url_reference_and_instruction_change():
     updated = replace(
-        NEW, references=("https://api.weather.gov/alerts/one",),
+        NEW,
+        references=("https://api.weather.gov/alerts/one",),
         instruction="Move to higher ground.",
     )
     assert summarize_revisions([OLD], [updated]) == {

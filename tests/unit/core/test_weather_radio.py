@@ -83,11 +83,13 @@ def test_tucson_station_frequency_and_partial_codes_without_matching_stream(monk
     assert result.text.count("WXL30") == 1
     assert "162.400 MHz" in result.text
     assert "Partial-county SAME code: 304019 (NORTHEAST)" in result.text
-    assert "No verified GWES online stream is currently listed" in result.text
+    assert "No matching online stream is currently listed by GWES" in result.text
     assert "WXM99" not in result.text  # county numbers can repeat by state
     assert not result.streams
     assert requests == [
-        "https://api.weather.gov/points/32.1300,-111.0300", radio._COVERAGE_URL, radio._STREAM_URL,
+        "https://api.weather.gov/points/32.1300,-111.0300",
+        radio._COVERAGE_URL,
+        radio._STREAM_URL,
     ]
 
 
@@ -95,9 +97,19 @@ def test_live_match_and_alternate_are_distinct(monkeypatch):
     alt = {**_STREAM, "listenurl": "https://wxr.gwes-cdn.net/KIG86-Alt2"}
     _mock(monkeypatch, point="OHC049", streams=_inventory(alt, _STREAM, alt))
     result = radio.lookup(_OTHER)
-    assert "Live on GWES: 2 listening options." in result.text
+    assert "GWES lists 2 listening options." in result.text
     assert [stream.url for stream in result.streams] == [_STREAM["listenurl"], alt["listenurl"]]
     assert all(stream.call_sign == "KIG86" for stream in result.streams)
+
+
+def test_noaa_outage_and_gwes_inventory_are_independent(monkeypatch):
+    coverage = _COVERAGE.replace('STATUS[2201] = "NORMAL"', 'STATUS[2201] = "OUT OF SERVICE"')
+    _mock(monkeypatch, point="OHC049", coverage=coverage)
+    result = radio.lookup(_OTHER)
+    assert "transmitter status: out of service" in result.text
+    assert "GWES lists 1 listening option." in result.text
+    assert "Community streams can be delayed or go offline" in result.text
+    assert result.streams[0].url == _STREAM["listenurl"]
 
 
 def test_single_icecast_source_is_valid():
@@ -133,7 +145,7 @@ def test_stream_failure_does_not_hide_frequency_or_claim_no_stream(monkeypatch, 
     result = radio.lookup(_TUCSON)
     assert "162.400 MHz" in result.text
     assert "stream availability could not be checked" in result.text
-    assert "No verified GWES" not in result.text
+    assert "No matching online stream" not in result.text
     assert not result.streams
 
 

@@ -389,24 +389,9 @@ class WeatherHomeMixin(WeatherViewMixin):
                 refresh_status()
             return
         settings = self._home_settings()
-        previous = getattr(self, "_home_revision_previous", None)
-        if (
-            previous is not None
-            and previous.location.id == result.location.id
-            and not report_text.alert_status_problem(previous)
-            and not report_text.alert_status_problem(result)
-        ):
-            from quill.core.weather.alert_revisions import summarize_revisions
+        from quill.ui.weather import home_views
 
-            result.alert_revision_summaries = {
-                alert.id: previous.alert_revision_summaries[alert.id]
-                for alert in result.alerts
-                if alert.id in previous.alert_revision_summaries
-            }
-            result.alert_revision_summaries.update(
-                summarize_revisions(previous.alerts, result.alerts, result.time_zone)
-            )
-        self._home_revision_previous = result
+        home_views.record_alert_revision(self, result)
         self._home_result = result
         self._home_checked = datetime.now(UTC)
         previous_alert_ids = self._home_alert_ids

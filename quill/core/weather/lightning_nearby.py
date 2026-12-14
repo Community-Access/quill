@@ -6,12 +6,12 @@ import importlib
 import math
 import re
 import urllib.parse
-import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
+from quill.core.safe_xml import ParseError, UnsafeXMLError, fromstring
 from quill.core.weather._http import HTTP_ERRORS, http_get, request_timeout
 from quill.core.weather.models import WeatherLocation
 
@@ -43,8 +43,8 @@ def parse_listing(raw: bytes, satellite: int) -> list[Frame]:
     if len(raw) > 500_000 or b"<!DOCTYPE" in raw.upper() or b"<!ENTITY" in raw.upper():
         return []
     try:
-        doc = ET.fromstring(raw)
-    except ET.ParseError:
+        doc = fromstring(raw)
+    except (ParseError, UnsafeXMLError):
         return []
     if doc.tag.rsplit("}", 1)[-1] != "ListBucketResult":
         return []

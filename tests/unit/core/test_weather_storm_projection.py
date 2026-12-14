@@ -37,6 +37,7 @@ def test_ambiguous_or_missing_motion_is_not_projected(condition):
 
 
 def test_stale_scan_is_not_projected():
-    assert projected_nearby_window(
-        "storm", _frames(), (33, -110.1), NOW + timedelta(minutes=5)
-    ) is None
+    assert (
+        projected_nearby_window("storm", _frames(), (33, -110.1), NOW + timedelta(minutes=5))
+        is None
+    )

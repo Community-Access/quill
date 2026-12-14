@@ -170,10 +170,10 @@ PURPOSES: dict[str, str] = {
     ),
     "NOAA Weather Radio": (
         "Read the county’s listed NOAA transmitters and frequencies. If a listed "
-        "station has a verified community stream, Listen Live opens it in your "
+        "station has a matching stream listed, Listen on GWES opens it in your "
         "browser. Keep official weather warnings separate."
     ),
-    "Listen Live": (
+    "Listen on GWES": (
         "Choose a listed community weather radio stream and press Enter to open "
         "it in your browser. Escape closes without opening a stream."
     ),

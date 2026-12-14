@@ -151,10 +151,8 @@ def probe(host: Any, place: Any, report: Any) -> None:
         with ThreadPoolExecutor(
             max_workers=len(choices), thread_name_prefix="weather-context"
         ) as pool:
-            jobs = {
-                name: pool.submit(_read_safely, name, place, report, key[1]) for name in choices
-            }
-            return {name: task.result() for name, task in jobs.items()}
+            results = pool.map(lambda name: _read_safely(name, place, report, key[1]), choices)
+            return dict(zip(choices, results, strict=True))
 
     def landed(results: dict[str, _Status]) -> None:
         if not host._home_view:

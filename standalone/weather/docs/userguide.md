@@ -144,7 +144,7 @@ Open **Weather > Active Alerts** for the complete warning. If QUILL has seen bot
 
 With a city or ZIP code selected, choose **Weather > NOAA Weather Radio**. Read the call signs, frequencies, and county codes listed by the National Weather Service. A partial-county code applies only to the named part of the county, and a county listing doesn't guarantee you can receive the signal indoors.
 
-If you hear **Listen Live**, press it to open the listed GWES community stream in your browser. If several streams are available, choose one. “No verified GWES online stream is currently listed” describes that provider, not every possible source. If the provider is unavailable, you can still read the listed frequencies. This isn't a substitute for official alerts.
+If you hear **Listen on GWES**, press it to open the listed GWES community stream in your browser. A listing is not a playback check; the stream can be delayed or offline independently of the transmitter. If several streams are available, choose one. “No matching online stream is currently listed by GWES” describes that provider, not every possible source. If the provider is unavailable, you can still read the listed frequencies. This isn't a substitute for official alerts.
 
 ### What the local reports tell you
 
@@ -167,7 +167,7 @@ If you hear **Listen Live**, press it to open the listed GWES community stream i
 The picker is intentionally short. Select the place first, then use **Weather**
 to explicitly check a report that's not showing. For example:
 
-- **Weather > Tropical Storms** (Ctrl+Alt+Shift+G): a relevant system can put
+- **Weather > Forecast Sources > Tropical Storms** (Ctrl+Alt+Shift+G): a relevant system can put
   **Tropical Systems** in the chooser, and an official alert can matter inland.
   “No relevant systems in the latest report” means none matched the selected
   place in that feed, not no storm danger. A distance to a storm center is not

@@ -18,16 +18,23 @@ _COVERAGE_URL = "https://www.weather.gov/source/nwr/JS/CCL.js"
 _STREAM_URL = "https://icestats.weatherradio.org/"
 _COUNTY_ZONE = re.compile(r"[A-Z]{2}C[0-9]{3}")
 _ASSIGN = re.compile(
-    r'^\s*(ST|COUNTY|SAME|SITENAME|FREQ|CALLSIGN|STATUS|REMARKS)\[([0-9]+)\]'
-    r'\s*=\s*"([^"\r\n]*)";\s*$', re.MULTILINE,
+    r"^\s*(ST|COUNTY|SAME|SITENAME|FREQ|CALLSIGN|STATUS|REMARKS)\[([0-9]+)\]"
+    r'\s*=\s*"([^"\r\n]*)";\s*$',
+    re.MULTILINE,
 )
 _CALL = r"[A-Z]{2,3}[0-9]{1,4}"
 _FREQUENCIES = {"162.400", "162.425", "162.450", "162.475", "162.500", "162.525", "162.550"}
 _AUDIO_TYPES = {
-    "audio/aac", "audio/aacp", "audio/mpeg", "audio/mp3", "audio/ogg", "application/ogg",
+    "audio/aac",
+    "audio/aacp",
+    "audio/mpeg",
+    "audio/mp3",
+    "audio/ogg",
+    "application/ogg",
 }
 _MOUNT_URL = re.compile(
-    rf"https://wxr\.gwes-cdn\.net/{_CALL}(?:-[a-zA-Z0-9-]{{1,20}})?", re.I | re.ASCII,
+    rf"https://wxr\.gwes-cdn\.net/{_CALL}(?:-[a-zA-Z0-9-]{{1,20}})?",
+    re.I | re.ASCII,
 )
 
 
@@ -108,7 +115,11 @@ def parse_coverage(body: str, county_zone: str) -> tuple[str, tuple[Transmitter,
         if not any(existing[0] == code for existing in ranges):
             ranges += (item,)
         by_call[call] = Transmitter(
-            call, frequency, row.get("SITENAME", ""), row.get("STATUS", ""), ranges,
+            call,
+            frequency,
+            row.get("SITENAME", ""),
+            row.get("STATUS", ""),
+            ranges,
         )
     return county_name, tuple(sorted(by_call.values(), key=lambda row: row.call_sign))
 
@@ -130,8 +141,10 @@ def parse_streams(payload: object, stations: tuple[Transmitter, ...]) -> tuple[S
         name = entry.get("server_name")
         audio = entry.get("server_type")
         if (
-            not isinstance(url, str) or not isinstance(name, str)
-            or not isinstance(audio, str) or audio not in _AUDIO_TYPES
+            not isinstance(url, str)
+            or not isinstance(name, str)
+            or not isinstance(audio, str)
+            or audio not in _AUDIO_TYPES
         ):
             continue
         if not _MOUNT_URL.fullmatch(url):
@@ -175,9 +188,9 @@ def _format(
             lines.append("GWES stream availability could not be checked.")
         elif matching:
             plural = "" if matching == 1 else "s"
-            lines.append(f"Live on GWES: {matching} listening option{plural}.")
+            lines.append(f"GWES lists {matching} listening option{plural}.")
         else:
-            lines.append("No verified GWES online stream is currently listed.")
+            lines.append("No matching online stream is currently listed by GWES.")
     lines.append("Community streams can be delayed or go offline. Keep official alerts enabled.")
     return RadioReport("\n".join(lines), streams or ())
 
@@ -200,7 +213,7 @@ def lookup(location: WeatherLocation, *, safe_mode: bool = False) -> RadioReport
             return RadioReport(
                 f"NOAA Weather Radio coverage data is unavailable for {location.label}."
             )
-        streams = ()
+        streams: tuple[Stream, ...] = ()
         if stations:
             try:
                 streams = parse_streams(http_json(_STREAM_URL), stations)

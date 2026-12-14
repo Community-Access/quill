@@ -64,6 +64,7 @@ class TextReportDialog:
         if action is not None:
             label, callback = action
             action_btn = wx.Button(dlg, wx.ID_ANY, label)
+            set_accessible_name(action_btn, label.replace("&", "").removesuffix("..."))
             action_btn.SetHelpText("Open the community audio stream in your browser.")
             action_btn.Bind(wx.EVT_BUTTON, lambda _e: callback())
             row.Add(action_btn, 0, wx.RIGHT, dip(dlg, 6))

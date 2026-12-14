@@ -30,7 +30,7 @@ def _listen(host: Any, streams: tuple[Stream, ...]) -> None:
         picker = wx.SingleChoiceDialog(
             host.frame,
             "Choose a GWES stream to open in your browser.",
-            "Listen Live",
+            "Listen on GWES",
             [option.label for option in streams],
         )
         try:
@@ -81,8 +81,9 @@ def show(host: Any) -> None:
             announce_cb=host._announce,
             title="NOAA Weather Radio",
             action=(
-                ("&Listen Live...", lambda: _listen(host, result.streams))
-                if result.streams else None
+                ("&Listen on GWES...", lambda: _listen(host, result.streams))
+                if result.streams
+                else None
             ),
         ).show()
 

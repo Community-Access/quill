@@ -22,7 +22,7 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 - Open **Weather Brief** (Ctrl+Shift+B) for current conditions, next-hour precipitation, and active alerts in one readable report.
 - **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available.
 
-- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and offers a verified GWES stream when listed.
+- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and links to matching streams listed by GWES.
 
 ### New local reports in development
 

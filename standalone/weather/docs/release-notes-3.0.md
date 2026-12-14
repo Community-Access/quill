@@ -18,7 +18,7 @@
 
 **Know which way in time you're looking.** **Next hour** is a model forecast for estimated precipitation timing and amounts. **Recent Rain** uses NOAA radar estimates for what fell. **Flood Risk** lists local official flood alerts and the Weather Prediction Center outlook separately.
 
-**Find your weather radio station.** Choose **Weather > NOAA Weather Radio** for local listings, including the call sign and frequency. **Listen Live** opens a matching community stream in your browser when one is listed. If no stream is listed, the frequency is still there for your receiver.
+**Find your weather radio station.** Choose **Weather > NOAA Weather Radio** for local listings, including the call sign and frequency. **Listen on GWES** opens a matching stream listed by that provider in your browser. If no stream is listed, the frequency is still there for your receiver.
 
 **More when it matters to your place.** The preview includes work on tropical systems, coastal water levels, and aurora. The picker stays focused on reports with relevant local information. An explicit Weather menu check can explain why a view is not shown. Tropical storm center distance is not a local impact forecast; observed coastal levels differ from tide predictions; aurora estimates depend on darkness and cloud.
 

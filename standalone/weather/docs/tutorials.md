@@ -1,6 +1,6 @@
 # Quill Weather Tutorials
 
-Welcome. There are 25 short lessons here, about 128 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
+Welcome. There are 28 short lessons here, about 135 minutes in all, and you can take them in any order. Each one is a few small steps, and each step tells you what to press and what you should hear.
 
 This page is the lessons written out, so you can read them anywhere. If you would rather be walked through, open **Help > Tutorials...** in Quill Weather. It does a step for you when you ask, and moves on by itself once it hears you have done one.
 
@@ -10,6 +10,9 @@ The keys here are the ones Quill Weather comes with. If you have changed a key, 
 
 - **Your first ten minutes**: Add a place, read everything the app knows about it, and learn the one key that answers without opening anything.
   - Add your first place (4 minutes)
+  - Choose a forecast without reading through alerts (3 minutes)
+  - Get the essentials in a Weather Brief (2 minutes)
+  - Find a NOAA Weather Radio station (2 minutes)
   - Read everything it knows (6 minutes)
   - The one-line answer (3 minutes)
 - **Being warned**: The reason this app exists: a watch that speaks a warning the moment it is issued, tuned so that you leave it on, and running whether or not anything else is.
@@ -78,41 +81,45 @@ Next: Read everything it knows; The one-line answer.
 
 ### Choose a forecast without reading through alerts
 
-*3.1 preview, five steps.*
+Use the forecast chooser and open official warnings only when you want them.
 
-1. Press Alt+L and choose a saved place such as Tucson. If you haven't added
-   one, press Ctrl+Alt+Shift+L and search for Tucson, Arizona or 85746.
-2. Tab to **Show weather**. Use Down Arrow to choose **Next hour**. Listen
-   for the chooser to announce the new choice; focus stays there as the report
-   updates.
-3. Tab. If you hear **Active alerts**, Enter opens the full official text,
-   including instructions. Press Escape to return to that button, then Tab
-   once more. If there isn't an alert button, that first Tab goes straight to
-   **Weather report**.
-4. Read with Up and Down arrows. Alt+R will bring you right back here next
-   time; F1 gives help for the focused control. **Next hour** estimates what's
-   coming; go back to the chooser for **Recent Rain** to find out what already
-   fell. If a report can't get a fresh reading, don't treat that as dry weather.
-5. Try **Flood Risk**. Read the local alert separately from the regional
-   outlook and check when the outlook ends. Then try **Weather > Check Coastal
-   Water Levels** with Tucson still selected: a missing coastal station isn't
-   a service outage. The Weather menu is where you can check optional reports
-   even when they're not in the picker.
+*4 steps, about 3 minutes.*
 
-The next lesson covers the separate list-based Weather Center.
+1. **Select a saved location.** Press Alt+L and choose a saved place. Then press Tab. The Show weather chooser announces which kind of report is selected.
+
+2. **Choose a forecast.** Arrow to the report you want, such as Next hour. Focus stays on the chooser as the report updates. Tab through to read it.
+
+3. **Read or skip the alert.** If you land on Active alerts, press Enter for the issuer’s full text, or Tab to skip to the report. Escape returns you from the alert to the control that opened it.
+
+4. **Read at your own pace.** Use the arrow keys to read Weather report. Alt+R goes straight to it next time. Press F1 for help with the focused control.
+
+Next: Get the essentials in a Weather Brief.
 
 ### Get the essentials in a Weather Brief
 
-1. Choose a saved location and press **Ctrl+Shift+B**, or choose **Weather > Weather Brief**.
-2. Read the alert summary, current conditions, and next-hour precipitation in that order. Use the arrow keys to review the report.
-3. Press Escape to close. If the brief says it couldn't check a source or the report is out of date, close it and press **F5** to refresh; don't treat missing data as an all-clear.
-4. For any active alert, open **Weather > Active Alerts** to read the full official text. A linked update may explain what changed at the top of that alert.
+Read active alerts, current conditions and next-hour precipitation together.
+
+*3 steps, about 2 minutes.*
+
+1. **Open the brief.** With a saved place selected, press Ctrl+Shift+B or choose Weather, then Weather Brief. Read the alert summary, conditions and next-hour precipitation with the arrow keys.
+
+2. **Refresh if necessary.** Press Escape to close. If data is out of date or hasn't been checked, press F5 in the main window. Unavailable is not an all-clear.
+
+3. **Read the full alert.** Choose Weather, then Active Alerts, to hear the issuer’s full warning. A linked update can say what changed above the full text.
+
+Next: Find a NOAA Weather Radio station.
 
 ### Find a NOAA Weather Radio station
 
-1. Choose your saved city or ZIP code, then open **Weather > NOAA Weather Radio**.
-2. Read the listed call signs, frequencies, and county codes. If **Listen Live** is available, activate it for a listed community stream. With more than one, choose a stream in the list and press Enter.
-3. If no stream is listed, the frequency can still help you tune your receiver. If the lookup fails, that does not mean there are no transmitters. Keep official alerts enabled.
+Find a local transmitter's frequency and a community stream when one is listed.
+
+*3 steps, about 2 minutes.*
+
+1. **Read the county's station list.** Choose a saved city or ZIP code, then choose Weather, then NOAA Weather Radio. Read the call signs, frequencies and county codes. A partial-county code applies only to the named area.
+
+2. **Listen if a stream is listed.** If Listen on GWES is available, activate it to open the listed audio in your browser. If there is more than one, choose from the list and press Enter. Listed streams can be delayed or offline.
+
+3. **Keep official alerts on.** No online listing is different from a failed lookup. Even without a stream, the frequency can help you tune a receiver. Keep official alerts enabled separately.
 
 ### Read everything it knows
 
