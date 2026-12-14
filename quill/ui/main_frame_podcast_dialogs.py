@@ -98,8 +98,10 @@ class PodcastDialogsMixin:
         )
         self._announce(f"Podcast settings saved. {moved}" if moved else "Podcast settings saved")
 
-    def _podcast_open_add_dialog(self) -> None:
-        """A peer window (qc.md Phase 4): made once, raised when asked again."""
+    def _podcast_open_add_dialog(self, land: str = "") -> None:
+        """A peer window (qc.md Phase 4): made once, raised when asked again.
+        ``land="address"`` puts the cursor in the feed address field instead of
+        the search box (Cast's empty-library "Add a Podcast by URL..." row)."""
         from quill.ui.podcasts.add_podcast_dialog import AddPodcastWindow
         from quill.ui.podcasts.peer_window import open_peer
 
@@ -129,6 +131,11 @@ class PodcastDialogsMixin:
 
             window.prefill_address(address)  # qc.md section 18 item 8
             wx.CallAfter(window.land_on_prefill)
+        elif land == "address":
+            import wx
+
+            address_ctrl = window._url_ctrl  # the cursor in the feed address field
+            wx.CallAfter(lambda: (address_ctrl.SetFocus(), address_ctrl.SelectAll()))
 
     def _podcast_library_added_to(self) -> None:
         """Add Podcast followed something. Save, and redraw QUILL's Podcast

@@ -129,11 +129,15 @@ class CastLibraryActionsMixin:
                     ("&Download Episode", self._on_library_download_episode),
                 ]
         elif kind == "action":
-            # The empty-library filler rows: their menu is what they do.
+            # The empty-library filler rows: their menu is what they do, and the
+            # row's own action leads, so Enter and the menu agree.
             entries = [
-                ("&Add Podcast...", lambda: self._podcast_open_add_dialog()),
+                ("Add a Podcast by &URL...", lambda: self._podcast_open_add_dialog("address")),
                 ("&Import Podcasts from OPML...", lambda: self._podcast_open_import_opml()),
+                ("&Find a Podcast...", lambda: self._podcast_open_add_dialog()),
             ]
+            lead = {"add": 0, "import": 1, "search": 2}.get(key, 0)
+            entries.insert(0, entries.pop(lead))
         else:
             # The "No folder" group and the load-more rows. There is no Open
             # Manager anywhere in this tree: in Cast it only led back to the

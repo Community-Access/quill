@@ -426,11 +426,12 @@ class PodcastsAppFrame(
                 self._open_show_in_place(show)
             return
         if kind == "action":
-            # The empty-library filler rows. Add Podcast and Search open the
-            # same dialog (its search box leads and its URL field sits below);
-            # Import goes straight to the OPML chooser.
+            # Empty-library rows: Add by URL and Find open one window, each on its
+            # own field (address, search); Import opens the OPML chooser.
             if key == "import":
                 self._podcast_open_import_opml()
+            elif key == "add":
+                self._podcast_open_add_dialog("address")
             else:
                 self._podcast_open_add_dialog()
             return

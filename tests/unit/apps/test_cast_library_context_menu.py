@@ -87,8 +87,8 @@ class _Host(CastLibraryActionsMixin):
     def refresh_tree(self) -> None:
         pass
 
-    def _podcast_open_add_dialog(self) -> None:
-        self.opened.append("add")
+    def _podcast_open_add_dialog(self, land: str = "") -> None:
+        self.opened.append(f"add:{land}" if land else "add")
 
     def _podcast_open_import_opml(self) -> None:
         self.opened.append("import")
@@ -327,14 +327,29 @@ def test_a_folder_row_advertises_f2_on_rename() -> None:
     assert "Rena&me Folder...\tF2" in labels
 
 
-def test_an_empty_library_action_row_offers_adding_and_importing() -> None:
-    host = _Host(PodcastLibrary(), ("action", "search"))
-    entries = dict(host._library_context_entries())
+@pytest.mark.parametrize(
+    ("row", "first", "opens"),
+    [
+        ("add", "Add a Podcast by &URL...", "add:address"),
+        ("import", "&Import Podcasts from OPML...", "import"),
+        ("search", "&Find a Podcast...", "add"),
+    ],
+)
+def test_an_empty_library_row_menu_leads_with_that_rows_own_action(row, first, opens) -> None:
+    """Each filler row's menu starts with what Enter on it does, and the address
+    row lands in the address field rather than the search box."""
+    host = _Host(PodcastLibrary(), ("action", row))
+    entries = host._library_context_entries()
 
-    assert list(entries) == ["&Add Podcast...", "&Import Podcasts from OPML..."]
-    entries["&Add Podcast..."]()
-    entries["&Import Podcasts from OPML..."]()
-    assert host.opened == ["add", "import"]
+    labels = [label for label, _ in entries]
+    assert labels[0] == first
+    assert sorted(labels) == sorted([
+        "Add a Podcast by &URL...",
+        "&Import Podcasts from OPML...",
+        "&Find a Podcast...",
+    ])
+    entries[0][1]()
+    assert host.opened == [opens]
 
 
 def test_a_downloaded_episode_offers_file_verbs_not_download(tmp_path) -> None:

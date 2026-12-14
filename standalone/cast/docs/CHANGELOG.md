@@ -9,6 +9,7 @@ Cast** for the build you are running.
 QUILL Cast 2.0.0, released. Everything below, and the preview work under it,
 is in this release; `docs/release-notes-2.0.md` describes it for listeners.
 
+- **An empty library's three rows each do their own thing.** Enter on Add a Podcast by URL puts the cursor in the address field, not the search box, and each row's context menu now leads with that row's own action: Add a Podcast by URL, Import Podcasts from OPML or Find a Podcast.
 - **Feed Repair: Review Feed Repairs (Ctrl+Alt+Shift+O).** When a feed stops
   working for good, Cast looks for where the show went (the directories'
   records, the show's website, its name, never a name alone), checks every
