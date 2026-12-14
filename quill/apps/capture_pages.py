@@ -77,11 +77,35 @@ class CapturePages:
         layout.Add(widget, 0, wx.EXPAND | wx.ALL, 5)
         return widget
 
-    def _label(self, text: str, widget: wx.Window, help_text: str) -> wx.Window:
-        caption = self._place(wx.StaticText(widget.GetParent(), label=text))
+    def _label(
+        self,
+        text: str,
+        widget: wx.Window | Callable[[wx.Window], wx.Window],
+        help_text: str,
+    ) -> Any:
+        """A caption, then its control, on the current page.
+
+        Pass the control as a factory (``lambda page: wx.SpinCtrl(page)``) so the
+        caption is **created first**. Windows names a control from the static
+        text just before it in z-order, which is creation order, and for a spin
+        box that is the only name the reader hears: ``wx.SpinCtrl``'s window is
+        its arrows, and the edit that takes focus is a sibling no
+        ``SetAccessibleName`` reaches. Built the other way round, each of
+        Capture's spin boxes spoke the *previous* control's caption (owner,
+        under JAWS, 2026-12-14: "the capture spin buttons are not labeled
+        properly"). An ``&`` in *text* is the caption's access key.
+        """
+        if isinstance(widget, wx.Window):
+            parent = widget.GetParent()
+            caption = self._place(wx.StaticText(parent, label=text))
+        else:
+            parent = self._page_panels[self._here][0]
+            caption = self._place(wx.StaticText(parent, label=text))
+            widget = widget(parent)
         self._captions[widget] = caption
-        widget.SetName(text)
-        set_spoken_name(widget, text)
+        name = text.replace("&", "")
+        widget.SetName(name)
+        set_spoken_name(widget, name)
         widget.SetHelpText(help_text)
         return self._place(widget)
 

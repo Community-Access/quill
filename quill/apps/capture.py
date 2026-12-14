@@ -18,6 +18,7 @@ from quill.apps.capture_group_windows import CaptureGroupWindows
 from quill.apps.capture_guided import CaptureGuidedSetup
 from quill.apps.capture_layout import CaptureLayout
 from quill.apps.capture_mic_monitor import CaptureMicMonitor
+from quill.apps.capture_mix_list import CaptureMixList
 from quill.apps.capture_pages import CapturePages
 from quill.apps.capture_sources import CaptureSources
 from quill.apps.capture_status import CaptureStatus
@@ -48,6 +49,7 @@ class CaptureFrame(
     CaptureGroupWindows,
     CaptureAfterSave,
     CaptureAppAudio,
+    CaptureMixList,
     CaptureAppMenu,
     CaptureMicMonitor,
     CaptureGuidedSetup,

@@ -2,12 +2,13 @@
 window, tab by tab"; the notebook itself is capture_pages).
 
 * **What to Record** -- the one-line summary, Filter apps, the Sources list
-  (apps and running screen readers), the screen, microphone and camera, then
-  Check and Record. Stop and save, Pause, Mute microphone and Hide screen
-  replace Check and Record only while recording.
-* **Mix and Rehearse** -- levels and tracks, the rehearsal tools, Hear my
-  microphone. Stop rehearsal and the other rehearsal-only buttons appear only
-  while they apply.
+  (apps and running screen readers), the screen, the microphone and its level,
+  the camera, then Check and Record. Stop and save, Pause, Mute microphone and
+  Hide screen replace Check and Record only while recording.
+* **Mix and Rehearse** -- Sources being recorded, with the selected source's
+  level, stereo position, track and effects (capture_mix_list), the rehearsal
+  tools, Hear my microphone. Stop rehearsal and the other rehearsal-only
+  buttons appear only while they apply.
 * **Recordings** -- the last result (Recording details), Play last file,
   Open save folder, Check last recording, Ask about a moment, Edit in Studio,
   Record again and Discard last rehearsal, each shown only when it applies.
@@ -32,7 +33,7 @@ class CaptureLayout:
         options = self._page("Options")  # type: ignore[attr-defined]
         self.mode = label(
             "Recording mode",
-            wx.Choice(options, choices=["Audio only", "Video only", "Video and audio"]),
+            lambda page: wx.Choice(page, choices=["Audio only", "Video only", "Video and audio"]),
             "Use the arrow keys to choose whether to record sound, picture, or both.",
         )
         self.mode.SetSelection(2)
@@ -42,7 +43,7 @@ class CaptureLayout:
         self._source_panel = record
         self.summary = label(
             "What will be recorded",
-            wx.TextCtrl(record, style=wx.TE_READONLY),
+            lambda page: wx.TextCtrl(page, style=wx.TE_READONLY),
             "One line, always current: the screen, the apps, your screen reader and the "
             "microphone you chose. The Recordings tab has the full Recording details.",
         )
@@ -50,7 +51,7 @@ class CaptureLayout:
         self._page("What to Record")  # type: ignore[attr-defined]
         self.target = label(
             "Screen source",
-            wx.Choice(record),
+            lambda page: wx.Choice(page),
             "Choose a display, the full desktop, or no screen for camera-only video. "
             "Anything shown on the chosen display can be recorded.",
         )
@@ -59,7 +60,7 @@ class CaptureLayout:
             title = f"{side} window"
             choice = label(
                 title,
-                wx.Choice(record),
+                lambda page: wx.Choice(page),
                 f"Choose the exact window to show on the {side.lower()}. Use a "
                 "different window in each slot.",
             )
@@ -71,15 +72,16 @@ class CaptureLayout:
         )
         self.mic_device = label(
             "Microphone device",
-            wx.Choice(record, choices=["Choose a microphone"]),
+            lambda page: wx.Choice(page, choices=["Choose a microphone"]),
             "Choose a microphone, or Windows default microphone for whichever one Windows "
             "has as its default when you press Check. Capture never switches on its own.",
         )
         self.mic_device.SetSelection(0)
         self.mic_device.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())  # type: ignore[attr-defined]
+        self._build_mic_level()  # type: ignore[attr-defined]
         self.camera = label(
             "Camera",
-            wx.Choice(record),
+            lambda page: wx.Choice(page),
             "Off by default. Choose a camera for full video with no screen, or to "
             "add a presenter inset to a screen recording.",
         )
@@ -117,9 +119,10 @@ class CaptureLayout:
 
         # -- Mix and Rehearse -----------------------------------------------------
         mix = self._page("Mix and Rehearse")  # type: ignore[attr-defined]
-        # The selected app's level and track went here with the list.
-        self._build_mic_controls(label, button)  # type: ignore[attr-defined]
-        self._page("Mix and Rehearse")  # type: ignore[attr-defined]
+        self._load_mic_sound()  # type: ignore[attr-defined]
+        # Sources being recorded, and the selected one's level, position, track
+        # and effects (capture_mix_list).
+        self._build_mix_list()  # type: ignore[attr-defined]
         # No access key (GATE-14): Alt+O is Options, and every other letter of
         # the name is taken. The Recording menu's Five-second rehearsal has one.
         self.trial_btn = button(
@@ -131,10 +134,10 @@ class CaptureLayout:
         self._build_audio_mix(mix, label, place, button)  # type: ignore[attr-defined]
 
         # -- Recordings -----------------------------------------------------------
-        files = self._page("Recordings")  # type: ignore[attr-defined]
+        self._page("Recordings")  # type: ignore[attr-defined]
         self.details = label(
             "Recording details",
-            wx.TextCtrl(files, style=wx.TE_MULTILINE | wx.TE_READONLY),
+            lambda page: wx.TextCtrl(page, style=wx.TE_MULTILINE | wx.TE_READONLY),
             "The last result, the selected sources and the live status.",
         )
         self._add_after_save_buttons(button)  # type: ignore[attr-defined]
@@ -243,6 +246,7 @@ class CaptureLayout:
                 (self.camera, picture),
                 (self.mic, sound),
                 (self.mic_device, sound and self.mic.GetValue()),
+                (self.mic_level, sound and self.mic.GetValue()),
                 (self.app_find, sound),
                 (self.app_audio, sound),
                 (self.stop_btn, recording),

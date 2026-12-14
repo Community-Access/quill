@@ -31,7 +31,7 @@ def window(tmp_path):
     host.app_filter = Mock(GetSelection=lambda: 0, IsEnabled=lambda: True)
     host.app_find = Mock(GetValue=lambda: "")
     host.mic_track = Mock(GetValue=lambda: 1)
-    host.app_level, host.app_track = Mock(), Mock()
+    host._refresh_mix_list = Mock()  # CaptureMixList's: Mix and Rehearse follows
     host._announce, host._show_selection = Mock(), Mock()
     host._task_manager = SimpleNamespace(submit=Mock())
     host._app_order_key = lambda _event: False  # CaptureAppMenu's, not under test here

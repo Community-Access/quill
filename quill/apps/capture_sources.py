@@ -9,7 +9,6 @@ from pathlib import Path
 
 import wx
 
-from quill.apps.capture_app_audio import level_control, track_control
 from quill.apps.capture_mix_preset import (
     load_mix_preset,
     restore_preset_microphone,
@@ -40,31 +39,17 @@ MIC_CHANNELS = tuple((mode, label) for label, mode in MIC_CHANNEL_LABELS.items()
 class CaptureSources:
     # -- the microphone's channels and sound (drop.md G1, G2) ---------------------
 
-    def _build_mic_controls(self, label, button):
-        """Microphone level and track on Mix and Rehearse (drop.md G1, G2)."""
+    def _load_mic_sound(self):
+        """The microphone's saved sound (drop.md G1); its level and track are
+        capture_mix_list's, on What to Record and Mix and Rehearse."""
         self._mic_sound_path = Path(self._preset).with_name("capture-microphone.json")
         self._mic_processing = MicProcessing.from_dict(read_json(self._mic_sound_path, {}))
-        mix = self._page("Mix and Rehearse")
-        self.mic_level = label(
-            "Microphone level, percent",
-            level_control(mix, "Microphone level, percent", lambda _p: self._show_selection()),
-            "How loud your microphone is in the recording, from 0 to 200 percent; 100 "
-            "is as it comes in. Arrows change it by 5, Page Up and Page Down by 10, or "
-            "type a number. Microphone sound's gain works before its filters; this sets "
-            "the balance against the apps in the finished file.",
-        )
-        self.mic_track = label(
-            "Microphone track",
-            track_control(mix, "Microphone track", lambda _number: self._show_selection()),
-            "With separate tracks (Preferences, File format), the track your microphone "
-            "is saved on, 1 to 16. Track 1 to begin with.",
-        )
 
     def _build_mic_options(self, label, button):
         """Microphone channels and Microphone sound, set once, on Options."""
         self.mic_channels = label(
             "Microphone channels",
-            wx.Choice(self._page("Options"), choices=[text for _, text in MIC_CHANNELS]),
+            lambda page: wx.Choice(page, choices=[text for _, text in MIC_CHANNELS]),
             "For a two-input interface: record both inputs mixed, which is safe for "
             "most microphones, or only the input your microphone is plugged into.",
         )
@@ -428,7 +413,7 @@ class CaptureSources:
             target = replace(target, label=group_spec[1][0])
         camera = self._selected_device(self.camera, self._cameras)
         microphone = self._chosen_microphone()
-        apps = self._included_apps()
+        apps = tuple(self._with_effects(app) for app in self._included_apps())
         muted = getattr(self, "_capture_muted", set())
         return QuickCaptureRequest(
             CAPTURE_MODES[self.mode.GetSelection()],
@@ -436,7 +421,7 @@ class CaptureSources:
             target,
             self.mic.GetValue(),
             apps,
-            self._included_reader(),
+            self._with_effects(self._included_reader()),
             self._window_identities.get(target.window_handle) if target else None,
             group,
             camera.label if camera else "",
@@ -449,6 +434,7 @@ class CaptureSources:
             require_named_microphone=True,
             microphone_channels=self._mic_channel_mode(),
             microphone_processing=self._mic_processing,
+            microphone_filters=self._mic_filters(),
             microphone_level_db=percent_to_db(spin_value(self.mic_level)),
             system_audio=self.system_audio.GetValue() and self.mode.GetSelection() != 1,
             pan=getattr(self, "_capture_pan", None),
@@ -466,6 +452,7 @@ class CaptureSources:
     def _show_selection(self):
         self._checked_request = None
         request = self._request()
+        self._refresh_mix_list()
         if mix := getattr(self, "_mix_rehearsal", None):
             mix.changed(request)
         video = (

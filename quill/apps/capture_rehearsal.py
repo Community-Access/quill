@@ -24,12 +24,10 @@ class _Mix:
     pan: Any
 
     def routes(self):
-        # A level or position edit is safe to audition. An input identity,
-        # device, processing or track change requires a new review.
+        # A level, position or effect edit is safe to audition. An input
+        # identity, device or track change requires a new review.
         return tuple(
-            replace(
-                source, level_db=0.0, enabled=True, **({"pan": 0} if hasattr(source, "pan") else {})
-            )
+            replace(source, level_db=0.0, enabled=True, pan=0, processing=None, filters=())
             for source in self.sources
         )
 
@@ -94,8 +92,8 @@ class CaptureRehearsal:
         )
         self.kind = label(
             "Rehearsal audio",
-            wx.Choice(
-                panel,
+            lambda page: wx.Choice(
+                page,
                 choices=[
                     "Live sources",
                     "Music sample",
@@ -115,7 +113,7 @@ class CaptureRehearsal:
         )
         self.volume = label(
             "Rehearsal volume, percent",
-            wx.SpinCtrl(panel, min=0, max=100, initial=50),
+            lambda page: wx.SpinCtrl(page, min=0, max=100, initial=50),
             "Adjust playback within the rehearsal volume cap. Recording levels are unchanged.",
         )
         self._controls.extend((self.kind, self.loop, self.mono, self.volume))

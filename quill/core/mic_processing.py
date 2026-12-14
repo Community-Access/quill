@@ -37,6 +37,7 @@ from dataclasses import asdict, dataclass, fields, replace
 from typing import Any
 
 __all__ = [
+    "ChannelProcessor",
     "FIELDS",
     "MicProcessing",
     "MicProcessor",
@@ -324,3 +325,40 @@ class MicProcessor:
         per_sample = lows[:, None] + np.where(rising, gains - before, 0.0)[:, None] * ramp
         out = x * per_sample.reshape(-1)[: x.size]
         return np.clip(out, -ceiling, ceiling)
+
+
+class ChannelProcessor:
+    """The same chain for a source with any number of channels (an app, a reader).
+
+    One :class:`MicProcessor` per channel, each keeping its own state between
+    blocks, so a stereo app is processed the way the microphone is. QUILL
+    Capture runs it on every source's sound as it arrives and on the
+    rehearsal mix (quill.core.capture_source_effects).
+    """
+
+    def __init__(self, settings: MicProcessing, rate: int, channels: int) -> None:
+        self.settings = settings
+        self.channels = max(1, int(channels))
+        self._chains = [MicProcessor(settings, rate) for _ in range(self.channels)]
+
+    def process(self, frames: Any) -> Any:
+        """Process a (frames, channels) block; returns float samples, same shape."""
+        import numpy as np
+
+        data = np.asarray(frames, dtype=np.float64).reshape(-1, self.channels)
+        out = np.empty_like(data)
+        for channel, chain in enumerate(self._chains):
+            out[:, channel] = chain.process(data[:, channel])
+        return out
+
+    def process_pcm(self, payload: bytes) -> bytes:
+        """Process interleaved 16-bit PCM; whole frames only, the rest is kept as is."""
+        import numpy as np
+
+        block = 2 * self.channels
+        whole = len(payload) - len(payload) % block
+        if not whole:
+            return payload
+        samples = np.frombuffer(payload[:whole], dtype="<i2").reshape(-1, self.channels)
+        out = np.clip(np.rint(self.process(samples)), -32768, 32767).astype("<i2")
+        return out.tobytes() + payload[whole:]

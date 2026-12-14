@@ -20,11 +20,9 @@ from quill.core.capture_app_list import (
     APP_FILTERS,
     LEVEL_PERCENT,
     AppRow,
-    db_to_percent,
     included_sources,
     merge_rows,
     next_track,
-    percent_to_db,
     recorded_position,
     row_cells,
     visible_rows,
@@ -34,22 +32,7 @@ from quill.ui.dpi import dip
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
-__all__ = ["CaptureAppAudio", "CaptureWhatsRecorded", "level_control", "track_control"]
-
-
-def track_control(panel: wx.Window, name: str, on_change: Callable[[int], None]) -> wx.SpinCtrl:
-    """A track number, 1 to 16, for separate tracks (quill.core.demo_tracks)."""
-    from quill.core.demo_tracks import TRACK_MAX
-
-    spin = wx.SpinCtrl(panel, min=1, max=TRACK_MAX, initial=1)
-    set_spoken_name(spin, name)
-
-    def changed(_event: wx.Event) -> None:
-        on_change(spin_value(spin))
-
-    spin.Bind(wx.EVT_SPINCTRL, changed)
-    spin.Bind(wx.EVT_TEXT, changed)
-    return spin
+__all__ = ["CaptureAppAudio", "CaptureWhatsRecorded", "level_control"]
 
 
 def level_control(panel: wx.Window, name: str, on_change: Callable[[int], None]) -> wx.SpinCtrl:
@@ -104,12 +87,13 @@ class CaptureAppAudio:
         self._build_app_filter(record)  # type: ignore[attr-defined]
         self.app_audio = self._label(  # type: ignore[attr-defined]
             "Sources",
-            wx.ListCtrl(record, style=wx.LC_REPORT | wx.LC_SINGLE_SEL),
+            lambda page: wx.ListCtrl(page, style=wx.LC_REPORT | wx.LC_SINGLE_SEL),
             "Every app that has made sound and every running screen reader. Press "
             "Space to record the selected one, or to leave it out; the row says "
             "Recorded and its place in the order. Alt+Up and Alt+Down move it, Ctrl+I "
             "says the whole order, and the Applications key opens its menu: level, "
-            "track, start muted and stereo position.",
+            "track, effects, start muted and stereo position. Mix and Rehearse lists "
+            "what will be recorded, with each one's level, position, track and effects.",
         )
         columns = (("Source", 190), ("Recording", 150), ("Level", 55), ("Track", 65), ("Now", 65))
         for column, (title, width) in enumerate(columns):
@@ -118,22 +102,6 @@ class CaptureAppAudio:
         self.app_audio.Bind(wx.EVT_KEY_DOWN, self._app_key)
         self.app_audio.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._show_app_level())
         self.app_audio.Bind(wx.EVT_CONTEXT_MENU, self._app_context_menu)  # type: ignore[attr-defined]
-        mix = self._page("Mix and Rehearse")  # type: ignore[attr-defined]
-        self._showing_app_level = False
-        self.app_level = self._label(  # type: ignore[attr-defined]
-            "Selected source's level, percent",
-            level_control(mix, "Selected source's level, percent", self._app_level_changed),
-            "How loud the source selected in Sources is in the recording, from 0 to "
-            "200 percent; 100 is as it plays. Arrows change it by 5, Page Up and Page "
-            "Down by 10, or type a number. It changes the recording only, never what "
-            "you hear.",
-        )
-        self.app_track = self._label(  # type: ignore[attr-defined]
-            "Selected source's track",
-            track_control(mix, "Selected source's track", self._app_track_changed),
-            "With separate tracks (Preferences, File format), the track this source is "
-            "saved on, 1 to 16. Sources with the same number share a track.",
-        )
 
     def _build_app_options(self) -> None:
         options = self._page("Options")  # type: ignore[attr-defined]
@@ -145,7 +113,7 @@ class CaptureAppAudio:
         self.system_audio.Bind(wx.EVT_CHECKBOX, self._choose_system_audio)
         self.app_filter = self._label(  # type: ignore[attr-defined]
             "Show sources",
-            wx.Choice(options, choices=list(APP_FILTERS)),
+            lambda page: wx.Choice(page, choices=list(APP_FILTERS)),
             "All apps lists every source; Playing now, those making sound at the last "
             "refresh; Included, those that will be recorded. Typing recorded in Filter "
             "apps on What to Record does the same.",
@@ -234,40 +202,12 @@ class CaptureAppAudio:
         self._show_selection()  # type: ignore[attr-defined]
 
     def _show_app_level(self) -> None:
-        """The level box follows the selected app."""
+        """Mix and Rehearse follows: its list selects the app selected here, if recorded."""
         index = self._focused_app()
-        self._showing_app_level = True
-        try:
-            self.app_level.SetValue(
-                db_to_percent(self._app_rows[index].source.level_db) if index is not None else 100
-            )
-            track = self._app_rows[index].source.track if index is not None else 0
-            self.app_track.SetValue(track or 1)
-        finally:
-            self._showing_app_level = False
-        self._enable_app_track()
-
-    def _enable_app_track(self) -> None:
-        index = self._focused_app()
-        self.app_track.Enable(
-            self.app_filter.IsEnabled()
-            and self._tracks_on()
-            and index is not None
-            and self._app_rows[index].included
-        )
-
-    def _app_level_changed(self, percent: int) -> None:
-        index = self._focused_app()
-        if index is None or self._showing_app_level:
-            return
-        row = self._app_rows[index]
-        level = percent_to_db(percent)
-        if level == row.source.level_db:
-            return
-        self._app_rows[index] = replace(row, source=replace(row.source, level_db=level))
-        position = self._app_view.index(index)
-        self.app_audio.SetItem(position, 2, self._cells(index)[2])
-        self._show_selection()  # type: ignore[attr-defined]
+        if index is not None and self._app_rows[index].included:
+            self._refresh_mix_list(self._app_rows[index].source.source_id)  # type: ignore[attr-defined]
+        else:
+            self._refresh_mix_list()  # type: ignore[attr-defined]
 
     def _focused_app(self) -> int | None:
         """The index into the rows of the app the list is on, if any."""
@@ -321,17 +261,6 @@ class CaptureAppAudio:
         for position, index in enumerate(self._app_view):
             self.app_audio.SetItem(position, 3, self._cells(index)[3])
         self._enable_controls()  # type: ignore[attr-defined]
-        self._show_selection()  # type: ignore[attr-defined]
-
-    def _app_track_changed(self, number: int) -> None:
-        index = self._focused_app()
-        if index is None or self._showing_app_level:
-            return
-        row = self._app_rows[index]
-        if number == row.source.track:
-            return
-        self._app_rows[index] = replace(row, source=replace(row.source, track=number))
-        self.app_audio.SetItem(self._app_view.index(index), 3, self._cells(index)[3])
         self._show_selection()  # type: ignore[attr-defined]
 
     def _toggle_app(self) -> None:
@@ -444,8 +373,7 @@ class CaptureAppAudio:
         self.app_filter.Enable(enabled)
         self.app_find.Enable(enabled or (live and not system))
         self.app_audio.Enable(enabled or (live and not system))  # during a take, Space mutes an app
-        self.app_level.Enable(enabled and self._focused_app() is not None)
-        self._enable_app_track()
+        self._enable_mix_controls()  # type: ignore[attr-defined]
 
 
 class CaptureWhatsRecorded:

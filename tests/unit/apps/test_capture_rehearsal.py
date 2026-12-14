@@ -101,7 +101,10 @@ def rig(monkeypatch):
         buttons[title] = action
         return _Control()
 
-    c = ui.CaptureRehearsal(h, None, lambda text, ctrl, help_text: ctrl, lambda ctrl: ctrl, button)
+    def label(text, ctrl, help_text):
+        return ctrl(None) if callable(ctrl) else ctrl
+
+    c = ui.CaptureRehearsal(h, None, label, lambda ctrl: ctrl, button)
     return SimpleNamespace(host=h, ctrl=c, monitor=m, buttons=buttons)
 
 

@@ -8,8 +8,8 @@ The first time Capture opens, it offers **Guided Setup**: four short steps that 
 
 Capture's window has four tabs. **Ctrl+Tab** and **Ctrl+Shift+Tab** move between them, and so do **Ctrl+Page Down** and **Ctrl+Page Up**; focus lands on the first control of the new tab. Press Ctrl+Shift+P to find any command by name.
 
-- **What to Record** is where Capture opens: the summary line, **Filter apps**, the **Sources** list, **Screen source**, **Include microphone** and **Microphone device**, **Camera**, then **Check** and **Record**.
-- **Mix and Rehearse**: levels and tracks, **Five-second rehearsal**, **Hear my microphone**, and the rehearsal tools.
+- **What to Record** is where Capture opens: the summary line, **Filter apps**, the **Sources** list, **Screen source**, **Include microphone**, **Microphone device** and **Microphone level**, **Camera**, then **Check** and **Record**.
+- **Mix and Rehearse**: **Sources being recorded**, with the selected source's **Level**, **Stereo position**, **Track** and **Effects**, then **Five-second rehearsal**, **Hear my microphone**, and the rehearsal tools. See [Mix each source](#mix-each-source).
 - **Recordings**: **Recording details** (the last result), **Play last file**, **Open save folder**, **Check last recording**, **Ask about a moment**, **Edit in Studio**, **Record again** and **Discard last rehearsal**.
 - **Options** (**View > Options**, Alt+O): what you set once, such as **Recording mode**, **All system audio**, **Microphone channels** and **Microphone sound**, the save folder, the saved setup and **Refresh sources**.
 
@@ -18,7 +18,7 @@ A button that does not apply right now is not shown at all, so it is never a Tab
 1. On **What to Record**, the first line, **What will be recorded**, says in one sentence what the next recording holds, for example "Display 1, Zoom and NVDA, with microphone". It changes as you choose.
 2. In **Screen source**, choose one display unless you deliberately want the whole desktop. To record sound only, choose **Audio only** in **Recording mode** on **Options**; the screen and camera choices then disappear.
 3. In **Sources**, arrow to each program or screen reader you want and press **Space**. The row then says **Recorded** and its place in the order, such as "Zoom, Recorded, 2 of 3". See [Choose what you record](#choose-what-you-record).
-4. To record your voice, check **Include microphone**, then choose a device in **Microphone device**, which appears once the box is checked. Choose a named microphone if you need that specific input. **Windows default microphone** shows the current default, for example "Windows default microphone (now: Logi USB Headset)". Capture resolves this choice when checking and again when starting. Once the take starts, the chosen device stays fixed. See [Your microphone](#your-microphone).
+4. To record your voice, check **Include microphone**, then choose a device in **Microphone device**, which appears once the box is checked, and set **Microphone level, percent** (Alt+L) just after it if your voice needs to be louder or quieter in the recording. Choose a named microphone if you need that specific input. **Windows default microphone** shows the current default, for example "Windows default microphone (now: Logi USB Headset)". Capture resolves this choice when checking and again when starting. Once the take starts, the chosen device stays fixed. See [Your microphone](#your-microphone).
 5. Choose **Check** (Alt+C). The result is spoken, and **Recording details** on **Recordings** keeps it. A display recording can include notifications and any window shown on that display. The microphone can pick up sounds from your speakers; headphones help with that acoustic pickup. They cannot keep speech out of a digital system recording.
 6. To hear your mix without making a file, [try it on headphones](#try-the-mix-on-headphones). To check a file, including the picture, choose **Five-second rehearsal** on **Mix and Rehearse** (or **Recording > Five-second rehearsal**, Alt+R then V), then **Play last file** on **Recordings**. **Discard last rehearsal** (Alt+L) removes it. You keep one rehearsal at a time.
 7. Choose **Record** (Alt+D). At the end, choose **Stop and save** (Alt+T), which takes Record's place while recording. Record and Stop and save are also on the **Recording** menu, so they work from every tab. Wait for the saved-file message; focus then moves to **Play last file** on **Recordings**, so Enter plays it. Beside it, **Edit in Studio** (Alt+S) opens the recording in QUILL Studio's Chapter Workbench, if Studio is installed, and **Record again** (Alt+G) records another take with the same choices, checking them again first. If nothing could be saved, focus moves to **Recording details** instead, which says why.
@@ -46,17 +46,19 @@ A row that is not recorded has no place yet: press Space first.
 
 #### The row's menu
 
-Press the **Applications** key or **Shift+F10** on a row (or right-click it) for its menu: **Include (record)**, **Exclude (do not record)**, **Move up**, **Move down**, **Move to top**, **Move to bottom**, **Say the recording order**, **Start this app muted**, **Level** (25 to 200 percent, or **Other level…**), **Track** (1 to 8 with separate tracks, or **Other track…**) and **Stereo position…**. During a take it offers **Mute in this recording** instead of Include and Exclude.
+Press the **Applications** key or **Shift+F10** on a row (or right-click it) for its menu: **Include (record)**, **Exclude (do not record)**, **Move up**, **Move down**, **Move to top**, **Move to bottom**, **Say the recording order**, **Start this app muted**, **Level** (25 to 200 percent, or **Other level…**), **Track** (1 to 8, or **Other track…**; a numbered track with one mixed track turns on track files beside it), **Stereo position…** and **Effects…**. During a take it offers **Mute in this recording** instead of Include and Exclude.
 
 #### Set the level and starting mute
 
-**Selected source's level, percent**, on **Mix and Rehearse**, follows the row selected in Sources; the row's **Level** menu sets the common values directly. **Microphone level, percent** adjusts your voice independently. Type a number from 0 to 200, use the arrows in steps of 5, or use Page Up and Page Down in steps of 10. At 100 percent the input level is unchanged. A setting of 30 percent can put music behind narration. These settings affect the recording and the headphone rehearsal. They leave Windows volume and the player's own sound unchanged.
+Each source's level is on **Mix and Rehearse**, in [Sources being recorded](#mix-each-source); the row's **Level** menu here sets the common values directly, and **Other level…** goes to that source's Level box. **Microphone level, percent**, on What to Record after **Microphone device**, is your voice's level, and the same value as the microphone row's Level. Type a number from 0 to 200, use the arrows in steps of 5, or use Page Up and Page Down in steps of 10. At 100 percent the input level is unchanged. A setting of 30 percent can put music behind narration. These settings affect the recording and the headphone rehearsal. They leave Windows volume and the player's own sound unchanged.
 
 **Zero percent still passes a signal at −60 dB.** Leave the source out to keep it private. For a recorded app that should start silently, choose **Start this app muted** in its row's menu; the row then says "muted at start". It is per app: each app you want silent at the start gets its own. During a take, **Space** on that row toggles mute. The source keeps its place on the timeline.
 
 #### Set stereo position
 
 Open **Stereo position** (the row's menu, or **Advanced stereo position** on **Mix and Rehearse**) with sound sources recorded. In **Position by**, choose **Source** to move one input or **Track** to move the sources sharing a track together. Choose the **Source or track**, then type a whole number or use the keys. The range runs from −100 at the left through 0 at the center to 100 at the right. **Up** and **Down** move by 1 and **Page Up** and **Page Down** by 10; Up and Page Up move toward the right. **Home** goes to full left and **End** to full right. **Left**, **Center** and **Right** set those positions directly. After a key or one of those buttons moves the position, Capture says where it is in words, such as "30% left" or "Center". Typed numbers are not repeated, because your screen reader already reads them. Closing the window says nothing: your screen reader already tells you where focus lands.
+
+For one source at a time, **Stereo position** under [Sources being recorded](#mix-each-source) does the same with the keys above, the microphone included.
 
 For a tutorial, leave the microphone centered and set music to 20 on the right. Choose **OK** to hear the change in the active rehearsal. **Cancel** leaves the original settings intact. Use **Check rehearsal in mono** to hear how the balance holds up in both ears.
 
@@ -110,7 +112,37 @@ A recording with a picture is always MP4. For a recording without one, choose th
 
 ### One track, separate tracks, or both
 
-For editing in a multitrack editor, choose **Preferences > File format**, **Sound tracks**: **One mixed track** (the default: one file to play or share), **Separate tracks**, or **Both: one mixed track and separate tracks**. With separate tracks or both, each source has a track number. Your microphone is on track 1 to begin with; change it in **Microphone track**, after Microphone level. Each program you include goes on the next free track, and the **Track** column in Sources says which; to change it, use the row's **Track** menu, or select the program and go to **Selected source's track** on **Mix and Rehearse**. Sources with the same number share a track, so you can put the microphone on track 1 and music and a browser together on track 2. Recording details names every track before you start. Separate tracks are WAV files beside the recording, named by track number and source, such as "Talk - Track 2 - Music and Browser.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. With **Separate tracks**, a recording with no picture keeps only the tracks, and Play and Edit in Studio use the first track; a video always keeps its mixed sound too, so it still plays anywhere. If a track cannot be made, the mixed recording is kept and Capture says so.
+For editing in a multitrack editor, choose **Preferences > File format**, **Sound tracks**: **One mixed track** (the default: one file to play or share), **Separate tracks**, or **Both: one mixed track and separate tracks**. With separate tracks or both, each source has a track number. Your microphone is on track 1 to begin with. Each program you include goes on the next free track, and the **Track** column in Sources says which; to change any source's track, the microphone's included, use **Track** under [Sources being recorded](#mix-each-source) on **Mix and Rehearse**, or a program's row **Track** menu. Sources with the same number share a track, so you can put the microphone on track 1 and music and a browser together on track 2. Recording details names every track before you start. Separate tracks are WAV files beside the recording, named by track number and source, such as "Talk - Track 2 - Music and Browser.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. With **Separate tracks**, a recording with no picture keeps only the tracks, and Play and Edit in Studio use the first track; a video always keeps its mixed sound too, so it still plays anywhere. If a track cannot be made, the mixed recording is kept and Capture says so.
+
+## Mix each source
+
+**Sources being recorded** (Alt+S), at the top of **Mix and Rehearse**, lists everything the next recording holds: your microphone when **Include microphone** is checked, then each recorded program and screen reader in the recording order. Each row says all of it, for example "JAWS, screen reader, level 80 percent, center, Track 2, Voice compression", so arrowing is enough; arrowing never changes anything.
+
+Below the list, four controls adjust the selected source. Their names follow the row, so your screen reader says whose they are:
+
+- **Level for JAWS, percent** (Alt+L): 0 to 200; arrows by 5, Page Up and Page Down by 10, or type it. 100 is as it plays.
+- **Stereo position for JAWS, -100 left to 100 right** (Alt+P): Up and Down by 1, Page Up and Page Down by 10, Home full left, End full right; once the keys rest, Capture says the position in words.
+- **Track for JAWS** (Alt+T): with one mixed track, the row says **Mixed track** and everything is in the mix. Choosing a numbered track also saves a WAV file per track beside the recording, and keeps the mixed track: Capture turns on **Both: one mixed track and separate tracks** and says so. Each track says who else is on it ("Track 2, shared with Zoom"); sources on the same number share a file. To go back to one file, choose **One mixed track** in **Preferences > File format**.
+- **Effects for JAWS…** (Alt+E): see below.
+
+**Enter** on a row goes to its Level. The **Applications** key (or Shift+F10) opens the row's menu: **Level**, **Stereo Position**, **Track**, **Effects…** and **Remove from Recording**, which leaves the source out (for the microphone, it unchecks Include microphone). Every change is used by **Rehearse the mix** at once and by the next recording; the row is rewritten in place.
+
+### Effects for each source
+
+**Effects…** opens a window for the selected source alone. Every effect is one QUILL already uses elsewhere, and each runs on that source before it is mixed and before its own track file.
+
+**Heard while you rehearse, and recorded as they sound:**
+
+- **Compression**: **Off**, **Gentle**, **Voice** or **Strong**, then **Compression threshold, decibels** and **Compression ratio, to 1**, which show what the preset does; changing either makes a **Custom** setting.
+- **Gate: turn the sound down between phrases**, **Bass cut: take out rumble below 80 hertz** and **Limiter: keep peaks below -1 decibel**.
+
+**Applied when the recording is saved, not heard while rehearsing:**
+
+- **Equalization**: **Off**, **Voice clarity**, **Podcast voice**, **Warmth** or **Brightness**.
+- **De-esser**, **Noise reduction** and **Remove hum**.
+- **Loudness**: evens the source out to **Podcast, -16 LUFS**, **Streaming, -14 LUFS**, **Audiobook, -20 LUFS** or **Broadcast, -23 LUFS**. Its Level still sets its balance against the others. Loudness is measured over the whole take, which is why it cannot be heard in a rehearsal.
+
+The row then names the effects that are on, such as "Voice compression, Voice clarity EQ". Capture remembers each source's effects by what it is: the microphone, a screen reader by name, a program by its program file. For the microphone, the live effects are the same settings as **Microphone sound…** on Options, so the two always agree.
 
 ## Your microphone
 

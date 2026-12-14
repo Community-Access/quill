@@ -217,6 +217,12 @@ def _source_from_dict(row: dict[str, Any]) -> SoundSource:
         known.pop("pan", None)
     if known.get("processing") is not None:
         known["processing"] = MicProcessing.from_dict(known["processing"])
+    filters = known.get("filters")
+    if filters is not None:
+        if not isinstance(filters, (list, tuple)) or not all(isinstance(f, str) for f in filters):
+            known.pop("filters")
+        else:
+            known["filters"] = tuple(filters)
     return SoundSource(**known)
 
 

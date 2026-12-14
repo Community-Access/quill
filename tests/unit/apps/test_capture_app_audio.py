@@ -93,12 +93,18 @@ def test_a_refresh_keeps_the_focused_app_and_its_choice(capture):
 def test_each_app_has_its_own_level_kept_across_a_refresh(capture):
     capture.app_audio.Select(0)
     capture._toggle_app()
-    capture.app_level.SetValue(30)
-    capture._app_level_changed(30)
+    capture.app_audio.Select(2)
+    capture._toggle_app()
+    capture.mix_sources.SetSelection(0)  # Music, on Mix and Rehearse
+    capture._load_mix_controls()
+    capture.mix_level.SetValue(30)
+    capture._mix_level_changed(30)
     assert rows(capture)[0][2] == "30%"
-    capture.app_audio.Select(1)
-    capture._show_app_level()
-    assert capture.app_level.GetValue() == 100  # the box follows the selected app
+    capture.mix_sources.SetSelection(1)
+    capture._load_mix_controls()
+    assert capture.mix_level.GetValue() == 100  # the box follows the selected source
+    capture.app_audio.Select(2)
+    capture._toggle_app()  # Game left out again
     capture._app_rows_refreshed([app(10, "Music"), app(20, "Browser")], set())
     assert rows(capture)[0][2] == "30%"
     (music,) = capture._request().application_audio
@@ -109,10 +115,10 @@ def test_each_app_has_its_own_level_kept_across_a_refresh(capture):
 def test_page_up_and_down_step_by_ten(capture):
     import wx
 
-    spin = capture.app_level
+    spin = capture.mix_level
     capture.app_audio.Select(0)
     seen = []
-    capture._app_level_changed = seen.append  # the handler bound at build time is a closure
+    capture._mix_level_changed = seen.append  # the handler bound at build time is a closure
     for code in (wx.WXK_PAGEUP, wx.WXK_PAGEUP, wx.WXK_PAGEDOWN):
         event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
         event.SetKeyCode(code)
@@ -215,7 +221,7 @@ def test_included_apps_get_the_next_tracks_shown_only_with_separate_tracks(captu
     capture.app_audio.Select(2)
     capture._toggle_app()
     assert [r[3] for r in rows(capture)] == ["", "", ""]  # one mixed track: no column text
-    assert not capture.app_track.IsEnabled()
+    assert capture.mix_track.GetStringSelection() == "Mixed track"
     capture._capture_tracks = "separate"
     capture._tracks_changed()
     assert [r[3] for r in rows(capture)] == ["Track 2", "", "Track 3"]  # microphone is 1
@@ -230,9 +236,10 @@ def test_the_track_box_puts_two_apps_on_one_track_and_a_refresh_keeps_it(capture
     capture._toggle_app()
     capture.app_audio.Select(2)
     capture._toggle_app()
-    capture._show_app_level()
-    assert capture.app_track.IsEnabled() and capture.app_track.GetValue() == 3
-    capture._app_track_changed(2)  # Game joins Music on track 2
+    capture._show_app_level()  # Mix and Rehearse selects Game too
+    assert capture._mix_selected_id() == "app-30"
+    assert capture.mix_track.GetStringSelection() == "Track 3, own track"
+    capture._set_source_track("app-30", 2)  # Game joins Music on track 2
     assert rows(capture)[2][3] == "Track 2"
     capture._app_rows_refreshed([app(10, "Music"), app(20, "Browser"), app(30, "Game")], set())
     assert [s.track for s in capture._request().application_audio] == [2, 2]

@@ -55,7 +55,7 @@ class CaptureAppMenu:
         page.Bind(wx.EVT_TIMER, lambda _e: self._say_matches(), self._find_timer)
         self.app_find = self._label(  # type: ignore[attr-defined]
             "Filter apps",
-            wx.TextCtrl(page),
+            lambda parent: wx.TextCtrl(parent),
             "Type part of an app's name to show only the apps that match; the number "
             "that match is spoken when you pause. Type recorded to show only the apps "
             "that will be recorded, or playing for those making sound. Down Arrow goes "
@@ -207,11 +207,16 @@ class CaptureAppMenu:
             check=row.source.source_id in self._capture_muted,  # type: ignore[attr-defined]
         )
         menu.AppendSubMenu(self._level_menu(index, movable), "&Level")
-        tracks = self._track_menu(index, movable and self._tracks_on())  # type: ignore[attr-defined]
+        tracks = self._track_menu(index, movable)
         menu.AppendSubMenu(tracks, "T&rack")
         add(
             "Stereo &position…",
             lambda: self._mix_rehearsal.stereo_position(),  # type: ignore[attr-defined]
+            movable,
+        )
+        add(
+            "&Effects…",
+            lambda: self._edit_mix_effects(row.source.source_id),  # type: ignore[attr-defined]
             movable,
         )
         position = event.GetPosition()
@@ -237,7 +242,7 @@ class CaptureAppMenu:
             menu.Bind(wx.EVT_MENU, lambda _e, p=percent: self._set_app_level(index, p), item)
         other = menu.Append(wx.ID_ANY, "&Other level…")
         other.Enable(enabled)
-        menu.Bind(wx.EVT_MENU, lambda _e: self._reveal(self.app_level), other)  # type: ignore[attr-defined]
+        menu.Bind(wx.EVT_MENU, lambda _e: self._reveal_mix(index, "level"), other)
         return menu
 
     def _track_menu(self, index: int, enabled: bool) -> wx.Menu:
@@ -250,17 +255,19 @@ class CaptureAppMenu:
             menu.Bind(wx.EVT_MENU, lambda _e, n=number: self._set_app_track(index, n), item)
         other = menu.Append(wx.ID_ANY, "&Other track…")
         other.Enable(enabled)
-        menu.Bind(wx.EVT_MENU, lambda _e: self._reveal(self.app_track), other)  # type: ignore[attr-defined]
+        menu.Bind(wx.EVT_MENU, lambda _e: self._reveal_mix(index, "track"), other)
         return menu
 
     def _set_app_level(self, index: int, percent: int) -> None:
-        if self._focused_app() != index:  # type: ignore[attr-defined]
-            return
-        self.app_level.SetValue(percent)  # type: ignore[attr-defined]
-        self._app_level_changed(percent)  # type: ignore[attr-defined]
+        source_id = self._app_rows[index].source.source_id  # type: ignore[attr-defined]
+        self._set_source_level(source_id, percent)  # type: ignore[attr-defined]
 
     def _set_app_track(self, index: int, number: int) -> None:
-        if self._focused_app() != index:  # type: ignore[attr-defined]
-            return
-        self.app_track.SetValue(number)  # type: ignore[attr-defined]
-        self._app_track_changed(number)  # type: ignore[attr-defined]
+        source_id = self._app_rows[index].source.source_id  # type: ignore[attr-defined]
+        self._set_source_track(source_id, number)  # type: ignore[attr-defined]
+
+    def _reveal_mix(self, index: int, what: str) -> None:
+        """Other level or track: Mix and Rehearse, on this source's row and control."""
+        self._refresh_mix_list(self._app_rows[index].source.source_id)  # type: ignore[attr-defined]
+        control = self.mix_level if what == "level" else self.mix_track  # type: ignore[attr-defined]
+        self._reveal(control)  # type: ignore[attr-defined]

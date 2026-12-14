@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- **Sources being recorded**, at the top of Mix and Rehearse: one row for the microphone and each recorded program and screen reader, reading its level, stereo position, track and effects ("JAWS, screen reader, level 80 percent, center, Track 2"). Below it, **Level**, **Stereo position**, **Track** and **Effects…** adjust the selected source, and their names say whose they are ("Level for JAWS, percent"). Enter goes to Level; the row's menu offers Level, Stereo Position, Track, Effects and Remove from Recording.
+- **The microphone can be positioned and put on a track** like every other source, and **Microphone level** is now on What to Record, right after Microphone device, as well as on the microphone's row.
+- **Choosing a track works with one mixed track too**: a numbered track turns on track files beside the mixed recording, and says so. Each track says who shares it.
+- **Effects for each source**: compression (Gentle, Voice, Strong or your own threshold and ratio), gate, bass cut and limiter, heard while rehearsing and recorded as heard; equalization (Voice clarity, Podcast voice, Warmth, Brightness), de-esser, noise reduction, hum removal and loudness (-16, -14, -20 or -23 LUFS), applied to that source when the recording is saved. They are QUILL's existing microphone chain and the Converter's filters. Remembered per source; the microphone's live effects are its Microphone sound.
+- Fixed: Capture's number boxes (levels, rehearsal volume) were read by JAWS and NVDA with the name of the control before them. Each caption is now created before its box, which is what names it.
+
 - **Your screen reader is listed.** NVDA, JAWS and Narrator now appear whenever they are running. They were missing because Capture looked for them among programs with sound, and JAWS speaks through its own speech engine while a reader that has not spoken yet has no sound at all. They are rows in the Sources list, such as "JAWS, screen reader".
 - **A calmer window, in four tabs:** What to Record, Mix and Rehearse, Recordings and Options (Alt+O). Ctrl+Tab moves between them. The window you open to has 9 stops instead of 38.
 - **Buttons appear only when they apply.** Stop and save, Pause, Mute microphone and Hide screen show while recording; Stop rehearsal while a rehearsal plays; Play last file once there is a file. Before, they were Tab stops that did nothing.
