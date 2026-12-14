@@ -6,7 +6,7 @@ Ever opened the weather for the temperature and found yourself arrowing through 
 
 In Quill Weather 3.1, Tab from **Location** to **Show weather** (or press Alt+S) and choose the conditions or forecast you want. The report changes but your place in the chooser doesn’t. Tab through to the report and read it line by line. If there are active alerts, press Enter on the alert button to hear the issuer's full text. Or Tab past it and read the weather you came for. Escape brings you back to the button when you're done.
 
-Adding a place is quicker too. In **Add Location**, type a ZIP code or a city and press Enter. If there's one match, it's added right away; if there are several, arrow to yours and press Enter again. Want to call it Home? Type that in **Friendly name** (Alt+N) before the Enter.
+Adding a place is quicker too. In **Add Location** (Ctrl+Alt+Shift+L), type a ZIP code or a city and press Enter. If there's one match, it's added right away; if there are several, arrow to yours and press Enter again. Want to call it Home? Type that in **Friendly name** (Alt+N) before the Enter.
 
 Want the short version before you walk out the door? Press **Ctrl+Shift+B** for a **Weather Brief**: alerts, current conditions, and the next-hour forecast together. And when a linked warning changes, the alert window can lead with what’s different, like a new end time, before giving you the full warning.
 

@@ -20,7 +20,7 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 ### Reports
 
 - **Weather Brief** (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.
-- **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
+- **Next hour** estimates when rain or snow may start in the coming hour, how heavy it may get and how much may fall, from Open-Meteo's forecast. When that forecast is unavailable, Quill Weather says so rather than calling the hour dry.
 - **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.
 - **Weather > NOAA Weather Radio** lists county transmitters with call sign and frequency, and **Listen on GWES** opens a matching stream listed by GWES in your browser.
 
@@ -28,16 +28,16 @@ earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
 - **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.
 - **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.
-- **Storms Nearby**, marked experimental in its own report, checks fresh NOAA reports on demand and describes approximate storm position or overlap in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.
+- **Storms Nearby**, marked experimental in its own report, checks fresh NOAA reports when you ask and says roughly where storm cells are, or that a storm area overlaps your place, in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.
 - **Tropical Systems**, **Coastal Water Levels**, and **Aurora** appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.
 
 ### Connections
 
-- **More secure sites connect.** A weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
+- **Weather services that wouldn't connect now do.** A service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next one, the way a web browser does.
 
 ### Not in this release
 
-- **Lightning Nearby** stays experimental and is off: satellite file decoding still needs Windows packaging validation. Estimates of when a storm might reach you are not offered. Neither would supply an all-clear or replace official warnings.
+- **Lightning Nearby** stays experimental and is off, because reading the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. Neither would ever be an all-clear or replace official warnings.
 
 ## [3.0.3] - 2026-12-10
 

@@ -41,9 +41,10 @@ Quill Weather 3.1 is a free update. Nothing you saved changes.
 - **Weather > NOAA Weather Radio** lists the county's transmitters with call
   sign and frequency, and **Listen on GWES** opens a matching stream where one
   is listed. See "Find a NOAA Weather Radio station".
-- **More secure sites connect.** A weather service address with capital letters
-  in its name now connects, and a service whose first address drops the
-  connection is tried at its next address, the way a web browser does.
+- **Weather services that wouldn't connect now do.** A service whose address
+  is written with capital letters now connects, and when a service's first
+  address drops the connection, Quill Weather tries its next one, the way a web
+  browser does.
 
 Storms Nearby labels itself experimental. Satellite lightning is not part of
 this release, and Quill Weather does not estimate when a storm might reach you.
@@ -176,7 +177,7 @@ button does not mean it's safe: alert coverage can be incomplete or unavailable.
 
 Choose your location and press **Ctrl+Shift+B** or choose **Weather > Weather Brief**. A read-only window puts any matching active alerts first, then current conditions and the next-hour precipitation forecast. Read with the arrow keys, and press Escape to close. It uses your latest loaded report. If it says a section is unavailable or out of date, close the brief and press **F5** to check again.
 
-Open **Weather > Active Alerts** for the complete warning. If QUILL has seen both versions of a linked National Weather Service update, it may describe a change above the full text, such as an extended end time, changed area, or new instructions. Never use the short summary in place of the issuer’s instructions.
+Open **Weather > Active Alerts** for the complete warning. If Quill Weather has seen both versions of a linked National Weather Service update, it may describe a change above the full text, such as an extended end time, changed area, or new instructions. Never use the short summary in place of the issuer’s instructions.
 
 ### Find a NOAA Weather Radio station
 

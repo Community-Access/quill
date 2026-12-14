@@ -2,7 +2,11 @@
 
 *Version 3.1.0 (build 1), published 14 December 2026. Help > About shows the exact build you have.*
 
-Quill Weather 3.1 gives the forecast its own front door. Tab from **Location** to the new **Show weather** chooser and pick current conditions, the hourly or daily forecast, or the next hour; active alerts now wait on a button of their own instead of standing between you and the weather. Press **Ctrl+Shift+B** for a one-window Weather Brief, find your NOAA Weather Radio station by call sign and frequency, and check new local reports such as Recent Rain, Flood Risk and Storms Nearby. It is a free update from 3.0.x, and everything you saved carries over.
+Quill Weather 3.1 gives the forecast its own front door. Tab from **Location** to the new **Show weather** chooser and pick current conditions, the hourly or daily forecast, or the next hour. Active alerts now wait on a button of their own, easy to find, instead of standing between you and the weather.
+
+There is more to hear, too. Press **Ctrl+Shift+B** for a Weather Brief in one window, find your NOAA Weather Radio station by call sign and frequency, and try new local reports such as Recent Rain, Flood Risk and Storms Nearby. Adding a place now takes one Enter.
+
+It is a free update from 3.0.x, and everything you saved carries over.
 
 ## What's new in 3.1
 
@@ -38,13 +42,13 @@ The Tab order now follows the screen: **Location**, **Show weather**, **Active a
 
 Choose **Weather > NOAA Weather Radio** to read the transmitters listed for your county, with call sign, frequency and county code. Where GWES lists a matching community stream, **Listen on GWES** opens it in your browser. If no stream is listed, the frequency is still there for your receiver. A listing is not a guarantee that you can receive the signal indoors, and it is not a substitute for official alerts.
 
-### More secure sites connect
+### Weather services that wouldn't connect now do
 
-A weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
+A weather service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next address, the way a web browser does.
 
 ### Not in this release
 
-Satellite **Lightning Nearby** stays experimental and is turned off: decoding the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. These may come later; when they do, they will say what they can and cannot tell you.
+Satellite **Lightning Nearby** stays experimental and is turned off, because reading the satellite files still needs testing in the Windows build. Quill Weather also does not estimate when a storm might reach you. Either may come later, and if it does, it will say plainly what it can and cannot tell you.
 
 Quill Weather is not an emergency service. Missing, stale or out-of-coverage data is never an all-clear; keep official alerts turned on.
 
