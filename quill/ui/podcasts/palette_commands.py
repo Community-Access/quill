@@ -76,6 +76,11 @@ def register_podcast_commands(host: Any) -> None:
         ),
         # Feed Check (R2).
         ("podcasts.feed_check", "Podcasts: Feed Check...", host.open_cast_feed_check),
+        (
+            "podcasts.feed_repairs",
+            "Podcasts: Review Feed Repairs...",
+            host.open_cast_feed_repairs,
+        ),
         # Every feed at once, as one bounded batch -- and the one stop for it (F-09).
         (
             "podcasts.check_all_feeds",

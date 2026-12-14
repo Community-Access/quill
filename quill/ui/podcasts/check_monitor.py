@@ -41,7 +41,7 @@ from typing import Any
 import wx
 
 from quill.core.monitor_policy import MONITOR_PODCASTS, MonitorPolicy, resolve_monitor_policy
-from quill.core.podcasts import refresh_policy
+from quill.core.podcasts import feed_repair_store, refresh_policy
 
 logger = logging.getLogger(__name__)
 
@@ -301,6 +301,12 @@ class PodcastCheckMonitor:
             if not refresh_policy.can_refresh(show):
                 continue
             if not force and refresh_policy.is_paused(show):
+                continue
+            # A show in Needs Review (Feed Repair) already failed for good:
+            # reading it again costs the full timeout every round and says
+            # nothing new, so a refresh of many shows passes it by. Named
+            # shows (show_ids) and a single Refresh are never skipped.
+            if show_ids is None and feed_repair_store.skip_refresh(library, show):
                 continue
             # Each podcast's own cadence (7.1). A shared interval over a
             # three-hundred-podcast library is either wasteful or late: this

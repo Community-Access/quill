@@ -480,6 +480,7 @@ COMMAND_AREAS: dict[str, str] = {
     "spotify.browse": "spotify",
     # library
     "podcasts.feed_check": "feed_check",
+    "podcasts.feed_repairs": "feed_check",
     "podcasts.quick_actions": "customizing",
     "podcasts.settings": "",
     "podcasts.open_manager": "",

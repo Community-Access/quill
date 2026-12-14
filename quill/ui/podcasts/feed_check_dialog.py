@@ -139,9 +139,10 @@ class FeedCheckWindow:
         self._find_btn.SetHelpText(
             "For a feed that is not coming back at its address -- removed by the "
             "host, a web address that no longer exists, a web page where the feed "
-            "was, or an empty feed: look up this show's title in the podcast "
-            "directories and offer the feeds that answer, with their newest episode's "
-            "date. Replace Feed keeps everything the podcast already has."
+            "was, or an empty feed: look for where the show went, in the podcast "
+            "directories' records, on the show's own website and by its name, and "
+            "open Review Feed Repairs with what Cast found and why. Update keeps "
+            "everything the podcast already has."
         )
         self._find_btn.Enable(False)
         # No access key on Close: Escape already serves it, and the letter it gives
@@ -422,17 +423,38 @@ def _change_schedule(host: Any, show_id: str) -> bool:
 
 
 def _find_new_feed(host: Any, show_id: str) -> None:
-    from quill.ui.podcasts.new_feed_dialog import find_new_feed_for
+    """Find This Show's New Feed: Feed Repair's search, then its review window.
 
-    def _replaced() -> None:
+    One search for the whole app (podcastfix.md item 8): the one that asks the
+    directories' records, the show's own website and its podcast ID, not a
+    title alone -- "The Daily Podcast" by title is the New York Times' show.
+    """
+    from quill.ui.podcasts.feed_repair_hooks import start_search
+    from quill.ui.podcasts.feed_repair_window import open_feed_repairs
+
+    show = host._podcast_library.find_show(show_id)
+    if show is None:
+        return
+    if getattr(host, "_safe_mode", False):
+        host._announce("Finding podcasts is disabled in Safe Mode.")
+        return
+
+    def _done(findings: Any) -> None:
+        if findings is None:
+            return
         window = getattr(host, "_feed_check_window", None)
         if window is not None:
             try:
                 window.refresh()
             except RuntimeError:  # the window was closed while the search ran
                 pass
+        open_feed_repairs(host)
 
-    find_new_feed_for(host, show_id, on_replaced=_replaced)
+    if start_search(host, show, on_done=_done):
+        # Said before, not after: the search reads several directories and feeds.
+        host._announce(f"Looking for where {show.title} went...")
+    else:
+        host._announce(f"Cast is already looking for {show.title}.")
 
 
 def open_feed_check(host: Any, *, focus: bool = True, opener: Any = None) -> FeedCheckWindow:

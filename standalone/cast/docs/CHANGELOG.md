@@ -9,6 +9,14 @@ Cast** for the build you are running.
 QUILL Cast 2.0.0, released. Everything below, and the preview work under it,
 is in this release; `docs/release-notes-2.0.md` describes it for listeners.
 
+- **Feed Repair: Review Feed Repairs (Ctrl+Alt+Shift+O).** When a feed stops
+  working for good, Cast looks for where the show went (the directories'
+  records, the show's website, its name, never a name alone), checks every
+  candidate's episodes download, and lists what it found with the evidence.
+  Update keeps everything you have heard, and Ctrl+Z undoes it. Podcasts
+  waiting there are not refreshed. Find This Show's New Feed in Feed Check now
+  uses the same search. Preferences: Look for a new address when a feed stops
+  working (on).
 - **You choose how many redirects an episode link may follow.** Preferences >
   Fetching > Most redirects an episode link may follow: 15 unless you change
   it, from 5 to 50. Every step is still checked.

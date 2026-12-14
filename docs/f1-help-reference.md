@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 356 audited sites (265 helped, 91 named-help).
+Control coverage: 360 audited sites (269 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -625,13 +625,11 @@ Control coverage: 356 audited sites (265 helped, 91 named-help).
 
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
 
-**Feed Check.** Which of the podcasts you follow need something, worst first: failing feeds with the reason, empty feeds, then quiet ones, then the healthy rest. Opening it checks nothing; Retry checks the selected feed and Retry All Failed every failing one. When a feed has been removed or now leads nowhere, Find This Show's New Feed looks for where the show went. Cast never stops trying a failing feed.
+**Feed Check.** Which of the podcasts you follow need something, worst first: failing feeds with the reason, empty feeds, then quiet ones, then the healthy rest. Opening it checks nothing; Retry checks the selected feed and Retry All Failed every failing one. When a feed has been removed or now leads nowhere, Find This Show's New Feed looks for where the show went and opens Review Feed Repairs with what it found. Cast never stops trying a failing feed.
 
 **Feed Credentials.** The user name and password for a private feed -- a paid subscription, a members-only show. They are kept for this feed alone and sent to its own host, never to a directory.
 
 **Feed Refresh Progress.** A background feed check: completed and total counts, active podcast names, and Stop Checks. Stop keeps feeds already updated and ignores late results; requests already running may finish their network timeout. Close hides this window; the Window menu brings it back.
-
-**Find This Show's New Feed.** Feeds that might be this podcast, found by searching the podcast directories for its title and checked to make sure each one answers, with how many episodes it has and the newest one's date. Replace Feed moves the podcast to the one you choose and keeps everything you have already heard; Cancel changes nothing.
 
 **Folder Settings.** Settings that apply to every show in one folder: how it is checked, how much is kept, and what happens when an episode finishes. A show with its own answer keeps it; the folder answers for the rest.
 
@@ -706,6 +704,8 @@ Control coverage: 356 audited sites (265 helped, 91 named-help).
 **Rename Lineup.** Type the lineup's new name. Names are unique, ignoring capitals, so Go to a Lineup always means one thing.
 
 **Rename Place.** Your own name for a place in the main window. Leave it as shipped, or blank, to keep the shipped name; nothing in the place changes.
+
+**Review Feed Repairs.** The podcasts whose feeds stopped working, and where Cast found each show: the new address and how sure Cast is, or that it found nothing. The findings below the list say why, under a heading for each question. Enter updates the selected podcast, keeping everything you have heard and downloaded; Keep Old Address and Remind Me Later leave it alone; More Actions has the rest. Nothing changes until you choose, and these podcasts are not refreshed while they wait.
 
 **Rules.** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
@@ -896,11 +896,20 @@ Control coverage: 356 audited sites (265 helped, 91 named-help).
 - `self._retry_btn`: Check the selected feed again, now.
 - `self._retry_all_btn`: Check every failing feed again. Feeds that have gone quiet are left alone -- a quiet feed is working perfectly, and retrying it would report nothing new.
 - `self._copy_btn`: Put the selected podcast's feed address on the clipboard, so you can open it in a browser and see what the publisher is actually sending.
-- `self._find_btn`: For a feed that is not coming back at its address -- removed by the host, a web address that no longer exists, a web page where the feed was, or an empty feed: look up this show's title in the podcast directories and offer the feeds that answer, with their newest episode's date. Replace Feed keeps everything the podcast already has.
+- `self._find_btn`: For a feed that is not coming back at its address -- removed by the host, a web address that no longer exists, a web page where the feed was, or an empty feed: look for where the show went, in the podcast directories' records, on the show's own website and by its name, and open Review Feed Repairs with what Cast found and why. Update keeps everything the podcast already has.
 - `close_btn`: Closes Feed Check and returns to where you were, without changing which podcasts you follow.
 #### FeedPreviewDialog (`quill/ui/podcasts/feed_preview_dialog.py`)
 
 - `self._episode_description`: What the episode selected in Recent episodes is about, in the publisher's own words. Choose another episode to read its description.
+#### FeedRepairWindow (`quill/ui/podcasts/feed_repair_window.py`)
+
+- `self._list`: Each podcast whose feed stopped working, with what Cast found: where the show moved and how sure Cast is, or that it found nothing. Enter updates the selected podcast to the suggested address. Shift+F10 opens everything else you can do. Nothing here changes until you choose, and these podcasts are not refreshed while they wait.
+- `self._findings`: Everything Cast found about the selected podcast, under seven headings: what happened to the old feed, what Cast found, the evidence, old and new side by side, your listening history, things to know before you update, and other candidates. Read it line by line; it never changes anything.
+- `self._update_btn`: Switch this podcast to the address Cast found. Your played, downloaded and in-progress episodes carry over; episodes only the old feed had stay as they are. Ctrl+Z puts it back.
+- `self._keep_btn`: Leave this podcast's address alone and start refreshing it again. Cast does not suggest a new address for it for a month.
+- `self._later_btn`: Take this podcast off the list for a week. It is not refreshed while it waits, and nothing changes.
+- `self._more_btn`: Everything else for this podcast: choose another candidate, enter an address you know, open the show's website, copy the findings, look again, undo the last update, or stop following the podcast.
+- `close_btn`: Close this window. Nothing on the list changes.
 #### FirstRunDialog (`quill/ui/podcasts/first_run_dialog.py`)
 
 - `self._body`: About QUILL Cast. Read only: arrow through it at your own pace.
@@ -936,12 +945,6 @@ Control coverage: 356 audited sites (265 helped, 91 named-help).
 - `self._episode_filter_choice`: Which episodes the list shows: all of them, only the unplayed ones, only what is downloaded, and so on. It narrows the list you are looking at and changes nothing about the episodes themselves.
 - `self._show_filter_choice`: Which podcasts the folder tree shows -- all of them, or only the ones with something unplayed. Nothing is unfollowed or hidden permanently.
 - `self._episode_search_ctrl`: Narrows the episode list of the podcast you are on, matching episode titles and the show notes. It searches this podcast only -- Search Everywhere is the one that crosses your whole library -- and it narrows whatever the filter and sort above already chose rather than replacing them. Enter says how many matched.
-#### NewFeedDialog (`quill/ui/podcasts/new_feed_dialog.py`)
-
-- `self._summary`: What Cast found for this podcast, and anything a podcast directory could not answer.
-- `self._list`: Each feed was found by looking up this show's title in the podcast directories, and was read to check it answers with episodes. The newest episode's date tells a show that carried on from an older one with the same name. Replace Feed switches this podcast to the selected feed and keeps everything you have already heard.
-- `self._replace_btn`: Switch this podcast to the selected feed. Its episodes, play positions, notes and settings stay as they are; only the feed address changes, and the new feed is checked straight away.
-- `cancel_btn`: Leave this podcast's feed address as it is.
 #### NotificationsWindow (`quill/ui/podcasts/notifications_window.py`)
 
 - `self._list`: What QUILL Cast told you, newest first. A row beginning New has not been read. Enter goes to what it was about; the Applications key offers Play Now, Add to Queue, Go to the Podcast and Mark Read on a new-episode notice. Escape closes the window.

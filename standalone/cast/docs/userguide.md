@@ -3097,15 +3097,44 @@ The reasons you may hear:
   This usually passes by itself.
 
 For a podcast that has moved, ended up somewhere unexpected or emptied its
-feed, press **Find This Show's New Feed...** (Alt+N). Cast looks the show's
-title up in the podcast directories you use in Add Podcast. It reads each feed
-it finds to make sure it answers, and lists the ones that do, with how many
-episodes each has and the date of the newest. That date is the quickest way
-to tell the show you know from a different one with the same name. Choose one
-and press **Replace Feed** (Alt+R). The podcast keeps everything: what you
-have heard, where you stopped, your notes and its settings. Only its address
-changes, and episodes the new feed shares with the old one are not listed
-twice. Nothing is looked up until you press the button.
+feed, press **Find This Show's New Feed...** (Alt+N). Cast looks for where the
+show went: in the podcast directories' own records of it, on the show's
+website, and by its name. A name alone is never enough: "The Daily Podcast" is
+not the New York Times' "The Daily". Cast reads every feed it finds to make
+sure it answers and its episodes download, then opens **Review Feed Repairs**
+with what it found and why.
+
+#### Review Feed Repairs
+
+**Podcasts > Review Feed Repairs...** (Ctrl+Alt+Shift+O) lists every podcast
+whose feed stopped working, with what Cast found for each: a new address and
+how sure Cast is ("suggested" or "a possible match"), or that it found nothing
+and the show may have ended. Cast also fills this list by itself: when a feed
+has failed for good three checks in a row over a week, it looks for the new
+address in the background and says once, "... In Needs Review." Turn that off
+with Preferences > **Look for a new address when a feed stops working**.
+
+Podcasts on this list are not refreshed while they wait, so they never fill
+your notifications with the same failure.
+
+- **The list** reads one podcast a row. Below it, **Findings** (Alt+F)
+  explains why, under a heading for each question: what happened to the old
+  feed, what Cast found, the evidence, old and new side by side, your
+  listening history, and anything to know before you update.
+- **Update to New Address** (Alt+U, or Enter on a row) switches the podcast
+  to the new address. What you have heard, downloaded and stopped part way
+  through carries over, and Cast says how many episodes matched. **Ctrl+Z**
+  puts the old address back.
+- **Keep Old Address** (Alt+K) leaves it alone and refreshes it again. Cast
+  does not suggest a new address for it for a month.
+- **Remind Me Later** (Alt+L) takes it off the list for a week.
+- **More Actions...** (Alt+M, or the Applications key on a row) has the rest:
+  Choose Another Address, Enter Address (when you know it), Open the Show's
+  Website, Copy Findings, Look Again, Keep Old Address and Don't Suggest
+  Again, Undo Last Update, and Stop Following This Podcast.
+
+Nothing changes until you choose. A private feed's sign-in is never sent to a
+new address, and the findings say so when the old feed was private.
 
 Opening Feed Check checks nothing by itself. **Copy Feed Address** (Alt+C)
 puts a row's address on the clipboard. On a row, the Applications key also

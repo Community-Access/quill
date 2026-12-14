@@ -37,6 +37,7 @@ from typing import Any
 from quill import __version__
 from quill.core.net import ssl_trust_configured
 from quill.core.podcasts import feed_auth
+from quill.ui.podcasts import feed_repair_hooks
 from quill.ui.podcasts.feed_refresh_snapshot import (
     SNAPSHOT_EPISODES_PER_TURN,
     _copy_show_for_refresh,
@@ -394,6 +395,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             from quill.core.podcasts import check_state
 
             _follow_redirect(host, current_show, redirected_to)
+            feed_repair_hooks.after_success(host, current_show)
             quiet = check_state.quiet_notice(host._podcast_library, current_show)
             if quiet and not read.baseline:
                 host._announce(quiet)
@@ -489,6 +491,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
         problem = feed_read.record_failure(
             host._podcast_library, show, exc, had_credentials=bool(username)
         )
+        feed_repair_hooks.after_failure(host, show, problem.kind, problem.sentence)
         host._save_podcast_library()
         feed_answered(host, show)
         logger.info(

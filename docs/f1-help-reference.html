@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 356 audited sites (265 helped, 91 named-help).</p>
+<p>Control coverage: 360 audited sites (269 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1629,8 +1629,8 @@ something, worst first: failing feeds with the reason, empty feeds, then
 quiet ones, then the healthy rest. Opening it checks nothing; Retry
 checks the selected feed and Retry All Failed every failing one. When a
 feed has been removed or now leads nowhere, Find This Show’s New Feed
-looks for where the show went. Cast never stops trying a failing
-feed.</p>
+looks for where the show went and opens Review Feed Repairs with what it
+found. Cast never stops trying a failing feed.</p>
 <p><strong>Feed Credentials.</strong> The user name and password for a
 private feed – a paid subscription, a members-only show. They are kept
 for this feed alone and sent to its own host, never to a directory.</p>
@@ -1639,12 +1639,6 @@ completed and total counts, active podcast names, and Stop Checks. Stop
 keeps feeds already updated and ignores late results; requests already
 running may finish their network timeout. Close hides this window; the
 Window menu brings it back.</p>
-<p><strong>Find This Show’s New Feed.</strong> Feeds that might be this
-podcast, found by searching the podcast directories for its title and
-checked to make sure each one answers, with how many episodes it has and
-the newest one’s date. Replace Feed moves the podcast to the one you
-choose and keeps everything you have already heard; Cancel changes
-nothing.</p>
 <p><strong>Folder Settings.</strong> Settings that apply to every show
 in one folder: how it is checked, how much is kept, and what happens
 when an episode finishes. A show with its own answer keeps it; the
@@ -1791,6 +1785,14 @@ unique, ignoring capitals, so Go to a Lineup always means one thing.</p>
 <p><strong>Rename Place.</strong> Your own name for a place in the main
 window. Leave it as shipped, or blank, to keep the shipped name; nothing
 in the place changes.</p>
+<p><strong>Review Feed Repairs.</strong> The podcasts whose feeds
+stopped working, and where Cast found each show: the new address and how
+sure Cast is, or that it found nothing. The findings below the list say
+why, under a heading for each question. Enter updates the selected
+podcast, keeping everything you have heard and downloaded; Keep Old
+Address and Remind Me Later leave it alone; More Actions has the rest.
+Nothing changes until you choose, and these podcasts are not refreshed
+while they wait.</p>
 <p><strong>Rules.</strong> The rules of one lineup, each as a sentence:
 what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
@@ -2210,10 +2212,10 @@ on the clipboard, so you can open it in a browser and see what the
 publisher is actually sending.</li>
 <li><code>self._find_btn</code>: For a feed that is not coming back at
 its address – removed by the host, a web address that no longer exists,
-a web page where the feed was, or an empty feed: look up this show’s
-title in the podcast directories and offer the feeds that answer, with
-their newest episode’s date. Replace Feed keeps everything the podcast
-already has.</li>
+a web page where the feed was, or an empty feed: look for where the show
+went, in the podcast directories’ records, on the show’s own website and
+by its name, and open Review Feed Repairs with what Cast found and why.
+Update keeps everything the podcast already has.</li>
 <li><code>close_btn</code>: Closes Feed Check and returns to where you
 were, without changing which podcasts you follow.</li>
 </ul>
@@ -2224,6 +2226,37 @@ id="feedpreviewdialog-quilluipodcastsfeed_preview_dialogpy">FeedPreviewDialog
 <li><code>self._episode_description</code>: What the episode selected in
 Recent episodes is about, in the publisher’s own words. Choose another
 episode to read its description.</li>
+</ul>
+<h4
+id="feedrepairwindow-quilluipodcastsfeed_repair_windowpy">FeedRepairWindow
+(<code>quill/ui/podcasts/feed_repair_window.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: Each podcast whose feed stopped working,
+with what Cast found: where the show moved and how sure Cast is, or that
+it found nothing. Enter updates the selected podcast to the suggested
+address. Shift+F10 opens everything else you can do. Nothing here
+changes until you choose, and these podcasts are not refreshed while
+they wait.</li>
+<li><code>self._findings</code>: Everything Cast found about the
+selected podcast, under seven headings: what happened to the old feed,
+what Cast found, the evidence, old and new side by side, your listening
+history, things to know before you update, and other candidates. Read it
+line by line; it never changes anything.</li>
+<li><code>self._update_btn</code>: Switch this podcast to the address
+Cast found. Your played, downloaded and in-progress episodes carry over;
+episodes only the old feed had stay as they are. Ctrl+Z puts it
+back.</li>
+<li><code>self._keep_btn</code>: Leave this podcast’s address alone and
+start refreshing it again. Cast does not suggest a new address for it
+for a month.</li>
+<li><code>self._later_btn</code>: Take this podcast off the list for a
+week. It is not refreshed while it waits, and nothing changes.</li>
+<li><code>self._more_btn</code>: Everything else for this podcast:
+choose another candidate, enter an address you know, open the show’s
+website, copy the findings, look again, undo the last update, or stop
+following the podcast.</li>
+<li><code>close_btn</code>: Close this window. Nothing on the list
+changes.</li>
 </ul>
 <h4 id="firstrundialog-quilluipodcastsfirst_run_dialogpy">FirstRunDialog
 (<code>quill/ui/podcasts/first_run_dialog.py</code>)</h4>
@@ -2321,24 +2354,6 @@ searches this podcast only – Search Everywhere is the one that crosses
 your whole library – and it narrows whatever the filter and sort above
 already chose rather than replacing them. Enter says how many
 matched.</li>
-</ul>
-<h4 id="newfeeddialog-quilluipodcastsnew_feed_dialogpy">NewFeedDialog
-(<code>quill/ui/podcasts/new_feed_dialog.py</code>)</h4>
-<ul>
-<li><code>self._summary</code>: What Cast found for this podcast, and
-anything a podcast directory could not answer.</li>
-<li><code>self._list</code>: Each feed was found by looking up this
-show’s title in the podcast directories, and was read to check it
-answers with episodes. The newest episode’s date tells a show that
-carried on from an older one with the same name. Replace Feed switches
-this podcast to the selected feed and keeps everything you have already
-heard.</li>
-<li><code>self._replace_btn</code>: Switch this podcast to the selected
-feed. Its episodes, play positions, notes and settings stay as they are;
-only the feed address changes, and the new feed is checked straight
-away.</li>
-<li><code>cancel_btn</code>: Leave this podcast’s feed address as it
-is.</li>
 </ul>
 <h4
 id="notificationswindow-quilluipodcastsnotifications_windowpy">NotificationsWindow

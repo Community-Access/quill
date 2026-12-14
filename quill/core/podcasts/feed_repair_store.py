@@ -389,6 +389,12 @@ def last_repair(library: PodcastLibrary, show: PodcastShow) -> dict[str, object]
     return None
 
 
+def can_undo(library: PodcastLibrary, show: PodcastShow) -> bool:
+    """Whether Undo Last Update has something to put back."""
+    entry = last_repair(library, show)
+    return entry is not None and show.feed_url == entry.get("to")
+
+
 def undo_last_repair(library: PodcastLibrary, show: PodcastShow) -> bool:
     """Put the address and the episodes back as they were before the last
     repair. Returns whether there was one to undo."""
