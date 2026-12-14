@@ -23,10 +23,19 @@ from contextlib import contextmanager
 from typing import Any
 
 from quill.core import net_public
-from quill.core.net import verified_ssl_context
+from quill.core.net import http_ssl_context
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 
 _CRED_PREFIX = "quill-podcast-feed:"
+
+#: How many redirects an episode link may take. More than the five a feed or a
+#: page gets (:data:`net_public.MAX_REDIRECTS`): an episode link is often a chain
+#: of measurement prefixes (podtrac, pdst.fm, pscrb.fm, mgln.ai, claritaspod,
+#: swap.fm...) in front of the host, one hop each, and the December 2026 check
+#: of 1,307 feeds found 130 newest episodes that took six to ten hops and so
+#: never downloaded in QUILL Cast while curl fetched them. Every hop is still
+#: checked public on its own; browsers allow twenty.
+EPISODE_MAX_REDIRECTS = 15
 
 #: Per-thread redirect log, active only inside :func:`recording_redirects`.
 _REDIRECTS = threading.local()
@@ -118,8 +127,13 @@ def _open_episode(request: urllib.request.Request, timeout: float) -> Any:
 
     Each hop gets a new checked connection. Only replay the range and user agent
     across origins. Drop credentials on origin changes and leave proxy headers behind.
+
+    A secure link may move to a plain ``http`` one only when the request carries
+    no password: a public episode is public audio either way (and other podcast
+    apps and curl follow such a move), but a private feed's password is never
+    sent in clear text, so a private episode that moves to ``http`` is refused.
     """
-    for hop in range(net_public.MAX_REDIRECTS + 1):
+    for hop in range(EPISODE_MAX_REDIRECTS + 1):
         try:
             return net_public.open_public_once(request, timeout=timeout)
         except urllib.error.HTTPError as error:
@@ -127,13 +141,14 @@ def _open_episode(request: urllib.request.Request, timeout: float) -> Any:
             if error.code not in (301, 302, 303, 307, 308) or not location:
                 raise
             error.close()
-            if hop == net_public.MAX_REDIRECTS:
+            if hop == EPISODE_MAX_REDIRECTS:
                 break
             # Preserve percent escapes, including signed query strings. As with
             # urllib's normal redirects, quote spaces in a Location header.
             url = urllib.parse.urljoin(request.full_url, location.strip().replace(" ", "%20"))
             target = net_public.check_url(url)
-            if request.type == "https" and target.scheme != "https":
+            private = request.has_header("Authorization")
+            if private and request.type == "https" and target.scheme != "https":
                 raise net_public.RefusedAddress(
                     "The episode moved to an unencrypted address."
                 ) from error
@@ -159,7 +174,7 @@ def urlopen_auth_safe(
             raise net_public.RefusedAddress("The episode address is not valid.") from error
     handlers: list[Any] = [
         _AuthStrippingRedirectHandler(),
-        urllib.request.HTTPSHandler(context=context or verified_ssl_context()),
+        urllib.request.HTTPSHandler(context=context or http_ssl_context()),
     ]
     opener = urllib.request.build_opener(*handlers)
     return opener.open(request, timeout=timeout)

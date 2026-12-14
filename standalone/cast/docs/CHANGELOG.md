@@ -6,6 +6,23 @@ Cast** for the build you are running.
 
 ## Unreleased
 
+- **More podcasts download.** A check of 1,307 real feeds found five ways
+  QUILL Cast failed where a web browser worked, and all five are fixed.
+  - Episode links that pass through several listener-measurement services
+    (common on Megaphone and Art19 shows) now download. They need up to ten
+    redirects, and Cast stopped at five. Each step is still checked.
+  - Shows hosted on CloudFront (Buzzsprout, Spreaker, Audioboom, Anchor and
+    Simplecast) no longer fail now and then with "connection forcibly closed".
+    When one of a site's addresses does not answer, Cast tries the next, as a
+    browser does.
+  - Every Eyes on Success episode downloads again. Its links spell the site
+    name with capitals, and its server refused that spelling.
+  - Feeds on WordPress.com sites, such as iAccessibility's, are no longer
+    turned away by a "checking your browser" page.
+  - A public episode that moves from a secure address to a plain one now
+    downloads. A private feed's episode still never does, so a password is
+    never sent unprotected.
+
 - **Smart Playlist Rules** counts matching episodes after you pause typing.
   Alt+I sets the age limit in days and Alt+U sets the minimum length. In the
   Play Queue, Alt+M marks a move and Alt+V moves the selection to the bottom.

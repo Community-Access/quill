@@ -334,3 +334,111 @@ def test_https_connects_to_the_checked_address_and_verifies_the_name(
     connection.connect()
     assert connected == [(_PUBLIC, 443)]
     assert wrapped == ["radio.example.org"]  # the certificate is checked against the name
+
+
+def test_the_name_in_the_handshake_is_lower_case(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Eyes on Success links episodes as www.EyesOnSuccess.net, and its server
+    refuses that spelling in the handshake (TLS "internal error"), so not one
+    episode downloaded in Cast. Host names ignore case; send them lower."""
+    wrapped: list[str] = []
+
+    class _Context:
+        def wrap_socket(self, sock: Any, server_hostname: str = "") -> Any:
+            wrapped.append(server_hostname)
+            return sock
+
+    class _Socket:
+        def setsockopt(self, *_a: Any) -> None:
+            pass
+
+    monkeypatch.setattr(net_public, "_connect_pinned", lambda *_a: _Socket())
+    connection = net_public._PinnedHTTPSConnection(
+        "www.EyesOnSuccess.net", pinned=_PUBLIC, context=_Context()
+    )
+    connection.connect()
+    assert wrapped == ["www.eyesonsuccess.net"]
+
+
+def test_a_reset_address_falls_through_to_the_next_checked_one(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CloudFront over this network's IPv6 resets about one handshake in two;
+    connecting only to the first checked address failed every Buzzsprout,
+    Spreaker, Audioboom and Anchor episode that often. IPv6 and IPv4 take turns."""
+    tried: list[str] = []
+
+    class _Context:
+        def wrap_socket(self, sock: Any, server_hostname: str = "") -> Any:
+            if sock.address.startswith("2001"):
+                raise ConnectionResetError(10054, "reset")
+            return sock
+
+    class _Socket:
+        def __init__(self, address: str) -> None:
+            self.address = address
+
+        def setsockopt(self, *_a: Any) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+    def connect(address: str, *_a: Any) -> Any:
+        tried.append(address)
+        return _Socket(address)
+
+    monkeypatch.setattr(net_public, "_connect_pinned", connect)
+    connection = net_public._PinnedHTTPSConnection(
+        "cdn.example.org",
+        pinned=("2001:db8::1", "2001:db8::2", _PUBLIC),
+        context=_Context(),
+    )
+    connection.connect()
+    assert tried == ["2001:db8::1", _PUBLIC]
+
+
+def test_a_certificate_failure_is_not_retried_elsewhere(monkeypatch: pytest.MonkeyPatch) -> None:
+    import ssl
+
+    tried: list[str] = []
+
+    class _Context:
+        def wrap_socket(self, sock: Any, server_hostname: str = "") -> Any:
+            raise ssl.SSLCertVerificationError("bad certificate")
+
+    class _Socket:
+        def setsockopt(self, *_a: Any) -> None:
+            pass
+
+        def close(self) -> None:
+            pass
+
+    monkeypatch.setattr(net_public, "_connect_pinned", lambda a, *_r: tried.append(a) or _Socket())
+    connection = net_public._PinnedHTTPSConnection(
+        "cdn.example.org", pinned=("2001:db8::1", _PUBLIC), context=_Context()
+    )
+    with pytest.raises(ssl.SSLCertVerificationError):
+        connection.connect()
+    assert tried == ["2001:db8::1"]
+
+
+def test_feeds_and_episodes_say_http_1_1_in_the_handshake() -> None:
+    """WordPress.com answers a handshake with no ALPN with a bot check and a 403
+    (iaccessibility.net's three feeds)."""
+    from quill.core import net
+
+    assert net_public._PinnedHTTPSHandler((_PUBLIC,))._context.get_ca_certs is not None
+    seen: list[list[str]] = []
+    real = net.verified_ssl_context
+
+    def spy() -> Any:
+        context = real()
+        original = context.set_alpn_protocols
+        context.set_alpn_protocols = lambda p: (seen.append(list(p)), original(p))[1]  # type: ignore[method-assign]
+        return context
+
+    import unittest.mock
+
+    with unittest.mock.patch.object(net, "verified_ssl_context", spy):
+        net_public._PinnedHTTPSHandler((_PUBLIC,))
+    assert seen == [["http/1.1"]]

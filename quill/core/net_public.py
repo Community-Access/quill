@@ -55,11 +55,12 @@ import http.client
 import ipaddress
 import re
 import socket
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -227,18 +228,18 @@ def _lookup(host: str, port: int) -> list[str]:
     return list(dict.fromkeys(str(answer[4][0]) for answer in answers))
 
 
-def _public_address(host: str, port: int) -> str:
-    """The address to connect to: *host* itself, or its first looked-up address
+def _public_addresses(host: str, port: int) -> tuple[str, ...]:
+    """The addresses to connect to: *host* itself, or every looked-up address
     when every address the lookup returned is public."""
     literal = _literal(host)
     if literal is not None:
-        return str(literal)
+        return (str(literal),)
     addresses = _lookup(host, port)
     if not addresses:
         raise urllib.error.URLError(f"No address was found for {host}.")
     if not all(address_is_public(address) for address in addresses):
         raise NotPublicAddress(NOT_PUBLIC_SENTENCE)
-    return addresses[0]
+    return tuple(addresses)
 
 
 def _refuse_private_answer(host: str, port: int) -> None:
@@ -259,10 +260,66 @@ def _connect_pinned(
     return socket.create_connection((address, port), timeout, source_address)
 
 
-class _PinnedHTTPConnection(http.client.HTTPConnection):
-    def __init__(self, host: str, *, pinned: str, **kwargs: Any) -> None:
+#: At most this many of a name's checked addresses are tried before giving up.
+MAX_ADDRESS_ATTEMPTS = 4
+
+
+def _interleaved(addresses: Sequence[str]) -> tuple[str, ...]:
+    """The addresses with IPv6 and IPv4 taking turns, the lookup's first family
+    first (RFC 8305), so one family failing reaches the other at once."""
+    six = [a for a in addresses if ":" in a]
+    four = [a for a in addresses if ":" not in a]
+    first, second = (six, four) if addresses and ":" in addresses[0] else (four, six)
+    order: list[str] = []
+    for i in range(max(len(first), len(second))):
+        order.extend(group[i] for group in (first, second) if i < len(group))
+    return tuple(order)
+
+
+class _PinnedConnect:
+    """Connect to each checked address in turn until one answers.
+
+    Connecting only to the first checked address failed whenever that one
+    address did: on a network whose IPv6 route to CloudFront resets one
+    handshake in two, every Buzzsprout, Spreaker, Audioboom and Anchor episode
+    (all CloudFront) failed about half the time with "connection forcibly
+    closed", while a browser quietly moved on to the next address. Every
+    address tried was checked public before the first was, and the handshake
+    still verifies the certificate against the name, so trying another one
+    widens nothing. A certificate that does not verify is not retried: it is
+    the same name everywhere."""
+
+    _addresses: tuple[str, ...]
+    _pinned: str
+    sock: Any
+
+    def _set_pinned(self, pinned: str | Sequence[str]) -> None:
+        listed = (pinned,) if isinstance(pinned, str) else tuple(pinned)
+        self._addresses = _interleaved(listed)[:MAX_ADDRESS_ATTEMPTS] or listed
+        self._pinned = self._addresses[0]
+
+    def connect(self) -> None:
+        last: OSError | None = None
+        for address in self._addresses:
+            self._pinned = address
+            try:
+                super().connect()  # type: ignore[misc]
+                return
+            except ssl.SSLCertVerificationError:
+                raise
+            except OSError as error:
+                last = error
+                if self.sock is not None:
+                    self.sock.close()
+                    self.sock = None
+        assert last is not None
+        raise last
+
+
+class _PinnedHTTPConnection(_PinnedConnect, http.client.HTTPConnection):
+    def __init__(self, host: str, *, pinned: str | Sequence[str], **kwargs: Any) -> None:
         super().__init__(host, **kwargs)
-        self._pinned = pinned
+        self._set_pinned(pinned)
         self._create_connection = self._open_pinned  # type: ignore[assignment]
 
     def _open_pinned(
@@ -271,13 +328,20 @@ class _PinnedHTTPConnection(http.client.HTTPConnection):
         return _connect_pinned(self._pinned, address[1], timeout, source_address)
 
 
-class _PinnedHTTPSConnection(http.client.HTTPSConnection):
+class _PinnedHTTPSConnection(_PinnedConnect, http.client.HTTPSConnection):
     """Connects to the checked address; the certificate is still verified
-    against the host name, which is what ``server_hostname`` carries."""
+    against the host name, which is what ``server_hostname`` carries.
 
-    def __init__(self, host: str, *, pinned: str, **kwargs: Any) -> None:
-        super().__init__(host, **kwargs)
-        self._pinned = pinned
+    The name goes out in lower case. Host names ignore case, and curl and
+    browsers lower-case them, but ``http.client`` sends the name exactly as the
+    link spells it, and some servers refuse a mixed-case one in the handshake
+    with a TLS "internal error". Eyes on Success links every episode as
+    ``https://www.EyesOnSuccess.net/...``, so not one of its episodes would
+    download in Cast."""
+
+    def __init__(self, host: str, *, pinned: str | Sequence[str], **kwargs: Any) -> None:
+        super().__init__(host.lower(), **kwargs)
+        self._set_pinned(pinned)
         self._create_connection = self._open_pinned  # type: ignore[assignment]
 
     def _open_pinned(
@@ -287,7 +351,7 @@ class _PinnedHTTPSConnection(http.client.HTTPSConnection):
 
 
 class _PinnedHTTPHandler(urllib.request.HTTPHandler):
-    def __init__(self, pinned: str) -> None:
+    def __init__(self, pinned: tuple[str, ...]) -> None:
         super().__init__()
         self._pinned = pinned
 
@@ -297,10 +361,10 @@ class _PinnedHTTPHandler(urllib.request.HTTPHandler):
 
 
 class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
-    def __init__(self, pinned: str) -> None:
-        from quill.core.net import verified_ssl_context
+    def __init__(self, pinned: tuple[str, ...]) -> None:
+        from quill.core.net import http_ssl_context
 
-        super().__init__(context=verified_ssl_context())
+        super().__init__(context=http_ssl_context())
         self._pinned = pinned
 
     def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:
@@ -352,15 +416,15 @@ def _checked_opener(parts: urllib.parse.SplitResult) -> urllib.request.OpenerDir
     proxy = _proxy_for(scheme, host)
     if proxy:
         _refuse_private_answer(host, port)
-        from quill.core.net import verified_ssl_context
+        from quill.core.net import http_ssl_context
 
         opener = _opener(
             urllib.request.ProxyHandler({scheme: proxy}),
             urllib.request.HTTPHandler(),
-            urllib.request.HTTPSHandler(context=verified_ssl_context()),
+            urllib.request.HTTPSHandler(context=http_ssl_context()),
         )
     else:
-        pinned = _public_address(host, port)
+        pinned = _public_addresses(host, port)
         opener = _opener(_PinnedHTTPHandler(pinned), _PinnedHTTPSHandler(pinned))
     return opener
 

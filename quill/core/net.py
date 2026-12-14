@@ -97,6 +97,23 @@ def verified_ssl_context() -> ssl.SSLContext:
     return context
 
 
+def http_ssl_context() -> ssl.SSLContext:
+    """:func:`verified_ssl_context` for an HTTP/1.1 request: it also says so in
+    the handshake (ALPN), as ``http.client`` does for a context it makes itself
+    and as every browser and curl do.
+
+    A context passed in says nothing unless told, and WordPress.com's bot check
+    answers a handshake with no ALPN with a "Checking your browser" page and a
+    403: iaccessibility.net's three podcast feeds failed in QUILL Cast that
+    way while curl, with the same user agent, read them. Only for connections
+    that speak HTTP/1.1 (urllib, ``http.client``); a socket carrying anything
+    else keeps :func:`verified_ssl_context`.
+    """
+    context = verified_ssl_context()
+    context.set_alpn_protocols(["http/1.1"])
+    return context
+
+
 def context_for(url: str) -> ssl.SSLContext | None:
     """The verified context for an ``https`` URL, ``None`` for anything else.
 
