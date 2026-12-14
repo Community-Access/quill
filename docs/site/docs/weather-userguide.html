@@ -247,21 +247,26 @@
 app. It reads you the weather for the places you save, and it watches
 those places for official weather alerts and speaks each new one as it
 is issued, even while the window is hidden in the system tray. This
-guide is for Quill Weather 3.2.0, a test build made on 14 December 2026
-and not yet published; the published release is 3.0.3.</p>
+guide is for Quill Weather 3.1.0, published on 14 December 2026.</p>
 <p>The first half of this guide covers the app itself: its window, the
 tray, how monitoring and alert choices work, its menus, help and
 updates. The second half, “Weather features – full reference”, covers
 each weather feature in detail. Quill Radio carries the same Weather
 menu, so the features behave the same there.</p>
-<h2 id="whats-new-in-32">What’s new in 3.2</h2>
-<p>Quill Weather 3.2 is a free update, in testing and not yet published.
-Nothing you saved changes. The work previewed as 3.1 ships as 3.2.0.</p>
+<h2 id="whats-new-in-31">What’s new in 3.1</h2>
+<p>Quill Weather 3.1 is a free update. Nothing you saved changes.</p>
 <ul>
-<li><strong>Show weather</strong> chooses what the report shows –
-current conditions, forecast periods, the hourly forecast, the daily
+<li><strong>Show weather</strong> (Alt+S) chooses what the report shows
+– current conditions, forecast periods, the hourly forecast, the daily
 outlook or <strong>Next hour</strong> – without moving keyboard focus.
-See “The weather report and the Places menu”.</li>
+Tab reaches it from <strong>Location</strong>: the Tab order is
+Location, Show weather, Active alerts (when shown), Weather report. See
+“The weather report and the Places menu”.</li>
+<li><strong>Enter adds a place.</strong> In <strong>Add Weather
+Location</strong>, type a ZIP code or city and press Enter: a single
+match is added at once, and with several, Enter on the chosen one adds
+it. Type a Friendly name (Alt+N) before that Enter if you want one. See
+“Adding a location”.</li>
 <li><strong>Active alerts</strong> is a button of its own that opens the
 official text, with Previous and Next when several apply; Escape returns
 to the button. A linked National Weather Service update can say what
@@ -290,8 +295,10 @@ address with capital letters in its name now connects, and a service
 whose first address drops the connection is tried at its next address,
 the way a web browser does.</li>
 </ul>
-<p>Satellite lightning and storm movement estimates remain experimental.
-Missing, stale or out-of-coverage data is never an all-clear.</p>
+<p>Storms Nearby labels itself experimental. Satellite lightning is not
+part of this release, and Quill Weather does not estimate when a storm
+might reach you. Missing, stale or out-of-coverage data is never an
+all-clear.</p>
 <h2 id="whats-new-in-303">What’s new in 3.0.3</h2>
 <p>Quill Weather 3.0.3 is a free update. Nothing you saved changes.</p>
 <ul>
@@ -380,8 +387,8 @@ holds:</p>
 <li>the <strong>Getting started</strong> line, only while there is no
 saved place;</li>
 <li><strong>Location</strong> (Alt+L), a list of your saved places;</li>
-<li><strong>Show weather</strong>, a native chooser reached with Tab
-after Location, offering <strong>Current conditions</strong>,
+<li><strong>Show weather</strong> (Alt+S), a native chooser reached with
+Tab after Location, offering <strong>Current conditions</strong>,
 <strong>Forecast periods</strong>, <strong>Hourly forecast</strong>,
 <strong>Daily outlook</strong>, <strong>Next hour</strong>, and
 supported local reports. Changing the selection updates the report
@@ -540,6 +547,10 @@ reference</h4>
 <tr>
 <td>Alt+L</td>
 <td>Focus Location.</td>
+</tr>
+<tr>
+<td>Alt+S</td>
+<td>Focus Show weather.</td>
 </tr>
 <tr>
 <td>Tab or Shift+Tab</td>
@@ -1322,8 +1333,8 @@ cannot disagree. It ships as <code>docs/tutorials.md</code> beside this
 guide. The document states the keys the app ships with; only the window
 can know the ones you rebound.</p>
 <h2 id="updating">Updating</h2>
-<p>Help &gt; About shows your version with a build number, such as 3.0.0
-(build 3) or 3.0.1 (build 2). The build number tells you which build of
+<p>Help &gt; About shows your version with a build number, such as 3.0.1
+(build 2) or 3.1.0 (build 1). The build number tells you which build of
 a version you have: when a fix comes out without a new version number,
 it is a newer build, and Check for Updates offers it.</p>
 <p><strong>Help &gt; Check for Updates</strong> knows whether you run

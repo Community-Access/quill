@@ -85,8 +85,14 @@ SYNC_MAP: dict[str, dict[str, str]] = {
     "weather": {
         "userguide": "userguide.html",
         "prd": "prd.html",
-        # 3.0, the version Help > Release Notes opens (quill/apps/weather.py).
-        "release-notes": "release-notes-3.0.html",
+        # 3.1, the version Help > Release Notes opens (quill/apps/weather.py);
+        # the 3.0 notes stay rendered and shipped, as Radio's do.
+        "release-notes": "release-notes-3.1.html",
+        # The 3.1 announcement, generated from the repo like Radio's.
+        "announcement": "announcement-3.1.html",
+        # Every 3.0 release (3.0.0 to 3.0.3), which the Weather page's
+        # "New in 3.0.x" sections link to by anchor.
+        "release-notes-3.0": "release-notes-3.0.html",
         "tutorials": "tutorials.html",
     },
     "studio": {
