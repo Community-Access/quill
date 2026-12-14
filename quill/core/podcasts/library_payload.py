@@ -50,6 +50,9 @@ def serialize(library: PodcastLibrary) -> dict[str, object]:
         "show_check_state": {
             show_id: dict(state) for show_id, state in library.show_check_state.items() if state
         },
+        "feed_repairs": {
+            show_id: dict(state) for show_id, state in library.feed_repairs.items() if state
+        },
         "onboarding": library.onboarding.to_dict(),
         "last_auto_check": library.last_auto_check,
         "watched_folders": serialise_watched(library.watched_folders),

@@ -11,6 +11,17 @@ the main table.
 from __future__ import annotations
 
 CAST_EXTRAS_EGRESS: dict[str, str] = {
+    "core/podcasts/feed_repair_sources.py::_episode_starts": (
+        "Feed Repair's one new request: it opens a candidate feed's newest "
+        "episode (at most two per candidate, at most eight candidates) and "
+        "reads only its first kilobyte, through the same checked episode "
+        "connection Cast's downloads use (feed_auth.urlopen_auth_safe with "
+        "enclosure=True: public addresses only, every redirect checked). It "
+        "runs only when a feed has failed permanently, or when the listener "
+        "asks Cast to find a show's new address, so a feed whose episodes are "
+        "dead is never offered as the repair. A private feed's address is "
+        "never sent to a directory, and this request carries no credentials."
+    ),
     "core/podcasts/transcripts.py::_fetch_transcript_bytes": (
         "Single egress site for podcast transcripts: fetches one episode's "
         "Podcasting 2.0 transcript file (VTT/SRT/JSON, parsed locally, no "
