@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Library folders can be renamed and deleted** (2026-12-14). On a folder in Your Books, Rename Folder (F2) and Delete Folder (Delete) join New Folder on the context menu; deleting a folder moves its books up a level and removes none.
+
+- **Enter opens and closes a group in Your Books** (2026-12-14). Enter on a view or folder expands or collapses it, instead of only saying to arrow down to a book.
+
+- **One context menu in Your Books, whichever key asks** (2026-12-14). The Applications key, Shift+F10 and right-click all open the row's menu, once.
+
 - **Sound tracks: one mixed track, separate tracks, or both** (2026-12-11), shared with QUILL Capture, replaces Also keep each sound source as its own WAV file. Each source's WAV now starts with the video and lasts as long, silent where the source was, so the tracks line up in a multitrack editor; before, each file began when its source did.
 
 - **Opens a recording from QUILL Capture** (2026-12-11). Capture's **Edit in Studio** opens its last saved recording in the Chapter Workbench. If Studio is already running, that copy opens it as soon as no dialog is open in it, rather than refusing a second Studio. (Behind it: `--open <file>` on Studio's command line.)

@@ -26,7 +26,14 @@ import wx
 from quill.apps import studio_first_task
 from quill.apps.studio_capture import StudioCaptureMixin
 from quill.apps.studio_handoff import route_launch
-from quill.apps.studio_library_window import ensure_library_window, enter_without_book
+from quill.apps.studio_library_window import (
+    ensure_library_window,
+    enter_without_book,
+    handle_group_key,
+    one_menu,
+    selected_group,
+    show_group_menu,
+)
 from quill.apps.studio_recent_menu import fill_recent_submenu
 from quill.apps.studio_results import append_result_items, diagnostics_saved  # FUX-04
 from quill.apps.studio_scribe import StudioScribeMixin
@@ -762,11 +769,15 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         saved(lambda: save_library(app_data_dir(), self._library_state))
         self._reload_library_tree()
 
-    def _on_tree_activate(self, _event: wx.TreeEvent) -> None:
+    def _on_tree_activate(self, event: wx.TreeEvent) -> None:
+        if selected_group(getattr(self, "_library_tree", None)):
+            return event.Skip()  # a group: the tree opens or closes it itself
         self._open_selected_book()
 
     def _on_tree_key(self, event: wx.KeyEvent) -> None:
         code = event.GetKeyCode()
+        if handle_group_key(self, code):  # Enter opens a group, F2/Delete on a folder
+            return
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             self._open_selected_book()
             return
@@ -805,33 +816,19 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         except Exception:  # noqa: BLE001 - a missing file manager must not crash
             self._announce("Could not open the file manager")
 
-    def _show_library_new_folder_menu(self) -> None:
-        """A minimal context menu (just New Folder) shown when no book is
-        selected -- otherwise, with an empty library, New Folder lives only on a
-        book's context menu and a folder can never be created (6h)."""
-        menu = wx.Menu()
-        new_folder_id = menu.Append(wx.ID_ANY, "&New Folder...")
-        self._keep_menu_ids(new_folder_id.GetId())
-
-        def make_folder(_e: wx.CommandEvent) -> None:
-            if LibraryTreeActions.new_folder(
-                self.frame, self._library_state, announce=self._announce
-            ):
-                self._persist_library()
-
-        menu.Bind(wx.EVT_MENU, make_folder, id=new_folder_id.GetId())
-        self._library_tree.PopupMenu(menu)
-        menu.Destroy()
-
     def _on_tree_context_menu(self, _event: wx.TreeEvent | None) -> None:
+        # Item-menu, context-menu and the Applications key: one menu, not two.
+        one_menu(getattr(self, "_library_tree", None), self._show_tree_context_menu)
+
+    def _show_tree_context_menu(self) -> None:
         entry = self._selected_book_entry()
         if entry is None:
-            # No book selected (e.g. an empty library): still offer New Folder so
-            # folders can be created before any book exists.
-            self._show_library_new_folder_menu()
+            # A group row, or no row (an empty library): New Folder, and on a
+            # folder Rename and Delete, so folders exist before any book does.
+            show_group_menu(self)
             return
         menu = wx.Menu()
-        open_id = menu.Append(wx.ID_ANY, "&Open in Chapter Workbench")
+        open_id = menu.Append(wx.ID_ANY, "&Open in Chapter Workbench\tEnter")
         tags_id = menu.Append(wx.ID_ANY, "Edit &Tags Only...")
         reveal_id = menu.Append(wx.ID_ANY, "&Reveal in Folder")
         menu.AppendSeparator()
@@ -841,7 +838,7 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         menu.AppendSeparator()
         new_folder_id = menu.Append(wx.ID_ANY, "&New Folder...")
         menu.AppendSeparator()
-        delete_id = menu.Append(wx.ID_ANY, "Remove from &Library")
+        delete_id = menu.Append(wx.ID_ANY, "Remove from &Library\tDelete")
         tree = self._library_tree
 
         def run(action: Callable[[], bool]) -> None:
