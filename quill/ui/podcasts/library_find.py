@@ -137,6 +137,13 @@ def _load_notes() -> list:
 class CastLibraryFindMixin:
     """The box's behaviour. On ``PodcastsAppFrame`` through the main panel."""
 
+    def _focus_library_find_box(self) -> None:
+        """A capped Find's "N more" row: back to the box, to type more of the name."""
+        box = getattr(self, "_find_box", None)
+        if box is not None:
+            box.SetFocus()
+            box.SetInsertionPointEnd()
+
     def _library_find_query(self) -> str:
         box = getattr(self, "_find_box", None)
         if box is None:
@@ -312,7 +319,9 @@ class CastLibraryFindMixin:
         hidden = outcome.total - len(rows)
         if hidden > 0:
             more = tree.AppendItem(root, f"{hidden:,} more -- type more of the name to narrow it")
-            tree.SetItemData(more, ("more", ""))
+            from quill.ui.podcasts.library_tree import MORE_IN_FIND
+
+            tree.SetItemData(more, ("more", MORE_IN_FIND))
         if chosen or first:
             tree.SelectItem(chosen or first)
         said = match_count_sentence(outcome.total, outcome.query)

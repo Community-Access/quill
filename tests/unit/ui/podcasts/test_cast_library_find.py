@@ -207,7 +207,7 @@ def test_a_huge_result_is_capped_with_a_row_that_says_how_many_more() -> None:
     assert len(host._shows_tree.rows) == 201
     assert host._shows_tree.rows[-1] == (
         "5 more -- type more of the name to narrow it",
-        ("more", ""),
+        ("more", "find:"),
     )
 
 
@@ -223,3 +223,14 @@ def test_the_box_is_built_above_the_tree_with_its_own_label_and_ctrl_f_reaches_i
     assert panel.index("self._find_box = wx.TextCtrl(") < panel.index("self._places = PlacesList(")
     assert 'view_menu.Append(find_id, "Fi&nd' in menu
     assert "self.focus_library_find()" in menu
+
+
+def test_narrow_the_search_returns_to_the_box_with_the_cursor_at_the_end() -> None:
+    from quill.ui.podcasts.library_find import CastLibraryFindMixin
+
+    calls: list[str] = []
+    box = SimpleNamespace(
+        SetFocus=lambda: calls.append("focus"), SetInsertionPointEnd=lambda: calls.append("end")
+    )
+    CastLibraryFindMixin._focus_library_find_box(SimpleNamespace(_find_box=box))
+    assert calls == ["focus", "end"]

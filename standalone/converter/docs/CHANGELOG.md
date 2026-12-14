@@ -14,6 +14,9 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+- **The queue has a row menu.** The Applications key, Shift+F10 or a
+  right-click on a file in the queue offers File Properties, Remove from
+  Queue, Move Up and Move Down, each showing its key (2026-12-14).
 - **Suggest alt text works on your ChatGPT plan.** In **Review or suggest alt
   text...**, Suggest alt text now uses a signed-in ChatGPT subscription (AI > Accounts
   and Usage > Use My ChatGPT Subscription, Alt+F5) with a model that accepts pictures,

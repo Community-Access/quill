@@ -139,11 +139,39 @@ class CastLibraryActionsMixin:
             lead = {"add": 0, "import": 1, "search": 2}.get(key, 0)
             entries.insert(0, entries.pop(lead))
         else:
-            # The "No folder" group and the load-more rows. There is no Open
+            # The "No folder" group, the views, the "N more" rows and the
+            # "Loading" placeholders. Each leads with what Enter does on it, so
+            # the menu never offers less than the key. There is no Open
             # Manager anywhere in this tree: in Cast it only led back to the
             # Podcasts place, which is where the tree already is.
-            entries = [("&Add Podcast...", lambda: self._podcast_open_add_dialog())]
+            primary = self._library_row_primary(kind, key)
+            entries = [primary] if primary is not None else []
+            entries.append(("&Add Podcast...", lambda: self._podcast_open_add_dialog()))
         return entries
+
+    def _library_row_primary(self, kind: str, key: str) -> tuple[str, Callable[[], object]] | None:
+        """What Enter does on a view, "N more" or placeholder row, as a menu row.
+
+        One answer for both the key and the context menu, so they cannot drift.
+        ``None`` for a row Enter leaves to the tree (a folder or group toggles).
+        """
+        from quill.ui.podcasts import library_tree as lt
+
+        if kind == "view":
+            return ("&Open", lambda: self.show_place(key))
+        if kind == "more":
+            if key.startswith(lt.MORE_IN_VIEW):
+                view_id = key[len(lt.MORE_IN_VIEW) :]
+                return ("&Open the Episode List", lambda: self.show_place(view_id))
+            if key == lt.MORE_IN_FIND:
+                return ("&Type More of the Name", self._focus_library_find_box)
+            show = self._podcast_library.find_show(key)
+            if show is None:
+                return None
+            return ("&Open the Episode List", lambda: self._open_show_in_place(show))
+        if kind in ("placeholder", lt.PLACEHOLDER_VIEW):
+            return ("&Load Episodes", lambda: lt.reload_placeholder(self._shows_tree))
+        return None
 
     def _on_library_context_menu(self, _event: object) -> None:
         entries = self._library_context_entries()

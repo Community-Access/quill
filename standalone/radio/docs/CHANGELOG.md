@@ -13,6 +13,10 @@ The Unreleased and later-version changes below are not part of this release.
 
 ## [Unreleased] - 2026-11-07
 
+### Enter works on lists in two windows (2026-12-14)
+
+- **Enter turns a source on or off in Search Sources**, and **Enter on a test edits it in a Lineup's Edit Rule window**; before, Enter closed the window instead.
+
 ### No more QuillVille menu (2026-12-01)
 
 - **The QuillVille menu (Alt+Q) and the tray's Open Quill Weather row are gone**, with the menu's Ctrl+Alt+Shift+F7 to F11 keys. Open the other QuillVille apps from the Start menu. Features that hand a job to another app, such as Dictate Here, are unchanged.

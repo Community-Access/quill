@@ -35,15 +35,26 @@ from __future__ import annotations
 from typing import Any
 
 __all__ = [
+    "MORE_IN_FIND",
+    "MORE_IN_VIEW",
     "PLACEHOLDER_VIEW",
     "add_view_placeholder",
     "fill_view_children",
     "first_playable_in_view",
+    "reload_placeholder",
 ]
 
 #: The tag on a pinned view's unfilled child. Distinct from a podcast's
 #: ``("placeholder", show_id)`` so the expand handler can tell them apart.
 PLACEHOLDER_VIEW = "placeholder_view"
+
+#: The keys a capped list's last "N more" row carries, so Enter on it does what
+#: its label says: ``MORE_IN_VIEW + view_id`` opens that view's episode list,
+#: ``MORE_IN_FIND`` returns to the Find box. A podcast's own "N older episodes"
+#: row carries the podcast's id. Before 2026-12-14 the first two carried ``""``
+#: and Enter on them did nothing at all.
+MORE_IN_VIEW = "view:"
+MORE_IN_FIND = "find:"
 
 #: Rows shown under an opened view before a "more" row. The same cap podcasts use,
 #: for the same reason: a 4,000-row New Episodes node built eagerly froze the tree.
@@ -96,7 +107,8 @@ def fill_view_children(host: Any, item: Any, view_id: str) -> None:
     hidden = len(pairs) - _ROWS_PER_VIEW
     if hidden > 0:
         more = tree.AppendItem(item, f"{hidden} more -- use the episode list to see them all")
-        tree.SetItemData(more, ("more", ""))
+        # The view id rides on the row, so Enter can open that episode list.
+        tree.SetItemData(more, ("more", MORE_IN_VIEW + view_id))
 
 
 def first_playable_in_view(library: Any, view_id: str) -> tuple[Any, Any] | None:
@@ -149,3 +161,22 @@ def append_nodes(tree: Any, parent: Any, nodes: list[Any], tag: Any, shows: dict
         append_nodes(tree, item, node.children, tag, shows)
         if node.open and node.children:
             tree.Expand(item)
+
+
+def reload_placeholder(tree: Any) -> None:
+    """Enter on a "Loading..." row: fill its parent now, by closing and reopening it.
+
+    The expand handler replaces the placeholder with the real rows; the cursor
+    then lands on the first of them rather than on the deleted placeholder.
+    """
+    item = tree.GetSelection()
+    if not item.IsOk():
+        return
+    parent = tree.GetItemParent(item)
+    if not parent.IsOk():
+        return
+    tree.Collapse(parent)
+    tree.Expand(parent)
+    first, _cookie = tree.GetFirstChild(parent)
+    if first.IsOk():
+        tree.SelectItem(first)

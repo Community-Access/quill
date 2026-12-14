@@ -420,10 +420,13 @@ class PodcastsAppFrame(
             show_id, _, guid = key.partition("\x00")
             self._play_specific_episode(show_id, guid)
             return
-        if kind == "more":
-            show = self._podcast_library.find_show(key)
-            if show is not None:
-                self._open_show_in_place(show)
+        if kind in ("more", "view", "placeholder", "placeholder_view"):
+            # One answer with the context menu's first row
+            # (podcasts_library_actions._library_row_primary): an "N more" row
+            # opens what its label names, a view opens, a placeholder loads.
+            primary = self._library_row_primary(kind, key)
+            if primary is not None:
+                primary[1]()
             return
         if kind == "action":
             # Empty-library rows: Add by URL and Find open one window, each on its
@@ -434,9 +437,6 @@ class PodcastsAppFrame(
                 self._podcast_open_add_dialog("address")
             else:
                 self._podcast_open_add_dialog()
-            return
-        if kind == "view":
-            self.show_place(key)
             return
         event.Skip()  # a folder: let the tree toggle it
 

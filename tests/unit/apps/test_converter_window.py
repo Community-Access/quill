@@ -1305,3 +1305,61 @@ def test_handed_pairs_older_than_a_week_are_removed(tmp_path) -> None:
         Path("a.mkv"), [("Source", b"2")], base=tmp_path, now=later
     )
     assert not first.parent.exists() and second.read_bytes() == b"2"
+
+
+def test_the_queue_row_menu_opens_from_the_applications_key_with_real_keys(
+    converter, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Applications key, Shift+F10 and a right-click all raise
+    EVT_CONTEXT_MENU; the row menu offers the queue's verbs on its own keys."""
+    import wx
+
+    from quill.apps import converter_menu
+
+    a, b = _files(tmp_path, "a.mp3", "b.mp3")
+    converter.add_paths([a, b], announce=False)
+    shown: list[list[str]] = []
+    monkeypatch.setattr(
+        converter._list,
+        "PopupMenu",
+        lambda menu, *_a: shown.append([item.GetItemLabel() for item in menu.GetMenuItems()]),
+    )
+    event = wx.ContextMenuEvent(wx.wxEVT_CONTEXT_MENU, converter._list.GetId())
+    event.SetEventObject(converter._list)
+    converter._list.GetEventHandler().ProcessEvent(event)
+    assert shown == [
+        [
+            "File &Properties...\tAlt+Enter",
+            "&Remove from Queue\tDelete",
+            "Move &Up\tAlt+Up",
+            "Move &Down\tAlt+Down",
+        ]
+    ]
+
+    # Each row does what the queue's own key does.
+    entries = dict(converter_menu.queue_row_entries(converter))
+    converter._list.SetSelection(0)
+    entries["Move &Down\tAlt+Down"]()
+    assert [e.name for e, _r in converter._entries] == ["b.mp3", "a.mp3"]
+    entries["Move &Up\tAlt+Up"]()
+    assert [e.name for e, _r in converter._entries] == ["a.mp3", "b.mp3"]
+    entries["&Remove from Queue\tDelete"]()
+    assert [e.name for e, _r in converter._entries] == ["b.mp3"]
+    opened: list[bool] = []
+    monkeypatch.setattr(converter, "show_properties", lambda: opened.append(True))
+    dict(converter_menu.queue_row_entries(converter))["File &Properties...\tAlt+Enter"]()
+    assert opened == [True]
+
+
+def test_the_queue_row_menu_on_an_empty_queue_says_how_to_fill_it(
+    converter, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import wx
+
+    from quill.apps import converter_menu
+
+    shown: list[object] = []
+    monkeypatch.setattr(converter._list, "PopupMenu", lambda *a: shown.append(a))
+    converter_menu.show_queue_menu(converter, wx)
+    assert shown == []
+    assert converter.said[-1] == "The queue is empty. Add Files or paste files to fill it."

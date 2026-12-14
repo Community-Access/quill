@@ -384,3 +384,114 @@ def test_a_recorded_download_whose_file_is_gone_is_downloadable_again(tmp_path) 
 
     assert "&Download Episode" in labels
     assert "Remo&ve Download" not in labels
+
+
+# -- the rows whose Enter used to do nothing, and whose menu said nothing ------ #
+
+
+class _PlacesHost(_Host):
+    """The host with the place-opening verbs Enter and the row menu reach."""
+
+    def __init__(self, library: PodcastLibrary, selected: tuple[str, str] | None) -> None:
+        super().__init__(library, selected)
+        self.places: list[str] = []
+        self.opened_shows: list[str] = []
+        self.find_focused = 0
+
+    def show_place(self, place_id: str, **_kwargs: object) -> bool:
+        self.places.append(place_id)
+        return True
+
+    def _open_show_in_place(self, show: PodcastShow) -> None:
+        self.opened_shows.append(show.id)
+
+    def _focus_library_find_box(self) -> None:
+        self.find_focused += 1
+
+
+class _TreeEvent:
+    def __init__(self) -> None:
+        self.skipped = False
+
+    def Skip(self, skip: bool = True) -> None:  # noqa: N802 - wx's name
+        self.skipped = skip
+
+
+def _press_enter(host: _Host) -> _TreeEvent:
+    from quill.apps.podcasts import PodcastsAppFrame
+
+    event = _TreeEvent()
+    PodcastsAppFrame._on_library_activated(host, event)
+    return event
+
+
+def _access_keys_are_unique(labels: list[str]) -> None:
+    keys = [label.split("&", 1)[1][0].lower() for label in labels if "&" in label]
+    assert len(keys) == len(set(keys)), labels
+
+
+def test_enter_on_a_view_more_row_opens_that_views_episode_list() -> None:
+    from quill.ui.podcasts.library_tree import MORE_IN_VIEW
+
+    host = _PlacesHost(_library(), ("more", MORE_IN_VIEW + "new_episodes"))
+    event = _press_enter(host)
+    assert host.places == ["new_episodes"] and not event.skipped
+
+    labels = _labels(host)
+    assert labels == ["&Open the Episode List", "&Add Podcast..."]
+    _access_keys_are_unique(labels)
+    dict(host._library_context_entries())["&Open the Episode List"]()
+    assert host.places == ["new_episodes", "new_episodes"]
+
+
+def test_enter_on_a_find_more_row_goes_back_to_the_find_box() -> None:
+    from quill.ui.podcasts.library_tree import MORE_IN_FIND
+
+    host = _PlacesHost(_library(), ("more", MORE_IN_FIND))
+    _press_enter(host)
+    assert host.find_focused == 1
+    assert _labels(host)[0] == "&Type More of the Name"
+
+
+def test_enter_on_a_podcasts_older_episodes_row_opens_that_podcast() -> None:
+    host = _PlacesHost(_library(), ("more", "s1"))
+    _press_enter(host)
+    assert host.opened_shows == ["s1"]
+    assert _labels(host)[0] == "&Open the Episode List"
+
+
+def test_a_view_row_leads_with_open_and_enter_opens_it() -> None:
+    host = _PlacesHost(_library(), ("view", "inbox"))
+    event = _press_enter(host)
+    assert host.places == ["inbox"] and not event.skipped
+    labels = _labels(host)
+    assert labels == ["&Open", "&Add Podcast..."]
+    _access_keys_are_unique(labels)
+
+
+def test_a_placeholder_row_leads_with_load_episodes(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.ui.podcasts import library_tree
+
+    reloaded: list[object] = []
+    monkeypatch.setattr(library_tree, "reload_placeholder", reloaded.append)
+    for kind in ("placeholder", library_tree.PLACEHOLDER_VIEW):
+        host = _PlacesHost(_library(), (kind, "s1"))
+        host._shows_tree = object()
+        labels = _labels(host)
+        assert labels == ["&Load Episodes", "&Add Podcast..."]
+        _press_enter(host)
+        assert reloaded[-1] is host._shows_tree
+
+
+def test_the_import_action_row_leads_with_import_as_enter_does() -> None:
+    host = _PlacesHost(PodcastLibrary(), ("action", "import"))
+    assert _labels(host)[0] == "&Import Podcasts from OPML..."
+    _press_enter(host)
+    assert host.opened == ["import"]
+
+
+def test_a_folder_row_is_still_left_to_the_tree_on_enter() -> None:
+    library = _library()
+    folder = library.add_folder("News")
+    event = _press_enter(_PlacesHost(library, ("folder", folder.id)))
+    assert event.skipped

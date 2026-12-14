@@ -222,6 +222,51 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     return bar
 
 
+def queue_row_entries(host: Any) -> list[tuple[str, Any]]:
+    """The queue's row menu: the Queue menu's verbs for one file, on their real keys.
+
+    The keys are the ones the queue itself answers to (Delete rather than the
+    menu bar's Ctrl+Delete), because the menu opens from the queue.
+    """
+    return [
+        ("File &Properties...	Alt+Enter", host.show_properties),
+        ("&Remove from Queue	Delete", lambda: host._on_remove(None)),
+        ("Move &Up	Alt+Up", lambda: host.move_entry(-1)),
+        ("Move &Down	Alt+Down", lambda: host.move_entry(1)),
+    ]
+
+
+def show_queue_menu(host: Any, wx: Any) -> None:
+    """The Applications key, Shift+F10 or a right-click on the queue."""
+    index = host._list.GetSelection()
+    if not host._entries:
+        host._announce("The queue is empty. Add Files or paste files to fill it.")
+        return
+    if index == wx.NOT_FOUND or not 0 <= index < len(host._entries):
+        host._announce("Highlight a file in the queue first.")
+        return
+    menu = wx.Menu()
+    ids = []
+    for label, handler in queue_row_entries(host):
+        item_id = wx.NewIdRef()
+        ids.append(item_id)
+        menu.Append(item_id, label)
+        menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
+    host._keep_menu_ids(*ids)
+    host._list.PopupMenu(menu)
+    menu.Destroy()
+
+
+def bind_queue(host: Any, wx: Any) -> None:
+    """The queue's own keys (Delete, Alt+Up, Alt+Down) and its row menu.
+
+    ``EVT_CONTEXT_MENU`` is what the Applications key, Shift+F10 and a
+    right-click all raise, so one binding serves all three.
+    """
+    host._list.Bind(wx.EVT_KEY_DOWN, host._on_list_key)
+    host._list.Bind(wx.EVT_CONTEXT_MENU, lambda _e: show_queue_menu(host, wx))
+
+
 def shortcut_list(bar: Any, show_hide_key: str = "") -> str:
     """Every menu item and its key, grouped by menu, as plain text, and the
     show/hide key the listener chose, when there is one."""
@@ -241,7 +286,8 @@ def shortcut_list(bar: Any, show_hide_key: str = "") -> str:
             lines += rows
             lines.append("")
     lines.append(
-        "In the queue: Delete removes the highlighted row; Alt+Up and Alt+Down reorder it."
+        "In the queue: Delete removes the highlighted row; Alt+Up and Alt+Down reorder it; "
+        "the Applications key or Shift+F10 opens its row menu."
     )
     if show_hide_key:
         lines.append(f"Anywhere: {show_hide_key} shows or hides Quill Converter from the tray.")

@@ -83,6 +83,21 @@ is in this release; `docs/release-notes-2.0.md` describes it for listeners.
   An empty search result cannot move or copy items to the top level.
   Clear the filter before choosing **Library (top level)** or **Inbox (top level)**.
 
+- **Enter on a "more" row does what it says.** In the library, Enter on "N
+  more" under a view opens that view's episode list, and Enter on "N more" at
+  the end of a Find goes back to the Find box so you can type more of the name.
+
+- **The library's row menu starts with what Enter does.** On a view, a "more"
+  row or a "Loading" row, the Applications key now offers Open, Open the
+  Episode List, Type More of the Name or Load Episodes first, with Add Podcast
+  after it.
+
+- **Enter previews a chapter in Review Chapters**, instead of saving and
+  closing the window.
+
+- **Enter on a test edits it** in an Episode Filter rule and in a Lineup's
+  Edit Rule window, instead of saving the whole rule.
+
 ### Listening and keeping a passage
 
 #### Chapter List and temporary skips
