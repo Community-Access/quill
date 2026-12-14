@@ -76,6 +76,44 @@ One place is enough to start. Everything comes from free, no-account sources -- 
 
 Next: Read everything it knows; The one-line answer.
 
+### Choose a forecast without reading through alerts
+
+*3.1 preview, five steps.*
+
+1. Press Alt+L and choose a saved place such as Tucson. If you haven't added
+   one, press Ctrl+Alt+Shift+L and search for Tucson, Arizona or 85746.
+2. Tab to **Show weather**. Use Down Arrow to choose **Next hour**. Listen
+   for the chooser to announce the new choice; focus stays there as the report
+   updates.
+3. Tab. If you hear **Active alerts**, Enter opens the full official text,
+   including instructions. Press Escape to return to that button, then Tab
+   once more. If there isn't an alert button, that first Tab goes straight to
+   **Weather report**.
+4. Read with Up and Down arrows. Alt+R will bring you right back here next
+   time; F1 gives help for the focused control. **Next hour** estimates what's
+   coming; go back to the chooser for **Recent Rain** to find out what already
+   fell. If a report can't get a fresh reading, don't treat that as dry weather.
+5. Try **Flood Risk**. Read the local alert separately from the regional
+   outlook and check when the outlook ends. Then try **Weather > Check Coastal
+   Water Levels** with Tucson still selected: a missing coastal station isn't
+   a service outage. The Weather menu is where you can check optional reports
+   even when they're not in the picker.
+
+The next lesson covers the separate list-based Weather Center.
+
+### Get the essentials in a Weather Brief
+
+1. Choose a saved location and press **Ctrl+Shift+B**, or choose **Weather > Weather Brief**.
+2. Read the alert summary, current conditions, and next-hour precipitation in that order. Use the arrow keys to review the report.
+3. Press Escape to close. If the brief says it couldn't check a source or the report is out of date, close it and press **F5** to refresh; don't treat missing data as an all-clear.
+4. For any active alert, open **Weather > Active Alerts** to read the full official text. A linked update may explain what changed at the top of that alert.
+
+### Find a NOAA Weather Radio station
+
+1. Choose your saved city or ZIP code, then open **Weather > NOAA Weather Radio**.
+2. Read the listed call signs, frequencies, and county codes. If **Listen Live** is available, activate it for a listed community stream. With more than one, choose a stream in the list and press Enter.
+3. If no stream is listed, the frequency can still help you tune your receiver. If the lookup fails, that does not mean there are no transmitters. Keep official alerts enabled.
+
 ### Read everything it knows
 
 The Weather Center, top to bottom, in the order it is written to be read: what is dangerous, what it is like now, what is coming, and where the numbers came from.

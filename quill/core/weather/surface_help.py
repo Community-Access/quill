@@ -163,10 +163,38 @@ PURPOSES: dict[str, str] = {
         "or as plain text, in your units, with the data credits. Save asks where to "
         "put the file; Close leaves without saving."
     ),
+    "Weather Brief": (
+        "Read current conditions, next-hour precipitation, and active alerts for "
+        "the selected place in one report. Close and press F5 to check again. "
+        "Use Active Alerts for the issuer’s complete warning."
+    ),
+    "NOAA Weather Radio": (
+        "Read the county’s listed NOAA transmitters and frequencies. If a listed "
+        "station has a verified community stream, Listen Live opens it in your "
+        "browser. Keep official weather warnings separate."
+    ),
+    "Listen Live": (
+        "Choose a listed community weather radio stream and press Enter to open "
+        "it in your browser. Escape closes without opening a stream."
+    ),
     "Weather Around Me": (
         "Rain and snow within about 50 miles (80 kilometres) of your primary place, one "
         "line for each direction, and whether it is moving toward you. It comes from the "
         "current weather at the eight compass points around you, not from radar."
+    ),
+    "Tropical Systems": (
+        "Read official tropical alerts for this place first, followed by nearby "
+        "storm-center information when available. A storm center is not an arrival "
+        "forecast. Escape closes this report."
+    ),
+    "Coastal Water Levels": (
+        "Read the latest measured level and any available predictions at a nearby "
+        "NOAA tide station. The report names the station and its reference level. "
+        "This is not a flood warning. Escape closes this report."
+    ),
+    "Aurora": (
+        "Read local NOAA aurora model guidance. Darkness and a favorable model "
+        "signal do not guarantee a sighting. Escape closes this report."
     ),
     "Report Fields": (
         "Choose extra details from Open-Meteo to add to the end of the current "

@@ -84,7 +84,7 @@ class WeatherStatusBar:
                 activate=lambda: _open_alerts(host),
                 help_text=(
                     "How many active alerts are in the report now. Press Enter to "
-                    "focus the alerts line in the weather report."
+                    "open the active alerts window."
                 ),
             ),
             CellSpec(
@@ -457,6 +457,10 @@ def _alert_text(host: object) -> str:
     rendered_place = getattr(host, "_home_text_place", location.id)
     if rendered_report is False or rendered_place != location.id:
         return "Not checked"
+    from quill.ui.weather.report_text import alert_status_problem
+
+    if alert_status_problem(report):
+        return "Unavailable"
     alert_ids = getattr(host, "_home_alert_ids", None)
     count = len(alert_ids) if alert_ids is not None else len(getattr(report, "alerts", ()) or ())
     return "None active" if count == 0 else f"{count} active"

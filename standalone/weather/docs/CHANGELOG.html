@@ -248,6 +248,53 @@
 href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="31---unreleased">[3.1] - Unreleased</h2>
+<h3 id="easier-to-reach">Easier to reach</h3>
+<ul>
+<li><p><strong>Show weather</strong> switches between Current
+conditions, Forecast periods, Hourly forecast, Daily outlook, and Next
+hour without moving keyboard focus.</p></li>
+<li><p><strong>Active alerts</strong> opens the official alert text
+separately. Tab past the button to go straight to the forecast; Escape
+returns to the control that opened the alert.</p></li>
+<li><p><strong>Next hour</strong> reports estimated precipitation
+timing, peak rate, and total where the existing Open-Meteo forecast
+supports it. An unavailable forecast is reported as
+unavailable.</p></li>
+<li><p>Open <strong>Weather Brief</strong> (Ctrl+Shift+B) for current
+conditions, next-hour precipitation, and active alerts in one readable
+report.</p></li>
+<li><p><strong>Active Alerts</strong> can explain what changed in a
+linked National Weather Service update, while keeping the complete
+warning available.</p></li>
+<li><p><strong>Weather &gt; NOAA Weather Radio</strong> lists county
+transmitters and their frequencies, and offers a verified GWES stream
+when listed.</p></li>
+</ul>
+<h3 id="new-local-reports-in-development">New local reports in
+development</h3>
+<ul>
+<li><strong>Recent Rain</strong> uses NOAA radar estimates for the past
+hour and day. These are estimates of what already fell, separate from
+the forecast.</li>
+<li><strong>Flood Risk</strong> separates official flooding alerts from
+the Weather Prediction Center’s excessive rainfall outlook. A risk area
+describes a regional outlook, not the expected water level at an
+address.</li>
+<li><strong>Tropical Systems</strong>, <strong>Coastal Water
+Levels</strong>, and <strong>Aurora</strong> only appear in the picker
+when there is relevant information for the selected place. The Weather
+menu offers explicit checks. Conditions and coverage vary by
+source.</li>
+<li><strong>Storms Nearby</strong> checks fresh NOAA reports on demand
+and describes approximate storm position or overlap in the lower 48;
+adds recent observed movement only when three recent NOAA observations
+agree. Uncertain movement is omitted. It does not predict the storm’s
+path or give speed or arrival times, and it is not a warning or an
+all-clear.</li>
+<li><strong>Lightning Nearby</strong> remains experimental. Satellite
+file decoding still needs Windows packaging validation.</li>
+</ul>
 <h2 id="303---2026-12-10">[3.0.3] - 2026-12-10</h2>
 <h3 id="suggest-my-location">Suggest My Location</h3>
 <ul>

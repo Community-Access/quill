@@ -24,10 +24,13 @@ Three decisions a listener will feel:
 from __future__ import annotations
 
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from quill.apps.weather_view import WeatherViewMixin
 from quill.ui.dialog_contract import set_accessible_name
+
+if TYPE_CHECKING:
+    from quill.core.weather.models import WeatherReport
 
 __all__ = ["MAX_PLACE_ROWS", "WeatherHomeMixin"]
 
@@ -52,7 +55,7 @@ class WeatherHomeMixin(WeatherViewMixin):
     def _build_home(self, panel: Any, root: Any) -> None:
         import wx
 
-        from quill.ui.weather import reading_box
+        from quill.ui.weather import home_views, reading_box
         from quill.ui.weather.center_auto_refresh import AutoRefresh
 
         self._home_row = wx.BoxSizer(wx.HORIZONTAL)
@@ -69,6 +72,7 @@ class WeatherHomeMixin(WeatherViewMixin):
         )
         self._home_row.Add(self._home_choice, 1, wx.EXPAND)
         root.Add(self._home_row, 0, wx.EXPAND | wx.ALL, 12)
+        home_views.build(self, panel, root, wx)
         # A StaticText right before a read-only multi-line box is what names it
         # for a screen reader; the accessible name alone does not stick.
         self._home_report_label = wx.StaticText(panel, label="Weather &report:")
@@ -78,10 +82,9 @@ class WeatherHomeMixin(WeatherViewMixin):
         reading_box.size_window(self.frame)  # three quarters of the screen, centred
         set_accessible_name(self._home_report, "Weather report")
         self._home_report.SetHelpText(
-            "The weather for the chosen place, as text you read line by line: "
-            "active alerts first, then current conditions, the forecast, the "
-            "hourly forecast and the daily outlook, and where the report came "
-            "from. F5 fetches it again; Settings chooses what it includes."
+            "Read the weather for the chosen place line by line. "
+            "Show weather switches between current conditions and forecast views. "
+            "Active alerts open separately. F5 refreshes the weather."
         )
         root.Add(self._home_report, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         self._home_choice.Bind(wx.EVT_CHOICE, lambda _e: self._home_on_choice())
@@ -89,10 +92,10 @@ class WeatherHomeMixin(WeatherViewMixin):
         self._home_auto = AutoRefresh(wx, self.frame, self._home_on_timer)
         self._home_places: list[Any] = []
         self._home_result: Any = None  # the last WeatherReport shown
+        self._home_revision_previous: WeatherReport | None = None
         self._home_checked: datetime | None = None
         self._home_text_place = ""
         self._home_text_is_report = False
-        self._home_alerts_at = 0
         self._home_alert_ids: tuple[str, ...] = ()
         self._home_request = 0
         self._home_reload_places(select_primary=True)
@@ -126,6 +129,8 @@ class WeatherHomeMixin(WeatherViewMixin):
         has_places = bool(self._home_places)
         for ctrl in (self._home_place_label, self._home_choice):
             ctrl.Show(has_places)
+        self._home_view_label.Show(has_places)
+        self._home_view.Show(has_places)
         self._home_report_label.Show(has_places)
         self._home_report.Show(has_places)
         self._home_choice.GetParent().Layout()
@@ -137,6 +142,11 @@ class WeatherHomeMixin(WeatherViewMixin):
         changed = (shown.id if shown else None) != (target.id if target else None)
         if not has_places:
             self._home_result = None
+        if changed:
+            self._home_revision_previous = None
+            self._home_weather_radio_pending = None
+            self._home_alert_button.Hide()
+            self._home_choice.GetParent().Layout()
         return changed
 
     def _home_location(self) -> Any:
@@ -265,6 +275,33 @@ class WeatherHomeMixin(WeatherViewMixin):
             if callable(refresh_status):
                 refresh_status()
             return
+        from quill.ui.weather import home_context, home_hazards, home_views
+
+        view = home_views.selected_view(self)
+        hazard_view = home_hazards.is_hazard(view)
+        context_view = home_context.is_contextual(view)
+        if context_view and not automatic:
+            home_context.show(self, view, explicit=say_place)
+            if say_place:
+                return
+        next_hour_view = view == "next_hour"
+        if hazard_view and not automatic:
+            home_hazards.select(self, view, force=say_place)
+            if say_place:
+                return
+        if next_hour_view and not automatic:
+            same_place = (
+                self._home_result is not None and self._home_result.location.id == location.id
+            )
+            if same_place or say_place:
+                home_views.render_next_hour(self, location, self._home_settings(), force=say_place)
+                return
+            home_views.update_alert_button(self, [])
+            self._home_set_text(
+                f"Getting next-hour precipitation for {location.label}...",
+                place_id=location.id,
+                is_report=True,
+            )
         if not automatic and say_place:
             self._announce(f"Getting weather for {location.label}.")  # type: ignore[attr-defined]
         result_matches = (
@@ -276,15 +313,8 @@ class WeatherHomeMixin(WeatherViewMixin):
         )
         settings = self._home_settings()
         if result_matches and not text_has_result:
-            from quill.ui.weather import report_text
-
-            composed = report_text.compose(
-                location.label, self._home_result, settings, self._home_checked
-            )
-            self._home_alerts_at = composed.alerts_at
-            self._home_alert_ids = composed.alert_ids
-            self._home_set_text(composed.text, place_id=location.id, is_report=True)
-        elif not result_matches:
+            self._home_redraw()
+        elif not result_matches and not (next_hour_view or hazard_view or context_view):
             self._home_set_text(
                 f"Getting weather for {location.label}...",
                 place_id=location.id,
@@ -344,7 +374,14 @@ class WeatherHomeMixin(WeatherViewMixin):
                 said = failed_status(
                     why, checked=None, shown_place="", place=location.label
                 ).replace("Refresh (Alt+R)", "Refresh (F5)")
-                self._home_set_text(said, place_id=location.id)
+                from quill.ui.weather import home_context, home_hazards, home_views
+
+                view = home_views.selected_view(self)
+                if view == "next_hour":
+                    if not automatic:
+                        home_views.render_next_hour(self, location, self._home_settings())
+                elif not (home_hazards.is_hazard(view) or home_context.is_contextual(view)):
+                    self._home_set_text(said, place_id=location.id)
             if not automatic:
                 self._announce(said)  # type: ignore[attr-defined]
             refresh_status = getattr(self, "_refresh_weather_status_cells", None)
@@ -352,16 +389,34 @@ class WeatherHomeMixin(WeatherViewMixin):
                 refresh_status()
             return
         settings = self._home_settings()
+        previous = getattr(self, "_home_revision_previous", None)
+        if (
+            previous is not None
+            and previous.location.id == result.location.id
+            and not report_text.alert_status_problem(previous)
+            and not report_text.alert_status_problem(result)
+        ):
+            from quill.core.weather.alert_revisions import summarize_revisions
+
+            result.alert_revision_summaries = {
+                alert.id: previous.alert_revision_summaries[alert.id]
+                for alert in result.alerts
+                if alert.id in previous.alert_revision_summaries
+            }
+            result.alert_revision_summaries.update(
+                summarize_revisions(previous.alerts, result.alerts, result.time_zone)
+            )
+        self._home_revision_previous = result
         self._home_result = result
         self._home_checked = datetime.now(UTC)
-        composed = report_text.compose(location.label, result, settings, self._home_checked)
-        alerts_changed = composed.alert_ids != self._home_alert_ids
-        self._home_alerts_at = composed.alerts_at
-        self._home_alert_ids = composed.alert_ids
-        self._home_set_text(composed.text, place_id=location.id, is_report=True)
-        refresh_status = getattr(self, "_refresh_weather_status_cells", None)
-        if callable(refresh_status):
-            refresh_status()
+        previous_alert_ids = self._home_alert_ids
+        self._home_redraw()
+        if not automatic:
+            from quill.ui.weather import home_views
+
+            if home_views.selected_view(self) == "next_hour":
+                home_views.render_next_hour(self, location, settings)
+        alerts_changed = self._home_alert_ids != previous_alert_ids
         if not self.frame.IsShown():
             return  # in the tray the alert watch speaks, not the report
         if automatic and not (alerts_changed and self.frame.IsActive()):
@@ -371,36 +426,26 @@ class WeatherHomeMixin(WeatherViewMixin):
         elif not automatic:
             self._announce("Updated.")  # type: ignore[attr-defined]  # F5 must end in something
 
-    def _home_redraw(self) -> None:
-        """Settings changed: draw the same report again with them, quietly."""
-        from quill.ui.weather import report_text
+    def _home_redraw(self, *, reset_caret: bool = False) -> None:
+        """Show the current selection without moving focus out of its control."""
+        from quill.ui.weather import home_views
 
-        location = self._home_location()
-        if self._home_result is None or location is None:
-            return
-        if self._home_result.location.id != location.id:
-            return
-        settings = self._home_settings()
-        composed = report_text.compose(
-            location.label, self._home_result, settings, self._home_checked
-        )
-        self._home_alerts_at = composed.alerts_at
-        self._home_alert_ids = composed.alert_ids
-        self._home_set_text(composed.text, place_id=location.id, is_report=True)
-        refresh_status = getattr(self, "_refresh_weather_status_cells", None)
-        if callable(refresh_status):
-            refresh_status()
+        home_views.render(self, reset_caret=reset_caret)
 
-    def _home_set_text(self, text: str, *, place_id: str = "", is_report: bool = False) -> None:
-        """Replace the report. The same place keeps the reader near their place
-        in it; another place starts at the top, never mid-line in a new report."""
+    def _home_set_text(
+        self, text: str, *, place_id: str = "", is_report: bool = False, reset_caret: bool = False
+    ) -> None:
         box = self._home_report
-        previous_place = getattr(self, "_home_text_place", "")
+        previous_place = self._home_text_place
         self._home_text_place = place_id
         self._home_text_is_report = is_report
-        if box.GetValue() == text:
+        if not is_report:
+            from quill.ui.weather import home_views
+
+            home_views.update_alert_button(self, [])
+        if box.GetValue() == text and not reset_caret:
             return
-        same = bool(place_id) and place_id == previous_place
+        same = bool(place_id) and place_id == previous_place and not reset_caret
         caret = box.GetInsertionPoint() if same else 0
         box.SetValue(text)
         caret = min(caret, box.GetLastPosition())
@@ -416,26 +461,28 @@ class WeatherHomeMixin(WeatherViewMixin):
     # -- the commands the menus and the palette reach ---------------------------
 
     def open_weather_center(self, *, focus_alerts: bool = False) -> None:
-        """Weather Now / Active Alerts in Quill Weather: the home report, focused.
+        """Weather Now selects current conditions; Active Alerts opens its own view."""
+        from quill.ui.weather import home_views
 
-        The report is the Weather Center's content as text, so the two
-        commands come here instead of opening a second window over it.
-        """
         if not self.frame.IsShown() or self.frame.IsIconized():
             self._restore_from_tray()  # type: ignore[attr-defined]
         if self._home_location() is None:
             self._focus_initial_control()  # type: ignore[attr-defined]
             return
-        if focus_alerts:  # the caret first, so the focus reads the alerts line
-            from quill.ui.weather import reading_box
-
-            box = self._home_report  # a string offset is not the plain box's position
-            at = reading_box.position(box, box.GetValue(), self._home_alerts_at)
-            box.SetInsertionPoint(at)
-            box.ShowPosition(at)
+        if focus_alerts:
+            home_views.open_alerts(self)
+            return
+        self._home_view.SetSelection(0)
+        home_views.select_view(self)
         self._home_report.SetFocus()
         if self._home_stale():
             self.home_refresh(say_place=False)
+
+    def weather_tropical_storms(self) -> None:
+        """Retain the original command and chord, with a contextual report."""
+        from quill.ui.weather.home_context import choose_context
+
+        choose_context(self, "tropical")
 
     def open_weather_center_lists(self) -> None:
         """Places > Open in Weather Center: the same weather as lists with details."""
@@ -492,9 +539,8 @@ class WeatherHomeMixin(WeatherViewMixin):
     # -- the Places menu --------------------------------------------------------
 
     def _home_relabel_weather_menu(self, menu_bar: Any) -> None:
-        """Weather Now and Active Alerts move focus here rather than open a
-        window, so their labels lose the "..." that promises one."""
-        for title in ("Weather Now...", "Active Alerts..."):
+        """Weather Now selects a pane instead of opening a second window."""
+        for title in ("Weather Now...",):
             item_id = menu_bar.FindMenuItem("Weather", title)
             item = menu_bar.FindItemById(item_id) if item_id != -1 else None
             if item is not None:

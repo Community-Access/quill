@@ -4,6 +4,27 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.1] - Unreleased
+
+### Easier to reach
+
+- **Show weather** switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, and Next hour without moving keyboard focus.
+- **Active alerts** opens the official alert text separately. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.
+- **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
+
+- Open **Weather Brief** (Ctrl+Shift+B) for current conditions, next-hour precipitation, and active alerts in one readable report.
+- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available.
+
+- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and offers a verified GWES stream when listed.
+
+### New local reports in development
+
+- **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.
+- **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.
+- **Tropical Systems**, **Coastal Water Levels**, and **Aurora** only appear in the picker when there is relevant information for the selected place. The Weather menu offers explicit checks. Conditions and coverage vary by source.
+- **Storms Nearby** checks fresh NOAA reports on demand and describes approximate storm position or overlap in the lower 48; adds recent observed movement only when three recent NOAA observations agree. Uncertain movement is omitted. It does not predict the storm’s path or give speed or arrival times, and it is not a warning or an all-clear.
+- **Lightning Nearby** remains experimental. Satellite file decoding still needs Windows packaging validation.
+
 ## [3.0.3] - 2026-12-10
 
 ### Suggest My Location
