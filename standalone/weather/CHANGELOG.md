@@ -9,9 +9,7 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
-## [3.2.0] - 2026-12-14
-
-There was no 3.1 release: the work previewed as 3.1 ships as 3.2.0.
+## [3.1.0] - 2026-12-14
 
 ### Easier to reach
 

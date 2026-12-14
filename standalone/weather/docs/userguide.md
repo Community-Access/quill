@@ -3,7 +3,7 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This guide is for Quill Weather 3.2.0, published on
+hidden in the system tray. This guide is for Quill Weather 3.1.0, published on
 14 December 2026.
 
 The first half of this guide covers the app itself: its window, the tray, how
@@ -11,10 +11,9 @@ monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
 
-## What's new in 3.2
+## What's new in 3.1
 
-Quill Weather 3.2 is a free update. Nothing you saved changes. The work
-previewed as 3.1 ships as 3.2.0; there was no 3.1 release.
+Quill Weather 3.1 is a free update. Nothing you saved changes.
 
 - **Show weather** (Alt+S) chooses what the report shows -- current conditions,
   forecast periods, the hourly forecast, the daily outlook or **Next hour** --
@@ -908,7 +907,7 @@ keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating
 
-Help > About shows your version with a build number, such as 3.0.1 (build 2) or 3.2.0 (build 1). The
+Help > About shows your version with a build number, such as 3.0.1 (build 2) or 3.1.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 

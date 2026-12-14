@@ -634,7 +634,7 @@ def test_view_compact_report_switches_redraws_and_says_the_style(home) -> None:
 
 
 def test_tab_reaches_show_weather_between_location_and_the_report(home) -> None:
-    """3.2 bug: Tab skipped Show weather, because the status row's Tab list
+    """3.1 bug: Tab skipped Show weather, because the status row's Tab list
     named only Location and the report. Only Alt+S reached the dropdown."""
     controls = home._weather_app_tab_controls()
     assert home._home_view in controls

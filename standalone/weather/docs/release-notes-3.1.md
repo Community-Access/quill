@@ -1,12 +1,10 @@
-# Quill Weather 3.2 — Release Notes
+# Quill Weather 3.1 — Release Notes
 
-*Version 3.2.0 (build 1), published 14 December 2026. Help > About shows the exact build you have.*
+*Version 3.1.0 (build 1), published 14 December 2026. Help > About shows the exact build you have.*
 
-Quill Weather 3.2 gives the forecast its own front door. Tab from **Location** to the new **Show weather** chooser and pick current conditions, the hourly or daily forecast, or the next hour; active alerts now wait on a button of their own instead of standing between you and the weather. Press **Ctrl+Shift+B** for a one-window Weather Brief, find your NOAA Weather Radio station by call sign and frequency, and check new local reports such as Recent Rain, Flood Risk and Storms Nearby. It is a free update from 3.0.x, and everything you saved carries over.
+Quill Weather 3.1 gives the forecast its own front door. Tab from **Location** to the new **Show weather** chooser and pick current conditions, the hourly or daily forecast, or the next hour; active alerts now wait on a button of their own instead of standing between you and the weather. Press **Ctrl+Shift+B** for a one-window Weather Brief, find your NOAA Weather Radio station by call sign and frequency, and check new local reports such as Recent Rain, Flood Risk and Storms Nearby. It is a free update from 3.0.x, and everything you saved carries over.
 
-There was no 3.1 release: the work previewed as 3.1 ships as 3.2.0.
-
-## What's new in 3.2
+## What's new in 3.1
 
 ### Go straight to the weather you want
 
@@ -50,12 +48,12 @@ Satellite **Lightning Nearby** stays experimental and is turned off: decoding th
 
 Quill Weather is not an emergency service. Missing, stale or out-of-coverage data is never an all-clear; keep official alerts turned on.
 
-## Updating to 3.2
+## Updating to 3.1
 
 Your places, settings, alert choices and AI setup all carry over.
 
-- **An installed copy:** choose **Help > Check for Updates** (Ctrl+Alt+U) and accept the update. Or update by hand: use **File > Exit** first (closing the window may only send it to the tray), then run `Quill-Weather-Setup-Shared-3.2.0.exe` over your installed 3.0.x copy. It installs for your Windows user only, with no administrator prompt.
-- **A portable copy:** **Help > Check for Updates** offers the portable ZIP. To update by hand, use **File > Exit**, extract `Quill-Weather-Portable-3.2.0.zip` into a new folder, copy your old `data` folder into the new `QuillWeather` folder, and start the new copy. Check your places before you delete the old folder. Do not run Setup to update a portable copy.
+- **An installed copy:** choose **Help > Check for Updates** (Ctrl+Alt+U) and accept the update. Or update by hand: use **File > Exit** first (closing the window may only send it to the tray), then run `Quill-Weather-Setup-Shared-3.1.0.exe` over your installed 3.0.x copy. It installs for your Windows user only, with no administrator prompt.
+- **A portable copy:** **Help > Check for Updates** offers the portable ZIP. To update by hand, use **File > Exit**, extract `Quill-Weather-Portable-3.1.0.zip` into a new folder, copy your old `data` folder into the new `QuillWeather` folder, and start the new copy. Check your places before you delete the old folder. Do not run Setup to update a portable copy.
 
 ## System requirements
 
@@ -66,8 +64,8 @@ Your places, settings, alert choices and AI setup all carry over.
 
 ## Download
 
-- `Quill-Weather-Setup-Shared-3.2.0.exe`: the installer, with a Start Menu entry, an uninstaller and the shared QuillVille Runtime.
-- `Quill-Weather-Portable-3.2.0.zip`: extract it and run `QuillWeather\QuillWeather.exe` from the extracted folder. Settings and places stay in its own `data` folder.
+- `Quill-Weather-Setup-Shared-3.1.0.exe`: the installer, with a Start Menu entry, an uninstaller and the shared QuillVille Runtime.
+- `Quill-Weather-Portable-3.1.0.zip`: extract it and run `QuillWeather\QuillWeather.exe` from the extracted folder. Settings and places stay in its own `data` folder.
 
 For setup and everyday use, open **Help > User Guide** (Ctrl+Alt+G). For the complete record, open **Help > What's New**. The notes for every 3.0 release are in the Quill Weather 3.0 release notes, `release-notes-3.0.html`, in the same docs folder.
 

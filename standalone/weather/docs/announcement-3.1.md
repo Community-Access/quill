@@ -1,10 +1,10 @@
-# Quill Weather 3.2: a shorter walk to the forecast
+# Quill Weather 3.1: a shorter walk to the forecast
 
-*Quill Weather 3.2.0 is out today, 14 December 2026, as a free update. The work previewed as 3.1 ships as 3.2.0; there was no 3.1 release.*
+*Quill Weather 3.1.0 is out today, 14 December 2026, as a free update.*
 
 Ever opened the weather for the temperature and found yourself arrowing through a long alert first? Listening to people use Quill Weather gave us a better idea: keep the alert easy to find and give the forecast its own front door.
 
-In Quill Weather 3.2, Tab from **Location** to **Show weather** (or press Alt+S) and choose the conditions or forecast you want. The report changes but your place in the chooser doesn’t. Tab through to the report and read it line by line. If there are active alerts, press Enter on the alert button to hear the issuer's full text. Or Tab past it and read the weather you came for. Escape brings you back to the button when you're done.
+In Quill Weather 3.1, Tab from **Location** to **Show weather** (or press Alt+S) and choose the conditions or forecast you want. The report changes but your place in the chooser doesn’t. Tab through to the report and read it line by line. If there are active alerts, press Enter on the alert button to hear the issuer's full text. Or Tab past it and read the weather you came for. Escape brings you back to the button when you're done.
 
 Adding a place is quicker too. In **Add Location**, type a ZIP code or a city and press Enter. If there's one match, it's added right away; if there are several, arrow to yours and press Enter again. Want to call it Home? Type that in **Friendly name** (Alt+N) before the Enter.
 

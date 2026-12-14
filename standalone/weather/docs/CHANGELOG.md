@@ -4,9 +4,7 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.2.0] - 2026-12-14
-
-There was no 3.1 release: the work previewed as 3.1 ships as 3.2.0.
+## [3.1.0] - 2026-12-14
 
 ### Easier to reach
 

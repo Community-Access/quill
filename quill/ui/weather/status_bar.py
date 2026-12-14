@@ -385,7 +385,7 @@ class WeatherStatusMixin:
         if line is not None:
             controls.append(line)
         # Screen order. A control added to the home window must be added here
-        # too, or Tab walks past it (Show weather was missed this way in 3.2).
+        # too, or Tab walks past it (Show weather was missed this way in 3.1).
         for name in ("_home_choice", "_home_view", "_home_alert_button", "_home_report"):
             control = getattr(self, name, None)
             if control is not None:

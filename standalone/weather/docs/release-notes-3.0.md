@@ -1,6 +1,6 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.3 (build 1), published 10 December 2026; Quill Weather 3.2.0 replaces it (see the Quill Weather 3.2 release notes, `release-notes-3.2.html`, in the same docs folder). Help > About shows the exact build you have.*
+*Version 3.0.3 (build 1), published 10 December 2026; Quill Weather 3.1.0 replaces it (see the Quill Weather 3.1 release notes, `release-notes-3.1.html`, in the same docs folder). Help > About shows the exact build you have.*
 
 ## What's new in 3.0.3
 
