@@ -118,7 +118,7 @@ class CastMenuBarMixin(CastScribeMixin):
             subs_menu,
             "feed_check",
             feed_repairs_id,
-            "Review Feed &Repairs...	Ctrl+Alt+Shift+O",
+            "Re&view Feed Repairs...	Ctrl+Alt+Shift+O",
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_feed_repairs(), id=feed_repairs_id)
         self._keep_menu_ids(feed_repairs_id)
