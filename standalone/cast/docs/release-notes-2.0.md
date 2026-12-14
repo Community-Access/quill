@@ -183,6 +183,17 @@ between them, and Cast says each chapter's real name. **Episode > Chapter
 List...** shows them all, title first, and Enter plays from the one you
 choose.
 
+Not every chapter is one you came for. In the Chapter List, open a chapter's
+menu with the Applications key and choose **Skip > Skip While Playing**, and
+Cast jumps past it when it comes round; choose it again to change your mind,
+or **Skip > Stop Skipping Any** to clear them all. The marks last for the
+episode that is playing.
+
+Heard something worth keeping? **Episode > Make Clip...** (Ctrl+Alt+Shift+M)
+saves the last thirty seconds, or exactly the stretch you marked in Now Playing with
+`[` and `]`, as a clip of its own. **Episode > Clips...** (Alt+Shift+C) lists them, to
+play again or share.
+
 **Ctrl+Alt+A** bookmarks the moment you're at, no questions asked, and
 **Ctrl+Shift+D** does the same with a few words about why.
 
