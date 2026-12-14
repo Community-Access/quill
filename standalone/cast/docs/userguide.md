@@ -131,7 +131,7 @@ everywhere, so you always know what is new to you.
 
 ### Choosing an edition and opening Cast
 
-These instructions describe the **2.0 preview**. Check **Help > About QUILL
+These instructions describe **QUILL Cast 2.0.0**. Check **Help > About QUILL
 Cast** for your exact build. Use the edition offered for your release.
 
 1. For **Setup-Shared**, run Setup from the Windows account that will use
@@ -212,7 +212,7 @@ Podcast window when you have added all you want.
 Not sure you have the right one? Plenty of podcasts share a name. Press Enter
 on a result instead and Cast shows you a preview of the podcast and its recent
 episodes before you decide. Chapter 4, Finding podcasts you will love, covers
-the preview and every other way to add a podcast, including by its feed
+the preview window and every other way to add a podcast, including by its feed
 address.
 
 #### Two quick ways to fill your library
@@ -1082,7 +1082,7 @@ looking at the best bits of the episode.
 
 Choose the command by name from the main menu. Press Alt, use Left and
 Right to reach the menu, then Down Arrow to the command and Enter to open
-it. These shortcuts can appear beside two commands in the preview.
+it. These shortcuts can appear beside two commands.
 
 | Shortcut | One menu route | Other menu route |
 | --- | --- | --- |
@@ -4588,7 +4588,7 @@ first, and your podcasts are back straight away, with no restart. Cast says
 what came back. If the files were restored but the window could not show them,
 it says that too, and asks you to restart Cast to see your library.
 
-**If Restore fails in the preview**, keep your original backup. Cast
+**If Restore fails**, keep your original backup. Cast
 needs temporary space for the incoming files and the files they replace.
 Check available space before retrying a large backup. If Cast reports
 unreadable settings or damaged episode data, try a different complete copy.

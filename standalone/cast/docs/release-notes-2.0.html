@@ -243,8 +243,9 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-cast-20">QUILL Cast 2.0</h1>
-<p><em>Version 2.0.0 preview. Help &gt; About QUILL Cast shows the exact
-build you have. Earlier versions may offer different commands.</em></p>
+<p><em>Version 2.0.0, released 14 December 2026. Help &gt; About QUILL
+Cast shows the exact build you have. Earlier versions may offer
+different commands.</em></p>
 <p>I listen to a lot of podcasts, and I do it with a screen reader. For
 years that meant apps where the list I wanted was three windows away,
 buttons that said “Play” without saying what they would play, and news
@@ -267,8 +268,7 @@ latest count.</p>
 <p>In the <strong>Play Queue</strong>, <strong>Alt+M</strong> marks a
 move. <strong>Alt+V</strong> moves the selection straight to the
 bottom.</p>
-<h3 id="folder-selection-in-the-current-preview">Folder selection in the
-current preview</h3>
+<h3 id="folder-selection">Folder selection</h3>
 <p>Open <strong>Move to Folder</strong> on a podcast. In <strong>Find
 folders</strong>, type part of a name and press Enter to review the
 matches. Choose the destination in the tree and press Enter there to
@@ -658,6 +658,29 @@ hundreds of “new” episodes, and if you stop the optional feed check the
 podcasts already imported stay in your library. Saving, opening a large
 place such as Downloads, and checking disk space no longer hold up the
 window, even with thousands of podcasts.</p>
+<h3 id="more-of-your-podcasts-just-work">More of your podcasts just
+work</h3>
+<p>Before this release I ran QUILL Cast against 1,307 real podcast
+feeds, a listener’s whole library, and fixed everything that failed in
+Cast while a web browser could play it. Every feed in that library that
+still exists now loads, and its episodes download:</p>
+<ul>
+<li>Episode links that pass through several listener-measurement
+services, as many Megaphone and Art19 shows do, download. Each step is
+still checked.</li>
+<li>Shows on CloudFront (Buzzsprout, Spreaker, Audioboom, Anchor) no
+longer fail now and then: when one of a site’s addresses drops the
+connection, Cast tries the next, the way a browser does.</li>
+<li>A site address with capital letters in its name, such as Eyes on
+Success’s, connects.</li>
+<li>WordPress-hosted podcasts that turned Cast away as a robot, such as
+iAccessibility’s, read, and an OPML import no longer calls them
+unreachable.</li>
+<li>A podcast that has moved for good is followed, and Cast saves its
+new address, so the show is not lost when the old host stops forwarding.
+A podcast with a saved sign-in is never moved to another host this
+way.</li>
+</ul>
 <h3 id="your-listening-is-kept-safe">Your listening is kept safe</h3>
 <p>A feed check that finishes late never undoes what you did meanwhile:
 your place in an episode and your own episode names stay, and a podcast

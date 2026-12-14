@@ -1,7 +1,7 @@
 # QUILL Cast 2.0
 
-*Version 2.0.0 preview. Help > About QUILL Cast shows the exact build you
-have. Earlier versions may offer different commands.*
+*Version 2.0.0, released 14 December 2026. Help > About QUILL Cast shows the
+exact build you have. Earlier versions may offer different commands.*
 
 I listen to a lot of podcasts, and I do it with a screen reader. For years
 that meant apps where the list I wanted was three windows away, buttons that
@@ -27,7 +27,7 @@ Pause to hear the latest count.
 In the **Play Queue**, **Alt+M** marks a move. **Alt+V** moves the selection
 straight to the bottom.
 
-### Folder selection in the current preview
+### Folder selection
 
 Open **Move to Folder** on a podcast. In **Find folders**, type part of
 a name and press Enter to review the matches. Choose the destination in
@@ -405,6 +405,27 @@ announces hundreds of "new" episodes, and if you stop the optional feed check
 the podcasts already imported stay in your library. Saving, opening a large
 place such as Downloads, and checking disk space no longer hold up the
 window, even with thousands of podcasts.
+
+### More of your podcasts just work
+
+Before this release I ran QUILL Cast against 1,307 real podcast feeds, a
+listener's whole library, and fixed everything that failed in Cast while a web
+browser could play it. Every feed in that library that still exists now loads,
+and its episodes download:
+
+- Episode links that pass through several listener-measurement services, as
+  many Megaphone and Art19 shows do, download. Each step is still checked.
+- Shows on CloudFront (Buzzsprout, Spreaker, Audioboom, Anchor) no longer fail
+  now and then: when one of a site's addresses drops the connection, Cast
+  tries the next, the way a browser does.
+- A site address with capital letters in its name, such as Eyes on Success's,
+  connects.
+- WordPress-hosted podcasts that turned Cast away as a robot, such as
+  iAccessibility's, read, and an OPML import no longer calls them
+  unreachable.
+- A podcast that has moved for good is followed, and Cast saves its new
+  address, so the show is not lost when the old host stops forwarding. A
+  podcast with a saved sign-in is never moved to another host this way.
 
 ### Your listening is kept safe
 

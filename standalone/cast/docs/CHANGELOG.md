@@ -1,10 +1,13 @@
 # Changelog
 
 **Help > What's New** (Ctrl+Shift+F1) opens this record. **Help > Release
-Notes** (Ctrl+Alt+R) introduces the 2.0 preview. Check **Help > About QUILL
+Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
-## Unreleased
+## 2.0.0 -- 2026-12-14
+
+QUILL Cast 2.0.0, released. Everything below, and the preview work under it,
+is in this release; `docs/release-notes-2.0.md` describes it for listeners.
 
 - **Feeds and the OPML import check now connect the way episodes do.** A feed
   address with capital letters in its site name (such as
@@ -344,7 +347,7 @@ drive was the likely cause. Now:
   on from where it stopped, how many downloads were running, and the free
   space.
 
-## 2.0.0 -- 2026-10-03
+### The 2.0 preview (2026-10-03)
 
 QUILL Cast 2.0. The main window, Find in
 library and the rest of this release are described for listeners in

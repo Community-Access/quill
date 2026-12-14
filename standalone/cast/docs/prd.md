@@ -1,7 +1,7 @@
 # QUILL Cast -- Product Requirements
 
-Version 2.0.0 preview. Use Help > About QUILL Cast to identify the build.
-These requirements describe the preview, including features that older
+Version 2.0.0. Use Help > About QUILL Cast to identify the build.
+These requirements describe 2.0.0, including features that older
 installations may lack.
 
 **Distribution licensing:** Installed Cast editions use the QuillVille
