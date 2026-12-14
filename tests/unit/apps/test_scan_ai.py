@@ -282,13 +282,12 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
     assert enabled("cmd_ai_chat_key") and window.ai_action_states(every) == every
 
 
-@pytest.mark.parametrize("before", ["free", ""])
-def test_a_choice_scan_no_longer_offers_reads_as_auto_and_finds_the_key(window, before):
-    """A Scan set to the free AI before it was removed, or a new
-    one whose first choice would be the free AI, finds the saved key."""
+@pytest.mark.parametrize(("before", "expected"), [("free", "auto"), ("", "chatgpt")])
+def test_legacy_scan_routes_preserve_the_users_available_connections(window, before, expected):
+    """A free choice falls back to Auto; a signed-in plan is a valid migrated choice."""
     window._ai_host().settings.ai_connection = before
     window._app_ai_relabel()
-    assert window._ai_service().connection == "auto"
+    assert window._ai_service().connection == expected
     assert window._app_ai_can_act()
 
 

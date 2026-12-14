@@ -8,6 +8,7 @@ import pytest
 from PIL import Image
 
 from quill.apps import scan_plan_pictures
+from quill.core.ai.connection_caps import record_for
 from quill.core.ai.reviewed_picture_alt import AltRequest, answer_question, suggest_drafts
 
 
@@ -32,6 +33,7 @@ def service():
         connection_in_use="chatgpt",
         can_do=lambda capability, connection: (capability, connection) == ("pictures", "chatgpt"),
         connection_model=lambda _: "fixture-vision",
+        capability_record=lambda route: record_for(route, model="fixture-vision"),
     )
 
 

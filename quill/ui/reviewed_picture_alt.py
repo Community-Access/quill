@@ -226,12 +226,7 @@ class PictureAltDialog(wx.Dialog):
         self.suggest.SetHelpText(
             "Asks once to send this picture, then puts a suggestion for each length in the "
             "Alternative text box, asking first before replacing words of your own. "
-            + (
-                "Use your ChatGPT plan or your own AI key."
-                if callable(getattr(host, "_reviewed_plan_route", None))
-                else "A billing-enabled API key is required; charges are separate from a "
-                "chat subscription."
-            )
+            "The approval names the AI connection that receives the picture."
         )
         self.purpose.SetFocus()  # the top of the job, and of the Tab order
 

@@ -194,7 +194,9 @@ def test_key_absence_offers_manual_text_and_sends_nothing(
     monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
     boxes, _ = run_dialog(monkeypatch, scan, lambda dialog: dialog._suggest(None))
     # The reason is a dialog to close, not only a sentence that was easy to miss.
-    assert len(boxes) == 1 and "your own AI key" in boxes[0] and not egress
+    assert len(boxes) == 1 and not egress
+    assert "My ChatGPT plan" in boxes[0] and "My own key" in boxes[0]
+    assert "offline" in boxes[0] and "Nothing was sent" in boxes[0]
     assert not any("Send the reviewed" in box for box in boxes)
     assert scan.current.alt_short == "Existing words"
 
