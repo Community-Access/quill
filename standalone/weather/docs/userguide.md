@@ -3,13 +3,45 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This guide is for Quill Weather 3.0.2, the second
-update after 3.0.0, the first public release.
+hidden in the system tray. This guide is for Quill Weather 3.2.0, a test build
+made on 14 December 2026 and not yet published; the published release is 3.0.3.
 
 The first half of this guide covers the app itself: its window, the tray, how
 monitoring and alert choices work, its menus, help and updates. The second half,
 "Weather features -- full reference", covers each weather feature in detail. Quill
 Radio carries the same Weather menu, so the features behave the same there.
+
+## What's new in 3.2
+
+Quill Weather 3.2 is a free update, in testing and not yet published. Nothing
+you saved changes. The work previewed as 3.1 ships as 3.2.0.
+
+- **Show weather** chooses what the report shows -- current conditions,
+  forecast periods, the hourly forecast, the daily outlook or **Next hour** --
+  without moving keyboard focus. See "The weather report and the Places menu".
+- **Active alerts** is a button of its own that opens the official text, with
+  Previous and Next when several apply; Escape returns to the button. A linked
+  National Weather Service update can say what changed, above the full warning.
+- **Weather Brief** (**Ctrl+Shift+B**, Weather menu): active alerts, current
+  conditions and the next-hour forecast in one window. See "Read a Weather Brief".
+- **Next hour**, **Recent Rain** and **Flood Risk**: a model forecast of the
+  coming hour, NOAA's radar estimate of what already fell, and official flood
+  alerts kept apart from the regional rainfall outlook.
+- **Storms Nearby** says where NOAA recently detected storm cells around a place
+  in the lower 48 states and, when three recent observations agree, how a cell
+  recently moved. It never predicts a path, speed or arrival time.
+- **Tropical Systems**, **Coastal Water Levels** and **Aurora** appear in the
+  chooser only when they matter for the selected place; the Weather menu checks
+  them on request. See "What the local reports tell you".
+- **Weather > NOAA Weather Radio** lists the county's transmitters with call
+  sign and frequency, and **Listen on GWES** opens a matching stream where one
+  is listed. See "Find a NOAA Weather Radio station".
+- **More secure sites connect.** A weather service address with capital letters
+  in its name now connects, and a service whose first address drops the
+  connection is tried at its next address, the way a web browser does.
+
+Satellite lightning and storm movement estimates remain experimental. Missing,
+stale or out-of-coverage data is never an all-clear.
 
 ## What's new in 3.0.3
 

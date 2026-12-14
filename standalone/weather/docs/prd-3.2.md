@@ -1,4 +1,4 @@
-# QUILL Weather 3.1: product requirements
+# QUILL Weather 3.2: product requirements
 
 *Implementation preview. This document proposes no public release or date.*
 
@@ -42,7 +42,7 @@ Active Alerts may highlight the issuer's timed line for an exact saved U.S. loca
 - Verify arrowing the picker updates only the report and leaves focus on the picker. Confirm F1 on each control, keyboard shortcuts, status notifications, and predictable restoration from alert details.
 - Change from Tucson to a coastal saved place during slow loading, then back. Results from the old place must not appear. Missing/no-match branches must be distinguishable, and background refresh must not steal focus.
 - Test normal, Safe Mode, offline, timeout, corrupt response, stale response, unsupported coverage, and genuinely empty responses on each provider. No stale or missing data should become zero or an all-clear.
-- Verify the Windows package can open Help > What's New, the guide, and release notes; HTML and EPUB render from Markdown and matching site copies are up to date. Stable pages and banners must not identify 3.1 as released prematurely.
+- Verify the Windows package can open Help > What's New, the guide, and release notes; HTML and EPUB render from Markdown and matching site copies are up to date. Stable pages and banners must not identify 3.2 as released prematurely.
 - Keep live active storm/hurricane, real Windows screen reader and braille, and packaged lightning decoding evidence separate from synthetic fixture passes. Any unverified experimental feature stays behind its gate.
 
 ## Outside this release guarantee

@@ -4,7 +4,17 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [3.1] - Unreleased
+## [3.2.0] - 2026-12-14 (test build, not yet published)
+
+The published release is still 3.0.3. The work previewed as 3.1 ships as 3.2.0;
+there was no 3.1 release.
+
+### Connections
+
+- **More secure sites connect.** A weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
+
+### Storms Nearby
+
 
 ### Easier to reach
 

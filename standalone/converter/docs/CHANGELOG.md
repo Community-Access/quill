@@ -14,6 +14,16 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+- **Suggest alt text works on your ChatGPT plan.** In **Review or suggest alt
+  text...**, Suggest alt text now uses a signed-in ChatGPT subscription (AI >
+  Use My ChatGPT Subscription, Alt+F5) with a model that accepts pictures,
+  after the same approval, which names your account, the model, the endpoint
+  and the picture's fingerprint. No API key is needed; your own key still
+  works. This is the family's one shared route, the one QUILL Scan and QUILL
+  Capture use (2026-12-14).
+- **More secure sites connect.** A site address with capital letters in its
+  name now connects, and a site whose first address drops the connection is
+  tried at its next address, the way a web browser does (2026-12-14).
 - **Inspect the compared frames in QUILL Studio.** In **Compare pictures**,
   **Inspect in QUILL Studio...** (Alt+I) opens the selected frame in QUILL
   Studio's picture inspector, then the other frame when you close it.

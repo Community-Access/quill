@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- **Ask About a Moment works with your ChatGPT plan.** Sign in with AI > Use My ChatGPT Subscription (Alt+F5) and choose a model that accepts pictures, and Ask About This Moment (Ctrl+F5) sends the chosen frame to OpenAI on your plan, after the same approval, which now names your account, the model, the endpoint and the picture's fingerprint. It counts toward your plan's allowance and needs no API key. Your own AI key still works as before. The frame and question follow the family's alternative text and image rules: one metadata-free picture, one typed question, nothing sent in Safe Mode or with AI off.
+- **More secure sites connect.** A site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
 - **One mixed track, separate tracks, or both**, for multitrack editing (Preferences > File format, **Sound tracks**). Each source has a track number (Microphone track; Selected app's track and a Track column for programs); sources with the same number share a track. Tracks are WAV files beside the recording, named by number and source, all starting together and the same length, so they line up in any editor.
 - **Mute a program in the recording**: while recording, Space on it in Application audio, or **Mute every app** (Alt+Shift+M, and an optional global shortcut) for every program at once. The microphone keeps recording, and a muted program's place is kept as silence.
 - **A recording level for each source**, in percent: a Level column and **Selected app's level** for apps, and **Microphone level** for your voice. 0 to 200, arrows by 5, Page Up and Page Down by 10, or type it. It changes the recording only, never what you hear.

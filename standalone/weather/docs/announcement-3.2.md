@@ -1,10 +1,10 @@
-# Quill Weather 3.1: a shorter walk to the forecast
+# Quill Weather 3.2: a shorter walk to the forecast
 
-*Announcement draft for review. Quill Weather 3.1 has not been released.*
+*Announcement draft for review. Quill Weather 3.2 is in testing and has not been released; the work previewed as 3.1 ships as 3.2.0.*
 
 Ever opened the weather for the temperature and found yourself arrowing through a long alert first? Listening to people use Quill Weather gave us a better idea: keep the alert easy to find and give the forecast its own front door.
 
-In the 3.1 preview, Tab from **Location** to **Show weather** and choose the conditions or forecast you want. The report changes but your place in the chooser doesn’t. Tab through to the report and read it line by line. If there are active alerts, press Enter on the alert button to hear the issuer's full text. Or Tab past it and read the weather you came for. Escape brings you back to the button when you're done.
+In the 3.2 test build, Tab from **Location** to **Show weather** and choose the conditions or forecast you want. The report changes but your place in the chooser doesn’t. Tab through to the report and read it line by line. If there are active alerts, press Enter on the alert button to hear the issuer's full text. Or Tab past it and read the weather you came for. Escape brings you back to the button when you're done.
 
 Want the short version before you walk out the door? Press **Ctrl+Shift+B** for a **Weather Brief**: alerts, current conditions, and the next-hour forecast together. And when a linked warning changes, the alert window can lead with what’s different, like a new end time, before giving you the full warning.
 

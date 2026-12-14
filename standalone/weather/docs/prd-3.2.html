@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QUILL Weather 3.2: product requirements</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-weather-32-product-requirements">QUILL Weather 3.2:
+product requirements</h1>
+<p><em>Implementation preview. This document proposes no public release
+or date.</em></p>
+<h2 id="goal">Goal</h2>
+<p>Let a sighted, speech, or braille user get straight to the type of
+weather they want for a saved location. Keep urgent alerts easy to reach
+without putting the full warning before the forecast. Add local detail
+only where it helps.</p>
+<h2 id="main-window">Main window</h2>
+<ol type="1">
+<li><p>Normal Tab order is <strong>Location</strong>, <strong>Show
+weather</strong>, <strong>Active alerts</strong> when it applies, and
+<strong>Weather report</strong>. With no saved place, preserve the
+existing add-place flow.</p></li>
+<li><p>Choose <strong>Current conditions</strong>, <strong>Forecast
+periods</strong>, <strong>Hourly forecast</strong>, <strong>Daily
+outlook</strong>, or <strong>Next hour</strong> in the native picker.
+Change the report without moving focus or reading the entire report
+unsolicited.</p></li>
+<li><p>The native alert button exposes the matching count and most
+urgent event. Enter opens the issuer’s text. Previous and Next navigate
+multiple alerts. Escape returns focus to the opener, or to a sensible
+fallback if that control is no longer available. Tab can bypass the
+alert.</p></li>
+<li><p><strong>Weather &gt; Active Alerts</strong> remains available.
+Keep urgent announcements, existing alert controls and shortcuts, and F1
+help. A failed, unsupported, or stale alert check does not report zero
+alerts.</p></li>
+<li><p>Place changes cancel or discard late results from the old
+location and view. Keep the reading surface and selection stable when
+practical; never replace the user’s text with another city’s
+result.</p></li>
+<li><p><strong>Weather Brief</strong> (Ctrl+Shift+B) opens on demand for
+the current saved location, using the loaded report only. Summarize
+official alerts, current conditions, and next-hour precipitation. Mark
+stale or unchecked data explicitly and preserve focus and warning
+behavior on automatic refresh.</p></li>
+<li><p>The Active Alerts dialog summarizes material changes only for a
+newer, explicitly linked National Weather Service alert for the same
+event. Keep the full issuer text, distinguish hazard end from message
+expiry, and never infer cancellation from a missing item.</p></li>
+<li><p><strong>Weather &gt; NOAA Weather Radio</strong> reads the saved
+location’s official county listings. Preserve frequency and county code
+without a stream. Only allow documented, call-sign-matched GWES audio
+links in the browser; keep coverage, source failure, and no verified
+stream distinct.</p></li>
+</ol>
+<h2 id="data-and-relevance">Data and relevance</h2>
+<table>
+<thead>
+<tr>
+<th>View</th>
+<th>Meaning and source</th>
+<th>When to show</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Next hour</td>
+<td>Open-Meteo model estimates for timing, peak rate, and accumulated
+precipitation.</td>
+<td>Where the forecast covers the selected place; otherwise say
+unavailable.</td>
+</tr>
+<tr>
+<td>Recent Rain</td>
+<td>NOAA MRMS estimated precipitation in prior periods; label time and
+units.</td>
+<td>Where the observation layers cover the saved point and have fresh
+data.</td>
+</tr>
+<tr>
+<td>Flood Risk</td>
+<td>Location-filtered official flood alerts, then NOAA WPC outlook by
+place and validity period.</td>
+<td>Separate warnings, regional outlooks, and unavailable data.</td>
+</tr>
+<tr>
+<td>Tropical Systems</td>
+<td>NHC tracked-system center distance, alongside independently
+location-filtered official alerts.</td>
+<td>Show for relevant centers or applicable alerts, including inland
+impacts. Don’t use center proximity or the cone as a forecast of local
+impacts.</td>
+</tr>
+<tr>
+<td>Coastal Water Levels</td>
+<td>NOAA CO-OPS station and observation versus tide prediction.</td>
+<td>Applicable coastal stations only; no irrelevant inland stop.</td>
+</tr>
+<tr>
+<td>Aurora</td>
+<td>NOAA SWPC geographic estimate, with twilight/weather caveats.</td>
+<td>Contextual when appreciable for the selected place; an explicit
+check can explain relevance or unavailability.</td>
+</tr>
+<tr>
+<td>Lightning Nearby</td>
+<td>Experimental GOES GLM satellite flashes.</td>
+<td>No ordinary public claim before packaged data verification; a flash
+need not reach the ground.</td>
+</tr>
+<tr>
+<td>Storms Nearby</td>
+<td>On-demand fresh NOAA ProbSevere storm shapes for supported lower-48
+locations.</td>
+<td>Picker and menu use the same report. Show approximate present
+bearing/distance or overlap; differentiate unavailable and fresh no
+detections. Show a separate recent observed direction only when three
+fresh, coherently matched NOAA observations pass quality checks;
+suppress uncertain direction without hiding current position. No
+predicted heading toward the user, speed, ETA, warning, or
+all-clear.</td>
+</tr>
+</tbody>
+</table>
+<p>No newly required accounts, AI, or user API keys. Use the existing
+weather transport where possible, with timeouts, cache-age checks,
+safe-mode behavior, and source attribution. Forecast, observation,
+outlook, and warning must be separately identified. If a source cannot
+distinguish no match from no coverage, report unavailable rather than a
+false negative.</p>
+<p>Active Alerts may highlight the issuer’s timed line for an exact
+saved U.S. locality in a current NWS tornado or severe thunderstorm
+warning. Omit ambiguous, expired, zone-only, and unnamed matches.
+Preserve the full official text and existing announcements.</p>
+<h2 id="acceptance-tests">Acceptance tests</h2>
+<ul>
+<li>In Windows, use Tab, Shift+Tab, arrow keys, Enter, and Escape with
+no mouse. Test zero, one, and multiple alerts; verify labels and alert
+text with JAWS and NVDA, including a physical braille display where
+available.</li>
+<li>Verify arrowing the picker updates only the report and leaves focus
+on the picker. Confirm F1 on each control, keyboard shortcuts, status
+notifications, and predictable restoration from alert details.</li>
+<li>Change from Tucson to a coastal saved place during slow loading,
+then back. Results from the old place must not appear. Missing/no-match
+branches must be distinguishable, and background refresh must not steal
+focus.</li>
+<li>Test normal, Safe Mode, offline, timeout, corrupt response, stale
+response, unsupported coverage, and genuinely empty responses on each
+provider. No stale or missing data should become zero or an
+all-clear.</li>
+<li>Verify the Windows package can open Help &gt; What’s New, the guide,
+and release notes; HTML and EPUB render from Markdown and matching site
+copies are up to date. Stable pages and banners must not identify 3.2 as
+released prematurely.</li>
+<li>Keep live active storm/hurricane, real Windows screen reader and
+braille, and packaged lightning decoding evidence separate from
+synthetic fixture passes. Any unverified experimental feature stays
+behind its gate.</li>
+</ul>
+<h2 id="outside-this-release-guarantee">Outside this release
+guarantee</h2>
+<p>No emergency instructions generated by QUILL, custom public storm
+warning or all-clear, invented storm arrival, automatically enabled
+watches, street-level flood prediction, or claims of Windows
+assistive-technology verification without running the tests.</p>
+</main>
+</body>
+</html>

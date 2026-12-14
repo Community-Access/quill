@@ -1,4 +1,12 @@
-"""QUILL Scan's consent-bound, single-image ChatGPT plan requests."""
+"""Consent-bound, single-image requests on a signed-in ChatGPT plan, for the family.
+
+First written for QUILL Scan 1.2; moved here so every app whose reviewed-picture
+approval (``quill.ui.reviewed_picture_alt.approve_picture_request``) can send a
+picture -- Scan, QUILL Capture's Ask About a Moment, Quill Converter's safe-copy
+alternative text -- uses one implementation (family rule: a shared capability
+lives in the shared package). The exact reviewed PNG bytes go as one
+``input_image`` with no tools; no API key is used.
+"""
 
 from __future__ import annotations
 
@@ -55,6 +63,15 @@ class PlanPictureRoute:
 
 
 def plan_picture_route(service: Any) -> PlanPictureRoute | None:
+    """The signed-in ChatGPT plan route for one picture, or None.
+
+    None unless the app's chosen connection (or Auto's pick for pictures) is the
+    ChatGPT plan, the plan can see pictures, and the account is signed in with a
+    model chosen. A service without the plan (an older host, a test double) has
+    no route rather than an error.
+    """
+    if service is None or not hasattr(service, "connection_in_use"):
+        return None
     connection = service.connection_in_use
     if connection == AUTO:
         connection = service.auto_connection(("pictures",))

@@ -9,7 +9,17 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
-## [3.1] - Unreleased
+## [3.2.0] - 2026-12-14 (test build, not yet published)
+
+The published release is still 3.0.3. The work previewed as 3.1 ships as 3.2.0;
+there was no 3.1 release.
+
+### Connections
+
+- **More secure sites connect.** A weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
+
+### Storms Nearby
+
 
 - **Storms Nearby** checks recent NOAA reports on demand for approximate storm position or overlap; a separate line can describe recent observed direction when three recent NOAA observations agree. It does not predict the storm’s path, speed, or arrival.
 

@@ -532,12 +532,14 @@ the two boxes stay empty and read only, **Embed** is unavailable, and a
 sentence says why: nothing is written into the copy. The words you kept are
 not lost; choose another purpose to use them again.
 
-Suggestions are optional. They need your own key with billing turned on, and a
-model that can see pictures: in **Choose Your AI**, select **My own key**.
+Suggestions are optional. They need a model that can see pictures, on either
+of two choices in **Choose Your AI**: **My ChatGPT plan**, signed in with
+**AI > Use My ChatGPT Subscription** (Alt+F5), which counts toward your plan's
+allowance and needs no API key; or **My own key**, with billing turned on.
 QUILL's free AI does not describe pictures. The purpose steers what the AI
 writes. **Suggest alt text** first shows the selected picture's fingerprint,
-the service, the endpoint, the model, the instructions and the separate API
-billing, and asks once. Approving sends the reviewed PNG pixels and those
+the service (on the plan, your ChatGPT account), the endpoint, the model, the
+instructions and, for your own key, the separate API billing, and asks once. Approving sends the reviewed PNG pixels and those
 instructions once, for all four lengths. The suggestion arrives in the
 **Alternative text** box as plain words: any Markdown, such as stars for bold
 or hashes for headings, and any invisible characters are removed first. Lengths

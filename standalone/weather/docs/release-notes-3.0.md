@@ -1,10 +1,10 @@
-# Quill Weather 3.0 — Release Notes
+# Quill Weather 3.2 — Release Notes
 
-*Version 3.0.3 (build 1), published 10 December 2026. Help > About shows the exact build you have.*
+*Version 3.2.0 (build 1) is a test build made on 14 December 2026 and is not yet published; the published release is 3.0.3 (build 1), 10 December 2026. Help > About shows the exact build you have.*
 
-## What's planned for 3.1
+## What's new in 3.2
 
-*Preview documentation. Quill Weather 3.1 has not been released.*
+*Quill Weather 3.2 is in testing and has not been released. The work previewed as 3.1 ships as 3.2.0.*
 
 **Choose what you want to read.** Tab from **Location** to **Show weather**. Choose current conditions, forecast periods, an hourly or daily forecast, or **Next hour**. The report changes without moving keyboard focus. Tab through to read it.
 
@@ -22,7 +22,9 @@
 
 **More when it matters to your place.** The preview includes work on tropical systems, coastal water levels, and aurora. The picker stays focused on reports with relevant local information. An explicit Weather menu check can explain why a view is not shown. Tropical storm center distance is not a local impact forecast; observed coastal levels differ from tide predictions; aurora estimates depend on darkness and cloud.
 
-Satellite lightning and storm movement are still being tested and aren't promised in a public build. This preview is not an emergency service. Missing, stale, or out-of-coverage data is never an all-clear.
+Satellite lightning and storm movement are still being tested and aren't promised in a public build. More secure sites connect: a weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
+
+Quill Weather is not an emergency service. Missing, stale, or out-of-coverage data is never an all-clear.
 
 ## What's new in 3.0.3
 

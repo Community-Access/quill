@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from PIL import Image
 
-from quill.apps import scan_plan_pictures
+from quill.core.ai import plan_pictures
 from quill.core.ai.connection_caps import record_for
 from quill.core.ai.reviewed_picture_alt import AltRequest, answer_question, suggest_drafts
 
@@ -39,7 +39,7 @@ def service():
 
 def test_reviewed_question_sends_exact_bytes_as_plan_image_with_no_tools(monkeypatch):
     selected = service()
-    route = scan_plan_pictures.plan_picture_route(selected)
+    route = plan_pictures.plan_picture_route(selected)
     raw = png_bytes()
     seen = []
 
@@ -47,7 +47,7 @@ def test_reviewed_question_sends_exact_bytes_as_plan_image_with_no_tools(monkeyp
         seen.append((account, kwargs))
         return SimpleNamespace(text="A white square.")
 
-    monkeypatch.setattr(scan_plan_pictures, "respond_on_plan", respond)
+    monkeypatch.setattr(plan_pictures, "respond_on_plan", respond)
     approved = AltRequest(
         "chatgpt",
         route.endpoint,
@@ -55,7 +55,7 @@ def test_reviewed_question_sends_exact_bytes_as_plan_image_with_no_tools(monkeyp
         hashlib.sha256(raw).hexdigest(),
         "What is this?",
         plan_send=lambda pixels: route.send(
-            pixels, "What is this?", lambda: scan_plan_pictures.plan_picture_route(selected)
+            pixels, "What is this?", lambda: plan_pictures.plan_picture_route(selected)
         ),
     )
     assert answer_question(raw, approved) == "A white square."
@@ -98,7 +98,12 @@ def test_plan_alt_text_uses_the_same_validated_four_draft_contract():
 def test_unsupported_model_or_signed_out_user_has_no_plan_route():
     selected = service()
     selected.can_do = lambda *_: False
-    assert scan_plan_pictures.plan_picture_route(selected) is None
+    assert plan_pictures.plan_picture_route(selected) is None
     selected.can_do = lambda *_: True
     selected.chatgpt.signed_in = False
-    assert scan_plan_pictures.plan_picture_route(selected) is None
+    assert plan_pictures.plan_picture_route(selected) is None
+
+
+def test_a_service_without_the_plan_has_no_route_rather_than_an_error():
+    assert plan_pictures.plan_picture_route(None) is None
+    assert plan_pictures.plan_picture_route(SimpleNamespace()) is None

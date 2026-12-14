@@ -1,4 +1,9 @@
-# QUILL Scan 1.1 release notes
+# QUILL Scan 1.2 release notes
+
+## What is new in 1.2
+
+- **Your ChatGPT plan describes pictures and writes alternative text.** Sign in with **AI > Use My ChatGPT Subscription** (**Alt+F5**), choose the plan and a model that accepts pictures in **Choose Your AI** (**Ctrl+4**), and **Suggest alt text**, **Describe this page** (**Ctrl+D**) and **Ask About This Page** (**Ctrl+F5**) use it. Before anything is sent, Scan names your account, the model, the address and the exact picture, and asks. It counts toward your plan's allowance and needs no API key. Your own AI key still works as before, and sensitive card sides still never leave the computer.
+- **More secure sites connect.** A site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
 
 ## What is new in 1.1
 
