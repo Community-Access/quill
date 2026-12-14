@@ -323,3 +323,82 @@ def test_cancelling_the_effects_window_changes_nothing(capture, monkeypatch):
     before = capture._request()
     capture._edit_mix_effects()
     assert capture._request() == before
+
+
+# -- from the accessibility review -------------------------------------------------
+
+
+def test_arrowing_the_track_box_changes_nothing_until_it_settles(capture, monkeypatch):
+    import wx
+
+    include(capture, 0)
+    select(capture, "app-10")
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: capture.mix_track))
+    capture.mix_track.SetSelection(3)  # Track 3, arrowed to
+    capture._mix_track_event(wx.CommandEvent())
+    assert capture._capture_tracks == "mix"  # nothing yet
+    capture._mix_track_settled()  # the box closed, or focus left it
+    assert capture._capture_tracks == "both"
+    assert capture._request().application_audio[0].track == 3
+    select(capture, "app-10")
+    assert capture.mix_track.GetString(0) == "Mixed track only, no track files"
+    capture._set_source_track("app-10", 0)  # the way back is always there
+    assert capture._capture_tracks == "mix"
+
+
+def test_a_level_keeps_the_number_typed(capture):
+    include(capture, 0)
+    select(capture, "app-10")
+    for percent in (185, 190, 187, 125):
+        capture.mix_level.SetValue(percent)
+        capture._mix_level_changed(percent)
+        assert capture.mix_level.GetValue() == percent
+
+
+def test_other_level_on_what_to_record_lands_on_that_source(capture):
+    include(capture, 0, 1)
+    select(capture, "app-10")
+    capture._reveal_mix(1, "level")  # JAWS's row, Other level…
+    assert capture._mix_selected_id() == "reader-jaws"
+    assert capture._captions[capture.mix_level].GetLabel() == "&Level for JAWS, percent"
+
+
+def test_removing_a_source_selects_its_neighbour_and_the_empty_line_says_why(capture):
+    with_microphone(capture)
+    include(capture, 0, 1)
+    select(capture, "app-10")
+    capture._remove_from_recording("app-10")
+    assert capture._mix_selected_id() == "reader-jaws"
+    capture.system_audio.SetValue(True)
+    capture._show_selection()
+    assert texts(capture)[0].startswith("All system audio is recorded as one source")
+
+
+def test_an_ampersand_in_a_name_is_not_an_access_key(capture):
+    from quill.ui.spoken_name import spoken_name
+
+    capture._app_rows_refreshed([app(10, "Zoom"), reader(), app(40, "Q&A")], set())
+    include(capture, 2)
+    select(capture, "app-40")
+    assert capture._captions[capture.mix_level].GetLabel() == "&Level for Q&&A, percent"
+    assert spoken_name(capture.mix_level) == "Level for Q&A, percent"
+
+
+def test_custom_compression_comes_back_after_arrowing_the_presets(capture):
+    from dataclasses import replace
+
+    from quill.apps.capture_effects import EffectsDialog
+    from quill.core.capture_source_effects import SourceEffects
+
+    mine = replace(SourceEffects().with_compression("voice"), ratio=7.0)
+    dialog = EffectsDialog(capture.frame, "Zoom", mine)
+    try:
+        assert dialog.compression.GetStringSelection() == "Custom"
+        assert dialog.compression.GetCount() == 5
+        for index in (1, 3, 4):  # Gentle, Strong, then Custom again
+            dialog.compression.SetSelection(index)
+            dialog._compression_chosen()
+        assert dialog.compression.GetCount() == 5  # never rebuilt under the reader
+        assert dialog.value().ratio == 7.0 and dialog.value().compression == "custom"
+    finally:
+        dialog.Destroy()

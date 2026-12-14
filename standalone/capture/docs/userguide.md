@@ -122,10 +122,10 @@ Below the list, four controls adjust the selected source. Their names follow the
 
 - **Level for JAWS, percent** (Alt+L): 0 to 200; arrows by 5, Page Up and Page Down by 10, or type it. 100 is as it plays.
 - **Stereo position for JAWS, -100 left to 100 right** (Alt+P): Up and Down by 1, Page Up and Page Down by 10, Home full left, End full right; once the keys rest, Capture says the position in words.
-- **Track for JAWS** (Alt+T): with one mixed track, the row says **Mixed track** and everything is in the mix. Choosing a numbered track also saves a WAV file per track beside the recording, and keeps the mixed track: Capture turns on **Both: one mixed track and separate tracks** and says so. Each track says who else is on it ("Track 2, shared with Zoom"); sources on the same number share a file. To go back to one file, choose **One mixed track** in **Preferences > File format**.
+- **Track for JAWS** (Alt+T): with one mixed track, the row says **Mixed track** and everything is in the mix. Choosing a numbered track also saves a WAV file per track beside the recording, and keeps the mixed track: Capture turns on **Both: one mixed track and separate tracks** and says so. Each track says who else is on it ("Track 2, shared with Zoom"); sources on the same number share a file. A track is applied when you settle on it (Enter, closing the list, or Tab away), so arrowing through the tracks changes nothing on the way. To go back to one file, choose **Mixed track only, no track files** here, or **One mixed track** in **Preferences > File format**.
 - **Effects for JAWS…** (Alt+E): see below.
 
-**Enter** on a row goes to its Level. The **Applications** key (or Shift+F10) opens the row's menu: **Level**, **Stereo Position**, **Track**, **Effects…** and **Remove from Recording**, which leaves the source out (for the microphone, it unchecks Include microphone). Every change is used by **Rehearse the mix** at once and by the next recording; the row is rewritten in place.
+**Enter** on a row goes to its Level. The **Applications** key (or Shift+F10) opens the row's menu: **Level**, **Stereo Position**, **Track**, **Effects…** and **Remove from Recording** (also the Delete key on a row), which leaves the source out (for the microphone, it unchecks Include microphone). Every change is used by **Rehearse the mix** at once and by the next recording; the row is rewritten in place.
 
 ### Effects for each source
 

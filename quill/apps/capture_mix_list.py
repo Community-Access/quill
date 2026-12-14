@@ -37,7 +37,14 @@ import wx
 
 from quill.apps.capture_app_audio import level_control
 from quill.core.capture_app_list import AppRow, db_to_percent, percent_to_db
-from quill.core.capture_mix_rows import MIXED, MixEntry, row_text, track_items
+from quill.core.capture_mix_rows import (
+    MIXED,
+    WHILE_RECORDING,
+    MixEntry,
+    empty_words,
+    row_text,
+    track_items,
+)
 from quill.core.capture_source_effects import (
     SourceEffects,
     dump_effects,
@@ -52,10 +59,6 @@ from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["CaptureMixList", "TrackNumber"]
 
-_EMPTY = (
-    "Nothing is chosen to record yet. On What to Record, press Space on an app or "
-    "screen reader, or check Include microphone."
-)
 _MIC = "microphone"
 
 
@@ -130,7 +133,11 @@ class CaptureMixList:
             "and Page Down by 10, Home is full left and End full right; once the keys rest "
             "the position is said in words.",
         )
-        self._mix_pan_keys = PanPositionKeys(self.mix_pan, self._pan_moved)
+        self._mix_pan_keys = PanPositionKeys(self.mix_pan, self._announce)  # type: ignore[attr-defined]
+        # Page Up, Page Down, Home and End set the box without an event: apply
+        # the new position at once, not when the spoken position settles.
+        self.mix_pan.Unbind(wx.EVT_CHAR_HOOK)
+        self.mix_pan.Bind(wx.EVT_CHAR_HOOK, self._mix_pan_key)
         self.mix_track = label(
             "&Track",
             lambda page: wx.Choice(page),
@@ -151,7 +158,14 @@ class CaptureMixList:
         self.mix_sources.Bind(wx.EVT_CONTEXT_MENU, self._mix_menu)
         self.mix_pan.Bind(wx.EVT_SPINCTRL, lambda _e: self._mix_pan_changed())
         self.mix_pan.Bind(wx.EVT_TEXT, lambda _e: self._mix_pan_changed())
-        self.mix_track.Bind(wx.EVT_CHOICE, lambda _e: self._mix_track_chosen())
+        # A closed choice box fires on every arrow; a track is applied when the
+        # choice is settled (list closed, Enter, or leaving the box), so arrowing
+        # through the tracks changes nothing on the way.
+        self._mix_track_pending = False
+        self.mix_track.Bind(wx.EVT_CHOICE, self._mix_track_event)
+        self.mix_track.Bind(wx.EVT_COMBOBOX_CLOSEUP, lambda _e: self._mix_track_settled())
+        self.mix_track.Bind(wx.EVT_KILL_FOCUS, self._mix_track_left)
+        self.mix_track.Bind(wx.EVT_CHAR_HOOK, self._mix_track_key)
 
     # -- what the list holds --------------------------------------------------------
 
@@ -227,17 +241,25 @@ class CaptureMixList:
         entries = self._mix_entries()
         tracks = getattr(self, "_capture_tracks", "mix")
         ids = [entry.source_id for entry in entries]
-        texts = [row_text(entry, tracks) for entry in entries] or [_EMPTY]
+        texts = [row_text(entry, tracks) for entry in entries] or [self._mix_empty_text()]
         chosen = keep or self._mix_selected_id()
         if ids == self._mix_ids and self.mix_sources.GetCount() == len(texts):
             for index, text in enumerate(texts):
                 if self.mix_sources.GetString(index) != text:
                     self.mix_sources.SetString(index, text)
+            if chosen in ids and self.mix_sources.GetSelection() != ids.index(chosen):
+                self.mix_sources.SetSelection(ids.index(chosen))
         else:
             self._mix_ids = ids
             self.mix_sources.Set(texts)
             self.mix_sources.SetSelection(ids.index(chosen) if chosen in ids else 0)
         self._load_mix_controls(entries)
+
+    def _mix_empty_text(self) -> str:
+        return empty_words(
+            video_only=self.mode.GetSelection() == 1,  # type: ignore[attr-defined]
+            system_audio=self.system_audio.GetValue(),  # type: ignore[attr-defined]
+        )
 
     def _mix_selected_id(self) -> str | None:
         index = self.mix_sources.GetSelection() if hasattr(self, "mix_sources") else -1
@@ -252,39 +274,48 @@ class CaptureMixList:
         entries = entries if entries is not None else self._mix_entries()
         entry = self._mix_selected(entries)
         name = entry.label if entry else "the selected source"
+        shown_name = name.replace("&", "&&")  # an & in a program's name is not an access key
         self._mix_loading = True
         renamed = False
         try:
-            for control, caption in (
-                (self.mix_level, f"&Level for {name}, percent"),
-                (self.mix_pan, f"Stereo &position for {name}, -100 left to 100 right"),
-                (self.mix_track, f"&Track for {name}"),
+            for control, before, after in (
+                (self.mix_level, "&Level for ", ", percent"),
+                (self.mix_pan, "Stereo &position for ", ", -100 left to 100 right"),
+                (self.mix_track, "&Track for ", ""),
             ):
                 shown = self._captions[control]  # type: ignore[attr-defined]
+                caption = before + shown_name + after
                 if shown.GetLabel() != caption:
                     # The caption is what names the spin box's edit for the reader.
                     shown.SetLabel(caption)
-                    set_spoken_name(control, caption)
+                    set_spoken_name(control, caption)  # && reads as one &
                     renamed = True
-            button = f"&Effects for {name}…"
+            button = f"&Effects for {shown_name}…"
             if self.mix_effects_btn.GetLabel() != button:
                 self.mix_effects_btn.SetLabel(button)
                 renamed = True
             # Only a different value is written: rewriting a box being typed in
-            # would move its caret.
-            for spin, value in (
-                (self.mix_level, entry.level_percent if entry else 100),
-                (self.mix_pan, entry.pan if entry else 0),
-            ):
-                if int(spin_value(spin)) != value:
-                    spin.SetValue(value)
+            # would move its caret. A level is kept in decibels, so a percent is
+            # compared as the decibels it makes: 185 stays 185, never 184.
+            level = entry.level_percent if entry else 100
+            if percent_to_db(int(spin_value(self.mix_level))) != percent_to_db(level):
+                self.mix_level.SetValue(level)
+            pan = entry.pan if entry else 0
+            if int(spin_value(self.mix_pan)) != pan:
+                self.mix_pan.SetValue(pan)
             tracks = getattr(self, "_capture_tracks", "mix")
             items = track_items(entry, entries, tracks) if entry else []
             self._mix_track_values = [value for value, _words in items]
             words = [text for _value, text in items]
-            if list(self.mix_track.GetItems()) != words:
+            current_words = list(self.mix_track.GetItems())
+            if len(current_words) == len(words):
+                # Same rows: rewrite the wording in place, never rebuild a focused box.
+                for index, text in enumerate(words):
+                    if current_words[index] != text:
+                        self.mix_track.SetString(index, text)
+            else:
                 self.mix_track.Set(words)
-            if entry:
+            if entry and not self._mix_track_pending:
                 current = MIXED if tracks == "mix" else entry.track
                 if current in self._mix_track_values:
                     position = self._mix_track_values.index(current)
@@ -324,11 +355,6 @@ class CaptureMixList:
             self._update_row(source_id, level_db=percent_to_db(percent))
         self._changed(source_id)
 
-    def _pan_moved(self, words: str) -> None:
-        """Page Up, Page Down, Home and End set the box without an event: apply, then say."""
-        self._mix_pan_changed()
-        self._announce(words)  # type: ignore[attr-defined]
-
     def _mix_pan_changed(self) -> None:
         source_id = self._mix_selected_id()
         if source_id is None or self._mix_loading:
@@ -350,30 +376,62 @@ class CaptureMixList:
         self._capture_pan = PanSettings(False, sources, dict(pan.tracks))
         self._changed(source_id)
 
+    def _mix_track_event(self, _event: wx.CommandEvent) -> None:
+        if self._mix_loading:
+            return
+        if wx.Window.FindFocus() is self.mix_track:
+            self._mix_track_pending = True  # arrowing: wait until it settles
+        else:
+            self._mix_track_chosen()  # the mouse: chosen and closed at once
+
+    def _mix_track_settled(self) -> None:
+        if self._mix_track_pending:
+            self._mix_track_chosen()
+
+    def _mix_track_left(self, event: wx.FocusEvent) -> None:
+        event.Skip()
+        self._mix_track_settled()
+
+    def _mix_track_key(self, event: wx.KeyEvent) -> None:
+        enter = event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
+        if enter and self._mix_track_pending:
+            self._mix_track_chosen()
+            return
+        event.Skip()
+
     def _mix_track_chosen(self) -> None:
+        self._mix_track_pending = False
         source_id = self._mix_selected_id()
         index = self.mix_track.GetSelection()
         if source_id is None or self._mix_loading or not 0 <= index < len(self._mix_track_values):
             return
         self._set_source_track(source_id, self._mix_track_values[index])
 
-    def _set_source_track(self, source_id: str, number: int) -> None:
-        if number == MIXED:
-            return  # one mixed track: everything is already in it
-        if getattr(self, "_capture_tracks", "mix") == "mix":
-            self._capture_tracks = "both"
-            try:
-                write_json_atomic(
-                    self._capture_recording_file,  # type: ignore[attr-defined]
-                    self._capture_recording_settings(),  # type: ignore[attr-defined]
-                )
-            except OSError:
-                pass  # this take still gets its track files; Preferences can save it later
-            self._announce(  # type: ignore[attr-defined]
-                "Track files are on: the recording keeps its mixed track and also saves "
-                "one file per track."
+    def _save_tracks(self, tracks: str, words: str) -> None:
+        """One mixed track, or both: the same setting as Preferences, Sound tracks."""
+        self._capture_tracks = tracks
+        try:
+            write_json_atomic(
+                self._capture_recording_file,  # type: ignore[attr-defined]
+                self._capture_recording_settings(),  # type: ignore[attr-defined]
             )
-            self._tracks_changed()  # type: ignore[attr-defined]
+        except OSError:
+            pass  # this take still follows it; Preferences can save it later
+        self._announce(words)  # type: ignore[attr-defined]
+        self._tracks_changed()  # type: ignore[attr-defined]
+
+    def _set_source_track(self, source_id: str, number: int) -> None:
+        tracks = getattr(self, "_capture_tracks", "mix")
+        if number == MIXED:
+            if tracks != "mix":
+                self._save_tracks("mix", "Track files are off: every source is in one mixed track.")
+            return
+        if tracks == "mix":
+            self._save_tracks(
+                "both",
+                "Track files are on: the recording keeps its mixed track and also saves "
+                "one file per track.",
+            )
         if source_id == _MIC:
             self.mic_track.SetValue(number)
         else:
@@ -402,6 +460,7 @@ class CaptureMixList:
         if entry is None:
             self._announce("Choose a source to record first.")  # type: ignore[attr-defined]
             return
+        back = wx.Window.FindFocus()  # where focus returns: the row, a list, the button
         dialog = EffectsDialog(self.frame, entry.label, entry.effects)  # type: ignore[attr-defined]
         try:
             title = effects_title(entry.label)
@@ -410,13 +469,14 @@ class CaptureMixList:
             chosen = dialog.value()
         finally:
             dialog.Destroy()
-            if self.mix_effects_btn.IsShown():
-                self._reveal(self.mix_effects_btn)  # type: ignore[attr-defined]
+            if back is not None and back.IsShown() and back.IsEnabled():
+                self._reveal(back)  # type: ignore[attr-defined]
         if chosen == entry.effects:
             return
         self._set_source_effects(entry.source_id, chosen)
         summary = chosen.describe() or "No effects"
-        self._announce(f"{entry.label}: {summary}.")  # type: ignore[attr-defined]
+        # After focus has landed, so the reader's own words come first.
+        wx.CallAfter(self._announce, f"{entry.label}: {summary}.")  # type: ignore[attr-defined]
 
     def _set_source_effects(self, source_id: str, effects: SourceEffects) -> None:
         row = next((r for r in self._app_rows if r.source.source_id == source_id), None)
@@ -451,23 +511,35 @@ class CaptureMixList:
 
     # -- keys and the row menu -----------------------------------------------------------
 
+    def _mix_pan_key(self, event: wx.KeyEvent) -> None:
+        self._mix_pan_keys.on_key(event)
+        self._mix_pan_changed()
+
     def _mix_key(self, event: wx.KeyEvent) -> None:
-        enter = event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER)
-        if enter and not event.HasAnyModifiers():
-            self._go_to_mix(self.mix_level)
-            return
+        code = event.GetKeyCode()
+        if not event.HasAnyModifiers():
+            if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+                self._go_to_mix(self.mix_level)
+                return
+            chosen = self._mix_selected_id()
+            if code == wx.WXK_DELETE and chosen is not None:
+                self._remove_from_recording(chosen)
+                return
         event.Skip()
 
     def _go_to_mix(self, control: wx.Window) -> None:
         if self._mix_selected_id() is None:
-            self._announce(_EMPTY)  # type: ignore[attr-defined]
+            self._announce(self._mix_empty_text())  # type: ignore[attr-defined]
+            return
+        if not control.IsEnabled():
+            self._announce(WHILE_RECORDING)  # type: ignore[attr-defined]
             return
         self._reveal(control)  # type: ignore[attr-defined]
 
-    def _mix_menu(self, _event: wx.ContextMenuEvent) -> None:
+    def _mix_menu(self, event: wx.ContextMenuEvent) -> None:
         source_id = self._mix_selected_id()
         if source_id is None:
-            self._announce(_EMPTY)  # type: ignore[attr-defined]
+            self._announce(self._mix_empty_text())  # type: ignore[attr-defined]
             return
         menu = wx.Menu()
         idle = self.mix_level.IsEnabled()
@@ -477,7 +549,7 @@ class CaptureMixList:
             ("&Track", lambda: self._go_to_mix(self.mix_track)),
             ("&Effects…", lambda: self._edit_mix_effects(source_id)),
             ("", None),
-            ("&Remove from Recording", lambda: self._remove_from_recording(source_id)),
+            ("&Remove from Recording\tDelete", lambda: self._remove_from_recording(source_id)),
         ):
             if action is None:
                 menu.AppendSeparator()
@@ -485,13 +557,22 @@ class CaptureMixList:
             item = menu.Append(wx.ID_ANY, title)
             item.Enable(idle)
             menu.Bind(wx.EVT_MENU, lambda _e, act=action: act(), item)
+        position = event.GetPosition()
+        if position == wx.DefaultPosition:  # Applications key or Shift+F10: at the list
+            position = wx.Point(0, 0)
+        else:
+            position = self.mix_sources.ScreenToClient(position)
         try:
-            self.mix_sources.PopupMenu(menu)
+            self.mix_sources.PopupMenu(menu, position)
         finally:
             menu.Destroy()
 
     def _remove_from_recording(self, source_id: str) -> None:
         """Leave a source out: the microphone's box, or an app's row on What to Record."""
+        if not self.mix_level.IsEnabled():
+            self._announce(WHILE_RECORDING)  # type: ignore[attr-defined]
+            return
+        here = self._mix_ids.index(source_id) if source_id in self._mix_ids else 0
         if source_id == _MIC:
             self.mic.SetValue(False)  # type: ignore[attr-defined]
             self._mic_toggled()  # type: ignore[attr-defined]
@@ -508,7 +589,9 @@ class CaptureMixList:
             self._app_rows[index] = AppRow(row.source, row.playing, False)
             self._refresh_app_cells()  # type: ignore[attr-defined]
             self._show_selection()  # type: ignore[attr-defined]
-        self._refresh_mix_list()
+        # The row that took its place, or the one before when it was last.
+        rest = [i for i in self._mix_ids if i != source_id]
+        self._refresh_mix_list(rest[min(here, len(rest) - 1)] if rest else None)
         self._announce(f"{label} removed from the recording.")  # type: ignore[attr-defined]
         if self.mix_sources.IsShown():
             self.mix_sources.SetFocus()

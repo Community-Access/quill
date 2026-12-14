@@ -137,7 +137,9 @@ def test_row_text_and_the_track_choice():
     assert row_text(zoom, "mix") == "Zoom, level 100 percent, 20 percent left, Mixed track, Gate"
     items = track_items(jaws, [jaws, zoom], "mix")
     assert items[0] == (0, "Mixed track") and items[2] == (2, "Track 2, shared with Zoom")
-    assert track_items(jaws, [jaws], "separate")[0] == (1, "Track 1, own track")
+    separate = track_items(jaws, [jaws], "separate")
+    assert separate[0] == (0, "Mixed track only, no track files")
+    assert separate[1] == (1, "Track 1, own track")
 
 
 # -- live chains ---------------------------------------------------------------------

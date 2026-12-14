@@ -32,6 +32,11 @@ from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["EffectsDialog", "effects_title"]
 
+#: The Compression choice: Off, the presets, then Custom, always all of them, so
+#: the list never changes under a reader while it is being arrowed.
+_KEYS_AND_NAMES = (*COMPRESSION_CHOICES, ("custom", "Custom"))
+_KEYS = [key for key, _name in _KEYS_AND_NAMES]
+
 
 def effects_title(label: str) -> str:
     return f"Effects for {label}"
@@ -51,11 +56,14 @@ class EffectsDialog(wx.Dialog):
             "is saved, and are not heard while rehearsing."
         )
         self._effects = effects
+        # Your own threshold and ratio, kept while you arrow through the presets
+        # so choosing Custom again brings them back.
+        self._custom = (effects.threshold_db, effects.ratio)
         self._layout = wx.BoxSizer(wx.VERTICAL)
         self._heading("Heard while rehearsing and recording")
         self.compression = self._choice(
             "&Compression",
-            [name for _key, name in COMPRESSION_CHOICES],
+            [name for _key, name in _KEYS_AND_NAMES],
             "Evens out loud and quiet moments. Gentle, Voice and Strong are ready-made; "
             "the threshold and ratio below show what each does, and changing either "
             "makes your own setting.",
@@ -179,39 +187,44 @@ class EffectsDialog(wx.Dialog):
     # -- compression --------------------------------------------------------------
 
     def _show_compression(self, *, typed: bool = False) -> None:
-        """Choice, threshold and ratio agree; a typed number makes a custom setting."""
-        effects = self.value() if typed else self._effects
-        keys = [key for key, _name in COMPRESSION_CHOICES]
-        names = [name for _key, name in COMPRESSION_CHOICES]
-        if effects.compression == "custom":
-            names.append("Custom")
-            keys.append("custom")
-        if self.compression.GetCount() != len(names):
-            self.compression.Set(names)
-        self.compression.SetSelection(keys.index(effects.compression))
-        on = effects.compressor
-        self.threshold.Enable(on)
-        self.ratio.Enable(on)
+        """Choice, threshold and ratio agree; typed numbers make a custom setting."""
+        if typed:
+            effects = self.value()
+            if effects.compressor:
+                effects = SourceEffects(
+                    compressor=True, threshold_db=effects.threshold_db, ratio=effects.ratio
+                )
+                if effects.compression == "custom":
+                    self._custom = (effects.threshold_db, effects.ratio)
+        else:
+            effects = self._effects
+        self.compression.SetSelection(_KEYS.index(effects.compression))
+        self.threshold.Enable(effects.compressor)
+        self.ratio.Enable(effects.compressor)
 
     def _compression_chosen(self, _event: wx.CommandEvent | None = None) -> None:
-        keys = [key for key, _name in COMPRESSION_CHOICES]
         index = self.compression.GetSelection()
-        if not 0 <= index < len(keys):
-            return  # Custom: the numbers stay as typed
-        chosen = self.value().with_compression(keys[index])
-        if chosen.compressor:
-            self.threshold.SetValue(chosen.threshold_db)
-            self.ratio.SetValue(chosen.ratio)
-        self._effects = chosen
-        self._show_compression()
+        if not 0 <= index < len(_KEYS):
+            return
+        key = _KEYS[index]
+        on = key != "off"
+        if key == "custom":
+            threshold, ratio = self._custom
+        else:
+            preset = SourceEffects().with_compression(key)
+            threshold, ratio = preset.threshold_db, preset.ratio
+        if on:
+            self.threshold.SetValue(threshold)
+            self.ratio.SetValue(ratio)
+        self.threshold.Enable(on)
+        self.ratio.Enable(on)
 
     # -- result -------------------------------------------------------------------
 
     def value(self) -> SourceEffects:
         """The effects as the window shows them now."""
         index = self.compression.GetSelection()
-        keys = [key for key, _name in COMPRESSION_CHOICES] + ["custom"]
-        compressor = 0 <= index < len(keys) and keys[index] != "off"
+        compressor = 0 <= index < len(_KEYS) and _KEYS[index] != "off"
         return SourceEffects(
             compressor=compressor,
             threshold_db=float(spin_value(self.threshold)),

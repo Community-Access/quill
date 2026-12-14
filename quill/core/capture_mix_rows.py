@@ -27,7 +27,35 @@ from dataclasses import dataclass
 from quill.core.capture_source_effects import SourceEffects
 from quill.core.demo_tracks import TRACK_MAX
 
-__all__ = ["MIXED", "MixEntry", "position_words", "row_text", "track_items", "track_words"]
+__all__ = [
+    "MIXED",
+    "WHILE_RECORDING",
+    "MixEntry",
+    "empty_words",
+    "position_words",
+    "row_text",
+    "track_items",
+    "track_words",
+]
+
+#: Said when Enter or the row menu reaches for a control recording has locked.
+WHILE_RECORDING = "Levels, positions, tracks and effects are set before recording, not during it."
+
+
+def empty_words(*, video_only: bool, system_audio: bool) -> str:
+    """The list's one line when it has no sources, saying why."""
+    if video_only:
+        return "Video only: no sound is recorded. Choose a recording mode with sound on Options."
+    if system_audio:
+        return (
+            "All system audio is recorded as one source, so there is nothing to set here "
+            "for each source. Turn it off on Options to mix sources one by one."
+        )
+    return (
+        "Nothing is chosen to record yet. On What to Record, press Space on an app or "
+        "screen reader, or check Include microphone."
+    )
+
 
 #: The Track choice's value for "the mixed track only" (one mixed track mode).
 MIXED = 0
@@ -78,17 +106,21 @@ def row_text(entry: MixEntry, tracks: str) -> str:
 def track_items(entry: MixEntry, entries: Sequence[MixEntry], tracks: str) -> list[tuple[int, str]]:
     """The Track choice for *entry*: (value, words), in order.
 
-    With one mixed track, "Mixed track" comes first and is chosen; a numbered
-    track then means "also save track files". Each numbered track says who
+    "Mixed track" comes first and is chosen with one mixed track; a numbered
+    track then means "also save track files", and with track files on, "Mixed
+    track only" turns them off again. Each numbered track says who
     else is on it, so sharing is never a surprise.
     """
     sharing: dict[int, list[str]] = {}
     for other in entries:
         if other.source_id != entry.source_id and 0 < other.track <= TRACK_MAX:
             sharing.setdefault(other.track, []).append(other.label)
-    items: list[tuple[int, str]] = []
-    if tracks == "mix":
-        items.append((MIXED, "Mixed track"))
+    # Always first, so arrowing never loses the way back. With track files on,
+    # it turns them off for every source: the recorder has no per-source
+    # "mix only", so the words say what it really does.
+    items: list[tuple[int, str]] = [
+        (MIXED, "Mixed track" if tracks == "mix" else "Mixed track only, no track files")
+    ]
     for number in range(1, TRACK_MAX + 1):
         others = sharing.get(number)
         words = f"Track {number}, " + (
