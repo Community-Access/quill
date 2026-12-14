@@ -231,9 +231,17 @@ the file and press Import. Your folders come across too, and you can keep
 listening while it works. Chapter 4 has the details.
 
 Until you follow something, the Podcasts place (Ctrl+Shift+S) holds three
-rows to get you started: **Add a Podcast by URL...**, **Import Podcasts from
-OPML...** and **Find a Podcast...**. Press Enter on any of them. They go away
-by themselves as soon as you follow your first podcast.
+rows to get you started, and each does exactly what it says:
+
+- **Add a Podcast by URL...** opens Add Podcast with the cursor in the feed
+  address field, ready for an address you have copied.
+- **Import Podcasts from OPML...** opens the file picker, so you can choose
+  the list you saved from your old app.
+- **Find a Podcast...** opens Add Podcast with the cursor in the search box.
+
+Press Enter on any of them, or the Applications key for a menu that starts
+with that row's own action. The rows go away by themselves as soon as you
+follow your first podcast.
 
 ### Hearing an episode
 
@@ -3265,7 +3273,10 @@ The episode's Status says where its audio is: "Downloaded", "Downloading",
 "Queued", "Paused" or "Streaming". A download that stopped says "Download
 failed, will stream:" and why, such as a full disk. A downloaded file that was
 deleted or moved outside Cast says "File missing, will stream"; Download
-Episode gets it again.
+Episode gets it again. When the publisher has taken an episode down, the
+download says the episode is no longer on the publisher's server, and Cast
+does not keep trying.
+
 On a podcast's menu, **Download All Episodes** downloads everything it has
 not got yet, and **Remove All Downloads...** deletes its files and keeps its
 episodes and your place in them.
@@ -3877,6 +3888,10 @@ chapter where you would use them, and F1 on any row tells you more.
   it, or also make one yourself when the podcast has none.
 - **Follow permanent feed redirects**: let a podcast that has moved update
   its own address. On unless you turn it off.
+- **Look for a new address when a feed stops working**: when a feed has
+  failed for good three checks in a row over a week, Cast looks for where the
+  show went and lists it in Review Feed Repairs (Ctrl+Alt+Shift+O). It never
+  changes an address by itself. On unless you turn it off.
 - **Most redirects an episode link may follow**: how many times an episode's
   link may pass Cast on before the download gives up; 15 unless you change
   it, from 5 to 50. Raise it if a download says "That episode redirected too
@@ -5254,7 +5269,7 @@ unless it finds one. To check now:
    open again afterwards, or **Install when I close** (Alt+C) to keep
    listening and update the next time you close Cast.
 
-Help > About shows your version with a build number, such as 2.0.0 (build 6). The
+Help > About shows your version with a build number, such as 2.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 

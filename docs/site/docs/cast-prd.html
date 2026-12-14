@@ -244,9 +244,11 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-cast--product-requirements">QUILL Cast – Product
 Requirements</h1>
-<p>Version 2.0.0. Use Help &gt; About QUILL Cast to identify the build.
-These requirements describe 2.0.0, including features that older
-installations may lack.</p>
+<p>Version 2.0.0, <strong>shipped 14 December 2026</strong> (build 1).
+Use Help &gt; About QUILL Cast to identify the build. Everything this
+document describes shipped in 2.0.0 unless a section marks it as not
+built, deferred or experimental; section 24 records the work that landed
+in the final days before release.</p>
 <p><strong>Distribution licensing:</strong> Installed Cast editions use
 the QuillVille Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0
 through GLOW, although Cast does not expose GLOW. The exact source of
@@ -3159,6 +3161,107 @@ reached, with their count said once.</li>
 <p>It is also where journey A starts: hear a passage, save the exact
 place with a note, and come back to it, or open its notes in QUILL,
 without losing where it came from.</p>
+<h2 id="24-shipped-in-200-the-final-additions-2026-12-14">24. Shipped in
+2.0.0: the final additions (2026-12-14)</h2>
+<p>QUILL Cast 2.0.0 shipped on 14 December 2026 as build 1 (the six
+preview builds were never published, so the release build number
+restarts at 1). These requirements were met in the release; each is
+covered by unit tests, and every listener-facing string is held to the
+Cast vocabulary audit.</p>
+<h3 id="241-feed-repair">24.1 Feed Repair</h3>
+<ul>
+<li>R-24.1. <strong>Trigger.</strong> When a podcast’s feed has failed a
+permanent way (gone, removed, now a web page) on three checks in a row
+spanning at least a week, Cast searches for the show’s new address in
+the background. Gated by the global setting
+<code>feed_repair_search</code> (“Look for a new address when a feed
+stops working”, Preferences &gt; Fetching, default on). Off in Safe
+Mode. A podcast already searched is not searched again for a month.</li>
+<li>R-24.2. <strong>Candidate sources, strongest first</strong>
+(<code>core/podcasts/feed_repair.py</code>, network half in
+<code>feed_repair_sources.py</code>): Podcast Index looked up by the old
+feed address, by its <code>podcastGuid</code> and by the iTunes ID that
+record carries (resolved on Apple); the <code>rel="alternate"</code> RSS
+links on the show’s own website; and title searches on both directories.
+A title match is never sufficient on its own. A private feed’s address
+is never sent to a directory.</li>
+<li>R-24.3. <strong>Validation.</strong> Every candidate is read through
+Cast’s own feed reader and its newest episodes are opened (first
+kilobyte only, through the episode connection downloads use), so a
+candidate that is the same dead show at another address is rejected.
+Confidence (“suggested” or “a possible match”) comes from a pure rule
+over the evidence.</li>
+<li>R-24.4. <strong>It suggests; it never switches.</strong> Findings
+are stored per podcast (<code>feed_repair_store.py</code>,
+<code>PodcastLibrary.feed_repairs</code>). A podcast in review is not
+refreshed by the scheduler; refreshing it by hand still reads it.</li>
+<li>R-24.5. <strong>Review Feed Repairs</strong>
+(<code>ui/podcasts/feed_repair_window.py</code>, Podcasts menu,
+Ctrl+Alt+Shift+O, Command Palette <code>podcasts.feed_repairs</code>): a
+modeless peer window with a list (one summary sentence per row, the same
+sentence that heads the report) and a read-only Findings field with
+seven headed sections (<code>feed_repair_report.py</code>). Enter or
+Update to New Address switches the address and carries played,
+downloaded and in-progress episodes across; Ctrl+Z or Undo Last Update
+restores it. Keep Old Address suppresses suggestions for a month; Remind
+Me Later hides the row for a week; More Actions holds choose another
+candidate, enter an address, open the website, copy findings, look
+again, keep and don’t suggest again, and unfollow. Not Ctrl+Alt+Shift+R,
+which is Quill Radio’s system-wide show/hide key.</li>
+<li>R-24.6. A saved sign-in is never carried to a new host. Feed Check’s
+Find This Show’s New Feed (Alt+N) runs the same search and opens the
+review window; the earlier title-only finder and its dialog were
+removed.</li>
+</ul>
+<h3 id="242-choosing-what-an-opml-import-brings-in">24.2 Choosing what
+an OPML import brings in</h3>
+<ul>
+<li>R-24.7. The Import OPML window lists every podcast in the file as it
+opens (<code>core/podcasts/opml_choice.py</code>,
+<code>ui/podcasts/opml_import_chooser.py</code>), each row carrying its
+state in its text (“Included: …”, “Left out: …”); no check boxes.
+Everything new starts included, so Enter still imports the whole
+file.</li>
+<li>R-24.8. Space toggles the focused row; Ctrl+A and Ctrl+Shift+A
+include or leave out every row shown; Include All, Leave All Out and
+Invert do the same and relabel to “… These” while filtered. Typing a
+letter jumps by title. Filter podcasts matches every word against title,
+folder or address, speaks its count after a 700 ms pause, and Escape
+clears it before it closes the window. Folder narrows to one folder of
+the file; a folder left empty is not created.</li>
+<li>R-24.9. Already-followed podcasts start left out and say so;
+including one files it into the file’s folder without a second
+subscription. The summary and the Import button count the whole import,
+not the filtered view, and every change is spoken and brailled through
+the window’s announcer.</li>
+</ul>
+<h3 id="243-smaller-requirements-met-in-the-release">24.3 Smaller
+requirements met in the release</h3>
+<ul>
+<li>R-24.10. Import OPML (Podcasts menu, Ctrl+Alt+I, Advanced) and the
+empty library’s Import row open the file picker and then the import
+window, not Add Podcast (<code>ui/main_frame_podcast_dialogs.py</code>;
+QUILL shares the mixin).</li>
+<li>R-24.11. The empty library’s three rows each act for themselves: Add
+a Podcast by URL focuses the feed-address field, Find a Podcast the
+search box, Import the file picker, and each row’s context menu leads
+with its own action.</li>
+<li>R-24.12. <code>episode_max_redirects</code> (“Most redirects an
+episode link may follow”, Preferences &gt; Fetching): default 15, range
+5 to 50. Every hop is still checked against private and local
+addresses.</li>
+<li>R-24.13. An episode download answered 404 or 410 says the episode is
+no longer on the publisher’s server and is not retried.</li>
+<li>R-24.14. <code>follow_redirects</code> defaults on: 74 of the 1,307
+feeds in the release test library had moved permanently. Only a chain of
+301/308 hops rewrites an address, and never for a podcast with saved
+credentials.</li>
+<li>R-24.15. The 1,307-feed check’s five download failures are fixed:
+long measurement-redirect chains, CloudFront hosts resetting one address
+(next address tried; 8-second connect timeout when another is waiting),
+mixed-case host names, the WordPress.com browser check, and a public
+episode moving from https to http (never for a private feed).</li>
+</ul>
 <p>See <code>CHANGELOG.md</code> for the full, versioned history.</p>
 </main>
 </body>

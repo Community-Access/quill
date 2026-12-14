@@ -1,7 +1,7 @@
 # QUILL Cast 2.0
 
 *Version 2.0.0, released 14 December 2026. Help > About QUILL Cast shows the
-exact build you have. Earlier versions may offer different commands.*
+exact build you have.*
 
 I listen to a lot of podcasts, and I do it with a screen reader. For years
 that meant apps where the list I wanted was three windows away, buttons that
@@ -17,25 +17,6 @@ I open it every morning with my protein drink. I hope you end up doing the same.
 
 Jeff
 
-### Smart Playlist and Play Queue keys
-
-In **Smart Playlist Rules**, press **Alt+I** for Published within days and
-**Alt+U** for Minimum minutes. **Alt+M** goes to Match and **Alt+D** goes
-to Downloads. You can keep editing while Cast counts the matching episodes.
-Pause to hear the latest count.
-
-In the **Play Queue**, **Alt+M** marks a move. **Alt+V** moves the selection
-straight to the bottom.
-
-### Folder selection
-
-Open **Move to Folder** on a podcast. In **Find folders**, type part of
-a name and press Enter to review the matches. Choose the destination in
-the tree and press Enter there to confirm. If nothing matches, edit or
-clear the search. To move out of a folder, clear the search and choose
-**Library (top level)**. The same steps work for **File to Inbox Folder**
-with **Inbox (top level)**. Earlier builds can behave differently.
-
 ### The moments we think you'll love
 
 - **Everything in one window.** Tab takes you from top to bottom, **Ctrl+T**
@@ -46,30 +27,50 @@ with **Inbox (top level)**. Earlier builds can behave differently.
   Apple's directory and Podcast Index at once, and Enter on a result tells you
   what the show is about and what its last ten episodes were called. Patreon
   and other password feeds work too. See "Finding podcasts to follow".
+- **Bring your whole list, or just the part you want.** Import a list from
+  your old podcast app in one keystroke, or leave out the shows you stopped
+  caring about before they arrive. See "Coming from another podcast app".
 - **Listening that feels natural.** Hold **Shift+Right** to race ahead at four
   times speed and let go to drop back to your own pace, or jump straight to
   1:02:03 with **Ctrl+Alt+J**. See "Listening".
 - **It keeps watch so you don't have to.** Cast checks your podcasts on your
   schedule, and **Feed Check** (**Ctrl+Shift+C**) tells you in plain words when
   a feed has gone wrong and why. See "Keeping up without keeping watch".
+- **When a podcast moves, Cast finds it.** A show that changed hosts without
+  telling anyone is tracked down, checked and offered back to you, with
+  everything you have heard kept. See "When a podcast moves".
 - **Your library, wherever you go.** One file backs up every podcast, position,
   note and bookmark, and moves it all to a new computer. See "Your library goes
   where you go".
 - **AI, only if you ask.** A summary of an episode's show notes, or an answer
-  about them, from QUILL's free AI (artificial intelligence), your ChatGPT plan or your own key. See "AI
-  help, if you want it".
+  about them, from QUILL's free AI (artificial intelligence), your ChatGPT
+  plan or your own key. See "AI help, if you want it".
 
 You'll meet two new faces in these notes. QUILLBert finds the things worth
 trying, and QUILLBee tells you what has changed. They're new around here, and
 [Meet QUILLBert and QUILLBee](https://www.quillforall.org/meet-quillbert-and-quillbee.html)
 has the proper introductions.
 
-## Already using Cast? Before you update
+## Getting 2.0
 
-> **A note from QUILLBee:** Install 2.0 over the version you have. Your
-> podcasts, your folders, your place in every episode, your notes and your
-> settings carry on as they were. The welcome window only greets someone with
-> no podcasts yet, so it won't stop you on the way in.
+**New to Cast?** Download the installer or the portable ZIP from the QUILL
+Cast page on quillforall.org. The installer offers Full, Compact and Custom.
+Choose Full, or keep Documentation selected in Custom, to have the user guide,
+the tutorials and these notes on your computer; Compact leaves them out. Cast
+installs for you alone, with no administrator prompt. The portable ZIP runs
+from any folder you extract it to.
+
+**Already using Cast?** Choose **Help > Check for Updates** (Ctrl+Alt+U), or
+run the 2.0 installer over the version you have. For a portable copy, keep the
+whole folder, including its `data` folder.
+
+> **A note from QUILLBee:** Your podcasts, your folders, your place in every
+> episode, your notes, your bookmarks and your settings all carry on as they
+> were. The welcome window only greets someone with no podcasts yet, so it
+> won't stop you on the way in. Back up first anyway, with Podcasts > **Back
+> Up My Podcasts...** (Ctrl+Alt+Shift+B), and keep the backup until you have
+> checked the new copy. After you restart, Help > About QUILL Cast shows the
+> build you are on.
 
 A few things work differently now:
 
@@ -78,10 +79,11 @@ A few things work differently now:
   main window now. Podcasts is Ctrl+Shift+S, the Play Queue is Ctrl+Shift+Q,
   and Go To (Ctrl+G) lists every place.
 - **Follow, not subscribe.** The Subscriptions menu is now called Podcasts.
-  Subscribe to ACB Media Podcasts (the American Council of the Blind's podcasts) is now Follow ACB Media Podcasts
-  (Ctrl+Alt+B), and Unsubscribe is now Unfollow. Only the words changed. An
-  OPML (Outline Processor Markup Language) file is still called a subscription list, because that's what every
-  other app calls it.
+  Subscribe to ACB Media Podcasts (the American Council of the Blind's
+  podcasts) is now Follow ACB Media Podcasts (Ctrl+Alt+B), and Unsubscribe is
+  now Unfollow. Only the words changed. An OPML (Outline Processor Markup
+  Language) file is still called a subscription list, because that's what
+  every other app calls it.
 - **A new key for showing and hiding Cast.** From any program, it's now
   Ctrl+Alt+Shift+F12.
 - **Restore from a Backup is Ctrl+Alt+F12**, the key QUILL and QUILL Lite
@@ -94,10 +96,13 @@ A few things work differently now:
   such as Settings for This Podcast (Ctrl+Alt+,), now have a Save button that
   keeps the window open, so you can try something and adjust it. Ctrl+S saves
   too. Close leaves anything you haven't saved as it was.
-- Portable copies now start from a folder whose name has a space in it.
 - **More windows stay open beside your library.** Add Podcast, Feed Check,
   Show Notes, Notifications and several others are on the Window menu while
   they're open. Escape or Ctrl+W closes one and puts you back where you were.
+- **A podcast that has moved for good is now followed to its new address.**
+  Cast saves the new address and tells you once. You can turn this off; see
+  "When a podcast moves".
+- Portable copies now start from a folder whose name has a space in it.
 
 ---
 
@@ -165,7 +170,7 @@ and the clock. It stays out of your way until you press F6 to go in.
 > **QUILLBee:** It's a place now, in this window. Ctrl+Shift+Q goes straight
 > there, and every other place has a key of its own in the View menu.
 
-### Keys
+### Keys worth knowing
 
 F5 checks the selected podcast and **Ctrl+F5** checks them all.
 **Ctrl+Shift+E** makes a folder. Favorites moved to **Alt+Shift+V**,
@@ -173,8 +178,18 @@ Playlists to **Alt+Shift+Y**, Mark All as Played to **Alt+Shift+E**, and Ask
 About an Image to **Ctrl+Alt+F5**. With Simple menus, every Advanced command
 can still be reached from the Command Palette (**Ctrl+Shift+P**). An Advanced
 command's own key works only while **View > Advanced Features**
-(**Ctrl+Alt+Shift+G**) is on, and the user guide now says which commands are
+(**Ctrl+Alt+Shift+G**) is on, and the user guide says which commands are
 Advanced.
+
+### Moving around
+
+Arrow keys stay in the control you are using: in Podcasts, Left Arrow closes
+an open folder without leaving the list. The cursor stays put while feeds
+update, and after you move a podcast it lands on the next one. A podcast's
+menu has Refresh Feed, and opening a podcast with no episodes checks it before
+calling it empty. Playback letters such as C work only in Now Playing, so in
+the library a letter jumps to a podcast by name. **Help > Notifications...**
+says how many are unread.
 
 ---
 
@@ -187,46 +202,82 @@ episodes were called. You can also paste a feed address. Feeds that need a
 password, such as a Patreon supporter feed, work too, and Windows keeps the
 password safe for you.
 
-Coming from another podcast app? Save your list from it as an OPML file, then
-press Import OPML in the Add Podcast window (Alt+I). However long your list is,
-Cast brings it across, folders and all, empty folders included, and you can
-keep listening while it works. Your old shows arrive quietly: Cast does not
-announce their whole back catalogue as new episodes, and each one shows the
-real date of its newest episode, so the ones that stopped years ago are easy
-to spot.
+A brand-new library is never a blank page. Until you follow something, the
+Podcasts place (Ctrl+Shift+S) holds three rows, and each one does exactly what
+it says: Enter on **Add a Podcast by URL...** puts you straight in the address
+field, **Find a Podcast...** puts you in the search box, and **Import Podcasts
+from OPML...** opens the file picker. The rows go away by themselves once you
+follow your first podcast.
 
-You choose what comes across, too. The import window lists every podcast in
-the file, each row saying "Included" or "Left out", and Enter still brings the
-whole list in one keystroke. Space leaves out the show you are on. Type in
-Filter podcasts to narrow a long list ("cbc" finds every CBC show), then Leave
-All These Out drops them all at once. You can leave a whole folder behind the
-same way. Shows you already follow start left out, and Cast says why.
+**Edit > Dictate Here** (**Ctrl+F11**) lets you speak into a search box, such
+as Add Podcast's name box, through QUILL Transcribe. Your voice stays on your
+computer unless you chose an online speech provider in QUILL Transcribe.
 
-Changed your mind about a podcast? Unfollow it, and if that was a mistake,
-Ctrl+Z brings it back with its episodes and downloads. Ctrl+Z rescues you the
-same way after removing or marking a whole batch of episodes. If the mistake
-was a few steps back, Edit > Undo History (Ctrl+Shift+Z) lists the last ten
-things you can take back, and you choose the one you want.
+### Coming from another podcast app
+
+Save your list from your old app as an OPML file. Then press Ctrl+N and
+choose **Import OPML...** (Alt+I) in the Add Podcast window, and pick the file.
+(With Advanced Features on, Podcasts > **Import OPML...** is Ctrl+Alt+I.) However long your list is, Cast brings it
+across, folders and all, empty folders included, and you can keep listening
+while it works. Your old shows arrive quietly: Cast does not announce their
+whole back catalogue as new episodes, and each one shows the real date of its
+newest episode, so the ones that stopped years ago are easy to spot.
+
+You choose what comes across. The import window lists every podcast in the
+file, and each row says what will happen to it, such as "Included: Accessible
+Podcast, in Tech" or "Left out: Front Burner, in News".
+
+- **Enter** brings the whole list in, as it always has.
+- **Space** includes or leaves out the podcast you are on, and Cast says the
+  new count, such as "Left out. 127 of 128 included."
+- **Filter podcasts** (Alt+F) narrows a long list as you type, by name,
+  folder or address. Type "cbc", then press **Leave All These Out** (Alt+L),
+  and every CBC show stays behind.
+- **Folder** (Alt+D) shows one of the file's folders at a time, so you can
+  leave a whole folder behind the same way.
+- **Ctrl+A** includes everything shown and **Ctrl+Shift+A** leaves it all out.
+
+Shows you already follow start left out, and their rows say why. The Import
+button tells you how many podcasts it will bring in.
+
+> **QUILLBee's tip:** On a list built up over years, it is often quickest to
+> press Ctrl+Shift+A to leave everything out, then Space on the few you still
+> want.
+
+### Changing your mind
+
+Unfollow a podcast, and if that was a mistake, Ctrl+Z brings it back with its
+episodes and downloads, in your queue, playlists, Inbox and folders. Ctrl+Z
+rescues you the same way after removing or marking a whole batch of episodes.
+If the mistake was a few steps back, Edit > Undo History (Ctrl+Shift+Z) lists
+the last ten things you can take back, and you choose the one you want.
+
+### Folders
 
 When the list gets long, folders keep it tidy. A folder can play the newest
 unheard episode from every podcast inside it, which is a lovely way to start a
 day. Chapter 4 of the user guide, Finding podcasts you will love, shows how to
 set them up.
 
-You can also choose how the library is laid out. Press Ctrl+Shift+R for View >
+To file a podcast, open **Move to Folder** on it. In **Find folders**, type
+part of a name and press Enter to review the matches, then choose the
+destination in the tree and press Enter there. To take a podcast out of a
+folder, clear the search and choose **Library (top level)**. **File to Inbox
+Folder** works the same way, with **Inbox (top level)**.
+
+**Ctrl+Shift+Y** (Podcasts > **Copy to Folder...**) puts a podcast in a
+second folder without following it twice, and **Ctrl+Shift+V** moves it. A
+copy keeps one set of episodes, history and downloads, OPML export and import
+keep every copy, and unfollowing a podcast removes all its copies.
+
+Cast also remembers where you were in each podcast: Enter on a podcast in
+Favorites opens its list on the episode you last had selected.
+
+You can choose how the library is laid out, too. Press Ctrl+Shift+R for View >
 Rearrange Library and Inbox. Show your folders first, folders only or podcasts
 only, sort them the way you like, and choose what the counts say. Each choice
 takes effect as you make it, so you can try one and listen. The same choices
 are in Preferences, in The library section.
-
-### Dictation
-
-**Edit > Dictate Here** (**Ctrl+F11**) dictates into a search
-box, such as Add Podcast's name box, through QUILL Transcribe, new in
-November 2026. That section of the user guide now says what happens when
-QUILL Transcribe is running, not running or not installed, and that your
-voice stays on your computer unless you chose an online speech provider in
-QUILL Transcribe.
 
 ---
 
@@ -260,6 +311,31 @@ alone, and each podcast remembers its own. The same goes for loudness: give
 the podcast recorded in a cupboard a Volume Boost in Settings for This Podcast
 (Ctrl+Alt+,), and it plays louder while everything else stays as it was.
 
+About ten seconds before an episode ends, Cast tells you what is coming next,
+so a new voice never arrives out of nowhere.
+
+### Now Playing and the show notes
+
+Now Playing (Episode > Now Playing) is where I spend most evenings. It has a
+position slider that speaks minutes and seconds as you move it, the chapters,
+the sleep timer, the show notes and a place for a note of your own. Leave
+**Your note** and it saves in the background; if it cannot be saved, the field
+keeps what you wrote, so you can leave it again to retry. From Now Playing you
+can also share the moment: Cast copies a sentence like "Blind Abilities,
+Episode 214, at 41 minutes 12 seconds", with a link that opens the episode at
+that second for anyone who has Cast.
+
+The show notes are a plain text field you can read like any document, with
+the podcast's headings and links kept. Press H to move between headings, Tab
+to move between links, and Enter to open one. If the notes give a timestamp,
+Enter on it plays from that point. In Preferences, **Chapter headers in the
+show notes** turns a chapter's row into a heading such as "Listener mail,
+12:34"; clear it to keep the publisher's original rows.
+
+Try the Winamp letters in **Now Playing**. With focus on a button, C pauses
+and resumes. **Preferences > Playing** lets you turn off the optional playback
+keys.
+
 ### Find a chapter and keep a passage
 
 1. Start an episode and choose **Episode > Chapter List...**. Cast reads
@@ -283,48 +359,19 @@ chapters** in **View > Customize Features**. The user guide covers editing,
 export and the one-time sign-in that older Mastodon connections may need
 before sharing audio.
 
-In Preferences, search for **Chapter headers in the show notes**. With it
-on, a matching row becomes a heading such as "Listener mail, 12:34".
-Clear it to keep the publisher's original rows.
-
-The show notes are a plain text field you can read like any document, with
-the podcast's headings and links kept. Press H to move between headings, Tab
-to move between links, and Enter to open one. If the notes give a timestamp,
-Enter on it plays from that point.
-
-About ten seconds before an episode ends, Cast tells you what is coming next,
-so a new voice never arrives out of nowhere.
-
-Now Playing (Episode > Now Playing) is where I spend most evenings. It has a position slider
-that speaks minutes and seconds as you move it, the chapters, the sleep timer,
-the show notes and a place for a note of your own. From there you can also
-share the moment: Cast copies a sentence like "Blind Abilities, Episode 214,
-at 41 minutes 12 seconds", with a link that opens the episode at that second
-for anyone who has Cast.
-
-### Playing and moving around
-
-CBC podcasts play again. Arrow keys stay in
-the control you are using: in Podcasts, Left Arrow closes an open folder
-without leaving the list. The cursor stays put while feeds update, and after
-you move a podcast it lands on the next one. A podcast's menu has Refresh
-Feed, and opening a podcast with no episodes checks it before calling it
-empty.
-Playback letters such as C work only in Now Playing, so in the library they
-jump to a podcast by name again. Play/Pause tells you when the player
-refused. **Help > Notifications...** says how many are unread. **Connect to
-Spotify...** (**Ctrl+Alt+S**) and **Browse Spotify Podcasts...**
-(**Ctrl+Alt+V**) are on the Help menu from the start.
-
 ### QUILL Lineups
 
-**Episode > Lineups...** (**Ctrl+U**) builds named lists of
-episodes, podcasts and anything Quill Radio can play, by hand or by rules you
-write, shared with Quill Radio. Save Lineup and Apply Lineup on the Play Queue
-use them too. Add to Lineup... is on every episode and podcast menu, and
-**Lineup > Start Here** in the Lineups window makes Cast open in that
-Lineup. See Chapter 9 and the tutorial **Build a lineup that fills
-itself**.
+**Episode > Lineups...** (**Ctrl+U**) builds named lists of episodes, podcasts
+and anything Quill Radio can play, by hand or by rules you write, shared with
+Quill Radio. Save Lineup and Apply Lineup on the Play Queue use them too. Add
+to Lineup... is on every episode and podcast menu, and **Lineup > Start Here**
+in the Lineups window makes Cast open in that Lineup. See Chapter 9 and the
+tutorial **Build a lineup that fills itself**.
+
+### Spotify
+
+**Connect to Spotify...** (**Ctrl+Alt+S**) and **Browse Spotify Podcasts...**
+(**Ctrl+Alt+V**) are on the Help menu from the start.
 
 ---
 
@@ -332,13 +379,6 @@ itself**.
 
 Cast checks your podcasts for you, on a schedule you choose for all of them or
 one at a time. Press F5 whenever you cannot wait.
-
-**Feed Check** (Ctrl+Shift+C) tells you which podcasts need something, and
-why, in plain words: removed by the host, a web address that has lapsed, an
-address that now opens a web page, a feed the publisher emptied, a host that
-turns podcast apps away. When a show has moved, **Find This Show's New Feed**
-looks it up for you and moves it to its new feed, keeping everything you have
-heard.
 
 New episodes wait in the **Inbox** (Ctrl+Shift+I) for you to decide about
 them. You choose which podcasts send episodes there, and you can keep it short
@@ -352,25 +392,25 @@ episode in the list offers to play it now or add it to the queue. And when you
 open Cast in the morning, one sentence tells you what came in overnight.
 
 The **Play Queue** (Ctrl+Shift+Q) is what plays next. Shuffle it, clear it, or
-save a running order you use every week and put it back with one choice. When
-Cast put an episode there for you, its row says why, such as "queued by
-Auto-Queue" or "queued by a watched folder". Choose **Auto-Queue New
-Episodes** on a podcast's menu (Shift+F10) and its new episodes go straight
-into the queue. A daily news podcast can expire, too: choose **Queue
-Expiry...** on its menu, and yesterday's headlines step aside to **Recently
-Expired** (Ctrl+Shift+X), where they wait a week in case you want them back.
+save a running order you use every week and put it back with one choice. In
+the queue, **Alt+M** marks an episode to move, and **Alt+V** sends the
+selection straight to the bottom. When Cast put an episode there for you, its
+row says why, such as "queued by Auto-Queue" or "queued by a watched folder".
+Choose **Auto-Queue New Episodes** on a podcast's menu (Shift+F10) and its new
+episodes go straight into the queue. A daily news podcast can expire, too:
+choose **Queue Expiry...** on its menu, and yesterday's headlines step aside
+to **Recently Expired** (Ctrl+Shift+X), where they wait a week in case you
+want them back.
 
 Fallen behind on a podcast? **Mark All as Played...** (Alt+Shift+E) catches
 you up in one go. It asks first, and your downloads stay where they are.
 
-Which of your podcasts have stopped working? Podcasts > **Feed Check...**
-(Ctrl+Shift+C) lists the ones that need something, worst first, and checks
-nothing until you ask it to. In Settings for This Podcast you can also ask
-Cast to tell you if a podcast goes quiet for a few weeks.
-
 **Playlists** can be lists you build by hand or smart ones that follow a rule,
 such as everything under twenty minutes from one folder. There are five
-starter playlists ready to try.
+starter playlists ready to try. In **Smart Playlist Rules**, **Alt+I** goes to
+Published within days, **Alt+U** to Minimum minutes, **Alt+M** to Match and
+**Alt+D** to Downloads. Cast counts the matching episodes when you pause
+typing, so you can keep editing.
 
 Cast can keep the newest few episodes of each podcast downloaded, so they
 are ready when the internet is not. It keeps an eye on disk space for you and
@@ -379,12 +419,6 @@ back now, **Free Up Space** (Ctrl+Alt+F) applies your storage rules straight
 away and tells you how much space came back, and **Run Housekeeping Now**
 (Ctrl+Alt+H) does the whole tidy-up at once. Both are in the Command Palette,
 and on the Downloads menu in Advanced mode.
-
-Now and then a podcast moves its audio, or a download comes out cut short or
-silent. You do not need to unfollow and follow again. Press Shift+F10 on the
-episode and choose Refresh Episode Audio. Cast reads the feed again, asks
-once, and fetches a fresh copy. Your place, your played mark and your notes
-stay as they were. It is in the Command Palette too.
 
 Your own recordings can arrive by themselves too. Point Cast at the folder
 your voice recorder, your downloads or a shared Dropbox folder fills, using
@@ -402,16 +436,63 @@ filtered is ever deleted.
 > QUILLBert tried it on one trailer and found eleven more he'd been politely
 > skipping for months.
 
-### Big libraries and long refreshes
+### When a feed goes wrong
 
-Refresh All has its own progress
-window. Closing it does not stop the run, **Stop remaining checks** cancels
-only the feeds that have not started, and updates already finished are kept.
-OPML files are read and planned in the background, an import no longer
-announces hundreds of "new" episodes, and if you stop the optional feed check
-the podcasts already imported stay in your library. Saving, opening a large
-place such as Downloads, and checking disk space no longer hold up the
-window, even with thousands of podcasts.
+**Feed Check** (Podcasts > Feed Check..., Ctrl+Shift+C) lists the podcasts
+that need something, worst first, and says why in plain words: removed by the
+host, a web address that has lapsed, an address that now opens a web page, a
+feed the publisher emptied, a host that turns podcast apps away. It checks
+nothing until you ask it to. In Settings for This Podcast you can also ask
+Cast to tell you if a podcast goes quiet for a few weeks.
+
+Now and then a podcast moves its audio, or a download comes out cut short or
+silent. You do not need to unfollow and follow again. Press Shift+F10 on the
+episode and choose Refresh Episode Audio. Cast reads the feed again, asks
+once, and fetches a fresh copy. Your place, your played mark and your notes
+stay as they were. It is in the Command Palette too.
+
+When a publisher has removed an episode, Cast now says so, "no longer on the
+publisher's server", instead of that the server refused it, and stops trying.
+
+### When a podcast moves
+
+Podcasts change hosts all the time, and the old address often stops working
+without leaving a forwarding note. Cast now goes looking for them.
+
+When a podcast's feed has failed for good three checks in a row over a week,
+Cast searches for where the show went: the podcast directories' own records
+of the old address, the show's website, and its name. A name alone is never
+enough, because "The Daily Podcast" is not the New York Times' "The Daily".
+Cast reads every address it finds and makes sure its episodes really
+download, then tells you once that the podcast is waiting for review.
+
+Open **Podcasts > Review Feed Repairs...** (**Ctrl+Alt+Shift+O**). Each row
+says, in one sentence, what Cast found. Below the list, **Findings** (Alt+F)
+explains why, with a heading for each question, so you can read only what you
+need.
+
+- **Enter**, or **Update to New Address** (Alt+U), moves the podcast to its new
+  address. Everything you have heard, downloaded and started carries over, and
+  **Ctrl+Z** puts the old address back.
+- **Keep Old Address** (Alt+K) leaves it as it is, and Cast does not suggest a
+  new one for a month.
+- **Remind Me Later** (Alt+L) takes it off the list for a week.
+- **More Actions...** (Alt+M) has the rest: another address Cast found, one
+  you know, the show's website, Copy Findings, Look Again, and Stop Following
+  This Podcast.
+
+Nothing changes until you choose, and a private feed's password is never sent
+to a new address. Podcasts waiting for review are not checked again, so they
+do not fill your notifications with the same failure. In Feed Check, **Find
+This Show's New Feed...** (Alt+N) runs the same search on demand. If you would
+rather Cast did not look on its own, clear **Look for a new address when a
+feed stops working** in Preferences > Fetching.
+
+> **QUILLBee's tip:** When a show moves for good and its old address still
+> forwards, Cast simply follows it to the new one and tells you once. If you
+> would rather approve every move yourself, clear **Follow permanent feed
+> redirects** in Preferences > Fetching. A podcast you sign in to is never
+> moved to another host this way.
 
 ### More of your podcasts just work
 
@@ -421,7 +502,10 @@ browser could play it. Every feed in that library that still exists now loads,
 and its episodes download:
 
 - Episode links that pass through several listener-measurement services, as
-  many Megaphone and Art19 shows do, download. Each step is still checked.
+  many Megaphone and Art19 shows do, download. Each step is still checked. If
+  one ever says "That episode redirected too many times", raise **Most
+  redirects an episode link may follow** in Preferences > Fetching. It is 15
+  unless you change it.
 - Shows on CloudFront (Buzzsprout, Spreaker, Audioboom, Anchor) no longer fail
   now and then: when one of a site's addresses drops the connection, Cast
   tries the next, the way a browser does.
@@ -430,23 +514,20 @@ and its episodes download:
 - WordPress-hosted podcasts that turned Cast away as a robot, such as
   iAccessibility's, read, and an OPML import no longer calls them
   unreachable.
-- A podcast that has moved for good is followed, and Cast saves its new
-  address, so the show is not lost when the old host stops forwarding. A
-  podcast with a saved sign-in is never moved to another host this way.
-- **When a show moves without telling anyone, Cast finds it.** A feed that
-  stops working for good is looked for in the podcast directories' records, on
-  the show's website and by its name, and every candidate is checked. Podcasts
-  > Review Feed Repairs (Ctrl+Alt+Shift+O) shows what Cast found and why;
-  Update keeps everything you have heard, and Ctrl+Z puts it back.
+- CBC podcasts play again.
 
-### Your listening is kept safe
+### Big libraries and long refreshes
 
-A feed check that finishes late never undoes
-what you did meanwhile: your place in an episode and your own episode names
-stay, and a podcast you unfollowed does not come back. Ctrl+Z after
-unfollowing puts the podcast back in your queue, playlists, Inbox and
-folders, and tells you how it went once its files are back. If Cast cannot
-save a change to Preferences, it says so.
+Refresh All has its own progress window. Closing it does not stop the run,
+its **Stop** button (Alt+S) cancels only the feeds that have not started, and
+updates already finished are kept. Saving, opening a large place such as
+Downloads, and checking disk space no longer hold up the window, even with
+thousands of podcasts.
+
+A feed check that finishes late never undoes what you did meanwhile: your
+place in an episode and your own episode names stay, and a podcast you
+unfollowed does not come back. If Cast cannot save a change to Preferences, it
+says so.
 
 ---
 
@@ -486,48 +567,41 @@ Use **Help > Keyboard Shortcuts** to change available bindings. **Help >
 Keyboard Shortcuts Sheet** (Ctrl+Alt+Shift+K) shows your keys. Go To (Ctrl+G)
 lists places, and the Command Palette (Ctrl+Shift+P) finds commands by name.
 
-Try the Winamp letters in **Now Playing**. With focus on a button, C pauses
-and resumes. In the main library and episode lists, letters find matching
-rows. **Preferences > Playing** lets you turn off the optional playback keys.
-
 Help > Quiet Hours (Ctrl+Alt+Shift+Z) keeps Cast from talking on its own
 overnight. Anything you ask for still answers.
 
 Close the window and Cast can keep playing from the system tray, if you would
-like it to. Ctrl+W sends it there any time.
+like it to. Ctrl+W sends it there any time. **Preferences > When Cast opens**
+can also start the installed copy when you sign in to Windows.
 
 ### Slider Keys
 
-**Slider Keys** is new in Preferences (Ctrl+,), in the When Cast opens
-section, and it is one choice for every Quill app at once. **Up is more**
-stays the default: Up, Page Up and Home raise the volume slider and the
-Sound Enhancements sliders, and Home is now the top, 100 percent, with End
-the bottom. Or choose **As Windows sliders**, where Down, Page Down and End
-raise a slider. Right is more and Left is less either way, and Ctrl+Up and
-Ctrl+Down, the volume keys that work from anywhere, are not changed. Each key
-press also tells your screen reader the new value straight away.
+**Slider Keys** is in Preferences (Ctrl+,), in the When Cast opens section,
+and it is one choice for every Quill app at once. **Up is more** is the
+default: Up, Page Up and Home raise the volume slider and the Sound
+Enhancements sliders, and Home is the top, 100 percent, with End the bottom.
+Or choose **As Windows sliders**, where Down, Page Down and End raise a
+slider. Right is more and Left is less either way, and Ctrl+Up and Ctrl+Down,
+the volume keys that work from anywhere, are not changed. Each key press also
+tells your screen reader the new value straight away.
 
 ### Sounds
 
-**Preferences > App Sounds Play On...** chooses where Cast's own
-sounds play; they start out following the episode. **Alt+Shift+M** turns
-them off and back on.
+**Preferences > App Sounds Play On...** chooses where Cast's own sounds play;
+they start out following the episode. **Alt+Shift+M** turns them off and back
+on.
 
 ### Choosing a show and hide key
 
-Choosing a show and hide key is easier: **Record Key...** (Alt+R) in the
-Show and Hide Key window writes out the combination you press. You can still
-type it.
+**Record Key...** (Alt+R) in the Show and Hide Key window writes out the
+combination you press. You can still type it.
 
 ### Pinned to the taskbar, QUILL Cast opens as itself
 
-Its shortcuts now carry
-its own taskbar identity, as Quill Radio's have since 3.0.2, so pinning
-the running QUILL Cast pins its shortcut. An older pin that asks "Several
-QuillVille apps are installed" now opens the app you pick through its own
-launcher, with all of its settings. To replace an old pin, unpin it and pin
-QUILL Cast again after you update. Reported on QUILLVille for QUILL Lite; every
-QuillVille app has the fix.
+Pin the running QUILL Cast to the taskbar and the pin opens QUILL Cast. If an
+older pin asks "Several QuillVille apps are installed", it now opens the app
+you pick, with all of its settings. To replace an old pin, unpin it and pin
+QUILL Cast again after you update.
 
 ### Sharp text, and a name for every box
 
@@ -544,16 +618,12 @@ Back up your whole library to one file, with your podcasts, playlists,
 positions, notes and bookmarks, using Podcasts > **Back Up My Podcasts...**
 (Ctrl+Alt+Shift+B), and put it back later with **Restore from a Backup...**
 (Ctrl+Alt+F12). Check the date and podcast count. The preview starts on
-**No** so you can press Enter to cancel. Restoring needs temporary space
-for the incoming files and previous copies. If Cast reports a recovery
-folder, keep it until you have checked the library.
+**No** so you can press Enter to cancel. Restoring checks the incoming files
+before it replaces anything and needs temporary space for them. If Cast
+reports a recovery folder, keep it until you have checked the library.
 
-When you get a new computer, Help > Export My Setup
-(Ctrl+Alt+Shift+X) moves your library, settings and keys across in one file.
-
-In **Now Playing**, leave **Your note** to save it in the background.
-If it cannot be saved, check the episode named on the field and leave
-the field again to retry.
+When you get a new computer, Help > Export My Setup (Ctrl+Alt+Shift+X) moves
+your library, settings and keys across in one file.
 
 **Listening Statistics** (Ctrl+Alt+Shift+S) tells you which podcasts you
 listen to most, how long, and when, from your own history on this computer.
@@ -577,18 +647,6 @@ choose it, and private feeds are never shared.
 Cast also shares its library with QUILL and Quill Radio on the same computer.
 Follow a podcast here and it is there too. Pause an episode in Radio, and Cast
 picks it up where you left off.
-
-### Folders, and where you were
-
-Cast remembers where you were in each podcast: Enter on a
-podcast in Favorites opens its list on the episode you last had selected.
-**Ctrl+Shift+Y** (Podcasts > **Copy to Folder...**) puts a podcast in a
-second folder without following it twice, and **Ctrl+Shift+V** moves it.
-A copy keeps one set of episodes, history and downloads, OPML export and
-import keep every copy, and unfollowing a podcast removes all its copies.
-Show notes that used to be full of codes such as `&#8217;` read as words.
-See "Organising podcasts into folders" and "Where you were in each podcast"
-in the user guide.
 
 ---
 
@@ -630,54 +688,38 @@ progress, for testers.
 Arrowing through the three only explains them. If you choose Beta or Dev, a
 short warning says plainly what could go wrong and how to come back, and
 nothing moves until you check **I understand** and choose **Move**. Before it
-moves, Cast saves a copy of your subscriptions, playlists, listening places and settings. Downloaded episodes are not copied, and updates don't change them.
+moves, Cast saves a copy of your podcasts, playlists, listening places and
+settings. Downloaded episodes are not copied, and updates don't change them.
 
 Coming back to Stable is safe. If Stable can read everything you have saved,
 Cast offers to go straight back. If it can't yet, Cast says so plainly and
 lets you either wait for Stable to catch up (it moves you across by itself), or
-go back to the copy of your subscriptions and settings saved when you joined. A copy of how things
-are right now is saved first, so nothing is thrown away.
+go back to the copy of your podcasts and settings saved when you joined. A
+copy of how things are right now is saved first, so nothing is thrown away.
 
 On Beta and Dev, Cast downloads new versions in the background so they are
 ready when you are, and never installs one without asking. It waits on a
 metered connection, during Quiet Hours, and while Quill Radio is recording.
 
-Quill Radio and QUILL Lite share one engine with Cast on your computer. When one of you moves
-to Beta or Dev, it gets its own copy of the engine, so the apps you leave on
-Stable are never touched. That copy uses about 335 MB of disk space until your
-last app comes back to Stable.
+Quill Radio and QUILL Lite share one engine with Cast on your computer. When
+one of you moves to Beta or Dev, it gets its own copy of the engine, so the
+apps you leave on Stable are never touched. That copy uses about 335 MB of
+disk space until your last app comes back to Stable.
 
 If an update ever fails to start, it undoes itself, puts back the version you
 had, and tells you so the next time Cast opens. The window's **Update
 History** button shows everything the updater has done.
 
-Help > About now shows a build number after the version: this release is
-2.0.0 (build 6). If a fix comes out without a new version number, it is a
+Help > About shows a build number after the version: this release is
+2.0.0 (build 1). If a fix comes out without a new version number, it is a
 newer build, and Check for Updates offers it to you.
 
-### Updates
+### Connections and the engine underneath
 
-The shared installer offers Full, Compact and Custom installation. Choose
-Full or keep Documentation selected for the offline books. Compact leaves
-them out. The Portable ZIP runs from an extracted folder.
-
-Back up your library before updating. For Portable, keep the entire folder,
-including `data`, and cancel if offered Setup. After restarting, confirm the
-build in **Help > About QUILL Cast** and check your shows and positions.
-Keep your backup until you have checked the new copy.
-
-### Connections and starting up
-
-Feeds and downloads check certificates the
-way Windows does, and the user guide's "Feeds over http and https" explains
-what Cast does with each. **Preferences > When Cast opens** can start the
-installed copy when you sign in to Windows. Cast installs for you alone,
-with no administrator prompt.
-
-### Running on Python 3.14
-
-QUILL Cast now runs on Python 3.14. When you install it, older Python 3.13
-runtimes that no QuillVille app uses any more are removed for you.
+Feeds and downloads check certificates the way Windows does, and the user
+guide's "Feeds over http and https" explains what Cast does with each. Cast now
+runs on Python 3.14, and when you install it, older Python runtimes that no
+QuillVille app uses any more are removed for you.
 
 ---
 
