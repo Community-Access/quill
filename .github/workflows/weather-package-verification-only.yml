@@ -21,7 +21,7 @@ jobs:
           python-version: '3.14'
       - name: Install build dependencies
         run: |
-          python -m pip install -e '.[runtime,packaging]'
+          python -m pip install --find-links vendor/wheels -e '.[runtime,packaging,dev]'
           if ($LASTEXITCODE -ne 0) { throw 'Dependency install failed' }
       - name: Find or install Pandoc and Inno Setup 7
         run: |
@@ -58,4 +58,7 @@ jobs:
           $listing = tar -tf $zip.FullName
           if ($LASTEXITCODE -ne 0 -or -not ($listing -match '/QuillWeather\.exe$') -or -not ($listing -match '/pythonw\.exe$')) { throw 'Portable ZIP lacks the expected launcher or runtime' }
           if ((Get-AuthenticodeSignature $installer.FullName).Status -ne 'NotSigned') { throw 'Expected an unsigned installer' }
+          $portablePython = Get-Item -LiteralPath "$path/QuillWeather/python.exe"
+          & $portablePython.FullName -c "from quill.ui.weather import home_hazards; views = dict(home_hazards.views()); assert 'storms_nearby' in views and 'lightning' not in views; print('Packaged Weather reports load; lightning remains gated')"
+          if ($LASTEXITCODE -ne 0) { throw 'Packaged Weather import check failed' }
           Get-FileHash $zip.FullName, $installer.FullName | Format-List
