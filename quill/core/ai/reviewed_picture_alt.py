@@ -5,7 +5,9 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+from collections.abc import Callable
 from dataclasses import dataclass
+from dataclasses import field as dataclass_field
 
 from quill.core.ai.text_only import with_family_instruction
 from quill.core.ai.vision import build_image_description_body
@@ -89,6 +91,9 @@ class AltRequest:
     model: str
     version: str
     prompt: str
+    plan_send: Callable[[bytes], str] | None = dataclass_field(
+        default=None, repr=False, compare=False
+    )
 
 
 def alt_prompt(purpose: str, context: str) -> str:
@@ -171,6 +176,8 @@ def _request_reviewed_text(pixels: bytes, approval: AltRequest, failure_message:
 
     if hashlib.sha256(pixels).hexdigest() != approval.version:
         raise ValueError("The reviewed picture changed. Review it again.")
+    if approval.plan_send is not None:
+        return approval.plan_send(pixels)
     provider = approval.provider
     if provider not in OWN_KEY_PROVIDERS or not needs_key(provider):
         raise ValueError("Choose a billing-enabled picture provider in My own key.")
