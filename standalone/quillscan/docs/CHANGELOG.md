@@ -1,6 +1,6 @@
 # QUILL Scan changelog
 
-## Unreleased
+## 1.3.0
 
 - **Open Kurzweil 1000 documents.** Batch > Add files (Ctrl+Shift+O), a drop, a paste and a folder now take Kurzweil 1000 documents (.kes) as well as pictures and PDFs. Each page comes in, in Kurzweil's reading order, with the picture Kurzweil kept and the text Kurzweil read, so nothing is read again, and Read this page again still reads any page with your own reading model. A page Kurzweil kept no picture of, such as one typed in Kurzweil, keeps its text on a blank page, so the page numbers stay in step with Kurzweil's. The reader comes from Dotted Page, where it was worked out from Kurzweil 1000 version 8 files.
 
