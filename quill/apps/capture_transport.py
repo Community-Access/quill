@@ -58,7 +58,8 @@ class CaptureTransport:
             if okay and self._request() == request:
                 self._checked_request = request
             self._set_message(message)
-            self._focus_if_active(self.details)
+            # The result is spoken; focus stays on What to Record, on its summary.
+            self._focus_if_active(self.summary)
 
         self._submit("Check recording", work, ready)
 
@@ -128,7 +129,7 @@ class CaptureTransport:
         from quill.ui import modal_stack
 
         if self.frame.IsActive() and modal_stack.stack_of(self).top() is None:
-            control.SetFocus()
+            self._reveal(control)
 
     def _finish_rehearsal(self, session):
         if self._session is session:
@@ -313,7 +314,7 @@ class CaptureTransport:
                 self._path = None
             self._last_rehearsal = None
             self._set_message("Rehearsal discarded. Full recordings were not changed.")
-            self.trial_btn.SetFocus()
+            self._reveal(self.trial_btn)
 
         self._submit("Discard rehearsal", work, ready)
 

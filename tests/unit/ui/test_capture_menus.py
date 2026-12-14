@@ -48,7 +48,6 @@ def test_every_capture_menu_action_has_a_unique_native_access_letter(
             window.preset_btn,
             window.camera_btn,
             window.check_btn,
-            window.trial_btn,
             window.record_btn,
             window.mute_btn,
             window.pause_btn,
