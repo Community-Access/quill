@@ -6,6 +6,17 @@ Cast** for the build you are running.
 
 ## Unreleased
 
+- **Feeds and the OPML import check now connect the way episodes do.** A feed
+  address with capital letters in its site name (such as
+  `https://podcast.EyesOnSuccess.net/feed`) now reads. A site whose first
+  address resets the connection is tried at its next address, and an address
+  that does not answer is given up on after 8 seconds, not 30, when another is
+  waiting. The OPML import check no longer reports working feeds, such as
+  iAccessibility's, as unreachable.
+- **A podcast that has moved permanently is followed by default.** Cast saves
+  the new address, so the show is not lost when the old host stops forwarding,
+  and says so once. A podcast with a saved sign-in is never moved to another
+  host this way. Turn it off in Preferences > Fetching.
 - **More podcasts download.** A check of 1,307 real feeds found five ways
   QUILL Cast failed where a web browser worked, and all five are fixed.
   - Episode links that pass through several listener-measurement services

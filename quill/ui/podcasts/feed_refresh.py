@@ -129,9 +129,10 @@ def shutdown_feed_checks(host: Any) -> None:
 def _follow_redirect(host: Any, show: Any, redirected_to: list[str]) -> None:
     """Update a podcast's stored address when it asked to, and it may.
 
-    Off by default and per podcast, because it is a security-shaped decision
-    dressed as a convenience: a feed that has genuinely moved is saved by it,
-    and a feed that has been taken over is not something to follow silently.
+    On by default since 2026-12-14 (a show whose old host stops redirecting is
+    lost if its address was never updated), still per podcast, and never
+    silent: each move is said once, because the address actually changes and
+    the next read never meets the redirect again.
     **A saved username and password are never carried to a new host** -- a
     private feed that moves is re-authenticated deliberately, not by a
     redirect.

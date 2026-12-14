@@ -2236,10 +2236,10 @@ that turns podcast apps away do not.
 When it is done, the **OPML Import Report** window lists anything worth your
 attention. It names feeds that did not answer, each with the reason in
 plain words, and duplicates it skipped. It lists anything it could not
-import, and feeds whose host says they have moved for good. Cast moves a
-podcast to its new address only when **Follow permanent feed redirects** is
-on (Preferences > Fetching). Otherwise the report says the address was left
-alone. Two buttons sit under it:
+import, and feeds whose host says they have moved for good. Cast moves each
+of those to its new address, and the report lists them. If you have turned
+**Follow permanent feed redirects** off (Preferences > Fetching), the report
+says the address was left alone instead. Two buttons sit under it:
 
 - **Export Report...** (Alt+E) saves the whole report as a text file.
 - **Save Pruned OPML...** (Alt+P) writes your original file back out without
@@ -3004,9 +3004,12 @@ answering. When you wonder which of your sixty podcasts has gone quiet, open
 **Podcasts > Feed Check...** (Ctrl+Shift+C).
 
 A podcast that has moved house properly usually leaves a forwarding address.
-Turn on **Follow permanent feed redirects** in Preferences > Fetching, and
-Cast updates the podcast's address for you when it finds one. It starts off.
-A saved username and password are never sent on to the new address.
+Cast follows it and saves the new address, so from then on it reads the new
+one directly and the show is not lost if the old host later stops forwarding.
+It says so once when it happens. A podcast with a saved username and password
+is never moved to a different host this way. To keep an address exactly as
+you typed it, turn off **Follow permanent feed redirects** in Preferences >
+Fetching, for every podcast or just one.
 
 1. Focus is in **Your feeds, worst first** (Alt+W). Failing feeds come first,
    then feeds that are empty, then quiet ones, then healthy ones.
@@ -3790,7 +3793,7 @@ chapter where you would use them, and F1 on any row tells you more.
 - **Fetch transcripts**: never, when an episode arrives, when you download
   it, or also make one yourself when the podcast has none.
 - **Follow permanent feed redirects**: let a podcast that has moved update
-  its own address.
+  its own address. On unless you turn it off.
 - **Treat re-published episodes as new**: whether a re-issued episode comes
   back to your Inbox.
 - **If I add a podcast I already follow**: whether Cast tells you, skips it

@@ -262,6 +262,8 @@ def _connect_pinned(
 
 #: At most this many of a name's checked addresses are tried before giving up.
 MAX_ADDRESS_ATTEMPTS = 4
+#: Seconds to connect and handshake with an address that has another behind it.
+FAST_CONNECT_SECONDS = 8.0
 
 
 def _interleaved(addresses: Sequence[str]) -> tuple[str, ...]:
@@ -300,10 +302,22 @@ class _PinnedConnect:
 
     def connect(self) -> None:
         last: OSError | None = None
-        for address in self._addresses:
+        full: Any = self.__dict__.get("timeout")
+        for index, address in enumerate(self._addresses):
             self._pinned = address
+            more = index < len(self._addresses) - 1
+            # An address with another behind it gets a short wait to connect:
+            # podtrac's first address never answered, and the full timeout
+            # spent on it made every episode behind podtrac take 23 seconds
+            # (podcastfix.md item 11). The last address gets the full wait,
+            # and so does every read once connected.
+            if more and isinstance(full, (int, float)):
+                self.__dict__["timeout"] = min(float(full), FAST_CONNECT_SECONDS)
             try:
                 super().connect()  # type: ignore[misc]
+                settimeout = getattr(self.sock, "settimeout", None)
+                if callable(settimeout):
+                    settimeout(full)
                 return
             except ssl.SSLCertVerificationError:
                 raise
@@ -312,6 +326,8 @@ class _PinnedConnect:
                 if self.sock is not None:
                     self.sock.close()
                     self.sock = None
+            finally:
+                self.__dict__["timeout"] = full
         assert last is not None
         raise last
 
@@ -364,7 +380,12 @@ class _PinnedHTTPSHandler(urllib.request.HTTPSHandler):
     def __init__(self, pinned: tuple[str, ...]) -> None:
         from quill.core.net import http_ssl_context
 
-        super().__init__(context=http_ssl_context())
+        context = http_ssl_context()
+        # The checked addresses are the only ones this connection may use: the
+        # shared context's own next-address fallback would look the name up
+        # again and could land on one nobody checked.
+        context.address_fallback = False  # type: ignore[attr-defined]
+        super().__init__(context=context)
         self._pinned = pinned
 
     def https_open(self, req: urllib.request.Request) -> http.client.HTTPResponse:

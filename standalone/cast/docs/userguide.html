@@ -2733,10 +2733,10 @@ nothing in it, and a host that turns podcast apps away do not.</p>
 anything worth your attention. It names feeds that did not answer, each
 with the reason in plain words, and duplicates it skipped. It lists
 anything it could not import, and feeds whose host says they have moved
-for good. Cast moves a podcast to its new address only when
-<strong>Follow permanent feed redirects</strong> is on (Preferences &gt;
-Fetching). Otherwise the report says the address was left alone. Two
-buttons sit under it:</p>
+for good. Cast moves each of those to its new address, and the report
+lists them. If you have turned <strong>Follow permanent feed
+redirects</strong> off (Preferences &gt; Fetching), the report says the
+address was left alone instead. Two buttons sit under it:</p>
 <ul>
 <li><strong>Export Report…</strong> (Alt+E) saves the whole report as a
 text file.</li>
@@ -3519,10 +3519,13 @@ stops answering. When you wonder which of your sixty podcasts has gone
 quiet, open <strong>Podcasts &gt; Feed Check…</strong>
 (Ctrl+Shift+C).</p>
 <p>A podcast that has moved house properly usually leaves a forwarding
-address. Turn on <strong>Follow permanent feed redirects</strong> in
-Preferences &gt; Fetching, and Cast updates the podcast’s address for
-you when it finds one. It starts off. A saved username and password are
-never sent on to the new address.</p>
+address. Cast follows it and saves the new address, so from then on it
+reads the new one directly and the show is not lost if the old host
+later stops forwarding. It says so once when it happens. A podcast with
+a saved username and password is never moved to a different host this
+way. To keep an address exactly as you typed it, turn off <strong>Follow
+permanent feed redirects</strong> in Preferences &gt; Fetching, for
+every podcast or just one.</p>
 <ol type="1">
 <li>Focus is in <strong>Your feeds, worst first</strong> (Alt+W).
 Failing feeds come first, then feeds that are empty, then quiet ones,
@@ -4362,7 +4365,7 @@ oldest unplayed one.</li>
 when you download it, or also make one yourself when the podcast has
 none.</li>
 <li><strong>Follow permanent feed redirects</strong>: let a podcast that
-has moved update its own address.</li>
+has moved update its own address. On unless you turn it off.</li>
 <li><strong>Treat re-published episodes as new</strong>: whether a
 re-issued episode comes back to your Inbox.</li>
 <li><strong>If I add a podcast I already follow</strong>: whether Cast

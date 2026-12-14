@@ -422,23 +422,21 @@ def test_a_certificate_failure_is_not_retried_elsewhere(monkeypatch: pytest.Monk
     assert tried == ["2001:db8::1"]
 
 
-def test_feeds_and_episodes_say_http_1_1_in_the_handshake() -> None:
+def test_feeds_and_episodes_say_http_1_1_in_the_handshake(monkeypatch: Any) -> None:
     """WordPress.com answers a handshake with no ALPN with a bot check and a 403
-    (iaccessibility.net's three feeds)."""
+    (iaccessibility.net's three feeds). Every QUILL context says it now."""
     from quill.core import net
 
-    assert net_public._PinnedHTTPSHandler((_PUBLIC,))._context.get_ca_certs is not None
+    family = net._family_context_class()
     seen: list[list[str]] = []
-    real = net.verified_ssl_context
+    original = family.set_alpn_protocols
 
-    def spy() -> Any:
-        context = real()
-        original = context.set_alpn_protocols
-        context.set_alpn_protocols = lambda p: (seen.append(list(p)), original(p))[1]  # type: ignore[method-assign]
-        return context
+    def spy(self: Any, protocols: Any) -> None:
+        seen.append(list(protocols))
+        original(self, protocols)
 
-    import unittest.mock
-
-    with unittest.mock.patch.object(net, "verified_ssl_context", spy):
-        net_public._PinnedHTTPSHandler((_PUBLIC,))
+    monkeypatch.setattr(family, "set_alpn_protocols", spy)
+    handler = net_public._PinnedHTTPSHandler((_PUBLIC,))
     assert seen == [["http/1.1"]]
+    # A pinned connection never leaves its checked addresses.
+    assert handler._context.address_fallback is False
