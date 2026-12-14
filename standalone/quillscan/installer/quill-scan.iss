@@ -1,5 +1,5 @@
 #ifndef ScanVersion
-#define ScanVersion "1.1.1"
+#define ScanVersion "1.2.0"
 #endif
 #ifndef TargetArch
 #define TargetArch "x64"
