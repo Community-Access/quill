@@ -185,6 +185,11 @@ def episode_row_menu(host: Any) -> None:
 
         pause_item.SetHelp(dimmed_reason.explain(pause_label, dimmed_reason.not_downloading()))
     menu.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
+    from quill.ui.podcasts.failure_details_copy import append_copy_details_item
+
+    append_copy_details_item(
+        menu, show, episode, queued_item, lambda text: host._announce(text), wx_module=wx
+    )
     if getattr(host, "_current_place", "") == "recently_expired":
         restore = menu.Append(wx.ID_ANY, "&Restore to the Play Queue")
         menu.Bind(wx.EVT_MENU, lambda _e: host._on_restore_expired((show, episode)), restore)

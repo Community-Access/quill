@@ -945,6 +945,12 @@ class PodcastManagerDialog(
         pause_item = menu.Append(wx.ID_ANY, pause_label)
         pause_item.Enable(in_flight)
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_pause_resume_download(None), pause_item)
+        from quill.ui.podcasts.failure_details_copy import append_copy_details_item
+
+        failed_show = self._show_for_selected_episode(self._episodes.GetFirstSelected())
+        append_copy_details_item(
+            menu, failed_show, episode, queued_item, self._announce, wx_module=wx
+        )
 
         send_notes_item = menu.Append(wx.ID_ANY, "Sen&d Show Notes to Editor")
         send_notes_item.Enable(bool(episode.description) and self._on_send_show_notes is not None)
