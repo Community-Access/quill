@@ -1039,8 +1039,12 @@ safety channels.
    empty, it says "Type a ZIP code, city, county, or address to search."
    Clearing the box empties the results list.
 3. Quill Weather says "Searching for ..." and, when it finishes, "3 results.
-   Arrow to a place and press Add Selected." (or "No places found for ...").
+   Arrow to a place and press Enter to add it." (or "No places found for ...").
    Focus moves to the **Results** list (Alt+R) with the first match selected.
+   When you pressed Enter and the search finds **exactly one** place, it is
+   added at once, so typing a ZIP code and pressing Enter is enough; type a
+   Friendly name (Alt+N) before that Enter if you want one. With several
+   matches, **Enter** on the chosen one adds it, from the list or the search box.
    Because a search can match more than one place -- there are Springfields in
    Illinois, Missouri, and more -- **arrow to the right one**. Optionally type a
    **Friendly name (optional)** first (Alt+N), like `Home` or `Mom's`. Left

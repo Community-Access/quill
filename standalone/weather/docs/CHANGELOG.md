@@ -18,7 +18,8 @@ there was no 3.1 release.
 
 ### Easier to reach
 
-- **Show weather** switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, and Next hour without moving keyboard focus.
+- **Show weather** (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, and Next hour without moving keyboard focus. Tab reaches it, between Location and the weather report.
+- **Enter adds a place.** In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it.
 - **Active alerts** opens the official alert text separately. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.
 - **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
 
