@@ -1086,17 +1086,19 @@ name is called "Untitled", so you never hear a made-up "Chapter 3". Some podcast
 the list calls them **Moments this podcast marked**, so you know you are
 looking at the best bits of the episode.
 
-#### When two commands show the same shortcut
+#### Keys for chapters and clips
 
-Choose the command by name from the main menu. Press Alt, use Left and
-Right to reach the menu, then Down Arrow to the command and Enter to open
-it. These shortcuts can appear beside two commands.
+| Shortcut | Command |
+| --- | --- |
+| Ctrl+Alt+L | Episode > Chapter List |
+| Ctrl+Alt+Shift+M | Episode > Make Clip |
+| Alt+Shift+C | Episode > Clips |
 
-| Shortcut | One menu route | Other menu route |
-| --- | --- | --- |
-| Ctrl+Alt+L | Episode > Chapter List | Podcasts > Add Personal Audio |
-| Ctrl+Alt+Shift+M | Episode > Make Clip | Help > Media Tools (Advanced) |
-| Ctrl+Alt+Shift+P | Episode > Clips | Help > Recent Problems |
+Each key does one thing. Until 2.0, Ctrl+Alt+L was also Add Personal Audio,
+Ctrl+Alt+Shift+M was also Media Tools, and Ctrl+Alt+Shift+P was also Recent
+Problems, so one of each pair never worked. Add Personal Audio is now
+Alt+Shift+P, Media Tools (an Advanced row) is Ctrl+Alt+Shift+F1, and Recent
+Problems keeps Ctrl+Alt+Shift+P.
 
 If you would rather be walked through it, Help > Tutorials has a lesson called
 **Chapters, and skipping what you did not come for**.
@@ -2345,7 +2347,7 @@ or your own recordings. It treats each collection like a podcast, so you get
 the same keys, the same bookmarks and the same "pick up where I left off".
 They live in the **Personal Audio** place (Ctrl+Shift+U).
 
-1. Choose **Podcasts > Add Personal Audio...** from the main menu.
+1. Choose **Podcasts > Add Personal Audio...** (Alt+Shift+P) from the main menu.
 2. Pick one or more audio files. MP3, M4B, M4A, WAV, FLAC and OGG all work.
 3. Type a name for the collection and press Enter.
 
@@ -5389,7 +5391,7 @@ chapters in episodes that have none, and for Sound Enhancements and Smart
 Speed. It comes with Cast, so you will probably never think about it. If it
 ever goes missing, Cast tells you once when it opens.
 
-**Help > Media Tools**, an Advanced row, checks for it
+**Help > Media Tools** (**Ctrl+Alt+Shift+F1**), an Advanced row, checks for it
 whenever you ask, and **Help > Get FFmpeg** (**Ctrl+Alt+Shift+F**), another
 Advanced row, puts it back. Turn on View > Advanced Features
 (Ctrl+Alt+Shift+G) to see both and use their keys, or find either by name in
@@ -6359,10 +6361,10 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Add Podcast | Ctrl+N |
 | Follow, in Add Podcast | Alt+O |
 | New Folder | Ctrl+Shift+E |
-| Add Personal Audio | Podcasts > Add Personal Audio |
-| Chapter List | Episode > Chapter List |
-| Make Clip | Episode > Make Clip |
-| Clips | Episode > Clips |
+| Add Personal Audio | Alt+Shift+P |
+| Chapter List | Ctrl+Alt+L |
+| Make Clip | Ctrl+Alt+Shift+M |
+| Clips | Alt+Shift+C |
 | Watched Folders | Ctrl+Alt+W |
 | Follow ACB Media Podcasts | Ctrl+Alt+B |
 | Feed Check | Ctrl+Shift+C |
@@ -6414,7 +6416,7 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Dictate Here (Edit menu, with QUILL Transcribe) | Ctrl+F11 |
 | Repeat Last Result | F9 |
 | Activity | Shift+F9 |
-| Recent Problems | Help > Recent Problems |
+| Recent Problems | Ctrl+Alt+Shift+P |
 | Notifications window | Ctrl+Alt+Shift+F3 |
 | Quiet Hours | Ctrl+Alt+Shift+Z |
 | Tutorials | Ctrl+Alt+F1 |
@@ -6425,7 +6427,7 @@ They are listed in full under "Keys in the Lineups window" in Chapter 9.
 | Product Requirements (Advanced) | Ctrl+Alt+Y |
 | Check for Updates | Ctrl+Alt+U |
 | About QUILL Cast | Ctrl+Alt+O |
-| Media Tools (Advanced) | Help > Media Tools |
+| Media Tools (Advanced) | Ctrl+Alt+Shift+F1 |
 | Get FFmpeg (Advanced) | Ctrl+Alt+Shift+F |
 | Redeem Unlock Code (Advanced) | Ctrl+Alt+Shift+Y |
 | Connect to Spotify (experimental) | Ctrl+Alt+S |

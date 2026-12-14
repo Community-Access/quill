@@ -21,9 +21,10 @@ def append_chapter_and_speed_rows(app: Any, episode_menu: Any, next_id: Any, pre
     chapter_list_id = wx.NewIdRef()
     app._area_row(episode_menu, "transcripts", chapter_list_id, "Chapter &List...\tCtrl+Alt+L")
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.open_podcast_chapter_list(), id=chapter_list_id)
+    # Clips is Alt+Shift+C: Ctrl+Alt+Shift+P is the family's Recent Problems (rule 2).
     make_clip_id, clips_id = wx.NewIdRef(), wx.NewIdRef()
-    app._area_row(episode_menu, "transcripts", make_clip_id, "Make Clip...	Ctrl+Alt+Shift+M")
-    app._area_row(episode_menu, "transcripts", clips_id, "Clips...	Ctrl+Alt+Shift+P")
+    app._area_row(episode_menu, "transcripts", make_clip_id, "Make Clip...\tCtrl+Alt+Shift+M")
+    app._area_row(episode_menu, "transcripts", clips_id, "Clips...\tAlt+Shift+C")
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_make_clip(), id=make_clip_id)
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.open_podcast_clips(), id=clips_id)
     skip_fwd_id, skip_back_id = wx.NewIdRef(), wx.NewIdRef()

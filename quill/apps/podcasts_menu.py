@@ -83,8 +83,9 @@ class CastMenuBarMixin(CastScribeMixin):
             sort_menu.AppendRadioItem(mode_id, label)
             self.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self._set_show_sort_mode(m), id=mode_id)
         subs_menu.AppendSubMenu(sort_menu, "So&rt Podcasts")
+        # Alt+Shift+P: Ctrl+Alt+L is the Chapter List's, used while listening (rule 3).
         local_id, watched_id, acb_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
-        self._area_row(subs_menu, "personal_audio", local_id, "Add &Personal Audio...\tCtrl+Alt+L")
+        self._area_row(subs_menu, "personal_audio", local_id, "Add &Personal Audio...\tAlt+Shift+P")
         self._area_row(subs_menu, "watched_folders", watched_id, "&Watched Folders...\tCtrl+Alt+W")
         self._area_row(subs_menu, "acb_media", acb_id, "Follow ACB Media Podcasts\tCtrl+Alt+B")
         subs_menu.AppendSeparator()
@@ -405,9 +406,12 @@ class CastMenuBarMixin(CastScribeMixin):
             wx.NewIdRef(),
             wx.NewIdRef(),
         )
+        # More rows than letters (GATE-14): P and U are the shared Recent Problems' and
+        # Repeat Last Result's, so Palette and User Guide take E and D, and the Advanced
+        # and experimental rows left over go without a letter rather than share one.
         if self._cast_area_enabled("ai_features"):
             self._append_cast_ai_submenu(help_menu)  # AI Features (cast_ai_host.py)
-        help_menu.Append(palette_id, self._menu_label("Command &Palette...", "app.command_palette"))
+        help_menu.Append(palette_id, self._menu_label("Command Pal&ette...", "app.command_palette"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_command_palette(), id=palette_id)
         # The Keyboard Shortcuts editor and the Global Hotkeys manager open the
         # same already-accessible dialogs QUILL uses (KeymapEditorMixin /
@@ -446,8 +450,8 @@ class CastMenuBarMixin(CastScribeMixin):
         # pinning, items shown only while the feature is on and Safe Mode is off.
         spotify_connect_id, spotify_browse_id = wx.NewIdRef(), wx.NewIdRef()
         if self.features.is_enabled("future.spotify") and not self._safe_mode:
-            help_menu.Append(spotify_connect_id, "Connect to Spotif&y...\tCtrl+Alt+S")
-            help_menu.Append(spotify_browse_id, "&Browse Spotify Podcasts...\tCtrl+Alt+V")
+            help_menu.Append(spotify_connect_id, "Connect to Spotify...\tCtrl+Alt+S")
+            help_menu.Append(spotify_browse_id, "Browse Spotify Podcasts...\tCtrl+Alt+V")
             self.frame.Bind(
                 wx.EVT_MENU, lambda _e: self.open_spotify_connect(), id=spotify_connect_id
             )
@@ -467,7 +471,7 @@ class CastMenuBarMixin(CastScribeMixin):
 
         wire_support_surfaces(self, menu_bar, help_menu, wx)
         ffmpeg_id = wx.NewIdRef()
-        self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "G&et FFmpeg...\tCtrl+Alt+Shift+F")
+        self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "Get FFmpeg...\tCtrl+Alt+Shift+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
         help_menu.AppendSeparator()
         guide_id, notes_id, prd_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
@@ -478,11 +482,11 @@ class CastMenuBarMixin(CastScribeMixin):
         tutorials_id = wx.NewIdRef()
         help_menu.Append(tutorials_id, self._menu_label("&Tutorials...", "podcasts.tutorials"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_tutorials(), id=tutorials_id)
-        help_menu.Append(guide_id, "&User Guide\tCtrl+Alt+D")
+        help_menu.Append(guide_id, "User Gui&de\tCtrl+Alt+D")
         help_menu.Append(notes_id, "&Release Notes\tCtrl+Alt+R")
         # The changelog, on the key every standalone QuillVille app gives it.
         self._cast_whats_new_id = append_whats_new_item(self, help_menu, "cast", "QUILL Cast")
-        self._advanced_row(help_menu, "prd", prd_id, "Pro&duct Requirements...\tCtrl+Alt+Y")
+        self._advanced_row(help_menu, "prd", prd_id, "Product Requirements...\tCtrl+Alt+Y")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("userguide"), id=guide_id)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._open_podcasts_doc("release-notes-2.0"), id=notes_id
@@ -490,7 +494,7 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("prd"), id=prd_id)
         help_menu.AppendSeparator()
         self._advanced_row(
-            help_menu, "unlock_code", redeem_id, "Redeem U&nlock Code...\tCtrl+Alt+Shift+Y"
+            help_menu, "unlock_code", redeem_id, "Redeem Unlock Code...\tCtrl+Alt+Shift+Y"
         )
         help_menu.Append(updates_id, "&Check for Updates...\tCtrl+Alt+U")
         from quill.ui.updates.shell import append_release_channel_item

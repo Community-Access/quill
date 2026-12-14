@@ -353,8 +353,8 @@ Play your own recordings, audiobooks and lectures with every key you already kno
 *7 steps, about 7 minutes.*
 
 1. **Add some files.** Add Personal Audio, on the Podcasts menu, takes one or more audio files -- MP3, M4B, M4A, WAV, FLAC or OGG -- and a name for the collection. Each file becomes an episode, and Cast keeps its own copy, so moving the originals does no harm.
+   - Keys: Alt+Shift+P
    - You should hear: The collection added, by name.
-   - Worth knowing: Choose the command by name. Chapter List shares its shortcut.
 
 2. **Find them in Personal Audio.** Personal Audio is a place like any other. Your collections work just like a podcast: the same keys, the same bookmarks, and Cast remembers your place in each file.
    - Keys: Ctrl+Shift+U
@@ -690,7 +690,7 @@ Move by chapter, skip a chapter you never want, and skip the same intro and outr
 4. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
    - Keys: [, ], Ctrl+1, Enter
    - You should hear: Clip start and the time, then Clip end and the time and length.
-   - Worth knowing: Choose Episode > Clips to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
+   - Worth knowing: Choose Episode > Clips (Alt+Shift+C) to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
 
 5. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
    - Keys: Ctrl+Alt+,

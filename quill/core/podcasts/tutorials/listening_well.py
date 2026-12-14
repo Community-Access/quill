@@ -292,7 +292,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 keys=("[", "]", "Ctrl+1", "Enter"),
                 hear="Clip start and the time, then Clip end and the time and length.",
                 note=(
-                    "Choose Episode > Clips to find the result by title, then time. "
+                    "Choose Episode > Clips (Alt+Shift+C) to find the result by title, then time. "
                     "If the clip commands are missing, check Transcripts and chapters "
                     "under View > Customize Features."
                 ),

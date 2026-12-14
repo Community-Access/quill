@@ -202,9 +202,9 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         # in both apps: somebody who learned it in one has learned it in both,
         # and the two sheets are the same window over a different menu bar.
         "app.shortcut_sheet": "Ctrl+Alt+Shift+K",
-        # What FFmpeg's absence costs, asked rather than waited for. Beside
-        # the sheet because both are "tell me about this installation".
-        "app.media_tools": "Ctrl+Alt+Shift+M",
+        # What FFmpeg's absence costs: rare (rule 9), so an F-key. It shared Make
+        # Clip's Ctrl+Alt+Shift+M until 2026-12-14; the listening verb kept it (rule 3).
+        "app.media_tools": "Ctrl+Alt+Shift+F1",
         # One key to every place in the app -- Radio's Ctrl+G, and free in
         # Cast (Ctrl+G was nothing here).
         "app.go_to": "Ctrl+G",

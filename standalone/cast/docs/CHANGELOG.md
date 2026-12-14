@@ -154,6 +154,14 @@ everything that failed in Cast while a web browser could play it was fixed.
   lets you adjust the times, and **Episode > Clips...** lists what you saved.
   If they are missing, turn on **Transcripts and chapters** in View > Customize
   Features.
+- **Every key does one thing, even with every feature on.** Three keys were
+  each shown beside two commands, so one of the pair never worked. Chapter
+  List keeps **Ctrl+Alt+L** and **Add Personal Audio...** moves to
+  **Alt+Shift+P**. Recent Problems keeps **Ctrl+Alt+Shift+P** and **Clips...**
+  moves to **Alt+Shift+C**. Make Clip keeps **Ctrl+Alt+Shift+M** and **Media
+  Tools** (an Advanced row) moves to **Ctrl+Alt+Shift+F1**. On the Help menu,
+  no two rows share a letter: **Command Palette** is now Alt+H, then E, and
+  **User Guide** is Alt+H, then D.
 - **Offline books**: choose Full setup, or keep Documentation selected in
   Custom, to keep the user guide, release notes and this page on your
   computer. Compact leaves them out. Desktop and start-up options in the

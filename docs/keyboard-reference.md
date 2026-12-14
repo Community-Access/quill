@@ -933,12 +933,12 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+J | Podcasts: Go to Position... | `podcasts.go_to_position` |
 | Ctrl+Alt+Shift+B | Backup | `app.backup` |
 | Ctrl+Alt+Shift+Down | Podcasts: Mark as Played and Next | `podcasts.mark_played_and_next` |
+| Ctrl+Alt+Shift+F1 | Media tools | `app.media_tools` |
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F4 | Connect or Sign Out... | `tools.hosted_ai_sign_in` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+K | Shortcut sheet | `app.shortcut_sheet` |
-| Ctrl+Alt+Shift+M | Media tools | `app.media_tools` |
 | Ctrl+Alt+Shift+N | Import My Setup... | `app.import_setup` |
 | Ctrl+Alt+Shift+P | Recent Problems... | `app.recent_problems` |
 | Ctrl+Alt+Shift+X | Export My Setup... | `app.export_setup` |

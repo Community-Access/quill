@@ -420,7 +420,7 @@ had.
   download them. Downloaded episodes play without one.
 - A screen reader if you use one: Cast is made for JAWS, NVDA and Narrator.
 - A few extras use FFmpeg, a free audio tool. With Advanced Features on,
-  **Help > Media Tools** (Ctrl+Alt+Shift+M) tells you what it adds, and
+  **Help > Media Tools** (Ctrl+Alt+Shift+F1) tells you what it adds, and
   **Help > Get FFmpeg...** fetches it when you ask.
 
 Installed Cast uses the shared QuillVille Runtime, which includes PyMuPDF

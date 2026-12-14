@@ -272,7 +272,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "the collection. Each file becomes an episode, and Cast keeps its "
                     "own copy, so moving the originals does no harm."
                 ),
-                note="Choose the command by name. Chapter List shares its shortcut.",
+                keys=("Alt+Shift+P",),
                 hear="The collection added, by name.",
             ),
             Step(
