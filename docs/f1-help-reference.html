@@ -5091,7 +5091,7 @@ with the arrow keys.</li>
 QUILL website, in your browser.</li>
 </ul>
 <h2 id="quill-weather">Quill Weather</h2>
-<p>Control coverage: 116 audited sites (116 helped).</p>
+<p>Control coverage: 119 audited sites (119 helped).</p>
 <h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -5133,11 +5133,18 @@ current conditions, the next hours, the forecast and any active alerts
 by their official names go with every message. Type in Your message and
 press Enter; the reply is read aloud and added to the conversation
 above. Quick questions holds Do I need a coat at 5? and a few more.</p>
+<p><strong>Aurora.</strong> Read local NOAA aurora model guidance.
+Darkness and a favorable model signal do not guarantee a sighting.
+Escape closes this report.</p>
 <p><strong>Choose Your AI.</strong> Choose where Quill Weather’s AI
 comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or
 your own key. Quill Weather signs in on its own, as QUILL Weather. The
 list says which is in use; Enter uses the selected one or signs in to
 it, and Delete signs a signed-in one out.</p>
+<p><strong>Coastal Water Levels.</strong> Read the latest measured level
+and any available predictions at a nearby NOAA tide station. The report
+names the station and its reference level. This is not a flood warning.
+Escape closes this report.</p>
 <p><strong>Customize Quill Weather Features.</strong> Turn whole areas
 of Quill Weather on or off – alert monitoring, NOAA Weather Radio.
 Turning one off removes its menu items and Command Palette rows at the
@@ -5146,6 +5153,13 @@ next launch; nothing you have saved is deleted.</p>
 outlook of hazardous weather expected over the coming days, from the
 National Weather Service office for your primary place. Read it with the
 arrow keys; Copy puts it on the clipboard.</p>
+<p><strong>Listen on GWES.</strong> Choose a listed community weather
+radio stream and press Enter to open it in your browser. Escape closes
+without opening a stream.</p>
+<p><strong>NOAA Weather Radio.</strong> Read the county’s listed NOAA
+transmitters and frequencies. If a listed station has a matching stream
+listed, Listen on GWES opens it in your browser. Keep official weather
+warnings separate.</p>
 <p><strong>Quill Weather.</strong> The weather for one of your saved
 places, as text you read line by line: active alerts first, then current
 conditions and the forecasts. The Location box switches places (so do
@@ -5184,11 +5198,19 @@ is.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
+<p><strong>Tropical Systems.</strong> Read official tropical alerts for
+this place first, followed by nearby storm-center information when
+available. A storm center is not an arrival forecast. Escape closes this
+report.</p>
 <p><strong>Weather Around Me.</strong> Rain and snow within about 50
 miles (80 kilometres) of your primary place, one line for each
 direction, and whether it is moving toward you. It comes from the
 current weather at the eight compass points around you, not from
 radar.</p>
+<p><strong>Weather Brief.</strong> Read current conditions, next-hour
+precipitation, and active alerts for the selected place in one report.
+Close and press F5 to check again. Use Active Alerts for the issuer’s
+complete warning.</p>
 <p><strong>Weather Center.</strong> The full text weather report for one
 location at a time, in reading order: active alerts first, then current
 conditions, the period forecast, the hourly forecast, and the extended
@@ -5408,6 +5430,16 @@ credits.</li>
 <li><code>close_btn</code>: Close Weather History. Escape does the
 same.</li>
 </ul>
+<h4 id="module-level-quilluiweatherhome_viewspy">(module level)
+(<code>quill/ui/weather/home_views.py</code>)</h4>
+<ul>
+<li><code>host._home_view</code>: Choose which forecast the weather
+details below show. Arrow to a view, then Tab to the weather details.
+Tab past Active alerts if it is present.</li>
+<li><code>host._home_alert_button</code>: Open active alerts in the
+weather service’s own words. Press Escape to return or Tab past this
+button to read the weather forecast.</li>
+</ul>
 <h4 id="pastdatedialog-quilluiweatherpast_date_dialogpy">PastDateDialog
 (<code>quill/ui/weather/past_date_dialog.py</code>)</h4>
 <ul>
@@ -5565,6 +5597,8 @@ id="textreportdialog-quilluiweathertext_report_dialogpy">TextReportDialog
 <li><code>copy_btn</code>: Copy the whole report to the clipboard.</li>
 <li><code>close_btn</code>: Close this window. Escape does the
 same.</li>
+<li><code>action_btn</code>: Open the community audio stream in your
+browser.</li>
 </ul>
 <h4
 id="weathercenterdialog-quilluiweatherweather_center_dialogpy">WeatherCenterDialog

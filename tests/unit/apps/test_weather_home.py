@@ -136,9 +136,14 @@ def test_switching_place_fetches_off_thread_and_says_only_the_headline(home) -> 
     _land(home, _report(places[1], alerts=1))
     text = home._home_report.GetValue()
     assert text.startswith("Weather for Denver.")
-    assert "Active alerts: 1 in effect." in text and "Current conditions:" in text
-    # The source under the heading (Weather 3.0.1), then a paragraph per period.
-    assert "Forecast:\nForecast from Open-Meteo, for this location.\n\nTonight: 55" in text
+    assert "Active alerts:" not in text and "Current conditions:" in text
+    assert "Tonight:" not in text
+    assert home._home_alert_button.GetLabel() == "1 active alert: Flood Warning"
+    home._home_view.SetSelection(1)
+    home._home_redraw(reset_caret=True)
+    assert "Forecast:\nForecast from Open-Meteo, for this location.\n\nTonight: 55" in (
+        home._home_report.GetValue()
+    )
     assert home.said == ["Denver: 70 degrees Fahrenheit, sunny. 1 alert, Flood Warning."]
 
 
@@ -203,20 +208,72 @@ def test_an_automatic_refresh_is_quiet_unless_the_alerts_change(home) -> None:
     ]
 
 
-def test_weather_now_and_active_alerts_focus_the_report(home, monkeypatch) -> None:
-    place = home._home_places[0]
+def test_weather_now_and_active_alerts_have_distinct_destinations(home, monkeypatch) -> None:
+    from quill.ui.weather import alert_window
+
     home.home_refresh(say_place=False)
-    _land(home, _report(place, alerts=1))
-    focused: list[bool] = []
-    monkeypatch.setattr(home._home_report, "SetFocus", lambda: focused.append(True))
-    home.open_weather_center(focus_alerts=True)
-    assert focused == [True]
-    # By line and column: the plain EDIT box counts a line break as two
-    # positions, so slicing the string by the caret would hide an early caret.
+    _land(home, _report(home._home_places[0], alerts=2))
+    expected = []
+    returned = []
+
+    class AlertView:
+        alive = True
+
+        def __init__(self, _wx, *, on_closed, **_kwargs):
+            self.on_closed = on_closed
+
+        def add(self, alerts, place, *, summaries):
+            assert summaries == {}
+            expected.append(([alert.id for alert in alerts], place))
+
+        def present(self):
+            expected.append("opened")
+
+    monkeypatch.setattr(alert_window, "WeatherAlertWindow", AlertView)
+    monkeypatch.setattr(wx.Window, "FindFocus", lambda: home._home_alert_button)
+    monkeypatch.setattr(home._home_alert_button, "SetFocus", lambda: returned.append("button"))
+    monkeypatch.setattr(home._home_report, "SetFocus", lambda: returned.append("report"))
+    event = wx.CommandEvent(wx.EVT_BUTTON.typeId, home._home_alert_button.GetId())
+    home._home_alert_button.GetEventHandler().ProcessEvent(event)
+    assert expected == [(["a0", "a1"], "Tucson"), "opened"]
+    assert "Flood Warning issued" not in home._home_report.GetValue()
+    home._home_alert_view.on_closed()
+    assert returned == ["button"]
+
+    home._home_view.SetSelection(1)
+    home.open_weather_center()
+    assert home._home_view.GetSelection() == 0
+    assert home._home_report.GetInsertionPoint() == 0
+    assert returned == ["button", "report"]
+
+
+def test_native_choice_updates_same_pane_without_moving_focus(home, monkeypatch) -> None:
+    home.home_refresh(say_place=False)
+    _land(home, _report(home._home_places[0]))
     box = home._home_report
-    caret = box.GetInsertionPoint()
-    expected = "Active alerts: 1 in effect."
-    assert box.GetRange(caret, caret + len(expected)) == expected
+    focused = []
+    monkeypatch.setattr(box, "SetFocus", lambda: focused.append(True))
+    assert not home._home_alert_button.IsShown()
+    home._home_view.SetSelection(2)
+    event = wx.CommandEvent(wx.EVT_CHOICE.typeId, home._home_view.GetId())
+    home._home_view.GetEventHandler().ProcessEvent(event)
+    assert home._home_report is box
+    assert "hourly forecast is unavailable" in box.GetValue()
+    assert not focused
+
+
+def test_unavailable_alert_feed_is_not_no_alerts(home) -> None:
+    from quill.ui.weather.status_bar import _alert_text
+
+    home.home_refresh(say_place=False)
+    report = _report(home._home_places[0])
+    report.notes.append("Active alerts could not be checked -- try Refresh.")
+    _land(home, report)
+    assert _alert_text(home) == "Unavailable"
+    assert not home._home_alert_button.IsShown()
+    assert "No alerts" not in home.said[-1]
+    home.open_weather_center(focus_alerts=True)
+    assert "could not be checked" in home.said[-1]
 
 
 def test_safe_mode_says_so_in_the_report_and_fetches_nothing(home) -> None:
@@ -250,7 +307,8 @@ def test_places_menu_lists_every_place_with_its_key(home) -> None:
     assert "&3 Boise\tAlt+3" in labels
     assert "Make This the &Primary Place\tCtrl+Alt+Shift+Home" in labels
     weather = [item.GetItemLabelText() for item in _items(bar.GetMenu(2))]
-    assert "Weather Now" in weather and "Active Alerts" in weather  # no window: no "..."
+    assert "Weather Now" in weather  # switches the current pane
+    assert "Active Alerts..." in weather  # opens a separate report
 
 
 def test_every_enabled_menu_item_and_tray_item_has_a_handler(

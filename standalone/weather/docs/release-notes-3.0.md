@@ -2,6 +2,28 @@
 
 *Version 3.0.3 (build 1), published 10 December 2026. Help > About shows the exact build you have.*
 
+## What's planned for 3.1
+
+*Preview documentation. Quill Weather 3.1 has not been released.*
+
+**Choose what you want to read.** Tab from **Location** to **Show weather**. Choose current conditions, forecast periods, an hourly or daily forecast, or **Next hour**. The report changes without moving keyboard focus. Tab through to read it.
+
+**Alerts have their own button.** Press Enter on **Active alerts** to see the official text, or Tab past it to the report. Use Previous and Next when several alerts apply. Escape returns you to the control that opened the details. Urgent announcements remain separate.
+
+**Get the essentials together.** Press Ctrl+Shift+B or choose **Weather > Weather Brief**. Read active alerts, current conditions, and the next-hour forecast in one window. It uses the latest saved report and tells you when part of it is unavailable. Close it and press F5 if you need a fresh check.
+
+**Find out what changed in a warning.** A linked National Weather Service update can say, for example, that a flood warning was extended until 8 p.m. Read the full alert in the same window for the official instructions.
+
+**Find where storms were detected.** Choose **Storms Nearby** in **Show weather** or the **Weather** menu to check on demand for a place in the lower 48 U.S. states. A fresh NOAA report can give approximate direction *from you* and distance, or say a tracked storm area overlaps your location. If three recent observations agree, a separate line tells you the direction the cell recently moved. It leaves that line out if movement is uncertain. It does not say where the storm is headed or estimate speed or arrival time. No detection is not an all-clear.
+
+**Know which way in time you're looking.** **Next hour** is a model forecast for estimated precipitation timing and amounts. **Recent Rain** uses NOAA radar estimates for what fell. **Flood Risk** lists local official flood alerts and the Weather Prediction Center outlook separately.
+
+**Find your weather radio station.** Choose **Weather > NOAA Weather Radio** for local listings, including the call sign and frequency. **Listen on GWES** opens a matching stream listed by that provider in your browser. If no stream is listed, the frequency is still there for your receiver.
+
+**More when it matters to your place.** The preview includes work on tropical systems, coastal water levels, and aurora. The picker stays focused on reports with relevant local information. An explicit Weather menu check can explain why a view is not shown. Tropical storm center distance is not a local impact forecast; observed coastal levels differ from tide predictions; aurora estimates depend on darkness and cloud.
+
+Satellite lightning and storm movement are still being tested and aren't promised in a public build. This preview is not an emergency service. Missing, stale, or out-of-coverage data is never an all-clear.
+
 ## What's new in 3.0.3
 
 **Suggest My Location.** Adding your town no longer means knowing what to type.

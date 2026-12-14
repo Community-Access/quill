@@ -1,8 +1,6 @@
 """Quill Weather, track 1: the first ten minutes.
 
-Three lessons. Add a place, read everything the app knows about it, and learn
-the one key that answers without opening anything. Somebody who does only
-these three has a working weather app.
+Add a place, use the main forecast and alerts, and find the everyday shortcuts.
 """
 
 from __future__ import annotations
@@ -117,6 +115,113 @@ TUTORIALS: tuple[Tutorial, ...] = (
             "the search."
         ),
         then=("read-the-weather", "one-line-answer"),
+    ),
+    Tutorial(
+        slug="choose-home-forecast",
+        title="Choose a forecast without reading through alerts",
+        track="start",
+        minutes=3,
+        surfaces=("Quill Weather",),
+        summary="Use the forecast chooser and open official warnings only when you want them.",
+        steps=(
+            Step(
+                title="Select a saved location",
+                body=(
+                    "Press Alt+L and choose a saved place. Then press Tab. The Show "
+                    "weather chooser announces which kind of report is selected."
+                ),
+            ),
+            Step(
+                title="Choose a forecast",
+                body=(
+                    "Arrow to the report you want, such as Next hour. Focus stays on "
+                    "the chooser as the report updates. Tab through to read it."
+                ),
+            ),
+            Step(
+                title="Read or skip the alert",
+                body=(
+                    "If you land on Active alerts, press Enter for the issuer’s full "
+                    "text, or Tab to skip to the report. Escape returns you from the "
+                    "alert to the control that opened it."
+                ),
+            ),
+            Step(
+                title="Read at your own pace",
+                body=(
+                    "Use the arrow keys to read Weather report. Alt+R goes straight "
+                    "to it next time. Press F1 for help with the focused control."
+                ),
+            ),
+        ),
+        then=("open-weather-brief",),
+    ),
+    Tutorial(
+        slug="open-weather-brief",
+        title="Get the essentials in a Weather Brief",
+        track="start",
+        minutes=2,
+        surfaces=("Quill Weather",),
+        summary="Read active alerts, current conditions and next-hour precipitation together.",
+        steps=(
+            Step(
+                title="Open the brief",
+                body=(
+                    "With a saved place selected, press Ctrl+Shift+B or choose Weather, "
+                    "then Weather Brief. Read the alert summary, conditions and "
+                    "next-hour precipitation with the arrow keys."
+                ),
+            ),
+            Step(
+                title="Refresh if necessary",
+                body=(
+                    "Press Escape to close. If data is out of date or hasn't been "
+                    "checked, press F5 in the main window. Unavailable is not an all-clear."
+                ),
+            ),
+            Step(
+                title="Read the full alert",
+                body=(
+                    "Choose Weather, then Active Alerts, to hear the issuer’s full "
+                    "warning. A linked update can say what changed above the full text."
+                ),
+            ),
+        ),
+        then=("find-weather-radio",),
+    ),
+    Tutorial(
+        slug="find-weather-radio",
+        title="Find a NOAA Weather Radio station",
+        track="start",
+        minutes=2,
+        surfaces=("Quill Weather",),
+        summary="Find a local transmitter's frequency and a community stream when one is listed.",
+        steps=(
+            Step(
+                title="Read the county's station list",
+                body=(
+                    "Choose a saved city or ZIP code, then choose Weather, then "
+                    "NOAA Weather Radio. Read the call signs, frequencies and county "
+                    "codes. A partial-county code applies only to the named area."
+                ),
+            ),
+            Step(
+                title="Listen if a stream is listed",
+                body=(
+                    "If Listen on GWES is available, activate it to open the listed "
+                    "audio in your browser. If there is more than one, choose from "
+                    "the list and press Enter. Listed streams can be delayed or offline."
+                ),
+            ),
+            Step(
+                title="Keep official alerts on",
+                body=(
+                    "No online listing is different from a failed lookup. Even without "
+                    "a stream, the frequency can help you tune a receiver. Keep "
+                    "official alerts enabled separately."
+                ),
+            ),
+        ),
     ),
     Tutorial(
         slug="read-the-weather",
