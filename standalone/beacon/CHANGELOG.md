@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- **Command Palette arrows and Enter work** (2026-12-14). Down inside the list moves down instead of jumping back to the first command, and Enter in the filter runs the highlighted command.
+- **Arrowing through the sidebar no longer opens trails** (2026-12-14). Arrowing onto a trail only selects it; Enter or double-click opens it, and Enter on any other destination moves to its bookmarks. F2 on a collection opens the Collection Editor.
+- **Enter and Delete work in three lists** (2026-12-14). Enter edits a smart collection, opens a trail step or opens an attachment, and Delete removes a smart collection or an attachment after asking; before, only double-click did anything.
+- **Context menus on the bookmark list and the sidebar** (2026-12-14). The Applications key, Shift+F10 or right-click lists the row's commands, Open first, each with its key.
 - **Describe from Camera** (Ctrl+Alt+C, in the Assist menu, 2026-12-09). Hold
   a letter, a label or a packet up to the camera and hear what it says. You are
   asked every time before the camera turns on, with No as the default; you hear

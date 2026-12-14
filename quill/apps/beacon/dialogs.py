@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import wx
 
+from quill.apps.beacon.list_keys import bind_list_keys
 from quill.apps.beacon.model import ALL_TYPES
 from quill.apps.beacon.sync_conflicts import add_conflict_detail, show_selected_conflict
 from quill.apps.beacon.sync_snapshots import confirm_rollback, snapshot_label
@@ -1759,8 +1760,8 @@ class SmartCollectionsDialog(wx.Dialog):
         set_spoken_name(self.list, "Smart collections")
         self.list.SetHelpText(
             "Your saved searches, one per row with the query each one "
-            "runs. Double-click or Edit opens the editor for the selected "
-            "row."
+            "runs. Enter, double-click or Edit opens the editor for the "
+            "selected row; Delete removes it after asking."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -1789,7 +1790,7 @@ class SmartCollectionsDialog(wx.Dialog):
         sizer.Fit(self)
         self.edit_btn.Bind(wx.EVT_BUTTON, self._on_edit)
         self.delete_btn.Bind(wx.EVT_BUTTON, self._on_delete)
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_edit(None))
+        bind_list_keys(self, self.list, self._on_edit, self._on_delete)
         self._refresh()
         apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         _context_help(self)
@@ -1980,7 +1981,7 @@ class TrailStepDialog(wx.Dialog):
         self.list.SetHelpText(
             "The trail's steps in order. The * marks your current step and "
             "[x] a completed one; selecting a row makes it current, and "
-            "double-clicking opens its bookmark."
+            "Enter or double-click opens its bookmark."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -2037,7 +2038,7 @@ class TrailStepDialog(wx.Dialog):
         self.complete_btn.Bind(wx.EVT_BUTTON, self._on_toggle_complete)
         self.open_btn.Bind(wx.EVT_BUTTON, self._on_open_current)
         self.list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_list_select())
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_open_current(None))
+        bind_list_keys(self, self.list, self._on_open_current)
         self._refresh()
         apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         _context_help(self)
@@ -2157,12 +2158,12 @@ class AttachmentsDialog(wx.Dialog):
 
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.list = wx.ListBox(self, size=dip_size(self, 420, 180))
-        _name(self.list, "Attachments list")
+        _name(self.list, "Attachments list. Enter to open, Delete to remove.")
         set_spoken_name(self.list, "Attachments")
         self.list.SetHelpText(
             "The files, URLs, and notes attached to this bookmark, one per "
-            "row with its kind in brackets. Double-click or View opens the "
-            "selected one."
+            "row with its kind in brackets. Enter, double-click or View opens "
+            "the selected one; Delete removes it after asking."
         )
         sizer.Add(self.list, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -2197,7 +2198,7 @@ class AttachmentsDialog(wx.Dialog):
         self.add_btn.Bind(wx.EVT_BUTTON, self._on_add)
         self.view_btn.Bind(wx.EVT_BUTTON, self._on_view)
         self.remove_btn.Bind(wx.EVT_BUTTON, self._on_remove)
-        self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_view(None))
+        bind_list_keys(self, self.list, self._on_view, self._on_remove)
         self._refresh()
         apply_modal_ids(self, escape_id=wx.ID_CLOSE)
         _context_help(self)

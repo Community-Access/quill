@@ -26,6 +26,7 @@ from quill.apps.beacon import (
     first_task,
     health_words,
     importers,
+    list_keys,
     paths,
     results_follow,
     routing,
@@ -679,14 +680,15 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         self.dest_list = wx.ListBox(sidebar, style=wx.LB_SINGLE)
         _name(
             self.dest_list,
-            "Destinations and collections. Enter to open, F2 to rename a collection.",
+            "Destinations and collections. Enter to open, F2 to edit a collection.",
         )
         self.dest_list.SetHelpText(
             "Where you are looking: the built-in destinations (Inbox, All "
             "Bookmarks, Favorites, Trash...), then your collections, [smart] "
             "saved searches, and > trails with their progress counts. "
-            "Selecting a row scopes the bookmark list to it; selecting a "
-            "trail opens its step-through window instead."
+            "Arrowing onto a row scopes the bookmark list to it; Enter moves "
+            "to those bookmarks, or opens a trail's step-through window. The "
+            "Applications key lists the row's commands."
         )
         sb_sizer.Add(self.dest_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self.new_col_btn = wx.Button(sidebar, label="New &Collection")
@@ -787,8 +789,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         )
         self.search_box.Bind(wx.EVT_KEY_DOWN, self._on_search_key)
         self.sort_combo.Bind(wx.EVT_COMBOBOX, lambda _e: self._on_sort_change())
-        self.dest_list.Bind(wx.EVT_LISTBOX, self._on_destination)
-        self.dest_list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_destination)
+        list_keys.bind_sidebar(self)  # arrow scopes, Enter opens, row menus on both lists
         self.new_col_btn.Bind(wx.EVT_BUTTON, self._on_new_collection)
         self.results.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_open)
         self.results.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_select)
@@ -809,31 +810,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         for tr in self.store.list_trails():
             done = sum(1 for s in tr.steps if s.get("completed"))
             self.dest_list.Append(f"  > {tr.title} ({done}/{len(tr.steps)})")
-
-    def _on_destination(self, _e) -> None:
-        sel = self.dest_list.GetSelection()
-        if sel < 0:
-            return
-        n_dest = len(DESTINATIONS)
-        cols = self.store.list_collections()
-        n_col = len(cols)
-        searches = self.store.list_saved_searches()
-        n_smart = len(searches)
-        if sel < n_dest:
-            self.current_scope = DESTINATIONS[sel][1]
-        elif sel < n_dest + n_col:
-            self.current_scope = f"collection:{cols[sel - n_dest].name}"
-        elif sel < n_dest + n_col + n_smart:
-            idx = sel - n_dest - n_col
-            if 0 <= idx < n_smart:
-                self.current_scope = f"smart:{searches[idx].search_id}"
-        else:
-            trails = self.store.list_trails()
-            idx = sel - n_dest - n_col - n_smart
-            if 0 <= idx < len(trails):
-                self._open_trail(trails[idx])
-                return
-        self._refresh_results(say_count=True)
 
     def _open_trail(self, trail) -> None:
         """Open the step-through view for a trail (PRD 17.4)."""
@@ -1045,6 +1021,9 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
     # _open_beacon is in scribe_ui.py (BeaconScribeMixin), with the Scribe part.
 
     def _on_open(self, _e) -> None:
+        if list_keys.focused() is self.dest_list:  # Edit > Open's Enter, on the sidebar
+            list_keys.open_destination(self)
+            return
         sel = self.results.GetFirstSelected()
         if 0 <= sel < len(self._results_cache):
             self._open_beacon(self._results_cache[sel])
