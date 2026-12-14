@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 13,
-  "generated_at": "2026-12-14T21:59:22Z",
-  "expires_at": "2027-03-14T21:59:22Z",
+  "sequence": 14,
+  "generated_at": "2026-12-14T22:04:10Z",
+  "expires_at": "2027-03-14T22:04:10Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.0.3+1"
+      "current": "3.1.0+1"
     },
     "beta": {
       "current": "3.1.0+1"
@@ -19,6 +19,7 @@
       "version": "3.1.0+1",
       "tag": "quill-weather-v3.1.0-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-14T21:59:22Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-14T22:04:10Z",
+          "by": "promote_release.py",
+          "reason": "Owner sign-off 2026-12-14: screen reader pass complete (docs/qa/signoffs/weather-3.1.0.md)"
         }
       ],
       "published_at": "2026-12-14T21:59:22Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.1.0-build.1",
-      "notes_summary": "\n### Easier to reach\n\n- **Show weather** (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour and the local reports without moving keyboard focus. Tab reaches it, between Location and the weather report; the Tab order is Location, Show weather, Active alerts (when shown), Weather report.\n- **Active alerts** is a button of its own that opens the official alert text, with Previous and Next when several apply. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.\n- **Enter adds a place.** In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it. To give the place a Friendly name (Alt+N), type it before that Enter.\n\n### Reports\n\n- **Weather Brief** (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.\n- **Next hour** estimates when rain or snow may start in the coming hour, how heavy it may get and how much may fall, from Open-Meteo's forecast. When that forecast is unavailable, Quill Weather says so rather than calling the hour dry.\n- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.\n- **Weather > NOAA Weather Radio** lists county transmitters with call sign and frequency, and **Listen on GWES** opens a matching stream listed by GWES in your browser.\n\n### Local reports\n\n- **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.\n- **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.\n- **Storms Nearby**, marked experimental in its own report, checks fresh NOAA reports when you ask and says roughly where storm cells are, or that a storm area overlaps your place, in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.\n- **Tropical Systems**, **Coastal Water Levels**, and **Aurora** appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.\n\n### Connections\n\n- **Weather services that wouldn't connect now do.** A service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next one, the way a web browser does.\n\n### Not in this release\n\n- **Lightning Nearby** stays experimental and is off, because reading the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. Neither would ever be an all-clear or replace official warnings.\n\n\n",
+      "notes_summary": "What's new since 3.0.3\n----------------------\n\nEasier to reach\n---------------\n\n- Show weather (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour and the local reports without moving keyboard focus. Tab reaches it, between Location and the weather report; the Tab order is Location, Show weather, Active alerts (when shown), Weather report.\n- Active alerts is a button of its own that opens the official alert text, with Previous and Next when several apply. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.\n- Enter adds a place. In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it. To give the place a Friendly name (Alt+N), type it before that Enter.\n\nReports\n-------\n\n- Weather Brief (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.\n- Next hour estimates when rain or snow may start in the coming hour, how heavy it may get and how much may fall, from Open-Meteo's forecast. When that forecast is unavailable, Quill Weather says so rather than calling the hour dry.\n- Active Alerts can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.\n- Weather > NOAA Weather Radio lists county transmitters with call sign and frequency, and Listen on GWES opens a matching stream listed by GWES in your browser.\n\nLocal reports\n-------------\n\n- Recent Rain uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.\n- Flood Risk separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.\n- Storms Nearby, marked experimental in its own report, checks fresh NOAA reports when you ask and says roughly where storm cells are, or that a storm area overlaps your place, in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.\n- Tropical Systems, Coastal Water Levels, and Aurora appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.\n\nConnections\n-----------\n\n- Weather services that wouldn't connect now do. A service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next one, the way a web browser does.\n\nNot in this release\n-------------------\n\n- Lightning Nearby stays experimental and is off, because reading the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. Neither would ever be an all-clear or replace official warnings.",
       "assets": [
         {
           "kind": "portable",
