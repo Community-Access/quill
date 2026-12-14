@@ -244,8 +244,47 @@
 <main id="main-content" tabindex="-1">
 <h1 id="quill-weather-32-product-requirements">QUILL Weather 3.2:
 product requirements</h1>
-<p><em>Implementation preview. This document proposes no public release
-or date.</em></p>
+<p><em>Status: shipped in Quill Weather 3.2.0 (build 1), published 14
+December 2026. The work previewed as 3.1 shipped as 3.2.0; there was no
+3.1 release.</em></p>
+<h2 id="release-status">Release status</h2>
+<p>Shipped in 3.2.0:</p>
+<ul>
+<li>The main window: <strong>Show weather</strong> (Alt+S) on the Tab
+order Location, Show weather, Active alerts (when shown), Weather
+report; the separate <strong>Active alerts</strong> button with
+Previous, Next and Escape back to the opener (items 1 to 5).</li>
+<li><strong>Weather Brief</strong> (Ctrl+Shift+B) and linked-update
+change summaries in Active Alerts, including the issuer’s timed line for
+an exactly named place in a current tornado or severe thunderstorm
+warning (items 6 and 7).</li>
+<li><strong>Weather &gt; NOAA Weather Radio</strong> with
+call-sign-matched GWES links (item 8).</li>
+<li><strong>Next hour</strong>, <strong>Recent Rain</strong>,
+<strong>Flood Risk</strong> and <strong>Storms Nearby</strong> in Show
+weather and the Weather menu; Storms Nearby labels itself experimental
+and gives observed movement only, with no projected arrival window.</li>
+<li><strong>Tropical Systems</strong>, <strong>Coastal Water
+Levels</strong> and <strong>Aurora</strong> as contextual views, shown
+only when relevant, with explicit Weather menu checks.</li>
+<li>In Add Location, Enter searches; a single match is added at once,
+and with several, Enter on the chosen one adds it.</li>
+<li>Connections to hosts with capital letters in their names, and
+fallback to a service’s next address when the first drops the
+connection.</li>
+</ul>
+<p>Remains for a later release:</p>
+<ul>
+<li><strong>Lightning Nearby</strong> stays behind its experimental
+switch (off by default) until satellite file decoding is validated in
+the packaged Windows build.</li>
+<li>Projected storm arrival windows stay disabled in code until broader
+archived replay passes; no release may estimate arrival before
+then.</li>
+<li>Live evidence with active storms and hurricanes, and further real
+screen reader and braille passes, continue after release, separately
+from fixture tests.</li>
+</ul>
 <h2 id="goal">Goal</h2>
 <p>Let a sighted, speech, or braille user get straight to the type of
 weather they want for a saved location. Keep urgent alerts easy to reach
@@ -388,8 +427,8 @@ provider. No stale or missing data should become zero or an
 all-clear.</li>
 <li>Verify the Windows package can open Help &gt; What’s New, the guide,
 and release notes; HTML and EPUB render from Markdown and matching site
-copies are up to date. Stable pages and banners must not identify 3.2 as
-released prematurely.</li>
+copies are up to date. Stable pages and banners identify 3.2 as released
+only once it is published (done 14 December 2026).</li>
 <li>Keep live active storm/hurricane, real Windows screen reader and
 braille, and packaged lightning decoding evidence separate from
 synthetic fixture passes. Any unverified experimental feature stays

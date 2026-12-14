@@ -1,6 +1,24 @@
 # QUILL Weather 3.2: product requirements
 
-*Implementation preview. This document proposes no public release or date.*
+*Status: shipped in Quill Weather 3.2.0 (build 1), published 14 December 2026. The work previewed as 3.1 shipped as 3.2.0; there was no 3.1 release.*
+
+## Release status
+
+Shipped in 3.2.0:
+
+- The main window: **Show weather** (Alt+S) on the Tab order Location, Show weather, Active alerts (when shown), Weather report; the separate **Active alerts** button with Previous, Next and Escape back to the opener (items 1 to 5).
+- **Weather Brief** (Ctrl+Shift+B) and linked-update change summaries in Active Alerts, including the issuer's timed line for an exactly named place in a current tornado or severe thunderstorm warning (items 6 and 7).
+- **Weather > NOAA Weather Radio** with call-sign-matched GWES links (item 8).
+- **Next hour**, **Recent Rain**, **Flood Risk** and **Storms Nearby** in Show weather and the Weather menu; Storms Nearby labels itself experimental and gives observed movement only, with no projected arrival window.
+- **Tropical Systems**, **Coastal Water Levels** and **Aurora** as contextual views, shown only when relevant, with explicit Weather menu checks.
+- In Add Location, Enter searches; a single match is added at once, and with several, Enter on the chosen one adds it.
+- Connections to hosts with capital letters in their names, and fallback to a service's next address when the first drops the connection.
+
+Remains for a later release:
+
+- **Lightning Nearby** stays behind its experimental switch (off by default) until satellite file decoding is validated in the packaged Windows build.
+- Projected storm arrival windows stay disabled in code until broader archived replay passes; no release may estimate arrival before then.
+- Live evidence with active storms and hurricanes, and further real screen reader and braille passes, continue after release, separately from fixture tests.
 
 ## Goal
 
@@ -42,7 +60,7 @@ Active Alerts may highlight the issuer's timed line for an exact saved U.S. loca
 - Verify arrowing the picker updates only the report and leaves focus on the picker. Confirm F1 on each control, keyboard shortcuts, status notifications, and predictable restoration from alert details.
 - Change from Tucson to a coastal saved place during slow loading, then back. Results from the old place must not appear. Missing/no-match branches must be distinguishable, and background refresh must not steal focus.
 - Test normal, Safe Mode, offline, timeout, corrupt response, stale response, unsupported coverage, and genuinely empty responses on each provider. No stale or missing data should become zero or an all-clear.
-- Verify the Windows package can open Help > What's New, the guide, and release notes; HTML and EPUB render from Markdown and matching site copies are up to date. Stable pages and banners must not identify 3.2 as released prematurely.
+- Verify the Windows package can open Help > What's New, the guide, and release notes; HTML and EPUB render from Markdown and matching site copies are up to date. Stable pages and banners identify 3.2 as released only once it is published (done 14 December 2026).
 - Keep live active storm/hurricane, real Windows screen reader and braille, and packaged lightning decoding evidence separate from synthetic fixture passes. Any unverified experimental feature stays behind its gate.
 
 ## Outside this release guarantee

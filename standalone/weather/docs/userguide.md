@@ -3,8 +3,8 @@
 Quill Weather is a small, standalone, screen-reader-first weather app. It reads
 you the weather for the places you save, and it watches those places for official
 weather alerts and speaks each new one as it is issued, even while the window is
-hidden in the system tray. This guide is for Quill Weather 3.2.0, a test build
-made on 14 December 2026 and not yet published; the published release is 3.0.3.
+hidden in the system tray. This guide is for Quill Weather 3.2.0, published on
+14 December 2026.
 
 The first half of this guide covers the app itself: its window, the tray, how
 monitoring and alert choices work, its menus, help and updates. The second half,
@@ -13,12 +13,18 @@ Radio carries the same Weather menu, so the features behave the same there.
 
 ## What's new in 3.2
 
-Quill Weather 3.2 is a free update, in testing and not yet published. Nothing
-you saved changes. The work previewed as 3.1 ships as 3.2.0.
+Quill Weather 3.2 is a free update. Nothing you saved changes. The work
+previewed as 3.1 ships as 3.2.0; there was no 3.1 release.
 
-- **Show weather** chooses what the report shows -- current conditions,
+- **Show weather** (Alt+S) chooses what the report shows -- current conditions,
   forecast periods, the hourly forecast, the daily outlook or **Next hour** --
-  without moving keyboard focus. See "The weather report and the Places menu".
+  without moving keyboard focus. Tab reaches it from **Location**: the Tab
+  order is Location, Show weather, Active alerts (when shown), Weather report.
+  See "The weather report and the Places menu".
+- **Enter adds a place.** In **Add Weather Location**, type a ZIP code or city
+  and press Enter: a single match is added at once, and with several, Enter on
+  the chosen one adds it. Type a Friendly name (Alt+N) before that Enter if you
+  want one. See "Adding a location".
 - **Active alerts** is a button of its own that opens the official text, with
   Previous and Next when several apply; Escape returns to the button. A linked
   National Weather Service update can say what changed, above the full warning.
@@ -40,8 +46,9 @@ you saved changes. The work previewed as 3.1 ships as 3.2.0.
   in its name now connects, and a service whose first address drops the
   connection is tried at its next address, the way a web browser does.
 
-Satellite lightning and storm movement estimates remain experimental. Missing,
-stale or out-of-coverage data is never an all-clear.
+Storms Nearby labels itself experimental. Satellite lightning is not part of
+this release, and Quill Weather does not estimate when a storm might reach you.
+Missing, stale or out-of-coverage data is never an all-clear.
 
 ## What's new in 3.0.3
 
@@ -121,7 +128,7 @@ The main window is the weather itself. From top to bottom it holds:
 
 - the **Getting started** line, only while there is no saved place;
 - **Location** (Alt+L), a list of your saved places;
-- **Show weather**, a native chooser reached with Tab after Location, offering
+- **Show weather** (Alt+S), a native chooser reached with Tab after Location, offering
   **Current conditions**, **Forecast periods**, **Hourly forecast**, **Daily outlook**,
   **Next hour**, and supported local reports. Changing the selection updates the
   report without moving focus;
@@ -241,6 +248,7 @@ calculate an arrival time, and no timing line doesn't mean you're clear.
 | Keys | What they do |
 |---|---|
 | Alt+L | Focus Location. |
+| Alt+S | Focus Show weather. |
 | Tab or Shift+Tab | Move between Location, Show weather, any Active alerts button, and Weather report. |
 | Arrow keys in Show weather | Select the view. The report changes while focus stays in the chooser. |
 | Enter on Active alerts | Open the issuer's full text. |
@@ -900,7 +908,7 @@ keys the app ships with; only the window can know the ones you rebound.
 
 ## Updating
 
-Help > About shows your version with a build number, such as 3.0.0 (build 3) or 3.0.1 (build 2). The
+Help > About shows your version with a build number, such as 3.0.1 (build 2) or 3.2.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
 

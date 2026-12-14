@@ -227,7 +227,7 @@ class WeatherAppFrame(
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_weather_doc("prd"), id=prd_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_weather_doc("userguide"), id=guide_id)
         self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._open_weather_doc("release-notes-3.0"), id=notes_id
+            wx.EVT_MENU, lambda _e: self._open_weather_doc("release-notes-3.2"), id=notes_id
         )
         help_menu.AppendSeparator()
         activity_id, repeat_id = wx.NewIdRef(), wx.NewIdRef()

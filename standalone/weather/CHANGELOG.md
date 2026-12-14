@@ -9,37 +9,37 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
-## [3.2.0] - 2026-12-14 (test build, not yet published)
+## [3.2.0] - 2026-12-14
 
-The published release is still 3.0.3. The work previewed as 3.1 ships as 3.2.0;
-there was no 3.1 release.
+There was no 3.1 release: the work previewed as 3.1 ships as 3.2.0.
+
+### Easier to reach
+
+- **Show weather** (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour and the local reports without moving keyboard focus. Tab reaches it, between Location and the weather report; the Tab order is Location, Show weather, Active alerts (when shown), Weather report.
+- **Active alerts** is a button of its own that opens the official alert text, with Previous and Next when several apply. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.
+- **Enter adds a place.** In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it. To give the place a Friendly name (Alt+N), type it before that Enter.
+
+### Reports
+
+- **Weather Brief** (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.
+- **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
+- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.
+- **Weather > NOAA Weather Radio** lists county transmitters with call sign and frequency, and **Listen on GWES** opens a matching stream listed by GWES in your browser.
+
+### Local reports
+
+- **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.
+- **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.
+- **Storms Nearby**, marked experimental in its own report, checks fresh NOAA reports on demand and describes approximate storm position or overlap in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.
+- **Tropical Systems**, **Coastal Water Levels**, and **Aurora** appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.
 
 ### Connections
 
 - **More secure sites connect.** A weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
 
-### Storms Nearby
+### Not in this release
 
-
-- **Storms Nearby** checks recent NOAA reports on demand for approximate storm position or overlap; a separate line can describe recent observed direction when three recent NOAA observations agree. It does not predict the storm’s path, speed, or arrival.
-
-### Easier to reach
-
-- **Show weather** switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, and Next hour without moving keyboard focus.
-- **Active alerts** opens the official alert text separately. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.
-- **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
-
-- Open **Weather Brief** (Ctrl+Shift+B) for current conditions, next-hour precipitation, and active alerts in one readable report.
-- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available.
-
-- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and links to matching streams listed by GWES.
-
-### New local reports in development
-
-- **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.
-- **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.
-- **Tropical Systems**, **Coastal Water Levels**, and **Aurora** only appear in the picker when there is relevant information for the selected place. The Weather menu offers explicit checks. Conditions and coverage vary by source.
-- **Lightning Nearby** and storm motion remain experimental. Satellite file decoding still needs Windows packaging validation, and movement estimates need validation across radar scans. Neither supplies an all-clear or replaces official warnings.
+- **Lightning Nearby** stays experimental and is off: satellite file decoding still needs Windows packaging validation. Estimates of when a storm might reach you are not offered. Neither would supply an all-clear or replace official warnings.
 
 ## [3.0.3] - 2026-12-10
 
