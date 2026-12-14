@@ -748,6 +748,7 @@
   "quill/ui/main_frame_notebook.py::NotebookUIMixin.open_notebook::wx.FileDialog": "native",
   "quill/ui/main_frame_onboarding_flow.py::OnboardingFlowMixin._show_trust_consent_onboarding::wx.MessageDialog": "native",
   "quill/ui/main_frame_podcast_dialogs.py::PodcastDialogsMixin._podcast_export_opml::wx.FileDialog": "native",
+  "quill/ui/main_frame_podcast_dialogs.py::PodcastDialogsMixin._podcast_open_import_opml::wx.FileDialog": "native",
   "quill/ui/main_frame_podcast_session.py::PodcastSessionMixin.podcast_export_data::wx.FileDialog": "native",
   "quill/ui/main_frame_podcasts.py::PodcastsMixin.add_local_podcast::wx.FileDialog": "native",
   "quill/ui/main_frame_podcasts.py::PodcastsMixin.add_local_podcast::wx.TextEntryDialog": "native",

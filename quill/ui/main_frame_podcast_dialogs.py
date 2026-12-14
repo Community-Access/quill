@@ -172,9 +172,25 @@ class PodcastDialogsMixin:
         return False
 
     def _podcast_open_import_opml(self) -> None:
-        # AddPodcastDialog already offers Import OPML...; reuse the same
-        # dialog so there is one place that owns the file picker + parsing.
-        self._podcast_open_add_dialog()
+        """Import OPML (Ctrl+Alt+I, and the empty library's Import row): the file
+        picker first, then the bulk-import window. It once opened Add Podcast,
+        leaving the listener one more window away from the file they asked for."""
+        from pathlib import Path
+
+        import wx
+
+        from quill.ui.podcasts.opml_import_dialog import open_import_window
+
+        with wx.FileDialog(
+            self.frame,
+            "Import OPML",
+            wildcard="OPML files (*.opml;*.xml)|*.opml;*.xml|All files (*.*)|*.*",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        ) as dialog:  # dialog_button_contract: exempt
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            path = Path(dialog.GetPath())
+        open_import_window(self, path)
 
     def podcast_import_opml_file(self, path: object) -> None:
         """Open the bulk-import flow on *path*, already chosen.
