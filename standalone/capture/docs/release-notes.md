@@ -2,6 +2,18 @@
 
 QUILL Capture is a small local recorder for short tutorials, demos and voice recordings, and now a live broadcaster too. Record audio, video or both without opening QUILL Studio, or go live to Icecast and SHOUTcast servers. Both applications reuse the same recording engine and the same broadcasting.
 
+## New: a calmer window, and your screen reader in the list
+
+- **NVDA, JAWS and Narrator are listed** whenever they run, as rows in the Sources list. Before, Capture missed a screen reader that had not spoken, and always missed JAWS, which speaks through its own speech engine.
+- **Four tabs:** What to Record, Mix and Rehearse, Recordings and Options (Alt+O). Ctrl+Tab moves between them. The first tab has the summary, the sources and Record, and nothing else.
+- **Only what applies is shown:** Stop and save and the other recording buttons appear while you record, Stop rehearsal while a rehearsal plays.
+- **Filter apps** before the list, and rows that say their state and place: "Zoom, Recorded, 2 of 3".
+- **Put sources in order** with Alt+Up and Alt+Down, and hear what each sits between; Ctrl+I says the whole order.
+- **Each row has a menu** (Applications key): include, exclude, move, start muted, level, track, stereo position.
+- **Hear my microphone** while you test, on headphones.
+- **Guided Setup** walks you to a first recording; it is on the Help menu.
+- Choose app file is gone.
+
 ## New: your microphone, marks, and warnings while you record
 
 - **Microphone channels:** record both inputs of a two-input interface mixed (the default), or only the input your microphone is on.

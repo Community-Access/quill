@@ -51,6 +51,9 @@ class CapturePages:
         for name in PAGES:
             page = ScrolledPanel(self.pages)
             page.SetName(name)
+            # Ctrl+Tab lands on the page's first control; the page's spoken name
+            # is what tells the reader which tab that control is on.
+            set_spoken_name(page, name)
             layout = wx.BoxSizer(wx.VERTICAL)
             page.SetSizer(layout)
             self._page_panels[name] = (page, layout)
@@ -113,27 +116,37 @@ class CapturePages:
     def _show_when(self, pairs: Iterable[tuple[wx.Window, bool]]) -> None:
         """Show or hide mode-only controls (and their captions) in one layout pass."""
         focus = wx.Window.FindFocus()
-        changed: set[wx.Window] = set()
-        lost_focus = False
-        for control, visible in pairs:
-            if control.IsShown() == visible:
-                continue
-            if not visible and focus is control:
-                lost_focus = True
-            control.Show(visible)
-            caption = self._captions.get(control)
-            if caption is not None:
-                caption.Show(visible)
-            changed.add(control.GetParent())
-        for page in changed:
-            page.Layout()
-            page.FitInside()
-        if lost_focus:
-            fallback = getattr(self, "_fallback_focus", lambda: None)()
-            if fallback is not None and self._page_of(fallback) == self.pages.GetSelection():
+        changes = [(c, v) for c, v in pairs if c.IsShown() != v]
+        # Shows first, then focus moves, then hides: focus is never, even for a
+        # moment, on a hidden window (the reader would say "pane" or "unknown").
+        shows = [c for c, v in changes if v]
+        hides = [c for c, v in changes if not v]
+        for control in shows:
+            self._show_one(control, True)
+        if focus is not None and focus in hides:
+            fallback = getattr(self, "_fallback_focus", lambda _lost: None)(focus)
+            if (
+                fallback is not None
+                and fallback not in hides
+                and fallback.IsShown()
+                and fallback.IsEnabled()
+                and self._page_of(fallback) == self.pages.GetSelection()
+            ):
                 fallback.SetFocus()
             else:
-                self._focus_first(self.pages.GetCurrentPage())
+                found = [c for c in self._focusable(self.pages.GetCurrentPage()) if c not in hides]
+                (found[0] if found else self.pages).SetFocus()
+        for control in hides:
+            self._show_one(control, False)
+        for page in {control.GetParent() for control, _visible in changes}:
+            page.Layout()
+            page.FitInside()
+
+    def _show_one(self, control: wx.Window, visible: bool) -> None:
+        control.Show(visible)
+        caption = self._captions.get(control)
+        if caption is not None:
+            caption.Show(visible)
 
     @staticmethod
     def _focusable(page: wx.Window) -> list[wx.Window]:

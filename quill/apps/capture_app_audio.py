@@ -177,6 +177,7 @@ class CaptureAppAudio:
         ids = self._capture_muted
         (ids.add if muted else ids.discard)(self._app_rows[index].source.source_id)
         self._refresh_app_cells()
+        self._say_recording_cell(index)
         self._show_selection()  # type: ignore[attr-defined]
 
     def _choose_system_audio(self, _event: wx.Event) -> None:
@@ -363,6 +364,7 @@ class CaptureAppAudio:
         self._show_app_level()
         # Every row's cells change in place (positions shift); the rows stay put.
         self._refresh_app_cells()
+        self._say_recording_cell(index)
         self._show_selection()  # type: ignore[attr-defined]
 
     def _toggle_app_mute(self, index: int) -> None:
@@ -380,6 +382,14 @@ class CaptureAppAudio:
         self._muted_apps = muted
         # The focused row's Recording cell changes in place (Recorded or Muted).
         self._refresh_app_cells()
+        self._say_recording_cell(index)
+
+    def _say_recording_cell(self, index: int) -> None:
+        """Say the focused row's new Recording cell ("Recorded, 2 of 3", "Not
+        recorded", "Muted"). A reader does not speak a changed sub-item of the
+        focused row, and this is a state change on the focused control, which
+        GATE-13 says to announce; the name is left out, because focus did not move."""
+        self._announce(self._cells(index)[1])  # type: ignore[attr-defined]
 
     def _mute_apps_label(self) -> str:
         return str(self._menu_label("Mute ever&y app", "capture.mute_apps"))  # type: ignore[attr-defined]

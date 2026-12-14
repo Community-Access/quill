@@ -10,7 +10,7 @@ relates to other apps".
   box when it has text. Typing *recorded* shows only the recorded apps,
   *playing* only those making sound.
 * **The row's menu** (Applications key, Shift+F10 or right-click): Include,
-  Exclude, the four moves, Where is this in the order, Start this app muted,
+  Exclude, the four moves, Say the recording order, Start this app muted,
   Level, Track and Stereo position.
 * **Order**: Alt+Up, Alt+Down, Alt+Home and Alt+End move a recorded app and
   say where it is now and what it sits between ("Zoom, position 2 of 4,
@@ -27,17 +27,19 @@ from typing import Any
 import wx
 
 from quill.core.capture_app_list import (
+    describe_neighbours,
     describe_order,
     describe_position,
     move_recorded,
     percent_to_db,
+    visible_rows,
 )
 
 __all__ = ["CaptureAppMenu"]
 
-#: Levels the row's menu offers; any other is typed on the Sound page.
+#: Levels the row's menu offers; any other is typed on Mix and Rehearse.
 _LEVELS = (25, 50, 75, 100, 125, 150, 200)
-#: Tracks the row's menu offers; 9 to 16 are typed on the Sound page.
+#: Tracks the row's menu offers; 9 to 16 are typed on Mix and Rehearse.
 _TRACKS = tuple(range(1, 9))
 #: Alt+key on a recorded row: where it moves.
 _MOVE_KEYS = {wx.WXK_UP: "up", wx.WXK_DOWN: "down", wx.WXK_HOME: "top", wx.WXK_END: "bottom"}
@@ -76,7 +78,9 @@ class CaptureAppMenu:
 
     def _find_key(self, event: wx.KeyEvent) -> None:
         code = event.GetKeyCode()
-        if code == wx.WXK_DOWN and not event.HasAnyModifiers():
+        if (
+            code == wx.WXK_DOWN and not event.HasAnyModifiers() and self.app_audio.IsEnabled()  # type: ignore[attr-defined]
+        ):
             self.app_audio.SetFocus()  # type: ignore[attr-defined]
             return
         if code == wx.WXK_ESCAPE and not event.HasAnyModifiers() and self.app_find.GetValue():
@@ -109,10 +113,39 @@ class CaptureAppMenu:
             self._announce("Press Space to record this app first; then it has a place.")  # type: ignore[attr-defined]
             return
         rows, moved = move_recorded(self._app_rows, index, where)  # type: ignore[attr-defined]
-        if moved != index:
-            self._app_rows = rows
-            self._fill_app_audio(moved)  # type: ignore[attr-defined]
-        self._announce(describe_position(self._app_rows, moved))  # type: ignore[attr-defined]
+        if moved == index:  # already first or last: nothing moved, so say it all
+            self._announce(describe_position(self._app_rows, moved))  # type: ignore[attr-defined]
+            return
+        self._app_rows = rows
+        self._rewrite_in_place(index, moved)
+        # The reader reads the moved row as the selection lands on it; say only
+        # what the row cannot: its neighbours.
+        self._announce(describe_neighbours(self._app_rows, moved))  # type: ignore[attr-defined]
+
+    def _rewrite_in_place(self, old: int, new: int) -> None:
+        """Rewrite the shown rows' text where they are and move the selection,
+        rather than rebuilding the focused list (which a reader re-announces)."""
+        view = visible_rows(
+            self._app_rows,  # type: ignore[attr-defined]
+            self.app_filter.GetSelection(),  # type: ignore[attr-defined]
+            self.app_find.GetValue(),
+        )
+        if len(view) != len(self._app_view) or new not in view:  # type: ignore[attr-defined]
+            self._fill_app_audio(new)  # type: ignore[attr-defined]
+            return
+        self._app_view = view
+        for position, index in enumerate(view):
+            for column, text in enumerate(self._cells(index)):  # type: ignore[attr-defined]
+                self.app_audio.SetItem(position, column, text)  # type: ignore[attr-defined]
+        target = view.index(new)
+        current = self.app_audio.GetFirstSelected()  # type: ignore[attr-defined]
+        if current != target:
+            if current >= 0:
+                self.app_audio.Select(current, False)  # type: ignore[attr-defined]
+            self.app_audio.Select(target)  # type: ignore[attr-defined]
+        self.app_audio.Focus(target)  # type: ignore[attr-defined]
+        self._show_app_level()  # type: ignore[attr-defined]
+        self._show_selection()  # type: ignore[attr-defined]
 
     def _say_order(self) -> None:
         request = self._request()  # type: ignore[attr-defined]
@@ -128,7 +161,8 @@ class CaptureAppMenu:
 
     def _app_context_menu(self, event: wx.ContextMenuEvent) -> None:
         index = self._focused_app()  # type: ignore[attr-defined]
-        if index is None:
+        if index is None:  # the list holds only its "nothing here" line
+            self._announce("No source to act on. " + self.app_audio.GetItemText(0))  # type: ignore[attr-defined]
             return
         row = self._app_rows[index]  # type: ignore[attr-defined]
         recording = getattr(self, "_session", None) is not None
@@ -148,7 +182,7 @@ class CaptureAppMenu:
         if recording:
             muted = row.source.source_id in getattr(self, "_muted_apps", set())
             add(
-                "&Unmute in this recording\tSpace" if muted else "&Mute in this recording\tSpace",
+                "Un&mute in this recording\tSpace" if muted else "&Mute in this recording\tSpace",
                 self._toggle_app,  # type: ignore[attr-defined]
                 row.included,
             )
@@ -161,7 +195,7 @@ class CaptureAppMenu:
         add("Move &down\tAlt+Down", lambda: self._move_app("down"), movable)
         add("Move to &top\tAlt+Home", lambda: self._move_app("top"), movable)
         add("Move to &bottom\tAlt+End", lambda: self._move_app("bottom"), movable)
-        add("&Where is this in the order?\tCtrl+I", self._say_order)
+        add("Say the recording &order\tCtrl+I", self._say_order)
         menu.AppendSeparator()
         add(
             "&Start this app muted",

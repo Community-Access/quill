@@ -182,13 +182,16 @@ class CaptureLayout:
             self._camera_check,  # type: ignore[attr-defined]
             "Look or listen for face-in-view directions. Nothing is recorded or sent online.",
         )
+        # No access keys on these two (GATE-14): Record again (Alt+G) and Edit in
+        # Studio (Alt+S) on Recordings are used right after every take; these are
+        # set once, and File > Choose save folder and Save choices as preset reach them.
         self.folder_btn = button(
-            "Chan&ge save folder",
+            "Change save folder",
             self._choose_folder,  # type: ignore[attr-defined]
             "Choose a local folder. Nothing is uploaded.",
         )
         self.preset_btn = button(
-            "Save choices as pre&set",
+            "Save choices as preset",
             self._save_preset,  # type: ignore[attr-defined]
             "Save mode, microphone choice and folder locally. Never save process "
             "IDs or reuse them.",
@@ -211,8 +214,14 @@ class CaptureLayout:
         self._enable_controls()  # type: ignore[attr-defined]
         self._show_selection()  # type: ignore[attr-defined]
 
-    def _fallback_focus(self) -> wx.Window | None:
-        """Where focus goes when the control it was on is hidden: Stop, else Record."""
+    def _fallback_focus(self, lost: wx.Window | None = None) -> wx.Window | None:
+        """Where focus goes when the control it was on is hidden: the control
+        that takes its place on the same tab, else Stop, else Record."""
+        rehearsal = self._mix_rehearsal.fallback(lost)  # type: ignore[attr-defined]
+        if rehearsal is not None:
+            return rehearsal
+        if lost is self.discard_btn:
+            return self.play_btn if self.play_btn.IsShown() else self.open_folder_btn  # type: ignore[attr-defined]
         for control in (self.stop_btn, self.record_btn):
             if control.IsShown() and control.IsEnabled():
                 return control

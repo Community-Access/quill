@@ -40,6 +40,7 @@ __all__ = [
     "recorded_position",
     "move_recorded",
     "describe_position",
+    "describe_neighbours",
     "describe_order",
 ]
 
@@ -214,6 +215,22 @@ def describe_position(rows: Sequence[AppRow], index: int) -> str:
     if here < len(order) - 1:
         words.append(f"before {rows[order[here + 1]].source.label}")
     return ", ".join(words)
+
+
+def describe_neighbours(rows: Sequence[AppRow], index: int) -> str:
+    """Spoken after a move that changed the row: "after Chrome, before NVDA".
+
+    The reader already reads the moved row ("Zoom, Recorded, 2 of 4") when the
+    selection lands on it, so only what the row cannot say is announced.
+    """
+    order = [i for i, row in enumerate(rows) if row.included]
+    here = order.index(index)
+    words = []
+    if here > 0:
+        words.append(f"after {rows[order[here - 1]].source.label}")
+    if here < len(order) - 1:
+        words.append(f"before {rows[order[here + 1]].source.label}")
+    return ", ".join(words) if words else f"{here + 1} of {len(order)}"
 
 
 def describe_order(rows: Sequence[AppRow], also: Sequence[str] = ()) -> str:

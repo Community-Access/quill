@@ -199,7 +199,15 @@ class GuidedSetupDialog(wx.Dialog):
         self._first[step].SetFocus()
 
     def _go(self, step: int) -> None:
-        self._show(min(_STEPS - 1, max(0, self.book.GetSelection() + step)))
+        target = min(_STEPS - 1, max(0, self.book.GetSelection() + step))
+        if target == 2 and not self._sound():
+            # Screen only: every microphone choice is off, so the step would open
+            # on nothing focusable and "Step 3 of 4" would never be heard.
+            target += step
+        self._show(min(_STEPS - 1, max(0, target)))
+
+    def _sound(self) -> bool:
+        return MODES[self.mode.GetSelection()][1] != 1
 
     # -- choices -------------------------------------------------------------------
 
@@ -227,15 +235,18 @@ class GuidedSetupDialog(wx.Dialog):
         if position < 0 or not self.host.guided_apps():
             return
         self.host.guided_toggle_app(position)
-        # The row's own text changes in place; the reader reads it from the row.
-        self._fill_apps(position)
+        # The row's text changes in place (Capture says the new state, since a
+        # reader does not reread a changed row); the list is not rebuilt.
+        name, on = self.host.guided_apps()[position]
+        self.apps.SetString(position, f"{name}, {'recorded' if on else 'not recorded'}")
 
     def _mic_changed(self, _event: wx.Event) -> None:
         self.host.guided_set_mic(self.mic.GetValue())
         self._mic_shown()
 
     def _mic_shown(self) -> None:
-        sound = MODES[self.mode.GetSelection()][1] != 1
+        sound = self._sound()
+        self.screen.Enable(MODES[self.mode.GetSelection()][1] != 0)
         self.mic.Enable(sound)
         self.mic_device.Enable(sound and self.mic.GetValue())
         self.hear.Enable(sound)

@@ -190,6 +190,15 @@ class CaptureRehearsal:
             (by["discard_mix"], self._mode == "replay"),
         )
 
+    def fallback(self, lost):
+        """Where focus goes when a rehearsal-only button it was on is hidden:
+        Rehearse the mix, on the same tab."""
+        by = {key: control for key, _title, _action, control in self._commands}
+        hidden = ("stop_rehearsal", "play_from_start", "compare_mix", "undo_mix", "discard_mix")
+        if lost is not None and any(by[key] is lost for key in hidden):
+            return by["rehearse_mix"]
+        return None
+
     def _shown(self):
         follow = getattr(self.host, "_mode_visibility", None)
         if follow is not None and hasattr(self.host, "pages"):

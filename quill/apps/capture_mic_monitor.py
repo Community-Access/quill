@@ -30,7 +30,7 @@ def _monitor(callback: Any) -> Any:
 
 
 class CaptureMicMonitor:
-    """The Hear my microphone check box on the Sound page, and its menu command."""
+    """The Hear my microphone check box on Mix and Rehearse, and its menu command."""
 
     _hear_monitor: Any = None
     _hear_confirmed = False
@@ -72,11 +72,11 @@ class CaptureMicMonitor:
             muted_source_ids=frozenset(),
         )
         if not request.microphone_endpoint:
-            raise ValueError("Choose a microphone on the Record page first.")
+            raise ValueError("Choose a microphone on What to Record first.")
         plan = build_plan(request, recorder_pid=os.getpid())
         source = next((s for s in plan.sources if s.kind == "microphone"), None)
         if source is None:
-            raise ValueError("Choose a microphone on the Record page first.")
+            raise ValueError("Choose a microphone on What to Record first.")
         return replace(source, enabled=True)
 
     def _hear_microphone(self, on: bool) -> None:
