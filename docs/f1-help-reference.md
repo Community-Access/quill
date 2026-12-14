@@ -2651,7 +2651,7 @@ Control coverage: 128 audited sites (128 helped).
 
 #### BeaconFrame (`quill/apps/beacon/app.py`)
 
-- `self.dest_list`: Where you are looking: the built-in destinations (Inbox, All Bookmarks, Favorites, Trash...), then your collections, [smart] saved searches, and > trails with their progress counts. Selecting a row scopes the bookmark list to it; selecting a trail opens its step-through window instead.
+- `self.dest_list`: Where you are looking: the built-in destinations (Inbox, All Bookmarks, Favorites, Trash...), then your collections, [smart] saved searches, and > trails with their progress counts. Arrowing onto a row scopes the bookmark list to it; Enter moves to those bookmarks, or opens a trail's step-through window. The Applications key lists the row's commands.
 - `self.new_col_btn`: Create a new, empty collection: you are asked for its name and it appears in the sidebar at once. Bookmarks are filed into it with Add to Collection (Ctrl+L) or a routing rule.
 - `self.search_box`: Search the library with plain words or the query grammar: type:episode, tag:research, collection:"News", health:broken, domain:example.com, not:word, has:note. Results update as you type; Down arrow moves into them and Escape clears the search.
 - `self.sort_combo`: The order of the bookmark list: added (newest first, the default), title, opened (most recently opened), mostOpened, type, health, or relevance. The list re-sorts the moment you choose.
@@ -2737,7 +2737,7 @@ Control coverage: 128 audited sites (128 helped).
 - `cancel`: Close without changing anything.
 #### SmartCollectionsDialog (`quill/apps/beacon/dialogs.py`)
 
-- `self.list`: Your saved searches, one per row with the query each one runs. Double-click or Edit opens the editor for the selected row.
+- `self.list`: Your saved searches, one per row with the query each one runs. Enter, double-click or Edit opens the editor for the selected row; Delete removes it after asking.
 - `self.edit_btn`: Open the selected smart collection in the editor to change its name, query, sort, or scope.
 - `self.delete_btn`: Delete the selected smart collection after a confirmation. The bookmarks it matched are not affected.
 - `close`: Close this manager; the sidebar refreshes on return.
@@ -2751,7 +2751,7 @@ Control coverage: 128 audited sites (128 helped).
 - `cancel`: Close without saving.
 #### TrailStepDialog (`quill/apps/beacon/dialogs.py`)
 
-- `self.list`: The trail's steps in order. The * marks your current step and [x] a completed one; selecting a row makes it current, and double-clicking opens its bookmark.
+- `self.list`: The trail's steps in order. The * marks your current step and [x] a completed one; selecting a row makes it current, and Enter or double-click opens its bookmark.
 - `self.note`: The note saved with the current step, read-only here. Notes are written in the Trail Editor.
 - `self.prev_btn`: Move to the previous step. Your place in the trail is saved as you move.
 - `self.next_btn`: Move to the next step. Your place in the trail is saved as you move.
@@ -2760,7 +2760,7 @@ Control coverage: 128 audited sites (128 helped).
 - `close`: Close the trail. Your place and completion marks are already saved.
 #### AttachmentsDialog (`quill/apps/beacon/dialogs.py`)
 
-- `self.list`: The files, URLs, and notes attached to this bookmark, one per row with its kind in brackets. Double-click or View opens the selected one.
+- `self.list`: The files, URLs, and notes attached to this bookmark, one per row with its kind in brackets. Enter, double-click or View opens the selected one; Delete removes it after asking.
 - `self.add_btn`: Attach something new to this bookmark: a file on disk, a URL, or an inline note.
 - `self.view_btn`: Open the selected attachment: a note is shown in place, a file or URL opens with its normal program.
 - `self.remove_btn`: Remove the selected attachment after a confirmation. A file attachment's file on disk is not deleted.

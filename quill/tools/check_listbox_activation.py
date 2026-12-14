@@ -51,7 +51,6 @@ _ALLOWLIST: dict[str, str] = {
     "quill/ui/podcasts/search_everywhere_dialog.py": "default button: both run _on_go",
     "quill/ui/radio/audio_track_dialog.py": "default button: both run play_selected",
     "quill/ui/spotify/browse_dialog.py": "default button: both run _on_play_selected",
-    "quill/apps/beacon/dialogs.py": "being fixed in a parallel branch",
 }
 
 

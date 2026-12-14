@@ -6491,8 +6491,9 @@ help sentence</h3>
 <li><code>self.dest_list</code>: Where you are looking: the built-in
 destinations (Inbox, All Bookmarks, Favorites, Trash…), then your
 collections, [smart] saved searches, and &gt; trails with their progress
-counts. Selecting a row scopes the bookmark list to it; selecting a
-trail opens its step-through window instead.</li>
+counts. Arrowing onto a row scopes the bookmark list to it; Enter moves
+to those bookmarks, or opens a trail’s step-through window. The
+Applications key lists the row’s commands.</li>
 <li><code>self.new_col_btn</code>: Create a new, empty collection: you
 are asked for its name and it appears in the sidebar at once. Bookmarks
 are filed into it with Add to Collection (Ctrl+L) or a routing
@@ -6699,8 +6700,8 @@ id="smartcollectionsdialog-quillappsbeacondialogspy">SmartCollectionsDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
 <li><code>self.list</code>: Your saved searches, one per row with the
-query each one runs. Double-click or Edit opens the editor for the
-selected row.</li>
+query each one runs. Enter, double-click or Edit opens the editor for
+the selected row; Delete removes it after asking.</li>
 <li><code>self.edit_btn</code>: Open the selected smart collection in
 the editor to change its name, query, sort, or scope.</li>
 <li><code>self.delete_btn</code>: Delete the selected smart collection
@@ -6730,7 +6731,7 @@ query are both required.</li>
 <ul>
 <li><code>self.list</code>: The trail’s steps in order. The * marks your
 current step and [x] a completed one; selecting a row makes it current,
-and double-clicking opens its bookmark.</li>
+and Enter or double-click opens its bookmark.</li>
 <li><code>self.note</code>: The note saved with the current step,
 read-only here. Notes are written in the Trail Editor.</li>
 <li><code>self.prev_btn</code>: Move to the previous step. Your place in
@@ -6749,8 +6750,8 @@ are already saved.</li>
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
 <li><code>self.list</code>: The files, URLs, and notes attached to this
-bookmark, one per row with its kind in brackets. Double-click or View
-opens the selected one.</li>
+bookmark, one per row with its kind in brackets. Enter, double-click or
+View opens the selected one; Delete removes it after asking.</li>
 <li><code>self.add_btn</code>: Attach something new to this bookmark: a
 file on disk, a URL, or an inline note.</li>
 <li><code>self.view_btn</code>: Open the selected attachment: a note is
