@@ -43,10 +43,8 @@ def approve_picture_request(
 ):
     """Ask once to send these exact picture bytes and this prompt. Nothing is sent here.
 
-    Returns the approval bound to the picture version, the own-key provider,
-    endpoint and model that were named in the question, or None: Safe Mode, AI
-    off, no picture-capable own-key connection, an answer other than Yes, or a
-    connection that changed while the question was open.
+    Returns approval bound to the picture version, connection, endpoint and model
+    named in the question, or None when sending is unavailable or not approved.
     """
     from quill.core.ai.own_key import provider_name
     from quill.core.ai.reviewed_page_inspection import eligible_picture_route

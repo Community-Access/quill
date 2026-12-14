@@ -59,8 +59,8 @@ BUSY = "Finish and save the recording before checking it."
 NO_PICTURE = "This recording has no picture, so there is no moment to ask about."
 UNAVAILABLE = "Questions about a moment are unavailable in Safe Mode or when AI is off."
 NO_ROUTE = (
-    "Choose a picture-capable model under My own key and configure a billing-enabled "
-    "API key. Nothing was sent."
+    "Choose a picture-capable ChatGPT plan model or select My own key and configure "
+    "a billing-enabled API key. Nothing was sent."
 )
 
 
@@ -200,7 +200,7 @@ class RecordingReviewDialog(wx.Dialog):
         self.ask = wx.Button(self, label="&Ask About This Moment...")
         self.ask.SetHelpText(
             "Review one request before it is sent: the provider, model, endpoint, the "
-            "picture's fingerprint and your question. A billing-enabled API key is required."
+            "picture's fingerprint and your question. Use your ChatGPT plan or your own AI key."
         )
         self.ask.Bind(wx.EVT_BUTTON, self.send)
         layout.Add(self.ask, 0, wx.ALL, 4)
@@ -342,6 +342,8 @@ class RecordingReviewDialog(wx.Dialog):
         from quill.io.scanning.alt_text import page_picture
         from quill.ui.reviewed_picture_alt import approve_picture_request
 
+        if self.pending or self.closed.is_set():
+            return
         moment = self.selected_moment()
         if moment is None:
             self.host._announce("Choose a moment with a picture first.")
@@ -363,8 +365,12 @@ class RecordingReviewDialog(wx.Dialog):
         approval = approve_picture_request(
             self.host, label, picture, prompt, unavailable=UNAVAILABLE, no_route=NO_ROUTE
         )
-        if approval is None:
+        if approval is None or self.closed.is_set():
             return
+        if self.selected_moment() is not moment:
+            self.host._announce("The selected moment changed. Review it again. Nothing was sent.")
+            return
+        self.list.Disable()
         self.question.SetFocus()
         self.question.SetEditable(False)
         self.ask.Disable()
@@ -377,6 +383,7 @@ class RecordingReviewDialog(wx.Dialog):
             self.pending = False
             self.question.SetEditable(True)
             self.ask.Enable()
+            self.list.Enable()
             if message:
                 self.question.SetFocus()
                 self.host._announce(message)
@@ -389,7 +396,11 @@ class RecordingReviewDialog(wx.Dialog):
                 self.host._announce("Answer ready.")
 
         def work(**_kwargs):
-            return "" if self.closed.is_set() else answer_question(picture.encoded, approval)
+            if self.closed.is_set():
+                return ""
+            if self.host._safe_mode or not self.host._ai_switched_on():
+                raise ValueError(UNAVAILABLE + " Nothing was sent.")
+            return answer_question(picture.encoded, approval)
 
         self.host._task_manager.submit(
             "capture-moment-question",
@@ -413,10 +424,7 @@ class RecordingReviewDialog(wx.Dialog):
         self.closed.set()
         if self.pending:
             self.pending = False
-            self.host._announce(
-                "Closed before the answer arrived. The request was already sent; "
-                "its answer is discarded."
-            )
+            self.host._announce("Closed before the answer arrived. Any response will be discarded.")
         folder = self.folder
         root = _review_folder()
         try:

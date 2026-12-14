@@ -1,4 +1,4 @@
-"""QUILL Scan's consent-bound, single-image ChatGPT plan requests."""
+"""QUILL's consent-bound, single-image ChatGPT plan requests."""
 
 from __future__ import annotations
 

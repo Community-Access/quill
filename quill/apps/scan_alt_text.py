@@ -65,7 +65,7 @@ class ScanAltHost(HostedAiServiceMixin):
         return not (self._safe_mode or getattr(self.frame, "_safe_mode", False) or self.sensitive)
 
     def _reviewed_plan_route(self):
-        from quill.apps.scan_plan_pictures import plan_picture_route
+        from quill.core.ai.plan_pictures import plan_picture_route
 
         return plan_picture_route(self._ai_service()) if self._ai_switched_on() else None
 

@@ -40,6 +40,11 @@ class _Tasks:
 
 
 class _Host:
+    _safe_mode = False
+
+    def _ai_switched_on(self):
+        return not self._safe_mode
+
     def __init__(self):
         self.said = []
         self._task_manager = _Tasks()
@@ -278,3 +283,94 @@ def test_real_frames_are_taken_from_a_generated_video_and_black_is_blank(tmp_pat
     assert [m.seconds for m in moments] == [0.25, 0.75, 1.25, 1.75, 2.25, 2.75, 3.25, 3.75]
     assert all(not m.problem for m in moments)
     assert [m.blank for m in moments] == [False] * 4 + [True] * 4
+
+
+@pytest.mark.parametrize("case", ["approve", "decline", "selection", "account", "off"])
+@needs_display
+def test_plan_frame_uses_real_review_with_no_implicit_key_fallback(
+    case, wx_session_app, wx_call_after, tmp_path, quill_data_dir, monkeypatch
+):
+    import base64
+    from types import SimpleNamespace
+
+    import wx
+
+    import quill.apps.capture_review as review
+    from quill.apps.capture_ai import CaptureAiMixin
+    from quill.core.ai import plan_pictures
+    from quill.core.ai.connection_caps import record_for
+    from quill.io.scanning.alt_text import page_picture
+
+    wx_call_after()
+    first = _picture(tmp_path, "one.png")
+    second = _picture(tmp_path, "two.png")
+    Image.new("RGB", (32, 24), "blue").save(second)
+    monkeypatch.setattr(
+        review, "read_moments", lambda *_: [Moment(1.0, first), Moment(2.0, second)]
+    )
+    account = SimpleNamespace(
+        signed_in=True,
+        state=SimpleNamespace(
+            account_label="test@example.invalid",
+            client_id="test",
+            subject="original",
+            connected_at="now",
+        ),
+    )
+    service = SimpleNamespace(
+        connection_in_use="chatgpt",
+        chatgpt=account,
+        can_do=lambda capability, connection: (capability, connection) == ("pictures", "chatgpt"),
+        connection_model=lambda _: "fixture-vision",
+        capability_record=lambda route: record_for(route, model="fixture-vision"),
+    )
+    sent = []
+
+    def respond(actual_account, **kwargs):
+        assert actual_account is account
+        sent.append(kwargs)
+        return SimpleNamespace(text="Blue.")
+
+    monkeypatch.setattr(plan_pictures, "respond_on_plan", respond)
+
+    class Host(_Host):
+        _reviewed_plan_route = CaptureAiMixin._reviewed_plan_route
+
+        def _ai_service(self):
+            return service
+
+        def _show_message_box(self, message, title, style):
+            assert title == "Approve one image request"
+            assert style & wx.NO_DEFAULT
+            assert "test@example.invalid" in message
+            assert "No API key is used" in message
+            assert page_picture(second, 0)[0].version in message
+            if case == "selection":
+                dialog.list.SetSelection(0)
+            if case == "account":
+                account.state.subject = "changed"
+            if case == "off":
+                self._safe_mode = True
+            return wx.NO if case == "decline" else wx.YES
+
+    dialog = review.RecordingReviewDialog(Host(), _video(tmp_path, VIDEO_CHECK))
+    try:
+        dialog.list.SetSelection(1)
+        dialog.question.SetValue("What colour is this?")
+        dialog.send()
+        if case != "approve":
+            assert sent == []
+            return
+        [request] = sent
+        assert "tools" not in request
+        [message] = request["items"]
+        prompt, image = message["content"]
+        assert "What colour is this?" in prompt["text"]
+        assert "take.mp4" not in repr(message)
+        pixels = base64.b64decode(image["image_url"].split(",", 1)[1])
+        assert pixels == page_picture(second, 0)[0].encoded
+        assert pixels != page_picture(first, 0)[0].encoded
+        assert dialog.answer.GetValue() == "Blue."
+    finally:
+        dialog.stop()
+        dialog.Destroy()
