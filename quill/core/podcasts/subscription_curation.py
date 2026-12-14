@@ -19,6 +19,7 @@ class ShowCuration:
     labels: list[str] = field(default_factory=list)
     overrides: dict[str, object] = field(default_factory=dict)
     check_state: dict[str, object] = field(default_factory=dict)
+    repairs: dict[str, object] = field(default_factory=dict)
     filters: EpisodeFilterConfiguration | None = None
     review: str | None = None
     exceptions: list[str] = field(default_factory=list)
@@ -35,6 +36,7 @@ def capture(library: PodcastLibrary, show_id: str) -> ShowCuration:
         labels=list(library.show_labels.get(show_id, [])),
         overrides=copy.deepcopy(library.scope_overrides.get(f"show:{show_id}", {})),
         check_state=copy.deepcopy(library.show_check_state.get(show_id, {})),
+        repairs=copy.deepcopy(library.feed_repairs.get(show_id, {})),
         filters=copy.deepcopy(library.episode_filters.get(show_id)),
         review=library.episode_filter_reviews.get(show_id),
         exceptions=list(library.episode_filter_exceptions.get(show_id, [])),
@@ -78,6 +80,7 @@ def clear(library: PodcastLibrary, show_ids: set[str]) -> None:
         library.show_labels.pop(show_id, None)
         library.scope_overrides.pop(f"show:{show_id}", None)
         library.show_check_state.pop(show_id, None)
+        library.feed_repairs.pop(show_id, None)
         library.episode_filters.pop(show_id, None)
         library.episode_filter_reviews.pop(show_id, None)
         library.episode_filter_exceptions.pop(show_id, None)
@@ -108,6 +111,8 @@ def restore(library: PodcastLibrary, show_id: str, removed: ShowCuration) -> Non
         library.scope_overrides.setdefault(f"show:{show_id}", removed.overrides)
     if removed.check_state:
         library.show_check_state.setdefault(show_id, removed.check_state)
+    if removed.repairs:
+        library.feed_repairs.setdefault(show_id, removed.repairs)
     if removed.filters is not None:
         library.episode_filters.setdefault(show_id, removed.filters)
     if removed.review is not None:

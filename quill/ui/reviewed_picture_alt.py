@@ -22,11 +22,26 @@ from quill.ui.dpi import dip_size
 
 UNAVAILABLE = "Image suggestions are unavailable in Safe Mode or when AI is off."
 NO_ROUTE = (
-    "Suggestions need your own AI key, with billing turned on, and a model that can "
-    "see pictures. Add one in AI, Choose Your AI, under My own key. QUILL's free AI "
-    "does not describe pictures. You can still write the text yourself; it works "
-    "offline."
+    "Suggestions need an AI that can see pictures: sign in to My ChatGPT plan and "
+    "choose a picture-capable model, or add your own AI key, with billing turned on, "
+    "under My own key. Both are in AI, Choose Your AI. QUILL's free AI does not "
+    "describe pictures. You can still write the text yourself; it works offline."
 )
+
+
+def reviewed_plan_route(host):
+    """The signed-in ChatGPT plan route for this host's next picture, or None.
+
+    The default for every host of :func:`approve_picture_request`, so an app
+    gains the plan by hosting the shared approval rather than by writing its own
+    route (QUILL Capture and Quill Converter did not, until 3.2 and this move).
+    A host may still define ``_reviewed_plan_route`` to narrow it further.
+    """
+    from quill.core.ai.plan_pictures import plan_picture_route
+
+    if host._safe_mode or not host._ai_switched_on():
+        return None
+    return plan_picture_route(host._ai_service())
 
 
 def _explain(host, message, title):
@@ -43,8 +58,11 @@ def approve_picture_request(
 ):
     """Ask once to send these exact picture bytes and this prompt. Nothing is sent here.
 
-    Returns approval bound to the picture version, connection, endpoint and model
-    named in the question, or None when sending is unavailable or not approved.
+    Returns the approval bound to the picture version, the route (the signed-in
+    ChatGPT plan, or an own-key provider), endpoint and model that were named in
+    the question, or None: Safe Mode, AI off, no picture-capable plan or own-key
+    connection, an answer other than Yes, or a connection that changed while the
+    question was open.
     """
     from quill.core.ai.own_key import provider_name
     from quill.core.ai.reviewed_page_inspection import eligible_picture_route
@@ -61,7 +79,12 @@ def approve_picture_request(
         )
 
     plan_route = getattr(host, "_reviewed_plan_route", None)
-    plan = plan_route() if callable(plan_route) else None
+    if not callable(plan_route):
+
+        def plan_route():
+            return reviewed_plan_route(host)
+
+    plan = plan_route()
     if plan is not None:
         question = (
             f"Send the reviewed PNG pixels of {label} to OpenAI on your ChatGPT plan?\n"
@@ -85,14 +108,11 @@ def approve_picture_request(
         )
     route = current_route()
     if route is None:
-        if callable(plan_route):
-            _explain(
-                host,
-                getattr(host, "_reviewed_picture_no_route", no_route),
-                "Choose an AI for pictures",
-            )
-        else:
-            _explain(host, no_route, "Suggestions need your own AI key")
+        _explain(
+            host,
+            getattr(host, "_reviewed_picture_no_route", no_route),
+            "Choose an AI for pictures",
+        )
         return None
     provider, endpoint, model = route.provider, route.host, route.model
     question = (

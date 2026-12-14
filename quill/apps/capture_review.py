@@ -15,9 +15,12 @@ on this computer:
 part that can send anything, and it follows QUILL Scan's Ask About This Page
 exactly: the chosen frame as a new metadata-free PNG, one typed question, and
 the shared approval (:func:`quill.ui.reviewed_picture_alt.approve_picture_request`)
-that names the own-key provider, model, endpoint and the picture's SHA-256
-before anything is sent. Safe Mode and AI turned off send nothing. The
-recording is never changed, and nothing from this window is saved.
+that names the route (the signed-in ChatGPT plan, or the own-key provider),
+model, endpoint and the picture's SHA-256 before anything is sent. The
+signed-in ChatGPT plan works here, through the shared plan route
+(:mod:`quill.core.ai.plan_pictures`); no API key is needed on it. Safe Mode
+and AI turned off send nothing. The recording is never changed, and nothing
+from this window is saved.
 """
 
 from __future__ import annotations
@@ -59,8 +62,9 @@ BUSY = "Finish and save the recording before checking it."
 NO_PICTURE = "This recording has no picture, so there is no moment to ask about."
 UNAVAILABLE = "Questions about a moment are unavailable in Safe Mode or when AI is off."
 NO_ROUTE = (
-    "Choose a picture-capable ChatGPT plan model or select My own key and configure "
-    "a billing-enabled API key. Nothing was sent."
+    "Sign in to My ChatGPT plan and choose a picture-capable model, or choose a "
+    "picture-capable model under My own key with a billing-enabled API key. Both are "
+    "in AI, Choose Your AI. Nothing was sent."
 )
 
 

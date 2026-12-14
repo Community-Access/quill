@@ -222,9 +222,17 @@ def _fetch_chunked(
             raise DownloadError(
                 f"The podcast's server was busy or failed (HTTP {error.code})."
             ) from error
+        if error.code in (404, 410):
+            # The publisher took this one episode down (Boom: A Serial Drama's
+            # newest answered 410, iACast's 404, while older ones downloaded).
+            # Said as what it is, so nobody waits for a retry that cannot help.
+            raise DownloadRefusedError(
+                "This episode is no longer on the publisher's server "
+                f"(HTTP {error.code}). Older episodes may still download; "
+                "the publisher may put it back."
+            ) from error
         raise DownloadRefusedError(
-            f"The podcast's server refused the episode (HTTP {error.code}"
-            f"{', not found' if error.code == 404 else ''})."
+            f"The podcast's server refused the episode (HTTP {error.code})."
         ) from error
     except (
         urllib.error.URLError,

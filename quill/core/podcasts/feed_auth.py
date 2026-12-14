@@ -18,7 +18,7 @@ import threading
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
@@ -36,6 +36,35 @@ _CRED_PREFIX = "quill-podcast-feed:"
 #: never downloaded in QUILL Cast while curl fetched them. Every hop is still
 #: checked public on its own; browsers allow twenty.
 EPISODE_MAX_REDIRECTS = 15
+#: The range the listener may choose in Preferences ("Most redirects an
+#: episode link may follow"); outside it, the nearest end is used.
+EPISODE_REDIRECTS_RANGE = (5, 50)
+
+#: Where the listener's choice is read from, set by the app when it starts
+#: (``None``: the default). Read on every download, so a change in Preferences
+#: applies to the next one without a restart.
+_redirect_limit_source: Callable[[], object] | None = None
+
+
+def set_episode_redirect_limit(source: Callable[[], object] | None) -> None:
+    """Tell episode downloads where to read the listener's redirect limit."""
+    global _redirect_limit_source
+    _redirect_limit_source = source
+
+
+def episode_max_redirects() -> int:
+    """How many redirects the next episode link may follow."""
+    low, high = EPISODE_REDIRECTS_RANGE
+    value: object = EPISODE_MAX_REDIRECTS
+    if _redirect_limit_source is not None:
+        try:
+            value = _redirect_limit_source()
+        except Exception:  # noqa: BLE001 - a broken source never breaks a download
+            value = EPISODE_MAX_REDIRECTS
+    if isinstance(value, bool) or not isinstance(value, int):
+        value = EPISODE_MAX_REDIRECTS
+    return max(low, min(high, value))
+
 
 #: Per-thread redirect log, active only inside :func:`recording_redirects`.
 _REDIRECTS = threading.local()
@@ -133,7 +162,8 @@ def _open_episode(request: urllib.request.Request, timeout: float) -> Any:
     apps and curl follow such a move), but a private feed's password is never
     sent in clear text, so a private episode that moves to ``http`` is refused.
     """
-    for hop in range(EPISODE_MAX_REDIRECTS + 1):
+    limit = episode_max_redirects()
+    for hop in range(limit + 1):
         try:
             return net_public.open_public_once(request, timeout=timeout)
         except urllib.error.HTTPError as error:
@@ -141,7 +171,7 @@ def _open_episode(request: urllib.request.Request, timeout: float) -> Any:
             if error.code not in (301, 302, 303, 307, 308) or not location:
                 raise
             error.close()
-            if hop == EPISODE_MAX_REDIRECTS:
+            if hop == limit:
                 break
             # Preserve percent escapes, including signed query strings. As with
             # urllib's normal redirects, quote spaces in a Location header.

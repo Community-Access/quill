@@ -366,6 +366,7 @@
             "scope_overrides": "dict[str, dict[str, object]]",
             "show_labels": "dict[str, list[str]]",
             "show_check_state": "dict[str, dict[str, object]]",
+            "feed_repairs": "dict[str, dict[str, object]]",
             "watched_folders": "list[WatchedFolder]",
             "onboarding": "OnboardingState",
             "show_folder_copies": "dict[str, list[str | None]]"
@@ -392,7 +393,7 @@
         "function:quill.core.podcasts.subscriptions:save_library": "sha256:d5833dc419742685"
       },
       "classification": "additive, compatible",
-      "note": "Only the write transaction changed. The existing serialize output and check_interval_minutes key are unchanged. Lock and revision state are process-local or in the sibling lock file. See test_save_coordination_never_enters_the_shared_format."
+      "note": "adds feed_repairs (Feed Repair's per-show findings and address history); older builds ignore the key and lose nothing they read"
     },
     "converter.queue": {
       "current": 1,

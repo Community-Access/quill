@@ -373,8 +373,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Give one podcast its own schedule",
                 body=(
-                    "Change Schedule on a podcast's menu gives that one its own. In the "
-                    "preview, choose At set times, enter 06:00 and 18:00 separated by a "
+                    "Change Schedule on a podcast's menu gives that one its own. "
+                    "Choose At set times, enter 06:00 and 18:00 separated by a "
                     "comma, and select the weekdays. Save, then open Feed Check "
                     "(Ctrl+Shift+C) and read the Next check column. The times follow your "
                     "Windows clock."

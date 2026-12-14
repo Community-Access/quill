@@ -64,10 +64,9 @@ class ScanAltHost(HostedAiServiceMixin):
         # Checked again just before anything is sent: sensitive sides never leave.
         return not (self._safe_mode or getattr(self.frame, "_safe_mode", False) or self.sensitive)
 
-    def _reviewed_plan_route(self):
-        from quill.core.ai.plan_pictures import plan_picture_route
-
-        return plan_picture_route(self._ai_service()) if self._ai_switched_on() else None
+    # The signed-in ChatGPT plan route is the shared approval's default
+    # (quill.ui.reviewed_picture_alt.reviewed_plan_route); _ai_switched_on above
+    # keeps sensitive sides out of it.
 
     def submit(self, _name, work, *, on_success, on_failure):
         def done(result):

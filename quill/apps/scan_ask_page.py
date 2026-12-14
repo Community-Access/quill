@@ -34,7 +34,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
-from quill.ui.reviewed_picture_alt import approve_picture_request
+from quill.ui.reviewed_picture_alt import approve_picture_request, reviewed_plan_route
 
 TITLE = "Ask About This Page"
 SENSITIVE = "Questions are off for this sensitive card side. Nothing is sent."
@@ -218,7 +218,7 @@ class ScanAskPage:
         # Before a question is typed, not after: is there a key that can read a picture?
         host = ScanAltHost(self, False)
         route = eligible_picture_route(host._ai_service(), safe_mode=False, ai_enabled=True)
-        return "" if route is not None or host._reviewed_plan_route() is not None else NO_ROUTE
+        return "" if route is not None or reviewed_plan_route(host) is not None else NO_ROUTE
 
     def cmd_scan_ask_page(self):
         """Ask About This Page (Ctrl+F5): every route to the command lands here."""

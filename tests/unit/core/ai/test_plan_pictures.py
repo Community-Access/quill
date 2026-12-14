@@ -102,3 +102,8 @@ def test_unsupported_model_or_signed_out_user_has_no_plan_route():
     selected.can_do = lambda *_: True
     selected.chatgpt.signed_in = False
     assert plan_pictures.plan_picture_route(selected) is None
+
+
+def test_a_service_without_the_plan_has_no_route_rather_than_an_error():
+    assert plan_pictures.plan_picture_route(None) is None
+    assert plan_pictures.plan_picture_route(SimpleNamespace()) is None

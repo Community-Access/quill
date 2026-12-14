@@ -36,7 +36,8 @@ The original recording stays where it was.
 
 The keyboard walkthrough, manual writing and saving all work offline. If you
 choose suggestions, you review the exact picture, named service and model
-before approving a single request using your billing-enabled API key, and
+before approving a single request on your signed-in ChatGPT plan or your
+billing-enabled API key, and
 the purpose you chose steers what it writes. You can decline and keep
 writing.
 

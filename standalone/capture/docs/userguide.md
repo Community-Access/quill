@@ -143,9 +143,14 @@ The moments are kept in a private folder while the window is open and deleted wh
 
 You can ask an AI what one moment shows. Choose the moment in **Moments**, type your question in **Question about the selected moment**, and choose **Ask About This Moment**. **Ctrl+F5** (or **AI > Ask About a Moment**) opens the same window with focus already in **Question**, so you can type straight away.
 
-Before anything is sent, Capture shows you exactly what will go: the company or signed-in ChatGPT account, the model, the address it is sent to, the picture's fingerprint and your question. Nothing is sent unless you choose Yes, and only that one moment goes, as a new picture with no hidden details. The picture holds whatever was on your screen at that moment, so ask only about a moment you are happy to share. The answer appears in **Answer** and focus moves there. If you close the window before it arrives, the answer is discarded.
+Before anything is sent, Capture shows you exactly what will go: the company (or, on your ChatGPT plan, your account), the model, the address it is sent to, the picture's fingerprint and your question. Nothing is sent unless you choose Yes, and only that one moment goes, as a new picture with no hidden details. The picture holds whatever was on your screen at that moment, so ask only about a moment you are happy to share. The answer appears in **Answer** and focus moves there. If you close the window before it arrives, the answer is discarded.
 
-Choose an AI that can see pictures. To use your plan, sign in with **AI > Use My ChatGPT Subscription** (Alt+F5), then select ChatGPT and a model that supports pictures in **AI > Choose Your AI** (Ctrl+4). This uses your ChatGPT plan allowance. If you prefer to pay your AI provider directly, add a key with **AI > Use My Own AI Key** (Alt+F2) and select **My own key**. Capture won't switch to a paid key if a ChatGPT request fails. **AI > Which AI Am I Using** (Ctrl+8) tells you what is chosen now. The answer can be wrong, so treat the moment itself as the better witness.
+This needs an AI that can see pictures. There are two ways:
+
+- **Your ChatGPT plan.** Use **AI > Use My ChatGPT Subscription** (Alt+F5) to sign in with your ChatGPT account in your browser, and choose a model that accepts pictures. The question counts toward your plan's allowance; no API key is used.
+- **Your own AI key.** Use **AI > Use My Own AI Key** (Alt+F2) to add one, with billing turned on at the provider, and choose a model that accepts pictures.
+
+Then use **AI > Choose Your AI** (Ctrl+4) to choose it. **AI > Which AI Am I Using** (Ctrl+8) tells you what is chosen now. The answer can be wrong, so treat the moment itself as the better witness.
 
 **AI > Ask** (Ctrl+6) answers questions about your last check, such as "Is this recording ready to share?". It knows the check once you have closed the Check Last Recording window. It is told the check's results and which of your words were found. It is never told the recording, a picture, a folder path, a window title or the words read from your screen; the recording's file name can appear in a result.
 
@@ -371,7 +376,7 @@ Send it to support@community-access.org, or open an issue on the QUILL project o
 - **A second file trial will not start.** Choose **Discard last rehearsal** (Alt+L) first. For temporary audio, use **Discard captured audio** instead.
 - **Your save needs attention:** read the status and keep any recovery file named there. Select a folder you can write to before trying again.
 - **Check last recording says "Not checked" for every word, or that text recognition is not available:** Windows' own text recognition, or the language it reads, is missing. In Windows Settings, open **Time and language > Language and region**, choose your language and add its optional features. Capture still checks the picture and sound without it.
-- **Ask About This Moment asks you to choose a picture-capable model:** sign in to ChatGPT and pick a model that accepts pictures, or explicitly choose **My own key** with billing enabled by your provider. The free AI answers **Ask** about a check but does not look at pictures. Nothing was sent.
+- **Ask About This Moment says "Sign in to My ChatGPT plan ... or choose a picture-capable model under My own key":** sign in with **AI > Use My ChatGPT Subscription** (Alt+F5), or add your own key with **AI > Use My Own AI Key** (Alt+F2) with billing turned on at the provider; either way, choose a model that accepts pictures in **Choose Your AI** (Ctrl+4). The free AI answers **Ask** about a check but does not look at pictures. Nothing was sent.
 - **Capture says "This recording has no picture, so there is no moment to ask about":** the last file is **Audio only**. Check last recording still reports its sound.
 - **Capture says "Questions about a moment are unavailable in Safe Mode or when AI is off":** start Capture normally, or turn AI on with **AI > Choose Your AI**.
 - **Go live says Capture is recording:** stop and save the recording first. Turn on the broadcast's saved copy if you want to keep the show.

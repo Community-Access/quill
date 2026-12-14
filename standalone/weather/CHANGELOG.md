@@ -9,6 +9,38 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
+## [3.2.0] - 2026-12-14 (test build, not yet published)
+
+The published release is still 3.0.3. The work previewed as 3.1 ships as 3.2.0;
+there was no 3.1 release.
+
+### Connections
+
+- **More secure sites connect.** A weather service address with capital letters in its name now connects, and a service whose first address drops the connection is tried at its next address, the way a web browser does.
+
+### Storms Nearby
+
+
+- **Storms Nearby** checks recent NOAA reports on demand for approximate storm position or overlap; a separate line can describe recent observed direction when three recent NOAA observations agree. It does not predict the storm’s path, speed, or arrival.
+
+### Easier to reach
+
+- **Show weather** switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, and Next hour without moving keyboard focus.
+- **Active alerts** opens the official alert text separately. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.
+- **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
+
+- Open **Weather Brief** (Ctrl+Shift+B) for current conditions, next-hour precipitation, and active alerts in one readable report.
+- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available.
+
+- **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and links to matching streams listed by GWES.
+
+### New local reports in development
+
+- **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.
+- **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.
+- **Tropical Systems**, **Coastal Water Levels**, and **Aurora** only appear in the picker when there is relevant information for the selected place. The Weather menu offers explicit checks. Conditions and coverage vary by source.
+- **Lightning Nearby** and storm motion remain experimental. Satellite file decoding still needs Windows packaging validation, and movement estimates need validation across radar scans. Neither supplies an all-clear or replaces official warnings.
+
 ## [3.0.3] - 2026-12-10
 
 ### Suggest My Location

@@ -87,6 +87,24 @@ def podcast_feature_requested(host: Any) -> bool:
     return True if features is None else bool(features.is_enabled("core.podcasts"))
 
 
+def _read_redirect_limit_from(host: Any) -> None:
+    """Episode downloads read "Most redirects an episode link may follow"
+    from whichever library the window holds at the time, so a restore or a
+    late load needs no second call."""
+    from quill.core.podcasts import feed_auth
+    from quill.core.podcasts.show_policy import setting
+
+    def limit() -> object:
+        library = getattr(host, "_podcast_library", None)
+        return (
+            feed_auth.EPISODE_MAX_REDIRECTS
+            if library is None
+            else setting(library, None, "episode_max_redirects")
+        )
+
+    feed_auth.set_episode_redirect_limit(limit)
+
+
 def _build_podcasts(host: Any, *, defer_library_load: bool) -> None:
     from quill.core.podcasts import history as podcast_history
     from quill.core.podcasts.subscriptions import PodcastLibrary, load_library
@@ -94,6 +112,7 @@ def _build_podcasts(host: Any, *, defer_library_load: bool) -> None:
     from quill.ui.podcasts.player_controller import PodcastPlayerController
 
     host._podcast_library = PodcastLibrary() if defer_library_load else load_library(app_data_dir())
+    _read_redirect_limit_from(host)
     from quill.ui.podcasts.launch_catchup import catch_up_with_radio
 
     if not defer_library_load:

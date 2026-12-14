@@ -553,7 +553,10 @@ def test_a_refusal_is_named_and_never_retried(
         raise download_queue.urllib.error.HTTPError("https://x/e.mp3", 404, "Not Found", {}, None)  # type: ignore[arg-type]
 
     monkeypatch.setattr(feed_auth, "urlopen_auth_safe", not_found)
-    with pytest.raises(download_queue.DownloadRefusedError, match="HTTP 404, not found"):
+    with pytest.raises(
+        download_queue.DownloadRefusedError,
+        match=r"no longer on the publisher's server \(HTTP 404\)",
+    ):
         _fetch_chunked(
             "https://x/e.mp3",
             tmp_path / "ep.mp3",

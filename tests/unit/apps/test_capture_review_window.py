@@ -296,7 +296,6 @@ def test_plan_frame_uses_real_review_with_no_implicit_key_fallback(
     import wx
 
     import quill.apps.capture_review as review
-    from quill.apps.capture_ai import CaptureAiMixin
     from quill.core.ai import plan_pictures
     from quill.core.ai.connection_caps import record_for
     from quill.io.scanning.alt_text import page_picture
@@ -334,8 +333,6 @@ def test_plan_frame_uses_real_review_with_no_implicit_key_fallback(
     monkeypatch.setattr(plan_pictures, "respond_on_plan", respond)
 
     class Host(_Host):
-        _reviewed_plan_route = CaptureAiMixin._reviewed_plan_route
-
         def _ai_service(self):
             return service
 

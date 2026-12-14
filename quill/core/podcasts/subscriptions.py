@@ -16,6 +16,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.podcasts.feed_repair_records import feed_repairs_from
 from quill.core.podcasts.library_payload import LibraryPayload, serialize
 from quill.core.podcasts.library_transaction import OpenLibrary
 from quill.core.podcasts.library_transaction import (
@@ -123,6 +124,10 @@ class PodcastLibrary(OpenLibrary):
     #: whether this podcast's own interval has elapsed. Also carries the two
     #: counters the gone-quiet and failed-check notices read (7.19).
     show_check_state: dict[str, dict[str, object]] = field(default_factory=dict)
+    #: Feed Repair (feed_repair_store.py): show id -> the saved findings while
+    #: the show is in Needs Review, when its feed began failing a permanent
+    #: way, the last search, and the address changes a repair made.
+    feed_repairs: dict[str, dict[str, object]] = field(default_factory=dict)
     #: Watched folders (qc.md 5d); records and work in podcasts.watched_folders.
     watched_folders: list[WatchedFolder] = field(default_factory=list)
     #: What the listener has already been shown: the first-run flow, and which
@@ -553,6 +558,7 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
         scope_overrides=scope_overrides,
         show_labels=show_labels,
         show_check_state=show_check_state,
+        feed_repairs=feed_repairs_from(raw.get("feed_repairs")),
         onboarding=OnboardingState.from_dict(raw.get("onboarding")),
         last_auto_check=str(raw.get("last_auto_check", "") or ""),
         watched_folders=parse_watched(raw.get("watched_folders")),

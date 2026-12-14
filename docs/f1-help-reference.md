@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 350 audited sites (259 helped, 91 named-help).
+Control coverage: 356 audited sites (265 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -954,13 +954,22 @@ Control coverage: 350 audited sites (259 helped, 91 named-help).
 - `self._volume`: Playback volume, from silent to full. Arrow keys change it.
 - `self._chapters`: This episode's chapters. Enter jumps to the selected one; the playing chapter says so in its Status column and the list follows playback without moving your cursor.
 - `self._note`: A note of your own about this episode, kept with your episode notes. Saved when you leave the field; empty removes it.
+#### ImportChooser (`quill/ui/podcasts/opml_import_chooser.py`)
+
+- `self.summary`: What Import will do right now: how many podcasts it brings in, of how many, and into how many folders. It always counts the whole file, even while the list is filtered.
+- `self.filter`: Type words from a title, a folder or an address to narrow the list; every word must match. The number of matches is spoken when you pause. Down Arrow moves into the list. Include All, Leave All Out and Invert then act on exactly the podcasts shown. Escape clears the filter.
+- `self.folder`: Show only the podcasts in one folder of the file, and the folders inside it. Then Leave All Out leaves the whole folder out, or Include All brings it back.
+- `self.list`: Every podcast in the file. Each row says whether it is included or left out. Space switches the focused podcast, Ctrl+A includes every podcast shown and Ctrl+Shift+A leaves them all out. Typing a letter jumps to a title (the start of a title, up to its first space). Enter imports what is included. Shows you already follow start left out; including one files it into the file's folder too.
+- `self.include_btn`: Include every podcast shown in the list. While the list is filtered, only the podcasts shown.
+- `self.leave_btn`: Leave out every podcast shown in the list. While the list is filtered, only the podcasts shown.
+- `self.invert_btn`: Include what is left out and leave out what is included, for the podcasts shown in the list.
 #### OpmlImportDialog (`quill/ui/podcasts/opml_import_dialog.py`)
 
 - `self._check_feeds`: After importing, check feed reachability on two background workers. Stop Checking ends the check without removing the shows you brought in.
 - `self._stream_only`: Keep imported podcasts streaming so their back catalogues do not start downloading.
 - `self._status`: Import and feed-check progress, including active podcasts.
 - `self._gauge`: How many imported feeds have been checked.
-- `self._start_btn`: Import this feed list in the background.
+- `self._start_btn`: Import the podcasts included in the list, in the background. The button names how many. With nothing included it says so instead of importing.
 - `self._cancel_check_btn`: Stop checking immediately, keep every show already added, and prepare a partial report.
 - `self._close_btn`: Hide this window without stopping the import. Return through the Window menu.
 #### OpmlImportReportDialog (`quill/ui/podcasts/opml_import_report_dialog.py`)
@@ -2105,7 +2114,7 @@ Control coverage: 13 audited sites (13 helped).
 
 ## Quill Weather
 
-Control coverage: 116 audited sites (116 helped).
+Control coverage: 119 audited sites (119 helped).
 
 ### Every window, and what it is for
 
@@ -2121,11 +2130,19 @@ Control coverage: 116 audited sites (116 helped).
 
 **Ask.** A conversation about the weather, on whichever AI is in use: your primary place's name, never its coordinates, the current conditions, the next hours, the forecast and any active alerts by their official names go with every message. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. Quick questions holds Do I need a coat at 5? and a few more.
 
+**Aurora.** Read local NOAA aurora model guidance. Darkness and a favorable model signal do not guarantee a sighting. Escape closes this report.
+
 **Choose Your AI.** Choose where Quill Weather's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. Quill Weather signs in on its own, as QUILL Weather. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+
+**Coastal Water Levels.** Read the latest measured level and any available predictions at a nearby NOAA tide station. The report names the station and its reference level. This is not a flood warning. Escape closes this report.
 
 **Customize Quill Weather Features.** Turn whole areas of Quill Weather on or off -- alert monitoring, NOAA Weather Radio. Turning one off removes its menu items and Command Palette rows at the next launch; nothing you have saved is deleted.
 
 **Hazardous Weather Outlook.** The forecasters' own outlook of hazardous weather expected over the coming days, from the National Weather Service office for your primary place. Read it with the arrow keys; Copy puts it on the clipboard.
+
+**Listen on GWES.** Choose a listed community weather radio stream and press Enter to open it in your browser. Escape closes without opening a stream.
+
+**NOAA Weather Radio.** Read the county’s listed NOAA transmitters and frequencies. If a listed station has a matching stream listed, Listen on GWES opens it in your browser. Keep official weather warnings separate.
 
 **Quill Weather.** The weather for one of your saved places, as text you read line by line: active alerts first, then current conditions and the forecasts. The Location box switches places (so do Ctrl+Page Down and Ctrl+Page Up, and Alt+1 to Alt+9), F5 fetches again, and the Places menu makes a place your primary one or removes it. Every other command is on the menu bar. F6 or Shift+F6 enters the status bar: arrow among Location, Alerts, Monitoring and AI, Home and End jump to an end, and Escape, F6 or Shift+F6 returns here. In the background it watches official alerts for every saved place and speaks new warnings, even from the system tray. Until you have a place, a line at the top says how to add one; closing the window keeps monitoring in the tray by default.
 
@@ -2141,7 +2158,11 @@ Control coverage: 116 audited sites (116 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
+**Tropical Systems.** Read official tropical alerts for this place first, followed by nearby storm-center information when available. A storm center is not an arrival forecast. Escape closes this report.
+
 **Weather Around Me.** Rain and snow within about 50 miles (80 kilometres) of your primary place, one line for each direction, and whether it is moving toward you. It comes from the current weather at the eight compass points around you, not from radar.
+
+**Weather Brief.** Read current conditions, next-hour precipitation, and active alerts for the selected place in one report. Close and press F5 to check again. Use Active Alerts for the issuer’s complete warning.
 
 **Weather Center.** The full text weather report for one location at a time, in reading order: active alerts first, then current conditions, the period forecast, the hourly forecast, and the extended daily outlook. Each list pairs with a read-only detail box below it that follows your selection, so arrowing a list reads the full official text; a box with nothing to show is hidden, and the period box is also hidden when Show detailed forecast text is cleared in Settings. The Location chooser switches places, Refresh re-pulls (and it refreshes quietly by itself at the Settings interval), Remove Location (or Delete in the chooser) asks first and keeps the place unless you answer Yes, and Add Location and Settings open their own windows.
 
@@ -2226,6 +2247,10 @@ Control coverage: 116 audited sites (116 helped).
 - `self._list`: One row a day: the date, the conditions, the high, the low and the precipitation, newest first. Use the arrow keys to move between days, and Enter to read a day hour by hour.
 - `copy_btn`: Copy the summary, every day and the data credits.
 - `close_btn`: Close Weather History. Escape does the same.
+#### (module level) (`quill/ui/weather/home_views.py`)
+
+- `host._home_view`: Choose which forecast the weather details below show. Arrow to a view, then Tab to the weather details. Tab past Active alerts if it is present.
+- `host._home_alert_button`: Open active alerts in the weather service's own words. Press Escape to return or Tab past this button to read the weather forecast.
 #### PastDateDialog (`quill/ui/weather/past_date_dialog.py`)
 
 - `self._place`: The saved place to show. Changing it shows the same date for the new place.
@@ -2284,6 +2309,7 @@ Control coverage: 116 audited sites (116 helped).
 
 - `copy_btn`: Copy the whole report to the clipboard.
 - `close_btn`: Close this window. Escape does the same.
+- `action_btn`: Open the community audio stream in your browser.
 #### WeatherCenterDialog (`quill/ui/weather/weather_center_dialog.py`)
 
 - `self._location_choice`: Which saved place this whole window reports on. Choosing one makes it the primary location -- the one the alert watch and Quick Weather follow -- and fetches its weather right away. Delete removes the chosen place, after asking you to confirm.

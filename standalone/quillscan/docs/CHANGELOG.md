@@ -3,6 +3,8 @@
 ## 1.2.0
 
 - **Use your ChatGPT plan for image questions and alternative text.** In AI, sign in to your ChatGPT subscription and choose a model that accepts images. Ask About This Page and Suggest alt text review the selected page image and the request with you before sending. This counts toward your plan allowance and needs no API key. If you prefer a provider key, that option remains available. Local reading and sensitive-card safeguards are unchanged.
+- **Describe this page (Ctrl+D) works on your ChatGPT plan too.** With only a ChatGPT plan signed in, Describe said it needed your own AI key and never opened; it now opens and describes on the plan, after the same review of the page image and request.
+- **More secure sites connect.** A site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
 
 ## 1.1.1
 

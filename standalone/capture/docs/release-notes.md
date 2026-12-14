@@ -48,7 +48,8 @@ QUILL Capture is a small local recorder for short tutorials, demos and voice rec
 - Assign optional global recording shortcuts: start or rehearse a checked setup, pause or resume, hide or show the screen, mute or unmute the microphone, ask for status, and stop and save. Nothing is assigned by default.
 - Use Pause to leave both picture and sound out of the saved recording until you resume. Hide Picture still leaves the enabled camera and sound running. Configure the separate start and stop sounds. Native Windows hotkey delivery, focus retention, capture continuity, and cue routing still need hands-on verification.
 
-- Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question. Choose a compatible signed-in ChatGPT plan or your own AI key. Safe Mode and AI turned off send nothing.
+- Check what was recorded: Recording > Check last recording (Ctrl+Shift+F5) reads the saved file's check, looks at a few moments of the picture, and finds the words you expect on screen, all on this computer. Ask About a Moment (Ctrl+F5) can ask an AI about one moment, only after you approve the exact picture and question, on your signed-in ChatGPT plan (no API key) or your own AI key. Safe Mode and AI turned off send nothing.
+- More secure sites connect: a site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
 - The family AI menu: Ask (Ctrl+6) about the last check, Which AI Am I Using (Ctrl+8), Choose Your AI (Ctrl+4), and an Accounts and Usage submenu. Copy Report in Check last recording copies the result for a bug report.
 
 ## Experimental: recording one window

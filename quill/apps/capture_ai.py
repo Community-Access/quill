@@ -100,13 +100,6 @@ class CaptureAiMixin(CaptureReview, CaptureAiFeaturesMixin, AppAiMixin):
             found=facts.get("found"),
         )
 
-    def _reviewed_plan_route(self):
-        from quill.core.ai.plan_pictures import plan_picture_route
-
-        if self._safe_mode or not self._ai_switched_on():
-            return None
-        return plan_picture_route(self._ai_service())
-
     def _app_ai_purpose(self) -> str:
         return PURPOSE
 

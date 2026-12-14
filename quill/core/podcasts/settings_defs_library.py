@@ -190,6 +190,24 @@ SETTINGS: tuple[SettingDef, ...] = (
         aliases=("retry", "wait", "backoff"),
     ),
     define(
+        "episode_max_redirects",
+        "Most &redirects an episode link may follow:",
+        "How many times an episode's link may send Cast on to another address "
+        "before the download is given up. Many podcasts pass each episode "
+        "through several listener-measurement services first, one step each; "
+        "fifteen is enough for every podcast Cast has been tested with, and a "
+        "web browser allows twenty. Raise it if a download fails with 'That "
+        "episode redirected too many times'. It never lets a step go to a "
+        "private or local address: every step is still checked.",
+        kind=KIND_INT,
+        category=CATEGORY_ARRIVAL,
+        levels=(LEVEL_GLOBAL,),
+        default=15,
+        minimum=5,
+        maximum=50,
+        aliases=("redirect", "hops", "podtrac", "measurement", "too many"),
+    ),
+    define(
         "inbox_mode",
         "Which podcasts go to the &Inbox:",
         settings_help.HELP["inbox_mode"],
