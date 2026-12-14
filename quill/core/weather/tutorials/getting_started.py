@@ -48,7 +48,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 keys=("Enter",),
                 hear=(
                     "Searching for what you typed, then a count such as: 3 "
-                    "results. Arrow to a place and press Add Selected."
+                    "results. Arrow to a place and press Enter to add it."
                 ),
                 note=(
                     "If nothing matches you hear: No places found for what you "

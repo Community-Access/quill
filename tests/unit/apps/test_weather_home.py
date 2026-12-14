@@ -631,3 +631,18 @@ def test_view_compact_report_switches_redraws_and_says_the_style(home) -> None:
     home.toggle_report_style()
     assert "Right now it is 70 degrees" in home._home_report.GetValue()
     assert home.said[-1] == "Report in sentences. At the top of the report."
+
+
+def test_tab_reaches_show_weather_between_location_and_the_report(home) -> None:
+    """3.2 bug: Tab skipped Show weather, because the status row's Tab list
+    named only Location and the report. Only Alt+S reached the dropdown."""
+    controls = home._weather_app_tab_controls()
+    assert home._home_view in controls
+    order = [c for c in controls if c in (home._home_choice, home._home_view, home._home_report)]
+    assert order == [home._home_choice, home._home_view, home._home_report]
+    home._home_alert_button.Show(False)
+    assert home._home_alert_button not in home._weather_app_tab_controls()
+    home._home_alert_button.Show(True)
+    controls = home._weather_app_tab_controls()
+    assert controls.index(home._home_view) < controls.index(home._home_alert_button)
+    assert controls.index(home._home_alert_button) < controls.index(home._home_report)

@@ -58,7 +58,7 @@ Search for somewhere by ZIP code, town, county or address, pick the right one ou
 
 2. **Search the way you think of the place.** A ZIP code, a town and state (Tucson, AZ), a county name, an address, or exact coordinates like 32.2, -110.9 all work, in any country. Use whichever you have; there is no right form to learn. A National Weather Service zone or county code is also accepted, and has a lesson of its own.
    - Keys: Enter
-   - You should hear: Searching for what you typed, then a count such as: 3 results. Arrow to a place and press Add Selected.
+   - You should hear: Searching for what you typed, then a count such as: 3 results. Arrow to a place and press Enter to add it.
    - Worth knowing: If nothing matches you hear: No places found for what you typed. Try fewer words, a nearby town, or coordinates. Emptying the field empties the results.
 
 3. **Pick the right one out of the results.** A search can match more than one place -- there are Springfields in Illinois, Missouri and several other states -- so the app never guesses. Arrow to the one you meant, and choose Add Selected.
@@ -833,9 +833,9 @@ Save a National Weather Service forecast zone or county, instead of a point, so 
 
 3. **Type the code into Add Location.** Open Add Location, type the code into the search field and press Enter. Capital or small letters both work. It is looked up once, to get its name and a point in the middle, so the forecast and conditions still work.
    - Keys: Ctrl+Alt+Shift+L, Enter
-   - You should hear: Searching for the code. Then: 1 result. Arrow to a place and press Add Selected. The result reads like: the name, the state, forecast zone and the code.
+   - You should hear: Searching for the code. With one match, the place is added at once and you hear: Added, then its name. Pressing Enter in the search box adds the only match, so you need not choose it.
 
-4. **Name it and add it.** Type a friendly name if you want one, then press Add Selected (Alt+A). From then on its alerts are asked for by zone, and it is watched like any other place.
+4. **Name it and add it.** To give it a friendly name, type the name in Friendly name (Alt+N) before you press Enter in step 3. If the search finds more than one match, choose one and press Enter or Add Selected (Alt+A). From then on its alerts are asked for by zone, and it is watched like any other place.
    - Keys: Alt+A
    - You should hear: Added, and the name.
 
