@@ -6,14 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
 
-## [4.0.0] - 2026-12-14 (test build, not yet published)
+## [3.0.4] — current published release (temporary Weather release hold)
 
-The published release is still 3.0.4. Everything below, from the Unreleased
-notes on down to 3.2.0, is in this 4.0.0 test build.
-
-### Connections (2026-12-14)
-
-- **More secure stations and sites connect.** A site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
+Radio remains at its published version while Quill Weather 3.0.0 is built.
+The Unreleased and later-version changes below are not part of this release.
 
 ## [Unreleased] - 2026-11-07
 

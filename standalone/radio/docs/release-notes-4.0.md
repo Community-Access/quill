@@ -104,10 +104,6 @@ Leave yourself a **Note to Self** on any station and hear it the next time you
 arrow onto it. Preferences (**Ctrl+,**) has a box that finds a setting as you
 type.
 
-More secure stations and sites connect. A site address with capital letters in
-its name now connects, and a site whose first address drops the connection is
-tried at its next address, the way a web browser does.
-
 ---
 
 ## Before you update
