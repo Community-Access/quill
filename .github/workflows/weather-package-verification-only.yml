@@ -14,7 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: 3ec0a0f0339608abbdaa5eb26caa51c954c586a1
+          ref: 9c89a370cea3244c53a0a1aa697467e32ddae6bb
           persist-credentials: false
       - uses: actions/setup-python@v7
         with:
@@ -44,7 +44,7 @@ jobs:
       - name: Build unsigned Weather packages in the runner only
         run: |
           $head = git rev-parse HEAD
-          if ($head -ne '3ec0a0f0339608abbdaa5eb26caa51c954c586a1') { throw "Unexpected checkout $head" }
+          if ($head -ne '9c89a370cea3244c53a0a1aa697467e32ddae6bb') { throw "Unexpected checkout $head" }
           $python = (Get-Command python).Source
           $env:QUILL_SIGN = '0'
           ./standalone/runtime/build_runtime.ps1 -Python $python -SkipPodcastIndexCredential
