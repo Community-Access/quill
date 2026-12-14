@@ -34,6 +34,8 @@ Let a sighted, speech, or braille user get straight to the type of weather they 
 
 No newly required accounts, AI, or user API keys. Use the existing weather transport where possible, with timeouts, cache-age checks, safe-mode behavior, and source attribution. Forecast, observation, outlook, and warning must be separately identified. If a source cannot distinguish no match from no coverage, report unavailable rather than a false negative.
 
+Active Alerts may highlight the issuer's timed line for an exact saved U.S. locality in a current NWS tornado or severe thunderstorm warning. Omit ambiguous, expired, zone-only, and unnamed matches. Preserve the full official text and existing announcements.
+
 ## Acceptance tests
 
 - In Windows, use Tab, Shift+Tab, arrow keys, Enter, and Escape with no mouse. Test zero, one, and multiple alerts; verify labels and alert text with JAWS and NVDA, including a physical braille display where available.

@@ -13,7 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Next hour** reports estimated precipitation timing, peak rate, and total where the existing Open-Meteo forecast supports it. An unavailable forecast is reported as unavailable.
 
 - Open **Weather Brief** (Ctrl+Shift+B) for current conditions, next-hour precipitation, and active alerts in one readable report.
-- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available.
+- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. QUILL doesn't estimate its own arrival times.
 
 - **Weather > NOAA Weather Radio** lists county transmitters and their frequencies, and links to matching streams listed by GWES.
 

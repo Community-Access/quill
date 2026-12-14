@@ -229,6 +229,7 @@ def render_next_hour(
 def open_alerts(host: Any) -> None:
     import wx
 
+    from quill.core.weather.nws_pathcasts import official_timing
     from quill.ui.weather.alert_window import WeatherAlertWindow
 
     place, report = host._home_location(), host._home_result
@@ -268,5 +269,11 @@ def open_alerts(host: Any) -> None:
     window = WeatherAlertWindow(wx, announce=host._announce, on_closed=restore, owner=host.frame)
     host._home_alert_view = window
     host._home_alert_view_place = place.id
-    window.add(alerts, place.label, summaries=report.alert_revision_summaries)
+    summaries = dict(report.alert_revision_summaries)
+    if not report_text.alert_status_problem(report):
+        for alert in alerts:
+            timing = official_timing(alert, place)
+            if timing:
+                summaries[alert.id] = "\n\n".join(filter(None, (summaries.get(alert.id), timing)))
+    window.add(alerts, place.label, summaries=summaries)
     window.present()

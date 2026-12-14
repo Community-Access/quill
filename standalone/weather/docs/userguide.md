@@ -198,6 +198,12 @@ speed or arrival estimate.
 “None detected nearby” describes that fresh report, not an all-clear. An old
 or missing report gives no current answer. Keep official alerts enabled.
 
+In **Active alerts**, a current National Weather Service tornado or severe
+thunderstorm warning may include an approximate time for your selected place.
+QUILL shows that line when the warning explicitly names the place and gives a
+time. The full warning and its instructions are still there. QUILL doesn't
+calculate an arrival time, and no timing line doesn't mean you're clear.
+
 #### Keyboard and F1 quick reference
 
 | Keys | What they do |

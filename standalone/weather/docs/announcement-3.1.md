@@ -12,7 +12,7 @@ Want the short version before you walk out the door? Press **Ctrl+Shift+B** for 
 
 **Storms Nearby** checks where NOAA recently detected storm cells around a supported location. You might hear that a cell was southwest of you, and, when recent observations agree, that it moved east. That describes what was observed, not where it’s headed or when it might arrive. If movement is uncertain, you still get the position alone.
 
-We’re also working on reports that make sense only for certain places: nearby tropical systems, coastal water levels, and an aurora estimate when the sky might put on a show. The picker doesn’t need to tell Tucson the tide every morning. Satellite lightning and storm motion are still being tested, so we’re not promising them as finished public features.
+We’re also working on reports that make sense only for certain places: nearby tropical systems, coastal water levels, and an aurora estimate when the sky might put on a show. The picker doesn’t need to tell Tucson the tide every morning. Storms Nearby shows where a cell was seen and, when three recent NOAA observations agree, how it recently moved. An active official warning can also show a time the National Weather Service gave for your selected place. QUILL doesn’t calculate an arrival time. Satellite lightning remains experimental.
 
 You can also look up local transmitters under **Weather > NOAA Weather Radio**. Quill gives you the call sign and frequency; where a matching community stream is listed, **Listen on GWES** opens it in your browser. Official warnings are still separate.
 

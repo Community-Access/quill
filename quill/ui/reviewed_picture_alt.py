@@ -62,9 +62,39 @@ def approve_picture_request(
             ai_enabled=host._ai_switched_on(),
         )
 
+    plan_route = getattr(host, "_reviewed_plan_route", None)
+    plan = plan_route() if callable(plan_route) else None
+    if plan is not None:
+        question = (
+            f"Send the reviewed PNG pixels of {label} to OpenAI on your ChatGPT plan?\n"
+            f"Account: {plan.account_label}\nImage SHA-256: {picture.version}\n"
+            f"Model: {plan.model}\nEndpoint: {plan.endpoint}\n\n"
+            "This counts toward your plan usage. No API key is used.\n\n"
+            "Instructions and context included:\n" + prompt
+        )
+        confirmed = host._show_message_box(
+            question, "Approve one image request", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
+        )
+        if confirmed not in (wx.YES, wx.ID_YES) or plan_route() != plan:
+            return None
+        return AltRequest(
+            "chatgpt",
+            plan.endpoint,
+            plan.model,
+            picture.version,
+            prompt,
+            plan_send=lambda pixels: plan.send(pixels, prompt, plan_route),
+        )
     route = current_route()
     if route is None:
-        _explain(host, no_route, "Suggestions need your own AI key")
+        if callable(plan_route):
+            _explain(
+                host,
+                getattr(host, "_reviewed_picture_no_route", no_route),
+                "Choose an AI for pictures",
+            )
+        else:
+            _explain(host, no_route, "Suggestions need your own AI key")
         return None
     provider, endpoint, model = route.provider, route.host, route.model
     question = (
@@ -195,8 +225,8 @@ class PictureAltDialog(wx.Dialog):
         )
         self.suggest.SetHelpText(
             "Asks once to send this picture, then puts a suggestion for each length in the "
-            "Alternative text box, asking first before replacing words of your own. A "
-            "billing-enabled API key is required; charges are separate from a chat subscription."
+            "Alternative text box, asking first before replacing words of your own. "
+            "The approval names the AI connection that receives the picture."
         )
         self.purpose.SetFocus()  # the top of the job, and of the Tab order
 

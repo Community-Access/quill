@@ -251,7 +251,7 @@ keep. Lay a page on the scanner, press <strong>F5</strong>, and a moment
 later the text is waiting in an ordinary editor, ready for your screen
 reader, your braille display or your eyes. Each scan adds a page to the
 same window, so a whole stack becomes one document.</p>
-<p>This guide covers QUILL Scan 1.1.1 for Windows x64. Run the installer
+<p>This guide covers QUILL Scan 1.2.0 for Windows x64. Run the installer
 and open <strong>QUILL Scan</strong> from the Start menu, or unpack the
 portable ZIP into a folder of your own and run
 <code>QuillScan.exe</code> there. The portable copy keeps everything it
@@ -1733,17 +1733,17 @@ is in use. <strong>Choose Your AI</strong> (Ctrl+4) changes it.</li>
 Key</strong> (Alt+F2), <strong>AI Usage</strong> (Ctrl+Alt+Shift+F2) and
 <strong>Privacy Agreement</strong> (Ctrl+Alt+Shift+K).</li>
 </ul>
-<p><strong>Choose Your AI</strong> in QUILL Scan lists <strong>your own
-key</strong> and <strong>Auto</strong>, nothing else. Everything AI does
-in Scan reads or makes a picture, and each request goes straight to the
-company with your own key; QUILL’s free AI, a ChatGPT plan, GitHub
-Copilot and Codex cannot carry those requests, so Scan does not offer
-them. <strong>Use My Own AI Key</strong> lists the three companies whose
-keys read pictures here: <strong>OpenAI</strong>, <strong>Google
-Gemini</strong> and <strong>Anthropic Claude</strong>. With
-<strong>Auto</strong> chosen, Scan uses the key you saved; Auto never
-means no AI. A Scan set to the free AI or ChatGPT before this reads as
-Auto.</p>
+<p><strong>Choose Your AI</strong> in QUILL Scan offers <strong>My
+ChatGPT plan</strong>, <strong>My own key</strong>, and
+<strong>Auto</strong>. From <strong>AI &gt; Accounts and Usage &gt; Use
+My ChatGPT Subscription</strong>, sign in to an eligible plan, grant
+plan usage, and choose a model that accepts pictures. Ask About This
+Page and Suggest alt text can then use your plan without an API key.
+Each request uses your plan allowance. For the same commands you can
+instead use a picture-capable <strong>OpenAI</strong>, <strong>Google
+Gemini</strong>, or <strong>Anthropic Claude</strong> API key. Picture
+Maker and the existing own-key online reading options are not unlocked
+by the ChatGPT plan. Local OCR is unchanged.</p>
 <p><strong>When a key cannot be saved, Scan says so.</strong> Choosing
 OK in Use My Own AI Key says “Your key was not saved” and why, rather
 than seeming to work and then finding no key. The installed copy keeps
@@ -1793,15 +1793,17 @@ choose <strong>Close</strong> when you are done. If you close while a
 request is out, Scan says that it was already sent and its answer is
 discarded.</li>
 </ol>
-<p>It works exactly as alternative text suggestions do: it needs a
-picture-capable model under <strong>My own key</strong> with a
-billing-enabled API key, chosen in <strong>Choose Your AI</strong>, and
-charges are separate from a chat subscription. The answer is not saved,
-and the page, its OCR and its text are not changed. The command refuses
-before you type anything, and says why, for either side of a sensitive
-card, in Safe Mode, when AI is turned off and when no picture-capable
-own key is set up. If the page or its rotation changes while the picture
-is prepared, Scan asks you to choose the command again.</p>
+<p>Like alt text suggestions, this works with a picture-capable model
+under <strong>My ChatGPT plan</strong> or <strong>My own key</strong>.
+Scan always asks before sending a reviewed picture to the ChatGPT plan
+and names the account. If that request fails or reaches a plan limit,
+Scan does not send it through a paid API key instead. The answer is not
+saved, and the page, its OCR and its text are not changed. The command
+refuses before you type anything, and says why, for either side of a
+sensitive card, in Safe Mode, when AI is turned off and when no
+picture-capable connection is set up. If the page or its rotation
+changes while the picture is prepared, Scan asks you to choose the
+command again.</p>
 <h3 id="compare-ocr-results-with-ai">Compare OCR Results with AI</h3>
 <p>After <strong>Read &gt; Compare reading models on this page</strong>,
 choose <strong>AI &gt; Compare OCR Results with AI</strong> (Alt+I, then

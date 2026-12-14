@@ -1,5 +1,9 @@
 # QUILL Scan changelog
 
+## 1.2.0
+
+- **Use your ChatGPT plan for image questions and alternative text.** In AI, sign in to your ChatGPT subscription and choose a model that accepts images. Ask About This Page and Suggest alt text review the selected page image and the request with you before sending. This counts toward your plan allowance and needs no API key. If you prefer a provider key, that option remains available. Local reading and sensitive-card safeguards are unchanged.
+
 ## 1.1.1
 
 Updates from inside Scan, a way to reach support from the Help menu, and a scanner that was hidden comes back.

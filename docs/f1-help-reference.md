@@ -2476,7 +2476,7 @@ Control coverage: 79 audited sites (79 helped).
 - `copy`: Copy this picture so its alternative text arrives as its alt text in Word, Outlook or a web editor. Choose the format: HTML with alt text, a bitmap, PNG, the text alone, a file, or all of them. A decorative picture copies with empty alt text. Nothing is sent.
 - `close`: Close review. Local text stays with this picture for the session.
 - `self.text`: The picture's alternative text, for the length chosen above. Write it, or press Suggest alt text and read and change what arrives here. It stays with this picture. A decorative picture keeps empty alternative text.
-- `self.suggest`: Asks once to send this picture, then puts a suggestion for each length in the Alternative text box, asking first before replacing words of your own. A billing-enabled API key is required; charges are separate from a chat subscription.
+- `self.suggest`: Asks once to send this picture, then puts a suggestion for each length in the Alternative text box, asking first before replacing words of your own. The approval names the AI connection that receives the picture.
 #### (module level) (`quill/ui/reviewed_picture_revision.py`)
 
 - `eligible`: Private paperwork and sensitive images are ineligible.

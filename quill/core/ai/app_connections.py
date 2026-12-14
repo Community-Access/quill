@@ -7,20 +7,15 @@ Quill Weather reads forecasts, so offering them there is two rows every listener
 hears on every visit and nobody can use (Jeff, 2026-12-07). A choice of one
 made before this reads as no AI in use until another is chosen.
 
-QUILL Scan goes further (Jeff, 2026-12-08): every AI feature it has reads or
-makes a picture, and each of them sends straight to a company with the
-person's own key. QUILL's free AI and a ChatGPT plan cannot carry those
-requests, so offering them in Scan only invites the question of why nothing
-works. Scan offers My own key, and Auto, which then has only that to choose;
-and in Use My Own AI Key only the companies whose keys read pictures there
-(:data:`APP_OWN_KEY_PROVIDERS`).
+QUILL Scan offers My ChatGPT plan for supported requests and keeps its own-key
+picture providers. The free AI and coding-only connections stay out.
 
 Keyed by app id (the ``APP_KEYMAPS`` key). wx-free and strict-typed.
 """
 
 from __future__ import annotations
 
-from quill.core.ai.connection_caps import CHATGPT, CODEX, COPILOT, FREE
+from quill.core.ai.connection_caps import CODEX, COPILOT, FREE
 
 __all__ = [
     "APP_EXCLUDED_CONNECTIONS",
@@ -30,7 +25,7 @@ __all__ = [
 ]
 
 APP_EXCLUDED_CONNECTIONS: dict[str, frozenset[str]] = {
-    "scan": frozenset({FREE, CHATGPT, COPILOT, CODEX}),
+    "scan": frozenset({FREE, COPILOT, CODEX}),
     "weather": frozenset({COPILOT, CODEX}),
     # QUILL Capture asks about a recording's check and its frames, never about
     # code: the coding connections are two rows nobody there can use.
