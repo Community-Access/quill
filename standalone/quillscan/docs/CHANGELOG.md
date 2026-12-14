@@ -1,5 +1,9 @@
 # QUILL Scan changelog
 
+## Unreleased
+
+- **Open Kurzweil 1000 documents.** Batch > Add files (Ctrl+Shift+O), a drop, a paste and a folder now take Kurzweil 1000 documents (.kes) as well as pictures and PDFs. Each page comes in, in Kurzweil's reading order, with the picture Kurzweil kept and the text Kurzweil read, so nothing is read again, and Read this page again still reads any page with your own reading model. A page Kurzweil kept no picture of, such as one typed in Kurzweil, keeps its text on a blank page, so the page numbers stay in step with Kurzweil's. The reader comes from Dotted Page, where it was worked out from Kurzweil 1000 version 8 files.
+
 ## 1.2.0
 
 - **Use your ChatGPT plan for image questions and alternative text.** In AI, sign in to your ChatGPT subscription and choose a model that accepts images. Ask About This Page and Suggest alt text review the selected page image and the request with you before sending. This counts toward your plan allowance and needs no API key. If you prefer a provider key, that option remains available. Local reading and sensitive-card safeguards are unchanged.

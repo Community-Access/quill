@@ -105,13 +105,16 @@ class Scan:
     def scan_import(
         self, paths: list[str], ocr: bool = True, engine: str = "", pages: list[int] | None = None
     ):
-        """Append images or PDFs, preserving embedded text. For one PDF, pages selects
+        """Append images, PDFs or Kurzweil 1000 documents (.kes), preserving their text.
+        For one PDF, pages selects
         one-based source pages in order (e.g. [1, 2000, 4213]). Up to 500 session pages.
         Read the returned session page numbers with scan_text. The original is unchanged.
         """
         sources = [self.project.resolve(p) for p in paths]
         if not sources or not all(p.is_file() and accepted(p) for p in sources):
-            raise ValueError("Choose existing pictures or PDFs inside the workspace.")
+            raise ValueError(
+                "Choose existing pictures, PDFs or Kurzweil documents inside the workspace."
+            )
         start = len(self.pages)
         remaining = self._remaining()
         new = []
@@ -138,8 +141,9 @@ class Scan:
                     page = ScanPage(self._new())
                     page.import_evidence = import_image(item.picture, page.image, remaining)
                     remaining -= page.image.stat().st_size
-                    if item.text:
+                    if item.taken_from:
                         page.recognize(item.text)
+                    page.notes = item.notes
                     new.append(page)
         self.pages.extend(new)
         result = self._added(start, ocr, engine)

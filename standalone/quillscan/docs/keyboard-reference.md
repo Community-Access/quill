@@ -25,7 +25,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Shift+C | Capture from camera. |
 | Ctrl+V | Outside the text box: paste a picture as a page. |
 | Ctrl+Shift+V | Paste a picture as a page, from anywhere. |
-| Ctrl+Shift+O | Add files: choose pictures or PDFs on this computer to add as pages. |
+| Ctrl+Shift+O | Add files: choose pictures, PDFs or Kurzweil 1000 documents on this computer to add as pages. |
 | Ctrl+Shift+Q | Open the text of every page in QUILL (or QUILL Lite). |
 | F7 | Next line to check: select the next line the model was unsure of. |
 | Shift+F7 | Previous line to check. |
