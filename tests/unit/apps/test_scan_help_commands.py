@@ -80,7 +80,7 @@ def test_a_closed_window_is_left_alone(monkeypatch, boxes):
     assert boxes == []
 
 
-def test_check_runs_off_the_ui_thread_and_reports_failure(monkeypatch):
+def test_check_runs_off_the_ui_thread_and_reports_failure(monkeypatch, wx_call_after):
     window = Bare()
     calls = []
 
@@ -89,14 +89,14 @@ def test_check_runs_off_the_ui_thread_and_reports_failure(monkeypatch):
         on_failure(name, OSError("offline"))
 
     monkeypatch.setattr("quill.ui.update_download.thread_submit", submit)
-    after = []
-    monkeypatch.setattr(help_commands.wx, "CallAfter", lambda fn, *args: after.append((fn, args)))
+    after = wx_call_after(lambda *args, **kwargs: None)
     window.check_for_updates()
     assert calls == ["scan-update-check"]
     assert window.said == ["Checking for updates"]
-    ((fn, args),) = after
+    ((fn, args, kwargs),) = after.calls
     assert fn == window._update_message
     assert "offline" in args[0]
+    assert not kwargs
 
 
 def test_releases_ask_for_scan_assets_only(monkeypatch):
