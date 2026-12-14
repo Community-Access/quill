@@ -42,7 +42,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="How many podcasts it is checking, then what arrived.",
                 note=(
                     "Closing the progress window hides it without stopping the run. "
-                    "Stop remaining checks cancels feeds that have not started; a "
+                    "Stop (Alt+S) cancels feeds that have not started; a "
                     "check already in progress finishes."
                 ),
             ),

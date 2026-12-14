@@ -268,7 +268,7 @@ Choose which podcasts send new episodes to the Inbox, then sort through it like 
 1. **Check for anything new.** Refresh All Now asks every podcast you follow whether it has anything new. A separate progress window shows how many it has checked while the feed requests run in the background, so you can return to the editor and keep working. When you ask, Cast always answers, even if nothing is new.
    - Keys: F5
    - You should hear: How many podcasts it is checking, then what arrived.
-   - Worth knowing: Closing the progress window hides it without stopping the run. Stop remaining checks cancels feeds that have not started; a check already in progress finishes.
+   - Worth knowing: Closing the progress window hides it without stopping the run. Stop (Alt+S) cancels feeds that have not started; a check already in progress finishes.
 
 2. **Choose what goes to the Inbox.** Nothing goes to the Inbox until you say so, one podcast at a time. On a podcast, open its menu and choose Route New Episodes to Inbox. The same row then reads Stop Routing to Inbox, to turn it off again.
    - Keys: Shift+F10
