@@ -14,6 +14,7 @@ from PIL import Image
 
 from quill.apps import scan_diagnose, scan_inbox, scan_status
 from quill.apps.scan_reading import ScanReading
+from quill.apps.scan_version import BUILD, VERSION
 from quill.io.ocr import OcrLine, OcrResult
 from quill.io.scanning.acquisition import API, COLOR, DPI, PageSource
 from quill.io.scanning.attempts import ScanRecognition
@@ -160,7 +161,7 @@ def test_diagnose_shows_the_report_for_the_skipped_page(tmp_path, frames, shown)
     assert "Scan judged this page blank and skipped it before reading." in text
     assert "Flatbed scanner Canon LiDE 120" in text
     assert "It never ran, because the page was judged blank before reading." in text
-    assert "QUILL Scan 1.1.0 (build 1)" in text
+    assert f"QUILL Scan {VERSION} (build {BUILD})" in text
     assert dialog.body.GetHelpText()
     assert all(button.GetHelpText() for button in dialog.buttons.values())
     keys = access_keys(dialog)
