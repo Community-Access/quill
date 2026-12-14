@@ -52,7 +52,7 @@ def test_space_includes_several_apps_and_all_are_recorded(capture):
     capture._toggle_app()
     capture.app_audio.Select(2)
     capture._toggle_app()
-    assert rows(capture)[0][1] == "Recorded" and rows(capture)[2][1] == "Recorded"
+    assert rows(capture)[0][1] == "Recorded, 1 of 2" and rows(capture)[2][1] == "Recorded, 2 of 2"
     request = capture._request()
     assert [s.label for s in request.application_audio] == ["Music", "Game"]
     assert "Application audio: Music, Game." in capture.details.GetValue()
@@ -84,7 +84,7 @@ def test_a_refresh_keeps_the_focused_app_and_its_choice(capture):
     capture._toggle_app()
     capture._app_rows_refreshed([app(30, "Game"), app(20, "Browser")], set())
     assert rows(capture) == [
-        ("Browser", "Recorded", "100%", "", "Quiet"),
+        ("Browser", "Recorded, 1 of 1", "100%", "", "Quiet"),
         ("Game", "Not recorded", "100%", "", "Quiet"),
     ]
     assert capture.app_audio.GetFirstSelected() == 0
@@ -175,7 +175,7 @@ def test_during_a_take_space_mutes_an_included_app(capture, monkeypatch):
     finally:
         capture._session = None
     capture._enable_controls()
-    assert rows(capture)[0][1] == "Recorded"  # mutes end with the take
+    assert rows(capture)[0][1] == "Recorded, 1 of 1"  # mutes end with the take
 
 
 def test_mute_all_app_audio(capture, monkeypatch):
@@ -254,8 +254,8 @@ def test_recording_request_carries_only_included_mutes_and_stereo_choices(captur
 
     capture.app_audio.Select(0)
     capture._toggle_app()
-    capture.app_start_muted.SetValue(True)
-    capture._start_muted_changed(None)
+    capture._set_start_muted(0, True)
+    assert rows(capture)[0][1] == "Recorded, 1 of 1, muted at start"
     capture._capture_pan = PanSettings(sources={"app-10": -40})
     request = capture._request()
     assert request.muted_source_ids == {"app-10"}
@@ -266,3 +266,109 @@ def test_recording_request_carries_only_included_mutes_and_stereo_choices(captur
     capture.mode.SetSelection(0)
     capture._toggle_app()
     assert not capture._request().muted_source_ids
+
+
+def test_recorded_apps_are_put_in_order_and_say_where_they_landed(capture, monkeypatch):
+    """The owner (2026-12-14): position the recorded apps, and hear how each
+    relates to the others. The row keeps "2 of 3"; a move says the neighbours."""
+    said = []
+    monkeypatch.setattr(capture, "_announce", lambda text, **_k: said.append(text))
+    for position in (0, 1, 2):
+        capture.app_audio.Select(position)
+        capture._toggle_app()
+    # Space says the row's new state: a reader does not reread a changed cell.
+    assert said[-3:] == ["Recorded, 1 of 1", "Recorded, 2 of 2", "Recorded, 3 of 3"]
+    capture.app_audio.Select(2)
+    capture.app_audio.SetItemData(0, 77)  # a rebuilt list would lose this
+    capture._move_app("up")
+    # The reader reads the moved row as it is selected; only neighbours are said.
+    assert said[-1] == "after Music, before Browser"
+    assert [s.label for s in capture._request().application_audio] == ["Music", "Game", "Browser"]
+    assert capture.app_audio.GetFirstSelected() == 1  # the moved row stays selected
+    assert capture.app_audio.GetSelectedItemCount() == 1
+    assert capture.app_audio.GetItemData(0) == 77  # rewritten in place, not rebuilt
+    assert rows(capture)[1][:2] == ("Game", "Recorded, 2 of 3")
+    capture._move_app("top")
+    assert said[-1] == "before Music"
+    capture._move_app("top")  # already first: nothing moved, so it is all said
+    assert said[-1] == "Game, 1 of 3, before Music"
+    capture._say_order()
+    assert said[-1] == "Recording order: 1 Game, 2 Music, 3 Browser."
+
+
+def test_an_app_that_is_not_recorded_has_no_place_to_move(capture, monkeypatch):
+    said = []
+    monkeypatch.setattr(capture, "_announce", lambda text, **_k: said.append(text))
+    capture.app_audio.Select(0)
+    capture._move_app("down")
+    assert "record this app first" in said[-1]
+
+
+def test_filter_apps_by_name_and_by_recorded(capture):
+    capture.app_audio.Select(1)
+    capture._toggle_app()
+    capture.app_find.SetValue("ga")
+    assert [r[0] for r in rows(capture)] == ["Game"]
+    capture.app_find.SetValue("recorded")
+    assert [r[0] for r in rows(capture)] == ["Browser"]
+    capture.app_find.SetValue("")
+    assert len(rows(capture)) == 3
+
+
+def test_a_running_screen_reader_is_a_row_in_sources(capture, monkeypatch):
+    from quill.core.demo_recording import SoundSource
+
+    jaws = SoundSource(
+        "screen_reader",
+        "JAWS",
+        "reader-40",
+        True,
+        process_id=40,
+        process_name="jfw.exe",
+        process_created=1.0,
+    )
+    capture._app_rows_refreshed([app(10, "Music"), jaws], set())
+    assert rows(capture)[-1][:2] == ("JAWS, screen reader", "Not recorded")
+    capture.app_audio.Select(len(rows(capture)) - 1)
+    capture._toggle_app()
+    request = capture._request()
+    assert request.reader_audio is not None and request.reader_audio.label == "JAWS"
+    assert all(s.kind == "application" for s in request.application_audio)
+
+
+def test_a_hidden_rehearsal_button_hands_focus_to_rehearse_the_mix(capture):
+    """Accessibility review, 2026-12-14: focus on Stop rehearsal, when it is
+    hidden, goes to Rehearse the mix on the same tab, not the top of the tab."""
+    by = {key: control for key, _t, _a, control in capture._mix_rehearsal._commands}
+    assert capture._fallback_focus(by["stop_rehearsal"]) is by["rehearse_mix"]
+    assert capture._fallback_focus(by["undo_mix"]) is by["rehearse_mix"]
+    assert capture._fallback_focus(capture.discard_btn) in (
+        capture.play_btn,
+        capture.open_folder_btn,
+    )
+
+
+def test_guided_setup_skips_the_microphone_step_for_screen_only(capture, monkeypatch):
+    from quill.ui.capture_guided_setup import GuidedSetupDialog
+
+    said = []
+    monkeypatch.setattr(capture, "_announce", lambda text, **_k: said.append(text))
+    dialog = GuidedSetupDialog(capture.frame, capture)
+    try:
+        dialog._show(1)
+        dialog.apps.SetSelection(0)
+        dialog._toggle_app()
+        # The row is rewritten in place, and Capture says its new state.
+        assert dialog.apps.GetString(0).endswith(", recorded")
+        assert said[-1] == "Recorded, 1 of 1"
+        dialog.mode.SetSelection(2)  # Screen only
+        dialog._mode_changed(None)
+        dialog._go(+1)
+        assert dialog.book.GetSelection() == 3  # past the microphone step
+        dialog._go(-1)
+        assert dialog.book.GetSelection() == 1
+        dialog.mode.SetSelection(1)  # Sound only: no screen to choose
+        dialog._mode_changed(None)
+        assert not dialog.screen.IsEnabled()
+    finally:
+        dialog.Destroy()

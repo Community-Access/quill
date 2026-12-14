@@ -15,8 +15,8 @@ the launcher, installer, icon and these documents.
 ## Unreleased
 
 - **Suggest alt text works on your ChatGPT plan.** In **Review or suggest alt
-  text...**, Suggest alt text now uses a signed-in ChatGPT subscription (AI >
-  Use My ChatGPT Subscription, Alt+F5) with a model that accepts pictures,
+  text...**, Suggest alt text now uses a signed-in ChatGPT subscription (AI > Accounts
+  and Usage > Use My ChatGPT Subscription, Alt+F5) with a model that accepts pictures,
   after the same approval, which names your account, the model, the endpoint
   and the picture's fingerprint. No API key is needed; your own key still
   works. This is the family's one shared route, the one QUILL Scan and QUILL

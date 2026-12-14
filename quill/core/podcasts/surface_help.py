@@ -83,15 +83,18 @@ PURPOSES: dict[str, str] = {
         "feeds with the reason, empty feeds, then quiet ones, then the healthy "
         "rest. Opening it checks nothing; Retry checks the selected feed and "
         "Retry All Failed every failing one. When a feed has been removed or now "
-        "leads nowhere, Find This Show's New Feed looks for where the show went. "
+        "leads nowhere, Find This Show's New Feed looks for where the show went "
+        "and opens Review Feed Repairs with what it found. "
         "Cast never stops trying a failing feed."
     ),
-    "Find This Show's New Feed": (
-        "Feeds that might be this podcast, found by searching the podcast "
-        "directories for its title and checked to make sure each one answers, "
-        "with how many episodes it has and the newest one's date. Replace Feed "
-        "moves the podcast to the one you choose and keeps everything you have "
-        "already heard; Cancel changes nothing."
+    "Review Feed Repairs": (
+        "The podcasts whose feeds stopped working, and where Cast found each "
+        "show: the new address and how sure Cast is, or that it found nothing. "
+        "The findings below the list say why, under a heading for each question. "
+        "Enter updates the selected podcast, keeping everything you have heard "
+        "and downloaded; Keep Old Address and Remind Me Later leave it alone; "
+        "More Actions has the rest. Nothing changes until you choose, and these "
+        "podcasts are not refreshed while they wait."
     ),
     "QUILL Cast Tutorials": (
         "Guided lessons, one step at a time, that can run the step for you and "

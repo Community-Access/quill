@@ -270,6 +270,13 @@ class CastPlacesMixin:
 
     # -- Feed Check --------------------------------------------------------- #
 
+    def open_cast_feed_repairs(self) -> None:
+        """Podcasts > Review Feed Repairs...: shows whose feeds stopped working,
+        and where Cast found them (Feed Repair)."""
+        from quill.ui.podcasts.feed_repair_window import open_feed_repairs
+
+        open_feed_repairs(self)
+
     def open_cast_feed_check(self) -> None:
         """Podcasts > Feed Check...: which feeds are healthy (ear.md R2).
 

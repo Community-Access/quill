@@ -558,32 +558,114 @@ the person’s behalf.</p>
 <h2 id="audio-sources-panel">Audio Sources panel</h2>
 <h3 id="development-preview-and-evidence-for-issue-4163">Development
 preview and evidence for issue 4163</h3>
-<p>The preview puts <strong>Application audio</strong> and the
-microphone controls on the main window. The <strong>Mix</strong>
-commands serve the same actions from the keyboard and command palette.
-See <strong>Choose what you record</strong> in the Capture user guide
-for the operating steps. The design goals below describe the fuller
-intended experience. This section distinguishes current behavior from
-those goals.</p>
+<p>The preview puts the <strong>Sources</strong> list (every app that
+has made sound and every running screen reader) and the microphone
+controls on the <strong>What to Record</strong> tab. The
+<strong>Mix</strong> commands serve the same actions from the keyboard
+and command palette.</p>
+<h4 id="the-window-tab-by-tab-built-2026-12-14">The window, tab by tab
+(built 2026-12-14)</h4>
+<p>The single scrolling page (53 controls, 38 tab stops when idle)
+became four tabs of a notebook, each its own short tab order, after the
+owner found it “really really busy and cluttered”. Idle, What to Record
+has 9 tab stops plus the four status-bar cells.</p>
+<ul>
+<li><strong>What to Record:</strong> a one-line summary (“Display 1,
+Zoom and NVDA, with microphone”), <strong>Filter apps</strong>,
+<strong>Sources</strong>, Screen source, Include microphone, Microphone
+device (shown once the microphone is included), Camera,
+<strong>Check</strong> and <strong>Record</strong>.</li>
+<li><strong>Mix and Rehearse:</strong> the selected source’s level and
+track, the microphone’s level and track, Five-second rehearsal,
+<strong>Hear my microphone</strong>, and the rehearsal tools.</li>
+<li><strong>Recordings:</strong> Recording details, Play last file, Edit
+in Studio, Record again, Open save folder, Check last recording, Ask
+about a moment, Discard last rehearsal.</li>
+<li><strong>Options</strong> (View &gt; Options, Alt+O): Recording mode,
+All system audio, Show sources, Microphone channels, Microphone sound,
+new windows, Choose windows, Check Camera Framing, Change save folder,
+Save choices as preset, Refresh sources.</li>
+<li>Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+Page Down and Ctrl+Page Up change
+tab; focus lands on the tab’s first control. A command that focuses a
+control on another tab turns to that tab first.</li>
+<li>A control for a mode you are not in is <strong>hidden</strong>, not
+disabled: Stop and save, Pause, Mute microphone and Hide screen only
+while recording; Stop rehearsal, Play from beginning, Compare, Undo and
+Discard captured audio only while they apply; Play last file and the
+after-save buttons only once there is a file. Focus that was on a
+control being hidden moves to Stop or Record, else the tab’s first
+control.</li>
+<li>Record and Stop and save are not on F9 and Shift+F9, which are
+Activity and Repeat Last Result in every app shell; the Recording menu
+reaches them from every tab. Rehearse the mix is Ctrl+F8.</li>
+<li>Later: the screen, microphone and camera as rows of the same list; a
+levels list on Mix and Rehearse where Left and Right change volume and
+Ctrl+Left and Ctrl+Right pan.</li>
+</ul>
+<h4 id="sources-order-and-the-rows-menu-built-2026-12-14">Sources, order
+and the row’s menu (built 2026-12-14)</h4>
+<ul>
+<li>Running screen readers (NVDA, JAWS, Narrator) are listed from the
+process list whether or not they have a sound session; they were missing
+before because JAWS speaks through fsSynth32.exe and a reader that has
+not spoken has no session. One reader is recorded at a time; its whole
+process tree is captured.</li>
+<li>Each row’s text carries its state, so arrowing (speech and braille)
+shows it without announcements: “Zoom, Recorded, 2 of 3, muted at
+start”, “JAWS, screen reader, Not recorded”.</li>
+<li>Recorded sources have an order, used in the recording’s source list,
+Recording details and Stereo position. Alt+Up, Alt+Down, Alt+Home and
+Alt+End move one and say where it landed and its neighbours (“Zoom, 2 of
+4, after Chrome, before NVDA”); Ctrl+I says the whole order.</li>
+<li>The row’s menu (Applications key, Shift+F10, right-click): Include,
+Exclude, the four moves, Say the recording order, Start this app muted,
+Level, Track, Stereo position.</li>
+<li><strong>Filter apps</strong> filters live, says the number that
+match when typing pauses, takes the words <em>recorded</em> and
+<em>playing</em>, goes to the list on Down Arrow and clears on
+Escape.</li>
+<li><strong>Choose app file…</strong> was removed (owner: “weird”). A
+file row restored from a saved setup still waits for its app, and Delete
+forgets one that is left out.</li>
+<li><strong>Start selected app muted</strong> was a check box acting on
+whichever row was selected; it is now <strong>Start this app
+muted</strong> in the row’s menu, per app, and the row says so.</li>
+</ul>
+<h4 id="hear-my-microphone-and-guided-setup-built-2026-12-14">Hear my
+microphone and Guided Setup (built 2026-12-14)</h4>
+<ul>
+<li><strong>Hear my microphone</strong> plays the chosen microphone live
+through the rehearsal monitor (no new dependency), off by default, after
+a once-per-session headphone question that defaults to No. It stops for
+a full recording, for Rehearse the mix and on exit.</li>
+<li><strong>Guided Setup</strong> (Help menu; offered once on first run,
+never in Safe Mode): what to record, sources, microphone with Hear my
+microphone, then a five-second test. Choices apply to the main window as
+they are made; Close keeps them.</li>
+<li>Closing a dialog announces nothing: Stereo position no longer says
+“Entered” and “Exited”, which the screen reader already conveys. See
+<strong>Choose what you record</strong> in the Capture user guide for
+the operating steps. The design goals below describe the fuller intended
+experience. This section distinguishes current behavior from those
+goals.</li>
+</ul>
 <h4 id="source-approval-and-privacy">Source approval and privacy</h4>
 <ul>
 <li>The <strong>All apps</strong>, <strong>Playing now</strong> and
 <strong>Included</strong> filters operate on a labelled list.
 <strong>Space</strong> changes inclusion before recording and toggles a
-selected app’s mute during a take. <strong>Start selected app
-muted</strong> prepares an included source in silence. <strong>Mute
+selected app’s mute during a take. <strong>Start this app muted</strong>
+(the row’s menu) prepares an included source in silence. <strong>Mute
 every app</strong> (Alt+Shift+M) leaves the microphone alone.
 <strong>What’s Being Recorded?</strong> (Alt+Shift+A) separates
 inclusion from actual signal.</li>
-<li><strong>Choose app file…</strong> verifies a local executable
-without launching it. Confirmation defaults to <strong>No</strong> and
-covers its child processes and later restarts. <strong>Waiting</strong>
-identifies the saved file selection. The capture path waits for exactly
-one matching process tree and rechecks identity on activation. An
-update, replacement, ambiguous match or failed isolation requires
-review. A running process selection alone grants no general permission
-to follow a name. To remove an excluded file selection, press
-<strong>Delete</strong> on its row.</li>
+<li>A saved setup can hold an app file selection (Choose app file was
+removed on 2026-12-14). <strong>Waiting</strong> identifies it. The
+capture path waits for exactly one matching process tree and rechecks
+identity on activation. An update, replacement, ambiguous match or
+failed isolation requires review. A running process selection alone
+grants no general permission to follow a name. To remove an excluded
+file selection, press <strong>Delete</strong> on its row.</li>
 <li><strong>All system audio</strong> is off by default and mutually
 exclusive with individual app and reader selections. Require fresh
 affirmative consent after disclosing private speech and notifications. A

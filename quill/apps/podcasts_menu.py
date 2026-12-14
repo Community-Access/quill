@@ -27,7 +27,7 @@ from quill.ui.whats_new import append_whats_new_item
 #: import the other direction would need.
 APP_TITLE = "QUILL Cast"
 APP_VERSION = "2.0.0"
-APP_BUILD = 6  # this version's build (docs/release/RELEASE.md, "Build numbers")
+APP_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 APP_REPO = "Community-Access/quill"
 # Every feed, episode and directory request names QUILL Cast and its release
 # (check.md bug 1), the way Quill Radio and Quill Weather already do.
@@ -109,6 +109,19 @@ class CastMenuBarMixin(CastScribeMixin):
         self._area_row(subs_menu, "feed_check", feed_check_id, "Feed Chec&k...\tCtrl+Shift+C")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_feed_check(), id=feed_check_id)
         self._keep_menu_ids(feed_check_id)
+        # Feed Repair: the podcasts whose feeds stopped working, and where Cast
+        # found them. Beside Feed Check, which is where somebody wondering about
+        # a broken feed already looks. Not Ctrl+Alt+Shift+R: that is Quill
+        # Radio's system-wide show/hide key, so it would never reach Cast.
+        feed_repairs_id = wx.NewIdRef()
+        self._area_row(
+            subs_menu,
+            "feed_check",
+            feed_repairs_id,
+            "Review Feed &Repairs...	Ctrl+Alt+Shift+O",
+        )
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_feed_repairs(), id=feed_repairs_id)
+        self._keep_menu_ids(feed_repairs_id)
         quick_actions_id = wx.NewIdRef()
         self._advanced_row(
             subs_menu, "quick_actions", quick_actions_id, "&Quick Actions...\tCtrl+Alt+Q"

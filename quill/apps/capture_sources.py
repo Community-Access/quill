@@ -24,6 +24,7 @@ from quill.core.capture_devices import (
     visible_devices,
     windows_default_row,
 )
+from quill.core.capture_summary import summarize
 from quill.core.capture_window_group import WindowGroup, WindowPair
 from quill.core.demo_recording import MIC_CHANNEL_LABELS, SoundSource
 from quill.core.mic_processing import MicProcessing
@@ -40,24 +41,13 @@ class CaptureSources:
     # -- the microphone's channels and sound (drop.md G1, G2) ---------------------
 
     def _build_mic_controls(self, label, button):
-        """Microphone channels and Microphone sound, placed after the device choice."""
+        """Microphone level and track on Mix and Rehearse (drop.md G1, G2)."""
         self._mic_sound_path = Path(self._preset).with_name("capture-microphone.json")
         self._mic_processing = MicProcessing.from_dict(read_json(self._mic_sound_path, {}))
-        self.mic_channels = label(
-            "Microphone channels",
-            wx.Choice(self._source_panel, choices=[text for _, text in MIC_CHANNELS]),
-            "For a two-input interface: record both inputs mixed, which is safe for "
-            "most microphones, or only the input your microphone is plugged into.",
-        )
-        self.mic_channels.SetSelection(0)
-        self.mic_channels.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
+        mix = self._page("Mix and Rehearse")
         self.mic_level = label(
             "Microphone level, percent",
-            level_control(
-                self._source_panel,
-                "Microphone level, percent",
-                lambda _percent: self._show_selection(),
-            ),
+            level_control(mix, "Microphone level, percent", lambda _p: self._show_selection()),
             "How loud your microphone is in the recording, from 0 to 200 percent; 100 "
             "is as it comes in. Arrows change it by 5, Page Up and Page Down by 10, or "
             "type a number. Microphone sound's gain works before its filters; this sets "
@@ -65,12 +55,21 @@ class CaptureSources:
         )
         self.mic_track = label(
             "Microphone track",
-            track_control(
-                self._source_panel, "Microphone track", lambda _number: self._show_selection()
-            ),
+            track_control(mix, "Microphone track", lambda _number: self._show_selection()),
             "With separate tracks (Preferences, File format), the track your microphone "
             "is saved on, 1 to 16. Track 1 to begin with.",
         )
+
+    def _build_mic_options(self, label, button):
+        """Microphone channels and Microphone sound, set once, on Options."""
+        self.mic_channels = label(
+            "Microphone channels",
+            wx.Choice(self._page("Options"), choices=[text for _, text in MIC_CHANNELS]),
+            "For a two-input interface: record both inputs mixed, which is safe for "
+            "most microphones, or only the input your microphone is plugged into.",
+        )
+        self.mic_channels.SetSelection(0)
+        self.mic_channels.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
         self.mic_sound_btn = button(
             # No access key (GATE-14): every letter in the name is taken, and Alt+I
             # opens the AI menu in every QuillVille app. Tab reaches it.
@@ -132,7 +131,7 @@ class CaptureSources:
             chosen = dialog.value
         finally:
             dialog.Destroy()
-            self.mic_sound_btn.SetFocus()
+            self._reveal(self.mic_sound_btn)
         if chosen == self._mic_processing:
             return
         try:
@@ -224,12 +223,10 @@ class CaptureSources:
         self.target.SetSelection(0)
         self._reset_group()
         self._enable_controls()
-        self._app_rows_refreshed(self._apps, getattr(self, "_playing", frozenset()))
-        self.reader_audio.Set([
-            "Do not include screen-reader audio",
-            *(source.label for source in self._readers),
-        ])
-        self.reader_audio.SetSelection(0)
+        # Running screen readers are rows in the same Sources list (capture.md).
+        self._app_rows_refreshed(
+            [*self._apps, *self._readers], getattr(self, "_playing", frozenset())
+        )
         if sys.platform == "win32":
             self._refresh_capture_devices()
         self._show_selection()
@@ -408,7 +405,7 @@ class CaptureSources:
                 self._camera_mirrored = dialog.mirrored
         finally:
             dialog.Destroy()
-            self.camera_btn.SetFocus()
+            self._reveal(self.camera_btn)
 
     def _request(self):
         index = self.target.GetSelection() - 1
@@ -429,7 +426,6 @@ class CaptureSources:
         group = WindowGroup(group_spec[0], self.new_windows.GetValue()) if group_spec else None
         if group_spec and target:
             target = replace(target, label=group_spec[1][0])
-        reader = self.reader_audio.GetSelection() - 1
         camera = self._selected_device(self.camera, self._cameras)
         microphone = self._chosen_microphone()
         apps = self._included_apps()
@@ -440,7 +436,7 @@ class CaptureSources:
             target,
             self.mic.GetValue(),
             apps,
-            self._readers[reader] if reader >= 0 else None,
+            self._included_reader(),
             self._window_identities.get(target.window_handle) if target else None,
             group,
             camera.label if camera else "",
@@ -540,6 +536,7 @@ class CaptureSources:
         )
         if request.system_audio:
             app, reader = "All system audio", "speech and notifications may be recorded"
+        self.summary.ChangeValue(summarize(request))
         self._set_message(
             f"{video}. Camera: {camera_status}. Microphone {microphone}. "
             f"Application audio: {app}. Screen-reader audio: {reader}. "
@@ -557,9 +554,6 @@ class CaptureSources:
     def _build_audio_mix(self, panel, label, place, button):
         from quill.apps.capture_rehearsal import CaptureRehearsal
 
-        self._capture_muted: set[str] = set()
-        self._capture_pan = None
-        self._build_app_audio(panel, label, place)
         self._mix_rehearsal = CaptureRehearsal(self, panel, label, place, button)
 
 

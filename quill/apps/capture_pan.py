@@ -34,12 +34,14 @@ def edit_pan(
             _TITLE,
             wx.OK | wx.ICON_INFORMATION,
             parent,
-            announce=announce,
         )
         return None
     dialog = _PanDialog(parent, enabled, settings or PanSettings(), announce=announce)
     try:
-        if show_modal_dialog(dialog, _TITLE, announce=announce) == wx.ID_OK:
+        # No announce here: it would say "Entered/Exited ... dialog", which the
+        # screen reader already says by the title and the focus (GATE-13; owner,
+        # 2026-12-14: "do not announce exiting dialogs in capture").
+        if show_modal_dialog(dialog, _TITLE, search_announce=announce) == wx.ID_OK:
             return dialog.result()
         return None
     finally:

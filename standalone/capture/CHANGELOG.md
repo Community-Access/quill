@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+- **Your screen reader is listed.** NVDA, JAWS and Narrator now appear whenever they are running. They were missing because Capture looked for them among programs with sound, and JAWS speaks through its own speech engine while a reader that has not spoken yet has no sound at all. They are rows in the Sources list, such as "JAWS, screen reader".
+- **A calmer window, in four tabs:** What to Record, Mix and Rehearse, Recordings and Options (Alt+O). Ctrl+Tab moves between them. The window you open to has 9 stops instead of 38.
+- **Buttons appear only when they apply.** Stop and save, Pause, Mute microphone and Hide screen show while recording; Stop rehearsal while a rehearsal plays; Play last file once there is a file. Before, they were Tab stops that did nothing.
+- **One list for apps and screen readers, with a filter.** Filter apps narrows Sources as you type and says how many match; type *recorded* to see only what will be recorded. Each row says its state and place: "Zoom, Recorded, 2 of 3".
+- **Put your sources in order.** Alt+Up and Alt+Down move a recorded source and say what it sits between ("Zoom, 2 of 4, after Chrome, before NVDA"); Ctrl+I says the whole order.
+- **The row's menu** (Applications key or Shift+F10): include, exclude, move, Start this app muted, level, track and stereo position.
+- **Hear my microphone** (Mix and Rehearse, and the Mix menu): your microphone live in your headphones while you test or rehearse. Off to begin with.
+- **Guided Setup** (Help menu, and offered on first run): four short steps to a first recording and a five-second test.
+- **Removed Choose app file.** **Start selected app muted** is now **Start this app muted** in each app's row menu, since it always applied to one app.
+- Rehearse the mix is Ctrl+F8. Five-second rehearsal no longer has Alt+O, which now goes to Options; use Recording > Five-second rehearsal.
+- Closing the stereo position window no longer announces "Exited", which your screen reader already makes clear.
+
 - **Ask About a Moment works with your ChatGPT plan.** Sign in with AI > Use My ChatGPT Subscription (Alt+F5) and choose a model that accepts pictures, and Ask About This Moment (Ctrl+F5) sends the chosen frame to OpenAI on your plan, after the same approval, which now names your account, the model, the endpoint and the picture's fingerprint. It counts toward your plan's allowance and needs no API key. Your own AI key still works as before. The frame and question follow the family's alternative text and image rules: one metadata-free picture, one typed question, nothing sent in Safe Mode or with AI off.
 - **More secure sites connect.** A site address with capital letters in its name now connects, and a site whose first address drops the connection is tried at its next address, the way a web browser does.
 - **One mixed track, separate tracks, or both**, for multitrack editing (Preferences > File format, **Sound tracks**). Each source has a track number (Microphone track; Selected app's track and a Track column for programs); sources with the same number share a track. Tracks are WAV files beside the recording, named by number and source, all starting together and the same length, so they line up in any editor.

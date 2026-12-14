@@ -433,6 +433,11 @@ and its episodes download:
 - A podcast that has moved for good is followed, and Cast saves its new
   address, so the show is not lost when the old host stops forwarding. A
   podcast with a saved sign-in is never moved to another host this way.
+- **When a show moves without telling anyone, Cast finds it.** A feed that
+  stops working for good is looked for in the podcast directories' records, on
+  the show's website and by its name, and every candidate is checked. Podcasts
+  > Review Feed Repairs (Ctrl+Alt+Shift+O) shows what Cast found and why;
+  Update keeps everything you have heard, and Ctrl+Z puts it back.
 
 ### Your listening is kept safe
 

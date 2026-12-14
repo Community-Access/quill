@@ -534,7 +534,7 @@ not lost; choose another purpose to use them again.
 
 Suggestions are optional. They need a model that can see pictures, on either
 of two choices in **Choose Your AI**: **My ChatGPT plan**, signed in with
-**AI > Use My ChatGPT Subscription** (Alt+F5), which counts toward your plan's
+**AI > Accounts and Usage > Use My ChatGPT Subscription** (Alt+F5), which counts toward your plan's
 allowance and needs no API key; or **My own key**, with billing turned on.
 QUILL's free AI does not describe pictures. The purpose steers what the AI
 writes. **Suggest alt text** first shows the selected picture's fingerprint,

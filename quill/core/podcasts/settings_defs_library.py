@@ -190,6 +190,19 @@ SETTINGS: tuple[SettingDef, ...] = (
         aliases=("retry", "wait", "backoff"),
     ),
     define(
+        "feed_repair_search",
+        "&Look for a new address when a feed stops working",
+        "When a podcast's feed has failed for good (gone, removed, or now a web "
+        "page) three checks in a row over a week, Cast looks for where the show "
+        "went and puts it in Needs Review with what it found. It never changes "
+        "an address by itself: you decide each one. A private feed's address is "
+        "never sent to a directory. Off in Safe Mode.",
+        category=CATEGORY_ARRIVAL,
+        levels=(LEVEL_GLOBAL,),
+        default=True,
+        aliases=("repair", "moved", "dead", "broken", "new address", "needs review"),
+    ),
+    define(
         "episode_max_redirects",
         "Most &redirects an episode link may follow:",
         "How many times an episode's link may send Cast on to another address "
