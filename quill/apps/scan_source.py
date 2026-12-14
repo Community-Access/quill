@@ -68,7 +68,8 @@ HELP = {
         "Scan over this Wi-Fi network."
     ),
     "files": (
-        "F5 asks for pictures or PDFs already on this computer and reads each as pages. "
+        "F5 asks for pictures, PDFs or Kurzweil 1000 documents already on this computer "
+        "and reads each as pages; a Kurzweil document keeps the text Kurzweil read. "
         "Batch, Add files (Ctrl+Shift+O) does the same from anywhere in Scan."
     ),
 }

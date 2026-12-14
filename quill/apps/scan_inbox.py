@@ -18,6 +18,7 @@ from quill.io.scanning.barcodes import read_codes
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.folders import expand_folders
 from quill.io.scanning.inbox import (
+    KES_SUFFIX,
     PDF_SUFFIX,
     PICTURE_SUFFIXES,
     expand,
@@ -31,16 +32,18 @@ from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
 from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import show_modal_dialog
 
-OPEN_WILDCARD = "Pictures and PDFs|" + ";".join(f"*{s}" for s in (*PICTURE_SUFFIXES, PDF_SUFFIX))
+OPEN_WILDCARD = "Pictures, PDFs and Kurzweil documents|" + ";".join(
+    f"*{s}" for s in (*PICTURE_SUFFIXES, PDF_SUFFIX, KES_SUFFIX)
+)
 
 
 def skipped_sentence(count):
-    """The files left out of a paste or drop because they are not pictures or PDFs."""
+    """The files left out of a paste or drop because Scan cannot read them."""
     if not count:
         return ""
     if count == 1:
-        return " 1 file was not a picture or PDF and was skipped."
-    return f" {count} files were not pictures or PDFs and were skipped."
+        return " 1 file was not a picture, PDF or Kurzweil document and was skipped."
+    return f" {count} files were not pictures, PDFs or Kurzweil documents and were skipped."
 
 
 def _scan_made(path):
@@ -109,7 +112,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             return
         with wx.FileDialog(
             self,
-            "Add files: pictures or PDFs",
+            "Add files: pictures, PDFs or Kurzweil documents",
             wildcard=OPEN_WILDCARD,
             style=wx.FD_OPEN | wx.FD_MULTIPLE | wx.FD_FILE_MUST_EXIST,
         ) as dialog:
@@ -133,7 +136,7 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             self.say("Scan is busy. Add the pictures again when it has finished.")
             return False
         # A pasted or dropped folder adds what is in it (scan_folders); files
-        # that are not pictures or PDFs are counted and said, never silent.
+        # Scan cannot read are counted and said, never silent.
         choice = FolderChoice(self)
         try:
             gathered = expand_folders(paths, choice)
@@ -146,9 +149,9 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
             if opened:
                 where = f"The folder {opened[0]}" if len(opened) == 1 else "Those folders"
                 verb = "has" if len(opened) == 1 else "have"
-                self.say(f"{where} {verb} no pictures or PDFs Scan can read.")
+                self.say(f"{where} {verb} no pictures, PDFs or Kurzweil documents Scan can read.")
             else:
-                self.say("Those are not pictures or PDFs Scan can read.")
+                self.say("Those are not pictures, PDFs or Kurzweil documents Scan can read.")
             return False
         after = skipped_sentence(gathered.skipped) + (f" {KEPT}" if choice.kept else "")
         if opened:  # the folder says more than "from the clipboard" or "dropped"
@@ -218,13 +221,16 @@ class ScanInbox(AssemblyCommands, OnlineOcrCommands):
                 )
                 if incoming.picture in originals and not _scan_made(incoming.picture):
                     record.source_file = str(incoming.picture)
-                if incoming.text:
+                if incoming.taken_from:
                     record.recognize(incoming.text)
-                    record.notes = ("Text taken from the PDF, not read again.",)
+                    taken = f"Text taken from {incoming.taken_from}, not read again."
+                    record.notes = (taken, *incoming.notes)
                 elif caption:
                     record.original = record.corrected = caption
                     record.attempted = True  # never read as a document later
                     record.notes = ("Written by Scan: a selfie has nothing on it to read.",)
+                elif incoming.notes:
+                    record.notes = incoming.notes
                 self.pages.append(record)
                 self.page_list.Append(f"Page {len(self.pages)}")
                 if self.current is None:
