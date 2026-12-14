@@ -9,6 +9,13 @@ Cast** for the build you are running.
 QUILL Cast 2.0.0, released. Everything below, and the preview work under it,
 is in this release; `docs/release-notes-2.0.md` describes it for listeners.
 
+- **You choose how many redirects an episode link may follow.** Preferences >
+  Fetching > Most redirects an episode link may follow: 15 unless you change
+  it, from 5 to 50. Every step is still checked.
+- **An episode the publisher removed says so.** A download that answers "not
+  found" or "gone" now says the episode is no longer on the publisher's
+  server, instead of that the server refused it, and is not retried.
+
 - **Feeds and the OPML import check now connect the way episodes do.** A feed
   address with capital letters in its site name (such as
   `https://podcast.EyesOnSuccess.net/feed`) now reads. A site whose first

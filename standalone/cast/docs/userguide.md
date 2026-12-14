@@ -3794,6 +3794,10 @@ chapter where you would use them, and F1 on any row tells you more.
   it, or also make one yourself when the podcast has none.
 - **Follow permanent feed redirects**: let a podcast that has moved update
   its own address. On unless you turn it off.
+- **Most redirects an episode link may follow**: how many times an episode's
+  link may pass Cast on before the download gives up; 15 unless you change
+  it, from 5 to 50. Raise it if a download says "That episode redirected too
+  many times".
 - **Treat re-published episodes as new**: whether a re-issued episode comes
   back to your Inbox.
 - **If I add a podcast I already follow**: whether Cast tells you, skips it

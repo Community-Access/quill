@@ -187,3 +187,42 @@ def test_refusal_frees_the_worker_and_does_not_reconnect(
         opened.assert_called_once()
     finally:
         worker.shutdown()
+
+
+def test_the_listener_chooses_the_episode_redirect_limit() -> None:
+    """Preferences: "Most redirects an episode link may follow" (5 to 50)."""
+    from quill.core.podcasts import feed_auth
+
+    try:
+        assert feed_auth.episode_max_redirects() == feed_auth.EPISODE_MAX_REDIRECTS
+        feed_auth.set_episode_redirect_limit(lambda: 30)
+        assert feed_auth.episode_max_redirects() == 30
+        feed_auth.set_episode_redirect_limit(lambda: 500)
+        assert feed_auth.episode_max_redirects() == 50
+        feed_auth.set_episode_redirect_limit(lambda: 1)
+        assert feed_auth.episode_max_redirects() == 5
+        feed_auth.set_episode_redirect_limit(lambda: "nonsense")
+        assert feed_auth.episode_max_redirects() == feed_auth.EPISODE_MAX_REDIRECTS
+    finally:
+        feed_auth.set_episode_redirect_limit(None)
+
+
+def test_the_setting_reaches_downloads_from_the_library() -> None:
+    from quill.core.podcasts import feed_auth, settings_catalog
+    from quill.core.podcasts.settings_resolver import set_value
+    from quill.core.podcasts.settings_types import LEVEL_GLOBAL
+    from quill.core.podcasts.show_policy import setting
+    from quill.core.podcasts.subscriptions import PodcastLibrary
+
+    library = PodcastLibrary()
+    assert setting(library, None, "episode_max_redirects") == 15
+    definition = settings_catalog.definition("episode_max_redirects")
+    assert definition is not None
+    set_value(library, definition, 25, level=LEVEL_GLOBAL)
+    try:
+        feed_auth.set_episode_redirect_limit(
+            lambda: setting(library, None, "episode_max_redirects")
+        )
+        assert feed_auth.episode_max_redirects() == 25
+    finally:
+        feed_auth.set_episode_redirect_limit(None)
