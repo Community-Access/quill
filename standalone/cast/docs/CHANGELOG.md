@@ -15,7 +15,19 @@ is in this release; `docs/release-notes-2.0.md` describes it for listeners.
 - **An episode the publisher removed says so.** A download that answers "not
   found" or "gone" now says the episode is no longer on the publisher's
   server, instead of that the server refused it, and is not retried.
-
+- **Import OPML lets you choose which podcasts come in.** The window lists
+  every podcast in the file as it opens, each row saying "Included" or "Left
+  out", and Enter still imports the whole list. Space includes or leaves out
+  the podcast you are on, Ctrl+A and Ctrl+Shift+A include or leave out every
+  podcast shown, and Include All, Leave All Out and Invert do the same.
+  **Filter podcasts** narrows the list by name, folder or address as you type,
+  says how many match once you pause, and the buttons then act on exactly the
+  podcasts shown. Escape clears the filter. **Folder** narrows it to one of
+  the file's folders, so a whole folder can be left out, and a folder left
+  empty is not created. Podcasts you already follow start left out and say so;
+  including one files it into the file's folder. The Import button names how
+  many it will bring in, and says so if nothing is included. Every change
+  is spoken, and brailled, with the count for the whole import.
 - **Feeds and the OPML import check now connect the way episodes do.** A feed
   address with capital letters in its site name (such as
   `https://podcast.EyesOnSuccess.net/feed`) now reads. A site whose first

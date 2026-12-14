@@ -2193,7 +2193,10 @@ built up over years.
    you can find it.
 2. In Cast, choose Podcasts > **Import OPML...** (Ctrl+Alt+I, Advanced), or
    press **Import OPML...** (Alt+I) in the Add Podcast window.
-3. Pick the file.
+3. Pick the file. The Import OPML window opens with every podcast in the
+   file listed and ready to come in. To bring the whole list, press Enter:
+   that is all there is to it. To bring only some of it, see "Choosing which
+   podcasts come in" below.
 4. Decide on the two checkboxes.
    - **Check that each feed is still reachable after importing** (Alt+C)
      finds the podcasts that have stopped publishing, so you are not left
@@ -2201,7 +2204,58 @@ built up over years.
    - **Add every show as streaming** (Alt+S) is checked to begin with, so a
      long list does not start a download for every podcast in it. Leave it
      checked unless you know you want downloads.
-5. Press **Import**.
+5. Press **Import**. The button says how many podcasts it will bring in,
+   such as **Import 128 Podcasts**.
+
+#### Choosing which podcasts come in
+
+A list exported after years of listening usually holds a few shows you
+stopped caring about. You do not have to import them and then unfollow them
+one at a time: leave them out before you import.
+
+The window opens with focus in **Podcasts in this file** (Alt+P), a list with
+one row per podcast. Each row starts with what will happen to it, then the
+podcast's name and its folder in the file: "Included: Accessible Podcast, in
+Tech", or "Left out: Front Burner, in News". There are no checkboxes to hunt
+for; the row says it.
+
+- **Space** includes or leaves out the podcast you are on. Cast says the
+  outcome and the new count, such as "Left out. 127 of 128 included."
+- **Ctrl+A** includes every podcast in the list, and **Ctrl+Shift+A** leaves
+  them all out. The **Include All** (Alt+A), **Leave All Out** (Alt+L) and
+  **Invert** (Alt+V) buttons do the same. Leaving everything out and then
+  including the few you want is often the quickest way through a long list.
+- Typing a letter jumps to the next podcast whose name starts with it.
+- **Enter** imports what is included.
+
+**Filter podcasts** (Alt+F) narrows the list as you type. It looks at names,
+folders and addresses, and every word you type has to match somewhere, so
+"cbc news" finds the CBC shows in your News folder. When you pause, Cast says
+how many match. Down Arrow takes you into the list. While the list is filtered
+the buttons read **Include All These**, **Leave All These Out** and **Invert
+These**, and they act on exactly the podcasts shown. So to drop every CBC show
+from a thousand-podcast list, type "cbc" and press Alt+L. Press Escape in the
+filter to clear it and see everything again; Escape in an empty filter closes
+the window.
+
+If your file has folders, **Folder** (Alt+D) shows one of them at a time, with
+the folders inside it, and says how many podcasts each holds. Choose a folder
+and press Leave All These Out to leave that whole folder behind. A folder
+whose podcasts are all left out is not created.
+
+The line above the filter always counts the whole import, not just what the
+filter shows, for example "Importing 128 of 140 podcasts into 6 folders." If
+you press Import with nothing included, Cast tells you so rather than doing
+nothing.
+
+Podcasts you already follow are in the list too, at the end, marked "already
+followed" and left out. Including one does not follow it twice; it files the
+show into that folder of the file as well as where it is now. One the file
+puts at the top level has nothing to bring, and its row starts "Already
+followed".
+
+Your choices are for this import only. The next file you import starts with
+everything included again.
 
 Your folders come across as folders, exactly as the file has them: folders
 inside folders as deep as they go, in the same order, and empty folders too.

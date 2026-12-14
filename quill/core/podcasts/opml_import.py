@@ -166,6 +166,10 @@ class ImportPlan:
     folders: list[list[str]] = field(default_factory=list)
     folder_placements: dict[str, list[list[str]]] = field(default_factory=dict)
     copied_placements: int = 0
+    #: Each show the file lists that is already followed, once, as the file
+    #: describes it -- so the import window can list it ("already followed")
+    #: and the listener can choose to file it into the file's folders too.
+    already_followed: list[ImportCandidate] = field(default_factory=list)
 
     @property
     def total_seen(self) -> int:
@@ -216,6 +220,7 @@ def plan_import(
     #: one copy was dead. Only the library was compared before (check.md bug 11).
     titles_in_file: dict[str, tuple[str, str]] = {}
     flagged: set[str] = set()
+    followed_once: set[str] = set()
 
     def flag(label: str) -> None:
         if label not in flagged:
@@ -242,6 +247,16 @@ def plan_import(
             paths.append(entry_path)
         if key in subscribed:
             plan.duplicates_in_library.append(f"{title} ({feed_url})")
+            if key not in followed_once:
+                followed_once.add(key)
+                plan.already_followed.append(
+                    ImportCandidate(
+                        title=title,
+                        feed_url=feed_url,
+                        homepage=(entry.homepage or "").strip(),
+                        folder_path=entry_path,
+                    )
+                )
             continue
         if key in seen_in_file:
             first = seen_in_file[key]

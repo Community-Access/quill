@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 350 audited sites (259 helped, 91 named-help).</p>
+<p>Control coverage: 356 audited sites (265 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2374,6 +2374,34 @@ with your episode notes. Saved when you leave the field; empty removes
 it.</li>
 </ul>
 <h4
+id="importchooser-quilluipodcastsopml_import_chooserpy">ImportChooser
+(<code>quill/ui/podcasts/opml_import_chooser.py</code>)</h4>
+<ul>
+<li><code>self.summary</code>: What Import will do right now: how many
+podcasts it brings in, of how many, and into how many folders. It always
+counts the whole file, even while the list is filtered.</li>
+<li><code>self.filter</code>: Type words from a title, a folder or an
+address to narrow the list; every word must match. The number of matches
+is spoken when you pause. Down Arrow moves into the list. Include All,
+Leave All Out and Invert then act on exactly the podcasts shown. Escape
+clears the filter.</li>
+<li><code>self.folder</code>: Show only the podcasts in one folder of
+the file, and the folders inside it. Then Leave All Out leaves the whole
+folder out, or Include All brings it back.</li>
+<li><code>self.list</code>: Every podcast in the file. Each row says
+whether it is included or left out. Space switches the focused podcast,
+Ctrl+A includes every podcast shown and Ctrl+Shift+A leaves them all
+out. Typing a letter jumps to a title (the start of a title, up to its
+first space). Enter imports what is included. Shows you already follow
+start left out; including one files it into the file’s folder too.</li>
+<li><code>self.include_btn</code>: Include every podcast shown in the
+list. While the list is filtered, only the podcasts shown.</li>
+<li><code>self.leave_btn</code>: Leave out every podcast shown in the
+list. While the list is filtered, only the podcasts shown.</li>
+<li><code>self.invert_btn</code>: Include what is left out and leave out
+what is included, for the podcasts shown in the list.</li>
+</ul>
+<h4
 id="opmlimportdialog-quilluipodcastsopml_import_dialogpy">OpmlImportDialog
 (<code>quill/ui/podcasts/opml_import_dialog.py</code>)</h4>
 <ul>
@@ -2386,8 +2414,9 @@ their back catalogues do not start downloading.</li>
 active podcasts.</li>
 <li><code>self._gauge</code>: How many imported feeds have been
 checked.</li>
-<li><code>self._start_btn</code>: Import this feed list in the
-background.</li>
+<li><code>self._start_btn</code>: Import the podcasts included in the
+list, in the background. The button names how many. With nothing
+included it says so instead of importing.</li>
 <li><code>self._cancel_check_btn</code>: Stop checking immediately, keep
 every show already added, and prepare a partial report.</li>
 <li><code>self._close_btn</code>: Hide this window without stopping the
