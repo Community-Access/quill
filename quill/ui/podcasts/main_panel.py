@@ -124,6 +124,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "episode, Shift+F10 opens all actions",
         )
         self._content.attach(episode_list, self._shows_tree, list_heading=self._list_heading)
+        from quill.ui.podcasts.main_queue_controls import MainQueueControls
+
+        self._queue_controls = MainQueueControls(self)
         content_column = wx.BoxSizer(wx.VERTICAL)
         content_column.Add(self._content.book, 1, wx.EXPAND | wx.ALL, 4)
         middle.Add(content_column, 1, wx.EXPAND)

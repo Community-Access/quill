@@ -3009,6 +3009,20 @@ queue without starting it. In the main Play Queue view, open an episode's
 row menu for **Move to Top**. In any episode list, **Remove from Play Queue**
 appears when that episode is queued; it leaves playback and downloads alone.
 
+In the main Play Queue, use **Queue View > Copy Podcast Folder Structure**
+and then **Folder Tree** to open the native folder window. You can also
+press Ctrl+Shift+Q to reopen that window while Folder Tree is selected.
+Use **View > Copy Podcast Folder Structure** in the folder window to browse queued episodes in
+the same nested folders as your library. Then choose **View > Folder Tree**
+or **Flat List** without changing that preference or what plays next.
+Expand and collapse a folder with Right and Left. Unfiled episodes are
+at the root, and Cast uses the flat list when the library has no folders.
+
+Type part of an episode or podcast name in **Filter episodes**. Cast shows
+only matching episodes and the folders that contain them. Clear the filter
+to see the whole queue. Position numbers still refer to the whole Play
+Queue. With a filter active, a folder action applies only to its matches.
+
 A group header stands for its whole group. On a header, **Move to Top** and
 **Move to Bottom** move every episode in the group together, in the order they
 were in. **Mark for Move** on a header picks the whole group up; select another

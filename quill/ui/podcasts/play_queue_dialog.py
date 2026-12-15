@@ -19,7 +19,7 @@ from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts import queue_catch_up, queue_row_context
-from quill.ui.podcasts.play_queue_view import QueueView
+from quill.ui.podcasts.play_queue_view import QueueView, fill_rows
 
 
 class PlayQueueDialog:
@@ -269,31 +269,7 @@ class PlayQueueDialog:
         self._select_only(len(labels) - 1)
 
     def _fill_rows(self) -> list[str]:
-        """Draw the queue as it is now, and remember which queue that was (FUX-06)."""
-        view = getattr(self, "_queue_view", None)
-        if view is not None and view.tree_active():
-            return view.fill()
-        mode = queue_ops.GROUP_MODES[max(0, self._group_choice.GetSelection())]
-        matches = None
-        if view is not None:
-            mode, matches = view.flat_group(mode), view.match()
-        labels: list[str] = []
-        self._rows: list[tuple[int | None, str]] = []
-        for group_label, indices in queue_ops.group_queue_by(self._library, mode):
-            if matches is not None:
-                indices = [index for index in indices if index in matches]
-            if not indices:
-                continue
-            if group_label:
-                count = len(indices)
-                labels.append(f"{group_label}, group, {count} episode{'' if count == 1 else 's'}")
-                self._rows.append((None, group_label))
-            for index in indices:
-                labels.append(("    " if group_label else "") + self._slot_label(index))
-                self._rows.append((index, group_label))
-        self._list.Set(labels)
-        self._shown_keys = queue_catch_up.queue_keys(self._library)
-        return labels
+        return fill_rows(self)
 
     def _select_rows(self, rows: list[int]) -> None:
         """Select every row in *rows*, landing the caret on the first.

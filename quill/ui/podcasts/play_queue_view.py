@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.podcasts import queue as queue_ops
 from quill.core.podcasts.queue_view import queue_view_rows
 from quill.ui.podcasts.queue_catch_up import queue_keys
 
@@ -66,7 +67,9 @@ class QueueView:
         self.filter.SetHelpText("Type part of an episode or podcast name. Clear it to show all.")
         bar.Add(self.filter, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         view_button = wx.Button(window, label="&View")
-        view_button.SetHelpText("Choose a flat list or folder tree and whether to copy podcast folders.")
+        view_button.SetHelpText(
+            "Choose a flat list or folder tree and whether to copy podcast folders."
+        )
         view_button.Bind(wx.EVT_BUTTON, lambda _event: self.open_menu(view_button))
         bar.Add(view_button)
         layout.Insert(1, bar, 0, wx.EXPAND | wx.ALL, 8)
@@ -75,13 +78,18 @@ class QueueView:
             name="Play Queue folders",
             style=wx.TR_HIDE_ROOT | wx.TR_HAS_BUTTONS | wx.TR_MULTIPLE,
         )
-        self.tree.SetHelpText("Left and Right open folders. Shift+F10 opens Play Queue row actions.")
+        self.tree.SetHelpText(
+            "Left and Right open folders. Shift+F10 opens Play Queue row actions."
+        )
         from quill.ui.podcasts.queue_row_context import show_dialog_menu
 
         self.tree.Bind(wx.EVT_CONTEXT_MENU, lambda event: show_dialog_menu(dialog, event))
         self.tree.Bind(wx.EVT_KEY_DOWN, dialog._on_list_key)
         self.filter.Bind(wx.EVT_TEXT, self._filter_changed)
         layout.Insert(3, self.tree, 1, wx.EXPAND | wx.ALL, 8)
+        self.filter.MoveBeforeInTabOrder(self.flat)
+        view_button.MoveAfterInTabOrder(self.filter)
+        self.tree.MoveAfterInTabOrder(self.flat)
         self.adapter = TreeRows(self.tree, wx)
         self.update_visibility()
 
@@ -124,6 +132,8 @@ class QueueView:
 
     def _set(self, field: str, value: bool) -> None:
         selected = self.dialog._selected_indexes()
+        if not selected and (heading := self.dialog._heading_group()) is not None:
+            selected = heading[1]
         setattr(self.settings, field, value)
         self.dialog._on_library_changed()
         self._refresh(selected)
@@ -163,7 +173,9 @@ class QueueView:
         dialog, tree = self.dialog, self.tree
         query = self.filter.GetValue()
         if not self.filtered:
-            self.collapsed = {key for key, node in self.folders.items() if not tree.IsExpanded(node)}
+            self.collapsed = {
+                key for key, node in self.folders.items() if not tree.IsExpanded(node)
+            }
         self.filtered = bool(query.strip())
         rows = queue_view_rows(dialog._library, query, folders=True)
         contents: dict[tuple[tuple[str, str], ...], list[int]] = {}
@@ -204,3 +216,31 @@ class QueueView:
             tree.Thaw()
         dialog._shown_keys = queue_keys(dialog._library)
         return labels
+
+
+def fill_rows(self: Any) -> list[str]:
+    """Draw the queue as it is now, and remember which queue that was (FUX-06)."""
+    view = getattr(self, "_queue_view", None)
+    if view is not None and view.tree_active():
+        return view.fill()
+    mode = queue_ops.GROUP_MODES[max(0, self._group_choice.GetSelection())]
+    matches = None
+    if view is not None:
+        mode, matches = view.flat_group(mode), view.match()
+    labels: list[str] = []
+    self._rows: list[tuple[int | None, str]] = []
+    for group_label, indices in queue_ops.group_queue_by(self._library, mode):
+        if matches is not None:
+            indices = [index for index in indices if index in matches]
+        if not indices:
+            continue
+        if group_label:
+            count = len(indices)
+            labels.append(f"{group_label}, group, {count} episode{'' if count == 1 else 's'}")
+            self._rows.append((None, group_label))
+        for index in indices:
+            labels.append(("    " if group_label else "") + self._slot_label(index))
+            self._rows.append((index, group_label))
+    self._list.Set(labels)
+    self._shown_keys = queue_keys(self._library)
+    return labels

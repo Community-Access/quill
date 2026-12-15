@@ -23,12 +23,15 @@ wx-free, strict-typed, pure.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field, fields
+from dataclasses import dataclass, field
 
 from quill.core.audio.channel_mode import normalize as normalize_channel_mode
 from quill.core.audio_enhance import clamp_eq_gain
 from quill.core.podcasts.models_queue import coerce_int as _coerce_int
 from quill.core.podcasts.models_settings_playback import playback_from_dict, playback_to_dict
+from quill.core.podcasts.models_settings_portable import LOCAL_SETTINGS as LOCAL_SETTINGS
+from quill.core.podcasts.models_settings_portable import export_portable as export_portable
+from quill.core.podcasts.models_settings_portable import import_portable as import_portable
 
 # The coercions moved to settings_coerce.py under GATE-11: this module is the
 # settings record, which gains a field every few days, and those are the handful
@@ -54,11 +57,6 @@ from quill.core.podcasts.speed_scale import (
 )
 from quill.core.podcasts.speed_scale import (
     clamp_speed as clamp_speed,
-)
-from quill.core.settings_portable import (
-    PortabilityReport,
-    portable_export,
-    portable_import,
 )
 
 
@@ -604,26 +602,3 @@ class PodcastSettings:
         if self.always_sync_full_catalog:
             return -1
         return self.auto_download_count
-
-
-#: Settings that describe *this machine* rather than how the app behaves, and so
-#: are left out of a portable backup. Where episodes are downloaded is a folder
-#: on this computer, and the output device is a sound card on it -- a device
-#: id carried to another machine names nothing there, or worse, names
-#: something else. Everything else -- playback, the queue, folders, the
-#: directory source -- is a preference that travels (#1501).
-LOCAL_SETTINGS: frozenset[str] = frozenset({
-    "download_root",
-    "output_device",
-})
-
-
-def export_portable(settings: PodcastSettings) -> tuple[dict[str, object], PortabilityReport]:
-    """These settings as a portable file, and what was left behind."""
-    return portable_export(settings, app="cast", local_fields=LOCAL_SETTINGS)
-
-
-def import_portable(raw: object) -> tuple[dict[str, object], PortabilityReport]:
-    """The settings in *raw* this build can use, and what was different."""
-    known = frozenset(field.name for field in fields(PodcastSettings))
-    return portable_import(raw, known=known, local_fields=LOCAL_SETTINGS)

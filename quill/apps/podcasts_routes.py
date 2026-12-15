@@ -209,7 +209,13 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         self.show_place("podcasts")  # type: ignore[attr-defined]
 
     def _open_play_queue(self) -> None:
+        from quill.ui.podcasts.main_queue_controls import open_folder_view, use_folder_view
+
         self.show_place("queue")  # type: ignore[attr-defined]
+        library = getattr(self, "_podcast_library", None)
+        if library is not None and use_folder_view(library):
+            controls = getattr(self, "_queue_controls", None)
+            open_folder_view(self, controls.filter.GetValue() if controls is not None else "")
 
     def open_podcast_downloads(self) -> None:
         self.show_place("downloads")  # type: ignore[attr-defined]
