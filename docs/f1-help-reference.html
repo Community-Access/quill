@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 379 audited sites (288 helped, 91 named-help).</p>
+<p>Control coverage: 379 audited sites (290 helped, 89 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2411,6 +2411,10 @@ them. Select a folder to see its contents, a show to see its
 episodes.</li>
 <li><code>self._episodes</code>: Episodes of the selected podcast. Arrow
 through for details.</li>
+<li><code>self._speed_choice</code>: How fast this podcast plays:
+quarter steps from 0.25 to 5 times, then whole numbers up to your
+Fastest speed. A speed set with the keys, such as 1.35, is listed last
+as the current speed.</li>
 <li><code>unsubscribe_btn</code>: Removes the selected podcast from your
 library, along with your place in its episodes. Asks first, and says
 what happens to anything you have downloaded. The Delete key does the
@@ -2456,8 +2460,10 @@ arrow keys; it does not change while you are in it.</li>
 Right move five seconds, Page Up and Page Down thirty, Home and End to
 the ends. The time beside it says minutes and seconds of the whole.</li>
 <li><code>self._speed</code>: Playback speed, for this show or for every
-podcast, as the Speed keys choose it. The status bar and the keys change
-the same setting.</li>
+podcast, as the Speed keys choose it: quarter steps from 0.25 to 5, then
+whole numbers up to your Fastest speed. Custom… takes a typed speed or a
+change such as x2 or +20%. The status bar and the keys change the same
+setting.</li>
 <li><code>self._volume</code>: Playback volume, from silent to full.
 Arrow keys change it.</li>
 <li><code>self._chapters</code>: This episode’s chapters. Enter jumps to
@@ -3895,11 +3901,12 @@ files are touched.</li>
 <h4 id="playerpanel-quilluiaudio_studioplayer_panelpy">PlayerPanel
 (<code>quill/ui/audio_studio/player_panel.py</code>)</h4>
 <ul>
-<li><code>self._rate</code>: How fast the book plays, 0.5x to 3x without
-changing pitch; 1x is as recorded. Faster gets you through a long book;
-slower makes a fast reader followable, and 0.75x is the one to use when
-you are listening for exactly where a sentence starts. Listening only –
-the file is not changed.</li>
+<li><code>self._rate</code>: How fast the book plays without changing
+pitch: quarter steps from 0.25x to 5x, then whole numbers up to your
+Fastest speed (Preferences, Fastest Speed…); 1x is as recorded. Faster
+gets you through a long book; slower makes a fast reader followable, and
+0.75x is the one to use when you are listening for exactly where a
+sentence starts. Listening only – the file is not changed.</li>
 <li><code>self._position</code>: The playhead’s position in the whole
 book, in milliseconds; moving it seeks there. The arrow keys nudge it,
 and the status line below speaks the position in human time.</li>

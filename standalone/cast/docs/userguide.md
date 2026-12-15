@@ -1364,10 +1364,31 @@ Some people talk slowly. Some podcasts are best at their natural pace. Cast
 lets each podcast have its own speed.
 
 1. Start an episode of the podcast you want to change.
-2. Press **Ctrl+Shift+Up** to speed up or **Ctrl+Shift+Down** to slow down. Each
-   press moves a tenth, anywhere from half speed to five times.
+2. Press **Ctrl+Shift+Up** to speed up or **Ctrl+Shift+Down** to slow down,
+   anywhere from a quarter of normal speed up to five times.
 3. Cast says the new speed and that it belongs to this podcast.
 4. **Ctrl+Shift+0** (Episode > Reset Speed to Normal) puts it back to normal.
+
+How far each press goes is your choice, and it is the same in every Quill app:
+open Preferences (Ctrl+Comma) and press **Speed Steps...**. You can choose
+quarter steps (0.25, the starting choice), **Fine speed steps (0.05)**, a step
+of your own from 0.01 to 1, or a percentage of the current speed, so a press
+feels the same at 1 times and at 8 times. If you already used Cast before this
+change, Cast starts you on fine steps, exactly as the keys have always moved.
+
+To type a speed, press **Ctrl+Alt+Shift+Up** (Episode > Set Speed...). Type a
+number, such as 2.5, or a change to the speed you are at: **x2** or **double**,
+**/2** or **half**, **+0.5** or **-0.25**, **+20%** or **-10%**. **150%** means
+1.5 times. Cast says the speed it set, such as "Speed 3.6x for this podcast".
+If it cannot read what you typed, it tells you why and leaves the speed alone.
+
+The speed lists, such as the Speed choice in Now Playing, offer quarter steps
+from 0.25 to 5. A speed you reached with the keys, such as 1.35, is listed last
+as the current speed.
+
+Five times is the fastest by default. To go faster, open Preferences and press
+**Fastest Speed...**: any speed up to 100 times, and the voice keeps its pitch
+all the way up. The speed lists then go on in whole numbers up to it.
 
 Cast remembers the speed for that podcast. Your fast-talking news show can
 stay at normal speed while the slow, rambling one runs at 1.8, and you never

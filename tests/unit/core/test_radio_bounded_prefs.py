@@ -64,8 +64,10 @@ def test_a_kind_that_is_not_remembered_writes_nothing() -> None:
 
 def test_a_stored_speed_outside_mpvs_range_is_clamped_on_the_way_in_and_out() -> None:
     history = RadioHistory()
-    bounded_prefs.set_speed_for_kind(history, bounded_prefs.KIND_YOUTUBE, 99.0)
-    assert history.youtube_speed == bounded_prefs.SPEED_MAX
+    bounded_prefs.set_speed_for_kind(history, bounded_prefs.KIND_YOUTUBE, 150.0)
+    assert history.youtube_speed == 100.0  # libmpv's own ceiling
+    bounded_prefs.set_speed_for_kind(history, bounded_prefs.KIND_YOUTUBE, 4.5)
+    assert history.youtube_speed == 4.5  # the old 4x ceiling is gone; 4.5 stays 4.5
     history.recording_speed = 0.01
     assert bounded_prefs.speed_for_kind(history, bounded_prefs.KIND_RECORDING) == (
         bounded_prefs.SPEED_MIN

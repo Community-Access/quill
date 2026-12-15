@@ -34,8 +34,9 @@ from quill.core.podcasts.namespace_tags import NamespaceTags
 def _episode_speed(value: object) -> float:
     """A stored per-file speed, or 0.0 for "inherit the show's".
 
-    Through the shared scale, so a hand-edited 99 becomes the fastest speed the
-    app has rather than something the engine will refuse.
+    Through the family's shared scale, so a hand-edited 150 becomes the
+    scale's absolute top (100) rather than something the engine will refuse;
+    the player then clamps it to the listener's Fastest speed.
     """
     from quill.core.podcasts.speed_scale import clamp_speed
 

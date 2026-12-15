@@ -125,6 +125,10 @@ These features are built and tested with real FFmpeg runs and with stand-in serv
 
 Up and Page Up raise the player's Position and Volume sliders and Down and Page Down lower them, in every Quill app. Home and End go with them: Home is the top of a volume slider, 100 percent, and End the bottom. If you would rather have the keys a standard Windows slider uses, open **Studio > Preferences...** (Ctrl+,) and choose the **Slider Keys...** button: **Up is more** (the default) or **As Windows sliders** (Down, Page Down and End raise it). It is one choice for every Quill app at once. Right is always more and Left less, and each key press tells your screen reader the new value. Ctrl+Up and Ctrl+Down, the volume keys that work from anywhere in the apps that have them, are not changed.
 
+## Speed from a quarter to five times
+
+The player's **Speed** choice now goes from 0.25 to 5 times, a quarter step at a time, with the voice at its own pitch; it went from 0.5 to 3. To go faster, choose **Fastest Speed...** in **Studio > Preferences...** (Ctrl+,): any speed up to 100 times, and the Speed choice goes on in whole numbers up to it. **Speed Steps...** beside it chooses how far the speed keys move in the Quill apps that have them. Both are one choice for every Quill app.
+
 ## The Studio's own sounds, where you want them
 
 The **App Sounds Play On...** button in **Studio > Preferences...** (Ctrl+,) sends the Studio's own sounds to the system default, to any sound card or headset by name, or nowhere. **Alt+Shift+M** turns them off and back on where they were, and **Studio > App Sounds** shows a check mark while they are on. Your screen reader is never moved.

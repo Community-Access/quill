@@ -218,8 +218,11 @@ chosen menu order, and Ctrl+1..Ctrl+9 for the top nine.
 
 **Session control.** Stop After This Episode; the continue-after-queue /
 continue-after-group pair (with both off, playback stops at the end of the
-current episode); speed as a real 0.5x-5.0x continuum with Speed Up / Speed
-Down / Reset commands; Mark All as Played; sleep timer "end of this episode"
+current episode); speed on the family's one scale (0.25x to the Fastest
+speed, 5x by default and up to 100x; `quill/core/media/speed_scale.py`) with
+Speed Up / Speed Down / Reset / Set Speed commands, the keys moving by the
+family's Speed Steps choice (fine 0.05 steps for listeners who used Cast
+before, quarter steps otherwise; `quill/core/media/speed_prefs.py`); Mark All as Played; sleep timer "end of this episode"
 and Extend +5.
 
 **Inbox caps and storage management.** Per-podcast Inbox count and age caps

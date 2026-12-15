@@ -98,6 +98,15 @@ podcast episode gets its file's chapters. **Ctrl+Shift+W** (**Where Am I?**)
 says where you are, how long it is and how far through you are. A recording is
 never replaced by crash recovery: both files are kept.
 
+### Faster, slower, and exactly the speed you want
+
+Speed now goes up to 5 times, a quarter step at a time, on recordings, videos
+and podcast episodes. **Set Speed...** (**Ctrl+Alt+Shift+Up**) takes a speed you
+type, such as 2.5, or a change, such as x2 or +20%. In Preferences, **Speed
+Steps...** chooses how far each press goes, as fine as 0.05, and **Fastest
+Speed...** lets you go as fast as 100 times with the voice at its own pitch.
+Both are shared with every Quill app.
+
 ### Little things that feel big
 
 Leave yourself a **Note to Self** on any station and hear it the next time you

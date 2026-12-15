@@ -182,6 +182,10 @@ def build_video_playback_items(
     playback_menu.Append(faster_id, "Play &Faster\tCtrl+Shift+Up")
     playback_menu.Append(slower_id, "Play Slo&wer\tCtrl+Shift+Down")
     playback_menu.Append(normal_id, "&Normal Speed\tCtrl+Shift+0")
+    # Set Speed...: a typed speed or a formula, on the family's speed scale.
+    set_speed_id = wx.NewIdRef()
+    playback_menu.Append(set_speed_id, "Set Spee&d...\tCtrl+Alt+Shift+Up")
+    frame.Bind(wx.EVT_MENU, lambda _e: video.set_speed(app), id=set_speed_id)
     playback_menu.Append(where_id, "Where &Am I?\tCtrl+Shift+W")
     goto_pos_id = wx.NewIdRef()
     playback_menu.Append(goto_pos_id, "&Go to Position...\tCtrl+Alt+J")
@@ -220,6 +224,7 @@ def build_video_playback_items(
         faster_id,
         slower_id,
         normal_id,
+        set_speed_id,
         where_id,
         goto_pos_id,
         skip_silence_id,

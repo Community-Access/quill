@@ -13,6 +13,20 @@ The Unreleased and later-version changes below are not part of this release.
 
 ## [Unreleased] - 2026-11-07
 
+### One speed scale for every Quill app (2026-12-15)
+
+- **Speed now goes up to 5 times, a quarter step at a time.** Play Faster,
+  Play Slower and Normal Speed work on recordings, videos and podcast episodes
+  from 0.25 to 5 times; it stopped at 4 before.
+- **Set Speed...** (Ctrl+Alt+Shift+Up, on the Playback menu, the player window
+  and in the Command Palette) takes a speed, such as 2.5, or a change: x2, /2,
+  +0.5, +20%, or 150% for 1.5 times. If it cannot read what you typed it says
+  why and nothing changes.
+- **Speed Steps...** and **Fastest Speed...** in Preferences are shared by
+  every Quill app: choose fine steps of 0.05, a step of your own or a
+  percentage, and a fastest speed of up to 100 times with the pitch kept.
+- A speed Quill Radio remembered before loads exactly as it was.
+
 ### Every letter in a menu chooses one row (2026-12-14)
 
 - **Pressing a row's underlined letter now chooses it in the View, Audio and Community menus**, with every optional part of Radio switched on. Where two rows shared a letter, Windows only moved between them. The rows that moved: **Station Catalog Status** is now A in View; in Audio, **Play Described Audio** is P, **Forget Every Station's Own Volume** is F, **Background Station on Another Device** is G and **Mirror to Another Device** is R; and **Community Picks** is C in Community. Their shortcut keys are unchanged. The Station, Playback and Help menus have more rows than the alphabet has usable letters, so some of their letters are still shared.

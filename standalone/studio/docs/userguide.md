@@ -225,7 +225,7 @@ The built-in player anchors everything. All controls are buttons with access key
 - **Previous chapter** and **Next chapter** - within the first three seconds of a chapter, Previous means the one before.
 - **Rewind** and **Forward** - ten-second skips, position spoken after each.
 - **Where am I?** - the full audible glance: "Chapter 4 of 24: The Long Road. 3:12 into the chapter, 9:28 left in it. 1:02:03 of 7:41:00 in the book, 6:38:57 remaining."
-- **Speed** - 0.75x to 2x, pitch preserved.
+- **Speed** - 0.25x to 5x in quarter steps, pitch preserved. To go faster, set **Fastest Speed...** in Preferences (any speed up to 100 times, shared by every Quill app), and the Speed choice goes on in whole numbers up to it.
 - A **Position** slider that speaks human time, and a **Volume** slider.
 - A **Mute** button (and **Ctrl+M** from the shell) - caches your current volume, drops to zero while muted, and restores it when you unmute. The button label follows the state and the change is announced.
 - The current chapter is announced as playback crosses into it, and the player **remembers where you stopped** in each book and resumes there next time, however you leave the Workbench: the Close button, Escape or closing the window.
