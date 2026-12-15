@@ -2,13 +2,13 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 15,
-  "generated_at": "2026-12-15T14:35:14Z",
-  "expires_at": "2027-03-15T14:35:14Z",
+  "sequence": 16,
+  "generated_at": "2026-12-15T14:45:25Z",
+  "expires_at": "2027-03-15T14:45:25Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.1.0+1"
+      "current": "3.1.1+1"
     },
     "beta": {
       "current": "3.1.1+1"
@@ -19,6 +19,7 @@
       "version": "3.1.1+1",
       "tag": "quill-weather-v3.1.1-build.1",
       "channels": [
+        "stable",
         "beta"
       ],
       "history": [
@@ -26,11 +27,17 @@
           "channel": "beta",
           "at": "2026-12-15T14:35:14Z",
           "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-15T14:45:25Z",
+          "by": "promote_release.py",
+          "reason": "Fix release; owner tested every option on the signed demo build 15 Dec and approved shipping (docs/qa/signoffs/weather-3.1.1.md)"
         }
       ],
       "published_at": "2026-12-15T14:35:14Z",
       "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.1.1-build.1",
-      "notes_summary": "Two fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.\n\n## What's fixed in 3.1.1\n\n### Settings\n\n- **Ctrl+Comma opens Settings again.** Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.\n- **Each setting says its own name.** In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said \"Report style\" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.\n\n### Menus\n\n- **The Weather menu opens with Alt+A.** In 3.1.0 the Weather menu and the Window menu both answered to W, so Alt+W moved between the two instead of opening either. Window keeps W, as it has in Windows programs generally, and Weather is now Alt+A.\n- **Find your Local NOAA Weather Radio Station is L in the Weather menu.** It shared R with Weather Around Me, so pressing R stopped on one of them instead of choosing. Weather Around Me keeps R.\n\nNothing else changed, and everything you saved carries over. Full notes: [Quill Weather 3.1 release notes](https://github.com/Community-Access/quill/blob/main/standalone/weather/docs/release-notes-3.1.md).\n\n",
+      "notes_summary": "What's new since 3.1.0\n----------------------\n\nTwo fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.\n\nSettings\n--------\n\n- Ctrl+Comma opens Settings again. Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.\n- Each setting says its own name. In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said \"Report style\" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.\n\nMenus\n-----\n\n- The Weather menu opens with Alt+A. In 3.1.0 the Weather menu and the Window menu both answered to W, so Alt+W moved between the two instead of opening either. Window keeps W, as it has in Windows programs generally, and Weather is now Alt+A.\n- Find your Local NOAA Weather Radio Station is L in the Weather menu. It shared R with Weather Around Me, so pressing R stopped on one of them instead of choosing. Weather Around Me keeps R.",
       "assets": [
         {
           "kind": "portable",
