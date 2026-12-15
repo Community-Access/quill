@@ -2041,12 +2041,20 @@ which. The Command Palette (Ctrl+Shift+P) reaches them in either mode.
 ### Open an episode someone sent you
 
 Choose **Podcasts > Open Episode Link** or press Ctrl+Alt+Shift+F8.
-Paste an Apple Podcasts link to one episode, then press Enter or choose
+Paste a QUILL Cast or Apple Podcasts link to one episode, then press Enter or choose
 **Open**. Cast announces the episode and its show if it can match the
 publisher's copy. Tab to **Play** or **Add to Play Queue**. Neither action
 follows the show. Opening the link alone doesn't play or queue anything.
 If Cast can't verify the exact episode, it says so instead of opening a
 different one. Escape closes the window and takes you back where you started.
+
+Choose **Copy QUILL Cast Link** on a ranked Apple episode's context menu
+or after opening a verified episode link. Send it to another listener.
+On Windows, clicking the link opens the review in installed QUILL Cast;
+choose Play or Add to Play Queue. The portable edition does not register
+the link handler, but you can paste the same link into Open Episode Link.
+The versioned link carries only the Apple storefront, show ID and episode
+ID: `quillcast://episode/v1/apple/<storefront>/<show-id>/<episode-id>`.
 
 ### Browse podcasts
 
