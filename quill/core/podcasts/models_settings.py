@@ -199,6 +199,7 @@ class PodcastSettings:
     #: Inbox over a 1,300-show library is a very different object, and the caps
     #: are what make it survivable.
     inbox_mode: str = "include"
+    copy_folders_to_inbox: bool = False
 
     #: Which library folder the Inbox is showing (R4). The sentinel
     #: ``inbox_scope.ALL`` -- the default -- filters nothing, so an upgrade
@@ -417,6 +418,7 @@ class PodcastSettings:
             "auto_download_queued": self.auto_download_queued,
             "auto_download_inbox": self.auto_download_inbox,
             "inbox_mode": self.inbox_mode,
+            "copy_folders_to_inbox": self.copy_folders_to_inbox,
             "inbox_folder_scope": self.inbox_folder_scope,
             "chapters_auto": self.chapters_auto,
             "chapters_effort": self.chapters_effort,
@@ -515,6 +517,7 @@ class PodcastSettings:
             # A settings file is somebody else's input: an unknown mode reads
             # as the old behaviour, which can only ever show *fewer* shows in
             # the Inbox than the listener expected -- never more.
+            copy_folders_to_inbox=data.get("copy_folders_to_inbox") is True,
             inbox_mode=(
                 str(data.get("inbox_mode", "include")).strip().lower()
                 if str(data.get("inbox_mode", "include")).strip().lower() in {"include", "exclude"}

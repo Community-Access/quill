@@ -54,6 +54,7 @@ def commit_steps(
             yield
     merged: list[Any] = []
     included: set[str] = set()
+    inserted: set[str] = set()
     for index, incoming in enumerate(source.episodes):
         if (
             prepared.episode_before is not None
@@ -64,6 +65,7 @@ def commit_steps(
         episode = existing.get(incoming.guid)
         if episode is None:
             episode = incoming
+            inserted.add(incoming.guid)
         else:
             publisher = incoming
             if incoming.feed_title:
@@ -109,6 +111,12 @@ def commit_steps(
     show.title = clean_display_text(show.title)
     show.tags = source.tags
     show.episodes = merged
+    if getattr(library.settings, "copy_folders_to_inbox", False):
+        from quill.core.podcasts.inbox_folder_copy import file_arrivals
+
+        file_arrivals(
+            library, show, (existing[e.guid] for e in prepared.read.arrived if e.guid in inserted)
+        )
     progress["changed"] = True
     state = prepared.library.show_check_state.get(prepared.show_id)
     if state:
