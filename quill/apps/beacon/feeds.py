@@ -49,6 +49,8 @@ class Episode:
         res.metadata["show_resource_id"] = show_resource_id
         res.metadata["duration_ms"] = self.duration_ms
         res.metadata["published"] = self.published
+        if self.transcript_url:  # has:transcript finds it (search.py)
+            res.metadata["transcript_url"] = self.transcript_url
         if self.summary:
             beacon.note = self.summary
         return beacon, res

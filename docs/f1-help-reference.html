@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 364 audited sites (273 helped, 91 named-help).</p>
+<p>Control coverage: 365 audited sites (274 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6316,7 +6316,7 @@ touched.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-beacon">Quill Beacon</h2>
-<p>Control coverage: 128 audited sites (128 helped).</p>
+<p>Control coverage: 130 audited sites (130 helped).</p>
 <h3 id="every-window-and-what-it-is-for-9">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -6487,9 +6487,9 @@ transport (off, a shared folder, or a hosted server), magic-link
 sign-in, and the end-to-end encryption vault. Off is the default –
 nothing touches the network until you configure it here.</p>
 <p><strong>Trail Editor.</strong> Build or edit a learning trail: a
-titled, ordered list of bookmarks, each step with its own note. Steps
-are added from whatever is selected in the main window’s list, and
-reordered with Up and Down – no dragging anywhere.</p>
+titled, ordered list of bookmarks, each step with its own note. Choose
+any bookmark in Bookmark to add and press Add Step; reorder the steps
+with Up and Down – no dragging anywhere.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -6527,8 +6527,9 @@ are filed into it with Add to Collection (Ctrl+L) or a routing
 rule.</li>
 <li><code>self.search_box</code>: Search the library with plain words or
 the query grammar: type:episode, tag:research, collection:“News”,
-health:broken, domain:example.com, not:word, has:note. Results update as
-you type; Down arrow moves into them and Escape clears the search.</li>
+added:thisweek, opened:never, health:broken, domain:example.com,
+has:note. Results update as you type; Down or Enter moves into them,
+Escape clears.</li>
 <li><code>self.sort_combo</code>: The order of the bookmark list: added
 (newest first, the default), title, opened (most recently opened),
 mostOpened, type, health, or relevance. The list re-sorts the moment you
@@ -6597,28 +6598,6 @@ clipboard. Enabled only while the page is published and the capture
 bridge is running.</li>
 <li><code>close_btn</code>: Close this window; the published state stays
 as shown.</li>
-</ul>
-<h4 id="traileditordialog-quillappsbeacondialogspy">TrailEditorDialog
-(<code>quill/apps/beacon/dialogs.py</code>)</h4>
-<ul>
-<li><code>self.step_list</code>: The trail’s steps in order: each row
-shows its number, a [done] mark when completed, and the bookmark it
-points to. Select a row, then use Up, Down, or Remove.</li>
-<li><code>self.step_note</code>: The note for the next step you add:
-fill it in before pressing Add Selected Beacon. It is shown when
-stepping through the trail. Optional.</li>
-<li><code>add_btn</code>: Add the bookmark currently selected in the
-main window’s list as the trail’s next step, carrying the note from the
-note field.</li>
-<li><code>up_btn</code>: Move the selected step one position earlier in
-the trail.</li>
-<li><code>down_btn</code>: Move the selected step one position later in
-the trail.</li>
-<li><code>rm_btn</code>: Remove the selected step from the trail. The
-bookmark itself is not touched.</li>
-<li><code>save</code>: Save the trail with its steps in their shown
-order, and close.</li>
-<li><code>cancel</code>: Close without saving.</li>
 </ul>
 <h4 id="repairreviewdialog-quillappsbeacondialogspy">RepairReviewDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
@@ -6901,6 +6880,37 @@ text, when one is available. Empty otherwise.</li>
 version, the other device’s, each line that differs marked as removed or
 added, and what Use Merged keeps. Read it before choosing Use Local, Use
 Remote or Use Merged.</li>
+</ul>
+<h4
+id="traileditordialog-quillappsbeacontrail_editorpy">TrailEditorDialog
+(<code>quill/apps/beacon/trail_editor.py</code>)</h4>
+<ul>
+<li><code>self.title</code>: The trail’s name, shown in the sidebar with
+its progress count. Required.</li>
+<li><code>self.description</code>: Text shown at the top of the trail
+when you step through it. Optional.</li>
+<li><code>self.picker</code>: Every bookmark in your library, by title.
+Arrow to one, or type part of its title, then press Add Step to put it
+at the end of the trail (Enter does the same). It starts on the bookmark
+selected in the main window.</li>
+<li><code>self.step_note</code>: The note for the step you are about to
+add, shown when you step through the trail. Optional; Enter adds the
+step, and the note clears after.</li>
+<li><code>add_btn</code>: Add the bookmark chosen above as the trail’s
+last step, with the note above.</li>
+<li><code>self.step_list</code>: The trail’s steps in order: each row
+shows its number, a [done] mark when completed, the bookmark and its
+note. Select a row, then use Up, Down or Remove; Delete removes it,
+Enter saves.</li>
+<li><code>up_btn</code>: Move the selected step one position earlier in
+the trail.</li>
+<li><code>down_btn</code>: Move the selected step one position later in
+the trail.</li>
+<li><code>rm_btn</code>: Remove the selected step from the trail. The
+bookmark itself is not touched.</li>
+<li><code>save</code>: Save the trail with its steps in their shown
+order, and close.</li>
+<li><code>cancel</code>: Close without saving.</li>
 </ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
 <p>Control coverage: 413 audited sites (413 helped).</p>
