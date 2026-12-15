@@ -361,4 +361,4 @@ class ChannelProcessor:
             return payload
         samples = np.frombuffer(payload[:whole], dtype="<i2").reshape(-1, self.channels)
         out = np.clip(np.rint(self.process(samples)), -32768, 32767).astype("<i2")
-        return out.tobytes() + payload[whole:]
+        return bytes(out.tobytes()) + payload[whole:]

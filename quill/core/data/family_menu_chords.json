@@ -932,6 +932,8 @@
   ["a QuillVille app", "apps/capture_app_menu.py Mute in this recording", "Space"],
   ["a QuillVille app", "apps/capture_app_menu.py Say the recording order", "Ctrl+I"],
   ["a QuillVille app", "apps/capture_app_menu.py Unmute in this recording", "Space"],
+  ["a QuillVille app", "apps/capture_mix_list.py Level", "Enter"],
+  ["a QuillVille app", "apps/capture_mix_list.py Remove from Recording", "Delete"],
   ["a QuillVille app", "apps/capture_rehearsal.py Rehearse the mix", "Ctrl+F8"],
   ["a QuillVille app", "apps/capture_rehearsal.py Stop rehearsal", "Ctrl+Shift+F8"],
   ["a QuillVille app", "apps/quillgithub.py About...", "Alt+F1"],

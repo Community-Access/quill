@@ -20,9 +20,9 @@ import pytest
 
 wx = pytest.importorskip("wx")
 
-#: One worker under ``-n --dist loadgroup``: a real Cast window registers the
-#: system-wide hotkeys (see ``tests/conftest.py``).
-pytestmark = pytest.mark.machine_global
+#: A real window with its machine-wide doors closed (closed_machine_doors in
+#: tests/conftest.py), so it needs no machine_global mark.
+pytestmark = pytest.mark.usefixtures("closed_machine_doors")
 
 from quill.core.podcasts import check_state  # noqa: E402
 from quill.core.podcasts import feed_repair as fr  # noqa: E402
