@@ -3163,13 +3163,29 @@ with your new order. In the window:
   the same choice as **Group the Play Queue by** in Preferences > The window.
   The play order does not change, and each group header says what it is:
   "News, group, 4 episodes". The Play Queue place itself always stays one
-  list in play order.
+  list in play order unless you open its optional folder view.
 
 A group header stands for its whole group. On a header, **Move to Top** and
 **Move to Bottom** move every episode in the group together, in the order they
 were in. **Mark for Move** on a header picks the whole group up; select another
 header or an episode, then **Move Marked Above** or **Move Marked Below** puts
 the group there. Cast tells you how many episodes moved.
+
+#### Filtering the queue and browsing folders
+
+Open the **Queue View** button in the main Play Queue, turn on **Copy
+Podcast Folder Structure**, then choose **Folder Tree** to open the native
+folder window. You can also press Ctrl+Shift+Q to reopen it while Folder
+Tree is selected. The folder window has a **View** button with **Folder
+Tree** and **Flat List**. Switching views doesn't change that copy
+preference or what plays next. Expand and collapse folders with Right
+and Left. Unfiled episodes are at the root. Cast uses the flat list when
+the library has no folders.
+
+Type part of an episode or podcast name in **Filter episodes**. Cast shows
+only matching episodes and the folders that contain them. Clear the filter
+to see the whole queue. Position numbers still refer to the whole Play
+Queue. With a filter active, a folder action applies only to its matches.
 
 If you would rather be walked through it, Help > Tutorials has a lesson called
 **The Queue**. It covers lineups and expiry as well.

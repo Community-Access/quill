@@ -174,7 +174,8 @@ def show_dialog_menu(dialog: Any, event: Any) -> None:
         if row not in control.GetSelections():
             dialog._select_only(row)
     rows = dialog_rows(dialog)
-    if not rows:
+    view = getattr(dialog, "_queue_view", None)
+    if not rows and view is None:
         return
     menu = wx.Menu()
     try:
@@ -194,8 +195,14 @@ def show_dialog_menu(dialog: Any, event: Any) -> None:
                 for label, action in rows
             ],
         )
+        if view is not None:
+            if rows:
+                menu.AppendSeparator()
+            submenu = wx.Menu()
+            view.populate_menu(submenu)
+            menu.AppendSubMenu(submenu, "&View")
         unique_menu_keys(menu)
         control.PopupMenu(menu)
     finally:
         menu.Destroy()
-        control.SetFocus()
+        dialog._list.SetFocus()

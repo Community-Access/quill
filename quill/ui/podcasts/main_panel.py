@@ -128,6 +128,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         from quill.ui.podcasts.inbox_browse_ui import install_filter
 
         install_filter(self, panel, content_column, wx)
+        from quill.ui.podcasts.main_queue_controls import install as install_queue_controls
+
+        install_queue_controls(self, panel, content_column, wx)
         content_column.Add(self._content.book, 1, wx.EXPAND | wx.ALL, 4)
         middle.Add(content_column, 1, wx.EXPAND)
         root.Add(middle, 1, wx.EXPAND)

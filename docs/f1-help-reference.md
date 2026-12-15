@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 379 audited sites (290 helped, 89 named-help).
+Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ### Every window, and what it is for
 
@@ -969,6 +969,10 @@ Control coverage: 379 audited sites (290 helped, 89 named-help).
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.
 - `self._unfollow_btn`: Stops following the podcast named on the button, the one selected in the library. Asks first, says what happens to anything downloaded, and Ctrl+Z puts it back.
 - `add_button`: Opens Add Podcast, to find a podcast by name in a directory or follow one by its feed address.
+#### MainQueueControls (`quill/ui/podcasts/main_queue_controls.py`)
+
+- `self.filter`: Filter the Play Queue by episode or podcast name.
+- `button`: Choose the flat Play Queue or the optional podcast folder tree.
 #### PodcastManagerDialog (`quill/ui/podcasts/manager_dialog.py`)
 
 - `self._tree`: Your podcast folders and the podcasts in them. Select a folder to see its contents, a show to see its episodes.
@@ -1027,6 +1031,11 @@ Control coverage: 379 audited sites (290 helped, 89 named-help).
 #### PlayQueueDialog (`quill/ui/podcasts/play_queue_dialog.py`)
 
 - `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected. Shift+F10 opens the row actions.
+#### QueueView (`quill/ui/podcasts/play_queue_view.py`)
+
+- `self.filter`: Type part of an episode or podcast name. Clear it to show all.
+- `view_button`: Choose a flat list or folder tree and whether to copy podcast folders.
+- `self.tree`: Left and Right open folders. Shift+F10 opens Play Queue row actions.
 #### PlaylistRulesWindow (`quill/ui/podcasts/playlist_rules_dialog.py`)
 
 - `self._status_choice`: Only episodes in this state: unplayed, in progress or played. Any status does not narrow anything.

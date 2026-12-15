@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 379 audited sites (290 helped, 89 named-help).</p>
+<p>Control coverage: 384 audited sites (295 helped, 89 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2403,6 +2403,15 @@ happens to anything downloaded, and Ctrl+Z puts it back.</li>
 name in a directory or follow one by its feed address.</li>
 </ul>
 <h4
+id="mainqueuecontrols-quilluipodcastsmain_queue_controlspy">MainQueueControls
+(<code>quill/ui/podcasts/main_queue_controls.py</code>)</h4>
+<ul>
+<li><code>self.filter</code>: Filter the Play Queue by episode or
+podcast name.</li>
+<li><code>button</code>: Choose the flat Play Queue or the optional
+podcast folder tree.</li>
+</ul>
+<h4
 id="podcastmanagerdialog-quilluipodcastsmanager_dialogpy">PodcastManagerDialog
 (<code>quill/ui/podcasts/manager_dialog.py</code>)</h4>
 <ul>
@@ -2569,6 +2578,16 @@ id="playqueuedialog-quilluipodcastsplay_queue_dialogpy">PlayQueueDialog
 selected episode now. Shift and arrow extend the selection, Ctrl and
 Space adds one, and Remove takes everything selected. Shift+F10 opens
 the row actions.</li>
+</ul>
+<h4 id="queueview-quilluipodcastsplay_queue_viewpy">QueueView
+(<code>quill/ui/podcasts/play_queue_view.py</code>)</h4>
+<ul>
+<li><code>self.filter</code>: Type part of an episode or podcast name.
+Clear it to show all.</li>
+<li><code>view_button</code>: Choose a flat list or folder tree and
+whether to copy podcast folders.</li>
+<li><code>self.tree</code>: Left and Right open folders. Shift+F10 opens
+Play Queue row actions.</li>
 </ul>
 <h4
 id="playlistruleswindow-quilluipodcastsplaylist_rules_dialogpy">PlaylistRulesWindow

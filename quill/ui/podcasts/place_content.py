@@ -14,7 +14,6 @@ logger = logging.getLogger(__name__)
 class CastPlaceContentMixin:
     def _fill_place(self, place_id: str, *, keep: Any = None, focus: bool = False) -> bool:
         """Return whether an asynchronous preparation owns the remaining opening."""
-        from quill.core.podcasts import queue as queue_ops
         from quill.core.podcasts.virtual_views import favorite_shows, virtual_view_pairs
 
         library = self._podcast_library  # type: ignore[attr-defined]
@@ -26,6 +25,20 @@ class CastPlaceContentMixin:
         from quill.ui.podcasts import inbox_browse_ui
 
         inbox_browse_ui.show_filter(self, place_id == "inbox")
+        from quill.ui.podcasts.main_queue_controls import queue_pairs, show_controls
+
+        show_controls(self, place_id == "queue")
+        if place_id == "queue":
+            queue_controls = getattr(self, "_queue_controls", None)
+            pane.show(pane.LIST)
+            query = queue_controls.filter.GetValue() if queue_controls is not None else ""
+            self._fill_episodes_from_pairs(queue_pairs(library, query), prepared=True)  # type: ignore[attr-defined]
+            self._select_list_key(keep) or self._select_list_row(0)  # type: ignore[attr-defined]
+            pane.set_heading(self._place_heading(place_id))
+            self._refresh_place_counts()  # type: ignore[attr-defined]
+            self._refresh_selection_buttons()  # type: ignore[attr-defined]
+            self._refresh_notes_pane()  # type: ignore[attr-defined]
+            return False
         if self._podcast_library_is_large():  # type: ignore[attr-defined]
             initial_focus = self._wx.Window.FindFocus() if focus else None  # type: ignore[attr-defined]
             self._request_cast_view_preparation(  # type: ignore[attr-defined]
@@ -60,13 +73,7 @@ class CastPlaceContentMixin:
             self._select_list_key(keep) or self._select_list_row(0)  # type: ignore[attr-defined]
         else:
             pane.show(pane.LIST)
-            if place_id == "queue":
-                pairs = [
-                    resolved
-                    for resolved in (queue_ops.resolve(library, item) for item in library.queue)
-                    if resolved is not None
-                ]
-            elif place_id == "downloads":
+            if place_id == "downloads":
                 pairs = [
                     (show, ep)
                     for show in library.shows

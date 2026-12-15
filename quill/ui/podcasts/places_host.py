@@ -150,7 +150,7 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         # can put the same episode back on the same line.
         listing = keep and episodes is not None and self._content_is_list()  # type: ignore[attr-defined]
         self._list_anchor = capture_report(episodes) if listing else NO_ANCHOR
-        if self._podcast_library_is_large():  # type: ignore[attr-defined]
+        if self._current_place != "queue" and self._podcast_library_is_large():  # type: ignore[attr-defined]
             self._request_cast_view_preparation(self._current_place, keep=key)  # type: ignore[attr-defined]
             return
         if self._place_opened_playlist_id:
