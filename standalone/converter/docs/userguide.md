@@ -1022,8 +1022,12 @@ is shown. Its settings shape the same Convert as everything else on the page.
 Every setting starts on its neutral choice -- use the preset, or keep the
 file's own -- so showing the section to look around changes nothing.
 
-- **Bit rate (size and quality)** (Alt+Z) -- 96 to 320 kbps for compressed formats.
-  Lossless formats ignore it.
+- **Bit rate (size and quality)** (Alt+Z) -- 32 to 320 kbps for compressed formats.
+  For speech, such as a voice recording or a podcast, 64 kbps is plenty, and
+  32 or 48 kbps keep a spoken file smallest; choose Mono under Channels too,
+  which halves the size again. Use 128 kbps and up for music. Ogg Vorbis cannot
+  go below 48 kbps, so a lower choice gives an Ogg file at 48; for the smallest
+  speech file, choose Opus. Lossless formats ignore the bit rate.
 - **Sample rate** (Alt+M) -- resample every file to this rate. A format that
   cannot take it gets the nearest rate it can.
 - **Channels** (Alt+N) -- mono or stereo. Mono halves the size of speech.

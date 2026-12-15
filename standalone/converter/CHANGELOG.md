@@ -13,6 +13,11 @@ Quill Converter is the product wrapper; the application code lives in the
 
 ## Unreleased
 
+- **Smaller files for speech.** Bit rate in the Advanced section now goes
+  down to 32 kbps: 32, 48, 64 and 80 kbps sit below 96, so a voice recording
+  or a podcast can be made at 64 kbps (or smaller) in MP3, AAC or Opus. Ogg
+  Vorbis cannot go below 48 kbps, so it is given 48 rather than failing.
+
 - **Inspect Compared Frames in Studio** (Ctrl+Alt+Shift+O, or Alt+I in
   Compare pictures) hands the source and converted frames to QUILL Studio's
   picture inspector, only when you ask. Without Studio it offers to save the
