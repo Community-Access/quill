@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>QuillBeacon User Guide: Keep Your Bookmarks, and Your
+Place</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1
+id="quillbeacon-user-guide-keep-your-bookmarks-and-your-place">QuillBeacon
+User Guide: Keep Your Bookmarks, and Your Place</h1>
+<p>Version 0.1.0</p>
+<h2 id="about-this-guide">About this guide</h2>
+<p>QuillBeacon keeps your bookmarks. It also keeps your place inside
+them: a heading on a web page, a passage you selected, a moment in a
+podcast, a radio station, a file or a folder. It keeps the reason you
+saved each one, in your own words, and gets you back there in
+seconds.</p>
+<p>This guide starts with the jobs people do most, then covers every
+menu and every key. You do not have to read it in order.</p>
+<h3 id="reading-this-guide-with-a-screen-reader">Reading this guide with
+a screen reader</h3>
+<p>Every chapter is a level 2 heading and every topic inside it is a
+level 3 heading, so your screen reader’s heading keys move through the
+guide one topic at a time.</p>
+<p>Keys are written the way you press them, such as
+<strong>Ctrl+Shift+C</strong>. A menu path such as <strong>Tools &gt;
+Delete Collection…</strong> means: open the Tools menu, then choose
+Delete Collection. Three dots after a command mean it opens a window or
+asks you something before it acts.</p>
+<p>Every command in the menus shows its key in the menu, so you can
+always check a key by opening the menu. Inside QuillBeacon,
+<strong>F1</strong> tells you what the window you are in is for and what
+the control you are on does.</p>
+<h3 id="where-to-find-this-guide">Where to find this guide</h3>
+<ul>
+<li>In QuillBeacon: <strong>Help &gt; User Guide</strong>
+(<strong>Shift+F1</strong>) opens it in your browser.</li>
+<li>In the folder where QuillBeacon is installed, in the
+<code>docs</code> folder, as <code>userguide.html</code>, with an EPUB
+copy beside it for a book reader or braille display.</li>
+</ul>
+<p>Syncing between your own computers has a guide of its own, <a
+href="USER-GUIDE-QuillSync.html">QuillSync and QuillBeacon</a>, in the
+same folder.</p>
+<h2 id="what-quillbeacon-is">What QuillBeacon is</h2>
+<p>A normal bookmark remembers an address. A QuillBeacon bookmark
+remembers the address and the place you were, the reason you saved it,
+its tags and the collections it is in. Everything is on your computer.
+There is no account, and nothing is sent anywhere unless you ask.</p>
+<p>You can keep:</p>
+<ul>
+<li>web pages, and places inside them: a heading or a passage;</li>
+<li>files and folders on your computer;</li>
+<li>podcast shows and episodes, with chapters and exact moments;</li>
+<li>radio stations and radio programs;</li>
+<li>places in documents that Scribe for Documents made for you.</li>
+</ul>
+<p>Then you can:</p>
+<ul>
+<li>search everything you saved, with plain words or filters;</li>
+<li>group bookmarks into <strong>collections</strong>, keep searches as
+<strong>smart collections</strong>, and build <strong>trails</strong>,
+which are ordered paths through bookmarks with a note at each step;</li>
+<li>file new bookmarks into collections automatically with
+<strong>routing rules</strong>;</li>
+<li>check whether saved links still work, and repair the ones that
+moved;</li>
+<li>bring bookmarks in from your browser or other apps, and take them
+out again in open formats;</li>
+<li>sync your library between your own computers, encrypted with a
+passphrase only you know.</li>
+</ul>
+<p>QuillBeacon was built for screen readers and the keyboard. Nothing
+needs a mouse or drag and drop. What it does is spoken through your
+screen reader and written to your braille display.</p>
+<h2 id="getting-started">Getting started</h2>
+<h3 id="the-main-window">The main window</h3>
+<p>The main window has three panes:</p>
+<ol type="1">
+<li><strong>Destinations</strong>, the sidebar on the left. It chooses
+where you are looking: built-in places such as Inbox, All Bookmarks,
+Favorites and Trash, then your collections, your smart collections and
+your trails.</li>
+<li><strong>The bookmark list</strong>, with the search box above it.
+Each row is one bookmark, with columns for its title, type, location,
+collection, tags, date and link health.</li>
+<li><strong>Details</strong>, below the list. It shows everything saved
+about the selected bookmark as text you can read and copy: its address,
+health, tags, collections, dates, note, saved places and related
+bookmarks.</li>
+</ol>
+<p><strong>View &gt; Next Pane</strong> (<strong>F6</strong>) moves from
+the sidebar to the search box, the list, the details, and back to the
+sidebar. <strong>Tab</strong> moves between controls as usual.</p>
+<p><strong>View &gt; Where Am I?</strong> (<strong>Ctrl+F1</strong>)
+tells you where you are: the destination, the search, the sort, the
+bookmark you are on and its position in the list.</p>
+<h3 id="your-first-bookmark">Your first bookmark</h3>
+<p>While your library is empty, QuillBeacon opens on a line called
+<strong>Getting started</strong>. It says: “No bookmarks yet.” and names
+the two commands that fill the library.</p>
+<ol type="1">
+<li>Press <strong>Ctrl+N</strong> for <strong>File &gt; New
+Bookmark</strong>.</li>
+<li>In <strong>Resource (URL or path)</strong>, type or paste a web
+address, or the path to a file or folder. This is the only field you
+must fill in.</li>
+<li>Add a <strong>Title</strong>, a <strong>Note</strong> saying why you
+saved it, a <strong>Collection</strong> and <strong>Tags</strong>
+(separated by commas) if you like, and check <strong>Favorite</strong>
+if it is one.</li>
+<li>Press <strong>Save</strong>, or <strong>Save and Open</strong> to
+open it straight away.</li>
+</ol>
+<p>You hear “Bookmark added to Inbox”. New bookmarks go to the
+<strong>Inbox</strong> so you can review them later.</p>
+<p>To bring in the bookmarks you already have, press
+<strong>Ctrl+I</strong> for <strong>File &gt; Import…</strong> (see <a
+href="#import-and-export">Import and export</a>).</p>
+<h3 id="finding-it-again">Finding it again</h3>
+<ol type="1">
+<li>Press <strong>Ctrl+F</strong> to go to the search box.</li>
+<li>Type a word from the title, the note, the tags or the saved text.
+The list updates as you type.</li>
+<li>Press <strong>Down</strong> or <strong>Enter</strong> to move to the
+first result.</li>
+<li>Press <strong>Enter</strong> to open the bookmark you are on.</li>
+</ol>
+<p><strong>Escape</strong> in the search box clears the search.</p>
+<h2 id="saving-bookmarks">Saving bookmarks</h2>
+<h3 id="new-bookmark">New Bookmark</h3>
+<p><strong>File &gt; New Bookmark</strong> (<strong>Ctrl+N</strong>)
+opens <strong>Add Bookmark to QuillBeacon</strong>, with these
+fields:</p>
+<ul>
+<li><strong>Title</strong>: the name you want to see in the list. Leave
+it empty and QuillBeacon uses the address.</li>
+<li><strong>Resource (URL or path)</strong>: a web address, or a file or
+folder path.</li>
+<li><strong>Note</strong>: why you saved it, in your own words. Search
+reads it.</li>
+<li><strong>Collection</strong>: a collection to file it in. A new name
+makes a new collection.</li>
+<li><strong>Tags (comma separated)</strong>: words to find it by, such
+as <code>research, recipes</code>.</li>
+<li><strong>Favorite</strong>: puts it in Favorites as well.</li>
+</ul>
+<p><strong>Save</strong> keeps it. <strong>Save and Open</strong> keeps
+it and opens it.</p>
+<p>The <strong>New Collection</strong> button below the sidebar makes an
+empty collection; see <a href="#collections">Collections</a>.</p>
+<h3 id="from-your-browser">From your browser</h3>
+<p>QuillBeacon has browser extensions for Chrome, Edge and Firefox. They
+can save the whole page, the text you selected, a link, the nearest
+heading, or the moment in a video or audio you are playing.</p>
+<p>The extensions talk to QuillBeacon through the <strong>capture
+bridge</strong>, which starts with the app and listens only on your own
+computer. To connect an extension:</p>
+<ol type="1">
+<li>Choose <strong>Tools &gt; Capture Bridge…</strong>
+(<strong>Ctrl+Shift+B</strong>). It shows the bridge address and a
+token.</li>
+<li>Copy the token into the extension’s Options.</li>
+</ol>
+<p>When something arrives from the browser you hear “Captured:” and its
+title. If QuillBeacon is not running, the extension says so and saves
+nothing.</p>
+<p>In this version the extensions are not in any browser’s store. They
+are loaded by hand in the browser’s developer mode.</p>
+<h3 id="podcasts-and-radio">Podcasts and radio</h3>
+<ul>
+<li><strong>Media &gt; Subscribe to Podcast…</strong>
+(<strong>Ctrl+Shift+S</strong>) subscribes to a podcast feed by its
+address.</li>
+<li><strong>Media &gt; Refresh Feeds</strong>
+(<strong>Ctrl+Shift+R</strong>) fetches new episodes.</li>
+<li><strong>Media &gt; Add Radio Station…</strong>
+(<strong>Ctrl+Alt+R</strong>) asks for a stream address and a station
+name, and saves the station with backup addresses.</li>
+<li><strong>Media &gt; Add Radio Program…</strong>
+(<strong>Ctrl+Alt+G</strong>) saves one program: the station, the
+program’s name, and if you know them, the host, the start and end times
+(as HH:MM) and the stream address.</li>
+</ul>
+<p>Playing them is covered in <a href="#listening">Listening</a>.</p>
+<h3 id="the-inbox">The Inbox</h3>
+<p>Everything you save, from any route, lands in the
+<strong>Inbox</strong> in the sidebar. It is your list of things to look
+at later.</p>
+<p>A bookmark stays in the Inbox until you archive it with <strong>Edit
+&gt; Archive</strong> (<strong>Ctrl+Shift+A</strong>). Archiving takes
+it out of the Inbox and keeps it in your library.</p>
+<h2 id="finding-things">Finding things</h2>
+<h3 id="searching">Searching</h3>
+<p>The search box searches titles, notes, tags and the text you saved.
+Results update as you type, and the number of results is said when you
+change the search.</p>
+<p>You can add filters to the words you type. Use as many as you like,
+in any order.</p>
+<table>
+<thead>
+<tr>
+<th>Type this</th>
+<th>To find</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>plain words</td>
+<td>bookmarks containing all of those words</td>
+</tr>
+<tr>
+<td><code>"an exact phrase"</code></td>
+<td>bookmarks containing that phrase</td>
+</tr>
+<tr>
+<td><code>tag:research</code></td>
+<td>bookmarks with the tag research</td>
+</tr>
+<tr>
+<td><code>collection:"Title II"</code> or <code>col:News</code></td>
+<td>bookmarks in that collection (quote names with spaces)</td>
+</tr>
+<tr>
+<td><code>domain:example.com</code> or
+<code>site:example.com</code></td>
+<td>web bookmarks whose address contains that text</td>
+</tr>
+<tr>
+<td><code>type:podcastEpisode</code></td>
+<td>bookmarks of one type (see below)</td>
+</tr>
+<tr>
+<td><code>health:broken</code></td>
+<td>bookmarks whose link is broken (see below)</td>
+</tr>
+<tr>
+<td><code>has:note</code></td>
+<td>bookmarks with a note</td>
+</tr>
+<tr>
+<td><code>not:archived</code></td>
+<td>bookmarks that are not archived</td>
+</tr>
+<tr>
+<td><code>favorite</code></td>
+<td>favorites only</td>
+</tr>
+<tr>
+<td><code>inbox</code></td>
+<td>the Inbox only</td>
+</tr>
+<tr>
+<td><code>trash</code></td>
+<td>the Trash only</td>
+</tr>
+</tbody>
+</table>
+<p>The types are: <code>web</code>, <code>webHeading</code>,
+<code>webPassage</code>, <code>file</code>, <code>folder</code>,
+<code>document</code>, <code>documentLocation</code>,
+<code>podcastShow</code>, <code>podcastEpisode</code>,
+<code>podcastChapter</code>, <code>timePoint</code>,
+<code>timeRange</code>, <code>transcriptQuote</code>,
+<code>radioStation</code>, <code>radioStream</code>,
+<code>radioProgram</code>, <code>uri</code> and <code>video</code>. They
+are written as one word, exactly as here.</p>
+<p>The health states you can search for are: <code>available</code>,
+<code>availableOffline</code>, <code>onlineOnly</code>,
+<code>moved</code>, <code>changed</code>, <code>partiallyMatched</code>,
+<code>authRequired</code>, <code>temporarilyUnavailable</code>,
+<code>broken</code>, <code>unsupported</code> and
+<code>providerRemoved</code>. The Health column and Details say them in
+words, such as “Broken link”.</p>
+<p>For example,
+<code>tag:research type:podcastEpisode accessibility</code> finds
+podcast episodes tagged research that mention accessibility.</p>
+<h3 id="build-search">Build Search</h3>
+<p><strong>View &gt; Build Search…</strong>
+(<strong>Ctrl+Shift+F</strong>) writes a search for you from fields:
+<strong>Contains all words</strong>, <strong>Contains exact
+phrase</strong>, <strong>Excludes words</strong>, <strong>Resource
+type</strong>, <strong>Collection</strong>, <strong>Tag</strong>,
+<strong>Health</strong>, <strong>Domain</strong> and <strong>Has
+note</strong>. <strong>Search</strong> puts the finished search in the
+search box and runs it. <strong>Save as Smart Collection</strong> keeps
+it in the sidebar.</p>
+<h3 id="sorting">Sorting</h3>
+<p>The <strong>Sort order</strong> box beside the search box sorts the
+list by: added (newest first, the default), title, opened (most recently
+opened first), mostOpened, type, health, or relevance (best match first,
+for a search).</p>
+<h3 id="destinations-in-the-sidebar">Destinations in the sidebar</h3>
+<p>Arrowing through the sidebar changes what the bookmark list shows.
+<strong>Enter</strong> moves you into those bookmarks. On a trail,
+<strong>Enter</strong> opens the trail instead.</p>
+<ul>
+<li><strong>All Bookmarks</strong>: everything except the Trash.</li>
+<li><strong>Inbox</strong>: what you have saved and not yet
+archived.</li>
+<li><strong>Favorites</strong>: bookmarks marked as favorites.</li>
+<li><strong>Needs Attention</strong>: bookmarks whose link is
+broken.</li>
+<li><strong>Scribe Documents</strong>: places in documents made by
+Scribe for Documents.</li>
+<li><strong>Trash</strong>: what you have trashed, waiting to be
+restored or deleted.</li>
+<li>Your <strong>collections</strong>, by name.</li>
+<li>Your <strong>smart collections</strong>, each starting with
+<code>[smart]</code>.</li>
+<li>Your <strong>trails</strong>, each starting with <code>&gt;</code>
+and ending with its progress, such as <code>(2/5)</code> for two of five
+steps done.</li>
+</ul>
+<p>In this version, <strong>Home</strong>, <strong>Collections</strong>,
+<strong>Smart Collections</strong>, <strong>Listen Later</strong>,
+<strong>Podcasts</strong>, <strong>Radio</strong>,
+<strong>Recent</strong> and <strong>Archive</strong> do not yet narrow
+the list on their own. Use the search filters above instead, for example
+<code>type:podcastEpisode</code> for podcasts.</p>
+<h3 id="find-duplicates">Find Duplicates</h3>
+<p><strong>Edit &gt; Find Duplicates</strong>
+(<strong>Ctrl+Alt+D</strong>) looks for bookmarks that point at the same
+place. It says how many groups it found and shows them in a window, one
+group per line.</p>
+<h2 id="working-with-bookmarks">Working with bookmarks</h2>
+<p>Select a bookmark in the list, then use the Edit menu, or the keys
+below. The <strong>Applications</strong> key (or
+<strong>Shift+F10</strong>) on a bookmark opens a short menu of the same
+commands, Open first, each with its key.</p>
+<h3 id="open-rename-favorite-and-archive">Open, rename, favorite and
+archive</h3>
+<ul>
+<li><strong>Edit &gt; Open</strong> (<strong>Enter</strong>) opens the
+bookmark with its own program or in your browser. Double-clicking does
+the same.</li>
+<li><strong>F2</strong> in the list renames the bookmark.</li>
+<li><strong>Edit &gt; Toggle Favorite</strong> (<strong>Ctrl+D</strong>)
+marks or unmarks it as a favorite.</li>
+<li><strong>Edit &gt; Archive</strong> (<strong>Ctrl+Shift+A</strong>)
+archives it and takes it out of the Inbox.</li>
+<li><strong>Edit &gt; Add to Collection…</strong>
+(<strong>Ctrl+L</strong>) files it in a collection. A new name makes a
+new collection.</li>
+</ul>
+<p>Enter opens a bookmark only when the bookmark list has focus. In the
+search box Enter moves you to the results instead, so a search never
+opens something by accident.</p>
+<h3 id="trash-and-restore">Trash and restore</h3>
+<ul>
+<li><strong>Edit &gt; Trash</strong> (<strong>Delete</strong>) moves the
+selected bookmark to the Trash. It is not deleted: it waits in the Trash
+destination.</li>
+<li>To bring one back, go to <strong>Trash</strong> in the sidebar,
+select it, and choose <strong>Edit &gt; Restore</strong>
+(<strong>Shift+Delete</strong>).</li>
+<li><strong>Edit &gt; Bulk Delete Selected</strong>
+(<strong>Ctrl+Shift+Delete</strong>) deletes the selected bookmarks for
+good, after asking. Even this can be undone with <strong>Ctrl+Z</strong>
+while QuillBeacon is open.</li>
+</ul>
+<p>In the search box and other text fields, <strong>Delete</strong>,
+<strong>Shift+Delete</strong> and <strong>Ctrl+Z</strong> do what they
+do in any text field: delete a letter, cut, and undo your typing. They
+never touch a bookmark there.</p>
+<h3 id="several-bookmarks-at-once">Several bookmarks at once</h3>
+<p>Select several bookmarks in the list with <strong>Shift+Up</strong>
+and <strong>Shift+Down</strong>, or move with <strong>Ctrl+Up</strong>
+and <strong>Ctrl+Down</strong> and press <strong>Ctrl+Space</strong> on
+each one you want. Then use the Bulk commands on the Edit menu:</p>
+<ul>
+<li><strong>Edit &gt; Bulk Trash Selected</strong>
+(<strong>Ctrl+Shift+Y</strong>)</li>
+<li><strong>Edit &gt; Bulk Archive Selected</strong>
+(<strong>Ctrl+Shift+H</strong>)</li>
+<li><strong>Edit &gt; Bulk Restore Selected</strong>
+(<strong>Ctrl+Shift+U</strong>)</li>
+<li><strong>Edit &gt; Bulk Toggle Favorite</strong>
+(<strong>Ctrl+Shift+D</strong>)</li>
+<li><strong>Edit &gt; Bulk Add Tag…</strong>
+(<strong>Ctrl+Shift+J</strong>)</li>
+<li><strong>Edit &gt; Bulk Remove Tag…</strong>
+(<strong>Ctrl+Shift+V</strong>)</li>
+<li><strong>Edit &gt; Bulk Add to Collection…</strong>
+(<strong>Ctrl+Shift+O</strong>)</li>
+<li><strong>Edit &gt; Bulk Delete Selected</strong>
+(<strong>Ctrl+Shift+Delete</strong>)</li>
+</ul>
+<p>Each one says how many bookmarks it changed.</p>
+<h3 id="undo">Undo</h3>
+<p><strong>Edit &gt; Undo</strong> (<strong>Ctrl+Z</strong>) takes back
+the last change to your library, and says what it undid. A bulk command
+comes back as one step. So do deleting a collection, deleting or
+renaming a trail, and a permanent delete. Undo lasts until you close
+QuillBeacon.</p>
+<h3 id="attachments">Attachments</h3>
+<p><strong>Edit &gt; Attachments…</strong>
+(<strong>Ctrl+Shift+E</strong>) pins extra material to the selected
+bookmark: a file on your computer, a web address, or a note. In the
+Attachments window, <strong>Add…</strong> adds one,
+<strong>View</strong> (or <strong>Enter</strong>) opens the selected
+one, and <strong>Remove</strong> (or <strong>Delete</strong>) removes it
+after asking.</p>
+<p>Attachments stay on this computer. They are not synced.</p>
+<h3 id="keeping-links-healthy">Keeping links healthy</h3>
+<p>Saved places can move or disappear. The <strong>Health</strong>
+column says how each bookmark is doing, in words such as “Available”,
+“Moved” or “Broken link”.</p>
+<ul>
+<li><strong>Tools &gt; Revalidate Health…</strong>
+(<strong>Ctrl+Alt+H</strong>) checks your saved places. Files are
+checked on your own disk. Web links are checked over the internet, and
+only after you say Yes. It then says how many it checked, how many are
+available and how many are broken. Broken ones appear under
+<strong>Needs Attention</strong>.</li>
+<li><strong>Tools &gt; Review Location Repair…</strong>
+(<strong>Ctrl+Alt+Shift+H</strong>) shows the old place beside a
+proposed fix for the selected bookmark. Choose <strong>Accept
+Repair</strong>, <strong>Keep Old Location</strong> or <strong>Mark
+Broken for Later</strong>. QuillBeacon never quietly swaps a saved place
+for a guess.</li>
+</ul>
+<h2 id="collections">Collections</h2>
+<p>A collection is a group of bookmarks that you name, such as Recipes
+or Work. A bookmark can be in several collections at once. Collections
+are listed in the sidebar after the built-in destinations.</p>
+<h3 id="making-a-collection">Making a collection</h3>
+<p>Any of these makes one:</p>
+<ul>
+<li>the <strong>New Collection</strong> button below the sidebar, which
+asks for a name;</li>
+<li><strong>Tools &gt; Collection Editor…</strong>
+(<strong>Ctrl+Shift+C</strong>) while no collection is selected;</li>
+<li>typing a new name in the Collection field of New Bookmark, or in
+<strong>Edit &gt; Add to Collection…</strong>
+(<strong>Ctrl+L</strong>);</li>
+<li>a <a href="#routing-rules">routing rule</a>.</li>
+</ul>
+<h3 id="editing-and-renaming-a-collection">Editing and renaming a
+collection</h3>
+<p>Select the collection in the sidebar and press <strong>F2</strong>,
+or choose <strong>Tools &gt; Collection Editor…</strong>
+(<strong>Ctrl+Shift+C</strong>). The Collection Editor has its
+<strong>Name</strong>, <strong>Description</strong>, an optional
+<strong>Parent collection</strong>, a <strong>Sharing</strong> mark and
+an optional <strong>Color</strong>. Change the name to rename it; every
+bookmark in it moves with it, and the sidebar stays on it.</p>
+<h3 id="deleting-a-collection">Deleting a collection</h3>
+<p>Deleting a collection removes only the group. Every bookmark it held
+stays in your library and in any other collection it is in, and no file
+or web page is touched.</p>
+<ol type="1">
+<li>Select the collection in the sidebar.</li>
+<li>Press <strong>Delete</strong>, or choose <strong>Tools &gt; Delete
+Collection…</strong> (<strong>Alt+Delete</strong>), or choose
+<strong>Delete Collection…</strong> from the sidebar’s row menu (the
+<strong>Applications</strong> key).</li>
+<li>QuillBeacon asks, naming the collection and saying how many
+bookmarks are kept. It also warns you if a routing rule would make the
+collection again, or a smart collection is limited to it.
+<strong>Cancel</strong> is the default, so <strong>Enter</strong> or
+<strong>Escape</strong> keeps the collection. Press
+<strong>Alt+D</strong>, or Tab to <strong>Delete</strong> and press
+Space, to delete it.</li>
+</ol>
+<p>You hear, for example, “Deleted the collection Recipes; its 14
+bookmarks are kept. Ctrl+Z undoes it.” The sidebar moves to the next
+collection.</p>
+<p><strong>Ctrl+Z</strong> puts the collection back, with every bookmark
+that was in it.</p>
+<p>Built-in destinations such as Inbox cannot be deleted, and
+QuillBeacon says so. A smart collection is deleted in the Smart
+Collections Manager, and a trail with Delete Trail; pressing Delete
+Collection on one of those tells you which command to use.</p>
+<h3 id="publishing-a-collection-as-a-web-page">Publishing a collection
+as a web page</h3>
+<p>Select a collection, then choose <strong>Tools &gt; Publish
+Collection…</strong> (<strong>Ctrl+Shift+W</strong>). QuillBeacon makes
+a read-only, accessible web page from it: an HTML file you can copy or
+put on any web host, plus a preview address on this computer. In the
+window, <strong>Publish</strong> makes or refreshes the page,
+<strong>Copy URL</strong> copies the preview address, and
+<strong>Unpublish</strong> removes it. Nothing on the page can change
+your library.</p>
+<h2 id="smart-collections">Smart collections</h2>
+<p>A smart collection is a saved search. It always shows your library as
+it is now, not as it was when you saved it.</p>
+<ul>
+<li><strong>View &gt; Save Search as Smart Collection…</strong>
+(<strong>Ctrl+Shift+G</strong>) saves the search in the search box, with
+the current sort, as a smart collection. If a collection is selected in
+the sidebar, the smart collection searches only that collection.</li>
+<li>Build Search’s <strong>Save as Smart Collection</strong> button does
+the same from its fields.</li>
+<li><strong>Tools &gt; Smart Collections Manager…</strong>
+(<strong>Ctrl+Alt+Shift+G</strong>) lists them. <strong>Edit…</strong>
+(or <strong>Enter</strong>) changes one’s <strong>Name</strong>,
+<strong>Query</strong>, <strong>Sort</strong> and <strong>Scope
+collection</strong>. <strong>Delete</strong> (or the
+<strong>Delete</strong> key) removes one after asking. Deleting a smart
+collection never deletes the bookmarks it found.</li>
+</ul>
+<p>Smart collections appear in the sidebar starting with
+<code>[smart]</code>.</p>
+<h2 id="routing-rules">Routing rules</h2>
+<p>A routing rule files new web bookmarks into a collection by their
+address. For example, a rule with the keyword <code>bbc.co.uk</code> and
+the collection News puts every new BBC bookmark in News.</p>
+<p>Routing rules are in <strong>View &gt; Preferences…</strong>
+(<strong>Ctrl+,</strong>), in the <strong>Routing Rules</strong>
+section.</p>
+<ul>
+<li><strong>Add Rule…</strong> asks for a <strong>URL keyword (domain or
+text)</strong> and the <strong>Folder</strong>, which is the collection
+to file into.</li>
+<li><strong>Edit Rule…</strong> changes the selected rule;
+<strong>Remove Rule</strong> deletes it.</li>
+<li><strong>Move Up</strong> and <strong>Move Down</strong> change the
+order. Rules are tried from the top, and the first matching keyword
+wins. Each keyword can be used only once.</li>
+</ul>
+<p>Rules apply to web bookmarks from New Bookmark, Import and the
+browser extension, when you did not choose a collection yourself. A
+filed bookmark still lands in the Inbox too, and you hear “Bookmark
+added to Inbox and filed in News”. Files, podcasts and radio keep the
+collection you gave them.</p>
+<p>Removing a rule does not move bookmarks it already filed.</p>
+<h2 id="trails">Trails</h2>
+<p>A trail is an ordered path through bookmarks, with a note at each
+step: a reading list, a course, the steps of a job. The trail only
+points at the bookmarks. They stay in your library and their collections
+as before.</p>
+<p>Trails are listed last in the sidebar, each starting with
+<code>&gt;</code> and ending with its progress, such as
+<code>&gt; Python basics (2/5)</code>.</p>
+<h3 id="making-a-trail">Making a trail</h3>
+<ol type="1">
+<li>In the bookmark list, select the bookmark for the trail’s first
+step.</li>
+<li>Choose <strong>Tools &gt; Trail Editor…</strong>
+(<strong>Ctrl+Alt+T</strong>).</li>
+<li>Type the trail’s <strong>Title</strong> and, if you like, a
+<strong>Description</strong>.</li>
+<li>Type a note for the step in <strong>Note for the selected
+step</strong>, then press <strong>Add Selected Beacon</strong>. The
+bookmark becomes the next step.</li>
+<li>Use <strong>Up</strong>, <strong>Down</strong> and
+<strong>Remove</strong> to arrange the steps.</li>
+<li>Press <strong>Save</strong>.</li>
+</ol>
+<p>In this version the Trail Editor can only add the bookmark that was
+selected in the list when you opened it, and it always makes a new trail
+rather than changing an existing one.</p>
+<h3 id="stepping-through-a-trail">Stepping through a trail</h3>
+<p>Select the trail in the sidebar and press <strong>Enter</strong>. The
+trail window lists its steps with their notes, and shows the note for
+the current step.</p>
+<ul>
+<li><strong>Previous</strong> and <strong>Next</strong> move between
+steps. Your place is saved.</li>
+<li><strong>Open Current</strong> (or <strong>Enter</strong> on a step)
+opens that step’s bookmark.</li>
+<li><strong>Mark Complete</strong> marks the step done, or not
+done.</li>
+<li><strong>Close</strong> returns to the main window.</li>
+</ul>
+<h3 id="renaming-a-trail">Renaming a trail</h3>
+<ol type="1">
+<li>Select the trail in the sidebar.</li>
+<li>Press <strong>F2</strong>, or choose <strong>Tools &gt; Rename
+Trail…</strong> (<strong>Alt+Shift+F2</strong>), or choose
+<strong>Rename Trail…</strong> from the sidebar’s row menu.</li>
+<li>Type the new name and press <strong>Enter</strong>.</li>
+</ol>
+<p>You hear, for example, “Renamed the trail Basics to Python basics.
+Ctrl+Z undoes it.” A trail needs a name, and two trails cannot share
+one; if you try, QuillBeacon says so and keeps the old name.</p>
+<h3 id="deleting-a-trail">Deleting a trail</h3>
+<p>Deleting a trail removes the path and the progress you made along it.
+Every bookmark on it stays in your library and its collections, and no
+file or web page is touched.</p>
+<ol type="1">
+<li>Select the trail in the sidebar.</li>
+<li>Press <strong>Delete</strong>, or choose <strong>Tools &gt; Delete
+Trail…</strong> (<strong>Alt+Shift+Delete</strong>), or choose
+<strong>Delete Trail…</strong> from the sidebar’s row menu.</li>
+<li>QuillBeacon asks, naming the trail, how many steps it has and how
+many bookmarks are kept. <strong>Cancel</strong> is the default, so
+<strong>Enter</strong> or <strong>Escape</strong> keeps the trail.</li>
+</ol>
+<p>You hear, for example, “Deleted the trail Basics; the 2 bookmarks on
+it are kept. Ctrl+Z undoes it.” The sidebar moves to the next trail.</p>
+<p><strong>Ctrl+Z</strong> puts the trail back with all its steps, notes
+and progress.</p>
+<h2 id="listening">Listening</h2>
+<ul>
+<li><strong>Media &gt; Play in Player</strong>
+(<strong>Ctrl+Shift+L</strong>) plays the selected episode or stream in
+QuillBeacon’s own player. It has <strong>Play</strong>, back 15 seconds,
+forward 30 seconds, and <strong>Add Time Point</strong>, which saves a
+bookmark at the exact second you are hearing. The
+<strong>Chapters</strong> list jumps to a chapter, and
+<strong>Ctrl+Shift+.</strong> and <strong>Ctrl+Shift+,</strong> go to
+the next and previous chapter from anywhere in the player. The
+<strong>Transcript</strong> shows the episode’s transcript when it has
+one.</li>
+<li><strong>Media &gt; Play in External Player</strong>
+(<strong>Ctrl+Alt+P</strong>) hands the item to VLC, mpv or your system
+player, with the time to resume from.</li>
+<li><strong>Tools &gt; External Player…</strong>
+(<strong>Ctrl+Alt+Shift+X</strong>) chooses that player, with a
+different one per kind of media if you like.</li>
+</ul>
+<p>If the built-in player says “Media backend unavailable”, your
+computer has no media engine it can use. Play in External Player still
+works.</p>
+<h2 id="import-and-export">Import and export</h2>
+<h3 id="import">Import</h3>
+<p><strong>File &gt; Import…</strong> (<strong>Ctrl+I</strong>)
+reads:</p>
+<ul>
+<li>browser bookmark files (HTML), from Chrome, Edge, Firefox and
+others;</li>
+<li>OPML, such as a podcast app’s subscription list;</li>
+<li>M3U and PLS playlists, such as radio stations;</li>
+<li>CSV, JSON and plain text, one address per line.</li>
+</ul>
+<p>Bookmarks you already have are skipped. When it finishes you hear how
+many it imported and how many duplicates it skipped. Routing rules apply
+to what it brings in.</p>
+<h3 id="export">Export</h3>
+<p><strong>File &gt; Export…</strong> (<strong>Ctrl+E</strong>) asks for
+a format, then where to save: <strong>JSON archive</strong>,
+<strong>HTML bookmarks</strong> (which browsers can import),
+<strong>Markdown</strong>, <strong>CSV</strong>, <strong>OPML</strong>,
+<strong>M3U</strong> or <strong>Plain text</strong>. You hear the
+format, the file name and its folder when it is written. Your library is
+never locked in.</p>
+<h2 id="sync">Sync</h2>
+<p>Sync keeps your library the same on your own computers. It is off
+until you turn it on, and your library is encrypted with a passphrase
+only you know before it leaves your computer.</p>
+<ul>
+<li><strong>Sync &gt; Sync Settings…</strong> (<strong>Ctrl+F9</strong>)
+chooses how to sync (a folder you already trust, such as OneDrive or
+Dropbox, or a QuillSync server), unlocks the vault, and pairs another
+device.</li>
+<li><strong>Sync &gt; Sync Now</strong> (<strong>F9</strong>) sends and
+fetches changes.</li>
+<li><strong>Sync &gt; Sync History…</strong> (<strong>Shift+F9</strong>)
+shows what synced, lets you choose between two versions of something
+changed on two computers, and rolls back to an earlier snapshot.</li>
+<li><strong>Sync &gt; Auto Sync…</strong>
+(<strong>Ctrl+Shift+F9</strong>) syncs on a timer: every 5, 15 or 30
+minutes, or every hour. It is off by default.</li>
+</ul>
+<p>Something you trash on one computer goes to the Trash on the others,
+where you can restore it.</p>
+<p>Everything about sync, step by step, is in <a
+href="USER-GUIDE-QuillSync.html">QuillSync and QuillBeacon</a>.</p>
+<h2 id="assist-and-ai">Assist and AI</h2>
+<p>The <strong>Assist</strong> menu starts with three helpers that run
+on your computer and call no AI service:</p>
+<ul>
+<li><strong>Assist &gt; Suggest Tags</strong>
+(<strong>Ctrl+Shift+T</strong>) suggests tags for the selected bookmark
+from its text.</li>
+<li><strong>Assist &gt; Suggest Relationships</strong>
+(<strong>Ctrl+Shift+K</strong>) suggests related bookmarks that share
+tags, collections or a website.</li>
+<li><strong>Assist &gt; Summarize Note</strong>
+(<strong>Ctrl+Shift+M</strong>) gives a short summary of a long
+note.</li>
+</ul>
+<p>They only run when you ask, and never change your library on their
+own.</p>
+<p>Below them are the AI commands every QuillVille app shares. None of
+them sends anything until you choose it.</p>
+<ul>
+<li><strong>Assist &gt; Ask…</strong> (<strong>Ctrl+6</strong>) asks the
+AI about what is in front of you.</li>
+<li><strong>Assist &gt; Describe a Saved Picture (needs a connection
+that sees)…</strong> (<strong>Ctrl+F5</strong>) describes the selected
+bookmark’s picture.</li>
+<li><strong>Assist &gt; Describe from Camera (needs a connection that
+sees)…</strong> (<strong>Ctrl+Alt+C</strong>) describes what you hold up
+to the camera, after asking every time.</li>
+<li><strong>Assist &gt; Organize What I Saved (needs an AI that runs
+tasks)…</strong> (<strong>Ctrl+3</strong>) asks the AI to suggest how to
+organize your library.</li>
+<li><strong>Assist &gt; Which AI Am I Using</strong>
+(<strong>Ctrl+8</strong>) says which AI is in use.</li>
+<li><strong>Assist &gt; Choose Your AI…</strong>
+(<strong>Ctrl+4</strong>) chooses it.</li>
+<li><strong>Assist &gt; Accounts and Usage</strong> has <strong>Use My
+Own AI Key…</strong> (<strong>Alt+F2</strong>), <strong>Use My ChatGPT
+Subscription…</strong> (<strong>Alt+F5</strong>), <strong>AI
+Usage…</strong> (<strong>Ctrl+Alt+Shift+F2</strong>) and <strong>Privacy
+Agreement…</strong> (<strong>Ctrl+Alt+Shift+K</strong>).</li>
+</ul>
+<p>What each AI command sends, and when it asks first, is described in
+<a href="USER-GUIDE-QuillSync.html#ai-if-you-want-it">QuillSync and
+QuillBeacon, “AI, if you want it”</a>.</p>
+<h2 id="scribe-for-documents">Scribe for Documents</h2>
+<p>Scribe for Documents, a service from Pneuma Solutions, turns scanned
+and badly made documents into accessible ones. QuillBeacon keeps places
+in what Scribe made, under <strong>Scribe Documents</strong> in the
+sidebar. The commands are in <strong>Tools &gt; Scribe for
+Documents</strong>:</p>
+<ul>
+<li><strong>Add Documents in My Scribe Account as Places</strong>
+(<strong>Alt+Shift+F6</strong>)</li>
+<li><strong>Conversions on This Computer…</strong>
+(<strong>Alt+Shift+F7</strong>)</li>
+<li><strong>Documents in My Scribe Account…</strong>
+(<strong>Alt+Shift+F8</strong>)</li>
+<li><strong>Scribe Status</strong> (<strong>Alt+Shift+F9</strong>)</li>
+<li><strong>Repeat Last Scribe Message</strong>
+(<strong>Alt+Shift+F10</strong>)</li>
+<li><strong>Scribe for Documents Options…</strong>
+(<strong>Alt+Shift+F11</strong>)</li>
+</ul>
+<p>The details are in <a
+href="USER-GUIDE-QuillSync.html#places-in-scribe-for-documents-results">QuillSync
+and QuillBeacon, “Places in Scribe for Documents results”</a>.</p>
+<h2 id="settings">Settings</h2>
+<h3 id="preferences">Preferences</h3>
+<p><strong>View &gt; Preferences…</strong> (<strong>Ctrl+,</strong>)
+gathers QuillBeacon’s settings in one window. The list on the left
+chooses a section, and its settings appear beside it:</p>
+<ul>
+<li><strong>Accessibility</strong>: announcement verbosity, high
+contrast, text scale and reduced motion.</li>
+<li><strong>Sync</strong>: a summary of how sync is set up, the
+auto-sync interval, and buttons for <strong>Sync Settings…</strong> and
+<strong>Sync Now</strong>.</li>
+<li><strong>Capture Bridge</strong>: whether the bridge is running, its
+address and its token, with <strong>Copy Token</strong>.</li>
+<li><strong>Published Pages</strong>: the collections you have
+published, with <strong>Unpublish Selected</strong>.</li>
+<li><strong>Routing Rules</strong>: see <a href="#routing-rules">Routing
+rules</a>.</li>
+</ul>
+<p><strong>Apply</strong> saves the settings you changed and closes the
+window. <strong>Cancel</strong> closes it without saving them. Routing
+rules, and the buttons that act at once (such as Sync Now), take effect
+immediately.</p>
+<h3 id="accessibility-settings">Accessibility Settings</h3>
+<p><strong>View &gt; Accessibility Settings…</strong>
+(<strong>Ctrl+Shift+,</strong>) opens the same four accessibility
+settings on their own:</p>
+<ul>
+<li><strong>Announcement verbosity</strong>: minimal, normal or verbose.
+Minimal says the least; verbose adds detail such as the capture bridge
+starting.</li>
+<li><strong>High contrast</strong></li>
+<li><strong>Text scale</strong></li>
+<li><strong>Reduced motion</strong></li>
+</ul>
+<h3 id="sounds">Sounds</h3>
+<ul>
+<li><strong>Tools &gt; App Sounds</strong>
+(<strong>Alt+Shift+M</strong>) turns QuillBeacon’s sounds off and
+on.</li>
+<li><strong>Tools &gt; App Sounds Play On…</strong>
+(<strong>Ctrl+Alt+S</strong>) chooses the device they play on.</li>
+</ul>
+<h3 id="the-system-tray-and-the-status-center">The system tray and the
+Status Center</h3>
+<p>Minimizing QuillBeacon sends it to the system tray. The tray icon’s
+menu can show or hide the window, open Quick Capture, sync now, open the
+Status Center, and exit.</p>
+<p><strong>Tools &gt; Status Center…</strong>
+(<strong>Ctrl+Alt+I</strong>) shows the capture bridge, sync, the vault,
+and your library’s size, Trash and Needs Attention counts at a glance.
+<strong>Refresh</strong> updates it.</p>
+<h3 id="where-your-library-is-kept">Where your library is kept</h3>
+<p>Your library and settings are in the <code>QuillBeacon</code> folder
+in your Windows application data folder
+(<code>%APPDATA%\QuillBeacon</code>). The portable copy keeps them in
+its own <code>data</code> folder instead.</p>
+<h2 id="getting-help">Getting help</h2>
+<ul>
+<li><strong>F1</strong> anywhere tells you what the window is for and
+what the control you are on does.</li>
+<li><strong>Help &gt; User Guide</strong> (<strong>Shift+F1</strong>)
+opens this guide.</li>
+<li><strong>Help &gt; What’s New</strong>
+(<strong>Ctrl+Shift+F1</strong>) opens the list of changes in your
+browser.</li>
+<li><strong>Help &gt; Get Help from Support…</strong>
+(<strong>Ctrl+Alt+F2</strong>) writes to the people who make QuillBeacon
+about a problem, a question or an idea. You can also write to <a
+href="mailto:support@community-access.org">support@community-access.org</a>.</li>
+<li><strong>Help &gt; Check for Updates…</strong>
+(<strong>Ctrl+Alt+U</strong>) checks for a newer version.</li>
+<li><strong>Help &gt; Release Channel…</strong> chooses whether you get
+test versions. It has no key of its own: press <strong>Alt+H</strong>,
+then <strong>N</strong>.</li>
+<li><strong>Help &gt; About</strong> (<strong>Alt+F1</strong>) shows the
+version.</li>
+</ul>
+<h3 id="the-command-palette">The Command Palette</h3>
+<p><strong>View &gt; Command Palette</strong>
+(<strong>Ctrl+Shift+P</strong>) lists QuillBeacon’s commands by name,
+each with its key. Type part of a name, such as “export” or “trail”,
+press <strong>Down</strong> to move through what matches, and
+<strong>Enter</strong> to run one. <strong>Escape</strong> closes
+it.</p>
+<h2 id="keyboard-reference">Keyboard reference</h2>
+<p>Every command on QuillBeacon’s menus, with its key. The keys work in
+the main window. Keys cannot be changed in this version.</p>
+<h3 id="file">File</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>File &gt; New Bookmark</td>
+<td>Ctrl+N</td>
+</tr>
+<tr>
+<td>File &gt; Import…</td>
+<td>Ctrl+I</td>
+</tr>
+<tr>
+<td>File &gt; Export…</td>
+<td>Ctrl+E</td>
+</tr>
+<tr>
+<td>File &gt; Exit</td>
+<td>Ctrl+Q</td>
+</tr>
+</tbody>
+</table>
+<h3 id="edit">Edit</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edit &gt; Open</td>
+<td>Enter</td>
+</tr>
+<tr>
+<td>Edit &gt; Trash</td>
+<td>Delete</td>
+</tr>
+<tr>
+<td>Edit &gt; Restore</td>
+<td>Shift+Delete</td>
+</tr>
+<tr>
+<td>Edit &gt; Archive</td>
+<td>Ctrl+Shift+A</td>
+</tr>
+<tr>
+<td>Edit &gt; Toggle Favorite</td>
+<td>Ctrl+D</td>
+</tr>
+<tr>
+<td>Edit &gt; Add to Collection…</td>
+<td>Ctrl+L</td>
+</tr>
+<tr>
+<td>Edit &gt; Attachments…</td>
+<td>Ctrl+Shift+E</td>
+</tr>
+<tr>
+<td>Edit &gt; Undo</td>
+<td>Ctrl+Z</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Trash Selected</td>
+<td>Ctrl+Shift+Y</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Archive Selected</td>
+<td>Ctrl+Shift+H</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Restore Selected</td>
+<td>Ctrl+Shift+U</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Toggle Favorite</td>
+<td>Ctrl+Shift+D</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Add Tag…</td>
+<td>Ctrl+Shift+J</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Remove Tag…</td>
+<td>Ctrl+Shift+V</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Add to Collection…</td>
+<td>Ctrl+Shift+O</td>
+</tr>
+<tr>
+<td>Edit &gt; Bulk Delete Selected</td>
+<td>Ctrl+Shift+Delete</td>
+</tr>
+<tr>
+<td>Edit &gt; Find Duplicates</td>
+<td>Ctrl+Alt+D</td>
+</tr>
+</tbody>
+</table>
+<h3 id="view">View</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>View &gt; Search</td>
+<td>Ctrl+F</td>
+</tr>
+<tr>
+<td>View &gt; Build Search…</td>
+<td>Ctrl+Shift+F</td>
+</tr>
+<tr>
+<td>View &gt; Save Search as Smart Collection…</td>
+<td>Ctrl+Shift+G</td>
+</tr>
+<tr>
+<td>View &gt; Command Palette</td>
+<td>Ctrl+Shift+P</td>
+</tr>
+<tr>
+<td>View &gt; Accessibility Settings…</td>
+<td>Ctrl+Shift+,</td>
+</tr>
+<tr>
+<td>View &gt; Preferences…</td>
+<td>Ctrl+,</td>
+</tr>
+<tr>
+<td>View &gt; Where Am I?</td>
+<td>Ctrl+F1</td>
+</tr>
+<tr>
+<td>View &gt; Next Pane</td>
+<td>F6</td>
+</tr>
+</tbody>
+</table>
+<h3 id="media">Media</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Media &gt; Subscribe to Podcast…</td>
+<td>Ctrl+Shift+S</td>
+</tr>
+<tr>
+<td>Media &gt; Refresh Feeds</td>
+<td>Ctrl+Shift+R</td>
+</tr>
+<tr>
+<td>Media &gt; Play in Player</td>
+<td>Ctrl+Shift+L</td>
+</tr>
+<tr>
+<td>Media &gt; Play in External Player</td>
+<td>Ctrl+Alt+P</td>
+</tr>
+<tr>
+<td>Media &gt; Add Radio Station…</td>
+<td>Ctrl+Alt+R</td>
+</tr>
+<tr>
+<td>Media &gt; Add Radio Program…</td>
+<td>Ctrl+Alt+G</td>
+</tr>
+</tbody>
+</table>
+<h3 id="tools">Tools</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Tools &gt; Capture Bridge…</td>
+<td>Ctrl+Shift+B</td>
+</tr>
+<tr>
+<td>Tools &gt; Collection Editor…</td>
+<td>Ctrl+Shift+C</td>
+</tr>
+<tr>
+<td>Tools &gt; Delete Collection…</td>
+<td>Alt+Delete</td>
+</tr>
+<tr>
+<td>Tools &gt; Trail Editor…</td>
+<td>Ctrl+Alt+T</td>
+</tr>
+<tr>
+<td>Tools &gt; Rename Trail…</td>
+<td>Alt+Shift+F2</td>
+</tr>
+<tr>
+<td>Tools &gt; Delete Trail…</td>
+<td>Alt+Shift+Delete</td>
+</tr>
+<tr>
+<td>Tools &gt; Smart Collections Manager…</td>
+<td>Ctrl+Alt+Shift+G</td>
+</tr>
+<tr>
+<td>Tools &gt; Review Location Repair…</td>
+<td>Ctrl+Alt+Shift+H</td>
+</tr>
+<tr>
+<td>Tools &gt; Revalidate Health…</td>
+<td>Ctrl+Alt+H</td>
+</tr>
+<tr>
+<td>Tools &gt; Publish Collection…</td>
+<td>Ctrl+Shift+W</td>
+</tr>
+<tr>
+<td>Tools &gt; External Player…</td>
+<td>Ctrl+Alt+Shift+X</td>
+</tr>
+<tr>
+<td>Tools &gt; Status Center…</td>
+<td>Ctrl+Alt+I</td>
+</tr>
+<tr>
+<td>Tools &gt; Scribe for Documents &gt; Add Documents in My Scribe
+Account as Places</td>
+<td>Alt+Shift+F6</td>
+</tr>
+<tr>
+<td>Tools &gt; Scribe for Documents &gt; Conversions on This
+Computer…</td>
+<td>Alt+Shift+F7</td>
+</tr>
+<tr>
+<td>Tools &gt; Scribe for Documents &gt; Documents in My Scribe
+Account…</td>
+<td>Alt+Shift+F8</td>
+</tr>
+<tr>
+<td>Tools &gt; Scribe for Documents &gt; Scribe Status</td>
+<td>Alt+Shift+F9</td>
+</tr>
+<tr>
+<td>Tools &gt; Scribe for Documents &gt; Repeat Last Scribe Message</td>
+<td>Alt+Shift+F10</td>
+</tr>
+<tr>
+<td>Tools &gt; Scribe for Documents &gt; Scribe for Documents
+Options…</td>
+<td>Alt+Shift+F11</td>
+</tr>
+<tr>
+<td>Tools &gt; App Sounds</td>
+<td>Alt+Shift+M</td>
+</tr>
+<tr>
+<td>Tools &gt; App Sounds Play On…</td>
+<td>Ctrl+Alt+S</td>
+</tr>
+</tbody>
+</table>
+<h3 id="sync-1">Sync</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Sync &gt; Sync Settings…</td>
+<td>Ctrl+F9</td>
+</tr>
+<tr>
+<td>Sync &gt; Sync Now</td>
+<td>F9</td>
+</tr>
+<tr>
+<td>Sync &gt; Sync History…</td>
+<td>Shift+F9</td>
+</tr>
+<tr>
+<td>Sync &gt; Auto Sync…</td>
+<td>Ctrl+Shift+F9</td>
+</tr>
+</tbody>
+</table>
+<h3 id="assist">Assist</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Assist &gt; Suggest Tags</td>
+<td>Ctrl+Shift+T</td>
+</tr>
+<tr>
+<td>Assist &gt; Suggest Relationships</td>
+<td>Ctrl+Shift+K</td>
+</tr>
+<tr>
+<td>Assist &gt; Summarize Note</td>
+<td>Ctrl+Shift+M</td>
+</tr>
+<tr>
+<td>Assist &gt; Ask…</td>
+<td>Ctrl+6</td>
+</tr>
+<tr>
+<td>Assist &gt; Describe a Saved Picture (needs a connection that
+sees)…</td>
+<td>Ctrl+F5</td>
+</tr>
+<tr>
+<td>Assist &gt; Describe from Camera (needs a connection that
+sees)…</td>
+<td>Ctrl+Alt+C</td>
+</tr>
+<tr>
+<td>Assist &gt; Organize What I Saved (needs an AI that runs
+tasks)…</td>
+<td>Ctrl+3</td>
+</tr>
+<tr>
+<td>Assist &gt; Which AI Am I Using</td>
+<td>Ctrl+8</td>
+</tr>
+<tr>
+<td>Assist &gt; Choose Your AI…</td>
+<td>Ctrl+4</td>
+</tr>
+<tr>
+<td>Assist &gt; Accounts and Usage &gt; Use My Own AI Key…</td>
+<td>Alt+F2</td>
+</tr>
+<tr>
+<td>Assist &gt; Accounts and Usage &gt; Use My ChatGPT
+Subscription…</td>
+<td>Alt+F5</td>
+</tr>
+<tr>
+<td>Assist &gt; Accounts and Usage &gt; AI Usage…</td>
+<td>Ctrl+Alt+Shift+F2</td>
+</tr>
+<tr>
+<td>Assist &gt; Accounts and Usage &gt; Privacy Agreement…</td>
+<td>Ctrl+Alt+Shift+K</td>
+</tr>
+</tbody>
+</table>
+<h3 id="help">Help</h3>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>Key</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Help &gt; User Guide</td>
+<td>Shift+F1</td>
+</tr>
+<tr>
+<td>Help &gt; Get Help from Support…</td>
+<td>Ctrl+Alt+F2</td>
+</tr>
+<tr>
+<td>Help &gt; What’s New</td>
+<td>Ctrl+Shift+F1</td>
+</tr>
+<tr>
+<td>Help &gt; Check for Updates…</td>
+<td>Ctrl+Alt+U</td>
+</tr>
+<tr>
+<td>Help &gt; About</td>
+<td>Alt+F1</td>
+</tr>
+</tbody>
+</table>
+<h3 id="keys-in-the-sidebar">Keys in the sidebar</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Up and Down</td>
+<td>Choose a destination; the bookmark list follows</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Move into its bookmarks, or open a trail</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Edit a collection, or rename a trail</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Delete a collection or a trail, after asking</td>
+</tr>
+<tr>
+<td>Applications, or Shift+F10</td>
+<td>The row’s menu</td>
+</tr>
+</tbody>
+</table>
+<h3 id="keys-in-the-bookmark-list">Keys in the bookmark list</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Enter</td>
+<td>Open the bookmark</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Move it to the Trash</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Rename it</td>
+</tr>
+<tr>
+<td>Ctrl+Space, or Shift with the arrows</td>
+<td>Select several bookmarks</td>
+</tr>
+<tr>
+<td>Applications, or Shift+F10</td>
+<td>The bookmark’s menu</td>
+</tr>
+</tbody>
+</table>
+<h3 id="keys-in-the-search-box">Keys in the search box</h3>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Down, or Enter</td>
+<td>Move to the first result</td>
+</tr>
+<tr>
+<td>Escape</td>
+<td>Clear the search</td>
+</tr>
+</tbody>
+</table>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<p><strong>I pressed Delete in the sidebar and was asked about a
+collection or a trail.</strong> That is right: Delete on the sidebar
+deletes the collection or trail you are on, after asking. To trash a
+bookmark, go to the bookmark list first (<strong>F6</strong>). Cancel is
+the default, so pressing Enter or Escape keeps everything.</p>
+<p><strong>I deleted something by mistake.</strong> Press
+<strong>Ctrl+Z</strong> straight away. Undo brings back a deleted
+collection, trail or bookmark, and takes back a bulk command, as long as
+QuillBeacon has not been closed since.</p>
+<p><strong>A destination such as Podcasts shows my whole
+library.</strong> In this version a few destinations do not narrow the
+list yet. Search with a filter such as <code>type:podcastEpisode</code>
+instead, or save that search as a smart collection.</p>
+<p><strong>A search finds nothing.</strong> Check the filters: a type is
+written as one word, such as <code>type:podcastEpisode</code>, and a
+collection name with spaces needs quotes, such as
+<code>collection:"Title II"</code>. <strong>Escape</strong> clears the
+search. If a destination other than All Bookmarks is selected, the
+search looks only there.</p>
+<p><strong>The built-in player says “Media backend
+unavailable”.</strong> Use <strong>Media &gt; Play in External
+Player</strong> (<strong>Ctrl+Alt+P</strong>), and choose the player
+with <strong>Tools &gt; External Player…</strong>.</p>
+<p><strong>The browser extension cannot reach QuillBeacon.</strong>
+QuillBeacon must be running. Check <strong>Tools &gt; Status
+Center…</strong> (<strong>Ctrl+Alt+I</strong>) to see whether the
+capture bridge is running, and copy the token again from <strong>Tools
+&gt; Capture Bridge…</strong> (<strong>Ctrl+Shift+B</strong>).</p>
+<p><strong>A Ctrl+Alt key types a letter, or runs a command, in the
+search box.</strong> On keyboard layouts where the right Alt key types
+accented letters, a Ctrl+Alt key may run its command instead of typing
+the letter. The menus always work.</p>
+<p><strong>The User Guide is not found.</strong> The Documentation
+component was not installed. Run the installer again and include it.</p>
+<p><strong>Something else is wrong.</strong> Press <strong>F1</strong>
+on the control you are stuck on, then <strong>Help &gt; Get Help from
+Support…</strong> (<strong>Ctrl+Alt+F2</strong>) if you still need a
+hand.</p>
+<h2 id="privacy">Privacy</h2>
+<p>Your library lives on your computer. QuillBeacon has no account and
+sends nothing anywhere unless you ask.</p>
+<ul>
+<li><strong>Sync</strong> is off until you turn it on, and encrypts your
+library with your passphrase before it leaves your computer.</li>
+<li><strong>The capture bridge</strong> listens only on this computer
+and needs a token.</li>
+<li><strong>Published pages</strong> are previewed on this computer
+only. The HTML file goes wherever you choose to put it.</li>
+<li><strong>The internet is used only when you ask</strong>: subscribing
+to or refreshing a podcast, playing something online, checking web links
+after you confirm, syncing to a server, or an AI or Scribe command.</li>
+<li><strong>Attachments</strong> stay on your computer.</li>
+<li>The <strong>Assist</strong> helpers above the separator run on your
+computer and call no AI service.</li>
+</ul>
+</main>
+</body>
+</html>

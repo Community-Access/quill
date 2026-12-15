@@ -26,6 +26,7 @@ from quill.apps.beacon import (
     external_player,
     first_task,
     health_words,
+    help_docs,
     importers,
     list_keys,
     paths,
@@ -584,14 +585,7 @@ class BeaconFrame(
             self._on_get_help,
             "Write to support about a problem, a question or an idea",
         )
-        # The changelog in the browser, on the key every standalone QuillVille
-        # app gives it (quill.ui.whats_new).
-        self._add(
-            m_help,
-            "&What's New\tCtrl+Shift+F1",
-            self._on_whats_new,
-            "Open QuillBeacon's changelog in your browser",
-        )
+        help_docs.append_items(self, m_help)  # User Guide, What's New
         check_id = self._add(
             m_help,
             "Check for &Updates...\tCtrl+Alt+U",
@@ -1409,6 +1403,7 @@ class BeaconFrame(
             Command("Where Am I?", "Ctrl+F1", self._on_where_am_i),
             Command("Accessibility Settings", "Ctrl+Shift+,", self._on_a11y_settings),
             Command("Preferences", "Ctrl+,", self._on_preferences),
+            Command("User Guide", "Shift+F1", lambda _e: help_docs.open_user_guide(self)),
         ]
         dlg = CommandPalette(self, cmds)
         if dlg.ShowModal() == wx.ID_OK and dlg.chosen():
@@ -1445,11 +1440,6 @@ class BeaconFrame(
         from quill.ui.support_dialog import open_support_message
 
         open_support_message(self, source_app=_TITLE, app_version=_VERSION)
-
-    def _on_whats_new(self, _e) -> None:
-        from quill.ui.whats_new import open_whats_new
-
-        open_whats_new("beacon", _TITLE, self._announce)
 
     def _on_about(self, _e) -> None:
         from quill.ui.about_notices import show_about_dialog
