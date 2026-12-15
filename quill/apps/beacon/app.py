@@ -21,6 +21,7 @@ from quill.apps.beacon import (
     capture,
     capture_bridge,
     db,
+    destinations,
     edit_keys,
     exporters,
     external_player,
@@ -660,9 +661,9 @@ class BeaconFrame(
         set_spoken_name(self.search_box, "Search bookmarks")
         self.search_box.SetHelpText(
             "Search the library with plain words or the query grammar: "
-            'type:episode, tag:research, collection:"News", health:broken, '
-            "domain:example.com, not:word, has:note. Results update as you "
-            "type; Down arrow moves into them and Escape clears the search."
+            'type:episode, tag:research, collection:"News", added:thisweek, '
+            "opened:never, health:broken, domain:example.com, has:note. Results "
+            "update as you type; Down or Enter moves into them, Escape clears."
         )
         search_row.Add(self.search_box, 1, wx.EXPAND | wx.ALL, 6)
         self.sort_combo = wx.ComboBox(
@@ -797,26 +798,6 @@ class BeaconFrame(
         self.current_sort = self.sort_combo.GetValue()
         self._refresh_results(say_count=True)
 
-    def _scope_filter(self) -> str:
-        """Fold the destination scope into the query string."""
-        scope = self.current_scope
-        if scope == "all":
-            return self.last_query
-        if scope == "inbox":
-            return (self.last_query + " inbox").strip()
-        if scope == "favorites":
-            return (self.last_query + " favorite").strip()
-        if scope == "trash":
-            return (self.last_query + " trash").strip()
-        if scope == "attention":
-            return (self.last_query + " health:broken").strip()
-        if scope == "archive":
-            return (self.last_query + " not:archived").strip()  # archive view handled below
-        if scope.startswith("collection:"):
-            col = scope.split(":", 1)[1]
-            return (self.last_query + f' collection:"{col}"').strip()
-        return self.last_query
-
     def _refresh_results(self, *, say_count: bool = False) -> str:
         """Refill the results; the reader stays on their beacon (FUX-06).
 
@@ -842,13 +823,13 @@ class BeaconFrame(
                 results = []
             return results_follow.show(self, results, say_count=say_count, filtered=True)
 
-        query = self._scope_filter()
+        scope, query = self.current_scope, self.last_query  # destinations.py: each rule
         try:
-            results = search.search(self.store, query, sort=self.current_sort, limit=2000)
+            results = destinations.results(self.store, scope, query, self.current_sort)
         except Exception as ex:  # never let a bad query crash the UI
             self.announcer.say(f"Search error: {ex}")
             results = []
-        filtered = bool(query.strip())
+        filtered = destinations.is_filtered(scope, query)
         return results_follow.show(self, results, say_count=say_count, filtered=filtered)
 
     def OnGetItemText(self, item: int, column: int) -> str:  # noqa: N802 (wx virtual)
