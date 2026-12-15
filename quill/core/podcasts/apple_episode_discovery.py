@@ -21,21 +21,34 @@ class ChartEpisode:
     page_url: str
 
 
-def episode_row(row: apple.AppleShow) -> ChartEpisode | None:
+def parse_episode_link(link: str) -> tuple[str, ChartEpisode] | None:
+    """Return the storefront and exact identity for a public Apple episode URL."""
+    link = link.strip()
+    if len(link) > 4096 or any(ch.isspace() or ord(ch) < 32 for ch in link):
+        return None
     try:
-        url = urlsplit(row.page_url)
+        url = urlsplit(link)
     except ValueError:
         return None
-    matched = re.fullmatch(r"/[a-z]{2}/podcast/(?:[^/]+/)?id([0-9]+)", url.path)
+    matched = re.fullmatch(r"/(?:([a-z]{2})/)?podcast/(?:[^/]+/)?id([0-9]{1,20})/?", url.path)
+    chosen = parse_qs(url.query, keep_blank_values=True).get("i", [])
     if (
         url.scheme != "https"
         or url.netloc != "podcasts.apple.com"
         or not matched
-        or not re.fullmatch(r"[0-9]+", row.collection_id)
-        or parse_qs(url.query).get("i") != [row.collection_id]
+        or len(chosen) != 1
+        or not re.fullmatch(r"[0-9]{1,20}", chosen[0])
     ):
         return None
-    return ChartEpisode(row.collection_id, matched[1], row.display_name, row.page_url)
+    return matched[1] or "us", ChartEpisode(chosen[0], matched[2], "", link)
+
+
+def episode_row(row: apple.AppleShow) -> ChartEpisode | None:
+    parsed = parse_episode_link(row.page_url)
+    if parsed is None or parsed[1].episode_id != row.collection_id:
+        return None
+    entry = parsed[1]
+    return ChartEpisode(entry.episode_id, entry.show_id, row.display_name, entry.page_url)
 
 
 def chart_episodes(country: str, *, safe_mode: bool = False) -> list[ChartEpisode]:

@@ -155,6 +155,17 @@ instead. Queued episodes stay in the queue when you reopen Cast. Neither action
 follows the show. If Cast cannot verify the exact chart episode, it tells you
 instead of playing a different one.
 
+Choose **Podcasts > Open Episode Link** and paste an Apple Podcasts episode
+link. When Cast can verify the episode, it shows the title and podcast
+and offers **Play** or **Add to Play Queue**. Opening a link alone doesn't
+play, queue, or follow anything. If the episode cannot be matched, Cast
+tells you rather than opening a different episode.
+
+To share a supported episode, use **Copy QUILL Cast Link**. A
+`quillcast://` link opens the same review in the installed Windows edition.
+If Windows asks, choose Cast. The portable edition doesn't register the
+link handler; paste the link into **Open Episode Link** there instead.
+
 ## Listen your way
 
 To play a podcast, arrow to it in Podcasts and press Enter. Cast plays its
@@ -298,6 +309,17 @@ Want future arrivals to follow your podcast folders? Turn on **Copy podcast
 folder structure to Inbox** in **Preferences > The Inbox**. New arrivals use
 the podcast's primary folder path. Existing episodes and manual filing stay
 where you put them.
+
+In the main Play Queue, open **Queue View** and turn on **Copy Podcast Folder
+Structure**. Choose **Folder Tree** to use expandable podcast folders, or
+**Flat List** to see one list. Left and Right arrow collapse and expand
+folders. If your library has no folders, Cast uses a flat list. Neither view
+changes the order in which episodes play.
+
+Type part of a title or podcast name in **Filter episodes**. In the tree,
+matches stay under their folders. Position numbers still count from the
+whole queue, and a folder action with a filter on applies only to its
+matching episodes. Clear the field to see the full queue again.
 
 ## Keep your library tidy
 

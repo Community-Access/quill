@@ -47,6 +47,13 @@ If your Inbox is crowded, you can filter by a title or podcast name, or
 switch between a folder tree and a single list. In the Play Queue, **Move to
 Top** makes an episode next without interrupting what you're hearing.
 
+The Play Queue can show folders or one list without changing what plays
+next. Filter by title or show when the list gets long. If someone sends
+you an Apple Podcasts episode link, paste it into Cast and hear which
+episode you’re about to play. You can share a Cast link too. In the
+installed Windows edition, it opens the episode review without starting
+playback.
+
 If you'd like help from AI, it's there when you ask and not before. Nothing
 is sent until you ask, and nothing changes until you say so.
 

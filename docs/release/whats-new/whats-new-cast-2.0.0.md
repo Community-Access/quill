@@ -6,11 +6,12 @@ Cast brings your podcasts, folders, listening position, notes, and settings into
 
 - **Podcasts > Browse Podcasts**: explore Apple shows, episodes and categories by country, or try Podcast Index Trending. Combined Shows lists each matching feed once. Rows indicate shows you follow; Preview lists recent episodes' extras and publisher recommendations when available.
 - **Play from Browse**: play or queue a verified episode without following. The regular player still has chapters when the episode provides them.
-- **Open Episode Link**: paste an Apple Podcasts episode link, review the match, then choose Play or Add to Play Queue.
+- **Episode links**: paste an Apple Podcasts link or open a QUILL Cast link in the installed Windows edition. Cast shows the verified episode and waits for you to choose Play or Add to Play Queue. Portable users can paste either link.
 
 ## Manage what's next
 
 - **Play Queue**: press Shift+F10 on a queue row for **Move to Top**. On an episode that's already queued, choose **Remove from Play Queue**. Neither action stops playback.
+- **Play Queue folders**: use Queue View to choose Folder Tree or Flat List. Filter by title or podcast without changing playback order.
 - **Inbox**: use **View > Inbox Folder Mode** for a tree or a flat list. **Filter episodes** matches a title or podcast. You can also copy podcast folder paths for new arrivals without refiling old episodes.
 - **Downloads**: press Shift+F10 on a waiting transfer for **Move to Front**, **Move Up**, or **Move Down**. Current transfers keep running and paused items stay paused.
 
