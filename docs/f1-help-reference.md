@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 372 audited sites (281 helped, 91 named-help).
+Control coverage: 373 audited sites (282 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -942,6 +942,9 @@ Control coverage: 372 audited sites (281 helped, 91 named-help).
 #### FolderPickerDialog (`quill/ui/podcasts/folder_picker_dialog.py`)
 
 - `self._tree`: Your podcast folders. Choose the destination and press Move Here or Copy Here; New Folder creates one inside whatever is selected.
+#### (module level) (`quill/ui/podcasts/inbox_browse_ui.py`)
+
+- `field`: Filter Inbox by episode title or podcast name. Clear to show all episodes.
 #### (module level) (`quill/ui/podcasts/library_view_dialog.py`)
 
 - `empty`: Empty folders are still there, and come back the moment a podcast is filed in one.
