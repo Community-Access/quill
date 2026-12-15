@@ -41,6 +41,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from quill.core.transcription.speakers import as_voice_spans, speaker_numbers
+
 __all__ = [
     "PUNCTUATION_ADOPTED",
     "SPEAKERS_ADOPTED",
@@ -172,20 +174,8 @@ def speaker_turns(diarizer: Any, samples: Any) -> list[Turn]:
 def label_spans(spans: Sequence[tuple[float, float]], turns: Sequence[Turn]) -> list[str]:
     """``"Speaker 1"`` and so on for each ``(start, end)`` span: the voice that
     covers most of it, numbered in the order the voices are first heard. ``""``
-    for a span no voice covers."""
-    numbers: dict[int, int] = {}
-    for turn in sorted(turns, key=lambda turn: turn.start):
-        numbers.setdefault(turn.speaker, len(numbers) + 1)
-    labels: list[str] = []
-    for start, end in spans:
-        overlap: dict[int, float] = {}
-        for turn in turns:
-            shared = min(end, turn.end) - max(start, turn.start)
-            if shared > 0:
-                overlap[turn.speaker] = overlap.get(turn.speaker, 0.0) + shared
-        if not overlap:
-            labels.append("")
-            continue
-        speaker = max(overlap, key=lambda key: (overlap[key], -numbers[key]))
-        labels.append(f"Speaker {numbers[speaker]}")
-    return labels
+    for a span no voice covers. The rule itself lives in
+    :mod:`quill.core.transcription.speakers` (one copy, shared with the
+    transcript model); this keeps its old name and behaviour."""
+    numbers = speaker_numbers(spans, as_voice_spans(turns))
+    return ["" if number is None else f"Speaker {number}" for number in numbers]

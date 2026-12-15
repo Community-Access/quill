@@ -1,0 +1,168 @@
+"""What every transcript renderer agrees on, before any markup.
+
+The Markdown and plain-text renderers (and later Word and HTML) differ only
+in how they *write* a line. Which paragraphs carry a speaker label, which
+carry a time, which are continuations, what the subtitle says and where the
+summary goes are decided here once, so the formats cannot drift apart.
+
+Pure and wx-free.
+"""
+
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+
+from quill.core.counted import plural
+from quill.core.podcasts.transcript_export import timestamp
+from quill.core.radio.audio_tracks import language_name
+from quill.core.transcription.document import Section, TranscriptDocument
+from quill.core.transcription.options import TranscriptRenderOptions
+
+__all__ = [
+    "AUTOMATIC_NOTICE",
+    "EMPTY_TRANSCRIPT",
+    "Block",
+    "Line",
+    "duration_words",
+    "extras_position",
+    "language_words",
+    "layout",
+    "recorded_date",
+    "speaker_entries",
+    "stamp",
+    "summary_paragraphs",
+]
+
+AUTOMATIC_NOTICE = "This transcript was made automatically from the audio, so expect mistakes."
+EMPTY_TRANSCRIPT = "Nothing was transcribed."
+
+_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}")
+
+
+def stamp(ms: int) -> str:
+    """``3:42`` or ``1:02:03``: the one written time form (``timestamp()``)."""
+    return timestamp(ms)
+
+
+@dataclass(frozen=True, slots=True)
+class Line:
+    """One paragraph as written: a label (or ""), a time (or ""), the words."""
+
+    label: str
+    time: str
+    text: str
+    continuation: bool
+
+
+@dataclass(frozen=True, slots=True)
+class Block:
+    """A section heading (None for turns before any section) and its lines."""
+
+    section: Section | None
+    lines: tuple[Line, ...]
+
+
+def duration_words(ms: int | None) -> str:
+    """``58 minutes``, ``1 hour 5 minutes``, ``45 seconds``; "" when unknown."""
+    if not ms or ms <= 0:
+        return ""
+    if ms < 60_000:
+        return plural(max(1, round(ms / 1000)), "second")
+    hours, minutes = divmod(round(ms / 60_000), 60)
+    parts = []
+    if hours:
+        parts.append(plural(hours, "hour"))
+    if minutes or not hours:
+        parts.append(plural(minutes, "minute"))
+    return " ".join(parts)
+
+
+def recorded_date(created: str) -> str:
+    """The date part of an ISO ``created`` stamp, or the stamp as given."""
+    text = created.strip()
+    match = _DATE.match(text)
+    return match.group(0) if match else text
+
+
+def language_words(tag: str) -> str:
+    return language_name(tag) if tag.strip() else ""
+
+
+def speaker_entries(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[str]:
+    """The speakers list (``Dana Lee, host``), or [] when it is not written.
+
+    Written only with speakers shown and two or more of them (C.5.6).
+    """
+    if not options.show_speakers or len(doc.speakers) < 2:
+        return []
+    return [speaker.described for speaker in doc.speakers_in_order()]
+
+
+def summary_paragraphs(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[str]:
+    if options.summary == "off":
+        return []
+    text = doc.extras.summary.strip()
+    if not text:
+        return []
+    return [" ".join(part.split()) for part in re.split(r"\n\s*\n", text) if part.strip()]
+
+
+def extras_position(options: TranscriptRenderOptions) -> str:
+    """Where the summary group goes: "top" or "bottom" (actions go with it)."""
+    return "bottom" if options.summary == "bottom" else "top"
+
+
+def _paragraph_text(paragraph_text: str, asides: list[str]) -> str:
+    words = " ".join(paragraph_text.split())
+    return " ".join([words, *asides]) if asides else words
+
+
+def layout(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[Block]:
+    """The transcript body, grouped by section, with labels and times decided."""
+    interval_ms = options.interval_minutes * 60_000
+    next_due = 0
+    lines: list[tuple[int, Line]] = []  # (start_ms, line)
+    for turn in doc.turns:
+        name = doc.display_name(turn.speaker_id) if options.show_speakers else ""
+        for position, paragraph in enumerate(turn.paragraphs):
+            continuation = position > 0
+            if options.timestamps == "turn":
+                timed = not continuation
+            elif options.timestamps == "paragraph":
+                timed = True
+            elif options.timestamps == "interval":
+                timed = paragraph.start_ms >= next_due
+                if timed:
+                    next_due = (paragraph.start_ms // interval_ms + 1) * interval_ms
+            else:
+                timed = False
+            asides: list[str] = []
+            if options.verbatim == "full":
+                for aside in paragraph.asides:
+                    who = doc.display_name(aside.speaker_id) if options.show_speakers else ""
+                    asides.append(f"[{who}: {aside.text}]" if who else f"[{aside.text}]")
+            show_label = bool(name) and (not continuation or options.repeat_speaker_on_continuation)
+            line = Line(
+                label=name if show_label else "",
+                time=stamp(paragraph.start_ms) if timed else "",
+                text=_paragraph_text(paragraph.text, asides),
+                continuation=continuation,
+            )
+            # A turn stays whole under the section it starts in.
+            lines.append((turn.start_ms, line))
+
+    blocks: list[Block] = []
+    sections = doc.sections
+    before = [line for start, line in lines if not sections or start < sections[0].start_ms]
+    if before or not sections:
+        blocks.append(Block(None, tuple(before)))
+    for index, section in enumerate(sections):
+        end = sections[index + 1].start_ms if index + 1 < len(sections) else None
+        inside = tuple(
+            line
+            for start, line in lines
+            if start >= section.start_ms and (end is None or start < end)
+        )
+        blocks.append(Block(section, inside))
+    return blocks
