@@ -8,13 +8,15 @@ only against the same file (#2421, #3019, #3679). wx-free.
 
 from __future__ import annotations
 
+import heapq
 import logging
 import os
 import shutil
 import threading
 import urllib.parse
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, field
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
 
@@ -152,3 +154,43 @@ def log_failure(
         resumed,
         free_space_text(destination.parent) or "free space unknown",
     )
+
+
+def utc_timestamp() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def waiting_items(items: Iterable[DownloadItem], sequence: dict[str, int]) -> list[DownloadItem]:
+    return sorted(
+        (item for item in items if item.status == "queued"), key=lambda item: sequence[item.item_id]
+    )
+
+
+def reorder_waiting(
+    item_id: str,
+    action: str,
+    items: Iterable[DownloadItem],
+    sequence: dict[str, int],
+    writing: set[str],
+    queued_heap: list[tuple[int, str]],
+) -> tuple[int, int] | None:
+    """Move a waiting item under the queue lock; return its position and total."""
+    if action not in {"up", "down", "front"}:
+        raise ValueError("Unknown waiting-download move")
+    rows = waiting_items(items, sequence)
+    old = next((i for i, item in enumerate(rows) if item.item_id == item_id), -1)
+    if old < 0:
+        return None
+    new = {"up": max(0, old - 1), "down": min(len(rows) - 1, old + 1), "front": 0}[action]
+    if new != old:
+        # Reuse slots so individually paused transfers keep their positions.
+        slots = [sequence[item.item_id] for item in rows]
+        rows.insert(new, rows.pop(old))
+        for item, slot in zip(rows, slots, strict=True):
+            sequence[item.item_id] = slot
+        # A replaced transfer must wait until the old worker releases its file.
+        queued_heap[:] = [
+            (sequence[item.item_id], item.item_id) for item in rows if item.item_id not in writing
+        ]
+        heapq.heapify(queued_heap)
+    return new + 1, len(rows)

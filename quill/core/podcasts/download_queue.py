@@ -34,7 +34,6 @@ import time
 import urllib.error
 import urllib.request
 from collections.abc import Callable
-from datetime import UTC
 from pathlib import Path
 
 from quill.core import http_client, net_public
@@ -52,7 +51,10 @@ from quill.core.podcasts.download_support import (
     range_total,
     read_text,
     reason,
+    reorder_waiting,
+    waiting_items,
 )
+from quill.core.podcasts.download_support import utc_timestamp as _now_iso
 
 _log = logging.getLogger(__name__)
 
@@ -65,12 +67,6 @@ _CHUNK_BYTES = 65536
 #: Nova, 2026-11-18). Twice a second is still a live progress readout.
 PROGRESS_INTERVAL_SECONDS = 0.5
 _MAX_CONCURRENT = 3
-
-
-def _now_iso() -> str:
-    from datetime import datetime
-
-    return datetime.now(UTC).isoformat(timespec="seconds")
 
 
 class DownloadError(CodedError):
@@ -271,8 +267,7 @@ def _disk_error(destination: Path, error: OSError) -> DownloadDiskError:
 class PodcastDownloadQueue:
     """Owns the one background download worker for the whole app.
 
-    **Every state question is O(1)** (F-09). A row asks about its own download
-    through :meth:`get` (a dict lookup); the status bar's "3 of 40" asks
+    The status row asks about its own download through :meth:`get`; the status bar asks
     :meth:`count` rather than copying and scanning the whole session's history
     on every progress tick; and the worker finds the next item to start from a
     heap of queued items in enqueue order, rather than walking past every
@@ -334,8 +329,6 @@ class PodcastDownloadQueue:
         self._reconnect_max_attempts = max(0, max_attempts)
         self._reconnect_wait_seconds = max(1.0, wait_seconds)
 
-    # -- public API -----------------------------------------------------
-
     def enqueue(
         self,
         item_id: str,
@@ -376,6 +369,25 @@ class PodcastDownloadQueue:
         Status page's download-task rows read this)."""
         with self._lock:
             return list(self._items.values())
+
+    def waiting_items(self) -> list[DownloadItem]:
+        """Waiting transfers in the order the scheduler will start them."""
+        with self._lock:
+            return waiting_items(self._items.values(), self._sequence)
+
+    def prioritize_waiting(self, item_id: str, action: str) -> tuple[int, int] | None:
+        """Move a waiting item without changing paused or active transfers."""
+        with self._lock:
+            moved = reorder_waiting(
+                item_id,
+                action,
+                self._items.values(),
+                self._sequence,
+                self._writing,
+                self._queued_heap,
+            )
+        self._wake.set()
+        return moved
 
     def move_waiting(self, move: Callable[[DownloadItem], Path | None]) -> int:
         """Re-point each queued or paused download to *move*'s path (None leaves
@@ -486,8 +498,6 @@ class PodcastDownloadQueue:
                 if item.status not in ("completed", "failed", "cancelled"):
                     item._cancel_event.set()
         self._wake.set()
-
-    # -- worker -----------------------------------------------------------
 
     def _next_startable(self) -> DownloadItem | None:
         with self._lock:

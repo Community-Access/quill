@@ -378,6 +378,12 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.podcast_resume_all_downloads(), id=resume_all_id
         )
+        order_id = wx.NewIdRef()
+        self._area_row(downloads_menu, "downloads", order_id, "Download &Queue Order...")
+        from quill.ui.podcasts.download_order import open_download_order
+
+        self.frame.Bind(wx.EVT_MENU, lambda _e: open_download_order(self), id=order_id)
+        self._keep_menu_ids(order_id)
         downloads_menu.AppendSeparator()
         # Downloads itself is View > Downloads (Ctrl+D), as Continue Listening and
         # Play Queue are View rows; the ids once bound here for all three had no

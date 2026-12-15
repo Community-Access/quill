@@ -335,6 +335,7 @@
   "quill.ui.podcasts.close_confirm_dialog": "reachable",
   "quill.ui.podcasts.directory_credentials_dialog": "reachable",
   "quill.ui.podcasts.discovery_dialog": "reachable",
+  "quill.ui.podcasts.download_order": "reachable",
   "quill.ui.podcasts.downloads_dialog": "reachable",
   "quill.ui.podcasts.episode_extras_dialog": "reachable",
   "quill.ui.podcasts.episode_filter_rule_dialog": "reachable",

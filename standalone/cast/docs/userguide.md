@@ -1108,6 +1108,14 @@ chapter 3 of 7." A chapter Cast worked out for itself, from the transcript or
 by listening for pauses, ends with "estimated", so you can tell it from one the
 podcast published.
 
+The main playback controls offer **Previous Chapter**, **Next Chapter**, and
+**Chapter List...** when the current episode has chapters. When none are
+available, these buttons are disabled and Tab skips them.
+
+On an episode, press Shift+F10 for **Chapter List...** to inspect that
+episode. **Previous Chapter** and **Next Chapter** in the context menu act
+only on that same episode while it is playing or paused and chapters are ready.
+
 To see the whole list:
 
 1. Start an episode, then choose **Episode > Chapter List...** in the main
@@ -3451,6 +3459,14 @@ Ctrl+D). Delete there removes the file, and you can still stream the episode.
 The **Downloads** menu (Alt+D) has **Pause All Downloads**
 (Ctrl+Alt+Shift+U) and **Resume All Downloads** (Ctrl+Alt+Shift+V) for
 anywhere in the app.
+
+To change what downloads next, open **Downloads > Download Queue Order**.
+Select a waiting episode and use **Move Up**, **Move Down**, or **Move to
+Front** (Alt+F). The same commands are on the row menu, opened with Shift+F10.
+Cast announces the new waiting position. Downloads already underway are not
+interrupted, and individually paused episodes are not resumed. You can pause
+the whole queue first, arrange it, and then resume. This does not change the
+Play Queue.
 
 If your connection drops halfway, you hear "Download connection dropped;
 reconnecting", and Cast picks up where it stopped. **Reconnect and keep

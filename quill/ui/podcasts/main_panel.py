@@ -221,6 +221,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         add_button.Bind(wx.EVT_BUTTON, lambda _e: self._podcast_open_add_dialog())
         buttons.Add(add_button, 1, wx.EXPAND | wx.RIGHT, 6)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 8)
+        from quill.ui.podcasts.main_chapter_controls import append_main_chapter_controls
+
+        append_main_chapter_controls(self, panel, root)
 
         # 4.6: the status bar, last in the panel and last in the tab order, and
         # it refuses Tab focus until F6.
