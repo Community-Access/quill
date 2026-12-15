@@ -389,28 +389,9 @@ class VoiceBrowserDialog:
         else:
             self._displayed_voices = list(self._all_voices)
 
-        labels = []
-        # Phonon ships with the app: a voice it cannot speak means this computer cannot run it.
-        missing = "  [not downloaded]"
-        if self._current_engine_id() == "phonon":
-            missing = "  [needs a newer computer]"
-        for v in self._displayed_voices:
-            accent = getattr(v, "accent", "")
-            desc = getattr(v, "description", "")
-            installed = getattr(v, "installed", True)
-            parts = [p for p in [accent, desc] if p]
-            meta = " · ".join(parts)
-            tag = (
-                ""
-                if installed
-                else (
-                    "  [not downloaded]"
-                    if v.id.startswith("phonon-extra:") and self._engine_available.get("phonon")
-                    else missing
-                )
-            )
-            labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
-
+        labels = voice_browser_settings.voice_labels(
+            self._displayed_voices, self._current_engine_id(), self._engine_available
+        )
         self._voice_lb.Set(labels)
         if self._displayed_voices:
             self._voice_lb.SetSelection(0)

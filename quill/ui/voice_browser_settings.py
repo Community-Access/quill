@@ -87,3 +87,28 @@ def engine_voices(eng: str, *, piper_model_dir: Any = None, elevenlabs_api_key: 
     }
     # sapi5: every installed system voice, whatever its language (#813 follow-on).
     return listers.get(eng, ra.list_voices)()
+
+
+def voice_labels(voices: list[Any], engine: str, available: dict[str, bool]) -> list[str]:
+    labels = []
+    # Phonon ships with the app: a voice it cannot speak means this computer cannot run it.
+    missing = "  [not downloaded]"
+    if engine == "phonon":
+        missing = "  [needs a newer computer]"
+    for v in voices:
+        accent = getattr(v, "accent", "")
+        desc = getattr(v, "description", "")
+        installed = getattr(v, "installed", True)
+        parts = [p for p in [accent, desc] if p]
+        meta = " · ".join(parts)
+        tag = (
+            ""
+            if installed
+            else (
+                "  [not downloaded]"
+                if v.id.startswith("phonon-extra:") and available.get("phonon")
+                else missing
+            )
+        )
+        labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
+    return labels
