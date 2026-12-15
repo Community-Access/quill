@@ -29,6 +29,6 @@ def test_copies_primary_nested_path_for_arrivals_without_manual_filing():
     assert inbox.effective_inbox_folder_id(library, show, old) is None
     assert inbox.effective_inbox_folder_id(library, show, kept) is None
     assert inbox.inbox_key(show.id, fresh.guid) not in library.inbox_assignments
-    assert PodcastEpisode.from_dict(fresh.to_dict()) == fresh
+    assert inbox_folder_copy.copied_folder(library, show, fresh) == child.id
     inbox_folder_copy.file_arrivals(library, show, [fresh])
     assert len(library.inbox_folders) == 2

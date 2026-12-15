@@ -13,6 +13,17 @@ if TYPE_CHECKING:
     from quill.core.podcasts.subscriptions import PodcastLibrary
 
 
+_COPY_PLACEMENTS = "cast_inbox_copied_placements"
+
+
+def copied_folder(library: PodcastLibrary, show: PodcastShow, episode: PodcastEpisode) -> str:
+    stored = library.extra_settings.get(_COPY_PLACEMENTS)
+    if not isinstance(stored, dict):
+        return ""
+    value = stored.get(inbox.inbox_key(show.id, episode.guid))
+    return value if isinstance(value, str) else ""
+
+
 def file_arrivals(
     library: PodcastLibrary, show: PodcastShow, episodes: Iterable[PodcastEpisode]
 ) -> None:
@@ -26,7 +37,7 @@ def file_arrivals(
         episode
         for episode in episodes
         if episode.unheard
-        and not episode.inbox_copied_folder_id
+        and not copied_folder(library, show, episode)
         and inbox.inbox_key(show.id, episode.guid) not in library.inbox_assignments
     ]
     if not arrivals:
@@ -54,5 +65,9 @@ def file_arrivals(
         if matching is None:
             matching = inbox.add_inbox_folder(library, name, parent_folder_id=parent)
         parent = matching.id
+    stored = library.extra_settings.get(_COPY_PLACEMENTS)
+    if not isinstance(stored, dict):
+        stored = {}
+        library.extra_settings[_COPY_PLACEMENTS] = stored
     for episode in arrivals:
-        episode.inbox_copied_folder_id = parent or ""
+        stored[inbox.inbox_key(show.id, episode.guid)] = parent or ""

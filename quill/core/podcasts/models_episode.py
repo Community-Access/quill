@@ -124,16 +124,10 @@ class PodcastEpisode:
     #: publisher marked, alternate audio, where it is about. Serialised only
     #: when non-empty, so feeds that publish none of it cost nothing.
     tags: NamespaceTags = field(default_factory=NamespaceTags)
-    inbox_copied_folder_id: str = ""  # Automatic filing, not manual curation.
 
     def to_dict(self) -> dict[str, object]:
         return {
             "guid": self.guid,
-            **(
-                {"inbox_copied_folder_id": self.inbox_copied_folder_id}
-                if self.inbox_copied_folder_id
-                else {}
-            ),
             "title": self.title,
             **({"feed_title": self.feed_title} if self.feed_title else {}),
             "audio_url": self.audio_url,
@@ -185,7 +179,6 @@ class PodcastEpisode:
             return None
         return cls(
             guid=guid,
-            inbox_copied_folder_id=str(data.get("inbox_copied_folder_id") or ""),
             title=title,
             feed_title=str(data.get("feed_title", "") or ""),
             audio_url=audio_url,

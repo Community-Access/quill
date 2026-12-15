@@ -111,7 +111,7 @@ def commit_steps(
     show.title = clean_display_text(show.title)
     show.tags = source.tags
     show.episodes = merged
-    if getattr(library.settings, "copy_folders_to_inbox", False):
+    if getattr(library, "extra_settings", {}).get("copy_folders_to_inbox") is True:
         from quill.core.podcasts.inbox_folder_copy import file_arrivals
 
         file_arrivals(

@@ -244,7 +244,6 @@ SETTINGS: tuple[SettingDef, ...] = (
         category=CATEGORY_ARRIVAL,
         levels=(LEVEL_GLOBAL,),
         default=False,
-        settings_field="copy_folders_to_inbox",
         aliases=("inbox", "folder", "copy"),
     ),
     define(
