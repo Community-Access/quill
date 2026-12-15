@@ -253,6 +253,22 @@ def episode_rows(host: Any, show: Any, episode: Any, *, cross_show: bool) -> lis
     mixes podcasts (*cross_show*).
     """
     rows: list[tuple[str, Row]] = []
+    from quill.ui.podcasts.main_chapter_controls import (
+        COMMANDS,
+        chapter_area_enabled,
+        chapter_controls_key,
+        run_for_episode,
+    )
+
+    if chapter_area_enabled(host) and hasattr(host, "podcast_next_chapter"):
+        key = (show.id, episode.guid)
+        enabled = chapter_controls_key(host) == key
+        for label, command in COMMANDS[:2]:
+            rows.append((label, Row(
+                lambda cmd=command: run_for_episode(host, cmd, key),
+                enabled=enabled,
+                reason="Play this episode with chapters to use chapter navigation.",
+            )))
     if in_flight(host, show, episode) is not None:
         rows.append(("Cance&l Download", Row(lambda: cancel_download(host, show, episode))))
     downloaded = bool(getattr(episode, "downloaded_path", ""))

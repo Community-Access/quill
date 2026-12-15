@@ -107,6 +107,9 @@ class PodcastsMixin(
         self._refresh_statusbar()
         self._refresh_podcast_tray_tooltip()
         self._maybe_reload_podcast_chapters(state)
+        from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+        refresh_main_chapter_controls(self)
         # Windows' now-playing card; silent by design (GATE-13).
         from quill.ui.media.now_playing_apps import refresh_cast_card
 
@@ -179,6 +182,9 @@ class PodcastsMixin(
                 self._podcast_current_chapters = list(getattr(result, "chapters", []) or [])
                 self._podcast_chapters_source = str(getattr(result, "label", ""))
                 from quill.ui.podcasts.chapter_retry import retry_when_cached
+                from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+                refresh_main_chapter_controls(self)
 
                 retry_when_cached(self, key, state, episode, result)
 
