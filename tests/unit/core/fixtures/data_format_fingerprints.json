@@ -90,6 +90,7 @@
             "podcast_check_interval_minutes": "int",
             "podcast_check_audible_tick": "bool",
             "podcast_check_interrupt_speech": "bool",
+            "refresh_after_import": "bool",
             "menu_mode": "str",
             "show_status_bar": "bool",
             "hide_caught_up": "bool"
@@ -103,7 +104,7 @@
         "function:quill.core.podcasts.history:save_history": "sha256:11569cd7e59cd52f"
       },
       "classification": "additive, compatible",
-      "note": "#1986: save_history now writes through ordered_save (snapshot tickets); the same keys, moved into _write. No shape change."
+      "note": "adds refresh_after_import (default on); older builds ignore the key"
     },
     "cast.library": {
       "current": 2,
@@ -153,6 +154,7 @@
             "mode_override": "str",
             "played": "bool",
             "intro_skipped": "bool",
+            "hidden": "bool",
             "content_hash": "str",
             "source_filename": "str",
             "feed_title": "str",
@@ -393,7 +395,7 @@
         "function:quill.core.podcasts.subscriptions:save_library": "sha256:d5833dc419742685"
       },
       "classification": "additive, compatible",
-      "note": "adds feed_repairs (Feed Repair's per-show findings and address history); older builds ignore the key and lose nothing they read"
+      "note": "adds PodcastEpisode.hidden, written only when true; older builds ignore it and show the episode"
     },
     "converter.queue": {
       "current": 1,

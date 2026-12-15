@@ -117,7 +117,7 @@ class PodcastDialogsMixin:
                 on_import_finished=lambda show_ids: host._start_new_podcast_feed_check(
                     show_ids,
                     action="Refresh Imported Feeds",
-                    only_if_automatic_checks_enabled=True,
+                    after_import=True,
                 ),
                 # 11.6: when a feed is already followed, land the cursor on the
                 # row the listener already has rather than only refusing.

@@ -47,9 +47,14 @@ class CheckRun:
     #: "7 feeds have moved; they are in Needs Review." -- read when the run
     #: ends, since those shows were not checked (repair.md).
     review_line: str = ""
+    #: A run nobody is watching (the check when Cast opens): no progress
+    #: window and no milestones, only the closing sentence.
+    quiet: bool = False
 
 
-def start(host: Any, show_ids: list[str], *, action: str = "Refresh All Now") -> CheckRun | None:
+def start(
+    host: Any, show_ids: list[str], *, action: str = "Refresh All Now", quiet: bool = False
+) -> CheckRun | None:
     """Begin tallying a run over *show_ids*, the checks the listener asked for."""
     if not show_ids:
         host._check_run = None
@@ -59,6 +64,7 @@ def start(host: Any, show_ids: list[str], *, action: str = "Refresh All Now") ->
         requested_total=len(show_ids),
         action=action,
         pending=set(show_ids),
+        quiet=quiet,
     )
     run.announcer = activity.ProgressAnnouncer(step=25, owner_token=run.token)
     # The phase sentence was already said by the caller ("Checking 12
@@ -66,7 +72,8 @@ def start(host: Any, show_ids: list[str], *, action: str = "Refresh All Now") ->
     run.announcer.next_sentence(_progress(run))
     activity.LOG.begin(_progress(run))  # listed in Activity while it runs (X-04)
     host._check_run = run
-    _show_progress_window(host, run)
+    if not quiet:
+        _show_progress_window(host, run)
     return run
 
 
@@ -274,7 +281,9 @@ def step(host: Any, show_id: str, *, new_episodes: int = 0, failed_title: str = 
         run.podcasts_with_new += 1
     activity.LOG.update(_progress(run))
     if run.done < run.total:
-        said = run.announcer.next_sentence(_progress(run)) if run.announcer else None
+        said = (
+            run.announcer.next_sentence(_progress(run)) if run.announcer and not run.quiet else None
+        )
         if said:
             from quill.ui.quiet_hours_ui import speak_background
 
@@ -337,3 +346,9 @@ def _finish(host: Any, run: CheckRun) -> None:
         ),
         actions,
     )
+    # Feeds an import added while this run was going start now, as their own run.
+    from quill.ui.podcasts.new_feed_check import start_waiting
+
+    call_after = getattr(getattr(host, "_wx", None), "CallAfter", None)
+    if callable(call_after) and host.__dict__.get("_cast_waiting_feed_runs"):
+        call_after(start_waiting, host)

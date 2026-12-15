@@ -350,7 +350,7 @@ class CastPreferencesWindow:
         wx = self._wx
         original = (
             row.value
-            if row.kind == "machine_bool"
+            if row.kind == "machine_bool" or (row.kind == "choice" and row.value is not None)
             else getattr(self._history, row.key, None)
             if row.kind != "action"
             else None

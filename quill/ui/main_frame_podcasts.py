@@ -331,11 +331,7 @@ class PodcastsMixin(
             self._save_podcast_library()
         if choice == "folder" and finished_show is not None:
             following = next(
-                (
-                    e
-                    for e in sort_episodes(finished_show.episodes, "unplayed_first")
-                    if not e.played
-                ),
+                (e for e in sort_episodes(finished_show.episodes, "unplayed_first") if e.unheard),
                 None,
             )
             if following is not None:
@@ -843,7 +839,7 @@ class PodcastsMixin(
         show_ids: list[str],
         *,
         action: str,
-        only_if_automatic_checks_enabled: bool = False,
+        after_import: bool = False,
     ) -> None:
         """Refresh just the feeds a completed import has newly subscribed."""
         from quill.ui.podcasts.new_feed_check import start_new_feed_check
@@ -852,7 +848,7 @@ class PodcastsMixin(
             self,
             show_ids,
             action=action,
-            only_if_automatic_checks_enabled=only_if_automatic_checks_enabled,
+            after_import=after_import,
         )
 
     def add_podcast_note(self) -> None:

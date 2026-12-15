@@ -530,7 +530,7 @@ def open_import_window(host: Any, path: Path) -> OpmlImportDialog:
         host._start_new_podcast_feed_check(
             show_ids,
             action="Refresh Imported Feeds",
-            only_if_automatic_checks_enabled=True,
+            after_import=True,
         )
 
     return open_peer(

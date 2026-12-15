@@ -847,7 +847,7 @@ def test_opml_import_and_report_reuse_window_numbers_and_keep_cast_enabled(
     _pump_cast_until(lambda: not window._running, timeout=5)
     assert host.frame.IsEnabled()
     assert host._podcast_library.shows[-1].feed_url == "https://import.example/feed"
-    assert refreshes[-1][1]["only_if_automatic_checks_enabled"] is True
+    assert refreshes[-1][1]["after_import"] is True
     report = host._opml_import_report_window
     report_identifier = report.frame.GetId()
     assert "No feed checks" in report._list.GetString(0)
