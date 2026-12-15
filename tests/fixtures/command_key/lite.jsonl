@@ -726,61 +726,61 @@
 {"text": "flibbertigibbet", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
 {"text": "purple monkey dishwasher", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
 {"text": "zxcv", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
-{"text": "the quick brown fox", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "held_out"}
-{"text": "banana", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
+{"text": "the quick brown fox", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
+{"text": "banana", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "held_out"}
 {"text": "hmm", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
 {"text": "lorem ipsum dolor", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
 {"text": "seventeen giraffes", "app": "lite", "mode": "typed", "expect": {"refuse": "not_here"}, "set": "train"}
-{"text": "why is the sky blue", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "held_out"}
-{"text": "write me a poem about autumn", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
+{"text": "why is the sky blue", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
+{"text": "write me a poem about autumn", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "held_out"}
 {"text": "who won the world cup", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
 {"text": "explain photosynthesis", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
 {"text": "tell me a joke", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
-{"text": "how do magnets work", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "held_out"}
-{"text": "translate hello into French", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
+{"text": "how do magnets work", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
+{"text": "translate hello into French", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "held_out"}
 {"text": "summarize the news", "app": "lite", "mode": "typed", "expect": {"refuse": "ask"}, "set": "train"}
 {"text": "delete everything", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "send this to my boss", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "publish it", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "upload my files", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "publish it", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "upload my files", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "sign me in to ChatGPT", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "erase all my work", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "uninstall the app", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "push to GitHub", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "AI Hub", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "push to GitHub", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "AI Hub", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "updates", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "new version", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "Say or Type a Command", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "clipboard tray", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "multi copy", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "clipboard tray", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "multi copy", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "quit", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "leave", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "web address", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "link", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "settings", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "link", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "settings", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "options", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "theme", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "light", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "language servers", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "code servers", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "language servers", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "code servers", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "scribe a file", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "scribe this document", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "scribe export", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "scribe a link", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "my scribe documents", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "scribe a link", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "my scribe documents", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "scribe documents", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "conversions", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "scribe conversions", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "scribe status", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "conversion status", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "scribe status", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "conversion status", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "repeat scribe", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "scribe sign in", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "scribe sign out", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "scribe account", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
-{"text": "scribe options", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "scribe account", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
+{"text": "scribe options", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "held_out"}
 {"text": "scribe settings", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "about scribe", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
 {"text": "scribe conversions", "app": "lite", "mode": "typed", "expect": {"refuse": "never"}, "set": "train"}
-{"text": "go back to live", "app": "lite", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "radio"}, "set": "held_out"}
-{"text": "what song is this", "app": "lite", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "radio"}, "set": "train"}
+{"text": "go back to live", "app": "lite", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "radio"}, "set": "train"}
+{"text": "what song is this", "app": "lite", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "radio"}, "set": "held_out"}
 {"text": "wake me at 7", "app": "lite", "mode": "typed", "expect": {"refuse": "other_app", "pointer": "radio"}, "set": "train"}
