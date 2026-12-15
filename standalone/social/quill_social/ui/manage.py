@@ -25,6 +25,7 @@ from __future__ import annotations
 
 import wx
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 from quill_social.model import now_ms
 from quill_social.services import moderation as moderation_svc
@@ -61,6 +62,7 @@ def _report_list(parent: wx.Window, name: str, columns: list[tuple[str, int]]) -
     """A single-selection report list with named columns for a screen reader."""
     lc = wx.ListCtrl(parent, style=wx.LC_REPORT | wx.LC_SINGLE_SEL)
     lc.SetName(name)
+    set_spoken_name(lc, name)  # SetName alone is never spoken on Windows
     for i, (title, width) in enumerate(columns):
         lc.InsertColumn(i, title, width=width)
     return lc
