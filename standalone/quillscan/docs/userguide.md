@@ -724,12 +724,12 @@ Each page is straightened from its four corners and cropped, then read like a sc
 
 ### A Freedom Scientific PEARL camera
 
-A PEARL is not a camera other programs can see on their own: out of the box it works with OpenBook and Freedom Scientific's own software, and QUILL Scan's camera list does not show it. Freedom Scientific makes a free driver for this, the **Document Camera Driver (FSCamDSBridge)**, which runs in the background and makes its document cameras and video magnifiers available to other Windows programs. It is in the Hardware Drivers downloads on Freedom Scientific's support site: <https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge>.
+A PEARL is not a camera other programs can use on their own: out of the box it works with OpenBook and Freedom Scientific's own software. Without the driver below, QUILL Scan's camera list either leaves it out or shows a row that says what to install: "PEARL (install Freedom Scientific's Document Camera Driver, 64-bit, to use it)". Freedom Scientific makes a free driver for this, the **Document Camera Driver (FSCamDSBridge)**, which runs in the background and makes its document cameras and video magnifiers available to other Windows programs. It is in the Hardware Drivers downloads on Freedom Scientific's support site: <https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge>.
 
 1. Choose the **64-bit** download. QUILL Scan is a 64-bit program, so the 32-bit driver does not reach it.
 2. Unplug the camera, then run the installer.
 3. When the installer finishes, plug the PEARL back in.
-4. In QUILL Scan, open **Scan > Capture from camera** (Ctrl+Shift+C) and choose the PEARL in the camera list.
+4. In QUILL Scan, open **Scan > Capture from camera** (Ctrl+Shift+C) and choose **PEARL Proxy** in the camera list. That is the PEARL as the driver presents it; Freedom Scientific's own PEARL device, which only OpenBook and JAWS may use, is left out of the list once PEARL Proxy is there.
 
 If the PEARL is listed but no picture comes, close OpenBook and any other program that may be using the camera, then open the Camera window again. **Help > Check this PC** lists every camera Scan can see and how each last opened; **Copy All** puts that on the clipboard for an email to support.
 
