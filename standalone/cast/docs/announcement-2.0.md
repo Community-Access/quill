@@ -1,6 +1,6 @@
 # QUILL Cast 2.0: your podcasts, one window, every key
 
-*QUILL Cast 2.0.0 is out today, 14 December 2026, as a free update.*
+*Preview of QUILL Cast 2.0.0, a planned free update.*
 
 Picture your morning. You open your podcast app, and before you've touched a
 key it tells you, in one sentence, what came in overnight. You press Enter and
@@ -44,7 +44,8 @@ used to stop at 4 times while saying more; now you hear the speed it names.
 Your Play Queue is easy to steer, too: an episode's menu sends it to the top
 or the bottom of the queue, or takes it out of the queue from whichever list
 you meet it in, and the Play Queue window arranges a long queue a selection
-at a time.
+at a time. Browse that queue as a flat list or by podcast folder, and
+filter it by title or podcast without changing what plays next.
 
 Then Cast keeps watch so you don't have to. New episodes wait in your Inbox,
 filed into the same folders as your podcasts if you like. Notifications
@@ -56,7 +57,7 @@ Change your mind about almost anything, and Ctrl+Z takes it back.
 If you'd like help from AI, it's there when you ask and not before. Nothing
 is sent until you ask, and nothing changes until you say so.
 
-To get it, choose **Help > Check for Updates** (Ctrl+Alt+U) in the Cast you
+When it’s released, choose **Help > Check for Updates** (Ctrl+Alt+U) in the Cast you
 have, or download the installer or the portable ZIP from the QUILL Cast page
 on [the QUILL for All website](https://www.quillforall.org/). Everything you
 have carries over. New to Cast? A short welcome says hello the first time,

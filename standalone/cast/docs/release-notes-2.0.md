@@ -1,6 +1,6 @@
 # QUILL Cast 2.0
 
-*Version 2.0.0, released 14 December 2026. Help > About QUILL Cast shows the
+*Version 2.0.0, planned release. Help > About QUILL Cast shows the
 exact build you have.*
 
 I listen to a lot of podcasts, and I do it with a screen reader. For years
@@ -296,6 +296,12 @@ headlines step aside instead of piling up. In the queue, an episode's menu
 has **Move to Top** for the one you want next. Changed your mind about one?
 **Remove from Play Queue** is on its menu wherever you meet it, in the Inbox
 or under its podcast, without a trip to the queue.
+
+To browse by folder, Tab to **Queue View**, turn on **Copy Podcast Folder
+Structure**, and choose **Folder Tree**. Open and close branches with Right
+and Left Arrow. Choose **Flat List** to see one list again. The **Filter
+episodes** field matches an episode title or podcast name without changing
+what plays next. Clearing it restores your view of the whole queue.
 
 **Continue Listening** (Ctrl+Shift+L) holds everything you stopped part way
 through. **Playlists** (Alt+Shift+Y) can be lists you build by hand, or smart

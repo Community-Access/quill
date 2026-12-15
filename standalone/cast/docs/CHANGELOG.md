@@ -4,15 +4,15 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
-## 2.0.0 -- 2026-12-14
+## 2.0.0
 
-QUILL Cast 2.0 is here: one window, every list from the keyboard, and a plain
+QUILL Cast 2.0 brings one window, every list from the keyboard, and a plain
 sentence whenever something happens. For a friendly tour, open **Help >
 Release Notes** (Ctrl+Alt+R). This page is the full record. The newest work
 comes first, and the rest is grouped by subject, so you can move through it by
 heading.
 
-Install 2.0 over the version you have. Your podcasts, folders, places in
+When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
 ### New in the final days before release
@@ -97,6 +97,10 @@ episodes, notes, bookmarks and settings all carry over.
   list send a selection to either end. Until
   now that window, and the row menu it gained this release, could not be
   reached from Cast at all.
+- **Queue View** in the Play Queue can copy podcast folder paths as an
+  expandable tree. Switch back to **Flat List** at any time. **Filter
+  episodes** narrows the view by episode or podcast name. Neither the view
+  nor the filter changes what plays next.
 - **Downloads > Download Queue Order...** lists the downloads still waiting,
   in the order they will start. **Move Up** (Alt+U), **Move Down** (Alt+D) and
   **Move to Front** (Alt+F), also on the row's menu, change what downloads
