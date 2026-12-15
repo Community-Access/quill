@@ -58,6 +58,7 @@ from quill.core.windows_dictation.model_catalog import (
     DownloadableModel,
     downloadable,
     megabytes,
+    offered,
 )
 from quill.core.windows_dictation.model_types import TIER_MEANINGS
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
@@ -107,6 +108,8 @@ class SpeechModelsDialog(wx.Dialog):
         #: One entry per list row: a model, or None for the built-in tiny row.
         self._rows: list[DownloadableModel | None] = []
         for model in CATALOGUE:
+            if not offered(model, installed=model_store.installed(model)):
+                continue  # superseded, and not on this computer
             self._rows.append(model)
             if model.id == _TINY_AFTER:
                 self._rows.append(None)

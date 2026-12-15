@@ -13,6 +13,8 @@ also dictate Spanish. Only base.en is left of the English-only family: small.en,
 medium.en and the three English Distil-Whisper models were removed on
 2026-10-22, because Parakeet Unified beat each of them on accuracy and speed
 in real recordings (``removed_models.py``; dictation design, sections 36-37).
+Whisper medium and large-v3 are superseded by turbo since 2026-12-15: no longer
+offered for download, still working where they are already downloaded.
 
 Pure data and wx-free.
 """
@@ -36,6 +38,24 @@ _WHISPER_PAPER = "arxiv.org/abs/2212.04356"
 _DISTIL_CARD = "huggingface.co/distil-whisper/distil-small.en"
 _TOKENS_MULTI = "b34b360dbb493e781e479794586d661700670d65564001f23024971d1f2fa126"
 _TOKENS_EN = "306cd27f03c1a714eca7108e03d66b7dc042abe8c258b44c199a7ed9838dd930"
+#: Whisper medium and large-v3 since 2026-12-15 (Jeff's decision T5, the
+#: transcription plan): very slow on a processor, and better choices cover
+#: every language they do. Superseded, so a copy already downloaded keeps
+#: working. Every claim is sourced: turbo is large-v3 with 4 decoder layers
+#: instead of 32 and "a minor quality degradation" (its model card); the costs
+#: below put large-v3 at 150 and turbo at 78, so about twice as fast; medium's
+#: 56 is quicker than turbo, so its sentence claims nothing about turbo's speed:
+#: Parakeet Unified costs 3.8, with 1.63 on LibriSpeech test-clean (its card)
+#: against medium's 2.9 (the Whisper paper).
+_LARGE_V3_GONE = (
+    "No longer offered for download: Whisper large-v3-turbo is the same model with a "
+    "much smaller decoder, about twice as fast here and nearly as accurate."
+)
+_MEDIUM_GONE = (
+    "No longer offered for download: Parakeet Unified makes fewer mistakes in English "
+    "and is about fifteen times quicker, Parakeet Ultra covers Spanish and 23 other "
+    "European languages, and Whisper large-v3-turbo covers the rest."
+)
 
 
 def _librispeech(rate: str) -> str:
@@ -60,6 +80,8 @@ def _whisper(
     works_best_on: str,
     group: str = "",
     name: str = "",
+    licence: str = "MIT",
+    superseded_by: str = "",
 ) -> DownloadableModel:
     """A Whisper entry: the sherpa-onnx export ``<size>-encoder.int8.onnx`` etc."""
     distil = size.startswith("distil")
@@ -81,7 +103,7 @@ def _whisper(
             file(f"{size}-decoder.int8.onnx", "decoder", *decoder),
             file(f"{size}-tokens.txt", "tokens", *tokens),
         ),
-        licence="MIT",
+        licence=licence,
         licence_url=(
             "https://github.com/huggingface/distil-whisper/blob/main/LICENSE"
             if distil
@@ -90,6 +112,7 @@ def _whisper(
         source=SHERPA_SOURCE,
         cost_factor=cost,
         folder=f"whisper-{size}-int8",
+        superseded_by=superseded_by,
     )
 
 
@@ -163,8 +186,11 @@ WHISPER_FAMILY: tuple[DownloadableModel, ...] = (
         "whisper_medium",
         "medium",
         english=False,
-        good_for="Best for accuracy when you can wait. English and Spanish.",
-        description="Whisper medium, many languages. About 946 MB.",
+        good_for=_MEDIUM_GONE,
+        description=(
+            "Whisper medium, many languages. " + _MEDIUM_GONE + " A copy you already "
+            "have keeps working. About 946 MB."
+        ),
         accuracy=(
             "OpenAI's Whisper paper: 2.9 percent on LibriSpeech test-clean and 6.9 "
             f"percent on Common Voice 9 Spanish ({_WHISPER_PAPER})."
@@ -174,6 +200,7 @@ WHISPER_FAMILY: tuple[DownloadableModel, ...] = (
         decoder=(571_059_257, "595d00a338a365a7bfa0ca7f296cabc639583bef770ab6130df90f49a6412747"),
         cost=56.0,
         works_best_on=TOO_BIG,
+        superseded_by="whisper_turbo",
     ),
     _whisper(
         "whisper_turbo",
@@ -197,8 +224,11 @@ WHISPER_FAMILY: tuple[DownloadableModel, ...] = (
         "whisper_large_v3",
         "large-v3",
         english=False,
-        good_for="The most accurate Whisper. Very slow on most computers.",
-        description="OpenAI's Whisper large-v3, many languages. About 1.8 GB.",
+        good_for=_LARGE_V3_GONE,
+        description=(
+            "OpenAI's Whisper large-v3, many languages. " + _LARGE_V3_GONE + " A copy "
+            "you already have keeps working. About 1.8 GB."
+        ),
         accuracy=(
             "The Distil-Whisper model card: 8.4 percent average word errors on short "
             f"recordings, the best of the Whisper family it compares ({_DISTIL_CARD})."
@@ -208,5 +238,10 @@ WHISPER_FAMILY: tuple[DownloadableModel, ...] = (
         decoder=(1_008_265_203, "ebc6bfd88e162a46cb3edee8a7e727e1dcbc65cabecb19e2573695e4d495e1af"),
         cost=150.0,
         works_best_on=TOO_BIG,
+        # Both, as each source states it (checked 2026-12-15): OpenAI's whisper
+        # repository is MIT, and Hugging Face tags openai/whisper-large-v3
+        # apache-2.0. Both permit this use; turbo is tagged MIT on both.
+        licence="MIT (OpenAI's repository); Apache-2.0 (its Hugging Face model card)",
+        superseded_by="whisper_turbo",
     ),
 )

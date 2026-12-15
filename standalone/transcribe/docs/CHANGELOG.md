@@ -6,6 +6,20 @@ file is the itemized list.
 
 ## 1.0.0 - 2026-11-01
 
+### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
+
+- **Parakeet Ultra 0.6B** (671 MB) joins the Model Library: Parakeet TDT v3
+  trained further by Moondream, with fewer mistakes than v3 in each of its 25
+  languages. It is the suggestion for Spanish.
+- **No longer offered for download:** Parakeet TDT 0.6B v3, Whisper medium and
+  Whisper large-v3. A copy you already have stays in Choose Model and works as
+  before; nothing is deleted, and **Remove** in the Model Library gives the
+  space back. Whisper large-v3-turbo does large-v3's job in about half the
+  time, and Parakeet Unified makes fewer English mistakes than any Whisper.
+  See "Models no longer offered for download" in the user guide.
+- Choose Model suggests by language: Parakeet Unified first for English,
+  Parakeet Ultra for Spanish.
+
 ### The Command Palette key (2026-12-14)
 
 - **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that

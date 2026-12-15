@@ -1303,14 +1303,14 @@ words everywhere in QuillVille:</p>
 <ul>
 <li><strong>Lightweight</strong>: keeps up comfortably even on a modest
 computer. The built-in Moonshine and Whisper, Moonshine base, Whisper
-base.en, and both Parakeet models.</li>
+base.en, and the Parakeet models.</li>
 <li><strong>Balanced</strong>: more work than the built-in engines;
 keeps up on a computer with four or more cores. Nemotron and Whisper
 base.</li>
 <li><strong>High accuracy</strong>: the most work; needs a capable
-computer, or patience. Whisper small and larger. Despite the name, none
-of these that we tested on real recordings made fewer mistakes than
-Parakeet Unified.</li>
+computer, or patience. Whisper small and large-v3-turbo. Despite the
+name, none of these that we tested on real recordings made fewer
+mistakes than Parakeet Unified.</li>
 </ul>
 <p>The tiers follow how fast each model ran on real speech. Until
 October 2026 they followed tests with a synthetic voice, which put both
@@ -1348,12 +1348,12 @@ tested there.</p>
 <td>3.2%</td>
 </tr>
 <tr>
-<td>NVIDIA Parakeet TDT 0.6B v3</td>
+<td>Parakeet Ultra 0.6B</td>
 <td>English and Spanish</td>
-<td>670 MB</td>
+<td>671 MB</td>
 <td>Lightweight</td>
 <td>8 GB</td>
-<td>3.8%</td>
+<td>not tested yet</td>
 </tr>
 <tr>
 <td>Moonshine base</td>
@@ -1396,25 +1396,9 @@ tested there.</p>
 <td>4.7%</td>
 </tr>
 <tr>
-<td>Whisper medium</td>
-<td>English and Spanish</td>
-<td>946 MB</td>
-<td>High accuracy</td>
-<td>16 GB</td>
-<td>-</td>
-</tr>
-<tr>
 <td>Whisper large-v3-turbo</td>
 <td>English and Spanish</td>
 <td>1.0 GB</td>
-<td>High accuracy</td>
-<td>16 GB</td>
-<td>-</td>
-</tr>
-<tr>
-<td>Whisper large-v3</td>
-<td>English and Spanish</td>
-<td>1.8 GB</td>
 <td>High accuracy</td>
 <td>16 GB</td>
 <td>-</td>
@@ -1427,9 +1411,12 @@ tested there.</p>
 of every model that keeps up on one processor thread, and is what QUILL
 Transcribe recommends for English on a computer with 8 GB of memory and
 four cores.</li>
-<li><strong>Parakeet TDT v3</strong> is lighter still, and the most
-accurate model for Spanish: 4.4 and 7.3 percent of words wrong on the
-two Spanish sets.</li>
+<li><strong>Parakeet Ultra</strong> is the one for Spanish. It replaces
+Parakeet TDT v3, which was the most accurate model for Spanish in our
+tests (4.4 and 7.3 percent of words wrong on the two Spanish sets);
+Ultra is v3 trained further, and makes fewer mistakes than v3 in each of
+its 25 languages on its maker’s tests. We have not run it through our
+own test yet.</li>
 <li><strong>Nemotron</strong> shows your words while you are still
 talking: on a braille display you see “Hearing:” and the words so far.
 The others write each phrase when you pause.</li>
@@ -1441,10 +1428,13 @@ October 2026 it wrote nothing at all for a phrase longer than about
 eight and a half seconds; it now hears long phrases in pieces and joins
 them. The pieces overlap by half a second, so a word that falls where
 two pieces meet is not lost.</li>
-<li><strong>Whisper medium, large-v3-turbo and large-v3</strong> are
-very slow on most computers, and too slow for us to test on real
-speech.</li>
+<li><strong>Whisper large-v3-turbo</strong> is very slow on most
+computers, and too slow for us to test on real speech. It is the one for
+languages the Parakeet models do not know.</li>
 </ul>
+<p>Whisper medium, Whisper large-v3 and Parakeet TDT v3 are no longer
+offered for download; see “Models no longer offered for download”
+below.</p>
 <h3 id="models-removed-in-october-2026">Models removed in October
 2026</h3>
 <p>Five English-only models were removed on 22 October 2026:
@@ -1478,6 +1468,129 @@ the Model Library, move to NVIDIA Parakeet Unified 0.6B, press
 Dictation</strong> (Alt+U). If it is already downloaded, choose it in
 Choose Model (Ctrl+M).</li>
 </ul>
+<h3 id="models-no-longer-offered-for-download">Models no longer offered
+for download</h3>
+<p><strong>What changed (December 2026).</strong> Three models are no
+longer offered as new downloads: Whisper medium, Whisper large-v3 and
+NVIDIA Parakeet TDT 0.6B v3. Parakeet Ultra 0.6B takes v3’s place in the
+list.</p>
+<ul>
+<li><strong>If you already have one, nothing breaks.</strong> It stays
+in your model list, stays your model if you chose it, and dictates and
+transcribes as before.</li>
+<li><strong>Nothing is deleted.</strong> If you want the space back,
+press <strong>Ctrl+L</strong> for the Model Library, move to the model,
+and press <strong>Remove</strong> (Alt+R). Whisper medium frees 946 MB,
+Whisper large-v3 1.8 GB and Parakeet TDT v3 670 MB. Once removed, it
+leaves the list and cannot be downloaded again.</li>
+</ul>
+<h4 id="why-in-plain-numbers">Why, in plain numbers</h4>
+<table>
+<thead>
+<tr>
+<th>Model</th>
+<th>Download</th>
+<th>An hour of recording, on a capable computer</th>
+<th>Languages the model knows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Parakeet Unified 0.6B</td>
+<td>663 MB</td>
+<td>about 8 minutes</td>
+<td>English</td>
+</tr>
+<tr>
+<td>Parakeet Ultra 0.6B</td>
+<td>671 MB</td>
+<td>about 7 minutes</td>
+<td>25 European languages</td>
+</tr>
+<tr>
+<td>Whisper large-v3-turbo</td>
+<td>1.0 GB</td>
+<td>about 2 and a half hours</td>
+<td>99</td>
+</tr>
+<tr>
+<td>Whisper medium (no longer offered)</td>
+<td>946 MB</td>
+<td>about 1 hour 45 minutes</td>
+<td>99</td>
+</tr>
+<tr>
+<td>Whisper large-v3 (no longer offered)</td>
+<td>1.8 GB</td>
+<td>about 4 hours 40 minutes</td>
+<td>99</td>
+</tr>
+</tbody>
+</table>
+<p>The times are QUILL’s own estimates from the speed measured for each
+model on a computer with four or more cores (large-v3’s from its size,
+because it is too slow to measure whole). A modest computer takes about
+two and a half times as long.</p>
+<ul>
+<li><strong>Large-v3: turbo does the same job in half the time.</strong>
+Whisper large-v3-turbo is OpenAI’s own faster version of large-v3: the
+same model with a much smaller decoder, 4 layers instead of 32. OpenAI
+says it gives up only a little quality.</li>
+<li><strong>English: Parakeet Unified makes fewer mistakes than any
+Whisper.</strong> It gets 5.91 percent of words wrong, averaged over the
+Hugging Face Open ASR Leaderboard’s English recordings (NVIDIA’s model
+card), against about 7.4 percent for large-v3 in a published comparison.
+It is also about twenty times quicker than turbo.</li>
+<li><strong>Spanish and 23 other European languages: Parakeet
+Ultra.</strong> It makes fewer mistakes than Parakeet TDT v3 in every
+one of its 25 languages, 9.55 percent on average on FLEURS against 11.62
+(Moondream’s model card), with the same design and size.</li>
+<li><strong>Medium: a middle step that no longer earns its
+place.</strong> It is a little quicker than turbo, but in English
+Parakeet Unified gets 1.63 percent of words wrong on LibriSpeech
+test-clean (NVIDIA’s model card) where medium gets 2.9 (OpenAI’s Whisper
+paper), and Parakeet is about fifteen times quicker.</li>
+<li><strong>Every other language: Whisper large-v3-turbo stays.</strong>
+It knows 99 languages. Today the dictation and transcription language
+list offers English and Spanish.</li>
+</ul>
+<h4 id="what-to-choose-instead">What to choose instead</h4>
+<table>
+<thead>
+<tr>
+<th>If you used medium or large-v3 for</th>
+<th>Choose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td>Parakeet Unified 0.6B</td>
+</tr>
+<tr>
+<td>Spanish, or another European language</td>
+<td>Parakeet Ultra 0.6B</td>
+</tr>
+<tr>
+<td>Any other language</td>
+<td>Whisper large-v3-turbo</td>
+</tr>
+<tr>
+<td>A slow or older computer</td>
+<td>With 8 GB of memory, Parakeet Unified (English) or Parakeet Ultra
+(Spanish): both are Lightweight. With 4 GB, Moonshine base or Whisper
+base.en (English), or the built-in Whisper (Spanish)</td>
+</tr>
+</tbody>
+</table>
+<p>To switch, press <strong>Ctrl+L</strong> for the Model Library, move
+to the model, press <strong>Download…</strong> (Alt+D), then <strong>Use
+for Dictation</strong> (Alt+U). If it is already downloaded, choose it
+in Choose Model (Ctrl+M).</p>
+<h4 id="what-it-means-for-privacy">What it means for privacy</h4>
+<p>Nothing changes. Every one of these models runs on your computer.
+After the download it needs no account and no internet, and your voice
+and your recordings stay on your computer.</p>
 <h3 id="which-one-should-i-choose">Which one should I choose?</h3>
 <p>Start from what matters most to you.</p>
 <ul>
@@ -1488,13 +1601,13 @@ internet. Only OpenAI and the speech providers send it away.</li>
 on any computer.</li>
 <li><strong>Fewer mistakes.</strong> On a computer with 8 GB of memory
 and four cores, NVIDIA Parakeet Unified 0.6B: 3.2 percent of words
-wrong, against Moonshine’s 6.5. With two cores, Parakeet TDT v3 is
+wrong, against Moonshine’s 6.5. With two cores, Parakeet Ultra is
 lighter and nearly as good.</li>
 <li><strong>Memory.</strong> On a computer with 4 GB, or with little
 memory free, stay with the built-in Moonshine (English) or Whisper
 (Spanish), or the 4 GB rows above, because your screen reader needs its
 share too.</li>
-<li><strong>Spanish.</strong> On a computer with 8 GB, Parakeet TDT v3.
+<li><strong>Spanish.</strong> On a computer with 8 GB, Parakeet Ultra.
 On 4 GB, the built-in Whisper. Nemotron and the Whisper models without
 “.en” in their names know Spanish too.</li>
 <li><strong>No downloads, in any language Windows has.</strong> Windows
@@ -1557,7 +1670,7 @@ is what it usually suggests:</p>
 </tr>
 <tr>
 <td>8 GB of memory, 2 cores</td>
-<td>Parakeet TDT v3</td>
+<td>Parakeet Ultra</td>
 <td>Moonshine</td>
 <td>Parakeet Unified</td>
 </tr>
@@ -1581,9 +1694,9 @@ is what it usually suggests:</p>
 </tr>
 <tr>
 <td>8 GB, dictating in Spanish</td>
-<td>Parakeet TDT v3</td>
+<td>Parakeet Ultra</td>
 <td>Whisper</td>
-<td>Parakeet TDT v3</td>
+<td>Parakeet Ultra</td>
 </tr>
 </tbody>
 </table>
@@ -1626,7 +1739,7 @@ rest for your screen reader.</p>
 <td>9.0%</td>
 <td>0.11</td>
 <td>1.1 GB</td>
-<td>Kept; recommended on 8 GB with two cores</td>
+<td>Replaced by Parakeet Ultra in December 2026</td>
 </tr>
 <tr>
 <td>NVIDIA Nemotron 3.5 Streaming 0.6B</td>
@@ -1673,6 +1786,10 @@ rest for your screen reader.</p>
 <p>The five English-only models removed after this test got 3.6 to 6.3
 percent of words wrong on the held-out audiobooks (see “Models removed
 in October 2026”).</p>
+<p>Parakeet Ultra, which replaced Parakeet TDT v3 in December 2026, has
+not been through this test yet. Until it has, the recommendation uses
+v3’s figures for it and says so; its maker’s own tests put it ahead of
+v3 in every language.</p>
 <p>Spanish, percent of words wrong (lower is better):</p>
 <table>
 <thead>
@@ -1692,7 +1809,7 @@ in October 2026”).</p>
 <td>7.3%</td>
 <td>0.12</td>
 <td>1.1 GB</td>
-<td>Recommended on 8 GB</td>
+<td>Replaced by Parakeet Ultra in December 2026</td>
 </tr>
 <tr>
 <td>Whisper small</td>
@@ -1903,18 +2020,19 @@ saying “switch to Spanish” and “cambiar a inglés”.</p>
 <ul>
 <li>The built-in Moonshine and Whisper both use the built-in
 multilingual Whisper for Spanish, which gets about one word in four
-wrong. On a computer with 8 GB, NVIDIA Parakeet TDT 0.6B v3 is
-recommended instead: 4.4 percent of words wrong. Nemotron and the
-Whisper models without “.en” know Spanish too.</li>
+wrong. On a computer with 8 GB, Parakeet Ultra 0.6B is recommended
+instead: it replaces Parakeet TDT v3, which got 4.4 percent of words
+wrong. Nemotron and the Whisper models without “.en” know Spanish
+too.</li>
 <li><strong>A better Spanish model, said once.</strong> If your computer
-can run Parakeet TDT v3 (in practice, 8 GB of memory and four cores) and
+can run Parakeet Ultra (in practice, 8 GB of memory and four cores) and
 your Spanish would otherwise go to the built-in Whisper, the first time
 you dictate in Spanish you hear one sentence saying so, for example:
-“For Spanish, NVIDIA Parakeet TDT 0.6B v3 gets about 6 percent of words
-wrong, against 29 for the built-in model. It is a 670 MB download in the
-model list.” Nothing is downloaded or changed. You hear it once, in
-whichever QuillVille program you dictate in first. A computer with 4 GB
-hears nothing.</li>
+“For Spanish, Parakeet Ultra 0.6B improves on a model that got about 6
+percent of words wrong, against 29 for the built-in model. It is a 671
+MB download in the model list.” Nothing is downloaded or changed. You
+hear it once, in whichever QuillVille program you dictate in first. A
+computer with 4 GB hears nothing.</li>
 <li>A downloaded model that knows only English does not start in
 Spanish: you are told, and can choose another model or language.</li>
 <li>Windows speech recognition needs Spanish installed in Windows.</li>
@@ -1929,9 +2047,10 @@ automatic punctuation is off, or with Windows speech recognition.</li>
 <li>Choose Model does not list the speech providers yet, nor Windows
 voice typing, which QUILL Transcribe does not run.</li>
 <li>The speed and accuracy figures come from tests with real recordings
-on one computer, so yours may differ. Whisper medium, large-v3-turbo and
-large-v3 were too slow to test on real speech, and a real 4 GB computer
-with a screen reader running has not yet been tried.</li>
+on one computer, so yours may differ. Whisper large-v3-turbo was too
+slow to test on real speech, Parakeet Ultra has not been tested yet, and
+a real 4 GB computer with a screen reader running has not yet been
+tried.</li>
 <li>A graphics card does not speed up any of these models.</li>
 <li>The recognition test’s sentences are in English.</li>
 </ul>

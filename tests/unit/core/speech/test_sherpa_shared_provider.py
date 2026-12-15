@@ -137,14 +137,21 @@ def test_installed_models_are_the_built_ins_and_the_family_store_most_accurate_f
 def test_the_supported_list_is_the_one_catalogue_with_tiers_memory_and_capabilities(
     tmp_path,
 ) -> None:
-    rows = {info.id: info for info in _provider(tmp_path).list_supported_models()}
-    assert set(rows) == set(model_catalog.catalogue_ids())
+    superseded = {m.id for m in model_catalog.CATALOGUE if m.superseded_by}
+    assert superseded == {"parakeet", "whisper_medium", "whisper_large_v3"}
+    fresh = {info.id for info in _provider(tmp_path).list_supported_models()}
+    assert fresh == set(model_catalog.catalogue_ids()) - superseded
+    # A superseded model is listed where it is already downloaded.
+    has_v3 = _provider(tmp_path, ("parakeet",))
+    rows = {info.id: info for info in has_v3.list_supported_models()}
+    assert set(rows) == fresh | {"parakeet"}
     assert "silence-safe" in rows["parakeet"].capabilities
+    assert "silence-safe" in rows["parakeet_ultra"].capabilities
     assert "streaming" in rows["nemotron"].capabilities
     assert "translate" in rows["whisper_small"].capabilities
     assert "translate" not in rows["whisper_base_en"].capabilities
     assert "GB of memory or more" in rows["parakeet"].recommended_use
-    labels = {row.id: row.label for row in describe_models(_provider(tmp_path), 16.0, False)}
+    labels = {row.id: row.label for row in describe_models(has_v3, 16.0, False)}
     assert "never invents text from silence" in labels["parakeet"]
     # The catalogue's tier, not a size guess: 670 MB, yet Lightweight because
     # its real-speech cost is 3.2 times Moonshine tiny.

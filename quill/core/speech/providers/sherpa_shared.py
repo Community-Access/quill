@@ -186,9 +186,13 @@ class SherpaSharedProvider:
     # -- models ----------------------------------------------------------- #
 
     def list_supported_models(self) -> list[SpeechModelInfo]:
-        from quill.core.windows_dictation.model_catalog import CATALOGUE
+        from quill.core.windows_dictation.model_catalog import CATALOGUE, offered
 
-        return [model_info(model) for model in CATALOGUE]
+        here = {model.id for model in self._downloaded_models()}
+        # A superseded model is listed only where it is already downloaded.
+        return [
+            model_info(model) for model in CATALOGUE if offered(model, installed=model.id in here)
+        ]
 
     def _downloaded_models(self) -> list[Any]:
         if not self._adopted:

@@ -281,10 +281,32 @@ def test_use_for_dictation_hands_back_the_model(wx_app, dialog_module, monkeypat
     ended: list[int] = []
     monkeypatch.setattr(dialog, "EndModal", ended.append)
     try:
-        dialog.models.SetSelection(3)  # Whisper small
+        dialog.models.SetSelection(4)  # Whisper small (Parakeet Ultra is 3)
         dialog._show_details()
         dialog._on_use(None)
         assert dialog.chosen == "whisper_small" and ended == [wx.ID_OK]
+    finally:
+        dialog.Destroy()
+
+
+def test_superseded_models_are_listed_only_where_already_downloaded(
+    wx_app, dialog_module, monkeypatch
+) -> None:
+    from quill.core.windows_dictation import model_store
+
+    superseded = {"parakeet", "whisper_medium", "whisper_large_v3"}
+    dialog = _open(dialog_module)
+    try:
+        ids = {row.id for row in dialog._rows if row is not None}
+        assert not ids & superseded
+        assert "parakeet_ultra" in ids and "whisper_turbo" in ids
+    finally:
+        dialog.Destroy()
+    monkeypatch.setattr(model_store, "installed", lambda m: m.id == "whisper_medium")
+    dialog = _open(dialog_module)
+    try:
+        ids = {row.id for row in dialog._rows if row is not None}
+        assert ids & superseded == {"whisper_medium"}  # kept, and still usable
     finally:
         dialog.Destroy()
 
@@ -426,10 +448,11 @@ def test_spanish_advice_follows_the_dictation_language(wx_app, dialog_module) ->
     check = SpeedCheck(tiny=0.05, cores=4, memory_gb=7.8)
     dialog = dialog_module.SpeechModelsDialog(None, None, run_check=lambda: check, language="es")
     try:
-        # Spanish is ranked by real Spanish speech: Parakeet TDT v3, 5.9 percent.
-        assert "NVIDIA Parakeet TDT 0.6B v3" in dialog.advice.GetValue()
+        # Spanish is ranked by real Spanish speech: Parakeet Ultra, carrying the
+        # 5.9 percent of v3, which it replaces (v3 is no longer advised).
+        assert "Parakeet Ultra 0.6B" in dialog.advice.GetValue()
         dialog._on_show_recommended(None)
-        assert dialog.selected().id == "parakeet"
+        assert dialog.selected().id == "parakeet_ultra"
     finally:
         dialog.Destroy()
 
@@ -458,7 +481,7 @@ def test_dictation_settings_shows_the_recommendation(wx_app, monkeypatch) -> Non
         assert dialog.advice.GetHelpText()
         dialog.speech_language.SetSelection(1)  # Spanish
         dialog._on_speech_language(None)
-        assert dialog.advice.GetValue().startswith("NVIDIA Parakeet TDT 0.6B v3, Lightweight:")
+        assert dialog.advice.GetValue().startswith("Parakeet Ultra 0.6B, Lightweight:")
     finally:
         dialog.Destroy()
 

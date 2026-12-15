@@ -439,6 +439,60 @@ def test_spanish_lists_only_models_that_know_spanish(downloaded) -> None:
     assert [row.id for row in file_models.file_models("es")] == ["nemotron", "whisper"]
 
 
+def test_english_suggests_parakeet_unified_first(downloaded) -> None:
+    # Unified: Open ASR average 5.91 against v3's 6.34 (NVIDIA's cards), and
+    # the fewest mistakes in QUILL's 2026-10-22 real-speech test.
+    have, _problem = downloaded
+    have.extend(["parakeet", "whisper_large_v3", "parakeet_ultra", "parakeet_unified"])
+    have.extend(["whisper_turbo", "whisper_medium", "nemotron"])
+    rows = file_models.file_models("en")
+    assert [row.id for row in rows] == [
+        "parakeet_unified",
+        "parakeet_ultra",
+        "parakeet",
+        "nemotron",
+        "whisper_turbo",
+        "whisper_large_v3",
+        "whisper_medium",
+        "whisper",
+        "moonshine",
+    ]
+    assert file_models.default_model(rows).id == "parakeet_unified"
+
+
+def test_other_languages_suggest_ultra_then_nemotron_then_turbo(downloaded) -> None:
+    have, _problem = downloaded
+    have.extend(["whisper_large_v3", "whisper_medium", "whisper_turbo", "nemotron"])
+    have.extend(["parakeet_unified", "parakeet_ultra"])
+    rows = file_models.file_models("es")
+    assert [row.id for row in rows] == [
+        "parakeet_ultra",
+        "nemotron",
+        "whisper_turbo",
+        "whisper_large_v3",
+        "whisper_medium",
+        "whisper",
+    ]
+    assert file_models.default_model(rows).id == "parakeet_ultra"
+    assert all(row.language == "es" for row in rows)
+    # A computer that kept v3 and has no Ultra: v3 is still suggested first.
+    have.remove("parakeet_ultra")
+    have.append("parakeet")
+    assert file_models.default_model(file_models.file_models("es")).id == "parakeet"
+
+
+def test_superseded_whisper_never_ranks_above_turbo() -> None:
+    for language in ("en", "es"):
+        order = file_models.file_rank(language)
+        turbo = order.index("whisper_turbo")
+        assert order.index("whisper_large_v3") > turbo
+        assert order.index("whisper_medium") > turbo
+        assert order.index("parakeet") > order.index("parakeet_ultra")
+    assert file_models.file_rank("en") is file_models.FILE_RANK
+    assert file_models.file_rank("es") is file_models.FILE_RANK_OTHER
+    assert set(file_models.FILE_RANK) == set(file_models.FILE_RANK_OTHER)
+
+
 def test_openai_appears_only_with_a_key_and_never_its_live_model(downloaded) -> None:
     _have, problem = downloaded
     live = ["gpt-live-transcribe", "gpt-transcribe"]
