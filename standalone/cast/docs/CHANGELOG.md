@@ -17,6 +17,66 @@ episodes, notes, bookmarks and settings all carry over.
 
 ### New in the final days before release
 
+#### Browse the charts, and open the exact episode someone sent you
+
+- **Podcasts > Browse Podcasts...** (Ctrl+Alt+Shift+F9), also a button in Add
+  Podcast, opens a tree of podcast directories and charts: Apple Top
+  Podcasts, Apple Top Episodes, Categories and Podcast Index Trending. **Apple
+  chart country** (Alt+C) chooses whose charts you hear. A category holds its
+  own chart, its subcategories and **Combined Shows**, a sample from both
+  directories with each show listed once. Every row says where it came from,
+  and a show you already follow says "Following".
+- On a show, Enter previews it; Shift+F10 offers **Preview...**, **Follow**
+  and **Recommended by This Show**, the shows its creator recommends. Nothing
+  is followed until you choose Follow.
+- **Play or queue an episode without following its show.** In a preview
+  opened from Browse Podcasts, Enter or **Play Episode** (Alt+P) plays the
+  selected recent episode in Cast's own player, and **Add to Play Queue**
+  (Alt+Q) keeps it for later, still queued after a restart. On a ranked
+  episode under Apple Top Episodes, Enter plays it, and Shift+F10 offers Play
+  in Cast, Add to Play Queue, Copy QUILL Cast Link and Open Episode in Apple
+  Podcasts. Cast checks the exact episode against the publisher's feed first,
+  and says so plainly rather than play a different one.
+- **Podcasts > Open Episode Link...** (Ctrl+Alt+Shift+F8) opens one episode
+  from a link someone sent you: an Apple Podcasts episode link or a QUILL
+  Cast link. Paste it and press Enter; Cast names the episode and its show,
+  then waits for **Play** (Alt+P) or **Add to Play Queue** (Alt+Q). Opening a
+  link never plays, queues or follows anything by itself.
+- **Copy QUILL Cast Link**, on a ranked episode's menu and in Open Episode
+  Link (Alt+Y), copies a one-click link to that exact episode. With the
+  installed Cast, clicking one opens Open Episode Link with the episode
+  already checked; the portable edition can paste it instead. The link holds
+  only the Apple country and the show's and episode's numbers, never an
+  address or any audio.
+
+#### Chapters at hand, a tidier queue, and an Inbox in folders
+
+- **Chapter buttons in the main window.** **Previous Chapter**, **Next
+  Chapter** and **Chapter List...** sit below the playback buttons. They work
+  on the playing or paused episode once its chapters are ready, and are
+  dimmed, and skipped by Tab, when it has none.
+- **Chapters on an episode's menu.** Shift+F10 on the episode that is playing
+  offers Previous Chapter and Next Chapter, and every episode's menu has
+  **Chapter List...** (it was called Chapters...).
+- **Remove from Play Queue** is on an episode's menu in every list whenever
+  that episode is queued. It leaves the episode, its download and playback
+  alone. In the Play Queue, the menu also has **Move to Top**, which sends the
+  episode to the front without starting it.
+- **Downloads > Download Queue Order...** lists the downloads still waiting,
+  in the order they will start. **Move Up** (Alt+U), **Move Down** (Alt+D) and
+  **Move to Front**, also on the row's menu, change what downloads next, and
+  Cast says the new place. A download already running carries on, and one you
+  paused stays paused. The Play Queue is not changed.
+- **Copy podcast folder structure to Inbox**, in Preferences > The Inbox,
+  files each newly arriving Inbox episode under a copy of its podcast's
+  folders. It starts off, and turning it on or off never moves what is
+  already there.
+- **View > Inbox Folder Mode** shows the Inbox as its own folder tree; Right
+  and Left Arrow open and close folders. Uncheck it for one list.
+- **Filter episodes**, just above the Inbox list, narrows the Inbox by episode
+  title or podcast name as you type. In the tree it keeps the matches and the
+  folders they are in. Clear it to see everything again.
+
 #### Copy episodes to a player, hide the ones you never want, and see what is half-heard
 
 - **Copy Files** (Alt+Shift+F) and **Copy All Files** (Alt+Shift+A), on the Edit

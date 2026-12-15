@@ -3272,6 +3272,75 @@ long measurement-redirect chains, CloudFront hosts resetting one address
 mixed-case host names, the WordPress.com browser check, and a public
 episode moving from https to http (never for a private feed).</li>
 </ul>
+<h3
+id="244-discovery-shared-episode-links-chapters-queues-and-the-inbox">24.4
+Discovery, shared episode links, chapters, queues and the Inbox</h3>
+<ul>
+<li>R-24.16. <strong>Browse Podcasts</strong>
+(<code>ui/podcasts/discovery_dialog.py</code>,
+<code>core/podcasts/cast_discovery.py</code>; Podcasts menu and a button
+in Add Podcast; Ctrl+Alt+Shift+F9, Command Palette
+<code>podcasts.browse</code>): a modeless peer window with an Apple
+chart country choice and one tree of four lazy branches – Apple Top
+Podcasts, Apple Top Episodes, Categories (each with its chart,
+subcategories and a Combined Shows sample from Apple and Podcast Index,
+one row per publisher feed) and Podcast Index Trending. Each row names
+its source and says “Following” for a followed show. Enter previews a
+show; the row menu offers Preview, Follow and Recommended by This Show
+(the feed’s podroll, at most five, each read before it is listed).
+Nothing is followed implicitly. Off in Safe Mode.</li>
+<li>R-24.17. <strong>Play or queue without following</strong>
+(<code>core/podcasts/browse_playback.py</code>,
+<code>ui/podcasts/browse_playback.py</code>). A Browse preview’s Play
+Episode and Add to Play Queue, and a ranked episode’s Enter and row
+menu, send the episode through the normal player or queue. A ranked
+episode is first resolved to the exact item in the publisher’s feed
+(<code>apple_episode_discovery.py</code>); if that fails, Cast says so
+and never plays another episode. The episode is remembered so a queued
+one survives a restart, and older readers of the library keep these
+records intact.</li>
+<li>R-24.18. <strong>Open Episode Link</strong>
+(<code>ui/podcasts/episode_link_window.py</code>; Podcasts menu,
+Ctrl+Alt+Shift+F8, <code>podcasts.open_episode_link</code>) accepts an
+Apple Podcasts episode link or a QUILL Cast link, verifies the exact
+episode, and only then enables Play, Add to Play Queue and Copy QUILL
+Cast Link. Opening never plays, queues or follows.</li>
+<li>R-24.19. <strong>QUILL Cast episode links</strong>
+(<code>core/podcasts/cast_episode_links.py</code>):
+<code>quillcast://episode/v1/apple/&lt;country&gt;/&lt;show-id&gt;/&lt;episode-id&gt;</code>,
+carrying identifiers only, never a fetchable address. The installed
+editions register the <code>quillcast</code> scheme
+(<code>installer/cast-episode-link.isi</code>) and remove it on
+uninstall only if it is still theirs; a click opens Open Episode Link
+already verifying, and waits for Play or Add to Play Queue. The portable
+edition registers nothing.</li>
+<li>R-24.20. <strong>Chapter controls</strong>
+(<code>ui/podcasts/main_chapter_controls.py</code>): Previous Chapter,
+Next Chapter and Chapter List buttons below the main transport, enabled
+only while the current episode is playing or paused with resolved
+chapters and hidden when Transcripts and chapters is off. An episode’s
+row menu offers Previous and Next Chapter for that same episode only,
+rechecked when chosen, and Chapter List for any episode.</li>
+<li>R-24.21. <strong>Play Queue rows</strong>
+(<code>ui/podcasts/queue_row_context.py</code>): Remove from Play Queue
+on an episode’s row menu in every list while it is queued, touching
+neither playback nor downloads; Move to Top on the row menu in the Play
+Queue place.</li>
+<li>R-24.22. <strong>Download Queue Order</strong>
+(<code>ui/podcasts/download_order.py</code>, Downloads menu): the
+waiting transfers in start order, with Move Up, Move Down and Move to
+Front, each announcing the new position. Active transfers are not
+interrupted and individually paused ones are not resumed.</li>
+<li>R-24.23. <strong>Inbox folders from the library</strong>
+(<code>core/podcasts/inbox_folder_copy.py</code>): the global setting
+<code>copy_folders_to_inbox</code> (“Copy podcast folder structure to
+Inbox”, Preferences &gt; The Inbox, default off) files new Inbox
+arrivals under copies of their podcast’s folder path; existing, manually
+filed and remembered placements are untouched. <strong>View &gt; Inbox
+Folder Mode</strong> shows the Inbox as a tree, and <strong>Filter
+episodes</strong> narrows it by episode title or podcast name, keeping
+matching branches (<code>core/podcasts/inbox_browse.py</code>).</li>
+</ul>
 <p>See <code>CHANGELOG.md</code> for the full, versioned history.</p>
 </main>
 </body>
