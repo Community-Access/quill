@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 360 audited sites (269 helped, 91 named-help).
+Control coverage: 361 audited sites (270 helped, 91 named-help).
 
 ### Every window, and what it is for
 
