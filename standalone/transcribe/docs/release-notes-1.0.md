@@ -53,7 +53,7 @@ background, and can even translate Spanish into English.
 
 ### Learn it in minutes
 
-**Practice Dictation** (**Ctrl+Shift+P**) has its own field and a
+**Practice Dictation** (**Ctrl+Alt+P**) has its own field and a
 recognition test, and **Help > Tutorials** (**Ctrl+Alt+F1**) has five short
 lessons.
 
@@ -230,7 +230,7 @@ The downloaded files are not deleted: they stay in
 Parakeet Unified, open the Model Library (**Ctrl+L**), download it, and press
 **Use for Dictation** (**Alt+U**). See "Models removed in October 2026".
 
-**Practice.** **Practice Dictation** (**Ctrl+Shift+P**) has a field of its
+**Practice.** **Practice Dictation** (**Ctrl+Alt+P**) has a field of its
 own and a recognition test, and **Help > Tutorials...** (**Ctrl+Alt+F1**)
 has five lessons. See "Practice and lessons".
 

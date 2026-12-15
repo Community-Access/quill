@@ -33,7 +33,10 @@ DEFAULT_BINDINGS: dict[str, str] = {
     "open_conversation": "Ctrl+G",
     "open_links": "Ctrl+O",
     "play_media": "Ctrl+Enter",
-    "command_center": "Ctrl+Shift+C",
+    # The family's Command Palette key (Ctrl+Shift+P in every app that has a
+    # palette). It was Ctrl+Shift+C until 2026-12-14; Feed settings, which held
+    # Ctrl+Shift+P, took Ctrl+Shift+C, C for configure.
+    "command_center": "Ctrl+Shift+P",
     "where_am_i": "Ctrl+Shift+I",
     "next_pane": "F6",
     "prev_pane": "Shift+F6",
@@ -68,7 +71,7 @@ DEFAULT_BINDINGS: dict[str, str] = {
     "send_to_quill": "Ctrl+Shift+Q",
     "add_feed": "Ctrl+Shift+N",
     "new_folder": "Ctrl+Alt+F",
-    "configure_feed": "Ctrl+Shift+P",
+    "configure_feed": "Ctrl+Shift+C",
     "mark_all_read": "Ctrl+Shift+K",
     "undo_mark": "Ctrl+Z",
     "new_smart_folder": "Ctrl+Shift+M",

@@ -126,7 +126,9 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         lambda _on: host.toggle_profile_lock(),
     )
     # D-25: a field of QUILL Transcribe's own to dictate into, and the recognition test.
-    _add(host, dictation, "Practice Dictatio&n...\tCtrl+Shift+P", host.open_practice)
+    # Ctrl+Alt+P, P for practice: Ctrl+Shift+P is the family's Command Palette
+    # (Help > Find a Setting or Command), and this row held it until 2026-12-14.
+    _add(host, dictation, "Practice Dictatio&n...\tCtrl+Alt+P", host.open_practice)
     bar.Append(dictation, "&Dictation")
 
     model = wx.Menu()
@@ -202,12 +204,10 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     from quill.ui.updates.shell import append_release_channel_item
 
     host._keep_menu_ids(append_release_channel_item(host, help_menu, "transcribe", updates_id))
-    from quill.ui.menu_palette import HELD_PALETTE_KEY, append_palette_row
+    from quill.ui.menu_palette import append_palette_row
     from quill.ui.support_menu import append_get_help_item
 
-    # Practice Dictation holds Ctrl+Shift+P, so this app keeps the palette's old
-    # key until it moves with the rest of the family (on hold, 2026-12-14).
-    append_palette_row(host, help_menu, key=HELD_PALETTE_KEY)
+    append_palette_row(host, help_menu)
     # Where a result said while you were elsewhere is found again (FUX-04).
     _add(host, help_menu, host._menu_label("Activit&y...", "app.activity"), host.open_activity)
     repeat = host._menu_label("Re&peat Last Result", "app.repeat_last_result")

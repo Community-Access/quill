@@ -65,7 +65,7 @@ Press **Finish** to keep your choices or **Skip** to change nothing. You can
 open setup again at any time from the Help menu (Ctrl+Alt+S).
 
 Either way, QUILL Transcribe then names the place to try dictation safely:
-"Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin." Practice Dictation types only into its own box, never into another
+"Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin." Practice Dictation types only into its own box, never into another
 program, so it is a good first dictation.
 
 ### The tray
@@ -121,7 +121,7 @@ Transcribe's own window first. Nothing you say there goes into another program.
 
 ### Practice Dictation
 
-Open **Practice Dictation** from the Dictation menu (Ctrl+Shift+P). The window
+Open **Practice Dictation** from the Dictation menu (Ctrl+Alt+P). The window
 has, in Tab order:
 
 - **Sentence to read aloud** - a sentence for the recognition test.
@@ -1692,7 +1692,7 @@ In the QUILL Transcribe window:
 | Dictation commands | Ctrl+Shift+C |
 | Dictation profile | Ctrl+Shift+F |
 | Lock profile | Ctrl+Shift+L |
-| Practice dictation | Ctrl+Shift+P |
+| Practice dictation | Ctrl+Alt+P |
 | Choose model | Ctrl+M |
 | Choose microphone | Ctrl+Shift+M |
 | Model library | Ctrl+L |

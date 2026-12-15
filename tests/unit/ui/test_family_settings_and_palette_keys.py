@@ -23,11 +23,6 @@ row shows it. Three checks:
 * any row anywhere titled Preferences, Command Palette, Command Center or Find
   a Setting or Command carries the family key, so a second settings window or
   a palette added later is held to it too.
-
-QUILL Social and QUILL Transcribe are on hold (2026-12-14): their Command
-Center and Practice Dictation keep Ctrl+Shift+C and Ctrl+Shift+P until each
-app's next release, so they stay on the roster with :attr:`App.held` saying
-so, and the key check skips them by name rather than by silence.
 """
 
 from __future__ import annotations
@@ -70,18 +65,11 @@ class App:
     #: The ``standalone/`` folder and ``quill/apps`` entry point it ships as.
     folder: str = ""
     entry: str = ""
-    #: Why this app is not held to the family keys yet; empty when it is.
-    held: str = ""
 
 
 _IN_ITS_MENUS = (
     "no settings window: its settings are its menus' check items, which "
     "Find a Setting or Command (Ctrl+Shift+P) searches and toggles"
-)
-
-_ON_HOLD = (
-    "on hold by the owner's choice (2026-12-14): its keys move with its next "
-    "release, not with this change"
 )
 
 APPS: dict[str, App] = {
@@ -106,7 +94,6 @@ APPS: dict[str, App] = {
         "Find a Setting or Command",
         folder="transcribe",
         entry="transcribe.py",
-        held=_ON_HOLD,
     ),
     "quillville": App(
         None, "Find a Setting or Command", _IN_ITS_MENUS, folder="quillville", entry="quillville.py"
@@ -114,7 +101,7 @@ APPS: dict[str, App] = {
     "scan": App(
         None, "Find a Setting or Command", _IN_ITS_MENUS, folder="quillscan", entry="scan.py"
     ),
-    "social": App("Preferences", "Command Center", folder="social", held=_ON_HOLD),
+    "social": App("Preferences", "Command Center", folder="social"),
     "press": App(
         None,
         "Command Palette",
@@ -372,8 +359,6 @@ def test_settings_answer_ctrl_comma_and_the_palette_ctrl_shift_p(
 ) -> None:
     wx = pytest.importorskip("wx")
     spec = APPS[app]
-    if spec.held:
-        pytest.skip(f"{app}: {spec.held}")
     leaves = _leaves(_items_for(app, request))
     titled = {normalise(item.path[-1]).casefold(): item for item in leaves}
     wanted = {PREFERENCES_KEY: spec.preferences, PALETTE_KEY: spec.palette}

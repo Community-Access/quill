@@ -420,7 +420,7 @@ safety or cloud consent. Profiles are explicit user choices; automatic
 application-sensitive profiles are out of scope until a privacy review proves
 they can be implemented without reading document content.
 
-Learning (built 2026-10-16, dict.md D-25): Practice Dictation (Ctrl+Shift+P)
+Learning (built 2026-10-16, dict.md D-25): Practice Dictation (Ctrl+Alt+P)
 is the one window of QUILL Transcribe's own that dictation writes into, after
 the same refusals as any start; its recognition test scores a read sentence
 with the benchmark's word-error count. Help > Tutorials (Ctrl+Alt+F1) has five

@@ -2,6 +2,9 @@
 
 ## 0.3.0
 
+- **Command Center is on Ctrl+Shift+P** (2026-12-14), the key that opens the
+  Command Palette in every QUILL app; it was Ctrl+Shift+C. Feeds > Feed
+  settings..., which had Ctrl+Shift+P, is now Ctrl+Shift+C, C for configure.
 - **The demo timeline says it is a demo** (FUX-09, 2026-11-24). While the
   local demo account is your only account, the title ends with "(demo)" and
   launch says "QUILL Social ready. Demo timeline only. Add Account (Ctrl+Shift+A) connects Mastodon or Bluesky.", on the status bar too. It

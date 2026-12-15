@@ -26,7 +26,7 @@ Open the Practice window, dictate a sentence into its own field, and take the re
 *4 steps, about 5 minutes.*
 
 1. **Open the Practice window.** Open Practice Dictation from the Dictation menu. It has a field of its own, so nothing you say goes anywhere else while you learn.
-   - Keys: Ctrl+Shift+P
+   - Keys: Ctrl+Alt+P
    - You should hear: "Practice Dictation", then "Practice field, edit".
 
 2. **Start dictation in the practice field.** With the focus in the practice field, press Start Dictation Here. Your own start and stop key does the same while you are in the field.

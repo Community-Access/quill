@@ -553,7 +553,7 @@
   ["QUILL Transcribe", "apps/transcribe_menus.py Minimize to Tray", "Ctrl+W"],
   ["QUILL Transcribe", "apps/transcribe_menus.py Model Library...", "Ctrl+L"],
   ["QUILL Transcribe", "apps/transcribe_menus.py Notifications...", "Ctrl+Shift+N"],
-  ["QUILL Transcribe", "apps/transcribe_menus.py Practice Dictation...", "Ctrl+Shift+P"],
+  ["QUILL Transcribe", "apps/transcribe_menus.py Practice Dictation...", "Ctrl+Alt+P"],
   ["QUILL Transcribe", "apps/transcribe_menus.py Resume", "Ctrl+R"],
   ["QUILL Transcribe", "apps/transcribe_menus.py Resume in This Field", "Ctrl+Shift+R"],
   ["QUILL Transcribe", "apps/transcribe_menus.py Start minimized to the tray", "Ctrl+Alt+M"],

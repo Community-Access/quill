@@ -6,6 +6,13 @@ file is the itemized list.
 
 ## 1.0.0 - 2026-11-01
 
+### The Command Palette key (2026-12-14)
+
+- **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
+  opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
+- **Dictation > Practice Dictation...**, which had Ctrl+Shift+P, is now
+  Ctrl+Alt+P, P for practice.
+
 ### Recording transcriptions survive a restart (2026-11-25)
 
 - **Ctrl+Shift+PageUp** opens **Transcriptions on This Computer**. The stock,
@@ -35,7 +42,7 @@ grouped by area; most say where in the user guide to read more.
 
 ### Setup names the place to try dictation first (2026-11-24)
 
-- Finish and Skip in **Set Up QUILL Transcribe** now end with "Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin.", and
+- Finish and Skip in **Set Up QUILL Transcribe** now end with "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin.", and
   Skip names Set Up's key, Ctrl+Alt+S (FUX-09).
 
 ### Dictation Settings: hear the feedback choices before keeping them (2026-11-24)
@@ -445,7 +452,7 @@ Quill Inkwell.
 
 ### Practice and lessons
 
-- **Practice Dictation** (Ctrl+Shift+P in the Dictation menu): a window with a
+- **Practice Dictation** (Ctrl+Alt+P in the Dictation menu): a window with a
   field of QUILL Transcribe's own that dictation types into straight away, so
   you can learn and test without writing into another program. **Start
   Dictation Here** (Alt+H, or Ctrl+F11 in the window) starts and stops it.
