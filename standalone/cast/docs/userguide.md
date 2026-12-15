@@ -2310,6 +2310,13 @@ says the address was left alone instead. Two buttons sit under it:
   the feeds that no longer answer, which is a nice way to tidy the list you
   keep elsewhere.
 
+A feed the check finds gone for good (its host says it was removed, or the
+address no longer leads to a feed) goes straight to **Needs Review**, where
+Cast looks for the podcast's new address. The check's last sentence says how
+many went there. A feed that was only slow or busy is not sent; the next
+refreshes try it again. This follows **Look for a new address when a feed
+stops working** in Preferences, and never happens in Safe Mode.
+
 You can ask about dead feeds again any time with Podcasts > **Feed Check...**
 (Ctrl+Shift+C). Chapter 5, Keeping up without keeping watch, shows you how to
 read it.

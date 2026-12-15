@@ -37,7 +37,7 @@ import logging
 from collections.abc import Callable, Sequence
 from typing import Any
 
-from quill.core.podcasts import check_state, feed_repair_store
+from quill.core.podcasts import check_state, feed_problems, feed_repair_store
 from quill.core.podcasts.feed_repair import RepairFindings, find_repair
 from quill.core.podcasts.feed_repair_report import summary
 
@@ -49,6 +49,7 @@ __all__ = [
     "after_success",
     "check_episodes",
     "find_new_address",
+    "queue_dead_imports",
     "search_enabled",
     "start_search",
 ]
@@ -204,6 +205,40 @@ def after_failure(host: Any, show: Any, kind: str, sentence: str = "") -> None:
         start_search(host, show, kind=kind, sentence=sentence, quiet=True)
 
 
+#: What an OPML import's check can say that means a feed is not coming back at
+#: its address: gone (404), removed (410), and an address that answers with no
+#: feed or a web page. A host that does not resolve, a timeout or a busy server
+#: may be a moment's trouble, and is left to the refreshes (podcastfix.md item 6).
+IMPORT_DEAD: frozenset[str] = frozenset({
+    feed_problems.GONE,
+    feed_problems.REMOVED,
+    feed_problems.NOT_A_FEED,
+    feed_problems.WEB_PAGE,
+})
+
+
+def queue_dead_imports(host: Any, results: Sequence[Any]) -> int:
+    """Send every feed an OPML import found dead for good to Feed Repair now,
+    so it waits in Needs Review rather than until three refreshes over a week
+    have failed. Returns how many searches started; says nothing itself."""
+    if not search_enabled(host):
+        return 0
+    library = host._podcast_library
+    started = 0
+    for result in results:
+        if result.ok or result.kind not in IMPORT_DEAD:
+            continue
+        show = library.find_show_by_feed_url(result.feed_url)
+        if show is None or show.is_local:
+            continue
+        feed_repair_store.note_failure(library, show, result.kind)
+        if start_search(
+            host, show, kind=result.kind, sentence=result.error, quiet=True, silent=True
+        ):
+            started += 1
+    return started
+
+
 def start_search(
     host: Any,
     show: Any,
@@ -215,12 +250,14 @@ def start_search(
     on_done: Callable[[RepairFindings | None], None] | None = None,
     list_not_found: bool = True,
     deliberate: bool = False,
+    silent: bool = False,
 ) -> bool:
     """Search for *show*'s new address on the task manager. Returns whether a
     search started (one is already running for this show, or Safe Mode).
 
     *list_not_found* off: a search that finds nothing only records that it
     ran. *deliberate*: the listener asked, so a show they kept is listed again.
+    *silent*: say nothing at all, because the caller says one sentence for many.
     """
     if getattr(host, "_safe_mode", False):
         return False
@@ -262,7 +299,7 @@ def start_search(
             feed_repair_store.note_searched(host._podcast_library, current, findings)
         host._save_podcast_library()
         _changed(host)
-        if quiet and listed:
+        if quiet and listed and not silent:
             # The one sentence a search that ran by itself earns: what it
             # found, and where to act on it. Said once, when it is new.
             host._announce(f"{summary(findings)} In Needs Review.", force=True)
@@ -272,7 +309,7 @@ def start_search(
     def failed(_op: str, error: BaseException) -> None:
         _RUNNING.discard(show_id)
         logger.warning("Feed Repair could not finish looking for %s: %s", show_id, error)
-        if not quiet:
+        if not quiet and not silent:
             host._announce("Cast could not finish looking for this show's new address.")
         if on_done is not None:
             on_done(None)

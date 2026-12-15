@@ -432,11 +432,30 @@ class OpmlImportDialog(ImportPlanning):
         from quill.core.counted import plural
 
         unreachable = sum(1 for result in self._results if not result.ok)
+        repairing = self._queue_dead_feeds()
         self._set_status(
             f"Checked {plural(len(self._results), 'feed')}: {unreachable} unreachable."
             + (" (Stopped early.)" if self._cancelled else "")
+            + (
+                f" {plural(repairing, 'podcast')} that {'is' if repairing == 1 else 'are'} "
+                "gone for good went to Needs Review, where Cast looks for the new address."
+                if repairing
+                else ""
+            )
         )
         self._finish()
+
+    def _queue_dead_feeds(self) -> int:
+        """A feed the check found gone for good waits in Needs Review now,
+        not after a week of failed refreshes (podcastfix.md item 6)."""
+        if self._cancelled or getattr(self._host, "_podcast_library", None) is None:
+            return 0
+        from quill.ui.podcasts.feed_repair_hooks import queue_dead_imports
+
+        try:
+            return queue_dead_imports(self._host, self._results)
+        except Exception:  # noqa: BLE001 - the report still comes; refreshes catch up
+            return 0
 
     def _on_validation_failed(self) -> None:
         """The feed check itself broke: say so, rather than "checked 0 feeds".

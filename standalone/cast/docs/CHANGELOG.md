@@ -117,6 +117,11 @@ without saying where the show went. Cast now goes looking for it.
   tells you once. A podcast with a saved sign-in is never moved to another host
   this way. Turn it off with **Follow permanent feed redirects** in
   Preferences > Fetching.
+- **A feed an OPML import finds gone for good goes to Needs Review at once.**
+  When the import's check finds a feed removed, or an address that no longer
+  leads to a feed, Cast starts looking for the podcast's new address right
+  away, instead of after a week of failed refreshes, and says how many went to
+  Needs Review. A feed that was only slow or busy is left to the refreshes.
 - **Copy Details on a failed download.** When an episode's download has
   failed, its row's context menu (Applications key or Shift+F10) in the
   main window and in the Podcast Manager has **Copy Details**, and so does a Download
