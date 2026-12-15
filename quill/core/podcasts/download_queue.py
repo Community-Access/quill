@@ -377,6 +377,47 @@ class PodcastDownloadQueue:
         with self._lock:
             return list(self._items.values())
 
+    def waiting_items(self) -> list[DownloadItem]:
+        """Waiting transfers in the order the scheduler will start them."""
+        with self._lock:
+            return self._waiting_items()
+
+    def _waiting_items(self) -> list[DownloadItem]:
+        return sorted(
+            (item for item in self._items.values() if item.status == "queued"),
+            key=lambda item: self._sequence[item.item_id],
+        )
+
+    def prioritize_waiting(self, item_id: str, action: str) -> tuple[int, int] | None:
+        """Move a waiting item and return its one-based position and queue size.
+
+        Keep individually paused and active items in their existing state. A
+        queued replacement can change position even while its old worker owns
+        the file; only the old worker may release it into the scheduler.
+        """
+        if action not in {"up", "down", "front"}:
+            raise ValueError("Unknown waiting-download move")
+        with self._lock:
+            rows = self._waiting_items()
+            old = next((i for i, item in enumerate(rows) if item.item_id == item_id), -1)
+            if old < 0:
+                return None
+            new = {"up": max(0, old - 1), "down": min(len(rows) - 1, old + 1), "front": 0}[action]
+            if new != old:
+                # Reuse the same slots; leave paused items' positions alone.
+                slots = [self._sequence[item.item_id] for item in rows]
+                rows.insert(new, rows.pop(old))
+                for item, slot in zip(rows, slots, strict=True):
+                    self._sequence[item.item_id] = slot
+                self._queued_heap = [
+                    (self._sequence[item.item_id], item.item_id)
+                    for item in rows
+                    if item.item_id not in self._writing
+                ]
+                heapq.heapify(self._queued_heap)
+        self._wake.set()
+        return new + 1, len(rows)
+
     def move_waiting(self, move: Callable[[DownloadItem], Path | None]) -> int:
         """Re-point each queued or paused download to *move*'s path (None leaves
         it), under the lock so none starts half-moved. Returns how many moved."""

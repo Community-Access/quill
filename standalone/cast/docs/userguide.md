@@ -3439,6 +3439,14 @@ The **Downloads** menu (Alt+D) has **Pause All Downloads**
 (Ctrl+Alt+Shift+U) and **Resume All Downloads** (Ctrl+Alt+Shift+V) for
 anywhere in the app.
 
+To change what downloads next, open **Downloads > Download Queue Order**.
+Select a waiting episode and use **Move Up**, **Move Down**, or **Move to
+Front** (Alt+F). The same commands are on the row menu, opened with Shift+F10.
+Cast announces the new waiting position. Downloads already underway are not
+interrupted, and individually paused episodes are not resumed. You can pause
+the whole queue first, arrange it, and then resume. This does not change the
+Play Queue.
+
 If your connection drops halfway, you hear "Download connection dropped;
 reconnecting", and Cast picks up where it stopped. **Reconnect and keep
 downloading automatically** in Preferences > Fetching turns this on or off,
