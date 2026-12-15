@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 384 audited sites (293 helped, 91 named-help).
+Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ### Every window, and what it is for
 
@@ -977,6 +977,7 @@ Control coverage: 384 audited sites (293 helped, 91 named-help).
 
 - `self._tree`: Your podcast folders and the podcasts in them. Select a folder to see its contents, a show to see its episodes.
 - `self._episodes`: Episodes of the selected podcast. Arrow through for details.
+- `self._speed_choice`: How fast this podcast plays: quarter steps from 0.25 to 5 times, then whole numbers up to your Fastest speed. A speed set with the keys, such as 1.35, is listed last as the current speed.
 - `unsubscribe_btn`: Removes the selected podcast from your library, along with your place in its episodes. Asks first, and says what happens to anything you have downloaded. The Delete key does the same thing.
 #### ManagerPhase4Mixin (`quill/ui/podcasts/manager_phase4.py`)
 
@@ -991,7 +992,7 @@ Control coverage: 384 audited sites (293 helped, 91 named-help).
 
 - `self._info`: Everything about what is playing, one fact a line: the episode, the chapter, the position and how far through, speed and volume, and where the chapters came from. Read it with the arrow keys; it does not change while you are in it.
 - `self._slider`: Where you are in the episode. Left and Right move five seconds, Page Up and Page Down thirty, Home and End to the ends. The time beside it says minutes and seconds of the whole.
-- `self._speed`: Playback speed, for this show or for every podcast, as the Speed keys choose it. The status bar and the keys change the same setting.
+- `self._speed`: Playback speed, for this show or for every podcast, as the Speed keys choose it: quarter steps from 0.25 to 5, then whole numbers up to your Fastest speed. Custom... takes a typed speed or a change such as x2 or +20%. The status bar and the keys change the same setting.
 - `self._volume`: Playback volume, from silent to full. Arrow keys change it.
 - `self._chapters`: This episode's chapters. Enter jumps to the selected one; the playing chapter says so in its Status column and the list follows playback without moving your cursor.
 - `self._note`: A note of your own about this episode, kept with your episode notes. Saved when you leave the field; empty removes it.
@@ -1581,7 +1582,7 @@ Control coverage: 335 audited sites (11 help-elsewhere, 324 helped).
 - `self._clear_btn`: Empties the whole queue. No audio files are touched.
 #### PlayerPanel (`quill/ui/audio_studio/player_panel.py`)
 
-- `self._rate`: How fast the book plays, 0.5x to 3x without changing pitch; 1x is as recorded. Faster gets you through a long book; slower makes a fast reader followable, and 0.75x is the one to use when you are listening for exactly where a sentence starts. Listening only -- the file is not changed.
+- `self._rate`: How fast the book plays without changing pitch: quarter steps from 0.25x to 5x, then whole numbers up to your Fastest speed (Preferences, Fastest Speed...); 1x is as recorded. Faster gets you through a long book; slower makes a fast reader followable, and 0.75x is the one to use when you are listening for exactly where a sentence starts. Listening only -- the file is not changed.
 - `self._position`: The playhead's position in the whole book, in milliseconds; moving it seeks there. The arrow keys nudge it, and the status line below speaks the position in human time.
 - `self._volume`: This book's playback volume, 0 to 100 percent, remembered per book. Moving it also lifts mute, and it is this player's volume only -- the system volume is untouched.
 - `self._mute_btn`: Silences playback without stopping it; pressing again restores the volume that was set before the mute. The mute state is remembered per book.

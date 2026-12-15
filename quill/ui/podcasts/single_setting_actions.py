@@ -88,7 +88,8 @@ def edit_queue_age(host: Any, show: Any) -> None:
 
 def edit_playback_speed(host: Any, show: Any) -> None:
     """How fast this show plays, remembered between episodes."""
-    from quill.core.podcasts.models_settings import SPEED_MAX, SPEED_MIN, clamp_speed
+    from quill.core.podcasts.models_settings import SPEED_MIN, clamp_speed
+    from quill.ui.speed_prefs import fastest
 
     setting = ss.setting(ss.PLAYBACK_SPEED)
     if setting is None:
@@ -103,12 +104,12 @@ def edit_playback_speed(host: Any, show: Any) -> None:
         # stopped at 3 would refuse a speed the rest of Cast accepts, and the
         # listener would have to go to the full settings window for it.
         minimum=SPEED_MIN,
-        maximum=SPEED_MAX,
+        maximum=fastest(),
         decimals=2,
     )
     if chosen is None:
         return
-    speed = clamp_speed(chosen)
+    speed = clamp_speed(chosen, fastest=fastest())
     host._library.apply_show_override(show, speed=speed)
     host._on_library_changed()
     # After the save, which is what reaches the episode playing (FUX-04): when

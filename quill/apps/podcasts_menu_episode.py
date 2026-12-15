@@ -30,13 +30,18 @@ def append_chapter_and_speed_rows(app: Any, episode_menu: Any, next_id: Any, pre
     skip_fwd_id, skip_back_id = wx.NewIdRef(), wx.NewIdRef()
     app._area_row(episode_menu, "skipping", skip_fwd_id, "Skip &Forward\tCtrl+Right")
     app._area_row(episode_menu, "skipping", skip_back_id, "Skip &Back\tCtrl+Left")
-    # Speed as a continuum (1.1.0): 0.5x-5.0x in tenths, from the keyboard, with
-    # the scope announced -- the playing show's own speed if something is
-    # playing, otherwise the shared default.
+    # Speed on the family's scale (0.25x up to the Fastest speed), from the
+    # keyboard, with the scope announced -- the playing show's own speed if
+    # something is playing, otherwise the shared default. The keys move by the
+    # family's Speed Steps; Set Speed takes a typed speed or a formula. No
+    # access key on Set Speed: every letter of it is spoken for in this menu.
     speed_up_id, speed_down_id, speed_reset_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
+    set_speed_id = wx.NewIdRef()
     app._area_row(episode_menu, "speed", speed_up_id, "Sp&eed Up\tCtrl+Shift+Up")
     app._area_row(episode_menu, "speed", speed_down_id, "Speed Do&wn\tCtrl+Shift+Down")
     app._area_row(episode_menu, "speed", speed_reset_id, "Reset Speed to Normal\tCtrl+Shift+0")
+    app._area_row(episode_menu, "speed", set_speed_id, "Set Speed...\tCtrl+Alt+Shift+Up")
+    app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_set_speed(), id=set_speed_id)
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_speed_up(), id=speed_up_id)
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_speed_down(), id=speed_down_id)
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.podcast_speed_reset(), id=speed_reset_id)
@@ -52,4 +57,5 @@ def append_chapter_and_speed_rows(app: Any, episode_menu: Any, next_id: Any, pre
         speed_up_id,
         speed_down_id,
         speed_reset_id,
+        set_speed_id,
     )

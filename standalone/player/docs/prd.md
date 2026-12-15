@@ -177,7 +177,7 @@ class MediaController:
     def go_to_chapter(self, index: int) -> None: ...
 
     # rate / audio
-    def set_speed(self, rate: float) -> None: ...           # 0.5–4.0, pitch-preserving
+    def set_speed(self, rate: float) -> None: ...           # 0.25 to the Fastest speed, pitch-preserving
     def set_volume(self, pct: int) -> None: ...
     def set_boost(self, db: float) -> None: ...             # gain / normalization
     def set_equalizer(self, eq: Equalizer) -> None: ...
@@ -217,10 +217,18 @@ you were away (BookPlayer parity) — so you re-enter with context. Amount is
 configurable and can be disabled.
 
 ### 7.3 Speed control
-Global and **per-book** playback speed, 0.5×–4.0× in fine steps (0.05), **pitch
-preserving** via libmpv `scaletempo2`. On the `wx.media` fallback, WMP rate change is
-offered at coarser granularity without pitch preservation, and the player announces
-the limitation. Speed is remembered per book in `book_prefs`.
+Global and **per-book** playback speed on the family's one scale
+(`quill/core/media/speed_scale.py`): 0.25× to 5× by default, listed in quarter
+steps (twenty speeds), and up to the family's **Fastest speed** (any value up to
+100×, libmpv's own limit) in whole numbers above 5×. **Pitch preserving** via
+libmpv `scaletempo2`; when the Fastest speed passes libmpv's own 8× ceiling the
+engine names the filter with `max-speed` set to the Fastest speed, so a high speed
+is never silent. The keys move by the family's Speed Steps (quarter, fine 0.05, a
+step of one's own, or a percentage of the current speed;
+`quill/core/media/speed_prefs.py`), and Set Speed takes a number or a formula
+read by the Calculator's safe evaluator. On the `wx.media` and Media Foundation
+fallbacks speed stops at 4×, and the player says so. Speed is remembered per book
+in `book_prefs`.
 
 ### 7.4 Volume, boost, and normalization
 Master volume, mute, and **per-book volume** (reuse `book_prefs`). **Volume boost**
@@ -464,7 +472,7 @@ accelerators. **Every accelerator is remappable** through the keymap editor
   keeps playing) · Exit Player.
 - **Playback** — Play/Pause (Space) · Stop · Skip Back (Left) · Skip Forward (Right) ·
   Previous Chapter (`[`) · Next Chapter (`]`) · Go to Position… (Ctrl+G) · Go to
-  Percentage… · Restart Book · Speed ▸ (Slower `,` / Faster `.` / Reset / 0.75×–3.0×) ·
+  Percentage… · Restart Book · Speed ▸ (Slower `,` / Faster `.` / Reset / 1×, 1.25×, 1.5×, 1.75×, 2×, 2.5×, 3×, 4×, 5× / Speed... with all of them) ·
   Smart Rewind (toggle) · A–B Repeat ▸ (Set A / Set B / Clear) · Voice Control (toggle) ·
   Sleep Timer ▸ (Off / 5 / 15 / 30 / 60 min / End of Chapter / Custom…).
 - **Audio** — Volume Up (Up) · Volume Down (Down) · Mute (M) · Volume Boost ▸ (Off /
@@ -731,7 +739,8 @@ Defaults in **bold**. Setting keys are `media_*` in `settings_specs.py`.
 **Playback**
 - Skip-back interval — 5 / 10 / **15** / 30 s / custom.
 - Skip-forward interval — 15 / **30** / 60 s / custom.
-- Default playback speed — 0.5×–4.0× (**1.0×**); **Remember speed per book** (on).
+- Default playback speed — 0.25× to the Fastest speed (**1.0×**); **Remember speed per book** (on).
+- Speed Steps and Fastest Speed — family-wide (shared with every Quill app): quarter steps and 5× by default.
 - Smart rewind — **On**; curve/amount (how much to rewind vs time away).
 - On resume — **Restore exact position**; Resume last book on launch (**off**).
 - Stop at end of chapter — **off**; Bookmark on pause — **off**.

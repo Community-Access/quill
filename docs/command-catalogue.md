@@ -347,7 +347,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## Quill Radio
 
-33 commands can be asked for in a sentence here.
+34 commands can be asked for in a sentence here.
 
 ### Quill Radio: Edit
 
@@ -381,6 +381,8 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "play the last station"; "go back to the station I had on"; "play what I was listening to".
 - **Rewind (Ctrl+Shift+Left).** Go back in what is playing.
   Say: "skip back 30 seconds"; "go back a bit"; "rewind".
+- **Set Speed (Ctrl+Alt+Shift+Up).** Type a speed, or a change to the speed.
+  Say: "set the speed to 2.5"; "play at exactly 1.3"; "double the speed".
 - **Slower (Ctrl+Shift+Down).** Play slower.
   Say: "play it slower"; "slow it down a bit"; "a lot slower".
 - **Stop (Ctrl+.).** Stop the radio.

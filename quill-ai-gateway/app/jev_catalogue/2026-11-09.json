@@ -533,6 +533,10 @@
         "criterion": "Say each song's title when it starts, or stop. For example: \"tell me each song title\".",
         "stepped": false
       },
+      "radio.transport.set_speed": {
+        "criterion": "Type a speed, or a change to the speed. For example: \"set the speed to 2.5\".",
+        "stepped": false
+      },
       "radio.transport.speed_down": {
         "criterion": "Play slower. For example: \"play it slower\".",
         "stepped": true

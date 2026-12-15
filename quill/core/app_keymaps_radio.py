@@ -137,6 +137,7 @@ RADIO_KEYMAPS: dict[str, str] = {
     "radio.transport.speed_up": "Ctrl+Shift+Up",
     "radio.transport.speed_down": "Ctrl+Shift+Down",
     "radio.transport.speed_reset": "Ctrl+Shift+0",
+    "radio.transport.set_speed": "Ctrl+Alt+Shift+Up",
     "radio.transport.skip_silence": "Ctrl+Shift+9",
     "radio.transport.next_chapter": "Ctrl+Shift+.",
     "radio.transport.previous_chapter": "Ctrl+Shift+,",

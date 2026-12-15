@@ -79,6 +79,8 @@ BUTTONS: tuple[tuple[str, str], ...] = (
     (tc.SPEED_DOWN, "Slo&wer"),
     (tc.SPEED_UP, "Fas&ter"),
     (tc.SPEED_RESET, "Norma&l Speed"),
+    # E, because S, P and D are spoken for here (Stop, Pause, Volume Down).
+    (tc.SET_SPEED, "S&et Speed..."),
     # Skip Silence sits with the speed buttons because that is what it is for:
     # getting through the same hour faster (11.7). K, because S is Stop, F is
     # Skip Forward and every letter of "silence" that reads well was taken.

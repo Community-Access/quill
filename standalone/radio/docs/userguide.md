@@ -1609,8 +1609,14 @@ These work on anything that is not live: a finished YouTube video, a podcast
 episode, a recording or a downloaded file.
 
 - **Play Faster** (Ctrl+Shift+Up), **Play Slower** (Ctrl+Shift+Down) and
-  **Normal Speed** (Ctrl+Shift+0) step through round speeds from a quarter of
-  normal up to four times. Quill Radio remembers the speed for that kind of
+  **Normal Speed** (Ctrl+Shift+0) change the speed from a quarter of normal up
+  to five times, a quarter step at a time. **Set Speed...**
+  (Ctrl+Alt+Shift+Up) lets you type a speed, such as 2.5, or a change such as
+  x2, /2, +0.5 or +20%; it says what it set, and if it cannot read what you
+  typed it says why and changes nothing. How far each press goes, and the
+  fastest speed (up to 100 times, with the pitch kept), are **Speed Steps...**
+  and **Fastest Speed...** in Preferences, shared by every Quill app: choose
+  fine steps of 0.05 there and Play Faster moves 1 to 1.05. Quill Radio remembers the speed for that kind of
   thing: a speed you choose for a recording applies to every recording, and
   one you choose on a YouTube row applies to YouTube rows. While a **podcast
   episode** plays, the speed is remembered for that show, and you hear

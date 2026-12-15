@@ -1,0 +1,68 @@
+"""Speed for the book player panel: the choice's handler and voice commands.
+
+Extracted from ``player_panel.py`` on 2026-12-15, when the family's one speed
+scale (:mod:`quill.core.media.speed_scale`) took the panel over its GATE-11
+ceiling. The Speed choice itself is built in the panel, beside its F1 help;
+these methods own what choosing a speed does, and the two ways a voice command
+reaches it (:mod:`quill.ui.media.voice_control`).
+
+Mixed into :class:`quill.ui.audio_studio.player_panel.PlayerPanel`, which
+supplies ``_engine``, ``_rate`` (the choice), ``_rates`` (the speeds it lists)
+and ``_announce``.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+from quill.core.media.speed_scale import list_speeds, speed_phrase
+
+__all__ = ["PLAYBACK_RATES", "PlayerSpeedMixin"]
+
+#: The speeds on offer at the family's default Fastest speed: the twenty quarter
+#: steps from 0.25 to 5 (:func:`quill.core.media.speed_scale.list_speeds`). Well
+#: past 2x on purpose -- getting through a long book at 3x is a normal way to
+#: listen -- and down to 0.25x, which is how a fast reader becomes followable.
+#: A listener with a higher Fastest speed is offered whole numbers above 5 too.
+PLAYBACK_RATES: tuple[float, ...] = list_speeds()
+
+
+class PlayerSpeedMixin:
+    _engine: Any
+    _rate: Any
+    _announce: Any
+
+    def _listed_rates(self) -> tuple[float, ...]:
+        return tuple(getattr(self, "_rates", PLAYBACK_RATES))
+
+    def _on_rate(self) -> None:
+        idx = self._rate.GetSelection()
+        rates = self._listed_rates()
+        if self._engine is not None and 0 <= idx < len(rates):
+            self._engine.set_rate(rates[idx])
+            from quill.ui.speed_prefs import engine_limit_note
+
+            # "Speed 1.75" -- and, on the Windows engine, how far it really goes.
+            self._announce(speed_phrase(rates[idx]) + engine_limit_note(self._engine, rates[idx]))
+
+    def set_speed(self, rate: float) -> float:
+        """Play at the listed speed nearest *rate*, select it, and return it.
+
+        For voice commands ("speed 2.5"): the speed choice lists the family's
+        scale up to the Fastest speed, so the speed set is always one the choice
+        can show.
+        """
+        rates = self._listed_rates()
+        index = min(range(len(rates)), key=lambda i: abs(rates[i] - float(rate)))
+        self._rate.SetSelection(index)
+        if self._engine is not None:
+            self._engine.set_rate(rates[index])
+        return rates[index]
+
+    def step_speed(self, direction: int) -> float | None:
+        """One row faster (*direction* > 0) or slower on the speed choice; None at an end."""
+        rates = self._listed_rates()
+        index = self._rate.GetSelection() + (1 if direction > 0 else -1)
+        if not 0 <= index < len(rates):
+            return None
+        return self.set_speed(rates[index])

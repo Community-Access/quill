@@ -417,7 +417,7 @@ def test_the_speed_choice_applies_the_speed_through_the_shared_verb(host, monkey
     monkeypatch.setattr(speed, "apply_speed", lambda h, value: applied.append(value))
     monkeypatch.setattr(speed, "current_speed", lambda h: 1.0)
     window = _open(host)
-    window._speed.SetSelection(4)  # 1.5x
+    window._speed.SetSelection(window._speeds.index(1.5))
 
     window._on_speed()
 

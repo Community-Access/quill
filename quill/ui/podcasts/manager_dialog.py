@@ -268,6 +268,11 @@ class PodcastManagerDialog(
         speed_label = wx.StaticText(self.dialog, label="S&peed:")
         self._speed_choice = wx.Choice(self.dialog, choices=list(speed_choices.choices_for(1.0)))
         self._speed_choice.SetName("Playback speed for this podcast")
+        self._speed_choice.SetHelpText(
+            "How fast this podcast plays: quarter steps from 0.25 to 5 times, then "
+            "whole numbers up to your Fastest speed. A speed set with the keys, such "
+            "as 1.35, is listed last as the current speed."
+        )
         self._speed_choice.SetSelection(speed_choices.index_for(1.0))
         self._now_playing = wx.StaticText(self.dialog, label="Nothing playing.")
         self._now_playing.SetName("Now playing")
@@ -598,15 +603,20 @@ class PodcastManagerDialog(
             if self._current_show is None
             else self._library.effective_settings(self._current_show).speed
         )
-        self._speed_choice.Set(list(speed_choices.choices_for(speed)))
-        self._speed_choice.SetSelection(speed_choices.index_for(speed))
+        from quill.ui.speed_prefs import fastest
+
+        top = fastest()
+        self._speed_choice.Set(list(speed_choices.choices_for(speed, top)))
+        self._speed_choice.SetSelection(speed_choices.index_for(speed, top))
 
     def _on_speed_choice(self, _event: object) -> None:
         show = self._current_show
         if show is None:
             return
         current = self._library.effective_settings(show).speed
-        speed = speed_choices.speed_at(self._speed_choice.GetSelection(), current)
+        from quill.ui.speed_prefs import fastest
+
+        speed = speed_choices.speed_at(self._speed_choice.GetSelection(), current, fastest())
         self._library.apply_show_override(show, speed=speed)
         self._on_library_changed()
         if self._controller.state.show_id == show.id:
