@@ -366,14 +366,14 @@ def test_destination_menus_lead_with_open(frame):
     _with_trail_and_collection(frame)
     frame.store.put_saved_search(SavedSearch(name="Smart", query="x"))
     frame._refresh_sidebar()
-    for text, second in (
-        ("Reading", "&Edit Collection...\tF2"),
-        ("> Learn", "&Trail Editor...\tCtrl+Alt+T"),
-        ("[smart] Smart", "&Manage Smart Collections...\tCtrl+Alt+Shift+G"),
+    for text, rest in (
+        ("Reading", ["&Edit Collection...\tF2", "&Delete Collection...\tDelete"]),
+        ("> Learn", ["&Trail Editor...\tCtrl+Alt+T"]),
+        ("[smart] Smart", ["&Manage Smart Collections...\tCtrl+Alt+Shift+G"]),
     ):
         frame.dest_list.SetSelection(_row(frame, text))
         rows = list_keys.destination_menu_rows(frame)
-        assert [r[0] for r in rows] == ["&Open\tEnter", second]
+        assert [r[0] for r in rows] == ["&Open\tEnter", *rest]
         keys = _access_keys(rows)
         assert len(keys) == len(set(keys))
 

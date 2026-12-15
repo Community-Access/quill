@@ -37,12 +37,12 @@ from quill.apps.beacon import publish as publish_mod
 from quill.apps.beacon import startup as _startup
 from quill.apps.beacon.ai import BeaconAiMixin
 from quill.apps.beacon.announce import Announcer
+from quill.apps.beacon.collections_ui import BeaconCollectionsMixin
 from quill.apps.beacon.commands import Command, CommandPalette
 from quill.apps.beacon.dialogs import (
     A11ySettingsDialog,
     AttachmentsDialog,
     BuildSearchDialog,
-    CollectionEditorDialog,
     PreferencesDialog,
     PublishDialog,
     QuickCaptureDialog,
@@ -98,7 +98,9 @@ def _name(ctrl: wx.Control, name: str) -> None:
     ctrl.SetName(name)
 
 
-class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin):
+class BeaconFrame(
+    ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin, BeaconCollectionsMixin
+):
     def __init__(self) -> None:
         super().__init__(None, title=_TITLE, size=dip_size(None, 1100, 720))
         # Maximized by default, and remembered after that, like every other app
@@ -253,33 +255,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         dlg.Destroy()
 
     # -- collection / trail / repair editors (PRD 16, 17.4) ------------------
-
-    def _on_collection_editor(self, _e) -> None:
-        from quill.apps.beacon.model import Collection
-
-        names = [c.name for c in self.store.list_collections()]
-        # If a collection is selected in the sidebar, edit it; otherwise create.
-        scope = self.current_scope or ""
-        existing = None
-        if scope.startswith("collection:"):
-            existing = self.store.collection_by_name(scope.split(":", 1)[1])
-        dlg = CollectionEditorDialog(self, collection=existing, existing_names=names)
-        if dlg.ShowModal() == wx.ID_OK and dlg.result():
-            r = dlg.result()
-            col = Collection(
-                collection_id=r["collection_id"],
-                name=r["name"],
-                description=r["description"],
-                parent_id=r["parent_id"],
-                sharing=r["sharing"],
-                color=r["color"],
-            )
-            self.store.put_collection(col)
-            self.store.conn.commit()
-            self._refresh_sidebar()
-            action = "updated" if r["collection_id"] else "saved"
-            self.announcer.say(f"Collection {r['name']} {action}")
-        dlg.Destroy()
 
     # -- publish a collection as a read-only web page (plan section 12) -------
 
@@ -547,12 +522,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             "Show the capture bridge URL and token for browser extensions",
         )
         m_tools.AppendSeparator()
-        self._add(
-            m_tools,
-            "&Collection Editor...\tCtrl+Shift+C",
-            self._on_collection_editor,
-            "Edit the selected collection, or create a new one",
-        )
+        self._append_collection_items(m_tools)  # Collection Editor, Delete Collection
         self._add(
             m_tools,
             "&Trail Editor...\tCtrl+Alt+T",
@@ -680,15 +650,17 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         self.dest_list = wx.ListBox(sidebar, style=wx.LB_SINGLE)
         _name(
             self.dest_list,
-            "Destinations and collections. Enter to open, F2 to edit a collection.",
+            "Destinations and collections. Enter opens; F2 edits a collection, Delete deletes it.",
         )
         self.dest_list.SetHelpText(
             "Where you are looking: the built-in destinations (Inbox, All "
             "Bookmarks, Favorites, Trash...), then your collections, [smart] "
             "saved searches, and > trails with their progress counts. "
             "Arrowing onto a row scopes the bookmark list to it; Enter moves "
-            "to those bookmarks, or opens a trail's step-through window. The "
-            "Applications key lists the row's commands."
+            "to those bookmarks, or opens a trail's step-through window. F2 "
+            "edits or renames a collection; Delete deletes it after asking, "
+            "keeping every bookmark it held. The Applications key lists the "
+            "row's commands."
         )
         sb_sizer.Add(self.dest_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self.new_col_btn = wx.Button(sidebar, label="New &Collection")
@@ -829,14 +801,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         if b is None:
             return
         self._open_beacon(b)
-
-    def _on_new_collection(self, _e) -> None:
-        name = wx.GetTextFromUser("Collection name:", "New Collection", "")
-        if name:
-            self.store._ensure_collection(name)
-            self.store.conn.commit()
-            self._refresh_sidebar()
-            self.announcer.say(f"Collection {name} created")
 
     # -- search / results -----------------------------------------------------
 
@@ -1189,6 +1153,9 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         self._refresh_results()
 
     def _on_trash(self, _e) -> None:
+        if list_keys.focused() is self.dest_list:  # Edit > Trash's Delete, on the sidebar
+            self._on_delete_collection(None)
+            return
         b = self._selected_beacon()
         if b:
             self.store.trash(b.beacon_id)
@@ -1218,6 +1185,9 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             self.announcer.say(f"Favorite {'on' if b.favorite else 'off'}: {b.title}")
 
     def _on_rename(self, _e) -> None:
+        if list_keys.focused() is self.dest_list:  # Edit > Rename's F2, on the sidebar
+            self._on_sidebar_rename()
+            return
         b = self._selected_beacon()
         if not b:
             return
@@ -1461,6 +1431,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             Command("Add Radio Program", "Ctrl+Alt+G", self._on_add_program),
             Command("Capture Bridge", "Ctrl+Shift+B", self._on_capture_bridge_info),
             Command("Collection Editor", "Ctrl+Shift+C", self._on_collection_editor),
+            Command("Delete Collection", "Alt+Delete", self._on_delete_collection),
             Command("Trail Editor", "Ctrl+Alt+T", self._on_trail_editor),
             Command("Review Location Repair", "Ctrl+Alt+Shift+H", self._on_repair_review),
             Command("Sync Settings", "Ctrl+F9", self._on_sync_settings),
