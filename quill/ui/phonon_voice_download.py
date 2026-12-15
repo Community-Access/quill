@@ -45,12 +45,18 @@ def download_phonon_voice(host: Any, voice_id: str) -> None:
         try:
             download(voice_id, should_cancel=cancel.is_set)
         except Exception as exc:  # noqa: BLE001
-            report = "Phonon voice download cancelled." if cancel.is_set() else f"Phonon voice download failed: {exc}"
+            report = (
+                "Phonon voice download cancelled."
+                if cancel.is_set()
+                else f"Phonon voice download failed: {exc}"
+            )
             wx.CallAfter(progress.close)
             wx.CallAfter(host._announce, report)
             return
         message = f"{name} is ready. Choose OK to return to Speech Hub."
         wx.CallAfter(host._announce, message)
-        wx.CallAfter(lambda: progress.switch_to_ok(message, on_ok=host.choose_read_aloud_configuration))
+        wx.CallAfter(
+            lambda: progress.switch_to_ok(message, on_ok=host.choose_read_aloud_configuration)
+        )
 
     threading.Thread(target=worker, daemon=True).start()  # GATE-40-OK: voice asset download.

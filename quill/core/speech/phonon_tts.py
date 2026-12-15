@@ -189,7 +189,6 @@ def require_ready() -> None:
 def voice_options() -> list[Any]:
     """The voices as Read Aloud ``VoiceOption`` rows; ``installed`` only when it can run here."""
     from quill.core.read_aloud import VoiceOption
-
     from quill.core.speech.phonon_extra_voices import PREFIX, VOICES, installed_path
 
     ready = phonon_engine_ready()
@@ -200,7 +199,9 @@ def voice_options() -> list[Any]:
         for v in list_phonon_voices()
     ] + [
         VoiceOption(
-            id=PREFIX + name, name=name, accent="English",
+            id=PREFIX + name,
+            name=name,
+            accent="English",
             description="Gradium optional voice (Apache 2.0)",
             installed=ready and installed_path(PREFIX + name) is not None,
         )

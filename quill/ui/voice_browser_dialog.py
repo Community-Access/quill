@@ -400,7 +400,15 @@ class VoiceBrowserDialog:
             installed = getattr(v, "installed", True)
             parts = [p for p in [accent, desc] if p]
             meta = " · ".join(parts)
-            tag = "" if installed else ("  [not downloaded]" if v.id.startswith("phonon-extra:") and self._engine_available.get("phonon") else missing)
+            tag = (
+                ""
+                if installed
+                else (
+                    "  [not downloaded]"
+                    if v.id.startswith("phonon-extra:") and self._engine_available.get("phonon")
+                    else missing
+                )
+            )
             labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
 
         self._voice_lb.Set(labels)

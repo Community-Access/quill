@@ -267,10 +267,15 @@ def test_optional_voice_download_and_local_synthesis(fake_ptts, monkeypatch, tmp
     assert not extra.installed_path(voice_id)
     path = extra.download(voice_id)
     assert extra.installed_path(voice_id) == path
-    assert downloads == [(
-        f"https://huggingface.co/gradium/phonon-voices/resolve/{extra.REVISION}/voices/{filename}.safetensors",
-        checksum,
-    )]
+    assert downloads == [
+        (
+            (
+                "https://huggingface.co/gradium/phonon-voices/resolve/"
+                f"{extra.REVISION}/voices/{filename}.safetensors"
+            ),
+            checksum,
+        )
+    ]
     assert next(v for v in phonon_tts.voice_options() if v.id == voice_id).installed
     phonon_tts.synthesize_with_phonon("Hello.", tmp_path / "optional.wav", voice=voice_id)
     assert registrations == [(voice_id, str(path))]
