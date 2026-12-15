@@ -171,7 +171,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
     ),
     "core/lyrics/lrclib.py::_fetch": (
         "Single egress site for song lyrics (LRCLIB, lrclib.net, a free keyless "
-        "community catalogue), shared by Quill Radio and Quill Media Player. "
+        "community catalogue), shared by Quill Radio and QUILL Player. "
         "CONSENT: a lookup happens only when the listener opens the Lyrics "
         "window or asks for lyrics -- never in the background, never as titles "
         "change -- and sends only the artist and title (plus, from the Player, "

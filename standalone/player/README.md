@@ -1,8 +1,9 @@
-# Quill Media Player (standalone)
+# QUILL Player (standalone)
 
-The accessible QUILL media player as its own tray-resident app — audiobooks and
-audio with chapter navigation, resume, bookmarks, and a precise **Go to Position
-(H:M:S)** command. Keyboard- and screen-reader-first.
+QUILL Player (called Quill Media Player before 2.0) as its own tray-resident
+app — music, audiobooks and audio on the Winamp keys, with a Deck, a Playlist,
+chapter navigation, resume, bookmarks, and a precise **Go to Position (H:M:S)**
+command. Keyboard- and screen-reader-first.
 
 This folder is only the **product wrapper**. The application itself lives in the
 `quill` package (`quill.apps.player`) and runs the *same* code QUILL hosts, so it

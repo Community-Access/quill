@@ -209,7 +209,7 @@ def test_media_player_output_device_failure_is_reported_and_retry_merges(
     path.write_text(json.dumps({"something_else": 3}), encoding="utf-8")
     save_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY, "Headphones")  # never raises
 
-    assert [o.what for o in _failures(heard)] == ["Quill Media Player's settings"]
+    assert [o.what for o in _failures(heard)] == ["QUILL Player's settings"]
     _retry_last(heard, disk)
     assert read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY) == "Headphones"
     assert json.loads(path.read_text(encoding="utf-8"))["something_else"] == 3
@@ -244,7 +244,7 @@ def test_the_failure_reaches_activity_with_retry_and_the_fix_is_said(
         assert failed.outcome == activity.FAILED
         assert activity.RETRY in failed.next_actions
         disk.full = False
-        assert actions[activity.RETRY.id]() == "Saved Quill Media Player's settings."
+        assert actions[activity.RETRY.id]() == "Saved QUILL Player's settings."
     finally:
         stop()
     assert results[-1][0].outcome == activity.COMPLETED

@@ -41,7 +41,7 @@ from quill.tools.help_audit import (
 
 SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "player_help_inventory.json"
 
-#: The media UI surface -- the whole of the Quill Media Player, plus the
+#: The media UI surface -- the whole of the QUILL Player, plus the
 #: shared media dialogs (Quick Actions, Choose Columns) every listening app
 #: opens.
 _SCAN_DIRS: tuple[str, ...] = ("quill/ui/media",)

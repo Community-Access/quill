@@ -296,7 +296,7 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
     ),
     ReleaseProduct(
         "player",
-        "Quill Media Player",
+        "QUILL Player",
         "quill-player-v",
         "Quill-Player",
         "quill/apps/player.py",

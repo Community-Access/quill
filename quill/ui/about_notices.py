@@ -62,7 +62,7 @@ def notices_candidates(app: str, *, folders: list[Path] | None = None) -> list[P
     else:
         found.append(_REPO_ROOT / "standalone" / app / NOTICES_FILE)
     # The family document lists every product, so an app without a file of
-    # its own (Quill Media Player has no installer) still has an answer.
+    # its own (QUILL Player has no installer) still has an answer.
     found.append(_LEGAL / "THIRD_PARTY_NOTICES.txt")
     return found
 

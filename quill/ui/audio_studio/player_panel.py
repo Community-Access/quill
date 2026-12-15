@@ -12,7 +12,7 @@ Pure UI over :mod:`quill.ui.audio.audio_engine`; chapter math stays in
 ``labels`` lets a host give the buttons other access keys, by button name
 (``player.play``, ``player.pause``, ``player.mute``, ``player.unmute`` and the
 rest), because the panel's letters must not take a letter from the host's own
-menu bar (GATE-15): the Quill Media Player's are in
+menu bar (GATE-15): the QUILL Player's are in
 :mod:`quill.ui.media.player_access_keys`.
 """
 

@@ -68,7 +68,7 @@ APPS: tuple[AppConfig, ...] = (
         "cast_help_inventory.json",
     ),
     AppConfig(
-        "QUILL Media Player",
+        "QUILL Player",
         "quill.core.media.surface_help",
         ("quill/ui/media",),
         ("quill/apps/player.py",),

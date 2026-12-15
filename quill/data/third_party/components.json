@@ -58,7 +58,7 @@
       "standalone": "standalone/social"
     },
     "player": {
-      "name": "Quill Media Player",
+      "name": "QUILL Player",
       "standalone": null
     },
     "runtime": {
