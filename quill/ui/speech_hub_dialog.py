@@ -171,7 +171,9 @@ class SpeechHubDialog:
         self._end_previews()
         browser = self._voice_browser_offline
         show_phonon_language_packs(
-            self.dialog, lambda: browser._refresh_voices(browser._current_engine_id()), self._phonon_announce
+            self.dialog,
+            lambda: browser._refresh_voices(browser._current_engine_id()),
+            self._phonon_announce,
         )
 
     def _on_page_changed(self, event: object) -> None:
