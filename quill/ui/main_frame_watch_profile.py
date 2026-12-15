@@ -135,7 +135,7 @@ class WatchProfileDialogMixin:
             end_h, end_m = divmod(base.schedule_end_minute, 60)
             time_row = wx.BoxSizer(wx.HORIZONTAL)
 
-            def time_spin(caption: str, high: int, value: int) -> wx.SpinCtrl:
+            def time_spin(caption: str, *, high: int, value: int) -> wx.SpinCtrl:
                 # Each spin's own caption, built just before it, with its unit:
                 # that caption is the only name a spin's edit has (GATE-CTLLABEL).
                 time_row.Add(
@@ -146,10 +146,10 @@ class WatchProfileDialogMixin:
                 time_row.Add(spin, 0, wx.RIGHT, 8)
                 return spin
 
-            start_hour = time_spin("Start hour", 23, start_h)
-            start_minute = time_spin("Start minute", 59, start_m)
-            end_hour = time_spin("End hour", 23, end_h)
-            end_minute = time_spin("End minute", 59, end_m)
+            start_hour = time_spin("Start hour", high=23, value=start_h)
+            start_minute = time_spin("Start minute", high=59, value=start_m)
+            end_hour = time_spin("End hour", high=23, value=end_h)
+            end_minute = time_spin("End minute", high=59, value=end_m)
             root.Add(time_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
             available = list(self._watch_service.registry.available_actions())
