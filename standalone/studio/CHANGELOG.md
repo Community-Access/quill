@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Who is listening keeps Ctrl+Alt+Shift+A to itself** (2026-12-14). AI > Accounts and Usage > Set Up AI... also showed Ctrl+Alt+Shift+A, so one of the two never answered the key. Set Up AI is now Alt+Shift+U; Who is listening, the key QUILL Capture shares, stays on Ctrl+Alt+Shift+A.
+
 - **Library folders can be renamed and deleted** (2026-12-14). On a folder in Your Books, Rename Folder (F2) and Delete Folder (Delete) join New Folder on the context menu; deleting a folder moves its books up a level and removes none.
 
 - **Enter opens and closes a group in Your Books** (2026-12-14). Enter on a view or folder expands or collapses it, instead of only saying to arrow down to a book.
