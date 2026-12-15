@@ -129,6 +129,10 @@ Up and Page Up raise the player's Position and Volume sliders and Down and Page 
 
 The player's **Speed** choice now goes from 0.25 to 5 times, a quarter step at a time, with the voice at its own pitch; it went from 0.5 to 3. To go faster, choose **Fastest Speed...** in **Studio > Preferences...** (Ctrl+,): any speed up to 100 times, and the Speed choice goes on in whole numbers up to it. **Speed Steps...** beside it chooses how far the speed keys move in the Quill apps that have them. Both are one choice for every Quill app.
 
+## Copy Sections: keep the good parts
+
+**Voices > Copy Sections...** (Ctrl+Shift+S) lets you pull the pieces you want out of a recording while you listen. Mark where a piece starts and where it ends, hear exactly what you marked, add it to the list, and go and find the next one. Four quotes from a long interview, or six songs from a four-hour broadcast, become one new file in the order you choose, or go on the end of a file you already have. The original is never changed.
+
 ## The Studio's own sounds, where you want them
 
 The **App Sounds Play On...** button in **Studio > Preferences...** (Ctrl+,) sends the Studio's own sounds to the system default, to any sound card or headset by name, or nowhere. **Alt+Shift+M** turns them off and back on where they were, and **Studio > App Sounds** shows a check mark while they are on. Your screen reader is never moved.
@@ -222,6 +226,8 @@ Every app in the family now has its own. They are still recognisably a set -- on
 The drawing was made for the size that actually matters. At 16 by 16 pixels -- the notification area, and the small icons in a file list -- a first attempt with five bars merged into a solid slab. There are three, with real gaps between them, because gaps are what make a waveform read as bars rather than as a block.
 
 ## Fixed
+
+**Auphonic never overwrites a file.** A result whose name is already in the folder is saved beside it, a cancelled download leaves nothing half written, and long recordings upload and download a piece at a time. The Auphonic token you store here is the one Quill Converter uses too, so you enter it once.
 
 **Alt+B opens the Book Tools menu again.** The main window's Build From Recordings button also claimed Alt+B, so Alt+B started a new book. The button is now **Build From Recordings...** on Alt+R, and Alt+B opens Book Tools.
 

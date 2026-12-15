@@ -25,7 +25,7 @@ Here are the moments we think you'll love. Each one has its own part under
 
 - **Hear it before you commit.** Pick an effect named for the problem it
   solves, such as **Clean up speech**, press **Ctrl+P**, and hear fifteen
-  seconds exactly as the result will sound. **Ctrl+Shift+P** plays the same
+  seconds exactly as the result will sound. **Ctrl+Alt+O** plays the same
   stretch as it is now, so you can compare.
 - **Right-click to convert.** Select files in File Explorer, press
   **Shift+F10**, and convert them without opening anything else.
@@ -51,7 +51,7 @@ Here are the moments we think you'll love. Each one has its own part under
 3. Press **Alt+T** and arrow through **Convert to**. Each format tells you what
    it is for. MP3 plays everywhere, so it is a good first choice.
 4. Press **Alt+E** and try **Clean up speech**, then **Ctrl+P** to hear fifteen
-   seconds exactly as the result will sound. **Ctrl+Shift+P** plays the same
+   seconds exactly as the result will sound. **Ctrl+Alt+O** plays the same
    fifteen seconds as they are now, so you can compare.
 5. Press **Ctrl+Enter**. Progress is spoken as it goes, and the new file lands
    in a folder called Converted beside the original. Your original is never
@@ -100,6 +100,11 @@ Some formats are fussy, and that is now the converter's problem instead of
 yours. A format that only accepts certain sample rates (AC-3, E-AC-3, MP2, Opus,
 WebM audio, Speex, AMR) gets the nearest rate it accepts; AMR is made mono;
 lossless formats ignore a bit rate that means nothing to them.
+
+Speech does not need a big file. Bit rate in the Advanced section goes down
+to 32 kbps, so a talk or a podcast can be a small MP3, AAC or Opus file at
+64 kbps or less. Ogg Vorbis cannot go that low, so it is given 48 kbps
+instead of failing.
 
 ### Video
 
@@ -151,8 +156,8 @@ picture is described by what it does, an image of text by its exact words
 detail in the long description. Four lengths, Concise to Long, are yours to
 edit, copy or save as text, and embedding them in the PNG is off until you
 check it. A suggestion is one request you approve, after seeing the exact
-picture, the named service and model, and that it is billed to your own API
-key. **Revise this copy with AI** asks for a change to a non-sensitive still
+picture, the named service and model, and which account pays: your own API
+key, or the ChatGPT plan you are signed in with. **Revise this copy with AI** asks for a change to a non-sensitive still
 and shows the result as a separate candidate to compare, keep or discard.
 
 **Copy picture with description** (Alt+C in the safe copy review) copies the
@@ -162,6 +167,12 @@ the picture with its description, the picture or the description alone, the
 picture as a file, or all of them at once. Nothing is sent or saved. An AI
 suggestion arrives as plain words: any Markdown and invisible characters are
 removed before you see it.
+
+Have QUILL Studio too? **Inspect in QUILL Studio...** (Alt+I in Compare
+pictures), or **Convert > Inspect Compared Frames in Studio...**
+(Ctrl+Alt+Shift+O), opens the two frames in Studio's picture inspector, only
+when you ask. Without Studio, you are offered a PNG copy of the frame
+instead.
 
 ### Effects named for the problem they solve
 
@@ -181,7 +192,7 @@ conversions too.
 
 **Preview** (Ctrl+P) plays fifteen seconds exactly as the result will sound: the
 clip is really encoded in the chosen format with the chosen effects, then played
-back. **Hear Original** (Ctrl+Shift+P) plays the same fifteen seconds untouched.
+back. **Hear Original** (Ctrl+Alt+O) plays the same fifteen seconds untouched.
 Compare them, change something, compare again -- before you spend an hour
 converting a whole audiobook.
 
@@ -253,7 +264,9 @@ with Alt+Up and Alt+Down, clear with Ctrl+Shift+Delete. **File Properties**
 cover art and chapters -- in plain words, before you convert it, and ends
 with the drive it is on and how much room is left there. **Edit Tags**
 (Ctrl+T) opens Audio Studio's Tag Editor right inside Quill Converter: every
-tag of an MP3, M4A, M4B or MP4 over five pages, and its cover art.
+tag of an MP3, M4A, M4B or MP4 over five pages, and its cover art. The
+Applications key or Shift+F10 on a file offers File Properties, Remove from
+Queue, Move Up and Move Down.
 
 ### Reasons, not error codes
 
@@ -310,7 +323,7 @@ system default, any sound card or headset by name, or nowhere, and
 ### Find any command by name
 
 Can't remember which menu something is in? **Help > Find a Setting or
-Command** (Ctrl+Alt+Shift+S) searches every menu at once. Type part of a name,
+Command** (Ctrl+Shift+P) searches every menu at once. Type part of a name,
 such as "tags", arrow to the row you want and press Enter. An option also says
 whether it is on or off.
 
@@ -440,6 +453,9 @@ Two downloads. Choose one.
 - **32-bit WAV is real 32-bit float**, as the Bit depth setting says.
 - **Several Explorer selections make one queue**, not a string of lost launches.
 - **A format's constraints no longer fail a file** half way through a batch.
+- **More secure sites connect.** A site whose name has capital letters
+  connects, and one whose first address drops the connection is tried at its
+  next address, as a web browser does.
 
 ---
 

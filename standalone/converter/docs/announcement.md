@@ -58,7 +58,7 @@ writing.
   ACX ready, Louder dialogue for films and TV, Night listening and more. You
   should not need to know what a de-esser is to fix sibilance.
 - **Hear it first.** Preview (Ctrl+P) plays fifteen seconds exactly as the
-  result will sound; Hear Original (Ctrl+Shift+P) plays the same fifteen
+  result will sound; Hear Original (Ctrl+Alt+O) plays the same fifteen
   seconds untouched.
 - **Chapters, kept.** A file's own chapter marks survive every conversion, and
   Quill Converter can make them for you -- at the pauses, every few minutes, or
