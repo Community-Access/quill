@@ -19,6 +19,7 @@ from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts import queue_catch_up, queue_row_context
+from quill.ui.podcasts.play_queue_view import QueueView
 
 
 class PlayQueueDialog:
@@ -187,6 +188,7 @@ class PlayQueueDialog:
         self._list.Bind(
             wx.EVT_CONTEXT_MENU, lambda event: queue_row_context.show_dialog_menu(self, event)
         )
+        self._queue_view = QueueView(self, root)
         self._reload()
 
     # -- rendering -------------------------------------------------------------
@@ -268,10 +270,20 @@ class PlayQueueDialog:
 
     def _fill_rows(self) -> list[str]:
         """Draw the queue as it is now, and remember which queue that was (FUX-06)."""
+        view = getattr(self, "_queue_view", None)
+        if view is not None and view.tree_active():
+            return view.fill()
         mode = queue_ops.GROUP_MODES[max(0, self._group_choice.GetSelection())]
+        matches = None
+        if view is not None:
+            mode, matches = view.flat_group(mode), view.match()
         labels: list[str] = []
         self._rows: list[tuple[int | None, str]] = []
         for group_label, indices in queue_ops.group_queue_by(self._library, mode):
+            if matches is not None:
+                indices = [index for index in indices if index in matches]
+            if not indices:
+                continue
             if group_label:
                 count = len(indices)
                 labels.append(f"{group_label}, group, {count} episode{'' if count == 1 else 's'}")
@@ -345,6 +357,9 @@ class PlayQueueDialog:
         Mark for Move (earshot.md E10), never for the row beneath it.
         """
         queue_catch_up.catch_up(self)
+        view = getattr(self, "_queue_view", None)
+        if view is not None and view.tree_active():
+            return view.heading()
         rows = getattr(self, "_rows", [])
         selections = list(self._list.GetSelections())
         if len(selections) != 1 or not (0 <= selections[0] < len(rows)):

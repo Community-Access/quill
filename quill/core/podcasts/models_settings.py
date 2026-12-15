@@ -273,6 +273,8 @@ class PodcastSettings:
     directory_source: str = "both"
     #: How the Play Queue is grouped: none, by podcast, or by library folder.
     queue_group_mode: str = "none"
+    queue_copy_podcast_folders: bool = False
+    queue_use_folder_tree: bool = True
     #: Queue Expiration (1.1.0): a queued episode older than this many days
     #: leaves the Play Queue for Recently Expired. 0 = off, and off is the
     #: only sensible *global* value -- the useful number differs per show
@@ -435,6 +437,8 @@ class PodcastSettings:
             "stats_streaks_enabled": self.stats_streaks_enabled,
             "directory_source": self.directory_source,
             "queue_group_mode": self.queue_group_mode,
+            "queue_copy_podcast_folders": self.queue_copy_podcast_folders,
+            "queue_use_folder_tree": self.queue_use_folder_tree,
             "queue_age_limit_days": self.queue_age_limit_days,
             "inbox_max_episodes": self.inbox_max_episodes,
             "inbox_age_limit_hours": self.inbox_age_limit_hours,
@@ -539,6 +543,8 @@ class PodcastSettings:
             queue_group_mode=_one_of(
                 data.get("queue_group_mode"), {"none", "show", "folder"}, "none"
             ),
+            queue_copy_podcast_folders=bool(data.get("queue_copy_podcast_folders", False)),
+            queue_use_folder_tree=bool(data.get("queue_use_folder_tree", True)),
             chapters_effort=_one_of(
                 data.get("chapters_effort"), {"quick", "thorough", "deep"}, "thorough"
             ),
