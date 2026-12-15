@@ -15,6 +15,7 @@ Pure and wx-free so it is unit-tested without files or a UI.
 from __future__ import annotations
 
 from pathlib import Path, PureWindowsPath
+from typing import Any
 from urllib.parse import urlparse
 
 from quill.core.radio.models import RadioStation
@@ -148,7 +149,7 @@ def import_streamsift_shared_folder(folder: Path, store: object) -> int:
         raise TypeError("Expected a radio favorites store")
     if folder.name.casefold() != "streamsift shared favourites":
         folder = folder / "StreamSift Shared Favourites"
-    history = {}
+    history: dict[UUID, tuple[set[UUID], list[Any]]] = {}
     total_bytes = 0
     for path in folder.glob("*.json"):
         try:
@@ -201,10 +202,18 @@ def import_streamsift_shared_folder(folder: Path, store: object) -> int:
                 url = source["Url"]
                 title = source["Name"]
                 parts = urlparse(url)
-                if not isinstance(title, str) or not isinstance(url, str) or (
-                    parts.scheme != "https" or not parts.hostname or parts.username
-                    or parts.password or parts.query or parts.fragment
-                    or any(ord(char) < 33 for char in url)
+                if (
+                    not isinstance(title, str)
+                    or not isinstance(url, str)
+                    or (
+                        parts.scheme != "https"
+                        or not parts.hostname
+                        or parts.username
+                        or parts.password
+                        or parts.query
+                        or parts.fragment
+                        or any(ord(char) < 33 for char in url)
+                    )
                 ):
                     raise ValueError
                 stations.append(RadioStation(name=title or _name_from_url(url), stream_url=url))
