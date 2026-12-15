@@ -48,6 +48,7 @@ from quill.core.spotify.models import is_spotify_uri
 from quill.ui.audio.audio_engine import create_windows_engine
 from quill.ui.companion_cues import post_cue
 from quill.ui.radio import media_preflight, output_device_guard, stream_stall
+from quill.ui.radio.buffered_switch import BufferedSwitchMixin
 from quill.ui.radio.mpv_radio_engine import MpvRadioEngine
 from quill.ui.radio.playback_state import (
     RESTARTABLE_STATES,
@@ -55,7 +56,6 @@ from quill.ui.radio.playback_state import (
     RadioPlaybackState,
     RadioPlayerState,
 )
-from quill.ui.radio.buffered_switch import BufferedSwitchMixin
 from quill.ui.radio.playback_url import PlaybackUrlMixin
 from quill.ui.radio.player_tracks import PlayerTracksMixin
 from quill.ui.radio.youtube_playback import begin_youtube_play, consent_granted, is_youtube_station
@@ -308,14 +308,8 @@ class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksM
     def play_station(self, station: RadioStation) -> None:
         """Start (or switch to) playing *station*.
 
-        Replaces whatever this controller was playing; the ``before_play``
-        hook additionally silences sibling media (the podcast player) so two
-        streams never play over each other.
-
-        A YouTube station (#1268) needs a network resolve first, so it takes the
-        asynchronous path: state goes to CONNECTING immediately, the resolve runs
-        on a worker thread, and playback starts when it lands. Every other
-        station plays synchronously, exactly as before.
+        Compatible live input buffers before taking over; YouTube resolves
+        asynchronously before reaching the ordinary playback path.
         """
         self._cancel_buffered_switch()
         if is_retired_somafm_station(

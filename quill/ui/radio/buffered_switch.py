@@ -28,14 +28,17 @@ class BufferedSwitchMixin:
             self._switch_pool = None
 
     def _stage_buffered_switch(self: Any, station: Any) -> bool:
-        old = self.state.station
+        if not station.stream_url.lower().startswith(("http://", "https://")):
+            return False
+        state = getattr(self, "_state", None)
+        if state is None or state.state is not RadioPlayerState.PLAYING:
+            return False
+        old = state.station
         row = dial.DialRow(station.stream_url, station, dial.FAVORITES, station.source)
         if (
             old is None
             or old.stream_url == station.stream_url
             or getattr(self, "dial_quiet", False)
-            or self.state.state is not RadioPlayerState.PLAYING
-            or not station.stream_url.lower().startswith(("http://", "https://"))
             or not dial.row_tunes(row)
             or not can_promote(self, station)
         ):
@@ -65,9 +68,7 @@ class BufferedSwitchMixin:
             self._cancel_buffered_switch()
             state = self.state.state
             suffix = f" Still playing {old.name}." if state is RadioPlayerState.PLAYING else ""
-            self._set_state(
-                state, message=f"Could not open {station.name}.{suffix}", cue=False
-            )
+            self._set_state(state, message=f"Could not open {station.name}.{suffix}", cue=False)
 
         check()
         return True
