@@ -327,6 +327,12 @@ queue as a second step you choose.
 
 ### Auphonic, only when you ask (a work in progress)
 
+**Since the update after 1.0.0, Auphonic is a beta you switch on.** Check
+**Auphonic (beta)** in File > Preferences (Ctrl+,) and everything below appears
+in the Convert menu at once; uncheck it and it is hidden again, with your
+token, history and waiting work kept. If you had already used Auphonic in
+Quill Converter, it starts on for you.
+
 Auphonic is a work in progress in this version: it has not yet had its full
 test with a real Auphonic account, so the menu and the confirmation both say
 so. Check the results before you rely on them.

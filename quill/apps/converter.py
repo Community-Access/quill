@@ -89,11 +89,11 @@ class QuillConverterFrame(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 620, 560), app_id="converter"
         )
         # Swap in the Converter's own window-purpose resolver so the authored
-        # paragraphs lead every F1 answer (GATE-CONVERTER-HELP).
-        from quill.core import converter_surface_help
+        # paragraphs lead every F1 answer (GATE-CONVERTER-HELP), Auphonic's
+        # sentence only while Auphonic (beta) is on (converter_auphonic).
         from quill.ui import app_context_help
 
-        app_context_help.activate(converter_surface_help.purpose_for_title)
+        app_context_help.activate(self._converter_purpose)
 
         from quill.ui.window_menu import WindowManager
 

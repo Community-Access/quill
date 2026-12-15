@@ -144,8 +144,12 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     add(convert_menu, "&Split by Chapters\tCtrl+Shift+S", host.split_by_chapters)
     convert_menu.AppendSeparator()
     # The one online command (docs/planning/QUILL-Converter-Auphonic-Integration-PRD.md):
-    # nothing is sent before its confirmation, and Safe Mode declines both.
+    # nothing is sent before its confirmation, and Safe Mode declines both. These
+    # four rows and the separator after them are Auphonic (beta)'s: in the menu,
+    # keys and all, only while File > Preferences > Auphonic (beta) is checked.
     from quill.apps.converter_auphonic import WORK_IN_PROGRESS
+
+    first_auphonic_row = convert_menu.GetMenuItemCount()
 
     # Marked a work in progress until its live run passes (#2248). Two literal
     # rows, so the family chord snapshot can read the label.
@@ -162,6 +166,12 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     add(convert_menu, "Auphonic Production &History...\tCtrl+Alt+H", host.show_auphonic_history)
     add(convert_menu, "Auphonic Accou&nt...\tCtrl+Alt+Shift+A", host.show_auphonic_account)
     convert_menu.AppendSeparator()
+    host._auphonic_rows = [
+        (convert_menu, convert_menu.FindItemByPosition(position), position)
+        for position in range(first_auphonic_row, convert_menu.GetMenuItemCount())
+    ]
+    host._auphonic_shown = True
+    host._auphonic_bar = bar
     add(convert_menu, "Conversion &Report...\tCtrl+R", host.show_report)
     open_item = wx.NewIdRef()
     convert_menu.AppendCheckItem(open_item, "Open Output Folder &When Done\tCtrl+Shift+W")
@@ -221,7 +231,38 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
     bar.Append(help_menu, "&Help")
 
     host._keep_menu_ids(*ids)
+    show_auphonic_rows(host)
     return bar
+
+
+def show_auphonic_rows(host: Any) -> None:
+    """Take Auphonic's rows out of the Convert menu, or put them back where they were.
+
+    QUILL Scan's beta rows, the same way (``scan_menu_table.show_beta_rows``):
+    removed rather than rebuilt, so each row keeps its item, its ID and its
+    binding. A row out of the menu is out of the Keyboard Shortcuts list and
+    Find a Setting or Command too, because both are read from the menu bar.
+
+    Its key needs one more step. wxMSW builds a menu bar's keys when the bar is
+    attached to its window, and a row removed from a bar already attached kept
+    answering its key (checked by pressing it, 2026-12-15). So when the bar is
+    on a window, it is taken off and put back, which rebuilds its keys from
+    the rows it now has; while the bar is being built there is nothing to do.
+    """
+    wanted = bool(host._settings.auphonic_beta)
+    if wanted == host._auphonic_shown:
+        return
+    if wanted:
+        for menu, item, position in host._auphonic_rows:
+            menu.Insert(position, item)
+    else:
+        for menu, item, _position in reversed(host._auphonic_rows):
+            menu.Remove(item)
+    host._auphonic_shown = wanted
+    frame = getattr(host, "frame", None)
+    if frame is not None and frame.GetMenuBar() is host._auphonic_bar:
+        frame.SetMenuBar(None)
+        frame.SetMenuBar(host._auphonic_bar)
 
 
 def queue_row_entries(host: Any) -> list[tuple[str, Any]]:

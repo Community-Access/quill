@@ -82,12 +82,16 @@ reached by its underlined letter or by **Find a Setting or Command**
 | Custom Effects... | Ctrl+E |
 | Join into One File... | Ctrl+J |
 | Split by Chapters | Ctrl+Shift+S |
-| Process with Auphonic (Work in Progress)... | Ctrl+Shift+A |
-| Auphonic Work Waiting... | Ctrl+Alt+A |
-| Auphonic Production History... | Ctrl+Alt+H |
-| Auphonic Account... | Ctrl+Alt+Shift+A |
+| Process with Auphonic (Work in Progress)... (only with Auphonic (beta) on) | Ctrl+Shift+A |
+| Auphonic Work Waiting... (only with Auphonic (beta) on) | Ctrl+Alt+A |
+| Auphonic Production History... (only with Auphonic (beta) on) | Ctrl+Alt+H |
+| Auphonic Account... (only with Auphonic (beta) on) | Ctrl+Alt+Shift+A |
 | Conversion Report... | Ctrl+R |
 | Open Output Folder When Done (on or off) | Ctrl+Shift+W |
+
+The four Auphonic rows, and their keys, are there only while **Auphonic
+(beta)** is checked in Preferences (Ctrl+,). It is off unless you check it, and
+while it is off those four keys do nothing.
 
 ### AI menu
 
@@ -309,6 +313,7 @@ Only the controls that apply to the link you pasted are shown.
 | Find a setting | Focus starts here; Ctrl+F comes back to it |
 | Open the output folder when a conversion finishes | Alt+O |
 | Show Advanced Options in the main window | Alt+S |
+| Auphonic (beta): shows or hides every Auphonic row | Alt+A |
 | App Sounds Play On... | Tab |
 | OK | Enter |
 | Cancel | Escape |
@@ -318,6 +323,9 @@ into the matches, and Enter goes to the setting without changing it. Escape
 clears the search first, then closes the window.
 
 ## Auphonic
+
+Every window in this part opens only while **Auphonic (beta)** is checked in
+Preferences (Ctrl+,).
 
 ### Process with Auphonic (Ctrl+Shift+A)
 

@@ -14,7 +14,9 @@ rest of the family to the same check, on the *largest* bar each app can show:
   (``AppFeatureSettings``), and Radio's ``future.*`` rows (Spotify, YouTube
   sign-in, the Quillins menu) on;
 * **QUILL Scan**: Show beta features on;
-* every other app (Studio, the Media Player, Inkwell, Converter, Beacon,
+* **Quill Converter**: Preferences > Auphonic (beta) on, which puts the four
+  Auphonic rows and their keys in the Convert menu;
+* every other app (Studio, the Media Player, Inkwell, Beacon,
   Capture, QuillVille, Transcribe, Social, Quill Press, Quill GitHub and the
   two Workbench windows): the same feature switch, which reaches any row
   gated on a shared feature, so a row added behind a switch later is covered
@@ -120,7 +122,38 @@ def scan_everything(scan_window) -> list[MenuItem]:  # noqa: F811
     return items_from_wx_menu_bar(scan_window.GetMenuBar())
 
 
-_OWN = {"quill": "quill_everything", "lite": "lite_everything", "scan": "scan_everything"}
+@pytest.fixture
+def converter_everything(
+    quill_data_dir, monkeypatch: pytest.MonkeyPatch
+) -> Iterator[list[MenuItem]]:
+    """Quill Converter with Auphonic (beta) checked, the way Preferences checks it."""
+    from tests.wx_session import shared_wx_app
+
+    monkeypatch.delenv("QUILL_DEV_BUILD", raising=False)
+    from quill.apps import converter as converter_app
+    from quill.apps.converter_preferences import set_auphonic_beta
+
+    monkeypatch.setattr(converter_app, "_find_ffmpeg", lambda: None)
+    app = shared_wx_app()
+    frame = converter_app.QuillConverterFrame(safe_mode=True)
+    monkeypatch.setattr(frame, "_announce", lambda *_a, **_k: None)
+    try:
+        set_auphonic_beta(frame, True)
+        assert frame._auphonic_shown
+        yield items_from_wx_menu_bar(frame.frame.GetMenuBar())
+    finally:
+        frame._ipc_timer.Stop()
+        frame._remove_tray_icon()
+        frame.frame.Destroy()
+        del app
+
+
+_OWN = {
+    "quill": "quill_everything",
+    "lite": "lite_everything",
+    "scan": "scan_everything",
+    "converter": "converter_everything",
+}
 
 
 def _items(app: str, request: pytest.FixtureRequest) -> list[MenuItem]:

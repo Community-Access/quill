@@ -251,6 +251,26 @@ In scope for 1.0.0:
   carries a generation number, so an answer to an older request (or one that
   arrives after Sign Out) is dropped, and Refresh from Auphonic merges into
   the history file on the UI thread only if it is still the newest refresh.
+- **Auphonic (beta)** (unreleased, added 2026-12-15; owner's request: "Auphonic
+  should be put behind a beta checkbox for Converter and hide all Auphonic
+  features unless checked"). One setting, `ConverterSettings.auphonic_beta`,
+  drawn as the **Auphonic (beta)** checkbox (Alt+A) in File > Preferences and
+  declared in `quill/core/app_settings_index.py` so Find a setting reaches it.
+  Off by default. Off, the four Auphonic rows and the separator after them are
+  taken out of the Convert menu (`converter_menu.show_auphonic_rows`, the way
+  QUILL Scan's beta rows are), so their keys are unbound and Keyboard Shortcuts
+  and Find a Setting or Command do not list them; the four commands decline
+  with one sentence saying how to turn it on; the launch notice about waiting
+  work is silent; and F1, About and the AI's description of the app do not
+  name Auphonic. Checked, everything returns in place at once, with no
+  restart. The switch only hides: the credential, `auphonic_history.json` and
+  `auphonic_pending.json` are never touched by it. Migration, decided once and
+  saved when a `converter.json` has no `auphonic_beta` yet
+  (`converter_settings.auphonic_used_before`): on when any local sign of
+  earlier use exists -- remembered Auphonic choices that differ from the
+  defaults, a Production History entry, waiting work, or the family's Auphonic
+  token in the credential store (shared with QUILL Studio); off otherwise.
+  Nothing is contacted to decide.
 - **Running a batch.** Off the UI thread, multi-worker for sound and one at a
   time for video. Convert becomes Stop; Stop kills the encode in progress
   (its temp file is removed), starts nothing after it, and the report lists

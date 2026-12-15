@@ -32,9 +32,9 @@ By the end of this guide you will be able to:
   around in;
 - join a folder of files into one audiobook, or split a book into its chapters;
 - download the sound of a video, a playlist or a channel from a link;
-- send recordings to your own Auphonic account for post-production (a work in
-  progress in this version), and get the results back, without opening
-  Auphonic's website;
+- send recordings to your own Auphonic account for post-production (a beta,
+  off until you switch on **Auphonic (beta)** in Preferences), and get the
+  results back, without opening Auphonic's website;
 - ask an AI (artificial intelligence) of your choosing whether your files will play on a phone, a car
   stereo or a smart speaker, and what to convert them to if they will not;
 - check one moment of a video's picture before you convert it, and save a
@@ -56,7 +56,7 @@ you learned and where to go next. You do not have to read them in order.
    Advanced Options.
 6. **Converting from a link** -- one video, a playlist, or a channel.
 7. **Processing online with Auphonic** -- optional post-production through
-   your own Auphonic account (a work in progress in this version).
+   your own Auphonic account, a beta you switch on with **Auphonic (beta)**.
 8. **Asking the AI** -- choosing an AI, asking about your files, and Will This
    Play on My Device?
 9. **Out of the way, and easy to find** -- the tray, a key to show and hide
@@ -1126,6 +1126,32 @@ your recordings online, and only when you ask.
 
 ## Chapter 7: Processing online with Auphonic
 
+### Auphonic (beta)
+
+Auphonic is a beta in Quill Converter, so it is **off until you turn it on**.
+While it is off you will not find it anywhere: the four Auphonic rows are not
+in the Convert menu, their keys do nothing, and Find a Setting or Command and
+Keyboard Shortcuts do not list them. Nothing else in Quill Converter needs it.
+
+To turn it on:
+
+1. Press **Ctrl+,** to open **File > Preferences...**.
+2. Check **Auphonic (beta)** (Alt+A), then press Enter.
+
+The Convert menu gains **Process with Auphonic** (Ctrl+Shift+A), **Auphonic
+Work Waiting** (Ctrl+Alt+A), **Auphonic Production History** (Ctrl+Alt+H) and
+**Auphonic Account** (Ctrl+Alt+Shift+A) straight away, with no restart. Uncheck
+it to hide them again. Turning it off only hides Auphonic: your stored token,
+your Production History and any work still waiting are all kept, ready for
+when you turn it back on.
+
+If you had already used Auphonic in Quill Converter before this switch
+arrived -- an Auphonic token stored on this computer, a production in your
+history, or work waiting -- it starts on for you, so nothing you rely on
+disappears. Everyone else starts with it off.
+
+### What Auphonic does
+
 Auphonic (auphonic.com) is an online service that evens out levels, sets a
 standard loudness, filters the sound and can reduce background noise. If you
 have an Auphonic account, Quill Converter can send the files in its queue to
@@ -1138,6 +1164,8 @@ full test with a real Auphonic account, so the menu row reads **Process with
 Auphonic (Work in Progress)...** and the confirmation says so first, before
 anything is sent. Check the results before you rely on them. Everything else in
 Quill Converter works without it.
+
+Everything from here on assumes **Auphonic (beta)** is on.
 
 ### Before you start
 
@@ -1652,6 +1680,8 @@ Most of Quill Converter's options are on its menus and its main window, so
 **Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every
 menu at once. **File > Preferences...** (Ctrl+,) holds the few switches that
 are not on a menu of their own, with a **Find a setting** box at its top.
+One of them is **Auphonic (beta)**, off unless you check it, which shows or
+hides everything to do with Auphonic (Chapter 7).
 
 1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "tags". The list

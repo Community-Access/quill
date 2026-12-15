@@ -46,6 +46,13 @@ CONVERTER_SETTINGS: tuple[SettingEntry, ...] = (
         description="Also View > Advanced Options, Ctrl+Alt+V.",
         aliases=("advanced", "encoder", "more options", "hide"),
     ),
+    SettingEntry(
+        "converter.auphonic_beta",
+        "Auphonic (beta)",
+        description="Off unless checked. Shows Process with Auphonic and its other "
+        "rows in the Convert menu; unchecked hides them and keeps your token and history.",
+        aliases=("auphonic", "beta", "post-production", "online processing", "cloud"),
+    ),
     # --- the main window -------------------------------------------------------
     SettingEntry(
         "converter.format",

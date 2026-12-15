@@ -13,6 +13,11 @@ Quill Converter is the product wrapper; the application code lives in the
 
 ## Unreleased
 
+- **Auphonic (beta).** Auphonic is off unless you check **Auphonic (beta)** in
+  File > Preferences (Ctrl+,); off, its four Convert menu rows and their keys
+  are hidden, and your token, history and waiting work are kept. Anyone who
+  had already used Auphonic here starts with it on.
+
 - **Smaller files for speech.** Bit rate in the Advanced section now goes
   down to 32 kbps: 32, 48, 64 and 80 kbps sit below 96, so a voice recording
   or a podcast can be made at 64 kbps (or smaller) in MP3, AAC or Opus. Ogg
