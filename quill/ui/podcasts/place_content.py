@@ -23,6 +23,9 @@ class CastPlaceContentMixin:
         if entry is None:
             return False
         kind = entry.kind
+        from quill.ui.podcasts import inbox_browse_ui
+
+        inbox_browse_ui.show_filter(self, place_id == "inbox")
         if self._podcast_library_is_large():  # type: ignore[attr-defined]
             initial_focus = self._wx.Window.FindFocus() if focus else None  # type: ignore[attr-defined]
             self._request_cast_view_preparation(  # type: ignore[attr-defined]
@@ -77,9 +80,7 @@ class CastPlaceContentMixin:
             else:
                 pairs = list(virtual_view_pairs(library, place_id))
             if place_id == "inbox":
-                from quill.ui.podcasts.inbox_view import fill_inbox
-
-                fill_inbox(self, pairs)
+                inbox_browse_ui.fill(self, pairs, keep=keep)
             else:
                 self._fill_episodes_from_pairs(pairs)  # type: ignore[attr-defined]
             self._select_list_key(keep) or self._select_list_row(0)  # type: ignore[attr-defined]
@@ -99,7 +100,12 @@ class CastPlaceContentMixin:
         if entry is None or self._current_place != place_id:  # type: ignore[attr-defined]
             return
         pane = self._content  # type: ignore[attr-defined]
-        pane.show(pane.TREE if entry.kind == places_model.KIND_TREE else pane.LIST)
+        from quill.ui.podcasts.inbox_browse_ui import has_folder_view
+
+        tree = entry.kind == places_model.KIND_TREE or (
+            place_id == "inbox" and has_folder_view(self._podcast_library)
+        )
+        pane.show(pane.TREE if tree else pane.LIST)
         yield
         if self._current_place != place_id:  # type: ignore[attr-defined]
             return

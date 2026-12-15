@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 378 audited sites (287 helped, 91 named-help).
+Control coverage: 379 audited sites (288 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -952,6 +952,9 @@ Control coverage: 378 audited sites (287 helped, 91 named-help).
 #### FolderPickerDialog (`quill/ui/podcasts/folder_picker_dialog.py`)
 
 - `self._tree`: Your podcast folders. Choose the destination and press Move Here or Copy Here; New Folder creates one inside whatever is selected.
+#### (module level) (`quill/ui/podcasts/inbox_browse_ui.py`)
+
+- `field`: Filter Inbox by episode title or podcast name. Clear to show all episodes.
 #### (module level) (`quill/ui/podcasts/library_view_dialog.py`)
 
 - `empty`: Empty folders are still there, and come back the moment a podcast is filed in one.
@@ -1022,7 +1025,7 @@ Control coverage: 378 audited sites (287 helped, 91 named-help).
 - `self.box`: The places in your library, each with its count: the Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter or Right Arrow updates the content beside this list without moving focus. Tab moves to that content; Shift+Tab returns here. Delete hides a row; F2 renames it; Alt+Shift+Up and Down move it; the Applications key offers what the whole place can do. View > Places restores anything hidden.
 #### PlayQueueDialog (`quill/ui/podcasts/play_queue_dialog.py`)
 
-- `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected.
+- `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected. Shift+F10 opens the row actions.
 #### PlaylistRulesWindow (`quill/ui/podcasts/playlist_rules_dialog.py`)
 
 - `self._status_choice`: Only episodes in this state: unplayed, in progress or played. Any status does not narrow anything.
