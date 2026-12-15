@@ -146,6 +146,7 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         # Every Episode row of Cast's own is a command too, so the Command
         # Palette and the Tutorials' Try It can reach it, not only the menu.
         for command_id, title, handler in (
+            ("podcasts.browse", "Browse Podcasts", "open_cast_podcast_discovery"),
             ("podcasts.refresh_feed", "Refresh Feed", "_on_library_refresh_feed"),
             ("podcasts.move_to_folder", "Move to Folder", "_on_library_move_to_folder"),
             ("podcasts.copy_to_folder", "Copy to Folder", "_on_library_copy_to_folder"),
@@ -199,6 +200,9 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         self._keep_menu_ids(carry_id)  # type: ignore[attr-defined]
 
     # -- the old doors ---------------------------------------------------------- #
+
+    def open_cast_podcast_discovery(self) -> None:
+        self._podcast_open_add_dialog("browse")  # type: ignore[attr-defined]
 
     def open_podcast_manager(self) -> None:
         """The Manager is gone from Cast; its name leads to the Podcasts place."""

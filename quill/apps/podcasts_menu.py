@@ -59,7 +59,7 @@ class CastMenuBarMixin(CastScribeMixin):
         subs_menu.Append(manager_id, "Refresh All N&ow\tCtrl+F5")
         subs_menu.Append(add_id, "&Add Podcast...\tCtrl+N")
         browse_id = wx.NewIdRef()
-        subs_menu.Append(browse_id, "&Browse Podcasts...")
+        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts... (&G)", "podcasts.browse"))
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog("browse"), id=browse_id
         )

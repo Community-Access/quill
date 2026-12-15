@@ -13,6 +13,7 @@ from quill.core.podcasts import cast_discovery as discovery
 from quill.core.podcasts.itunes_search import PodcastSearchResult
 from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.podcasts import context_help
 from quill.ui.podcasts.preview_command import preview_search_result
 from quill.ui.podcasts.say_status import say_status
 from quill.ui.surface_lifetime import surface_tasks
@@ -20,22 +21,26 @@ from quill.ui.surface_lifetime import surface_tasks
 
 class DiscoveryWindow:
     TITLE = "Browse Podcasts"
+    MENU_TITLE = "&Browse"
 
     def __init__(self, host: Any, owner: Any) -> None:
         self._owner = owner
         self._host = host
         self._safe_mode = owner._safe_mode
         self._announce = owner._announce
-        self.frame = wx.Frame(host.frame, title=self.TITLE, size=dip_size(host.frame, 670, 560))
+        self.frame = wx.Frame(host.frame, title="Browse Podcasts", size=dip_size(host.frame, 670, 560))
         self._task_manager = surface_tasks(host._task_manager, lambda: self.frame)
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(wx.StaticText(panel, label="Apple chart &country:"), 0, wx.ALL, 8)
         self.country = wx.Choice(panel, choices=[title for _, title in apple.DEFAULT_STOREFRONTS])
+        self.country.SetName("Apple chart country")
+        self.country.SetHelpText("Choose which country supplies the Apple charts.")
         self.country.SetSelection(0)
         root.Add(self.country, 0, wx.LEFT | wx.RIGHT | wx.EXPAND, 8)
         root.Add(wx.StaticText(panel, label="&Podcast directory:"), 0, wx.ALL, 8)
         self.tree = wx.TreeCtrl(panel, style=wx.TR_HAS_BUTTONS | wx.TR_HIDE_ROOT)
+        self.tree.SetName("Podcast directory")
         self.tree.SetHelpText(
             "Right Arrow expands a branch. Enter previews a show. Shift+F10 opens the row menu."
         )
@@ -44,13 +49,16 @@ class DiscoveryWindow:
         root.Add(self._status, 0, wx.EXPAND | wx.ALL, 8)
         controls = wx.BoxSizer(wx.HORIZONTAL)
         reload_btn = wx.Button(panel, label="&Refresh")
+        reload_btn.SetHelpText("Reload the discovery tree and start again at Apple Top Podcasts.")
         reload_btn.Bind(wx.EVT_BUTTON, lambda _e: self._reset())
         controls.Add(reload_btn, 0, wx.RIGHT, 6)
         close = wx.Button(panel, label="Close")
+        close.SetHelpText("Close Browse Podcasts and return to where you opened it.")
         bind_close_button(self.frame, close, modeless=True)
         controls.Add(close)
         root.Add(controls, 0, wx.ALL, 8)
         panel.SetSizer(root)
+        context_help.install(self.frame)
         self._revision = 0
         self._opening = False
         self.tree.Bind(wx.EVT_TREE_ITEM_EXPANDING, self._expanding)
