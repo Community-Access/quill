@@ -33,3 +33,31 @@ def test_lookup_requires_unique_episode_and_same_publisher_feed():
     assert lookup_identity(chart, {"results": [parent, track, track]}) is None
     assert lookup_identity(chart, {"results": [parent, dict(track, feedUrl=None)]}) is None
     assert lookup_identity(chart, {"results": [parent, dict(track, trackId=1002)]}) is None
+
+
+def test_shared_episode_link_preserves_the_storefront_and_exact_ids():
+    from quill.core.podcasts.apple_episode_discovery import parse_episode_link
+
+    parsed = parse_episode_link(
+        " https://podcasts.apple.com/gb/podcast/the-show/id52?i=1001&l=en-GB "
+    )
+    assert parsed is not None
+    country, episode = parsed
+    assert (country, episode.show_id, episode.episode_id) == ("gb", "52", "1001")
+    unscoped = parse_episode_link("https://podcasts.apple.com/podcast/id52?i=1001")
+    assert unscoped is not None and unscoped[0] == "us"
+
+
+def test_shared_episode_link_rejects_unsafe_origins_and_ambiguous_episode_ids():
+    from quill.core.podcasts.apple_episode_discovery import parse_episode_link
+
+    for url in (
+        "http://podcasts.apple.com/us/podcast/id52?i=1001",
+        "https://podcasts.apple.com@other.test/us/podcast/id52?i=1001",
+        "https://podcasts.apple.com.other.test/us/podcast/id52?i=1001",
+        "https://podcasts.apple.com/us/podcast/id52",
+        "https://podcasts.apple.com/us/podcast/id52?i=&i=1001",
+        "https://podcasts.apple.com/us/podcast/id52?i=1001&i=1001",
+        "https://podcasts.apple.com/us/pod\ncast/id52?i=1001",
+    ):
+        assert parse_episode_link(url) is None

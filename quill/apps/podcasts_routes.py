@@ -147,6 +147,7 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         # Palette and the Tutorials' Try It can reach it, not only the menu.
         for command_id, title, handler in (
             ("podcasts.browse", "Browse Podcasts", "open_cast_podcast_discovery"),
+            ("podcasts.open_episode_link", "Open Episode Link", "open_cast_episode_link"),
             ("podcasts.refresh_feed", "Refresh Feed", "_on_library_refresh_feed"),
             ("podcasts.move_to_folder", "Move to Folder", "_on_library_move_to_folder"),
             ("podcasts.copy_to_folder", "Copy to Folder", "_on_library_copy_to_folder"),
@@ -191,6 +192,9 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         reachable only from the Command Palette (qc.md C2-03)."""
         import wx
 
+        from quill.ui.podcasts.episode_link_window import append_open_episode_link
+
+        append_open_episode_link(self, subs_menu)
         carry_id = wx.NewIdRef()
         label = self._menu_label  # type: ignore[attr-defined]
         subs_menu.Append(
@@ -203,6 +207,11 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
 
     def open_cast_podcast_discovery(self) -> None:
         self._podcast_open_add_dialog("browse")  # type: ignore[attr-defined]
+
+    def open_cast_episode_link(self) -> None:
+        from quill.ui.podcasts.episode_link_window import open_episode_link
+
+        open_episode_link(self)
 
     def open_podcast_manager(self) -> None:
         """The Manager is gone from Cast; its name leads to the Podcasts place."""

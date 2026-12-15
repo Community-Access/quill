@@ -1006,6 +1006,7 @@
   "quill/ui/podcasts/episode_filters_dialog.py::EpisodeFiltersWindow.load::wx.Choice": "named",
   "quill/ui/podcasts/episode_filters_dialog.py::EpisodeFiltersWindow.load::wx.ListBox": "named",
   "quill/ui/podcasts/episode_filters_dialog.py::EpisodeFiltersWindow.load::wx.ListBox#2": "named",
+  "quill/ui/podcasts/episode_link_window.py::EpisodeLinkWindow.__init__::wx.TextCtrl": "named",
   "quill/ui/podcasts/episode_list.py::CastEpisodeListMixin._build_episode_list::wx.ListCtrl": "modal-hook",
   "quill/ui/podcasts/episode_notes_dialog.py::EpisodeNotesDialog.__init__::wx.ListBox": "named",
   "quill/ui/podcasts/feed_check_dialog.py::FeedCheckWindow.__init__::wx.ListCtrl": "modal-hook",
