@@ -2891,6 +2891,19 @@ out, **Put Back in the Inbox**.
 
 #### Inbox folders
 
+Turn on **Copy podcast folder structure to Inbox** in **Preferences > The Inbox**
+to file newly arriving Inbox episodes under copies of their podcast's primary
+folder path. Existing episodes and manual or remembered Inbox filing stay put.
+Turning it off stops future copying; it does not move or remove anything.
+
+In **View**, check **Inbox Folder Mode** to use the Inbox's own folder tree.
+Left and Right arrow collapse and expand folders. Uncheck it for one episode
+list. If there are no Inbox folders, Cast uses the list either way.
+
+Tab to **Filter episodes** to narrow the Inbox by episode title or podcast name.
+In folder view, Cast keeps only matches and the branches they are in. Clear
+the edit field to show the Inbox again. Filtering does not move or remove anything.
+
 Sometimes you want to keep an episode without hearing it today: a long
 interview for the weekend, a cooking episode for when you are in the
 kitchen. Inbox folders hold those. They belong to the Inbox and are separate
@@ -3020,14 +3033,14 @@ queue without starting it. In the main Play Queue view, open an episode's
 row menu for **Move to Top**. In any episode list, **Remove from Play Queue**
 appears when that episode is queued; it leaves playback and downloads alone.
 
-In the main Play Queue, use **Queue View > Copy Podcast Folder Structure**
-and then **Folder Tree** to open the native folder window. You can also
-press Ctrl+Shift+Q to reopen that window while Folder Tree is selected.
-Use **View > Copy Podcast Folder Structure** in the folder window to browse queued episodes in
-the same nested folders as your library. Then choose **View > Folder Tree**
-or **Flat List** without changing that preference or what plays next.
-Expand and collapse a folder with Right and Left. Unfiled episodes are
-at the root, and Cast uses the flat list when the library has no folders.
+Open the **Queue View** button in the main Play Queue, turn on **Copy
+Podcast Folder Structure**, then choose **Folder Tree** to open the native
+folder window. You can also press Ctrl+Shift+Q to reopen it while Folder
+Tree is selected. The folder window has a **View** button with **Folder
+Tree** and **Flat List**. Switching views doesn't change that copy
+preference or what plays next. Expand and collapse folders with Right
+and Left. Unfiled episodes are at the root. Cast uses the flat list when
+the library has no folders.
 
 Type part of an episode or podcast name in **Filter episodes**. Cast shows
 only matching episodes and the folders that contain them. Clear the filter

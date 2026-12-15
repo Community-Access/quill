@@ -31,6 +31,7 @@ from quill.core.podcasts.settings_types import (
     CATEGORY_ARRIVAL,
     CATEGORY_CURATION,
     CATEGORY_STORAGE,
+    KIND_BOOL,
     KIND_CHOICE,
     KIND_INT,
     KIND_TEXT,
@@ -233,6 +234,17 @@ SETTINGS: tuple[SettingDef, ...] = (
         ),
         settings_field="inbox_mode",
         aliases=("inbox", "opt in", "opt out"),
+    ),
+    define(
+        "copy_folders_to_inbox",
+        "Copy podcast folder structure to Inbox",
+        "File newly arriving Inbox episodes under copies of their podcast's primary folder "
+        "and its parents. Existing episodes and manual Inbox filing stay where you put them.",
+        kind=KIND_BOOL,
+        category=CATEGORY_ARRIVAL,
+        levels=(LEVEL_GLOBAL,),
+        default=False,
+        aliases=("inbox", "folder", "copy"),
     ),
     define(
         "inbox_max_episodes",

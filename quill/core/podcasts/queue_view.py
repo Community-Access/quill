@@ -7,6 +7,21 @@ from dataclasses import dataclass
 from quill.core.podcasts.models import PodcastFolder
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
+COPY_FOLDERS = "cast_queue_copy_podcast_folders"
+FOLDER_TREE = "cast_queue_use_folder_tree"
+
+
+def copying_folders(library: PodcastLibrary) -> bool:
+    return bool(library.extra_settings.get(COPY_FOLDERS, False))
+
+
+def tree_enabled(library: PodcastLibrary) -> bool:
+    return bool(
+        library.folders
+        and copying_folders(library)
+        and library.extra_settings.get(FOLDER_TREE, True)
+    )
+
 
 @dataclass(frozen=True, slots=True)
 class QueueViewRow:

@@ -22,12 +22,14 @@ class CastPlaceContentMixin:
         if entry is None:
             return False
         kind = entry.kind
-        queue_controls = getattr(self, "_queue_controls", None)
-        if queue_controls is not None:
-            queue_controls.show(place_id == "queue")
-        if place_id == "queue":
-            from quill.ui.podcasts.main_queue_controls import queue_pairs
+        from quill.ui.podcasts import inbox_browse_ui
 
+        inbox_browse_ui.show_filter(self, place_id == "inbox")
+        from quill.ui.podcasts.main_queue_controls import queue_pairs, show_controls
+
+        show_controls(self, place_id == "queue")
+        if place_id == "queue":
+            queue_controls = getattr(self, "_queue_controls", None)
             pane.show(pane.LIST)
             query = queue_controls.filter.GetValue() if queue_controls is not None else ""
             self._fill_episodes_from_pairs(queue_pairs(library, query), prepared=True)  # type: ignore[attr-defined]
@@ -85,9 +87,7 @@ class CastPlaceContentMixin:
             else:
                 pairs = list(virtual_view_pairs(library, place_id))
             if place_id == "inbox":
-                from quill.ui.podcasts.inbox_view import fill_inbox
-
-                fill_inbox(self, pairs)
+                inbox_browse_ui.fill(self, pairs, keep=keep)
             else:
                 self._fill_episodes_from_pairs(pairs)  # type: ignore[attr-defined]
             self._select_list_key(keep) or self._select_list_row(0)  # type: ignore[attr-defined]
@@ -107,7 +107,12 @@ class CastPlaceContentMixin:
         if entry is None or self._current_place != place_id:  # type: ignore[attr-defined]
             return
         pane = self._content  # type: ignore[attr-defined]
-        pane.show(pane.TREE if entry.kind == places_model.KIND_TREE else pane.LIST)
+        from quill.ui.podcasts.inbox_browse_ui import has_folder_view
+
+        tree = entry.kind == places_model.KIND_TREE or (
+            place_id == "inbox" and has_folder_view(self._podcast_library)
+        )
+        pane.show(pane.TREE if tree else pane.LIST)
         yield
         if self._current_place != place_id:  # type: ignore[attr-defined]
             return

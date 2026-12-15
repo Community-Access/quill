@@ -5,16 +5,17 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.podcasts import queue as queue_ops
-from quill.core.podcasts.queue_view import queue_view_rows
+from quill.core.podcasts.queue_view import (
+    COPY_FOLDERS,
+    FOLDER_TREE,
+    copying_folders,
+    queue_view_rows,
+    tree_enabled,
+)
 
 
 def use_folder_view(library: Any) -> bool:
-    settings = library.settings
-    return bool(
-        library.folders
-        and getattr(settings, "queue_copy_podcast_folders", False)
-        and getattr(settings, "queue_use_folder_tree", True)
-    )
+    return tree_enabled(library)
 
 
 def queue_pairs(library: Any, query: str = "") -> list[tuple[Any, Any]]:
@@ -44,15 +45,38 @@ def open_folder_view(host: Any, query: str = "") -> None:
         host._refresh_place(keep=True)
 
 
+def install(host: Any, parent: Any, column: Any, wx: Any) -> None:
+    """Keep the original pane unchanged until Queue is actually shown."""
+    host._queue_controls_parent = (parent, column, wx)
+
+    def frame_visibility(event: Any) -> None:
+        event.Skip()
+        if event.IsShown() and getattr(host, "_current_place", "") == "queue":
+            wx.CallAfter(show_controls, host, True)
+
+    host.frame.Bind(wx.EVT_SHOW, frame_visibility)
+
+
+def show_controls(host: Any, visible: bool) -> None:
+    build = getattr(host, "_queue_controls_parent", None)
+    if build is None:
+        return
+    show = visible and host.frame.IsShown() and host._current_place == "queue"
+    controls = getattr(host, "_queue_controls", None)
+    if controls is None and show:
+        host._queue_controls = MainQueueControls(host, *build)
+    elif controls is not None:
+        controls.show(show)
+
+
 class MainQueueControls:
     """The ordinary Queue place still has its original report list and tab order."""
 
-    def __init__(self, host: Any) -> None:
+    def __init__(self, host: Any, parent: Any, column: Any, wx: Any) -> None:
         self.host = host
-        wx = host._wx
-        pane = host._content
-        self.parent = pane.list_page
-        self.bar = wx.Panel(self.parent, style=wx.TAB_TRAVERSAL)
+        self.parent = parent
+        self.timer: Any = None
+        self.bar = wx.Panel(parent, style=wx.TAB_TRAVERSAL)
         layout = wx.BoxSizer(wx.HORIZONTAL)
         prompt = wx.StaticText(self.bar, label="&Filter episodes:")
         layout.Add(prompt, 0, wx.ALIGN_CENTER_VERTICAL)
@@ -67,9 +91,9 @@ class MainQueueControls:
         self.bar.SetSizer(layout)
         # Constructed after the episode list; explicitly place it before the
         # list for both visual and keyboard navigation.
-        self.bar.MoveBeforeInTabOrder(pane.control)
-        self.parent.GetSizer().Insert(1, self.bar, 0, wx.EXPAND | wx.ALL, 4)
-        self.show(False)
+        self.bar.MoveBeforeInTabOrder(host._content.book)
+        column.Insert(0, self.bar, 0, wx.EXPAND | wx.ALL, 4)
+        parent.Layout()
 
     def show(self, shown: bool) -> None:
         if self.bar.IsShown() != shown:
@@ -77,34 +101,42 @@ class MainQueueControls:
             self.parent.Layout()
 
     def _changed(self, _event: Any) -> None:
-        if self.host._current_place == "queue":
-            self.host._refresh_place(keep=True)
+        if self.timer is not None:
+            self.timer.Stop()
+
+        def apply() -> None:
+            if (
+                self.host._current_place == "queue"
+                and not getattr(self.host, "_cast_closed", False)
+                and not getattr(self.host, "_cast_closing", False)
+            ):
+                self.host._refresh_place(keep=True)
+
+        self.timer = self.host._wx.CallLater(180, apply)
 
     def _set(self, field: str, value: bool) -> None:
-        setattr(self.host._library.settings, field, value)
+        self.host._library.extra_settings[field] = value
         self.host._on_library_changed()
 
     def _folders(self) -> None:
-        self._set("queue_use_folder_tree", True)
+        self._set(FOLDER_TREE, True)
         open_folder_view(self.host, self.filter.GetValue())
 
     def _menu(self, button: Any) -> None:
         wx = self.host._wx
         library = self.host._library
-        copied = getattr(library.settings, "queue_copy_podcast_folders", False)
+        copied = copying_folders(library)
         menu = wx.Menu()
         try:
             copy = menu.AppendCheckItem(wx.ID_ANY, "Copy &Podcast Folder Structure")
             copy.Check(copied)
-            menu.Bind(
-                wx.EVT_MENU, lambda _e: self._set("queue_copy_podcast_folders", not copied), copy
-            )
+            menu.Bind(wx.EVT_MENU, lambda _e: self._set(COPY_FOLDERS, not copied), copy)
             menu.AppendSeparator()
             flat = menu.AppendRadioItem(wx.ID_ANY, "&Flat List")
             flat.Check(True)
             folders = menu.AppendRadioItem(wx.ID_ANY, "Folder &Tree")
             folders.Enable(copied and bool(library.folders))
-            menu.Bind(wx.EVT_MENU, lambda _e: self._set("queue_use_folder_tree", False), flat)
+            menu.Bind(wx.EVT_MENU, lambda _e: self._set(FOLDER_TREE, False), flat)
             menu.Bind(wx.EVT_MENU, lambda _e: self._folders(), folders)
             button.PopupMenu(menu)
         finally:

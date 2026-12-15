@@ -5,7 +5,13 @@ from __future__ import annotations
 from typing import Any
 
 from quill.core.podcasts import queue as queue_ops
-from quill.core.podcasts.queue_view import queue_view_rows
+from quill.core.podcasts.queue_view import (
+    COPY_FOLDERS,
+    FOLDER_TREE,
+    copying_folders,
+    queue_view_rows,
+    tree_enabled,
+)
 from quill.ui.podcasts.queue_catch_up import queue_keys
 
 
@@ -66,7 +72,7 @@ class QueueView:
         self.filter = wx.TextCtrl(window, name="Filter episodes")
         self.filter.SetHelpText("Type part of an episode or podcast name. Clear it to show all.")
         bar.Add(self.filter, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
-        view_button = wx.Button(window, label="&View")
+        view_button = wx.Button(window, label="V&iew")
         view_button.SetHelpText(
             "Choose a flat list or folder tree and whether to copy podcast folders."
         )
@@ -95,22 +101,14 @@ class QueueView:
         self.adapter = TreeRows(self.tree, wx)
         self.update_visibility()
 
-    @property
-    def settings(self) -> Any:
-        return self.dialog._library.settings
-
     def copied(self) -> bool:
-        return bool(getattr(self.settings, "queue_copy_podcast_folders", False))
+        return copying_folders(self.dialog._library)
 
     def tree_active(self) -> bool:
         return self.dialog._list is self.adapter
 
     def update_visibility(self) -> None:
-        active = (
-            self.copied()
-            and getattr(self.settings, "queue_use_folder_tree", True)
-            and bool(self.dialog._library.folders)
-        )
+        active = tree_enabled(self.dialog._library)
         self.dialog._list = self.adapter if active else self.flat
         self.layout.Show(self.flat, not active)
         self.layout.Show(self.tree_label, active)
@@ -137,7 +135,7 @@ class QueueView:
         selected = self.dialog._selected_indexes()
         if not selected and (heading := self.dialog._heading_group()) is not None:
             selected = heading[1]
-        setattr(self.settings, field, value)
+        self.dialog._library.extra_settings[field] = value
         self.dialog._on_library_changed()
         self._refresh(selected)
         self.dialog._announce("Folder tree." if self.tree_active() else "Flat Play Queue list.")
@@ -147,16 +145,14 @@ class QueueView:
         copied = self.copied()
         choice = menu.AppendCheckItem(wx.ID_ANY, "Copy &Podcast Folder Structure")
         choice.Check(copied)
-        menu.Bind(
-            wx.EVT_MENU, lambda _e: self._set("queue_copy_podcast_folders", not copied), choice
-        )
+        menu.Bind(wx.EVT_MENU, lambda _e: self._set(COPY_FOLDERS, not copied), choice)
         menu.AppendSeparator()
         flat = menu.AppendRadioItem(wx.ID_ANY, "&Flat List")
         folders = menu.AppendRadioItem(wx.ID_ANY, "Folder &Tree")
         (folders if self.tree_active() else flat).Check(True)
         folders.Enable(copied and bool(self.dialog._library.folders))
-        menu.Bind(wx.EVT_MENU, lambda _e: self._set("queue_use_folder_tree", False), flat)
-        menu.Bind(wx.EVT_MENU, lambda _e: self._set("queue_use_folder_tree", True), folders)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._set(FOLDER_TREE, False), flat)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._set(FOLDER_TREE, True), folders)
 
     def open_menu(self, button: Any) -> None:
         menu = self.dialog._wx.Menu()
