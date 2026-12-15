@@ -866,6 +866,9 @@ Control coverage: 360 audited sites (269 helped, 91 named-help).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### DownloadOrderDialog (`quill/ui/podcasts/download_order.py`)
+
+- `self.rows`: Waiting downloads in start order. Alt+F moves the selected download to the front. Downloads already in progress are not interrupted.
 #### DownloadsDialog (`quill/ui/podcasts/downloads_dialog.py`)
 
 - `self._list`: Every downloaded episode, grouped by podcast. Arrow through for sizes; Remove This Podcast's Downloads deletes the files for the podcast you are on. Queued, part-played, pinned, and active downloads are kept.

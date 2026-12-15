@@ -6,7 +6,7 @@ from typing import Any
 
 import wx
 
-from quill.ui.dialog_contract import bind_close_button, show_modal_dialog
+from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_modal_dialog
 from quill.ui.dpi import dip_size
 
 _MOVES = (("Move &Up", "up"), ("Move &Down", "down"), ("Move to &Front", "front"))
@@ -15,7 +15,7 @@ _MOVES = (("Move &Up", "up"), ("Move &Down", "down"), ("Move to &Front", "front"
 def open_download_order(host: Any) -> None:
     order = DownloadOrderDialog(host)
     try:
-        show_modal_dialog(order.dialog, "Download Queue Order", announce=host._announce)
+        order.show()
     finally:
         order.dialog.Destroy()
 
@@ -25,7 +25,8 @@ class DownloadOrderDialog:
         self.host = host
         self.queue = host._podcast_download_queue
         self.dialog = wx.Dialog(
-            host.frame, title="Download Queue Order",
+            host.frame,
+            title="Download Queue Order",
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self.dialog.SetMinSize(dip_size(self.dialog, 510, 320))
@@ -48,6 +49,7 @@ class DownloadOrderDialog:
         refresh.Bind(wx.EVT_BUTTON, lambda _event: self._refresh())
         buttons.Add(refresh, 0, wx.RIGHT, 5)
         close = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        apply_modal_ids(self.dialog, cancel_id=wx.ID_CANCEL, cancel_label="Close")
         bind_close_button(self.dialog, close, modeless=False)
         buttons.Add(close)
         layout.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
@@ -58,6 +60,9 @@ class DownloadOrderDialog:
         self._ids: list[str] = []
         self._refresh()
         self.rows.SetFocus()
+
+    def show(self) -> None:
+        show_modal_dialog(self.dialog, "Download Queue Order", announce=self.host._announce)
 
     def _title(self, item: Any) -> str:
         show = self.host._podcast_library.find_show(item.show_id)
@@ -75,8 +80,7 @@ class DownloadOrderDialog:
         entries = self.queue.waiting_items()
         self._ids = [entry.item_id for entry in entries]
         self.rows.Set([
-            f"{i} of {len(entries)}, {self._title(entry)}"
-            for i, entry in enumerate(entries, 1)
+            f"{i} of {len(entries)}, {self._title(entry)}" for i, entry in enumerate(entries, 1)
         ])
         if self._ids:
             self.rows.SetSelection(self._ids.index(selected) if selected in self._ids else 0)

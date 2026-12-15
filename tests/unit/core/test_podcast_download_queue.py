@@ -793,7 +793,8 @@ def test_a_rename_that_fails_at_the_end_is_named_as_a_disk_error(
 
 def test_download_front_changes_worker_order_without_resuming_paused(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        feed_auth, "urlopen_auth_safe",
+        feed_auth,
+        "urlopen_auth_safe",
         lambda *args, **kwargs: _FakeResponse([b"test"], content_length=4),
     )
     done = threading.Event()
@@ -809,7 +810,10 @@ def test_download_front_changes_worker_order_without_resuming_paused(tmp_path, m
         queue.pause_all()
         for name in ("one", "hold", "two", "three"):
             queue.enqueue(
-                name, show_id="show", episode_guid=name, url="https://x/audio",
+                name,
+                show_id="show",
+                episode_guid=name,
+                url="https://x/audio",
                 destination=tmp_path / f"{name}.mp3",
             )
         assert queue.pause_item("hold")
