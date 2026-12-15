@@ -1,0 +1,301 @@
+"""Native Cast browse tree, sharing the Add Podcast preview/follow path."""
+
+from __future__ import annotations
+
+import webbrowser
+from typing import Any
+
+import wx
+
+from quill.core.podcasts import apple_podcasts as apple
+from quill.core.podcasts import cast_discovery as discovery
+from quill.core.podcasts.itunes_search import PodcastSearchResult
+from quill.ui.dialog_contract import bind_close_button
+from quill.ui.dpi import dip_size
+from quill.ui.podcasts.preview_command import preview_search_result
+from quill.ui.podcasts.say_status import say_status
+from quill.ui.surface_lifetime import surface_tasks
+
+
+class DiscoveryWindow:
+    TITLE = "Browse Podcasts"
+
+    def __init__(self, host: Any, owner: Any) -> None:
+        self._owner = owner
+        self._host = host
+        self._safe_mode = owner._safe_mode
+        self._announce = owner._announce
+        self.frame = wx.Frame(host.frame, title=self.TITLE, size=dip_size(host.frame, 670, 560))
+        self._task_manager = surface_tasks(host._task_manager, lambda: self.frame)
+        panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
+        root = wx.BoxSizer(wx.VERTICAL)
+        root.Add(wx.StaticText(panel, label="Apple chart &country:"), 0, wx.ALL, 8)
+        self.country = wx.Choice(panel, choices=[title for _, title in apple.DEFAULT_STOREFRONTS])
+        self.country.SetSelection(0)
+        root.Add(self.country, 0, wx.LEFT | wx.RIGHT | wx.EXPAND, 8)
+        root.Add(wx.StaticText(panel, label="&Podcast directory:"), 0, wx.ALL, 8)
+        self.tree = wx.TreeCtrl(panel, style=wx.TR_HAS_BUTTONS | wx.TR_HIDE_ROOT)
+        self.tree.SetHelpText(
+            "Right Arrow expands a branch. Enter previews a show. Shift+F10 opens the row menu."
+        )
+        root.Add(self.tree, 1, wx.LEFT | wx.RIGHT | wx.EXPAND, 8)
+        self._status = wx.StaticText(panel, label="")
+        root.Add(self._status, 0, wx.EXPAND | wx.ALL, 8)
+        controls = wx.BoxSizer(wx.HORIZONTAL)
+        reload_btn = wx.Button(panel, label="&Refresh")
+        reload_btn.Bind(wx.EVT_BUTTON, lambda _e: self._reset())
+        controls.Add(reload_btn, 0, wx.RIGHT, 6)
+        close = wx.Button(panel, label="Close")
+        bind_close_button(self.frame, close, modeless=True)
+        controls.Add(close)
+        root.Add(controls, 0, wx.ALL, 8)
+        panel.SetSizer(root)
+        self._revision = 0
+        self._opening = False
+        self.tree.Bind(wx.EVT_TREE_ITEM_EXPANDING, self._expanding)
+        self.tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda e: self._activate(e.GetItem()))
+        self.tree.Bind(wx.EVT_TREE_ITEM_MENU, lambda e: self._menu(e.GetItem()))
+        self.tree.Bind(wx.EVT_CONTEXT_MENU, lambda _e: self._menu(self.tree.GetSelection()))
+        self.country.Bind(wx.EVT_CHOICE, lambda _e: self._reset())
+        self._reset()
+
+    def focus_target(self) -> wx.TreeCtrl:
+        return self.tree
+
+    def _say(self, text: str) -> None:
+        say_status(self._status, text, self._announce)
+
+    def _node(
+        self,
+        parent: Any,
+        title: str,
+        data: Any = None,
+        *,
+        expand: bool = False,
+    ) -> Any:
+        item = self.tree.AppendItem(parent, title)
+        self.tree.SetItemData(item, data)
+        if expand:
+            self.tree.SetItemHasChildren(item)
+        return item
+
+    def _reset(self) -> None:
+        self._revision += 1
+        self._opening = False
+        self.tree.DeleteAllItems()
+        root = self.tree.AddRoot("Browse Podcasts")
+        first = self._node(root, "Apple Top Podcasts", ("chart", ""), expand=True)
+        self._node(root, "Apple Top Episodes (opens Apple Podcasts)", ("episodes",))
+        self._node(root, "Categories", ("categories",), expand=True)
+        self._node(root, "Podcast Index Trending", ("trending",), expand=True)
+        self.tree.SelectItem(first)
+
+    def _expanding(self, event: Any) -> None:
+        item = event.GetItem()
+        data = self.tree.GetItemData(item)
+        if isinstance(data, tuple) and data[0] not in {"episodes", "loading", "loaded"}:
+            self._load(item, data)
+        event.Skip()
+
+    def _genre(self, parent: Any, genre: apple.AppleGenre) -> None:
+        item = self._node(parent, genre.name)
+        self._node(item, f"Top {genre.name} Shows", ("chart", genre.genre_id), expand=True)
+        self._node(item, "Combined Shows", ("combined", genre.genre_id, genre.name), expand=True)
+        for child in genre.subgenres:
+            self._genre(item, child)
+
+    def _load(self, item: Any, data: tuple[str, ...]) -> None:
+        country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
+        revision = self._revision
+        kind = data[0]
+        self.tree.SetItemData(item, ("loading",))
+        self.tree.DeleteChildren(item)
+        self._node(item, "Loading…")
+        self._say("Loading podcasts…")
+
+        def work(**_kwargs: Any) -> Any:
+            safe = self._safe_mode
+            if kind == "categories":
+                return apple.fetch_genres(safe_mode=safe), []
+            if kind == "trending":
+                return discovery.index_shows(safe_mode=safe), []
+            if kind == "combined":
+                return discovery.combined_category(country, data[1], data[2], safe_mode=safe)
+            shows = apple.fetch_charts(country, genre_id=data[1], safe_mode=safe)
+            return [discovery.apple_show(show) for show in shows], []
+
+        def ready(_op: str, value: Any) -> None:
+            if revision != self._revision:
+                return
+            rows, problems = value
+            self.tree.DeleteChildren(item)
+            self.tree.SetItemData(item, ("loaded",))
+            for row in rows:
+                if kind == "categories":
+                    self._genre(item, row)
+                else:
+                    self._node(item, self._label(row), row)
+            if not rows or problems:
+                reason = " ".join(problems) or "No results returned. Refresh to check again."
+                self._node(item, reason)
+                self._say(reason)
+            else:
+                self._say(f"{len(rows)} results.")
+
+        def failed(_op: str, exc: BaseException) -> None:
+            if revision == self._revision:
+                self.tree.DeleteChildren(item)
+                self.tree.SetItemData(item, data)
+                from quill.core.error_codes import user_facing_message
+
+                reason = user_facing_message(exc)
+                self._node(item, reason)
+                self._say(reason)
+
+        self._task_manager.submit("cast-discovery", work, on_success=ready, on_failure=failed)
+
+    def refresh(self) -> None:
+        """Update Following labels without rebuilding the user's expanded tree."""
+        root = self.tree.GetRootItem()
+        if not root.IsOk():
+            return
+        pending = [root]
+        while pending:
+            parent = pending.pop()
+            item, cookie = self.tree.GetFirstChild(parent)
+            while item.IsOk():
+                row = self.tree.GetItemData(item)
+                if isinstance(row, discovery.DiscoveryShow):
+                    label = self._label(row)
+                    if self.tree.GetItemText(item) != label:
+                        self.tree.SetItemText(item, label)
+                pending.append(item)
+                item, cookie = self.tree.GetNextChild(parent, cookie)
+
+    def _label(self, row: discovery.DiscoveryShow) -> str:
+        result = row.result
+        followed = result.feed_url and self._owner._library.find_show_by_feed_url(result.feed_url)
+        return f"{result.display_name}, {row.source}" + (", Following" if followed else "")
+
+    def _activate(self, item: Any) -> None:
+        data = self.tree.GetItemData(item)
+        if isinstance(data, discovery.DiscoveryShow):
+            self._open_show(item, data, follow=False)
+        elif data == ("episodes",):
+            if self._safe_mode:
+                self._say("Podcast discovery is disabled in Safe Mode.")
+                return
+            country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
+            if not webbrowser.open(f"https://podcasts.apple.com/{country}/charts"):
+                self._say("The Apple Podcasts charts could not be opened.")
+        elif self.tree.ItemHasChildren(item):
+            self.tree.Expand(item)
+
+    def _menu(self, item: Any) -> None:
+        if not item.IsOk():
+            return
+        data = self.tree.GetItemData(item)
+        if not isinstance(data, discovery.DiscoveryShow):
+            return
+        self.tree.SelectItem(item)
+        menu = wx.Menu()
+        try:
+            for title, follow in (("&Preview...", False), ("&Follow", True)):
+                action = menu.Append(wx.ID_ANY, title)
+                menu.Bind(
+                    wx.EVT_MENU,
+                    lambda _e, requested=follow: self._open_show(item, data, follow=requested),
+                    action,
+                )
+            recommended = menu.Append(wx.ID_ANY, "&Recommended by This Show")
+            menu.Bind(wx.EVT_MENU, lambda _e: self._recommend(item, data), recommended)
+            self.tree.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+
+    def _recommend(self, item: Any, row: discovery.DiscoveryShow) -> None:
+        from quill.core.podcasts import feed_reader
+
+        revision = self._revision
+        self._say("Looking for creator recommendations…")
+
+        def work(**_kw: Any) -> list[discovery.DiscoveryShow]:
+            safe = self._safe_mode
+            source = discovery.resolve_show(row, safe_mode=safe)
+            feed = feed_reader.fetch_and_parse_feed(source.feed_url, safe_mode=safe)
+            seen = {discovery.feed_identity(source.feed_url)}
+            results = []
+            for url in feed.tags.podroll[:5]:
+                identity = discovery.feed_identity(url)
+                if not identity or identity in seen:
+                    continue
+                seen.add(identity)
+                try:
+                    candidate = feed_reader.fetch_and_parse_feed(url, safe_mode=safe)
+                except feed_reader.FeedReaderError:
+                    continue
+                if candidate.title:
+                    results.append(
+                        discovery.DiscoveryShow(
+                            PodcastSearchResult(candidate.title, url),
+                            f"Recommended by {source.title}",
+                        )
+                    )
+            return results
+
+        def ready(_op: str, items: list[discovery.DiscoveryShow]) -> None:
+            if revision != self._revision:
+                return
+            self.tree.DeleteChildren(item)
+            for found in items:
+                self._node(item, self._label(found), found)
+            if items:
+                self.tree.Expand(item)
+                self._say(f"{len(items)} creator recommendations found.")
+            else:
+                self._say("No creator recommendations could be opened for this show.")
+
+        def failed(_op: str, _error: BaseException) -> None:
+            if revision == self._revision:
+                self._say("The publisher's recommendations could not be checked.")
+
+        self._task_manager.submit(
+            "cast-discovery-recommendations", work, on_success=ready, on_failure=failed
+        )
+
+    def _open_show(self, item: Any, row: discovery.DiscoveryShow, *, follow: bool) -> None:
+        if self._opening:
+            self._say("Still opening the previous podcast.")
+            return
+        self._opening = True
+        revision = self._revision
+        self._say(f"Opening {row.result.title}…")
+
+        def ready(_op: str, result: PodcastSearchResult) -> None:
+            if revision != self._revision:
+                return
+            self._opening = False
+            updated = discovery.DiscoveryShow(result, row.source)
+            self.tree.SetItemData(item, updated)
+            self.tree.SetItemText(item, self._label(updated))
+            if follow:
+                self._subscribe_to_feed(result.feed_url, title_hint=result.title)
+            else:
+                preview_search_result(self, result, -1)
+
+        def failed(_op: str, exc: BaseException) -> None:
+            if revision == self._revision:
+                self._opening = False
+                from quill.core.error_codes import user_facing_message
+
+                self._say(user_facing_message(exc))
+
+        self._task_manager.submit(
+            "cast-discovery-show",
+            lambda **_kw: discovery.resolve_show(row, safe_mode=self._safe_mode),
+            on_success=ready,
+            on_failure=failed,
+        )
+
+    def _subscribe_to_feed(self, feed_url: str, *, title_hint: str = "", **_kw: Any) -> None:
+        self._owner._subscribe_to_feed(feed_url, title_hint=title_hint)

@@ -125,6 +125,9 @@ class PodcastDialogsMixin:
             )
 
         window = open_peer(self, "_add_podcast_window", _make)
+        if land == "browse":
+            window.open_discovery()
+            return
         address = getattr(self, "_clipboard_feed_address", lambda: "")()
         if address:
             import wx
@@ -142,6 +145,9 @@ class PodcastDialogsMixin:
         Manager if it is open underneath -- the window stays open now, so the
         Manager no longer waits for it to close before it looks again."""
         self._save_podcast_library()
+        discovery = getattr(self, "_podcast_discovery_window", None)
+        if discovery is not None and discovery.frame:
+            discovery.refresh()
         refresh = getattr(getattr(self, "_podcast_manager_dialog", None), "refresh_tree", None)
         if callable(refresh):
             refresh()

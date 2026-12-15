@@ -58,6 +58,9 @@ class FeedPreviewDialog:
         self.dialog.SetMinSize(dip_size(self.dialog, 560, 520))
         root = wx.BoxSizer(wx.VERTICAL)
 
+        from quill.core.podcasts.cast_discovery import feed_feature_summary
+
+        feature_summary = feed_feature_summary(episodes[:PREVIEW_EPISODES])
         publisher = str(getattr(feed, "author", "") or getattr(feed, "publisher", "") or "")
         headline = title if not publisher else f"{title}, by {publisher}"
         count = len(episodes)
@@ -71,7 +74,10 @@ class FeedPreviewDialog:
         )
         self._description = wx.TextCtrl(
             self.dialog,
-            value=_plain_text(str(getattr(feed, "description", "") or "No description.")),
+            value="\n\n".join(filter(None, (
+                _plain_text(str(getattr(feed, "description", "") or "No description.")),
+                feature_summary,
+            ))),
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._description.SetName("The podcast's own description")
