@@ -73,6 +73,7 @@ class QueueView:
         view_button.Bind(wx.EVT_BUTTON, lambda _event: self.open_menu(view_button))
         bar.Add(view_button)
         layout.Insert(1, bar, 0, wx.EXPAND | wx.ALL, 8)
+        self.tree_label = wx.StaticText(window, label="Play Queue folders")
         self.tree = wx.TreeCtrl(
             window,
             name="Play Queue folders",
@@ -86,7 +87,8 @@ class QueueView:
         self.tree.Bind(wx.EVT_CONTEXT_MENU, lambda event: show_dialog_menu(dialog, event))
         self.tree.Bind(wx.EVT_KEY_DOWN, dialog._on_list_key)
         self.filter.Bind(wx.EVT_TEXT, self._filter_changed)
-        layout.Insert(3, self.tree, 1, wx.EXPAND | wx.ALL, 8)
+        layout.Insert(3, self.tree_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        layout.Insert(4, self.tree, 1, wx.EXPAND | wx.ALL, 8)
         self.filter.MoveBeforeInTabOrder(self.flat)
         view_button.MoveAfterInTabOrder(self.filter)
         self.tree.MoveAfterInTabOrder(self.flat)
@@ -111,6 +113,7 @@ class QueueView:
         )
         self.dialog._list = self.adapter if active else self.flat
         self.layout.Show(self.flat, not active)
+        self.layout.Show(self.tree_label, active)
         self.layout.Show(self.tree, active)
         self.dialog._group_choice.Enable(not self.copied())
         self.dialog.dialog.Layout()
@@ -149,7 +152,7 @@ class QueueView:
         )
         menu.AppendSeparator()
         flat = menu.AppendRadioItem(wx.ID_ANY, "&Flat List")
-        folders = menu.AppendRadioItem(wx.ID_ANY, "&Folder Tree")
+        folders = menu.AppendRadioItem(wx.ID_ANY, "Folder &Tree")
         (folders if self.tree_active() else flat).Check(True)
         folders.Enable(copied and bool(self.dialog._library.folders))
         menu.Bind(wx.EVT_MENU, lambda _e: self._set("queue_use_folder_tree", False), flat)

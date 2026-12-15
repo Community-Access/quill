@@ -102,7 +102,7 @@ class MainQueueControls:
             menu.AppendSeparator()
             flat = menu.AppendRadioItem(wx.ID_ANY, "&Flat List")
             flat.Check(True)
-            folders = menu.AppendRadioItem(wx.ID_ANY, "&Folder Tree")
+            folders = menu.AppendRadioItem(wx.ID_ANY, "Folder &Tree")
             folders.Enable(copied and bool(library.folders))
             menu.Bind(wx.EVT_MENU, lambda _e: self._set("queue_use_folder_tree", False), flat)
             menu.Bind(wx.EVT_MENU, lambda _e: self._folders(), folders)
