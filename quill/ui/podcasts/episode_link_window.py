@@ -73,7 +73,7 @@ class EpisodeLinkWindow:
         """Invalidate pending callbacks and start with a fresh empty form."""
         self.url.ChangeValue("")
         self._reset_result()
-        self._status.SetLabel("")
+        self._say("")
 
     def _say(self, message: str) -> None:
         say_status(self._status, message, self._host._announce)
@@ -87,7 +87,7 @@ class EpisodeLinkWindow:
 
     def _edited(self, event: Any) -> None:
         self._reset_result()
-        self._status.SetLabel("")
+        self._say("")
         event.Skip()
 
     def _resolve(self, _event: Any) -> None:
