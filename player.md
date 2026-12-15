@@ -60,27 +60,17 @@ Jeff decided on 15 December 2026:
   change meaning (Up and Down on the Deck), so this is a major version, not
   a point release.
 
-**What the rename touches.** It is done in one change, so no surface says the
-old name:
-- `_TITLE` and `_VERSION` in `quill/apps/player.py`; `_BUILD` goes back to 1.
-- The installer's AppName, its shortcuts and its uninstall entry.
-- The tray tooltip, the window title, the About box and the F1 purpose text.
-- The user guide, PRD, CHANGELOG and site pages. The site pages are
-  re-rendered and synced. The family keyboard reference and the F1
-  reference are regenerated.
-- The app tile and launcher names, and every mention in the other apps'
-  docs, for example "Open in Quill Media Player".
+**Done in ea6aeb4bf** (version 2.0.0, build 1, the name in every title, About,
+F1 purpose, the app tile and the standalone wrapper; the CHANGELOG says it once).
+The AI sign-in keeps its registered name, "QUILL Media Player", because the
+OAuth apps are registered under it. **Left for the installer change:** the
+installer's AppName, shortcuts and uninstall entry, and the exe names in
+`app_launcher.py`, so the two never disagree. The ids listed below were not
+touched.
 
 **What the rename must not touch,** so that 1.0 users upgrade in place and
-keep everything:
-- **The Inno `AppId`.** A new one installs a second copy beside the old one.
-- **The data folder and settings keys.** Positions, bookmarks, Up Next and
-  preferences carry over.
-- **The IPC slot (`player`) and the keymap app id.**
-- **The update-feed app id.**
-
-The CHANGELOG says once, at the top of 2.0.0: "Quill Media Player is now
-QUILL Player."
+keep everything: the Inno `AppId`; the data folder and settings keys; the IPC
+slot (`player`) and the keymap app id; the update-feed app id.
 
 ---
 
@@ -188,92 +178,23 @@ the accessible way the family already makes dialogs.
 
 ## 3. The main window: the Deck and the Playlist
 
-### 3.1 Layout, by ear
+**Done in 4c6fcfd4b.** The Deck is a custom `wx.Window` with a `wx.Accessible`
+slider role (a `wx.Slider` subclass was tried on paper and rejected: its native
+value events would be spoken every second). Up and Down are volume on the Deck
+only (3.4, decided 15 December); the deviation note in `winamp_keys.py` says
+so. The Playlist follows it in the Tab order and Up Next slots in straight
+after (`_build_playlist` marks the place). What a listener meets is in the user
+guide, sections 2, 3a and 4; the design is PRD 9.0.
 
-When Player opens, focus is on the **Deck**. Tab order:
-
-1. **The Deck.** One focusable control that *is* the player. It is a custom
-   `wx.Window` with a real accessible name, role and value (Section 3.3).
-   - Its name is the item: "The Return, Chapter 12".
-   - Its value is the position, spoken as words: "6 hours 42 minutes of
-     11 hours, paused".
-2. **The Playlist.** A `wx.ListCtrl` in report view, with columns #, Title,
-   Length and Status ("Playing", "Queued next", "Played", "Effects: Speech
-   clarity, 1.5x"). It is shown by default, and Alt+E hides or shows it, as in
-   Winamp.
-3. **The transport buttons**, as today, for anyone who prefers to Tab and
-   press Space. Each one shows its key in its tooltip and F1 help.
-4. **The status bar**, as today: F6 moves through its fields, Shift+F6 reads
-   them all.
-
-The notebook pages (Chapters, Bookmarks and Audio) remain, behind the Deck. A
-listener of books can open them with Ctrl+Tab or the View menu. A listener of
-music never needs to.
-
-### 3.2 The Deck's keys
-
-These are Winamp's main-window keys, plus the family's richer moves. They work
-whenever the Deck has focus. The letters also work from the Playlist, and from
-any control that is not a text field. That is the existing rule in
-`_winamp_focus_is_text_entry`, so typing is never eaten.
-
-| Key | On the Deck | Notes |
-|---|---|---|
-| Left / Right | Back / forward 5 seconds | Winamp main window |
-| Shift+Left / Shift+Right | Back / forward 30 seconds | already shared |
-| Ctrl+Left / Ctrl+Right | Back / forward by your skip amount | QUILL Cast's skip keys (Section 16.1) |
-| { / } | Smaller / larger skip amount, said aloud | Section 16.1 |
-| Ctrl+Alt+Left / Ctrl+Alt+Right | Previous / next chapter | QUILL Cast's chapter keys |
-| [ / ] | Mark a clip's start / end; P plays the clip | Section 16.7 |
-| Alt+Left | Back to where you were before a jump | already in Player |
-| **Up / Down** | **Volume up / down, 5 percent each, the new level spoken** | Winamp main window; see Section 3.4 |
-| Ctrl+Shift+Up / Ctrl+Shift+Down | Speed up / down by 0.25 (Section 7) | QUILL Cast's and Quill Radio's speed keys, so one habit works in all three. Shift+Up and Shift+Down are an alias on the Deck only (rule 5); in a list they extend the selection |
-| Home / End | Start of the item / its last 10 seconds | new |
-| Page Up / Page Down | Previous / next track | alongside Z and B |
-| 0 to 9 (top row) | Jump to 0, 10, ... 90 percent of the item | new, like a video player |
-| Space | Play / pause | on the Deck only; in a list Space selects (Section 16.11) |
-| Shift+T / Ctrl+Shift+T | Total length / what is left at this speed and when the sleep timer ends | Section 16.2; Ctrl+Shift+T is Cast's |
-| Enter | Where Am I? (title, chapter, position, remaining, speed) | the Deck's one "say everything" key |
-
-The playlist's own keys are in Section 4.3.
-
-### 3.3 Making the Deck accessible, honestly
-
-A custom control that takes arrows is exactly the kind of thing that goes
-wrong for screen readers, so the Deck has a contract:
-
-- **It is a real accessible object.** It has a `wx.Accessible` (or, at the
-  least, `SetName` and a value) with the role of a slider. NVDA and JAWS then
-  read it as "The Return, Chapter 12, slider, 6 hours 42 minutes of 11 hours",
-  and Up and Down are what a listener already expects a slider to do.
-  **Before building it, test whether a plain `wx.Slider` subclass gives this
-  for free**, since the volume and position sliders already speak human time.
-  If it does, the Deck is a slider with a custom key handler, which is far
-  less risky.
-- **Speaking.** Every key says one short result: "Volume 65", "Forward 5
-  seconds, 6 hours 43 minutes", "Chapter 13, The Storm". It is never doubled:
-  the value changes and the announcement come from one place, following the
-  single-speaker rule already used by Reveal Codes.
-- **It does not repeat what the screen reader says.** Focus arriving on the
-  Deck is read by the screen reader, so Player says nothing (GATE-13).
-- **F1** explains the Deck's keys, and F1 twice opens the keyboard reference.
-- **Braille:** the value shows on the braille line, and every announcement
-  goes through the announcement service, so it is brailled too.
-- **Escape on the Deck does nothing.** On the playlist it returns to the Deck.
-
-### 3.4 Up and Down: settling the deviation (decided 15 December)
-
-`winamp_keys.py` records a deliberate deviation: "Up/Down are list navigation,
-not volume", because the recordings list *is* a playlist editor. This plan
-keeps that rule **and** gives Winamp's behaviour where Winamp had it:
-
-- **On the Deck, Up and Down are volume**, as in Winamp's main window.
-- **In the Playlist, Up and Down move through the list**, as in Winamp's
-  playlist editor.
-- **Ctrl+Up and Ctrl+Down stay volume everywhere**, as today.
-
-The deviation note in `winamp_keys.py` gains one line saying so. The shared
-map stays wx-free and the Deck resolves its own arrows.
+**Still to do here:**
+- Ctrl+Left / Ctrl+Right by a chosen skip amount, and `{` / `}` to change it
+  (16.1).
+- `[` / `]` and P for clips (16.7).
+- Ctrl+Shift+T, what is left at this speed (16.2): Ctrl+Shift+T is Always on
+  Top in Player today, so it needs a decision first.
+- The Playlist's Status column gains "Queued next" (10) and the item's effects
+  and speed (8.3, 7).
+- F1 twice to open the keyboard reference.
 
 ---
 
@@ -285,63 +206,28 @@ documented in published Winamp keyboard references, Player's keys today, and the
 so the column "Verify" marks keys to confirm against the Winamp 5.9 help file
 before shipping. Every new key also has to pass the chord gates (Section 12).
 
-### 4.1 Transport and time (main window and Deck)
+### 4.1 to 4.3 Transport, numpad and Playlist keys
 
-| Key | Action | Winamp | Player today | Verify |
-|---|---|---|---|---|
-| X | Play; while playing, **restart the track**, as Winamp does | yes | play / resume ("Already playing") | **Decided 15 Dec.** A setting, "X restarts what is playing", is on for music and off for audiobooks, where X while playing says "Already playing" as today. An item counts as a book when Resume treats it as one: it has chapters, is an M4B, a DAISY book or a folder book, or is longer than the "Treat items longer than N minutes as books" setting, 10 minutes by default (Section 16.4) |
-| C | Pause / unpause | yes | yes | |
-| V | Stop | yes | yes | |
-| Shift+V | **Stop with fade out** (2 seconds) | yes | stops without fading | real fade in 2.0 (Section 8.4) |
-| Ctrl+V | Stop after the current track | yes | mapped, no handler | needs the play queue |
-| Z / B | Previous / next track | yes | yes | |
-| Left / Right | Back / forward 5 seconds | yes | yes | |
-| Up / Down | Volume (on the Deck) | yes | list navigation | Section 3.4 |
-| R | Shuffle on / off | yes | mapped, no handler | needs the queue |
-| S | Repeat: off, all, one | yes | mapped, no handler | needs the queue |
-| T | Elapsed / remaining | Ctrl+T in Winamp | T (Ctrl+T is What's Playing in Radio) | keep T |
-| J | Jump to file (type part of a title) | yes | yes | |
-| Ctrl+J | Jump to time | yes | opens Go to Position | |
-| L | Open file | yes | yes | |
-| Shift+L | Open folder | Winamp: add directory | new | verify |
-| Ctrl+L | **Open Location (URL or stream)** | yes | Book Library | **Decided 15 Dec: as Winamp.** The Book Library moves to Alt+L |
-| Alt+L | **Book Library** | Alt+L opens Winamp 5's Media Library | Normalize's access letter | verify Winamp's Alt+L; Normalize loudness gets another letter |
-| Alt+3 | **File Info** (tags, format, bit rate, effects) | yes | new | |
-| Ctrl+P | Preferences | yes | Ctrl+Comma, the family key | Ctrl+P becomes an alias (rule 5) only if it is free in Player |
-| Alt+E | Show or hide the playlist | yes | new | Alt+E is today the Audio page's Equalizer letter; that letter moves |
-| Alt+G | Show or hide the equalizer and effects | Alt+G in Winamp 5 | new | verify |
-| Alt+W | Main window | yes | Window menu letter | Player keeps Alt+W for the Window menu (family) |
+**Done in ea6aeb4bf and 4c6fcfd4b**, in a Player layer beside the shared map
+(`resolve_player_action` in `quill/ui/radio/winamp_keys.py`), so Quill Radio
+and QUILL Cast hear no new keys and a test holds that. Every key is in the user
+guide, section 4, and in Help > Winamp Keys (Ctrl+F1), which is built from the
+map. X restarts only what is not a book; the threshold is the Preferences
+choice "Treat items longer than this as books".
 
-### 4.2 Numpad (Winamp)
+**Alt+L was not verified against the Winamp 5.9 help file**, which was not to
+hand; it is kept as Winamp 5's Media Library key, as decided, and should be
+checked before release. The sort keys (Ctrl+Shift+1 to 3) and Numpad 0 are
+unverified for the same reason.
 
-These work with Num Lock on, from the Deck and the Playlist:
-
-| Numpad | Action | Verify |
-|---|---|---|
-| 0 | Open file | verify |
-| 1 / 3 | Back / forward 10 tracks | references agree |
-| 4 / 6 | Previous / next track | references agree |
-| 5 | Play | |
-| 7 / 9 | Back / forward 5 seconds | references agree |
-| 8 / 2 | Volume up / down | references agree |
-
-### 4.3 The Playlist (Winamp's playlist editor)
-
-| Key | Action |
-|---|---|
-| Up / Down, Home / End, Page Up / Page Down | Move through the list (standard) |
-| Enter | Play the selected item |
-| Delete | Remove from the playlist (never deletes the file). Ctrl+Z undoes it |
-| Alt+Up / Alt+Down | Move the selected items up or down |
-| Ctrl+A | Select all (Microsoft's key wins, rule 1) |
-| Insert | Add files |
-| Shift+Insert | Add folder |
-| Ctrl+Shift+1 / 2 / 3 | Sort by title / file name / path. Verify against Winamp |
-| Ctrl+Shift+R | Randomise the list order (the list itself, not shuffle) |
-| Q / Shift+Q | Add to Up Next (Winamp's Q) / play next. All the queue and move keys are in Section 10 |
-| Applications key, Shift+F10 | Row menu: Play, Queue Next, Effects for This Item..., Speed for This Item..., File Info, Show in Folder, Remove |
-| Escape | Back to the Deck |
-| Ctrl+S / Ctrl+O | Save / open a playlist (M3U, M3U8, PLS, XSPF) |
+**Still to do here:**
+- Shift+V with a real two-second fade (8.4); today it stops cleanly and says so.
+- Ctrl+P as an alias for Preferences (rule 5), if it is free.
+- Q / Shift+Q and the rest of the queue keys (10).
+- The row menu's Queue Next, Effects for This Item... and Speed for This
+  Item... (10, 8.3, 7); today it has Play, File Info, Show in Folder and
+  Remove.
+- The resume half of the book threshold (16.4): only X uses it so far.
 
 ### 4.4 Global keys (optional, off by default)
 
@@ -381,40 +267,24 @@ global (Section 16.12).
 
 ## 5. Menu bar
 
-Every row shows its key, and the Winamp keys appear in the rows, so the menu
-*teaches* the keys:
+**Done in d613fed76:** File, Play, Sound, Playlist, Navigation, View, AI, Help and
+Window, every row showing its key, with no access letter used twice in a menu
+and no control taking a menu letter. The bare Winamp letters are menu
+accelerators; that is safe only while the main window has no editable text
+field, and `test_the_main_window_has_no_editable_text_field` holds it. Keys
+that cannot be menu accelerators without taking keys from lists and trees
+(arrows, Home, End, digits, Space, Enter, the numpad) are not on rows; Help >
+Winamp Keys lists them. The Audio page's letters moved (Equalizer preset Q,
+Normalize loudness Z, Skip silence none). The user guide has the whole bar.
 
-- **File:** Open File (Ctrl+O, L) · Open Folder (Shift+L) · Open Location
-  (Ctrl+L) · Book Library (Alt+L) · Open Playlist · Save Playlist (Ctrl+S) · Recent ▸
-  · Book Library · File Info (Alt+3) · Show and Hide Key · Minimize to Tray
-  (Ctrl+W) · Exit (Ctrl+Q).
-- **Play:** Play (X) · Pause (C) · Stop (V) · Stop with Fade (Shift+V) ·
-  Stop After Current (Ctrl+V) · Previous (Z) · Next (B) · Back 5 Seconds
-  (Left) · Forward 5 Seconds (Right) · Back 10 Tracks (Numpad 1) · Forward 10
-  Tracks (Numpad 3) · Jump to File (J) · Jump to Time (Ctrl+J) · Shuffle (R,
-  shows on or off) · Repeat (S, shows off, all or one) · Sleep Timer ▸.
-- **Sound:** Volume Up (Up on the Deck, Ctrl+Up) · Volume Down · Mute ·
-  Speed ▸ (Slower, Faster, Normal, 0.75x to 3x, Pitch ▸) · Effects... (Alt+G)
-  · Effect Preset ▸ · Effects for This Item... · Output Device ▸ · Crossfade ▸
-  · Gapless.
-- **Playlist:** Show Playlist (Alt+E) · Add Files (Insert) · Add Folder
-  (Shift+Insert) · Queue Next (Q) · Remove (Delete) · Move Up (Alt+Up) · Move
-  Down (Alt+Down) · Sort ▸ · Randomise Order · Clear Playlist.
-- **Navigation:** Chapters · Bookmarks · Add Bookmark (Ctrl+B) · Go to
-  Position (Ctrl+G) · Back to Before the Jump (Alt+Left) · Where Am I? (Enter
-  on the Deck) · Review Status Field (F6) · Read Status Bar (Shift+F6).
-- **View:** Playlist (Alt+E) · Effects (Alt+G) · Mini Player · Compact · Always
-  on Top · Time Elapsed or Remaining (T).
-- **Plugins:** each installed Player plugin's commands · Manage Plugins... ·
-  Get Plugins (the Quillin gallery).
-- **AI:** as today (ai_menu_layout).
-- **Window, Help:** as today. Help gains a "Winamp Keys" page, generated from
-  the map, so it cannot drift.
-
-The menu letters must stay unique (the all-areas menu-keys test enforces it
-with every feature on). Alt+E for the playlist and Alt+G for effects take
-those letters from the window's controls, so the Audio page's letters move,
-as they did on 17 October.
+**Still to do here:**
+- Play: Stop with Fade (Shift+V, 8.4).
+- File: Recent ▸.
+- Sound: Speed ▸ and Pitch ▸ (Section 7), Effect Preset ▸, Effects for This
+  Item..., Crossfade ▸, Gapless (8).
+- Playlist: Queue Next (Q, 10).
+- Navigation: Chapters, Bookmarks and Where Am I? rows.
+- Plugins (9).
 
 ---
 
@@ -479,6 +349,13 @@ window that is fully playable.
 ---
 
 ## 7. Speed and pitch
+
+**Keys and Set Speed done in 493f9dff6**, on the family scale from cdc40bcb8:
+Ctrl+Shift+Up / Down, period and comma, Shift+Up / Down and Backspace on the
+Deck, and Sound > Set Speed... (Ctrl+Alt+Shift+Up) through the shared
+`ask_speed`. A speed between the quarter steps is kept exactly and shown in the
+Speed choice. **Still to do:** the Speed menu of quick choices, pitch, and
+speed per item, folder or playlist.
 
 - **Range: 0.25 to 5 times by default, with the pitch kept, and as fast as
   the listener wants.** A family-wide setting, **Fastest speed**, raises the
