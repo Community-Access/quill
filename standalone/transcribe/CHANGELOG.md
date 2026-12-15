@@ -15,6 +15,7 @@ did. This is the short list, grouped by area in the same order as
 ### Keys (2026-12-14)
 
 - **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S. **Practice Dictation**, which had Ctrl+Shift+P, is now Ctrl+Alt+P, P for practice.
+- **Resume Key's menu letter is E** (Alt+F, then E). It shared U with Transcriptions on This Computer, so Alt+F, U cycled between the two instead of choosing one.
 
 ### AI menu (2026-11-03)
 
