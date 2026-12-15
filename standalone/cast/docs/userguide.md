@@ -2880,6 +2880,19 @@ out, **Put Back in the Inbox**.
 
 #### Inbox folders
 
+Turn on **Copy podcast folder structure to Inbox** in **Preferences > The Inbox**
+to file newly arriving Inbox episodes under copies of their podcast's primary
+folder path. Existing episodes and manual or remembered Inbox filing stay put.
+Turning it off stops future copying; it does not move or remove anything.
+
+In **View**, check **Show Inbox Folders** to use the Inbox's own folder tree.
+Left and Right arrow collapse and expand folders. Uncheck it for one episode
+list. If there are no Inbox folders, Cast uses the list either way.
+
+Tab to **Filter episodes** to narrow the Inbox by episode title or podcast name.
+In folder view, Cast keeps only matches and the branches they are in. Clear
+the edit field to show the Inbox again. Filtering does not move or remove anything.
+
 Sometimes you want to keep an episode without hearing it today: a long
 interview for the weekend, a cooking episode for when you are in the
 kitchen. Inbox folders hold those. They belong to the Inbox and are separate
