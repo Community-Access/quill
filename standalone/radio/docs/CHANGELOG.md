@@ -9,9 +9,10 @@ Quill Radio runs the same radio code as QUILL from the shared `quill` package, s
 ## [3.0.4] — current published release (temporary Weather release hold)
 
 Radio remains at its published version while Quill Weather 3.0.0 is built.
-The Unreleased and later-version changes below are not part of this release.
+The 4.0.0 and 3.2.0 changes below are not part of this release; neither has
+been published.
 
-## [Unreleased] - 2026-11-07
+## [4.0.0] - not yet released
 
 ### One speed scale for every Quill app (2026-12-15)
 

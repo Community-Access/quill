@@ -706,7 +706,7 @@ outside is dropped, and the rest are shifted so the first starts at zero.
   or of the first file in the queue, exactly as it will sound after conversion.
   The clip is really encoded through the chosen format and effects and then
   played back, so a low bit rate sounds like a low bit rate.
-- **Hear Original** (Alt+G, or Ctrl+Shift+P) plays the same fifteen seconds
+- **Hear Original** (Alt+G, or Ctrl+Alt+O) plays the same fifteen seconds
   untouched, so you can compare the two back to back.
 - Press either one again to stop.
 

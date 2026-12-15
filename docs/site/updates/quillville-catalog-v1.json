@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-09T19:57:40Z",
+  "generated_at": "2026-12-15T18:59:43Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -186,28 +186,30 @@
     },
     {
       "key": "player",
-      "name": "Quill Media Player",
+      "name": "QUILL Player",
       "asset_prefix": "Quill-Player",
       "tag_key": "player",
       "released": false,
       "module": "quill.apps.player",
-      "summary": "Play audiobooks and audio files with chapters, bookmarks and resume.",
-      "description": "Quill Media Player plays audiobooks and audio files with chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
+      "summary": "Play music and audiobooks on the Winamp keys, with a playlist, chapters, bookmarks and resume.",
+      "description": "QUILL Player plays music, audiobooks and audio files on the Winamp keys, with a playlist, chapter navigation, bookmarks and a precise Go to Position command. It remembers where you stopped, and because it shares QUILL's library, a book you start in QUILL continues here.",
       "tasks": [
         "listen to an audiobook",
         "play an audio file",
+        "play music from a playlist",
         "jump to a chapter",
         "bookmark a place in a book",
         "go to a time in a recording"
       ],
       "category": "Listen",
       "order": 45,
-      "launcher_exe": "QuillMediaPlayer.exe",
+      "launcher_exe": "QuillPlayer.exe",
       "launcher_aliases": [
+        "QuillMediaPlayer.exe",
         "Quill Media Player.exe"
       ],
-      "portable_dir": "QuillMediaPlayer",
-      "uninstall_display_name": "Quill Media Player",
+      "portable_dir": "QuillPlayer",
+      "uninstall_display_name": "QUILL Player",
       "ipc_slot": "player",
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
       "min_quillville": "1.0.0",

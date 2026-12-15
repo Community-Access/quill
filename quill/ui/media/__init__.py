@@ -1,4 +1,4 @@
-"""wxPython shell for the QUILL Media Player (``player.md``).
+"""wxPython shell for the QUILL Player (``player.md``).
 
 Phase 2 UI, built on the pure ``quill.core.media`` layer and the shared UI
 helpers (``dialog_contract``, ``app_shell``, the reused ``PlayerPanel``). All

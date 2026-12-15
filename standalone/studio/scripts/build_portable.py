@@ -344,6 +344,26 @@ PRODUCTS: dict[str, Product] = {
         # JavaScript runtime for YouTube's challenges; bundled, never PATH.
         stage_deno=True,
     ),
+    "player": Product(
+        key="player",
+        module="quill.apps.player",
+        exe="QuillPlayer",
+        display="QUILL Player",
+        zip_name="Quill-Player-Portable-{ver}.zip",
+        # Audiobooks and audio files. libmpv (tools/mpv) is the engine for
+        # audio effects, gapless playback and wider format reach -- the PRD
+        # bundles it with the default install, and quill.apps.player declares
+        # it in OPTIONAL_COMPONENTS -- so it is staged, never downloaded.
+        # "windows-media" for the same reason as Radio's: the modern Windows
+        # Media engine and the now-playing card are pywinrt, which the
+        # installed copy gets from the shared runtime. No ffmpeg: the app
+        # declares none.
+        dep_groups=("ui", "windows-media"),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=True,
+        offline_portable_launcher=True,
+    ),
     "quilllite": Product(
         key="quilllite",
         module="quill.apps.lite",

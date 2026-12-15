@@ -68,7 +68,17 @@ Every app in the family now has its own. They are still recognisably a set -- on
 
 The drawing was made for the size that actually matters. At 16 by 16 pixels -- the notification area, and the small icons in a file list -- a first attempt with five bars merged into a solid slab. There are three, with real gaps between them, because gaps are what make a waveform read as bars rather than as a block.
 
+## Copy Sections: keep the good parts
+
+**Voices > Copy Sections...** (Ctrl+Shift+S) lets you pull the pieces you want out of a recording while you listen. Mark where a piece starts and where it ends, hear exactly what you marked, add it to the list, and go and find the next one. Four quotes from a long interview, or six songs from a four-hour broadcast, become one new file in the order you choose, or go on the end of a file you already have. The original is never changed.
+
+## The Studio's own sounds, where you want them
+
+The **App Sounds Play On...** button in **Studio > Preferences...** (Ctrl+,) sends the Studio's own sounds to the system default, to any sound card or headset by name, or nowhere. **Alt+Shift+M** turns them off and back on where they were, and **Studio > App Sounds** shows a check mark while they are on. Your screen reader is never moved.
+
 ## Fixed
+
+**Auphonic never overwrites a file.** A result whose name is already in the folder is saved beside it, a cancelled download leaves nothing half written, and long recordings upload and download a piece at a time. The Auphonic token you store here is the one Quill Converter uses too, so you enter it once.
 
 **Kokoro narration no longer stops mid-run on a portable copy.** A long, dense passage could overrun the neural model's input window; the Studio then fell back to a heavyweight code path a portable copy does not carry, and announced "Kokoro voices need one more component" - for a component you had already installed, 29 chapters into a run. The Studio now re-splits that one passage at safe boundaries and carries on, so a portable narration completes. The per-passage size limit is capped below the model's window everywhere it is used, translated editions included, and when a passage genuinely cannot be synthesized the message names the real cause and where the report is, instead of pointing at a download you do not need.
 

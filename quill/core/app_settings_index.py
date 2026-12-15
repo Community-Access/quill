@@ -183,7 +183,7 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
     SettingEntry(
         "player.sleep",
         "Sleep timer",
-        description="Pause after a while, or at the end of the chapter. Also Playback.",
+        description="Pause after a while, or at the end of the chapter. Also Play.",
         aliases=("sleep", "stop after", "bedtime", "end of chapter"),
     ),
     # --- Preferences itself: saved -----------------------------------------------
@@ -197,8 +197,14 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
     SettingEntry(
         "player.output_device",
         "Audio Output Device",
-        description="Which sound card the book plays out of. Also Playback, Ctrl+Shift+K.",
+        description="Which sound card the book plays out of. Also Sound, Ctrl+Shift+K.",
         aliases=("speakers", "headphones", "sound card", "device"),
+    ),
+    SettingEntry(
+        "player.book_minutes",
+        "Treat items longer than this as books",
+        description="X leaves a playing book alone and restarts a shorter song.",
+        aliases=("book", "audiobook", "restart", "x key", "minutes", "song"),
     ),
     # --- the main window ---------------------------------------------------------
     SettingEntry(

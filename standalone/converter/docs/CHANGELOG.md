@@ -12,7 +12,14 @@ engine under `quill/core/audio/` -- so a fix to the engine lands in QUILL's
 Audio Studio at the same time. The `standalone/converter` folder carries only
 the launcher, installer, icon and these documents.
 
-## Unreleased
+## 1.0.0
+
+The first public release of Quill Converter, for Windows x64: sound to sound,
+video to sound and video to video, on your own computer. The app was first
+built in July 2026 as an audio converter; that build was never published, and
+everything it had is part of 1.0.0, along with everything below.
+
+### Added in the last testing builds (2026-12-14 and 2026-12-15)
 
 - **Auphonic is now a beta you switch on.** File > Preferences (Ctrl+,) has a
   new **Auphonic (beta)** checkbox (Alt+A), off unless you check it. While it
@@ -51,13 +58,6 @@ the launcher, installer, icon and these documents.
   or sent by Quill Converter; everything after the handover is Studio's. If
   Studio is not installed, you are told so and offered a PNG copy of the
   selected frame instead. (#4154)
-
-## 1.0.0
-
-The first public release of Quill Converter, for Windows x64: sound to sound,
-video to sound and video to video, on your own computer. The app was first
-built in July 2026 as an audio converter; that build was never published, and
-everything it had is part of 1.0.0, along with everything below.
 
 ### In brief
 
@@ -200,7 +200,7 @@ shows its key. The Quill Converter Keyboard Reference
 - Effects apply to the sound of video conversions too.
 - Preview (Ctrl+P) plays fifteen seconds of the highlighted or first file
   exactly as it will sound after conversion -- encoded in the chosen format with
-  the chosen effects, then decoded. Preview Original (Ctrl+Shift+P, the Hear
+  the chosen effects, then decoded. Preview Original (Ctrl+Alt+O, the Hear
   Original button) plays the same fifteen seconds untouched. Both start a
   quarter of the way in, at most 30 seconds, and pressing again stops. Each
   preview's sound file is removed when it is done, and starting a second
@@ -522,7 +522,7 @@ shows its key. The Quill Converter Keyboard Reference
   and refuses a key any QuillVille app uses as a command or as its own show and
   hide key, in one sentence naming the app. Somebody who had Ctrl+Alt+Shift+C
   from a test copy is moved to none and told once.
-- **Find a Setting or Command** (Help menu, Ctrl+Alt+Shift+S) searches every
+- **Find a Setting or Command** (Help menu, Ctrl+Shift+P) searches every
   menu at once and runs the row you choose.
 - **Your own sounds, where you want them.** The **App Sounds Play On...**
   button in **File > Preferences...** offers System default, None (no sounds), or any sound card or

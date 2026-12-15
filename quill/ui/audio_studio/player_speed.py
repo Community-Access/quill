@@ -59,6 +59,33 @@ class PlayerSpeedMixin:
             self._engine.set_rate(rates[index])
         return rates[index]
 
+    def current_speed(self) -> float:
+        """The speed the choice shows (1 when it shows none)."""
+        rates = self._listed_rates()
+        index = self._rate.GetSelection()
+        return rates[index] if 0 <= index < len(rates) else 1.0
+
+    def play_at(self, rate: float) -> float:
+        """Play at exactly *rate* and show it in the choice; return it.
+
+        For the speed keys and Set Speed (QUILL Player 2.0): a speed reached
+        by a fine step, such as 1.35, is kept as it is rather than snapped to
+        the nearest quarter, so it is added to this panel's choice as a row of
+        its own (player.md 7). :meth:`set_speed` keeps snapping, for voice.
+        """
+        rate = round(float(rate), 2)
+        rates = list(self._listed_rates())
+        index = next((i for i, r in enumerate(rates) if abs(r - rate) < 1e-9), -1)
+        if index < 0:
+            index = sum(1 for r in rates if r < rate)
+            rates.insert(index, rate)
+            self._rates = tuple(rates)
+            self._rate.Insert(f"{rate:g}x", index)
+        self._rate.SetSelection(index)
+        if self._engine is not None:
+            self._engine.set_rate(rate)
+        return rate
+
     def step_speed(self, direction: int) -> float | None:
         """One row faster (*direction* > 0) or slower on the speed choice; None at an end."""
         rates = self._listed_rates()

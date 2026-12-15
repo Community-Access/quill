@@ -1,6 +1,6 @@
 # QuillBeacon changelog
 
-## Unreleased
+## 0.1.0 (not yet released)
 
 - **Every sidebar destination shows what its name says** (2026-12-14). Home lists the bookmarks you saved or opened in the last 7 days; Collections, those in any collection; Smart Collections, those any smart collection finds; Listen Later, the Listen Later collection; Podcasts, podcast shows, episodes and chapters; Radio, stations, streams and programs; and Recent, what you opened in the last 30 days. Archive now lists the bookmarks you archived; before, it listed everything else, and the other seven showed the whole library. Choosing a destination says how many bookmarks it holds, once.
 
@@ -115,9 +115,6 @@
   your library, reads beacons, uses the local Suggest Tags, and tags beacons or
   moves them into collections. Every change is shown as text and waits for
   Apply, and Ctrl+Z undoes it. Needs GitHub Copilot or Codex.
-
-## 0.1.0
-
 - **Shared-runtime licensing.** Installed editions use the QuillVille Runtime,
   which includes PyMuPDF 1.28.2 under AGPL-3.0 through the shared GLOW
   dependency; Beacon does not itself expose GLOW. Its exact source, and that

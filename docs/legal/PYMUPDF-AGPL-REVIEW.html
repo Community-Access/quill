@@ -354,7 +354,7 @@ its output does not automatically contain the full runtime union.</li>
 <tr>
 <td>Installed QUILL for All, QUILL Lite, Quill Radio, QUILL Cast, QUILL
 Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe,
-QuillBeacon and QUILL Social</td>
+QUILL Player, QuillBeacon and QUILL Social</td>
 <td>Yes, through the shared runtime each installer installs</td>
 <td>Only QUILL’s GLOW feature uses it; the other installed apps carry it
 because the runtime has not been split into app-specific layers.</td>
@@ -369,10 +369,12 @@ staged artifact.</td>
 </tr>
 </tbody>
 </table>
-<p>Quill Media Player has no separate installer
-(<code>standalone: null</code> in the catalogue); it runs as a feature
-of its host product. A host that installs the shared runtime receives
-PyMuPDF with that runtime.</p>
+<p>QUILL Player (Quill Media Player before 2.0) has had its own
+installer since 2026-12-15 (<code>standalone/player</code> in the
+catalogue). Like the other apps, its installer installs the shared
+runtime and so carries PyMuPDF with it; its portable zip does not (its
+dependency groups are <code>ui</code> and
+<code>windows-media</code>).</p>
 <p>This inventory distinguishes distribution from feature use. QUILL’s
 GLOW commands delegate through <code>quill.core.glow</code> and
 <code>quill_glow_core</code> to the <code>acb-large-print</code>

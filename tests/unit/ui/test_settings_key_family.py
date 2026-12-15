@@ -26,7 +26,7 @@ _LABELLED = {
     "QUILL Cast": ("quill/apps/podcasts_menu.py", "Preferences..."),
     "QUILL Studio": ("quill/apps/studio.py", "&Preferences..."),
     "Quill Converter": ("quill/apps/converter_menu.py", "Pr&eferences..."),
-    "Quill Media Player": ("quill/apps/player_menus.py", "Pr&eferences..."),
+    "QUILL Player": ("quill/apps/player_menus.py", "Pr&eferences..."),
     "Quill Inkwell": ("quill/apps/inkwell.py", "Pr&eferences..."),
     "Quill Beacon": ("quill/apps/beacon/app.py", "&Preferences..."),
 }

@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet released; first built 2026-07-15)
+
+The current build is **0.1.0 (build 2)**, and it has not been published yet.
+Build 2 keeps the first slice of 2026-07-15 (below, under "The first slice")
+and adds everything in the next sections.
+
+### Added after build 2 (2026-11-01 to 2026-12-14)
 
 - **Every sidebar destination shows what its name says** (2026-12-14). Home lists the bookmarks you saved or opened in the last 7 days; Collections, those in any collection; Smart Collections, those any smart collection finds; Listen Later, the Listen Later collection; Podcasts, podcast shows, episodes and chapters; Radio, stations, streams and programs; and Recent, what you opened in the last 30 days. Archive now lists the bookmarks you archived; before, it listed everything else, and the other seven showed the whole library. Choosing a destination says how many bookmarks it holds, once.
 - **The Trail Editor adds any bookmark, and edits the trail you chose** (2026-12-14). A Bookmark to add box lists your whole library (type part of a title to jump to one) beside Add Step, Up, Down and Remove, so a trail can have as many steps as you like; before, it could only add the bookmark that was selected when it opened. Trail Editor on a trail in the sidebar, or with one selected, opens that trail to change it, keeping completed steps; before, it always made a new trail.
@@ -66,12 +72,6 @@
 - **An AI line at the bottom of the results pane** says which AI is in use.
   Tab to it; Enter opens Choose Your AI. Nothing in QuillBeacon's AI runs on a
   timer, and Safe Mode turns all of it off.
-
-## 0.1.0 - 2026-07-15
-
-The current build is **0.1.0 (build 2)**. Build 2 keeps the first slice of
-2026-07-15 (below, under "The first slice") and adds everything in the next
-sections.
 
 ### Since build 2 (2026-10-27 to 2026-10-31)
 

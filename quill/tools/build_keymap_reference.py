@@ -59,7 +59,7 @@ _APP_DISPLAY = {
     "quillville": "QuillVille",
     "weather": "Quill Weather",
     "converter": "Quill Converter",
-    "player": "Quill Media Player",
+    "player": "QUILL Player",
     "inkwell": "Quill Inkwell",
     "beacon": "QuillBeacon",
     "scan": "QUILL Scan",

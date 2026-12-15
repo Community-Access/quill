@@ -11,7 +11,7 @@ Cast brings your podcasts, folders, listening position, notes, and settings into
 ## Manage what's next
 
 - **Play Queue**: press Shift+F10 on a queue row for **Move to Top**. On an episode that's already queued, choose **Remove from Play Queue**. Neither action stops playback.
-- **Play Queue folders**: use Queue View to choose Folder Tree or Flat List. Filter by title or podcast without changing playback order.
+- **Play Queue folders**: in Queue View, enable Copy Podcast Folder Structure and choose Folder Tree, or return to Flat List. Filter by title or podcast without changing playback order.
 - **Inbox**: use **View > Inbox Folder Mode** for a tree or a flat list. **Filter episodes** matches a title or podcast. You can also copy podcast folder paths for new arrivals without refiling old episodes.
 - **Downloads**: press Shift+F10 on a waiting transfer for **Move to Front**, **Move Up**, or **Move Down**. Current transfers keep running and paused items stay paused.
 
@@ -19,5 +19,6 @@ Cast brings your podcasts, folders, listening position, notes, and settings into
 
 - **Previous Chapter**, **Next Chapter**, and **Chapter List** are in the player and episode menus. Tab skips the player buttons when chapters aren't available.
 - Go To (Ctrl+G) finds every place. Open Podcasts with Ctrl+Shift+S, Play Queue with Ctrl+Shift+Q, and Now Playing with Ctrl+2. Ctrl+N opens Add Podcast.
-- New in 2.0: shared QUILL Lineups, linked document conversion with Scribe, dictation into search, and portable updates that can roll back on failure.
+- **Playback speed**: set a speed directly with Ctrl+Alt+Shift+Up, or adjust the speed steps in Preferences.
+- Also new in 2.0: shared QUILL Lineups, linked document conversion with Scribe, dictation into search, and portable updates that can roll back on failure.
 - For the full changelog, press Ctrl+Shift+F1. For release notes, press Ctrl+Alt+R. For tutorials, press Ctrl+Alt+F1.

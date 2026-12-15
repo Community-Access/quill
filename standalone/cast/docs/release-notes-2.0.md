@@ -1,6 +1,6 @@
 # QUILL Cast 2.0
 
-*Version 2.0.0, released 14 December 2026. Help > About QUILL Cast shows the
+*Version 2.0.0, planned release. Help > About QUILL Cast shows the
 exact build you have.*
 
 I listen to a lot of podcasts, and I do it with a screen reader. For years
@@ -205,6 +205,15 @@ its own Volume Boost too, in **Settings for This Podcast** (Ctrl+Alt+,).
 without anyone sounding rushed, and **Ctrl+E** opens Sound Enhancements, where
 you hear each change before you keep it.
 
+Speed runs from a quarter of normal up to 5 times, with the pitch kept. Want
+faster still? **Fastest Speed...** in Preferences lets you choose a top speed
+up to 100 times. **Set Speed...** (Ctrl+Alt+Shift+Up) takes a number or a
+plain instruction, such as 2.5, "double", "half" or "+20%". **Speed Steps...**,
+also in Preferences, decides how far each press of Ctrl+Shift+Up or
+Ctrl+Shift+Down moves: quarter steps, fine steps of 0.05, a step of your own,
+or a percentage. Earlier builds quietly stopped at 4 times while saying a
+faster speed; what you choose now is what you hear.
+
 ### Knowing where you are
 
 **Ctrl+Shift+W** asks "Where am I?" and Cast tells you the chapter, how far
@@ -288,17 +297,11 @@ has **Move to Top** for the one you want next. Changed your mind about one?
 **Remove from Play Queue** is on its menu wherever you meet it, in the Inbox
 or under its podcast, without a trip to the queue.
 
-The queue can use the same folder structure as your podcast library. Open
-**Queue View** in the main Play Queue, turn on **Copy Podcast Folder
-Structure**, then choose **Folder Tree**. Use Right Arrow to expand a folder
-and Left Arrow to collapse it. Choose **Flat List** from the queue window's
-**View** button to see a single list. This changes how you browse the queue,
-not what plays next. Without folders, Cast uses the list either way.
-
-To find an episode, tab to **Filter episodes** and type part of a title or
-podcast name. Matching episodes stay under their folders in the tree.
-Clear the field to see the full queue. Position numbers still count from the
-whole queue, and folder actions apply only to matches while filtered.
+To browse by folder, Tab to **Queue View**, turn on **Copy Podcast Folder
+Structure**, and choose **Folder Tree**. Open and close branches with Right
+and Left Arrow. Choose **Flat List** to see one list again. The **Filter
+episodes** field matches an episode title or podcast name without changing
+what plays next. Clearing it restores your view of the whole queue.
 
 **Continue Listening** (Ctrl+Shift+L) holds everything you stopped part way
 through. **Playlists** (Alt+Shift+Y) can be lists you build by hand, or smart

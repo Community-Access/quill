@@ -38,17 +38,9 @@ ALLOW: dict[str, str] = {
     ),
 }
 
-#: The released 1.0.0 changelog names three Auphonic rows, which have been
-#: behind Auphonic (beta) since 2026-12-15. The shipped entry is left as
-#: released; the Unreleased entry above it says how to switch them on.
-_RELEASED_AUPHONIC = (
-    "The released 1.0.0 changelog entry names this Auphonic row as it shipped. "
-    "Since 2026-12-15 the row is behind File > Preferences > Auphonic (beta); "
-    "the Unreleased entry says so, and the shipped entry is left as released."
-)
-for _row in ("auphonic work waiting", "auphonic production history", "auphonic account"):
-    ALLOW[f"path:convert > {_row}"] = _RELEASED_AUPHONIC
-    ALLOW[f"key:{_row}"] = _RELEASED_AUPHONIC
+#: The 1.0.0 changelog names the Auphonic rows; the Auphonic (beta) entry at
+#: the top of the same section says how to switch them on, so no allowance is
+#: needed (1.0.0 has not been published, and carries the beta from the start).
 
 #: The words that tell a reader how Auphonic's rows are switched on.
 _SWITCH_PHRASES = ("auphonic (beta)",)

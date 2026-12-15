@@ -1035,7 +1035,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+D | Ai will play | `converter.ai_will_play` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 
-## Quill Media Player (app keys)
+## QUILL Player (app keys)
 
 App keys, not editor keys: these apply inside the app named above and never inside the QUILL editor.
 

@@ -94,7 +94,8 @@ STEPS_BUTTON_HELP = (
     "How far Speed Up and Speed Down move, in every Quill app at once: quarter "
     "steps of 0.25, the default; fine steps of 0.05; a step of your own from "
     "0.01 to 1; or a percentage of the current speed, so each press feels the "
-    "same at 1 times and at 8. The speed lists always offer quarter steps."
+    "same at 1 times and at 8. The speed lists always offer quarter steps; this "
+    "does not change the speed playing now."
 )
 STEPS_SETTING_KEY = "app.speed_steps"
 
@@ -102,7 +103,9 @@ FASTEST_BUTTON_LABEL = "Fastest Speed..."
 FASTEST_BUTTON_HELP = (
     "The fastest speed any Quill app plays, from 1 to 100 times; 5 is the "
     "default. The speed lists go up in quarter steps to 5 and then in whole "
-    "numbers to this, the keys stop here, and the pitch is kept all the way up."
+    "numbers to this, the keys stop here, and the pitch is kept all the way up. "
+    "The Windows playback engine, used when mpv is not installed, does not go "
+    "past 4 times."
 )
 FASTEST_SETTING_KEY = "app.fastest_speed"
 

@@ -19,3 +19,15 @@ def test_cast_registration_is_installer_only_and_cleans_up_only_its_own_command(
     )
     launcher = (repo / "standalone" / "cast" / "quill_cast" / "__init__.py").read_text()
     assert "winreg" not in launcher
+
+
+def test_the_include_opens_with_its_section_header():
+    """Both installers include it at the end of [Code], where ";" is Pascal.
+
+    A leading comment there aborted the 2026-12-15 build ("'BEGIN' expected"),
+    so the file must start with a section header and keep comments under it.
+    """
+    repo = Path(__file__).resolve().parents[3]
+    common = repo / "standalone" / "cast" / "installer" / "cast-episode-link.isi"
+    first = next(line for line in common.read_text().splitlines() if line.strip())
+    assert first.startswith("["), first

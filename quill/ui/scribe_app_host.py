@@ -1,7 +1,7 @@
 """Scribe for Documents in the family's other apps (PRD 8.3 to 8.8).
 
 QUILL and QUILL Lite are editors, with :mod:`quill.ui.main_frame_scribe` and
-:mod:`quill.apps.lite_window_scribe`. Quill Media Player, Quill Converter,
+:mod:`quill.apps.lite_window_scribe`. QUILL Player, Quill Converter,
 QUILL Studio, QUILL Cast, Quill Beacon and QUILL Social are not, and every
 one of them needs the same few things, written here once:
 
@@ -333,7 +333,7 @@ def append_scribe_submenu(
 class AppScribeMixin(ScribeEntryPoints):
     """The shared Scribe commands on an app window (an ``AppShellFrame``)."""
 
-    #: The app's name in every sentence ("Quill Media Player").
+    #: The app's name in every sentence ("QUILL Player").
     scribe_app_name = "QUILL"
 
     def _scribe_make_host(self) -> Any:

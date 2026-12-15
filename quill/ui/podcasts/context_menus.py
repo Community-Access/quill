@@ -59,6 +59,7 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
         rows.append(("Play Queue &Shuffled", host.podcast_shuffle_queue))
         rows.append(("Save &Lineup...", host.podcast_save_queue_lineup))
         rows.append(("Appl&y Lineup...", host.podcast_apply_queue_lineup))
+        rows.append(("Arrange in the Play Queue &Window...", lambda: _open_queue_window(host)))
     if place_id == "downloads":
         rows.append(("&Pause All Downloads", host.podcast_pause_all_downloads))
         rows.append(("&Resume All Downloads", host.podcast_resume_all_downloads))
@@ -108,6 +109,12 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     # &Places and &Pause); the first keeps its key, a later one finds a free one.
     labels = unique_access_keys([label for label, _run in rows])
     return [(label, run) for label, (_old, run) in zip(labels, rows, strict=True)]
+
+
+def _open_queue_window(host: Any) -> None:
+    from quill.ui.podcasts.queue_row_context import open_queue_window
+
+    open_queue_window(host)
 
 
 def _open_columns(host: Any) -> None:
