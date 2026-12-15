@@ -7,11 +7,13 @@ from typing import Any
 import wx
 
 from quill.core.podcasts.apple_episode_discovery import parse_episode_link, resolve_episode
+from quill.core.podcasts.cast_episode_links import parse_link
 from quill.core.podcasts.models import PodcastEpisode
 from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts import context_help
 from quill.ui.podcasts.browse_playback import act_on_browse_episode
+from quill.ui.podcasts.episode_link_clipboard import copy_episode_link
 from quill.ui.podcasts.peer_window import open_peer
 from quill.ui.podcasts.say_status import say_status
 from quill.ui.surface_lifetime import surface_tasks
@@ -28,12 +30,13 @@ class EpisodeLinkWindow:
         )
         self._tasks = surface_tasks(host._task_manager, lambda: self.frame)
         self._revision = 0
+        self._identity: tuple[str, str, str] | None = None
         self._resolved: tuple[str, str, PodcastEpisode] | None = None
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(wx.StaticText(panel, label="Apple Podcasts episode &link:"), 0, wx.ALL, 8)
+        root.Add(wx.StaticText(panel, label="Podcast episode &link:"), 0, wx.ALL, 8)
         self.url = wx.TextCtrl(panel, style=wx.TE_PROCESS_ENTER)
-        self.url.SetName("Apple Podcasts episode link")
+        self.url.SetName("Podcast episode link")
         self.url.SetHelpText(
             "Paste a link with Ctrl+V. Press Enter to check which episode it opens."
         )
@@ -57,6 +60,10 @@ class EpisodeLinkWindow:
         self.queue_button.SetHelpText("Queue the verified episode without following its show.")
         self.queue_button.Bind(wx.EVT_BUTTON, lambda _e: self._act(enqueue=True))
         row.Add(self.queue_button, 0, wx.RIGHT, 6)
+        self.copy_button = wx.Button(panel, label="Cop&y QUILL Cast Link")
+        self.copy_button.SetHelpText("Copy a Cast link to the verified episode, without its audio.")
+        self.copy_button.Bind(wx.EVT_BUTTON, self._copy)
+        row.Add(self.copy_button, 0, wx.RIGHT, 6)
         close = wx.Button(panel, label="&Close")
         close.SetHelpText("Close without playing or adding anything else.")
         bind_close_button(self.frame, close, modeless=True)
@@ -80,7 +87,9 @@ class EpisodeLinkWindow:
 
     def _reset_result(self) -> None:
         self._revision += 1
+        self._identity = None
         self._resolved = None
+        self.copy_button.Enable(False)
         self.play_button.Enable(False)
         self.queue_button.Enable(False)
         self.open_button.Enable(True)
@@ -97,9 +106,13 @@ class EpisodeLinkWindow:
         if self._host._safe_mode:
             self._say("Opening episode links is unavailable in Safe Mode.")
             return
-        parsed = parse_episode_link(self.url.GetValue())
+        value = self.url.GetValue().strip()
+        native_link = parse_link(value)
+        parsed = parse_episode_link(native_link.apple_url() if native_link else value)
         if parsed is None:
-            self._say("Paste an Apple Podcasts link to a specific episode, not a show.")
+            self._say(
+                "Paste a QUILL Cast or Apple Podcasts link to a specific episode, not a show."
+            )
             return
         country, episode = parsed
         revision = self._revision
@@ -115,6 +128,8 @@ class EpisodeLinkWindow:
                 return
             _feed, show, chosen = value
             self._resolved = value
+            self._identity = (country, episode.show_id, episode.episode_id)
+            self.copy_button.Enable(True)
             self.play_button.Enable(True)
             self.queue_button.Enable(True)
             self._say(f"{chosen.title} from {show}. Choose Play or Add to Play Queue.")
@@ -131,14 +146,27 @@ class EpisodeLinkWindow:
             on_failure=failed,
         )
 
+    def _copy(self, _event: Any) -> None:
+        if self._identity is not None:
+            copy_episode_link(*self._identity, say=self._say)
+
+    def open_verified_route(self, link: str) -> None:
+        if parse_link(link) is not None:
+            self.url.ChangeValue(link)
+            self._resolve(None)
+
     def _act(self, *, enqueue: bool) -> None:
         if self._resolved is not None:
             feed, title, episode = self._resolved
             act_on_browse_episode(self._host, feed, title, episode, enqueue=enqueue, say=self._say)
 
 
-def open_episode_link(host: Any) -> None:
-    open_peer(host, "_cast_episode_link_window", EpisodeLinkWindow)
+def open_episode_link(host: Any, *, link: str = "") -> None:
+    if link and parse_link(link) is None:
+        return
+    window = open_peer(host, "_cast_episode_link_window", EpisodeLinkWindow)
+    if link:
+        window.open_verified_route(link)
 
 
 def append_open_episode_link(host: Any, menu: Any) -> None:

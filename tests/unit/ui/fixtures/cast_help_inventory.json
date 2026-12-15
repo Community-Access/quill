@@ -139,6 +139,7 @@
   "quill/ui/podcasts/episode_link_window.py::EpisodeLinkWindow.__init__::wx.Button#2": "helped",
   "quill/ui/podcasts/episode_link_window.py::EpisodeLinkWindow.__init__::wx.Button#3": "helped",
   "quill/ui/podcasts/episode_link_window.py::EpisodeLinkWindow.__init__::wx.Button#4": "helped",
+  "quill/ui/podcasts/episode_link_window.py::EpisodeLinkWindow.__init__::wx.Button#5": "helped",
   "quill/ui/podcasts/episode_link_window.py::EpisodeLinkWindow.__init__::wx.TextCtrl": "helped",
   "quill/ui/podcasts/episode_list.py::CastEpisodeListMixin._build_episode_list::wx.ListCtrl": "helped",
   "quill/ui/podcasts/episode_notes_dialog.py::EpisodeNotesDialog.__init__::wx.Button": "named-help",
