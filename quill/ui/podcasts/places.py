@@ -346,6 +346,9 @@ class CastPlacesMixin:
         if stop_btn is not None:
             stop_btn.Enable(state != PodcastPlayerState.STOPPED)
         yield
+        from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+        refresh_main_chapter_controls(self)
         self._refresh_favorite_toggle()
         yield
         if include_status:

@@ -1108,6 +1108,14 @@ chapter 3 of 7." A chapter Cast worked out for itself, from the transcript or
 by listening for pauses, ends with "estimated", so you can tell it from one the
 podcast published.
 
+The main playback controls offer **Previous Chapter**, **Next Chapter**, and
+**Chapter List...** when the current episode has chapters. When none are
+available, these buttons are disabled and Tab skips them.
+
+On an episode, press Shift+F10 for **Chapter List...** to inspect that
+episode. **Previous Chapter** and **Next Chapter** in the context menu act
+only on that same episode while it is playing or paused and chapters are ready.
+
 To see the whole list:
 
 1. Start an episode, then choose **Episode > Chapter List...** in the main

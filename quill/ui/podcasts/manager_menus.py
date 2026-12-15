@@ -113,6 +113,7 @@ def episode_actions(
         return action_id, ResolvedAction(action_id, label, enabled, run, reason)
 
     from quill.core.podcasts.chapter_sources import episode_has_possible_chapters
+    from quill.ui.podcasts import transcript_actions
 
     return dict([
         action("play", "&Play", lambda: dialog._winamp_play_pair(show, episode)),
@@ -162,8 +163,8 @@ def episode_actions(
         ),
         action(
             "chapters",
-            "C&hapters...",
-            lambda: dialog._on_chapters_click(None),
+            "C&hapter List...",
+            lambda: transcript_actions.open_chapters(dialog, show, episode),
             enabled=episode_has_possible_chapters(episode),
             reason=dimmed_reason.no_chapters(),
         ),
