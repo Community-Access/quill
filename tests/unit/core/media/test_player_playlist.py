@@ -7,7 +7,6 @@ from pathlib import Path
 import pytest
 
 from quill.core.media.player_playlist import (
-    PlaylistUndo,
     add_items,
     counts_as_book,
     follow_order,
@@ -113,16 +112,21 @@ def test_a_shuffled_order_follows_its_items_through_a_move() -> None:
     assert follow_order(old, [old[0], old[2]], [1, 0, 2]) == [0, 1]  # b went
 
 
-def test_undo_restores_the_list_and_says_what_it_undid() -> None:
-    undo = PlaylistUndo(limit=2)
-    items = _items("a", "b")
-    undo.record(items, 1, "Remove")
-    undo.record(items[:1], 0, "Clear")
-    undo.record([], -1, "Add")
-    assert len(undo) == 2  # the oldest fell off
-    restored = undo.undo()
-    assert restored is not None and restored[2] == "Undid Add"
-    assert undo.undo() is not None and undo.undo() is None
+def test_undo_and_redo_walk_the_history_and_say_what_they_did() -> None:
+    from quill.core.media.up_next import ChangeHistory
+
+    history: ChangeHistory[tuple[str, ...]] = ChangeHistory(limit=2)
+    history.record(("a", "b"), "remove")
+    history.record(("a",), "clear")
+    history.record((), "add")
+    assert len(history) == 2  # the oldest fell off
+    restored = history.undo(("x",))
+    assert restored == ((), "Undid add")
+    assert history.redo(()) == (("x",), "Redid add")
+    assert history.undo(("x",)) is not None and history.undo(()) is not None
+    assert history.undo(()) is None
+    history.record(("z",), "move")  # a new change clears what could be redone
+    assert history.redo(()) is None
 
 
 def test_an_m3u_reads_local_files_and_https_and_skips_the_rest(tmp_path: Path) -> None:

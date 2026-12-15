@@ -190,30 +190,27 @@ def clear_queue(library: PodcastLibrary) -> int:
 
 def move(library: PodcastLibrary, index: int, delta: int) -> int:
     """Nudge the item at *index* by *delta* slots; returns its new index
-    (unchanged when the move would fall off either end)."""
-    target = index + delta
-    if not (0 <= index < len(library.queue)) or not (0 <= target < len(library.queue)):
-        return index
-    item = library.queue.pop(index)
-    library.queue.insert(target, item)
-    return target
+    (unchanged when the move would fall off either end).
+
+    The move itself is the family's (:func:`quill.core.media.up_next.nudge`),
+    shared with QUILL Player's Up Next since player.md section 10.
+    """
+    from quill.core.media.up_next import nudge
+
+    return nudge(library.queue, index, delta)
 
 
 def move_relative_to(
     library: PodcastLibrary, marked_index: int, anchor_index: int, *, above: bool
 ) -> int:
     """Mark-and-move: place *marked_index*'s item directly above/below the
-    item at *anchor_index*; returns the marked item's new index."""
-    if not (0 <= marked_index < len(library.queue)):
-        return marked_index
-    if not (0 <= anchor_index < len(library.queue)) or marked_index == anchor_index:
-        return marked_index
-    item = library.queue.pop(marked_index)
-    if marked_index < anchor_index:
-        anchor_index -= 1
-    target = anchor_index if above else anchor_index + 1
-    library.queue.insert(target, item)
-    return target
+    item at *anchor_index*; returns the marked item's new index.
+
+    Shared with QUILL Player (:func:`quill.core.media.up_next.place_relative`).
+    """
+    from quill.core.media.up_next import place_relative
+
+    return place_relative(library.queue, marked_index, anchor_index, above=above)
 
 
 def resolve(library: PodcastLibrary, item: QueueItem) -> tuple[PodcastShow, PodcastEpisode] | None:

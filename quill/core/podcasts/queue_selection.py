@@ -29,6 +29,7 @@ from __future__ import annotations
 import random
 from typing import Any
 
+from quill.core.media.up_next import block_next_to, block_to_end, valid_rows
 from quill.core.podcasts.published_date import published_key
 from quill.core.podcasts.queue import resolve
 
@@ -46,30 +47,19 @@ def _valid(library: Any, indexes: list[int]) -> list[int]:
     A stale index is somebody else's bug arriving here, and the honest answer is
     to ignore it rather than to raise: a group action that half-worked because
     one row had already gone is worse than one that worked on what was there.
+    The rule is the family's (:func:`quill.core.media.up_next.valid_rows`).
     """
-    size = len(library.queue)
-    return sorted({index for index in indexes if 0 <= index < size})
+    return valid_rows(library.queue, indexes)
 
 
 def move_selection(library: Any, indexes: list[int], *, where: str) -> list[int]:
     """Move the selected slots to ``"top"`` or ``"bottom"``, keeping their order.
 
     Returns their new indexes, which for a move are always contiguous: a block
-    at one end of the queue.
+    at one end of the queue. The move is shared with QUILL Player's Up Next
+    (:func:`quill.core.media.up_next.block_to_end`, player.md section 10).
     """
-    valid = _valid(library, indexes)
-    if not valid:
-        return []
-    moving = [library.queue[index] for index in valid]
-    # Back to front, so each removal cannot renumber the ones still to come.
-    for index in reversed(valid):
-        del library.queue[index]
-    if where == "top":
-        library.queue[0:0] = moving
-        return list(range(len(moving)))
-    library.queue.extend(moving)
-    start = len(library.queue) - len(moving)
-    return list(range(start, len(library.queue)))
+    return block_to_end(library.queue, indexes, where=where)
 
 
 def move_block_next_to(
@@ -80,20 +70,10 @@ def move_block_next_to(
     A group picked up by its heading lands before or after the group (or the
     episode) it is dropped on, keeping its own order (earshot.md E10). Returns
     the block's new indexes; ``[]`` when there is nothing to move or the anchor
-    is inside the block itself.
+    is inside the block itself. Shared with QUILL Player
+    (:func:`quill.core.media.up_next.block_next_to`).
     """
-    valid = _valid(library, indexes)
-    targets = [index for index in _valid(library, anchor) if index not in valid]
-    if not valid or not targets:
-        return []
-    moving = [library.queue[index] for index in valid]
-    pivot = library.queue[targets[0] if above else targets[-1]]
-    for index in reversed(valid):
-        del library.queue[index]
-    at = next(i for i, item in enumerate(library.queue) if item is pivot)
-    at = at if above else at + 1
-    library.queue[at:at] = moving
-    return list(range(at, at + len(moving)))
+    return block_next_to(library.queue, indexes, anchor, above=above)
 
 
 def _published(library: Any, item: Any) -> float:
