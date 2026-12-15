@@ -15,9 +15,11 @@ logger = logging.getLogger(__name__)
 
 
 def _key(node: Any) -> tuple[str, str]:
+    # Needs Review and its shows carry their own kinds: Enter on them opens
+    # Review Feed Repairs, never the show's play or the folder's toggle.
     return (
-        ("show", node.id)
-        if node.kind == "show"
+        (node.kind, node.id)
+        if node.kind in ("show", "review", "review_show")
         else ("group", node.id)
         if node.id == NO_FOLDER
         else ("folder", node.id)

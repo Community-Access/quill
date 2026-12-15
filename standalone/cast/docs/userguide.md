@@ -3106,26 +3106,66 @@ The reasons you may hear:
 - **The host took too long to answer**, or **is having trouble right now**.
   This usually passes by itself.
 
-For a podcast that has moved, ended up somewhere unexpected or emptied its
-feed, press **Find This Show's New Feed...** (Alt+N). Cast looks for where the
-show went: in the podcast directories' own records of it, on the show's
-website, and by its name. A name alone is never enough: "The Daily Podcast" is
-not the New York Times' "The Daily". Cast reads every feed it finds to make
-sure it answers and its episodes download, then opens **Review Feed Repairs**
-with what it found and why.
+- **Episodes gone: the feed loads, but its newest episodes no longer
+  download.** The feed looks fine, but the publisher has taken its episodes
+  down or moved them. Once a day at most, after a refresh, Cast opens the
+  newest episode's first kilobyte to check, and the second only when the
+  first does not start.
+- **In review, not refreshed.** The podcast is waiting in Needs Review (see
+  "When a podcast moves" below). These rows come first.
+
+For a podcast that has moved, ended up somewhere unexpected, emptied its feed
+or lost its episodes, press **Find New Address...** (Alt+N). It is the same
+command as Find New Address on the podcast's own menu, described next.
+
+#### When a podcast moves
+
+Podcasts change hosts all the time, and the old address often stops working
+without saying where the show went. Cast looks for it, and asks you before it
+changes anything.
+
+**Needs Review.** A podcast Cast has found a new address for waits in **Needs
+Review**, at the top of your podcasts, with a count: "Needs Review (3)". Like
+Favorites, it lists podcasts without moving them, so each one also stays in
+its own folder. Each row under it reads like this: "Saints Podcast: moved to
+feeds.libsyn.com. Suggested. 152 episodes, newest 8 December 2026." Enter on
+Needs Review, or on a podcast under it, opens **Review Feed Repairs** on that
+podcast, and the Applications key offers the same. Needs Review disappears
+when nothing is left in it.
+
+A podcast in Needs Review is not refreshed: Refresh All, the check at startup
+and the background check all pass it by, because its feed has already failed
+for good. Refresh on the podcast's own menu still reads it. When a refresh
+you asked for finishes, its last sentence says how many wait, such as "7
+feeds have moved; they are in Needs Review."
+
+**Find New Address.** On any podcast's Applications key menu, **Find New
+Address...** looks for where the show went, now: in the podcast directories'
+own records of it, on the show's website, and by its name. A name alone is
+never enough: "The Daily Podcast" is not the New York Times' "The Daily". Cast
+reads every feed it finds to make sure it answers and its episodes download.
+Then it says what it found in one sentence. If it found somewhere, the podcast
+goes into Needs Review; if not, it says "No new address was found. The show
+may have ended." A private feed's address is never sent to a podcast
+directory, so for one of those Cast looks only on the show's own website, and
+Add Podcast can search for the show by name.
+
+**Cast also looks by itself**, in two cases:
+
+- a feed has failed for good (removed, a web address that no longer exists, a
+  web page where the feed was) three checks in a row over a week; or
+- a feed still loads, but its newest two episodes no longer download, and
+  they are still gone a day later.
+
+When it finds something, it says once, "... In Needs Review." Turn this off
+with Preferences > **Look for a new address when a feed stops working**.
 
 #### Review Feed Repairs
 
 **Podcasts > Review Feed Repairs...** (Ctrl+Alt+Shift+O) lists every podcast
-whose feed stopped working, with what Cast found for each: a new address and
-how sure Cast is ("suggested" or "a possible match"), or that it found nothing
-and the show may have ended. Cast also fills this list by itself: when a feed
-has failed for good three checks in a row over a week, it looks for the new
-address in the background and says once, "... In Needs Review." Turn that off
-with Preferences > **Look for a new address when a feed stops working**.
-
-Podcasts on this list are not refreshed while they wait, so they never fill
-your notifications with the same failure.
+in Needs Review, with what Cast found for each: a new address and how sure
+Cast is ("suggested" or "a possible match"), or that it found nothing and the
+show may have ended.
 
 - **The list** reads one podcast a row. Below it, **Findings** (Alt+F)
   explains why, under a heading for each question: what happened to the old
@@ -3133,10 +3173,13 @@ your notifications with the same failure.
   listening history, and anything to know before you update.
 - **Update to New Address** (Alt+U, or Enter on a row) switches the podcast
   to the new address. What you have heard, downloaded and stopped part way
-  through carries over, and Cast says how many episodes matched. **Ctrl+Z**
-  puts the old address back.
+  through carries over, and Cast says how many episodes matched. Episodes are
+  matched by their own ID, then by the audio file's name, then by title and
+  date, so the new feed does not arrive as a flood of "new" episodes.
+  **Ctrl+Z** puts the old address back.
 - **Keep Old Address** (Alt+K) leaves it alone and refreshes it again. Cast
-  does not suggest a new address for it for a month.
+  does not suggest a new address for it for a month, unless you ask with Find
+  New Address.
 - **Remind Me Later** (Alt+L) takes it off the list for a week.
 - **More Actions...** (Alt+M, or the Applications key on a row) has the rest:
   Choose Another Address, Enter Address (when you know it), Open the Show's
@@ -3148,7 +3191,7 @@ new address, and the findings say so when the old feed was private.
 
 Opening Feed Check checks nothing by itself. **Copy Feed Address** (Alt+C)
 puts a row's address on the clipboard. On a row, the Applications key also
-offers **Check Now**, **Find This Show's New Feed...** and **Change
+offers **Check Now**, **Find New Address...** and **Change
 Schedule...**. A failing feed is not given up on: Cast keeps trying.
 
 Checking is kind to your connection. After the first time, Cast asks each
@@ -3193,7 +3236,7 @@ When a feed will not load:
    whoever looks after the network. That software has to be trusted by
    Windows for Cast to trust it.
 4. If the site really is broken, nothing on your side will fix it. **Find
-   This Show's New Feed...** may find the show somewhere else.
+   New Address...** may find the show somewhere else.
 
 ### Being told about new episodes
 

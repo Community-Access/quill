@@ -504,7 +504,9 @@ def _refresh_feed(host: Any, show_id: str) -> None:
 
 
 def _changed_elsewhere(host: Any) -> None:
-    hook = getattr(host, "_refresh_needs_review", None)
+    """The tree's Needs Review row follows the list: it loses a show as the
+    show leaves review, and disappears with the last one."""
+    hook = getattr(host, "_reload_library_tree", None)
     if callable(hook):
         hook()
 
@@ -539,16 +541,30 @@ def undo_update(host: Any, show: Any) -> None:
             pass
 
 
-def open_feed_repairs(host: Any, *, focus: bool = True, opener: Any = None) -> FeedRepairWindow:
-    """Podcasts > Review Feed Repairs...: the list, on its first podcast."""
+def open_feed_repairs(
+    host: Any, *, focus: bool = True, opener: Any = None, show_id: str = ""
+) -> FeedRepairWindow:
+    """Podcasts > Review Feed Repairs...: the list, on its first podcast -- or,
+    from a show under Needs Review in the tree, on that show (*show_id*)."""
     from quill.ui.podcasts.peer_window import open_peer
 
+    # The row is chosen before the window takes focus, so the reader speaks
+    # that show's row on arrival rather than the first one and then a jump.
+    existing = host.__dict__.get("_feed_repair_window")
+    if show_id and existing is not None:
+        try:
+            existing._reload(keep_id=show_id)
+        except RuntimeError:  # destroyed; open_peer makes a new one
+            pass
+
+    def make(owner: Any) -> FeedRepairWindow:
+        made = FeedRepairWindow(owner.frame, host=owner)
+        if show_id:
+            made._reload(keep_id=show_id)
+        return made
+
     window: FeedRepairWindow = open_peer(
-        host,
-        "_feed_repair_window",
-        lambda owner: FeedRepairWindow(owner.frame, host=owner),
-        focus=focus,
-        opener=opener,
+        host, "_feed_repair_window", make, focus=focus, opener=opener
     )
     # An empty list says nothing by itself, so the summary answers the question
     # the window was opened to ask. With rows, the first row already says it.

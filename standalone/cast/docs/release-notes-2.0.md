@@ -289,16 +289,29 @@ When a podcast's feed has failed for good three checks in a row over a week,
 Cast searches the podcast directories, the podcast's own website and its
 name. A name alone is never enough, because plenty of podcasts share one.
 Cast makes sure the episodes at any new address really download, then tells
-you once that the podcast is waiting for you.
+you once that the podcast is waiting for you. It does the same for a sneakier
+case: a feed that still loads, but whose episodes have all quietly
+disappeared. Feed Check used to call those healthy. Now it says "Episodes
+gone", and Cast goes looking.
 
-Open **Podcasts > Review Feed Repairs...** (Ctrl+Alt+Shift+O). Each row says,
+Waiting podcasts gather in **Needs Review**, right at the top of your
+podcasts, with a count. They stay in their own folders too, and Cast stops
+refreshing them while they wait, so a refresh you start ends by telling you,
+say, "7 feeds have moved; they are in Needs Review." Wondering about one
+podcast in particular? Press the Applications key on it and choose **Find New
+Address...**, and Cast looks right then and tells you what it found in a
+sentence.
+
+Press Enter on Needs Review, or open **Podcasts > Review Feed Repairs...**
+(Ctrl+Alt+Shift+O). Each row says,
 in one sentence, what Cast found, and **Findings** (Alt+F) explains why, with
 a heading for each question so you read only what you need. Press Enter, or
 **Update to New Address** (Alt+U), and the podcast moves with everything you
 have heard, downloaded and started. Ctrl+Z puts the old address back. **Keep
 Old Address** (Alt+K) and **Remind Me Later** (Alt+L) are there too. Nothing
 changes until you choose, and a private feed's password is never sent to a
-new address.
+new address. When the last podcast is sorted, Needs Review quietly
+disappears.
 
 For everything else that can go wrong with a feed, **Feed Check**
 (Ctrl+Shift+C) lists the podcasts that need attention, worst first, and says

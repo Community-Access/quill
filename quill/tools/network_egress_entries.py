@@ -213,8 +213,8 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "feed's raw RSS/Atom bytes (feedparser then parses locally, no "
         "further network activity). Reached only by explicit user actions "
         "(Add by Feed URL, iTunes search result subscribe, a scheduled/"
-        "manual feed refresh for an already-subscribed show, and Feed Check's "
-        "Find This Show's New Feed reading each directory candidate once to "
+        "manual feed refresh for an already-subscribed show, and Feed Repair "
+        "(Find New Address) reading each candidate once to "
         "verify it). A plain-http address is tried over https first "
         "(transport.attempts_for); a verified TLS context, a bounded timeout "
         "and response size. Sends the family User-Agent (http_client) and, "
@@ -294,8 +294,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
     "core/podcasts/itunes_search.py::_fetch_once": (
         "Single egress site for Add Podcast's search: iTunes' free, keyless "
         "podcast search API. Reached only by the explicit Search action in "
-        "the Add Podcast dialog, or by Find This Show's New Feed in Feed "
-        "Check (the show's title, nothing else). HTTPS-only over a verified TLS context with "
+        "the Add Podcast dialog, or by Feed Repair's search (Find New Address, "
+        "or a feed that has stopped working; the show's title, nothing else, "
+        "and never for a private feed). HTTPS-only over a verified TLS context with "
         "a bounded timeout. Disabled in Safe Mode via refuse_in_safe_mode; "
         "_http_json retries transient failures rather than saying 'no results'."
     ),

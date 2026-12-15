@@ -8,14 +8,27 @@ here, a search runs on the task manager, and a find is said once.
 Three ways a search starts:
 
 * **By itself**, after a feed has failed a permanent way three checks in a row
-  over a week (``feed_repair_store.needs_search``), when "Look for a new
-  address when a feed stops working" is on (it is, unless turned off) and
-  Cast is not in Safe Mode.
-* **Find New Address** on one show (Feed Check, the show's menu).
+  over a week (``feed_repair_store.needs_search``), or when a feed that loads
+  has had its newest episodes gone for a day (podcastfix.md item 5,
+  ``needs_episode_search``), when "Look for a new address when a feed stops
+  working" is on (it is, unless turned off) and Cast is not in Safe Mode.
+* **Find New Address** on one show (:func:`find_new_address`: the show's own
+  menu in the tree and in Favorites, and Feed Check -- one command, one name,
+  one sentence).
 * **Look Again** in Review Feed Repairs.
 
-A search that finds nothing still puts the show in Needs Review: knowing that
-a show has probably ended is worth a line too.
+A search after a failing feed that finds nothing still puts the show in Needs
+Review: knowing that a show has probably ended is worth a line too. A search
+for a feed that still loads, or one asked for by hand, lists the show only
+when it found somewhere to go -- a show in review is not refreshed, and a feed
+that loads must not stop being read on a guess.
+
+**The episode check** (podcastfix.md item 5): after a refresh reads a feed, at
+most once a day, its newest episode is opened with the same 1 KB read Feed
+Repair uses, and the second only when the first does not start. Both gone is
+recorded ("Episodes gone" in Feed Check), said once, and a day later -- if
+still so -- starts a search. A private feed is never checked this way: its
+episodes may need the sign-in, which this read never carries.
 """
 
 from __future__ import annotations
@@ -34,6 +47,8 @@ __all__ = [
     "SETTING",
     "after_failure",
     "after_success",
+    "check_episodes",
+    "find_new_address",
     "search_enabled",
     "start_search",
 ]
@@ -43,6 +58,8 @@ SETTING = "feed_repair_search"
 
 #: Show ids with a search in flight, so a second trigger never doubles one.
 _RUNNING: set[str] = set()
+#: Show ids whose newest episodes are being opened (the episode check).
+_EPISODES_RUNNING: set[str] = set()
 
 
 def search_enabled(host: Any) -> bool:
@@ -55,8 +72,125 @@ def search_enabled(host: Any) -> bool:
 
 
 def after_success(host: Any, show: Any) -> None:
-    """A refresh read *show*: any failure run is over."""
+    """A refresh read *show*: any failure run is over. Once a day, also see
+    whether its newest episodes still start (podcastfix.md item 5)."""
     feed_repair_store.note_success(host._podcast_library, show)
+    check_episodes(host, show)
+
+
+def _newest_audio(show: Any, count: int = 2) -> list[str]:
+    from quill.core.podcasts.sorting import sort_episodes
+
+    ordered = sort_episodes(list(show.episodes), "date_newest")
+    return [e.audio_url for e in ordered if e.audio_url][:count]
+
+
+def _episode_pool(host: Any) -> Any:
+    """The feed checks' own small pool, so a daily episode check over a large
+    library never queues in front of a download or a search."""
+    from quill.ui.podcasts.feed_refresh import feed_check_pool
+
+    return feed_check_pool(host)
+
+
+def check_episodes(host: Any, show: Any) -> bool:
+    """Open *show*'s newest episodes, at most once a day. Returns whether a
+    check started."""
+    if getattr(host, "_safe_mode", False):
+        return False
+    if show.is_local or not show.feed_url or show.feed_username:
+        return False
+    library = host._podcast_library
+    show_id = str(show.id)
+    if show_id in _EPISODES_RUNNING or not check_state.episode_check_due(library, show):
+        return False
+    urls = _newest_audio(show)
+    if len(urls) < 2:
+        return False
+    # Stamped now, not when it answers: a second refresh within the hour must
+    # not open the same two files again while the first check is still out.
+    check_state.record_episode_check(library, show, None)
+    _EPISODES_RUNNING.add(show_id)
+
+    def work() -> bool | None:
+        from quill.core.podcasts.feed_repair_sources import newest_episodes_gone
+
+        return newest_episodes_gone(urls)
+
+    def done(_op: str, gone: bool | None) -> None:
+        _EPISODES_RUNNING.discard(show_id)
+        current = host._podcast_library.find_show(show_id)
+        if current is None:
+            return
+        newly = check_state.record_episode_check(host._podcast_library, current, gone)
+        host._save_podcast_library()
+        if newly:
+            host._announce(
+                f"{current.title}'s feed loads, but its newest episodes no longer "
+                "download. Feed Check lists it, and Find New Address can look for "
+                "where the show went."
+            )
+        since = check_state.episodes_gone_since(host._podcast_library, current)
+        if search_enabled(host) and feed_repair_store.needs_episode_search(
+            host._podcast_library, current, since
+        ):
+            start_search(
+                host,
+                current,
+                kind=feed_repair_store.EPISODES_GONE,
+                sentence=feed_repair_store.EPISODES_GONE_SENTENCE,
+                quiet=True,
+                list_not_found=False,
+            )
+
+    def failed(_op: str, error: BaseException) -> None:
+        _EPISODES_RUNNING.discard(show_id)
+        logger.debug("Episode check for %s did not finish: %s", show_id, error)
+
+    _episode_pool(host).submit("podcast-episode-check", work, on_success=done, on_failure=failed)
+    return True
+
+
+def find_new_address(host: Any, show: Any) -> bool:
+    """**Find New Address**: Feed Repair's search for this one show, now.
+
+    The one command behind every place it is offered -- the show's menu in the
+    tree and in Favorites, and Feed Check -- so it has one name and one
+    sentence. Said before it starts ("Looking for where ... went...") and once
+    when it ends: what it found and that the show is in Needs Review, or that
+    nothing was found. Found or not, the listener asked, so a show they once
+    told Cast to keep is listed again when something turns up.
+    """
+    if getattr(host, "_safe_mode", False):
+        host._announce("Finding podcasts is disabled in Safe Mode.")
+        return False
+    if show.is_local or not show.feed_url:
+        host._announce(f"{show.title} has no feed address, so there is nothing to look for.")
+        return False
+    title = str(show.title)
+
+    def done(findings: RepairFindings | None) -> None:
+        if findings is None:
+            return  # start_search already said it could not finish
+        current = host._podcast_library.find_show(str(show.id))
+        listed = current is not None and feed_repair_store.in_review(host._podcast_library, current)
+        if findings.best is not None and listed:
+            host._announce(f"{summary(findings)} In Needs Review.", force=True)
+            return
+        said = f"No new address was found for {title}. The show may have ended."
+        if findings.old.private:
+            said += (
+                " Its feed is private, so its address was not sent to any podcast "
+                "directory; Add Podcast can find the show by name."
+            )
+        host._announce(said, force=True)
+
+    if str(show.id) in _RUNNING:
+        host._announce(f"Cast is already looking for {title}.")
+        return False
+    # Said before, not after: the search reads several directories and feeds.
+    host._announce(f"Looking for where {title} went...")
+    return start_search(host, show, list_not_found=False, deliberate=True, on_done=done)
 
 
 def after_failure(host: Any, show: Any, kind: str, sentence: str = "") -> None:
@@ -79,9 +213,15 @@ def start_search(
     quiet: bool = False,
     extra_urls: Sequence[str] = (),
     on_done: Callable[[RepairFindings | None], None] | None = None,
+    list_not_found: bool = True,
+    deliberate: bool = False,
 ) -> bool:
     """Search for *show*'s new address on the task manager. Returns whether a
-    search started (one is already running for this show, or Safe Mode)."""
+    search started (one is already running for this show, or Safe Mode).
+
+    *list_not_found* off: a search that finds nothing only records that it
+    ran. *deliberate*: the listener asked, so a show they kept is listed again.
+    """
     if getattr(host, "_safe_mode", False):
         return False
     show_id = str(show.id)
@@ -113,7 +253,13 @@ def start_search(
         current = host._podcast_library.find_show(show_id)
         if current is None:
             return
-        listed = feed_repair_store.put_in_review(host._podcast_library, current, findings)
+        listed = False
+        if findings.best is not None or list_not_found:
+            listed = feed_repair_store.put_in_review(
+                host._podcast_library, current, findings, deliberate=deliberate
+            )
+        else:
+            feed_repair_store.note_searched(host._podcast_library, current, findings)
         host._save_podcast_library()
         _changed(host)
         if quiet and listed:
@@ -136,9 +282,15 @@ def start_search(
 
 
 def _changed(host: Any) -> None:
-    """Let what shows Needs Review know its contents changed."""
+    """Let what shows Needs Review know its contents changed: the tree's Needs
+    Review row, the review window and Feed Check."""
     window = host.__dict__.get("_feed_repair_window")
-    hooks = [getattr(host, "_refresh_needs_review", None), getattr(window, "refresh", None)]
+    check = host.__dict__.get("_feed_check_window")
+    hooks = [
+        getattr(host, "_reload_library_tree", None),
+        getattr(window, "refresh", None),
+        getattr(check, "refresh", None),
+    ]
     for hook in hooks:
         if callable(hook):
             try:

@@ -1625,12 +1625,14 @@ text.</p>
 <p><strong>Export Rules.</strong> Save this lineup’s rules to a file, to
 share or to use on another computer.</p>
 <p><strong>Feed Check.</strong> Which of the podcasts you follow need
-something, worst first: failing feeds with the reason, empty feeds, then
-quiet ones, then the healthy rest. Opening it checks nothing; Retry
-checks the selected feed and Retry All Failed every failing one. When a
-feed has been removed or now leads nowhere, Find This Show’s New Feed
-looks for where the show went and opens Review Feed Repairs with what it
-found. Cast never stops trying a failing feed.</p>
+something, worst first: failing feeds with the reason, feeds whose
+episodes are gone, empty feeds, then quiet ones, then the healthy rest;
+podcasts in Needs Review come first, as not refreshed. Opening it checks
+nothing; Retry checks the selected feed and Retry All Failed every
+failing one. When a feed has been removed, now leads nowhere or has lost
+its episodes, Find New Address looks for where the show went, and a show
+it finds waits in Needs Review. Cast never stops trying a failing
+feed.</p>
 <p><strong>Feed Credentials.</strong> The user name and password for a
 private feed – a paid subscription, a members-only show. They are kept
 for this feed alone and sent to its own host, never to a directory.</p>
@@ -2196,12 +2198,13 @@ move between Places and this content.</li>
 id="feedcheckwindow-quilluipodcastsfeed_check_dialogpy">FeedCheckWindow
 (<code>quill/ui/podcasts/feed_check_dialog.py</code>)</h4>
 <ul>
-<li><code>self._list</code>: Every podcast you follow, worst first: the
-ones failing to check, with the reason, then any whose feed is empty,
-any never checked, any that have gone quiet, and then the healthy ones.
-Nothing here has been unfollowed and nothing has stopped being checked –
-Cast keeps trying a failing feed. Shift+F10 opens what you can do to a
-row.</li>
+<li><code>self._list</code>: Every podcast you follow, worst first: any
+waiting in Needs Review, which are not refreshed; the ones failing to
+check, with the reason; any whose feed loads but whose episodes are
+gone; then any whose feed is empty, any never checked, any that have
+gone quiet, and then the healthy ones. Nothing here has been unfollowed
+and nothing has stopped being checked – Cast keeps trying a failing
+feed. Shift+F10 opens what you can do to a row.</li>
 <li><code>self._retry_btn</code>: Check the selected feed again,
 now.</li>
 <li><code>self._retry_all_btn</code>: Check every failing feed again.
@@ -2212,10 +2215,11 @@ on the clipboard, so you can open it in a browser and see what the
 publisher is actually sending.</li>
 <li><code>self._find_btn</code>: For a feed that is not coming back at
 its address – removed by the host, a web address that no longer exists,
-a web page where the feed was, or an empty feed: look for where the show
-went, in the podcast directories’ records, on the show’s own website and
-by its name, and open Review Feed Repairs with what Cast found and why.
-Update keeps everything the podcast already has.</li>
+a web page where the feed was, an empty feed, or a feed whose episodes
+are gone: look for where the show went, in the podcast directories’
+records, on the show’s own website and by its name. What Cast finds
+waits in Needs Review, at the top of your podcasts, and nothing changes
+until you choose.</li>
 <li><code>close_btn</code>: Closes Feed Check and returns to where you
 were, without changing which podcasts you follow.</li>
 </ul>
@@ -2307,7 +2311,10 @@ from anywhere.</li>
 through them; Enter on a podcast plays its next episode; expand a
 podcast to reach its episodes. Left Arrow collapses an expanded folder
 or podcast; it does not leave the tree. Tab and Shift+Tab move between
-Places and this tree. Shift+F10 offers the row’s actions.</li>
+Places and this tree. Shift+F10 offers the row’s actions. Needs Review,
+at the top while anything waits there, lists podcasts whose feeds
+stopped working; Enter on it, or on a podcast under it, opens Review
+Feed Repairs.</li>
 <li><code>self._play_pause_btn</code>: Starts the selected podcast or
 episode when stopped, pauses current playback, or resumes it from the
 saved position when paused. The label names what it would play, pause or

@@ -243,6 +243,13 @@ def podcast_row_menu(host: Any) -> None:
     # menu offered the same verb twice under two names.
     schedule_item = menu.Append(wx.ID_ANY, "Change Sc&hedule...")
     menu.Bind(wx.EVT_MENU, lambda _e: host.change_show_schedule(show), schedule_item)
+    if show.feed_url and not getattr(host, "_safe_mode", False):
+        # Feed Repair's search for this one show (repair.md); the same command
+        # as the tree's and Feed Check's. W, because N is Announce New Episodes.
+        from quill.ui.podcasts.feed_repair_hooks import find_new_address
+
+        find_item = menu.Append(wx.ID_ANY, "Find Ne&w Address...")
+        menu.Bind(wx.EVT_MENU, lambda _e: find_new_address(host, show), find_item)
     menu.AppendSeparator()
     build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)))
     _popup(host, menu)

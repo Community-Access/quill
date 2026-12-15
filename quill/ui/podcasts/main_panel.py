@@ -110,8 +110,14 @@ class CastMainPanelMixin(CastLibraryFindMixin):
             "plays its next episode; expand a podcast to reach its episodes. Left "
             "Arrow collapses an expanded folder or podcast; it does not leave the "
             "tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 "
-            "offers the row's actions."
+            "offers the row's actions. Needs Review, at the top while anything "
+            "waits there, lists podcasts whose feeds stopped working; Enter on it, "
+            "or on a podcast under it, opens Review Feed Repairs."
         )
+        from quill.ui import app_context_help
+        from quill.ui.podcasts.library_tree import describe_review_row
+
+        app_context_help.set_selection_help(self._shows_tree, lambda: describe_review_row(self))
         set_accessible_name(
             self._shows_tree,
             "Your podcasts: folders and podcasts; Enter on a podcast plays its next "

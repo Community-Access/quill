@@ -9817,7 +9817,7 @@ Quill Converter has not been published yet, so this lands in 1.0.0 (build 1).
   308) redirect changes a feed's address; every failure is a plain sentence;
   conditional requests (ETag and Last-Modified); feed checks on their own
   pool; https first for plain-http feeds; a 48 MB feed cap with a note when a
-  feed is cut off. Feed Check gains Find This Show's New Feed. Details in
+  feed is cut off. Feed Check gains Find New Address. Details in
   QUILL Cast's changelog.
 - **OPML import** keeps empty folders and file order, flags same-name feeds
   within one file, refuses addresses with no real host, keeps description,

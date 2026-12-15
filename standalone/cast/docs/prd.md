@@ -2463,9 +2463,19 @@ and every listener-facing string is held to the Cast vocabulary audit.
   Actions holds choose another candidate, enter an address, open the website,
   copy findings, look again, keep and don't suggest again, and unfollow.
   Not Ctrl+Alt+Shift+R, which is Quill Radio's system-wide show/hide key.
-- R-24.6. A saved sign-in is never carried to a new host. Feed Check's Find
-  This Show's New Feed (Alt+N) runs the same search and opens the review
-  window; the earlier title-only finder and its dialog were removed.
+- R-24.6. A saved sign-in is never carried to a new host, by a redirect or
+  by Update to New Address. Find New Address -- on every podcast's menu and
+  in Feed Check (Alt+N) -- is the one on-demand search: one command, one
+  name, one result sentence; the earlier title-only finder and its dialog
+  were removed (podcastfix.md item 8).
+- R-24.7. Needs Review is a view at the top of the library tree, shown only
+  while something waits, with Enter, an Applications key menu that leads with
+  Review Feed Repairs, and F1 help. Its shows are skipped by every refresh of
+  many shows, and a finished refresh someone asked for says how many wait.
+- R-24.8. A feed that loads while its newest two episodes no longer start
+  (the 1 KB read, at most once a day per feed, never for a private feed) is
+  "Episodes gone" in Feed Check and starts a search when still so a day
+  later (podcastfix.md item 5).
 
 ### 24.2 Choosing what an OPML import brings in
 

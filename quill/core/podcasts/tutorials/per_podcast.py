@@ -340,11 +340,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
         title="When Cast looks for new episodes",
         track="keeping-up",
         minutes=6,
-        surfaces=("Feed Check", "Quiet Hours", "QUILL Cast Preferences"),
+        surfaces=("Feed Check", "Review Feed Repairs", "Quiet Hours", "QUILL Cast Preferences"),
         summary=(
             "Check one podcast now, give your podcasts a schedule so you never have "
-            "to, rest one between seasons, find the podcasts that have gone quiet, "
-            "and decide who may speak up when something new arrives."
+            "to, rest one between seasons, find the podcasts that have gone quiet "
+            "or moved, and decide who may speak up when something new arrives."
         ),
         steps=(
             Step(
@@ -404,6 +404,21 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 command="podcasts.feed_check",
                 keys=("Ctrl+Shift+C",),
                 hear="Feed Check, then the podcast in the most trouble.",
+            ),
+            Step(
+                title="When a podcast moves",
+                body=(
+                    "A podcast whose feed stopped working, or whose episodes are all "
+                    "gone, may simply have moved. Find New Address, on its menu, looks "
+                    "for where it went and says what it found. A podcast Cast found a "
+                    "new address for waits in Needs Review, at the top of your "
+                    "podcasts, and is not refreshed while it waits. Enter on Needs "
+                    "Review opens Review Feed Repairs, where Enter updates the podcast "
+                    "and keeps everything you have heard."
+                ),
+                command="podcasts.feed_repairs",
+                keys=("Shift+F10", "Ctrl+Alt+Shift+O"),
+                hear="Looking for where the podcast went, then what Cast found.",
             ),
             Step(
                 title="Hear about a podcast you care about",

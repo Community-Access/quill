@@ -625,7 +625,7 @@ Control coverage: 360 audited sites (269 helped, 91 named-help).
 
 **Export Rules.** Save this lineup's rules to a file, to share or to use on another computer.
 
-**Feed Check.** Which of the podcasts you follow need something, worst first: failing feeds with the reason, empty feeds, then quiet ones, then the healthy rest. Opening it checks nothing; Retry checks the selected feed and Retry All Failed every failing one. When a feed has been removed or now leads nowhere, Find This Show's New Feed looks for where the show went and opens Review Feed Repairs with what it found. Cast never stops trying a failing feed.
+**Feed Check.** Which of the podcasts you follow need something, worst first: failing feeds with the reason, feeds whose episodes are gone, empty feeds, then quiet ones, then the healthy rest; podcasts in Needs Review come first, as not refreshed. Opening it checks nothing; Retry checks the selected feed and Retry All Failed every failing one. When a feed has been removed, now leads nowhere or has lost its episodes, Find New Address looks for where the show went, and a show it finds waits in Needs Review. Cast never stops trying a failing feed.
 
 **Feed Credentials.** The user name and password for a private feed -- a paid subscription, a members-only show. They are kept for this feed alone and sent to its own host, never to a directory.
 
@@ -892,11 +892,11 @@ Control coverage: 360 audited sites (269 helped, 91 named-help).
 - `self._episodes`: The episodes (or podcasts) of the place you chose, one per row, read column by column. Enter plays an episode or opens a podcast; Space adds an episode to the queue; Delete removes it from this place; Shift+F10 offers everything else. Tab and Shift+Tab move between Places and this content.
 #### FeedCheckWindow (`quill/ui/podcasts/feed_check_dialog.py`)
 
-- `self._list`: Every podcast you follow, worst first: the ones failing to check, with the reason, then any whose feed is empty, any never checked, any that have gone quiet, and then the healthy ones. Nothing here has been unfollowed and nothing has stopped being checked -- Cast keeps trying a failing feed. Shift+F10 opens what you can do to a row.
+- `self._list`: Every podcast you follow, worst first: any waiting in Needs Review, which are not refreshed; the ones failing to check, with the reason; any whose feed loads but whose episodes are gone; then any whose feed is empty, any never checked, any that have gone quiet, and then the healthy ones. Nothing here has been unfollowed and nothing has stopped being checked -- Cast keeps trying a failing feed. Shift+F10 opens what you can do to a row.
 - `self._retry_btn`: Check the selected feed again, now.
 - `self._retry_all_btn`: Check every failing feed again. Feeds that have gone quiet are left alone -- a quiet feed is working perfectly, and retrying it would report nothing new.
 - `self._copy_btn`: Put the selected podcast's feed address on the clipboard, so you can open it in a browser and see what the publisher is actually sending.
-- `self._find_btn`: For a feed that is not coming back at its address -- removed by the host, a web address that no longer exists, a web page where the feed was, or an empty feed: look for where the show went, in the podcast directories' records, on the show's own website and by its name, and open Review Feed Repairs with what Cast found and why. Update keeps everything the podcast already has.
+- `self._find_btn`: For a feed that is not coming back at its address -- removed by the host, a web address that no longer exists, a web page where the feed was, an empty feed, or a feed whose episodes are gone: look for where the show went, in the podcast directories' records, on the show's own website and by its name. What Cast finds waits in Needs Review, at the top of your podcasts, and nothing changes until you choose.
 - `close_btn`: Closes Feed Check and returns to where you were, without changing which podcasts you follow.
 #### FeedPreviewDialog (`quill/ui/podcasts/feed_preview_dialog.py`)
 
@@ -929,7 +929,7 @@ Control coverage: 360 audited sites (269 helped, 91 named-help).
 
 - `self._now_playing_text`: What is playing, how far in, and the speed when it is not normal. Read only; arrow through it to check a title. Ctrl+T says it from anywhere.
 - `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere.
-- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers the row's actions.
+- `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers the row's actions. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
 - `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again.
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.

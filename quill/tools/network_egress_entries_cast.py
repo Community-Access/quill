@@ -19,7 +19,11 @@ CAST_EXTRAS_EGRESS: dict[str, str] = {
         "enclosure=True: public addresses only, every redirect checked). It "
         "runs only when a feed has failed permanently, or when the listener "
         "asks Cast to find a show's new address, so a feed whose episodes are "
-        "dead is never offered as the repair. A private feed's address is "
+        "dead is never offered as the repair. The same read, at most once a "
+        "day per followed feed after a refresh, opens that feed's own newest "
+        "episode (and the second only if the first does not start), so a feed "
+        "whose episodes are all gone is noticed (podcastfix.md item 5); never "
+        "for a private feed, never in Safe Mode. A private feed's address is "
         "never sent to a directory, and this request carries no credentials."
     ),
     "core/podcasts/transcripts.py::_fetch_transcript_bytes": (

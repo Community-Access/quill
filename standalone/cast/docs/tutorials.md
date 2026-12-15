@@ -546,9 +546,9 @@ Next: When Cast looks for new episodes.
 
 ### When Cast looks for new episodes
 
-Check one podcast now, give your podcasts a schedule so you never have to, rest one between seasons, find the podcasts that have gone quiet, and decide who may speak up when something new arrives.
+Check one podcast now, give your podcasts a schedule so you never have to, rest one between seasons, find the podcasts that have gone quiet or moved, and decide who may speak up when something new arrives.
 
-*7 steps, about 6 minutes.*
+*8 steps, about 6 minutes.*
 
 1. **Check one podcast now.** Refresh Feed, on a podcast's menu, asks just that podcast for anything new, and Refresh All Now asks every podcast. Checking only looks at the list of episodes. It downloads nothing unless you turned on automatic downloads.
    - Keys: Shift+F10, F5
@@ -570,11 +570,15 @@ Check one podcast now, give your podcasts a schedule so you never have to, rest 
    - Keys: Ctrl+Shift+C
    - You should hear: Feed Check, then the podcast in the most trouble.
 
-6. **Hear about a podcast you care about.** Announce New Episodes, on a podcast's menu, has Cast tell you, in speech and braille, about that podcast's new episodes when a scheduled check finds them. For everything else, When new episodes arrive, in Preferences under Telling you, chooses how much Cast says.
+6. **When a podcast moves.** A podcast whose feed stopped working, or whose episodes are all gone, may simply have moved. Find New Address, on its menu, looks for where it went and says what it found. A podcast Cast found a new address for waits in Needs Review, at the top of your podcasts, and is not refreshed while it waits. Enter on Needs Review opens Review Feed Repairs, where Enter updates the podcast and keeps everything you have heard.
+   - Keys: Shift+F10, Ctrl+Alt+Shift+O
+   - You should hear: Looking for where the podcast went, then what Cast found.
+
+7. **Hear about a podcast you care about.** Announce New Episodes, on a podcast's menu, has Cast tell you, in speech and braille, about that podcast's new episodes when a scheduled check finds them. For everything else, When new episodes arrive, in Preferences under Telling you, chooses how much Cast says.
    - Keys: Shift+F10
    - You should hear: Cast confirming it will announce that podcast.
 
-7. **Keep the night quiet.** Quiet Hours sets a time, such as overnight, when Cast does not speak up on its own. Downloads still run and nothing is lost. News waits in Notifications for the morning. Anything you press a key for still answers, and Cast always tells you when something fails.
+8. **Keep the night quiet.** Quiet Hours sets a time, such as overnight, when Cast does not speak up on its own. Downloads still run and nothing is lost. News waits in Notifications for the morning. Anything you press a key for still answers, and Cast always tells you when something fails.
    - Keys: Ctrl+Alt+Shift+Z
    - You should hear: Quiet Hours, then when it starts and ends.
 

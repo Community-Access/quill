@@ -73,6 +73,9 @@ class CastLibraryActionsMixin:
                 entries.insert(0, ("Refres&h Feed\tF5", self._on_library_refresh_feed))
             if show.feed_url:
                 entries.append(("Feed Cre&dentials...", self._on_library_feed_credentials))
+            if show.feed_url and not getattr(self, "_safe_mode", False):
+                # Feed Repair's search, for this one show, on demand (repair.md).
+                entries.append(("Find &New Address...", self._on_library_find_new_address))
             entries += [
                 ("Un&follow...\tDelete", self._on_library_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_library_new_folder),
@@ -146,7 +149,8 @@ class CastLibraryActionsMixin:
             # Podcasts place, which is where the tree already is.
             primary = self._library_row_primary(kind, key)
             entries = [primary] if primary is not None else []
-            entries.append(("&Add Podcast...", lambda: self._podcast_open_add_dialog()))
+            if kind not in ("review", "review_show"):
+                entries.append(("&Add Podcast...", lambda: self._podcast_open_add_dialog()))
         return entries
 
     def _library_row_primary(self, kind: str, key: str) -> tuple[str, Callable[[], object]] | None:
@@ -171,7 +175,22 @@ class CastLibraryActionsMixin:
             return ("&Open the Episode List", lambda: self._open_show_in_place(show))
         if kind in ("placeholder", lt.PLACEHOLDER_VIEW):
             return ("&Load Episodes", lambda: lt.reload_placeholder(self._shows_tree))
+        if kind in ("review", "review_show"):
+            # Needs Review opens Review Feed Repairs; a show under it opens the
+            # window on that show (repair.md).
+            from quill.ui.podcasts.feed_repair_window import open_feed_repairs
+
+            show_id = key if kind == "review_show" else ""
+            return ("&Review Feed Repairs...", lambda: open_feed_repairs(self, show_id=show_id))
         return None
+
+    def _on_library_find_new_address(self) -> None:
+        """Find New Address on the selected podcast (the tree's own menu)."""
+        from quill.ui.podcasts.feed_repair_hooks import find_new_address
+
+        show = self._selected_show()
+        if show is not None:
+            find_new_address(self, show)
 
     def _on_library_context_menu(self, _event: object) -> None:
         entries = self._library_context_entries()

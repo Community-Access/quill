@@ -20,12 +20,14 @@ from dataclasses import dataclass, field
 from typing import Any
 
 __all__ = [
+    "NEEDS_REVIEW",
     "NO_FOLDER",
     "InboxRow",
     "Node",
     "inbox_rows",
     "iter_inbox_rows",
     "library_nodes",
+    "review_nodes",
     "setting",
     "set_setting",
     "sort_folders",
@@ -34,6 +36,10 @@ __all__ = [
 #: The id of the "Podcasts in no folder" group, in both the tree and the Inbox.
 NO_FOLDER = "__none__"
 NO_FOLDER_LABEL = "Podcasts in no folder"
+
+#: The id of the Needs Review row (repair.md): a view at the top of the tree,
+#: like Favorites -- its shows stay in their own folders too.
+NEEDS_REVIEW = "needs_review"
 
 
 def setting(library: Any, setting_id: str) -> Any:
@@ -63,7 +69,7 @@ def set_setting(library: Any, setting_id: str, value: object) -> bool:
 class Node:
     """One row of the library tree: a folder or a podcast, and what is in it."""
 
-    kind: str  # "folder" | "show"
+    kind: str  # "folder" | "show" | "review" | "review_show"
     id: str
     label: str
     children: list[Node] = field(default_factory=list)
@@ -138,10 +144,34 @@ def _show_label(show: Any, unheard: int, counts: str) -> str:
     return str(show.title)
 
 
+def review_nodes(library: Any) -> list[Node]:
+    """The Needs Review row and its shows, or nothing when none waits.
+
+    Each show row reads the review list's own sentence ("Saints Podcast: moved
+    to feeds.libsyn.com. Suggested. 152 episodes, newest 8 December 2026."),
+    so the tree and Review Feed Repairs never describe one show two ways.
+    """
+    from quill.core.podcasts.feed_repair_report import summary
+    from quill.core.podcasts.feed_repair_store import reviews
+
+    rows = reviews(library)
+    if not rows:
+        return []
+    children = [Node("review_show", show.id, summary(findings)) for show, findings in rows]
+    return [Node("review", NEEDS_REVIEW, f"Needs Review ({len(rows)})", children=children)]
+
+
 def library_nodes(
     library: Any, shows: list[Any], *, unheard: dict[str, int] | None = None
 ) -> list[Node]:
-    """The library tree for *shows* (already filtered and sorted), as chosen."""
+    """The library tree for *shows* (already filtered and sorted), as chosen,
+    with Needs Review at the top while anything waits there."""
+    return [*review_nodes(library), *_library_nodes(library, shows, unheard=unheard)]
+
+
+def _library_nodes(
+    library: Any, shows: list[Any], *, unheard: dict[str, int] | None = None
+) -> list[Node]:
     layout = str(setting(library, "library_layout"))
     counts = str(setting(library, "library_counts"))
     opened = str(setting(library, "library_folders_open")) == "open"

@@ -80,12 +80,13 @@ PURPOSES: dict[str, str] = {
     ),
     "Feed Check": (
         "Which of the podcasts you follow need something, worst first: failing "
-        "feeds with the reason, empty feeds, then quiet ones, then the healthy "
-        "rest. Opening it checks nothing; Retry checks the selected feed and "
-        "Retry All Failed every failing one. When a feed has been removed or now "
-        "leads nowhere, Find This Show's New Feed looks for where the show went "
-        "and opens Review Feed Repairs with what it found. "
-        "Cast never stops trying a failing feed."
+        "feeds with the reason, feeds whose episodes are gone, empty feeds, then "
+        "quiet ones, then the healthy rest; podcasts in Needs Review come first, "
+        "as not refreshed. Opening it checks nothing; Retry checks the selected "
+        "feed and Retry All Failed every failing one. When a feed has been "
+        "removed, now leads nowhere or has lost its episodes, Find New Address "
+        "looks for where the show went, and a show it finds waits in Needs "
+        "Review. Cast never stops trying a failing feed."
     ),
     "Review Feed Repairs": (
         "The podcasts whose feeds stopped working, and where Cast found each "

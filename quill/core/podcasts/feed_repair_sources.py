@@ -42,6 +42,7 @@ __all__ = [
     "feed_for_itunes_id",
     "homepage_feeds",
     "live_sources",
+    "newest_episodes_gone",
     "title_search",
 ]
 
@@ -156,9 +157,18 @@ def title_search(title: str) -> list[TitleMatch]:
     return matches
 
 
-def _episode_starts(url: str) -> bool:
+def _episode_starts(url: str) -> bool | None:
     """Whether an episode starts downloading: its first kilobyte, through the
-    connection Cast's downloads use -- the reviewed egress site."""
+    connection Cast's downloads use -- the reviewed egress site.
+
+    True when it starts; False when the publisher's answer means it is gone (a
+    4xx such as 404 or 410, a certificate that no longer checks out, a host
+    name that no longer exists); None when it could not tell (a timeout, a
+    busy server), which a caller must not read as "gone".
+    """
+    import socket
+    import ssl
+
     from quill.core.podcasts import feed_auth
 
     request = urllib.request.Request(
@@ -167,8 +177,36 @@ def _episode_starts(url: str) -> bool:
     try:
         with feed_auth.urlopen_auth_safe(request, timeout=_TIMEOUT, enclosure=True) as response:
             return bool(response.read(1024))
-    except Exception:  # noqa: BLE001 - any failure means "it did not start"
+    except urllib.error.HTTPError as error:
+        return False if 400 <= error.code < 500 else None
+    except urllib.error.URLError as error:
+        reason = error.reason
+        if isinstance(reason, (ssl.SSLCertVerificationError, socket.gaierror)):
+            return False
+        return None
+    except ssl.SSLCertVerificationError:
         return False
+    except Exception:  # noqa: BLE001 - anything else: it could not tell
+        return None
+
+
+def newest_episodes_gone(audio_urls: list[str]) -> bool | None:
+    """podcastfix.md item 5: whether a feed's newest two episodes are both gone.
+
+    *audio_urls* newest first. The newest is opened first and, only when it
+    does not start, the second, so a healthy feed costs one 1 KB read a day.
+    True only when both answer "gone"; False when either starts; None when
+    it could not tell.
+    """
+    answers: list[bool | None] = []
+    for url in audio_urls[:_EPISODES_TRIED]:
+        answer = _episode_starts(url)
+        if answer is True:
+            return False
+        answers.append(answer)
+    if len(answers) == _EPISODES_TRIED and all(a is False for a in answers):
+        return True
+    return None
 
 
 def check_feed(feed_url: str) -> CandidateCheck:

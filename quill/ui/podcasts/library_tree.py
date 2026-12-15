@@ -39,6 +39,7 @@ __all__ = [
     "MORE_IN_VIEW",
     "PLACEHOLDER_VIEW",
     "add_view_placeholder",
+    "describe_review_row",
     "fill_view_children",
     "first_playable_in_view",
     "reload_placeholder",
@@ -161,6 +162,32 @@ def append_nodes(tree: Any, parent: Any, nodes: list[Any], tag: Any, shows: dict
         append_nodes(tree, item, node.children, tag, shows)
         if node.open and node.children:
             tree.Expand(item)
+
+
+def describe_review_row(host: Any) -> str:
+    """F1 on the Needs Review row, or on a podcast under it (repair.md); "" on
+    any other row, whose help the tree's own text already covers."""
+    selected = host._selected_tree_data()
+    if selected is None:
+        return ""
+    kind, key = selected
+    if kind == "review":
+        return (
+            "Needs Review: podcasts whose feeds stopped working, with where Cast "
+            "thinks each one went. They are not refreshed while they wait, and "
+            "each also stays in its own folder. Enter opens Review Feed Repairs, "
+            "where you update, keep or remove each one. The row disappears when "
+            "nothing is left to review."
+        )
+    if kind == "review_show":
+        show = host._podcast_library.find_show(key)
+        title = show.title if show is not None else "This podcast"
+        return (
+            f"{title} is waiting in Needs Review: its feed stopped working, so it "
+            "is not refreshed. Enter opens Review Feed Repairs on it, with what "
+            "Cast found and why."
+        )
+    return ""
 
 
 def reload_placeholder(tree: Any) -> None:

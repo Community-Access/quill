@@ -420,7 +420,7 @@ class PodcastsAppFrame(
             show_id, _, guid = key.partition("\x00")
             self._play_specific_episode(show_id, guid)
             return
-        if kind in ("more", "view", "placeholder", "placeholder_view"):
+        if kind in ("more", "view", "placeholder", "placeholder_view", "review", "review_show"):
             # One answer with the context menu's first row
             # (podcasts_library_actions._library_row_primary): an "N more" row
             # opens what its label names, a view opens, a placeholder loads.

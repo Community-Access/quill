@@ -45,12 +45,15 @@ __all__ = [
     "history_match",
     "in_review",
     "keep_old_address",
+    "needs_episode_search",
     "needs_search",
     "note_failure",
+    "note_searched",
     "note_success",
     "old_show",
     "put_in_review",
     "remind_later",
+    "review_line",
     "reviews",
     "skip_refresh",
     "undo_last_repair",
@@ -65,6 +68,13 @@ DAYS_BETWEEN_SEARCHES = 30
 #: Remind Me Later and Keep Old Address.
 REMIND_DAYS = 7
 KEEP_DAYS = 30
+#: A feed whose episodes are gone (podcastfix.md item 5) is searched for once
+#: a second daily check, this long after the first, finds them still gone: one
+#: bad hour at a publisher's file host is not a show that has moved.
+DAYS_EPISODES_GONE = 1
+#: The failure kind and sentence a search for that case starts from.
+EPISODES_GONE = "episodes_gone"
+EPISODES_GONE_SENTENCE = "The feed loads, but its newest episodes no longer download."
 
 _FINDINGS = "findings"
 _SINCE = "failing_since"
@@ -141,12 +151,55 @@ def reviews(
     return rows
 
 
-def put_in_review(library: PodcastLibrary, show: PodcastShow, findings: RepairFindings) -> bool:
+def review_line(library: PodcastLibrary, *, now: datetime | None = None) -> str:
+    """The line a refresh summary gains while shows wait in Needs Review, or "".
+
+    "7 feeds have moved; they are in Needs Review." (repair.md). Shows for
+    which nothing was found are named apart, because "moved" would be untrue.
+    """
+    rows = reviews(library, now=now)
+    moved = sum(1 for _show, findings in rows if findings.best is not None)
+    lost = len(rows) - moved
+    parts: list[str] = []
+    if moved:
+        parts.append(
+            "1 feed has moved; it is in Needs Review."
+            if moved == 1
+            else f"{moved} feeds have moved; they are in Needs Review."
+        )
+    if lost:
+        parts.append(
+            "1 feed stopped working and no new address was found; it is in Needs Review."
+            if lost == 1
+            else f"{lost} feeds stopped working and no new address was found; "
+            "they are in Needs Review."
+        )
+    return " ".join(parts)
+
+
+def note_searched(library: PodcastLibrary, show: PodcastShow, findings: RepairFindings) -> None:
+    """Remember that a search ran, without listing the show: a search that
+    found nothing for a feed that still loads, or one asked for by hand."""
+    _write(library, show.id)[_SEARCHED] = findings.searched_at
+
+
+def put_in_review(
+    library: PodcastLibrary,
+    show: PodcastShow,
+    findings: RepairFindings,
+    *,
+    deliberate: bool = False,
+) -> bool:
     """Save a search's findings. Returns whether the show is now listed: a show
     whose listener said "don't suggest again", or kept its address within the
-    month, records the search but is not listed."""
+    month, records the search but is not listed -- unless *deliberate*: the
+    listener asked for this search (Find New Address), which is its own answer.
+    """
     state = _write(library, show.id)
     state[_SEARCHED] = findings.searched_at
+    if deliberate:
+        state.pop(_NEVER, None)
+        state.pop(_KEPT, None)
     if state.get(_NEVER):
         return False
     kept = _stamp(state.get(_KEPT))
@@ -231,14 +284,37 @@ def needs_search(
     if failure_run < FAILURES_BEFORE_SEARCH:
         return False
     state = _read(library, show.id)
-    if state.get(_FINDINGS) or state.get(_NEVER):
-        return False
     current = _now(now)
-    kept = _stamp(state.get(_KEPT))
-    if kept is not None and current < kept:
-        return False
     since = _stamp(state.get(_SINCE))
     if since is None or current - since < timedelta(days=DAYS_BEFORE_SEARCH):
+        return False
+    return _may_search(state, current)
+
+
+def needs_episode_search(
+    library: PodcastLibrary,
+    show: PodcastShow,
+    gone_since: datetime | None,
+    *,
+    now: datetime | None = None,
+) -> bool:
+    """Whether a feed that loads while its episodes are gone (podcastfix.md
+    item 5) should be searched for now: still gone a day after it was first
+    found gone, and the same monthly limit and dismissals as any search."""
+    if show.is_local or gone_since is None:
+        return False
+    current = _now(now)
+    if current - gone_since < timedelta(days=DAYS_EPISODES_GONE):
+        return False
+    return _may_search(_read(library, show.id), current)
+
+
+def _may_search(state: dict[str, object], current: datetime) -> bool:
+    """Not in review, not dismissed, and not searched within the month."""
+    if state.get(_FINDINGS) or state.get(_NEVER):
+        return False
+    kept = _stamp(state.get(_KEPT))
+    if kept is not None and current < kept:
         return False
     searched = _stamp(state.get(_SEARCHED))
     return searched is None or current - searched >= timedelta(days=DAYS_BETWEEN_SEARCHES)
@@ -278,6 +354,10 @@ def old_show(show: PodcastShow) -> OldShow:
 
 
 # -- history and the switch -------------------------------------------------------
+
+
+def _host(url: str) -> str:
+    return (urllib.parse.urlsplit(url or "").hostname or "").lower()
 
 
 def _file_key(url: str) -> str:
@@ -366,6 +446,14 @@ def apply_repair(
             old.audio_url = new.audio_url
     old_url = show.feed_url
     show.feed_url = new_url
+    # A saved sign-in is never carried to a new host: the next read of the new
+    # address would otherwise send it there (feed_auth matches the stored
+    # address's host). Undo gives it back with the old address.
+    username = show.feed_username
+    if username and _host(old_url) != _host(new_url):
+        show.feed_username = ""
+    else:
+        username = ""
     state = _write(library, show.id)
     history = state.get(_HISTORY)
     entries = list(history) if isinstance(history, list) else []
@@ -374,6 +462,7 @@ def apply_repair(
         "to": new_url,
         "at": _now(now).isoformat(),
         "episodes": changes,
+        **({"username": username} if username else {}),
     })
     state[_HISTORY] = entries[-10:]
     for key in (_FINDINGS, _REMIND, _SINCE, _KEPT):
@@ -412,6 +501,8 @@ def undo_last_repair(library: PodcastLibrary, show: PodcastShow) -> bool:
             episode.guid = str(change.get("old_guid") or episode.guid)
             episode.audio_url = str(change.get("old_audio") or episode.audio_url)
     show.feed_url = str(entry.get("from") or show.feed_url)
+    if entry.get("username") and not show.feed_username:
+        show.feed_username = str(entry["username"])
     history = _read(library, show.id).get(_HISTORY)
     if isinstance(history, list):
         history.pop()

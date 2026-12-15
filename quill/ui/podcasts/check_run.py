@@ -44,6 +44,9 @@ class CheckRun:
     cancelled: bool = False
     progress_window: Any = None
     active_feeds: dict[str, str] = field(default_factory=dict)
+    #: "7 feeds have moved; they are in Needs Review." -- read when the run
+    #: ends, since those shows were not checked (repair.md).
+    review_line: str = ""
 
 
 def start(host: Any, show_ids: list[str], *, action: str = "Refresh All Now") -> CheckRun | None:
@@ -96,6 +99,8 @@ def finish_sentence(run: CheckRun) -> str:
         sentence += f" {count} could not be read" + (
             f": {run.failed[0]}." if count == 1 else "; Recent Problems has them."
         )
+    if run.review_line:
+        sentence += f" {run.review_line}"
     return sentence
 
 
@@ -282,6 +287,11 @@ def _finish(host: Any, run: CheckRun) -> None:
     # The sweep has finished. Let Cast publish its deferred tree update once,
     # even if an earlier periodic save already cleared the dirty flag.
     host._check_run = None
+    library = getattr(host, "_podcast_library", None)
+    if library is not None and not run.cancelled:
+        from quill.core.podcasts.feed_repair_store import review_line
+
+        run.review_line = review_line(library)
     maintenance = getattr(host, "podcast_run_maintenance", None)
     if not run.cancelled and callable(maintenance):
         maintenance()

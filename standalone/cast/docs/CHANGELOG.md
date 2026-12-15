@@ -44,7 +44,29 @@ without saying where the show went. Cast now goes looking for it.
 - Nothing changes until you choose. Podcasts waiting for review are not
   refreshed, so they do not repeat the same failure in your notifications, and
   a private feed's sign-in is never sent to a new address.
-- **Find This Show's New Feed...** (Alt+N) in Feed Check uses the same search.
+- **Needs Review**, at the top of your podcasts, lists every podcast waiting
+  for you, with a count: "Needs Review (3)". Each podcast also stays in its
+  own folder. Enter on it, or on a podcast under it, opens Review Feed
+  Repairs on that podcast, and it disappears when nothing is left in it.
+- **Find New Address...** is on every podcast's Applications key menu, and in
+  Feed Check (Alt+N). It looks for that one podcast now and says what it
+  found in one sentence. If it found somewhere, the podcast goes into Needs
+  Review; if not, Cast says the show may have ended. A private feed's address
+  is never sent to a podcast directory. It is the same command as Feed
+  Check's, under one name, so there is one way to do this, not two.
+- **When a refresh you asked for finishes**, its last sentence says how many
+  podcasts wait, such as "7 feeds have moved; they are in Needs Review."
+- **A feed whose episodes are all gone no longer looks healthy.** Once a day
+  at most, after a refresh, Cast opens the newest episode's first kilobyte,
+  and the second only when the first does not start. When both are gone,
+  Feed Check says "Episodes gone", Cast says so once, and if they are still
+  gone a day later it looks for the show's new address.
+- **Feed Check lists podcasts in Needs Review first**, as "In review, not
+  refreshed", so you can see which feeds Cast is not reading and why.
+- **Update to New Address leaves a saved sign-in behind** when the new address
+  is on another host, and Ctrl+Z gives it back.
+- **An episode that is no longer on the publisher's server** now suggests
+  Mark as Played to set it aside until the publisher puts it back.
 - To stop Cast looking by itself, clear **Look for a new address when a feed
   stops working** in Preferences > Fetching.
 
@@ -1108,11 +1130,10 @@ test copy of Cast, and every problem it found is fixed here.
   page, empty, locked behind a subscription, refusing podcast apps, too slow.
   A sign-in problem is reported only when the podcast has saved credentials
   or the server asked for them. The technical text goes to the log.
-- **Feed Check says why, and can find a show's new feed.** Find This Show's
-  New Feed looks the title up in the directories Add Podcast uses, verifies
-  each candidate, and Replace Feed keeps the show's history. The next read of
-  the new address is a starting point, and episodes it shares with the old
-  feed are not listed twice.
+- **Feed Check says why, and can find a show's new feed.** Find New Address
+  looks for where the show went, verifies each candidate, and Update to New
+  Address keeps the show's history. Episodes it shares with the old feed are
+  matched, so they are not listed twice.
 - **Checking is light on your connection.** Cast asks each host whether a
   feed has changed since the last check, and an unchanged feed costs almost
   nothing to check.

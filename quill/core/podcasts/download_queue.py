@@ -229,7 +229,8 @@ def _fetch_chunked(
             raise DownloadRefusedError(
                 "This episode is no longer on the publisher's server "
                 f"(HTTP {error.code}). Older episodes may still download; "
-                "the publisher may put it back."
+                "the publisher may put it back. Mark as Played sets it aside "
+                "until then."
             ) from error
         raise DownloadRefusedError(
             f"The podcast's server refused the episode (HTTP {error.code})."
