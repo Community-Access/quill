@@ -14,6 +14,18 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+- **Auphonic is now a beta you switch on.** File > Preferences (Ctrl+,) has a
+  new **Auphonic (beta)** checkbox (Alt+A), off unless you check it. While it
+  is off, Process with Auphonic, Auphonic Work Waiting, Auphonic Production
+  History and Auphonic Account are not in the Convert menu, their keys
+  (Ctrl+Shift+A, Ctrl+Alt+A, Ctrl+Alt+H and Ctrl+Alt+Shift+A) do nothing, and
+  Find a Setting or Command does not list them. Check it and they all come
+  back at once, with no restart. Turning it off only hides Auphonic: your
+  stored token, Production History and any waiting work are kept. If you had
+  already used Auphonic here -- a token stored on this computer, a production
+  in your history, or work waiting -- it starts on for you, so nothing you
+  rely on disappears (2026-12-15).
+
 - **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S (2026-12-14). **Convert > Preview Original**, which had Ctrl+Shift+P,
   is now Ctrl+Alt+O, O for original.
 

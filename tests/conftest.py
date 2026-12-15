@@ -1186,6 +1186,19 @@ def _no_saved_acoustid_key(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def _no_saved_auphonic_token(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Keep the developer's Auphonic token from turning Converter's Auphonic (beta) on.
+
+    A stored token is one of the signals that starts the switch checked for
+    somebody who used Auphonic before (``converter_settings.auphonic_used_before``),
+    and it is read from Windows' credential store. Tests of that signal patch it back.
+    """
+    from quill.core import converter_settings
+
+    monkeypatch.setattr(converter_settings, "auphonic_token_stored", lambda: False)
+
+
+@pytest.fixture(autouse=True)
 def radio_credential_store(monkeypatch: pytest.MonkeyPatch) -> dict[str, tuple[str, str]]:
     """Radio's scrobbling and AudD secrets, in a dict instead of Windows' store.
 
