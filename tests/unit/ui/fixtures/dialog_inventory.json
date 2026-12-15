@@ -34,6 +34,7 @@
   "quill/apps/capture_effects.py::EffectsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/capture_pan.py::_PanDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/capture_review.py::RecordingReviewDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/apps/capture_save_as.py::CaptureSaveAs._ask_close_while_saving::wx.MessageDialog": "native",
   "quill/apps/capture_save_as.py::CaptureSaveAs._ask_save_target::wx.FileDialog": "native",
   "quill/apps/capture_save_as.py::CaptureSaveAs._ask_tracks::wx.SingleChoiceDialog": "native",
   "quill/apps/capture_save_as.py::CaptureSaveAs._ask_unsaved::wx.MessageDialog": "native",

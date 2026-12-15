@@ -124,6 +124,8 @@ The file gets a title (its name), the date it was recorded and the note "Recorde
 
 Capture remembers the folder, the type and your tracks answer for the next Save As.
 
+**Stop a save.** **File > Cancel save**, or **Escape** in the main window while a save runs, stops it. Capture removes only the unfinished file it was writing; your take, any file you were replacing, and any track file already finished are left as they were. It says "Save cancelled." once, and the take stays unsaved. While a rehearsal plays, Escape stops the rehearsal instead; use File > Cancel save. If you close Capture while it is saving, it asks "Capture is still saving interview.mp3. Stop the save and close, or keep saving?" **Keep saving** is the default, for Enter and Escape alike; **Stop the save and close** stops it as Cancel save does and then closes.
+
 - **File > Save recording** (Ctrl+S) saves the take again where you last saved it, in the same format; when that file is already there, it just says so. The first time, it is Save As.
 - **File > Save a copy…** writes another file, in any format, without changing where Save puts the take.
 
@@ -408,7 +410,7 @@ Use **Recording > Recording Sounds** to turn the cues on or off. Read **Recordin
 
 Press Alt to reach the menu bar. Several commands match a button on the main window, sometimes under a slightly different name; both are given here.
 
-- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
+- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Cancel save** (Escape while saving), **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
 - **View:** **Interactive status bar** (the same as F6), **Recording details**, which turns to **Recordings** and moves focus to the read-only details of the current setup or recording, **Options** (Alt+O), which turns to the **Options** tab, and the system tray commands.
 - **Recording:** everything about a take, in the order you use it:
   - **Refresh capture sources** and **Focus capture sources**, which turns to **What to Record** and moves focus to the Sources list.

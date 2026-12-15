@@ -18,6 +18,19 @@ formats and the plan; the shared converter does the writing):
 A save runs in the background with its percentage in the status bar, and says
 one sentence when it ends: "Saved interview.mp3, MP3 64 kbps, 12 minutes."
 
+**Cancel save** (File menu, or Escape in the main window while saving) stops
+the converter: the FFmpeg process is stopped and only the unfinished temporary
+file it was writing is removed -- the shared runner writes to a temp file and
+moves it into place only when it succeeds, so the take, a file being replaced
+and any file already finished are never touched. "Save cancelled." is said
+once and the take stays unsaved. Escape is Capture's only while a save runs,
+and even then a playing rehearsal keeps it (Escape stops a rehearsal), as do
+the controls that use it themselves (Filter apps clears its text).
+
+Closing while saving asks "Capture is still saving interview.mp3. Stop the
+save and close, or keep saving?" -- Keep saving is the default, for Enter and
+Escape alike -- instead of refusing to close.
+
 **Unsaved takes.** A finished take is unsaved until Save or Save As writes it.
 Closing Capture, or pressing Record or Record again in the window, asks first:
 Save, Don't Save or Cancel. Don't Save never deletes anything -- the take stays
@@ -29,6 +42,7 @@ whatever that program is doing.
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -58,6 +72,8 @@ from quill.ui.dialog_contract import apply_modal_ids
 __all__ = ["CaptureSaveAs"]
 
 NOTHING_TO_SAVE = "There is no recording to save yet. Record a take first."
+SAVE_CANCELLED = "Save cancelled."
+NO_SAVE_RUNNING = "No save is running."
 SAVE_ANSWER, DISCARD_ANSWER, CANCEL_ANSWER = "save", "discard", "cancel"
 
 
@@ -74,6 +90,13 @@ class CaptureSaveAs:
         self._saved_as: tuple[Path, Path, str, str, tuple[Path, ...]] | None = None
         #: Close Capture once the save the close question started has finished.
         self._close_after_save = False
+        #: The running save's stop switch and file name; None when none runs.
+        self._save_cancel: Any = None
+        self._saving_name = ""
+        #: Close Capture once a save stopped by the close question has stopped.
+        self._close_after_cancel = False
+        self._save_close_asking = False
+        self.frame.Bind(wx.EVT_CHAR_HOOK, self._save_escape)  # type: ignore[attr-defined]
         data = read_json(self._capture_recording_file, {})  # type: ignore[attr-defined]
         self._save_choice = choice_from_settings(data if isinstance(data, dict) else {})
 
@@ -90,6 +113,9 @@ class CaptureSaveAs:
                 None,
             ),
             ("save_copy", "Save a &copy…", self._save_a_copy, None),
+            # Escape in the main window too, while saving; not on the label,
+            # where wx would make it a menu key that takes Escape everywhere.
+            ("cancel_save", "Cancel sa&ve", self._cancel_save, None),
         )
 
     def _add_save_button(self, button: Any) -> None:
@@ -270,11 +296,20 @@ class CaptureSaveAs:
         )
         seconds = self._take_seconds
         self._set_status(f"Saving {target.name}.")  # type: ignore[attr-defined]
+        from quill.core.audio.convert import CancelToken
 
-        def work(progress_callback: Any = None, **_kwargs: Any) -> SavePlan:
-            return _write(plan, progress_callback)
+        cancel = self._save_cancel = CancelToken()
+        self._saving_name = target.name
 
-        def ready(done: SavePlan) -> None:
+        def work(progress_callback: Any = None, **_kwargs: Any) -> SaveOutcome:
+            return _write(plan, progress_callback, cancel)
+
+        def ready(outcome: SaveOutcome) -> None:
+            self._save_cancel, self._saving_name = None, ""
+            if outcome.cancelled:
+                self._save_was_cancelled(outcome)
+                return
+            done = outcome.plan
             if not copy:
                 files = ((target,) if done.mixed else ()) + done.tracks
                 self._saved_as = (recording, target, row.key, tracks, files)
@@ -291,10 +326,87 @@ class CaptureSaveAs:
             self._set_status(f"Saving {target.name}, {percent} percent.")  # type: ignore[attr-defined]
 
         def failed() -> None:
+            self._save_cancel, self._saving_name = None, ""
             self._close_after_save = False  # stay open: the take is still unsaved
+            if self._close_after_cancel:  # asked to stop and close: close anyway
+                self._close_now()
 
         self._submit("Save", work, ready, progress=progress, failure=failed)  # type: ignore[attr-defined]
         return True
+
+    # -- cancelling ----------------------------------------------------------------------
+
+    def _cancel_save(self) -> bool:
+        """File > Cancel save, or Escape while saving. True when a save was stopped."""
+        if self._save_cancel is None:
+            self._announce(NO_SAVE_RUNNING)  # type: ignore[attr-defined]
+            return False
+        self._save_cancel.cancel()
+        # Said once, when the converter has stopped; only the status bar now.
+        self._set_status(f"Cancelling the save of {self._saving_name}.")  # type: ignore[attr-defined]
+        return True
+
+    def _save_was_cancelled(self, outcome: SaveOutcome) -> None:
+        self._close_after_save = False  # the take is still unsaved
+        kept = ", ".join(path.name for path in outcome.kept)
+        details = SAVE_CANCELLED + " Nothing half-written was left behind."
+        if kept:
+            details += f" Finished before you cancelled, and kept: {kept}."
+        self.details.ChangeValue(details)  # type: ignore[attr-defined]
+        self._announce(SAVE_CANCELLED)  # type: ignore[attr-defined]
+        if self._close_after_cancel:
+            self._close_now()
+
+    def _close_now(self) -> None:
+        self._close_after_cancel = False
+        self._exit_requested = True  # no further question: the person chose to close
+        wx.CallAfter(self.frame.Close)  # type: ignore[attr-defined]
+
+    def _save_escape(self, event: Any) -> None:
+        """Escape cancels a running save, unless a rehearsal is playing."""
+        monitor = getattr(getattr(self, "_mix_rehearsal", None), "monitor", None)
+        rehearsing = bool(getattr(monitor, "active", False))
+        if (
+            self._save_cancel is not None
+            and event.GetKeyCode() == wx.WXK_ESCAPE
+            and not event.HasAnyModifiers()
+            and not rehearsing
+        ):
+            self._cancel_save()
+            return
+        event.Skip()
+
+    def _saving_now(self) -> bool:
+        return self._save_cancel is not None
+
+    def _ask_close_while_saving(self) -> None:
+        """Deferred from EVT_CLOSE: stop the save and close, or keep saving."""
+        if self._save_close_asking or self._save_cancel is None:
+            return
+        self._save_close_asking = True
+        try:
+            dialog = wx.MessageDialog(
+                self.frame,  # type: ignore[attr-defined]
+                f"Capture is still saving {self._saving_name}. Stop the save and close, "
+                "or keep saving?",
+                "Still saving",
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+            )
+            try:
+                dialog.SetYesNoLabels("&Stop the save and close", "&Keep saving")
+                apply_modal_ids(dialog, affirmative_id=wx.ID_NO, escape_id=wx.ID_NO)
+                answer = self._show_modal_dialog(dialog, "Still saving")  # type: ignore[attr-defined]
+            finally:
+                dialog.Destroy()
+        finally:
+            self._save_close_asking = False
+        if answer not in (wx.YES, wx.ID_YES):
+            return  # keep saving
+        if self._save_cancel is None:  # it finished while the question was open
+            self._close_now()
+            return
+        self._close_after_cancel = True
+        self._save_cancel.cancel()
 
     # -- asking before a take could be lost track of -------------------------------------
 
@@ -364,8 +476,23 @@ class CaptureSaveAs:
         return None
 
 
-def _write(plan: SavePlan, progress_callback: Any = None) -> SavePlan:
-    """Run the plan through the shared converter; raise with the reason on failure."""
+@dataclass(frozen=True)
+class SaveOutcome:
+    """What a save came to: the plan, whether it was stopped, what was finished."""
+
+    plan: SavePlan
+    cancelled: bool = False
+    #: Files that were finished before a cancel; they are kept.
+    kept: tuple[Path, ...] = ()
+
+
+def _write(plan: SavePlan, progress_callback: Any = None, cancel: Any = None) -> SaveOutcome:
+    """Run the plan through the shared converter; raise with the reason on failure.
+
+    *cancel* is the converter's ``CancelToken``: once set, a job not yet started
+    is skipped and the running one's FFmpeg is stopped and its temporary file
+    removed (``convert_runner``); nothing else is deleted.
+    """
     from quill.core.audio.convert import run_conversion_batch
     from quill.core.speech.ffmpeg import find_ffmpeg
 
@@ -384,11 +511,14 @@ def _write(plan: SavePlan, progress_callback: Any = None) -> SavePlan:
             progress_callback(percent)
 
     result = run_conversion_batch(
-        ffmpeg, plan.jobs, workers=min(total, 4), on_file_progress=file_progress
+        ffmpeg, plan.jobs, workers=min(total, 4), on_file_progress=file_progress, cancel=cancel
     )
+    if result.cancelled:
+        kept = tuple(r.job.dest for r in result.results if r.ok and not r.skipped)
+        return SaveOutcome(plan, cancelled=True, kept=kept)
     failed = result.failed
     if failed:
         first = failed[0]
         more = f" {len(failed) - 1} more could not be saved either." if len(failed) > 1 else ""
         raise RuntimeError(f"{first.job.dest.name}: {first.error}.{more}")
-    return plan
+    return SaveOutcome(plan)
