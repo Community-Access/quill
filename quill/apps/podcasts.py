@@ -7,7 +7,6 @@ See docs/planning/apps.md for why this works without touching the mixin.
 
 from __future__ import annotations
 
-import os
 import sys
 
 import wx
@@ -101,7 +100,7 @@ class PodcastsAppFrame(
     QuillinsAppMixin,
     ListeningAppSupportMixin,
 ):
-    def __init__(self, *, safe_mode: bool = False) -> None:
+    def __init__(self, *, safe_mode: bool = False, resume_last_on_launch: bool = True) -> None:
         self._init_app_shell(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 460, 360), app_id="cast"
         )
@@ -198,7 +197,8 @@ class PodcastsAppFrame(
         self.frame.Bind(wx.EVT_CLOSE, self._on_cast_app_close)
         # Main-window navigation is handled by _on_main_char_hook. The Winamp
         # playback letters are bound only on the separate Now Playing window.
-        self._when_cast_library_ready(self._maybe_resume_last_episode)
+        if resume_last_on_launch:
+            self._when_cast_library_ready(self._maybe_resume_last_episode)
         # Deferred (CallAfter), not inline: this touches the network, and a
         # launch is not the place to do that before the window is even up.
         self._when_cast_library_ready(self._maybe_check_updates_on_startup)
@@ -689,49 +689,26 @@ class PodcastsAppFrame(
 
 
 def main() -> int:
+    from quill.apps.cast_launch import cast_runtime, dispatch_cast_launch, prepare_cast_launch
     from quill.core.data_location import apply_pending_at_launch
-
-    # A queued Data Folder move/import applies before a single data file is
-    # read (mirrors quill.__main__.main -- the family shares one profile, so
-    # whichever app launches next must be the one to apply it).
-    apply_pending_at_launch()
-    from quill.stability.safe_mode import should_enable_safe_mode
-
-    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
-    from quill.core import components
-    from quill.core.podcasts.opml_cli import opml_path_from_argv
-
-    components.register_running_app("cast", REQUIRED_COMPONENTS)
     from quill.core.paths import app_data_dir
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
     from quill.stability.logging_config import configure_logging
-
-    log_listener = configure_logging(app_data_dir() / "logs")  # none before 2026-12-06
-    enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
-    app = wx.App()
-    frame = PodcastsAppFrame(safe_mode=safe_mode)
     from quill.ui.startup_launch import present_at_launch
 
-    present_at_launch(frame, "QUILL Cast", raise_window=False)  # --tray: a login launch
-    # A subscription list opened from Explorer (the .opml association the
-    # installer offers). Deferred with CallAfter rather than run here: the
-    # window has to exist and be showing before a modal import appears over it,
-    # or the import is the first thing on screen and the app looks like it
-    # failed to start.
-    opml_path = opml_path_from_argv(sys.argv[1:])
-    if opml_path is not None:
-        wx.CallAfter(frame.podcast_import_opml_file, opml_path)
-    # A quill-cast:// link somebody opened (Share This Moment). Deferred for the
-    # same reason, and refused unless it names a podcast already in the library
-    # -- see ui/podcasts/share_moment.open_share_link.
-    for argument in sys.argv[1:]:
-        if argument.lower().startswith("quill-cast://"):
-            from quill.ui.podcasts.share_moment import open_share_link
-
-            wx.CallAfter(open_share_link, frame, argument)
-            break
-    app.MainLoop()
-    log_listener.stop()
+    launch = prepare_cast_launch(sys.argv[1:], apply_pending_at_launch)
+    if isinstance(launch, int):
+        return launch
+    with cast_runtime(launch, REQUIRED_COMPONENTS) as cleanup:
+        log_listener = configure_logging(app_data_dir() / "logs")
+        cleanup.callback(log_listener.stop)
+        enable_dpi_awareness()
+        app = wx.App()
+        frame = PodcastsAppFrame(safe_mode=launch.safe_mode, resume_last_on_launch=not launch.link)
+        in_tray = False if launch.link else None
+        present_at_launch(frame, "QUILL Cast", in_tray=in_tray, raise_window=False)
+        with dispatch_cast_launch(frame, launch):
+            app.MainLoop()
     return 0
 
 

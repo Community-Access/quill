@@ -238,3 +238,5 @@ begin
   Result := True;
   LaunchIfChosen(CurPageID);
 end;
+
+#include "cast-episode-link.isi"

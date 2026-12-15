@@ -2041,12 +2041,20 @@ which. The Command Palette (Ctrl+Shift+P) reaches them in either mode.
 ### Open an episode someone sent you
 
 Choose **Podcasts > Open Episode Link** or press Ctrl+Alt+Shift+F8.
-Paste an Apple Podcasts link to one episode, then press Enter or choose
+Paste a QUILL Cast or Apple Podcasts link to one episode, then press Enter or choose
 **Open**. Cast announces the episode and its show if it can match the
 publisher's copy. Tab to **Play** or **Add to Play Queue**. Neither action
 follows the show. Opening the link alone doesn't play or queue anything.
 If Cast can't verify the exact episode, it says so instead of opening a
 different one. Escape closes the window and takes you back where you started.
+
+Choose **Copy QUILL Cast Link** on a ranked Apple episode's context menu
+or after opening a verified episode link. Send it to another listener.
+On Windows, clicking the link opens the review in installed QUILL Cast;
+choose Play or Add to Play Queue. The portable edition does not register
+the link handler, but you can paste the same link into Open Episode Link.
+The versioned link carries only the Apple storefront, show ID and episode
+ID: `quillcast://episode/v1/apple/<storefront>/<show-id>/<episode-id>`.
 
 ### Browse podcasts
 
@@ -3042,6 +3050,20 @@ actions. **Move to Top** moves the selection to the front of the listening
 queue without starting it. In the main Play Queue view, open an episode's
 row menu for **Move to Top**. In any episode list, **Remove from Play Queue**
 appears when that episode is queued; it leaves playback and downloads alone.
+
+Open the **Queue View** button in the main Play Queue, turn on **Copy
+Podcast Folder Structure**, then choose **Folder Tree** to open the native
+folder window. You can also press Ctrl+Shift+Q to reopen it while Folder
+Tree is selected. The folder window has a **View** button with **Folder
+Tree** and **Flat List**. Switching views doesn't change that copy
+preference or what plays next. Expand and collapse folders with Right
+and Left. Unfiled episodes are at the root. Cast uses the flat list when
+the library has no folders.
+
+Type part of an episode or podcast name in **Filter episodes**. Cast shows
+only matching episodes and the folders that contain them. Clear the filter
+to see the whole queue. Position numbers still refer to the whole Play
+Queue. With a filter active, a folder action applies only to its matches.
 
 A group header stands for its whole group. On a header, **Move to Top** and
 **Move to Bottom** move every episode in the group together, in the order they

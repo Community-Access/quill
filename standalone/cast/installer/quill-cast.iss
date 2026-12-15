@@ -249,3 +249,5 @@ begin
 end;
 
 #include "..\..\..\installer\license-radio-group.isi"
+
+#include "cast-episode-link.isi"
