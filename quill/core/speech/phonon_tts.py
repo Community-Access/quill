@@ -191,12 +191,21 @@ def voice_options() -> list[Any]:
     from quill.core.read_aloud import VoiceOption
 
     ready = phonon_engine_ready()
-    return [
+    options = [
         VoiceOption(
             id=v.id, name=v.name, accent="English", description=v.description, installed=ready
         )
         for v in list_phonon_voices()
     ]
+    from quill.core.speech import phonon_language_packs as packs
+
+    options.extend(
+        VoiceOption(id=packs.VOICE_PREFIX + language, name=f"{label} (Phonon 40M)",
+                    accent=label, description="Offline. Noncommercial use only.",
+                    installed=phonon_engine_ready(packs.pack_dir(language)))
+        for language, label in packs.PACKS.items() if packs.installed(language)
+    )
+    return options
 
 
 def run_live(
@@ -272,12 +281,12 @@ _CACHE: dict[str, Any] = {}
 _THREADS_SET = False
 
 
-def _get_cached_phonon(model_dir: Path) -> Any:
+def _get_cached_phonon(model_dir: Path, language: str = "en") -> Any:
     """A shared ``ptts.TTS`` for *model_dir*, built once and kept warm."""
     global _THREADS_SET
     from quill.core import lifecycle_service
 
-    key = str(model_dir)
+    key = f"{language}:{model_dir}"
     with _LOCK:
         instance = _CACHE.get(key)
         if instance is None:
@@ -295,7 +304,7 @@ def _get_cached_phonon(model_dir: Path) -> Any:
                 _THREADS_SET = True
             instance = ptts.TTS(
                 model=str(model_dir),
-                lang="en",
+                lang=language,
                 quant=_QUANT,
                 voice_catalog=str(model_dir / "voices.jsonl"),
             )
@@ -347,11 +356,24 @@ def synthesize_with_phonon(
 ) -> Path:
     """Speak *text* into a mono 16-bit WAV at *output_path*."""
     directory = model_dir or default_phonon_model_dir()
+    from quill.core.speech import phonon_language_packs as packs
+
+    language = "en"
+    if voice and voice.startswith(packs.VOICE_PREFIX):
+        language = voice.removeprefix(packs.VOICE_PREFIX)
+        if language not in packs.PACKS or not packs.installed(language):
+            from quill.core.read_aloud import PhononUnavailableError
+
+            raise PhononUnavailableError("The selected Phonon language pack is not installed.")
+        directory, voice = packs.pack_dir(language), DEFAULT_VOICE
     if directory is None:
         from quill.core.read_aloud import PhononUnavailableError
 
         raise PhononUnavailableError(unavailable_message("model"))
-    tts = _get_cached_phonon(directory)
+    if language == "en":
+        tts = _get_cached_phonon(directory)
+    else:
+        tts = _get_cached_phonon(directory, language)
     import numpy as np  # after the readiness checks: ptts brings numpy
 
     chosen = None if not voice or voice == DEFAULT_VOICE else voice

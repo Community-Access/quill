@@ -142,6 +142,9 @@ class SpeechHubDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         ok_btn = wx.Button(self.dialog, id=wx.ID_OK)
         cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL)
+        phonon_packs = wx.Button(self.dialog, label="Phonon Language Packs...")
+        phonon_packs.Bind(wx.EVT_BUTTON, self._on_phonon_packs)
+        btn_row.Add(phonon_packs, 0, wx.RIGHT, 6)
         btn_row.AddStretchSpacer()
         btn_row.Add(ok_btn, 0, wx.RIGHT, 6)
         btn_row.Add(cancel_btn, 0)
@@ -160,6 +163,15 @@ class SpeechHubDialog:
         self._borrowed = [(settings, borrow(settings)) for settings in shared]
         # A preview on one tab ends when the other tab is chosen.
         self._nb.Bind(wx.EVT_NOTEBOOK_PAGE_CHANGED, self._on_page_changed)
+
+    def _on_phonon_packs(self, _event: object) -> None:
+        from quill.ui.phonon_language_pack_dialog import show_phonon_language_packs
+
+        self._end_previews()
+        browser = self._voice_browser_offline
+        show_phonon_language_packs(
+            self.dialog, lambda: browser._refresh_voices(browser._current_engine_id())
+        )
 
     def _on_page_changed(self, event: object) -> None:
         self._end_previews()

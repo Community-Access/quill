@@ -29,6 +29,12 @@ from __future__ import annotations
 _CLOUD = "core/windows_dictation/cloud/"
 
 SPEECH_EGRESS: dict[str, str] = {
+    "core/speech/phonon_language_packs.py::download_pack": (
+        "Only after explicit Speech Hub consent; obtains the four exact files from Gradium's "
+        "Hugging Face model repository. Bearer travels only on the initial Hugging Face "
+        "request, never on artifact redirects. No document text or telemetry. Disabled "
+        "in Safe Mode; model synthesis is local."
+    ),
     # -- Microsoft Azure AI Speech (D-32) -------------------------------------
     _CLOUD + "azure.py::_probe_azure": (
         "Test Connection for Azure: POST with an empty body to "
