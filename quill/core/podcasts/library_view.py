@@ -138,9 +138,24 @@ def _folder_label(name: str, podcasts: int, unheard: int, counts: str) -> str:
     return f"{name} ({', '.join(parts)})" if parts else name
 
 
-def _show_label(show: Any, unheard: int, counts: str) -> str:
+def show_count_words(library: Any, show: Any, unheard: int | None = None) -> str:
+    """ "3 unplayed, 1 in progress": a podcast's counts, wherever they are shown.
+
+    The in-progress part is said only when there is one, and counts with the
+    one definition (:func:`finish_window.is_in_progress`). Those episodes are
+    among the unplayed, not beside them: started is not finished.
+    """
+    from quill.core.podcasts.finish_window import in_progress_count
+    from quill.core.podcasts.sorting import unheard_count
+
+    count = unheard_count(show) if unheard is None else unheard
+    started = in_progress_count(library, show)
+    return f"{count} unplayed" + (f", {started} in progress" if started else "")
+
+
+def _show_label(library: Any, show: Any, unheard: int, counts: str) -> str:
     if counts in ("unheard", "both"):
-        return f"{show.title} ({unheard} unplayed)"
+        return f"{show.title} ({show_count_words(library, show, unheard)})"
     return str(show.title)
 
 
@@ -182,7 +197,7 @@ def _library_nodes(
     totals = _folder_totals(library, shows, unheard)
 
     def show_node(show: Any) -> Node:
-        return Node("show", show.id, _show_label(show, unheard.get(show.id, 0), counts))
+        return Node("show", show.id, _show_label(library, show, unheard.get(show.id, 0), counts))
 
     if layout == "podcasts_only":
         return [show_node(show) for show in shows]

@@ -133,12 +133,20 @@ def test_the_lists_key_hides_the_selected_row(host: _Host) -> None:
     assert host.changed == 1
 
 
-def test_show_hidden_brings_every_one_back(host: _Host) -> None:
+def test_show_hidden_brings_every_one_back(host: _Host, monkeypatch: pytest.MonkeyPatch) -> None:
     show = host._current_show
     for episode in show.episodes:
         episode.hidden = True
     assert _titles(host) == []
+    offered: list[list[str]] = []
+
+    def choose(_host: Any, _show: PodcastShow, hidden: list[PodcastEpisode]) -> Any:
+        offered.append([episode.title for episode in hidden])
+        return list(hidden)  # the chooser's first row: all of them
+
+    monkeypatch.setattr(hide_episode, "_choose_hidden", choose)
     assert hide_episode.show_hidden(host, show) == 2
+    assert offered == [["Kept", "Taken Down"]]
     assert _titles(host) == ["Kept", "Taken Down"]
     assert host.said == ["2 hidden episodes are back in A Show's list."]
 

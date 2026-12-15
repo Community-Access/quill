@@ -301,7 +301,7 @@ def queue_candidates(
     order = str(setting(library, show, "auto_queue_order") or "")
     if order != QUEUE_ORDER_OLDEST:
         return arrived
-    unplayed = [episode for episode in show.episodes if not episode.played]
+    unplayed = [episode for episode in show.episodes if episode.unheard]
     unplayed.sort(key=lambda e: (published_key(e.published), e.title))
     return unplayed[:1]
 

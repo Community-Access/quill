@@ -203,7 +203,7 @@ def iter_inbox_pairs(library: PodcastLibrary) -> Iterator[tuple[PodcastShow, Pod
             continue
         hidden = hide_predicate(library, show, SCOPE_INBOX)
         for episode in show.episodes:
-            if episode.played:
+            if not episode.unheard:  # played, or hidden (Hide Episode)
                 continue
             if library.inbox_assignments.get(inbox_key(show.id, episode.guid)) in (
                 TRIMMED_MARKER,

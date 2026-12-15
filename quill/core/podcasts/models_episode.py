@@ -205,6 +205,16 @@ class PodcastEpisode:
             tags=NamespaceTags.from_dict(data.get("tags")),
         )
 
+    # -- what counts as waiting for you ---------------------------------------
+
+    @property
+    def unheard(self) -> bool:
+        """Unplayed and not hidden: what every unplayed count, badge and "new"
+        total means (owner decision, 2026-12-14). A hidden episode stays
+        unplayed -- Show Hidden Episodes brings it back exactly as it was --
+        but nobody is waiting to hear something they took out of the list."""
+        return not self.played and not self.hidden
+
     # -- what the numbering means --------------------------------------------
 
     @property

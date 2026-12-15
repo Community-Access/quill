@@ -90,8 +90,9 @@ def fill_view_children(host: Any, item: Any, view_id: str) -> None:
         from quill.core.podcasts.virtual_views import favorite_shows
 
         for show in sort_shows(favorite_shows(library), library.settings.show_sort_mode):
-            count = unheard_count(show)
-            label = f"{show.title} ({count} unplayed)"
+            from quill.core.podcasts.library_view import show_count_words
+
+            label = f"{show.title} ({show_count_words(library, show, unheard_count(show))})"
             child = tree.AppendItem(item, label)
             tree.SetItemData(child, ("show", show.id))
             # The same placeholder a podcast gets at the top level, so a favourite
@@ -126,14 +127,14 @@ def first_playable_in_view(library: Any, view_id: str) -> tuple[Any, Any] | None
 
         for show in favorite_shows(library):
             for episode in sorted(show.episodes, key=lambda e: e.published or "", reverse=True):
-                if not episode.played:
+                if episode.unheard:
                     return (show, episode)
         return None
     pairs = _view_pairs(library, view_id)
     if view_id == "continue_listening":
         return pairs[0] if pairs else None
     for show, episode in pairs:
-        if not episode.played and int(getattr(episode, "position_ms", 0) or 0) <= 0:
+        if episode.unheard and int(getattr(episode, "position_ms", 0) or 0) <= 0:
             return (show, episode)
     return None
 

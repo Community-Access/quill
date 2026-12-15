@@ -75,6 +75,11 @@ EPISODE_ACTIONS: tuple[QuickAction, ...] = (
     QuickAction(
         "hide", "Hide Episode", "Take it out of the podcast's list; Show Hidden Episodes undoes it."
     ),
+    QuickAction(
+        "start_over",
+        "Start from the Beginning",
+        "Forget where you stopped, without marking it played; it plays from the start.",
+    ),
 )
 
 #: Actions on one podcast.

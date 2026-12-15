@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from quill.core import dimmed_reason
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.quick_actions import DIRECT_KEY_COUNT
-from quill.ui.podcasts import hide_episode, single_setting_actions
+from quill.ui.podcasts import hide_episode, single_setting_actions, start_over
 
 
 @dataclass(slots=True)
@@ -264,6 +264,13 @@ def episode_actions(
             f"Hide &Episode\t{hide_episode.HIDE_KEY}",
             lambda: hide_episode.hide(dialog, show, episode),
         ),
+        action(
+            "start_over",
+            "Start from the &Beginning",
+            lambda: start_over.start_over(dialog, show, episode),
+            enabled=bool(episode.position_ms) and not episode.played,
+            reason=start_over.NO_PLACE,
+        ),
     ])
 
 
@@ -364,7 +371,7 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
             # Dimmed, not hidden: the verb is genuinely this row's; with
             # nothing unheard its state is "done", and a vanishing item would
             # read as the feature coming and going.
-            enabled=any(not e.played for e in show.episodes),
+            enabled=any(e.unheard for e in show.episodes),
             reason=dimmed_reason.nothing_unheard(len(show.episodes)),
         ),
         action(
@@ -442,7 +449,13 @@ def ordered_actions(
     return [resolved[action_id] for action_id in order if action_id in resolved]
 
 
-def build_menu(dialog: object, menu: object, actions: list[ResolvedAction]) -> None:
+def build_menu(
+    dialog: object,
+    menu: object,
+    actions: list[ResolvedAction],
+    *,
+    chords: dict[str, str] | None = None,
+) -> None:
     """Append *actions* to *menu* in order, with their Ctrl+N hints.
 
     The accelerator text is a hint only -- the keys are dispatched by the
@@ -454,6 +467,10 @@ def build_menu(dialog: object, menu: object, actions: list[ResolvedAction]) -> N
         label = resolved.label
         if index < DIRECT_KEY_COUNT and "\t" not in label:
             label = f"{label}\tCtrl+{index + 1}"
+        elif "\t" not in label and (chords or {}).get(resolved.id):
+            # A row past the nine direct keys that the host answers on a key of
+            # its own (Cast's F5 on a podcast row) shows that key instead.
+            label = f"{label}\t{(chords or {})[resolved.id]}"
         item = menu.Append(wx.ID_ANY, label)
         item.Enable(resolved.enabled)
         if not resolved.enabled:

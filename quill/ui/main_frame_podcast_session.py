@@ -279,7 +279,7 @@ class PodcastSessionMixin:
         """Unplayed count of the playing show; in-memory (EVT_UPDATE_UI-safe)."""
         controller = getattr(self, "_podcast_controller", None)
         show = self._podcast_library.find_show(controller.state.show_id) if controller else None
-        return sum(1 for e in show.episodes if not e.played) if show is not None else 0
+        return sum(1 for e in show.episodes if e.unheard) if show is not None else 0
 
     def podcast_mark_all_played(self, show: object | None = None) -> None:
         """Mark every episode of one show played, confirmed by name and count
@@ -293,7 +293,7 @@ class PodcastSessionMixin:
         if show is None:
             self._announce("Select a podcast first.")
             return
-        unplayed = [e for e in show.episodes if not e.played]
+        unplayed = [e for e in show.episodes if e.unheard]
         if not unplayed:
             self._announce(f"Every episode of {show.title} is already played.")
             return
