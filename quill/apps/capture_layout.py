@@ -93,7 +93,11 @@ class CaptureLayout:
             self._check,
             "Test the chosen sources and review what will be recorded.",  # type: ignore[attr-defined]
         )
-        self.record_btn = button("Recor&d", self._start, "Start recording only the chosen sources.")  # type: ignore[attr-defined]
+        self.record_btn = button(
+            "Recor&d",
+            self._record_from_window,  # type: ignore[attr-defined]
+            "Start recording only the chosen sources.",
+        )
         # While recording only (hidden otherwise).
         self.stop_btn = button(
             "S&top and save",
@@ -256,6 +260,7 @@ class CaptureLayout:
                 (self.check_btn, not recording),
                 (self.record_btn, not recording),
                 (self.play_btn, getattr(self, "_path", None) is not None),  # type: ignore[attr-defined]
+                (self.save_as_btn, saved),  # type: ignore[attr-defined]
                 (self.studio_btn, saved),  # type: ignore[attr-defined]
                 (self.again_btn, saved),  # type: ignore[attr-defined]
                 (self.review_btn, saved),

@@ -20,6 +20,7 @@ from quill.apps.capture_layout import CaptureLayout
 from quill.apps.capture_mic_monitor import CaptureMicMonitor
 from quill.apps.capture_mix_list import CaptureMixList
 from quill.apps.capture_pages import CapturePages
+from quill.apps.capture_save_as import CaptureSaveAs
 from quill.apps.capture_sources import CaptureSources
 from quill.apps.capture_status import CaptureStatus
 from quill.apps.capture_transport import CaptureTransport
@@ -48,6 +49,7 @@ class CaptureFrame(
     CaptureSources,
     CaptureGroupWindows,
     CaptureAfterSave,
+    CaptureSaveAs,
     CaptureAppAudio,
     CaptureMixList,
     CaptureAppMenu,
@@ -101,6 +103,7 @@ class CaptureFrame(
         self._capture_tray = CaptureTray(self)
         self._setup_menu()
         self._init_capture_accessibility()
+        self._init_capture_save()
         from quill.ui import app_context_help
 
         app_context_help.register_guide_route(
@@ -124,10 +127,12 @@ class CaptureFrame(
     def _setup_menu(self):
         menu_bar = wx.MenuBar()
         self._command_items = []
+        items = {}
         for caption, actions in (
             (
                 "&File",
                 (
+                    *self._save_rows(),
                     ("folder", "Choose save &folder", self._choose_folder, self.folder_btn),
                     ("preset", "Save choices as &preset", self._save_preset, self.preset_btn),
                     ("play", "P&lay last file", self._play, self.play_btn),
@@ -180,7 +185,7 @@ class CaptureFrame(
                         self._discard_rehearsal,
                         self.discard_btn,
                     ),
-                    ("record", "Rec&ord", self._start, self.record_btn),
+                    ("record", "Rec&ord", self._record_from_window, self.record_btn),
                     ("global_start", "&Start recording a checked setup", self._global_start, None),
                     (
                         "global_rehearse",
@@ -252,7 +257,7 @@ class CaptureFrame(
         ):
             menu = wx.Menu()
             for key, title, action, control in actions:
-                item = menu.Append(wx.ID_ANY, title)
+                item = items[key] = menu.Append(wx.ID_ANY, title)
 
                 def invoke(action=action, control=control, key=key):
                     if key == "stop" or control is None or control.IsEnabled():
@@ -278,6 +283,7 @@ class CaptureFrame(
         self._insert_capture_broadcast_menu(menu_bar)
         self._insert_capture_ai_menu(menu_bar)
         self.frame.SetMenuBar(menu_bar)
+        self._add_save_alias(items)
         self._post_menu_speech_for().watch(self.frame)
 
     @staticmethod

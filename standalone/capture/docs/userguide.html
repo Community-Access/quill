@@ -277,10 +277,11 @@ recorded</strong>, with the selected source’s <strong>Level</strong>,
 <strong>Hear my microphone</strong>, and the rehearsal tools. See <a
 href="#mix-each-source">Mix each source</a>.</li>
 <li><strong>Recordings</strong>: <strong>Recording details</strong> (the
-last result), <strong>Play last file</strong>, <strong>Open save
-folder</strong>, <strong>Check last recording</strong>, <strong>Ask
-about a moment</strong>, <strong>Edit in Studio</strong>, <strong>Record
-again</strong> and <strong>Discard last rehearsal</strong>.</li>
+last result), <strong>Play last file</strong>, <strong>Save recording
+as…</strong>, <strong>Open save folder</strong>, <strong>Check last
+recording</strong>, <strong>Ask about a moment</strong>, <strong>Edit in
+Studio</strong>, <strong>Record again</strong> and <strong>Discard last
+rehearsal</strong>.</li>
 <li><strong>Options</strong> (<strong>View &gt; Options</strong>,
 Alt+O): what you set once, such as <strong>Recording mode</strong>,
 <strong>All system audio</strong>, <strong>Microphone channels</strong>
@@ -292,9 +293,9 @@ never a Tab stop: <strong>Stop and save</strong>,
 <strong>Pause</strong>, <strong>Mute microphone</strong> and
 <strong>Hide screen</strong> appear only while recording; <strong>Stop
 rehearsal</strong> only while a rehearsal plays; <strong>Play last
-file</strong>, <strong>Edit in Studio</strong> and <strong>Record
-again</strong> only once there is something to play. Every command stays
-on the menus.</p>
+file</strong>, <strong>Save recording as…</strong>, <strong>Edit in
+Studio</strong> and <strong>Record again</strong> only once there is
+something to play. Every command stays on the menus.</p>
 <ol type="1">
 <li>On <strong>What to Record</strong>, the first line, <strong>What
 will be recorded</strong>, says in one sentence what the next recording
@@ -345,6 +346,11 @@ Studio’s Chapter Workbench, if Studio is installed, and <strong>Record
 again</strong> (Alt+G) records another take with the same choices,
 checking them again first. If nothing could be saved, focus moves to
 <strong>Recording details</strong> instead, which says why.</li>
+<li>To keep the take as a file of your own, with your name, folder and
+format, choose <strong>File &gt; Save recording as…</strong>
+(Ctrl+Shift+S or F12). See <a
+href="#save-the-recording-as-your-own-file">Save the recording as your
+own file</a>.</li>
 </ol>
 <h3 id="choose-what-you-record">Choose what you record</h3>
 <p><strong>Sources</strong> is one list of every program that has made
@@ -574,6 +580,68 @@ format</strong>, <strong>Sound-only file format</strong>: M4A (the
 default), MP3, WAV, FLAC or Opus. The next recording uses the new
 choice; run <strong>Check</strong> again before using the global Start
 shortcut.</p>
+<h3 id="save-the-recording-as-your-own-file">Save the recording as your
+own file</h3>
+<p>Every take is first written to the recordings folder under a name
+Capture makes up, such as “Sound - 2026-12-14 101500.m4a”. <strong>File
+&gt; Save recording as…</strong> (Ctrl+Shift+S, or F12 as in Word; also
+the <strong>Save recording as…</strong> button on
+<strong>Recordings</strong>) makes it yours: the standard Save As window
+opens on the folder you last saved to, with the take’s name filled
+in.</p>
+<ul>
+<li><strong>File name</strong> and the folder are chosen as in any
+Windows program.</li>
+<li><strong>Save as type</strong> is the format and its quality
+together: <strong>WAV</strong>, 16-bit or 24-bit, for editing;
+<strong>FLAC</strong>, lossless and smaller than WAV;
+<strong>MP3</strong> at 32, 48 or 64 kbps for speech (an hour at 32 kbps
+is about 14 MB), or 96, 128, 192 or 320 kbps; <strong>M4A (AAC)</strong>
+at 64, 128 or 256 kbps; <strong>Opus</strong> at 24 or 32 kbps for
+speech, or 64 or 128 kbps; and <strong>Ogg Vorbis</strong> at 96 or 160
+kbps. A take with a picture also offers <strong>MP4 video, as
+recorded</strong>, which copies picture and sound without changing them;
+any sound format saves just its sound.</li>
+<li>If you type an extension that does not match the type, the type
+wins: “talk.mp3” saved as WAV is “talk.wav”.</li>
+<li>If the take has separate tracks (see <a
+href="#one-track-separate-tracks-or-both">One track, separate tracks, or
+both</a>), one more question follows: <strong>One mixed file</strong>,
+<strong>One file per track, lined up for a multitrack editor</strong>,
+or <strong>Both</strong>. Track files are named after your file, such as
+“interview - Track 2 - Zoom.mp3”, and in the format you chose. A take
+recorded as separate tracks only has no mixed file, so all its tracks
+are saved without asking.</li>
+</ul>
+<p>The file gets a title (its name), the date it was recorded and the
+note “Recorded with QUILL Capture”, wherever the format keeps them.
+Saving runs in the background: the status bar shows how far it has got,
+in steps of ten percent, and when it is done Capture says one sentence,
+such as “Saved interview.mp3, MP3 64 kbps, 12 minutes.”
+<strong>Recording details</strong> adds the folder. Capture uses the
+same converter as Quill Converter, so a file it cannot write fails with
+the converter’s reason, and nothing half-written is left behind.</p>
+<p>Capture remembers the folder, the type and your tracks answer for the
+next Save As.</p>
+<ul>
+<li><strong>File &gt; Save recording</strong> (Ctrl+S) saves the take
+again where you last saved it, in the same format; when that file is
+already there, it just says so. The first time, it is Save As.</li>
+<li><strong>File &gt; Save a copy…</strong> writes another file, in any
+format, without changing where Save puts the take.</li>
+</ul>
+<p><strong>A take you have not saved.</strong> Until you save it,
+closing Capture, or pressing <strong>Record</strong> or <strong>Record
+again</strong>, first asks “Save this recording before closing QUILL
+Capture?” (or “before recording another?”), with <strong>Save</strong>,
+<strong>Don’t Save</strong> and <strong>Cancel</strong>. Enter and
+Escape are Cancel. <strong>Don’t Save</strong> deletes nothing: the take
+stays in the folder Capture recorded it to, and the question names that
+folder. <strong>Save</strong> opens Save As; after saving before a new
+take, press Record again when you are ready, so a recording never starts
+on its own. Rehearsals are never asked about, and neither is a take
+started by a global shortcut, because a question would appear over
+whatever program you are in.</p>
 <h3 id="one-track-separate-tracks-or-both">One track, separate tracks,
 or both</h3>
 <p>For editing in a multitrack editor, choose <strong>Preferences &gt;
@@ -641,8 +709,10 @@ next recording; the row is rewritten in place.</p>
 <p><strong>Effects…</strong> opens a window for the selected source
 alone. Every effect is one QUILL already uses elsewhere, and each runs
 on that source before it is mixed and before its own track file.</p>
-<p><strong>Heard while you rehearse, and recorded as they
-sound:</strong></p>
+<p>The window has two groups, and your screen reader says the group’s
+name as Tab moves into it.</p>
+<p><strong>Heard while you rehearse, and recorded as they sound</strong>
+(the group <strong>Heard while rehearsing and recording</strong>):</p>
 <ul>
 <li><strong>Compression</strong>: <strong>Off</strong>,
 <strong>Gentle</strong>, <strong>Voice</strong> or
@@ -655,7 +725,7 @@ show what the preset does; changing either makes a
 <strong>Limiter: keep peaks below -1 decibel</strong>.</li>
 </ul>
 <p><strong>Applied when the recording is saved, not heard while
-rehearsing:</strong></p>
+rehearsing</strong> (the group of that name):</p>
 <ul>
 <li><strong>Equalization</strong>: <strong>Off</strong>, <strong>Voice
 clarity</strong>, <strong>Podcast voice</strong>,
@@ -1298,10 +1368,13 @@ speaker sounds out of the recording.</p>
 the main window, sometimes under a slightly different name; both are
 given here.</p>
 <ul>
-<li><strong>File:</strong> <strong>Choose save folder</strong> (the
-<strong>Change save folder</strong> button), <strong>Save choices as
-preset</strong>, <strong>Play last file</strong>, <strong>Edit last file
-in Studio</strong>, <strong>Record again</strong>, <strong>Open save
+<li><strong>File:</strong> <strong>Save recording</strong> (Ctrl+S),
+<strong>Save recording as</strong> (Ctrl+Shift+S or F12; the
+<strong>Save recording as…</strong> button), <strong>Save a
+copy</strong>, <strong>Choose save folder</strong> (the <strong>Change
+save folder</strong> button), <strong>Save choices as preset</strong>,
+<strong>Play last file</strong>, <strong>Edit last file in
+Studio</strong>, <strong>Record again</strong>, <strong>Open save
 folder</strong>, <strong>Preferences</strong> (Ctrl+,) and
 <strong>Exit</strong>.</li>
 <li><strong>View:</strong> <strong>Interactive status bar</strong> (the

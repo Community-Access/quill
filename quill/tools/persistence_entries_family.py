@@ -24,6 +24,9 @@ FAMILY_ENTRIES: dict[str, str] = {
     "apps/capture_mix_list.py::_set_source_effects": "versioned",
     "apps/capture_mix_list.py::_apply_mic_effects": "needs-versioning",
     "apps/capture_mix_list.py::_save_tracks": "marker",
+    # Save As's last folder, format and tracks answer, in capture-recording.json:
+    # where the next Save As starts; checked on read, harmless to lose.
+    "apps/capture_save_as.py::_remember_save_choice": "cache",
     # Guided Setup was offered once: {"offered": true}.
     "apps/capture_guided.py::_offer_guided_setup": "marker",
     **CORE_ENTRIES,  # shared core helpers (undo of Add to Dictionary, update_json_atomic)

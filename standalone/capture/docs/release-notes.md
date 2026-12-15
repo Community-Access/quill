@@ -2,6 +2,14 @@
 
 QUILL Capture is a small local recorder for short tutorials, demos and voice recordings, and now a live broadcaster too. Record audio, video or both without opening QUILL Studio, or go live to Icecast and SHOUTcast servers. Both applications reuse the same recording engine and the same broadcasting.
 
+## New: save the recording as your own file
+
+- **File > Save recording as…** (Ctrl+Shift+S or F12) opens the standard Save As window. **Save as type** chooses the format and quality together: WAV 16 or 24-bit, FLAC, MP3 from 32 kbps for speech to 320, M4A, Opus, Ogg Vorbis, or MP4 as recorded for a take with a picture. A take with separate tracks can be saved as one mixed file, a file per track, or both.
+- **File > Save recording** (Ctrl+S) saves again where you last saved; **Save a copy…** writes another file.
+- Saving runs in the background and ends with one sentence, such as "Saved interview.mp3, MP3 64 kbps, 12 minutes." Capture remembers your folder and format.
+- **A take you have not saved is asked about** before closing and before recording another: Save, Don't Save or Cancel. Don't Save never deletes the take.
+- **Effects…** now has two named groups, which your screen reader says as you Tab into them.
+
 ## New: a calmer window, and your screen reader in the list
 
 - **NVDA, JAWS and Narrator are listed** whenever they run, as rows in the Sources list. Before, Capture missed a screen reader that had not spoken, and always missed JAWS, which speaks through its own speech engine.
