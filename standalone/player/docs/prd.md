@@ -6,11 +6,12 @@ AppId, the data folder and settings keys, the IPC slot `player`, the keymap app
 id and the update-feed app id. Section 9.0 is the 2.0 window, keys and menus,
 and supersedes 9.1 to 9.3 where they differ.
 
-**Distribution licensing:** Media Player has no separate installer. When its
-host uses the QuillVille Runtime, that runtime includes PyMuPDF 1.28.2 under
-AGPL-3.0 through GLOW; the player does not expose GLOW. Its exact source, and
-that of every other GPL, LGPL or AGPL part, is published with each release of
-the host.
+**Distribution licensing:** QUILL Player has its own installer and portable
+zip (2026-12-15). The installer installs the shared QuillVille Runtime, which
+includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW; the player does not expose
+GLOW, and the portable zip does not carry it. libmpv, which both downloads
+bundle, is GPL. The exact source of every GPL, LGPL or AGPL part is published
+with each release.
 
 **Product:** QUILL Player (in-QUILL feature **and** the standalone
 `QUILL Player` app — see Section 9.11)
@@ -753,9 +754,10 @@ that QUILL hosts, so every feature and fix is shared, never forked.
   shared `Community-Access/quill` releases (`updates.fetch_app_releases`).
 - **Handoff.** "Open in Media Player" from QUILL hands a file/book to the standalone (or
   plays in-app) — one playback session, never double audio.
-- **Build.** A PyInstaller slice like the other apps, with **libmpv bundled** so DSP/EQ
-  work out of the box; macOS gets the app without the notification-area tray (Dock only),
-  per Section 9.6.
+- **Build.** Packaged like the other shared-runtime apps
+  (`standalone/player/scripts/build_release.ps1`): a shared-runtime installer and a
+  self-contained portable zip, both with **libmpv bundled** so DSP/EQ work out of the box;
+  macOS gets the app without the notification-area tray (Dock only), per Section 9.6.
 
 So: yes — one codebase, two front doors (inside QUILL and as **QUILL Media Player**),
 identical behavior and shared data.

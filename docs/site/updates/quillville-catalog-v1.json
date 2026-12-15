@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "generated_at": "2026-12-15T18:45:22Z",
+  "generated_at": "2026-12-15T18:59:43Z",
   "min_quillville": "1.0.0",
   "apps": [
     {
@@ -203,12 +203,13 @@
       ],
       "category": "Listen",
       "order": 45,
-      "launcher_exe": "QuillMediaPlayer.exe",
+      "launcher_exe": "QuillPlayer.exe",
       "launcher_aliases": [
+        "QuillMediaPlayer.exe",
         "Quill Media Player.exe"
       ],
-      "portable_dir": "QuillMediaPlayer",
-      "uninstall_display_name": "Quill Media Player",
+      "portable_dir": "QuillPlayer",
+      "uninstall_display_name": "QUILL Player",
       "ipc_slot": "player",
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
       "min_quillville": "1.0.0",

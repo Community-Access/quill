@@ -74,6 +74,17 @@ books, bookmarks, places and settings carry over; only the name changed.
 - Without the mpv playback engine, Windows plays up to 4 times; asking for
   more says so instead of quietly playing slower.
 
+### Its own installer (2026-12-15)
+
+- **QUILL Player installs on its own.** It has a Windows installer
+  (`Quill-Player-Setup-Shared-2.0.0.exe`) and a portable zip
+  (`Quill-Player-Portable-2.0.0.zip`), like the other QuillVille apps. The
+  program is `QuillPlayer.exe` and the Start menu entry is QUILL Player. Both
+  carry libmpv, so audio effects, gapless playback and every format the engine
+  plays work without downloading anything. The installer offers a desktop
+  icon and to start the player when it finishes, as checkboxes a screen
+  reader announces.
+
 ### The Command Palette key (2026-12-14)
 
 - **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
@@ -218,11 +229,11 @@ Testing build: **1.0.0 (build 2)**. Quill Media Player has not been published ye
 
 ### Since build 2 (2026-10-30 and 2026-10-31)
 
-- **Host-runtime licensing.** Media Player has no separate installer. When its
-  host uses the QuillVille Runtime, that runtime includes PyMuPDF 1.28.2 under
-  AGPL-3.0 through the shared GLOW dependency; the player does not itself
+- **Host-runtime licensing.** The QuillVille Runtime includes PyMuPDF 1.28.2
+  under AGPL-3.0 through the shared GLOW dependency; the player does not itself
   expose GLOW. Its exact source, and that of every other GPL, LGPL or AGPL
-  part, is published with each release of the host.
+  part, is published with each release. (This said Media Player had no
+  separate installer; it has had one since 2026-12-15.)
 - **Controls that had no label now have a spoken name** (2026-10-30).
   JAWS, NVDA and Narrator used to announce them as a bare role, such as
   "edit" or "list". Now playing, the Chapters tree and the Bookmarks list now say what they are.

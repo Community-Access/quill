@@ -207,7 +207,7 @@
       "category": "Listen",
       "order": 45,
       "user_guide_url": "https://community-access.github.io/quill/docs/player-userguide.html",
-      "uninstall_display_name": "Quill Media Player",
+      "uninstall_display_name": "QUILL Player",
       "supports_start_with_windows": false
     },
     "inkwell": {

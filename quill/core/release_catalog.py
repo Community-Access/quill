@@ -305,6 +305,9 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "quill/apps/player.py",
         "_BUILD",
         "standalone/player/docs/CHANGELOG.md",
+        # Its own installer since 2026-12-15 (owner decision); still held, so
+        # no update channel or feed until it is released.
+        "standalone/player/scripts/build_release.ps1",
         wave="held",
         wrapper="standalone/player",
     ),

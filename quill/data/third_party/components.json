@@ -59,7 +59,7 @@
     },
     "player": {
       "name": "QUILL Player",
-      "standalone": null
+      "standalone": "standalone/player"
     },
     "runtime": {
       "name": "QuillVille Runtime",
