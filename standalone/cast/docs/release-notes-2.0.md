@@ -136,6 +136,40 @@ arrive a few seconds later.
 You can also paste a feed address. Feeds that need a password, such as a
 Patreon supporter feed, work too, and Windows keeps the password safe for you.
 
+### Browse the charts
+
+Some days you don't have a name in mind; you just want to see what's out
+there. **Podcasts > Browse Podcasts...** (Ctrl+Alt+Shift+F9) opens the
+podcast directories as one tree you can arrow through: Apple's top podcasts
+and top episodes, Apple's categories, and what is trending on Podcast Index.
+Pick a country with **Apple chart country** (Alt+C), and Right Arrow opens a
+branch. Every row says where it came from, and the shows you already follow
+say "Following". Enter on a show gives you the same preview Add Podcast does,
+and the Applications key offers **Follow** and the shows its creator
+recommends.
+
+Here's the part I like best: you can try an episode before you follow
+anything. In the preview, arrow to a recent episode and press Enter to play
+it, or **Add to Play Queue** (Alt+Q) to save it for later. On a ranked
+episode, Enter plays it straight away. Cast checks that it really is that
+exact episode in the publisher's own feed before it plays a note, and if it
+can't be sure, it tells you rather than play the wrong one. The show stays
+out of your library until you choose Follow.
+
+### An episode someone sent you
+
+When a friend sends you a link to one episode, copy it and choose
+**Podcasts > Open Episode Link...** (Ctrl+Alt+Shift+F8). Paste it and press Enter. Cast
+takes an Apple Podcasts episode link or a QUILL Cast link, tells you the
+episode and its show, and then waits: **Play** (Alt+P) or **Add to Play
+Queue** (Alt+Q). Nothing plays and nothing is followed until you say.
+
+Going the other way, **Copy QUILL Cast Link** gives you a one-click link to
+send. It's on a ranked episode's menu in Browse Podcasts, and a button in
+Open Episode Link (Alt+Y). When a friend with Cast installed clicks it, Cast
+opens that exact episode, ready for them to choose Play. The link carries
+nothing but the episode's numbers.
+
 If typing in a box is a chore, **Edit > Dictate Here** (Ctrl+F11) lets you
 say the name instead, through QUILL Transcribe. Your voice stays on your
 computer unless you chose an online speech provider in QUILL Transcribe.
@@ -180,8 +214,12 @@ really takes at your speed.
 
 When an episode has chapters, **Ctrl+Alt+Right** and **Ctrl+Alt+Left** move
 between them, and Cast says each chapter's real name. **Episode > Chapter
-List...** shows them all, title first, and Enter plays from the one you
-choose.
+List...** (Ctrl+Alt+L) shows them all, title first, and Enter plays from the
+one you choose. If you'd rather use buttons, the main window has **Previous
+Chapter**, **Next Chapter** and **Chapter List...** just below the playback
+buttons. They wake up when the episode has chapters, and Tab passes them by
+when it doesn't. The playing episode's own menu (Shift+F10) has the chapter
+moves too.
 
 Not every chapter is one you came for. In the Chapter List, open a chapter's
 menu with the Applications key and choose **Skip > Skip While Playing**, and
@@ -229,6 +267,13 @@ them. You choose which podcasts send episodes there, so it never turns into a
 wall. Press Delete on one you don't want, and it leaves the Inbox and nowhere
 else.
 
+If your podcasts already live in folders, the Inbox can borrow the same plan.
+Turn on **Copy podcast folder structure to Inbox** in Preferences > The Inbox,
+and new arrivals are filed into matching Inbox folders. **View > Inbox Folder
+Mode** shows the Inbox as a tree of those folders. And when you're hunting for
+one episode, Tab to **Filter episodes** above the list and type a word from
+its title or its podcast's name.
+
 **Notifications** (Ctrl+Shift+N) remember what Cast told you, so the episode
 that arrived while you were on the phone is still there afterwards. **F9**
 repeats the last thing Cast said, and **Shift+F9** lists everything it has
@@ -238,7 +283,10 @@ The **Play Queue** (Ctrl+Shift+Q) is what plays next. Space on any episode
 adds it to the end, and **Shift+Space** plays it straight after this one.
 Choose **Auto-Queue New Episodes** on a podcast's menu and its new episodes
 line up by themselves. A daily news podcast can expire, too, so yesterday's
-headlines step aside instead of piling up.
+headlines step aside instead of piling up. In the queue, an episode's menu
+has **Move to Top** for the one you want next. Changed your mind about one?
+**Remove from Play Queue** is on its menu wherever you meet it, in the Inbox
+or under its podcast, without a trip to the queue.
 
 **Continue Listening** (Ctrl+Shift+L) holds everything you stopped part way
 through. **Playlists** (Alt+Shift+Y) can be lists you build by hand, or smart
@@ -251,7 +299,10 @@ you save it. Nothing filtered is ever deleted.
 Cast can keep the newest few episodes of each podcast downloaded, ready for
 when the internet isn't. **Downloads** (Ctrl+D) shows what's on this computer.
 Cast watches the disk space for you and never removes an episode you have
-queued or started.
+queued or started. When a lot is waiting to download and you want one
+episode first, **Downloads > Download Queue Order...** lists what is waiting,
+in order, and **Move to Front** puts the one you want next in line. What is
+already downloading carries on.
 
 Your own recordings can arrive by themselves too. Point **Watched Folders**
 (Ctrl+Alt+W) at the folder your voice recorder or Dropbox fills, and whatever

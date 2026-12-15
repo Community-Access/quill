@@ -22,13 +22,26 @@ podcasts you've stopped caring about with a press of Space. Or press
 **Ctrl+Alt+B** and follow the American Council of the Blind's whole podcast
 directory in one go.
 
+Not sure what you're after? **Browse Podcasts** (Ctrl+Alt+Shift+F9) lays out
+the charts, the categories and what's trending as one tree you can arrow
+through, and you can play an episode from it before you follow anything. When
+a friend sends you a link to one episode, **Open Episode Link**
+(Ctrl+Alt+Shift+F8) opens exactly that episode, and **Copy QUILL Cast Link**
+gives you a one-click link to send back.
+
 Listening feels natural. **Ctrl+Right** skips ahead and **Ctrl+Left** goes
 back. Hold **Shift+Right** to race ahead at four times speed and let go to
 drop back to your own pace. **Ctrl+Shift+W** tells you exactly where you are,
-chapter and all.
+chapter and all, and when an episode has chapters, **Ctrl+Alt+Right** and
+**Ctrl+Alt+Left** hop between them, or use the Previous Chapter and Next
+Chapter buttons right in the main window.
+
+Your Play Queue is easy to steer, too: an episode's menu sends it to the top
+of the queue, or takes it out of the queue from whichever list you meet it in.
 
 Then Cast keeps watch so you don't have to. New episodes wait in your Inbox,
-Notifications remember what arrived while you were busy, and if a podcast
+filed into the same folders as your podcasts if you like. Notifications
+remember what arrived while you were busy, and if a podcast
 quietly moves to a new home, Cast goes looking for it, checks the new address
 really plays, and offers it back to you with everything you've heard kept.
 Change your mind about almost anything, and Ctrl+Z takes it back.
