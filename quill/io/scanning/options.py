@@ -60,6 +60,13 @@ class ScanOptions:
     beta_features: bool = False
     #: Where F5 gets the next page (scan_source): flatbed, camera, phone or files.
     source: str = "flatbed"
+    #: The PDF kind File > Export as PDF opens on: the last one chosen,
+    #: "searchable" or "images" (scan_pdf_export).
+    pdf_kind: str = "searchable"
+    #: Also ask the TWAIN drivers installed on this computer for scanners, in a
+    #: child process, beside Windows scanning (WIA). Off never starts a TWAIN
+    #: driver or the TWAIN helper. Scan > Scanners > Also list TWAIN drivers.
+    use_twain: bool = True
 
     @classmethod
     def load(cls, path: Path) -> Self:

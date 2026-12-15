@@ -272,7 +272,7 @@ Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of 
 
 ## Exports, card sides and masks
 
-Save as searchable PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File menu and **Page > Card sides**, or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
+Export as PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File menu and **Page > Card sides**, or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
 
 ## Windows notification area
 

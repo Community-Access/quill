@@ -14,6 +14,7 @@ its own child process and may answer before or after WIA:
   waits, so a slow probe cannot quietly move F5 onto a different scanner.
 """
 
+import re
 import threading
 from collections import Counter
 
@@ -23,22 +24,108 @@ from quill.io.scanning.preferences import find_source
 NOT_FOUND = -1  # wx.NOT_FOUND, without importing wx into this helper
 
 
+#: Windows numbers a second (third...) installation of the same model: the
+#: scanner plugged into another USB port, or its driver installed again, is
+#: named "EPSON Perfection V600 #2", and some drivers write it with no space
+#: ("V600#3"). The number counts installations, not scanners.
+INSTANCE = re.compile(r"\s*#\s*\d+\s*$")
+#: What each row says about the way Scan reaches it.
+WIA_WORDS = "Windows scanning, WIA"
+TWAIN_WORDS = "TWAIN driver"
+RECOMMENDED = "recommended"
+
+
+def model(name):
+    """The model a row names, without Windows' installation number."""
+    return INSTANCE.sub("", name).strip().casefold()
+
+
+def interface_words(device, source):
+    """How Scan reaches a listed scanner, in the words the list uses."""
+    return TWAIN_WORDS if twain.is_twain(device, source) else WIA_WORDS
+
+
 def choices(wia, extra):
-    # TWAIN identity is a driver identity. Neither interface exposes a shared
-    # physical key here. Never equate a model name with a single physical unit.
-    rows = [*wia, *extra]
-    names = Counter(row[0].casefold() for row in rows)
-    seen = Counter()
-    result = []
+    """The Flatbed scanner list: WIA rows first, then TWAIN rows, each made plain.
+
+    The same scanner can be listed once for each driver it has: Windows
+    scanning (WIA) and the maker's TWAIN driver. Neither tells Scan which
+    physical scanner it is, so two rows are never merged by name (two of the
+    same model on one desk are real); only a row listed twice over is dropped.
+    Once there is anything to tell apart (any TWAIN row, or one model listed
+    twice), every row says its interface, and a WIA row whose model also has a
+    TWAIN row says it is the recommended one: it is the way Scan is tested.
+    Windows' "#3" is left off a name when it is the only row of that model and
+    interface, because it is the part that made one scanner look like two.
+    """
+    rows, seen_ids = [], set()
+    for row in [*wia, *extra]:
+        if (row[1], row[2]) not in seen_ids:
+            seen_ids.add((row[1], row[2]))
+            rows.append(row)
+    has_twain = any(twain.is_twain(device, source) for _name, device, source in rows)
+    models = Counter(model(name) for name, *_ in rows)
+    per_interface = Counter(
+        (model(name), twain.is_twain(device, source)) for name, device, source in rows
+    )
+    if not has_twain and all(count == 1 for count in models.values()):
+        # Nothing to tell apart: the names alone, without Windows' "#3".
+        return [(INSTANCE.sub("", name).strip() or name, *rest) for name, *rest in rows]
+    twain_models = {model(name) for name, device, source in rows if twain.is_twain(device, source)}
+    labels = []
     for name, device, source in rows:
-        if names[name.casefold()] > 1:
-            kind = "TWAIN" if twain.is_twain(device, source) else "WIA"
-            label = f"{name} ({kind})"
-            seen[label.casefold()] += 1
-            number = seen[label.casefold()]
-            name = label if number == 1 else f"{label} {number}"
-        result.append((name, device, source))
+        key = model(name)
+        is_twain = twain.is_twain(device, source)
+        shown = name
+        if per_interface[(key, is_twain)] == 1:
+            shown = INSTANCE.sub("", name).strip() or name
+        words = interface_words(device, source)
+        if not is_twain and key in twain_models and per_interface[(key, False)] == 1:
+            words += ", " + RECOMMENDED
+        labels.append(f"{shown} ({words})")
+    counts = Counter(label.casefold() for label in labels)
+    numbered = Counter()
+    result = []
+    for label, (_name, device, source) in zip(labels, rows, strict=True):
+        if counts[label.casefold()] > 1:  # identical names on one interface: number them
+            numbered[label.casefold()] += 1
+            label = f"{label} {numbered[label.casefold()]}"
+        result.append((label, device, source))
     return result
+
+
+def twain_switched(frame, on):
+    """Apply Also list TWAIN drivers to the list at once; what to add to the toggle's sentence.
+
+    Off stops a probe still running and takes the TWAIN rows out now, so no
+    TWAIN driver is started again until the option is back on. On only says
+    how to look: a search is the person's to start (F4), never a surprise.
+    """
+    search = getattr(frame, "flatbed_search", None)
+    if search is None:
+        return ""
+    search.cancel()
+    search.pending = False
+    search.extra, search.problem = [], ""
+    if on or frame.busy:
+        return ""
+    picker = frame.scanners
+    index = picker.GetSelection()
+    chosen = frame.devices[index][1:] if 0 <= index < len(frame.devices) else None
+    if search.primary is not None:
+        wia = list(search.primary)
+    else:
+        wia = [row for row in frame.devices if not twain.is_twain(*row[1:])]
+    rows = choices(wia, [])
+    if [row[0] for row in rows] == [row[0] for row in frame.devices]:
+        return ""
+    frame.devices = rows
+    picker.SetItems([row[0] for row in rows])
+    position = find_source(rows, chosen) if chosen is not None else NOT_FOUND
+    picker.SetSelection(position)
+    if chosen is not None and position == NOT_FOUND:
+        return " The TWAIN scanner you had chosen is gone from the list. Choose another with Alt+C."
+    return ""
 
 
 def _count(rows):

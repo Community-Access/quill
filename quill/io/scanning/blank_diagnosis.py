@@ -229,13 +229,15 @@ def next_steps(found: Diagnosis) -> list[str]:
         if source.api == TWAIN_API:
             steps.append(
                 "Try the scanner's other entry in the Flatbed scanner list: press F4, then "
-                "Alt+C, choose the same scanner marked WIA, and scan the page again."
+                "Alt+C, choose the same scanner marked Windows scanning, WIA, and scan the "
+                "page again."
             )
         else:
             steps.append(
                 "Try the scanner's TWAIN entry in the F4 list: press F4, then Alt+C, and if "
-                "the same scanner is also listed as TWAIN, choose it and scan the page again. "
-                "TWAIN reaches the scanner through its maker's driver rather than WIA. "
+                "the same scanner is also listed as TWAIN driver, choose it and scan the page "
+                "again. TWAIN reaches the scanner through its maker's driver rather than WIA. "
+                "If no TWAIN row appears, Scan, Scanners, Also list TWAIN drivers may be off. "
                 "TWAIN support is new and has not yet been tested on real scanners."
             )
         steps.append(

@@ -6,6 +6,7 @@ from pathlib import Path
 import wx
 
 from quill.apps.scan_alt_text import STALE, ScanAltText
+from quill.apps.scan_pdf_export import ScanPdfExport
 from quill.apps.scan_revise import ScanReviseMixin
 from quill.apps.scan_text_export import EXISTS, DocumentTextExport, save_problem
 from quill.core.ai.reviewed_picture_alt import DECORATIVE_COPY_NOTE, is_decorative
@@ -22,10 +23,6 @@ REDACT_PROMPT = (
 REDACT_AGAIN = (
     "Enter four numbers separated by commas, one rectangle per line. "
     "Each is a percent of the page, and each rectangle must fit on the page."
-)
-NO_TESSERACT = (
-    "Save as searchable PDF needs Tesseract, and it is not installed. "
-    "Choose Read, Get Tesseract, then try again."
 )
 NO_WORDS = (
     "This page has no alternative text yet, so nothing can be embedded. "
@@ -57,8 +54,8 @@ def parse_regions(text):
     return regions
 
 
-class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
-    """Page commands; alternative text and Revise this copy live in their own mixins."""
+class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport, ScanPdfExport):
+    """Page commands; alternative text, Revise this copy and Export as PDF live in mixins."""
 
     def turn_page(self, action):
         page = self.current
@@ -104,62 +101,6 @@ class ScanPageActions(ScanAltText, ScanReviseMixin, DocumentTextExport):
             page.edited = self.unsaved = True
             self.editor.ChangeValue(page.corrected)
             self.say("Editor text replaced. Original OCR retained.")
-
-    def export_pdf(self, selected=None):
-        from threading import Event
-
-        from quill.io.scanning.models import TESSERACT_ID
-        from quill.io.scanning.recognition import engine_available
-
-        if self.busy or not self.pages:
-            return
-        # Asked before the question and the file dialog, not after them.
-        if not engine_available(self.ocr, TESSERACT_ID):
-            self.say(NO_TESSERACT)
-            return
-        if (
-            show_message_box(
-                "Scan reads the pages again with Tesseract to make the PDF's searchable "
-                "text, so your corrections are not in it; Save all text keeps them. "
-                "A page where Tesseract finds no text stops the save. Continue?",
-                "Save as searchable PDF",
-                wx.YES_NO | wx.NO_DEFAULT,
-                self,
-            )
-            != wx.YES
-        ):
-            return
-        with wx.FileDialog(
-            self,
-            "Save as searchable PDF",
-            wildcard="PDF (*.pdf)|*.pdf",
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-            **self.save_dialog_defaults(".pdf"),
-        ) as dialog:
-            if show_modal_dialog(dialog, "Save as searchable PDF") != wx.ID_OK:
-                return
-            target = Path(dialog.GetPath())
-            # Only an existing destination could have prompted for replacement.
-            # A new file may appear while the worker is waiting or reading pages.
-            overwrite = target.exists()
-            self.remember_folder(target)
-        pages = tuple((p.working_source, p.turns) for p in (selected or self.pages))
-        stop = self.ocr_cancel = Event()
-        prefs = self.ocr
-        self.busy = True
-        self.say("Saving a searchable PDF with Tesseract. Escape cancels.")
-
-        def complete(result):
-            self.ocr_cancel = None
-            error = result.exception()
-            self.finish(
-                f"PDF not saved. {save_problem(error)}" if error else "Searchable PDF saved."
-            )
-
-        # Imported here, not at the top: the Tesseract check above needs no PDF library.
-        from quill.io.scanning.searchable_pdf import export_pdf
-
-        self.worker(lambda: export_pdf(pages, target, prefs, stop, overwrite=overwrite), complete)
 
     def export_working(self):
         page = self.current
