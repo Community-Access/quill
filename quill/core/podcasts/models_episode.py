@@ -72,6 +72,10 @@ class PodcastEpisode:
     #: case the flag exists for. Stored, because an intro skipped last night must
     #: not be skipped again this morning.
     intro_skipped: bool = False
+    #: Hide Episode: out of the podcast's list (and the views built from it)
+    #: until Show Hidden Episodes brings it back. A refresh keeps it, like
+    #: ``played``, because the feed still carries the guid.
+    hidden: bool = False
     #: SHA-256 of the imported file's contents, for Personal Audio duplicate
     #: detection (R10). Only ever set on an imported item; "" everywhere else. A
     #: filename is never a duplicate, so the bytes are the test.
@@ -137,6 +141,7 @@ class PodcastEpisode:
             "mode_override": self.mode_override,
             "played": self.played,
             "intro_skipped": self.intro_skipped,
+            **({"hidden": True} if self.hidden else {}),
             "content_hash": self.content_hash,
             "source_filename": self.source_filename,
             "speed_override": self.speed_override,
@@ -187,6 +192,7 @@ class PodcastEpisode:
             mode_override=str(data.get("mode_override", "")),
             played=bool(data.get("played", False)),
             intro_skipped=bool(data.get("intro_skipped", False)),
+            hidden=data.get("hidden") is True,
             content_hash=str(data.get("content_hash", "") or ""),
             source_filename=str(data.get("source_filename", "") or ""),
             speed_override=_episode_speed(data.get("speed_override")),

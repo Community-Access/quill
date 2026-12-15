@@ -373,7 +373,8 @@ def catalog_view_limit(library: PodcastLibrary, show: PodcastShow) -> int:
 def visible_episodes(
     library: PodcastLibrary, show: PodcastShow, episodes: list[PodcastEpisode]
 ) -> list[PodcastEpisode]:
-    """*episodes*, cut to the catalogue view limit, newest first."""
+    """*episodes* the listener has not hidden, cut to the catalogue view limit."""
+    episodes = [episode for episode in episodes if not episode.hidden]
     limit = catalog_view_limit(library, show)
     if limit <= 0 or len(episodes) <= limit:
         return list(episodes)

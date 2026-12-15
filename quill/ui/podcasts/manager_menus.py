@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from quill.core import dimmed_reason
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.quick_actions import DIRECT_KEY_COUNT
-from quill.ui.podcasts import single_setting_actions
+from quill.ui.podcasts import hide_episode, single_setting_actions
 
 
 @dataclass(slots=True)
@@ -257,6 +257,13 @@ def episode_actions(
             reason=dimmed_reason.not_downloaded("remove"),
         ),
         action("rename", "Rena&me...\tF2", lambda: dialog._on_rename_episode(episode)),
+        # The list's own key (places_host), like F2 above: a context menu
+        # that is not open cannot own an accelerator.
+        action(
+            "hide",
+            f"Hide &Episode\t{hide_episode.HIDE_KEY}",
+            lambda: hide_episode.hide(dialog, show, episode),
+        ),
     ])
 
 
@@ -359,6 +366,13 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
             # read as the feature coming and going.
             enabled=any(not e.played for e in show.episodes),
             reason=dimmed_reason.nothing_unheard(len(show.episodes)),
+        ),
+        action(
+            "show_hidden",
+            "Show &Hidden Episodes",
+            lambda: hide_episode.show_hidden(dialog, show),
+            enabled=any(e.hidden for e in show.episodes),
+            reason="No episode of this podcast is hidden.",
         ),
         action(
             "download_all", "Download &All Episodes", lambda: dialog._on_download_all_episodes(show)

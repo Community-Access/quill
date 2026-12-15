@@ -72,6 +72,9 @@ EPISODE_ACTIONS: tuple[QuickAction, ...] = (
         "remove_download", "Remove Downloaded Copy", "Delete the local file, keep the episode."
     ),
     QuickAction("rename", "Rename...", "Give the episode your own title."),
+    QuickAction(
+        "hide", "Hide Episode", "Take it out of the podcast's list; Show Hidden Episodes undoes it."
+    ),
 )
 
 #: Actions on one podcast.
@@ -90,6 +93,9 @@ SHOW_ACTIONS: tuple[QuickAction, ...] = (
         "toggle_notify", "Announce New Episodes", "Say this show's name when it publishes."
     ),
     QuickAction("mark_all_played", "Mark All as Played...", "Dismiss every episode of this show."),
+    QuickAction(
+        "show_hidden", "Show Hidden Episodes", "Bring back every episode hidden from this show."
+    ),
     QuickAction("download_all", "Download All Episodes", "Queue the whole catalog for download."),
     QuickAction(
         "show_settings",

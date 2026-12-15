@@ -355,6 +355,10 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         if code == wx.WXK_SPACE and selected is not None and selected[0] == "episode":
             self._queue_selected_episode()
             return
+        if code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE) and event.ControlDown():
+            from quill.ui.podcasts.hide_episode import hide_selected  # Hide Episode
+
+            return hide_selected(self) if selected and selected[0] == "episode" else None
         if code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
             self._remove_from_place(selected)
             return
