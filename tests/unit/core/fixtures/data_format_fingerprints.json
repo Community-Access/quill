@@ -463,14 +463,15 @@
             "auphonic_preset_name": "str",
             "auphonic_processing": "str",
             "auphonic_denoise": "bool",
-            "auphonic_format": "str"
+            "auphonic_format": "str",
+            "auphonic_beta": "bool"
           }
         },
         "function:quill.core.converter_settings:save": "sha256:b3bac32b755d2a62",
         "constant:quill.core.converter_settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Registered real serializer fingerprints when these products joined release channels."
+      "note": "Adds the optional Auphonic beta boolean. Prior readers ignore it and retain existing fields; a save by a prior writer omits the new preference."
     },
     "inkwell.settings": {
       "current": 1,
