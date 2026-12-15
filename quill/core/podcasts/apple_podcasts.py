@@ -490,9 +490,11 @@ def resolve_show_feeds(
     ids = list(dict.fromkeys(i for i in collection_ids if i.isascii() and i.isdigit()))[:25]
     if not ids:
         return {}
-    params = urllib.parse.urlencode(
-        {"id": ",".join(ids), "entity": "podcast", "country": storefront}
-    )
+    params = urllib.parse.urlencode({
+        "id": ",".join(ids),
+        "entity": "podcast",
+        "country": storefront,
+    })
     from quill.core.podcasts.itunes_search import results_from_json
 
     def load() -> dict[str, str]:

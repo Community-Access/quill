@@ -299,3 +299,18 @@ class DiscoveryWindow:
 
     def _subscribe_to_feed(self, feed_url: str, *, title_hint: str = "", **_kw: Any) -> None:
         self._owner._subscribe_to_feed(feed_url, title_hint=title_hint)
+
+
+def open_discovery(owner: Any) -> None:
+    from quill.ui.podcasts.peer_window import open_peer
+
+    open_peer(owner._host, "_podcast_discovery_window", lambda host: DiscoveryWindow(host, owner))
+
+
+def add_browse_button(owner: Any, panel: Any, buttons: Any) -> None:
+    if not callable(getattr(owner._host, "_cast_area_enabled", None)):
+        return
+    browse = wx.Button(panel, label="&Browse Podcasts...")
+    browse.SetHelpText("Explore podcast charts, categories and trending shows.")
+    browse.Bind(wx.EVT_BUTTON, lambda _e: open_discovery(owner))
+    buttons.Add(browse, 0, wx.RIGHT, 6)

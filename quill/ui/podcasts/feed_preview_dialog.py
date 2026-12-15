@@ -74,10 +74,15 @@ class FeedPreviewDialog:
         )
         self._description = wx.TextCtrl(
             self.dialog,
-            value="\n\n".join(filter(None, (
-                _plain_text(str(getattr(feed, "description", "") or "No description.")),
-                feature_summary,
-            ))),
+            value="\n\n".join(
+                filter(
+                    None,
+                    (
+                        _plain_text(str(getattr(feed, "description", "") or "No description.")),
+                        feature_summary,
+                    ),
+                )
+            ),
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._description.SetName("The podcast's own description")

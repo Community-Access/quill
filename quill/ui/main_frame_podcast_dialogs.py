@@ -126,7 +126,9 @@ class PodcastDialogsMixin:
 
         window = open_peer(self, "_add_podcast_window", _make)
         if land == "browse":
-            window.open_discovery()
+            from quill.ui.podcasts.discovery_dialog import open_discovery
+
+            open_discovery(window)
             return
         address = getattr(self, "_clipboard_feed_address", lambda: "")()
         if address:
