@@ -14,6 +14,9 @@ the launcher, installer, icon and these documents.
 
 ## Unreleased
 
+- **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S (2026-12-14). **Convert > Preview Original**, which had Ctrl+Shift+P,
+  is now Ctrl+Alt+O, O for original.
+
 - **The queue has a row menu.** The Applications key, Shift+F10 or a
   right-click on a file in the queue offers File Properties, Remove from
   Queue, Move Up and Move Down, each showing its key (2026-12-14).

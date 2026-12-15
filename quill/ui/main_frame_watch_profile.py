@@ -100,6 +100,7 @@ class WatchProfileDialogMixin:
                 dialog, min=0.0, max=3600.0, inc=0.5, initial=base.min_age_seconds
             )
             set_accessible_name(age_input, "Minimum file age in seconds")
+            set_spoken_name(age_input, "Minimum file age in seconds")
             age_row.Add(age_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
             age_row.Add(age_input, 0)
             root.Add(age_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
@@ -133,26 +134,22 @@ class WatchProfileDialogMixin:
             start_h, start_m = divmod(base.schedule_start_minute, 60)
             end_h, end_m = divmod(base.schedule_end_minute, 60)
             time_row = wx.BoxSizer(wx.HORIZONTAL)
-            time_row.Add(
-                wx.StaticText(dialog, label="From"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4
-            )
-            start_hour = wx.SpinCtrl(dialog, min=0, max=23, initial=start_h)
-            set_accessible_name(start_hour, "Schedule start hour")
-            start_minute = wx.SpinCtrl(dialog, min=0, max=59, initial=start_m)
-            set_accessible_name(start_minute, "Schedule start minute")
-            set_spoken_name(start_minute, "Schedule start minute")
-            time_row.Add(start_hour, 0, wx.RIGHT, 2)
-            time_row.Add(start_minute, 0, wx.RIGHT, 12)
-            time_row.Add(
-                wx.StaticText(dialog, label="to"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4
-            )
-            end_hour = wx.SpinCtrl(dialog, min=0, max=23, initial=end_h)
-            set_accessible_name(end_hour, "Schedule end hour")
-            end_minute = wx.SpinCtrl(dialog, min=0, max=59, initial=end_m)
-            set_accessible_name(end_minute, "Schedule end minute")
-            set_spoken_name(end_minute, "Schedule end minute")
-            time_row.Add(end_hour, 0, wx.RIGHT, 2)
-            time_row.Add(end_minute, 0)
+
+            def time_spin(caption: str, high: int, value: int) -> wx.SpinCtrl:
+                # Each spin's own caption, built just before it, with its unit:
+                # that caption is the only name a spin's edit has (GATE-CTLLABEL).
+                time_row.Add(
+                    wx.StaticText(dialog, label=caption), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4
+                )
+                spin = wx.SpinCtrl(dialog, min=0, max=high, initial=value)
+                set_accessible_name(spin, f"Schedule {caption.lower()}")
+                time_row.Add(spin, 0, wx.RIGHT, 8)
+                return spin
+
+            start_hour = time_spin("Start hour", 23, start_h)
+            start_minute = time_spin("Start minute", 59, start_m)
+            end_hour = time_spin("End hour", 23, end_h)
+            end_minute = time_spin("End minute", 59, end_m)
             root.Add(time_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
             available = list(self._watch_service.registry.available_actions())
@@ -310,6 +307,7 @@ class WatchProfileDialogMixin:
                 initial=float(base.action_options.get("timeout_seconds", 5.0) or 5.0),
             )
             set_accessible_name(python_timeout, "Python transform timeout in seconds")
+            set_spoken_name(python_timeout, "Python transform timeout in seconds")
             py_opts_row.Add(python_timeout, 0)
             root.Add(py_opts_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 

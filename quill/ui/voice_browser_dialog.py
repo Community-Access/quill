@@ -29,6 +29,7 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -237,6 +238,7 @@ class VoiceBrowserDialog:
             sb, min=0.5, max=2.0, initial=getattr(s, "read_aloud_kokoro_speed", 1.0), inc=0.1
         )
         set_accessible_name(self._kok_spin, "Speed multiplier")
+        set_spoken_name(self._kok_spin, "Kokoro speed multiplier, 0.5 to 2.0")
         kok_row.Add(self._kok_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         kok_row.Add(self._kok_spin, 1, wx.EXPAND)
         settings_box.Add(kok_row, 0, wx.EXPAND | wx.ALL, 4)

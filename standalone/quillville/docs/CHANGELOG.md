@@ -9,6 +9,11 @@ the itemized list.
 Build 1. QuillVille 1.0.0 is the first release, so everything here is new in
 it.
 
+### The Command Palette key (2026-12-14)
+
+- **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
+  opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
+
 ### The app list
 
 - One list of every QUILL app, read from a signed catalogue the family

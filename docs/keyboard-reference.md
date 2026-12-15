@@ -1149,6 +1149,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Home | My GitHub | `github.workbench.go_my_github` |
 | Alt+Shift+T | Take the Tour | `github.workbench.tour` |
 | Alt+Up | Parent Node | `github.workbench.go_parent` |
+| Ctrl+, | Workbench Options... | `github.workbench.options` |
 | Ctrl+. | Next Unread | `github.workbench.next_unread` |
 | Ctrl+0 | Across Repositories | `github.workbench.go_across` |
 | Ctrl+1 | Inbox | `github.workbench.go_inbox` |
@@ -1219,7 +1220,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+L | GitHub API Rate Limit | `github.workbench.rate_limit` |
 | Ctrl+Shift+M | Comment... | `github.workbench.comment` |
 | Ctrl+Shift+N | New... | `github.workbench.new_any` |
-| Ctrl+Shift+O | Workbench Options... | `github.workbench.options` |
 | Ctrl+Shift+P | GitHub Permissions... | `github.workbench.permissions` |
 | Ctrl+Shift+PageDown | Load All | `github.workbench.load_all` |
 | Ctrl+Shift+Q | Mark All Read in View | `github.workbench.mark_all_read` |
@@ -1258,6 +1258,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+Enter | Site Properties... | `wordpress.workbench.site_sheet` |
 | Alt+Shift+F1 | Workbench Keys | `wordpress.workbench.keys` |
 | Alt+Up | Parent Node | `wordpress.workbench.go_parent` |
+| Ctrl+, | Workbench Options... | `wordpress.workbench.options` |
 | Ctrl+0 | Across Sites | `wordpress.workbench.go_across` |
 | Ctrl+1 | Needs My Attention | `wordpress.workbench.go_inbox` |
 | Ctrl+2 | Current Site | `wordpress.workbench.go_site` |
@@ -1325,7 +1326,6 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+K | Convert to Category or Tag... | `wordpress.workbench.convert_term` |
 | Ctrl+Shift+L | Load More | `wordpress.workbench.load_more` |
 | Ctrl+Shift+M | Reply... | `wordpress.workbench.reply` |
-| Ctrl+Shift+O | Workbench Options... | `wordpress.workbench.options` |
 | Ctrl+Shift+P | Publish... | `wordpress.workbench.publish` |
 | Ctrl+Shift+R | Restore from Trash | `wordpress.workbench.restore` |
 | Ctrl+Shift+S | Spam | `wordpress.workbench.spam` |

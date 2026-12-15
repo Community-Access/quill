@@ -226,7 +226,7 @@ The rest of the **Accessibility and Announcements** page in Settings:
   such as an abbreviation expanding, a save or a search. On to begin with.
 - **Sound pack path** picks a sound pack with **Choose Sound Pack...**. Leave
   it blank for the Ink pack that comes with QUILL.
-- **Sound notification volume** runs from 0, silent, to 100. The default is
+- **Sound notification volume (percent)** runs from 0, silent, to 100. The default is
   80.
 - **Silenced sound events** is the list of sounds you have turned off. The
   Sound Scheme window, in Chapter 7, is the easy way to change it.

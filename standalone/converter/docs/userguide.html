@@ -1347,8 +1347,13 @@ Its settings shape the same Convert as everything else on the page.</p>
 the file’s own – so showing the section to look around changes
 nothing.</p>
 <ul>
-<li><strong>Bit rate (size and quality)</strong> (Alt+Z) – 96 to 320
-kbps for compressed formats. Lossless formats ignore it.</li>
+<li><strong>Bit rate (size and quality)</strong> (Alt+Z) – 32 to 320
+kbps for compressed formats. For speech, such as a voice recording or a
+podcast, 64 kbps is plenty, and 32 or 48 kbps keep a spoken file
+smallest; choose Mono under Channels too, which halves the size again.
+Use 128 kbps and up for music. Ogg Vorbis cannot go below 48 kbps, so a
+lower choice gives an Ogg file at 48; for the smallest speech file,
+choose Opus. Lossless formats ignore the bit rate.</li>
 <li><strong>Sample rate</strong> (Alt+M) – resample every file to this
 rate. A format that cannot take it gets the nearest rate it can.</li>
 <li><strong>Channels</strong> (Alt+N) – mono or stereo. Mono halves the
@@ -1985,12 +1990,12 @@ files are not changed. No is the default.</li>
 command</h3>
 <p>Most of Quill Converter’s options are on its menus and its main
 window, so <strong>Help &gt; Find a Setting or Command</strong>
-(<strong>Ctrl+Alt+Shift+S</strong>) searches every menu at once.
+(<strong>Ctrl+Shift+P</strong>) searches every menu at once.
 <strong>File &gt; Preferences…</strong> (Ctrl+,) holds the few switches
 that are not on a menu of their own, with a <strong>Find a
 setting</strong> box at its top.</p>
 <ol type="1">
-<li>Press <strong>Ctrl+Alt+Shift+S</strong>.</li>
+<li>Press <strong>Ctrl+Shift+P</strong>.</li>
 <li>Type part of what you are looking for, such as “tags”. The list
 below narrows as you type, and each row says which menu the command is
 in. An option also says whether it is on or off.</li>
@@ -2042,7 +2047,7 @@ or is spoken instead.</p>
 where to go next</h3>
 <p>Ctrl+W tucks Quill Converter into the tray and brings it back. If you
 want one key that works from any program, choose it in File &gt; Show
-and Hide Key… (Ctrl+Alt+Shift+H). Ctrl+Alt+Shift+S finds any command by
+and Hide Key… (Ctrl+Alt+Shift+H). Ctrl+Shift+P finds any command by
 name, and Alt+Shift+M turns Quill Converter’s own sounds off and on.
 Chapter 10 is for when something goes wrong.</p>
 <h2 id="chapter-10-when-you-need-a-hand">Chapter 10: When you need a
@@ -2590,7 +2595,7 @@ key in a read-only window you can arrow through.</p>
 </tr>
 <tr>
 <td>Preview Original</td>
-<td>Ctrl+Shift+P</td>
+<td>Ctrl+Alt+O</td>
 </tr>
 <tr>
 <td>Compare Converted Picture…</td>
@@ -2610,7 +2615,7 @@ key in a read-only window you can arrow through.</p>
 </tr>
 <tr>
 <td>Find a Setting or Command…</td>
-<td>Ctrl+Alt+Shift+S</td>
+<td>Ctrl+Shift+P</td>
 </tr>
 <tr>
 <td>Help for This Window</td>

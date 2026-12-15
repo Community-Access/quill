@@ -57,7 +57,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Alt+Shift+F2 | AI Usage. |
 | Ctrl+Alt+Shift+K | Privacy Agreement. |
 | Alt+Shift+F3 | Check AI Description: describe the sample picture that comes with Scan and check the answer, sent only after you confirm. |
-| Ctrl+Alt+Shift+S | Find a Setting or Command. |
+| Ctrl+Shift+P | Find a Setting or Command. |
 | Ctrl+Alt+U | Check for updates. |
 | Ctrl+Alt+F2 | Report an issue to QUILL support, in your own mail program. |
 | Shift+F10 or the Menu key | Open the context menu for the focused control. |
@@ -108,7 +108,7 @@ F3 and Shift+F3 wrap around, select the match and say the page and position, suc
 
 ## Search and help
 
-Press Ctrl+Alt+Shift+S for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control, and Ctrl+F1 opens the user guide. Help also opens the local guide and this reference, checks for updates (Ctrl+Alt+U), and reaches support: **Report an issue** (Ctrl+Alt+F2) writes a report in your mail program, and **Email support** opens a blank message to support@community-access.org. Browser heading navigation and Ctrl+F work in their HTML editions.
+Press Ctrl+Shift+P for Find a Setting or Command. Type a search term, press Down to enter the results, and press Enter to invoke a command. Escape returns to the workspace. F1 explains the current control, and Ctrl+F1 opens the user guide. Help also opens the local guide and this reference, checks for updates (Ctrl+Alt+U), and reaches support: **Report an issue** (Ctrl+Alt+F2) writes a report in your mail program, and **Email support** opens a blank message to support@community-access.org. Browser heading navigation and Ctrl+F work in their HTML editions.
 
 ## Recover an interrupted session
 
@@ -272,7 +272,7 @@ Choose **Page > Arrange > Remove this page** and confirm to take a sheet out of 
 
 ## Exports, card sides and masks
 
-Export as PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File menu and **Page > Card sides**, or from the command palette (Ctrl+Alt+Shift+S). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
+Export as PDF, Save all text, the sensitive pair commands, the border diagram, the crop and mask suggestions and **Check redacted copy with AI** have no keys of their own. Reach them from the File menu and **Page > Card sides**, or from the command palette (Ctrl+Shift+P). Their dialogs use Tab, the arrow keys, Space to toggle a page, Enter to accept and Escape to cancel. The user guide gives the steps for each.
 
 ## Windows notification area
 

@@ -2481,7 +2481,7 @@ and the everyday choices:
 - **Voice question reply** decides what happens when you ask Ask Quill a
   question by voice: a short spoken summary (the default), text only, QUILL's
   own voice, or the AI voice, which is billed by your provider.
-  **Announcement length limit** says how many characters that summary may run
+  **Announcement length limit (characters)** says how many characters that summary may run
   to; 0 speaks the whole reply.
 - **Enable writing assistant** and **Assistant prompt style** turn on the
   writing assistant and choose its tone: balanced, concise, gentle or

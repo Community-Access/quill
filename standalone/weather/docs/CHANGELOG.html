@@ -248,6 +248,23 @@
 href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
+<h2 id="311---2026-12-14">[3.1.1] - 2026-12-14</h2>
+<p>Two fixes for Settings, found the day 3.1.0 came out.</p>
+<h3 id="settings">Settings</h3>
+<ul>
+<li><strong>Ctrl+Comma opens Settings again.</strong> Ctrl+Comma opens
+the settings in every QUILL app, and Quill Weather meant it to as well,
+but in 3.1.0 the key did nothing: the menu row left the shortcut off, so
+the key was never connected. Weather &gt; Settings… now shows Ctrl+, and
+the key opens it.</li>
+<li><strong>Each setting says its own name.</strong> In 3.1.0 several
+boxes in Settings were read with the name of the box before them, so a
+screen reader said “Report style” on Forecast periods to show, and the
+boxes for hourly hours, daily outlook days, refresh minutes and alert
+sound repeats were misnamed the same way. Each box now reads its own
+label. In Alert choices, the alert category and alert type lists no
+longer read both labels at once.</li>
+</ul>
 <h2 id="310---2026-12-14">[3.1.0] - 2026-12-14</h2>
 <h3 id="easier-to-reach">Easier to reach</h3>
 <ul>

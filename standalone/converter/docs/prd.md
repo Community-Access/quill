@@ -290,7 +290,7 @@ In scope for 1.0.0:
   Product Requirements, Keyboard Shortcuts (a read-only list of every key), Get
   Help from Support, Get FFmpeg (repair), Check for Updates, Release Channel,
   and About. Find a
-  Setting or Command (Ctrl+Alt+Shift+S) searches every menu row and runs the
+  Setting or Command (Ctrl+Shift+P) searches every menu row and runs the
   one chosen (`quill/ui/menu_palette.py`).
 - **Version and build.** About shows `1.0.0 (build 1)` (`_VERSION` and `_BUILD`
   in `quill/apps/converter.py`). The installer stamps file version 1.0.0.1 and

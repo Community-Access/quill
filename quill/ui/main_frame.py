@@ -13121,6 +13121,9 @@ class MainFrame(
         scroll_sizer = wx.BoxSizer(wx.VERTICAL)
         scroll.SetSizer(scroll_sizer)
 
+        # Built before the box it names: wxMSW names a field from the static
+        # text created just before it, never from a later one (GATE-CTLLABEL).
+        detail_caption = wx.StaticText(dialog, label="Feature description:")
         detail = wx.TextCtrl(
             dialog,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
@@ -13200,9 +13203,7 @@ class MainFrame(
         filter_box.Bind(wx.EVT_RADIOBOX, lambda _evt: rebuild_list())
 
         root.Add(scroll, 1, wx.ALL | wx.EXPAND, 8)
-        root.Add(
-            wx.StaticText(dialog, label="Feature description:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8
-        )
+        root.Add(detail_caption, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(detail, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM | wx.EXPAND, 8)
         root.SetItemMinSize(detail, (-1, 90))
         buttons = dialog.CreateButtonSizer(wx.OK)

@@ -1649,11 +1649,11 @@ is in.
 ### Finding a setting or a command
 
 Most of Quill Converter's options are on its menus and its main window, so
-**Help > Find a Setting or Command** (**Ctrl+Alt+Shift+S**) searches every
+**Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every
 menu at once. **File > Preferences...** (Ctrl+,) holds the few switches that
 are not on a menu of their own, with a **Find a setting** box at its top.
 
-1. Press **Ctrl+Alt+Shift+S**.
+1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "tags". The list
    below narrows as you type, and each row says which menu the command is in.
    An option also says whether it is on or off.
@@ -1706,7 +1706,7 @@ Signals has no sound for stays quiet, or is spoken instead.
 
 Ctrl+W tucks Quill Converter into the tray and brings it back. If you want one
 key that works from any program, choose it in File > Show and Hide Key...
-(Ctrl+Alt+Shift+H). Ctrl+Alt+Shift+S finds any command by name, and Alt+Shift+M
+(Ctrl+Alt+Shift+H). Ctrl+Shift+P finds any command by name, and Alt+Shift+M
 turns Quill Converter's own sounds off and on. Chapter 10 is for when
 something goes wrong.
 
@@ -2047,12 +2047,12 @@ The keys you will use most:
 | Add Files... | Ctrl+O |
 | Convert Now (Stop while running) | Ctrl+Enter |
 | Preview with Your Settings | Ctrl+P |
-| Preview Original | Ctrl+Shift+P |
+| Preview Original | Ctrl+Alt+O |
 | Compare Converted Picture... | Ctrl+Alt+P |
 | File Properties... | Alt+Enter |
 | Conversion Report... | Ctrl+R |
 | Activity... | Shift+F9 |
-| Find a Setting or Command... | Ctrl+Alt+Shift+S |
+| Find a Setting or Command... | Ctrl+Shift+P |
 | Help for This Window | F1 |
 
 ### Turning a recording into text

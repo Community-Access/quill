@@ -9,6 +9,15 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
+## [3.1.1] - 2026-12-14
+
+Two fixes for Settings, found the day 3.1.0 came out.
+
+### Settings
+
+- **Ctrl+Comma opens Settings again.** Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.
+- **Each setting says its own name.** In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said "Report style" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.
+
 ## [3.1.0] - 2026-12-14
 
 ### Easier to reach

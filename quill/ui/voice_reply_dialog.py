@@ -26,6 +26,7 @@ from typing import Any
 from quill.core.ai.voice_reply import mode_label
 from quill.core.settings import VOICE_REPLY_MODES
 from quill.ui.accessible_group import GroupedRadioBox
+from quill.ui.spoken_name import set_spoken_name
 
 #: (value, label) for the reply-mode radio box, in the dialog's order. Ordered
 #: offline-first so the cheapest, most private options read first.
@@ -108,6 +109,8 @@ class VoiceReplyDialog:
             "&Speed (0.25 to 4.0):",
             lambda: wx.SpinCtrlDouble(dlg, min=0.25, max=4.0, inc=0.05),
         )
+        # No caption reaches a SpinCtrlDouble's inner edit; only a spoken name does.
+        set_spoken_name(self._speed, "Speed, 0.25 to 4.0 times normal")
         outer.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 12)
 
         self._preview = wx.Button(dlg, label="&Preview this voice")

@@ -532,7 +532,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "indent_size",
-        "Indent size",
+        "Indent size (spaces)",
         "editing",
         "int",
         "Number of spaces per indent level (1 to 8).",
@@ -1335,7 +1335,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "sound_volume",
-        "Sound notification volume",
+        "Sound notification volume (percent)",
         "accessibility",
         "int",
         "Volume for earcon sounds (0 = silent, 100 = full).",
@@ -1750,7 +1750,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "ai_voice_reply_announce_limit",
-        "Announcement length limit",
+        "Announcement length limit (characters)",
         "ai",
         "int",
         "Characters spoken when the reply mode is an announcement. The full "
@@ -1762,7 +1762,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "read_aloud_rate",
-        "Read Aloud rate",
+        "Read Aloud rate (words per minute)",
         "read_aloud",
         "int",
         "Words per minute for the system engine (80 to 450).",
@@ -1773,7 +1773,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "read_aloud_volume",
-        "Read Aloud volume",
+        "Read Aloud volume (percent)",
         "read_aloud",
         "int",
         "Playback volume percentage (0 to 100).",

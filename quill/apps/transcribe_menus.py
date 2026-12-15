@@ -126,7 +126,9 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         lambda _on: host.toggle_profile_lock(),
     )
     # D-25: a field of QUILL Transcribe's own to dictate into, and the recognition test.
-    _add(host, dictation, "Practice Dictatio&n...\tCtrl+Shift+P", host.open_practice)
+    # Ctrl+Alt+P, P for practice: Ctrl+Shift+P is the family's Command Palette
+    # (Help > Find a Setting or Command), and this row held it until 2026-12-14.
+    _add(host, dictation, "Practice Dictatio&n...\tCtrl+Alt+P", host.open_practice)
     bar.Append(dictation, "&Dictation")
 
     model = wx.Menu()

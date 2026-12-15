@@ -18,6 +18,9 @@ Quill Converter is the product wrapper; the application code lives in the
   or a podcast can be made at 64 kbps (or smaller) in MP3, AAC or Opus. Ogg
   Vorbis cannot go below 48 kbps, so it is given 48 rather than failing.
 
+- **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S (2026-12-14). **Preview Original** moved from Ctrl+Shift+P to
+  Ctrl+Alt+O, O for original.
+
 - **Inspect Compared Frames in Studio** (Ctrl+Alt+Shift+O, or Alt+I in
   Compare pictures) hands the source and converted frames to QUILL Studio's
   picture inspector, only when you ask. Without Studio it offers to save the

@@ -8,6 +8,11 @@ Quill Media Player runs the same player code as QUILL from the shared `quill` pa
 
 ## Unreleased
 
+### The Command Palette key (2026-12-14)
+
+- **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
+  opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
+
 ### No more QuillVille menu (2026-12-01)
 
 - The QuillVille menu (Alt+Q) and its Ctrl+Alt+Shift+F7 to F11 keys are
