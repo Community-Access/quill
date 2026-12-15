@@ -144,7 +144,7 @@ against a real one (1,307 feeds), refreshed to roughly 196,000 episodes.
 
 ## 10. Since 1.0
 
-- **Sound Enhancements** (Episode > Sound Enhancements...): a three-band equalizer (Bass/Mid/Treble sliders, -12 to +12 dB), a compressor, and Smart Speed (live silence trimming between words/sentences), applied via an ffmpeg filter graph relayed to the playback engine over a loopback-only local HTTP server -- shared with Quill Radio's own Sound Enhancements. Off by default. A "Quick preset" shortcut sets all three sliders at once. Full seek/scrub-bar support while enhanced (an ffmpeg `-ss` restart is how scrubbing works, since a running relay can't be seeked within; duration comes from an independent `ffprobe` call). Every setting is per-podcast: a shared default plus a per-show override, resolved at play time -- the same mechanism playback speed already used.
+- **Sound Enhancements** (Playback > Sound > Sound Enhancements...): a three-band equalizer (Bass/Mid/Treble sliders, -12 to +12 dB), a compressor, and Smart Speed (live silence trimming between words/sentences), applied via an ffmpeg filter graph relayed to the playback engine over a loopback-only local HTTP server -- shared with Quill Radio's own Sound Enhancements. Off by default. A "Quick preset" shortcut sets all three sliders at once. Full seek/scrub-bar support while enhanced (an ffmpeg `-ss` restart is how scrubbing works, since a running relay can't be seeked within; duration comes from an independent `ffprobe` call). Every setting is per-podcast: a shared default plus a per-show override, resolved at play time -- the same mechanism playback speed already used.
 - **Quieter dialogs and a real "up to date" answer**: dialog-transition announcements are now off by default (Preferences), and a manual Check for Updates that finds nothing newer shows a dialog instead of only announcing it.
 - **In-app documentation**: Help > User Guide / Release Notes / Product Requirements open the bundled docs in your browser.
 - **Skip Forward/Back and auto-skip intro/outro**: configurable per-podcast skip distances (30s forward/15s back by default) plus per-podcast auto-skip-intro (applies only on a fresh start, never a resume) and auto-skip-outro (ends the episode early through the same code path a natural finish uses, so auto-advance/delete-after-play still fire). New context-aware Skip Settings... dialog, same shape as Sound Enhancements.
@@ -1631,7 +1631,7 @@ has gestures, the Command Palette where iOS has Siri.
 Selected, Cancel changes nothing) and `ai_answer_dialog.py` (read-only answer,
 Copy). Every request goes through the shared service's `ask("ask", ...)` behind
 `_ai_ready` (switch and agreement); failures through `report_failure`. Rows are
-appended to Help > AI Features by a hook the adapter calls, so `CastAiMixin`
+appended to the AI menu (Help > AI Features until R-MENUS) by a hook the adapter calls, so `CastAiMixin`
 still has no command of its own. Organise asks in batches of 40; a run is
 measured with Cast's own lengths; playlist rules resolve names to ids;
 chapter titles are saved to the inference cache. Tidy sends nothing and works
@@ -2251,7 +2251,7 @@ week"; a smart playlist that only mirrors its tests cannot say that.
 - L-12. The same peer window, menus and keys as Radio (`quill/ui/lineups/menus.py`
   is the one table), with Cast's Window menu beside them: on the Window menu,
   in the Ctrl+Tab order, and Ctrl+1 returns to the main window.
-- L-13. Reached by Episode > Lineups... (`podcasts.lineups`, Ctrl+U, the same
+- L-13. Reached by View > Lineups... (`podcasts.lineups`, Ctrl+U, the same
   chord as Radio's Lineups, family rule 2), Go To (in the pool, so the default
   ten, Preferences among them, are unchanged), and the Command Palette ("Podcasts: Lineups...", "Podcasts: Add to
   Lineup..."). A Customize Features area, "QUILL Lineups" in Playing: switched

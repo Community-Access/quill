@@ -166,7 +166,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         self._notes_pane = NotesReader(
             panel,
             root,
-            label="Sh&ow notes:",
+            # No access key: O is the Tools menu's and every other letter of
+            # "Show notes" is spent in this window (GATE-15, R-MENUS 2026-12-15).
+            label="Show notes:",
             announce=self._announce,
             on_seek=self._seek_selected_episode,
             show_modal=getattr(self, "_show_modal_dialog", None),
@@ -181,7 +183,10 @@ class CastMainPanelMixin(CastLibraryFindMixin):
 
         # 4.5: the button row. Every button names its object IN ITS LABEL, never
         # in an accessible name (qc.md 6b, item 1); mnemonics are chosen against
-        # the menu bar's letters (GATE-15): Y, S, T, F, U, A.
+        # the menu bar's letters (GATE-15): Y, S, F, U. Stop and Add Podcast lost
+        # T and A to the Transcript and AI menus (R-MENUS, 2026-12-15), and
+        # every other letter of both names is spent, so they carry none (GATE-14);
+        # Ctrl+. and Ctrl+N are their keys.
         from quill.core.podcasts import transport_intent
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
@@ -195,7 +200,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         )
         self._play_pause_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_transport_button())
         buttons.Add(self._play_pause_btn, 1, wx.EXPAND | wx.RIGHT, 6)
-        self._stop_btn = wx.Button(panel, label="S&top")
+        self._stop_btn = wx.Button(panel, label="Stop")
         self._stop_btn.SetHelpText(
             "Stops the current episode. Enabled only while something is playing or "
             "paused; Play starts playback again."
@@ -219,7 +224,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         self._unfollow_btn.Enable(False)
         self._unfollow_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_unfollow_button())
         buttons.Add(self._unfollow_btn, 1, wx.EXPAND | wx.RIGHT, 6)
-        add_button = wx.Button(panel, label="&Add Podcast...")
+        add_button = wx.Button(panel, label="Add Podcast...")
         add_button.SetHelpText(
             "Opens Add Podcast, to find a podcast by name in a directory or follow "
             "one by its feed address."

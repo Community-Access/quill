@@ -16,7 +16,10 @@ from __future__ import annotations
 
 import wx
 
-from quill.apps.podcasts_menu_episode import append_chapter_and_speed_rows
+from quill.apps.podcasts_menu_episode import CastEpisodeMenuMixin
+from quill.apps.podcasts_menu_playback import CastPlaybackMenuMixin
+from quill.apps.podcasts_menu_tools import CastToolsMenuMixin
+from quill.apps.podcasts_menu_transcript import CastTranscriptMenuMixin
 from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import http_client
 from quill.ui.whats_new import append_whats_new_item
@@ -39,8 +42,21 @@ _BUILD = APP_BUILD
 _REPO = APP_REPO
 
 
-class CastMenuBarMixin(CastScribeMixin):
-    """Builds QUILL Cast's menu bar. Mixed into ``PodcastsAppFrame``."""
+class CastMenuBarMixin(
+    CastEpisodeMenuMixin,
+    CastPlaybackMenuMixin,
+    CastTranscriptMenuMixin,
+    CastToolsMenuMixin,
+    CastScribeMixin,
+):
+    """Builds QUILL Cast's menu bar. Mixed into ``PodcastsAppFrame``.
+
+    The bar, since R-MENUS (Jeff, 2026-12-15): Podcasts, Edit, View, Episode,
+    Playback, Transcript, Downloads, Tools, AI, (Quillins), Window, Help --
+    Microsoft's order for the menus Microsoft has, with Cast's own between View
+    and Tools (``tests/unit/ui/test_menu_shape_against_microsoft.py``). Each
+    of Episode, Playback, Transcript and Tools is built by its own module.
+    """
 
     def _build_menu_bar(self) -> None:
         menu_bar = wx.MenuBar()
@@ -74,25 +90,9 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_move_to_folder(), id=move_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_copy_to_folder(), id=copy_id)
         self._keep_menu_ids(refresh_id, move_id, copy_id)
-        # Sort Podcasts: how the library tree orders shows. Radio items so the
-        # current mode is always visible; "custom" is also entered implicitly
-        # by Alt+Up/Alt+Down on a show (see _on_library_move_show).
-        sort_menu = wx.Menu()
-        self._sort_mode_menu_ids: dict[str, object] = {}
-        for mode, label in (
-            ("title_az", "&Ascending (A to Z)"),
-            ("title_za", "&Descending (Z to A)"),
-            ("custom", "&Custom Order"),
-        ):
-            mode_id = wx.NewIdRef()
-            self._sort_mode_menu_ids[mode] = mode_id
-            sort_menu.AppendRadioItem(mode_id, label)
-            self.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self._set_show_sort_mode(m), id=mode_id)
-        subs_menu.AppendSubMenu(sort_menu, "So&rt Podcasts")
         # Alt+Shift+P: Ctrl+Alt+L is the Chapter List's, used while listening (rule 3).
-        local_id, watched_id, acb_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
+        local_id, acb_id = wx.NewIdRef(), wx.NewIdRef()
         self._area_row(subs_menu, "personal_audio", local_id, "Add &Personal Audio...\tAlt+Shift+P")
-        self._area_row(subs_menu, "watched_folders", watched_id, "&Watched Folders...\tCtrl+Alt+W")
         self._area_row(subs_menu, "acb_media", acb_id, "Follow ACB Media Podcasts\tCtrl+Alt+B")
         subs_menu.AppendSeparator()
         subs_menu.Append(settings_id, "&Settings for This Podcast...\tCtrl+Alt+,")
@@ -180,16 +180,11 @@ class CastMenuBarMixin(CastScribeMixin):
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.back_up_cast_data(), id=backup_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.restore_cast_data(), id=restore_id)
-        self._append_podcasts_extras(subs_menu)  # podcasts_routes.py
+        from quill.ui.podcasts.episode_link_window import append_open_episode_link
+
+        append_open_episode_link(self, subs_menu)
+        self._append_spotify_submenu(subs_menu)  # moved from Help (R-MENUS)
         subs_menu.AppendSeparator()
-        self._resume_menu_item_id = wx.NewIdRef()
-        subs_menu.AppendCheckItem(
-            self._resume_menu_item_id, "Resume Last Episode on Lau&nch\tCtrl+Alt+Shift+L"
-        )
-        subs_menu.Check(self._resume_menu_item_id, self._podcast_history.resume_on_launch)
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self._toggle_resume_on_launch(), id=self._resume_menu_item_id
-        )
         prefs_id = wx.NewIdRef()
         subs_menu.Append(prefs_id, "Preferences...\tCtrl+,")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_preferences(), id=prefs_id)
@@ -206,7 +201,6 @@ class CastMenuBarMixin(CastScribeMixin):
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_new_folder(), id=folder_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.add_local_podcast(), id=local_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_watched_folders(), id=watched_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.subscribe_acb_media_podcasts(), id=acb_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._send_to_tray(), id=tray_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.frame.Close(), id=exit_id)
@@ -214,157 +208,10 @@ class CastMenuBarMixin(CastScribeMixin):
         # old name wrong, and a menu named after the thing in it is the one a
         # newcomer opens first.
         menu_bar.Append(subs_menu, "&Podcasts")
-        # View second, where View sits in every Microsoft application a listener
-        # has used (there is no Edit menu here for it to follow).
         self._build_view_menu(menu_bar)
-
-        episode_menu = wx.Menu()
-        self._now_playing_item_id = wx.NewIdRef()
-        episode_menu.Append(self._now_playing_item_id, "Podcasts: stopped")
-        episode_menu.Enable(self._now_playing_item_id, False)
-        episode_menu.AppendSeparator()
-        play_id, stop_id, next_id, prev_id = (
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-        )
-        episode_menu.Append(play_id, "&Play/Pause\tCtrl+P")
-        episode_menu.Append(stop_id, "&Stop\tCtrl+.")
-        mute_id = wx.NewIdRef()
-        episode_menu.Append(mute_id, "&Mute/Unmute\tCtrl+Alt+M")
-        vol_up_id, vol_down_id = wx.NewIdRef(), wx.NewIdRef()
-        episode_menu.Append(vol_up_id, "Volume &Up\tCtrl+Up")
-        episode_menu.Append(vol_down_id, "Volume &Down\tCtrl+Down")
-        append_chapter_and_speed_rows(self, episode_menu, next_id, prev_id)
-        # Jump to a typed position (11.8). It existed only on a Winamp letter
-        # key, which means it existed for whoever had those on and knew about
-        # it, and for nobody else. Ctrl+Alt+J, the same key Quill Radio uses.
-        goto_pos_id = wx.NewIdRef()
-        self._keep_menu_ids(goto_pos_id)
-        episode_menu.Append(
-            goto_pos_id, self._menu_label("&Go to Position...", "podcasts.go_to_position")
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_go_to_position(), id=goto_pos_id)
-        back_id = wx.NewIdRef()  # FUX-01; this menu has no letter left (GATE-14)
-        self._keep_menu_ids(back_id)
-        episode_menu.Append(back_id, "Back to Where I Was\tAlt+Left")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_back_to_where_i_was(), id=back_id)
-        self._append_episode_extras(episode_menu)  # podcasts_routes.py
-        stop_after_id = wx.NewIdRef()
-        episode_menu.Append(stop_after_id, "Stop &After This Episode\tCtrl+Alt+Shift+A")
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self.podcast_toggle_stop_after_episode(), id=stop_after_id
-        )
-        now_playing_id = wx.NewIdRef()
-        self._area_row(
-            episode_menu,
-            "now_playing",
-            now_playing_id,
-            self._menu_label("Now Playing (&J)...", "podcasts.now_playing"),
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_now_playing(), id=now_playing_id)
-        about_ep_id = wx.NewIdRef()
-        self._area_row(episode_menu, "notes", about_ep_id, "Ab&out This Episode...\tCtrl+Shift+A")
-        note_id = wx.NewIdRef()
-        self._area_row(episode_menu, "notes", note_id, "Add Ep&isode Note...\tCtrl+Alt+N")
-        # The shared WordPress code (wordpress.md 15 item 9); no access key, this
-        # menu has spent its letters. Ctrl+Alt+P is free on Cast's bar.
-        from quill.apps.podcasts_wordpress import post_selected_episode
-
-        wp_post_id = wx.NewIdRef()
-        episode_menu.Append(wp_post_id, "Post This Episode to WordPress...\tCtrl+Alt+P")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: post_selected_episode(self), id=wp_post_id)
-        self._append_scribe_rows(episode_menu, subs_menu)  # PRD 8.6, podcasts_scribe.py
-        self._append_queue_run_submenu(episode_menu)
-        mark_all_id = wx.NewIdRef()
-        episode_menu.Append(
-            mark_all_id, self._menu_label("Mar&k All as Played...", "podcasts.mark_all_played")
-        )
-        self._keep_menu_ids(mark_all_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_mark_all_played(), id=mark_all_id)
-        self._append_episode_rows(episode_menu)  # Start from the Beginning (file_commands)
-        # Dimmed when the current show has nothing unheard (in-memory check;
-        # EVT_UPDATE_UI fires far too often for a disk read).
-        self.frame.Bind(
-            wx.EVT_UPDATE_UI,
-            lambda e: e.Enable(self.podcast_current_show_unheard() > 0),
-            id=mark_all_id,
-        )
-        keep_id = wx.NewIdRef()
-        self._area_row(episode_menu, "keep_episode", keep_id, "Keep &This Episode\tCtrl+Alt+K")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_keep_episode(), id=keep_id)
-        stats_id = wx.NewIdRef()
-        self._area_row(
-            episode_menu, "statistics", stats_id, "Listening Statistics...\tCtrl+Alt+Shift+S"
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_statistics(), id=stats_id)
-        lineups_id = wx.NewIdRef()
-        self._area_row(
-            episode_menu, "lineups", lineups_id, self._menu_label("Lineups...", "podcasts.lineups")
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_lineups(), id=lineups_id)
-        self._keep_menu_ids(lineups_id)
-        episode_menu.AppendSeparator()
-        self._append_podcast_recent_submenu(episode_menu)
-        episode_menu.AppendSeparator()
-        sleep_id = wx.NewIdRef()
-        self._area_row(episode_menu, "sleep_timer", sleep_id, "Sleep Timer...\tCtrl+Alt+T")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_sleep_timer_dialog(), id=sleep_id)
-        sleep_episode_id, sleep_extend_id = wx.NewIdRef(), wx.NewIdRef()
-        self._area_row(
-            episode_menu,
-            "sleep_timer",
-            sleep_episode_id,
-            "Sleep at End of T&his Episode\tCtrl+Alt+Shift+T",
-        )
-        self._area_row(
-            episode_menu,
-            "sleep_timer",
-            sleep_extend_id,
-            "E&xtend Sleep Timer 5 Minutes\tCtrl+Alt+X",
-        )
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self.sleep_timer_end_of_episode(), id=sleep_episode_id
-        )
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self.extend_sleep_timer_command(), id=sleep_extend_id
-        )
-        episode_menu.AppendSeparator()
-        enhance_id = wx.NewIdRef()
-        self._area_row(episode_menu, "sound", enhance_id, "Sound Enhancements...\tCtrl+E")
-        self.frame.Bind(
-            wx.EVT_MENU, lambda _e: self.open_podcast_sound_enhancements(), id=enhance_id
-        )
-        # Where the audio comes out. One key cycles stereo / mono / left ear /
-        # right ear, matching Quill Radio exactly (quill.core.audio.channel_mode)
-        # -- someone listening with one ear, or sharing their ears with a screen
-        # reader, needs this in every app and should not learn it twice.
-        channel_id = wx.NewIdRef()
-        self._area_row(episode_menu, "sound", channel_id, "Audio Output Mode\tCtrl+Shift+M")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_cycle_channel_mode(), id=channel_id)
-        # And which sound card it comes out of. Radio can route audio itself
-        # (libmpv); Cast cannot, and says so rather than opening a picker that
-        # would do nothing -- see ui/media/output_device.
-        device_id = wx.NewIdRef()
-        self._area_row(episode_menu, "sound", device_id, "Audio Output De&vice...\tCtrl+Shift+K")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_choose_output_device(), id=device_id)
-        # Alt+Shift+M: Cast's own sounds off and on, the same item and key in
-        # every QUILL app (ui/app_sounds). No access letter: this menu has
-        # spent every one in the name, and a duplicate is worse than none.
-        from quill.ui import app_sounds
-
-        app_sounds.append_menu_item(self, episode_menu, label="App Sounds")
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_toggle_play_pause(), id=play_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_stop(), id=stop_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_mute_toggle(), id=mute_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_volume_up(), id=vol_up_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_volume_down(), id=vol_down_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_next_chapter(), id=next_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_previous_chapter(), id=prev_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_episode_extras(), id=about_ep_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.add_podcast_note(), id=note_id)
-        menu_bar.Append(episode_menu, "&Episode")
+        self._build_episode_menu(menu_bar)  # podcasts_menu_episode.py
+        self._build_playback_menu(menu_bar)  # podcasts_menu_playback.py
+        self._build_transcript_menu(menu_bar)  # podcasts_menu_transcript.py
 
         downloads_menu = wx.Menu()
         pause_all_id, resume_all_id = wx.NewIdRef(), wx.NewIdRef()
@@ -398,6 +245,10 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_free_up_space(), id=free_space_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_run_maintenance(), id=housekeeping_id)
         menu_bar.Append(downloads_menu, "&Downloads")
+        self._build_tools_menu(menu_bar)  # podcasts_menu_tools.py
+        # AI before Window, as in QUILL; it was Help > AI Features until R-MENUS.
+        if self._cast_area_enabled("ai_features"):
+            self._append_cast_ai_menu(menu_bar)  # cast_ai_host.py
 
         # No Community menu here (Jeff, 2026-09-30): the pre-release assistant it
         # carried was removed from the whole family.
@@ -419,36 +270,31 @@ class CastMenuBarMixin(CastScribeMixin):
             wx.NewIdRef(),
             wx.NewIdRef(),
         )
-        # More rows than letters (GATE-14): P and U are the shared Recent Problems' and
-        # Repeat Last Result's, so Palette and User Guide take E and D, and the Advanced
-        # and experimental rows left over go without a letter rather than share one.
-        if self._cast_area_enabled("ai_features"):
-            self._append_cast_ai_submenu(help_menu)  # AI Features (cast_ai_host.py)
+        # Every row has its own letter since R-MENUS took AI, Global Hotkeys,
+        # Quiet Hours, Bookmarks, setup and Spotify elsewhere: P and U are the
+        # shared Recent Problems' and Repeat Last Result's, so Palette and User
+        # Guide take E and D. The Advanced rows go without one (GATE-14).
         help_menu.Append(palette_id, self._menu_label("Command Pal&ette...", "app.command_palette"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_command_palette(), id=palette_id)
-        # The Keyboard Shortcuts editor and the Global Hotkeys manager open the
-        # same already-accessible dialogs QUILL uses (KeymapEditorMixin /
-        # GlobalHotkeysMixin), scoped to this app's own commands. In both menu
-        # modes: every key is the listener's (qc.md section 8).
-        shortcuts_id, hotkeys_id = wx.NewIdRef(), wx.NewIdRef()
+        # The Keyboard Shortcuts editor opens the same already-accessible dialog
+        # QUILL uses (KeymapEditorMixin), scoped to this app's own commands. In
+        # both menu modes: every key is the listener's (qc.md section 8).
+        shortcuts_id = wx.NewIdRef()
         help_menu.Append(shortcuts_id, "&Keyboard Shortcuts...\tCtrl+Alt+Shift+W")
-        help_menu.Append(hotkeys_id, "&Global Hotkeys...\tCtrl+Alt+Shift+H")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_keymap_editor(), id=shortcuts_id)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_global_hotkeys_manager(), id=hotkeys_id)
         # The sheet is the other half of the editor above it, and the half
         # somebody learning the app needs: the editor changes a key you can
         # already name, the sheet is how you find out which keys exist
         # (list.md 5.1). Generated from this menu bar, so it cannot go stale.
-        # One key for every place in the app (list.md 5.2). In the Help menu
-        # beside the sheet because both answer "how do I get to things"; the
-        # popup itself teaches the direct keys, so it trains you out of itself.
-        go_to_id = wx.NewIdRef()
-        help_menu.Append(go_to_id, self._menu_label("G&o To...", "app.go_to"))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_go_to(), id=go_to_id)
-        sheet_id, media_tools_id = wx.NewIdRef(), wx.NewIdRef()
+        # Go To, one key for every place in the app (list.md 5.2), follows it
+        # because both answer "how do I get to things"; the popup itself
+        # teaches the direct keys, so it trains you out of itself.
+        sheet_id, go_to_id, media_tools_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         help_menu.Append(
             sheet_id, self._menu_label("Keyboard Shortcuts S&heet...", "app.shortcut_sheet")
         )
+        help_menu.Append(go_to_id, self._menu_label("G&o To...", "app.go_to"))
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_go_to(), id=go_to_id)
         self._advanced_row(
             help_menu,
             "media_tools",
@@ -459,18 +305,7 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.podcast_media_tools_status(), id=media_tools_id
         )
-        # Spotify (future.spotify) is experimental: ids always created for
-        # pinning, items shown only while the feature is on and Safe Mode is off.
-        spotify_connect_id, spotify_browse_id = wx.NewIdRef(), wx.NewIdRef()
-        if self.features.is_enabled("future.spotify") and not self._safe_mode:
-            help_menu.Append(spotify_connect_id, "Connect to Spotify...\tCtrl+Alt+S")
-            help_menu.Append(spotify_browse_id, "Browse Spotify Podcasts...\tCtrl+Alt+V")
-            self.frame.Bind(
-                wx.EVT_MENU, lambda _e: self.open_spotify_connect(), id=spotify_connect_id
-            )
-            self.frame.Bind(
-                wx.EVT_MENU, lambda _e: self.open_spotify_browse(), id=spotify_browse_id
-            )
+        help_menu.AppendSeparator()
         bug_id = wx.NewIdRef()
         help_menu.Append(bug_id, "Get Help from &Support...\tCtrl+Alt+F2")
         self.frame.Bind(
@@ -478,11 +313,13 @@ class CastMenuBarMixin(CastScribeMixin):
             lambda _e: self.report_app_bug(source_app="QUILL Cast", app_version=_VERSION),
             id=bug_id,
         )
-        # Undo, Recent Problems, Quiet Hours and Export / Import My Setup:
-        # four shared surfaces over shared files, wired once for both apps.
+        # Undo, Recent Problems, Activity and Notifications: shared surfaces over
+        # shared files, wired once for both apps. Quiet Hours and the setup rows
+        # are on Tools here, and Bookmarks on Episode (podcasts_menu_tools.py,
+        # podcasts_menu_episode.py), so they are not appended twice.
         from quill.ui.support_menu import wire_support_surfaces
 
-        wire_support_surfaces(self, menu_bar, help_menu, wx)
+        wire_support_surfaces(self, menu_bar, help_menu, wx, setup=False, bookmarks=False)
         ffmpeg_id = wx.NewIdRef()
         self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "Get FFmpeg...\tCtrl+Alt+Shift+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
@@ -533,40 +370,19 @@ class CastMenuBarMixin(CastScribeMixin):
             backup_id,
             restore_id,
             delete_data_id,
-            stop_after_id,
-            mark_all_id,
-            keep_id,
-            stats_id,
-            sleep_episode_id,
-            sleep_extend_id,
             free_space_id,
             housekeeping_id,
-            channel_id,
-            spotify_connect_id,
-            spotify_browse_id,
             manager_id,
             add_id,
             import_id,
             export_id,
             settings_id,
-            self._resume_menu_item_id,
             prefs_id,
             folder_id,
             local_id,
-            watched_id,
             acb_id,
             tray_id,
             exit_id,
-            self._now_playing_item_id,
-            play_id,
-            stop_id,
-            mute_id,
-            next_id,
-            prev_id,
-            about_ep_id,
-            note_id,
-            sleep_id,
-            enhance_id,
             pause_all_id,
             resume_all_id,
             palette_id,
@@ -580,11 +396,9 @@ class CastMenuBarMixin(CastScribeMixin):
             updates_id,
             about_id,
             shortcuts_id,
-            hotkeys_id,
             sheet_id,
             media_tools_id,
             go_to_id,
-            *self._sort_mode_menu_ids.values(),
         )
         self._refresh_sort_mode_menu()
 
@@ -598,3 +412,21 @@ class CastMenuBarMixin(CastScribeMixin):
         item_id = ids.get(self._podcast_library.settings.show_sort_mode)
         if item_id is not None:
             menu_bar.Check(int(item_id), True)
+
+    def _append_spotify_submenu(self, podcasts_menu: wx.Menu) -> None:
+        """Podcasts > Spotify: Connect and Browse, moved from Help (R-MENUS).
+
+        Spotify (future.spotify) is experimental: the submenu is built only
+        while the feature is on and Safe Mode is off. No access letter: every
+        letter of "Spotify" is spent on this menu (GATE-14).
+        """
+        if not self.features.is_enabled("future.spotify") or self._safe_mode:
+            return
+        spotify = wx.Menu()
+        connect_id, browse_id = wx.NewIdRef(), wx.NewIdRef()
+        spotify.Append(connect_id, "&Connect to Spotify...\tCtrl+Alt+S")
+        spotify.Append(browse_id, "&Browse Spotify Podcasts...\tCtrl+Alt+V")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_spotify_connect(), id=connect_id)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_spotify_browse(), id=browse_id)
+        self._keep_menu_ids(connect_id, browse_id)
+        podcasts_menu.AppendSubMenu(spotify, "Spotify")

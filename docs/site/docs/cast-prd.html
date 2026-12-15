@@ -552,11 +552,11 @@ summary rather than one message per episode.</li>
 </ul>
 <h2 id="10-since-10">10. Since 1.0</h2>
 <ul>
-<li><p><strong>Sound Enhancements</strong> (Episode &gt; Sound
-Enhancements…): a three-band equalizer (Bass/Mid/Treble sliders, -12 to
-+12 dB), a compressor, and Smart Speed (live silence trimming between
-words/sentences), applied via an ffmpeg filter graph relayed to the
-playback engine over a loopback-only local HTTP server – shared with
+<li><p><strong>Sound Enhancements</strong> (Playback &gt; Sound &gt;
+Sound Enhancements…): a three-band equalizer (Bass/Mid/Treble sliders,
+-12 to +12 dB), a compressor, and Smart Speed (live silence trimming
+between words/sentences), applied via an ffmpeg filter graph relayed to
+the playback engine over a loopback-only local HTTP server – shared with
 Quill Radio’s own Sound Enhancements. Off by default. A “Quick preset”
 shortcut sets all three sliders at once. Full seek/scrub-bar support
 while enhanced (an ffmpeg <code>-ss</code> restart is how scrubbing
@@ -2207,14 +2207,14 @@ toggles, Apply Selected, Cancel changes nothing) and
 <code>ai_answer_dialog.py</code> (read-only answer, Copy). Every request
 goes through the shared service’s <code>ask("ask", ...)</code> behind
 <code>_ai_ready</code> (switch and agreement); failures through
-<code>report_failure</code>. Rows are appended to Help &gt; AI Features
-by a hook the adapter calls, so <code>CastAiMixin</code> still has no
-command of its own. Organise asks in batches of 40; a run is measured
-with Cast’s own lengths; playlist rules resolve names to ids; chapter
-titles are saved to the inference cache. Tidy sends nothing and works
-with AI off; unfollow rows go through the ordinary undoable prompt. A10
-is a test: the background passes and destructive verbs cannot import the
-AI.</p>
+<code>report_failure</code>. Rows are appended to the AI menu (Help &gt;
+AI Features until R-MENUS) by a hook the adapter calls, so
+<code>CastAiMixin</code> still has no command of its own. Organise asks
+in batches of 40; a run is measured with Cast’s own lengths; playlist
+rules resolve names to ids; chapter titles are saved to the inference
+cache. Tidy sends nothing and works with AI off; unfollow rows go
+through the ordinary undoable prompt. A10 is a test: the background
+passes and destructive verbs cannot import the AI.</p>
 <h3 id="2320-earshot-parity-r8-r10-earmd-2026-10-03">23.20 Earshot
 parity R8-R10 (ear.md; 2026-10-03)</h3>
 <ul>
@@ -2961,13 +2961,12 @@ Undo (Ctrl+Z in the window; Undo History in the main window).</li>
 (<code>quill/ui/lineups/menus.py</code> is the one table), with Cast’s
 Window menu beside them: on the Window menu, in the Ctrl+Tab order, and
 Ctrl+1 returns to the main window.</li>
-<li>L-13. Reached by Episode &gt; Lineups…
-(<code>podcasts.lineups</code>, Ctrl+U, the same chord as Radio’s
-Lineups, family rule 2), Go To (in the pool, so the default ten,
-Preferences among them, are unchanged), and the Command Palette
-(“Podcasts: Lineups…”, “Podcasts: Add to Lineup…”). A Customize Features
-area, “QUILL Lineups” in Playing: switched off, the Episode menu row is
-not built and the commands report the switch.</li>
+<li>L-13. Reached by View &gt; Lineups… (<code>podcasts.lineups</code>,
+Ctrl+U, the same chord as Radio’s Lineups, family rule 2), Go To (in the
+pool, so the default ten, Preferences among them, are unchanged), and
+the Command Palette (“Podcasts: Lineups…”, “Podcasts: Add to Lineup…”).
+A Customize Features area, “QUILL Lineups” in Playing: switched off, the
+Episode menu row is not built and the commands report the switch.</li>
 <li>L-14. Add to Lineup… is on every episode and podcast row menu
 (<code>ui/podcasts/manager_menus.py</code>) and is a Quick Action for
 both; the chooser lists the Lineups plus “New Lineup…”. Added items are

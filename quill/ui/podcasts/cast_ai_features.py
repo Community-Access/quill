@@ -24,7 +24,7 @@ from quill.ui.podcasts.cast_ai_ask import CastAskMixin
 
 __all__ = ["AI_FEATURE_ROWS", "CastDomainAiMixin"]
 
-#: The Help > AI Features rows these add: command id, label, handler name.
+#: The AI menu rows these add: command id, label, handler name.
 #: Letters avoid the shared rows' A M R E N G C Y O U K L (L is Find and Follow).
 AI_FEATURE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("podcasts.ai_organise", "Organise My &Podcasts...", "ai_organise_podcasts"),
@@ -465,7 +465,7 @@ class CastDomainAiMixin(CastAskMixin):
     # -- the menu -------------------------------------------------------------------------- #
 
     def _append_cast_ai_feature_rows(self, sub: Any) -> None:
-        """Cast's own rows in Help > AI Features, after the shared ones."""
+        """Cast's own rows on the AI menu, after the shared ones."""
         import wx
 
         ids = getattr(self, "_cast_ai_feature_ids", None)

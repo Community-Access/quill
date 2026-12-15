@@ -463,7 +463,7 @@ Make a QUILL Lineup: a list of episodes, and anything else Quill Radio plays, br
 1. **Open Lineups.** Lineups is a window of its own, so it is on the Window menu and in the Ctrl+Tab order, and Ctrl+1 takes you back to the main window. The first time it is empty, and your cursor is already on the New Lineup button.
    - Keys: Ctrl+U
    - You should hear: Lineups, then New Lineup button.
-   - Worth knowing: It is also on the Episode menu, in Go To and in the Command Palette.
+   - Worth knowing: It is also on the View menu, in Go To and in the Command Palette.
 
 2. **Start from an example.** Start from an Example offers ready-made lineups, each showing a different way rules keep things. Choose New This Week: unplayed episodes from the last seven days, newest first, each one gone once you have heard it or after seven days.
    - Keys: Ctrl+Alt+N
@@ -596,8 +596,8 @@ Learn the menus by their letters and the keys that work while something plays. T
 
 *8 steps, about 7 minutes.*
 
-1. **Learn the menus by their letters.** The menus are Podcasts, Edit, View, Episode, Downloads, Window and Help. Every menu row tells you its key, so opening a menu is a gentle way to learn keys as you go. One to watch for: Edit is Alt+I in Cast, because Episode has Alt+E.
-   - Keys: Alt+P, Alt+I, Alt+V, Alt+E, Alt+D, Alt+W, Alt+H
+1. **Learn the menus by their letters.** The menus are Podcasts, Edit, View, Episode, Playback, Transcript, Downloads, Tools, AI, Window and Help. Every menu row tells you its key, so opening a menu is a gentle way to learn keys as you go. Three to watch for: Edit is Alt+I, because Episode has Alt+E; Playback is Alt+B, because Podcasts has Alt+P; and Tools is Alt+O, because Transcript has Alt+T.
+   - Keys: Alt+P, Alt+I, Alt+V, Alt+E, Alt+B, Alt+T, Alt+D, Alt+O, Alt+A, Alt+W, Alt+H
    - You should hear: Each menu, then its first row with its key.
 
 2. **Play, stop, skip and move by chapter.** These work from anywhere in Cast: play or pause, stop, skip forward and back, and next and previous chapter. Each one tells you what it did, so you never have to guess.
@@ -787,7 +787,7 @@ Read the show notes like a small document and follow a link or a time in them. Y
 *6 steps, about 6 minutes.*
 
 1. **Read the show notes.** Wondering what an episode is about before you play it? Its notes are one Tab away from the list. Read them with your usual reading keys.
-   - Keys: Tab, Alt+O
+   - Keys: Tab
    - You should hear: The notes, from the top.
 
 2. **Move by heading and by link.** H and Shift+H move between headings. Tab and Shift+Tab move from link to link, and Enter opens one in your browser. A timestamp such as 12:34 is a link too: Enter plays the episode from there.
@@ -806,7 +806,7 @@ Read the show notes like a small document and follow a link or a time in them. Y
    - Keys: Shift+F10
    - You should hear: The transcript, following along as the episode plays.
 
-6. **Ask AI about notes that run long.** AI help stays off until you turn it on in Preferences, under The window, and nothing is sent until you ask. Once it is on, Help, AI Features has Ask About These Show Notes and the Free AI Assistant, which can sum up, explain or shorten them for you.
+6. **Ask AI about notes that run long.** AI help stays off until you turn it on in Preferences, under The window, and nothing is sent until you ask. Once it is on, the AI menu has Ask About These Show Notes and the Free AI Assistant, which can sum up, explain or shorten them for you.
    - Keys: Ctrl+Alt+Z, Ctrl+Alt+G
    - You should hear: The privacy agreement the first time; after that, a box for your question.
 
@@ -820,7 +820,7 @@ See how long you have listened, how much time faster playback saved you, your to
 
 *5 steps, about 4 minutes.*
 
-1. **Open Listening Statistics.** Listening Statistics is on the Episode menu. Cast keeps the count on your computer and nowhere else, and only for as long as you tell it to.
+1. **Open Listening Statistics.** Listening Statistics is on the Tools menu. Cast keeps the count on your computer and nowhere else, and only for as long as you tell it to.
    - Keys: Ctrl+Alt+Shift+S
    - You should hear: Listening Statistics, then the period.
 
@@ -1027,8 +1027,8 @@ Save your whole library in one file and put it back again. Then move everything 
    - Keys: Ctrl+Alt+Shift+E
    - You should hear: Where the file was written.
 
-5. **Carry your place between machines.** Listen on more than one computer? Carry My Place Between Machines, on the Podcasts menu, keeps your place in step through a folder you already sync, such as OneDrive, with no account to make. Choose the folder, choose encrypted or a plain file, name this computer, and press Sync Now.
-   - Keys: Alt+P, H
+5. **Carry your place between machines.** Listen on more than one computer? Carry My Place Between Machines, on the Tools menu, keeps your place in step through a folder you already sync, such as OneDrive, with no account to make. Choose the folder, choose encrypted or a plain file, name this computer, and press Sync Now.
+   - Keys: Alt+O, C
    - You should hear: Cast saying how the sync went.
    - Worth knowing: If you choose encrypted, write the recovery phrase down. Your other computers need it to join.
 

@@ -270,12 +270,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Carry your place between machines",
                 body=(
                     "Listen on more than one computer? Carry My Place Between Machines, "
-                    "on the Podcasts menu, keeps your place in step through a folder "
+                    "on the Tools menu, keeps your place in step through a folder "
                     "you already sync, such as OneDrive, with no account to make. "
                     "Choose the folder, choose encrypted or a plain file, name this "
                     "computer, and press Sync Now."
                 ),
-                keys=("Alt+P", "H"),
+                keys=("Alt+O", "C"),
                 hear="Cast saying how the sync went.",
                 note=(
                     "If you choose encrypted, write the recovery phrase down. Your "
@@ -314,7 +314,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Listening Statistics",
                 body=(
-                    "Listening Statistics is on the Episode menu. Cast keeps the count "
+                    "Listening Statistics is on the Tools menu. Cast keeps the count "
                     "on your computer and nowhere else, and only for as long as you "
                     "tell it to."
                 ),

@@ -29,12 +29,15 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Learn the menus by their letters",
                 body=(
-                    "The menus are Podcasts, Edit, View, Episode, Downloads, Window and "
-                    "Help. Every menu row tells you its key, so opening a menu is a "
-                    "gentle way to learn keys as you go. One to watch for: Edit is "
-                    "Alt+I in Cast, because Episode has Alt+E."
+                    "The menus are Podcasts, Edit, View, Episode, Playback, "
+                    "Transcript, Downloads, Tools, AI, Window and Help. Every menu row "
+                    "tells you its key, so opening a menu is a gentle way to learn keys "
+                    "as you go. Three to watch for: Edit is Alt+I, because Episode has "
+                    "Alt+E; Playback is Alt+B, because Podcasts has Alt+P; and Tools "
+                    "is Alt+O, because Transcript has Alt+T."
                 ),
-                keys=("Alt+P", "Alt+I", "Alt+V", "Alt+E", "Alt+D", "Alt+W", "Alt+H"),
+                # One Alt letter per menu, in bar order.
+                keys=tuple(f"Alt+{letter}" for letter in "PIVEBTDOAWH"),
                 hear="Each menu, then its first row with its key.",
             ),
             Step(
@@ -524,7 +527,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "are one Tab away from the list. Read them with your usual reading "
                     "keys."
                 ),
-                keys=("Tab", "Alt+O"),
+                keys=("Tab",),
                 hear="The notes, from the top.",
             ),
             Step(
@@ -575,8 +578,8 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Ask AI about notes that run long",
                 body=(
                     "AI help stays off until you turn it on in Preferences, under The "
-                    "window, and nothing is sent until you ask. Once it is on, Help, "
-                    "AI Features has Ask About These Show Notes and the Free AI "
+                    "window, and nothing is sent until you ask. Once it is on, the AI "
+                    "menu has Ask About These Show Notes and the Free AI "
                     "Assistant, which can sum up, explain or shorten them for you."
                 ),
                 command="tools.hosted_ai_ask_document",

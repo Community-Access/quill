@@ -71,17 +71,6 @@ class CastFileCommandsMixin:
             run = getattr(self, handlers[command_id])
             self.frame.Bind(wx.EVT_MENU, lambda _e, r=run: r(), id=item_id)  # type: ignore[attr-defined]
 
-    def _append_episode_rows(self, episode_menu: Any) -> None:
-        """Episode > Start from the Beginning, after Mark All as Played."""
-        import wx
-
-        item_id = wx.NewIdRef()
-        self._keep_menu_ids(item_id)  # type: ignore[attr-defined]
-        # No access key: this menu has spent its letters (B is Skip Back), GATE-14.
-        label = self._menu_label("Start from the Beginning", "podcasts.start_over")  # type: ignore[attr-defined]
-        episode_menu.Append(item_id, label)
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_start_over(), id=item_id)  # type: ignore[attr-defined]
-
     # -- the handlers ------------------------------------------------------------- #
 
     def podcast_copy_files(self) -> int:

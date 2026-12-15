@@ -185,9 +185,13 @@ class CastAiMixin(HostedAiMixin):
             self._cast_ai_ids = ids
         return ids
 
-    def _append_cast_ai_submenu(self, parent_menu: Any) -> None:
-        """Help > AI Features: the shared rows, on the family's chords where Cast
-        has them free (``APP_KEYMAPS["cast"]``). Bound and registered once."""
+    def _append_cast_ai_menu(self, menu_bar: Any) -> None:
+        """The &AI menu: the shared rows, on the family's chords where Cast has
+        them free (``APP_KEYMAPS["cast"]``). Bound and registered once.
+
+        A top-level menu since 2026-12-15 (R-MENUS), laid out by
+        ``ai_menu_layout`` like every other app's AI menu; until then it was
+        Help > AI Features, where nobody looking for AI would go."""
         import wx
 
         ids = self._cast_ai_menu_ids()
@@ -204,7 +208,7 @@ class CastAiMixin(HostedAiMixin):
         # above Which AI and the accounts (quill/core/ai/ai_menu_layout.py).
         extra = getattr(self, "_append_cast_ai_feature_rows", None)
         fill(sub, AI_ROWS, append, wx.Menu, extra=extra if callable(extra) else None)
-        parent_menu.AppendSubMenu(sub, "AI &Features")
+        menu_bar.Append(sub, "&AI")
         if not getattr(self, "_cast_ai_wired", False):
             self._cast_ai_wired = True
             for command_id, label, handler_name in AI_ROWS:

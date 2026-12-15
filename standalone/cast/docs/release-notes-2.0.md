@@ -51,7 +51,7 @@ Ctrl+Shift+Q for the Play Queue, and so on. If you forget one, Go To (Ctrl+G)
 lists them all.
 
 Tab once more and you are in whatever that place holds, usually a list of
-episodes. One more Tab reaches the show notes (Alt+O) for the episode under
+episodes. One more Tab reaches the show notes for the episode under
 your cursor, so you can find out what it's about before you play it. Below
 them are the buttons, and every one says what it will act on: you hear "Play
 Blind Abilities", never a bare "Play".
@@ -181,8 +181,8 @@ next unheard episode and tells you what it's playing. To choose a particular
 episode, press Right Arrow to open the podcast, arrow to the one you want,
 and press Enter. Left Arrow takes you back up.
 
-A handful of keys do most of the work, and they live on the Episode menu
-(Alt+E) if you forget one:
+A handful of keys do most of the work, and they live on the Playback menu
+(Alt+B) if you forget one:
 
 - **Ctrl+P** pauses, and pressing it again carries on from the same spot.
 - **Ctrl+Right** skips ahead 30 seconds, and **Ctrl+Left** goes back 15.
@@ -399,7 +399,7 @@ library, with your podcasts, playlists, places, notes and bookmarks, to one
 file. **Restore from a Backup...** (Ctrl+Alt+F12) puts it back, and starts on
 No so a stray Enter can't replace anything. Both are on the Podcasts menu once
 **View > Advanced Features** (Ctrl+Alt+Shift+G) is on, and in the Command
-Palette (Ctrl+Shift+P) any time. When you get a new computer, **Help > Export
+Palette (Ctrl+Shift+P) any time. When you get a new computer, **Tools > Export
 My Setup** (Ctrl+Alt+Shift+X) moves your library, settings and keys across in
 one file.
 
@@ -438,17 +438,27 @@ Every key is yours to change in **Help > Keyboard Shortcuts...**
 (Ctrl+Alt+Shift+W), and **Help > Keyboard Shortcuts Sheet...**
 (Ctrl+Alt+Shift+K) lists the keys you have now.
 
-**Help > Quiet Hours** (Ctrl+Alt+Shift+Z) keeps Cast from talking on its own
+**Tools > Quiet Hours** (Ctrl+Alt+Shift+Z) keeps Cast from talking on its own
 overnight; anything you ask for still answers. Close the window and Cast can
 keep playing from the system tray, and from any program, Ctrl+Alt+Shift+F12
 shows and hides it.
+
+## Menus that are a short walk
+
+The menu bar reads Podcasts, Edit, View, Episode, **Playback** (Alt+B),
+**Transcript** (Alt+T), Downloads, **Tools** (Alt+O), **AI** (Alt+A), Window
+and Help. Playback has everything you press while listening; Transcript reads,
+saves or opens an episode's transcript; Tools has what you set up now and
+then, such as Watched Folders, Global Hotkeys and Quiet Hours; and AI has the
+AI help. No key changed. If you knew where something was, the user guide's
+"Where did it go?" table, in chapter 2, says where it is now.
 
 ## AI help, only when you ask
 
 Cast can summarize an episode's show notes or answer a question about them,
 suggest folders for a messy library, or tell you what a podcast is about. It
 is off until you turn it on, nothing is sent until you ask, and every
-suggestion waits in a list until you apply it. **Help > AI Features** is where
+suggestion waits in a list until you apply it. The **AI** menu (Alt+A) is where
 to start. **Ask About These Show Notes** is Ctrl+Alt+Z, and **Choose Your
 AI** (Ctrl+Shift+F8) lets you use QUILL's free AI, your ChatGPT plan, or your
 own key.

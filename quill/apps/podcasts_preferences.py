@@ -308,7 +308,7 @@ def app_rows(host: Any) -> list[AppRow]:
         AppRow(
             "ai_help_enabled",
             "AI help (sends the show notes you ask about to QUILL's servers) (&J)",
-            "Help > AI Features: summarize, explain or ask about the show notes "
+            "The AI menu: summarize, explain or ask about the show notes "
             "of the episode you are on, and describe a picture. The notes you ask "
             "about are sent over the internet to QUILL and on to OpenAI, or "
             "straight to OpenAI or Google on your own key or plan. Off until you "

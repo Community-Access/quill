@@ -23,4 +23,11 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # B for Beginning. Ctrl+Shift+0 (Reset Speed) and Home (the list's first
     # row) were the obvious ones, and both are taken.
     "podcasts.start_over": "Alt+Shift+B",
+    # The Transcript menu (R-MENUS, 2026-12-15). Its three rows were on the
+    # episode context menu only, with no key; a menu-bar row must show one.
+    # The letters are the verbs': R for Read, S for Save, O for Open. T is
+    # left for Make a Transcript, which the transcription plan adds next.
+    "podcasts.read_transcript": "Alt+Shift+R",
+    "podcasts.save_transcript": "Alt+Shift+S",
+    "podcasts.open_transcript": "Alt+Shift+O",
 }
