@@ -105,7 +105,12 @@ def test_saving_keeps_the_timings_and_reads_back(writer, mime: str) -> None:
     assert [(c.start_ms, c.end_ms) for c in round_tripped] == [
         (c.start_ms, c.end_ms) for c in _CUES
     ]
-    assert [c.text for c in round_tripped] == [c.spoken_label for c in _CUES]
+    # Every line reads as it did, speaker first. WebVTT keeps the speaker as a
+    # voice span, so it comes back as the speaker itself; a lone SubRip label is
+    # not believed (transcript_speakers rule 3) and stays in the words.
+    assert [c.spoken_label for c in round_tripped] == [c.spoken_label for c in _CUES]
+    if writer is cues_to_vtt:
+        assert round_tripped == _CUES
 
 
 def test_webvtt_is_written_with_its_header_and_srt_without_one() -> None:
