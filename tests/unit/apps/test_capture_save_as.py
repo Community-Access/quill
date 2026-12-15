@@ -17,6 +17,8 @@ from types import SimpleNamespace
 
 import pytest
 
+from quill.apps.capture_save_as import _write as real_write
+
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="needs native wx display"
 )
@@ -35,9 +37,9 @@ def capture(wx_session_app, wx_call_after, quill_data_dir, monkeypatch, closed_m
     window.started = []
     monkeypatch.setattr(window, "_announce", lambda text, **_k: window.said.append(text))
 
-    def write(plan, _progress=None):
+    def write(plan, _progress=None, _cancel=None):
         window.written.append(plan)
-        return plan
+        return capture_save_as.SaveOutcome(plan)
 
     monkeypatch.setattr(capture_save_as, "_write", write)
 
@@ -426,13 +428,13 @@ def test_writing_reports_progress_and_failures_in_words(tmp_path, monkeypatch):
     monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg.exe")
     heard = []
 
-    def runs(_ffmpeg, jobs, *, workers, on_file_progress):
+    def runs(_ffmpeg, jobs, *, workers, on_file_progress, cancel):
         for fraction in (0.05, 0.31, 0.39, 1.0):
             on_file_progress(jobs[0], fraction)
         return BatchResult([JobResult(jobs[0], ok=True)])
 
     monkeypatch.setattr(convert, "run_conversion_batch", runs)
-    assert capture_save_as._write(plan, heard.append) is plan
+    assert capture_save_as._write(plan, heard.append).plan is plan
     assert heard == [0, 30, 100]
 
     def fails(_ffmpeg, jobs, **_kw):
@@ -462,7 +464,11 @@ def test_the_save_runs_on_the_task_manager_with_progress_in_the_status_bar(
             submitted.update(name=name, worker=worker, done=on_success, progress=on_progress)
 
         monkeypatch.setattr(window._task_manager, "submit", submit)
-        monkeypatch.setattr(capture_save_as, "_write", lambda plan, report=None: report(40) or plan)
+        monkeypatch.setattr(
+            capture_save_as,
+            "_write",
+            lambda plan, report=None, _cancel=None: report(40) or capture_save_as.SaveOutcome(plan),
+        )
         monkeypatch.setattr(window, "_announce", lambda *_a, **_k: None)
         take = a_take(window, tmp_path / "recordings")
         answering(
@@ -510,3 +516,231 @@ def test_a_take_kept_as_tracks_only_saves_every_track(capture, monkeypatch, tmp_
         "talk - Track 2 - Zoom and Chrome.mp3",
     ]
     assert capture.said[-1] == "Saved 2 track files for talk, MP3 64 kbps, 12 minutes."
+
+
+# -- cancelling a save, and closing during one ----------------------------------------
+
+
+def deferred(capture, monkeypatch):
+    """Hold a started save until the test lets it run: (run,) to finish it."""
+    pending = []
+
+    def submit(name, work, ready, *, failure=None, **_kw):
+        capture._busy = True
+        pending.append((work, ready))
+
+    monkeypatch.setattr(capture, "_submit", submit)
+
+    def run():
+        work, ready = pending.pop()
+        outcome = work()
+        capture._busy = False
+        ready(outcome)
+
+    return run
+
+
+def stopping_runner(started, finished):
+    """A converter runner shaped like the real one: temp file, then move.
+
+    The first track finishes. The second writes its temporary file, presses
+    Cancel save half way, and then does what the real runner does when the
+    batch is stopped: removes the temp file and reports itself skipped.
+    """
+    import threading
+
+    from quill.core.audio.convert import JobResult
+
+    first_done = threading.Event()
+
+    def runner(_ffmpeg, job, *, hooks=None):
+        temp = job.dest.with_name(".convert-partial" + job.dest.suffix)
+        if "Track 1" in job.dest.name:
+            job.dest.write_bytes(b"finished")
+            finished.append(job.dest)
+            first_done.set()
+            return JobResult(job, ok=True)
+        first_done.wait(5)
+        temp.write_bytes(b"half")
+        started.append(temp)
+        hooks.cancel.cancel()  # the person presses Cancel save now
+        temp.unlink()
+        return JobResult(job, ok=False, skipped=True, error="stopped")
+
+    return runner
+
+
+def test_cancel_mid_save_keeps_the_take_and_the_finished_file(capture, monkeypatch, tmp_path):
+    from quill.apps import capture_save_as
+    from quill.core.audio import convert_runner
+    from quill.core.speech import ffmpeg
+
+    monkeypatch.setattr(capture_save_as, "_write", real_write)
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg.exe")
+    started, finished = [], []
+    monkeypatch.setattr(
+        convert_runner, "_default_single_runner", stopping_runner(started, finished)
+    )
+    take = a_take(capture, tmp_path / "recordings")
+    with_tracks(take)
+    out = tmp_path / "out"
+    out.mkdir()
+    answering(
+        capture,
+        monkeypatch,
+        path=out / "show.flac",
+        row=row_index(capture, take, "flac"),
+        tracks="tracks",
+    )
+    run = deferred(capture, monkeypatch)
+    capture._save_recording_as()
+    assert capture._saving_now()
+    run()
+    assert capture.said.count("Save cancelled.") == 1 and capture.said[-1] == "Save cancelled."
+    assert not capture._saving_now()
+    assert take.is_file() and take.read_bytes() == b"take"  # the take survives
+    assert [path.name for path in finished] == ["show - Track 1 - Microphone.flac"]
+    assert finished[0].is_file()  # a finished file is never deleted
+    assert started and not started[0].exists()  # only the partial output is gone
+    assert sorted(path.name for path in out.iterdir()) == ["show - Track 1 - Microphone.flac"]
+    assert "kept: show - Track 1 - Microphone.flac" in capture.details.GetValue()
+    assert capture._unsaved_take()  # still unsaved
+    assert capture._saved_as is None
+
+
+def test_cancel_before_the_converter_starts_writes_nothing(capture, monkeypatch, tmp_path):
+    from quill.apps import capture_save_as
+    from quill.core.audio import convert_runner
+    from quill.core.speech import ffmpeg
+
+    monkeypatch.setattr(capture_save_as, "_write", real_write)
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg.exe")
+    ran = []
+    monkeypatch.setattr(
+        convert_runner, "_default_single_runner", lambda *a, hooks=None: ran.append(a)
+    )
+    take = a_take(capture, tmp_path / "recordings")
+    answering(capture, monkeypatch, path=tmp_path / "x.mp3", row=row_index(capture, take, "mp3-64"))
+    run = deferred(capture, monkeypatch)
+    capture._save_recording_as()
+    assert capture._cancel_save() is True
+    assert capture.frame.GetStatusBar().GetStatusText().startswith("Cancelling the save of x.mp3")
+    assert "Save cancelled." not in capture.said  # said once, when it has stopped
+    run()
+    assert ran == [] and not (tmp_path / "x.mp3").exists()
+    assert capture.said[-1] == "Save cancelled." and capture._unsaved_take()
+
+
+def test_cancel_save_with_nothing_running(capture):
+    assert capture._cancel_save() is False
+    assert capture.said[-1] == "No save is running."
+    labels = [item.GetItemLabel() for item in capture.frame.GetMenuBar().GetMenu(0).GetMenuItems()]
+    assert "Cancel sa&ve" in labels
+    assert capture.commands.get("capture.cancel_save") is not None
+
+
+def escape(modifiers=0):
+    import wx
+
+    event = wx.KeyEvent(wx.wxEVT_CHAR_HOOK)
+    event.SetKeyCode(wx.WXK_ESCAPE)
+    if modifiers:
+        event.SetControlDown(True)
+    return event
+
+
+def test_escape_cancels_only_while_saving_and_never_a_rehearsal(capture):
+    from quill.core.audio.convert import CancelToken
+
+    event = escape()
+    capture._save_escape(event)
+    assert event.GetSkipped()  # nothing saving: Escape is left to everything else
+    token = capture._save_cancel = CancelToken()
+    capture._saving_name = "x.mp3"
+    playing = SimpleNamespace(active=True)
+    real_monitor = capture._mix_rehearsal.monitor
+    capture._mix_rehearsal.monitor = playing
+    try:
+        event = escape()
+        capture._save_escape(event)
+        assert event.GetSkipped() and not token.is_cancelled()  # Escape stops the rehearsal
+    finally:
+        capture._mix_rehearsal.monitor = real_monitor
+    event = escape(modifiers=1)
+    capture._save_escape(event)
+    assert event.GetSkipped() and not token.is_cancelled()
+    event = escape()
+    capture._save_escape(event)
+    assert not event.GetSkipped() and token.is_cancelled()
+    capture._save_cancel = None
+
+
+def start_a_held_save(capture, monkeypatch, tmp_path):
+    take = a_take(capture, tmp_path / "recordings")
+    answering(
+        capture,
+        monkeypatch,
+        path=tmp_path / "interview.mp3",
+        row=row_index(capture, take, "mp3-64"),
+    )
+    run = deferred(capture, monkeypatch)
+    capture._save_recording_as()
+    return take, run
+
+
+def test_closing_during_a_save_asks_and_keep_saving_is_the_default(capture, monkeypatch, tmp_path):
+    import wx
+
+    take, run = start_a_held_save(capture, monkeypatch, tmp_path)
+    later = []
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a, **k: later.append(fn))
+    vetoed = []
+    capture._capture_close(SimpleNamespace(CanVeto=lambda: True, Veto=lambda: vetoed.append(1)))
+    assert vetoed and later == [capture._ask_close_while_saving]  # asked outside EVT_CLOSE
+    seen = {}
+
+    def keep(dialog, title):
+        seen.update(
+            title=title,
+            text=dialog.GetMessage(),
+            enter=dialog.GetAffirmativeId(),
+            escape=dialog.GetEscapeId(),
+        )
+        return wx.ID_NO
+
+    monkeypatch.setattr(capture, "_show_modal_dialog", keep)
+    capture._ask_close_while_saving()
+    assert seen["text"] == (
+        "Capture is still saving interview.mp3. Stop the save and close, or keep saving?"
+    )
+    assert seen["enter"] == seen["escape"] == wx.ID_NO  # Keep saving, either way
+    assert not capture._save_cancel.is_cancelled() and not capture._close_after_cancel
+    run()  # the save goes on to the end, and Capture stays open
+    assert capture.said[-1] == "Saved interview.mp3, MP3 64 kbps, 12 minutes."
+    assert later == [capture._ask_close_while_saving]
+    assert take.is_file()
+
+
+def test_stop_the_save_and_close(capture, monkeypatch, tmp_path):
+    import wx
+
+    from quill.apps import capture_save_as
+    from quill.core.audio import convert_runner
+    from quill.core.speech import ffmpeg
+
+    monkeypatch.setattr(capture_save_as, "_write", real_write)
+    monkeypatch.setattr(ffmpeg, "find_ffmpeg", lambda: "ffmpeg.exe")
+    monkeypatch.setattr(
+        convert_runner, "_default_single_runner", lambda *a, hooks=None: pytest.fail("ran")
+    )
+    take, run = start_a_held_save(capture, monkeypatch, tmp_path)
+    monkeypatch.setattr(capture, "_show_modal_dialog", lambda dialog, title: wx.ID_YES)
+    later = []
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a, **k: later.append(fn))
+    capture._ask_close_while_saving()
+    assert capture._save_cancel.is_cancelled() and later == []  # closes once stopped
+    run()
+    assert capture.said.count("Save cancelled.") == 1
+    assert later == [capture.frame.Close] and capture._exit_requested
+    assert take.is_file() and not (tmp_path / "interview.mp3").exists()
+    capture._exit_requested = False
