@@ -18,7 +18,7 @@ from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
-from quill.ui.podcasts import queue_catch_up
+from quill.ui.podcasts import queue_catch_up, queue_row_context
 
 
 class PlayQueueDialog:
@@ -80,7 +80,7 @@ class PlayQueueDialog:
         self._list.SetHelpText(
             "The queue in play order; Enter plays the selected episode now. "
             "Shift and arrow extend the selection, Ctrl and Space adds one, "
-            "and Remove takes everything selected."
+            "and Remove takes everything selected. Shift+F10 opens the row actions."
         )
         root.Add(queue_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         root.Add(self._list, 1, wx.EXPAND | wx.ALL, 8)
@@ -184,6 +184,9 @@ class PlayQueueDialog:
         self._group_choice.Bind(wx.EVT_CHOICE, lambda _e: self._on_group_changed())
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_play_now())
         self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
+        self._list.Bind(
+            wx.EVT_CONTEXT_MENU, lambda event: queue_row_context.show_dialog_menu(self, event)
+        )
         self._reload()
 
     # -- rendering -------------------------------------------------------------
@@ -548,6 +551,9 @@ class PlayQueueDialog:
         wx = self._wx
         code = event.GetKeyCode()
         ctrl, shift = event.ControlDown(), event.ShiftDown()
+        if (shift and code == wx.WXK_F10) or code == getattr(wx, "WXK_WINDOWS_MENU", -1):
+            queue_row_context.show_dialog_menu(self, None)
+            return
         if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
             from quill.ui.podcasts import queue_group_commands as group
 

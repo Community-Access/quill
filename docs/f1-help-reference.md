@@ -1012,7 +1012,7 @@ Control coverage: 372 audited sites (281 helped, 91 named-help).
 - `self.box`: The places in your library, each with its count: the Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications and your Podcasts. Enter or Right Arrow updates the content beside this list without moving focus. Tab moves to that content; Shift+Tab returns here. Delete hides a row; F2 renames it; Alt+Shift+Up and Down move it; the Applications key offers what the whole place can do. View > Places restores anything hidden.
 #### PlayQueueDialog (`quill/ui/podcasts/play_queue_dialog.py`)
 
-- `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected.
+- `self._list`: The queue in play order; Enter plays the selected episode now. Shift and arrow extend the selection, Ctrl and Space adds one, and Remove takes everything selected. Shift+F10 opens the row actions.
 #### PlaylistRulesWindow (`quill/ui/podcasts/playlist_rules_dialog.py`)
 
 - `self._status_choice`: Only episodes in this state: unplayed, in progress or played. Any status does not narrow anything.
