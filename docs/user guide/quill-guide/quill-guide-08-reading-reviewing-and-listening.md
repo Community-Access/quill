@@ -57,9 +57,9 @@ The rest of the **Read Aloud** page in Settings tunes the voice:
 
 - **Read Aloud engine** chooses which speech engine reads. Choosing a voice,
   below, explains them.
-- **Read Aloud rate** is the speed of the Windows voice in words per minute,
+- **Read Aloud rate (words per minute)** is the speed of the Windows voice in words per minute,
   from 80 to 450. The default is 200.
-- **Read Aloud volume** runs from 0 to 100. The default is 100.
+- **Read Aloud volume (percent)** runs from 0 to 100. The default is 100.
 - **Read Aloud pitch** runs from 0 to 100. The default is 50.
 - **Read Aloud sentence pause (milliseconds)** adds a pause between
   sentences, up to two seconds. The default is no extra pause.
