@@ -139,6 +139,10 @@ PURPOSES: dict[str, str] = {
         "and which episode it came from, and Enter opens the row it names."
     ),
     # -- the dialogs -------------------------------------------------------------
+    "Open Episode Link": (
+        "Paste an Apple Podcasts link to one episode and choose Open to verify it. Then choose "
+        "Play or Add to Play Queue. Nothing starts or follows the show when you open the link."
+    ),
     "Browse Podcasts": (
         "Explore Apple charts and Podcast Index without changing your subscriptions. "
         "Enter previews a show or plays a verified episode with the normal Cast controls. "
