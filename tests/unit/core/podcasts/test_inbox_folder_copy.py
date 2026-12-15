@@ -32,3 +32,28 @@ def test_copies_primary_nested_path_for_arrivals_without_manual_filing():
     assert inbox_folder_copy.copied_folder(library, show, fresh) == child.id
     inbox_folder_copy.file_arrivals(library, show, [fresh])
     assert len(library.inbox_folders) == 2
+
+
+def test_filter_keeps_only_matching_episodes_and_ancestor_branches():
+    from quill.core.podcasts.inbox_browse import filter_pairs, plan
+
+    fresh = PodcastEpisode("fresh", "Listen to Rain", "https://example.org/rain.mp3")
+    other = PodcastEpisode("other", "Snow", "https://example.org/snow.mp3")
+    show = PodcastShow(id="show", title="Local Weather", feed_url="https://example.org/feed")
+    second = PodcastShow(id="second", title="Other", feed_url="https://example.org/other")
+    library = PodcastLibrary()
+    parent = inbox.add_inbox_folder(library, "News")
+    child = inbox.add_inbox_folder(library, "Mornings", parent_folder_id=parent.id)
+    unused = inbox.add_inbox_folder(library, "Sports")
+    inbox.file_episode(library, show, fresh, child.id)
+    inbox.file_episode(library, second, other, unused.id)
+    originals = [(show, fresh), (second, other)]
+    for term in ("RAIN", "local weather"):
+        pairs = list(filter_pairs(originals, term))
+        assert pairs == [(show, fresh)]
+        episodes, folders = plan(library, pairs, matching_only=True)
+        assert episodes == {child.id: [(show, fresh)]}
+        assert folders == {None: [(parent.id, "News")], parent.id: [(child.id, "Mornings")]}
+    assert list(filter_pairs(originals, " ")) == originals
+    assert list(filter_pairs(originals, "unknown")) == []
+    assert library.inbox_folders == [parent, child, unused]
