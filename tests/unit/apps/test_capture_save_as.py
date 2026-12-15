@@ -18,6 +18,7 @@ from types import SimpleNamespace
 import pytest
 
 from quill.apps.capture_save_as import _write as real_write
+from tests.wx_session import patch_call_after
 
 pytestmark = pytest.mark.skipif(
     sys.platform != "win32" and not os.environ.get("DISPLAY"), reason="needs native wx display"
@@ -693,7 +694,7 @@ def test_closing_during_a_save_asks_and_keep_saving_is_the_default(capture, monk
 
     take, run = start_a_held_save(capture, monkeypatch, tmp_path)
     later = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a, **k: later.append(fn))
+    patch_call_after(monkeypatch, lambda fn, *a, **k: later.append(fn))
     vetoed = []
     capture._capture_close(SimpleNamespace(CanVeto=lambda: True, Veto=lambda: vetoed.append(1)))
     assert vetoed and later == [capture._ask_close_while_saving]  # asked outside EVT_CLOSE
@@ -736,7 +737,7 @@ def test_stop_the_save_and_close(capture, monkeypatch, tmp_path):
     take, run = start_a_held_save(capture, monkeypatch, tmp_path)
     monkeypatch.setattr(capture, "_show_modal_dialog", lambda dialog, title: wx.ID_YES)
     later = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a, **k: later.append(fn))
+    patch_call_after(monkeypatch, lambda fn, *a, **k: later.append(fn))
     capture._ask_close_while_saving()
     assert capture._save_cancel.is_cancelled() and later == []  # closes once stopped
     run()
