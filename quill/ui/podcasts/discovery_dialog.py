@@ -28,7 +28,9 @@ class DiscoveryWindow:
         self._host = host
         self._safe_mode = owner._safe_mode
         self._announce = owner._announce
-        self.frame = wx.Frame(host.frame, title="Browse Podcasts", size=dip_size(host.frame, 670, 560))
+        self.frame = wx.Frame(
+            host.frame, title="Browse Podcasts", size=dip_size(host.frame, 670, 560)
+        )
         self._task_manager = surface_tasks(host._task_manager, lambda: self.frame)
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)

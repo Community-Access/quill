@@ -108,8 +108,7 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
     },
     "quillville": QUILLVILLE_KEYMAPS,  # the rows and their reasons: app_keymaps_quillville.py
     "radio": RADIO_KEYMAPS,
-    # QUILL Cast had no app keymap at all until undo needed one: every other
-    # Cast accelerator is either a shared default or baked into a menu label.
+    # Cast overrides shared defaults and supplies keys for Cast-only commands.
     "cast": {
         "podcasts.browse": "Ctrl+Alt+Shift+F9",
         "podcasts.refresh_feed": "F5",
