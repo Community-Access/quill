@@ -108,9 +108,7 @@ def show_phonon_language_packs(
     _start_download(wx, parent, token, language, on_ready, AIProgressDialog)
 
 
-def _request_token(
-    wx: Any, parent: Any, announce: Callable[[str], None] | None
-) -> str | None:
+def _request_token(wx: Any, parent: Any, announce: Callable[[str], None] | None) -> str | None:
     from quill.ui.dialog_contract import show_modal_dialog
 
     with wx.PasswordEntryDialog(

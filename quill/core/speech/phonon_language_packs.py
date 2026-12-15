@@ -13,6 +13,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import urljoin, urlsplit
 
+from quill.core.error_codes import CodedError
+
 LICENSE_URL = "https://creativecommons.org/licenses/by-nc/4.0/"
 VOICE_PREFIX = "phonon-language:"
 PACKS = {"es": "Spanish"}
@@ -25,8 +27,10 @@ FILES = {
 }
 
 
-class PackDownloadError(RuntimeError):
+class PackDownloadError(CodedError):
     """An error safe to present without including request headers or signed URLs."""
+
+    code = "QUILL-SPEECH-PHONON-DOWNLOAD"
 
 
 def model_page(language: str) -> str:

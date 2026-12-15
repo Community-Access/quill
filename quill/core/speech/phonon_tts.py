@@ -200,10 +200,15 @@ def voice_options() -> list[Any]:
     from quill.core.speech import phonon_language_packs as packs
 
     options.extend(
-        VoiceOption(id=packs.VOICE_PREFIX + language, name=f"{label} (Phonon 40M)",
-                    accent=label, description="Offline. Noncommercial use only.",
-                    installed=phonon_engine_ready(packs.pack_dir(language)))
-        for language, label in packs.PACKS.items() if packs.installed(language)
+        VoiceOption(
+            id=packs.VOICE_PREFIX + language,
+            name=f"{label} (Phonon 40M)",
+            accent=label,
+            description="Offline. Noncommercial use only.",
+            installed=phonon_engine_ready(packs.pack_dir(language)),
+        )
+        for language, label in packs.PACKS.items()
+        if packs.installed(language)
     )
     return options
 
