@@ -1,6 +1,14 @@
 # Quill Weather 3.1 — Release Notes
 
-*Version 3.1.0 (build 1), published 14 December 2026. Help > About shows the exact build you have.*
+*Version 3.1.1 (build 1), 14 December 2026. Help > About shows the exact build you have.*
+
+## What's fixed in 3.1.1
+
+**Ctrl+Comma opens Settings again.** Ctrl+Comma is the key that opens the settings in every QUILL app. In 3.1.0 it did nothing in Quill Weather. Now it opens **Weather > Settings...**, and the menu shows the key beside it.
+
+**Every setting says its own name.** In 3.1.0, moving through Settings with a screen reader could give you the name of the box before the one you were on: **Forecast periods to show** was read as "Report style", and the hourly forecast, daily outlook, refresh and alert sound boxes were off by one in the same way. Each box now reads its own label. In **Alert choices**, the alert category and alert type lists each read only their own label.
+
+Nothing else changed, and everything you saved carries over. The rest of these notes describe 3.1.0, published the same day.
 
 Quill Weather 3.1 gives the forecast its own front door. Tab from **Location** to the new **Show weather** chooser and pick current conditions, the hourly or daily forecast, or the next hour. Active alerts now wait on a button of their own, easy to find, instead of standing between you and the weather.
 

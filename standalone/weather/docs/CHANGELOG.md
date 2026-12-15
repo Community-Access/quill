@@ -4,11 +4,14 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [3.1.1] - 2026-12-14
 
-### Settings opens on Ctrl+,
+Two fixes for Settings, found the day 3.1.0 came out.
 
-- **Weather > Settings... answers Ctrl+, as it was meant to.** Ctrl+, opens the settings in every QUILL app, and Quill Weather's keymap gave it to Settings, but the menu row showed no key, so pressing it did nothing. The row now shows Ctrl+, and the key opens Settings (2026-12-14).
+### Settings
+
+- **Ctrl+Comma opens Settings again.** Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.
+- **Each setting says its own name.** In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said "Report style" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.
 
 ## [3.1.0] - 2026-12-14
 
