@@ -248,6 +248,10 @@ class CastViewMenuMixin:
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_hide_caught_up(), id=self._hide_caught_up_item_id
         )
+        if self._cast_area_enabled("inbox"):
+            from quill.ui.podcasts.inbox_browse_ui import add_view_menu_item
+
+            add_view_menu_item(self, view_menu, wx)
         scope_id = wx.NewIdRef()
         self._area_row(view_menu, "inbox", scope_id, "Inbox &Folder...\tCtrl+Shift+O")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.choose_inbox_folder_scope(), id=scope_id)
