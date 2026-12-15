@@ -174,4 +174,19 @@ SPEECH_EGRESS: dict[str, str] = {
         "socket protocol takes it (never the API key); 16 kHz PCM of each heard "
         "phrase. My Words are not sent."
     ),
+    # -- Google Gemini Transcribe 1, file transcription (plan 5a, appendix D) --
+    "core/speech/gemini_transcribe_api.py::_exchange": (
+        "Transcribing a recording with Google Gemini on the person's own Gemini key "
+        "(the one saved in Choose Your AI). Runs only when the person chooses Google "
+        "Gemini for a transcription and agrees to its consent text "
+        "(gemini_transcribe.CONSENT_TEXT); refused in Safe Mode before the file or "
+        "key is read. HTTPS only, certificate-checked, to generativelanguage."
+        "googleapis.com: the Files API upload (start, then the X-Goog-Upload-URL "
+        "Google returns, host-checked as *.googleapis.com and sent no key), the "
+        "Interactions API create, poll, cancel and delete for gemini-transcribe-1, "
+        "and deleting the uploaded file afterwards. Sends the recording (or, with "
+        "speakers on, pieces of 14 minutes or less), the language hint and My Words "
+        "as custom_vocabulary. The key only in the x-goog-api-key header, never in an "
+        "address, and scrubbed from every error sentence. Stoppable between requests."
+    ),
 }
