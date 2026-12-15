@@ -2269,12 +2269,14 @@ the page whole and says so. Keep the window open to capture page after
 page; <strong>Escape</strong> closes it.</p>
 <h3 id="a-freedom-scientific-pearl-camera">A Freedom Scientific PEARL
 camera</h3>
-<p>A PEARL is not a camera other programs can see on their own: out of
-the box it works with OpenBook and Freedom Scientific’s own software,
-and QUILL Scan’s camera list does not show it. Freedom Scientific makes
-a free driver for this, the <strong>Document Camera Driver
-(FSCamDSBridge)</strong>, which runs in the background and makes its
-document cameras and video magnifiers available to other Windows
+<p>A PEARL is not a camera other programs can use on their own: out of
+the box it works with OpenBook and Freedom Scientific’s own software.
+Without the driver below, QUILL Scan’s camera list either leaves it out
+or shows a row that says what to install: “PEARL (install Freedom
+Scientific’s Document Camera Driver, 64-bit, to use it)”. Freedom
+Scientific makes a free driver for this, the <strong>Document Camera
+Driver (FSCamDSBridge)</strong>, which runs in the background and makes
+its document cameras and video magnifiers available to other Windows
 programs. It is in the Hardware Drivers downloads on Freedom
 Scientific’s support site: <a
 href="https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge">https://support.freedomscientific.com/Downloads/HardwareDrivers/DirectShowBridge</a>.</p>
@@ -2284,7 +2286,10 @@ program, so the 32-bit driver does not reach it.</li>
 <li>Unplug the camera, then run the installer.</li>
 <li>When the installer finishes, plug the PEARL back in.</li>
 <li>In QUILL Scan, open <strong>Scan &gt; Capture from camera</strong>
-(Ctrl+Shift+C) and choose the PEARL in the camera list.</li>
+(Ctrl+Shift+C) and choose <strong>PEARL Proxy</strong> in the camera
+list. That is the PEARL as the driver presents it; Freedom Scientific’s
+own PEARL device, which only OpenBook and JAWS may use, is left out of
+the list once PEARL Proxy is there.</li>
 </ol>
 <p>If the PEARL is listed but no picture comes, close OpenBook and any
 other program that may be using the camera, then open the Camera window

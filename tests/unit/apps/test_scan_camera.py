@@ -462,6 +462,26 @@ def test_two_cameras_with_one_name_are_told_apart_and_matched_in_order():
     assert cameras[0].key != cameras[1].key
 
 
+def test_the_private_pearl_is_left_out_when_the_bridge_lists_pearl_proxy():
+    # FS's own "PEARL" device opens only for OpenBook and JAWS; the bridge's does.
+    cameras = devices.cameras_from(
+        ["Integrated Webcam"], ["PEARL", "Integrated Webcam", "PEARL Proxy"]
+    )
+    assert [(c.label, c.ways) for c in cameras] == [
+        ("Integrated Webcam", (("msmf", 0), ("dshow", 1))),
+        ("PEARL Proxy", (("dshow", 2),)),
+    ]
+
+
+def test_without_the_bridge_the_pearl_stays_and_says_what_to_install():
+    cameras = devices.cameras_from([], ["PEARL"])
+    assert len(cameras) == 1
+    assert cameras[0].label == devices.PEARL_NEEDS_BRIDGE
+    assert "Document Camera Driver" in cameras[0].label
+    assert cameras[0].ways == (("dshow", 0),)
+    assert cameras[0].key == "PEARL"
+
+
 def test_when_windows_names_no_camera_the_numbered_rows_remain():
     cameras = devices.cameras_from([], [])
     assert cameras[0].label.startswith("Camera 1")
