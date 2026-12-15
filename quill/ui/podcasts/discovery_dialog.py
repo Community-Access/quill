@@ -7,6 +7,7 @@ from typing import Any
 
 import wx
 
+from quill.core.podcasts import apple_episode_discovery as episodes
 from quill.core.podcasts import apple_podcasts as apple
 from quill.core.podcasts import cast_discovery as discovery
 from quill.core.podcasts.itunes_search import PodcastSearchResult
@@ -85,7 +86,7 @@ class DiscoveryWindow:
         self.tree.DeleteAllItems()
         root = self.tree.AddRoot("Browse Podcasts")
         first = self._node(root, "Apple Top Podcasts", ("chart", ""), expand=True)
-        self._node(root, "Apple Top Episodes (opens Apple Podcasts)", ("episodes",))
+        self._node(root, "Apple Top Episodes", ("episodes",), expand=True)
         self._node(root, "Categories", ("categories",), expand=True)
         self._node(root, "Podcast Index Trending", ("trending",), expand=True)
         self.tree.SelectItem(first)
@@ -93,7 +94,7 @@ class DiscoveryWindow:
     def _expanding(self, event: Any) -> None:
         item = event.GetItem()
         data = self.tree.GetItemData(item)
-        if isinstance(data, tuple) and data[0] not in {"episodes", "loading", "loaded"}:
+        if isinstance(data, tuple) and data[0] not in {"loading", "loaded"}:
             self._load(item, data)
         event.Skip()
 
@@ -115,6 +116,8 @@ class DiscoveryWindow:
 
         def work(**_kwargs: Any) -> Any:
             safe = self._safe_mode
+            if kind == "episodes":
+                return episodes.chart_episodes(country, safe_mode=safe), []
             if kind == "categories":
                 return apple.fetch_genres(safe_mode=safe), []
             if kind == "trending":
@@ -133,6 +136,8 @@ class DiscoveryWindow:
             for row in rows:
                 if kind == "categories":
                     self._genre(item, row)
+                elif isinstance(row, episodes.ChartEpisode):
+                    self._node(item, row.label, row)
                 else:
                     self._node(item, self._label(row), row)
             if not rows or problems:
@@ -181,13 +186,8 @@ class DiscoveryWindow:
         data = self.tree.GetItemData(item)
         if isinstance(data, discovery.DiscoveryShow):
             self._open_show(item, data, follow=False)
-        elif data == ("episodes",):
-            if self._safe_mode:
-                self._say("Podcast discovery is disabled in Safe Mode.")
-                return
-            country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
-            if not webbrowser.open(f"https://podcasts.apple.com/{country}/charts"):
-                self._say("The Apple Podcasts charts could not be opened.")
+        elif isinstance(data, episodes.ChartEpisode):
+            self._open_episode(data)
         elif self.tree.ItemHasChildren(item):
             self.tree.Expand(item)
 
@@ -195,6 +195,10 @@ class DiscoveryWindow:
         if not item.IsOk():
             return
         data = self.tree.GetItemData(item)
+        if isinstance(data, episodes.ChartEpisode):
+            self.tree.SelectItem(item)
+            self._episode_menu(data)
+            return
         if not isinstance(data, discovery.DiscoveryShow):
             return
         self.tree.SelectItem(item)
@@ -212,6 +216,67 @@ class DiscoveryWindow:
             self.tree.PopupMenu(menu)
         finally:
             menu.Destroy()
+
+    def _open_episode(self, row: episodes.ChartEpisode) -> None:
+        if self._safe_mode:
+            self._say("Podcast discovery is disabled in Safe Mode.")
+        elif not webbrowser.open(row.page_url):
+            self._say("The episode could not be opened in Apple Podcasts.")
+
+    def _episode_menu(self, row: episodes.ChartEpisode) -> None:
+        menu = wx.Menu()
+        try:
+            for title, queue in (("&Play in Cast", False), ("Add to Play &Queue", True)):
+                action = menu.Append(wx.ID_ANY, title)
+                menu.Bind(
+                    wx.EVT_MENU,
+                    lambda _e, enqueue=queue: self._episode_action(row, enqueue),
+                    action,
+                )
+            action = menu.Append(wx.ID_ANY, "&Open Episode in Apple Podcasts")
+            menu.Bind(wx.EVT_MENU, lambda _e: self._open_episode(row), action)
+            self.tree.PopupMenu(menu)
+        finally:
+            menu.Destroy()
+
+    def _episode_action(self, row: episodes.ChartEpisode, enqueue: bool) -> None:
+        revision = self._revision
+        country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
+        self._say("Checking the exact episode against the publisher's feed…")
+
+        def ready(_op: str, value: Any) -> None:
+            if revision != self._revision:
+                return
+            if not value:
+                self._say("Cast could not verify this exact episode. Open it in Apple Podcasts.")
+                return
+            feed, episode = value
+            library = self._owner._library
+            show = library.find_show_by_feed_url(feed)
+            matches = [ep for ep in show.episodes if ep.guid == episode.guid] if show else []
+            if len(matches) != 1 or not hasattr(self._host, "_play_episode_object"):
+                self._say("This episode is not in your Cast library. Open it in Apple Podcasts.")
+            elif enqueue:
+                from quill.core.podcasts.queue import add_to_queue
+
+                if add_to_queue(library, show.id, episode.guid):
+                    self._host._save_podcast_library()
+                    self._say(f"Added {episode.title} to the Play Queue.")
+                else:
+                    self._say(f"{episode.title} is already in the Play Queue.")
+            else:
+                self._host._play_episode_object(show, matches[0])
+
+        def failed(_op: str, _error: BaseException) -> None:
+            if revision == self._revision:
+                self._say("Cast could not verify this exact episode. Open it in Apple Podcasts.")
+
+        self._task_manager.submit(
+            "cast-discovery-episode",
+            lambda **_kw: episodes.resolve_episode(row, country, safe_mode=self._safe_mode),
+            on_success=ready,
+            on_failure=failed,
+        )
 
     def _recommend(self, item: Any, row: discovery.DiscoveryShow) -> None:
         from quill.core.podcasts import feed_reader

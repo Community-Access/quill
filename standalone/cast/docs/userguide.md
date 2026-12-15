@@ -2037,7 +2037,7 @@ Choose an Apple chart country, then arrow through Top Podcasts, Categories, and
 Podcast Index Trending. Expand a category for its Apple chart, subcategories,
 and a combined discovery list when both sources can answer. Combined Shows is
 a sample, sorted by title, and matching publisher feeds appear once. The source
-is spoken with each row. Apple Top Episodes opens the Apple Charts website.
+is spoken with each row. Apple Top Episodes lists the selected country’s ranked episodes. Enter opens the exact episode in Apple Podcasts. Press Shift+F10 to play or queue it in Cast if the exact episode is already in your library. Cast never follows the show for you.
 
 Press Enter on a show to preview it, or Shift+F10 to Preview, Follow, or open
 the creator's recommendations. The preview describes feed-provided features
