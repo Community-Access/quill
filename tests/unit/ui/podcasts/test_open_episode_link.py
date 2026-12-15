@@ -101,11 +101,13 @@ def test_open_exact_link_requires_a_separate_play_or_queue_choice(wx_session_app
         parent.Destroy()
 
 
-def test_protocol_cold_launch_is_verified_before_startup_and_never_resumes_audio(monkeypatch):
+def test_protocol_cold_launch_is_verified_before_startup_and_never_resumes_audio(
+    monkeypatch, wx_call_after
+):
     import sys
 
-    from quill.apps import cast_episode_handover, cast_launch
-    from quill.core import components, ipc
+    from quill.apps import cast_launch, podcasts
+    from quill.core import components, data_location, ipc
     from quill.platform.windows import dpi_awareness
     from quill.stability import logging_config
     from quill.ui import startup_launch
@@ -121,27 +123,34 @@ def test_protocol_cold_launch_is_verified_before_startup_and_never_resumes_audio
         seen.append("apply")
 
     monkeypatch.setattr(sys, "argv", ["QUILLCast", "--episode-link", link + "?extra=1"])
-    assert cast_launch.run_cast(frame, (), apply) == 2
+    monkeypatch.setattr(podcasts, "PodcastsAppFrame", frame)
+    monkeypatch.setattr(data_location, "apply_pending_at_launch", apply)
+    assert podcasts.main() == 2
     assert not seen
 
     monkeypatch.setattr(sys, "argv", ["QUILLCast", "--episode-link", link])
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
     monkeypatch.setattr(ipc, "try_claim_primary_instance", lambda **kw: True)
     monkeypatch.setattr(ipc, "release_primary_instance", lambda **kw: seen.append("release"))
-    monkeypatch.setattr(cast_episode_handover, "start_poll", lambda _host: None)
+    monkeypatch.setattr(cast_launch, "start_poll", lambda _host: None)
     monkeypatch.setattr(components, "register_running_app", lambda *args: None)
-    monkeypatch.setattr(dpi_awareness, "enable_dpi_awareness", lambda: None)
+    monkeypatch.setattr(dpi_awareness, "enable_dpi_awareness", lambda: seen.append("dpi"))
     monkeypatch.setattr(
         logging_config, "configure_logging", lambda _p: SimpleNamespace(stop=lambda: None)
     )
-    monkeypatch.setattr(startup_launch, "present_at_launch", lambda *args, **kw: None)
-    monkeypatch.setattr(wx, "App", lambda: SimpleNamespace(MainLoop=lambda: None))
-    monkeypatch.setattr(wx, "CallAfter", lambda cb, *args, **kw: cb(*args, **kw))
+    monkeypatch.setattr(
+        startup_launch, "present_at_launch", lambda *args, **kw: seen.append(("show", kw))
+    )
+    monkeypatch.setattr(wx, "App", lambda: SimpleNamespace(MainLoop=lambda: seen.append("loop")))
+    wx_call_after()
     monkeypatch.setattr(links, "open_episode_link", lambda _host, **kw: seen.append(("open", kw)))
-    assert cast_launch.run_cast(frame, (), apply) == 0
+    assert podcasts.main() == 0
     assert seen == [
         "apply",
+        "dpi",
         ("frame", {"safe_mode": False, "resume_last_on_launch": False}),
+        ("show", {"in_tray": False, "raise_window": False}),
         ("open", {"link": link}),
+        "loop",
         "release",
     ]

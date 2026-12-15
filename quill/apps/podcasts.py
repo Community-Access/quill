@@ -689,10 +689,23 @@ class PodcastsAppFrame(
 
 
 def main() -> int:
-    from quill.apps.cast_launch import run_cast
+    from quill.apps.cast_launch import cast_runtime, dispatch_cast_launch, prepare_cast_launch
     from quill.core.data_location import apply_pending_at_launch
+    from quill.platform.windows.dpi_awareness import enable_dpi_awareness
+    from quill.ui.startup_launch import present_at_launch
 
-    return run_cast(PodcastsAppFrame, REQUIRED_COMPONENTS, apply_pending_at_launch)
+    launch = prepare_cast_launch(sys.argv[1:], apply_pending_at_launch)
+    if isinstance(launch, int):
+        return launch
+    with cast_runtime(launch, REQUIRED_COMPONENTS):
+        enable_dpi_awareness()
+        app = wx.App()
+        frame = PodcastsAppFrame(safe_mode=launch.safe_mode, resume_last_on_launch=not launch.link)
+        in_tray = False if launch.link else None
+        present_at_launch(frame, "QUILL Cast", in_tray=in_tray, raise_window=False)
+        with dispatch_cast_launch(frame, launch):
+            app.MainLoop()
+    return 0
 
 
 if __name__ == "__main__":
