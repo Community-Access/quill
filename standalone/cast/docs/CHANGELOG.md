@@ -15,6 +15,38 @@ heading.
 Install 2.0 over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Browse, preview, and play without following
+
+Open **Podcasts > Browse Podcasts**, or choose **Browse Podcasts** in Add
+Podcast. Set the Apple chart country and explore Top Podcasts, Top Episodes,
+or expand a category to see its chart and subcategories. Podcast Index Trending
+keeps its own rankings. Where both sources can answer, Combined Shows lists each
+matching publisher feed once and says where it came from. **Following** marks
+shows already in your library. In Preview, you can check which recent episodes
+have transcripts, chapters, or alternate audio, and see the publisher's
+recommendations when it provides them.
+
+Press Enter to play a verified Apple Top Episodes result or a recent episode
+from a show's Browse preview. Use the episode menu to add it to the Play Queue
+instead. Queued episodes stay in the queue when you reopen Cast. Neither action
+follows the show. If Cast cannot verify the exact chart episode, it tells you
+instead of playing a different one.
+
+### Chapter controls in the player and episode menus
+
+When the playing episode has chapters, use **Previous Chapter**, **Next
+Chapter**, and **Chapter List** in the main playback controls. Tab skips those
+buttons when they are disabled. Press **Shift+F10** on an episode for the
+chapter commands; Previous and Next act only on that episode if it is the
+one playing or paused. These are the same controls when you start in Browse.
+
+### Change the waiting download order
+
+In **Downloads**, press **Shift+F10** on a waiting item for **Move to Front**,
+**Move Up**, or **Move Down**. Move to Front makes that item the next waiting
+transfer without interrupting the file already downloading. Reordering does
+not resume a paused download.
+
 ### New in the final days before release
 
 #### Copy episodes to a player, hide the ones you never want, and see what is half-heard

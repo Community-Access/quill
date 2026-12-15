@@ -1,6 +1,6 @@
 # QUILL Cast 2.0: your podcasts, one window, every key
 
-*QUILL Cast 2.0.0 is out today, 14 December 2026, as a free update.*
+*Release announcement draft for QUILL Cast 2.0.0, a free update for Windows.*
 
 Picture your morning. You open your podcast app, and before you've touched a
 key it tells you, in one sentence, what came in overnight. You press Enter and
@@ -22,10 +22,20 @@ podcasts you've stopped caring about with a press of Space. Or press
 **Ctrl+Alt+B** and follow the American Council of the Blind's whole podcast
 directory in one go.
 
+Not sure what to listen to? Open **Podcasts > Browse Podcasts**. Try Apple's
+top shows or episodes, drill into a category, or see what is trending on Podcast
+Index. Cast says which shows you already follow. You can play a verified episode
+or put it in your queue without adding the show to your library.
+
 Listening feels natural. **Ctrl+Right** skips ahead and **Ctrl+Left** goes
 back. Hold **Shift+Right** to race ahead at four times speed and let go to
 drop back to your own pace. **Ctrl+Shift+W** tells you exactly where you are,
 chapter and all.
+
+When an episode has chapters, the main player lets you step through them or
+open the full chapter list, even when you started listening in Browse. And if
+you need an episode before you head out, **Move to Front** in Downloads puts
+it first in line. The download already running gets to finish.
 
 Then Cast keeps watch so you don't have to. New episodes wait in your Inbox,
 Notifications remember what arrived while you were busy, and if a podcast
@@ -36,7 +46,7 @@ Change your mind about almost anything, and Ctrl+Z takes it back.
 If you'd like help from AI, it's there when you ask and not before. Nothing
 is sent until you ask, and nothing changes until you say so.
 
-To get it, choose **Help > Check for Updates** (Ctrl+Alt+U) in the Cast you
+When 2.0.0 is available on your release channel, choose **Help > Check for Updates** (Ctrl+Alt+U) in the Cast you
 have, or download the installer or the portable ZIP from the QUILL Cast page
 on [the QUILL for All website](https://www.quillforall.org/). Everything you
 have carries over. New to Cast? A short welcome says hello the first time,

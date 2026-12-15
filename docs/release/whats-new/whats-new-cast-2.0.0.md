@@ -15,6 +15,13 @@ QUILL Cast 2.0 is one window with everything in it, every list works from the ke
 - **Folders**: Copy to Folder (Ctrl+Shift+Y) puts a podcast in a second folder without following it twice; Ctrl+Shift+V moves it.
 - Enter on a podcast opens its list on the episode you last had selected.
 
+- **Browse Podcasts**: see Apple Top Podcasts, Top Episodes, and categories
+  by country, or try Podcast Index Trending. Combined Shows lists each feed
+  once and names its sources. Browse marks shows you follow, and Preview
+  shows feed extras and publisher recommendations when available.
+- **Play from Browse**: play or queue a verified episode without following.
+  Cast uses its normal player, including chapters when available.
+
 ## Linked documents
 
 - **Episode > Convert Linked Document with Scribe for Documents (Alt+Shift+F6)** makes a PDF or document the show notes link accessible, through Pneuma Solutions' service, with your say each time.
@@ -25,6 +32,13 @@ QUILL Cast 2.0 is one window with everything in it, every list works from the ke
 - **QUILL Lineups (Ctrl+U)**: named lists of episodes, podcasts and anything Quill Radio can play, by hand or by rules, shared with Quill Radio.
 - Cast's own sounds can play where you choose; Alt+Shift+M turns them off and on.
 - **Slider Keys** in Preferences: Up is more (Home is 100 percent), or the Windows slider keys, for every Quill app at once. Ctrl+Up and Ctrl+Down are not changed.
+
+- **Chapter controls**: the main player and episode context menu offer
+  **Previous Chapter**, **Next Chapter**, and **Chapter List**. Tab skips
+  disabled main buttons on episodes with no chapters.
+- **Downloads**: press Shift+F10 on a waiting transfer for **Move to Front**,
+  **Move Up**, and **Move Down**. The current transfer keeps running, and
+  paused downloads stay paused.
 
 ## Big libraries, kept safe
 
