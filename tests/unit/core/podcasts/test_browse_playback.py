@@ -92,3 +92,26 @@ def test_no_playable_url_does_not_add_a_record():
     episode.audio_url = "file:///tmp/not-from-a-publisher.mp3"
     assert remember_episode(library, FEED, "Show", episode) is None
     assert not library.browse_shows and not library.queue
+
+
+def test_browse_records_use_opaque_metadata_older_radio_already_preserves(tmp_path):
+    import json
+
+    from quill.core.podcasts.browse_playback import BROWSE_RECORDS_KEY
+
+    library = PodcastLibrary()
+    show, episode = remember_episode(library, FEED, "Show", _episode())
+    library.queue_episode(show.id, episode.guid)
+    save_library(tmp_path, library)
+    path = tmp_path / "podcasts_library.json"
+    raw = json.loads(path.read_text())
+    assert raw["extra_settings"][BROWSE_RECORDS_KEY][0]["id"] == show.id
+    assert "browse_shows" not in raw
+    # This is the old serializer contract for extra_settings: copy opaque
+    # entries through while editing ordinary subscriptions.
+    raw["extra_settings"] = dict(raw["extra_settings"])
+    raw["shows"] = [PodcastShow(id="radio-added", title="Radio-added").to_dict()]
+    path.write_text(json.dumps(raw))
+    reopened = load_library(tmp_path)
+    assert [row.id for row in reopened.shows] == ["radio-added"]
+    assert step_next(reopened, "", "").episode.guid == episode.guid

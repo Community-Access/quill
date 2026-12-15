@@ -12,6 +12,7 @@ from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 if TYPE_CHECKING:
     from quill.core.podcasts.subscriptions import PodcastLibrary
 
+BROWSE_RECORDS_KEY = "browse_episode_records"
 _PREFIX = "browse-"
 
 

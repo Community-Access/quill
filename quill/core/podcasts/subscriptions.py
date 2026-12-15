@@ -538,12 +538,12 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
                 cleaned = [str(guid) for guid in guids if str(guid)]
                 if cleaned:
                     episode_filter_exceptions[str(show_id)] = cleaned
-    from quill.core.podcasts.browse_playback import read_browse_shows
+    from quill.core.podcasts.browse_playback import BROWSE_RECORDS_KEY, read_browse_shows
     from quill.core.podcasts.folder_membership import parse as parse_folder_copies
 
     library = PodcastLibrary(
         shows=shows,
-        browse_shows=read_browse_shows(raw.get("browse_shows")),
+        browse_shows=read_browse_shows(extra_settings.pop(BROWSE_RECORDS_KEY, None)),
         folders=folders,
         show_folder_copies=parse_folder_copies(raw.get("show_folder_copies")),
         settings=settings,
