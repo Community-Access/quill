@@ -55,6 +55,7 @@ from quill.ui.radio.playback_state import (
     RadioPlaybackState,
     RadioPlayerState,
 )
+from quill.ui.radio.buffered_switch import BufferedSwitchMixin
 from quill.ui.radio.playback_url import PlaybackUrlMixin
 from quill.ui.radio.player_tracks import PlayerTracksMixin
 from quill.ui.radio.youtube_playback import begin_youtube_play, consent_granted, is_youtube_station
@@ -117,7 +118,7 @@ _STATE_SOUNDS: dict[RadioPlayerState, str] = {
 }
 
 
-class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
+class RadioPlayerController(BufferedSwitchMixin, PlaybackUrlMixin, PlayerTracksMixin):
     """Play/pause/stop/mute one internet-radio stream at a time.
 
     Audio renditions and captions come from :class:`PlayerTracksMixin`, split
@@ -316,6 +317,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         on a worker thread, and playback starts when it lands. Every other
         station plays synchronously, exactly as before.
         """
+        self._cancel_buffered_switch()
         if is_retired_somafm_station(
             stream_url=station.stream_url,
             homepage=station.homepage,
@@ -337,6 +339,8 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
         if is_youtube_station(station) and not consent_granted(self):
             return  # declined: the ask says so out loud, and nothing changes
         output_device_guard.cancel_rescue(self)
+        if not is_youtube_station(station) and self._stage_buffered_switch(station):
+            return
         self._play_token += 1
         self._playback_url_override = ""
         # Last play's video facts must not describe this one: a station tuned
@@ -935,6 +939,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
             self.play_station(self._state.station)
 
     def stop(self) -> None:
+        self._cancel_buffered_switch()
         # Keep the place first: after the engine stops, there is no position to
         # read, and Stop is the most common way to leave a chapter part-heard.
         self._remember_resume_point()
@@ -1000,6 +1005,7 @@ class RadioPlayerController(PlaybackUrlMixin, PlayerTracksMixin):
 
     def shutdown(self) -> None:
         """Release the engine; called once, from the frame's close path."""
+        self._shutdown_buffered_switch()
         try:
             self._engine.close()
         except Exception:  # noqa: BLE001 - never block app close
