@@ -1,7 +1,10 @@
+[Registry]
 ; Installed editions only. The older quill-cast Share This Moment scheme
 ; remains separate. No unconditional undo flag: a different Cast install
 ; can replace this association after this instance has been installed.
-[Registry]
+; The comment sits under the section header on purpose: both installers
+; include this file at the end of their [Code] section, where a leading ";"
+; line is Pascal, not a comment, and aborted the compile ("'BEGIN' expected").
 Root: HKA; Subkey: "Software\Classes\quillcast"; ValueType: string; ValueName: ""; ValueData: "URL:QUILL Cast episode link"
 Root: HKA; Subkey: "Software\Classes\quillcast"; ValueType: string; ValueName: "URL Protocol"; ValueData: ""
 Root: HKA; Subkey: "Software\Classes\quillcast\shell\open\command"; ValueType: string; ValueName: ""; ValueData: """{app}\{#AppExeName}"" --episode-link ""%1"""
