@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Callable, Iterator, Sequence
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass
 from typing import Any
 
@@ -41,19 +41,14 @@ def prepare_cast_launch(
 
 
 @contextmanager
-def cast_runtime(launch: CastLaunch, required_components: Any) -> Iterator[None]:
+def cast_runtime(launch: CastLaunch, required_components: Any) -> Iterator[ExitStack]:
     from quill.core import components
     from quill.core.ipc import release_primary_instance
-    from quill.core.paths import app_data_dir
-    from quill.stability.logging_config import configure_logging
 
     try:
         components.register_running_app("cast", required_components)
-        log_listener = configure_logging(app_data_dir() / "logs")
-        try:
-            yield
-        finally:
-            log_listener.stop()
+        with ExitStack() as cleanup:
+            yield cleanup
     finally:
         if launch.primary:
             release_primary_instance(slot=SLOT)
