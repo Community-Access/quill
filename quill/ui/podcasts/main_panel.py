@@ -125,9 +125,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         )
         self._content.attach(episode_list, self._shows_tree, list_heading=self._list_heading)
         content_column = wx.BoxSizer(wx.VERTICAL)
-        from quill.ui.podcasts.inbox_browse_ui import add_filter
+        from quill.ui.podcasts.inbox_browse_ui import install_filter
 
-        add_filter(self, panel, content_column, wx)
+        install_filter(self, panel, content_column, wx)
         content_column.Add(self._content.book, 1, wx.EXPAND | wx.ALL, 4)
         middle.Add(content_column, 1, wx.EXPAND)
         root.Add(middle, 1, wx.EXPAND)

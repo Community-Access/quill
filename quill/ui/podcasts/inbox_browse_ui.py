@@ -12,15 +12,27 @@ if TYPE_CHECKING:
     from quill.core.podcasts.inbox_browse import EpisodePair
 
 
+def install_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
+    """Do not add any native children to the main pane until Inbox is visible."""
+    host._inbox_filter_parent = (parent, column, wx)
+
+    def frame_visibility(event: Any) -> None:
+        event.Skip()
+        if event.IsShown() and getattr(host, "_current_place", "") == "inbox":
+            wx.CallAfter(show_filter, host, True)
+
+    host.frame.Bind(wx.EVT_SHOW, frame_visibility)
+
+
 def add_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
     label = wx.StaticText(parent, label="&Filter episodes:")
     field = wx.TextCtrl(parent)
     field.SetName("Filter episodes")
     field.SetHelpText("Filter Inbox by episode title or podcast name. Clear to show all episodes.")
     host._inbox_filter_widgets = (label, field)
-    for widget in (label, field):
-        column.Add(widget, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
-        widget.Hide()
+    column.Insert(0, label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
+    column.Insert(1, field, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 4)
+    parent.Layout()
 
     def change(_event: Any) -> None:
         previous = getattr(host, "_inbox_filter_timer", None)
@@ -28,7 +40,11 @@ def add_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
             previous.Stop()
 
         def update() -> None:
-            if host._current_place == "inbox":
+            if (
+                not getattr(host, "_cast_closed", False)
+                and not getattr(host, "_cast_closing", False)
+                and host._current_place == "inbox"
+            ):
                 host._place_opened_inbox_folder = ""
                 host._refresh_place(keep=True)
 
@@ -38,8 +54,16 @@ def add_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
 
 
 def show_filter(host: Any, visible: bool) -> None:
+    build = getattr(host, "_inbox_filter_parent", None)
+    if build is None:
+        return
+    visible = visible and host.frame.IsShown() and host._current_place == "inbox"
     widgets = getattr(host, "_inbox_filter_widgets", ())
-    if widgets and widgets[0].IsShown() != visible:
+    if not widgets:
+        if visible:
+            add_filter(host, *build)
+        return
+    if widgets[0].IsShown() != visible:
         for widget in widgets:
             widget.Show(visible)
         widgets[0].GetParent().Layout()
@@ -56,7 +80,7 @@ def has_folder_view(library: Any) -> bool:
 
 def add_view_menu_item(host: Any, menu: Any, wx: Any) -> None:
     item_id = wx.NewIdRef()
-    menu.AppendCheckItem(item_id, "Show Inbox &Folders")
+    menu.AppendCheckItem(item_id, "Inbox Folder &Mode")
 
     def sync(event: Any) -> None:
         event.Check(bool(host._podcast_library.extra_settings.get("cast_show_inbox_folders")))
