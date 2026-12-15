@@ -45,7 +45,9 @@ SNAPSHOT_PATH = REPO_ROOT / "tests" / "unit" / "ui" / "fixtures" / "player_help_
 #: shared media dialogs (Quick Actions, Choose Columns) every listening app
 #: opens.
 _SCAN_DIRS: tuple[str, ...] = ("quill/ui/media",)
-_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/player.py",)
+# Every Player module: the Deck, the Playlist and their windows live in
+# quill/apps/player_*.py since 2.0, beside the frame.
+_SCAN_GLOBS: tuple[str, ...] = ("quill/apps/player*.py",)
 
 #: Surface constructions whose titles the scan cannot resolve, with the
 #: reason they are fine. Keyed ``<module>::<qualname>``. Currently empty:

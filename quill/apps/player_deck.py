@@ -290,12 +290,18 @@ class PlayerDeckMixin:
         import wx
 
         if view.IsShown() and wx.Window.FindFocus() is view:
+            # Said before focus moves, so the Deck's own name follows it
+            # rather than cutting it off.
+            self._announce("Playlist hidden")
             self._set_playlist_shown(False)
             self._focus_deck()
-            self._announce("Playlist hidden")
             return
-        if not view.IsShown():
-            self._set_playlist_shown(True)
+        # wx flips a check row before its handler runs; this branch may leave
+        # the Playlist shown, so the mark is set from the truth either way.
+        self._set_playlist_shown(True)
+        if view.GetItemCount() and view.GetFocusedItem() < 0:
+            playing = self._playlist_index
+            view.Focus(playing if 0 <= playing < view.GetItemCount() else 0)
         view.SetFocus()
 
     def _set_playlist_shown(self, shown: bool) -> None:

@@ -169,6 +169,10 @@ ACTION_NEXT_CHAPTER: Final = "next_chapter"
 ACTION_BACK_10_TRACKS: Final = "back_10_tracks"
 ACTION_FORWARD_10_TRACKS: Final = "forward_10_tracks"
 ACTION_OPEN_FOLDER: Final = "open_folder"
+#: Speed, on the family's scale and Speed Steps (player.md 7).
+ACTION_SPEED_UP: Final = "speed_up"
+ACTION_SPEED_DOWN: Final = "speed_down"
+ACTION_SPEED_NORMAL: Final = "speed_normal"
 #: ``percent_0`` to ``percent_90``: the top-row digits, like a video player.
 ACTION_PERCENT_PREFIX: Final = "percent_"
 
@@ -185,6 +189,11 @@ _DECK_MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("ENTER", False, False, False): ACTION_WHERE_AM_I,
     ("LEFT", True, False, True): ACTION_PREVIOUS_CHAPTER,
     ("RIGHT", True, False, True): ACTION_NEXT_CHAPTER,
+    # Shift+Up and Shift+Down: the speed keys' alias on the Deck only;
+    # in a list they extend the selection (rule 5).
+    ("UP", False, True, False): ACTION_SPEED_UP,
+    ("DOWN", False, True, False): ACTION_SPEED_DOWN,
+    ("BACK", False, False, False): ACTION_SPEED_NORMAL,
     **{(str(n), False, False, False): f"{ACTION_PERCENT_PREFIX}{n * 10}" for n in range(10)},
 }
 
@@ -206,6 +215,11 @@ _NUMPAD_MAP: Final[dict[str, str]] = {
 _PLAYER_MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("L", False, True, False): ACTION_OPEN_FOLDER,
     ("T", False, True, False): ACTION_TOTAL_LENGTH,
+    # QUILL Cast's and Quill Radio's speed keys, so one habit works in all three.
+    ("UP", True, True, False): ACTION_SPEED_UP,
+    ("DOWN", True, True, False): ACTION_SPEED_DOWN,
+    ("PERIOD", False, False, False): ACTION_SPEED_UP,
+    ("COMMA", False, False, False): ACTION_SPEED_DOWN,
 }
 
 #: What the Deck's actions are called when they are spoken or written down.
@@ -220,6 +234,9 @@ DECK_ACTION_LABELS: Final[dict[str, str]] = {
     ACTION_BACK_10_TRACKS: "Back 10 tracks",
     ACTION_FORWARD_10_TRACKS: "Forward 10 tracks",
     ACTION_OPEN_FOLDER: "Open folder",
+    ACTION_SPEED_UP: "Faster",
+    ACTION_SPEED_DOWN: "Slower",
+    ACTION_SPEED_NORMAL: "Normal speed",
     **{f"{ACTION_PERCENT_PREFIX}{n * 10}": f"Jump to {n * 10} percent" for n in range(10)},
 }
 
@@ -268,6 +285,7 @@ def normalize_player_key_code(code: int, wx: object) -> str:
         "WXK_SPACE": "SPACE",
         "WXK_RETURN": "ENTER",
         "WXK_NUMPAD_ENTER": "ENTER",
+        "WXK_BACK": "BACK",
     }
     for attr, token in named.items():
         if code == getattr(wx, attr, None):
@@ -277,6 +295,10 @@ def normalize_player_key_code(code: int, wx: object) -> str:
             return f"NUM{digit}"
     if 48 <= code <= 57:  # the top-row digits
         return chr(code)
+    if code == 44:
+        return "COMMA"
+    if code == 46:
+        return "PERIOD"
     return ""
 
 
@@ -299,6 +321,11 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Ctrl+Alt+Left / Ctrl+Alt+Right", "Previous / next chapter"),
         ("Shift+T", deck[ACTION_TOTAL_LENGTH]),
         ("Shift+L", deck[ACTION_OPEN_FOLDER]),
+        ("Ctrl+Shift+Up / Ctrl+Shift+Down", "Faster / slower, by your Speed Steps"),
+        ("Period / Comma", "Faster / slower"),
+        ("Shift+Up / Shift+Down (on the Deck)", "Faster / slower"),
+        ("Backspace (on the Deck)", deck[ACTION_SPEED_NORMAL]),
+        ("Ctrl+Alt+Shift+Up", "Set Speed: type a speed or a change such as x2 or +20%"),
         ("Numpad 0", ACTION_LABELS[ACTION_OPEN]),
         ("Numpad 1 / Numpad 3", "Back / forward 10 tracks"),
         ("Numpad 4 / Numpad 6", "Previous / next track"),

@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
-## Unreleased
+## 2.0.0
+
+Not yet released. Everything since 1.0.0 is here, newest first.
 
 ### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
 
@@ -47,6 +49,13 @@ books, bookmarks, places and settings carry over; only the name changed.
   Position and Back to Where I Was moved to Navigation; **Navigation > Go to
   the Deck** keeps Ctrl+Alt+P; **Sound > Mute or Unmute** is Ctrl+M; **Help >
   Winamp Keys...** (Ctrl+F1) lists every key.
+- **The speed keys**, as in QUILL Cast and Quill Radio: **Ctrl+Shift+Up** and
+  **Ctrl+Shift+Down** (period and comma too, and Shift+Up, Shift+Down and
+  Backspace on the Deck), moving by your Speed Steps, and **Sound > Set
+  Speed...** (Ctrl+Alt+Shift+Up) for a typed speed or a change such as x2 or
+  +20%. A speed between the quarter steps is kept exactly and shown.
+- **Delete, Insert and Alt+Up/Down only edit the Playlist from inside it.**
+  Pressed anywhere else they say so, and Alt+Down still opens a drop-down.
 - **Alt letters on the Audio page moved** so the Winamp keys can have theirs:
   Equalizer preset is Alt+Q, Normalize loudness Alt+Z, and Skip silence has
   none (Tab to it).

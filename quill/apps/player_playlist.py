@@ -297,7 +297,13 @@ class PlayerPlaylistMixin:
             else None
         )
         current = next((row for row, item in enumerate(items) if item is playing), -1)
+        chosen = [self._playlist[row] for row in self._selected_rows()]
         self._edit_playlist(items, current, what)
+        # The same items stay selected, wherever they went, so the next Delete
+        # or Alt+Up acts on what the listener chose, not on what moved under it.
+        rows = [row for row, item in enumerate(items) if any(item is c for c in chosen)]
+        if rows:
+            self._playlist_view.select_rows(rows)
         self._announce(f"{said}. Ctrl+Z puts the order back.")
 
     def _on_playlist_sort(self, key: str) -> None:
@@ -334,6 +340,8 @@ class PlayerPlaylistMixin:
         self._playlist_index = current
         queue.follow(range(len(items)))
         self._refresh_playlist()
+        if items:  # a rebuilt list has no focused row; give it one to stand on
+            self._playlist_view.select_rows([current if 0 <= current < len(items) else 0])
         self._announce(said)
 
     def _on_playlist_select_all(self) -> None:
@@ -442,6 +450,7 @@ class PlayerPlaylistMixin:
 
         rows = self._selected_rows()
         if not rows:
+            self._announce("The playlist is empty.")
             return
         menu = wx.Menu()
         entries = (
@@ -453,7 +462,9 @@ class PlayerPlaylistMixin:
         for label, handler in entries:
             item = menu.Append(wx.ID_ANY, label)
             menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), item)
-        self._playlist_view.PopupMenu(menu)
+        # At the row, not the mouse: the Applications key has no pointer.
+        rect = self._playlist_view.GetItemRect(rows[0])
+        self._playlist_view.PopupMenu(menu, rect.GetBottomLeft())
         menu.Destroy()
 
     def _on_row_file_info(self) -> None:

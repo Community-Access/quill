@@ -101,7 +101,8 @@ menus is also a way to learn them.
   (Ctrl+J), Shuffle (R), Repeat (S), the Sleep Timer, Read My Notes Aloud, the
   two AI recaps, voice commands and Lyrics.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
-  Unmute (Ctrl+M), Equalizer and Effects (Alt+G), Audio Output Device
+  Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
+  (Ctrl+Alt+Shift+Up), Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
   from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Sort, Randomise
@@ -170,7 +171,9 @@ Changing it:
 - **Insert** adds files after the row you are on; **Shift+Insert** adds a whole
   folder. You hear how many were added and where: "Added 3 items, now 4 to 6 of
   9."
-- **Delete** takes the selected rows off the Playlist. The files themselves are
+- **Delete** takes the selected rows off the Playlist. It only works in the
+  Playlist: pressed anywhere else, it does nothing but tell you so, so it can
+  never remove a track you were not looking at. The files themselves are
   never touched. You hear "Removed Arrival. Ctrl+Z puts it back."
 - **Alt+Up** and **Alt+Down** move the selected rows one place. You hear only
   the new place, because your screen reader already reads the title: "2 of 9,
@@ -258,6 +261,8 @@ chapter marks has no tracks to step through, so they step by chapter instead.
 | Key | Action |
 | --- | --- |
 | Up / Down | Volume up / down |
+| Shift+Up / Shift+Down | Faster / slower |
+| Backspace | Normal speed |
 | Space | Play or pause |
 | Enter | Where am I? The title, the chapter, where you are, how long it is, how much is left, whether it is playing, and the speed |
 | Home | The start of the item |
@@ -282,6 +287,23 @@ as it is in Winamp:
 | Numpad 8 / Numpad 2 | Volume up / down |
 | Numpad 1 / Numpad 3 | Back / forward 10 tracks |
 | Numpad 0 | Open File... |
+
+### Speed
+
+The speed keys are the same as in QUILL Cast and Quill Radio, and they move by
+your **Speed Steps** (a quarter, unless you chose otherwise in Preferences).
+Each one says the new speed, for example "Speed 1.25".
+
+| Key | Action |
+| --- | --- |
+| Ctrl+Shift+Up / Ctrl+Shift+Down | Faster / slower |
+| Period / Comma | Faster / slower |
+| Shift+Up / Shift+Down (on the Deck) | Faster / slower |
+| Backspace (on the Deck) | Normal speed |
+| Ctrl+Alt+Shift+Up | Set Speed: type a speed such as 2.5, or a change such as x2, /2, +0.5, +20% or 150% |
+
+A speed the keys reach between the quarter steps, such as 1.35 with fine
+steps, is kept exactly, and the Speed choice shows it.
 
 ### Other keys
 
@@ -344,9 +366,11 @@ from the keyboard. On the **position** and **volume** sliders the arrows move
 the slider, so Left on the volume slider makes it quieter rather than going
 back in the book. On the page tabs (Chapters, Bookmarks, Audio) Left and Right
 change the page. For example: Tab to the Chapters tree, press Right on "Part
-One" to open it, Down to a chapter and Enter to play it. The limit: letter keys
-such as X, C and B are still the player's in the tree, so typing a chapter's
-first letter does not jump to it there.
+One" to open it, Down to a chapter and Enter to play it. The limit: the Winamp
+letters (X, C, V, Z, B, J, R, S and T) are the player's everywhere in the
+window, so typing one of them as a first letter does not jump to it in the
+Chapters tree, the Bookmarks list or a drop-down such as Speed. Use the arrow
+keys there. Alt+Down still opens a drop-down.
 
 **Slider Keys: which way the arrows move a slider.** On the position and
 volume sliders Right is always more and Left less. Up and Down, Page Up and
@@ -375,8 +399,8 @@ squeaky. To go faster than 5×, open Preferences (Ctrl+Comma) and press
 **Fastest Speed...**: any speed up to 100 times. The Speed choice then goes on
 in whole numbers up to it. You can also say a speed with voice commands, such
 as "speed 2.5" or "play at four and a half times". **Speed Steps...**, beside
-it, sets how far the speed keys move in Quill Radio and QUILL Cast; it is one
-choice for every Quill app.
+it, sets how far the speed keys move (Section 4, "Speed"); it is one choice
+for every Quill app.
 
 ---
 
@@ -422,7 +446,7 @@ Press **Ctrl+G** to jump to an exact time.
 - If you ask for a time past the end, it says so and moves you to the end instead
   ("Beyond the end — moved to 11:14:00").
 
-**Going back.** Press **Alt+Left** (File > Back to Where I Was) to return to
+**Going back.** Press **Alt+Left** (Navigation > Back to Where I Was) to return to
 where you were before the jump. It says the time it went back to, for example
 "Back to 12 minutes 30 seconds." Press it again to return to where you jumped
 to, so you can check something and come straight back. Choosing a chapter in
@@ -529,8 +553,8 @@ spoken "14:32" is ambiguous in a way the written form is not.
   and Down on the Volume slider (Home is full volume and End silence, unless
   you chose the Windows slider keys under **Slider Keys...**); the **Mute** button mutes, and unmuting
   restores your level. Volume is remembered per book.
-- **Speed** — the Speed choice in the player controls, from 0.5× to 3×,
-  pitch-preserving.
+- **Speed** — the Speed choice in the player controls, from 0.25× to 5× (or
+  your Fastest Speed), pitch-preserving, and the speed keys in Section 4.
 - **Volume boost / normalization** lifts quiet recordings (Audio page).
 - **Equalizer** — a 10-band graphic EQ with presets (Flat, Voice, Bass, Treble,
   Night, Podcast); each band is a labeled slider whose value **is** the gain in

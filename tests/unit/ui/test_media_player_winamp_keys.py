@@ -476,3 +476,42 @@ def test_the_help_list_names_every_deck_action() -> None:
     for label in ("Where am I?", "Total length", "forward 10 tracks", "Open folder"):
         assert label in said, label
     assert not any("recording" in what for _key, what in rows)
+
+
+# -- speed (player.md 7): Cast's and Radio's keys, beside the shared map --------
+
+
+@pytest.mark.parametrize(
+    ("key", "kwargs", "action"),
+    [
+        ("UP", {"ctrl": True, "shift": True}, wk.ACTION_SPEED_UP),
+        ("DOWN", {"ctrl": True, "shift": True}, wk.ACTION_SPEED_DOWN),
+        ("PERIOD", {}, wk.ACTION_SPEED_UP),
+        ("COMMA", {}, wk.ACTION_SPEED_DOWN),
+    ],
+)
+def test_the_speed_keys_work_anywhere_but_a_text_field(key: str, kwargs: dict, action: str) -> None:
+    assert wk.resolve_player_action(key, **kwargs) == action
+    assert wk.resolve_player_action(key, in_playlist=True, **kwargs) == action
+
+
+def test_shift_arrows_and_backspace_are_speed_on_the_deck_only() -> None:
+    assert wk.resolve_player_action("UP", shift=True, on_deck=True) == wk.ACTION_SPEED_UP
+    assert wk.resolve_player_action("DOWN", shift=True, on_deck=True) == wk.ACTION_SPEED_DOWN
+    assert wk.resolve_player_action("BACK", on_deck=True) == wk.ACTION_SPEED_NORMAL
+    # In the Playlist Shift+arrows extend the selection.
+    assert wk.resolve_player_action("UP", shift=True, in_playlist=True) is None
+    assert wk.resolve_player_action("BACK", in_playlist=True) is None
+
+
+def test_radio_hears_no_speed_keys_from_the_player_layer() -> None:
+    for token in ("PERIOD", "COMMA", "BACK"):
+        assert wk.resolve_winamp_action(token) is None, token
+    assert wk.resolve_winamp_action("UP", ctrl=True, shift=True) is None
+
+
+def test_comma_period_and_backspace_have_tokens() -> None:
+    wx = pytest.importorskip("wx")
+    assert wk.normalize_player_key_code(ord(","), wx) == "COMMA"
+    assert wk.normalize_player_key_code(ord("."), wx) == "PERIOD"
+    assert wk.normalize_player_key_code(wx.WXK_BACK, wx) == "BACK"

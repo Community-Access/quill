@@ -71,7 +71,7 @@ APPS: tuple[AppConfig, ...] = (
         "QUILL Player",
         "quill.core.media.surface_help",
         ("quill/ui/media",),
-        ("quill/apps/player.py",),
+        ("quill/apps/player*.py",),
         "player_help_inventory.json",
     ),
     AppConfig(

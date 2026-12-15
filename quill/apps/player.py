@@ -34,6 +34,7 @@ from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
+from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within
@@ -53,7 +54,7 @@ from quill.ui.media.now_playing_apps import refresh_player_card
 from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
 
-_TITLE = "QUILL Player"  # was QUILL Player; ids, data and AppId keep "player"
+_TITLE = "QUILL Player"  # was Quill Media Player; ids, data and AppId keep "player"
 _VERSION = "2.0.0"
 _BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
@@ -75,6 +76,7 @@ class QuillMediaPlayerFrame(
     PlayerBookmarksMixin,
     PlayerJumpsMixin,
     PlayerDeckMixin,
+    PlayerSpeedKeysMixin,
     PlayerPlaylistMixin,  # before the Winamp keys: it owns the order's saved prefs
     MediaListenMixin,
     NoteCuesMixin,

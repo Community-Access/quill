@@ -287,3 +287,111 @@ def test_the_book_length_is_saved_and_said(player) -> None:
     player._set_book_minutes(30)
     assert player._book_minutes() == 30
     assert player.said[-1] == "Items longer than 30 minutes are books."
+
+
+# -- speed, and the Playlist's keys outside it -----------------------------------
+
+
+class _Engine:
+    def __init__(self) -> None:
+        self.rates: list[float] = []
+
+    def set_rate(self, rate: float) -> None:
+        self.rates.append(rate)
+
+
+def _playing(player, monkeypatch) -> _Engine:
+    engine = _Engine()
+    monkeypatch.setattr(player._player, "has_media", lambda: True)
+    monkeypatch.setattr(player._player, "_engine", engine)
+    return engine
+
+
+def test_ctrl_shift_up_is_one_speed_step_on_the_family_scale(player, monkeypatch) -> None:
+    engine = _playing(player, monkeypatch)
+    monkeypatch.setattr("quill.ui.speed_prefs.next_speed", lambda current, d: current + 0.05 * d)
+    player._speed_step(1)
+    # A fine step is kept exactly and shown in the Speed choice as its own row.
+    assert engine.rates == [1.05]
+    assert player._player.current_speed() == 1.05
+    assert player.said[-1] == "Speed 1.05."
+
+
+def test_at_the_end_of_the_scale_the_key_says_so(player, monkeypatch) -> None:
+    _playing(player, monkeypatch)
+    monkeypatch.setattr("quill.ui.speed_prefs.next_speed", lambda current, _d: current)
+    player._speed_step(1)
+    assert player.said[-1] == "Already at 1 times speed."
+
+
+def test_set_speed_reads_a_formula_through_the_shared_dialog(player, monkeypatch) -> None:
+    engine = _playing(player, monkeypatch)
+    asked: list[float] = []
+
+    def ask(_host, current, *, show=None):
+        asked.append(current)
+        return 2.5
+
+    monkeypatch.setattr("quill.ui.speed_prefs.ask_speed", ask)
+    player._on_set_speed()
+    assert asked == [1.0] and engine.rates == [2.5]
+    assert player.said[-1] == "Speed 2.5."
+    player._speed_normal()
+    assert engine.rates[-1] == 1.0 and player.said[-1] == "Normal speed."
+
+
+def test_speed_with_nothing_open_says_so(player) -> None:
+    player._speed_step(1)
+    assert player.said[-1] == "Nothing is playing."
+
+
+class _Key:
+    def __init__(self, code: int, *, alt: bool = False) -> None:
+        self._code, self._alt, self.skipped = code, alt, False
+
+    def GetKeyCode(self) -> int:  # noqa: N802 - wx API
+        return self._code
+
+    def ControlDown(self) -> bool:  # noqa: N802 - wx API
+        return False
+
+    def ShiftDown(self) -> bool:  # noqa: N802 - wx API
+        return False
+
+    def AltDown(self) -> bool:  # noqa: N802 - wx API
+        return self._alt
+
+    def Skip(self, skip: bool = True) -> None:  # noqa: N802 - wx API
+        self.skipped = skip
+
+
+def test_delete_outside_the_playlist_never_edits_it(player, tmp_path: Path, monkeypatch) -> None:
+    """Delete is the Playlist's menu key; on the Deck or in Bookmarks it must not
+    quietly remove the highlighted track (rule 4)."""
+    _fill(player, tmp_path, "Alpha", "Bravo")
+    player._playlist_view.select_rows([0])
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: player._deck))
+    player._on_winamp_char_hook(_Key(wx.WXK_DELETE))
+    assert len(player._playlist) == 2
+    assert player.said[-1] == "That key works in the Playlist. Alt+E goes there."
+
+
+def test_delete_in_the_playlist_is_left_to_its_menu_row(
+    player, tmp_path: Path, monkeypatch
+) -> None:
+    _fill(player, tmp_path, "Alpha", "Bravo")
+    view = player._playlist_view
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: view))
+    event = _Key(wx.WXK_DELETE)
+    player._on_winamp_char_hook(event)
+    assert event.skipped  # on to the accelerator, which runs Remove
+
+
+def test_alt_down_on_a_choice_still_opens_it(player, monkeypatch) -> None:
+    opened: list[str] = []
+    choice = player._player._rate
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: choice))
+    monkeypatch.setattr("quill.ui.media.winamp_mixin._show_drop_down", lambda c: opened.append("x"))
+    player._on_winamp_char_hook(_Key(wx.WXK_DOWN, alt=True))
+    assert opened == ["x"]
+    assert not player.said  # no "works in the Playlist" for a drop-down

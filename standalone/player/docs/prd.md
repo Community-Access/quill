@@ -472,6 +472,11 @@ holds that. Arrows, Home, End, digits, Space, Enter and the numpad cannot be men
 accelerators without taking keys from lists and trees, so they stay in the key hook
 and **Help > Winamp Keys...** (Ctrl+F1) lists them, built from the map itself.
 
+**Speed** uses the family's scale and Speed Steps through the shared code: Ctrl+Shift+Up/Down
+and period/comma anywhere, Shift+Up/Down and Backspace on the Deck, and Set Speed...
+(Ctrl+Alt+Shift+Up) through `quill.ui.speed_prefs.ask_speed`. A speed between the quarter
+steps is kept exactly and added to the Speed choice (`PlayerSpeedMixin.play_at`).
+
 **Deferred from 2.0:** Up Next and Q/Shift+Q; Shift+V fade (the engine has no fade);
 the clip keys and skip-amount keys; Ctrl+Shift+T (it is Always on Top); per-item
 effects and speed; a Recent submenu; a Plugins menu; global keys; the resume half

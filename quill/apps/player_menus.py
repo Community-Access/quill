@@ -159,6 +159,20 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         sound_menu.Append(quieter_id, "Volume &Down\tCtrl+Down")
         # Ctrl+M is Mute in QUILL Studio too (player.md 15, R2).
         sound_menu.Append(mute_id, "&Mute or Unmute\tCtrl+M")
+        # Speed, on QUILL Cast's and Quill Radio's keys and the family's Speed
+        # Steps (player.md 7). Period and comma, Shift+Up and Shift+Down on the
+        # Deck and Backspace there are in Help > Winamp Keys: punctuation and
+        # bare editing keys are no menu accelerators.
+        sound_menu.AppendSeparator()
+        faster_id, slower_id, set_speed_id = (wx.NewIdRef() for _ in range(3))
+        sound_menu.Append(faster_id, "&Faster\tCtrl+Shift+Up")
+        sound_menu.Append(slower_id, "S&lower\tCtrl+Shift+Down")
+        sound_menu.Append(set_speed_id, "Se&t Speed...\tCtrl+Alt+Shift+Up")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._speed_step(1), id=faster_id)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._speed_step(-1), id=slower_id)
+        self.frame.Bind(wx.EVT_MENU, self._on_set_speed, id=set_speed_id)
+        self._keep_menu_ids(faster_id, slower_id, set_speed_id)
+        sound_menu.AppendSeparator()
         sound_menu.Append(effects_id, "&Equalizer and Effects\tAlt+G")
         # Which sound card the book plays out of. Ctrl+Shift+K is the chord
         # QUILL Cast already uses for the same command.

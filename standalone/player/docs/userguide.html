@@ -354,8 +354,10 @@ After Current (Ctrl+V), Previous Track (Z), Next Track (B), Jump to File
 (J), Jump to Time (Ctrl+J), Shuffle (R), Repeat (S), the Sleep Timer,
 Read My Notes Aloud, the two AI recaps, voice commands and Lyrics.</li>
 <li><strong>Sound</strong> (Alt+S) — Volume Up (Ctrl+Up), Volume Down
-(Ctrl+Down), Mute or Unmute (Ctrl+M), Equalizer and Effects (Alt+G),
-Audio Output Device (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).</li>
+(Ctrl+Down), Mute or Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower
+(Ctrl+Shift+Down), Set Speed (Ctrl+Alt+Shift+Up), Equalizer and Effects
+(Alt+G), Audio Output Device (Ctrl+Shift+K) and App Sounds
+(Alt+Shift+M).</li>
 <li><strong>Playlist</strong> (Alt+Y) — Add Files (Insert), Add Folder
 (Shift+Insert), Remove from Playlist (Delete), Move Up (Alt+Up), Move
 Down (Alt+Down), Sort, Randomise Order (Ctrl+Shift+R), Undo (Ctrl+Z) and
@@ -431,9 +433,11 @@ press Alt+E again to bring it back.</p>
 <li><strong>Insert</strong> adds files after the row you are on;
 <strong>Shift+Insert</strong> adds a whole folder. You hear how many
 were added and where: “Added 3 items, now 4 to 6 of 9.”</li>
-<li><strong>Delete</strong> takes the selected rows off the Playlist.
-The files themselves are never touched. You hear “Removed Arrival.
-Ctrl+Z puts it back.”</li>
+<li><strong>Delete</strong> takes the selected rows off the Playlist. It
+only works in the Playlist: pressed anywhere else, it does nothing but
+tell you so, so it can never remove a track you were not looking at. The
+files themselves are never touched. You hear “Removed Arrival. Ctrl+Z
+puts it back.”</li>
 <li><strong>Alt+Up</strong> and <strong>Alt+Down</strong> move the
 selected rows one place. You hear only the new place, because your
 screen reader already reads the title: “2 of 9, after Departure”. At the
@@ -612,6 +616,14 @@ so they step by chapter instead.</p>
 <td>Volume up / down</td>
 </tr>
 <tr>
+<td>Shift+Up / Shift+Down</td>
+<td>Faster / slower</td>
+</tr>
+<tr>
+<td>Backspace</td>
+<td>Normal speed</td>
+</tr>
+<tr>
 <td>Space</td>
 <td>Play or pause</td>
 </tr>
@@ -681,6 +693,44 @@ laid out as it is in Winamp:</p>
 </tr>
 </tbody>
 </table>
+<h3 id="speed">Speed</h3>
+<p>The speed keys are the same as in QUILL Cast and Quill Radio, and
+they move by your <strong>Speed Steps</strong> (a quarter, unless you
+chose otherwise in Preferences). Each one says the new speed, for
+example “Speed 1.25”.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ctrl+Shift+Up / Ctrl+Shift+Down</td>
+<td>Faster / slower</td>
+</tr>
+<tr>
+<td>Period / Comma</td>
+<td>Faster / slower</td>
+</tr>
+<tr>
+<td>Shift+Up / Shift+Down (on the Deck)</td>
+<td>Faster / slower</td>
+</tr>
+<tr>
+<td>Backspace (on the Deck)</td>
+<td>Normal speed</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+Up</td>
+<td>Set Speed: type a speed such as 2.5, or a change such as x2, /2,
++0.5, +20% or 150%</td>
+</tr>
+</tbody>
+</table>
+<p>A speed the keys reach between the quarter steps, such as 1.35 with
+fine steps, is kept exactly, and the Speed choice shows it.</p>
 <h3 id="other-keys">Other keys</h3>
 <table>
 <thead>
@@ -853,9 +903,11 @@ move the slider, so Left on the volume slider makes it quieter rather
 than going back in the book. On the page tabs (Chapters, Bookmarks,
 Audio) Left and Right change the page. For example: Tab to the Chapters
 tree, press Right on “Part One” to open it, Down to a chapter and Enter
-to play it. The limit: letter keys such as X, C and B are still the
-player’s in the tree, so typing a chapter’s first letter does not jump
-to it there.</p>
+to play it. The limit: the Winamp letters (X, C, V, Z, B, J, R, S and T)
+are the player’s everywhere in the window, so typing one of them as a
+first letter does not jump to it in the Chapters tree, the Bookmarks
+list or a drop-down such as Speed. Use the arrow keys there. Alt+Down
+still opens a drop-down.</p>
 <p><strong>Slider Keys: which way the arrows move a slider.</strong> On
 the position and volume sliders Right is always more and Left less. Up
 and Down, Page Up and Page Down, and Home and End follow one choice made
@@ -884,8 +936,8 @@ Preferences (Ctrl+Comma) and press <strong>Fastest Speed…</strong>: any
 speed up to 100 times. The Speed choice then goes on in whole numbers up
 to it. You can also say a speed with voice commands, such as “speed 2.5”
 or “play at four and a half times”. <strong>Speed Steps…</strong>,
-beside it, sets how far the speed keys move in Quill Radio and QUILL
-Cast; it is one choice for every Quill app.</p>
+beside it, sets how far the speed keys move (Section 4, “Speed”); it is
+one choice for every Quill app.</p>
 <hr />
 <h2 id="5-chapters">5. Chapters</h2>
 <p>Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting
@@ -934,14 +986,14 @@ landed (“Jumped to 1 hour 23 minutes 45 seconds”).</li>
 <li>If you ask for a time past the end, it says so and moves you to the
 end instead (“Beyond the end — moved to 11:14:00”).</li>
 </ul>
-<p><strong>Going back.</strong> Press <strong>Alt+Left</strong> (File
-&gt; Back to Where I Was) to return to where you were before the jump.
-It says the time it went back to, for example “Back to 12 minutes 30
-seconds.” Press it again to return to where you jumped to, so you can
-check something and come straight back. Choosing a chapter in the
-Chapters tree keeps the same place, even when that chapter is in another
-file of the book. Alt+Left is the key QUILL and QUILL Lite use to go
-back after a jump. Opening another book forgets the place.</p>
+<p><strong>Going back.</strong> Press <strong>Alt+Left</strong>
+(Navigation &gt; Back to Where I Was) to return to where you were before
+the jump. It says the time it went back to, for example “Back to 12
+minutes 30 seconds.” Press it again to return to where you jumped to, so
+you can check something and come straight back. Choosing a chapter in
+the Chapters tree keeps the same place, even when that chapter is in
+another file of the book. Alt+Left is the key QUILL and QUILL Lite use
+to go back after a jump. Opening another book forgets the place.</p>
 <hr />
 <h2 id="6a-picking-up-where-you-left-off">6a. Picking up where you left
 off</h2>
@@ -1053,7 +1105,8 @@ chose the Windows slider keys under <strong>Slider Keys…</strong>); the
 <strong>Mute</strong> button mutes, and unmuting restores your level.
 Volume is remembered per book.</li>
 <li><strong>Speed</strong> — the Speed choice in the player controls,
-from 0.5× to 3×, pitch-preserving.</li>
+from 0.25× to 5× (or your Fastest Speed), pitch-preserving, and the
+speed keys in Section 4.</li>
 <li><strong>Volume boost / normalization</strong> lifts quiet recordings
 (Audio page).</li>
 <li><strong>Equalizer</strong> — a 10-band graphic EQ with presets

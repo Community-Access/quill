@@ -52,6 +52,25 @@ from quill.ui.radio.winamp_keys import normalize_player_key_code, resolve_player
 #: Arrow-key seek steps, matching the other two surfaces exactly.
 _SEEK_SMALL_MS = 5_000
 _SEEK_LARGE_MS = 30_000
+
+#: CB_SHOWDROPDOWN: a wx.Choice is a Windows combo box underneath.
+_CB_SHOWDROPDOWN = 0x014F
+
+
+def _show_drop_down(control: Any) -> None:
+    """Open *control*'s list, as Alt+Down would have if the menu had not taken it."""
+    popup = getattr(control, "Popup", None)
+    if callable(popup):  # wx.ComboBox
+        popup()
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.user32.SendMessageW(int(control.GetHandle()), _CB_SHOWDROPDOWN, 1, 0)  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001 - not Windows, or no handle: F4 still opens it
+        return
+
+
 _VOLUME_STEP = 5
 
 
@@ -131,6 +150,18 @@ class MediaWinampKeysMixin:
         if in_playlist and ctrl and not (shift or alt) and code in (ord("A"), ord("a")):
             self._on_playlist_select_all()  # Ctrl+A, Microsoft's key (rule 1)
             return
+        if (
+            not in_playlist
+            and self._winamp_playlist_key(code, ctrl=ctrl, shift=shift, alt=alt)
+            # A drop-down counts as typing for the letters, but its Alt+Down
+            # still has to reach it, so Alt never defers to the typing rule.
+            and (alt or not self._winamp_focus_is_text_entry())
+        ):
+            # Delete, Insert and Alt+Up/Down are the Playlist's menu keys; this
+            # hook runs before the menu's accelerators, so outside the Playlist
+            # they never edit it behind the listener's back (rule 4).
+            self._winamp_outside_playlist(alt=alt, down=code == getattr(wx, "WXK_DOWN", -1))
+            return
         key = normalize_player_key_code(code, wx)
         if not key or self._winamp_focus_is_text_entry():
             event.Skip()
@@ -157,6 +188,30 @@ class MediaWinampKeysMixin:
             event.Skip()
             return
         self._run_winamp_action(action)
+
+    def _winamp_playlist_key(self, code: int, *, ctrl: bool, shift: bool, alt: bool) -> bool:
+        """Delete, Insert, Shift+Insert, Alt+Up or Alt+Down, in a host with a Playlist."""
+        import wx
+
+        if getattr(self, "_playlist_view", None) is None or ctrl:
+            return False
+        if alt:
+            return not shift and code in (getattr(wx, "WXK_UP", -1), getattr(wx, "WXK_DOWN", -1))
+        if code == getattr(wx, "WXK_DELETE", -1):
+            return not shift
+        return code == getattr(wx, "WXK_INSERT", -1)
+
+    def _winamp_outside_playlist(self, *, alt: bool, down: bool) -> None:
+        """A Playlist key pressed elsewhere: give a drop-down its Alt+arrow back,
+        and otherwise say where the key works rather than doing nothing."""
+        import wx
+
+        focused = wx.Window.FindFocus()
+        if alt and isinstance(focused, (wx.Choice, wx.ComboBox)):
+            if down:
+                _show_drop_down(focused)
+            return
+        self._announce("That key works in the Playlist. Alt+E goes there.")
 
     def _focus_deck_from_list(self) -> None:
         focus = getattr(self, "_focus_deck", None)
@@ -199,6 +254,9 @@ class MediaWinampKeysMixin:
             wk.ACTION_WHERE_AM_I: lambda: self._winamp_host_call("_deck_where_am_i"),
             wk.ACTION_PREVIOUS_CHAPTER: lambda: self._winamp_host_call("_deck_chapter", -1),
             wk.ACTION_NEXT_CHAPTER: lambda: self._winamp_host_call("_deck_chapter", 1),
+            wk.ACTION_SPEED_UP: lambda: self._winamp_host_call("_speed_step", 1),
+            wk.ACTION_SPEED_DOWN: lambda: self._winamp_host_call("_speed_step", -1),
+            wk.ACTION_SPEED_NORMAL: lambda: self._winamp_host_call("_speed_normal"),
         }
         if action.startswith(wk.ACTION_PERCENT_PREFIX):
             percent = int(action.removeprefix(wk.ACTION_PERCENT_PREFIX))
@@ -277,9 +335,11 @@ class MediaWinampKeysMixin:
             elif len(tracks) > 1:
                 self._announce("End of playlist." if not self._is_whole_book() else "End of book.")
             return
+        again = row == self._playlist_index
         self._playlist_index = row
         title, payload = tracks[row]
-        if self._play_payload(payload, title, autoplay=True):
+        # Repeat on one track goes round silently; "Next" would be untrue.
+        if self._play_payload(payload, title, autoplay=True) and not again:
             self._announce(f"Next: {title}.")
         refresh = getattr(self, "_refresh_playlist", None)
         if callable(refresh):

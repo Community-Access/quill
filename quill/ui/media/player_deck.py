@@ -68,9 +68,9 @@ def _accessible_class() -> type | None:
             return wx.ACC_OK, wx.ROLE_SYSTEM_SLIDER
 
         def GetDescription(self, child_id: int) -> tuple[int, str]:  # noqa: N802 - wx API
-            if child_id != wx.ACC_SELF:
-                return wx.ACC_NOT_IMPLEMENTED, ""
-            return wx.ACC_OK, self._help()
+            # No description: readers speak it on every arrival, and the Deck's
+            # key list is a paragraph. F1 gives it on request (GATE-13: say less).
+            return wx.ACC_NOT_IMPLEMENTED, ""
 
     return _DeckAccessible
 
@@ -81,7 +81,10 @@ class PlayerDeck(wx.Window):
     def __init__(self, parent: wx.Window, *, describe: Describe) -> None:
         super().__init__(parent, style=wx.BORDER_THEME | wx.FULL_REPAINT_ON_RESIZE, name="Deck")
         self._describe = describe
-        self.SetMinSize(dip_size(parent, -1, 52))
+        # Tall enough for two lines of the system font at any text size,
+        # not only at any DPI: "Make text bigger" grows the font alone.
+        line = self.GetTextExtent("Ag")[1]
+        self.SetMinSize(wx.Size(-1, max(dip_size(parent, -1, 52)[1], 2 * line + self.FromDIP(22))))
         self.SetBackgroundStyle(wx.BG_STYLE_PAINT)
         accessible_cls = _accessible_class()
         if accessible_cls is not None and hasattr(self, "SetAccessible"):
@@ -121,11 +124,23 @@ class PlayerDeck(wx.Window):
         name, value = self._describe()
         margin = self.FromDIP(8)
         line = dc.GetTextExtent("Ag")[1]
-        dc.DrawText(name, margin, margin)
-        dc.DrawText(value, margin, margin + line + self.FromDIP(4))
+        room = max(0, self.GetClientSize()[0] - 2 * margin)
+        dc.DrawText(wx.Control.Ellipsize(name, dc, wx.ELLIPSIZE_END, room), margin, margin)
+        dc.DrawText(
+            wx.Control.Ellipsize(value, dc, wx.ELLIPSIZE_END, room),
+            margin,
+            margin + line + self.FromDIP(4),
+        )
         if self.HasFocus():
+            # A solid two-pixel ring in the highlight colour: the dotted focus
+            # rectangle is too faint to find on a wide window.
             width, height = self.GetClientSize()
-            inset = self.FromDIP(2)
-            wx.RendererNative.Get().DrawFocusRect(
-                self, dc, wx.Rect(inset, inset, width - 2 * inset, height - 2 * inset)
+            pen_width = max(2, self.FromDIP(2))
+            dc.SetPen(wx.Pen(wx.SystemSettings.GetColour(wx.SYS_COLOUR_HIGHLIGHT), pen_width))
+            dc.SetBrush(wx.TRANSPARENT_BRUSH)
+            dc.DrawRectangle(
+                pen_width // 2,
+                pen_width // 2,
+                width - pen_width + 1,
+                height - pen_width + 1,
             )

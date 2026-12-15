@@ -81,5 +81,6 @@ class PlaylistView(wx.ListCtrl):
             self.EnsureVisible(rows[0])
 
     def select_all(self) -> None:
-        """Ctrl+A: every row (Microsoft's key, rule 1)."""
-        self.select_rows(list(range(self.GetItemCount())))
+        """Ctrl+A: every row (Microsoft's key, rule 1), in one call and
+        leaving the focused row where it was."""
+        self.SetItemState(-1, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
