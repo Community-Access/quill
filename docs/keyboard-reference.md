@@ -941,6 +941,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+F2 | AI Usage... | `tools.hosted_ai_usage` |
 | Ctrl+Alt+Shift+F3 | Notifications... | `app.notifications` |
 | Ctrl+Alt+Shift+F4 | Connect or Sign Out... | `tools.hosted_ai_sign_in` |
+| Ctrl+Alt+Shift+F8 | Open Episode Link... (J) | `podcasts.open_episode_link` |
 | Ctrl+Alt+Shift+F9 | Browse | `podcasts.browse` |
 | Ctrl+Alt+Shift+J | Bookmarks... | `app.bookmarks` |
 | Ctrl+Alt+Shift+K | Shortcut sheet | `app.shortcut_sheet` |

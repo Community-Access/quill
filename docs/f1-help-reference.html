@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 373 audited sites (282 helped, 91 named-help).</p>
+<p>Control coverage: 378 audited sites (287 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1714,6 +1714,10 @@ to Queue. Clearing the list never touches the episodes it was about.</p>
 how many shows were added, how many were already followed, and every
 feed that could not be read, with its reason. Copy All takes the report
 with you.</p>
+<p><strong>Open Episode Link.</strong> Paste an Apple Podcasts link to
+one episode and choose Open to verify it. Then choose Play or Add to
+Play Queue. Nothing starts or follows the show when you open the
+link.</p>
 <p><strong>Organise My Podcasts.</strong> Folders AI help suggests for
 your podcasts. Suggestions from AI help, for you to decide. Each row
 starts accepted; Space switches it between Accept and Skip, and Accept
@@ -2224,6 +2228,21 @@ as new ones; nothing is deleted. The Play Queue is the only thing not
 touched without asking, and saving asks about it separately.</li>
 <li><code>cancel_btn</code>: Closes this window and returns to where you
 were. Anything not saved is left exactly as it was.</li>
+</ul>
+<h4
+id="episodelinkwindow-quilluipodcastsepisode_link_windowpy">EpisodeLinkWindow
+(<code>quill/ui/podcasts/episode_link_window.py</code>)</h4>
+<ul>
+<li><code>self.url</code>: Paste a link with Ctrl+V. Press Enter to
+check which episode it opens.</li>
+<li><code>self.open_button</code>: Verify the episode without following
+the show or playing it.</li>
+<li><code>self.play_button</code>: Start the verified episode in Cast
+without following its show.</li>
+<li><code>self.queue_button</code>: Queue the verified episode without
+following its show.</li>
+<li><code>close</code>: Close without playing or adding anything
+else.</li>
 </ul>
 <h4
 id="castepisodelistmixin-quilluipodcastsepisode_listpy">CastEpisodeListMixin

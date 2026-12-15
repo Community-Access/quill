@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 373 audited sites (282 helped, 91 named-help).
+Control coverage: 378 audited sites (287 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -670,6 +670,8 @@ Control coverage: 373 audited sites (282 helped, 91 named-help).
 **Notifications.** What QUILL Cast told you while you were elsewhere, newest first: new episodes, finished downloads, feeds that keep failing and podcasts that have gone quiet. Enter goes to what a row was about; on a new episode the row's menu offers Play Now and Add to Queue. Clearing the list never touches the episodes it was about.
 
 **OPML Import Report.** What the import actually did: how many shows were added, how many were already followed, and every feed that could not be read, with its reason. Copy All takes the report with you.
+
+**Open Episode Link.** Paste an Apple Podcasts link to one episode and choose Open to verify it. Then choose Play or Add to Play Queue. Nothing starts or follows the show when you open the link.
 
 **Organise My Podcasts.** Folders AI help suggests for your podcasts. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
@@ -906,6 +908,13 @@ Control coverage: 373 audited sites (282 helped, 91 named-help).
 
 - `ok_btn`: Saves these rules for this podcast. Every list you checked takes effect at once, on episodes you already have as well as new ones; nothing is deleted. The Play Queue is the only thing not touched without asking, and saving asks about it separately.
 - `cancel_btn`: Closes this window and returns to where you were. Anything not saved is left exactly as it was.
+#### EpisodeLinkWindow (`quill/ui/podcasts/episode_link_window.py`)
+
+- `self.url`: Paste a link with Ctrl+V. Press Enter to check which episode it opens.
+- `self.open_button`: Verify the episode without following the show or playing it.
+- `self.play_button`: Start the verified episode in Cast without following its show.
+- `self.queue_button`: Queue the verified episode without following its show.
+- `close`: Close without playing or adding anything else.
 #### CastEpisodeListMixin (`quill/ui/podcasts/episode_list.py`)
 
 - `self._episodes`: The episodes (or podcasts) of the place you chose, one per row, read column by column. Enter plays an episode or opens a podcast; Space adds an episode to the queue; Delete removes it from this place; Shift+F10 offers everything else. Tab and Shift+Tab move between Places and this content.

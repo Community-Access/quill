@@ -108,9 +108,9 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
     },
     "quillville": QUILLVILLE_KEYMAPS,  # the rows and their reasons: app_keymaps_quillville.py
     "radio": RADIO_KEYMAPS,
-    # Cast overrides shared defaults and supplies keys for Cast-only commands.
     "cast": {
         "podcasts.browse": "Ctrl+Alt+Shift+F9",
+        "podcasts.open_episode_link": "Ctrl+Alt+Shift+F8",
         "podcasts.refresh_feed": "F5",
         "media.refresh_podcasts": "Ctrl+F5",
         "podcasts.move_to_folder": "Ctrl+Shift+V",
