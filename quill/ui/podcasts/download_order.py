@@ -32,7 +32,7 @@ class DownloadOrderDialog:
         self.dialog.SetMinSize(dip_size(self.dialog, 510, 320))
         layout = wx.BoxSizer(wx.VERTICAL)
         layout.Add(wx.StaticText(self.dialog, label="&Waiting downloads:"), 0, wx.ALL, 8)
-        self.rows = wx.ListBox(self.dialog)
+        self.rows = wx.ListBox(self.dialog, name="Waiting downloads")
         self.rows.SetHelpText(
             "Waiting downloads in start order. Alt+F moves the selected download to the front. "
             "Downloads already in progress are not interrupted."
@@ -42,13 +42,19 @@ class DownloadOrderDialog:
         self.move_buttons = []
         for title, action in _MOVES:
             button = wx.Button(self.dialog, label=title)
+            button.SetHelpText(
+                "Move the selected waiting download earlier, later, or to the front. "
+                "An active download keeps running."
+            )
             button.Bind(wx.EVT_BUTTON, lambda _event, move=action: self._move(move))
             buttons.Add(button, 0, wx.RIGHT, 5)
             self.move_buttons.append(button)
         refresh = wx.Button(self.dialog, label="Re&fresh")
+        refresh.SetHelpText("Update the list to see which downloads are still waiting.")
         refresh.Bind(wx.EVT_BUTTON, lambda _event: self._refresh())
         buttons.Add(refresh, 0, wx.RIGHT, 5)
         close = wx.Button(self.dialog, wx.ID_CANCEL, "Close")
+        close.SetHelpText("Return to QUILL Cast. Your changes to the queue stay in effect.")
         apply_modal_ids(self.dialog, cancel_id=wx.ID_CANCEL, cancel_label="Close")
         bind_close_button(self.dialog, close, modeless=False)
         buttons.Add(close)

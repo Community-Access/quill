@@ -112,6 +112,11 @@ PURPOSES: dict[str, str] = {
         "other holds its episodes, and Shift+F10 on any row offers "
         "everything that can be done to it."
     ),
+    "Download Queue Order": (
+        "Choose which waiting downloads start first. You can move an episode one place "
+        "at a time or jump it to the front without interrupting an active download or "
+        "resuming one you paused. Refresh updates the list if downloads have started."
+    ),
     "Downloads": (
         "The download queue, and everything you can do to it. Finished rows "
         'stay until you clear them so "did that actually download?" always '
