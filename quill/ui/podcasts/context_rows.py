@@ -264,11 +264,14 @@ def episode_rows(host: Any, show: Any, episode: Any, *, cross_show: bool) -> lis
         key = (show.id, episode.guid)
         enabled = chapter_controls_key(host) == key
         for label, command in COMMANDS[:2]:
-            rows.append((label, Row(
-                lambda cmd=command: run_for_episode(host, cmd, key),
-                enabled=enabled,
-                reason="Play this episode with chapters to use chapter navigation.",
-            )))
+            rows.append((
+                label,
+                Row(
+                    lambda cmd=command: run_for_episode(host, cmd, key),
+                    enabled=enabled,
+                    reason="Play this episode with chapters to use chapter navigation.",
+                ),
+            ))
     if in_flight(host, show, episode) is not None:
         rows.append(("Cance&l Download", Row(lambda: cancel_download(host, show, episode))))
     downloaded = bool(getattr(episode, "downloaded_path", ""))

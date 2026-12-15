@@ -16,7 +16,8 @@ def chapter_controls_key(host: Any) -> tuple[str, str] | None:
     controller = getattr(host, "_podcast_controller", None)
     state = getattr(controller, "state", None)
     if state is None or getattr(getattr(state, "state", None), "name", "") not in {
-        "PLAYING", "PAUSED",
+        "PLAYING",
+        "PAUSED",
     }:
         return None
     key = (state.show_id, state.episode_guid)
