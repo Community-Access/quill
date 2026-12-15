@@ -21,6 +21,7 @@ from quill.apps.beacon import (
     capture,
     capture_bridge,
     db,
+    edit_keys,
     exporters,
     external_player,
     first_task,
@@ -140,6 +141,7 @@ class BeaconFrame(
         app_context_help.install(self)
 
         self._build_menu()
+        edit_keys.install(self)  # a menu choice is told apart from its key
         self._build_ui()
         a11y_mod.apply_to_frame(self, self.a11y)
         self._refresh_sidebar()
@@ -1148,26 +1150,15 @@ class BeaconFrame(
         self._refresh_results()
         self.announcer.say(f"Deleted {len(bs)} item(s). Ctrl+Z to undo.")
 
-    def _on_undo(self, _e) -> None:
-        self.undo.undo()
-        self._refresh_results()
+    # Undo, Trash and Restore share their keys with a text field's (edit_keys.py).
+    def _on_undo(self, e) -> None:
+        edit_keys.undo(self, e)
 
-    def _on_trash(self, _e) -> None:
-        if list_keys.focused() is self.dest_list:  # Edit > Trash's Delete, on the sidebar
-            self._on_delete_collection(None)
-            return
-        b = self._selected_beacon()
-        if b:
-            self.store.trash(b.beacon_id)
-            self._refresh_results()
-            self.announcer.say(f"Moved to trash: {b.title}")
+    def _on_trash(self, e) -> None:
+        edit_keys.trash(self, e)
 
-    def _on_restore(self, _e) -> None:
-        b = self._selected_beacon()
-        if b:
-            self.store.restore(b.beacon_id)
-            self._refresh_results()
-            self.announcer.say(f"Restored: {b.title}")
+    def _on_restore(self, e) -> None:
+        edit_keys.restore(self, e)
 
     def _on_archive(self, _e) -> None:
         b = self._selected_beacon()
@@ -1185,9 +1176,6 @@ class BeaconFrame(
             self.announcer.say(f"Favorite {'on' if b.favorite else 'off'}: {b.title}")
 
     def _on_rename(self, _e) -> None:
-        if list_keys.focused() is self.dest_list:  # Edit > Rename's F2, on the sidebar
-            self._on_sidebar_rename()
-            return
         b = self._selected_beacon()
         if not b:
             return

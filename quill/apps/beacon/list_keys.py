@@ -120,8 +120,8 @@ def on_destination_key(frame: Any, event: Any) -> None:
     """Enter opens the row, F2 edits a collection and Delete deletes one (the
     list's name promises all three). On any other row F2 and Delete say why not.
 
-    The menu bar's accelerators for F2 (Rename) and Delete (Trash) usually take
-    these keys first; their handlers check for the sidebar and call the same methods.
+    Edit > Trash's Delete accelerator usually takes Delete first; its handler
+    (``edit_keys.trash``) sees the sidebar has focus and calls the same method.
     """
     code = event.GetKeyCode()
     if event.HasAnyModifiers():
