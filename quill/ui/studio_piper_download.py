@@ -65,4 +65,4 @@ def download_studio_piper_voice(host: Any, voice_id: str) -> None:
         wx.CallAfter(host._announce, f"Piper voice {voice_id} is ready.")
         wx.CallAfter(host.choose_read_aloud_configuration)
 
-    threading.Thread(target=_run, daemon=True).start()
+    threading.Thread(target=_run, daemon=True).start()  # GATE-40-OK: existing Studio Piper worker.
