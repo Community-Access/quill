@@ -1171,7 +1171,7 @@ Control coverage: 379 audited sites (290 helped, 89 named-help).
 - `self._show`: Show only some kinds of item. Moving items while a kind is hidden moves them among the items you can see.
 - `self._items`: Rules add items, and each rule says when its items go: when they stop matching, when you have finished them, after some days, or never. Moving an item changes the order but not how long it stays. Keep (Ctrl+K) holds an item whatever the rules say. Delete puts it in Removed Items, and no rule brings it back. Enter plays from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down move it.
 
-## QUILL Media Player
+## QUILL Player
 
 Control coverage: 39 audited sites (26 helped, 13 named-help).
 
@@ -1191,7 +1191,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 **Choose Columns.** Decide what a row of the chosen list says, and in what order. A row is read out one column at a time, so hiding a column removes it from every spoken row, and the preview line reads exactly what one row will say. Cancel leaves every list as it was.
 
-**Choose Your AI.** Choose where Quill Media Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
+**Choose Your AI.** Choose where QUILL Player's AI comes from: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. The player signs in on its own, as QUILL Media Player. The list says which is in use; Enter uses the selected one or signs in to it, and Delete signs a signed-in one out.
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
@@ -1207,19 +1207,23 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
 
+**File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
+
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
 **Go to Position.** Jump to an exact place in the open file. Give it hours, minutes and seconds, or type a single timecode such as 1:23:45 -- a typed timecode wins over the three fields. A position beyond the end is moved back to the end and announced, never refused.
 
-**Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the open book's own track list, nothing on disk.
+**Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the Playlist, nothing on disk.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
+**Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
+
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
 
-**Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
+**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Nothing here needs an account, and playback stays on this computer.
 
-**Quill Media Player.** The main window: what is playing, the transport, and three pages under it -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Nothing here needs an account, and playback stays on this computer.
+**Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
 
 **Recap.** The AI's reminder of what was happening up to your place in the book, with nothing from further on. It is made from the book's own text or a transcript of at most five minutes, made on this computer. Copy puts it on the clipboard.
 
@@ -1240,6 +1244,8 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
 **Voice Command.** Say or type one natural command -- 'skip back thirty', 'next chapter', 'go to 1:20:00', 'bookmark this', 'sleep in twenty' -- and OK carries it out. The same grammar answers the hands-free Listen for a Command toggle; this field is the way to use it without a microphone.
+
+**Winamp Keys.** Every key QUILL Player answers, one to a line, made from the key map itself so it is always current. Review it with the arrow keys; Copy puts the list on the clipboard.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
@@ -1272,6 +1278,9 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
+#### PlaylistView (`quill/ui/media/playlist_view.py`)
+
+- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
 - `self._up_btn`: Move the selected action one place earlier in the list. Alt+Up in the list does the same.
