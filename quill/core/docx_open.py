@@ -157,8 +157,13 @@ def read_docx_as_rtf(path: Path) -> str:
     return rich_to_rtf(read_docx_rich(Path(path)))
 
 
-def rtf_to_docx_bytes(rtf: str) -> bytes:
+def rtf_to_docx_bytes(rtf: str, properties: Any = None, *, name: str = "") -> bytes:
     """The rich control's RTF as the bytes of a Word document.
+
+    *properties* (a :class:`quill.io.docx_properties.DocxProperties`) are what
+    the file says about itself; untitled, it takes its first heading's title,
+    else *name*. An empty paragraph in the middle stays: in a rich document it
+    is one the person made.
 
     Trailing empty paragraphs are dropped first. The rich control always ends
     its RTF with a paragraph mark of its own, which reads back as one more
@@ -166,6 +171,7 @@ def rtf_to_docx_bytes(rtf: str) -> bytes:
     line at its end, one per save, for ever (found 2026-10-17 by saving the
     same document three times).
     """
+    from quill.io.docx_properties import DocxProperties, title_from_rich
     from quill.io.docx_writer import rich_to_docx_bytes
     from quill.io.rtf_model import rtf_to_rich
 
@@ -175,7 +181,10 @@ def rtf_to_docx_bytes(rtf: str) -> bytes:
     paragraphs = document.paragraphs
     while paragraphs and _is_empty(paragraphs[-1]):
         paragraphs.pop()
-    return rich_to_docx_bytes(document)
+    chosen = properties if properties is not None else DocxProperties()
+    if not chosen.title:
+        chosen.title = title_from_rich(document) or name
+    return rich_to_docx_bytes(document, chosen)
 
 
 def _is_empty(paragraph: Any) -> bool:
@@ -185,7 +194,14 @@ def _is_empty(paragraph: Any) -> bool:
 
 
 def write_docx_from_rtf(target: Path, rtf: str) -> None:
-    """Write the rich control's RTF to *target* as Word, atomically."""
-    from quill.core.storage import write_bytes_atomic
+    """Write the rich control's RTF to *target* as Word, atomically.
 
-    write_bytes_atomic(Path(target), rtf_to_docx_bytes(rtf))
+    A Word file already at *target* keeps its title, author, creation date and
+    language: the save rebuilds the file, but it is still the same document.
+    """
+    from quill.core.storage import write_bytes_atomic
+    from quill.io.docx_properties import existing_properties
+
+    target = Path(target)
+    kept = existing_properties(target)
+    write_bytes_atomic(target, rtf_to_docx_bytes(rtf, kept, name=target.stem))

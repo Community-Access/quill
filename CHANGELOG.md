@@ -2,6 +2,23 @@
 
 ## 1.0.0
 
+### Word and web pages say what they are (2026-12-15)
+
+Every Word document QUILL saved said it was written by "python-docx" on 23
+December 2013, had no title, said it was in US English whatever language it
+was in, and had an empty paragraph wherever the text had a blank line. Word's
+Accessibility Checker flagged all of it, and a screen reader read "blank"
+between paragraphs. Now a Word document from QUILL has a title (its first
+heading, or the file name), your Windows user name as its author, today's
+date, and your spelling language (or the language of the book it came from)
+as its language, so screen readers and Word's proofing use the right one. The
+space between paragraphs comes from Word's paragraph styles instead of empty
+paragraphs; blank lines in a code block stay, and so does an empty paragraph
+you made in a Word document edited in rich mode. Saving over a Word document
+keeps its title, author, date and language. Saving as a web page now gives
+the page your language instead of always English, a main landmark, and the
+same readable styles as Export as HTML.
+
 ### One speed scale for every Quill app (2026-12-15)
 
 Podcasts and every player in QUILL now play from 0.25 to 5 times, the same as

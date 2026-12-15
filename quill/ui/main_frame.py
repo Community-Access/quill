@@ -6719,6 +6719,7 @@ class MainFrame(
             getattr(getattr(self, "settings", None), "plain_text_link_style", "text_url")
         )
         docx_engine = str(getattr(getattr(self, "settings", None), "docx_write_engine", "auto"))
+        language = str(getattr(getattr(self, "settings", None), "spellcheck_language", ""))
         # Rich mode saves natively via the TOM (no conversion, no fidelity
         # loss); everything else routes through the classic conversion writer.
         if not self._save_rich_document_natively(document, target):
@@ -6727,6 +6728,7 @@ class MainFrame(
                 target,  # type: ignore[arg-type]
                 plain_text_link_style=link_style,
                 docx_engine=docx_engine,
+                language=language or None,
             )
         self._sync_publishing_linkage_for_document(document)  # type: ignore[arg-type]
         # Restore points: snapshot the canonical text of every successful save
