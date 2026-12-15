@@ -198,6 +198,10 @@ class SpeechHubMixin:
                     wx.CallAfter(self._download_piper_voice, ra_result.voice_id)
                 elif ra_result.engine == "kokoro":
                     wx.CallAfter(self._download_kokoro_models)
+                elif ra_result.engine == "phonon":
+                    from quill.ui.phonon_voice_download import download_phonon_voice
+
+                    wx.CallAfter(download_phonon_voice, self, ra_result.voice_id)
             elif ra_result.action == "download_engine":
                 if ra_result.engine == "dectalk":
                     wx.CallAfter(self.download_dectalk_exe)
@@ -207,6 +211,13 @@ class SpeechHubMixin:
                     wx.CallAfter(self.download_espeak_exe)
             else:  # 'select' or 'export'
                 eng = ra_result.engine
+                if eng == "phonon" and ra_result.voice_id.startswith("phonon-extra:"):
+                    from quill.core.speech.phonon_extra_voices import installed_path
+
+                    if installed_path(ra_result.voice_id) is None:
+                        self._announce("Download this Phonon voice in Speech Hub before using it.")
+                        wx.CallAfter(self.choose_read_aloud_configuration)
+                        return
                 piper_dir = default_piper_model_dir()
                 self.settings.read_aloud_engine = eng
                 if ra_result.voice_id:

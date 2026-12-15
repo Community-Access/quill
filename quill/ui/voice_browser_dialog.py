@@ -400,7 +400,7 @@ class VoiceBrowserDialog:
             installed = getattr(v, "installed", True)
             parts = [p for p in [accent, desc] if p]
             meta = " · ".join(parts)
-            tag = "" if installed else missing
+            tag = "" if installed else ("  [not downloaded]" if v.id.startswith("phonon-extra:") and self._engine_available.get("phonon") else missing)
             labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
 
         self._voice_lb.Set(labels)
@@ -467,6 +467,9 @@ class VoiceBrowserDialog:
             # redundant 114 MB re-download.
             self._download_btn.SetLabel("&Download Kokoro — all voices, one pack (~114 MB)...")
             self._download_btn.Show(True)
+        elif eng == "phonon" and eng_ok:
+            self._download_btn.SetLabel("&Download Phonon Voice...")
+            self._download_btn.Show(True)
         elif eng == "espeak" and not eng_ok:
             self._download_btn.SetLabel("&Download eSpeak-NG (~50 MB)...")
             self._download_btn.Show(True)
@@ -510,6 +513,10 @@ class VoiceBrowserDialog:
             return
 
         v = self._displayed_voices[idx]
+        if eng == "phonon":
+            self._download_btn.Enable(v.id.startswith("phonon-extra:") and not v.installed)
+        else:
+            self._download_btn.Enable(True)
         ready = self._voice_is_ready(eng, v)
         has_sample = bool(self._has_preview_sample(eng, v.id))
         accent = getattr(v, "accent", "")
@@ -527,6 +534,8 @@ class VoiceBrowserDialog:
             detail = f"{detail} — {hint}" if detail else hint
         elif not getattr(v, "installed", True):
             not_dl = "Not downloaded. Preview plays a sample; use Download Voice for full quality."
+            if eng == "phonon":
+                not_dl = "Not downloaded. Download Voice gets it from Gradium under Apache 2.0."
             detail = f"{detail} — {not_dl}" if detail else not_dl
         self._detail_lbl.SetLabel(detail)
         # Preview works when the voice is ready (real synthesis) or when a
