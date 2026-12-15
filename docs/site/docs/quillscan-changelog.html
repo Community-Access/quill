@@ -263,6 +263,44 @@ picture of, such as one typed in Kurzweil, keeps its text on a blank
 page, so the page numbers stay in step with Kurzweil’s. The reader comes
 from Dotted Page, where it was worked out from Kurzweil 1000 version 8
 files.</li>
+<li><strong>Export as PDF, including images only (File &gt; Export as
+PDF).</strong> A listener asked whether Scan exports to PDF. It did, but
+only a searchable PDF, which needs Tesseract. File &gt; Export as PDF
+(Alt+F, then P) now asks which kind, and remembers your choice: a
+<strong>Searchable PDF</strong> (the page pictures with hidden text, as
+before) or an <strong>Images-only PDF</strong>: just the page pictures,
+one per page, exactly as scanned, with no text, for sending a signed
+form or a photo as it is. Each page is the size of its paper (a letter
+scanned at 300 dots per inch is a letter page; a phone photo is fitted
+to a letter page), greyscale stays greyscale and colour stays colour,
+text and forms are stored without loss, and a JPEG goes in without being
+compressed again. Scan says once when it is done, for example “Saved 12
+pages as an images-only PDF, report.pdf.” The PDF is titled with its
+file name, and your own picture files are only read. Without Tesseract
+the window opens on Images-only PDF and says why Searchable PDF cannot
+be made. Page &gt; Card sides &gt; Export pair as PDF asks the same
+question. This replaces File &gt; Save as searchable PDF, and the
+question before it, whose warning (your corrections are not in a
+searchable PDF) is now in the window.</li>
+<li><strong>“My scanner is listed twice” is answered in the
+list.</strong> Reported by a listener on Scan 1.2.0: one Epson
+Perfection V600 was listed as “EPSON Perfection V600” and “EPSON
+Perfection V600#3”. It is one scanner reached two ways, through Windows
+scanning (WIA) and through Epson’s TWAIN driver, and the “#3” is a
+number Windows adds when it has set the same scanner up more than once.
+Scan labelled the two only when their names matched exactly, and the
+“#3” stopped that. Now, whenever the list has anything to tell apart,
+each row says how it reaches the scanner, the one to use says so, and
+Windows’ number is left off a lone scanner’s name: “EPSON Perfection
+V600 (Windows scanning, WIA, recommended)” and “EPSON Perfection V600
+(TWAIN driver)”. A row listed twice over is listed once; two scanners of
+the same model are still both listed. F1 on Flatbed scanner explains
+which to choose, Scanner details names the interface, and the user guide
+has a new section, “My scanner is listed twice”.</li>
+<li><strong>Scan &gt; Scanners &gt; Also list TWAIN drivers.</strong> On
+by default, as before. Turn it off to use Windows scanning only: the
+TWAIN rows leave the list at once and Scan never starts a TWAIN driver,
+or its helper, until you turn it back on and press F4.</li>
 </ul>
 <h2 id="120">1.2.0</h2>
 <ul>
