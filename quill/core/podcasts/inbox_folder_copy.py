@@ -42,7 +42,7 @@ def file_arrivals(
     ]
     if not arrivals:
         return
-    current = show.folder_id
+    current: str | None = show.folder_id
     names = []
     visited = set()
     while current:
