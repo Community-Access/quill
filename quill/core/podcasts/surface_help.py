@@ -140,9 +140,9 @@ PURPOSES: dict[str, str] = {
     ),
     # -- the dialogs -------------------------------------------------------------
     "Browse Podcasts": (
-        "Explore Apple show and episode charts or Podcast Index without changing your library. "
-        "Use the tree to choose a category, preview a show or open a ranked episode. "
-        "Shift+F10 opens the actions for the focused result."
+        "Explore Apple charts and Podcast Index without changing your subscriptions. "
+        "Enter previews a show or plays a verified episode with the normal Cast controls. "
+        "Shift+F10 opens the actions for the focused result, including Play Queue."
     ),
     "Add Podcast": (
         "Follow a new show. Search the directories by name, or paste a feed "

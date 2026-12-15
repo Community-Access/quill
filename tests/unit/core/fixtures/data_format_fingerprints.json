@@ -107,7 +107,7 @@
       "note": "adds refresh_after_import (default on); older builds ignore the key"
     },
     "cast.library": {
-      "current": 2,
+      "current": 3,
       "shape": {
         "dataclass:quill.core.podcasts.subscriptions:PodcastLibrary": {
           "quill.core.podcasts.filter_conditions:FilterCondition": {
@@ -371,7 +371,8 @@
             "feed_repairs": "dict[str, dict[str, object]]",
             "watched_folders": "list[WatchedFolder]",
             "onboarding": "OnboardingState",
-            "show_folder_copies": "dict[str, list[str | None]]"
+            "show_folder_copies": "dict[str, list[str | None]]",
+            "browse_shows": "dict[str, PodcastShow]"
           },
           "quill.core.podcasts.watched_folders:WatchedFolder": {
             "path": "str",
@@ -394,8 +395,8 @@
         },
         "function:quill.core.podcasts.subscriptions:save_library": "sha256:d5833dc419742685"
       },
-      "classification": "additive, compatible",
-      "note": "adds PodcastEpisode.hidden, written only when true; older builds ignore it and show the episode"
+      "classification": "version bumped",
+      "note": ""
     },
     "converter.queue": {
       "current": 1,
