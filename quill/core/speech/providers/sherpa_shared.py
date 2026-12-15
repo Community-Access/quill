@@ -372,8 +372,9 @@ class SherpaSharedProvider:
             # An empty result with a warning, not a strict-zip ValueError (#3349).
             warnings.append(NO_SPEECH_FOUND)
             return ()
-        ends = [p.start for p in paragraphs[1:]] + [float(transcript.audio_seconds)]
-        spans = [(p.start, max(p.start, end)) for p, end in zip(paragraphs, ends, strict=True)]
+        # Each paragraph ends where its last phrase does; a hand-built one with
+        # no phrases ends where the next starts (FileTranscript.spans).
+        spans = list(transcript.spans())
         labels = [""] * len(spans)
         if request.diarize:
             from quill.core.windows_dictation.post_passes import SPEAKERS_UNAVAILABLE

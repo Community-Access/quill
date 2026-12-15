@@ -28,6 +28,9 @@ background as a part of the dictation logic")::
 * **Paragraphs** break where the recording pauses for two seconds or more, and
   at the next pause after two minutes of unbroken talk. Each may start with its
   time in the recording, ``[00:01:23]``.
+* **Phrases** keep their start and end times and their written text
+  (:mod:`~quill.core.windows_dictation.file_transcript`), so a transcript can
+  also be timed cues (:meth:`FileTranscript.cues`).
 
 Everything here runs on a worker thread and never touches the interface:
 progress, cancelling and the finished text go through the callables passed in.
@@ -48,6 +51,13 @@ from quill.core.error_codes import CodedError
 from quill.core.windows_dictation.audio_file import RATE, AudioSource, open_audio
 from quill.core.windows_dictation.composer import compose
 from quill.core.windows_dictation.editing import _CONTINUATIONS
+from quill.core.windows_dictation.file_transcript import (
+    FileTranscript,
+    Paragraph,
+    Phrase,
+    clamp_phrases,
+    timestamp,
+)
 from quill.core.windows_dictation.options import clean_phrase
 from quill.core.windows_dictation.parser import Piece, RecognizedPhrase, parse, words_from_text
 from quill.core.windows_dictation.vocabulary import Command, vocabulary_for
@@ -59,6 +69,7 @@ __all__ = [
     "FileTranscriber",
     "FileTranscript",
     "Paragraph",
+    "Phrase",
     "Segment",
     "TranscriptionCancelled",
     "done_sentence",
@@ -131,47 +142,11 @@ class Segment:
         return self.start + len(self.samples)
 
 
-@dataclass(frozen=True, slots=True)
-class Paragraph:
-    start: float  # seconds into the recording
-    text: str
-
-
 def plain(error: BaseException) -> str:
     """*error*'s sentence, without the ``[QUILL-...]`` code a coded error prints."""
     if error.args and isinstance(error.args[0], str) and error.args[0].strip():
         return error.args[0].strip()
     return str(error) or type(error).__name__
-
-
-def timestamp(seconds: float) -> str:
-    """``[00:01:23]``: hours, minutes and seconds into the recording."""
-    whole = max(0, int(seconds))
-    hours, rest = divmod(whole, 3600)
-    minutes, secs = divmod(rest, 60)
-    return f"[{hours:02d}:{minutes:02d}:{secs:02d}]"
-
-
-@dataclass(frozen=True, slots=True)
-class FileTranscript:
-    """What came out, and how long it took."""
-
-    paragraphs: tuple[Paragraph, ...]
-    audio_seconds: float
-    elapsed_seconds: float
-    #: A sentence when a downloaded model gave way to the built-in one.
-    notice: str = ""
-
-    def text(self, timestamps: bool = False) -> str:
-        rows = [
-            f"{timestamp(paragraph.start)} {paragraph.text}" if timestamps else paragraph.text
-            for paragraph in self.paragraphs
-        ]
-        return "\n\n".join(rows)
-
-    @property
-    def words(self) -> int:
-        return sum(len(paragraph.text.split()) for paragraph in self.paragraphs)
 
 
 def done_sentence(name: str, transcript: FileTranscript) -> str:
@@ -315,18 +290,30 @@ class _Writer:
     paragraphs: list[Paragraph] = field(default_factory=list)
     _text: str = ""
     _start: float = 0.0
+    #: Each phrase's written length, and its (start, end): a paragraph's text is
+    #: exactly these pieces in order, so a phrase's text is its slice of it.
     _pieces_added: list[int] = field(default_factory=list)
+    _times: list[tuple[float, float]] = field(default_factory=list)
     _auto_period: bool = False
 
     def break_paragraph(self) -> None:
         text = self._text.strip()
         if text:
-            self.paragraphs.append(Paragraph(self._start, text))
+            self.paragraphs.append(Paragraph(self._start, text, self._phrases()))
         self._text = ""
         self._pieces_added = []
+        self._times = []
         self._auto_period = False
 
-    def add(self, heard: str, start: float) -> None:
+    def _phrases(self) -> tuple[Phrase, ...]:
+        out, at = [], 0
+        for size, (start, end) in zip(self._pieces_added, self._times, strict=True):
+            piece, at = self._text[at : at + size].strip(), at + size
+            if piece:
+                out.append(Phrase(start, max(start, end), piece))
+        return tuple(out)
+
+    def add(self, heard: str, start: float, end: float) -> None:
         # Parakeet's tokens join a currency sign to the word before it
         # ("about$12,000", measured 2026-10-05); a space puts it back.
         heard = _GLUED_CURRENCY.sub(" ", " ".join(heard.split()))
@@ -367,6 +354,7 @@ class _Writer:
             return
         self._text += written
         self._pieces_added.append(len(written))
+        self._times.append((start, end))
         self._auto_period = auto
 
     def _carry_on(self, pieces: tuple[Piece, ...]) -> tuple[Piece, ...]:
@@ -386,6 +374,7 @@ class _Writer:
     def _scratch(self) -> None:
         if self._pieces_added:
             size = self._pieces_added.pop()
+            self._times.pop()
             self._text = self._text[:-size] if size else self._text
             self._auto_period = False
 
@@ -454,7 +443,7 @@ class FileTranscriber:
                 return
             text = recognise(_joined(unit))
             check()
-            writer.add(text, unit[0].start / RATE)
+            writer.add(text, unit[0].start / RATE, unit[-1].end / RATE)
             unit.clear()
 
         def take(segment: Segment) -> None:
@@ -474,7 +463,7 @@ class FileTranscriber:
             if cloud:
                 unit.append(segment)
                 return
-            writer.add(recognise(segment.samples), segment.start / RATE)
+            writer.add(recognise(segment.samples), segment.start / RATE, segment.end / RATE)
 
         for block in _blocks(source):
             check()
@@ -492,7 +481,8 @@ class FileTranscriber:
         flush_unit()
         writer.break_paragraph()
         audio = source.duration or heard / RATE
-        return FileTranscript(tuple(writer.paragraphs), audio, self.clock() - started, notice)
+        paragraphs = clamp_phrases(tuple(writer.paragraphs), audio)
+        return FileTranscript(paragraphs, audio, self.clock() - started, notice)
 
 
 def _blocks(source: AudioSource) -> Iterator[Any]:

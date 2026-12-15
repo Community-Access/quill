@@ -211,6 +211,26 @@ def test_a_transcription_is_the_file_pipeline_with_paragraph_segments(tmp_path) 
     assert said == [0.5, 1.0]
 
 
+def test_segments_end_where_their_last_phrase_really_ends(tmp_path) -> None:
+    from quill.core.windows_dictation.file_transcribe import Phrase
+
+    timed = FileTranscript(
+        (
+            Paragraph(1.0, "First part.", (Phrase(1.0, 2.5, "First"), Phrase(2.7, 4.0, "part."))),
+            Paragraph(12.0, "Second part.", (Phrase(12.0, 14.5, "Second part."),)),
+        ),
+        25.0,
+        3.0,
+    )
+    result = _provider(tmp_path, run_file=lambda job, p, c: timed).transcribe_file(
+        _request(tmp_path, model_id="parakeet")
+    )
+    assert [(s.start_seconds, s.end_seconds, s.text) for s in result.segments] == [
+        (1.0, 4.0, "First part."),
+        (12.0, 14.5, "Second part."),
+    ]
+
+
 def test_a_recording_with_no_speech_is_an_empty_result_not_a_crash(tmp_path) -> None:
     """#3349: silence-safe models emit no paragraphs; that must not raise."""
     provider = _provider(tmp_path, run_file=lambda job, p, c: _transcript())

@@ -482,3 +482,143 @@ def test_a_currency_sign_glued_to_the_word_before_gets_its_space() -> None:
     transcript, _sent = _run([(1.0, 2.0, "We spend about$12,000 a year, in US$.")])
     assert "about $12,000" in transcript.text()
     assert "US$" in transcript.text()
+
+
+# --------------------------------------------------------------------------- #
+# Phrase times (transcription plan, appendix B.1: kept, no longer thrown away)
+# --------------------------------------------------------------------------- #
+
+_FIXTURE = [
+    (1.0, 2.0, "Um, so the plan is ready."),
+    (3.4, 1.5, "and the budget is about$12,000."),
+    (5.2, 1.0, "Dear Ann comma"),
+    (6.5, 1.0, "this is wrong."),
+    (7.8, 1.0, "scratch that"),
+    (9.0, 1.2, "see you soon period"),
+    (14.0, 2.0, "A new thought new paragraph here."),
+    (16.4, 0.4, "I think so."),
+    (16.9, 0.5, "But maybe not."),
+]
+
+
+@pytest.mark.parametrize(
+    ("model", "job", "expected"),
+    [
+        (
+            "moonshine",
+            {},
+            "[00:00:01] Um, so the plan is ready and the budget is about $12,000. Dear Ann "
+            "comma this is wrong. Scratch that see you soon period\n\n[00:00:14] A new thought "
+            "new paragraph here. I think so but maybe not.",
+        ),
+        (
+            "moonshine",
+            {"obey_commands": True, "remove_fillers": True},
+            "[00:00:01] So the plan is ready and the budget is about $12,000. Dear Ann, see you "
+            "soon.\n\n[00:00:14] A new thought.\n\nHere. I think so but maybe not.",
+        ),
+        (
+            "openai:gpt-transcribe",
+            {},
+            "[00:00:01] Um, so the plan is ready. and the budget is about $12,000. Dear Ann "
+            "comma this is wrong. scratch that see you soon period\n\n[00:00:14] A new thought "
+            "new paragraph here. I think so. But maybe not.",
+        ),
+    ],
+)
+def test_keeping_phrase_times_leaves_the_visible_text_byte_for_byte(model, job, expected) -> None:
+    """Recorded from the pipeline before phrases were kept (2026-12-15)."""
+    transcript, _sent = _run(_FIXTURE, seconds=20, model=model, **job)
+    assert transcript.text(timestamps=True) == expected
+    assert [p.start for p in transcript.paragraphs] == [1.0, 14.0]
+
+
+def test_each_phrase_keeps_its_start_and_end_in_order_within_the_recording() -> None:
+    transcript, _sent = _run(_FIXTURE, seconds=20)
+    phrases = transcript.phrases
+    assert [(p.start, p.end) for p in phrases] == [
+        (1.0, 3.0),
+        (3.4, 4.9),
+        (5.2, 6.2),
+        (6.5, 7.5),
+        (7.8, 8.8),
+        (9.0, 10.2),
+        (14.0, 16.0),
+        (16.4, 16.8),
+        (16.9, 17.4),
+    ]
+    starts = [p.start for p in phrases]
+    assert starts == sorted(starts)
+    assert all(0.0 <= p.start <= p.end <= transcript.audio_seconds for p in phrases)
+    for paragraph in transcript.paragraphs:
+        assert paragraph.phrases[0].start == paragraph.start
+        assert paragraph.end == paragraph.phrases[-1].end
+
+
+def test_a_phrase_is_its_tidied_piece_of_the_paragraph() -> None:
+    transcript, _sent = _run(_FIXTURE, seconds=20, obey_commands=True, remove_fillers=True)
+    first, second = transcript.paragraphs
+    # Tidied: fillers gone, the currency spaced, "comma" written, scratched phrase gone.
+    assert [p.text for p in first.phrases] == [
+        "So the plan is ready",
+        "and the budget is about $12,000.",
+        "Dear Ann,",
+        "see you soon.",
+    ]
+    # A breath's full stop taken back from the phrase before when the next carries on.
+    assert [p.text for p in second.phrases][-2:] == ["I think so", "but maybe not."]
+    for paragraph in transcript.paragraphs:
+        assert " ".join(p.text for p in paragraph.phrases) == paragraph.text
+
+
+def test_openai_joined_phrases_run_from_the_first_start_to_the_last_end() -> None:
+    phrases = [(float(start), 9.0, f"Part {start}.") for start in range(0, 100, 10)]
+    phrases.append((105.0, 5.0, "After the pause."))
+    transcript, sent = _run(phrases, seconds=120, model="openai:gpt-transcribe")
+    assert len(sent) == 3
+    assert [(p.start, p.end) for p in transcript.phrases] == [
+        (0.0, 59.0),
+        (60.0, 99.0),
+        (105.0, 110.0),
+    ]
+    assert [len(p.phrases) for p in transcript.paragraphs] == [2, 1]
+
+
+def test_paragraph_boundaries_do_not_move() -> None:
+    phrases = [
+        (float(start), 9.5, f"Part {index}.") for index, start in enumerate(range(0, 140, 10))
+    ]
+    transcript, _sent = _run(phrases, seconds=150)
+    assert [p.start for p in transcript.paragraphs] == [0.0, 120.0]
+    # Each paragraph ends where its last phrase does, not where the next begins.
+    assert transcript.spans() == ((0.0, 119.5), (120.0, 139.5))
+
+
+def test_a_phrase_past_the_end_of_the_sound_is_clamped_to_it() -> None:
+    transcript, _sent = _run([(1.0, 2.0, "Hello."), (9.5, 1.0, "Goodbye.")], seconds=10)
+    assert transcript.phrases[-1].end == transcript.audio_seconds == 10.0
+
+
+def test_cues_are_one_per_phrase_in_milliseconds() -> None:
+    from quill.core.podcasts.transcripts import TranscriptCue
+
+    transcript, _sent = _run(_FIXTURE[:2] + _FIXTURE[6:], seconds=20)
+    assert transcript.cues() == (
+        TranscriptCue(1000, 3000, "Um, so the plan is ready"),
+        TranscriptCue(3400, 4900, "and the budget is about $12,000."),
+        TranscriptCue(14000, 16000, "A new thought new paragraph here."),
+        TranscriptCue(16400, 16800, "I think so"),
+        TranscriptCue(16900, 17400, "but maybe not."),
+    )
+    assert all(cue.speaker == "" for cue in transcript.cues())
+
+
+def test_a_hand_built_paragraph_still_works_and_spans_to_the_next() -> None:
+    from quill.core.podcasts.transcripts import TranscriptCue
+
+    transcript = FileTranscript((Paragraph(0, "One."), Paragraph(5.0, "Two.")), 9.0, 1.0)
+    assert transcript.paragraphs[0].phrases == () and transcript.paragraphs[0].end is None
+    assert transcript.phrases == ()
+    assert transcript.text() == "One.\n\nTwo."
+    assert transcript.spans() == ((0, 5.0), (5.0, 9.0))
+    assert transcript.cues() == (TranscriptCue(0, 5000, "One."), TranscriptCue(5000, 9000, "Two."))
