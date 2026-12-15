@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 361 audited sites (270 helped, 91 named-help).</p>
+<p>Control coverage: 365 audited sites (274 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1603,6 +1603,10 @@ them.</p>
 this place points to is not on this computer. Yes opens the Convert
 dialog for the document already in your Scribe account; nothing is
 uploaded and no pages are used.</p>
+<p><strong>Download Queue Order.</strong> Choose which waiting downloads
+start first. You can move an episode one place at a time or jump it to
+the front without interrupting an active download or resuming one you
+paused. Refresh updates the list if downloads have started.</p>
 <p><strong>Downloads.</strong> The download queue, and everything you
 can do to it. Finished rows stay until you clear them so “did that
 actually download?” always has an answer, and Enter on a saved row opens
@@ -2132,6 +2136,20 @@ episode is saved, so it resumes where you left it.</li>
 window tucked into the system tray; the tray icon brings it back.</li>
 <li><code>cancel_btn</code>: Returns to QUILL Cast with everything as it
 was.</li>
+</ul>
+<h4
+id="downloadorderdialog-quilluipodcastsdownload_orderpy">DownloadOrderDialog
+(<code>quill/ui/podcasts/download_order.py</code>)</h4>
+<ul>
+<li><code>self.rows</code>: Waiting downloads in start order. Alt+F
+moves the selected download to the front. Downloads already in progress
+are not interrupted.</li>
+<li><code>refresh</code>: Update the list to see which downloads are
+still waiting.</li>
+<li><code>close</code>: Return to QUILL Cast. Your changes to the queue
+stay in effect.</li>
+<li><code>button</code>: Move the selected waiting download earlier,
+later, or to the front. An active download keeps running.</li>
 </ul>
 <h4
 id="downloadsdialog-quilluipodcastsdownloads_dialogpy">DownloadsDialog

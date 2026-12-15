@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 361 audited sites (270 helped, 91 named-help).
+Control coverage: 365 audited sites (274 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -614,6 +614,8 @@ Control coverage: 361 audited sites (270 helped, 91 named-help).
 **Documents in My Scribe Account.** Every document in your Scribe account, and the Trash. Download Formats (Enter) downloads a format or makes a new one, which uses no pages for a document already there. Rename, Move to Trash, Recover, Delete Forever, Ask for Human Review and Copy Details are buttons, and the Applications key lists them.
 
 **Download Again from Scribe for Documents.** The file this place points to is not on this computer. Yes opens the Convert dialog for the document already in your Scribe account; nothing is uploaded and no pages are used.
+
+**Download Queue Order.** Choose which waiting downloads start first. You can move an episode one place at a time or jump it to the front without interrupting an active download or resuming one you paused. Refresh updates the list if downloads have started.
 
 **Downloads.** The download queue, and everything you can do to it. Finished rows stay until you clear them so "did that actually download?" always has an answer, and Enter on a saved row opens the folder it landed in.
 
@@ -866,6 +868,12 @@ Control coverage: 361 audited sites (270 helped, 91 named-help).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### DownloadOrderDialog (`quill/ui/podcasts/download_order.py`)
+
+- `self.rows`: Waiting downloads in start order. Alt+F moves the selected download to the front. Downloads already in progress are not interrupted.
+- `refresh`: Update the list to see which downloads are still waiting.
+- `close`: Return to QUILL Cast. Your changes to the queue stay in effect.
+- `button`: Move the selected waiting download earlier, later, or to the front. An active download keeps running.
 #### DownloadsDialog (`quill/ui/podcasts/downloads_dialog.py`)
 
 - `self._list`: Every downloaded episode, grouped by podcast. Arrow through for sizes; Remove This Podcast's Downloads deletes the files for the podcast you are on. Queued, part-played, pinned, and active downloads are kept.
