@@ -128,6 +128,7 @@ class ScanMenus:
     def feature_rows(self):
         """Every row the features offer, by key: (label, handler)."""
         rows = [
+            *self.session_commands(),
             *self.recovery_commands(),
             *self.alt_text_commands(),
             *self.revise_commands(),
@@ -162,6 +163,7 @@ class ScanMenus:
             (
                 "&File",
                 [
+                    row("new_session", "&New session\tCtrl+N"),
                     ("open", "&Open session...\tCtrl+O", lambda: self.session(False)),
                     ("session", "Save &session...\tCtrl+Shift+S", lambda: self.session(True)),
                     row("recover", "&Recover interrupted session..."),

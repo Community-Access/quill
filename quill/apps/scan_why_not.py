@@ -151,6 +151,7 @@ CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
 #: Scan menu row has is listed (a test holds that), and "idle" is implied.
 NEEDS: dict[str, tuple[str, ...]] = {
     # File
+    "new_session": (),  # says itself when there is nothing to clear
     "open": (),
     "session": ("pages",),
     "recover": ("recovery",),

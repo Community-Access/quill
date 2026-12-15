@@ -2,6 +2,7 @@
 
 ## 1.3.0
 
+- **Start a new session without closing Scan (File > New session, Ctrl+N).** When one document is done, Ctrl+N clears the pages and their text so you can scan the next. If there is unsaved work, Scan first asks whether to save it: Save, Don't Save, or Cancel, which is the default and changes nothing. After Don't Save, File > Recover interrupted session can still bring the pages back until you close Scan. Pictures you added from your own folders are never touched, and your scanner and settings stay as they are.
 - **Open Kurzweil 1000 documents.** Batch > Add files (Ctrl+Shift+O), a drop, a paste and a folder now take Kurzweil 1000 documents (.kes) as well as pictures and PDFs. Each page comes in, in Kurzweil's reading order, with the picture Kurzweil kept and the text Kurzweil read, so nothing is read again, and Read this page again still reads any page with your own reading model. A page Kurzweil kept no picture of, such as one typed in Kurzweil, keeps its text on a blank page, so the page numbers stay in step with Kurzweil's. The reader comes from Dotted Page, where it was worked out from Kurzweil 1000 version 8 files.
 
 ## 1.2.0

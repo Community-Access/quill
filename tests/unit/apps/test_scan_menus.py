@@ -104,6 +104,13 @@ def test_every_row_has_a_unique_access_key(window, index):
     walk(bar.GetMenu(index), bar.GetMenuLabel(index))
 
 
+def test_file_starts_with_new_session_on_ctrl_n(window):
+    first = window.GetMenuBar().GetMenu(0).FindItemByPosition(0)
+    assert first.GetItemLabel() == "&New session\tCtrl+N"
+    assert window.commands["new_session"] is first and first.IsEnabled()
+    assert first.GetAccel().ToString() == "Ctrl+N"
+
+
 def test_scan_reads_by_default_and_shift_f5_goes_the_other_way(window):
     window.ProcessCommand(window.commands["scan"].GetId())
     window.ProcessCommand(window.commands["raw"].GetId())

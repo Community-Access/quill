@@ -293,7 +293,7 @@ Every problem is one plain sentence, and nothing is lost: your pages stay in Sca
 
 ## Find commands and help
 
-Use Alt to reach the menu bar. **File** saves text, a searchable PDF, an image or the session, and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **View** focuses the editor, reports status and repeats the last message. **Scan** gets pages in: it scans, opens the camera or your phone, refreshes scanners and stops a scan. **Page** acts on the page in front of you, with Describe, Rotate, Arrange and Card sides submenus. **Read** reads a page again, moves to lines to check and headings, compares reading models and holds the reading models and settings. **Batch** adds pictures or PDFs, reads many pages at once and saves the batch report. **AI** holds Ask and the other AI commands. **Help** offers contextual help, the user guide, the keyboard reference, **What's new** (the changes in this release), Check this PC, the face model, **Check for updates** (Ctrl+Alt+U), **Report an issue** (Ctrl+Alt+F2), **Email support**, command search and About.
+Use Alt to reach the menu bar. **File** starts a new session, saves text, a searchable PDF, an image or the session, and exits. **Edit** holds Undo, Redo, Cut, Copy, Paste, Delete, Select All and the Find commands. **View** focuses the editor, reports status and repeats the last message. **Scan** gets pages in: it scans, opens the camera or your phone, refreshes scanners and stops a scan. **Page** acts on the page in front of you, with Describe, Rotate, Arrange and Card sides submenus. **Read** reads a page again, moves to lines to check and headings, compares reading models and holds the reading models and settings. **Batch** adds pictures or PDFs, reads many pages at once and saves the batch report. **AI** holds Ask and the other AI commands. **Help** offers contextual help, the user guide, the keyboard reference, **What's new** (the changes in this release), Check this PC, the face model, **Check for updates** (Ctrl+Alt+U), **Report an issue** (Ctrl+Alt+F2), **Email support**, command search and About.
 
 **Help > Check for updates** asks QUILL Scan's own releases on GitHub whether a newer version exists. If one does, it shows what changed and offers to download it; the download is checked against its published SHA-256 before Scan offers to install it and restart. An installed copy is offered the installer, a portable copy the portable ZIP. Nothing is downloaded until you say so. **Help > Report an issue** opens the QUILL support form: choose what kind of problem it is, describe it, and Scan writes the whole message, with your Scan and Windows versions, into your own mail program, addressed to support@community-access.org; nothing is sent until you press Send there. **Help > Email support** opens a blank message to the same address, for anything you would rather say in your own words.
 
@@ -307,7 +307,7 @@ QUILL Scan announces what it is doing: a page stored, recognition finished, a se
 
 ## Recover an interrupted session
 
-If QUILL Scan stops unexpectedly, for example in a power cut or a crash, unsaved pages are not necessarily lost. While you have unsaved work, Scan keeps one private recovery copy of the pages, their order, the original OCR and your edits in your own Windows profile, under `%LOCALAPPDATA%\QuillVille\Scan\recovery`. It refreshes the copy within about twenty seconds of a change and removes it when you save the session, discard the work or close Scan normally. Other Windows accounts on the computer do not share that folder. Nothing in it is sent anywhere.
+If QUILL Scan stops unexpectedly, for example in a power cut or a crash, unsaved pages are not necessarily lost. While you have unsaved work, Scan keeps one private recovery copy of the pages, their order, the original OCR and your edits in your own Windows profile, under `%LOCALAPPDATA%\QuillVille\Scan\recovery`. It refreshes the copy within about twenty seconds of a change and removes it when you save the session, discard the work or close Scan normally. One exception: when you start a new session and choose **Don't Save**, the copy is set aside, and **File > Recover interrupted session** can bring those pages back until you close Scan. Other Windows accounts on the computer do not share that folder. Nothing in it is sent anywhere.
 
 The next time you open Scan after an interruption, a question says that Scan did not close normally and gives the date and time of the recovery copy.
 
@@ -325,9 +325,23 @@ For documents you do not want copied to your profile at all, such as identity ca
 
 **Scan > Stop** or **Escape** asks the active acquisition to stop. The driver may take time to acknowledge. A page already delivered may still be available: check the page list and F9 before retrying. If discovery or acquisition fails, wake the scanner, check its connection, refresh and try again.
 
-To keep the entire document, choose **File > Save session** (Ctrl+Shift+S). A .qscan file stores the ordered images, original OCR, corrected text, selected page and text selections. Choose a location you control. Reopen it after restarting with **File > Open session** (Ctrl+O), even when no scanner is connected. To share just one page, export its text or PNG.
+To keep the entire document, choose **File > Save session** (Ctrl+Shift+S). A .qscan file stores the ordered images, original OCR, corrected text, selected page and text selections. Choose a location you control. Reopen it after restarting with **File > Open session** (Ctrl+O), even when no scanner is connected. To share just one page, export its text or PNG. To start again with no pages, without closing Scan, choose **File > New session** (Ctrl+N); see Start a new session.
 
 Your working copy is temporary. Closing prompts before discarding unsaved work. Save again after editing or adding pages. If a save fails, the previous session file stays intact. Following an interruption, Scan offers to restore unsaved work at the next launch; see Recover an interrupted session. You can also open your last explicitly saved session.
+
+## Start a new session
+
+When you have finished one document and want to scan the next, press **Ctrl+N** or choose **File > New session**, the first command on the File menu. You do not need to close Scan.
+
+If the pages have unsaved work (pages scanned or added, or text edited, since you last saved the session), Scan asks "Save this session before starting a new one?"
+
+- **Save** opens Save session. Once the session file is written, Scan starts the new session. If you cancel the Save dialog, or the save fails, nothing is cleared.
+- **Don't Save** starts the new session at once. The pages are not lost straight away: until you close Scan, **File > Recover interrupted session** can bring them back. If you turned recovery checkpoints off, nothing is kept and the question says so.
+- **Cancel**, the default button, keeps everything as it was. Enter and Escape both choose it.
+
+With no unsaved work, Scan starts the new session without asking. With no pages at all, it says "Already a new session" and does nothing else.
+
+A new session clears every page, its text, the page list and the page arrangement undo history, and Scan's own temporary copies of the page pictures. Pictures, PDFs and documents you added from your own folders are never touched: Scan copied them in when you added them, and the files stay where they are. Your scanner, your settings, your AI sign-in and the window stay as they are. Scan puts you back where it starts, on the Get pages from choice, and says "New session. No pages."
 
 ## Troubleshoot a Windows setup
 

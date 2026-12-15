@@ -1002,24 +1002,24 @@ Scan cannot use the service; a later version will.</li>
 pressed while the last request was still running.</li>
 </ul>
 <h2 id="find-commands-and-help">Find commands and help</h2>
-<p>Use Alt to reach the menu bar. <strong>File</strong> saves text, a
-searchable PDF, an image or the session, and exits.
-<strong>Edit</strong> holds Undo, Redo, Cut, Copy, Paste, Delete, Select
-All and the Find commands. <strong>View</strong> focuses the editor,
-reports status and repeats the last message. <strong>Scan</strong> gets
-pages in: it scans, opens the camera or your phone, refreshes scanners
-and stops a scan. <strong>Page</strong> acts on the page in front of
-you, with Describe, Rotate, Arrange and Card sides submenus.
-<strong>Read</strong> reads a page again, moves to lines to check and
-headings, compares reading models and holds the reading models and
-settings. <strong>Batch</strong> adds pictures or PDFs, reads many pages
-at once and saves the batch report. <strong>AI</strong> holds Ask and
-the other AI commands. <strong>Help</strong> offers contextual help, the
-user guide, the keyboard reference, <strong>What’s new</strong> (the
-changes in this release), Check this PC, the face model, <strong>Check
-for updates</strong> (Ctrl+Alt+U), <strong>Report an issue</strong>
-(Ctrl+Alt+F2), <strong>Email support</strong>, command search and
-About.</p>
+<p>Use Alt to reach the menu bar. <strong>File</strong> starts a new
+session, saves text, a searchable PDF, an image or the session, and
+exits. <strong>Edit</strong> holds Undo, Redo, Cut, Copy, Paste, Delete,
+Select All and the Find commands. <strong>View</strong> focuses the
+editor, reports status and repeats the last message.
+<strong>Scan</strong> gets pages in: it scans, opens the camera or your
+phone, refreshes scanners and stops a scan. <strong>Page</strong> acts
+on the page in front of you, with Describe, Rotate, Arrange and Card
+sides submenus. <strong>Read</strong> reads a page again, moves to lines
+to check and headings, compares reading models and holds the reading
+models and settings. <strong>Batch</strong> adds pictures or PDFs, reads
+many pages at once and saves the batch report. <strong>AI</strong> holds
+Ask and the other AI commands. <strong>Help</strong> offers contextual
+help, the user guide, the keyboard reference, <strong>What’s
+new</strong> (the changes in this release), Check this PC, the face
+model, <strong>Check for updates</strong> (Ctrl+Alt+U), <strong>Report
+an issue</strong> (Ctrl+Alt+F2), <strong>Email support</strong>, command
+search and About.</p>
 <p><strong>Help &gt; Check for updates</strong> asks QUILL Scan’s own
 releases on GitHub whether a newer version exists. If one does, it shows
 what changed and offers to download it; the download is checked against
@@ -1059,9 +1059,12 @@ work, Scan keeps one private recovery copy of the pages, their order,
 the original OCR and your edits in your own Windows profile, under
 <code>%LOCALAPPDATA%\QuillVille\Scan\recovery</code>. It refreshes the
 copy within about twenty seconds of a change and removes it when you
-save the session, discard the work or close Scan normally. Other Windows
-accounts on the computer do not share that folder. Nothing in it is sent
-anywhere.</p>
+save the session, discard the work or close Scan normally. One
+exception: when you start a new session and choose <strong>Don’t
+Save</strong>, the copy is set aside, and <strong>File &gt; Recover
+interrupted session</strong> can bring those pages back until you close
+Scan. Other Windows accounts on the computer do not share that folder.
+Nothing in it is sent anywhere.</p>
 <p>The next time you open Scan after an interruption, a question says
 that Scan did not close normally and gives the date and time of the
 recovery copy.</p>
@@ -1105,13 +1108,45 @@ session</strong> (Ctrl+Shift+S). A .qscan file stores the ordered
 images, original OCR, corrected text, selected page and text selections.
 Choose a location you control. Reopen it after restarting with
 <strong>File &gt; Open session</strong> (Ctrl+O), even when no scanner
-is connected. To share just one page, export its text or PNG.</p>
+is connected. To share just one page, export its text or PNG. To start
+again with no pages, without closing Scan, choose <strong>File &gt; New
+session</strong> (Ctrl+N); see Start a new session.</p>
 <p>Your working copy is temporary. Closing prompts before discarding
 unsaved work. Save again after editing or adding pages. If a save fails,
 the previous session file stays intact. Following an interruption, Scan
 offers to restore unsaved work at the next launch; see Recover an
 interrupted session. You can also open your last explicitly saved
 session.</p>
+<h2 id="start-a-new-session">Start a new session</h2>
+<p>When you have finished one document and want to scan the next, press
+<strong>Ctrl+N</strong> or choose <strong>File &gt; New
+session</strong>, the first command on the File menu. You do not need to
+close Scan.</p>
+<p>If the pages have unsaved work (pages scanned or added, or text
+edited, since you last saved the session), Scan asks “Save this session
+before starting a new one?”</p>
+<ul>
+<li><strong>Save</strong> opens Save session. Once the session file is
+written, Scan starts the new session. If you cancel the Save dialog, or
+the save fails, nothing is cleared.</li>
+<li><strong>Don’t Save</strong> starts the new session at once. The
+pages are not lost straight away: until you close Scan, <strong>File
+&gt; Recover interrupted session</strong> can bring them back. If you
+turned recovery checkpoints off, nothing is kept and the question says
+so.</li>
+<li><strong>Cancel</strong>, the default button, keeps everything as it
+was. Enter and Escape both choose it.</li>
+</ul>
+<p>With no unsaved work, Scan starts the new session without asking.
+With no pages at all, it says “Already a new session” and does nothing
+else.</p>
+<p>A new session clears every page, its text, the page list and the page
+arrangement undo history, and Scan’s own temporary copies of the page
+pictures. Pictures, PDFs and documents you added from your own folders
+are never touched: Scan copied them in when you added them, and the
+files stay where they are. Your scanner, your settings, your AI sign-in
+and the window stay as they are. Scan puts you back where it starts, on
+the Get pages from choice, and says “New session. No pages.”</p>
 <h2 id="troubleshoot-a-windows-setup">Troubleshoot a Windows setup</h2>
 <p>Start with <strong>Help &gt; Check this PC</strong>. It lists, in one
 readable window, every reading model and whether it is ready, where
@@ -2076,24 +2111,38 @@ and its notes say so. Pages are drawn one at a time, so Escape stops a
 long PDF and keeps the pages already drawn. A PDF longer than 500 pages
 is refused before anything is drawn (split it, or add it in parts), and
 a very large page, such as a poster or an engineering drawing, is drawn
-smaller so it fits Scan’s 40-million-pixel limit.</li>
-<li><strong>By dropping.</strong> Drag pictures or PDFs from File
-Explorer onto the Scan window.</li>
+smaller so it fits Scan’s 40-million-pixel limit.
+<ul>
+<li><strong>Kurzweil 1000 documents (.kes).</strong> Add files also
+opens the books and papers you scanned in Kurzweil 1000. Each page comes
+in, in Kurzweil’s reading order, with the picture Kurzweil kept and the
+text Kurzweil read, so nothing is read again; the page’s notes say “Text
+taken from the Kurzweil 1000 document, not read again.” Pages you
+deleted in Kurzweil stay out. A page Kurzweil kept no picture of, such
+as one you typed in Kurzweil, still comes in with its text, on a blank
+page, and its notes say why, so Scan’s page numbers match Kurzweil’s. To
+have Scan read a Kurzweil page itself, use Read this page again. A
+document longer than 500 pages is refused before anything is added, as a
+long PDF is.</li>
+</ul></li>
+<li><strong>By dropping.</strong> Drag pictures, PDFs or Kurzweil
+documents from File Explorer onto the Scan window.</li>
 <li><strong>By pasting.</strong> Copy a picture, a screenshot
 (Windows+Shift+S) or picture files, then press <strong>Ctrl+V</strong>
 anywhere outside the text box, or <strong>Batch &gt; Paste a picture as
 a page</strong> (Ctrl+Shift+V) from anywhere.</li>
 <li><strong>A whole folder.</strong> Copy a folder in File Explorer and
-paste it into Scan, or drag it onto the window, and every picture and
-PDF in it is added as one batch, in the order you would read the file
-names: page 2 comes before page 10. Files that are not pictures or PDFs,
+paste it into Scan, or drag it onto the window, and every picture, PDF
+and Kurzweil document in it is added as one batch, in the order you
+would read the file names: page 2 comes before page 10. Other files,
 such as a Word document in the same folder, are left out, and the
 sentence at the end says how many: “Added 12 pages from the folder
-Letters. 2 files were not pictures or PDFs and were skipped.” The same
-sentence counts anything skipped when you paste or drop a mix of files.
+Letters. 2 files were not pictures, PDFs or Kurzweil documents and were
+skipped.” The same sentence counts anything skipped when you paste or
+drop a mix of files.
 <ul>
 <li><strong>Folders inside it.</strong> When the folder has folders of
-its own with pictures or PDFs in them, Scan asks whether to add those
+its own with files Scan can read in them, Scan asks whether to add those
 too. <strong>Yes</strong> adds every picture in the folder and in the
 folders inside it, each folder’s pictures together; <strong>No</strong>
 (the default) adds only the pictures directly in the folder you chose;
@@ -2441,11 +2490,11 @@ camera list by its name. See “Capture a page with a camera”.</p>
 stack of local images</h2>
 <ol type="1">
 <li>Press <strong>Ctrl+Shift+O</strong>, or open <strong>Batch &gt; Add
-files</strong>. In the file picker, select pictures or PDFs. Scan
-appends them in the order returned by the picker, after any captured
-pages. Use separate imports if you need a precise order. The source
-files stay in place. Scan stores a PNG page in the session; JPEG
-metadata is not an archive of the original.</li>
+files</strong>. In the file picker, select pictures, PDFs or Kurzweil
+1000 documents. Scan appends them in the order returned by the picker,
+after any captured pages. Use separate imports if you need a precise
+order. The source files stay in place. Scan stores a PNG page in the
+session; JPEG metadata is not an archive of the original.</li>
 <li>Choose <strong>Read selected pages</strong> or <strong>Read all
 waiting pages</strong>. In the selection dialog, use the platform’s
 multiple-selection keys and confirm the pages before starting. Both

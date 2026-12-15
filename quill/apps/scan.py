@@ -4,9 +4,6 @@ import logging
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
-from functools import partial
-from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import wx
@@ -42,6 +39,7 @@ from quill.apps.scan_reading_view import ScanReadingView
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
+from quill.apps.scan_sessions import ScanSessions
 from quill.apps.scan_source import SourceGroup
 from quill.apps.scan_status import show_status
 from quill.apps.scan_system import ScanSystem
@@ -53,7 +51,6 @@ from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_i
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences
-from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
@@ -94,6 +91,7 @@ class ScanWindow(
     ScanPageActions,
     ScanScribeMixin,
     ScanConnect,
+    ScanSessions,
     SessionRecovery,
     OcrComparison,
     GetTesseractMixin,
@@ -224,6 +222,7 @@ class ScanWindow(
             "clear_default": bool(self.preferred) and not self.busy,
             "refresh": not self.busy,
             "open": not self.busy,
+            "new_session": not self.busy,
             "document_text": bool(self.pages) and not self.busy,
             "pdf": bool(self.pages) and not self.busy,
             "scribe_page": self.current_page_scribe_allowed() and not self.busy,
@@ -482,64 +481,6 @@ class ScanWindow(
             self.recognize_page(record, book=book)
 
         self.worker(spool, saved)
-
-    def session(self, saving):
-        if self.busy or (not saving and not self.confirm_discard()):
-            return
-        label = "Save scan session" if saving else "Open scan session"
-        style = (
-            wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT if saving else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
-        )
-        named = self.save_dialog_defaults(".qscan") if saving else {}
-        with wx.FileDialog(
-            self, label, wildcard="QUILL Scan session (*.qscan)|*.qscan", style=style, **named
-        ) as dialog:
-            if show_modal_dialog(dialog, label) != wx.ID_OK:
-                return
-            target = Path(dialog.GetPath())
-            if saving:
-                self.remember_folder(target)
-        self.busy = True
-        self.editor.SetEditable(False)
-        in_pages = self.page_list.HasFocus()
-        self.page_list.Disable()
-        self.say(label + " in progress.")
-        staged = None
-        if saving:
-            self.current.selection = self.editor.GetSelection()
-            snapshot = [replace(page) for page in self.pages]
-            selected = self.page_list.GetSelection()
-            task = partial(write_session, target, snapshot, selected)
-        else:
-            staged = TemporaryDirectory(prefix="quill-scan-")
-            task = partial(read_session, target, Path(staged.name))
-
-        def complete(result):
-            self.page_list.Enable()
-            if in_pages and not self.page_list.HasFocus():
-                # Disabling the focused list moved or dropped the keyboard's focus.
-                # Put it back where the command was given, or Alt and every other
-                # key land somewhere the user did not go.
-                self.page_list.SetFocus()
-            self.editor.SetEditable(self.current is not None)
-            if result.exception():
-                if staged:
-                    staged.cleanup()
-                self.finish("Session operation failed. Check the file, free space and permissions.")
-                return
-            if staged:
-                old_storage = self.storage
-                self.pages, selected = result.result()
-                self.storage = staged
-                self.move_history = ()
-                self.current = None
-                self.page_list.SetItems([p.label(i) for i, p in enumerate(self.pages, 1)])
-                self.select_page(selected)
-                old_storage.cleanup()
-            self.unsaved = False
-            self.finish("Session saved." if saving else "Session opened.")
-
-        self.worker(task, complete)
 
     def close(self, event):
         if self.busy and event.CanVeto():

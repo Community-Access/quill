@@ -39,6 +39,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Escape | Stop a scan, recognition, queue or export that is running. |
 | Ctrl+E | Move to the recognized text. |
 | Ctrl+F | Find text in all pages. |
+| Ctrl+N | Start a new session with no pages, asking first to save unsaved work. |
 | Ctrl+O | Open a scan session. |
 | Ctrl+S | Save the selected page's text. |
 | Ctrl+Shift+S | Save the scan session. |
