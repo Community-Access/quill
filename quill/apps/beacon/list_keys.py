@@ -117,16 +117,25 @@ def open_destination(frame: Any) -> None:
 
 
 def on_destination_key(frame: Any, event: Any) -> None:
-    """Enter opens the row, F2 edits a collection (the list's name promises both)."""
+    """Enter opens the row, F2 edits a collection and Delete deletes one (the
+    list's name promises all three). On any other row F2 and Delete say why not.
+
+    The menu bar's accelerators for F2 (Rename) and Delete (Trash) usually take
+    these keys first; their handlers check for the sidebar and call the same methods.
+    """
     code = event.GetKeyCode()
-    if not event.HasAnyModifiers() and code in _ENTER:
+    if event.HasAnyModifiers():
+        event.Skip()
+        return
+    if code in _ENTER:
         open_destination(frame)
         return
-    if code == wx.WXK_F2 and not event.HasAnyModifiers():
-        kind, value = destination_at(frame, frame.dest_list.GetSelection())
-        if kind == "scope" and str(value).startswith("collection:"):
-            frame._on_collection_editor(None)
-            return
+    if code == wx.WXK_F2:
+        frame._on_sidebar_rename()
+        return
+    if code in _DELETE:
+        frame._on_delete_collection(None)
+        return
     event.Skip()
 
 
@@ -189,6 +198,7 @@ def destination_menu_rows(frame: Any) -> list[MenuRow]:
         rows.append(("&Trail Editor...\tCtrl+Alt+T", lambda: frame._on_trail_editor(None)))
     elif str(value).startswith("collection:"):
         rows.append(("&Edit Collection...\tF2", lambda: frame._on_collection_editor(None)))
+        rows.append(("&Delete Collection...\tDelete", lambda: frame._on_delete_collection(None)))
     elif str(value).startswith("smart:"):
         rows.append((
             "&Manage Smart Collections...\tCtrl+Alt+Shift+G",

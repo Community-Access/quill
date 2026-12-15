@@ -4,6 +4,7 @@
   "quill/apps/beacon/app.py::BeaconFrame._on_export::wx.FileDialog": "native",
   "quill/apps/beacon/app.py::BeaconFrame._on_export::wx.SingleChoiceDialog": "native",
   "quill/apps/beacon/app.py::BeaconFrame._on_import::wx.FileDialog": "native",
+  "quill/apps/beacon/collections_ui.py::confirm::wx.MessageDialog": "native",
   "quill/apps/beacon/commands.py::CommandPalette::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/beacon/dialogs.py::A11ySettingsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/beacon/dialogs.py::AttachmentAddDialog._on_browse::wx.FileDialog": "native",
