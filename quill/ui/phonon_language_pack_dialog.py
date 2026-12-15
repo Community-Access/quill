@@ -87,7 +87,8 @@ def show_phonon_language_packs(
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dialog.SetSizerAndFit(layout)
         model.SetFocus()
-        if show_modal_dialog(dialog, title, announce=announce) != wx.ID_OK or not consent.GetValue():
+        result = show_modal_dialog(dialog, title, announce=announce)
+        if result != wx.ID_OK or not consent.GetValue():
             return
         token = "" if use_other.GetValue() else saved_token
 
