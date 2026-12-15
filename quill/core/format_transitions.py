@@ -196,13 +196,13 @@ def _to_markdown(text: str, source: str) -> str:
 
 
 def _from_markdown(
-    markdown: str, target: str, *, plain_style: PlainStyle, title: str, charset: str
+    markdown: str, target: str, *, plain_style: PlainStyle, title: str, charset: str, language: str
 ) -> str:
     """Markdown rendered as *target*. The pivot's outbound half."""
     if target == "html":
         from quill.io.export import markdown_to_html
 
-        return markdown_to_html(markdown, title, charset=charset)
+        return markdown_to_html(markdown, title, charset=charset, lang=language)
     if target == "rtf":
         from quill.io.rtf import markdown_to_rtf
 
@@ -222,6 +222,7 @@ def convert_text(
     plain_style: PlainStyle = PlainStyle.STRIP,
     title: str = "Document",
     charset: str = "utf-8",
+    language: str = "en",
 ) -> str:
     """Convert *text* from *source* to *target*, through the Markdown pivot.
 
@@ -237,4 +238,6 @@ def convert_text(
     if source not in FORMATS or target not in FORMATS or source == target:
         return text
     markdown = _to_markdown(text, source)
-    return _from_markdown(markdown, target, plain_style=plain_style, title=title, charset=charset)
+    return _from_markdown(
+        markdown, target, plain_style=plain_style, title=title, charset=charset, language=language
+    )

@@ -12,6 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.document import Document
 from quill.ui.main_frame import MainFrame
 from quill.ui.main_frame_rich_mode import DOCUMENT_FORMATS
@@ -323,6 +325,21 @@ def test_plain_text_prompt_answer_is_remembered() -> None:
 # --------------------------------------------------------------------------- #
 # Editable rich Word (Phase 7)
 # --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(("declared", "expected"), [("fr_CA", "fr-CA"), ("", "de-DE")])
+def test_rich_html_language_in_save_and_format_switch(
+    tmp_path: Path, declared: str, expected: str
+) -> None:
+    wrapper = _FakeWrapper()
+    wrapper.get_rtf = lambda: b"{\\rtf1\\ansi hello}"
+    frame = _frame("rich", wrapper)
+    frame.settings = SimpleNamespace(spellcheck_language="de_DE")
+    frame.document.source_metadata["language"] = declared
+    target = tmp_path / "transcript.html"
+    assert frame._save_rich_document_natively(frame.document, target)
+    assert f'<html lang="{expected}">' in target.read_text()
+    assert f'<html lang="{expected}">' in frame._convert_buffer_format("markdown", "html", "Hello")
 
 
 def test_switcher_offers_word_as_the_fifth_target() -> None:

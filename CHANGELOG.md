@@ -4,6 +4,8 @@
 
 ### Word and web pages say what they are (2026-12-15)
 
+Rich-mode HTML saves use the document’s declared language or your spelling language.
+
 Every Word document QUILL saved said it was written by "python-docx" on 23
 December 2013, had no title, said it was in US English whatever language it
 was in, and had an empty paragraph wherever the text had a blank line. Word's

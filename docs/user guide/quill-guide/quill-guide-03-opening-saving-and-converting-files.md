@@ -221,6 +221,9 @@ type a name with no extension, the type you selected supplies one. There is more
 on each format under What happens when you save in another format, later in this
 chapter.
 
+In rich mode, an HTML page uses the language declared in the document. If the
+document has no declared language, it uses your spelling language.
+
 When Save As changes the format, QUILL can reload the file so the editor matches
 it. For example, a freshly saved `.rtf` can reopen in the Rich text editor.
 Reloading replaces what is in the editor with the saved file, so by default

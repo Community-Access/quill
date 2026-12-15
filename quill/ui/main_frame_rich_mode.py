@@ -207,6 +207,12 @@ class RichModeMixin:
             return self._save_rich_as_markup(document, Path(target_path), suffix, wrapper)
         return False
 
+    def _rich_export_language(self, document: object) -> str | None:
+        from quill.io.docx_properties import metadata_language
+
+        declared = metadata_language(getattr(document, "source_metadata", None))
+        return declared or getattr(getattr(self, "settings", None), "spellcheck_language", None)
+
     def _save_rich_as_markup(
         self, document: object, target: Path, suffix: str, wrapper: object
     ) -> bool:
@@ -240,7 +246,8 @@ class RichModeMixin:
         if suffix in {".html", ".htm", ".xhtml"}:
             from quill.io.export import markdown_to_html
 
-            content = markdown_to_html(markdown, target.stem, charset=encoding)
+            language = self._rich_export_language(document) or "en"
+            content = markdown_to_html(markdown, target.stem, charset=encoding, lang=language)
         else:
             content = markdown
         content = _normalize_line_endings(content, line_ending)
@@ -257,7 +264,8 @@ class RichModeMixin:
                 from quill.io.export import markdown_to_html
 
                 content = _normalize_line_endings(
-                    markdown_to_html(markdown, target.stem, charset=encoding), line_ending
+                    markdown_to_html(markdown, target.stem, charset=encoding, lang=language),
+                    line_ending,
                 )
         write_text_atomic(target, content, encoding=encoding, newline="")
         document.mark_saved(target)
@@ -841,6 +849,7 @@ class RichModeMixin:
             plain_style=plain_style,
             title=self.document.name or "Document",
             charset=getattr(self.document, "encoding", None) or "utf-8",
+            language=self._rich_export_language(self.document) or "en",
         )
 
     def _ask_plain_text_style(self, plan: TransitionPlan) -> PlainStyle | None:
