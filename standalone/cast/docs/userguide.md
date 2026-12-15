@@ -696,6 +696,56 @@ the Play Queue included, you can select several and act on them together.
 Removing downloaded copies deletes only the files. The episodes stay in your
 library with your place in each, ready to download again whenever you like.
 
+#### Hiding an episode
+
+Some episodes you never want to see again: a trailer, a rerun, or one the
+publisher has taken down, so it can no longer play or download. **Hide
+Episode** takes it out of its podcast's list without deleting anything.
+
+1. Go to the episode in any list, or in the library tree under its podcast.
+2. Press **Ctrl+Delete**, or press Shift+F10 and choose **Hide Episode**.
+   With several episodes selected, Ctrl+Delete hides them all.
+3. Cast says what it did, such as "Trailer is hidden. Show Hidden Episodes,
+   on The Daily's menu, brings it back."
+
+A hidden episode leaves every list and every count. It no longer counts as
+unplayed, so the number beside its podcast goes down, and it never comes up
+in New Episodes, the Inbox or a smart playlist. If it was in the Play Queue,
+it leaves the queue, and a download waiting or running for it is cancelled;
+Cast tells you both. Press **Ctrl+Z** straight away to put it back, in the
+queue too. A cancelled download is not restarted. Ctrl+Delete never does
+anything in a text box, where it still deletes a word.
+
+To bring hidden episodes back later, press Shift+F10 on the podcast and
+choose **Show Hidden Episodes...**. With one hidden, it comes straight back.
+With several, a short list opens: the first row brings back all of them, and
+each row after it brings back one. The command is dimmed while nothing of
+that podcast is hidden, and the menu says so.
+
+#### The menu on a row
+
+Shift+F10, the Applications key or a right-click opens a menu for whatever
+row you are on, and it offers the same commands wherever that row is: in a
+list, in a place such as Continue Listening, or in the library tree. Every
+command shows its key, and runs exactly as it does from the main menus.
+
+- **On an episode**: play, stop, the Quick Actions, Copy Files, Copy Files to
+  a Drive or Folder, Start from the Beginning, Hide Episode, and, while it
+  downloads, **Cancel Download**. In a place that mixes podcasts, **Go to
+  Podcast** opens the episode's own podcast.
+- **On a podcast**: Refresh All Podcasts, Copy Files, Copy Files to a Drive
+  or Folder, **Show Download Folder in File Explorer**, **Remove All
+  Downloads...**, Pause Updates, Change Schedule and the podcast's Quick
+  Actions.
+- **On a place**: the place's own commands, and **Copy All Files**.
+
+A command that cannot run yet is dimmed rather than missing, so the menu
+keeps its shape; your screen reader calls it unavailable, and the status bar
+says why. Its key still answers with the reason: Alt+Shift+F on an episode
+that is not downloaded says "Trailer is not downloaded, so there is no file
+to copy. Download it first." Every row in one menu has its own underlined
+letter.
+
 ### Favorites, Playlists, Notifications and Podcasts
 
 Four places hold something other than a plain list of episodes.
@@ -1815,6 +1865,7 @@ beginning if you ever play it again.
 3. Press **Enter** to carry on from that point.
 4. Press **Delete** on an episode you are not going back to. Cast forgets your
    place and takes it off the list, and the episode stays unplayed.
+   **Start from the Beginning** (Alt+Shift+B) does the same from any list.
 
 An episode you stop in its last minute counts as finished, so it is marked
 played and leaves this list rather than waiting here at 99 percent. That
@@ -1839,6 +1890,27 @@ Two more ways back:
 - **Resume Last Episode on Launch** (**Ctrl+Alt+Shift+L** on the Podcasts
   menu) starts your last episode as soon as Cast opens. I have it on. I open
   Cast with my coffee and the episode is already talking.
+
+#### Partly played episodes
+
+An episode you have started and not finished is **in progress**, and Cast
+says so wherever it is listed. Its Status reads, for example, "Downloaded,
+in progress, 23 min left" or "Streaming, in progress, 23 min left", so a
+half-heard episode never sounds like one you have not touched. A podcast's
+count says how many of its unplayed episodes you are part way through:
+"The Daily (3 unplayed, 1 in progress)".
+
+In progress means one thing everywhere: you have a saved place, the episode
+is not played, and the place is not already inside the closing credits (the
+**Count as finished when stopped within the last** setting above). The
+**In progress** filter on View > Show, Continue Listening, the Status column,
+those counts and a smart playlist's "in progress" rule all use that one
+rule, so they always agree.
+
+To forget a place without marking the episode played, choose **Start from
+the Beginning** (Alt+Shift+B) on the Episode menu or the episode's own menu.
+Cast says which place it forgot, and Ctrl+Z brings it back. **Mark as
+Unplayed** forgets the place too: unplayed means from the beginning.
 
 ### Clearing out a podcast
 
@@ -2216,6 +2288,12 @@ built up over years.
      checked unless you know you want downloads.
 5. Press **Import**. The button says how many podcasts it will bring in,
    such as **Import 128 Podcasts**.
+
+As soon as the import finishes, Cast refreshes every podcast it brought in,
+in the background and two at a time, so their episodes are there without
+pressing anything. It says one sentence when the last one answers. If you
+would rather not, turn off **Refresh new podcasts right after an import** in
+Preferences > Fetching.
 
 #### Choosing which podcasts come in
 
@@ -2999,6 +3077,16 @@ the computer wakes** looks once after sleep. **Catch up on a missed check at
 the next launch** is on to begin with, so a check that was due while Cast was
 closed still happens.
 
+The quickest way to keep everything up to date is one setting. Open
+Preferences, choose **Fetching**, and set **Refresh all podcasts
+automatically** to **When Cast opens**, or to every 1, 2, 4, 6, 12 or 24
+hours. Cast refreshes two feeds at a time in the background and says one
+sentence when it has read them all: how many new episodes arrived and how many
+feeds could not be read. **Off** goes back to checking only when you ask.
+The setting writes the schedule described next, so a podcast or folder with a
+schedule of its own keeps it, and if you have built a schedule this setting
+cannot name, it reads **Your own schedule** and leaves it alone.
+
 For checking through the day, give your podcasts a schedule, which comes
 next. A scheduled check only speaks when something new arrived. Checking
 reads the list of episodes. It downloads nothing unless you have asked for
@@ -3385,6 +3473,35 @@ them. In Preferences > **Fetching**:
 Cast tells you how many downloads it started. To hear when they have all
 finished, check **Notify me when downloads finish** in Preferences > Telling
 you. You get one notification for the whole batch.
+
+#### Copying episodes to a player, a stick or a folder
+
+Copy episodes to a Victor Reader Stream, a USB stick or a folder: **Copy
+Files**, then **Paste** in File Explorer.
+
+1. Select the episodes in any list. To copy a whole podcast, go to the
+   podcast instead: its row in the library tree, or in the Podcasts place.
+2. Press **Alt+Shift+F** (Edit > **Copy Files**). Cast puts the downloaded
+   audio files on the clipboard and says how many, such as "3 episode files
+   copied, 412.0 MB."
+3. In File Explorer, open the player's drive or the folder and press
+   **Ctrl+V**.
+
+**Copy All Files** (Alt+Shift+A) copies every downloaded episode in the list
+you are in, whatever is selected. In the library tree, that is your whole
+library.
+
+Only the files go on the clipboard, never text: Copy Files is a different
+command from Copy, and Ctrl+C still copies words in every text box. An
+episode that is not downloaded has no file to copy; Cast counts it in the
+sentence ("1 episode is not downloaded") rather than leaving it out quietly,
+and when nothing at all is downloaded it says so and copies nothing.
+
+**Copy Files to a Drive or Folder...** (Alt+Shift+D) does the copying for
+you. Choose the player's drive or a folder, and Cast copies the files in the
+background and says once when it is done. A file already there with the same
+size is left alone, so copying a podcast again next week copies only the new
+episodes.
 
 #### Keeping disk use in check
 
@@ -6328,6 +6445,7 @@ Playlists, Enter opens a playlist.
 | Play next, straight after this one | Shift+Space |
 | Remove from this place (stays in your library) | Delete |
 | Rename | F2 |
+| Hide the episode, or every selected episode | Ctrl+Delete |
 | Quick Actions 1 to 9 | Ctrl+1 to Ctrl+9 |
 | Select every episode in the list | Ctrl+A |
 | Invert the selection | Alt+Shift+I |
@@ -6400,6 +6518,10 @@ list, and arrows navigate its rows or tree.
 | Keep This Episode | Ctrl+Alt+K |
 | Lineups | Ctrl+U |
 | Mark All as Played | Alt+Shift+E |
+| Start from the Beginning | Alt+Shift+B |
+| Copy Files | Alt+Shift+F |
+| Copy All Files | Alt+Shift+A |
+| Copy Files to a Drive or Folder | Alt+Shift+D |
 | Convert Linked Document with Scribe for Documents | Alt+Shift+F6 |
 | Bookmarks | Ctrl+Alt+Shift+J |
 | Listening Statistics | Ctrl+Alt+Shift+S |

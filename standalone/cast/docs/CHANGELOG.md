@@ -17,6 +17,49 @@ episodes, notes, bookmarks and settings all carry over.
 
 ### New in the final days before release
 
+#### Copy episodes to a player, hide the ones you never want, and see what is half-heard
+
+- **Copy Files** (Alt+Shift+F) and **Copy All Files** (Alt+Shift+A), on the Edit
+  menu, put downloaded episodes on the clipboard as files, so Ctrl+V in File
+  Explorer copies them to a Victor Reader Stream, a USB stick or a folder. On a
+  podcast they copy all of its downloads; Copy All Files copies every download
+  in the list you are in. Only files go on the clipboard, never text, and Ctrl+C
+  is still Copy in every text box. Cast says how many it copied and how big they
+  are, counts any that are not downloaded, and says so plainly when nothing is.
+- **Copy Files to a Drive or Folder...** (Alt+Shift+D) does the copying in the
+  background and says once when it is done. Files already there are skipped,
+  so copying a podcast again copies only what is new.
+- **Hide Episode**, on an episode's menu, now does what hiding should: the
+  episode stops counting as unplayed, leaves the Play Queue, and any download
+  waiting for it is cancelled. In a list or the library tree, Ctrl+Delete hides
+  the episode, or every selected one. Ctrl+Z puts it back, in the
+  queue too. **Show Hidden Episodes...** on the podcast's menu brings back one
+  hidden episode or all of them.
+- **Partly played episodes say so.** The Status reads "Downloaded, in progress,
+  23 min left" or "Streaming, in progress, 23 min left", and a podcast reads
+  "3 unplayed, 1 in progress". The In progress filter, Continue Listening, the
+  Status, the counts and smart playlists now share one rule, so a place in the
+  closing credits counts as finished everywhere.
+- **Start from the Beginning** (Alt+Shift+B, Episode menu) forgets a saved
+  place without marking the episode played; Ctrl+Z brings the place back.
+  **Mark as Unplayed** now forgets the place as well.
+- **Refresh all podcasts automatically**, in Preferences > Fetching: Off, When
+  Cast opens, or every 1, 2, 4, 6, 12 or 24 hours. It sets the same schedule
+  the rest of Fetching shows, two feeds at a time, with one sentence at the end.
+- **After an OPML import, the imported podcasts refresh on their own**, in the
+  background, with one summary sentence, whether or not automatic checking is
+  on. **Refresh new podcasts right after an import** turns it off. The check
+  when Cast opens is now one quiet run with one sentence too, rather than a
+  sentence per podcast.
+- The menu on a row, opened with Shift+F10 or the Applications key, offers the
+  same commands for an episode or a podcast wherever its row is, the library tree
+  included, each with its key. New rows: Cancel Download, Copy Files, Copy Files
+  to a Drive or Folder, Go to Podcast, Refresh All Podcasts, Show Download
+  Folder in File Explorer and Remove All Downloads. A command that cannot run
+  is dimmed, and every row has its own underlined letter.
+- Fixed: the Podcasts place's own menu named a command that did not exist, so
+  the menu did not open. It opens, and its **Refresh All Now** works.
+
 #### When a podcast moves, Cast finds it
 
 Podcasts change hosts all the time, and the old address often stops working
