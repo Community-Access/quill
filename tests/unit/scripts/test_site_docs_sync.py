@@ -60,18 +60,22 @@ def test_every_app_that_ships_docs_is_on_the_site() -> None:
         for folder in (_REPO_ROOT / "standalone").glob("*/docs")
         if (folder / "userguide.html").is_file()
     }
-    # radio-mac and social are not shipped products with their own site presence;
-    # beacon ships a PRD only. Named rather than inferred, so adding an app to the
-    # family fails this test until somebody decides whether it belongs on the site.
+    # radio-mac and social are not shipped products with their own site presence.
+    # Named rather than inferred, so adding an app to the family fails this test
+    # until somebody decides whether it belongs on the site.
     # quillville is held (release_catalog wave "held"): no public page for an
     # app nobody can download yet. Take it out of this set when it ships.
     # Capture has repo-local guide editions but no installer or public feed yet.
     from quill.core.release_catalog import BY_KEY
 
     capture = BY_KEY["capture"]
-    exempt = {"radio-mac", "social", "beacon", "quillville"}
+    exempt = {"radio-mac", "social", "quillville"}
     if capture.wave == "held" and not capture.released and not capture.in_quillville:
         exempt.add("capture")
+    # QuillBeacon has a user guide (2026-12-14) but no public release yet, so no
+    # site page either; the day it is released this fails until it gets a row.
+    if not BY_KEY["beacon"].released:
+        exempt.add("beacon")
     absent = sorted(shipping - set(sync.SYNC_MAP) - exempt)
     assert absent == [], "apps that ship a user guide and have no site page: " + ", ".join(absent)
 

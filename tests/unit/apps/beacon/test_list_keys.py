@@ -368,7 +368,14 @@ def test_destination_menus_lead_with_open(frame):
     frame._refresh_sidebar()
     for text, rest in (
         ("Reading", ["&Edit Collection...\tF2", "&Delete Collection...\tDelete"]),
-        ("> Learn", ["&Trail Editor...\tCtrl+Alt+T"]),
+        (
+            "> Learn",
+            [
+                "&Trail Editor...\tCtrl+Alt+T",
+                "Re&name Trail...\tF2",
+                "&Delete Trail...\tDelete",
+            ],
+        ),
         ("[smart] Smart", ["&Manage Smart Collections...\tCtrl+Alt+Shift+G"]),
     ):
         frame.dest_list.SetSelection(_row(frame, text))

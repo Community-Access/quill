@@ -30,6 +30,7 @@
   "quill/apps/beacon/dialogs.py::SyncSettingsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/beacon/dialogs.py::TrailEditorDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/beacon/dialogs.py::TrailStepDialog::subclass:wx.Dialog": "hardened_custom",
+  "quill/apps/beacon/trails_ui.py::ask_name::wx.TextEntryDialog": "native",
   "quill/apps/capture.py::CaptureFrame._choose_folder::wx.DirDialog": "native",
   "quill/apps/capture_effects.py::EffectsDialog::subclass:wx.Dialog": "hardened_custom",
   "quill/apps/capture_pan.py::_PanDialog::subclass:wx.Dialog": "hardened_custom",
