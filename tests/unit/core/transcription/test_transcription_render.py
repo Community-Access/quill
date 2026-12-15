@@ -63,6 +63,59 @@ def test_default_render_is_the_reading_golden() -> None:
     assert render_text(sample()).encode("utf-8") == (GOLDEN / "reading.txt").read_bytes()
 
 
+@pytest.mark.parametrize("name", [None, *PRESETS])
+def test_standalone_export_goldens(name: str | None) -> None:
+    from bs4 import BeautifulSoup
+
+    from tests.docx_checks import assert_accessible_docx
+
+    options = PRESETS[name] if name else None
+    doc = sample()
+    html = render(doc, ".htm", options)
+    assert isinstance(html, str)
+    _golden(f"{name or 'reading'}.html", html)
+    page = BeautifulSoup(html, "html.parser")
+    assert page.html["lang"] == META.language
+    assert len(page.select("main")) == len(page.select("h1")) == 1
+    assert page.select_one("h1").get_text() == META.title
+    assert not page.select("script, h3, h4, h5, h6")
+    assert all(p.get_text(strip=True) for p in page.select("p"))
+    assert [
+        h.get("id") for h in page.select("section > h2[id^=s]") if h.get("id", "")[1:].isdigit()
+    ] == ["s1", "s2", "s3"]
+
+    built = assert_accessible_docx(
+        render(doc, "word", options), title=META.title, language=META.language
+    )
+    snapshot = "\n".join(f"{p.style.name}: {p.text}" for p in built.paragraphs) + "\n"
+    _golden(f"{name or 'reading'}.docx.txt", snapshot)
+    speaker_runs = [r for p in built.paragraphs for r in p.runs if r.style.name == "Speaker"]
+    assert bool(speaker_runs) == (
+        (options or PRESETS["reading"]).label_style == "bold"
+        and (options or PRESETS["reading"]).show_speakers
+    )
+
+
+def test_linked_contents_and_times() -> None:
+    from bs4 import BeautifulSoup
+    from docx.oxml.ns import qn
+
+    from tests.docx_checks import assert_accessible_docx
+
+    doc = sample()
+    doc = replace(doc, sections=(*doc.sections, Section("Welcome", 3_000_000)))
+    page = BeautifulSoup(render(doc, "html"), "html.parser")
+    links = page.select('nav[aria-label="Contents"] a')
+    assert len(links) == 4
+    assert all(page.select_one(link["href"]) for link in links)
+    assert page.select_one('time[datetime="PT3M42S"]').get_text() == "3:42"
+    built = assert_accessible_docx(render(doc, "docx"))
+    assert "TOC" in built.element.xpath("//w:instrText")[0].text
+    assert [h.get(qn("w:anchor")) for h in built.element.xpath("//w:hyperlink")] == [
+        b.get(qn("w:name")) for b in built.element.xpath("//w:bookmarkStart")
+    ]
+
+
 # -- the C.5.3 Markdown shape -------------------------------------------------
 
 
@@ -338,12 +391,6 @@ def test_render_markdown_aliases(fmt: str) -> None:
 @pytest.mark.parametrize("fmt", ["txt", "text", ".TXT"])
 def test_render_text_aliases(fmt: str) -> None:
     assert render(sample(), fmt) == render_text(sample())
-
-
-@pytest.mark.parametrize("fmt", ["docx", "word", "html", ".htm"])
-def test_word_and_html_are_not_built_yet(fmt: str) -> None:
-    with pytest.raises(NotImplementedError, match="exporter step"):
-        render(sample(), fmt)
 
 
 def test_unknown_format() -> None:

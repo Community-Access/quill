@@ -25,9 +25,8 @@ one copy of that rule; ``post_passes.label_spans`` delegates to it).
 one :class:`TranscriptRenderOptions` (show speakers, where timestamps go,
 label style, contents, summary, verbatim), with presets and a mapping from
 Cast's old ``transcript_detail``. ``render(doc, fmt, options)`` writes
-Markdown and plain text today; Word and HTML are the exporter step still to
-come. Hiding speakers or times only changes what is written: the model keeps
-both.
+Markdown, plain text, standalone HTML, or Word (.docx bytes). Hiding speakers or times
+only changes what is written. The model keeps both.
 
 No wx anywhere in this package; it is strict-typed and in mypy's scope.
 """

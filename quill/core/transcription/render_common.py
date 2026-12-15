@@ -1,6 +1,6 @@
 """What every transcript renderer agrees on, before any markup.
 
-The Markdown and plain-text renderers (and later Word and HTML) differ only
+The Markdown and plain-text renderers (and Word and HTML) differ only
 in how they *write* a line. Which paragraphs carry a speaker label, which
 carry a time, which are continuations, what the subtitle says and where the
 summary goes are decided here once, so the formats cannot drift apart.
@@ -111,6 +111,37 @@ def summary_paragraphs(doc: TranscriptDocument, options: TranscriptRenderOptions
 def extras_position(options: TranscriptRenderOptions) -> str:
     """Where the summary group goes: "top" or "bottom" (actions go with it)."""
     return "bottom" if options.summary == "bottom" else "top"
+
+
+def subtitle(doc: TranscriptDocument) -> str:
+    meta = doc.meta
+    parts = (
+        meta.show.strip(),
+        duration_words(meta.duration_ms),
+        f"recorded {recorded_date(meta.created)}" if meta.created.strip() else "",
+        language_words(meta.language),
+    )
+    return " · ".join(part for part in parts if part)
+
+
+def extra_groups(
+    doc: TranscriptDocument, options: TranscriptRenderOptions
+) -> list[tuple[str, list[str], bool]]:
+    """Heading, nonempty items, and whether the items form a list."""
+    groups = []
+    summary = summary_paragraphs(doc, options)
+    if summary:
+        groups.append(("Summary", summary, False))
+    for heading, values, enabled in (
+        ("Actions", doc.extras.actions, options.actions),
+        ("Highlights", doc.extras.highlights, options.highlights),
+    ):
+        items = [" ".join(item.split()) for item in values if item.strip()]
+        if enabled and items:
+            groups.append((heading, items, True))
+    if options.keywords and doc.extras.keywords:
+        groups.append(("Keywords", [", ".join(doc.extras.keywords)], False))
+    return groups
 
 
 def _paragraph_text(paragraph_text: str, asides: list[str]) -> str:

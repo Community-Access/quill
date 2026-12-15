@@ -36,13 +36,13 @@ from quill.core.transcription.render_common import (
     EMPTY_TRANSCRIPT,
     Line,
     duration_words,
+    extra_groups,
     extras_position,
     language_words,
     layout,
     recorded_date,
     speaker_entries,
     stamp,
-    summary_paragraphs,
 )
 
 __all__ = ["render_markdown"]
@@ -76,22 +76,15 @@ def _heading(title: str, start_ms: int, options: TranscriptRenderOptions) -> str
 
 def _extras(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[str]:
     out: list[str] = []
-    summary = summary_paragraphs(doc, options)
-    if summary:
-        out += ["## Summary", ""]
-        for paragraph in summary:
-            out += [paragraph, ""]
-    groups = (
-        ("Actions", doc.extras.actions, options.actions),
-        ("Highlights", doc.extras.highlights, options.highlights),
-    )
-    for title, items, wanted in groups:
-        if wanted and items:
-            out += [f"## {title}", ""]
-            out += [f"- {' '.join(item.split())}" for item in items]
+    for heading, items, listed in extra_groups(doc, options):
+        out += [f"## {heading}", ""]
+        for item in items:
+            if listed:
+                out.append(f"- {item}")
+            else:
+                out += [item, ""]
+        if listed:
             out.append("")
-    if options.keywords and doc.extras.keywords:
-        out += ["## Keywords", "", ", ".join(doc.extras.keywords), ""]
     return out
 
 
