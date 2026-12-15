@@ -117,6 +117,13 @@ without saying where the show went. Cast now goes looking for it.
   tells you once. A podcast with a saved sign-in is never moved to another host
   this way. Turn it off with **Follow permanent feed redirects** in
   Preferences > Fetching.
+- **Copy Details on a failed download.** When an episode's download has
+  failed, its row's context menu (Applications key or Shift+F10) in the
+  main window and in the Podcast Manager has **Copy Details**, and so does a Download
+  row in Help > Recent Problems, as a button and on the row's own menu. It
+  copies a short note to paste into a message to support: what Cast said, the
+  podcast and episode, the name of the server, the time and Cast's version.
+  Never a full address, a user name or a password. Cast says "Details copied".
 
 #### More of your podcasts just work
 
@@ -138,6 +145,11 @@ everything that failed in Cast while a web browser could play it was fixed.
 - **A public episode that moves from a secure address to a plain one** now
   downloads. A private feed's episode still never does, so a password is never
   sent unprotected.
+- **Episodes behind a long chain of measurement services now play when
+  streamed**, not only when downloaded. The player stops after 8 steps, so
+  when one will not open, Cast follows the chain itself, the way its downloads
+  do, and plays the episode from where it ends, at the same place. This never
+  happens for a podcast with a saved sign-in.
 
 #### Keys and windows
 

@@ -13,7 +13,10 @@ what is sent, what comes back, what triggers it, and how it behaves in Safe Mode
 from __future__ import annotations
 
 from quill.tools.network_egress_entries_agents import AGENT_EGRESS, AGENT_HTTP_EGRESS
-from quill.tools.network_egress_entries_cast import CAST_EXTRAS_EGRESS
+from quill.tools.network_egress_entries_cast import (
+    CAST_EXTRAS_EGRESS,
+    CAST_FIELD_CHECK_SUBPROCESS_EGRESS,
+)
 from quill.tools.network_egress_entries_command_key import COMMAND_KEY_EGRESS
 from quill.tools.network_egress_entries_connect import CONNECT_EGRESS
 from quill.tools.network_egress_entries_github import GITHUB_WORKBENCH_EGRESS
@@ -797,6 +800,7 @@ _NON_AST_EGRESS: dict[str, str] = {
     # The Copilot SDK native runtime and the commands a person approves for an agent.
     **AGENT_EGRESS,
     **SCAN_EGRESS,  # QUILL Scan's Granite Docling setup (uv) and offline runs
+    **CAST_FIELD_CHECK_SUBPROCESS_EGRESS,  # the Cast field check's curl referee
     "core/lsp/client.py::start": (
         "None, by design: a note so nobody has to wonder. The language servers "
         "(tools/language-servers, run by the bundled tools/nodejs/node.exe, or "

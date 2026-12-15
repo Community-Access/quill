@@ -147,6 +147,9 @@ def _build_podcasts(host: Any, *, defer_library_load: bool) -> None:
         local_fallback=host._podcast_local_fallback,
         output_device=host._podcast_library.settings.output_device,
     )
+    from quill.ui.podcasts.stream_redirects import attach
+
+    attach(host._podcast_controller, host)
     settings = host._podcast_library.settings
     host._podcast_controller.set_enhancement(
         bass_db=settings.eq_bass_db,

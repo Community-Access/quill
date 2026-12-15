@@ -5240,6 +5240,12 @@ Announcements go by fast, and you may have been reading something else.
   streams that dropped, each with its reason and time. **Retry** tries the
   selected one again. **Copy All** gives you the whole list as text for a
   message to support, without any passwords. **Clear List** empties it.
+  On a download that failed, **Copy Details** copies just that one: what
+  Cast said, the podcast and episode, the name of the server, the time and
+  Cast's version, never a full address, a user name or a password. The same
+  **Copy Details** is on a failed episode's own context menu (Applications
+  key) in the main window and the Podcast Manager. Cast says "Details
+  copied".
   Anything Cast tried to do on its own and could not, such as reading a
   podcast's chapters, processing a download's audio or looking at a watched
   folder, is written here too, even when it was not worth interrupting you
