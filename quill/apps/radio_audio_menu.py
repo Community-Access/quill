@@ -38,7 +38,7 @@ def build_preferences(app: Any, audio_menu: Any, wx: Any) -> Any:
     forget_volumes_id = wx.NewIdRef()
     audio_menu.Append(
         forget_volumes_id,
-        app._menu_label("Forget Every Station's Own Volu&me...", "radio.forget_station_volumes"),
+        app._menu_label("&Forget Every Station's Own Volume...", "radio.forget_station_volumes"),
     )
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.radio_forget_station_volumes(), id=forget_volumes_id)
 

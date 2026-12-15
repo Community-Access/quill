@@ -205,9 +205,17 @@ order.
 | `tag:research` | bookmarks with the tag research |
 | `collection:"Title II"` or `col:News` | bookmarks in that collection (quote names with spaces) |
 | `domain:example.com` or `site:example.com` | web bookmarks whose address contains that text |
-| `type:podcastEpisode` | bookmarks of one type (see below) |
+| `type:episode` | bookmarks of one type (see below) |
+| `show:"Living Blindfully"` | a podcast show and its episodes (part of the show's name is enough) |
+| `heading:refunds` | bookmarks saved under a heading containing that word |
+| `added:today` | bookmarks saved in that time (see below) |
+| `modified:thisweek` | bookmarks changed in that time |
+| `opened:last30days` | bookmarks opened in that time |
+| `opened:never` | bookmarks you have not opened yet |
 | `health:broken` | bookmarks whose link is broken (see below) |
 | `has:note` | bookmarks with a note |
+| `has:transcript` | bookmarks with a transcript: a saved quote from one, or an episode whose feed offers one |
+| `archived` | archived bookmarks only |
 | `not:archived` | bookmarks that are not archived |
 | `favorite` | favorites only |
 | `inbox` | the Inbox only |
@@ -217,15 +225,34 @@ The types are: `web`, `webHeading`, `webPassage`, `file`, `folder`,
 `document`, `documentLocation`, `podcastShow`, `podcastEpisode`,
 `podcastChapter`, `timePoint`, `timeRange`, `transcriptQuote`,
 `radioStation`, `radioStream`, `radioProgram`, `uri` and `video`. They are
-written as one word, exactly as here.
+written as one word, and capitals do not matter. Some have a short name as
+well: `page` (web), `heading`, `passage`, `show` or `podcast` (podcastShow),
+`episode`, `chapter`, `station`, `stream` and `program`.
+
+The times you can give `added:`, `modified:` and `opened:` are:
+
+- `today` or `yesterday`;
+- `thisweek` or `lastweek` (a week starts on Monday), `thismonth` or
+  `lastmonth`;
+- `last7days`, `last30days` or any other number of days, counting today;
+- a day such as `2026-03-14`, a month such as `2026-03`, or a year such as
+  `2026`;
+- any of those after `before:` or `after:`, such as `added:before:2026` for
+  everything saved before 2026 began, or `opened:after:lastweek` for what you
+  opened since last week ended;
+- for `opened:` only, `never`.
+
+A time QuillBeacon does not recognise is searched for as an ordinary word.
 
 The health states you can search for are: `available`, `availableOffline`,
 `onlineOnly`, `moved`, `changed`, `partiallyMatched`, `authRequired`,
 `temporarilyUnavailable`, `broken`, `unsupported` and `providerRemoved`. The
 Health column and Details say them in words, such as "Broken link".
 
-For example, `tag:research type:podcastEpisode accessibility` finds podcast
-episodes tagged research that mention accessibility.
+For example, `tag:research type:episode accessibility` finds podcast
+episodes tagged research that mention accessibility, and `type:episode
+opened:never added:thisweek` finds the episodes you saved this week and have
+not played.
 
 ### Build Search
 
@@ -243,24 +270,34 @@ type, health, or relevance (best match first, for a search).
 
 ### Destinations in the sidebar
 
-Arrowing through the sidebar changes what the bookmark list shows. **Enter**
-moves you into those bookmarks. On a trail, **Enter** opens the trail instead.
+Arrowing through the sidebar changes what the bookmark list shows, and you
+hear how many bookmarks are there. **Enter** moves you into those bookmarks.
+On a trail, **Enter** opens the trail instead.
 
-- **All Bookmarks**: everything except the Trash.
+- **Home**: your week, the bookmarks you saved or opened in the last 7 days.
 - **Inbox**: what you have saved and not yet archived.
+- **All Bookmarks**: everything except the Trash.
+- **Collections**: bookmarks in at least one collection.
+- **Smart Collections**: bookmarks that at least one smart collection finds.
+- **Listen Later**: bookmarks in the collection called Listen Later. To put
+  an episode there, choose **Edit > Add to Collection...** (**Ctrl+L**) and
+  type Listen Later.
+- **Podcasts**: podcast shows, episodes and chapters.
+- **Radio**: radio stations, streams and programs.
+- **Recent**: bookmarks you opened in the last 30 days.
 - **Favorites**: bookmarks marked as favorites.
 - **Needs Attention**: bookmarks whose link is broken.
 - **Scribe Documents**: places in documents made by Scribe for Documents.
+- **Archive**: bookmarks you have archived.
 - **Trash**: what you have trashed, waiting to be restored or deleted.
 - Your **collections**, by name.
 - Your **smart collections**, each starting with `[smart]`.
 - Your **trails**, each starting with `>` and ending with its progress, such
   as `(2/5)` for two of five steps done.
 
-In this version, **Home**, **Collections**, **Smart Collections**, **Listen
-Later**, **Podcasts**, **Radio**, **Recent** and **Archive** do not yet narrow
-the list on their own. Use the search filters above instead, for example
-`type:podcastEpisode` for podcasts.
+Only the Trash shows trashed bookmarks. Whatever is in the search box narrows
+the destination further: with **Podcasts** selected, `opened:never` lists the
+podcasts you have not opened.
 
 ### Find Duplicates
 
@@ -462,17 +499,28 @@ its progress, such as `> Python basics (2/5)`.
 
 ### Making a trail
 
-1. In the bookmark list, select the bookmark for the trail's first step.
-2. Choose **Tools > Trail Editor...** (**Ctrl+Alt+T**).
-3. Type the trail's **Title** and, if you like, a **Description**.
-4. Type a note for the step in **Note for the selected step**, then press
-   **Add Selected Beacon**. The bookmark becomes the next step.
-5. Use **Up**, **Down** and **Remove** to arrange the steps.
-6. Press **Save**.
+1. Choose **Tools > Trail Editor...** (**Ctrl+Alt+T**) while something other
+   than a trail is selected in the sidebar.
+2. Type the trail's **Title** and, if you like, a **Description**.
+3. In **Bookmark to add**, arrow to a bookmark, or type part of its title.
+   It starts on the bookmark selected in the main window.
+4. If you like, type a note for the step in **Step note**.
+5. Press **Add Step**, or **Enter**. The bookmark becomes the last step, and
+   the note field clears for the next one.
+6. Repeat for each step. In **Steps**, use **Up**, **Down** and **Remove**
+   (or **Delete**) to arrange them.
+7. Press **Save**.
 
-In this version the Trail Editor can only add the bookmark that was selected
-in the list when you opened it, and it always makes a new trail rather than
-changing an existing one.
+You hear, for example, "Trail Python basics saved with 4 steps", and the new
+trail is selected in the sidebar.
+
+### Editing a trail
+
+Select the trail in the sidebar, then choose **Tools > Trail Editor...**
+(**Ctrl+Alt+T**), or **Trail Editor...** from the sidebar's row menu. The
+editor opens on that trail, with its title, description and steps, so you can
+add, reorder or remove steps. Steps you have already completed keep their
+done mark. **Save** changes that trail; it does not make a new one.
 
 ### Stepping through a trail
 
@@ -865,12 +913,13 @@ you are on, after asking. To trash a bookmark, go to the bookmark list first
 brings back a deleted collection, trail or bookmark, and takes back a bulk
 command, as long as QuillBeacon has not been closed since.
 
-**A destination such as Podcasts shows my whole library.** In this version a
-few destinations do not narrow the list yet. Search with a filter such as
-`type:podcastEpisode` instead, or save that search as a smart collection.
+**A bookmark I expect is missing from Home or Recent.** Home shows only the
+last 7 days and Recent the last 30 days of opening. Look in **All Bookmarks**,
+or search with a time such as `opened:last90days`.
 
 **A search finds nothing.** Check the filters: a type is written as one word,
-such as `type:podcastEpisode`, and a collection name with spaces needs quotes,
+such as `type:episode`, a time is written as one word, such as
+`added:thisweek`, and a collection name with spaces needs quotes,
 such as `collection:"Title II"`. **Escape** clears the search. If a
 destination other than All Bookmarks is selected, the search looks only
 there.

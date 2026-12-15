@@ -465,8 +465,33 @@ in any order.</p>
 <td>web bookmarks whose address contains that text</td>
 </tr>
 <tr>
-<td><code>type:podcastEpisode</code></td>
+<td><code>type:episode</code></td>
 <td>bookmarks of one type (see below)</td>
+</tr>
+<tr>
+<td><code>show:"Living Blindfully"</code></td>
+<td>a podcast show and its episodes (part of the show’s name is
+enough)</td>
+</tr>
+<tr>
+<td><code>heading:refunds</code></td>
+<td>bookmarks saved under a heading containing that word</td>
+</tr>
+<tr>
+<td><code>added:today</code></td>
+<td>bookmarks saved in that time (see below)</td>
+</tr>
+<tr>
+<td><code>modified:thisweek</code></td>
+<td>bookmarks changed in that time</td>
+</tr>
+<tr>
+<td><code>opened:last30days</code></td>
+<td>bookmarks opened in that time</td>
+</tr>
+<tr>
+<td><code>opened:never</code></td>
+<td>bookmarks you have not opened yet</td>
 </tr>
 <tr>
 <td><code>health:broken</code></td>
@@ -475,6 +500,15 @@ in any order.</p>
 <tr>
 <td><code>has:note</code></td>
 <td>bookmarks with a note</td>
+</tr>
+<tr>
+<td><code>has:transcript</code></td>
+<td>bookmarks with a transcript: a saved quote from one, or an episode
+whose feed offers one</td>
+</tr>
+<tr>
+<td><code>archived</code></td>
+<td>archived bookmarks only</td>
 </tr>
 <tr>
 <td><code>not:archived</code></td>
@@ -502,7 +536,29 @@ in any order.</p>
 <code>timeRange</code>, <code>transcriptQuote</code>,
 <code>radioStation</code>, <code>radioStream</code>,
 <code>radioProgram</code>, <code>uri</code> and <code>video</code>. They
-are written as one word, exactly as here.</p>
+are written as one word, and capitals do not matter. Some have a short
+name as well: <code>page</code> (web), <code>heading</code>,
+<code>passage</code>, <code>show</code> or <code>podcast</code>
+(podcastShow), <code>episode</code>, <code>chapter</code>,
+<code>station</code>, <code>stream</code> and <code>program</code>.</p>
+<p>The times you can give <code>added:</code>, <code>modified:</code>
+and <code>opened:</code> are:</p>
+<ul>
+<li><code>today</code> or <code>yesterday</code>;</li>
+<li><code>thisweek</code> or <code>lastweek</code> (a week starts on
+Monday), <code>thismonth</code> or <code>lastmonth</code>;</li>
+<li><code>last7days</code>, <code>last30days</code> or any other number
+of days, counting today;</li>
+<li>a day such as <code>2026-03-14</code>, a month such as
+<code>2026-03</code>, or a year such as <code>2026</code>;</li>
+<li>any of those after <code>before:</code> or <code>after:</code>, such
+as <code>added:before:2026</code> for everything saved before 2026
+began, or <code>opened:after:lastweek</code> for what you opened since
+last week ended;</li>
+<li>for <code>opened:</code> only, <code>never</code>.</li>
+</ul>
+<p>A time QuillBeacon does not recognise is searched for as an ordinary
+word.</p>
 <p>The health states you can search for are: <code>available</code>,
 <code>availableOffline</code>, <code>onlineOnly</code>,
 <code>moved</code>, <code>changed</code>, <code>partiallyMatched</code>,
@@ -510,9 +566,10 @@ are written as one word, exactly as here.</p>
 <code>broken</code>, <code>unsupported</code> and
 <code>providerRemoved</code>. The Health column and Details say them in
 words, such as “Broken link”.</p>
-<p>For example,
-<code>tag:research type:podcastEpisode accessibility</code> finds
-podcast episodes tagged research that mention accessibility.</p>
+<p>For example, <code>tag:research type:episode accessibility</code>
+finds podcast episodes tagged research that mention accessibility, and
+<code>type:episode opened:never added:thisweek</code> finds the episodes
+you saved this week and have not played.</p>
 <h3 id="build-search">Build Search</h3>
 <p><strong>View &gt; Build Search…</strong>
 (<strong>Ctrl+Shift+F</strong>) writes a search for you from fields:
@@ -529,18 +586,35 @@ list by: added (newest first, the default), title, opened (most recently
 opened first), mostOpened, type, health, or relevance (best match first,
 for a search).</p>
 <h3 id="destinations-in-the-sidebar">Destinations in the sidebar</h3>
-<p>Arrowing through the sidebar changes what the bookmark list shows.
-<strong>Enter</strong> moves you into those bookmarks. On a trail,
-<strong>Enter</strong> opens the trail instead.</p>
+<p>Arrowing through the sidebar changes what the bookmark list shows,
+and you hear how many bookmarks are there. <strong>Enter</strong> moves
+you into those bookmarks. On a trail, <strong>Enter</strong> opens the
+trail instead.</p>
 <ul>
-<li><strong>All Bookmarks</strong>: everything except the Trash.</li>
+<li><strong>Home</strong>: your week, the bookmarks you saved or opened
+in the last 7 days.</li>
 <li><strong>Inbox</strong>: what you have saved and not yet
 archived.</li>
+<li><strong>All Bookmarks</strong>: everything except the Trash.</li>
+<li><strong>Collections</strong>: bookmarks in at least one
+collection.</li>
+<li><strong>Smart Collections</strong>: bookmarks that at least one
+smart collection finds.</li>
+<li><strong>Listen Later</strong>: bookmarks in the collection called
+Listen Later. To put an episode there, choose <strong>Edit &gt; Add to
+Collection…</strong> (<strong>Ctrl+L</strong>) and type Listen
+Later.</li>
+<li><strong>Podcasts</strong>: podcast shows, episodes and
+chapters.</li>
+<li><strong>Radio</strong>: radio stations, streams and programs.</li>
+<li><strong>Recent</strong>: bookmarks you opened in the last 30
+days.</li>
 <li><strong>Favorites</strong>: bookmarks marked as favorites.</li>
 <li><strong>Needs Attention</strong>: bookmarks whose link is
 broken.</li>
 <li><strong>Scribe Documents</strong>: places in documents made by
 Scribe for Documents.</li>
+<li><strong>Archive</strong>: bookmarks you have archived.</li>
 <li><strong>Trash</strong>: what you have trashed, waiting to be
 restored or deleted.</li>
 <li>Your <strong>collections</strong>, by name.</li>
@@ -550,12 +624,10 @@ restored or deleted.</li>
 and ending with its progress, such as <code>(2/5)</code> for two of five
 steps done.</li>
 </ul>
-<p>In this version, <strong>Home</strong>, <strong>Collections</strong>,
-<strong>Smart Collections</strong>, <strong>Listen Later</strong>,
-<strong>Podcasts</strong>, <strong>Radio</strong>,
-<strong>Recent</strong> and <strong>Archive</strong> do not yet narrow
-the list on their own. Use the search filters above instead, for example
-<code>type:podcastEpisode</code> for podcasts.</p>
+<p>Only the Trash shows trashed bookmarks. Whatever is in the search box
+narrows the destination further: with <strong>Podcasts</strong>
+selected, <code>opened:never</code> lists the podcasts you have not
+opened.</p>
 <h3 id="find-duplicates">Find Duplicates</h3>
 <p><strong>Edit &gt; Find Duplicates</strong>
 (<strong>Ctrl+Alt+D</strong>) looks for bookmarks that point at the same
@@ -773,22 +845,34 @@ as before.</p>
 <code>&gt; Python basics (2/5)</code>.</p>
 <h3 id="making-a-trail">Making a trail</h3>
 <ol type="1">
-<li>In the bookmark list, select the bookmark for the trail’s first
-step.</li>
 <li>Choose <strong>Tools &gt; Trail Editor…</strong>
-(<strong>Ctrl+Alt+T</strong>).</li>
+(<strong>Ctrl+Alt+T</strong>) while something other than a trail is
+selected in the sidebar.</li>
 <li>Type the trail’s <strong>Title</strong> and, if you like, a
 <strong>Description</strong>.</li>
-<li>Type a note for the step in <strong>Note for the selected
-step</strong>, then press <strong>Add Selected Beacon</strong>. The
-bookmark becomes the next step.</li>
-<li>Use <strong>Up</strong>, <strong>Down</strong> and
-<strong>Remove</strong> to arrange the steps.</li>
+<li>In <strong>Bookmark to add</strong>, arrow to a bookmark, or type
+part of its title. It starts on the bookmark selected in the main
+window.</li>
+<li>If you like, type a note for the step in <strong>Step
+note</strong>.</li>
+<li>Press <strong>Add Step</strong>, or <strong>Enter</strong>. The
+bookmark becomes the last step, and the note field clears for the next
+one.</li>
+<li>Repeat for each step. In <strong>Steps</strong>, use
+<strong>Up</strong>, <strong>Down</strong> and <strong>Remove</strong>
+(or <strong>Delete</strong>) to arrange them.</li>
 <li>Press <strong>Save</strong>.</li>
 </ol>
-<p>In this version the Trail Editor can only add the bookmark that was
-selected in the list when you opened it, and it always makes a new trail
-rather than changing an existing one.</p>
+<p>You hear, for example, “Trail Python basics saved with 4 steps”, and
+the new trail is selected in the sidebar.</p>
+<h3 id="editing-a-trail">Editing a trail</h3>
+<p>Select the trail in the sidebar, then choose <strong>Tools &gt; Trail
+Editor…</strong> (<strong>Ctrl+Alt+T</strong>), or <strong>Trail
+Editor…</strong> from the sidebar’s row menu. The editor opens on that
+trail, with its title, description and steps, so you can add, reorder or
+remove steps. Steps you have already completed keep their done mark.
+<strong>Save</strong> changes that trail; it does not make a new
+one.</p>
 <h3 id="stepping-through-a-trail">Stepping through a trail</h3>
 <p>Select the trail in the sidebar and press <strong>Enter</strong>. The
 trail window lists its steps with their notes, and shows the note for
@@ -1543,12 +1627,13 @@ the default, so pressing Enter or Escape keeps everything.</p>
 <strong>Ctrl+Z</strong> straight away. Undo brings back a deleted
 collection, trail or bookmark, and takes back a bulk command, as long as
 QuillBeacon has not been closed since.</p>
-<p><strong>A destination such as Podcasts shows my whole
-library.</strong> In this version a few destinations do not narrow the
-list yet. Search with a filter such as <code>type:podcastEpisode</code>
-instead, or save that search as a smart collection.</p>
+<p><strong>A bookmark I expect is missing from Home or Recent.</strong>
+Home shows only the last 7 days and Recent the last 30 days of opening.
+Look in <strong>All Bookmarks</strong>, or search with a time such as
+<code>opened:last90days</code>.</p>
 <p><strong>A search finds nothing.</strong> Check the filters: a type is
-written as one word, such as <code>type:podcastEpisode</code>, and a
+written as one word, such as <code>type:episode</code>, a time is
+written as one word, such as <code>added:thisweek</code>, and a
 collection name with spaces needs quotes, such as
 <code>collection:"Title II"</code>. <strong>Escape</strong> clears the
 search. If a destination other than All Bookmarks is selected, the

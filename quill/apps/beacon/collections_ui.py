@@ -27,7 +27,7 @@ from typing import Any
 import wx
 
 from quill.apps.beacon import list_keys, routing, trails_ui
-from quill.apps.beacon.dialogs import CollectionEditorDialog, TrailEditorDialog
+from quill.apps.beacon.dialogs import CollectionEditorDialog
 from quill.apps.beacon.undo import restore_beacons, snapshot_beacons
 from quill.ui.dialog_contract import show_modal_dialog
 
@@ -263,7 +263,7 @@ class BeaconCollectionsMixin:
             menu,
             "&Trail Editor...\tCtrl+Alt+T",
             self._on_trail_editor,
-            "Create or edit a learning trail",
+            "Edit the trail selected in the sidebar, or create a new one",
         )
         self._add(
             menu,
@@ -296,19 +296,7 @@ class BeaconCollectionsMixin:
             delete_selected_collection(self)
 
     def _on_trail_editor(self: Any, _e: Any) -> None:
-        from quill.apps.beacon.model import Trail
-
-        dlg = TrailEditorDialog(self, self.store)
-        if dlg.ShowModal() == wx.ID_OK and dlg.result():
-            r = dlg.result()
-            kwargs = dict(title=r["title"], description=r["description"], steps=r["steps"])
-            if r["trail_id"]:
-                kwargs["trail_id"] = r["trail_id"]
-            trail = Trail(**kwargs)
-            self.store.put_trail(trail)
-            self.store.conn.commit()
-            self.announcer.say(f"Trail {r['title']} saved with {len(r['steps'])} step(s)")
-        dlg.Destroy()
+        trails_ui.open_editor(self)
 
     def _on_sidebar_rename(self: Any) -> None:
         """F2 on the sidebar: a trail is renamed, a collection opens the Collection

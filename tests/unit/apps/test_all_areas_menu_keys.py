@@ -176,38 +176,64 @@ def test_every_chord_with_every_area_on_is_one_wx_can_bind(all_areas) -> None:
     assert unparsable == [], f"{app}: wx cannot bind these: " + "; ".join(unparsable)
 
 
-#: Apps whose access letters are not held here, and why.
-LETTERS_NOT_HELD = {
-    "radio": "its Station and Playback menus are longer than the alphabet, so "
-    "letters are shared by design (test_menu_accelerators._UNIQUE_LETTER_APPS)",
-    "github_workbench": "a table with its own letter gate "
-    "(quill.core.workbench.menus.problems); its rows here are flattened out of "
-    "their submenus, so siblings cannot be told apart",
-    "wordpress_workbench": "the same table and gate as the GitHub Workbench",
+#: Menus whose access letters are not held here, and why: ``(app, menu)``.
+#: Everywhere else, every app's every menu is.
+MENUS_OUT_OF_LETTERS = {
+    ("radio", "Station"): "longer than the alphabet (38 rows with every area on), "
+    "so letters are shared by design (test_menu_accelerators._UNIQUE_LETTER_APPS)",
+    ("radio", "Playback"): "longer than the alphabet (34 rows with every area on)",
+    ("radio", "Help"): "26 rows, none of which has a J or a Z in its name, and every "
+    "row must carry a letter (test_menu_accelerators), so two must share",
 }
 
-#: Letters already shared on the *default* bar when this gate landed
-#: (2026-12-14): visible to anyone, so not hidden clashes, and left to their
-#: apps' own passes. ``(app, menu path, letter)``. This may only shrink.
-SHARED_ON_THE_DEFAULT_BAR = frozenset({
-    ("weather", "", "w"),  # Weather and Window
-    ("weather", "Weather", "r"),  # Weather Around Me, NOAA Weather Radio
-    ("transcribe", "File", "u"),  # Transcriptions on This Computer, Resume Key
-    ("press", "File", "p"),  # New Page, Publish or Update
-    ("press", "File", "s"),  # Save Local As, Save Draft to Site, Schedule Publish
-    ("press", "Forms", "f"),  # New Form, Check This Form, Fill It In Yourself
-})
+#: The two Workbench windows build their bars from a table
+#: (``quill.core.workbench.menus``); their letters are read from its structure,
+#: because the flattened rows the other checks use lose the submenus.
+_TABLES = {
+    "github_workbench": "quill.core.github.workbench_window_menu",
+    "wordpress_workbench": "quill.core.wordpress.workbench_window_menu",
+}
 
 
-def test_letters_not_held_say_why() -> None:
-    assert set(LETTERS_NOT_HELD) <= set(APPS)
-    assert all(reason for reason in LETTERS_NOT_HELD.values())
+def _table_letter_items(app: str) -> list[MenuItem]:
+    import importlib
+
+    from quill.core.workbench.menus import MenuRow, MenuSub
+
+    items: list[MenuItem] = []
+    for menu in importlib.import_module(_TABLES[app]).WINDOW_MENU:
+        items.append(MenuItem((menu.title,), ""))
+        for row in menu.rows:
+            if isinstance(row, MenuRow):
+                items.append(MenuItem((menu.title, row.label), row.key))
+            elif isinstance(row, MenuSub):
+                items.append(MenuItem((menu.title, row.title), ""))
+                items.extend(
+                    MenuItem((menu.title, row.title, inner.label), inner.key)
+                    for inner in row.rows
+                    if inner is not None
+                )
+    return items
+
+
+def test_menus_out_of_letters_say_why() -> None:
+    assert {app for app, _menu in MENUS_OUT_OF_LETTERS} <= set(APPS)
+    assert all(reason for reason in MENUS_OUT_OF_LETTERS.values())
+
+
+@pytest.mark.parametrize("app", sorted(_TABLES))
+def test_a_workbench_table_passes_its_own_gate(app: str) -> None:
+    import importlib
+
+    from quill.core.workbench.menus import problems
+
+    assert problems(importlib.import_module(_TABLES[app]).WINDOW_MENU) == []
 
 
 def test_no_access_letter_is_shared_within_one_menu_with_every_area_on(all_areas) -> None:
     app, items = all_areas
-    if app in LETTERS_NOT_HELD:
-        pytest.skip(LETTERS_NOT_HELD[app])
+    if app in _TABLES:
+        items = _table_letter_items(app)
     siblings: dict[tuple[str, ...], dict[str, list[str]]] = collections.defaultdict(
         lambda: collections.defaultdict(list)
     )
@@ -215,16 +241,12 @@ def test_no_access_letter_is_shared_within_one_menu_with_every_area_on(all_areas
         key = _access_key(item.path[-1])
         if key:
             siblings[item.path[:-1]][key].append(_plain(item.path[-1]))
-    shared, known = [], set()
+    shared = []
     for path, letters in siblings.items():
         where = " > ".join(_plain(p) for p in path)
+        if (app, where) in MENUS_OUT_OF_LETTERS:
+            continue
         for key, rows in letters.items():
-            if len(rows) < 2:
-                continue
-            if (app, where, key) in SHARED_ON_THE_DEFAULT_BAR:
-                known.add((app, where, key))
-            else:
+            if len(rows) > 1:
                 shared.append(f"{where or '(menu bar)'}: {key!r} on {rows}")
     assert shared == [], f"{app}: one letter, two rows: " + "; ".join(shared)
-    stale = {entry for entry in SHARED_ON_THE_DEFAULT_BAR if entry[0] == app} - known
-    assert stale == set(), f"{app}: fixed, so take these out of SHARED_ON_THE_DEFAULT_BAR: {stale}"

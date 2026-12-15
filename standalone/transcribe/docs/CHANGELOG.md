@@ -12,6 +12,9 @@ file is the itemized list.
   opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
 - **Dictation > Practice Dictation...**, which had Ctrl+Shift+P, is now
   Ctrl+Alt+P, P for practice.
+- **File > Resume Key** now has the menu letter E (Alt+F, then E). It
+  shared U with Transcriptions on This Computer, so Alt+F, U cycled between
+  the two instead of choosing one.
 
 ### Recording transcriptions survive a restart (2026-11-25)
 

@@ -2555,7 +2555,7 @@ Control coverage: 79 audited sites (79 helped).
 
 ## Quill Beacon
 
-Control coverage: 128 audited sites (128 helped).
+Control coverage: 130 audited sites (130 helped).
 
 ### Every window, and what it is for
 
@@ -2635,7 +2635,7 @@ Control coverage: 128 audited sites (128 helped).
 
 **Sync Settings.** Everything sync in one dialog: the transport (off, a shared folder, or a hosted server), magic-link sign-in, and the end-to-end encryption vault. Off is the default -- nothing touches the network until you configure it here.
 
-**Trail Editor.** Build or edit a learning trail: a titled, ordered list of bookmarks, each step with its own note. Steps are added from whatever is selected in the main window's list, and reordered with Up and Down -- no dragging anywhere.
+**Trail Editor.** Build or edit a learning trail: a titled, ordered list of bookmarks, each step with its own note. Choose any bookmark in Bookmark to add and press Add Step; reorder the steps with Up and Down -- no dragging anywhere.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -2653,7 +2653,7 @@ Control coverage: 128 audited sites (128 helped).
 
 - `self.dest_list`: Where you are looking: the built-in destinations (Inbox, All Bookmarks, Favorites, Trash...), then your collections, [smart] saved searches, and > trails with their progress counts. Arrowing onto a row scopes the bookmark list to it; Enter moves to those bookmarks, or opens a trail's step-through window. F2 edits a collection or renames a trail; Delete deletes either after asking, keeping every bookmark. The Applications key lists the row's commands.
 - `self.new_col_btn`: Create a new, empty collection: you are asked for its name and it appears in the sidebar at once. Bookmarks are filed into it with Add to Collection (Ctrl+L) or a routing rule.
-- `self.search_box`: Search the library with plain words or the query grammar: type:episode, tag:research, collection:"News", health:broken, domain:example.com, not:word, has:note. Results update as you type; Down arrow moves into them and Escape clears the search.
+- `self.search_box`: Search the library with plain words or the query grammar: type:episode, tag:research, collection:"News", added:thisweek, opened:never, health:broken, domain:example.com, has:note. Results update as you type; Down or Enter moves into them, Escape clears.
 - `self.sort_combo`: The order of the bookmark list: added (newest first, the default), title, opened (most recently opened), mostOpened, type, health, or relevance. The list re-sorts the moment you choose.
 - `self.results`: One row per bookmark with its type, location, collection, tags, date, and link health. Enter opens the row with its normal program or browser, Delete moves it to Trash, F2 renames it, and Ctrl+Space or Shift+arrows select several rows for the Bulk commands on the Edit menu.
 - `self.details`: Everything stored about the selected bookmark, as read-only text you can review and copy: address, health, favorite mark, tags, collections, dates, note, saved locations, and related bookmarks. It follows the selection in the list.
@@ -2681,16 +2681,6 @@ Control coverage: 128 audited sites (128 helped).
 - `self.unpublish_btn`: Take the published page down. The collection itself is untouched.
 - `self.copy_btn`: Copy the preview address to the clipboard. Enabled only while the page is published and the capture bridge is running.
 - `close_btn`: Close this window; the published state stays as shown.
-#### TrailEditorDialog (`quill/apps/beacon/dialogs.py`)
-
-- `self.step_list`: The trail's steps in order: each row shows its number, a [done] mark when completed, and the bookmark it points to. Select a row, then use Up, Down, or Remove.
-- `self.step_note`: The note for the next step you add: fill it in before pressing Add Selected Beacon. It is shown when stepping through the trail. Optional.
-- `add_btn`: Add the bookmark currently selected in the main window's list as the trail's next step, carrying the note from the note field.
-- `up_btn`: Move the selected step one position earlier in the trail.
-- `down_btn`: Move the selected step one position later in the trail.
-- `rm_btn`: Remove the selected step from the trail. The bookmark itself is not touched.
-- `save`: Save the trail with its steps in their shown order, and close.
-- `cancel`: Close without saving.
 #### RepairReviewDialog (`quill/apps/beacon/dialogs.py`)
 
 - `info`: What the repair engine found, as read-only text: the resolution layer and its confidence, the previously saved location, and the proposed new position. Read it, then choose one of the buttons below.
@@ -2814,6 +2804,19 @@ Control coverage: 128 audited sites (128 helped).
 #### (module level) (`quill/apps/beacon/sync_conflicts.py`)
 
 - `detail`: The selected conflict as text: this device's version, the other device's, each line that differs marked as removed or added, and what Use Merged keeps. Read it before choosing Use Local, Use Remote or Use Merged.
+#### TrailEditorDialog (`quill/apps/beacon/trail_editor.py`)
+
+- `self.title`: The trail's name, shown in the sidebar with its progress count. Required.
+- `self.description`: Text shown at the top of the trail when you step through it. Optional.
+- `self.picker`: Every bookmark in your library, by title. Arrow to one, or type part of its title, then press Add Step to put it at the end of the trail (Enter does the same). It starts on the bookmark selected in the main window.
+- `self.step_note`: The note for the step you are about to add, shown when you step through the trail. Optional; Enter adds the step, and the note clears after.
+- `add_btn`: Add the bookmark chosen above as the trail's last step, with the note above.
+- `self.step_list`: The trail's steps in order: each row shows its number, a [done] mark when completed, the bookmark and its note. Select a row, then use Up, Down or Remove; Delete removes it, Enter saves.
+- `up_btn`: Move the selected step one position earlier in the trail.
+- `down_btn`: Move the selected step one position later in the trail.
+- `rm_btn`: Remove the selected step from the trail. The bookmark itself is not touched.
+- `save`: Save the trail with its steps in their shown order, and close.
+- `cancel`: Close without saving.
 
 ## GitHub Workbench
 

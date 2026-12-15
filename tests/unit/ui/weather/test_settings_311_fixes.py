@@ -20,8 +20,6 @@ import pytest
 from quill.core.weather import settings as settings_mod
 from tests.unit.ui.test_control_label_order_msw import _acc_name, _edit_of
 
-pytestmark = pytest.mark.machine_global  # builds the Weather shell and its menu bar
-
 
 def _menu_rows(bar: Any) -> Iterator[Any]:
     def walk(menu: Any) -> Iterator[Any]:

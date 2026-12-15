@@ -8,6 +8,8 @@
 
 **Every setting says its own name.** In 3.1.0, moving through Settings with a screen reader could give you the name of the box before the one you were on: **Forecast periods to show** was read as "Report style", and the hourly forecast, daily outlook, refresh and alert sound boxes were off by one in the same way. Each box now reads its own label. In **Alert choices**, the alert category and alert type lists each read only their own label.
 
+**The Weather menu opens with Alt+A.** In 3.1.0 the Weather and Window menus both used W, so Alt+W moved between them rather than opening one. Window keeps W, and Weather is now Alt+A. Inside the Weather menu, **Find your Local NOAA Weather Radio Station** is now L, because it shared R with **Weather Around Me**, which keeps R.
+
 Nothing else changed, and everything you saved carries over. The rest of these notes describe 3.1.0, published the same day.
 
 Quill Weather 3.1 gives the forecast its own front door. Tab from **Location** to the new **Show weather** chooser and pick current conditions, the hourly or daily forecast, or the next hour. Active alerts now wait on a button of their own, easy to find, instead of standing between you and the weather.

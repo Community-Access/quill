@@ -79,6 +79,7 @@ class WeatherAppFrame(
     """A tray-resident window whose job is to keep the alert watch running."""
 
     _NOAA_CAN_PLAY = False  # no radio engine: it finds the NOAA station, never plays it
+    _WEATHER_MENU_TITLE = "We&ather"  # Window keeps Microsoft's W (GATE-14)
 
     def __init__(self, *, safe_mode: bool = False) -> None:
         self._init_app_shell(
