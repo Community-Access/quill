@@ -2224,10 +2224,25 @@ while it plays, then open the transcript in QUILL. Sending the same
 transcript again reopens the copy you already have; a copy you have
 edited is never written over, and a new one gets “(2)” on its name. The
 Transcript window stays open where you left it.</p>
+<p><strong>Save As…</strong> (Alt+S) in the Transcript window keeps the
+times as well as the words. Choose Markdown, plain text, WebVTT, SubRip,
+or <strong>Podcast transcript JSON</strong>, the podcast world’s own
+transcript format, with the times and the speakers.</p>
 <p>Transcripts are also how Cast works out chapters: when <strong>How
 long to spend looking</strong> is <strong>A while</strong> or longer in
 Preferences &gt; Chapters, Cast reads the published transcript to find
 where the sections start.</p>
+<p><strong>Who is speaking.</strong> When a transcript names its
+speakers, Cast keeps the names: each line in the reader starts with the
+speaker, such as “Dana Lee: Welcome back.” Cast reads the names a WebVTT
+transcript carries in its voice tags, and the names at the start of a
+SubRip line, such as “Dana Lee:”. It is careful with the second kind, so
+an ordinary sentence such as “Note: this was recorded in March” is never
+taken for a person: a name of up to four capitalised words is believed
+only when more than one line in the transcript starts with one. When you
+save a transcript, the speakers go with it. WebVTT writes them as voice
+tags, SubRip writes a name where the speaker changes, and Podcast
+transcript JSON keeps one for every line.</p>
 <h3 id="keeping-a-moment">Keeping a moment</h3>
 <p>When something in an episode is worth coming back to, you have three
 ways to keep it: a bookmark, a note in your own words, or a sentence you
@@ -5953,7 +5968,10 @@ for you. Download the episode first, select it, then choose
 is already there, it asks whether to use that one. If the episode has no
 transcript, Cast offers to make one on this computer first. Then it
 writes a post with a player, the show notes, the chapters with their
-times, and the transcript folded away under the player.</p>
+times, and the transcript folded away under the player. A transcript
+made this way is also kept for the episode in Cast, so you can read it,
+search it, make clips by its words, and use it for chapters and the AI
+features, without making it again.</p>
 <p>Nothing is published. The post is a draft on this computer, and Cast
 opens QUILL with it, so you can read it through and publish it from the
 WordPress submenu of QUILL’s File menu. If QUILL cannot start, the draft

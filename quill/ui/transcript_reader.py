@@ -47,6 +47,7 @@ from typing import Any
 
 from quill.core.podcasts.transcripts import (
     TranscriptCue,
+    cues_to_podcast_json,
     cues_to_srt,
     cues_to_text,
     cues_to_vtt,
@@ -68,6 +69,8 @@ _SAVE_FORMATS: tuple[tuple[str, str, Callable[[Sequence[TranscriptCue]], str]], 
     ("Plain text", "txt", cues_to_text),
     ("WebVTT", "vtt", cues_to_vtt),
     ("SubRip", "srt", cues_to_srt),
+    # The podcast namespace's own format: times and speakers, for a feed.
+    ("Podcast transcript JSON", "json", cues_to_podcast_json),
 )
 
 

@@ -379,6 +379,39 @@ def test_post_this_episode_offers_a_transcript_when_there_is_none(
     assert "Hello." in wp.host.text
 
 
+def test_a_transcript_made_for_a_cast_episode_is_kept_in_casts_cache(
+    wp, wp_site, wp_dialogs, engines, episode_audio, monkeypatch, tmp_path
+) -> None:
+    """Section 11 item 8: the transcript used to go into the post and nowhere else."""
+    from quill.core.podcasts import transcripts
+
+    monkeypatch.setattr(transcripts, "_cache_dir", lambda: tmp_path / "cache")
+    serve_upload(wp_site, media(60, EPISODE_URL, "audio/mpeg", "Episode 12"))
+    wp_dialogs.answer("confirm", True)
+    wp.post_episode(
+        Episode(title="Episode 12", audio_path=episode_audio, show_id="s1", episode_guid="g1")
+    )
+    assert "Hello." in wp.host.text  # the post still carries it
+    assert transcripts.load_cached_transcript("s1", "g1") == "Hello."
+    timed = transcripts.load_cached_transcript_vtt("s1", "g1")
+    assert transcripts.parse_transcript_cues(timed.encode(), "text/vtt") == [
+        transcripts.TranscriptCue(0, 1000, "Hello.")
+    ]
+
+
+def test_a_transcript_for_an_episode_cast_does_not_know_is_not_cached(
+    wp, wp_site, wp_dialogs, engines, episode_audio, monkeypatch, tmp_path
+) -> None:
+    from quill.core.podcasts import transcripts
+
+    monkeypatch.setattr(transcripts, "_cache_dir", lambda: tmp_path / "cache")
+    serve_upload(wp_site, media(60, EPISODE_URL, "audio/mpeg", "Episode 12"))
+    wp_dialogs.answer("confirm", True)
+    wp.post_episode(Episode(title="Episode 12", audio_path=episode_audio, show_id="s1"))
+    assert "Hello." in wp.host.text
+    assert not (tmp_path / "cache").exists()
+
+
 def test_post_this_episode_without_a_transcript_when_declined(
     wp, wp_site, engines, episode_audio
 ) -> None:

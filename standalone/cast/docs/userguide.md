@@ -1801,9 +1801,25 @@ copy you already have; a copy you have edited is never written over, and a
 new one gets "(2)" on its name. The Transcript window stays open where you
 left it.
 
+**Save As...** (Alt+S) in the Transcript window keeps the times as well as
+the words. Choose Markdown, plain text, WebVTT, SubRip, or **Podcast
+transcript JSON**, the podcast world's own transcript format, with the times
+and the speakers.
+
 Transcripts are also how Cast works out chapters: when **How long to spend
 looking** is **A while** or longer in Preferences > Chapters, Cast reads the
 published transcript to find where the sections start.
+
+**Who is speaking.** When a transcript names its speakers, Cast keeps the
+names: each line in the reader starts with the speaker, such as "Dana Lee:
+Welcome back." Cast reads the names a WebVTT transcript carries in its voice
+tags, and the names at the start of a SubRip line, such as "Dana Lee:". It is
+careful with the second kind, so an ordinary sentence such as "Note: this was
+recorded in March" is never taken for a person: a name of up to four
+capitalised words is believed only when more than one line in the transcript
+starts with one. When you save a transcript, the speakers go with it. WebVTT
+writes them as voice tags, SubRip writes a name where the speaker changes,
+and Podcast transcript JSON keeps one for every line.
 
 ### Keeping a moment
 
@@ -5295,7 +5311,10 @@ Cast uploads the audio to your site's Media Library. If the same file is
 already there, it asks whether to use that one. If the episode has no
 transcript, Cast offers to make one on this computer first. Then it writes a
 post with a player, the show notes, the chapters with their times, and the
-transcript folded away under the player.
+transcript folded away under the player. A transcript made this way is also
+kept for the episode in Cast, so you can read it, search it, make clips by
+its words, and use it for chapters and the AI features, without making it
+again.
 
 Nothing is published. The post is a draft on this computer, and Cast opens
 QUILL with it, so you can read it through and publish it from the WordPress

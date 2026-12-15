@@ -493,8 +493,13 @@ class WordPressListenPages:
 
             self._post_episode_audio(profile, replace(episode, transcript=body))
 
+        def transcribe() -> Any:
+            result = engines.transcribe(audio)
+            ep.keep_transcript(episode, result)  # Cast's cache too, not only the post
+            return result
+
         self.background(  # type: ignore[attr-defined]
-            f"transcribing {episode.title}", lambda: engines.transcribe(audio), transcribed
+            f"transcribing {episode.title}", transcribe, transcribed
         )
 
     def _post_episode_audio(self, profile: st.SiteProfile, episode: ep.Episode) -> None:

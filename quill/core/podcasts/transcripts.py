@@ -29,6 +29,7 @@ from quill.core.error_codes import CodedError
 from quill.core.net import verified_ssl_context
 from quill.core.net_public import host_is_private
 from quill.core.podcasts import feed_auth, transport
+from quill.core.podcasts import transcript_speakers as voices
 from quill.core.podcasts.time_values import ms_or_none, seconds_to_ms_or_none
 from quill.core.speech.reuse_core import is_cue_index
 
@@ -44,9 +45,6 @@ _VTT_TIMING_RE = re.compile(r"^\d{2}:\d{2}:\d{2}[.,]\d{3}\s*-->\s*\d{2}:\d{2}:\d
 _CUE_TIMING_RE = re.compile(
     r"(?:(\d{1,3}):)?(\d{2}):(\d{2})[.,](\d{3})\s*-->\s*(?:(\d{1,3}):)?(\d{2}):(\d{2})[.,](\d{3})"
 )
-#: WebVTT inline markup to drop from cue text: ``<v Speaker>``, ``<i>``, and the
-#: per-word timestamps YouTube emits (``<00:00:01.240>``).
-_VTT_TAG_RE = re.compile(r"<[^>]*>")
 
 
 class TranscriptError(CodedError):
@@ -138,13 +136,18 @@ def cues_to_vtt(cues: Sequence[TranscriptCue]) -> str:
     in a form another player can follow, and throwing the timings away on the
     way out would be the same mistake the reader was built to correct.
 
+    A speaker is written as a voice span, ``<v Dana Lee>Welcome back.</v>``: the
+    WebVTT convention the podcast namespace uses, which a player can style and a
+    parser cannot mistake for words (``Dana Lee: Welcome back.`` was both).
+
     Round-trips through :func:`parse_transcript_cues`, which is what its tests
     assert -- a writer that only *looks* right is worth nothing.
     """
     lines = ["WEBVTT", ""]
     for cue in cues:
         lines.append(f"{_vtt_timestamp(cue.start_ms)} --> {_vtt_timestamp(cue.end_ms)}")
-        lines.append(cue.spoken_label)
+        text = voices.escape(cue.text)
+        lines.append(f"<v {voices.escape(cue.speaker)}>{text}</v>" if cue.speaker else text)
         lines.append("")
     return "\n".join(lines)
 
@@ -154,17 +157,41 @@ def cues_to_srt(cues: Sequence[TranscriptCue]) -> str:
 
     SubRip differs from WebVTT in three ways that matter and no more: a 1-based
     index line before each cue, a comma rather than a point before the
-    milliseconds, and no header.
+    milliseconds, and no header. SubRip has no voice span, so a speaker is the
+    ``Name:`` label subtitlers use, written **when the speaker changes** rather
+    than on every line.
     """
     lines: list[str] = []
+    previous = ""
     for number, cue in enumerate(cues, start=1):
         start = _vtt_timestamp(cue.start_ms).replace(".", ",")
         end = _vtt_timestamp(cue.end_ms).replace(".", ",")
         lines.append(str(number))
         lines.append(f"{start} --> {end}")
-        lines.append(cue.spoken_label)
+        changed = bool(cue.speaker) and cue.speaker != previous
+        lines.append(cue.spoken_label if changed else cue.text)
+        previous = cue.speaker
         lines.append("")
     return "\n".join(lines)
+
+
+def cues_to_podcast_json(cues: Sequence[TranscriptCue]) -> str:
+    """*cues* as a Podcasting 2.0 JSON transcript (pure).
+
+    ``{"version": "1.0.0", "segments": [{"speaker", "startTime", "endTime",
+    "body"}]}``, times in seconds. The richest of the namespace's formats and the
+    one :mod:`transcript_choice` prefers when a feed offers several; ``speaker``
+    is left out of a segment that has none.
+    """
+    segments: list[dict[str, object]] = []
+    for cue in cues:
+        if not cue.text.strip():
+            continue
+        segment: dict[str, object] = {"speaker": cue.speaker} if cue.speaker else {}
+        segment.update(startTime=cue.start_ms / 1000, endTime=cue.end_ms / 1000, body=cue.text)
+        segments.append(segment)
+    document = {"version": "1.0.0", "segments": segments}
+    return json.dumps(document, ensure_ascii=False, indent=2) + "\n"
 
 
 def cue_at(cues: Sequence[TranscriptCue], position_ms: int) -> int:
@@ -196,16 +223,22 @@ def _timestamp_ms(hours: str | None, minutes: str, seconds: str, fraction: str) 
 
 def _parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
     """WebVTT and SRT into cues. One parser for both, as the text path already
-    does: they differ only in the decimal separator and the cue-index line."""
-    cues: list[TranscriptCue] = []
+    does: they differ only in the decimal separator and the cue-index line.
+
+    Speakers come from voice spans (``<v Name>``) and, conservatively, from
+    ``Name:`` labels -- the rules are in :mod:`transcript_speakers`.
+    """
+    timed: list[tuple[int, int]] = []
+    spoken: list[tuple[str, str]] = []
     pending: tuple[int, int] | None = None
     buffer: list[str] = []
 
     def flush() -> None:
         if pending is not None and buffer:
-            body = " ".join(buffer).strip()
+            speaker, body = voices.split_voices(" ".join(buffer))
             if body:
-                cues.append(TranscriptCue(pending[0], pending[1], body))
+                timed.append(pending)
+                spoken.append((speaker, body))
 
     lines = text.splitlines()
     for index, raw_line in enumerate(lines):
@@ -222,10 +255,12 @@ def _parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
         if line.startswith(("NOTE ", "STYLE", "REGION")):
             continue  # WebVTT blocks that are not spoken content
         if pending is not None:
-            # Strip WebVTT inline markup (<v Speaker>, <00:00:01.000>, <i>).
-            buffer.append(_VTT_TAG_RE.sub("", line))
+            buffer.append(line)  # markup is read, then dropped, by split_voices
     flush()
-    return cues
+    return [
+        TranscriptCue(start, end, text, speaker)
+        for (start, end), (speaker, text) in zip(timed, voices.apply_labels(spoken), strict=True)
+    ]
 
 
 def _parse_json_cues(data: object) -> list[TranscriptCue]:
@@ -435,6 +470,36 @@ def save_cached_transcript_vtt(show_id: str, episode_guid: str, vtt: str) -> Non
         write_text_atomic(directory / _timed_cache_name(show_id, episode_guid), vtt)
     except OSError:
         return
+
+
+def cache_transcription(show_id: str, episode_guid: str, result: object) -> bool:
+    """Keep a transcription made elsewhere (a ``TranscriptionResult``) in the cache.
+
+    For work that transcribed an episode for its own reasons -- Post This
+    Episode to WordPress is the first -- so the transcript also reaches
+    everything that reads the cache (clips, search, AI, chapters) instead of
+    being thrown away. Both forms when the engine gave timings, the flat form
+    alone when it did not. Returns whether anything was kept; best effort.
+    """
+    if not (show_id and episode_guid):
+        return False
+    cues = [
+        TranscriptCue(
+            int(float(getattr(segment, "start_seconds", 0.0)) * 1000),
+            int(float(getattr(segment, "end_seconds", 0.0)) * 1000),
+            " ".join(str(getattr(segment, "text", "")).split()),
+            str(getattr(segment, "speaker", "") or "").strip(),
+        )
+        for segment in getattr(result, "segments", None) or ()
+    ]
+    cues = [cue for cue in cues if cue.text]
+    text = cues_to_text(cues) if cues else str(getattr(result, "full_text", "") or "").strip()
+    if not text:
+        return False
+    save_cached_transcript(show_id, episode_guid, text)
+    if cues:
+        save_cached_transcript_vtt(show_id, episode_guid, cues_to_vtt(cues))
+    return True
 
 
 def load_cached_transcript_vtt(show_id: str, episode_guid: str) -> str:

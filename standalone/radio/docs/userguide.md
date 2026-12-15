@@ -6040,7 +6040,8 @@ in Chapter 5 walks through each one.
 4. Press **Ctrl+F** (or **Find...**) to search. Each match tells you where it
    is, such as "Found at 12 minutes 8 seconds".
 5. The other buttons are **Copy**, **Links...** (Ctrl+Shift+L, every web
-   address in the transcript), **Save As...** (plain text, WebVTT or SubRip),
+   address in the transcript), **Save As...** (Markdown, plain text, WebVTT,
+   SubRip or Podcast transcript JSON),
    and **Open in QUILL** (Alt+Q). Open in QUILL saves the transcript in your
    Documents folder, in a folder called Quill Radio, names the video and the
    moment your cursor is on, and opens it in QUILL with the cursor on that

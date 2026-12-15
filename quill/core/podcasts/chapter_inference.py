@@ -44,6 +44,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from quill.core.podcasts.chapters import PodcastChapter
+from quill.core.podcasts.transcript_speakers import cue_line_text
 from quill.core.speech.reuse_core import is_cue_index
 
 __all__ = [
@@ -141,15 +142,15 @@ def parse_timed_cues(text: str, transcript_type: str = "") -> list[TimedCue]:
         timing = _VTT_TIMING.match(line)
         if timing is not None:
             if pending_ms is not None and pending:
-                cues.append(TimedCue(pending_ms, " ".join(pending)))
+                cues.append(TimedCue(pending_ms, cue_line_text(" ".join(pending))))
             pending_ms = _cue_start_ms(timing)
             pending = []
             continue
         if pending_ms is not None:
             pending.append(line)
     if pending_ms is not None and pending:
-        cues.append(TimedCue(pending_ms, " ".join(pending)))
-    return cues
+        cues.append(TimedCue(pending_ms, cue_line_text(" ".join(pending))))
+    return [cue for cue in cues if cue.text]
 
 
 def _parse_json_cues(raw: str) -> list[TimedCue]:
