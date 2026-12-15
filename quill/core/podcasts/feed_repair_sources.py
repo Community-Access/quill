@@ -19,13 +19,13 @@ wx-free, strict-typed.
 
 from __future__ import annotations
 
-import html
 import re
 import urllib.error
 import urllib.parse
 import urllib.request
 
 from quill.core import http_client, net_public
+from quill.core.display_text import decode_entities
 from quill.core.podcasts.feed_repair import (
     INDEX_TITLE,
     ITUNES_TITLE,
@@ -111,7 +111,7 @@ def feed_links(page: bytes, base_url: str) -> list[str]:
         href = re.search(r"""href\s*=\s*["']([^"']+)""", tag, re.IGNORECASE)
         if not href:
             continue
-        url = urllib.parse.urljoin(base_url, html.unescape(href.group(1)).strip())
+        url = urllib.parse.urljoin(base_url, decode_entities(href.group(1)).strip())
         # A blog's comment feed is never a show's feed.
         if "comments" in url.lower() or not url.lower().startswith(("http://", "https://")):
             continue

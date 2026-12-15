@@ -8,7 +8,7 @@ It is part of the QUILL family, from Community Access. If you also use QUILL
 or Quill Radio, they share one library with Cast: follow a podcast in one and
 it is there in the others.
 
-Version 2.0.0 (build 1), released on 14 December 2026. What's new is in
+Version 2.0.0, released on 14 December 2026 (build 1). What's new is in
 [the release notes](docs/release-notes-2.0.md) and
 [the announcement](docs/announcement-2.0.md).
 

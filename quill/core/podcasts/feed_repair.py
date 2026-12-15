@@ -42,13 +42,14 @@ search runs in a test without a socket.
 
 from __future__ import annotations
 
-import html
 import re
 import urllib.parse
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from difflib import SequenceMatcher
+
+from quill.core.display_text import decode_entities
 
 __all__ = [
     "GUID",
@@ -106,7 +107,7 @@ _FILLER = re.compile(r"\b(the|podcast|a|an|show|audio|series|with)\b")
 
 
 def _norm(text: str) -> str:
-    text = html.unescape(text or "").lower()
+    text = decode_entities(text or "").lower()
     text = _FILLER.sub(" ", text)
     return " ".join(re.sub(r"[^a-z0-9]+", " ", text).split())
 
@@ -512,7 +513,7 @@ def find_repair(
     if "&" in old.title:
         # A title that arrived HTML-escaped ("Winnie Taylor&apos;s") is matched,
         # and spoken, as the words it stands for.
-        old = replace(old, title=html.unescape(html.unescape(old.title)))
+        old = replace(old, title=decode_entities(old.title))
     found: dict[str, list[str]] = {}
     unanswered: list[str] = []
 
