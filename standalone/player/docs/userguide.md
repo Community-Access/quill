@@ -226,8 +226,14 @@ day, not a duration. Letters are never swallowed while a text field has focus.
 The **position slider** speaks human time as you move it ("2 hours 14 minutes of
 11 hours"), not a meaningless tick number.
 
-Playback speed, the **Speed** choice in the player controls, ranges
-from 0.5× to 3× and preserves pitch so voices don't turn squeaky.
+Playback speed, the **Speed** choice in the player controls, goes from 0.25×
+to 5× in quarter steps (twenty speeds) and preserves pitch so voices don't turn
+squeaky. To go faster than 5×, open Preferences (Ctrl+Comma) and press
+**Fastest Speed...**: any speed up to 100 times. The Speed choice then goes on
+in whole numbers up to it. You can also say a speed with voice commands, such
+as "speed 2.5" or "play at four and a half times". **Speed Steps...**, beside
+it, sets how far the speed keys move in Quill Radio and QUILL Cast; it is one
+choice for every Quill app.
 
 ---
 

@@ -2,6 +2,20 @@
 
 ## 1.0.0
 
+### One speed scale for every Quill app (2026-12-15)
+
+Podcasts and every player in QUILL now play from 0.25 to 5 times, the same as
+QUILL Cast, Quill Radio, Quill Media Player and QUILL Studio, with the pitch
+kept. Speeds above 4 times really play now: before, the player stayed at 4
+times while announcing the faster speed. **Podcasts: Set Speed...** in the Command Palette
+(Ctrl+Shift+P) takes a speed such as 2.5 or a change such as x2, /2, +0.5 or
++20%. How far Speed Up and Speed Down move (quarter steps, fine steps of 0.05, a
+step of your own or a percentage) and the fastest speed (up to 100 times) are
+chosen once for every Quill app: **Podcasts: Speed Steps...** and **Podcasts:
+Fastest Speed...** in the Command Palette, or the same buttons in the
+Preferences of Cast, Radio, the Media Player or Studio. If you used podcasts
+before this change, the keys keep their fine 0.05 steps.
+
 ### Workbench Options is on Ctrl+Comma (2026-12-14)
 
 In the GitHub Workbench and the WordPress Workbench, **Tools > Workbench

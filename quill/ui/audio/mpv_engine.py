@@ -32,6 +32,8 @@ from pathlib import Path
 
 import wx
 
+from quill.ui.audio import mpv_speed
+
 _log = logging.getLogger(__name__)
 
 _DLL_NAMES = ("libmpv-2.dll", "mpv-2.dll", "libmpv.dll")
@@ -394,8 +396,9 @@ class MpvAudioEngine:
         self._mpv.set_str("volume", str(max(0, min(100, int(percent)))))
 
     def set_rate(self, rate: float) -> None:
-        """Playback speed (1.0 = normal); mpv's scaletempo keeps the pitch."""
-        self._mpv.set_str("speed", f"{max(0.25, min(4.0, float(rate))):.2f}")
+        """Playback speed (1.0 = normal), up to the family's Fastest speed, the
+        pitch kept and audible all the way (:mod:`quill.ui.audio.mpv_speed`)."""
+        mpv_speed.set_rate(self, rate)
 
     def set_audio_device(self, name: str) -> None:
         """Route output to mpv device *name* ("" = system default).
@@ -426,8 +429,9 @@ class MpvAudioEngine:
         ``chain`` is a comma-separated ffmpeg filter string (see
         :func:`quill.core.media.build_audio_filters`); an empty string clears it.
         Only libmpv can do this -- the ``wx.media`` backend has no equivalent.
+        The pitch-keeping filter for high speeds stays on the end of it.
         """
-        self._mpv.set_str("af", chain)
+        mpv_speed.set_chain(self, chain)
 
     # -- polling ---------------------------------------------------------------
 

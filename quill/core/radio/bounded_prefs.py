@@ -25,6 +25,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.media import speed_scale
+
 __all__ = [
     "KIND_LIVE",
     "KIND_OTHER",
@@ -46,9 +48,11 @@ KIND_PODCAST = "podcast"
 KIND_LIVE = "live"
 KIND_OTHER = "other"
 
-#: mpv's usable range, the same clamp ``set_playback_rate`` applies.
-SPEED_MIN = 0.25
-SPEED_MAX = 4.0
+#: The family's speed scale (:mod:`quill.core.media.speed_scale`): 0.25 to 5
+#: by default. A remembered speed is kept as saved up to the scale's absolute
+#: limit; the player clamps it to the listener's Fastest speed when it plays.
+SPEED_MIN = speed_scale.SPEED_MIN
+SPEED_MAX = speed_scale.SPEED_MAX
 
 #: Station ``source`` values that name a saved recording of a broadcast.
 _RECORDING_SOURCES = frozenset({"Recording", "Recordings", "Radio Recordings"})
@@ -96,12 +100,11 @@ def remembers_speed(kind: str) -> bool:
 
 
 def clamp_speed(rate: float) -> float:
-    """*rate* inside mpv's usable range."""
-    try:
-        value = float(rate)
-    except (TypeError, ValueError):
-        return 1.0
-    return max(SPEED_MIN, min(SPEED_MAX, value))
+    """*rate* on the family's speed scale; normal speed when unreadable.
+
+    A speed saved under the old 0.25-4 range loads exactly as it was.
+    """
+    return speed_scale.clamp_speed(rate)
 
 
 def speed_for_kind(history: Any, kind: str) -> float:

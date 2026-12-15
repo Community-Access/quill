@@ -7,8 +7,8 @@ the things 1.1.0 added around that core:
 
 - **Session control.** Stop after this episode; the continue-after-queue /
   continue-after-group pair that decides whether anything follows at all;
-  playback speed as a real 0.5x-5.0x continuum with Speed Up / Speed Down /
-  Reset commands instead of a six-item dropdown.
+  playback speed on the family scale (0.25x up to the Fastest speed) with
+  Speed Up / Speed Down / Reset commands instead of a six-item dropdown.
 - **Statistics.** A once-a-second accumulator on the player's existing poll,
   flushed only at the points a position is already being saved, so a
   listening log costs one JSON write per stopping point rather than one per
@@ -262,6 +262,12 @@ class PodcastSessionMixin:
         from quill.ui.podcasts import speed
 
         speed.speed_reset(self)
+
+    def podcast_set_speed(self) -> None:
+        """Set Speed...: a typed speed or a formula (x2, /2, +0.5, +20%)."""
+        from quill.ui.podcasts import speed
+
+        speed.set_speed(self)
 
     def podcast_go_to_position(self) -> None:
         """Type a position and land there -- 1:02:03, 62:03, or 3723 (11.8)."""

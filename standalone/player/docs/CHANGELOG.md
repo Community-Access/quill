@@ -8,6 +8,20 @@ Quill Media Player runs the same player code as QUILL from the shared `quill` pa
 
 ## Unreleased
 
+### Speed goes from 0.25 to 5 times (2026-12-15)
+
+- **The Speed choice now offers twenty speeds**, a quarter step apart from
+  0.25 to 5 times, with the pitch kept. It went from 0.5 to 3 before.
+- **Faster than 5 times, if you want it**: Preferences > **Fastest Speed...**
+  sets any top speed up to 100 times, and the Speed choice goes on in whole
+  numbers up to it. **Speed Steps...** beside it chooses how far the speed
+  keys move in the Quill apps that have them. Both are shared by every Quill
+  app.
+- **Say a speed**: with voice commands on, "speed 2.5" or "play at four and a
+  half times" sets it, and "faster" and "slower" move one row.
+- Without the mpv playback engine, Windows plays up to 4 times; asking for
+  more says so instead of quietly playing slower.
+
 ### The Command Palette key (2026-12-14)
 
 - **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that

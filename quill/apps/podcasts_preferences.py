@@ -22,7 +22,7 @@ from quill.core.action_feedback import ACTION_FEEDBACK_LABELS
 from quill.core.podcasts import notices
 from quill.core.podcasts.refresh_policy import INTERVAL_CHOICES
 from quill.core.podcasts.watched_folders import ORIGINALS, TELLS
-from quill.ui import app_sounds, slider_keys
+from quill.ui import app_sounds, slider_keys, speed_prefs
 from quill.ui.podcasts.auto_refresh_rows import apply_auto_refresh, refresh_rows
 from quill.ui.podcasts.preferences_window import AppRow
 
@@ -102,6 +102,22 @@ def app_rows(host: Any) -> list[AppRow]:
             "opens",
             kind="action",
             action=lambda: slider_keys.choose(host),
+        ),
+        AppRow(
+            "speed_steps",
+            speed_prefs.STEPS_BUTTON_LABEL,
+            speed_prefs.STEPS_BUTTON_HELP,
+            "opens",
+            kind="action",
+            action=lambda: speed_prefs.choose_steps(host),
+        ),
+        AppRow(
+            "fastest_speed",
+            speed_prefs.FASTEST_BUTTON_LABEL,
+            speed_prefs.FASTEST_BUTTON_HELP,
+            "opens",
+            kind="action",
+            action=lambda: speed_prefs.choose_fastest(host),
         ),
         AppRow(
             "release_channel",

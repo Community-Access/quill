@@ -25,10 +25,25 @@ CAST_PALETTE_TITLES: dict[str, str | None] = {
 
 
 def register_podcast_commands(host: Any) -> None:
+    from quill.ui import speed_prefs
+
     for command_id, title, handler in (
         ("podcasts.speed_up", "Podcasts: Speed Up", host.podcast_speed_up),
         ("podcasts.speed_down", "Podcasts: Speed Down", host.podcast_speed_down),
         ("podcasts.speed_reset", "Podcasts: Reset Speed to Normal", host.podcast_speed_reset),
+        ("podcasts.set_speed", "Podcasts: Set Speed...", host.podcast_set_speed),
+        # The family's speed choices, also in each app's Preferences: here so
+        # QUILL, which has no Preferences button for them, reaches them too.
+        (
+            "podcasts.speed_steps",
+            "Podcasts: Speed Steps...",
+            lambda: speed_prefs.choose_steps(host),
+        ),
+        (
+            "podcasts.fastest_speed",
+            "Podcasts: Fastest Speed...",
+            lambda: speed_prefs.choose_fastest(host),
+        ),
         (
             "podcasts.go_to_position",
             "Podcasts: Go to Position...",

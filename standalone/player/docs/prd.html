@@ -583,7 +583,7 @@ class="sourceCode python"><code class="sourceCode python"><span id="cb2-1"><a hr
 <span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> go_to_chapter(<span class="va">self</span>, index: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
 <span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a>    <span class="co"># rate / audio</span></span>
-<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> set_speed(<span class="va">self</span>, rate: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...           <span class="co"># 0.5–4.0, pitch-preserving</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> set_speed(<span class="va">self</span>, rate: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...           <span class="co"># 0.25 to the Fastest speed, pitch-preserving</span></span>
 <span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> set_volume(<span class="va">self</span>, pct: <span class="bu">int</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
 <span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> set_boost(<span class="va">self</span>, db: <span class="bu">float</span>) <span class="op">-&gt;</span> <span class="va">None</span>: ...             <span class="co"># gain / normalization</span></span>
 <span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> set_equalizer(<span class="va">self</span>, eq: Equalizer) <span class="op">-&gt;</span> <span class="va">None</span>: ...</span>
@@ -620,12 +620,21 @@ minutes of 11 hours”). Media-key and headset-button support (Section
 grows with how long you were away (BookPlayer parity) — so you re-enter
 with context. Amount is configurable and can be disabled.</p>
 <h3 id="73-speed-control">7.3 Speed control</h3>
-<p>Global and <strong>per-book</strong> playback speed, 0.5×–4.0× in
-fine steps (0.05), <strong>pitch preserving</strong> via libmpv
-<code>scaletempo2</code>. On the <code>wx.media</code> fallback, WMP
-rate change is offered at coarser granularity without pitch
-preservation, and the player announces the limitation. Speed is
-remembered per book in <code>book_prefs</code>.</p>
+<p>Global and <strong>per-book</strong> playback speed on the family’s
+one scale (<code>quill/core/media/speed_scale.py</code>): 0.25× to 5× by
+default, listed in quarter steps (twenty speeds), and up to the family’s
+<strong>Fastest speed</strong> (any value up to 100×, libmpv’s own
+limit) in whole numbers above 5×. <strong>Pitch preserving</strong> via
+libmpv <code>scaletempo2</code>; when the Fastest speed passes libmpv’s
+own 8× ceiling the engine names the filter with <code>max-speed</code>
+set to the Fastest speed, so a high speed is never silent. The keys move
+by the family’s Speed Steps (quarter, fine 0.05, a step of one’s own, or
+a percentage of the current speed;
+<code>quill/core/media/speed_prefs.py</code>), and Set Speed takes a
+number or a formula read by the Calculator’s safe evaluator. On the
+<code>wx.media</code> and Media Foundation fallbacks speed stops at 4×,
+and the player says so. Speed is remembered per book in
+<code>book_prefs</code>.</p>
 <h3 id="74-volume-boost-and-normalization">7.4 Volume, boost, and
 normalization</h3>
 <p>Master volume, mute, and <strong>per-book volume</strong> (reuse
@@ -937,9 +946,10 @@ Books ▸ · Add Current to Library · Close Window (Ctrl+W, keeps playing)
 (Left) · Skip Forward (Right) · Previous Chapter (<code>[</code>) · Next
 Chapter (<code>]</code>) · Go to Position… (Ctrl+G) · Go to Percentage…
 · Restart Book · Speed ▸ (Slower <code>,</code> / Faster <code>.</code>
-/ Reset / 0.75×–3.0×) · Smart Rewind (toggle) · A–B Repeat ▸ (Set A /
-Set B / Clear) · Voice Control (toggle) · Sleep Timer ▸ (Off / 5 / 15 /
-30 / 60 min / End of Chapter / Custom…).</li>
+/ Reset / 1×, 1.25×, 1.5×, 1.75×, 2×, 2.5×, 3×, 4×, 5× / Speed… with all
+of them) · Smart Rewind (toggle) · A–B Repeat ▸ (Set A / Set B / Clear)
+· Voice Control (toggle) · Sleep Timer ▸ (Off / 5 / 15 / 30 / 60 min /
+End of Chapter / Custom…).</li>
 <li><strong>Audio</strong> — Volume Up (Up) · Volume Down (Down) · Mute
 (M) · Volume Boost ▸ (Off / +3 dB / +6 dB / Normalize) · Equalizer… (E)
 · EQ Preset ▸ (Flat / Voice / Bass / Treble / Night / Podcast / your
@@ -1347,8 +1357,11 @@ category)</h3>
 custom.</li>
 <li>Skip-forward interval — 15 / <strong>30</strong> / 60 s /
 custom.</li>
-<li>Default playback speed — 0.5×–4.0× (<strong>1.0×</strong>);
-<strong>Remember speed per book</strong> (on).</li>
+<li>Default playback speed — 0.25× to the Fastest speed
+(<strong>1.0×</strong>); <strong>Remember speed per book</strong>
+(on).</li>
+<li>Speed Steps and Fastest Speed — family-wide (shared with every Quill
+app): quarter steps and 5× by default.</li>
 <li>Smart rewind — <strong>On</strong>; curve/amount (how much to rewind
 vs time away).</li>
 <li>On resume — <strong>Restore exact position</strong>; Resume last

@@ -16,6 +16,18 @@ from __future__ import annotations
 
 from typing import Any
 
+import pytest
+
+
+@pytest.fixture(autouse=True)
+def _fine_steps() -> None:
+    """Cast's existing listeners keep Fine speed steps (0.05), which these tests
+    describe; quarter steps, everybody else's default, are tested below."""
+    from quill.core.media import speed_prefs
+    from quill.core.paths import app_data_dir
+
+    speed_prefs.save(app_data_dir(), speed_prefs.SpeedPrefs(step_mode=speed_prefs.FINE))
+
 
 def test_the_module_imports() -> None:
     """The regression. Every command in the module was unreachable without it."""
@@ -144,10 +156,10 @@ def test_the_ends_of_the_range_are_announced_rather_than_silently_clamped() -> N
     assert fastest.speed == 5.0
     assert fastest.said == ["Already at the fastest speed, 5x"]
 
-    slowest = _Host(speed=0.5)
+    slowest = _Host(speed=0.25)
     _speed().speed_down(slowest)
-    assert slowest.speed == 0.5
-    assert slowest.said == ["Already at the slowest speed, 0.5x"]
+    assert slowest.speed == 0.25
+    assert slowest.said == ["Already at the slowest speed, 0.25x"]
 
 
 def test_repeated_presses_never_drift_off_the_step() -> None:
@@ -169,7 +181,46 @@ def test_repeated_presses_never_drift_off_the_step() -> None:
 def test_clamp_snaps_a_value_from_anywhere_onto_the_step() -> None:
     from quill.core.podcasts.models_settings import clamp_speed
 
-    assert clamp_speed(1.37) == 1.35
-    assert clamp_speed(1.38) == 1.40
-    assert clamp_speed(99) == 5.0
-    assert clamp_speed(-1) == 0.5
+    assert clamp_speed(1.37, 0.05) == 1.35
+    assert clamp_speed(1.38, 0.05) == 1.40
+    assert clamp_speed(1.37) == 1.37  # two decimals: a step of one's own can reach it
+    assert clamp_speed(99, fastest=5.0) == 5.0
+    assert clamp_speed(99) == 99.0  # a saved speed loads as saved, up to libmpv's 100
+    assert clamp_speed(-1) == 0.25
+
+
+def test_quarter_steps_are_everybody_elses_default() -> None:
+    from quill.core.media import speed_prefs
+    from quill.core.paths import app_data_dir
+
+    speed_prefs.save(app_data_dir(), speed_prefs.SpeedPrefs())
+    host = _Host(speed=1.35)
+    _speed().speed_up(host)
+    assert host.speed == 1.5  # back onto the quarter grid, not 1.6
+    _speed().speed_down(host)
+    assert host.speed == 1.25
+
+
+def test_the_fastest_speed_is_the_familys_choice() -> None:
+    from quill.core.media import speed_prefs
+    from quill.core.paths import app_data_dir
+
+    speed_prefs.save(
+        app_data_dir(), speed_prefs.SpeedPrefs(step_mode=speed_prefs.FINE, fastest=8.0)
+    )
+    host = _Host(speed=5.0)
+    _speed().speed_up(host)
+    assert host.speed == 5.05
+    capped = _Host(speed=8.0)
+    _speed().speed_up(capped)
+    assert capped.said == ["Already at the fastest speed, 8x"]
+
+
+def test_set_speed_takes_a_formula(monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.ui import speed_prefs as ui_speed
+
+    monkeypatch.setattr(ui_speed, "ask_speed", lambda _h, current, show=None: current * 2)
+    host = _Host(speed=1.5)
+    _speed().set_speed(host)
+    assert host.speed == 3.0
+    assert host.said == ["Speed 3x for every podcast"]

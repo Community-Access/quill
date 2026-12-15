@@ -25,10 +25,12 @@ import wx
 
 from quill.core.audio_studio.book_prefs import BookPrefs
 from quill.core.i18n import _
+from quill.core.media.speed_scale import list_speeds
 from quill.core.speech.chapter_io import format_timestamp
 from quill.core.speech.chapters import Chapter
 from quill.ui.audio.audio_engine import AudioEngine, create_engine
 from quill.ui.audio_studio.pages_base import set_accessible_name
+from quill.ui.audio_studio.player_speed import PLAYBACK_RATES, PlayerSpeedMixin
 from quill.ui.audio_studio.player_volume import PlayerVolumeMixin
 from quill.ui.media.output_device_mixin import OutputDeviceMixin
 from quill.ui.slider_keys import bind_up_means_more
@@ -37,11 +39,7 @@ _log = logging.getLogger(__name__)
 
 _TICK_MS = 500  # position slider refresh cadence
 
-#: The speeds on offer. Past 2x on purpose -- getting through a long book at 3x
-#: is a normal way to listen -- and down to 0.5x, which is how a fast reader
-#: becomes followable. The same range podHarvest offers, so the two apps behave
-#: alike; podHarvest additionally lets the list be set per user.
-PLAYBACK_RATES: tuple[float, ...] = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
+__all__ = ["PLAYBACK_RATES", "PlayerPanel"]  # the speeds: quill.ui.audio_studio.player_speed
 
 
 def _rate_label(rate: float) -> str:
@@ -49,7 +47,7 @@ def _rate_label(rate: float) -> str:
     return f"{float(rate):g}x"
 
 
-class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, wx.Panel):
+class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, PlayerSpeedMixin, wx.Panel):
     """Chapter-aware transport controls over one loaded audio file."""
 
     def __init__(
@@ -158,16 +156,23 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, wx.Panel):
             ),
         )
         row.Add(wx.StaticText(self, label=_("Spee&d:")), 0, wx.ALIGN_CENTER_VERTICAL)
-        self._rate = wx.Choice(self, choices=[_rate_label(r) for r in PLAYBACK_RATES])
+        from quill.ui.speed_prefs import fastest
+
+        #: The speeds this choice lists, in order: the scale up to the family's
+        #: Fastest speed, read once when the panel is built.
+        self._rates: tuple[float, ...] = list_speeds(fastest())
+        self._rate = wx.Choice(self, choices=[_rate_label(r) for r in self._rates])
         self._rate.SetName(_("Playback speed"))
         self._rate.SetHelpText(
-            "How fast the book plays, 0.5x to 3x without changing pitch; 1x "
-            "is as recorded. Faster gets you through a long book; slower makes "
-            "a fast reader followable, and 0.75x is the one to use when you are "
-            "listening for exactly where a sentence starts. Listening only -- "
+            "How fast the book plays without changing pitch: quarter steps from "
+            "0.25x to 5x, then whole numbers up to your Fastest speed (Preferences, "
+            "Fastest Speed...); 1x is as recorded. Faster gets you through a "
+            "long book; slower makes a fast reader followable, and 0.75x is the "
+            "one to use when you are listening for exactly where a sentence "
+            "starts. Listening only -- "
             "the file is not changed."
         )
-        self._rate.SetSelection(PLAYBACK_RATES.index(1.0))
+        self._rate.SetSelection(self._rates.index(1.0))
         self._rate.Bind(wx.EVT_CHOICE, lambda _e: self._on_rate())
         row.Add(self._rate, 0, wx.LEFT, 6)
         sizer.Add(row, 0, wx.LEFT | wx.TOP, 8)
@@ -576,12 +581,6 @@ class PlayerPanel(OutputDeviceMixin, PlayerVolumeMixin, wx.Panel):
             )
         )
         self._announce(". ".join(parts))
-
-    def _on_rate(self) -> None:
-        idx = self._rate.GetSelection()
-        if self._engine is not None and 0 <= idx < len(PLAYBACK_RATES):
-            self._engine.set_rate(PLAYBACK_RATES[idx])
-            self._announce(_("Speed {rate}").format(rate=self._rate.GetString(idx)))
 
     def _on_rewind(self) -> None:
         self._skip(-self._skip_step_ms)
