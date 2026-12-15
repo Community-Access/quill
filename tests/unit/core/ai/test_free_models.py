@@ -49,11 +49,11 @@ class TestCostTier:
     def test_low_tier_by_name_hint(self) -> None:
         assert fm.cost_tier_for("gpt-4o-mini") == fm.TIER_LOW
         assert fm.cost_tier_for("claude-haiku-4-5") == fm.TIER_LOW
-        assert fm.cost_tier_for("gemini-2.5-flash") == fm.TIER_LOW
+        assert fm.cost_tier_for("gemini-3.8-flash") == fm.TIER_LOW
 
     def test_flagship_by_name_hint(self) -> None:
         assert fm.cost_tier_for("claude-sonnet-4-6") == fm.TIER_FLAGSHIP
-        assert fm.cost_tier_for("gemini-2.5-pro") == fm.TIER_FLAGSHIP
+        assert fm.cost_tier_for("gemini-3.1-pro-preview") == fm.TIER_FLAGSHIP
 
 
 class TestToolUse:

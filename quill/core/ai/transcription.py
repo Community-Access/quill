@@ -1,6 +1,29 @@
-"""Cloud audio transcription via OpenAI Whisper-1.
+"""Cloud audio transcription with OpenAI's gpt-transcribe (AI > Transcribe Audio File).
 
 Uses multipart/form-data upload (urlopen tracked by GATE-9 egress audit).
+
+**whisper-1 is gone from here** (Jeff, 2026-12-15). OpenAI deprecated it, with
+gpt-4o-transcribe and gpt-4o-mini-transcribe, for shutdown on 2027-02-26, and
+names gpt-transcribe as the replacement
+(developers.openai.com/api/docs/deprecations). Three things whisper-1 did that
+gpt-transcribe does not, per OpenAI's speech-to-text guide (read 2026-12-15),
+and what this module does instead:
+
+* **Timestamped formats.** ``verbose_json``, ``srt`` and ``vtt`` (and
+  ``timestamp_granularities``) are whisper-1 only. gpt-transcribe answers
+  ``json`` or ``text``, so a request for a timestamped format is sent as
+  ``text`` and comes back as plain text, without times
+  (:data:`PLAIN_FORMATS`). No caller in QUILL asks for one today.
+* **The language.** gpt-transcribe takes ``languages[]`` in place of
+  ``language``, and the guide says not to send both
+  (:func:`~quill.core.windows_dictation.openai_models.language_fields`).
+* **Translation into English.** ``/v1/audio/translations`` only ever ran
+  whisper-1, and OpenAI says changing its model id does not migrate it. So
+  :func:`translate_file` transcribes with gpt-transcribe and then translates
+  the words into English with the same OpenAI key, through AI Translate's own
+  request (:func:`quill.core.ai.translation.translate_text`) -- two requests to
+  OpenAI where there was one, and the text, not the audio, is what is
+  translated.
 """
 
 from __future__ import annotations
@@ -16,7 +39,6 @@ from quill.core.net import verified_ssl_context
 from quill.core.safe_redirect import Request, urlopen
 
 TRANSCRIPTION_ENDPOINT = "https://api.openai.com/v1/audio/transcriptions"
-TRANSLATION_ENDPOINT = "https://api.openai.com/v1/audio/translations"
 MAX_FILE_SIZE_BYTES = 25 * 1024 * 1024  # 25 MB
 
 SUPPORTED_AUDIO_EXTENSIONS = frozenset({
@@ -73,6 +95,13 @@ SUPPORTED_LANGUAGES: dict[str, str] = {
 }
 
 
+#: OpenAI's replacement for its retired transcription models.
+DEFAULT_MODEL = "gpt-transcribe"
+
+#: What gpt-transcribe can answer; anything else is asked for as ``text``.
+PLAIN_FORMATS = frozenset({"text", "json"})
+
+
 class TranscriptionError(CodedError):
     code = "QUILL-AI-TRANSCRIBE-FAILED"
 
@@ -94,50 +123,59 @@ def transcribe_file(
     api_key: str,
     language: str | None = None,
     response_format: str = "text",
-    model: str = "whisper-1",
+    model: str = DEFAULT_MODEL,
 ) -> str:
     """Upload audio file and return transcript text.
 
     *language*: ISO-639-1 code or None for auto-detect.
-    *response_format*: "text" | "verbose_json" | "srt" | "vtt".
+    *response_format*: "text" or "json"; a timestamped format (whisper-1's
+    "verbose_json", "srt", "vtt") is sent as "text" -- see the module docstring.
+    A *model* OpenAI is retiring is sent as gpt-transcribe.
 
     Raises TranscriptionFileTooLargeError if file > 25 MB.
     Raises TranscriptionFormatError if extension is not supported.
     Raises TranscriptionAuthError on 401.
     """
+    from quill.core.windows_dictation.openai_models import current_model, language_fields
+
     path = Path(path)
     _validate_file(path)
-
-    fields: dict[str, str] = {
-        "model": model,
-        "response_format": response_format,
-        "temperature": "0",
-    }
-    if language:
-        fields["language"] = language
-
+    model = current_model(model)
+    fields = [
+        ("model", model),
+        ("response_format", response_format if response_format in PLAIN_FORMATS else "text"),
+        *language_fields(model, language or ""),
+    ]
     return _post_audio(TRANSCRIPTION_ENDPOINT, path, api_key, fields)
 
 
-def translate_file(
-    path: Path,
-    api_key: str,
-    response_format: str = "text",
-    model: str = "whisper-1",
-) -> str:
-    """Upload audio in any language; returns English transcript.
+def translate_file(path: Path, api_key: str) -> str:
+    """Audio in any language, as English text: transcribed, then translated.
 
-    Raises TranscriptionFileTooLargeError if file > 25 MB.
+    Two requests to OpenAI with the same key (see the module docstring for why
+    the audio translation endpoint is no longer used). Raises
+    TranscriptionFileTooLargeError if file > 25 MB, and TranscriptionError
+    (TranscriptionAuthError for a refused key) when either step fails.
     """
-    path = Path(path)
-    _validate_file(path)
+    from quill.core.ai.providers import default_host_for_provider, default_model_for_provider
+    from quill.core.ai.translation import TranslationAuthError, TranslationError, translate_text
+    from quill.core.assistant_ai import AssistantConnectionSettings
 
-    fields: dict[str, str] = {
-        "model": model,
-        "response_format": response_format,
-        "temperature": "0",
-    }
-    return _post_audio(TRANSLATION_ENDPOINT, path, api_key, fields)
+    words = transcribe_file(path, api_key)
+    if not words.strip():
+        return words
+    connection = AssistantConnectionSettings(
+        provider="openai",
+        host=default_host_for_provider("openai"),
+        model=default_model_for_provider("openai"),
+    )
+    try:
+        english, _source = translate_text(words, "English", connection, api_key)
+    except TranslationAuthError as exc:
+        raise TranscriptionAuthError(f"Authentication failed: {exc}") from exc
+    except TranslationError as exc:
+        raise TranscriptionError(f"The words were heard but not translated: {exc}") from exc
+    return english
 
 
 def _validate_file(path: Path) -> None:
@@ -160,14 +198,14 @@ def _post_audio(
     endpoint: str,
     path: Path,
     api_key: str,
-    fields: dict[str, str],
+    fields: list[tuple[str, str]],
 ) -> str:
     """Build a multipart/form-data request and POST to *endpoint*."""
     boundary = uuid.uuid4().hex
     mime_type = mimetypes.guess_type(str(path))[0] or "audio/mpeg"
 
     body_parts: list[bytes] = []
-    for name, value in fields.items():
+    for name, value in fields:
         body_parts.append(
             f"--{boundary}\r\n"
             f'Content-Disposition: form-data; name="{name}"\r\n\r\n'

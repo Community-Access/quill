@@ -77,7 +77,7 @@ _FLAGSHIP_HINTS: tuple[str, ...] = (
     "gpt-4o",  # note: gpt-4o-mini is caught by _LOW_HINTS first
     "claude-sonnet",
     "claude-opus",
-    "gemini-2.5-pro",
+    "gemini-3.1-pro",
     "o1",
     "o3",
 )

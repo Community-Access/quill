@@ -3955,9 +3955,9 @@ people.</li>
 </ul>
 <h3 id="transcribe-audio-file">Transcribe Audio File</h3>
 <p>If you have AI set up, <strong>AI &gt; Transcribe Audio &gt;
-Transcribe Audio File…</strong> sends a recording to OpenAI Whisper in
-the cloud. The Transcribe Audio submenu is one of the longer AI
-commands: it appears once <strong>AI &gt; Use Artificial
+Transcribe Audio File…</strong> sends a recording to OpenAI’s
+gpt-transcribe in the cloud. The Transcribe Audio submenu is one of the
+longer AI commands: it appears once <strong>AI &gt; Use Artificial
 Intelligence</strong> is on and <strong>AI &gt; Show advanced AI
 features</strong> is checked (Chapter 10 explains both).</p>
 <ol type="1">
@@ -3973,10 +3973,15 @@ language for better accuracy.</li>
 is speaking when. Each turn is labelled Speaker 1, Speaker 2, and so on,
 with timestamps. This needs a Deepgram API key set up in AI Hub.</li>
 <li><strong>Translate to English</strong>: transcribes audio in any
-language and gives you an English translation in one step (Whisper
-translation mode).</li>
+language and gives you an English translation. QUILL transcribes the
+recording with gpt-transcribe, then translates the words into English
+with the same OpenAI key, so it takes two requests to OpenAI.</li>
 </ul></li>
 </ol>
+<p>The transcript comes back as plain text, without timestamps: OpenAI’s
+gpt-transcribe does not give word times. OpenAI’s older transcription
+models (whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe) shut
+down on 26 February 2027, and QUILL no longer uses them.</p>
 <p>When the transcript is ready, QUILL asks <strong>“What would you like
 me to make of this?”</strong> and offers a short list of
 <strong>Transcript Actions</strong>, chosen to suit the recording. Pick
@@ -4073,9 +4078,9 @@ parts, they fall back to plain text, so you never get an empty caption
 file. This needs no consent. If no speech model is installed yet, the
 profile tells you to download one from Manage Speech Models
 (<strong>Tools &gt; Speech &gt; Speech and Dictation…</strong>).</p>
-<p>There is also a separate <strong>Transcribe audio (OpenAI
-Whisper)</strong> action for cloud transcription, once you have turned
-on AI and set up a key.</p>
+<p>There is also a separate <strong>Transcribe audio (OpenAI)</strong>
+action for cloud transcription, once you have turned on AI and set up a
+key.</p>
 <h3 id="making-minutes-automatically">Making minutes automatically</h3>
 <p>A transcribe profile can also <strong>chain an AI Action onto each
 recording</strong>:</p>
@@ -4083,7 +4088,7 @@ recording</strong>:</p>
 <li>In <strong>Tools &gt; Watch Folder &gt; Watch Folder
 Profiles…</strong>, point a profile at a folder (for example,
 <em>Meetings</em>).</li>
-<li>Choose a transcribe action (offline or OpenAI Whisper).</li>
+<li>Choose a transcribe action (offline or OpenAI).</li>
 <li>Under <strong>Then make</strong>, pick a Transcript Action, such as
 <em>Meeting Minutes</em>.</li>
 </ol>
@@ -4274,8 +4279,8 @@ remove a saved token.</p>
 <h3 id="cloud-transcription-providers">Cloud transcription
 providers</h3>
 <p>The offline engines keep everything on your machine. If you also want
-a cloud provider, for example <strong>OpenAI Whisper</strong> for its
-accuracy, install the <strong>OpenAI Whisper Transcription</strong>
+a cloud provider, for example OpenAI’s <strong>gpt-transcribe</strong>
+for its accuracy, install the <strong>OpenAI Transcription</strong>
 Quillin (a bundled extension) and set up an OpenAI API key in AI Hub. It
 then shows up as a provider on the <strong>Dictation (Online)</strong>
 tab of Speech Settings. That tab is kept apart from the offline engines,

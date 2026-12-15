@@ -34,7 +34,7 @@ import pytest
 _CHEAP_MODEL = {
     "claude": "claude-haiku-4-5-20251001",
     "openai": "gpt-4o-mini",
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.8-flash",
     "openrouter": "openai/gpt-4o-mini",
     "ollama_cloud": "gemma3:12b",
 }

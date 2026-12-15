@@ -6,7 +6,7 @@ The two "turn arriving audio into a transcript" watch actions, split out of
 
 - :class:`WhispererTranscribeAction` -- offline, on-device (whisper.cpp / Faster
   Whisper); nothing is uploaded, so it needs no consent.
-- :class:`CloudTranscribeAction` -- OpenAI Whisper cloud; gated by ``future.ai``
+- :class:`CloudTranscribeAction` -- OpenAI gpt-transcribe cloud; gated by ``future.ai``
   and per-profile consent (no silent network).
 
 Both share the base action plumbing from :mod:`quill.core.watch_actions`; this
@@ -222,7 +222,7 @@ class WhispererTranscribeAction(_BaseAction):
 
 @dataclass(slots=True)
 class CloudTranscribeAction(_BaseAction):
-    """Watch action: transcribe arriving audio via OpenAI Whisper (AI-cloud).
+    """Watch action: transcribe arriving audio via OpenAI gpt-transcribe (AI-cloud).
 
     Gated by ``future.ai`` and requires an OpenAI API key stored in the
     credential manager. Sends audio bytes to the OpenAI transcription endpoint
@@ -235,9 +235,9 @@ class CloudTranscribeAction(_BaseAction):
     """
 
     action_id: str = "cloud_transcribe"
-    label: str = "Transcribe audio (OpenAI Whisper)"
+    label: str = "Transcribe audio (OpenAI)"
     description: str = (
-        "Transcribe arriving audio files via OpenAI Whisper and save the transcript "
+        "Transcribe arriving audio files via OpenAI and save the transcript "
         "as a text file next to the audio. Requires an OpenAI API key."
     )
     required_feature_id: str = "future.ai"
@@ -249,7 +249,7 @@ class CloudTranscribeAction(_BaseAction):
 
     def preview(self, item: WatchItem, options: Mapping[str, object]) -> str:  # noqa: ARG002
         return (
-            f"Transcribe {item.source_path.name} via OpenAI Whisper and save "
+            f"Transcribe {item.source_path.name} via OpenAI and save "
             f"the transcript as {item.source_path.stem}.txt next to the audio file."
         )
 

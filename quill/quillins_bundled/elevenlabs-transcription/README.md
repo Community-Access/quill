@@ -1,6 +1,6 @@
 # ElevenLabs Scribe Transcription
 
-Adds **ElevenLabs Scribe** (scribe_v1) as a cloud transcription provider in QUILL,
+Adds **ElevenLabs Scribe** (scribe_v2) as a cloud transcription provider in QUILL,
 with optional **speaker diarization**.
 
 Once enabled and given an ElevenLabs API key, "ElevenLabs Scribe" appears as a

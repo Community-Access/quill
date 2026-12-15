@@ -3487,7 +3487,7 @@ Missing either causes validation to fail.
 
 ## Transcription providers (cloud speech-to-text)
 
-A Quillin can add a **cloud transcription provider** to QUILL's speech engine — for example OpenAI Whisper — so it appears wherever you transcribe an audio or video file (Tools → Speech → Whisperer). This is a **host-mediated, declarative** contribution: your Quillin *declares* the provider, and QUILL's host performs the upload using its own network-egress-audited transcription path.
+A Quillin can add a **cloud transcription provider** to QUILL's speech engine — for example OpenAI's gpt-transcribe — so it appears wherever you transcribe an audio or video file (Tools → Speech → Whisperer). This is a **host-mediated, declarative** contribution: your Quillin *declares* the provider, and QUILL's host performs the upload using its own network-egress-audited transcription path.
 
 That design is deliberate. The sandbox never hands an extension raw audio bytes, an API key, or arbitrary network access, so a transcription-provider Quillin:
 
@@ -3498,7 +3498,7 @@ Each `transcription_providers` entry declares:
 
 - `id` — namespaced under `ext.` and unique across enabled Quillins.
 - `display_name` — shown in the engine/model picker.
-- `kind` — the host adapter that performs the call. Only host-vetted kinds are accepted; currently `openai_whisper`. (A manifest can therefore never point the host at an arbitrary endpoint.)
+- `kind` — the host adapter that performs the call. Only host-vetted kinds are accepted; currently `openai_whisper` (OpenAI's gpt-transcribe: the kind keeps its old name so existing manifests still load, but whisper-1 is no longer sent, because OpenAI shuts it down on 26 February 2027), `groq` and `elevenlabs` (Scribe v2). (A manifest can therefore never point the host at an arbitrary endpoint.)
 - `description` — optional, ≤400 chars.
 - `credential` — optional credential-store label holding the API key. Empty uses the adapter's default (the OpenAI key configured in AI Hub).
 - `max_file_mb` — optional upload-size ceiling override.
@@ -3507,16 +3507,16 @@ Each `transcription_providers` entry declares:
 {
   "schema": "quill.extension/1",
   "id": "com.example.whisper",
-  "name": "OpenAI Whisper Transcription",
+  "name": "OpenAI Transcription",
   "version": "1.0.0",
   "categories": ["ai", "integration", "accessibility"],
   "contributes": {
     "transcription_providers": [
       {
         "id": "ext.example.openai-whisper",
-        "display_name": "OpenAI Whisper",
+        "display_name": "OpenAI (gpt-transcribe)",
         "kind": "openai_whisper",
-        "description": "Cloud speech-to-text via OpenAI's Whisper API.",
+        "description": "Cloud speech-to-text via OpenAI's gpt-transcribe.",
         "max_file_mb": 25
       }
     ]

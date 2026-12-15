@@ -16,6 +16,12 @@ still offered. So:
 * A model that is itself a replacement is never replaced again: if that one
   fails too, the person hears the provider's own error rather than QUILL
   walking the whole list on their quota.
+* **A model the provider has shut down but still answers for** cannot be caught
+  by a 404: Google shut ``gemini-2.5-pro`` and ``gemini-2.5-flash`` down on
+  2026-12-01 and now silently reroutes their requests to another model. Those
+  are written in :data:`RETIRED`, from the provider's own deprecations page, and
+  a saved choice of one is asked for as its successor (:func:`successor`,
+  applied first by :func:`remembered`). Model lists leave them out.
 
 :func:`account_problem` is the other half of the issue: a refusal that no
 choice of model can fix (OpenRouter's "restricted to BYOK capacity") gets one
@@ -35,17 +41,32 @@ from pathlib import Path
 
 __all__ = [
     "REPLACEMENTS_FILE",
+    "RETIRED",
     "account_problem",
     "explain",
     "model_gone",
     "remembered",
     "replacement_after",
+    "successor",
 ]
 
 _LOG = logging.getLogger(__name__)
 
 REPLACEMENTS_FILE = "ai_model_replacements.json"
 _SCHEMA_VERSION = 1
+
+#: Models a provider has shut down, and what QUILL asks for instead. From the
+#: provider's own page, read when the row was added -- never on a hunch:
+#: Google's https://aistudio.google.com/docs/deprecations (2026-12-15) lists
+#: gemini-2.5-pro and gemini-2.5-flash as shut down on 2026-12-01, rerouted.
+#: Both move to the Gemini chat default (providers.default_model_for_provider),
+#: gemini-3.8-flash, which that page names as gemini-2.5-pro's replacement.
+RETIRED: dict[str, dict[str, str]] = {
+    "gemini": {
+        "gemini-2.5-pro": "gemini-3.8-flash",
+        "gemini-2.5-flash": "gemini-3.8-flash",
+    },
+}
 
 #: Providers whose models are not retired under the person: Ollama's are the
 #: ones pulled on this computer, and a missing one means "not pulled yet".
@@ -140,11 +161,24 @@ def _record(provider: str, failed: str, replacement: str) -> None:
             _LOG.warning("Could not save the AI model replacement %s -> %s", failed, replacement)
 
 
+def successor(provider: str, model: str) -> str:
+    """What to ask for in place of *model* when :data:`RETIRED` lists it; else "".
+
+    An empty *provider* checks every provider: a model-list row does not say whose
+    it is, and these ids are each one provider's own.
+    """
+    name = model.strip().lower().removeprefix("models/")
+    provider = provider.strip().lower()
+    tables = [RETIRED.get(provider, {})] if provider else list(RETIRED.values())
+    return next((table[name] for table in tables if name in table), "")
+
+
 def remembered(provider: str, model: str) -> str:
     """The model to ask for instead of *model*, when *model* was replaced; else *model*."""
     provider = provider.strip().lower()
     if not model or provider in _NEVER_REPLACED:
         return model
+    model = successor(provider, model) or model  # shut down, though it still answers
     try:
         pairs = _load().get(provider, {})
     except Exception:  # noqa: BLE001 - an unreadable file is "nothing replaced"

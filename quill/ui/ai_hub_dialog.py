@@ -657,7 +657,7 @@ class AIHubDialog:
         sizer = wx.BoxSizer(wx.VERTICAL)
 
         intro = _(
-            "Audio transcription uses OpenAI Whisper (configure your OpenAI API key on "
+            "Audio transcription uses OpenAI's gpt-transcribe (configure your OpenAI API key on "
             "the Provider tab). Speaker diarization (identifying who said what) uses "
             "Deepgram Nova-3 and requires a separate Deepgram API key."
         )

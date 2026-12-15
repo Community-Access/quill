@@ -1682,7 +1682,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "read_aloud",
         "text",
         "The ElevenLabs model id used for Read Aloud (blank uses the high-quality "
-        "multilingual default; the turbo model is faster and cheaper).",
+        "multilingual default; eleven_flash_v2_5 is faster and cheaper).",
         feature_id="core.read_aloud",
         keywords=("read aloud", "elevenlabs", "model", "cloud"),
     ),
@@ -1714,7 +1714,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
             ("gemini-2.5-flash-preview-tts", "Gemini: 2.5 Flash (fast)"),
             ("gemini-2.5-pro-preview-tts", "Gemini: 2.5 Pro (higher quality)"),
             ("eleven_multilingual_v2", "ElevenLabs: Multilingual v2 (high quality)"),
-            ("eleven_turbo_v2_5", "ElevenLabs: Turbo v2.5 (fast)"),
+            ("eleven_flash_v2_5", "ElevenLabs: Flash v2.5 (fast)"),
         ),
         feature_id="core.read_aloud",
         keywords=("ai voice", "cloud tts", "model"),

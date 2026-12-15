@@ -182,7 +182,7 @@ def test_choosing_gemini_sends_only_to_gemini_with_only_the_gemini_key(providers
 
     assert len(rec.requests) == 1
     sent = rec.requests[0]
-    assert sent["path"] == "/v1beta/models/gemini-3.5-flash:streamGenerateContent?alt=sse"
+    assert sent["path"] == "/v1beta/models/gemini-3.8-flash:streamGenerateContent?alt=sse"
     assert sent["goog"] == GEMINI_KEY
     assert sent["bearer"] == ""  # the OpenAI key never travels with it
     assert OPENAI_KEY not in json.dumps(sent)
@@ -213,7 +213,7 @@ def test_a_gemini_looking_model_name_never_changes_the_provider(providers, monke
     """PR #1615 inferred Gemini from "gemini" in a model name. Not taken."""
     _host, rec = providers
     _keys(monkeypatch, openai=OPENAI_KEY, gemini=GEMINI_KEY)
-    settings = SimpleNamespace(ai_own_key_provider="openai", ai_own_key_model="gemini-2.5-flash")
+    settings = SimpleNamespace(ai_own_key_provider="openai", ai_own_key_model="gemini-3.6-flash")
     _ask(settings)
     assert [r["path"] for r in rec.requests] == ["/v1/chat/completions"]
 
@@ -256,7 +256,7 @@ def test_the_gemini_request_carries_the_shared_instructions_and_streams(provider
 
     text = own_key_gemini.stream_answer(
         GEMINI_KEY,
-        "models/gemini-2.5-pro",  # the prefix Gemini's own list gives is harmless
+        "models/gemini-3.6-pro",  # the prefix Gemini's own list gives is harmless
         own_key.INSTRUCTIONS["summarize"],
         "A long passage.",
         on_delta=pieces.append,
@@ -265,7 +265,7 @@ def test_the_gemini_request_carries_the_shared_instructions_and_streams(provider
     assert text == "One, two, three."
     assert pieces == ["One, ", "two, ", "three."]
     sent = rec.requests[0]
-    assert sent["path"] == "/v1beta/models/gemini-2.5-pro:streamGenerateContent?alt=sse"
+    assert sent["path"] == "/v1beta/models/gemini-3.6-pro:streamGenerateContent?alt=sse"
     assert sent["body"]["systemInstruction"] == {
         "parts": [{"text": own_key.INSTRUCTIONS["summarize"]}]
     }
@@ -278,7 +278,7 @@ def test_a_conversation_turn_goes_to_gemini_with_its_history(providers, monkeypa
     _keys(monkeypatch, gemini=GEMINI_KEY)
     history = [{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}]
     reply = own_key.ask_with_own_key(
-        "chat", "And now?", None, history=history, provider="gemini", model="gemini-2.5-flash"
+        "chat", "And now?", None, history=history, provider="gemini", model="gemini-3.6-flash"
     )
     assert reply == "Short and clear."
     user_text = rec.requests[0]["body"]["contents"][0]["parts"][0]["text"]
@@ -338,7 +338,7 @@ def test_a_reply_that_quotes_the_key_is_scrubbed(providers, monkeypatch):
 @pytest.mark.parametrize(
     ("status", "words"),
     [
-        (404, "does not offer the model gemini-3.5-flash"),
+        (404, "does not offer the model gemini-3.8-flash"),
         (429, "rate limit or quota"),
         (503, "busy or not answering"),
     ],
@@ -373,7 +373,7 @@ def test_an_unreachable_gemini_is_a_sentence_not_a_traceback(monkeypatch):
     monkeypatch.setattr(assistant_ai, "_safe_mode_active", lambda: False)
     with pytest.raises(own_key.OwnKeyError, match="could not be reached"):
         own_key_gemini.stream_answer(
-            GEMINI_KEY, "gemini-2.5-flash", "s", "u", host="http://127.0.0.1:9", timeout=2
+            GEMINI_KEY, "gemini-3.6-flash", "s", "u", host="http://127.0.0.1:9", timeout=2
         )
 
 
@@ -381,14 +381,14 @@ def test_plain_http_to_anywhere_but_loopback_is_refused_before_sending(monkeypat
     monkeypatch.setattr(assistant_ai, "_safe_mode_active", lambda: False)
     with pytest.raises(own_key.OwnKeyError, match="only be reached over HTTPS"):
         own_key_gemini.stream_answer(
-            GEMINI_KEY, "gemini-2.5-flash", "s", "u", host="http://generativelanguage.example"
+            GEMINI_KEY, "gemini-3.6-flash", "s", "u", host="http://generativelanguage.example"
         )
 
 
 def test_safe_mode_sends_nothing(monkeypatch):
     monkeypatch.setattr(assistant_ai, "_safe_mode_active", lambda: True)
     with pytest.raises(own_key.OwnKeyError, match="Safe Mode"):
-        own_key_gemini.stream_answer(GEMINI_KEY, "gemini-2.5-flash", "s", "u")
+        own_key_gemini.stream_answer(GEMINI_KEY, "gemini-3.6-flash", "s", "u")
 
 
 # -- cancellation --------------------------------------------------------------------- #
@@ -419,7 +419,7 @@ def test_stop_part_way_closes_the_stream_and_returns_nothing(providers, monkeypa
 
     with pytest.raises(own_key.OwnKeyCancelled):
         own_key_gemini.stream_answer(
-            GEMINI_KEY, "gemini-2.5-flash", "s", "u", cancel=stop, on_delta=first_piece_then_stop
+            GEMINI_KEY, "gemini-3.6-flash", "s", "u", cancel=stop, on_delta=first_piece_then_stop
         )
     assert seen == ["First piece. "]
 
@@ -459,9 +459,9 @@ _GEMINI_LISTING = [
     "models/gemini-2.5-flash",  # a repeat
 ]
 
+#: gemini-2.5-flash and gemini-2.5-pro are listed but never offered: Google shut
+#: them down on 2026-12-01 (model_fallback.RETIRED).
 _GEMINI_ORDER = [
-    "gemini-2.5-flash",
-    "gemini-2.5-pro",
     "gemini-2.5-flash-lite",
     "gemini-2.0-flash",
     "gemma-3-27b-it",
@@ -505,9 +505,9 @@ def test_openai_ordering_is_unchanged_by_the_second_provider() -> None:
 
 def test_the_cost_sentences_name_the_chosen_providers_account() -> None:
     gemini = own_key.size_warning(
-        "word " * 50, "gemini-2.5-flash", free_limit_tokens=1500, provider="gemini"
+        "word " * 50, "gemini-3.6-flash", free_limit_tokens=1500, provider="gemini"
     )
-    assert "on your Google Gemini account with gemini-2.5-flash" in gemini
+    assert "on your Google Gemini account with gemini-3.6-flash" in gemini
     assert "OpenAI" not in gemini
     assert "Google Gemini" in own_key.conversation_note("gemini")
     openai = own_key.size_warning("word " * 50, "gpt-6", free_limit_tokens=1500)

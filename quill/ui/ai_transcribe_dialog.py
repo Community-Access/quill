@@ -16,7 +16,7 @@ class AITranscribeDialog:
     """File picker + options dialog for audio transcription.
 
     Supports:
-    - Whisper transcription (OpenAI cloud)
+    - gpt-transcribe transcription (OpenAI cloud)
     - Language selection (auto-detect default)
     - Speaker diarization toggle (Deepgram)
     - Max speakers spinner
@@ -103,9 +103,7 @@ class AITranscribeDialog:
         root.Add(diar_sizer, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
         # Translate option
-        self._translate_cb = wx.CheckBox(
-            self.dialog, label="Translate audio to English (Whisper translation)"
-        )
+        self._translate_cb = wx.CheckBox(self.dialog, label="Translate audio to English")
         self._translate_cb.SetName("Translate audio to English")
         root.Add(self._translate_cb, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 

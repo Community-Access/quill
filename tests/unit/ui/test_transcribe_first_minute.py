@@ -178,7 +178,7 @@ def test_openai_is_never_sampled(
     said: list[str] = []
     dialog = _dialog(_wav(tmp_path / "talk.wav", 1.0), said)
     try:
-        dialog.show_openai(["whisper-1"])
+        dialog.show_openai(["gpt-transcribe"])
         cloud = [i for i, m in enumerate(dialog._models) if m.cloud]
         assert cloud
         dialog.model.SetSelection(cloud[0])

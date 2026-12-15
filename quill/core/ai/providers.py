@@ -79,10 +79,14 @@ def default_model_for_provider(provider: str) -> str:
     if normalized == "openrouter":
         return "openrouter/auto"
     if normalized == "gemini":
-        # Google stopped offering gemini-2.5-flash to new keys (#4156); the
-        # replacement its own 404 names. When this one retires too,
-        # model_fallback swaps in the account's closest model on the first 404.
-        return "gemini-3.5-flash"
+        # Google stopped offering gemini-2.5-flash to new keys (#4156), then
+        # shut it and gemini-2.5-pro down (2026-12-01). gemini-3.5-flash, the
+        # default after #4156, is no longer on Google's models page either
+        # (2026-12-15: "no longer in AI Studio", rerouted to gemini-3.6-flash);
+        # gemini-3.8-flash is the stable Flash that page lists, and the one
+        # Google names as gemini-2.5-pro's replacement. When this one retires
+        # too, model_fallback swaps in the account's closest model on the first 404.
+        return "gemini-3.8-flash"
     if normalized == "ollama_cloud":
         # A real, listed cloud model id (bare "qwen3" 404s on ollama.com). gemma3
         # is a non-reasoning instruction follower, so its OpenAI-compatible
@@ -190,7 +194,7 @@ def recommended_models_for_provider(provider: str) -> list[str]:
             "anthropic/claude-sonnet-4-6",
         ]
     if normalized == "gemini":
-        return ["gemini-3.5-flash", "gemini-2.5-pro"]
+        return ["gemini-3.8-flash", "gemini-3.6-flash", "gemini-3.5-flash-lite"]
     if normalized == "ollama_cloud":
         # Real, listed cloud model ids (bare "qwen3"/"gemma3" 404). gemma3:12b
         # leads as a reliable non-reasoning default; the gpt-oss reasoning models
@@ -211,7 +215,7 @@ def recommended_models_for_provider(provider: str) -> list[str]:
             "qwen2.5:3b-instruct-q4_K_M",
             "llava:7b",
         ]
-    return ["gpt-4o-mini", "claude-sonnet-5", "gemini-3.5-flash"]
+    return ["gpt-4o-mini", "claude-sonnet-5", "gemini-3.8-flash"]
 
 
 def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
@@ -336,7 +340,7 @@ def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
     if normalized == "gemini":
         return [
             ModelRecommendation(
-                model="gemini-3.5-flash",
+                model="gemini-3.8-flash",
                 framing="Fast cloud drafting",
                 reason=(
                     "Google's fast model with a generous free tier — low latency for "
@@ -344,11 +348,11 @@ def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
                 ),
             ),
             ModelRecommendation(
-                model="gemini-2.5-pro",
-                framing="Long-context analysis",
+                model="gemini-3.5-flash-lite",
+                framing="Lowest-cost everyday help",
                 reason=(
-                    "Handles very large prompts and deeper synthesis better, at higher cost "
-                    "and latency. Choose it for big documents or research-style tasks."
+                    "Google's smallest stable model: the cheapest and quickest, for short "
+                    "rewrites and summaries. Choose the Flash model for longer documents."
                 ),
             ),
         ]

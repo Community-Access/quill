@@ -2874,7 +2874,7 @@ formats by itself.
 ### Transcribe Audio File
 
 If you have AI set up, **AI > Transcribe Audio > Transcribe Audio File...**
-sends a recording to OpenAI Whisper in the cloud. The Transcribe Audio submenu
+sends a recording to OpenAI's gpt-transcribe in the cloud. The Transcribe Audio submenu
 is one of the longer AI commands: it appears once **AI > Use Artificial
 Intelligence** is on and **AI > Show advanced AI features** is checked
 (Chapter 10 explains both).
@@ -2890,7 +2890,14 @@ Intelligence** is on and **AI > Show advanced AI features** is checked
      Each turn is labelled Speaker 1, Speaker 2, and so on, with timestamps.
      This needs a Deepgram API key set up in AI Hub.
    - **Translate to English**: transcribes audio in any language and gives you
-     an English translation in one step (Whisper translation mode).
+     an English translation. QUILL transcribes the recording with
+     gpt-transcribe, then translates the words into English with the same
+     OpenAI key, so it takes two requests to OpenAI.
+
+The transcript comes back as plain text, without timestamps: OpenAI's
+gpt-transcribe does not give word times. OpenAI's older transcription models
+(whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe) shut down on
+26 February 2027, and QUILL no longer uses them.
 
 When the transcript is ready, QUILL asks **"What would you like me to make of
 this?"** and offers a short list of **Transcript Actions**, chosen to suit the
@@ -2981,7 +2988,7 @@ needs no consent. If no speech model is installed yet, the profile tells you to
 download one from Manage Speech Models (**Tools > Speech > Speech and
 Dictation...**).
 
-There is also a separate **Transcribe audio (OpenAI Whisper)** action for
+There is also a separate **Transcribe audio (OpenAI)** action for
 cloud transcription, once you have turned on AI and set up a key.
 
 ### Making minutes automatically
@@ -2990,7 +2997,7 @@ A transcribe profile can also **chain an AI Action onto each recording**:
 
 1. In **Tools > Watch Folder > Watch Folder Profiles...**, point a profile at a
    folder (for example, *Meetings*).
-2. Choose a transcribe action (offline or OpenAI Whisper).
+2. Choose a transcribe action (offline or OpenAI).
 3. Under **Then make**, pick a Transcript Action, such as *Meeting Minutes*.
 
 From then on, every recording that lands in that folder is transcribed, and the
@@ -3172,8 +3179,8 @@ remove a saved token.
 ### Cloud transcription providers
 
 The offline engines keep everything on your machine. If you also want a cloud
-provider, for example **OpenAI Whisper** for its accuracy, install the
-**OpenAI Whisper Transcription** Quillin (a bundled extension) and set up an
+provider, for example OpenAI's **gpt-transcribe** for its accuracy, install the
+**OpenAI Transcription** Quillin (a bundled extension) and set up an
 OpenAI API key in AI Hub. It then shows up as a provider on the **Dictation
 (Online)** tab of Speech Settings. That tab is kept apart from the offline
 engines, so local engines (install once) and cloud ones (API key, paid per use)

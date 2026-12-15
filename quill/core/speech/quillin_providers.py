@@ -181,7 +181,8 @@ class _CloudProviderBase:
 
 
 class OpenAiWhisperProvider(_CloudProviderBase):
-    """Cloud transcription via OpenAI Whisper (kind ``openai_whisper``).
+    """Cloud transcription via OpenAI's gpt-transcribe (kind ``openai_whisper``, a
+    name kept for saved manifests; whisper-1 itself was retired 2026-12-15).
 
     Routes through ``quill.core.ai.transcription`` (GATE-9 reviewed egress).
     """

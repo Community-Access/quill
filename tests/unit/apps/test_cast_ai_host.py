@@ -45,13 +45,13 @@ def test_the_switch_and_the_agreement_live_in_the_history_and_round_trip(
     history.ai_help_enabled = True
     history.ai_privacy_accepted_version = 3
     history.ai_own_key_provider = "gemini"
-    history.ai_own_key_model = "gemini-2.5-flash"
+    history.ai_own_key_model = "gemini-3.6-flash"
     save_history(tmp_path, history)
 
     back = load_history(tmp_path)
     assert back.ai_help_enabled is True
     assert back.ai_privacy_accepted_version == 3
-    assert (back.ai_own_key_provider, back.ai_own_key_model) == ("gemini", "gemini-2.5-flash")
+    assert (back.ai_own_key_provider, back.ai_own_key_model) == ("gemini", "gemini-3.6-flash")
 
 
 def test_the_host_answers_the_shared_contract_from_the_history() -> None:

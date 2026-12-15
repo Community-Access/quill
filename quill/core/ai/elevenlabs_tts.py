@@ -28,13 +28,27 @@ from quill.core.ai.tts import TTSAuthError, TTSCancelledError, TTSError, chunk_t
 from quill.core.atomic_io import atomic_output
 
 # Default ElevenLabs model. ``eleven_multilingual_v2`` is the high-quality narration
-# model; ``eleven_turbo_v2_5`` is the faster/cheaper option.
+# model; ``eleven_flash_v2_5`` is the faster/cheaper option.
 DEFAULT_MODEL = "eleven_multilingual_v2"
-TURBO_MODEL = "eleven_turbo_v2_5"
+FLASH_MODEL = "eleven_flash_v2_5"
 MODELS: list[tuple[str, str]] = [
     (DEFAULT_MODEL, "Multilingual v2 (high quality)"),
-    (TURBO_MODEL, "Turbo v2.5 (fast)"),
+    (FLASH_MODEL, "Flash v2.5 (fast)"),
 ]
+
+#: Deprecated ElevenLabs models and their named replacements, from ElevenLabs'
+#: own models page (elevenlabs.io/docs/models, read 2026-12-15). A saved choice
+#: of one is sent as its replacement (:func:`current_model`).
+RETIRED: dict[str, str] = {
+    "eleven_turbo_v2_5": "eleven_flash_v2_5",
+    "eleven_turbo_v2": "eleven_flash_v2",
+}
+
+
+def current_model(model: str) -> str:
+    """*model*, or its replacement when ElevenLabs has deprecated it."""
+    return RETIRED.get(str(model or "").strip(), model)
+
 
 # A small fallback list of ElevenLabs premade voices so the picker is never empty
 # before the user refreshes from their own account. (Account voices are fetched on
@@ -150,7 +164,7 @@ def _synthesize_chunk(client: object, text: str, *, voice: str, model: str) -> b
         response = client.text_to_speech.convert(  # type: ignore[attr-defined]
             voice_id=voice,
             text=text,
-            model_id=model,
+            model_id=current_model(model),
             output_format=_OUTPUT_FORMAT,
         )
     except Exception as exc:  # noqa: BLE001
@@ -178,7 +192,7 @@ def synthesize_wav(
         response = client.text_to_speech.convert(  # type: ignore[attr-defined]
             voice_id=voice,
             text=text,
-            model_id=model,
+            model_id=current_model(model),
             output_format=_PCM_OUTPUT_FORMAT,
         )
     except Exception as exc:  # noqa: BLE001

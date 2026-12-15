@@ -11601,8 +11601,9 @@ built-in engines never send anything.</li>
 <li><code>self.model</code>: The OpenAI transcription models your key
 can use, read from OpenAI when this window opens, newest first. Models
 OpenAI is retiring are left out. gpt-live-transcribe writes as you
-speak; gpt-transcribe sends each phrase when you pause. If the one you
-chose goes away, you are told and asked to choose again – dictation
+speak; gpt-transcribe sends each phrase when you pause. A model OpenAI
+retired moves to gpt-transcribe, and you are told once. If any other one
+you chose goes away, you are told and asked to choose again – dictation
 never changes it for you.</li>
 <li><code>self.model_status</code>: Whether OpenAI’s list of models
 could be read.</li>

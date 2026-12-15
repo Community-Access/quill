@@ -2651,7 +2651,7 @@ Choose the provider, model and voice under **Settings > Read Aloud**:
 - **Google Gemini**: 30 voices (Kore, Puck, Aoede, Fenrir, Zephyr and more),
   with Gemini 2.5 Flash (fast) or Pro (higher quality).
 - **ElevenLabs (export only)**: premium, audiobook-grade narration, with
-  Multilingual v2 (high quality) or Turbo v2.5 (fast). ElevenLabs is for
+  Multilingual v2 (high quality) or Flash v2.5 (fast). ElevenLabs is for
   **audio export**, not live reading. It needs the optional `elevenlabs`
   package (`pip install quill[elevenlabs]`) and an **ElevenLabs API key**
   credential, the same key the ElevenLabs transcription provider uses.
@@ -2806,7 +2806,7 @@ background. This table shows what each action sends, and where:
 | Rewrite / Summarize / Expand / TOC | Selected text or full document | Your configured AI provider | Do not invoke the action |
 | Document Q&A | Document text (up to 80 000 chars) + question | Your configured AI provider | Do not invoke the action |
 | Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | OpenAI (`api.openai.com`), Google Gemini (`generativelanguage.googleapis.com`), or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
-| Transcribe Audio | Audio file bytes (up to 25 MB) | OpenAI Whisper (`api.openai.com`) | Transcribe locally with a Quillin extension |
+| Transcribe Audio | Audio file bytes (up to 25 MB) | OpenAI gpt-transcribe (`api.openai.com`) | Transcribe locally with a Quillin extension |
 | Speaker Diarization | Audio file bytes (up to 2 GB) | Deepgram (`api.deepgram.com`) | Disable diarization in the transcription dialog |
 
 ### What QUILL never does

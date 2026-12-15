@@ -10804,7 +10804,7 @@ class MainFrame(
         openai_key = self._get_openai_api_key()
         if not openai_key:
             self._show_message_box(
-                "Cloud audio transcription uses OpenAI Whisper, which needs an "
+                "Cloud audio transcription uses OpenAI's gpt-transcribe, which needs an "
                 "OpenAI API key. Open the AI Hub to add an OpenAI key, or use "
                 "Tools > Speech > Transcribe Audio or Video (Offline) to "
                 "transcribe on this device with no key and no internet.",
@@ -10821,7 +10821,7 @@ class MainFrame(
                         "Speaker identification uses Deepgram, which needs its own "
                         "Deepgram API key. Add one in AI Hub > Audio, or clear the "
                         "'Identify different speakers' checkbox to transcribe with "
-                        "OpenAI Whisper instead.",
+                        "OpenAI instead.",
                         "Deepgram Key Needed for Speaker Identification",
                         self._wx.OK | self._wx.ICON_INFORMATION,
                     )

@@ -19,6 +19,34 @@ keeps its title, author, date and language. Saving as a web page now gives
 the page your language instead of always English, a main landmark, and the
 same readable styles as Export as HTML.
 
+### Retired AI and speech models are gone (2026-12-15)
+
+QUILL no longer offers or sends AI and speech models their makers have shut
+down or deprecated. A choice you saved of one moves to its replacement on its
+own:
+
+- **OpenAI transcription** uses **gpt-transcribe**. whisper-1,
+  gpt-4o-transcribe and gpt-4o-mini-transcribe (and its dated versions) shut
+  down on 26 February 2027 and are never listed. OpenAI dictation that was set
+  to one of them uses gpt-transcribe, and More Dictation Settings says so once.
+  A queued transcription that names one runs with gpt-transcribe.
+- **AI > Transcribe Audio File** sends gpt-transcribe in place of whisper-1.
+  The transcript is plain text, without timestamps, which gpt-transcribe does
+  not give. **Translate Audio File** now transcribes with gpt-transcribe and
+  then translates the words into English with the same OpenAI key, because
+  OpenAI's audio translation only ever worked with whisper-1.
+- **Google Gemini**: gemini-2.5-pro and gemini-2.5-flash, which Google shut
+  down on 1 December 2026, are no longer listed; a saved choice of either now
+  asks for **gemini-3.8-flash**, the new Gemini default. Google no longer lists
+  gemini-3.5-flash, the old default, either.
+- **ElevenLabs**: transcription uses **Scribe v2** (scribe_v2) in place of the
+  deprecated Scribe v1, and the fast read-aloud voice model is **Flash v2.5**
+  in place of the deprecated Turbo v2.5. A saved Turbo v2.5 is sent as Flash
+  v2.5.
+- **Google Cloud dictation** no longer offers the Global location, where
+  Google does not run Chirp 3, the model it uses. A saved Global location is
+  sent to the United States multi-region (us).
+
 ### One speed scale for every Quill app (2026-12-15)
 
 Podcasts and every player in QUILL now play from 0.25 to 5 times, the same as

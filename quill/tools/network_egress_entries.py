@@ -713,7 +713,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "and is scrubbed from every error sentence. Stoppable mid-stream."
     ),
     "core/ai/transcription.py::_post_audio": (
-        "OpenAI Whisper audio transcription/translation. Triggered only by an explicit "
+        "OpenAI gpt-transcribe audio transcription (whisper-1 retired 2026-12-15; "
+        "Translate Audio File transcribes here, then translates the text through AI "
+        "Translate's reviewed request). Triggered only by an explicit "
         "user action: AI > Transcribe Audio File or AI > Translate Audio File. The user "
         "must have configured an OpenAI API key; the file is chosen interactively by the "
         "user in AITranscribeDialog. HTTPS with a verified TLS context; 25 MB size guard."
