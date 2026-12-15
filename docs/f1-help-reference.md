@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 383 audited sites (292 helped, 91 named-help).
+Control coverage: 379 audited sites (288 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -671,7 +671,7 @@ Control coverage: 383 audited sites (292 helped, 91 named-help).
 
 **OPML Import Report.** What the import actually did: how many shows were added, how many were already followed, and every feed that could not be read, with its reason. Copy All takes the report with you.
 
-**Open Episode Link.** Paste an Apple Podcasts link to one episode and choose Open to verify it. Then choose Play or Add to Play Queue. Nothing starts or follows the show when you open the link.
+**Open Episode Link.** Paste a QUILL Cast or Apple Podcasts link to one episode and choose Open to verify it. Then choose Play or Add to Play Queue. Nothing starts or follows the show when you open the link.
 
 **Organise My Podcasts.** Folders AI help suggests for your podcasts. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
@@ -914,6 +914,7 @@ Control coverage: 383 audited sites (292 helped, 91 named-help).
 - `self.open_button`: Verify the episode without following the show or playing it.
 - `self.play_button`: Start the verified episode in Cast without following its show.
 - `self.queue_button`: Queue the verified episode without following its show.
+- `self.copy_button`: Copy a Cast link to the verified episode, without its audio.
 - `close`: Close without playing or adding anything else.
 #### CastEpisodeListMixin (`quill/ui/podcasts/episode_list.py`)
 

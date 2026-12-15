@@ -15,6 +15,7 @@ from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts import context_help
 from quill.ui.podcasts.browse_playback import act_on_browse_episode, preview_action
+from quill.ui.podcasts.episode_link_clipboard import copy_episode_link
 from quill.ui.podcasts.preview_command import preview_search_result
 from quill.ui.podcasts.say_status import say_status
 from quill.ui.surface_lifetime import surface_tasks
@@ -246,6 +247,13 @@ class DiscoveryWindow:
                     lambda _e, enqueue=queue: self._episode_action(row, enqueue),
                     action,
                 )
+            copy = menu.Append(wx.ID_ANY, "&Copy QUILL Cast Link")
+            country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
+            menu.Bind(
+                wx.EVT_MENU,
+                lambda _e: copy_episode_link(country, row.show_id, row.episode_id, say=self._say),
+                copy,
+            )
             action = menu.Append(wx.ID_ANY, "&Open Episode in Apple Podcasts")
             menu.Bind(wx.EVT_MENU, lambda _e: self._open_episode(row), action)
             self.tree.PopupMenu(menu)
