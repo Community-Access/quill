@@ -2045,7 +2045,18 @@ Choose an Apple chart country, then arrow through Top Podcasts, Categories, and
 Podcast Index Trending. Expand a category for its Apple chart, subcategories,
 and a combined discovery list when both sources can answer. Combined Shows is
 a sample, sorted by title, and matching publisher feeds appear once. The source
-is spoken with each row. Apple Top Episodes lists the selected country’s ranked episodes. Enter opens the exact episode in Apple Podcasts. Press Shift+F10 to play or queue it in Cast if the exact episode is already in your library. Cast never follows the show for you.
+is spoken with each row. Apple Top Episodes lists the selected country’s ranked episodes. Press Enter
+to play a verified episode in Cast, or Shift+F10 to add it to the Play Queue
+or open its Apple Podcasts page. If Cast can’t match the exact episode to the
+publisher’s feed, it says so instead of playing a different one.
+
+In a show’s Preview opened from Browse Podcasts, select a recent episode and
+press Enter or choose **Play Episode**. Choose **Add to Play Queue** to keep
+it for later, including after restarting Cast. Neither action follows the
+show. Playback uses the normal Cast player. Return to the main window for
+**Previous Chapter**, **Next Chapter**, and **Chapter List** when chapters
+are available; the same chapter and transcript rules apply as for a show
+you follow.
 
 Press Enter on a show to preview it, or Shift+F10 to Preview, Follow, or open
 the creator's recommendations. The preview describes feed-provided features

@@ -136,6 +136,8 @@ class PodcastLibrary(OpenLibrary):
     #: using Cast for a year. Operations live in podcasts.onboarding.
     onboarding: OnboardingState = field(default_factory=OnboardingState)
     show_folder_copies: dict[str, list[str | None]] = field(default_factory=dict)
+    # Explicitly played/queued Browse episodes, never refreshable subscriptions.
+    browse_shows: dict[str, PodcastShow] = field(default_factory=dict)
 
     def queue_episode(self, show_id: str, episode_guid: str, reason: str = "") -> bool:
         """Append an episode to the Play Queue (False when already queued).
@@ -156,7 +158,7 @@ class PodcastLibrary(OpenLibrary):
         for show in self.shows:
             if show.id == show_id:
                 return show
-        return None
+        return self.browse_shows.get(show_id)
 
     def find_show_by_feed_url(self, feed_url: str) -> PodcastShow | None:
         for show in self.shows:
@@ -452,9 +454,6 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
         if show is not None:
             shows.append(show)
     folders: list[PodcastFolder] = []
-    # Through the model rather than field by field: PodcastFolder gained
-    # sort_order (Move Up / Move Down), and a second reader here would have
-    # silently dropped it on every save.
     for entry in raw.get("folders", []) if isinstance(raw.get("folders"), list) else []:
         folder = PodcastFolder.from_dict(entry)
         if folder is not None:
@@ -539,10 +538,12 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
                 cleaned = [str(guid) for guid in guids if str(guid)]
                 if cleaned:
                     episode_filter_exceptions[str(show_id)] = cleaned
+    from quill.core.podcasts.browse_playback import read_browse_shows
     from quill.core.podcasts.folder_membership import parse as parse_folder_copies
 
     library = PodcastLibrary(
         shows=shows,
+        browse_shows=read_browse_shows(raw.get("browse_shows")),
         folders=folders,
         show_folder_copies=parse_folder_copies(raw.get("show_folder_copies")),
         settings=settings,

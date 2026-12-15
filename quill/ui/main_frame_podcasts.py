@@ -335,7 +335,11 @@ class PodcastsMixin(
                 return
             # The slot still went, even at the end of the run, so save it.
             self._save_podcast_library()
-        if choice == "folder" and finished_show is not None:
+        if (
+            choice == "folder"
+            and finished_show is not None
+            and finished_show.id not in getattr(self._podcast_library, "browse_shows", {})
+        ):
             following = next(
                 (e for e in sort_episodes(finished_show.episodes, "unplayed_first") if e.unheard),
                 None,

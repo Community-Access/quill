@@ -21,6 +21,7 @@ class LibraryPayload:
 def serialize(library: PodcastLibrary) -> dict[str, object]:
     return {
         "shows": [show.to_dict() for show in library.shows],
+        "browse_shows": [show.to_dict() for show in library.browse_shows.values()],
         "folders": [folder.to_dict() for folder in library.folders],
         "settings": library.settings.to_dict(),
         "queue": [item.to_dict() for item in library.queue],

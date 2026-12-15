@@ -82,7 +82,7 @@ def resolve_episode(
     country: str,
     *,
     safe_mode: bool = False,
-) -> tuple[str, PodcastEpisode] | None:
+) -> tuple[str, str, PodcastEpisode] | None:
     apple.refuse_in_safe_mode(safe_mode)
     query = urlencode({
         "id": row.show_id,
@@ -98,4 +98,4 @@ def resolve_episode(
     feed, guid = identity
     parsed = fetch_and_parse_feed(feed, safe_mode=safe_mode)
     matches = [episode for episode in parsed.episodes if episode.guid == guid]
-    return (feed, matches[0]) if len(matches) == 1 else None
+    return (feed, parsed.title, matches[0]) if len(matches) == 1 else None

@@ -17,13 +17,17 @@ from quill.ui.podcasts.payload_snapshot import show_payload_chunks
 class SaveScope:
     show_id: str
     episode_guid: str | None = None
+    metadata_only: bool = False
 
 
 _scope: ContextVar[SaveScope | None] = ContextVar("podcast_save_scope", default=None)
 
 
 def save_show(host: Any, show_id: str, *, episode_guid: str | None = None) -> None:
-    token = _scope.set(SaveScope(show_id, episode_guid))
+    library = getattr(host, "_podcast_library", None)
+    # Direct-play records are copied with metadata, not followed show chunks.
+    metadata_only = show_id in getattr(library, "browse_shows", {})
+    token = _scope.set(SaveScope(show_id, episode_guid, metadata_only))
     try:
         host._save_podcast_library()
     finally:
@@ -41,7 +45,9 @@ class Changes:
     metadata_revision: int = 0
 
     def record(self, scope: SaveScope) -> None:
-        if scope.episode_guid is None:
+        if scope.metadata_only:
+            self.metadata_revision += 1
+        elif scope.episode_guid is None:
             self.metadata_revision += 1
             self.shows[scope.show_id] = self.shows.get(scope.show_id, 0) + 1
         else:
