@@ -640,6 +640,7 @@ def test_failed_cold_dial_switch_leaves_previous_station_playing(handoff_rig):
     assert rig.controller.state.state is RadioPlayerState.PLAYING
     assert rig.app.said == ["Could not open B. Still playing A."]
 
+
 def test_explicit_cold_switch_promotes_without_restarting(handoff_rig, monkeypatch):
     rig = handoff_rig
     a, b = row("A"), row("B")
