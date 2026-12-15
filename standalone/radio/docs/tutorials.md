@@ -478,6 +478,16 @@ Four ways to add a station that is not in any directory: paste its stream addres
    - Worth knowing: If the server sends back nothing, it is not saved. That nearly always means the address is a little wrong, often a missing port number, so check it and try again.
 
 5. **Import a playlist file.** Import Stations from Playlist, on the Station menu, opens a playlist file of the kind stations and friends share: M3U, M3U8, PLS, XSPF or ASX. Choose the file, then choose where the stations go. That can be a folder you already have, or a new one such as News/Local, which Quill Radio makes for you. If you already have some of them, it asks whether to skip those.
+
+   **Keep StreamSift's named groups.** Sync favorites in StreamSift first.
+   Open Station > Import Stations from Playlist in QUILL, choose the
+   StreamSift shared favorites file type, and select any JSON revision file
+   in the StreamSift Shared Favourites folder. QUILL reads the latest complete
+   revision without changing the source. Existing favorites are not replaced,
+   and importing again does not add a second copy in the same folder.
+   StreamSift's flat M3U export does not carry group names. If you only have
+   that export, choose a single destination folder as usual.
+
    - Keys: Ctrl+I
    - You should hear: Imported, how many stations, and the folder they went into.
 

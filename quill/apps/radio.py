@@ -442,13 +442,29 @@ class RadioAppFrame(
         wx = self._wx
         with wx.FileDialog(
             self.frame,
-            "Choose a playlist to import",
+            "Choose a playlist or StreamSift shared favorites file",
             wildcard=pi.IMPORT_WILDCARD,
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
         ) as file_dialog:
             if file_dialog.ShowModal() != wx.ID_OK:
                 return
             source = Path(file_dialog.GetPath())
+        if source.suffix.lower() == ".json":
+            if self._radio_favorites.read_failed:
+                self._announce("Could not read your QUILL favorites. Reopen QUILL before importing.")
+                return
+            try:
+                count = pi.import_streamsift_shared_folder(source.parent, self._radio_favorites)
+            except (OSError, pi.PlaylistFormatError) as exc:
+                self._announce(f"Could not import StreamSift favorites ({exc}).")
+                return
+            if count:
+                self._save_radio_favorites()
+                self._reload_favorites_tree()
+                self._announce(f"Added {count} StreamSift favorites, keeping named groups.")
+            else:
+                self._announce("No new StreamSift favorites to import.")
+            return
         try:
             stations = pi.read_playlist_file(source)
         except (OSError, pi.PlaylistFormatError) as exc:
