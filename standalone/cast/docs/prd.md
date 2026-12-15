@@ -2519,4 +2519,59 @@ and every listener-facing string is held to the Cast vocabulary audit.
   mixed-case host names, the WordPress.com browser check, and a public
   episode moving from https to http (never for a private feed).
 
+### 24.4 Discovery, shared episode links, chapters, queues and the Inbox
+
+- R-24.16. **Browse Podcasts** (`ui/podcasts/discovery_dialog.py`,
+  `core/podcasts/cast_discovery.py`; Podcasts menu and a button in Add
+  Podcast; Ctrl+Alt+Shift+F9, Command Palette `podcasts.browse`): a modeless
+  peer window with an Apple chart country choice and one tree of four lazy
+  branches -- Apple Top Podcasts, Apple Top Episodes, Categories (each with
+  its chart, subcategories and a Combined Shows sample from Apple and
+  Podcast Index, one row per publisher feed) and Podcast Index Trending.
+  Each row names its source and says "Following" for a followed show. Enter
+  previews a show; the row menu offers Preview, Follow and Recommended by
+  This Show (the feed's podroll, at most five, each read before it is
+  listed). Nothing is followed implicitly. Off in Safe Mode.
+- R-24.17. **Play or queue without following**
+  (`core/podcasts/browse_playback.py`, `ui/podcasts/browse_playback.py`). A
+  Browse preview's Play Episode and Add to Play Queue, and a ranked episode's
+  Enter and row menu, send the episode through the normal player or queue.
+  A ranked episode is first resolved to the exact item in the publisher's
+  feed (`apple_episode_discovery.py`); if that fails, Cast says so and never
+  plays another episode. The episode is remembered so a queued one survives a
+  restart, and older readers of the library keep these records intact.
+- R-24.18. **Open Episode Link** (`ui/podcasts/episode_link_window.py`;
+  Podcasts menu, Ctrl+Alt+Shift+F8, `podcasts.open_episode_link`) accepts an
+  Apple Podcasts episode link or a QUILL Cast link, verifies the exact
+  episode, and only then enables Play, Add to Play Queue and Copy QUILL Cast
+  Link. Opening never plays, queues or follows.
+- R-24.19. **QUILL Cast episode links** (`core/podcasts/cast_episode_links.py`):
+  `quillcast://episode/v1/apple/<country>/<show-id>/<episode-id>`, carrying
+  identifiers only, never a fetchable address. The installed editions
+  register the `quillcast` scheme (`installer/cast-episode-link.isi`) and
+  remove it on uninstall only if it is still theirs; a click opens Open
+  Episode Link already verifying, and waits for Play or Add to Play Queue.
+  The portable edition registers nothing.
+- R-24.20. **Chapter controls** (`ui/podcasts/main_chapter_controls.py`):
+  Previous Chapter, Next Chapter and Chapter List buttons below the main
+  transport, enabled only while the current episode is playing or paused
+  with resolved chapters and hidden when Transcripts and chapters is off. An
+  episode's row menu offers Previous and Next Chapter for that same episode
+  only, rechecked when chosen, and Chapter List for any episode.
+- R-24.21. **Play Queue rows** (`ui/podcasts/queue_row_context.py`): Remove
+  from Play Queue on an episode's row menu in every list while it is queued,
+  touching neither playback nor downloads; Move to Top on the row menu in the
+  Play Queue place.
+- R-24.22. **Download Queue Order** (`ui/podcasts/download_order.py`,
+  Downloads menu): the waiting transfers in start order, with Move Up, Move
+  Down and Move to Front, each announcing the new position. Active transfers
+  are not interrupted and individually paused ones are not resumed.
+- R-24.23. **Inbox folders from the library** (`core/podcasts/inbox_folder_copy.py`):
+  the global setting `copy_folders_to_inbox` ("Copy podcast folder structure
+  to Inbox", Preferences > The Inbox, default off) files new Inbox arrivals
+  under copies of their podcast's folder path; existing, manually filed and
+  remembered placements are untouched. **View > Inbox Folder Mode** shows the
+  Inbox as a tree, and **Filter episodes** narrows it by episode title or
+  podcast name, keeping matching branches (`core/podcasts/inbox_browse.py`).
+
 See `CHANGELOG.md` for the full, versioned history.

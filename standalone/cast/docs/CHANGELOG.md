@@ -15,85 +15,76 @@ heading.
 Install 2.0 over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
-### Browse, preview, and play without following
-
-Open **Podcasts > Browse Podcasts**, or choose **Browse Podcasts** in Add
-Podcast. Set the Apple chart country and explore Top Podcasts, Top Episodes,
-or expand a category to see its chart and subcategories. Podcast Index Trending
-keeps its own rankings. Where both sources can answer, Combined Shows lists each
-matching publisher feed once and says where it came from. **Following** marks
-shows already in your library. In Preview, you can check which recent episodes
-have transcripts, chapters, or alternate audio, and see the publisher's
-recommendations when it provides them.
-
-Press Enter to play a verified Apple Top Episodes result or a recent episode
-from a show's Browse preview. Use the episode menu to add it to the Play Queue
-instead. Queued episodes stay in the queue when you reopen Cast. Neither action
-follows the show. If Cast cannot verify the exact chart episode, it tells you
-instead of playing a different one.
-
-### Chapter controls in the player and episode menus
-
-When the playing episode has chapters, use **Previous Chapter**, **Next
-Chapter**, and **Chapter List** in the main playback controls. Tab skips those
-buttons when they are disabled. Press **Shift+F10** on an episode for the
-chapter commands; Previous and Next act only on that episode if it is the
-one playing or paused. These are the same controls when you start in Browse.
-
-### Change the waiting download order
-
-In **Downloads**, press **Shift+F10** on a waiting item for **Move to Front**,
-**Move Up**, or **Move Down**. Move to Front makes that item the next waiting
-transfer without interrupting the file already downloading. Reordering does
-not resume a paused download.
-
-### Play Queue actions from episode menus
-
-Press **Shift+F10** on a row in the Play Queue and choose **Move to Top**
-to move it to the front of what's waiting. If an episode is already queued,
-its regular episode menu offers **Remove from Play Queue**. Removing it
-doesn't delete its download or stop what's already playing.
-
-### Inbox folder view, filter, and filing preference
-
-In **View**, turn **Inbox Folder Mode** on for an expandable tree, or turn it
-off for one list. Use Left and Right arrow to collapse and expand branches.
-Tab to **Filter episodes** and type part of a title or podcast name. In the
-tree, matches stay under their folders. Clear the field to see everything
-again. The filter and view switch don't move any episodes.
-
-Want future arrivals to follow your podcast folders? Turn on **Copy podcast
-folder structure to Inbox** in **Preferences > The Inbox**. New arrivals use
-the podcast's primary folder path. Existing episodes and manual filing stay
-where you put them.
-
-### Play Queue folders and filtering
-
-In the main Play Queue, open **Queue View** and turn on **Copy Podcast Folder
-Structure**. Choose **Folder Tree** to use expandable podcast folders, or
-**Flat List** to see one list. Left and Right arrow collapse and expand
-folders. If your library has no folders, Cast uses a flat list. Neither view
-changes the order in which episodes play.
-
-Type part of a title or podcast name in **Filter episodes**. In the tree,
-matches stay under their folders. Position numbers still count from the
-whole queue, and a folder action with a filter on applies only to its
-matching episodes. Clear the field to see the full queue again.
-
-### Open and share an exact episode link
-
-Choose **Podcasts > Open Episode Link** and paste an Apple Podcasts episode
-link. When Cast can verify the episode, it shows the title and podcast
-and offers **Play** or **Add to Play Queue**. Opening a link alone doesn't
-play, queue, or follow anything. If the episode cannot be matched, Cast
-tells you rather than opening a different episode.
-
-To share a supported episode, use **Copy QUILL Cast Link**. A
-`quillcast://` link opens the same review in the installed Windows edition.
-If Windows asks, choose Cast. The portable edition doesn't register the
-link handler; paste the link into **Open Episode Link** there instead.
-
 ### New in the final days before release
+
+#### Browse the charts, and open the exact episode someone sent you
+
+- **Podcasts > Browse Podcasts...** (Ctrl+Alt+Shift+F9), also a button in Add
+  Podcast, opens a tree of podcast directories and charts: Apple Top
+  Podcasts, Apple Top Episodes, Categories and Podcast Index Trending. **Apple
+  chart country** (Alt+C) chooses whose charts you hear. A category holds its
+  own chart, its subcategories and **Combined Shows**, a sample from both
+  directories with each show listed once. Every row says where it came from,
+  and a show you already follow says "Following".
+- On a show, Enter previews it; Shift+F10 offers **Preview...**, **Follow**
+  and **Recommended by This Show**, the shows its creator recommends. Nothing
+  is followed until you choose Follow.
+- **Play or queue an episode without following its show.** In a preview
+  opened from Browse Podcasts, Enter or **Play Episode** (Alt+P) plays the
+  selected recent episode in Cast's own player, and **Add to Play Queue**
+  (Alt+Q) keeps it for later, still queued after a restart. On a ranked
+  episode under Apple Top Episodes, Enter plays it, and Shift+F10 offers Play
+  in Cast, Add to Play Queue, Copy QUILL Cast Link and Open Episode in Apple
+  Podcasts. Cast checks the exact episode against the publisher's feed first,
+  and says so plainly rather than play a different one.
+- **Podcasts > Open Episode Link...** (Ctrl+Alt+Shift+F8) opens one episode
+  from a link someone sent you: an Apple Podcasts episode link or a QUILL
+  Cast link. Paste it and press Enter; Cast names the episode and its show,
+  then waits for **Play** (Alt+P) or **Add to Play Queue** (Alt+Q). Opening a
+  link never plays, queues or follows anything by itself.
+- **Copy QUILL Cast Link**, on a ranked episode's menu and in Open Episode
+  Link (Alt+Y), copies a one-click link to that exact episode. With the
+  installed Cast, clicking one opens Open Episode Link with the episode
+  already checked; the portable edition can paste it instead. The link holds
+  only the Apple country and the show's and episode's numbers, never an
+  address or any audio.
+
+#### Chapters at hand, a tidier queue, and an Inbox in folders
+
+- **Chapter buttons in the main window.** **Previous Chapter**, **Next
+  Chapter** and **Chapter List...** sit below the playback buttons. They work
+  on the playing or paused episode once its chapters are ready, and are
+  dimmed, and skipped by Tab, when it has none.
+- **Chapters on an episode's menu.** Shift+F10 on the episode that is playing
+  offers Previous Chapter and Next Chapter, and every episode's menu has
+  **Chapter List...** (it was called Chapters...).
+- **Remove from Play Queue** is on an episode's menu in every list whenever
+  that episode is queued. It leaves the episode, its download and playback
+  alone. In the Play Queue, the menu also has **Move to Top**, which sends the
+  episode to the front without starting it.
+- **Downloads > Download Queue Order...** lists the downloads still waiting,
+  in the order they will start. **Move Up** (Alt+U), **Move Down** (Alt+D) and
+  **Move to Front**, also on the row's menu, change what downloads next, and
+  Cast says the new place. A download already running carries on, and one you
+  paused stays paused. The Play Queue is not changed.
+- **Copy podcast folder structure to Inbox**, in Preferences > The Inbox,
+  files each newly arriving Inbox episode under a copy of its podcast's
+  folders. It starts off, and turning it on or off never moves what is
+  already there.
+- **View > Inbox Folder Mode** shows the Inbox as its own folder tree; Right
+  and Left Arrow open and close folders. Uncheck it for one list.
+- **Filter episodes**, just above the Inbox list, narrows the Inbox by episode
+  title or podcast name as you type. In the tree it keeps the matches and the
+  folders they are in. Clear it to see everything again.
+
+- **Queue View** in the main Play Queue can copy the library's podcast folder
+  structure into a **Folder Tree**. Switch to **Flat List** to see one list.
+  Neither view changes what plays next. If there are no folders, Cast uses
+  the list.
+- **Filter episodes** in the Play Queue matches part of the title or podcast
+  name. Folder view keeps the branches containing matches, and clearing the
+  field restores all rows. Queue positions still refer to the whole list;
+  a folder action while filtered applies only to matching episodes.
 
 #### Copy episodes to a player, hide the ones you never want, and see what is half-heard
 
