@@ -211,3 +211,43 @@ def rename_selected_trail(frame: Any) -> bool:
     )
     frame.announcer.say(f"Renamed the trail {old} to {new}. Ctrl+Z undoes it.")
     return True
+
+
+# -- create and edit ------------------------------------------------------------------
+
+
+def _step_count(count: int) -> str:
+    return "one step" if count == 1 else f"{count} steps"
+
+
+def open_editor(frame: Any) -> bool:
+    """The Trail Editor: the trail selected in the sidebar, else a new one. True when saved.
+
+    Tools > Trail Editor and the trail row's own Trail Editor... both come here, so
+    a trail row edits that trail rather than starting another.
+    """
+    from quill.apps.beacon import trail_editor
+    from quill.apps.beacon.model import Trail
+
+    chosen = selected_trail(frame)
+    existing = frame.store.get_trail(chosen.trail_id) if chosen is not None else None
+    dlg = trail_editor.TrailEditorDialog(frame, frame.store, trail=existing)
+    try:
+        if show_modal_dialog(dlg, "Trail Editor") != wx.ID_OK or not dlg.result():
+            return False
+        r = dlg.result()
+    finally:
+        dlg.Destroy()
+    if existing is not None:
+        trail = existing
+        trail.title, trail.description, trail.steps = r["title"], r["description"], r["steps"]
+        trail.current_step = min(trail.current_step, max(len(trail.steps) - 1, 0))
+        said = f"Trail {trail.title} updated: {_step_count(len(trail.steps))}"
+    else:
+        trail = Trail(title=r["title"], description=r["description"], steps=r["steps"])
+        said = f"Trail {trail.title} saved with {_step_count(len(trail.steps))}"
+    frame.store.put_trail(trail)
+    frame._refresh_sidebar()
+    _select_trail(frame, trail.trail_id)
+    frame.announcer.say(said)
+    return True
