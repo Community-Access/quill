@@ -157,6 +157,8 @@
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.ListBox": "named-help",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.TextCtrl": "named-help",
   "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog.__init__::wx.TextCtrl#2": "helped",
+  "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog._add_playback_buttons::wx.Button": "helped",
+  "quill/ui/podcasts/feed_preview_dialog.py::FeedPreviewDialog._add_playback_buttons::wx.Button#2": "helped",
   "quill/ui/podcasts/feed_repair_window.py::FeedRepairWindow.__init__::wx.Button": "helped",
   "quill/ui/podcasts/feed_repair_window.py::FeedRepairWindow.__init__::wx.Button#2": "helped",
   "quill/ui/podcasts/feed_repair_window.py::FeedRepairWindow.__init__::wx.Button#3": "helped",
