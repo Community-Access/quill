@@ -1816,8 +1816,8 @@ Welcome back." Cast reads the names a WebVTT transcript carries in its voice
 tags, and the names at the start of a SubRip line, such as "Dana Lee:". It is
 careful with the second kind, so an ordinary sentence such as "Note: this was
 recorded in March" is never taken for a person: a name of up to four
-capitalised words is believed only when more than one line in the transcript
-starts with one. When you save a transcript, the speakers go with it. WebVTT
+capitalised words counts when the first line starts with it, or when two or
+more lines start with a name. When you save a transcript, the speakers go with it. WebVTT
 writes them as voice tags, SubRip writes a name where the speaker changes,
 and Podcast transcript JSON keeps one for every line.
 

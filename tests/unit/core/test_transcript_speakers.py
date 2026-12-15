@@ -143,7 +143,7 @@ def test_real_labels_are_read(text: str, name: str) -> None:
 
 
 def test_a_lone_label_in_a_transcript_is_a_sentence_not_a_speaker() -> None:
-    # Rule 3: a transcript that labels its speakers labels more than one line.
+    # Sentence openers stay prose even on the first cue.
     raw = _srt("Listen Up: this one passes the shape test.", "And the rest is prose.")
     cues = parse_transcript_cues(raw, "application/x-subrip")
     assert [c.speaker for c in cues] == ["", ""]
@@ -195,6 +195,14 @@ def test_srt_labels_only_at_a_speaker_change() -> None:
     assert "\nToday: braille displays & <tags>.\n" in srt
     assert "Sam Ortiz: Thanks for having me." in srt
     assert "Dana Lee: Back to you." in srt
+
+
+def test_single_speaker_srt_round_trip() -> None:
+    cues = [
+        TranscriptCue(0, 1000, "Hello.", "Dana Lee"),
+        TranscriptCue(1000, 2000, "Again.", "Dana Lee"),
+    ]
+    assert parse_transcript_cues(cues_to_srt(cues).encode(), "application/x-subrip") == cues
 
 
 def test_srt_round_trip_keeps_speakers() -> None:

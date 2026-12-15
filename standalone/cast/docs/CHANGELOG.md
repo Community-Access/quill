@@ -15,6 +15,10 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### SubRip transcripts (2026-12-15)
+
+- A SubRip transcript with one named speaker keeps that name when saved and reopened.
+
 ### New in the final days before release
 
 #### Transcripts keep their speakers
@@ -23,8 +27,8 @@ episodes, notes, bookmarks and settings all carry over.
   its speakers, as most published ones do, used to lose every name on the way
   in. Now each line in the Transcript window starts with its speaker, such as
   "Dana Lee: Welcome back." A SubRip transcript's "Dana Lee:" at the start of
-  a line counts too, but only when it looks like a name and more than one line
-  has one, so "Note: recorded in March" is never taken for a person.
+  a line counts too, but only when it looks like a name and appears on the first line or on
+  more than one line, so "Note: recorded in March" is never taken for a person.
 - **Saved transcripts keep the speakers.** Save As in the Transcript window
   writes WebVTT speakers as voice tags rather than as words in the line, and
   SubRip names the speaker where the speaker changes.
