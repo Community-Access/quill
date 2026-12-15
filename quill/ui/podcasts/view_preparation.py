@@ -69,6 +69,7 @@ def prepare_view(
     show_id: str = "",
     playlist_id: str = "",
     inbox_folder: str = "",
+    inbox_query: str | None = None,
     limit: int = 1000,
 ) -> PreparedView:
     from quill.core.notifications import load_notifications, newest_first, unread_count
@@ -138,6 +139,10 @@ def prepare_view(
         pairs = iter_virtual_view_pairs(library, place_id)
         if inbox_folder:
             pairs = library_view.iter_inbox_folder_pairs(library, pairs, inbox_folder)
+        elif place_id == "inbox" and inbox_query is not None:
+            from quill.core.podcasts.inbox_browse import filter_pairs
+
+            pairs = filter_pairs(pairs, inbox_query)
         elif place_id == "inbox":
 
             def inbox_episodes() -> Iterator[tuple[Any, Any]]:
@@ -438,6 +443,10 @@ class CastViewPreparationMixin:
                 return
             self._cast_view_snapshot = None
 
+            from quill.ui.podcasts.inbox_browse_ui import query
+
+            inbox_query = query(self) if place_id == "inbox" else None
+
             def work(**_kwargs: Any) -> PreparedView:
                 try:
                     prepare_worker_snapshot(snapshot, _kwargs.get("cancellation_token"))
@@ -449,6 +458,7 @@ class CastViewPreparationMixin:
                         show_id="" if counts_only else context[1],
                         playlist_id="" if counts_only else context[2],
                         inbox_folder="" if counts_only else context[3],
+                        inbox_query=inbox_query,
                     )
                 finally:
                     discard_view_snapshot(snapshot)
@@ -493,6 +503,16 @@ class CastViewPreparationMixin:
         try:
             if place_id == "podcasts" and not (show_id or playlist_id or inbox_folder):
                 self._reload_library_tree(keep_key=keep)  # type: ignore[attr-defined]
+            elif place_id == "inbox" and not (show_id or playlist_id or inbox_folder):
+                from quill.ui.podcasts import inbox_browse_ui
+
+                if inbox_browse_ui.has_folder_view(library):
+                    inbox_browse_ui.fill(self, pairs, keep=keep, prepared=True)
+                else:
+                    self._content.show(self._content.LIST)  # type: ignore[attr-defined]
+                    rows = self._episode_pair_row_chunks(  # type: ignore[attr-defined]
+                        pairs, prepared=True
+                    )
             elif place_id == "favorites" and not show_id:
                 self._fill_podcast_rows(  # type: ignore[attr-defined]
                     [

@@ -40,6 +40,13 @@ QUILL Cast 2.0 is one window with everything in it, every list works from the ke
   **Move Up**, and **Move Down**. The current transfer keeps running, and
   paused downloads stay paused.
 
+- **Play Queue menus**: press Shift+F10 on a queue row for **Move to Top**.
+  Choose **Remove from Play Queue** from a queued episode's regular menu
+  without deleting its download or stopping playback.
+- **Inbox folders and filter**: switch **View > Inbox Folder Mode** on or off
+  and use **Filter episodes** for a title or podcast name. An Inbox preference
+  copies the podcast folder path for new arrivals only.
+
 ## Big libraries, kept safe
 
 - **Refresh All has its own progress window**, and Stop remaining checks cancels only the feeds that have not started.

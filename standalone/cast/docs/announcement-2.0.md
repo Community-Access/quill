@@ -43,6 +43,10 @@ quietly moves to a new home, Cast goes looking for it, checks the new address
 really plays, and offers it back to you with everything you've heard kept.
 Change your mind about almost anything, and Ctrl+Z takes it back.
 
+If your Inbox is crowded, you can filter by a title or podcast name, or
+switch between a folder tree and a single list. In the Play Queue, **Move to
+Top** makes an episode next without interrupting what you're hearing.
+
 If you'd like help from AI, it's there when you ask and not before. Nothing
 is sent until you ask, and nothing changes until you say so.
 

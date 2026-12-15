@@ -283,6 +283,22 @@ In **Downloads**, press **Shift+F10** on a waiting item for **Move to Front**,
 transfer without interrupting the file already downloading. Reordering does
 not resume a paused download.
 
+Press **Shift+F10** on a row in the Play Queue and choose **Move to Top**
+to move it to the front of what's waiting. If an episode is already queued,
+its regular episode menu offers **Remove from Play Queue**. Removing it
+doesn't delete its download or stop what's already playing.
+
+In **View**, turn **Inbox Folder Mode** on for an expandable tree, or turn it
+off for one list. Use Left and Right arrow to collapse and expand branches.
+Tab to **Filter episodes** and type part of a title or podcast name. In the
+tree, matches stay under their folders. Clear the field to see everything
+again. The filter and view switch don't move any episodes.
+
+Want future arrivals to follow your podcast folders? Turn on **Copy podcast
+folder structure to Inbox** in **Preferences > The Inbox**. New arrivals use
+the podcast's primary folder path. Existing episodes and manual filing stay
+where you put them.
+
 ## Keep your library tidy
 
 When the list gets long, folders keep it tidy. Ctrl+Shift+E makes a folder.
