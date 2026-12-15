@@ -10,10 +10,10 @@ Capture's window has four tabs. **Ctrl+Tab** and **Ctrl+Shift+Tab** move between
 
 - **What to Record** is where Capture opens: the summary line, **Filter apps**, the **Sources** list, **Screen source**, **Include microphone**, **Microphone device** and **Microphone level**, **Camera**, then **Check** and **Record**.
 - **Mix and Rehearse**: **Sources being recorded**, with the selected source's **Level**, **Stereo position**, **Track** and **Effects**, then **Five-second rehearsal**, **Hear my microphone**, and the rehearsal tools. See [Mix each source](#mix-each-source).
-- **Recordings**: **Recording details** (the last result), **Play last file**, **Open save folder**, **Check last recording**, **Ask about a moment**, **Edit in Studio**, **Record again** and **Discard last rehearsal**.
+- **Recordings**: **Recording details** (the last result), **Play last file**, **Save recording as…**, **Open save folder**, **Check last recording**, **Ask about a moment**, **Edit in Studio**, **Record again** and **Discard last rehearsal**.
 - **Options** (**View > Options**, Alt+O): what you set once, such as **Recording mode**, **All system audio**, **Microphone channels** and **Microphone sound**, the save folder, the saved setup and **Refresh sources**.
 
-A button that does not apply right now is not shown at all, so it is never a Tab stop: **Stop and save**, **Pause**, **Mute microphone** and **Hide screen** appear only while recording; **Stop rehearsal** only while a rehearsal plays; **Play last file**, **Edit in Studio** and **Record again** only once there is something to play. Every command stays on the menus.
+A button that does not apply right now is not shown at all, so it is never a Tab stop: **Stop and save**, **Pause**, **Mute microphone** and **Hide screen** appear only while recording; **Stop rehearsal** only while a rehearsal plays; **Play last file**, **Save recording as…**, **Edit in Studio** and **Record again** only once there is something to play. Every command stays on the menus.
 
 1. On **What to Record**, the first line, **What will be recorded**, says in one sentence what the next recording holds, for example "Display 1, Zoom and NVDA, with microphone". It changes as you choose.
 2. In **Screen source**, choose one display unless you deliberately want the whole desktop. To record sound only, choose **Audio only** in **Recording mode** on **Options**; the screen and camera choices then disappear.
@@ -22,6 +22,7 @@ A button that does not apply right now is not shown at all, so it is never a Tab
 5. Choose **Check** (Alt+C). The result is spoken, and **Recording details** on **Recordings** keeps it. A display recording can include notifications and any window shown on that display. The microphone can pick up sounds from your speakers; headphones help with that acoustic pickup. They cannot keep speech out of a digital system recording.
 6. To hear your mix without making a file, [try it on headphones](#try-the-mix-on-headphones). To check a file, including the picture, choose **Five-second rehearsal** on **Mix and Rehearse** (or **Recording > Five-second rehearsal**, Alt+R then V), then **Play last file** on **Recordings**. **Discard last rehearsal** (Alt+L) removes it. You keep one rehearsal at a time.
 7. Choose **Record** (Alt+D). At the end, choose **Stop and save** (Alt+T), which takes Record's place while recording. Record and Stop and save are also on the **Recording** menu, so they work from every tab. Wait for the saved-file message; focus then moves to **Play last file** on **Recordings**, so Enter plays it. Beside it, **Edit in Studio** (Alt+S) opens the recording in QUILL Studio's Chapter Workbench, if Studio is installed, and **Record again** (Alt+G) records another take with the same choices, checking them again first. If nothing could be saved, focus moves to **Recording details** instead, which says why.
+8. To keep the take as a file of your own, with your name, folder and format, choose **File > Save recording as…** (Ctrl+Shift+S or F12). See [Save the recording as your own file](#save-the-recording-as-your-own-file).
 
 ### Choose what you record
 
@@ -110,6 +111,24 @@ Beside each recording, Capture also saves its check, as `<file name>.verificatio
 
 A recording with a picture is always MP4. For a recording without one, choose the file type in **Preferences > File format**, **Sound-only file format**: M4A (the default), MP3, WAV, FLAC or Opus. The next recording uses the new choice; run **Check** again before using the global Start shortcut.
 
+### Save the recording as your own file
+
+Every take is first written to the recordings folder under a name Capture makes up, such as "Sound - 2026-12-14 101500.m4a". **File > Save recording as…** (Ctrl+Shift+S, or F12 as in Word; also the **Save recording as…** button on **Recordings**) makes it yours: the standard Save As window opens on the folder you last saved to, with the take's name filled in.
+
+- **File name** and the folder are chosen as in any Windows program.
+- **Save as type** is the format and its quality together: **WAV**, 16-bit or 24-bit, for editing; **FLAC**, lossless and smaller than WAV; **MP3** at 32, 48 or 64 kbps for speech (an hour at 32 kbps is about 14 MB), or 96, 128, 192 or 320 kbps; **M4A (AAC)** at 64, 128 or 256 kbps; **Opus** at 24 or 32 kbps for speech, or 64 or 128 kbps; and **Ogg Vorbis** at 96 or 160 kbps. A take with a picture also offers **MP4 video, as recorded**, which copies picture and sound without changing them; any sound format saves just its sound.
+- If you type an extension that does not match the type, the type wins: "talk.mp3" saved as WAV is "talk.wav".
+- If the take has separate tracks (see [One track, separate tracks, or both](#one-track-separate-tracks-or-both)), one more question follows: **One mixed file**, **One file per track, lined up for a multitrack editor**, or **Both**. Track files are named after your file, such as "interview - Track 2 - Zoom.mp3", and in the format you chose. A take recorded as separate tracks only has no mixed file, so all its tracks are saved without asking.
+
+The file gets a title (its name), the date it was recorded and the note "Recorded with QUILL Capture", wherever the format keeps them. Saving runs in the background: the status bar shows how far it has got, in steps of ten percent, and when it is done Capture says one sentence, such as "Saved interview.mp3, MP3 64 kbps, 12 minutes." **Recording details** adds the folder. Capture uses the same converter as Quill Converter, so a file it cannot write fails with the converter's reason, and nothing half-written is left behind.
+
+Capture remembers the folder, the type and your tracks answer for the next Save As.
+
+- **File > Save recording** (Ctrl+S) saves the take again where you last saved it, in the same format; when that file is already there, it just says so. The first time, it is Save As.
+- **File > Save a copy…** writes another file, in any format, without changing where Save puts the take.
+
+**A take you have not saved.** Until you save it, closing Capture, or pressing **Record** or **Record again**, first asks "Save this recording before closing QUILL Capture?" (or "before recording another?"), with **Save**, **Don't Save** and **Cancel**. Enter and Escape are Cancel. **Don't Save** deletes nothing: the take stays in the folder Capture recorded it to, and the question names that folder. **Save** opens Save As; after saving before a new take, press Record again when you are ready, so a recording never starts on its own. Rehearsals are never asked about, and neither is a take started by a global shortcut, because a question would appear over whatever program you are in.
+
 ### One track, separate tracks, or both
 
 For editing in a multitrack editor, choose **Preferences > File format**, **Sound tracks**: **One mixed track** (the default: one file to play or share), **Separate tracks**, or **Both: one mixed track and separate tracks**. With separate tracks or both, each source has a track number. Your microphone is on track 1 to begin with. Each program you include goes on the next free track, and the **Track** column in Sources says which; to change any source's track, the microphone's included, use **Track** under [Sources being recorded](#mix-each-source) on **Mix and Rehearse**, or a program's row **Track** menu. Sources with the same number share a track, so you can put the microphone on track 1 and music and a browser together on track 2. Recording details names every track before you start. Separate tracks are WAV files beside the recording, named by track number and source, such as "Talk - Track 2 - Music and Browser.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. With **Separate tracks**, a recording with no picture keeps only the tracks, and Play and Edit in Studio use the first track; a video always keeps its mixed sound too, so it still plays anywhere. If a track cannot be made, the mixed recording is kept and Capture says so.
@@ -131,12 +150,14 @@ Below the list, four controls adjust the selected source. Their names follow the
 
 **Effects…** opens a window for the selected source alone. Every effect is one QUILL already uses elsewhere, and each runs on that source before it is mixed and before its own track file.
 
-**Heard while you rehearse, and recorded as they sound:**
+The window has two groups, and your screen reader says the group's name as Tab moves into it.
+
+**Heard while you rehearse, and recorded as they sound** (the group **Heard while rehearsing and recording**):
 
 - **Compression**: **Off**, **Gentle**, **Voice** or **Strong**, then **Compression threshold, decibels** and **Compression ratio, to 1**, which show what the preset does; changing either makes a **Custom** setting.
 - **Gate: turn the sound down between phrases**, **Bass cut: take out rumble below 80 hertz** and **Limiter: keep peaks below -1 decibel**.
 
-**Applied when the recording is saved, not heard while rehearsing:**
+**Applied when the recording is saved, not heard while rehearsing** (the group of that name):
 
 - **Equalization**: **Off**, **Voice clarity**, **Podcast voice**, **Warmth** or **Brightness**.
 - **De-esser**, **Noise reduction** and **Remove hum**.
@@ -387,7 +408,7 @@ Use **Recording > Recording Sounds** to turn the cues on or off. Read **Recordin
 
 Press Alt to reach the menu bar. Several commands match a button on the main window, sometimes under a slightly different name; both are given here.
 
-- **File:** **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
+- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
 - **View:** **Interactive status bar** (the same as F6), **Recording details**, which turns to **Recordings** and moves focus to the read-only details of the current setup or recording, **Options** (Alt+O), which turns to the **Options** tab, and the system tray commands.
 - **Recording:** everything about a take, in the order you use it:
   - **Refresh capture sources** and **Focus capture sources**, which turns to **What to Record** and moves focus to the Sources list.

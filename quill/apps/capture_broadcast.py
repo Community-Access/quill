@@ -117,6 +117,12 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
             keep(*refs)
         menu_bar.Insert(menu_bar.GetMenuCount() - 1, menu, "&Broadcast")
 
+    def _close_confirm(self) -> str | None:
+        """Live first (end the show?), then an unsaved take (save it?)."""
+        if self._broadcasting() and self._broadcast_close_confirm() is None:
+            return None
+        return self._unsaved_close_confirm()  # type: ignore[attr-defined]
+
     def _broadcast_close_confirm(self) -> str | None:
         """Closing while live: "exit" ends the show and closes, ``None`` keeps Capture open.
 
@@ -152,8 +158,8 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
         self.handle_app_close(
             event,
             close_action="ask",
-            protected=self._broadcasting(),
-            confirm=self._broadcast_close_confirm,
+            protected=self._broadcasting() or self._unsaved_take(),  # type: ignore[attr-defined]
+            confirm=self._close_confirm,
             shutdown=self._capture_shutdown,
         )
 

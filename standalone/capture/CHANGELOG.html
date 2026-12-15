@@ -245,6 +245,35 @@
 <h1 id="quill-capture-changelog">QUILL Capture changelog</h1>
 <h2 id="unreleased">Unreleased</h2>
 <ul>
+<li><p><strong>Save the recording as your own file.</strong>
+<strong>File &gt; Save recording as…</strong> (Ctrl+Shift+S, or F12 as
+in Word; also a button on Recordings) opens the standard Save As window,
+where <strong>Save as type</strong> is the format and quality together:
+WAV 16 or 24-bit, FLAC, MP3 from 32 kbps for speech to 320, M4A (AAC),
+Opus from 24 kbps, Ogg Vorbis, and MP4 as recorded for a take with a
+picture. A take with separate tracks then asks for one mixed file, one
+file per track (lined up for a multitrack editor) or both. Files carry
+their title and recording date. Saving runs in the background with its
+progress in the status bar, and ends with one sentence: “Saved
+interview.mp3, MP3 64 kbps, 12 minutes.” It uses Quill Converter’s own
+conversion engine. The folder, type and tracks answer are
+remembered.</p></li>
+<li><p><strong>File &gt; Save recording</strong> (Ctrl+S) saves the take
+again where you last saved it, or is Save As the first time;
+<strong>File &gt; Save a copy…</strong> writes another file without
+changing that.</p></li>
+<li><p><strong>A take you have not saved is asked about</strong> before
+Capture closes and before Record or Record again: Save, Don’t Save or
+Cancel. Don’t Save deletes nothing; the take stays in the recordings
+folder, and the question names it. Rehearsals and takes started by a
+global shortcut are never asked about.</p></li>
+<li><p><strong>Effects… names its two groups.</strong> “Heard while
+rehearsing and recording” and “Applied when the recording is saved” are
+now group boxes, so JAWS and NVDA say which group you are in as Tab
+moves into it; before, they were text a screen reader never read on
+Tab.</p></li>
+<li><p>File &gt; Record again’s access key is now G, as on its button; A
+belongs to Save recording as.</p></li>
 <li><p><strong>Sources being recorded</strong>, at the top of Mix and
 Rehearse: one row for the microphone and each recorded program and
 screen reader, reading its level, stereo position, track and effects

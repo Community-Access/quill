@@ -9,9 +9,18 @@ Two groups, said plainly because they behave differently
   reduction, hum removal and loudness. They are not heard while rehearsing;
   loudness in particular measures the whole take.
 
-Every caption is built just before its control, which is what names a control
-for a Windows screen reader, and every name carries its unit. The access keys
-are unique in the window; OK and Cancel carry none (GATE-14).
+Each group is a real group box (``wx.StaticBoxSizer``) and its controls are
+children of the box, not of the dialog. That is what makes JAWS and NVDA say
+the group's name as Tab moves into it ("Heard while rehearsing and recording,
+grouping, Compression, combo box"). Until 2026-12-14 the two names were plain
+text above the controls, which a reader never says on Tab, so nothing told a
+listener which half of the window a control was in -- and the halves behave
+differently.
+
+Every caption is built just before its control, inside the same box, which is
+what names a control for a Windows screen reader, and every name carries its
+unit. The access keys are unique in the window; OK and Cancel carry none
+(GATE-14).
 """
 
 from __future__ import annotations
@@ -59,8 +68,10 @@ class EffectsDialog(wx.Dialog):
         # Your own threshold and ratio, kept while you arrow through the presets
         # so choosing Custom again brings them back.
         self._custom = (effects.threshold_db, effects.ratio)
+        #: The two group boxes, in order: heard live, then applied on save.
+        self.groups: list[wx.StaticBox] = []
         self._layout = wx.BoxSizer(wx.VERTICAL)
-        self._heading("Heard while rehearsing and recording")
+        self._group("Heard while rehearsing and recording")
         self.compression = self._choice(
             "&Compression",
             [name for _key, name in _KEYS_AND_NAMES],
@@ -98,7 +109,7 @@ class EffectsDialog(wx.Dialog):
             effects.limiter,
             "A ceiling the sound never crosses, so a sudden loud moment does not distort.",
         )
-        self._heading("Applied when the recording is saved, not heard while rehearsing")
+        self._group("Applied when the recording is saved, not heard while rehearsing")
         self.eq = self._choice(
             "&Equalization",
             [name for _key, name in EQ_CHOICES],
@@ -151,37 +162,49 @@ class EffectsDialog(wx.Dialog):
 
     # -- building -----------------------------------------------------------------
 
-    def _heading(self, text: str) -> None:
-        self._layout.Add(wx.StaticText(self, label=text), 0, wx.LEFT | wx.TOP, 8)
+    def _group(self, text: str) -> None:
+        """Start a group box; the controls built after this live inside it.
+
+        The controls are parented to the box itself (wx 3.1+), so on Windows
+        they are child windows of the group box and a screen reader names the
+        group as focus enters it. A heading above sibling controls is not
+        enough: it is never read on Tab.
+        """
+        sizer = wx.StaticBoxSizer(wx.VERTICAL, self, text)
+        self.groups.append(sizer.GetStaticBox())
+        self._layout.Add(sizer, 0, wx.EXPAND | wx.ALL, 8)
+        self._box, self._in_box = sizer.GetStaticBox(), sizer
 
     def _caption(self, text: str) -> None:
         # Built immediately before its control: that is the control's spoken name.
-        self._layout.Add(wx.StaticText(self, label=text), 0, wx.LEFT | wx.TOP, 8)
+        self._in_box.Add(wx.StaticText(self._box, label=text), 0, wx.LEFT | wx.TOP, 8)
 
     def _choice(self, text: str, choices: list[str], help_text: str) -> wx.Choice:
         self._caption(text)
-        choice = wx.Choice(self, choices=choices)
+        choice = wx.Choice(self._box, choices=choices)
         set_spoken_name(choice, text)
         choice.SetHelpText(help_text)
         choice.SetSelection(0)
-        self._layout.Add(choice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._in_box.Add(choice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         return choice
 
     def _number(self, text: str, key: str, value: float, help_text: str) -> wx.SpinCtrlDouble:
         spec = FIELD_BY_KEY[key]
         self._caption(text)
-        spin = wx.SpinCtrlDouble(self, min=spec.low, max=spec.high, initial=value, inc=spec.step)
+        spin = wx.SpinCtrlDouble(
+            self._box, min=spec.low, max=spec.high, initial=value, inc=spec.step
+        )
         spin.SetDigits(1)
         set_spoken_name(spin, text)
         spin.SetHelpText(help_text)
-        self._layout.Add(spin, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
+        self._in_box.Add(spin, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
         return spin
 
     def _switch(self, text: str, value: bool, help_text: str) -> wx.CheckBox:
-        box = wx.CheckBox(self, label=text)
+        box = wx.CheckBox(self._box, label=text)
         box.SetValue(value)
         box.SetHelpText(help_text)
-        self._layout.Add(box, 0, wx.LEFT | wx.TOP, 8)
+        self._in_box.Add(box, 0, wx.LEFT | wx.TOP, 8)
         return box
 
     # -- compression --------------------------------------------------------------

@@ -14,7 +14,7 @@ from quill.core.quick_capture import CAPTURE_MODES, build_plan
 
 
 class CaptureTransport:
-    def _submit(self, name, worker, callback):
+    def _submit(self, name, worker, callback, *, progress=None, failure=None):
         self._busy = True
         # Named for the tray and status bar ("Saving"); a new action clears
         # the last failure they show as Error.
@@ -34,13 +34,21 @@ class CaptureTransport:
             self._last_failure = f"{name} failed. {error}"
             self._enable_controls()
             self._set_message(self._last_failure)
+            if failure is not None:
+                failure()
             if not self._session:
                 self._pending_stop = ""
                 if self._record_starting:
                     self._release_capture_stop()
                 self._record_starting = False
 
-        self._task_manager.submit(name, worker, on_success=ready, on_failure=failed)
+        self._task_manager.submit(
+            name,
+            worker,
+            on_success=ready,
+            on_failure=failed,
+            on_progress=(lambda _task, payload: progress(payload)) if progress else None,
+        )
 
     def _check(self):
         if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
@@ -272,6 +280,7 @@ class CaptureTransport:
                 self._remember_rehearsal(self._active_rehearsal)
                 self._active_rehearsal = None
             self._path = Path(result.path) if result.path and Path(result.path).is_file() else None
+            getattr(self, "_take_finished", lambda _result: None)(result)
             self._set_message(result.sentence)
             # A saved file: focus Play, the next thing most people do (PRD).
             # No file: the details, which say what went wrong.

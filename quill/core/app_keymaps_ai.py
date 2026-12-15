@@ -172,6 +172,12 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Mute every app (the PRD's Mute All App Audio): M for mute. Free in Capture; the
         # editor's Alt+Shift+M (its own sounds) is an editor key (rule 7).
         "capture.mute_apps": "Alt+Shift+M",
+        # File > Save recording and Save recording as (2026-12-14): the editors'
+        # Save and Save As keys for the same verbs (rules 1 and 2), free here.
+        # F12, Word's own Save As key, is an alias beside Ctrl+Shift+S, as in
+        # the editors (rule 5); capture_save_as.py binds it.
+        "capture.save": "Ctrl+S",
+        "capture.save_as": "Ctrl+Shift+S",
     },
 }
 

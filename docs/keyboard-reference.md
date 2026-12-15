@@ -1117,7 +1117,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Alt+Shift+K | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+Alt+Shift+Z | Broadcast mute | `capture.broadcast_mute` |
 | Ctrl+F5 | Ask about a moment | `capture.ask_about_a_moment` |
+| Ctrl+S | Save | `capture.save` |
 | Ctrl+Shift+F5 | Check last recording | `capture.check_last_recording` |
+| Ctrl+Shift+S | Save as | `capture.save_as` |
 
 ## GitHub Workbench (app keys)
 

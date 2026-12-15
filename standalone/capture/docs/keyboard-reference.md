@@ -33,9 +33,17 @@ Each button has its own Alt key, on its own tab. A button that does not apply ri
 
 - **What to Record:** Check (Alt+C), Record (Alt+D); while recording, Stop and save (Alt+T), Pause or Resume (Alt+U), Mute or Unmute microphone (Alt+M), Hide or Show screen (Alt+N).
 - **Mix and Rehearse:** Five-second rehearsal has no Alt key on the tab (Alt+O is Options); use **Recording > Five-second rehearsal** (Alt+R, V). **Rehearse the mix:** Ctrl+F8. **Stop rehearsal:** Ctrl+Shift+F8 or Escape. **Hear my microphone:** Mix > Hear my microphone (Alt+X, E).
-- **Recordings:** Play last file (Alt+P), Edit in Studio (Alt+S), Record again (Alt+G), Check last recording (Alt+K; Ctrl+Shift+F5 anywhere), Ask about a moment (Ctrl+F5 anywhere), Discard last rehearsal (Alt+L), Open save folder.
+- **Recordings:** Play last file (Alt+P), Save recording as… (no Alt key; Ctrl+Shift+S or F12 anywhere), Edit in Studio (Alt+S), Record again (Alt+G), Check last recording (Alt+K; Ctrl+Shift+F5 anywhere), Ask about a moment (Ctrl+F5 anywhere), Discard last rehearsal (Alt+L), Open save folder.
 - **Options:** Check Camera Framing (Alt+A), Choose windows (Alt+W), Change save folder and Save choices as preset (no Alt key: Alt+G and Alt+S are Record again and Edit in Studio; use the File menu), Refresh sources (Alt+E).
+- **Effects… window** (Mix and Rehearse): two groups, **Heard while rehearsing and recording** and **Applied when the recording is saved, not heard while rehearsing**; the group's name is spoken as Tab moves into it.
 - **Microphone sound...:** no Alt key, because Alt+I opens the AI menu; Tab to it after **Microphone channels**. In its window: Gain (Alt+A), Take out rumble below 80 hertz (Alt+T), Gate (Alt+G), Compressor (Alt+C), Limiter (Alt+L), Reset to the defaults (Alt+R). **Shift+Up** or **Shift+Down** moves a number in bigger steps. **Enter** keeps the changes; **Escape** puts back what you had.
+
+## Saving a recording
+
+- **Ctrl+S:** File > Save recording: save the take again where you last saved it; the first time, it is Save As.
+- **Ctrl+Shift+S or F12:** File > Save recording as…: the standard Save As window. **Save as type** is the format and its quality (WAV 16 or 24-bit, FLAC, MP3 32 to 320 kbps, M4A, Opus, Ogg Vorbis, and MP4 as recorded for a take with a picture). A take with separate tracks then asks: one mixed file, one file per track, or both.
+- **File > Save a copy…** (Alt+F, then C): another file, without changing where Save puts the take.
+- **Unsaved recording** question, when closing or pressing Record or Record again with a take you have not saved: **Save**, **Don't Save** and **Cancel**; Tab moves between them, and Enter and Escape are Cancel. Don't Save deletes nothing.
 
 ## Actions to look for
 
@@ -58,7 +66,7 @@ Each button has its own Alt key, on its own tab. A button that does not apply ri
 - **In the Check Last Recording window:** Result (Alt+R), Words to look for (Alt+F; Enter looks), Look (Alt+L), Moments (Alt+M), Question about the selected moment (Alt+Q), Ask About This Moment (Alt+A), Answer (Alt+N), Copy Report (Alt+C), and Escape to close.
 - **Help > Guided Setup:** four short steps to a first recording; offered once on first run.
 - **Check for updates:** check the Capture channel without silently installing anything.
-- **Menu commands without a key:** File has **Open save folder** and **Exit**. View has **Recording details**, **Options** (Alt+O), **Minimize to system tray** and **System tray preferences**. Recording has **Focus capture sources**, **Announce recording status**, and separate **Hide screen picture** and **Show screen picture**. Help has **Repeat last announcement**. All of them are also in the command palette.
+- **Menu commands without a key:** File has **Save a copy**, **Open save folder** and **Exit**. View has **Recording details**, **Options** (Alt+O), **Minimize to system tray** and **System tray preferences**. Recording has **Focus capture sources**, **Announce recording status**, and separate **Hide screen picture** and **Show screen picture**. Help has **Repeat last announcement**. All of them are also in the command palette.
 - **In Global Recording Shortcuts:** **Assign** (Alt+A), **Clear** (Alt+L), **Save** (Alt+S).
 - **In Check Camera Framing:** **The camera gives a mirror image** (Alt+M), and Escape to close.
 - **In Capture Device Visibility** (Preferences > Devices > **Manage hidden devices**): arrow to a device, then **Space**, **Shift+F10** or the **Menu** key hides or shows it in Capture.
