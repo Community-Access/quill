@@ -69,7 +69,12 @@ class _Host(EpisodeSearchMixin):
 
 
 @pytest.fixture
-def host() -> _Host:
+def host(monkeypatch: pytest.MonkeyPatch) -> _Host:
+    # This synthetic host never claims the process-wide Undo slot. A prior
+    # real Radio or Cast frame in the worker must not provide one for it.
+    from quill.ui import undo_last_ui
+
+    monkeypatch.setattr(undo_last_ui, "_slot", None)
     show = PodcastShow(
         id="s1",
         title="A Show",
