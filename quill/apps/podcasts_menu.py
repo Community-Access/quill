@@ -58,6 +58,12 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._on_library_refresh_feed(), id=refresh_id)
         subs_menu.Append(manager_id, "Refresh All N&ow\tCtrl+F5")
         subs_menu.Append(add_id, "&Add Podcast...\tCtrl+N")
+        browse_id = wx.NewIdRef()
+        subs_menu.Append(browse_id, self._menu_label("Browse Podcasts... (&G)", "podcasts.browse"))
+        self.frame.Bind(
+            wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog("browse"), id=browse_id
+        )
+        self._keep_menu_ids(browse_id)
         self._advanced_row(subs_menu, "import_opml", import_id, "&Import OPML...\tCtrl+Alt+I")
         self._advanced_row(subs_menu, "export_opml", export_id, "&Export OPML...\tCtrl+Alt+E")
         folder_id = wx.NewIdRef()

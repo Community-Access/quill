@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 365 audited sites (274 helped, 91 named-help).</p>
+<p>Control coverage: 370 audited sites (279 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1544,6 +1544,10 @@ one to put it in the message box.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
+<p><strong>Browse Podcasts.</strong> Explore Apple show and episode
+charts or Podcast Index without changing your library. Use the tree to
+choose a category, preview a show or open a ranked episode. Shift+F10
+opens the actions for the focused result.</p>
 <p><strong>Build Me a Listening Run.</strong> Episodes AI help chose to
 fit the time you have, measured by Cast. Suggestions from AI help, for
 you to decide. Each row starts accepted; Space switches it between
@@ -2136,6 +2140,25 @@ episode is saved, so it resumes where you left it.</li>
 window tucked into the system tray; the tray icon brings it back.</li>
 <li><code>cancel_btn</code>: Returns to QUILL Cast with everything as it
 was.</li>
+</ul>
+<h4 id="module-level-quilluipodcastsdiscovery_dialogpy">(module level)
+(<code>quill/ui/podcasts/discovery_dialog.py</code>)</h4>
+<ul>
+<li><code>browse</code>: Explore podcast charts, categories and trending
+shows.</li>
+</ul>
+<h4
+id="discoverywindow-quilluipodcastsdiscovery_dialogpy">DiscoveryWindow
+(<code>quill/ui/podcasts/discovery_dialog.py</code>)</h4>
+<ul>
+<li><code>self.country</code>: Choose which country supplies the Apple
+charts.</li>
+<li><code>self.tree</code>: Right Arrow expands a branch. Enter previews
+a show. Shift+F10 opens the row menu.</li>
+<li><code>reload_btn</code>: Reload the discovery tree and start again
+at Apple Top Podcasts.</li>
+<li><code>close</code>: Close Browse Podcasts and return to where you
+opened it.</li>
 </ul>
 <h4
 id="downloadorderdialog-quilluipodcastsdownload_orderpy">DownloadOrderDialog

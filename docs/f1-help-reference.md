@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 365 audited sites (274 helped, 91 named-help).
+Control coverage: 370 audited sites (279 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -588,6 +588,8 @@ Control coverage: 365 audited sites (274 helped, 91 named-help).
 **Ask.** A conversation about the episode in front of you, on whichever AI is in use: the episode, its show notes, its chapters and where you are in it go with every message, never the audio. Type in Your message and press Enter; the reply is read aloud and added to the conversation above. The Quick questions list holds What did I miss in this episode? and a few more: arrow freely and press Enter on one to put it in the message box.
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
+
+**Browse Podcasts.** Explore Apple show and episode charts or Podcast Index without changing your library. Use the tree to choose a category, preview a show or open a ranked episode. Shift+F10 opens the actions for the focused result.
 
 **Build Me a Listening Run.** Episodes AI help chose to fit the time you have, measured by Cast. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
@@ -868,6 +870,15 @@ Control coverage: 365 audited sites (274 helped, 91 named-help).
 - `exit_btn`: Quits QUILL Cast. Your position in the episode is saved, so it resumes where you left it.
 - `minimize_btn`: Keeps playing and downloading with the window tucked into the system tray; the tray icon brings it back.
 - `cancel_btn`: Returns to QUILL Cast with everything as it was.
+#### (module level) (`quill/ui/podcasts/discovery_dialog.py`)
+
+- `browse`: Explore podcast charts, categories and trending shows.
+#### DiscoveryWindow (`quill/ui/podcasts/discovery_dialog.py`)
+
+- `self.country`: Choose which country supplies the Apple charts.
+- `self.tree`: Right Arrow expands a branch. Enter previews a show. Shift+F10 opens the row menu.
+- `reload_btn`: Reload the discovery tree and start again at Apple Top Podcasts.
+- `close`: Close Browse Podcasts and return to where you opened it.
 #### DownloadOrderDialog (`quill/ui/podcasts/download_order.py`)
 
 - `self.rows`: Waiting downloads in start order. Alt+F moves the selected download to the front. Downloads already in progress are not interrupted.

@@ -139,6 +139,11 @@ PURPOSES: dict[str, str] = {
         "and which episode it came from, and Enter opens the row it names."
     ),
     # -- the dialogs -------------------------------------------------------------
+    "Browse Podcasts": (
+        "Explore Apple show and episode charts or Podcast Index without changing your library. "
+        "Use the tree to choose a category, preview a show or open a ranked episode. "
+        "Shift+F10 opens the actions for the focused result."
+    ),
     "Add Podcast": (
         "Follow a new show. Search the directories by name, or paste a feed "
         "address you already have. What you add lands in your library, and "
