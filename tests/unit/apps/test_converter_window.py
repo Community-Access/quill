@@ -246,7 +246,8 @@ def test_every_menu_item_names_a_key_and_no_key_is_claimed_twice(converter) -> N
     for wanted in (
         "Ctrl+Enter",
         "Ctrl+P",
-        "Ctrl+Shift+P",
+        "Ctrl+Shift+P",  # Find a Setting or Command, the family's palette key
+        "Ctrl+Alt+O",  # Preview Original, which held Ctrl+Shift+P until 2026-12-14
         "Ctrl+Alt+P",
         "Ctrl+J",
         "Alt+Enter",

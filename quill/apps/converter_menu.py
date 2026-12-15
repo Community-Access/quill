@@ -135,7 +135,9 @@ def build_menu_bar(host: Any, wx: Any, *, title: str, version: str, repo: str) -
         lambda: inspect_last_comparison(host),
     )
     add(convert_menu, "Pre&view with Your Settings\tCtrl+P", lambda: host.preview(original=False))
-    add(convert_menu, "Preview &Original\tCtrl+Shift+P", lambda: host.preview(original=True))
+    # Ctrl+Alt+O, O for original: Ctrl+Shift+P is the family's Command Palette
+    # (Help > Find a Setting or Command), and this row held it until 2026-12-14.
+    add(convert_menu, "Preview &Original\tCtrl+Alt+O", lambda: host.preview(original=True))
     convert_menu.AppendSeparator()
     add(convert_menu, "Custom &Effects...\tCtrl+E", lambda: host._on_custom_effects(None))
     add(convert_menu, "&Join into One File...\tCtrl+J", host.join_into_one)

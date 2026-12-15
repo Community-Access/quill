@@ -9,6 +9,12 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
+## [Unreleased]
+
+### Settings opens on Ctrl+,
+
+- **Weather > Settings... answers Ctrl+, as it was meant to.** Ctrl+, opens the settings in every QUILL app, and Quill Weather's keymap gave it to Settings, but the menu row showed no key, so pressing it did nothing. The row now shows Ctrl+, and the key opens Settings (2026-12-14).
+
 ## [3.1.0] - 2026-12-14
 
 ### Easier to reach

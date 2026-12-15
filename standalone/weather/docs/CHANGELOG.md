@@ -4,6 +4,12 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Settings opens on Ctrl+,
+
+- **Weather > Settings... answers Ctrl+, as it was meant to.** Ctrl+, opens the settings in every QUILL app, and Quill Weather's keymap gave it to Settings, but the menu row showed no key, so pressing it did nothing. The row now shows Ctrl+, and the key opens Settings (2026-12-14).
+
 ## [3.1.0] - 2026-12-14
 
 ### Easier to reach

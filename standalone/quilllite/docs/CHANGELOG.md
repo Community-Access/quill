@@ -1317,7 +1317,7 @@ be lived in.
   rebuilt yet, such as merging, opens GitHub Items on that one item.
 - **It remembers where you were**: the last node, the open branches and the
   repositories you visited, for each account.
-- **Workbench Options** (**Tools**, **Ctrl+Shift+O**) is where GitHub preferences
+- **Workbench Options** (**Tools**, **Ctrl+,**) is where GitHub preferences
   live now: where the window opens, the default list, sort and state, how
   often notifications are checked, whether a check plays a sound or interrupts
   speech, pinned repositories and favorites, and privacy. The three GitHub

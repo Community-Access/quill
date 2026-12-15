@@ -170,16 +170,26 @@ def open_menu_palette(host: Any) -> None:
     wx.CallAfter(_run, host, row)
 
 
-#: One key in all three apps, free in each (checked 2026-10-03).
-PALETTE_KEY = "Ctrl+Alt+Shift+S"
+#: The family's Command Palette key: Ctrl+Shift+P opens the palette in every app
+#: that has one (tests/unit/ui/test_family_settings_and_palette_keys.py). It was
+#: Ctrl+Alt+Shift+S until 2026-12-14, a key of these apps' own; Converter, the
+#: Media Player, Inkwell, QuillVille and Scan keep no second key for it, because
+#: a menu row shows one. Converter's Preview Original, which held Ctrl+Shift+P,
+#: moved to Ctrl+Alt+O.
+PALETTE_KEY = "Ctrl+Shift+P"
+
+#: The key the palette row had before the family moved it, kept only by QUILL
+#: Transcribe while that app is on hold: its Practice Dictation still holds
+#: Ctrl+Shift+P, and the move of both waits for Transcribe's next release.
+HELD_PALETTE_KEY = "Ctrl+Alt+Shift+S"
 
 
-def append_palette_row(host: Any, menu: Any) -> Any:
-    """Help > Find a Setting or Command..., at the top of *menu*."""
+def append_palette_row(host: Any, menu: Any, *, key: str = PALETTE_KEY) -> Any:
+    """Help > Find a Setting or Command..., at the top of *menu*, on *key*."""
     import wx
 
     item_id = wx.NewIdRef()
-    menu.Prepend(item_id, f"Find a Setting or Co&mmand...\t{PALETTE_KEY}")
+    menu.Prepend(item_id, f"Find a Setting or Co&mmand...\t{key}")
     host.frame.Bind(wx.EVT_MENU, lambda _e: open_menu_palette(host), id=item_id)
     keep = getattr(host, "_keep_menu_ids", None)
     if callable(keep):

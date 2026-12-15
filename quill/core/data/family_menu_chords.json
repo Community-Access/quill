@@ -592,7 +592,7 @@
   ["Quill Converter", "apps/converter_menu.py Open Output Folder When Done", "Ctrl+Shift+W"],
   ["Quill Converter", "apps/converter_menu.py Paste Files", "Ctrl+V"],
   ["Quill Converter", "apps/converter_menu.py Preferences...", "Ctrl+,"],
-  ["Quill Converter", "apps/converter_menu.py Preview Original", "Ctrl+Shift+P"],
+  ["Quill Converter", "apps/converter_menu.py Preview Original", "Ctrl+Alt+O"],
   ["Quill Converter", "apps/converter_menu.py Preview with Your Settings", "Ctrl+P"],
   ["Quill Converter", "apps/converter_menu.py Process with Auphonic (Work in Progress)...", "Ctrl+Shift+A"],
   ["Quill Converter", "apps/converter_menu.py Process with Auphonic...", "Ctrl+Shift+A"],

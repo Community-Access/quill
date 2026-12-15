@@ -913,11 +913,11 @@ For the complete design and the phased build plan, see the PRD next to this guid
 ## Finding a setting or a command
 
 Quill Media Player keeps most of its options in its menus, and
-**Help > Find a Setting or Command** (**Ctrl+Alt+Shift+S**) searches every menu at
+**Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every menu at
 once. (Preferences has its own **Find a setting** box for what is in that window;
 see Settings.)
 
-1. Press **Ctrl+Alt+Shift+S**.
+1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "bookmarks". The list
    below narrows as you type, and each row says which menu the command is in.
    An option also says whether it is on or off.

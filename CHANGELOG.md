@@ -2,6 +2,14 @@
 
 ## 1.0.0
 
+### Workbench Options is on Ctrl+Comma (2026-12-14)
+
+In the GitHub Workbench and the WordPress Workbench, **Tools > Workbench
+Options...** now opens on Ctrl+Comma, the key that opens the settings in
+every QUILL app and window, as Preferences does in the editor. It was
+Ctrl+Shift+O. Across the family, Ctrl+Comma opens each app's settings and
+Ctrl+Shift+P its Command Palette, and a test now holds every app to both.
+
 ### The status bar keeps its arrow keys (2026-12-11)
 
 In the interactive status bar (F6), an arrow on the first or last cell used to
@@ -4704,7 +4712,7 @@ Played and Next does the whole finish. The plan of record is
   Guide walks through it.
 - **The classic windows are still there, for one release.** If you would
   rather keep GitHub Items and Explore GitHub for now, open the Workbench, then
-  **Tools > Workbench Options...** (**Ctrl+Shift+O**), and on the Privacy page
+  **Tools > Workbench Options...** (**Ctrl+,**), and on the Privacy page
   check **Use the classic GitHub windows**. They will be retired in the release
   after this one.
 - Inside the Workbench, an action it does not do itself yet still opens GitHub
@@ -4786,7 +4794,7 @@ be lived in.
   rebuilt yet, such as merging, opens GitHub Items on that one item.
 - **It remembers where you were**: the last node, the open branches and the
   repositories you visited, for each account.
-- **Workbench Options** (**Tools**, **Ctrl+Shift+O**) is where GitHub preferences
+- **Workbench Options** (**Tools**, **Ctrl+,**) is where GitHub preferences
   live now: where the window opens, the default list, sort and state, how
   often notifications are checked, whether a check plays a sound or interrupts
   speech, pinned repositories and favorites, and privacy. The three GitHub

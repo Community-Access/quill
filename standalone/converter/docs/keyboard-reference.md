@@ -28,7 +28,7 @@ The menu bar is **File** (Alt+F), **Queue** (Alt+Q), **View** (Alt+V),
 **Convert** (Alt+C), **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W).
 Every command shows its key beside its name, and every command without one is
 reached by its underlined letter or by **Find a Setting or Command**
-(Ctrl+Alt+Shift+S).
+(Ctrl+Shift+P).
 
 ### File menu
 
@@ -78,7 +78,7 @@ reached by its underlined letter or by **Find a Setting or Command**
 | Compare Converted Picture... | Ctrl+Alt+P |
 | Inspect Compared Frames in Studio... | Ctrl+Alt+Shift+O |
 | Preview with Your Settings | Ctrl+P |
-| Preview Original | Ctrl+Shift+P |
+| Preview Original | Ctrl+Alt+O |
 | Custom Effects... | Ctrl+E |
 | Join into One File... | Ctrl+J |
 | Split by Chapters | Ctrl+Shift+S |
@@ -115,7 +115,7 @@ sample.
 
 | Command | Key |
 | --- | --- |
-| Find a Setting or Command... | Ctrl+Alt+Shift+S |
+| Find a Setting or Command... | Ctrl+Shift+P |
 | Help for This Window | F1 |
 | User Guide | Ctrl+F1 |
 | Release Notes | Shift+F1 |
@@ -439,7 +439,7 @@ clears the search first, then closes the window.
 Retry, Undo, Open and Open Folder are available only when they can do
 something for the result you have selected.
 
-### Find a Setting or Command (Ctrl+Alt+Shift+S)
+### Find a Setting or Command (Ctrl+Shift+P)
 
 | Control | Key |
 | --- | --- |

@@ -28,6 +28,7 @@ from quill.core.a11y_regions import RegionTracker
 from quill.core.commands import CommandRegistry
 from quill.core.features import FeatureManager
 from quill.core.keymap import DEFAULT_KEYMAP, load_keymap
+from quill.core.keymap_query import split_chord_segments
 from quill.core.safety.feature_lock import load_feature_locks
 from quill.core.settings import load_settings
 from quill.platform.announce_engine import AnnouncementEngine
@@ -311,9 +312,8 @@ class AppShellFrame(
 
     def _menu_label(self, title: str, command_id: str) -> str:
         binding = self._binding_for(command_id)
-        # A comma means a chord binding; wx would misparse the text after the
-        # tab as a bare accelerator (#612), so chords stay off shell labels.
-        if not binding or "," in binding:
+        # A two-step chord stays off the label (wx misparses it, #612); Ctrl+, is one step.
+        if not binding or len(split_chord_segments(binding)) > 1:
             return title
         return f"{title}\t{binding}"
 
