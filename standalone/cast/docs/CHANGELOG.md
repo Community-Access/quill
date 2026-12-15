@@ -4,9 +4,20 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
-## Unreleased
+## 2.0.0 -- 2026-12-14
 
-### One speed scale for every Quill app (2026-12-15)
+QUILL Cast 2.0 is here: one window, every list from the keyboard, and a plain
+sentence whenever something happens. For a friendly tour, open **Help >
+Release Notes** (Ctrl+Alt+R). This page is the full record. The newest work
+comes first, and the rest is grouped by subject, so you can move through it by
+heading.
+
+Install 2.0 over the version you have. Your podcasts, folders, places in
+episodes, notes, bookmarks and settings all carry over.
+
+### New in the final days before release
+
+#### One speed scale for every Quill app
 
 - **Speeds above 4 times really play now.** Cast has always let you choose up
   to 5 times, but the player quietly stayed at 4 times above that while Cast
@@ -31,19 +42,6 @@ Cast** for the build you are running.
   up; the speed lists then go on in whole numbers to it.
 - Every speed you saved before loads as it was: a podcast at 1.35 stays at
   1.35.
-
-## 2.0.0 -- 2026-12-14
-
-QUILL Cast 2.0 is here: one window, every list from the keyboard, and a plain
-sentence whenever something happens. For a friendly tour, open **Help >
-Release Notes** (Ctrl+Alt+R). This page is the full record. The newest work
-comes first, and the rest is grouped by subject, so you can move through it by
-heading.
-
-Install 2.0 over the version you have. Your podcasts, folders, places in
-episodes, notes, bookmarks and settings all carry over.
-
-### New in the final days before release
 
 #### Browse the charts, and open the exact episode someone sent you
 
