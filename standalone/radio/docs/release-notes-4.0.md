@@ -113,6 +113,14 @@ Leave yourself a **Note to Self** on any station and hear it the next time you
 arrow onto it. Preferences (**Ctrl+,**) has a box that finds a setting as you
 type.
 
+Not sure where the sound is going? **Audio > Where Is the Sound?**
+(**Alt+Shift+A**) tells you what is playing and on which device. The update
+offer now waits until you stop listening, so it never lands on top of a
+station or a recording. If a recording is interrupted, **Resume Recording**
+says which one, and resuming keeps what you already have. And in the Local
+Media window, **Add a Folder...** (**Ctrl+Alt+O**) takes a path you type or
+paste.
+
 ---
 
 ## Before you update

@@ -4,8 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>QUILL Media Player — Product Requirements Document
-(PRD)</title>
+  <title>QUILL Player — Product Requirements Document (PRD)</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -308,30 +307,36 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="quill-media-player--product-requirements-document-prd">QUILL
-Media Player — Product Requirements Document (PRD)</h1>
+<h1 id="quill-player--product-requirements-document-prd">QUILL Player —
+Product Requirements Document (PRD)</h1>
+<p><strong>Renamed in 2.0.0.</strong> QUILL Media Player is
+<strong>QUILL Player</strong> from version 2.0.0 (2026-12-15). The ids
+underneath keep the old name on purpose: the installer’s AppId, the data
+folder and settings keys, the IPC slot <code>player</code>, the keymap
+app id and the update-feed app id. Section 9.0 is the 2.0 window, keys
+and menus, and supersedes 9.1 to 9.3 where they differ.</p>
 <p><strong>Distribution licensing:</strong> Media Player has no separate
 installer. When its host uses the QuillVille Runtime, that runtime
 includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW; the player does not
 expose GLOW. Its exact source, and that of every other GPL, LGPL or AGPL
 part, is published with each release of the host.</p>
-<p><strong>Product:</strong> QUILL Media Player (in-QUILL feature
-<strong>and</strong> the standalone <code>Quill Media Player</code> app
-— see Section 9.11) <strong>Status:</strong> Current authority. Phases 1
-to 5 of section 16 are built and in the 1.0.0 testing build (build 2),
-which is not published yet; see the changelog
-(<code>CHANGELOG.md</code>, beside this document). Phase 6 is in part:
-the Book Library (LibriVox) and folders opened as books are built; the
-cross-source shelves are not in the changelog. Phase 7 (protected BARD
-playback) waits on the BARD 2.0 contract, and protected BARD content is
-refused until then. Updated 2026-11-20 <strong>Owners:</strong>
-Community Access <strong>Date:</strong> 2026-08-04
-<strong>Related:</strong> <code>bard.md</code> (BARD 2.0 integration +
-Secrets/Token Manager); the user guide alongside this PRD
-(<code>userguide.md</code>) <strong>Scope:</strong> One rich, accessible
-media and audiobook player inside the QUILL ecosystem — for local files,
-the QUILL library sources, podcasts, and BARD Digital Talking Books (see
-<code>bard.md</code> Part A, Service 3).</p>
+<p><strong>Product:</strong> QUILL Player (in-QUILL feature
+<strong>and</strong> the standalone <code>QUILL Player</code> app — see
+Section 9.11) <strong>Status:</strong> Current authority. Phases 1 to 5
+of section 16 are built and in the 1.0.0 testing build (build 2), which
+is not published yet; see the changelog (<code>CHANGELOG.md</code>,
+beside this document). Phase 6 is in part: the Book Library (LibriVox)
+and folders opened as books are built; the cross-source shelves are not
+in the changelog. Phase 7 (protected BARD playback) waits on the BARD
+2.0 contract, and protected BARD content is refused until then. Updated
+2026-11-20 <strong>Owners:</strong> Community Access
+<strong>Date:</strong> 2026-08-04 <strong>Related:</strong>
+<code>bard.md</code> (BARD 2.0 integration + Secrets/Token Manager); the
+user guide alongside this PRD (<code>userguide.md</code>)
+<strong>Scope:</strong> One rich, accessible media and audiobook player
+inside the QUILL ecosystem — for local files, the QUILL library sources,
+podcasts, and BARD Digital Talking Books (see <code>bard.md</code> Part
+A, Service 3).</p>
 <blockquote>
 <p><strong>Design stance:</strong> This is not a new player built from
 scratch. QUILL already has a mature, shared audio stack (engine layer,
@@ -785,10 +790,13 @@ Playing</strong> / remote command center: title, chapter, artwork,
 elapsed/remaining, and play/pause/skip/next-chapter commands. Global
 media hotkeys work even when the player window isn’t focused.</p>
 <h3 id="714-playlists-and-queue">7.14 Playlists and queue</h3>
-<p>Import/export <strong>M3U/M3U8/PLS</strong>; a persistent
-<strong>play queue</strong> (<code>play_queue.py</code>) with
-reorder/remove; folder = auto-sequential playlist; <code>.zip</code>
-auto-expanded to a queue.</p>
+<p><strong>Shipped in 2.0.0 (section 9.0):</strong> the Playlist, with
+add, remove, move, sort, randomise and multi-step undo; open
+M3U/M3U8/PLS/XSPF and save M3U8; Shuffle, Repeat and Stop After Current
+on Quill Radio’s <code>PlayQueue</code> order rules; a folder is a
+sequential playlist. <strong>Still to come:</strong> Up Next (a queue
+that plays before the Playlist carries on), a Playlist kept across
+restarts, and <code>.zip</code> expanded to a playlist.</p>
 <h3 id="714a-winamp-classic-skin-transport-keys-shipped">7.14a Winamp
 classic-skin transport keys (shipped)</h3>
 <p>The classic main-window letters — <code>Z X C V B</code> for
@@ -809,6 +817,15 @@ single-file book; <code>Ctrl+J</code> reuses the existing accessible Go
 to Position dialog rather than a second prompt. Letters are never
 claimed while a text field has focus
 (<code>quill/ui/media/winamp_mixin.py</code>).</p>
+<p><strong>2.0.0</strong> completes the map for the Player alone, in a
+layer beside the shared one (<code>resolve_player_action</code>), so
+Quill Radio and QUILL Cast hear no new keys: the Deck’s own keys, the
+numpad, Shift+L (open folder), Shift+T (total length), Ctrl+L Open
+Location, Alt+L Book Library, Alt+3 File Info, Alt+E the Playlist and
+Alt+G the effects. X restarts a playing item only when it is not a book;
+a book is anything with chapters, an M4B, a DAISY book, a folder opened
+as a book, or longer than a threshold the listener sets (10 minutes by
+default).</p>
 <h3 id="715-gapless-and-crossfade">7.15 Gapless and crossfade</h3>
 <p>Gapless playback across a book’s files (libmpv), with an optional
 short crossfade for music/mixed content. Falls back to sequential load
@@ -885,6 +902,47 @@ via the controller; reopening reattaches. One playback session app-wide
 (no double audio), consistent with the radio single-controller
 lesson.</li>
 </ul>
+<h3
+id="90-quill-player-20-the-deck-the-playlist-and-the-menus-shipped">9.0
+QUILL Player 2.0: the Deck, the Playlist and the menus (shipped)</h3>
+<p><strong>The Deck</strong>
+(<code>quill/ui/media/player_deck.py</code>) is one focusable window
+that is the player. It exposes a slider role through
+<code>wx.Accessible</code>: its name is the item (and the chapter), its
+value the spoken place and state, its description its F1 help. It
+redraws silently: no accessibility event is raised as the clock moves,
+so the reader never chatters. A native <code>wx.Slider</code> was
+rejected because its value-change events would be spoken every second.
+Focus opens on the Deck once something is open. Its keys: Up/Down volume
+(the one place they are), Space play/pause, Enter Where am I?, Home/End
+start and the last 10 seconds, Page Up/Page Down track, the top-row
+digits 0 to 90 percent, Ctrl+Alt+Left/Right chapter.</p>
+<p><strong>The Playlist</strong>
+(<code>quill/ui/media/playlist_view.py</code>, rules in
+<code>quill/core/media/player_playlist.py</code>) follows the Deck in
+the Tab order; Up Next will follow it. Columns: number, title, length,
+status. Every edit says one short thing and leaves an undo step; a move
+says only the new place and the neighbour above, because the reader
+already reads the focused row (GATE-13).</p>
+<p><strong>The menu bar</strong> is File, Play, Sound, Playlist,
+Navigation, View, AI, Help and Window. Every row shows its key. The bare
+Winamp letters are menu accelerators, which is safe only because the
+main window has no editable text field; a test holds that. Arrows, Home,
+End, digits, Space, Enter and the numpad cannot be menu accelerators
+without taking keys from lists and trees, so they stay in the key hook
+and <strong>Help &gt; Winamp Keys…</strong> (Ctrl+F1) lists them, built
+from the map itself.</p>
+<p><strong>Speed</strong> uses the family’s scale and Speed Steps
+through the shared code: Ctrl+Shift+Up/Down and period/comma anywhere,
+Shift+Up/Down and Backspace on the Deck, and Set Speed…
+(Ctrl+Alt+Shift+Up) through <code>quill.ui.speed_prefs.ask_speed</code>.
+A speed between the quarter steps is kept exactly and added to the Speed
+choice (<code>PlayerSpeedMixin.play_at</code>).</p>
+<p><strong>Deferred from 2.0:</strong> Up Next and Q/Shift+Q; Shift+V
+fade (the engine has no fade); the clip keys and skip-amount keys;
+Ctrl+Shift+T (it is Always on Top); per-item effects and speed; a Recent
+submenu; a Plugins menu; global keys; the resume half of the book
+threshold; keeping the Playlist across restarts; tag editing.</p>
 <h3 id="91-the-full-player-window">9.1 The full Player Window</h3>
 <p>The Player Window is a top-level
 <strong><code>wx.Frame</code></strong> (not a modal dialog) following

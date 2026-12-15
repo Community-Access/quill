@@ -25,7 +25,12 @@ def install_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
 
 
 def add_filter(host: Any, parent: Any, column: Any, wx: Any) -> None:
-    label = wx.StaticText(parent, label="&Filter episodes:")
+    # No access key, by GATE-14's last resort. Alt+F is Add to Favorites (family
+    # rule 3: that button is in every place and far down the Tab order, while this
+    # box exists only in the Inbox, one Shift+Tab above the list it filters), and
+    # every other letter of "Filter episodes" is taken by the menu bar or a
+    # control in the same window.
+    label = wx.StaticText(parent, label="Filter episodes:")
     field = wx.TextCtrl(parent)
     field.SetName("Filter episodes")
     field.SetHelpText("Filter Inbox by episode title or podcast name. Clear to show all episodes.")

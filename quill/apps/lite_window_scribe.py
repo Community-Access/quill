@@ -26,7 +26,7 @@ Scribe for Documents and convert", straight after the person's own command.
 * EPUB in QUILL when QUILL is installed (Lite does not read EPUB). Without
   QUILL it is saved, the result sentence says so once, and a Next Step opens
   it in the person's own ebook reader.
-* MP3 and DAISY in Quill Media Player. The rest are saved, and the result
+* MP3 and DAISY in QUILL Player. The rest are saved, and the result
   sentence says where.
 
 **After the sentence, never under it** (:mod:`quill.ui.scribe_after_sentence`):

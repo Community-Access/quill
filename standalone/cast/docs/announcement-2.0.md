@@ -36,8 +36,15 @@ chapter and all, and when an episode has chapters, **Ctrl+Alt+Right** and
 **Ctrl+Alt+Left** hop between them, or use the Previous Chapter and Next
 Chapter buttons right in the main window.
 
+Speed goes up to 5 times by default, and you can choose a faster top speed,
+up to 100 times. **Set Speed** (Ctrl+Alt+Shift+Up) understands things like
+"double" or "+20%", and a setting chooses how big each speed step is. Cast
+used to stop at 4 times while saying more; now you hear the speed it names.
+
 Your Play Queue is easy to steer, too: an episode's menu sends it to the top
-of the queue, or takes it out of the queue from whichever list you meet it in.
+or the bottom of the queue, or takes it out of the queue from whichever list
+you meet it in, and the Play Queue window arranges a long queue a selection
+at a time.
 
 Then Cast keeps watch so you don't have to. New episodes wait in your Inbox,
 filed into the same folders as your podcasts if you like. Notifications

@@ -1,7 +1,7 @@
 """The AI keys of the small QuillVille apps (codex.md Phase 3), merged into APP_KEYMAPS.
 
 Split out of :mod:`quill.core.app_keymaps` under GATE-11 when Quill Weather,
-Quill Converter, Quill Media Player, Quill Inkwell and QuillBeacon joined Choose
+Quill Converter, QUILL Player, Quill Inkwell and QuillBeacon joined Choose
 Your AI. :data:`quill.core.app_keymaps.APP_KEYMAPS` merges these rows in at
 import, so everything that reads that table sees them. Every key that differs
 from the editors' has its comment here and a row in
@@ -55,7 +55,7 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # the same verb (rule 2), and free on Converter's bar.
         "converter.frames_to_studio": "Ctrl+Alt+Shift+O",
     },
-    # Quill Media Player's AI rows (codex.md Phase 3); its other keys are
+    # QUILL Player's AI rows (codex.md Phase 3); its other keys are
     # literal labels in player_menus.py.
     "player": {
         # The family's AI (codex.md Phase 3). Ctrl+1 to Ctrl+9 are this app's

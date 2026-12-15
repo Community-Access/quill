@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Copy Sections** (Voices > Copy Sections..., Ctrl+Shift+S). Play a file, **Mark Start** where a piece begins and **Mark End** where it stops, **Preview Marked** to hear exactly what you selected, and **Add to List**; then find the next piece and add that too. **Save as New File...** writes everything collected, in the order the list shows, and **Add to an Existing File...** puts it on the end of a file you already have. The original is never modified, and a save that fails part way leaves the destination as it was.
+
+- **Auphonic never overwrites a file, and handles long recordings.** Results that arrive when a file of the same name is already in the folder are saved beside it as "name (2).mp3" instead of replacing it, a cancelled download leaves no half-written file, and a name Auphonic sends can never place a file outside the folder. Uploads and downloads now stream a piece at a time instead of holding the whole recording in memory. The Auphonic token you store here is also the one Quill Converter's Process with Auphonic uses, so it is entered once for both.
+
 - **Who is listening keeps Ctrl+Alt+Shift+A to itself** (2026-12-14). AI > Accounts and Usage > Set Up AI... also showed Ctrl+Alt+Shift+A, so one of the two never answered the key. Set Up AI is now Alt+Shift+U; Who is listening, the key QUILL Capture shares, stays on Ctrl+Alt+Shift+A.
 
 - **Library folders can be renamed and deleted** (2026-12-14). On a folder in Your Books, Rename Folder (F2) and Delete Folder (Delete) join New Folder on the context menu; deleting a folder moves its books up a level and removes none.

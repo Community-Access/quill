@@ -1,6 +1,6 @@
 # QUILL Capture changelog
 
-## Unreleased
+## 0.1.0 (development preview, not yet released)
 
 - **Save the recording as your own file.** **File > Save recording as…** (Ctrl+Shift+S, or F12 as in Word; also a button on Recordings) opens the standard Save As window, where **Save as type** is the format and quality together: WAV 16 or 24-bit, FLAC, MP3 from 32 kbps for speech to 320, M4A (AAC), Opus from 24 kbps, Ogg Vorbis, and MP4 as recorded for a take with a picture. A take with separate tracks then asks for one mixed file, one file per track (lined up for a multitrack editor) or both. Files carry their title and recording date. Saving runs in the background with its progress in the status bar, and ends with one sentence: "Saved interview.mp3, MP3 64 kbps, 12 minutes." It uses Quill Converter's own conversion engine. The folder, type and tracks answer are remembered.
 - **A save can be stopped**: File > Cancel save, or Escape in the main window while saving. Only the unfinished file is removed, never the take or a finished file; "Save cancelled." is said once and the take stays unsaved. Closing during a save asks whether to stop the save and close, or keep saving (the default), instead of refusing to close.

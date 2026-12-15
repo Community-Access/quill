@@ -635,6 +635,7 @@
   "podcast_quick_actions",
   "podcast_resume_all_downloads",
   "podcast_run_maintenance",
+  "podcast_set_speed",
   "podcast_skip_back",
   "podcast_skip_forward",
   "podcast_speed_down",

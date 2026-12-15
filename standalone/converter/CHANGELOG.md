@@ -11,7 +11,11 @@ Quill Converter is the product wrapper; the application code lives in the
 `quill/ui/converter_dialogs.py`, the shared conversion engine under
 `quill/core/audio/`, the shared Convert Audio dialog, and this folder.
 
-## Unreleased
+## 1.0.0
+
+The first public release. The app was first built in July 2026 as an audio
+converter (an entry here once dated it 2026-07-31); that build was never
+published, and everything in it is part of 1.0.0.
 
 - **Auphonic (beta).** Auphonic is off unless you check **Auphonic (beta)** in
   File > Preferences (Ctrl+,); off, its four Convert menu rows and their keys
@@ -30,12 +34,6 @@ Quill Converter is the product wrapper; the application code lives in the
   Compare pictures) hands the source and converted frames to QUILL Studio's
   picture inspector, only when you ask. Without Studio it offers to save the
   selected picture as a PNG instead. (#4154)
-
-## 1.0.0
-
-The first public release. The app was first built in July 2026 as an audio
-converter (an entry here once dated it 2026-07-31); that build was never
-published, and everything in it is part of 1.0.0.
 
 - **Two downloads**, both with everything bundled and nothing downloaded on
   first use: `Quill-Converter-Setup-Shared-1.0.0.exe` (Inno Setup 7; installs
@@ -63,7 +61,7 @@ published, and everything in it is part of 1.0.0.
 - **Effects.** Named effect recipes on the main window, a Custom Effects dialog
   (Ctrl+E) with every switch, loudness targets, gain, speed, fades and keep
   from / keep until. Effects apply to the sound of video conversions too.
-- **Preview** (Ctrl+P) and **Preview Original** (Ctrl+Shift+P): fifteen seconds
+- **Preview** (Ctrl+P) and **Preview Original** (Ctrl+Alt+O): fifteen seconds
   exactly as the result will sound, and the same fifteen seconds untouched.
 - **Chapters through every conversion.** A Chapter marks choice (keep, a
   chapter list beside the file, at pauses, every N minutes, or none); chapters
@@ -104,7 +102,7 @@ published, and everything in it is part of 1.0.0.
   Media Library.
 - **Out of the way.** Minimize to Tray (Ctrl+W); no show and hide key until
   you choose one in File > Show and Hide Key... (Ctrl+Alt+Shift+H); Find a
-  Setting or Command (Ctrl+Alt+Shift+S); App Sounds (Alt+Shift+M) and where
+  Setting or Command (Ctrl+Shift+P); App Sounds (Alt+Shift+M) and where
   they play; two sound schemes; sharp text at any display scaling.
 - **An installer a screen reader can read.** Every choice in it -- the desktop
   icon, the File Explorer entry, launching when done -- is a real Windows

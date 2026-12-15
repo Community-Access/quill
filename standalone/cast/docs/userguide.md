@@ -3020,7 +3020,10 @@ opens a folder and Left Arrow closes it. Uncheck it to go back to one list of
 episodes. With no Inbox folders yet, Cast shows the list either way.
 
 **Filter the Inbox.** While you are in the Inbox, a **Filter episodes** box
-sits just above the list; press Tab or Shift+Tab to reach it. Type part of an
+sits just above the list; press Shift+Tab from the list to reach it. It has
+no Alt key of its own: Alt+F stays with **Add to Favorites**, which works in
+every place and is much further along the Tab order, and every other letter
+of "Filter episodes" already opens a menu or reaches a control. Type part of an
 episode's title or a podcast's name and the Inbox narrows as you type. In the
 tree, Cast keeps the matching episodes and the folders they are in, opened
 for you; if nothing matches, the one row says "No matching Inbox episodes".
@@ -3111,6 +3114,8 @@ The Applications key on the Play Queue place offers:
 - **Save Lineup...** and **Apply Lineup...**, which save the queue's order
   as a QUILL Lineup and put one back at the front. Lineups, below, explains
   them.
+- **Arrange in the Play Queue Window...**, for marking, grouping and moving
+  several episodes at once. Arranging a long queue, below, explains it.
 
 When you just want something to listen to, open the Command Palette
 (Ctrl+Shift+P) and type "unplayed". **Play an Unplayed Episode (newest)** plays
@@ -3119,22 +3124,54 @@ Inbox, then everywhere else, and picks the newest you have not started.
 **Play an Unplayed Episode (oldest)** looks in the same order but picks the
 oldest, which suits a podcast you are working through from the start.
 
-If your queue is long, **Group the Play Queue by** in Preferences > The
-window clusters it by podcast or by folder. The play order does not change,
-and each group header says what it is: "News, group, 4 episodes".
-
-In the Play Queue, **Alt+M** marks a selection for a move. To send a
-selection straight to the end, press **Alt+V** for **Move to Bottom**.
-
 Press **Shift+F10** or the **Applications** key on an episode in the Play
 Queue for its menu. **Move to Top** sends it to the front of the queue
 without starting it, and Cast says "Moved ... to the top of the Play Queue."
-It is dimmed on the episode that is already first.
+**Move to Bottom** sends it to the end. Each is dimmed on the episode that is
+already there.
 
 **Remove from Play Queue** is on an episode's menu in any list, whenever that
 episode is queued, so you can take it out from the Inbox or a podcast without
 going to the queue first. It leaves the episode, its download and anything
 playing alone.
+
+#### Arranging a long queue
+
+For more than one move at a time, choose **Arrange in the Play Queue
+Window...** on an episode's menu in the Play Queue, or on the Play Queue's own
+menu (the Applications key on Play Queue in Places). The Play Queue window
+opens on the episode you were on, and Escape brings you back to the place
+with your new order. In the window:
+
+- The list reads the whole queue in play order. Shift and the arrows, or
+  Ctrl+Space, select several episodes, and every action takes all of them.
+  Enter plays the selected episode now.
+- **Shift+F10** or the **Applications** key opens the row's menu: **Play
+  Now**, **Move Up**, **Move Down**, **Move to Top**, **Move to Bottom**,
+  **Mark for Move**, **Move Marked Above**, **Move Marked Below** and
+  **Remove from Play Queue**. In this window's list, Ctrl+Home sends the
+  selection to the top of the queue, Ctrl+End to the bottom, and Delete
+  removes it.
+- The same actions are buttons. **Mark for Move** (Alt+M) picks a selection
+  up; select where it should go, then **Move Marked Above** (Alt+A) or **Move
+  Marked Below** (Alt+B). **Move to Bottom** (Alt+V) sends a selection
+  straight to the end.
+- **Sort Oldest First** (Alt+O), **Sort Newest First** (Alt+N) and **Shuffle
+  Selected** (Alt+H) rearrange just the episodes you selected, in the places
+  they already hold.
+- **Group by** (Alt+G) lists the queue by podcast or by library folder. It is
+  the same choice as **Group the Play Queue by** in Preferences > The window.
+  The play order does not change, and each group header says what it is:
+  "News, group, 4 episodes". The Play Queue place itself always stays one
+  list in play order unless you open its optional folder view.
+
+A group header stands for its whole group. On a header, **Move to Top** and
+**Move to Bottom** move every episode in the group together, in the order they
+were in. **Mark for Move** on a header picks the whole group up; select another
+header or an episode, then **Move Marked Above** or **Move Marked Below** puts
+the group there. Cast tells you how many episodes moved.
+
+#### Filtering the queue and browsing folders
 
 Open the **Queue View** button in the main Play Queue, turn on **Copy
 Podcast Folder Structure**, then choose **Folder Tree** to open the native
@@ -3149,12 +3186,6 @@ Type part of an episode or podcast name in **Filter episodes**. Cast shows
 only matching episodes and the folders that contain them. Clear the filter
 to see the whole queue. Position numbers still refer to the whole Play
 Queue. With a filter active, a folder action applies only to its matches.
-
-A group header stands for its whole group. On a header, **Move to Top** and
-**Move to Bottom** move every episode in the group together, in the order they
-were in. **Mark for Move** on a header picks the whole group up; select another
-header or an episode, then **Move Marked Above** or **Move Marked Below** puts
-the group there. Cast tells you how many episodes moved.
 
 If you would rather be walked through it, Help > Tutorials has a lesson called
 **The Queue**. It covers lineups and expiry as well.
@@ -3610,13 +3641,13 @@ anywhere in the app.
 To change what downloads next, open **Downloads > Download Queue Order...**.
 It lists the downloads that are waiting, in the order they will start, such
 as "2 of 5, The interview, Blind Abilities". Select one and press **Move
-Up** (Alt+U), **Move Down** (Alt+D) or **Move to Front**. The same commands
-are on the row's menu, opened with Shift+F10 or the Applications key. Cast
-says the new place, such as "The interview, Blind Abilities, 1 of 5 waiting."
-Downloads already underway are not interrupted, and an episode you paused on
-its own is not resumed. You can pause the whole queue first, arrange it, and
-then resume. **Refresh** updates the list, and Close (Escape) keeps your new
-order. This does not change the Play Queue.
+Up** (Alt+U), **Move Down** (Alt+D) or **Move to Front** (Alt+F). The same
+commands are on the row's menu, opened with Shift+F10 or the Applications key.
+Cast says the new place, such as "The interview, Blind Abilities, 1 of 5
+waiting." Downloads already underway are not interrupted, and an episode you
+paused on its own is not resumed. You can pause the whole queue first, arrange
+it, and then resume. **Refresh** (Alt+R) updates the list, and Close (Escape)
+keeps your new order. This does not change the Play Queue.
 
 If your connection drops halfway, you hear "Download connection dropped;
 reconnecting", and Cast picks up where it stopped. **Reconnect and keep

@@ -205,6 +205,15 @@ its own Volume Boost too, in **Settings for This Podcast** (Ctrl+Alt+,).
 without anyone sounding rushed, and **Ctrl+E** opens Sound Enhancements, where
 you hear each change before you keep it.
 
+Speed runs from a quarter of normal up to 5 times, with the pitch kept. Want
+faster still? **Fastest Speed...** in Preferences lets you choose a top speed
+up to 100 times. **Set Speed...** (Ctrl+Alt+Shift+Up) takes a number or a
+plain instruction, such as 2.5, "double", "half" or "+20%". **Speed Steps...**,
+also in Preferences, decides how far each press of Ctrl+Shift+Up or
+Ctrl+Shift+Down moves: quarter steps, fine steps of 0.05, a step of your own,
+or a percentage. Earlier builds quietly stopped at 4 times while saying a
+faster speed; what you choose now is what you hear.
+
 ### Knowing where you are
 
 **Ctrl+Shift+W** asks "Where am I?" and Cast tells you the chapter, how far

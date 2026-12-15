@@ -4,9 +4,20 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
-## Unreleased
+## 2.0.0 -- 2026-12-14
 
-### One speed scale for every Quill app (2026-12-15)
+QUILL Cast 2.0 is here: one window, every list from the keyboard, and a plain
+sentence whenever something happens. For a friendly tour, open **Help >
+Release Notes** (Ctrl+Alt+R). This page is the full record. The newest work
+comes first, and the rest is grouped by subject, so you can move through it by
+heading.
+
+Install 2.0 over the version you have. Your podcasts, folders, places in
+episodes, notes, bookmarks and settings all carry over.
+
+### New in the final days before release
+
+#### One speed scale for every Quill app
 
 - **Speeds above 4 times really play now.** Cast has always let you choose up
   to 5 times, but the player quietly stayed at 4 times above that while Cast
@@ -31,19 +42,6 @@ Cast** for the build you are running.
   up; the speed lists then go on in whole numbers to it.
 - Every speed you saved before loads as it was: a podcast at 1.35 stays at
   1.35.
-
-## 2.0.0 -- 2026-12-14
-
-QUILL Cast 2.0 is here: one window, every list from the keyboard, and a plain
-sentence whenever something happens. For a friendly tour, open **Help >
-Release Notes** (Ctrl+Alt+R). This page is the full record. The newest work
-comes first, and the rest is grouped by subject, so you can move through it by
-heading.
-
-Install 2.0 over the version you have. Your podcasts, folders, places in
-episodes, notes, bookmarks and settings all carry over.
-
-### New in the final days before release
 
 #### Browse the charts, and open the exact episode someone sent you
 
@@ -88,13 +86,24 @@ episodes, notes, bookmarks and settings all carry over.
   **Chapter List...** (it was called Chapters...).
 - **Remove from Play Queue** is on an episode's menu in every list whenever
   that episode is queued. It leaves the episode, its download and playback
-  alone. In the Play Queue, the menu also has **Move to Top**, which sends the
-  episode to the front without starting it.
+  alone. In the Play Queue, the menu also has **Move to Top** and **Move to
+  Bottom**, which send the episode to either end without starting it.
+- **Arrange in the Play Queue Window...**, on an episode's menu in the Play
+  Queue and on the Play Queue's own menu in Places, opens the Play Queue
+  window on that episode. There the row menu (Shift+F10) and the buttons
+  offer Play Now, Move Up and Down, Move to Top, Move to Bottom, Mark for Move
+  (Alt+M), Move Marked Above and Below, sorting, shuffling and grouping, for
+  one episode, a selection or a whole group; Ctrl+Home and Ctrl+End in its
+  list send a selection to either end. Until
+  now that window, and the row menu it gained this release, could not be
+  reached from Cast at all.
 - **Downloads > Download Queue Order...** lists the downloads still waiting,
   in the order they will start. **Move Up** (Alt+U), **Move Down** (Alt+D) and
-  **Move to Front**, also on the row's menu, change what downloads next, and
-  Cast says the new place. A download already running carries on, and one you
-  paused stays paused. The Play Queue is not changed.
+  **Move to Front** (Alt+F), also on the row's menu, change what downloads
+  next, and Cast says the new place. **Refresh** is Alt+R; it had shared Alt+F
+  with Move to Front, so Alt+F only cycled between the two. A download already
+  running carries on, and one you paused stays paused. The Play Queue is not
+  changed.
 - **Copy podcast folder structure to Inbox**, in Preferences > The Inbox,
   files each newly arriving Inbox episode under a copy of its podcast's
   folders. It starts off, and turning it on or off never moves what is
@@ -103,7 +112,11 @@ episodes, notes, bookmarks and settings all carry over.
   and Left Arrow open and close folders. Uncheck it for one list.
 - **Filter episodes**, just above the Inbox list, narrows the Inbox by episode
   title or podcast name as you type. In the tree it keeps the matches and the
-  folders they are in. Clear it to see everything again.
+  folders they are in. Clear it to see everything again. Shift+Tab from the
+  list reaches it; it has no Alt key, because Alt+F stays with **Add to
+  Favorites** and every other letter in its name is taken.
+- **Open Episode Link**'s Close button has no Alt key. Escape closes the
+  window, as before, and Alt+C is free.
 
 #### Copy episodes to a player, hide the ones you never want, and see what is half-heard
 

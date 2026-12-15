@@ -28,12 +28,13 @@ The dependency chain is:
 | QUILL distribution | PyMuPDF present? | Use |
 |---|---|---|
 | QuillVille Runtime | Yes, 1.28.2, in `runtime-inventory.json` | Provides the shared GLOW backend dependency. |
-| Installed QUILL for All, QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QuillBeacon and QUILL Social | Yes, through the shared runtime each installer installs | Only QUILL's GLOW feature uses it; the other installed apps carry it because the runtime has not been split into app-specific layers. |
+| Installed QUILL for All, QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QUILL Player, QuillBeacon and QUILL Social | Yes, through the shared runtime each installer installs | Only QUILL's GLOW feature uses it; the other installed apps carry it because the runtime has not been split into app-specific layers. |
 | Standalone portable builds | No | Their dependency groups omit the `glow` extra, and the committed portable inventories for Radio, QUILL Lite, Converter and Transcribe omit `pymupdf`. The release build checks each staged artifact. |
 
-Quill Media Player has no separate installer (`standalone: null` in the
-catalogue); it runs as a feature of its host product. A host that installs the
-shared runtime receives PyMuPDF with that runtime.
+QUILL Player (Quill Media Player before 2.0) has had its own installer since 2026-12-15
+(`standalone/player` in the catalogue). Like the other apps, its installer
+installs the shared runtime and so carries PyMuPDF with it; its portable zip
+does not (its dependency groups are `ui` and `windows-media`).
 
 This inventory distinguishes distribution from feature use. QUILL's GLOW
 commands delegate through `quill.core.glow` and `quill_glow_core` to the

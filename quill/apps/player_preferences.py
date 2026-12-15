@@ -1,4 +1,4 @@
-"""Quill Media Player's Preferences (Ctrl+,): one searchable place to set it up.
+"""QUILL Player's Preferences (Ctrl+,): one searchable place to set it up.
 
 The player's settings were scattered (qc.md X-01): three View check marks, a
 Sleep Timer submenu, an output-device window, and the Audio tab and player
@@ -8,8 +8,10 @@ with Preferences and a *Find a setting* field; this is the player's.
 It is honest about what lasts. Compact mode, Magical mode, Always on top and
 the sleep timer have always reset when the player closes, so they sit in a
 box labelled **This session only** rather than beside the output device,
-which is saved. Nothing here adds a setting or a saved value: each row drives
-the same handler its menu row does, and the check marks are kept true.
+which is saved. Each row drives the same handler its menu row does, and the
+check marks are kept true. The one setting that lives only here is how long an
+item must be to count as a book (player.md 16.4): X leaves a playing book alone
+and restarts a playing song.
 
 Settings that live in the main window -- speed, volume and the Audio tab --
 stay there. The search reaches them through
@@ -62,6 +64,7 @@ def _sleep_minutes(host: Any) -> int:
 
 def open_preferences(host: Any) -> None:
     """File > Preferences (Ctrl+,)."""
+    from quill.core.media.player_playlist import BOOK_MINUTES_CHOICES
     from quill.ui import app_sounds, slider_keys, speed_prefs
     from quill.ui.app_preferences_dialog import (
         PreferenceAction,
@@ -72,10 +75,12 @@ def open_preferences(host: Any) -> None:
 
     before = [read(host) for _key, read, _handler in _TOGGLES]
     minutes = _sleep_minutes(host)
+    book_minutes = host._book_minutes()
+    book_values = list(BOOK_MINUTES_CHOICES)
     sleep_values = [value for _label, value in _SLEEP_CHOICES]
     dialog = PreferencesDialog(
         host.frame,
-        app_title="Quill Media Player",
+        app_title="QUILL Player",
         actions=[
             PreferenceAction(
                 "Audio Output &Device...",
@@ -124,6 +129,17 @@ def open_preferences(host: Any) -> None:
                 group=SESSION_GROUP,
                 key="player.sleep",
             ),
+            PreferenceChoice(
+                "Treat items longer than this as &books:",
+                "Treat items longer than this as books: while a book plays, X "
+                "says Already playing instead of starting it again; a shorter "
+                "song starts again from the top, as in Winamp. Anything with "
+                "chapters, an M4B, a DAISY book or a folder opened as a book is "
+                "always a book. Saved for next time.",
+                [f"{value} minutes" for value in book_values],
+                book_values.index(book_minutes) if book_minutes in book_values else 1,
+                key="player.book_minutes",
+            ),
         ],
         announce_cb=host._announce,
         declared=list(PLAYER_SETTINGS),
@@ -132,7 +148,7 @@ def open_preferences(host: Any) -> None:
     result = dialog.show()
     if result is None:
         return
-    checks, (sleep_index,), _texts = result
+    checks, (sleep_index, book_index), _texts = result
     # Each handler says what changed, exactly as its menu row does.
     for (key, _read, handler), old, new in zip(_TOGGLES, before, checks, strict=True):
         if new != old:
@@ -140,6 +156,9 @@ def open_preferences(host: Any) -> None:
     chosen = sleep_values[max(0, sleep_index)]
     if chosen != minutes:
         _set_sleep(host, chosen)
+    new_book = book_values[max(0, book_index)]
+    if new_book != book_minutes:
+        host._set_book_minutes(new_book)
 
 
 def _toggle(host: Any, key: str, handler: str, value: bool) -> None:

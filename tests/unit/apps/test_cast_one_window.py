@@ -1635,3 +1635,84 @@ def test_the_continue_listening_window_is_not_moved_by_a_refresh(
         assert _new_episode_lines(frame) == ["3 new episodes in The Daily."]
     finally:
         window.dialog.Destroy()
+
+
+def test_the_main_window_claims_each_access_key_once(cast_frame) -> None:
+    """GATE-14 at run time, Inbox filter included (2026-12-15).
+
+    The filter is built by a helper only once the Inbox shows, so the
+    source-level gate never saw it beside Add to Favorites: both claimed Alt+F.
+    This walks every control the main panel really has, plus the other label
+    the Favorites button can show, against each other and the menu bar.
+    """
+    from quill.ui.podcasts import inbox_browse_ui
+    from tests.unit.ui.test_menu_bar_versus_controls import (
+        _control_labels,
+        _letter,
+        _menu_letters,
+        duplicates,
+    )
+
+    frame = cast_frame
+    assert frame.show_place("inbox", focus=False)
+    if not getattr(frame, "_inbox_filter_widgets", ()):
+        inbox_browse_ui.add_filter(frame, *frame._inbox_filter_parent)
+    panel = frame._places.box.GetParent()
+    labels = _control_labels(panel)
+    assert "Filter episodes:" in labels, "the walk must reach the Inbox filter"
+    assert "Add to &Favorites" in labels
+    assert duplicates(panel, ("Remove from &Favorites",)) == []
+    menus = _menu_letters(frame.frame)
+    taken = [
+        f"{label!r} takes Alt+{_letter(label)} from {menus[_letter(label)]!r}"
+        for label in (*labels, "Remove from &Favorites")
+        if _letter(label) in menus
+    ]
+    assert taken == []
+
+
+def test_the_play_queue_place_reaches_the_shared_row_actions(still_cast_frame, monkeypatch) -> None:
+    """#4436's row menu lived in a window Cast never opened (2026-12-15).
+
+    The place's own row menu now moves an episode to either end, and opens
+    that one Play Queue window on the same episode, where Mark for Move, Move
+    Marked Above and Below, group headers and the window's Shift+F10 menu live.
+    """
+    from quill.ui.podcasts import queue_row_context
+    from quill.ui.podcasts.context_menus import place_menu_rows
+    from quill.ui.podcasts.play_queue_dialog import PlayQueueDialog
+
+    frame = still_cast_frame
+    assert frame.show_place("queue", focus=False)
+    library = frame._podcast_library
+    show = library.find_show(DAILY)
+    episode = next(ep for ep in show.episodes if ep.guid == "d3")
+    rows = {
+        label.replace("&", ""): run
+        for label, run in queue_row_context.episode_queue_rows(frame, show, episode)
+    }
+    assert {"Move to Top", "Move to Bottom", "Arrange in the Play Queue Window..."} <= set(rows)
+
+    rows["Move to Bottom"]()
+    assert library.queue[-1].episode_guid == "d3"
+    assert frame.said[-1] == "Moved Daily 3 to the bottom of the Play Queue."
+
+    opened: list[list[str]] = []
+
+    def capture(dialog: Any) -> None:
+        try:
+            opened.append([
+                label.replace("&", "") for label, _row in queue_row_context.dialog_rows(dialog)
+            ])
+            assert dialog._selected_indexes() == [len(library.queue) - 1], "opens on d3"
+        finally:
+            dialog.dialog.Destroy()
+
+    monkeypatch.setattr(PlayQueueDialog, "show", capture)
+    rows["Arrange in the Play Queue Window..."]()
+    assert opened, "the shared Play Queue window opened"
+    assert "Mark for Move" in opened[0]
+    assert "Move to Bottom\tCtrl+End" in opened[0]
+
+    place_rows = [label.replace("&", "") for label, _run in place_menu_rows(frame, "queue")]
+    assert "Arrange in the Play Queue Window..." in place_rows

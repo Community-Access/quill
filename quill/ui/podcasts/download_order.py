@@ -49,7 +49,7 @@ class DownloadOrderDialog:
             button.Bind(wx.EVT_BUTTON, lambda _event, move=action: self._move(move))
             buttons.Add(button, 0, wx.RIGHT, 5)
             self.move_buttons.append(button)
-        refresh = wx.Button(self.dialog, label="Re&fresh")
+        refresh = wx.Button(self.dialog, label="&Refresh")
         refresh.SetHelpText("Update the list to see which downloads are still waiting.")
         refresh.Bind(wx.EVT_BUTTON, lambda _event: self._refresh())
         buttons.Add(refresh, 0, wx.RIGHT, 5)

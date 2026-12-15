@@ -22,7 +22,7 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 - QuillVille
 - QuillBeacon
 - QUILL Social
-- Quill Media Player
+- QUILL Player
 - QuillVille Runtime
 - QUILL Capture
 
@@ -1429,7 +1429,7 @@ Separate programs and engines for playing, recording and converting media.
 ### libmpv (libmpv-2.dll)
 
 - **What it is:** The playback engine: recording-while-playing, output-device routing, volume boost and stream titles. Its licence texts and source offer ship beside the DLL in tools\mpv.
-- **Included in:** QUILL for All, Quill Radio, QUILL Studio, Quill Converter, QuillBeacon, Quill Media Player, QuillVille Runtime.
+- **Included in:** QUILL for All, Quill Radio, QUILL Studio, Quill Converter, QuillBeacon, QUILL Player, QuillVille Runtime.
 - **Version:** mpv v0.41.0-era (shinchiro mpv-winbuild, git a58dd8a, 2025-12-28)
 - **Licence:** GPL-3.0 as built (mpv itself is GPL-2.0-or-later; the bundled FFmpeg inside it is GPL)
 - **Copyright:** Copyright (c) the mpv developers; Copyright (c) 2000-2026 the FFmpeg developers
