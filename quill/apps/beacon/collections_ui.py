@@ -7,10 +7,13 @@ only. Every bookmark it held stays in the library and in any other collection
 it is in, and no file or web page is touched -- the confirmation says exactly
 that, and Ctrl+Z puts the collection and every membership back.
 
-One handler, three routes (the Tools menu's Delete Collection, Delete on a
-collection in the sidebar, and the sidebar's row menu), and every route refuses
-a built-in destination, a smart collection or a trail with a plain reason
-rather than doing something else. Before this, Delete on the sidebar reached
+One handler, four routes (the Tools menu's Delete Collection, Delete on a
+collection in the sidebar, the sidebar's row menu and the Command Palette), and
+every route refuses a built-in destination or a smart collection with a plain
+reason rather than doing something else. Trails get the same treatment in
+:mod:`quill.apps.beacon.trails_ui`, which reuses the question, the landing and
+the restore here; Delete and F2 on the sidebar choose between the two by the
+selected row. Before this, Delete on the sidebar reached
 Edit > Trash's accelerator and trashed whichever bookmark was selected in the
 other pane.
 
@@ -23,8 +26,8 @@ from typing import Any
 
 import wx
 
-from quill.apps.beacon import list_keys, routing
-from quill.apps.beacon.dialogs import CollectionEditorDialog
+from quill.apps.beacon import list_keys, routing, trails_ui
+from quill.apps.beacon.dialogs import CollectionEditorDialog, TrailEditorDialog
 from quill.apps.beacon.undo import restore_beacons, snapshot_beacons
 from quill.ui.dialog_contract import show_modal_dialog
 
@@ -64,9 +67,10 @@ def refusal(frame: Any, verb: str) -> str:
     if not kind:
         return f"No collection is selected. Select one in the sidebar, then {verb} it."
     if kind == "trail":
-        # The Trail Editor only creates trails today, so there is nowhere to send them.
+        key = "Alt+Shift+Delete" if verb == "delete" else "Alt+Shift+F2"
         return (
-            f"{value.title} is a trail, not a collection, and QuillBeacon cannot {verb} trails yet."
+            f"{value.title} is a trail, not a collection. {verb.capitalize()} it with "
+            f"{verb.capitalize()} Trail ({key})."
         )
     scope = str(value)
     if scope.startswith("collection:"):
@@ -126,17 +130,20 @@ def confirmation_text(frame: Any, name: str, count: int) -> str:
     return "\n".join(lines)
 
 
-def confirm(frame: Any, message: str) -> bool:
-    """Ask before deleting. Cancel is the default, so Enter and Escape both keep it."""
+def confirm(frame: Any, message: str, title: str = "Delete Collection") -> bool:
+    """Ask before deleting. Cancel is the default, so Enter and Escape both keep it.
+
+    *title* names the window ("Delete Collection", "Delete Trail").
+    """
     dlg = wx.MessageDialog(
         frame,
         message,
-        "Delete Collection",
+        title,
         wx.OK | wx.CANCEL | wx.CANCEL_DEFAULT | wx.ICON_WARNING,
     )
     try:
         dlg.SetOKCancelLabels("&Delete", "Cancel")
-        return show_modal_dialog(dlg, "Delete Collection") == wx.ID_OK
+        return show_modal_dialog(dlg, title) == wx.ID_OK
     finally:
         dlg.Destroy()
 
@@ -166,7 +173,7 @@ def remove_collection(store: Any, collection: Any, members: list[str]) -> None:
     store.delete_collection(collection.collection_id)
 
 
-def _select_row(frame: Any, index: int) -> None:
+def select_row(frame: Any, index: int) -> None:
     """Select sidebar row *index* and show what it holds, without a spoken count."""
     frame.dest_list.SetSelection(index)
     kind, value = list_keys.destination_at(frame, index)
@@ -175,18 +182,24 @@ def _select_row(frame: Any, index: int) -> None:
         frame._refresh_results()
 
 
-def land_after_delete(frame: Any, index: int) -> None:
-    """Focus the next collection, else the previous one, else the Collections row."""
+def land_after_delete(frame: Any, index: int, first: int, count: int, fallback: int) -> None:
+    """Focus the next row of the kind just deleted, else the previous one, else *fallback*.
+
+    The kind's rows run from *first* for *count* rows, after the delete;
+    *index* is where the deleted row was.
+    """
+    target = fallback if count == 0 else min(max(index, first), first + count - 1)
+    select_row(frame, target)
+    frame.dest_list.SetFocus()
+
+
+def _land_after_collection(frame: Any, index: int) -> None:
+    """The next collection, else the previous one, else the Collections row."""
     from quill.apps.beacon.app import DESTINATIONS
 
-    first = len(DESTINATIONS)
+    keys = [key for _label, key in DESTINATIONS]
     count = len(frame.store.list_collections())
-    if count == 0:
-        target = [key for _label, key in DESTINATIONS].index("collections")
-    else:
-        target = min(max(index, first), first + count - 1)
-    _select_row(frame, target)
-    frame.dest_list.SetFocus()
+    land_after_delete(frame, index, len(DESTINATIONS), count, keys.index("collections"))
 
 
 def _restore(frame: Any, collection: Any, snaps: list[Any]) -> None:
@@ -197,7 +210,7 @@ def _restore(frame: Any, collection: Any, snaps: list[Any]) -> None:
     frame._refresh_sidebar()
     for i in range(frame.dest_list.GetCount()):
         if list_keys.destination_at(frame, i) == ("scope", f"collection:{collection.name}"):
-            _select_row(frame, i)
+            select_row(frame, i)
             break
 
 
@@ -221,7 +234,7 @@ def delete_selected_collection(frame: Any) -> bool:
     remove_collection(frame.store, collection, members)
     frame.undo.push(f"Delete the collection {name}", lambda: _restore(frame, collection, snaps))
     frame._refresh_sidebar()
-    land_after_delete(frame, index)
+    _land_after_collection(frame, index)
     frame.announcer.say(outcome_text(name, len(members)))
     return True
 
@@ -230,10 +243,10 @@ def delete_selected_collection(frame: Any) -> bool:
 
 
 class BeaconCollectionsMixin:
-    """New, edit and delete collection handlers on :class:`BeaconFrame`."""
+    """Collection and trail handlers on :class:`BeaconFrame`: new, edit, rename, delete."""
 
     def _append_collection_items(self: Any, menu: wx.Menu) -> None:
-        """Tools menu: the Collection Editor and Delete Collection, side by side."""
+        """Tools menu: the Collection Editor and Delete Collection, then the trail rows."""
         self._add(
             menu,
             "&Collection Editor...\tCtrl+Shift+C",
@@ -246,13 +259,63 @@ class BeaconCollectionsMixin:
             self._on_delete_collection,
             "Delete the collection selected in the sidebar; its bookmarks are kept",
         )
+        self._add(
+            menu,
+            "&Trail Editor...\tCtrl+Alt+T",
+            self._on_trail_editor,
+            "Create or edit a learning trail",
+        )
+        self._add(
+            menu,
+            trails_ui.RENAME_MENU_LABEL,
+            self._on_rename_trail,
+            "Rename the trail selected in the sidebar",
+        )
+        self._add(
+            menu,
+            trails_ui.DELETE_MENU_LABEL,
+            self._on_delete_trail,
+            "Delete the trail selected in the sidebar; the bookmarks on it are kept",
+        )
 
     def _on_delete_collection(self: Any, _e: Any) -> None:
         delete_selected_collection(self)
 
+    def _on_delete_trail(self: Any, _e: Any) -> None:
+        trails_ui.delete_selected_trail(self)
+
+    def _on_rename_trail(self: Any, _e: Any) -> None:
+        trails_ui.rename_selected_trail(self)
+
+    def _on_sidebar_delete(self: Any) -> None:
+        """Delete on the sidebar: a trail row deletes the trail, any other the collection
+        (which says why a built-in or smart row cannot be deleted)."""
+        if trails_ui.selected_trail(self) is not None:
+            trails_ui.delete_selected_trail(self)
+        else:
+            delete_selected_collection(self)
+
+    def _on_trail_editor(self: Any, _e: Any) -> None:
+        from quill.apps.beacon.model import Trail
+
+        dlg = TrailEditorDialog(self, self.store)
+        if dlg.ShowModal() == wx.ID_OK and dlg.result():
+            r = dlg.result()
+            kwargs = dict(title=r["title"], description=r["description"], steps=r["steps"])
+            if r["trail_id"]:
+                kwargs["trail_id"] = r["trail_id"]
+            trail = Trail(**kwargs)
+            self.store.put_trail(trail)
+            self.store.conn.commit()
+            self.announcer.say(f"Trail {r['title']} saved with {len(r['steps'])} step(s)")
+        dlg.Destroy()
+
     def _on_sidebar_rename(self: Any) -> None:
-        """F2 on the sidebar: a collection opens the Collection Editor (its name
-        first); any other row says why it cannot be renamed here."""
+        """F2 on the sidebar: a trail is renamed, a collection opens the Collection
+        Editor (its name first); any other row says why it cannot be renamed here."""
+        if trails_ui.selected_trail(self) is not None:
+            trails_ui.rename_selected_trail(self)
+            return
         reason = refusal(self, "rename")
         if reason:
             self.announcer.say(reason)
@@ -307,6 +370,6 @@ def _follow_rename(frame: Any, old: str, collection: Any) -> None:
     frame._refresh_sidebar()
     for i in range(frame.dest_list.GetCount()):
         if list_keys.destination_at(frame, i) == ("scope", f"collection:{collection.name}"):
-            _select_row(frame, i)
+            select_row(frame, i)
             break
     frame.announcer.say(f"Renamed the collection {old} to {collection.name}")

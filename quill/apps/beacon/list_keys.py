@@ -110,6 +110,11 @@ def open_destination(frame: Any) -> None:
     if frame.current_scope != value:
         frame.current_scope = value
         frame._refresh_results(say_count=True)
+    focus_first_result(frame)
+
+
+def focus_first_result(frame: Any) -> None:
+    """Move to the bookmark list with its first row selected (when it has one)."""
     frame.results.SetFocus()
     if frame.results.GetItemCount():
         frame.results.SetItemState(0, wx.LIST_STATE_SELECTED, wx.LIST_STATE_SELECTED)
@@ -117,8 +122,9 @@ def open_destination(frame: Any) -> None:
 
 
 def on_destination_key(frame: Any, event: Any) -> None:
-    """Enter opens the row, F2 edits a collection and Delete deletes one (the
-    list's name promises all three). On any other row F2 and Delete say why not.
+    """Enter opens the row; F2 edits a collection or renames a trail, and Delete
+    deletes either (the list's name promises all three). On any other row F2 and
+    Delete say why not.
 
     Edit > Trash's Delete accelerator usually takes Delete first; its handler
     (``edit_keys.trash``) sees the sidebar has focus and calls the same method.
@@ -134,7 +140,7 @@ def on_destination_key(frame: Any, event: Any) -> None:
         frame._on_sidebar_rename()
         return
     if code in _DELETE:
-        frame._on_delete_collection(None)
+        frame._on_sidebar_delete()
         return
     event.Skip()
 
@@ -196,6 +202,8 @@ def destination_menu_rows(frame: Any) -> list[MenuRow]:
     rows: list[MenuRow] = [("&Open\tEnter", lambda: open_destination(frame))]
     if kind == "trail":
         rows.append(("&Trail Editor...\tCtrl+Alt+T", lambda: frame._on_trail_editor(None)))
+        rows.append(("Re&name Trail...\tF2", lambda: frame._on_rename_trail(None)))
+        rows.append(("&Delete Trail...\tDelete", lambda: frame._on_delete_trail(None)))
     elif str(value).startswith("collection:"):
         rows.append(("&Edit Collection...\tF2", lambda: frame._on_collection_editor(None)))
         rows.append(("&Delete Collection...\tDelete", lambda: frame._on_delete_collection(None)))

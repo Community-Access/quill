@@ -53,7 +53,6 @@ from quill.apps.beacon.dialogs import (
     StatusCenterDialog,
     SyncHistoryDialog,
     SyncSettingsDialog,
-    TrailEditorDialog,
     TrailStepDialog,
 )
 from quill.apps.beacon.model import SCHEMA_VERSION
@@ -295,21 +294,6 @@ class BeaconFrame(
         dlg.ShowModal()
         dlg.Destroy()
 
-    def _on_trail_editor(self, _e) -> None:
-        from quill.apps.beacon.model import Trail
-
-        dlg = TrailEditorDialog(self, self.store)
-        if dlg.ShowModal() == wx.ID_OK and dlg.result():
-            r = dlg.result()
-            kwargs = dict(title=r["title"], description=r["description"], steps=r["steps"])
-            if r["trail_id"]:
-                kwargs["trail_id"] = r["trail_id"]
-            trail = Trail(**kwargs)
-            self.store.put_trail(trail)
-            self.store.conn.commit()
-            self.announcer.say(f"Trail {r['title']} saved with {len(r['steps'])} step(s)")
-        dlg.Destroy()
-
     def _on_smart_collections(self, _e) -> None:
         dlg = SmartCollectionsDialog(self, self.store)
         dlg.ShowModal()
@@ -524,13 +508,7 @@ class BeaconFrame(
             "Show the capture bridge URL and token for browser extensions",
         )
         m_tools.AppendSeparator()
-        self._append_collection_items(m_tools)  # Collection Editor, Delete Collection
-        self._add(
-            m_tools,
-            "&Trail Editor...\tCtrl+Alt+T",
-            self._on_trail_editor,
-            "Create or edit a learning trail",
-        )
+        self._append_collection_items(m_tools)  # collection and trail rows (collections_ui)
         self._add(
             m_tools,
             "S&mart Collections Manager...\tCtrl+Alt+Shift+G",
@@ -652,7 +630,7 @@ class BeaconFrame(
         self.dest_list = wx.ListBox(sidebar, style=wx.LB_SINGLE)
         _name(
             self.dest_list,
-            "Destinations and collections. Enter opens; F2 edits a collection, Delete deletes it.",
+            "Destinations, collections and trails. Enter opens; F2 renames, Delete deletes.",
         )
         self.dest_list.SetHelpText(
             "Where you are looking: the built-in destinations (Inbox, All "
@@ -660,9 +638,9 @@ class BeaconFrame(
             "saved searches, and > trails with their progress counts. "
             "Arrowing onto a row scopes the bookmark list to it; Enter moves "
             "to those bookmarks, or opens a trail's step-through window. F2 "
-            "edits or renames a collection; Delete deletes it after asking, "
-            "keeping every bookmark it held. The Applications key lists the "
-            "row's commands."
+            "edits a collection or renames a trail; Delete deletes either "
+            "after asking, keeping every bookmark. The Applications key lists "
+            "the row's commands."
         )
         sb_sizer.Add(self.dest_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self.new_col_btn = wx.Button(sidebar, label="New &Collection")
@@ -986,13 +964,8 @@ class BeaconFrame(
 
     # _open_beacon is in scribe_ui.py (BeaconScribeMixin), with the Scribe part.
 
-    def _on_open(self, _e) -> None:
-        if list_keys.focused() is self.dest_list:  # Edit > Open's Enter, on the sidebar
-            list_keys.open_destination(self)
-            return
-        sel = self.results.GetFirstSelected()
-        if 0 <= sel < len(self._results_cache):
-            self._open_beacon(self._results_cache[sel])
+    def _on_open(self, e) -> None:  # Enter belongs to whatever has focus (edit_keys.py)
+        edit_keys.open_selected(self, e)
 
     def _selected_beacon(self):
         sel = self.results.GetFirstSelected()
@@ -1421,6 +1394,8 @@ class BeaconFrame(
             Command("Collection Editor", "Ctrl+Shift+C", self._on_collection_editor),
             Command("Delete Collection", "Alt+Delete", self._on_delete_collection),
             Command("Trail Editor", "Ctrl+Alt+T", self._on_trail_editor),
+            Command("Rename Trail", "Alt+Shift+F2", self._on_rename_trail),
+            Command("Delete Trail", "Alt+Shift+Delete", self._on_delete_trail),
             Command("Review Location Repair", "Ctrl+Alt+Shift+H", self._on_repair_review),
             Command("Sync Settings", "Ctrl+F9", self._on_sync_settings),
             Command("Sync Now", "F9", self._on_sync_now),

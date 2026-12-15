@@ -1,4 +1,4 @@
-"""Edit menu keys that a text field also owns: Delete, Shift+Delete, Ctrl+Z.
+"""Edit menu keys that a text field also owns: Delete, Shift+Delete, Ctrl+Z, Enter.
 
 A menu accelerator belongs to the whole window, so Edit > Trash's Delete,
 Edit > Restore's Shift+Delete and Edit > Undo's Ctrl+Z can reach their menu
@@ -14,6 +14,14 @@ or from the Command Palette, still does what its label says: a menu choice is
 told apart by the menu having just closed (wx sends ``EVT_MENU_CLOSE`` before
 the chosen row's ``EVT_MENU``; an accelerator opens and closes nothing), and
 the palette calls a handler with no event at all.
+
+Edit > Open's Enter is the same story with a different cure. Pressed in the
+search box it opened whichever bookmark happened to be selected in the list;
+now Enter opens a bookmark only when the bookmark list has focus (and a
+sidebar row when the sidebar has). In the search box it takes you to the
+results -- the first one selected, or the spoken count when there are none --
+on the AI line it opens Choose Your AI, as that line promises, and on a button
+it presses the button. Anywhere else it does nothing. :func:`open_selected`.
 
 Beacon binds no other key that a text field edits with: no Backspace, Ctrl+A,
 Ctrl+Y, Ctrl+X/C/V, Home or End, and F2 is the lists' own key, not a menu
@@ -115,12 +123,12 @@ def text_takes(frame: Any, event: Any, key: str) -> bool:
 
 
 def trash(frame: Any, event: Any) -> None:
-    """Edit > Trash (Delete): a text field's Delete, a collection's on the sidebar,
-    else the selected bookmark to the trash."""
+    """Edit > Trash (Delete): a text field's Delete, a collection's or trail's on the
+    sidebar, else the selected bookmark to the trash."""
     if text_takes(frame, event, "Delete"):
         return
     if by_key(frame, event) and list_keys.focused() is frame.dest_list:
-        frame._on_delete_collection(None)  # Delete on the sidebar: the collection
+        frame._on_sidebar_delete()  # Delete on the sidebar: the collection or trail
         return
     b = frame._selected_beacon()
     if b:
@@ -146,3 +154,46 @@ def undo(frame: Any, event: Any) -> None:
         return
     frame.undo.undo()
     frame._refresh_results()
+
+
+# -- Enter: Edit > Open ------------------------------------------------------------------
+
+
+def _in_search_box(frame: Any, control: Any) -> bool:
+    """True for the search box or the text field inside it (wxMSW's is composite)."""
+    box = frame.search_box
+    if control is None:
+        return False
+    return control is box or control.GetParent() is box
+
+
+def enter_elsewhere(frame: Any, control: Any) -> None:
+    """Enter pressed where no bookmark is what Enter means: do what it means there."""
+    if _in_search_box(frame, control):
+        if frame.results.GetItemCount():
+            list_keys.focus_first_result(frame)  # the reader says the row it lands on
+        else:
+            frame._refresh_results(say_count=True)  # "0 results" is the news
+        return
+    if control is not None and control is getattr(frame, "_ai_text", None):
+        frame.cmd_ai_choose()  # the AI line's own promise
+        return
+    if isinstance(control, wx.Button) and control.IsEnabled():
+        click = wx.CommandEvent(wx.wxEVT_BUTTON, control.GetId())
+        click.SetEventObject(control)
+        control.GetEventHandler().ProcessEvent(click)
+
+
+def open_selected(frame: Any, event: Any) -> None:
+    """Edit > Open (Enter): the selected bookmark -- or, for the key, whatever Enter
+    means where focus is. A menu choice or the palette always opens the bookmark."""
+    focus = list_keys.focused()
+    if by_key(frame, event) and focus is not frame.results and focus is not frame.dest_list:
+        enter_elsewhere(frame, focus)
+        return
+    if focus is frame.dest_list:  # Enter, or Edit > Open, on the sidebar
+        list_keys.open_destination(frame)
+        return
+    sel = frame.results.GetFirstSelected()
+    if 0 <= sel < len(frame._results_cache):
+        frame._open_beacon(frame._results_cache[sel])

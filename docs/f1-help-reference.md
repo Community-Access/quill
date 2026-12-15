@@ -2651,7 +2651,7 @@ Control coverage: 128 audited sites (128 helped).
 
 #### BeaconFrame (`quill/apps/beacon/app.py`)
 
-- `self.dest_list`: Where you are looking: the built-in destinations (Inbox, All Bookmarks, Favorites, Trash...), then your collections, [smart] saved searches, and > trails with their progress counts. Arrowing onto a row scopes the bookmark list to it; Enter moves to those bookmarks, or opens a trail's step-through window. F2 edits or renames a collection; Delete deletes it after asking, keeping every bookmark it held. The Applications key lists the row's commands.
+- `self.dest_list`: Where you are looking: the built-in destinations (Inbox, All Bookmarks, Favorites, Trash...), then your collections, [smart] saved searches, and > trails with their progress counts. Arrowing onto a row scopes the bookmark list to it; Enter moves to those bookmarks, or opens a trail's step-through window. F2 edits a collection or renames a trail; Delete deletes either after asking, keeping every bookmark. The Applications key lists the row's commands.
 - `self.new_col_btn`: Create a new, empty collection: you are asked for its name and it appears in the sidebar at once. Bookmarks are filed into it with Add to Collection (Ctrl+L) or a routing rule.
 - `self.search_box`: Search the library with plain words or the query grammar: type:episode, tag:research, collection:"News", health:broken, domain:example.com, not:word, has:note. Results update as you type; Down arrow moves into them and Escape clears the search.
 - `self.sort_combo`: The order of the bookmark list: added (newest first, the default), title, opened (most recently opened), mostOpened, type, health, or relevance. The list re-sorts the moment you choose.

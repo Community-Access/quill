@@ -1,4 +1,5 @@
-"""Delete, Shift+Delete and Ctrl+Z in a text field edit the field, not the library.
+"""Delete, Shift+Delete and Ctrl+Z in a text field edit the field, not the library;
+Enter opens a bookmark only from the bookmark list.
 
 Each test builds the real :class:`BeaconFrame`, puts focus on the search box
 (through ``list_keys.focused``, the seam every Beacon key test uses), and calls
@@ -265,3 +266,128 @@ def test_every_menu_key_a_text_field_edits_with_is_handed_to_the_field(frame):
     for index in range(bar.GetMenuCount()):
         _accelerators(bar.GetMenu(index), keys)
     assert keys & _EDITING_KEYS == set(edit_keys.TEXT_KEYS)
+
+
+# -- Enter: Edit > Open ----------------------------------------------------------------------
+
+
+def _record_opens(frame, monkeypatch) -> list[str]:
+    opened: list[str] = []
+    monkeypatch.setattr(frame, "_open_beacon", lambda b: opened.append(b.title))
+    return opened
+
+
+def test_enter_in_the_search_box_goes_to_the_results_not_the_bookmark(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    _type_in_search(frame, monkeypatch, "", at=0)
+    moved: list[bool] = []
+    monkeypatch.setattr(list_keys, "focus_first_result", lambda f: moved.append(f is frame))
+    frame._on_open(_key())
+    assert opened == []
+    assert moved == [True]
+
+
+def test_enter_in_the_search_with_no_results_says_the_count(frame, monkeypatch):
+    opened = _record_opens(frame, monkeypatch)
+    _type_in_search(frame, monkeypatch, "nothing", at=7)
+    frame.current_scope = "all"
+    frame._refresh_results()
+    assert frame.results.GetItemCount() == 0
+    counted: list[bool] = []
+    monkeypatch.setattr(frame, "_refresh_results", lambda **k: counted.append(k.get("say_count")))
+    frame._on_open(_key())
+    assert opened == [] and counted == [True]
+
+
+def test_enter_in_the_field_inside_the_search_box_counts_as_the_search_box(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+
+    class _Inner:  # wxMSW's search box is a composite with a text field inside
+        def GetParent(self):  # noqa: N802 - wx's name
+            return frame.search_box
+
+    monkeypatch.setattr(list_keys, "focused", lambda: _Inner())
+    moved: list[bool] = []
+    monkeypatch.setattr(list_keys, "focus_first_result", lambda f: moved.append(True))
+    frame._on_open(_key())
+    assert opened == [] and moved == [True]
+
+
+def test_focus_first_result_selects_the_first_row(frame):
+    _selected_bookmark(frame)
+    frame.results.SetItemState(0, 0, wx.LIST_STATE_SELECTED)
+    list_keys.focus_first_result(frame)
+    assert frame.results.GetFirstSelected() == 0
+
+
+def test_enter_in_the_read_only_details_opens_nothing(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    monkeypatch.setattr(list_keys, "focused", lambda: frame.details)
+    frame._on_open(_key())
+    assert opened == []
+
+
+def test_enter_on_the_ai_line_opens_choose_your_ai(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    chose: list[bool] = []
+    monkeypatch.setattr(frame, "cmd_ai_choose", lambda: chose.append(True))
+    monkeypatch.setattr(list_keys, "focused", lambda: frame._ai_text)
+    frame._on_open(_key())
+    assert opened == [] and chose == [True]
+
+
+def test_enter_on_a_button_presses_the_button(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    pressed: list[bool] = []
+    frame.new_col_btn.Bind(wx.EVT_BUTTON, lambda _e: pressed.append(True))
+    monkeypatch.setattr(list_keys, "focused", lambda: frame.new_col_btn)
+    frame._on_open(_key())
+    assert opened == [] and pressed == [True]
+
+
+def test_enter_in_the_bookmark_list_opens_the_bookmark(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    monkeypatch.setattr(list_keys, "focused", lambda: frame.results)
+    frame._on_open(_key())
+    assert opened == ["Soup"]
+
+
+def test_enter_on_the_sidebar_opens_the_row(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    rows: list[bool] = []
+    monkeypatch.setattr(list_keys, "open_destination", lambda f: rows.append(True))
+    monkeypatch.setattr(list_keys, "focused", lambda: frame.dest_list)
+    frame._on_open(_key())
+    assert opened == [] and rows == [True]
+
+
+def test_edit_open_chosen_from_the_menu_opens_the_bookmark(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    _type_in_search(frame, monkeypatch, "soup", at=4)
+    frame.ProcessEvent(wx.MenuEvent(wx.wxEVT_MENU_CLOSE))  # the Edit menu just closed
+    frame._on_open(_key())
+    assert opened == ["Soup"]
+
+
+def test_open_selected_from_the_palette_opens_the_bookmark(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    _type_in_search(frame, monkeypatch, "soup", at=4)
+    frame._on_open(None)  # the Command Palette passes no event
+    assert opened == ["Soup"]
+
+
+def test_activating_a_row_in_the_list_opens_it(frame, monkeypatch):
+    _selected_bookmark(frame)
+    opened = _record_opens(frame, monkeypatch)
+    monkeypatch.setattr(list_keys, "focused", lambda: frame.results)
+    frame._on_open(wx.ListEvent(wx.wxEVT_LIST_ITEM_ACTIVATED))  # Enter or double-click
+    assert opened == ["Soup"]

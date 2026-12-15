@@ -336,7 +336,7 @@ def test_the_command_palette_lists_it(frame, monkeypatch):
         ),
         (
             "> Learn (0/0)",
-            "Learn is a trail, not a collection, and QuillBeacon cannot delete trails yet.",
+            "Learn is a trail, not a collection. Delete it with Delete Trail (Alt+Shift+Delete).",
         ),
     ],
 )
