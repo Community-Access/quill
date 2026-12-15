@@ -88,7 +88,7 @@ def build_video_playback_items(
     # published none" is exactly what the listener wanted to know.
     audio_tracks_id, described_id = wx.NewIdRef(), wx.NewIdRef()
     audio_target.Append(audio_tracks_id, "&Audio and Described Audio...	Ctrl+Shift+A")
-    audio_target.Append(described_id, "Play &Described Audio	Ctrl+Alt+D")
+    audio_target.Append(described_id, "&Play Described Audio	Ctrl+Alt+D")
     frame.Bind(wx.EVT_MENU, lambda _e: transcript.open_audio_tracks(app), id=audio_tracks_id)
     frame.Bind(wx.EVT_MENU, lambda _e: transcript.play_described_audio(app), id=described_id)
 

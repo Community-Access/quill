@@ -9,6 +9,10 @@ The Unreleased and later-version changes below are not part of this release.
 
 ## [Unreleased] - 2026-11-07
 
+### Every letter in a menu chooses one row (2026-12-14)
+
+- **Pressing a row's underlined letter now chooses it in the View, Audio and Community menus**, with every optional part of Radio switched on. Where two rows shared a letter, Windows only moved between them. The rows that moved: **Station Catalog Status** is now A in View; in Audio, **Play Described Audio** is P, **Forget Every Station's Own Volume** is F, **Background Station on Another Device** is G and **Mirror to Another Device** is R; and **Community Picks** is C in Community. Their shortcut keys are unchanged. The Station, Playback and Help menus have more rows than the alphabet has usable letters, so some of their letters are still shared.
+
 ### YouTube live streams no longer keep buffering (2026-12-08)
 
 - **A YouTube live stream plays straight through.** It used to say "buffering" every few seconds and wait longer than it played, because a reconnect setting meant for ordinary internet radio treated the end of each five-second piece of a YouTube live stream as a dropped connection and waited up to half a minute before going on. YouTube streams no longer get that setting; radio stations, including HLS stations such as KFI, keep it. Checked against a live YouTube event: no stalls in 35 seconds, where it had stalled three times in 90.

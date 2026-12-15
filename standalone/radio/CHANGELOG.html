@@ -246,7 +246,41 @@
 <p>All notable changes to Quill Radio are documented here. See
 <code>docs/release-notes-4.0.md</code> (Help &gt; Release Notes,
 Shift+F1) for the fuller narrative version of the latest release.</p>
+<h2
+id="304--current-published-release-temporary-weather-release-hold">3.0.4
+— current published release (temporary Weather release hold)</h2>
+<p>Radio remains at its published version while Quill Weather 3.0.0 is
+built. The Unreleased and later-version changes below are not part of
+this release.</p>
 <h2 id="unreleased---2026-11-07">[Unreleased] - 2026-11-07</h2>
+<h3 id="every-letter-in-a-menu-chooses-one-row-2026-12-14">Every letter
+in a menu chooses one row (2026-12-14)</h3>
+<ul>
+<li><strong>Pressing a row’s underlined letter now chooses it in the
+View, Audio and Community menus</strong>, with every optional part of
+Radio switched on. Where two rows shared a letter, Windows only moved
+between them. The rows that moved: <strong>Station Catalog
+Status</strong> is now A in View; in Audio, <strong>Play Described
+Audio</strong> is P, <strong>Forget Every Station’s Own Volume</strong>
+is F, <strong>Background Station on Another Device</strong> is G and
+<strong>Mirror to Another Device</strong> is R; and <strong>Community
+Picks</strong> is C in Community. Their shortcut keys are unchanged. The
+Station, Playback and Help menus have more rows than the alphabet has
+usable letters, so some of their letters are still shared.</li>
+</ul>
+<h3
+id="youtube-live-streams-no-longer-keep-buffering-2026-12-08">YouTube
+live streams no longer keep buffering (2026-12-08)</h3>
+<ul>
+<li><strong>A YouTube live stream plays straight through.</strong> It
+used to say “buffering” every few seconds and wait longer than it
+played, because a reconnect setting meant for ordinary internet radio
+treated the end of each five-second piece of a YouTube live stream as a
+dropped connection and waited up to half a minute before going on.
+YouTube streams no longer get that setting; radio stations, including
+HLS stations such as KFI, keep it. Checked against a live YouTube event:
+no stalls in 35 seconds, where it had stalled three times in 90.</li>
+</ul>
 <h3 id="no-more-quillville-menu-2026-12-01">No more QuillVille menu
 (2026-12-01)</h3>
 <ul>
