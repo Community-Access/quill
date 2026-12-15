@@ -49,6 +49,7 @@ _TITLE_SOURCE_FILES = (
     "quill/core/wordpress/menu.py",
     "quill/apps/quillville_menus.py",
     "quill/apps/converter_menu.py",  # Inspect Compared Frames in Studio (#4154)
+    "quill/apps/podcasts_file_commands.py",  # Cast's Copy Files and Start from the Beginning
 )
 
 _APP_DISPLAY = {

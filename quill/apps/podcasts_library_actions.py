@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-import wx
+from quill.core.menu_text import unique_access_keys
+from quill.ui.podcasts import context_rows
 
 
 class CastLibraryActionsMixin:
@@ -80,6 +81,7 @@ class CastLibraryActionsMixin:
                 ("Un&follow...\tDelete", self._on_library_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_library_new_folder),
             ]
+            entries += context_rows.tree_show_rows(self, show)  # the list's verbs too
         elif kind == "folder":
             # The listening verbs lead (folder_menu says why), from the one
             # implementation QUILL's Manager uses too. Its Folder Settings row
@@ -131,6 +133,7 @@ class CastLibraryActionsMixin:
                     ),
                     ("&Download Episode", self._on_library_download_episode),
                 ]
+            entries += context_rows.tree_episode_rows(self, show, episode)
         elif kind == "action":
             # The empty-library filler rows: their menu is what they do, and the
             # row's own action leads, so Enter and the menu agree.
@@ -151,7 +154,8 @@ class CastLibraryActionsMixin:
             entries = [primary] if primary is not None else []
             if kind not in ("review", "review_show"):
                 entries.append(("&Add Podcast...", lambda: self._podcast_open_add_dialog()))
-        return entries
+        labels = unique_access_keys([label for label, _run in entries])  # one key each
+        return [(label, run) for label, (_old, run) in zip(labels, entries, strict=True)]
 
     def _library_row_primary(self, kind: str, key: str) -> tuple[str, Callable[[], object]] | None:
         """What Enter does on a view, "N more" or placeholder row, as a menu row.
@@ -194,18 +198,8 @@ class CastLibraryActionsMixin:
 
     def _on_library_context_menu(self, _event: object) -> None:
         entries = self._library_context_entries()
-        if not entries:
-            return
-        menu = wx.Menu()
-        id_refs = []
-        for label, handler in entries:
-            item_id = wx.NewIdRef()
-            id_refs.append(item_id)
-            menu.Append(item_id, label)
-            menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
-        self._keep_menu_ids(*id_refs)
-        self._shows_tree.PopupMenu(menu)
-        menu.Destroy()
+        if entries:
+            context_rows.popup_tree_menu(self, entries)  # a dimmed row says why
 
     def _on_library_play_stop_context(self) -> None:
         show = self._selected_show()

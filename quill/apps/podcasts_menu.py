@@ -277,6 +277,7 @@ class CastMenuBarMixin(CastScribeMixin):
         )
         self._keep_menu_ids(mark_all_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_mark_all_played(), id=mark_all_id)
+        self._append_episode_rows(episode_menu)  # Start from the Beginning (file_commands)
         # Dimmed when the current show has nothing unheard (in-memory check;
         # EVT_UPDATE_UI fires far too often for a disk read).
         self.frame.Bind(

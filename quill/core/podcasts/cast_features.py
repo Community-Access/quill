@@ -458,6 +458,13 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.inbox": "inbox",
     "podcasts.inbox_folder": "inbox",
     "podcasts.mark_all_played": "",
+    # the episodes as files, and taking one out of its list
+    "podcasts.copy_files": "",
+    "podcasts.copy_all_files": "",
+    "podcasts.copy_files_to_folder": "",
+    "podcasts.hide_episode": "",
+    "podcasts.show_hidden_episodes": "",
+    "podcasts.start_over": "",
     # downloads and keeping
     "podcasts.downloads": "downloads",
     "podcasts.pause_all_downloads": "downloads",

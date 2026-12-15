@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.podcasts_file_commands import CastFileCommandsMixin
 from quill.core.family_chords import SHOW_HIDE_DEFAULTS
 from quill.ui.podcasts.palette_commands import CAST_PALETTE_TITLES
 
@@ -37,7 +38,7 @@ _CELL_AREAS: dict[str, str] = {
 CAST_TRAY_HOTKEY = SHOW_HIDE_DEFAULTS["cast"]
 
 
-class CastPlaceRoutesMixin:
+class CastPlaceRoutesMixin(CastFileCommandsMixin):
     """On ``PodcastsAppFrame``, first among the podcast mixins."""
 
     #: The command palette in Cast's own words (read by the shared mixin).
@@ -182,6 +183,7 @@ class CastPlaceRoutesMixin:
                 getattr(self, handler),
                 self._binding_for(command_id),  # type: ignore[attr-defined]
             )
+        self._register_cast_file_commands()  # Copy Files, Hide (podcasts_file_commands)
 
     def _append_podcasts_extras(self, subs_menu: Any) -> None:
         """Carry My Place Between Machines..., beside Back Up and Restore: it was
@@ -427,7 +429,7 @@ class CastPlaceRoutesMixin:
             return 0
         library = self._podcast_library  # type: ignore[attr-defined]
         now = datetime.now(UTC)
-        started = 0
+        wanted_ids: list[str] = []
         for show in list(library.shows):
             if not show.feed_url or getattr(show, "paused", False):
                 continue
@@ -437,9 +439,17 @@ class CastPlaceRoutesMixin:
                     getattr(self._podcast_history, "podcast_check_enabled", False)  # type: ignore[attr-defined]
                 )
             if wanted:
-                self.refresh_podcast_feed(show.id)  # type: ignore[attr-defined]
-                started += 1
-        return started
+                wanted_ids.append(str(show.id))
+        # One quiet run, paced two feeds at a time, and one sentence at the
+        # end -- not a refresh and a sentence per podcast while Cast opens.
+        from quill.ui.podcasts.new_feed_check import start_new_feed_check
+
+        if getattr(self, "_podcast_check_monitor", None) is None:
+            for show_id in wanted_ids:  # no monitor to pace them: one by one, as before
+                self.refresh_podcast_feed(show_id)  # type: ignore[attr-defined]
+        else:
+            start_new_feed_check(self, wanted_ids, action="Check When Cast Opens", quiet=True)
+        return len(wanted_ids)
 
     def _watch_power_resume(self) -> None:
         """Check when the computer wakes (qc.md 5e): once, on resume from sleep."""

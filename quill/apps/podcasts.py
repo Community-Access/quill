@@ -257,9 +257,9 @@ class PodcastsAppFrame(
             show = self._podcast_library.find_show(show_id)
         if show is None:
             return []
-        from quill.core.podcasts.sorting import sort_episodes
+        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
 
-        return [(show, episode) for episode in sort_episodes(show.episodes, "newest_first")]
+        return [(show, e) for e in sort_episodes(listed_episodes(show), "newest_first")]
 
     def _winamp_selected_index(self) -> int:
         if self._content_is_list():
@@ -324,23 +324,23 @@ class PodcastsAppFrame(
             return
         if data[0] != "placeholder":
             return  # already filled
-        from quill.core.podcasts.sorting import sort_episodes
+        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
+        from quill.ui.podcasts.library_tree_updates import row_key
 
         show = self._podcast_library.find_show(data[1])
         tree.DeleteChildren(item)
         if show is None:
             return
-        ordered = sort_episodes(show.episodes, "newest_first", limit=self._EPISODES_PER_SHOW_NODE)
+        listed = listed_episodes(show)  # Hide Episode
+        ordered = sort_episodes(listed, "newest_first", limit=self._EPISODES_PER_SHOW_NODE)
         for episode in ordered:
             ep_item = tree.AppendItem(item, episode.title)
             key = ("episode", f"{show.id}\x00{episode.guid}")
             tree.SetItemData(ep_item, key)
-            from quill.ui.podcasts.library_tree_updates import row_key
-
             self.__dict__.setdefault("_cast_tree_episode_items", {})[row_key(self, ep_item)] = (
                 ep_item
             )
-        hidden = len(show.episodes) - self._EPISODES_PER_SHOW_NODE
+        hidden = len(listed) - self._EPISODES_PER_SHOW_NODE
         if hidden > 0:
             more = tree.AppendItem(
                 item, f"{hidden} older episode(s) -- open the Podcast Manager to see them"
@@ -446,7 +446,7 @@ class PodcastsAppFrame(
             self._on_library_activated(event)
             return
         if code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
-            self._on_library_remove()
+            self._on_library_delete_key(event)  # Ctrl+Delete hides an episode
             return
         if code == wx.WXK_F2:
             self._on_library_rename_key()
@@ -470,12 +470,12 @@ class PodcastsAppFrame(
         event.Skip()
 
     def _play_show_next_episode(self, show_id: str) -> None:
-        from quill.core.podcasts.sorting import sort_episodes
+        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
 
         show = self._podcast_library.find_show(show_id)
         if show is None:
             return
-        ordered = sort_episodes(show.episodes, "unplayed_first")
+        ordered = sort_episodes(listed_episodes(show), "unplayed_first")
         if not ordered:
             self._announce(f"{show.title} has no episodes yet.")
             return

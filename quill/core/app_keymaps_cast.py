@@ -1,0 +1,26 @@
+"""QUILL Cast's keys for its 2.0 file and progress commands, with their reasons.
+
+Split from :mod:`quill.core.app_keymaps` (GATE-11: extract, never rebaseline)
+and spread into ``APP_KEYMAPS["cast"]`` there. wx-free.
+"""
+
+from __future__ import annotations
+
+__all__ = ["CAST_FILE_KEYMAPS"]
+
+CAST_FILE_KEYMAPS: dict[str, str] = {
+    # Edit > Copy Files and Copy All Files put downloaded episode FILES, and
+    # only files, on the clipboard (apps/podcasts_file_commands.py). They are
+    # not Copy, so not Ctrl+C: that stays Windows' text copy in every box
+    # (owner decision, 2026-12-14). The C chords a file copy would want are
+    # taken -- Ctrl+Alt+C Customize Features, Ctrl+Alt+Shift+C Choose
+    # Columns, Alt+Shift+C Clips, Ctrl+Shift+C Feed Check -- so the letters
+    # are the words': F for Files, A for All, D for Drive.
+    "podcasts.copy_files": "Alt+Shift+F",
+    "podcasts.copy_all_files": "Alt+Shift+A",
+    "podcasts.copy_files_to_folder": "Alt+Shift+D",
+    # Start from the Beginning forgets a saved place (ui/podcasts/start_over.py):
+    # B for Beginning. Ctrl+Shift+0 (Reset Speed) and Home (the list's first
+    # row) were the obvious ones, and both are taken.
+    "podcasts.start_over": "Alt+Shift+B",
+}

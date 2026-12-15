@@ -116,7 +116,7 @@ def _open_episode_menu(monkeypatch: pytest.MonkeyPatch, host: Any) -> None:
     monkeypatch.setattr(context_menus, "_append_selection_items", lambda *_a: None)
     monkeypatch.setattr(context_menus, "resolved_episode_actions", lambda _h: [])
     monkeypatch.setattr(context_menus, "_popup", lambda *_a: None)
-    monkeypatch.setattr(manager_menus, "build_menu", lambda *_a: None)
+    monkeypatch.setattr(manager_menus, "build_menu", lambda *_a, **_k: None)
     context_menus.episode_row_menu(host)
 
 

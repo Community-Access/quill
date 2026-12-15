@@ -181,6 +181,12 @@ def insert_edit_menu(host: object, menu_bar: object, wx: object, *, position: in
     host._keep_menu_ids(history_id)
     edit_menu.Append(history_id, host._menu_label("Undo &History...", "app.undo_history"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_undo_history(), id=history_id)
+    # An app's own Edit rows after Undo, where Windows keeps Copy: QUILL Cast's
+    # Copy Files, Copy All Files and Copy Files to a Drive or Folder
+    # (apps/podcasts_file_commands.py).
+    own_rows = getattr(host, "_append_edit_rows", None)
+    if callable(own_rows):
+        own_rows(edit_menu)
     from quill.ui.dictate_here_ui import COMMAND_ID, dictate_here_available
 
     if dictate_here_available() and callable(getattr(host, "dictate_here", None)):
