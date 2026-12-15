@@ -369,6 +369,10 @@ PRODUCTS: dict[str, Product] = {
         # brings pdfminer.six and pypdfium2) + pypdf + openpyxl; ocr is the
         # Windows.Media.Ocr projection. About 21 MB unpacked for the reader and
         # 3-7 MB for OCR (junk/reference/pdf.md 4.5). Tesseract is not bundled.
+        # "ocr-windows", not "ocr" (2026-12-15): since 2026-12-05 the ocr group
+        # also carries QUILL Scan's engines (RapidOCR, ONNX Runtime, OpenCV,
+        # OpenVINO), which QUILL Lite never calls; Lite ships Windows OCR only
+        # (Jeff, 2026-12-15), and its portable-inventory.json pins their absence.
         # "docx" (2026-10-17): python-docx is already a base dependency, named
         # again so the Word stack QUILL Lite edits with is declared where the
         # product is, not inherited by accident. lxml arrives with it.
@@ -385,7 +389,7 @@ PRODUCTS: dict[str, Product] = {
             "audio-files",
             "live-dictation",
             "math",
-            "ocr",
+            "ocr-windows",
             "office-text",
             "spellcheck",
             "windows-media",

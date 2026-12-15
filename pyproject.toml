@@ -237,6 +237,28 @@ elevenlabs = ["elevenlabs>=2.69.0,<3"]
 # Pinned to PyWinRT 4.0: the runtime stays on its 4.0 release line and projections
 # stay on the Windows SDK 10.0.28000.2705 line. PyWinRT 4 unifies overload names;
 # its runtime's PyInstaller hook collects each projection's `_table.pywinrt` data.
+#
+# Two groups (2026-12-15). [ocr-windows] is Windows OCR and nothing else: the
+# projections above, a few MB. [ocr] is that plus QUILL Scan's own engines
+# (RapidOCR, ONNX Runtime, OpenCV, OpenVINO and the barcode and camera pieces),
+# a few hundred MB. QUILL Lite reads scanned pages with Windows OCR (or a
+# Tesseract that is already installed) and nothing more, so its portable takes
+# [ocr-windows] (quill/core/lite/portable_needs.py; Jeff, 2026-12-15: QUILL
+# Lite does not ship the other OCR engines). The winrt lines are repeated in
+# [ocr] rather than written as quill[ocr-windows], because build_portable.py
+# installs a group's specifiers as written and a self-reference there would ask
+# pip for quill itself. tests/unit/scripts/test_lite_portable_needs.py holds
+# the two lists in step.
+ocr-windows = [
+    "winrt-runtime~=4.0.3; sys_platform == 'win32'",
+    "winrt-Windows.Media.Ocr~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Graphics.Imaging~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Globalization~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Storage~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Storage.Streams~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Foundation~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Foundation.Collections~=4!10.0.28000.2705; sys_platform == 'win32'",
+]
 ocr = [
     "winrt-runtime~=4.0.3; sys_platform == 'win32'",
     "winrt-Windows.Media.Ocr~=4!10.0.28000.2705; sys_platform == 'win32'",
@@ -488,6 +510,10 @@ runtime = [
   # machine happened not to have it -- the drift class the fingerprint tool
   # exists for -- so it is declared rather than left to chance.
   "quill[ocr]",
+  # A subset of [ocr], so it adds nothing to the runtime; named so QUILL Lite's
+  # portable, which takes only this half, is visibly never ahead of the
+  # installer (test_lite_portable_needs.py).
+  "quill[ocr-windows]",
   # The Windows Media engine every family app plays through when libmpv is
   # absent, and the one that routes Windows Media to a chosen sound card.
   "quill[windows-media]",
