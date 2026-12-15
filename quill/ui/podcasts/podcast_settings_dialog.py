@@ -30,6 +30,7 @@ from quill.ui.podcasts.podcast_settings_choices import (
     _RETENTION_MODES,
 )
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 
 class PodcastSettingsDialog:
@@ -116,6 +117,7 @@ class PodcastSettingsDialog:
             f"Default playback speed, {SPEED_MIN} to {SPEED_MAX} times normal, "
             "for podcasts without their own override"
         )
+        set_spoken_name(self._speed_ctrl, "Default playback speed, times normal")
         grid.Add(self._speed_ctrl, 0)
 
         grid.Add(

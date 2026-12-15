@@ -43,6 +43,7 @@ from quill.core.podcasts.settings_types import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["AppRow", "CastPreferencesWindow", "SECTIONS", "section_of", "TITLE"]
 
@@ -471,6 +472,7 @@ class CastPreferencesWindow:
             high = float(definition.maximum) if definition.maximum is not None else 1000.0
             control = wx.SpinCtrlDouble(self._panel, min=low, max=high, inc=definition.step or 0.1)
             control.SetDigits(definition.digits or 1)
+            set_spoken_name(control, definition.label)  # names the inner edit; no caption does
             control.SetValue(float(definition.coerce(value)))  # type: ignore[arg-type]
         elif kind == KIND_TEXT:
             grid.Add(
