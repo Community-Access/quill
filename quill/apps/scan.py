@@ -23,7 +23,7 @@ from quill.apps.scan_diagnose import ScanBlankDiagnosis, flatbed_source
 from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
-from quill.apps.scan_flatbeds import FlatbedSearch, scanners_found_message
+from quill.apps.scan_flatbeds import FlatbedSearch, choices, scanners_found_message
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_go import ScanGo
 from quill.apps.scan_help_commands import ScanHelpCommands
@@ -140,9 +140,11 @@ class ScanWindow(
         layout.Add(wx.StaticText(panel, label="Flatbed s&canner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
-            "F4 refreshes the list, including Windows WIA and TWAIN sources. "
-            "Choose with the arrows and press F5 to scan. "
-            "Use Scan from feeder for advertised automatic sources."
+            "Choose with the arrows and press F5 to scan; F4 refreshes the list. One "
+            "scanner can be listed twice, once for each driver: Windows scanning (WIA) "
+            "and the maker's TWAIN driver. Choose the one marked recommended, and try the "
+            "TWAIN one only if its pages come out blank. Scan, Scanners, Also list TWAIN "
+            "drivers turns the TWAIN rows off. Use Scan from feeder for a document feeder."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="Pa&ges"), 0, wx.ALL, 5)
@@ -312,8 +314,11 @@ class ScanWindow(
         index = self.scanners.GetSelection()
         previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
         self.busy = True
-        # Windows also asks installed TWAIN sources, in a child, beside this search.
+        # Windows also asks installed TWAIN sources, in a child, beside this search,
+        # unless Also list TWAIN drivers is off: then no TWAIN driver is started.
         twain_rows = getattr(self, "flatbed_search", None)
+        if not getattr(self.options, "use_twain", True):
+            twain_rows = None
         if twain_rows is not None:
             twain_rows.start(self.preferred or previous, quiet)
         if not quiet:  # the watch: a found scanner says so; a search says nothing
@@ -333,13 +338,12 @@ class ScanWindow(
             else:
                 self.devices = result.result()
                 _log.info("Scanner discovery found %d flatbed source(s).", len(self.devices))
-                message = scanners_found_message([d[0] for d in self.devices])
+                message = scanners_found_message([d[0] for d in choices(self.devices, [])])
             wia = self.devices
             wanted = self.preferred or previous
             # TWAIN rows (if the probe already answered) go after WIA's, so every
             # rule below still counts WIA scanners and indexes them unchanged.
-            if twain_rows is not None:
-                self.devices = twain_rows.merge(wia)
+            self.devices = twain_rows.merge(wia) if twain_rows is not None else choices(wia, [])
             self.scanners.SetItems([d[0] for d in self.devices])
             index = find_source(self.devices, wanted)
             # A remembered TWAIN source that has not answered yet holds the
@@ -352,7 +356,8 @@ class ScanWindow(
                 # And it becomes the default, so it is still the one chosen when a
                 # second scanner appears later. A default already saved is left
                 # alone: that scanner may only be switched off today.
-                name, device, source = wia[0]
+                _name, device, source = wia[0]
+                name = self.devices[0][0]  # as the list shows it
                 try:
                     save_default(self.settings_path, device, source)
                 except OSError:

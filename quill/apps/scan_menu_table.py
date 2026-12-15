@@ -23,6 +23,7 @@ import wx
 
 from quill.apps.scan_about import show_about
 from quill.apps.scan_afterwards import open_label
+from quill.apps.scan_flatbeds import twain_switched
 from quill.io.scanning.options import ScanOptions
 from quill.ui import app_context_help, menu_palette
 
@@ -110,6 +111,10 @@ TOGGLE_SPEECH = {
         "Beta features are on. Perspective Connect jobs is in the Scan menu.",
         "Beta features are off.",
     ),
+    "use_twain": (
+        "Scan will also list TWAIN drivers. Press F4 to look for them.",
+        "Scan will use Windows scanning (WIA) only, and will not start TWAIN drivers.",
+    ),
     "read_after_scan": (
         "Pages will be read after scanning.",
         "Pages will be kept as pictures only. Shift+F5 scans and reads one page.",
@@ -169,7 +174,7 @@ class ScanMenus:
                     row("recover", "&Recover interrupted session..."),
                     None,
                     ("text", "Save page &text...\tCtrl+S", lambda: self.save(False)),
-                    ("pdf", "Save as searchable &PDF...", self.export_pdf),
+                    ("pdf", "Export as &PDF...", self.export_pdf),
                     ("document_text", "Save &all text...", self.export_document_text),
                     row("open_quill", open_label(self.editor_found())),
                     Sub(
@@ -313,6 +318,8 @@ class ScanMenus:
                                 lambda: self.source.open_printers(),
                             ),
                             row("preset_save", "Save this scanner as a &preset..."),
+                            None,
+                            Toggle("twain_toggle", "Also list &TWAIN drivers", "use_twain"),
                         ],
                     ),
                 ],
@@ -523,7 +530,10 @@ class ScanMenus:
         self.show_toggles()
         self.show_beta_rows()
         on, off = TOGGLE_SPEECH.get(option, ("On.", "Off."))
-        self.say(on if value else off)
+        message = on if value else off
+        if option == "use_twain":
+            message += twain_switched(self, value)
+        self.say(message)
 
     def open_doc(self, stem):
         base = (

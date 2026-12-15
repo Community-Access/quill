@@ -173,5 +173,5 @@ def test_a_white_wia_scan_suggests_the_twain_entry_and_a_twain_scan_the_wia_one(
     twain = PageSource("flatbed", "Epson V39", dpi=DPI, color=COLOR, api=TWAIN_API)
     found = found_for(white(tmp_path), source=twain)
     steps = " ".join(next_steps(found))
-    assert "the same scanner marked WIA" in steps
+    assert "the same scanner marked Windows scanning, WIA" in steps
     assert "TWAIN Data Source Manager" in report(found)

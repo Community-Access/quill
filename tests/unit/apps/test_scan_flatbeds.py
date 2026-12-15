@@ -22,6 +22,10 @@ from tests.wx_session import patch_call_after
 WIA = ("Scanner", "wia-id", "flatbed")
 OTHER = ("Another", "wia-other", "flatbed")
 TWAIN = ("Scanner", "twain:" + "f" * 64, twain.SOURCE)
+#: How the list shows them once both are there: the interface, and which to choose.
+WIA_LABEL = "Scanner (Windows scanning, WIA, recommended)"
+TWAIN_LABEL = "Scanner (TWAIN driver)"
+TWAIN_ROW = (TWAIN_LABEL, *TWAIN[1:])
 
 
 class Picker:
@@ -123,7 +127,7 @@ def test_lone_wia_is_still_chosen_and_saved_and_late_twain_is_only_appended(fram
     assert "set as your default" in frame.messages[-1]
     gate.set()
     frame.next_event()
-    assert frame.scanners.items == ["Scanner (WIA)", "Scanner (TWAIN)"]
+    assert frame.scanners.items == [WIA_LABEL, TWAIN_LABEL]
     assert frame.scanners.GetSelection() == 0
     assert frame.messages[-1].startswith("1 TWAIN scanner also found.")
     calls = []
@@ -137,9 +141,9 @@ def test_twain_answering_first_is_merged_after_wia(frame):
     frame.next_event()  # TWAIN first: nothing shown until WIA answers
     assert frame.scanners.items == []
     frame.answer_wia()
-    assert frame.scanners.items == ["Scanner (WIA)", "Scanner (TWAIN)"]
+    assert frame.scanners.items == [WIA_LABEL, TWAIN_LABEL]
     assert frame.scanners.GetSelection() == 0
-    assert frame.found[-1] == [("Scanner (WIA)", *WIA[1:]), ("Scanner (TWAIN)", *TWAIN[1:])]
+    assert frame.found[-1] == [(WIA_LABEL, *WIA[1:]), TWAIN_ROW]
 
 
 def test_a_twain_only_scanner_is_listed_but_never_chosen_for_you(frame):
@@ -147,7 +151,7 @@ def test_a_twain_only_scanner_is_listed_but_never_chosen_for_you(frame):
     frame.refresh()
     frame.next_event()
     frame.answer_wia()
-    assert frame.devices == [TWAIN] and frame.scanners.GetSelection() == -1
+    assert frame.devices == [TWAIN_ROW] and frame.scanners.GetSelection() == -1
     assert frame.preferred is None
     assert frame.messages[-1] == (
         "1 TWAIN scanner found. Choose a scanner with Alt+C, then press F5."
@@ -163,7 +167,7 @@ def test_f4_f5_twain_default_to_saved_page(frame, monkeypatch):
     assert frame.messages[-1] == "Still looking for your TWAIN scanner."
     frame.next_event()
     assert frame.scanners.GetSelection() == 1
-    assert "Selected Scanner (TWAIN)." in frame.messages[-1]
+    assert f"Selected {TWAIN_LABEL}." in frame.messages[-1]
     output = io.BytesIO()
     Image.new("L", (2, 5), color=42).save(output, "PNG")
     keys = []
@@ -191,9 +195,9 @@ def test_a_twain_only_default_keeps_the_flatbed_choice_until_twain_answers(frame
     assert frame.found == []
     assert frame.messages[-1] == "Still looking for your TWAIN scanner."
     frame.next_event()
-    assert frame.found == [[TWAIN]]
+    assert frame.found == [[TWAIN_ROW]]
     assert frame.scanners.GetSelection() == 0
-    assert frame.messages[-1] == "1 TWAIN scanner found. Selected Scanner."
+    assert frame.messages[-1] == f"1 TWAIN scanner found. Selected {TWAIN_LABEL}."
 
 
 def test_new_choice_while_probe_runs_wins(frame):
@@ -252,8 +256,111 @@ def test_native_choice_keeps_focus_and_selection(frame, wx_session_app):
         picker.SetSelection(0)
         before = wx.Window.FindFocus()
         frame.next_event()
-        assert picker.GetStrings() == ["Scanner (WIA)", "Scanner (TWAIN)"]
+        assert picker.GetStrings() == [WIA_LABEL, TWAIN_LABEL]
         assert picker.GetSelection() == 0
         assert wx.Window.FindFocus() is before
     finally:
         window.Destroy()
+
+
+# "My scanner is listed twice" (a listener, on Scan 1.2.0): one Epson Perfection
+# V600 listed as "EPSON Perfection V600" and "EPSON Perfection V600#3".
+V600_WIA = ("EPSON Perfection V600#3", "{6BDD1FC6-810F-11D0-BEC7-08002BE2092F}\0003", "flatbed")
+V600_TWAIN = ("EPSON Perfection V600", "twain:" + "a" * 64, twain.SOURCE)
+
+
+def test_one_scanner_with_two_drivers_says_which_is_which_and_which_to_choose():
+    from quill.apps.scan_flatbeds import choices
+
+    assert [row[0] for row in choices([V600_WIA], [V600_TWAIN])] == [
+        "EPSON Perfection V600 (Windows scanning, WIA, recommended)",
+        "EPSON Perfection V600 (TWAIN driver)",
+    ]
+    # Each row still scans the way it did: only the words changed.
+    assert [row[1:] for row in choices([V600_WIA], [V600_TWAIN])] == [
+        V600_WIA[1:],
+        V600_TWAIN[1:],
+    ]
+
+
+def test_windows_installation_number_is_left_off_a_lone_scanner():
+    from quill.apps.scan_flatbeds import choices
+
+    assert choices([V600_WIA], []) == [("EPSON Perfection V600", *V600_WIA[1:])]
+    spaced = ("Canon LiDE 400 #2", "wia-canon", "flatbed")
+    assert choices([spaced], [])[0][0] == "Canon LiDE 400"
+
+
+def test_two_of_one_model_on_one_interface_are_both_kept_and_told_apart():
+    from quill.apps.scan_flatbeds import choices
+
+    first = ("EPSON Perfection V600", "wia-1", "flatbed")
+    second = ("EPSON Perfection V600 #2", "wia-2", "flatbed")
+    rows = choices([first, second], [])
+    # Never merged by name: two of one model on one desk are two scanners.
+    assert [row[1] for row in rows] == ["wia-1", "wia-2"]
+    assert [row[0] for row in rows] == [
+        "EPSON Perfection V600 (Windows scanning, WIA)",
+        "EPSON Perfection V600 #2 (Windows scanning, WIA)",
+    ]
+
+
+def test_a_row_listed_twice_over_is_listed_once():
+    from quill.apps.scan_flatbeds import choices
+
+    assert choices([V600_WIA, V600_WIA], []) == [("EPSON Perfection V600", *V600_WIA[1:])]
+
+
+def test_with_twain_off_no_twain_driver_is_started(frame, monkeypatch):
+    started = []
+    monkeypatch.setattr(twain, "discover", lambda stop: started.append(stop) or ([TWAIN], ""))
+    monkeypatch.setattr(twain, "_run", lambda *args: started.append(args) or b"")
+    frame.options = SimpleNamespace(book_mode=False, use_twain=False)
+    frame.refresh()
+    frame.answer_wia()
+    assert frame.devices == [WIA]
+    assert frame.scanners.GetSelection() == 0
+    assert "set as your default" in frame.messages[-1]
+    assert started == []
+
+
+def test_turning_twain_off_takes_its_rows_out_at_once(frame):
+    from quill.apps.scan_flatbeds import twain_switched
+
+    frame.refresh()
+    frame.next_event()
+    frame.answer_wia()
+    assert frame.scanners.items == [WIA_LABEL, TWAIN_LABEL]
+    frame.scanners.SetSelection(1)  # the TWAIN row was chosen
+    extra = twain_switched(frame, False)
+    assert frame.devices == [WIA] and frame.scanners.items == ["Scanner"]
+    assert frame.scanners.GetSelection() == -1
+    assert extra == (
+        " The TWAIN scanner you had chosen is gone from the list. Choose another with Alt+C."
+    )
+
+
+def test_turning_twain_off_keeps_a_chosen_wia_scanner_chosen(frame):
+    from quill.apps.scan_flatbeds import twain_switched
+
+    frame.refresh()
+    frame.next_event()
+    frame.answer_wia()
+    frame.scanners.SetSelection(0)
+    assert twain_switched(frame, False) == ""
+    assert frame.scanners.GetSelection() == 0 and frame.devices == [WIA]
+
+
+def test_scanner_details_names_the_interface(monkeypatch):
+    from quill.apps import scan_context
+
+    shown = []
+    monkeypatch.setattr(scan_context, "show_message_box", lambda text, *a: shown.append(text))
+    frame = SimpleNamespace(
+        scanners=SimpleNamespace(GetSelection=lambda: 0),
+        devices=[(TWAIN_LABEL, *TWAIN[1:])],
+    )
+    context = scan_context.ScanContext.__new__(scan_context.ScanContext)
+    context.frame = frame
+    context.details()
+    assert "\nInterface: TWAIN driver\n" in shown[0]
