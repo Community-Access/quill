@@ -573,7 +573,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 ## QUILL Cast
 
-Control coverage: 375 audited sites (284 helped, 91 named-help).
+Control coverage: 377 audited sites (286 helped, 91 named-help).
 
 ### Every window, and what it is for
 
@@ -589,7 +589,7 @@ Control coverage: 375 audited sites (284 helped, 91 named-help).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
-**Browse Podcasts.** Explore Apple show and episode charts or Podcast Index without changing your library. Use the tree to choose a category, preview a show or open a ranked episode. Shift+F10 opens the actions for the focused result.
+**Browse Podcasts.** Explore Apple charts and Podcast Index without changing your subscriptions. Enter previews a show or plays a verified episode with the normal Cast controls. Shift+F10 opens the actions for the focused result, including Play Queue.
 
 **Build Me a Listening Run.** Episodes AI help chose to fit the time you have, measured by Cast. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
@@ -876,7 +876,7 @@ Control coverage: 375 audited sites (284 helped, 91 named-help).
 #### DiscoveryWindow (`quill/ui/podcasts/discovery_dialog.py`)
 
 - `self.country`: Choose which country supplies the Apple charts.
-- `self.tree`: Right Arrow expands a branch. Enter previews a show. Shift+F10 opens the row menu.
+- `self.tree`: Right Arrow expands a branch. Enter previews a show or plays an episode. Shift+F10 opens the row menu.
 - `reload_btn`: Reload the discovery tree and start again at Apple Top Podcasts.
 - `close`: Close Browse Podcasts and return to where you opened it.
 #### DownloadOrderDialog (`quill/ui/podcasts/download_order.py`)
@@ -920,6 +920,8 @@ Control coverage: 375 audited sites (284 helped, 91 named-help).
 #### FeedPreviewDialog (`quill/ui/podcasts/feed_preview_dialog.py`)
 
 - `self._episode_description`: What the episode selected in Recent episodes is about, in the publisher's own words. Choose another episode to read its description.
+- `play`: Play the selected episode without following this podcast.
+- `queue`: Queue the selected episode without following this podcast.
 #### FeedRepairWindow (`quill/ui/podcasts/feed_repair_window.py`)
 
 - `self._list`: Each podcast whose feed stopped working, with what Cast found: where the show moved and how sure Cast is, or that it found nothing. Enter updates the selected podcast to the suggested address. Shift+F10 opens everything else you can do. Nothing here changes until you choose, and these podcasts are not refreshed while they wait.

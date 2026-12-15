@@ -14,6 +14,7 @@ from quill.core.podcasts.itunes_search import PodcastSearchResult
 from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
 from quill.ui.podcasts import context_help
+from quill.ui.podcasts.browse_playback import act_on_browse_episode, preview_action
 from quill.ui.podcasts.preview_command import preview_search_result
 from quill.ui.podcasts.say_status import say_status
 from quill.ui.surface_lifetime import surface_tasks
@@ -44,7 +45,8 @@ class DiscoveryWindow:
         self.tree = wx.TreeCtrl(panel, style=wx.TR_HAS_BUTTONS | wx.TR_HIDE_ROOT)
         self.tree.SetName("Podcast directory")
         self.tree.SetHelpText(
-            "Right Arrow expands a branch. Enter previews a show. Shift+F10 opens the row menu."
+            "Right Arrow expands a branch. Enter previews a show or plays an episode. "
+            "Shift+F10 opens the row menu."
         )
         root.Add(self.tree, 1, wx.LEFT | wx.RIGHT | wx.EXPAND, 8)
         self._status = wx.StaticText(panel, label="")
@@ -62,6 +64,7 @@ class DiscoveryWindow:
         panel.SetSizer(root)
         context_help.install(self.frame)
         self._revision = 0
+        self._play_request = 0
         self._opening = False
         self.tree.Bind(wx.EVT_TREE_ITEM_EXPANDING, self._expanding)
         self.tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, lambda e: self._activate(e.GetItem()))
@@ -197,7 +200,7 @@ class DiscoveryWindow:
         if isinstance(data, discovery.DiscoveryShow):
             self._open_show(item, data, follow=False)
         elif isinstance(data, episodes.ChartEpisode):
-            self._open_episode(data)
+            self._episode_action(data, enqueue=False)
         elif self.tree.ItemHasChildren(item):
             self.tree.Expand(item)
 
@@ -253,32 +256,24 @@ class DiscoveryWindow:
         revision = self._revision
         country = apple.DEFAULT_STOREFRONTS[self.country.GetSelection()][0]
         self._say("Checking the exact episode against the publisher's feed…")
+        if not enqueue:
+            self._play_request += 1
+        play_request = self._play_request
+
+        def current() -> bool:
+            return revision == self._revision and (enqueue or play_request == self._play_request)
 
         def ready(_op: str, value: Any) -> None:
-            if revision != self._revision:
+            if not current():
                 return
             if not value:
                 self._say("Cast could not verify this exact episode. Open it in Apple Podcasts.")
                 return
-            feed, episode = value
-            library = self._owner._library
-            show = library.find_show_by_feed_url(feed)
-            matches = [ep for ep in show.episodes if ep.guid == episode.guid] if show else []
-            if len(matches) != 1 or not hasattr(self._host, "_play_episode_object"):
-                self._say("This episode is not in your Cast library. Open it in Apple Podcasts.")
-            elif enqueue:
-                from quill.core.podcasts.queue import add_to_queue
-
-                if add_to_queue(library, show.id, episode.guid):
-                    self._host._save_podcast_library()
-                    self._say(f"Added {episode.title} to the Play Queue.")
-                else:
-                    self._say(f"{episode.title} is already in the Play Queue.")
-            else:
-                self._host._play_episode_object(show, matches[0])
+            feed, title, episode = value
+            act_on_browse_episode(self._host, feed, title, episode, enqueue=enqueue, say=self._say)
 
         def failed(_op: str, _error: BaseException) -> None:
-            if revision == self._revision:
+            if current():
                 self._say("Cast could not verify this exact episode. Open it in Apple Podcasts.")
 
         self._task_manager.submit(
@@ -356,7 +351,14 @@ class DiscoveryWindow:
             if follow:
                 self._subscribe_to_feed(result.feed_url, title_hint=result.title)
             else:
-                preview_search_result(self, result, -1)
+                preview_search_result(
+                    self,
+                    result,
+                    -1,
+                    episode_action=preview_action(
+                        self._host, result.feed_url, result.title, self._say
+                    ),
+                )
 
         def failed(_op: str, exc: BaseException) -> None:
             if revision == self._revision:

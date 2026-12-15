@@ -1517,7 +1517,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 375 audited sites (284 helped, 91 named-help).</p>
+<p>Control coverage: 377 audited sites (286 helped, 91 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1544,10 +1544,10 @@ one to put it in the message box.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
-<p><strong>Browse Podcasts.</strong> Explore Apple show and episode
-charts or Podcast Index without changing your library. Use the tree to
-choose a category, preview a show or open a ranked episode. Shift+F10
-opens the actions for the focused result.</p>
+<p><strong>Browse Podcasts.</strong> Explore Apple charts and Podcast
+Index without changing your subscriptions. Enter previews a show or
+plays a verified episode with the normal Cast controls. Shift+F10 opens
+the actions for the focused result, including Play Queue.</p>
 <p><strong>Build Me a Listening Run.</strong> Episodes AI help chose to
 fit the time you have, measured by Cast. Suggestions from AI help, for
 you to decide. Each row starts accepted; Space switches it between
@@ -2154,7 +2154,7 @@ id="discoverywindow-quilluipodcastsdiscovery_dialogpy">DiscoveryWindow
 <li><code>self.country</code>: Choose which country supplies the Apple
 charts.</li>
 <li><code>self.tree</code>: Right Arrow expands a branch. Enter previews
-a show. Shift+F10 opens the row menu.</li>
+a show or plays an episode. Shift+F10 opens the row menu.</li>
 <li><code>reload_btn</code>: Reload the discovery tree and start again
 at Apple Top Podcasts.</li>
 <li><code>close</code>: Close Browse Podcasts and return to where you
@@ -2271,6 +2271,10 @@ id="feedpreviewdialog-quilluipodcastsfeed_preview_dialogpy">FeedPreviewDialog
 <li><code>self._episode_description</code>: What the episode selected in
 Recent episodes is about, in the publisher’s own words. Choose another
 episode to read its description.</li>
+<li><code>play</code>: Play the selected episode without following this
+podcast.</li>
+<li><code>queue</code>: Queue the selected episode without following
+this podcast.</li>
 </ul>
 <h4
 id="feedrepairwindow-quilluipodcastsfeed_repair_windowpy">FeedRepairWindow

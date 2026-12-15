@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from quill.core.podcasts.browse_playback import BROWSE_RECORDS_KEY
 from quill.core.podcasts.library_transaction import LibraryRevision
 from quill.core.podcasts.watched_folders import serialise as serialise_watched
 
@@ -35,7 +36,16 @@ def serialize(library: PodcastLibrary) -> dict[str, object]:
         "episode_filter_exceptions": {
             show_id: list(guids) for show_id, guids in library.episode_filter_exceptions.items()
         },
-        "extra_settings": dict(library.extra_settings),
+        # Older Radio versions share this file and preserve unknown extra keys.
+        # They can update subscriptions without dropping Cast-only queue sources.
+        "extra_settings": {
+            **library.extra_settings,
+            **(
+                {BROWSE_RECORDS_KEY: [show.to_dict() for show in library.browse_shows.values()]}
+                if library.browse_shows
+                else {}
+            ),
+        },
         "scope_overrides": {
             scope: dict(values) for scope, values in library.scope_overrides.items() if values
         },
