@@ -265,3 +265,50 @@ def test_sampling_is_repeatable_and_bounded() -> None:
     args = SimpleNamespace(match="", sample=5, seed=7, limit=0)
     first = tool._choose(list(feeds), args)  # type: ignore[arg-type]
     assert len(first) == 5 and first == tool._choose(list(feeds), args)  # type: ignore[arg-type]
+
+
+# -- the referee looks at what curl got, the way Cast does ------------------------
+
+
+def _fake_curl(monkeypatch: pytest.MonkeyPatch, body: bytes, code: str = "200") -> list[list[str]]:
+    calls: list[list[str]] = []
+
+    def run(args: list[str], **_kwargs: Any) -> SimpleNamespace:
+        calls.append(list(args))
+        target = args[args.index("--output") + 1]
+        if target != __import__("os").devnull:
+            Path(target).write_bytes(body)
+        return SimpleNamespace(returncode=0, stdout=f"{code} 0", stderr="")
+
+    monkeypatch.setattr(tool, "_curl_path", lambda: "curl")
+    monkeypatch.setattr("quill.stability.safe_subprocess.run_subprocess_safely", run)
+    return calls
+
+
+@pytest.mark.parametrize(
+    ("body", "said"),
+    [
+        (b'<!DOCTYPE html>\n<html lang="en"><head><title>Parked</title>', "a web page"),
+        (b'<?xml version="1.0"?><rss><channel><title>T</title></channel></rss>', "no episodes"),
+    ],
+)
+def test_a_200_that_is_no_feed_fails_for_curl_too(
+    monkeypatch: pytest.MonkeyPatch, body: bytes, said: str
+) -> None:
+    _fake_curl(monkeypatch, body)
+    ok, sentence = tool._live_curl("https://feeds.example/x.rss", True)
+    assert ok is False
+    assert said in sentence
+
+
+def test_a_real_feed_still_reads(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _fake_curl(monkeypatch, b'<?xml version="1.0"?><rss><channel><item><title>E1')
+    assert tool._live_curl("https://feeds.example/x.rss", True)[0] is True
+    body = Path(calls[0][calls[0].index("--output") + 1])
+    assert not body.exists()  # the kept body is cleaned up
+
+
+def test_an_episode_body_is_not_kept(monkeypatch: pytest.MonkeyPatch) -> None:
+    calls = _fake_curl(monkeypatch, b"")
+    assert tool._live_curl("https://cdn.example/1.mp3", False)[0] is True
+    assert calls[0][calls[0].index("--output") + 1] == __import__("os").devnull

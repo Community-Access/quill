@@ -39,7 +39,7 @@ from pathlib import Path
 
 from quill.core import http_client, net_public
 from quill.core.error_codes import CodedError
-from quill.core.podcasts import feed_auth, transport
+from quill.core.podcasts import feed_auth, feed_problems, transport
 from quill.core.podcasts.download_support import DownloadItem as DownloadItem
 from quill.core.podcasts.download_support import DownloadStatus as DownloadStatus
 from quill.core.podcasts.download_support import (
@@ -243,6 +243,8 @@ def _fetch_chunked(
         http.client.HTTPException,
     ) as error:
         log_failure(url, destination, error, written, total, resume_from, resumed)
+        if feed_problems.classify(error).kind == feed_problems.CERTIFICATE:  # not a dropped line
+            raise DownloadError(feed_problems.sentence_for(feed_problems.CERTIFICATE)) from error
         raise DownloadError(f"The download connection dropped: {reason(error)}") from error
 
 

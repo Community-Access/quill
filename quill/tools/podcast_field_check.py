@@ -237,6 +237,10 @@ def _episode_words(error: BaseException) -> str:
         return f"The podcast's server refused the episode (HTTP {error.code})."
     if isinstance(error, net_public.RefusedAddress):
         return str(error)
+    from quill.core.podcasts import feed_problems
+
+    if feed_problems.classify(error).kind == feed_problems.CERTIFICATE:
+        return feed_problems.sentence_for(feed_problems.CERTIFICATE)
     return f"The download connection dropped: {reason(error)}"
 
 
@@ -293,6 +297,13 @@ def _live_curl(url: str, is_feed: bool) -> tuple[bool | None, str]:
     if parts.username or parts.password:
         return None, "not run: the address carries a sign-in"
     span = "0-65535" if is_feed else f"0-{_EPISODE_BYTES - 1}"
+    # A feed's body is kept and looked at the way Cast looks at it: a 200 that
+    # is a web page or an empty feed fails for curl too (the December run
+    # called eight such publisher problems Cast bugs).
+    import tempfile
+
+    with tempfile.NamedTemporaryFile(suffix=".body", delete=False) as handle:
+        body = handle.name
     args = [
         curl,
         "--silent",
@@ -307,17 +318,26 @@ def _live_curl(url: str, is_feed: bool) -> tuple[bool | None, str]:
         "--range",
         span,
         "--output",
-        os.devnull,
+        body if is_feed else os.devnull,
         "--write-out",
         "%{http_code} %{num_redirects}",
         url,
     ]
     try:
         done = run_subprocess_safely(args, timeout_seconds=50)
+        head = Path(body).read_bytes()[:65536] if is_feed else b""
     except (OSError, subprocess.TimeoutExpired) as error:
         return None, f"curl could not be run: {error}"
+    finally:
+        Path(body).unlink(missing_ok=True)
     code, _sep, hops = (done.stdout or "").strip().partition(" ")
     if done.returncode == 0 and code.startswith("2"):
+        from quill.core.podcasts.feed_problems import sentence_for
+        from quill.core.podcasts.opml_import import sniff
+
+        verdict = sniff(head) if is_feed else ""
+        if verdict:
+            return False, f"HTTP {code}, but curl gets this too: {sentence_for(verdict)}"
         return True, f"HTTP {code}, {hops or 0} redirect(s)"
     said = (done.stderr or "").strip().splitlines()
     return False, (said[-1] if said else f"HTTP {code or 'none'}")

@@ -150,6 +150,9 @@ everything that failed in Cast while a web browser could play it was fixed.
 - **A public episode that moves from a secure address to a plain one** now
   downloads. A private feed's episode still never does, so a password is never
   sent unprotected.
+- **An episode on a server whose security certificate has expired says
+  so**, in the same plain sentence a feed gets, instead of calling it a
+  dropped connection and quoting Windows' own message.
 - **Episodes behind a long chain of measurement services now play when
   streamed**, not only when downloaded. The player stops after 8 steps, so
   when one will not open, Cast follows the chain itself, the way its downloads
