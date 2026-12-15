@@ -1,12 +1,55 @@
 # Changelog
 
-All notable changes to Quill Media Player are documented in this file.
+All notable changes to QUILL Player (Quill Media Player before 2.0) are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-Quill Media Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
+QUILL Player runs the same player code as QUILL from the shared `quill` package, so a fix lands in both at once; `standalone/player` carries only the wrapper, launcher and docs.
 
 ## Unreleased
+
+### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
+
+Version 2.0.0, build 1. Quill Media Player is now **QUILL Player**. Your
+books, bookmarks, places and settings carry over; only the name changed.
+
+- **The Deck.** Focus starts on one control that is the player: its name is
+  what is playing, its value is where you are and whether it is playing. It
+  never chatters while it plays. On the Deck, **Up** and **Down** are the
+  volume, **Space** plays or pauses, **Enter** says where you are, **Home**
+  and **End** go to the start and the last ten seconds, **Page Up** and **Page
+  Down** change track, the top-row digits jump to 0 to 90 percent, and
+  **Ctrl+Alt+Left** and **Ctrl+Alt+Right** change chapter.
+- **The Playlist**, after the Deck in the Tab order: one row per track, with
+  its length and whether it is playing, paused or played. Enter plays a row;
+  **Insert** and **Shift+Insert** add files or a folder after the selection;
+  **Delete** removes rows (never the files); **Alt+Up** and **Alt+Down** move
+  them and say only the new place; **Ctrl+Shift+1** to **3** sort;
+  **Ctrl+Shift+R** randomises the list; **Ctrl+Z** undoes, again and again;
+  **Ctrl+S** saves it as M3U8 and **File > Open Playlist...** (Ctrl+Alt+O)
+  reads M3U, M3U8, PLS and XSPF. **Alt+E** goes there, or hides it from
+  inside it; **Escape** goes back to the Deck.
+- **Shuffle, Repeat and Stop After Current** (R, S, Ctrl+V), on the same play
+  order rules as Quill Radio. When a track ends the next one plays and you
+  hear its title; shuffle and repeat are kept for next time.
+- **The Winamp keys, completed.** **Ctrl+L** is **Open Location**: play an
+  https address, already filled in when one is on the clipboard. The **Book
+  Library** moved from Ctrl+L to **Alt+L**. **Shift+L** opens a folder as a
+  book (Ctrl+Shift+O still does), **Alt+3** is **File Info**, **Alt+G** goes to
+  the equalizer and effects, **Shift+T** says the total length, and the numpad
+  works on the Deck and in the Playlist.
+- **X starts a playing song again, as in Winamp, and leaves a book alone**
+  ("Already playing"). Anything with chapters, an M4B, a DAISY book, a folder
+  opened as a book, or anything longer than ten minutes is a book. Change the
+  ten minutes in Preferences: **Treat items longer than this as books**.
+- **New menus.** File, **Play**, **Sound**, **Playlist**, Navigation, View, AI,
+  Help and Window, every row showing its key. Playback became Play; Go to
+  Position and Back to Where I Was moved to Navigation; **Navigation > Go to
+  the Deck** keeps Ctrl+Alt+P; **Sound > Mute or Unmute** is Ctrl+M; **Help >
+  Winamp Keys...** (Ctrl+F1) lists every key.
+- **Alt letters on the Audio page moved** so the Winamp keys can have theirs:
+  Equalizer preset is Alt+Q, Normalize loudness Alt+Z, and Skip silence has
+  none (Tab to it).
 
 ### Speed goes from 0.25 to 5 times (2026-12-15)
 
