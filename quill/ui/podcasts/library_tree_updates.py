@@ -166,11 +166,12 @@ def reload_tree(host: Any, *, keep_key: tuple[Any, ...] | None = None) -> None:
 
     def refresh_expanded_show(item: Any, show: Any) -> Any:
         limit = getattr(host, "_EPISODES_PER_SHOW_NODE", 200)
-        ordered = sort_episodes(show.episodes, "newest_first", limit=limit)
+        listed = [episode for episode in show.episodes if not episode.hidden]  # Hide Episode
+        ordered = sort_episodes(listed, "newest_first", limit=limit)
         expected = [
             ("episode", f"{show.id}\x00{episode.guid}", episode.title) for episode in ordered
         ]
-        hidden = len(show.episodes) - limit
+        hidden = len(listed) - limit
         if hidden > 0:
             expected.append((
                 "more",

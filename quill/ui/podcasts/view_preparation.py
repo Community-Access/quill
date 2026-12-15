@@ -47,11 +47,16 @@ def _record_pairs(result: PreparedView, pairs: Iterable[tuple[Any, Any]]) -> Non
         )
 
 
-def _filtered_pairs(pairs: Iterable[tuple[Any, Any]], mode: str) -> Iterator[tuple[Any, Any]]:
+def _filtered_pairs(
+    pairs: Iterable[tuple[Any, Any]], mode: str, library: Any = None
+) -> Iterator[tuple[Any, Any]]:
     from quill.core.podcasts.filtering import filter_episodes
+    from quill.core.podcasts.finish_window import window_for
 
     for show, episode in pairs:
-        if mode == "all" or filter_episodes([episode], mode):
+        if mode == "all" or filter_episodes(
+            [episode], mode, window_seconds=window_for(library, show)
+        ):
             yield show, episode
 
 
@@ -70,6 +75,7 @@ def prepare_view(
     from quill.core.podcasts import library_view
     from quill.core.podcasts.episode_filter_maintenance import visible
     from quill.core.podcasts.filtering import filter_episodes
+    from quill.core.podcasts.finish_window import window_for
     from quill.core.podcasts.models_filters import SCOPE_LIBRARY
     from quill.core.podcasts.playlists import resolve_playlist
     from quill.core.podcasts.queue import resolve
@@ -93,6 +99,7 @@ def prepare_view(
                     library, show, visible_episodes(library, show, show.episodes), SCOPE_LIBRARY
                 ),
                 episode_filter,
+                window_seconds=window_for(library, show),
             )
             _record_pairs(
                 result,
@@ -151,7 +158,7 @@ def prepare_view(
         result,
         sort_pairs(
             library,
-            _filtered_pairs(pairs, episode_filter),
+            _filtered_pairs(pairs, episode_filter, library),
             view_mode=library.settings.episode_list_view_mode,
             limit=limit,
         ),
@@ -525,8 +532,10 @@ class CastViewPreparationMixin:
                 self._cast_list_mutating = mutating
         yield
         show = library.find_show(show_id) if show_id else None
+        from quill.core.podcasts.library_view import show_count_words
+
         heading = (
-            f"{show.title} ({result.unheard[show_id]} unplayed)"
+            f"{show.title} ({show_count_words(library, show, result.unheard[show_id])})"
             if show is not None and show_id in result.unheard
             else self._place_heading(place_id)  # type: ignore[attr-defined]
         )

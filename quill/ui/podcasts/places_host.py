@@ -210,7 +210,10 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self._fill_episodes(show)  # type: ignore[attr-defined]
         if self._current_show is show:  # type: ignore[attr-defined]
             self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
-            pane.set_heading(f"{show.title} ({unheard_count(show)} unplayed)")
+            from quill.core.podcasts.library_view import show_count_words
+
+            words = show_count_words(self._podcast_library, show, unheard_count(show))  # type: ignore[attr-defined]
+            pane.set_heading(f"{show.title} ({words})")
         else:
             # The worker will supply the count without walking the entire show here.
             pane.set_heading(f"{show.title} (loading...)")
@@ -355,6 +358,15 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         if code == wx.WXK_SPACE and selected is not None and selected[0] == "episode":
             self._queue_selected_episode()
             return
+        control_down = getattr(event, "ControlDown", None)
+        if (
+            code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE)
+            and callable(control_down)
+            and control_down()
+        ):
+            from quill.ui.podcasts.hide_episode import hide_selected  # Hide Episode
+
+            return hide_selected(self) if selected and selected[0] == "episode" else None
         if code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
             self._remove_from_place(selected)
             return

@@ -23,6 +23,7 @@ from quill.core.podcasts import notices
 from quill.core.podcasts.refresh_policy import INTERVAL_CHOICES
 from quill.core.podcasts.watched_folders import ORIGINALS, TELLS
 from quill.ui import app_sounds, slider_keys
+from quill.ui.podcasts.auto_refresh_rows import apply_auto_refresh, refresh_rows
 from quill.ui.podcasts.preferences_window import AppRow
 
 __all__ = ["CastPreferencesMixin", "app_rows"]
@@ -138,6 +139,7 @@ def app_rows(host: Any) -> list[AppRow]:
             kind="choice",
             options=tuple(FORMAT_LABELS.items()),
         ),
+        *refresh_rows(host),  # Refresh all podcasts automatically (auto_refresh_rows)
         AppRow(
             "podcast_check_enabled",
             "Look for new episodes on a &schedule",
@@ -404,9 +406,10 @@ class CastPreferencesMixin:
                 )
             else:
                 startup_said = "Windows did not allow the startup setting to change."
+        auto_said = apply_auto_refresh(self, app_changes)
         for key, value in app_changes.items():
             setattr(history, key, value)
-        written = 0
+        written = int(bool(auto_said))
         for setting_id, value in default_changes.items():
             definition = settings_catalog.definition(setting_id)
             if definition is not None and set_value(library, definition, value, level=LEVEL_GLOBAL):
@@ -449,7 +452,9 @@ class CastPreferencesMixin:
             pending = bool(app_changes or written)
             self._announce(  # type: ignore[attr-defined]
                 changes_result(
-                    count, pending=pending, extra=(speed_said, folder_said, startup_said, said)
+                    count,
+                    pending=pending,
+                    extra=(auto_said, speed_said, folder_said, startup_said, said),
                 )
             )
             if app_changes:

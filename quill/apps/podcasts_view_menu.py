@@ -330,7 +330,7 @@ class CastViewMenuMixin:
             hidden = sum(
                 1
                 for show in self._podcast_library.shows
-                if not any(not episode.played for episode in show.episodes)
+                if not any(episode.unheard for episode in show.episodes)
             )
             self._announce(
                 f"Caught-up podcasts hidden. {hidden} hidden; turn them back on in the View menu."

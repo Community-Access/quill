@@ -154,7 +154,7 @@ class CastPlacesMixin:
             if not show.episodes:
                 kept.append(show)
                 continue
-            if any(not episode.played for episode in show.episodes):
+            if any(episode.unheard for episode in show.episodes):
                 kept.append(show)
         return kept
 

@@ -19,6 +19,7 @@ from __future__ import annotations
 
 from quill.core.app_keymap_overrides import calculate_app_keymap_overrides
 from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
+from quill.core.app_keymaps_cast import CAST_FILE_KEYMAPS
 from quill.core.app_keymaps_quillville import QUILLVILLE_KEYMAPS
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 from quill.core.app_keymaps_weather import WEATHER_KEYMAPS
@@ -226,10 +227,10 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         # system-wide nowhere; Radio's and Studio's own Ctrl+Alt+F10 rows live
         # in other windows, and QUILL Lite's is QUILL Lite's.
         "media.sync_places": "Ctrl+Alt+F10",
-        # The guided lessons, on the family key: Ctrl+Alt+F1 opens the tutorials
-        # in Quill Radio, Quill Weather and QUILL too. This bar had no F-key
-        # accelerator of any kind, so the whole family could be given one chord.
+        # The guided lessons, on the family key: Ctrl+Alt+F1 opens the tutorials in
+        # Quill Radio, Quill Weather and QUILL too (this bar had no F-key at all).
         "podcasts.tutorials": "Ctrl+Alt+F1",
+        **CAST_FILE_KEYMAPS,  # Copy Files, Start from the Beginning: app_keymaps_cast.py
     },
     "weather": WEATHER_KEYMAPS,  # the rows and their reasons: app_keymaps_weather.py
     **{app: rows for app, rows in SMALL_APP_AI_KEYMAPS.items() if app != "weather"},

@@ -921,7 +921,11 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | --- | --- | --- |
 | Alt+F2 | Use My Own AI Key... | `tools.hosted_ai_own_key` |
 | Alt+F5 | Use My ChatGPT Subscription... | `tools.hosted_ai_chatgpt` |
+| Alt+Shift+A | Copy All Files | `podcasts.copy_all_files` |
+| Alt+Shift+B | Start from the Beginning | `podcasts.start_over` |
+| Alt+Shift+D | Copy Files to a Drive or Folder... | `podcasts.copy_files_to_folder` |
 | Alt+Shift+E | Podcasts: Mark All Episodes as Played... | `podcasts.mark_all_played` |
+| Alt+Shift+F | Copy Files | `podcasts.copy_files` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
