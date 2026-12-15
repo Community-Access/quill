@@ -252,7 +252,9 @@ def episode_rows(host: Any, show: Any, episode: Any, *, cross_show: bool) -> lis
     Drive or Folder (dimmed until it is downloaded), and Go to Podcast in a list that
     mixes podcasts (*cross_show*).
     """
-    rows: list[tuple[str, Row]] = []
+    from quill.ui.podcasts.queue_row_context import episode_queue_rows
+
+    rows = episode_queue_rows(host, show, episode)
     from quill.ui.podcasts.main_chapter_controls import (
         COMMANDS,
         chapter_area_enabled,

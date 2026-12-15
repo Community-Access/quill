@@ -3003,6 +3003,12 @@ and each group header says what it is: "News, group, 4 episodes".
 In the Play Queue, **Alt+M** marks a selection for a move. To send a
 selection straight to the end, press **Alt+V** for **Move to Bottom**.
 
+Press **Shift+F10** or the **Applications** key on a queue row to open its
+actions. **Move to Top** moves the selection to the front of the listening
+queue without starting it. In the main Play Queue view, open an episode's
+row menu for **Move to Top**. In any episode list, **Remove from Play Queue**
+appears when that episode is queued; it leaves playback and downloads alone.
+
 A group header stands for its whole group. On a header, **Move to Top** and
 **Move to Bottom** move every episode in the group together, in the order they
 were in. **Mark for Move** on a header picks the whole group up; select another

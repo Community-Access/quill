@@ -958,6 +958,10 @@ class PodcastManagerDialog(
 
         show = self._show_for_selected_episode(self._episodes.GetFirstSelected())
         if show is not None:
+            from quill.ui.podcasts.context_rows import append_rows
+            from quill.ui.podcasts.queue_row_context import episode_queue_rows
+
+            append_rows(self, menu, episode_queue_rows(self, show, episode))
             self._append_transcript_items(menu, show, episode)
 
         menu.AppendSeparator()
