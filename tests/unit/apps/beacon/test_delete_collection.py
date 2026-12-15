@@ -251,7 +251,7 @@ def test_delete_on_the_sidebar_deletes_the_collection_not_a_bookmark(frame, aske
     frame.dest_list.SetSelection(_row(frame, "Recipes"))
     monkeypatch.setattr(list_keys, "focused", lambda: frame.dest_list)
     asked.answer = wx.ID_OK
-    frame._on_trash(None)  # Edit > Trash's Delete accelerator lands here
+    frame._on_trash(wx.CommandEvent(wx.wxEVT_MENU))  # Edit > Trash's Delete accelerator
     assert "Recipes" not in _names(frame)
     assert not any(frame.store.get_beacon(b.beacon_id).trashed for b in books.values())
 
@@ -364,23 +364,32 @@ def test_nothing_selected_is_refused(frame, asked):
 # -- F2, the partner --------------------------------------------------------------------
 
 
+class _F2:
+    def GetKeyCode(self):  # noqa: N802 - wx's name
+        return wx.WXK_F2
+
+    def HasAnyModifiers(self):  # noqa: N802 - wx's name
+        return False
+
+    def Skip(self, _skip=True):  # noqa: N802 - wx's name
+        pytest.fail("F2 was passed on")
+
+
 def test_f2_on_the_sidebar_edits_the_collection_not_a_bookmark(frame, monkeypatch):
     _library(frame)
     _select(frame, "Recipes")
-    monkeypatch.setattr(list_keys, "focused", lambda: frame.dest_list)
     edited: list[str] = []
     monkeypatch.setattr(frame, "_on_collection_editor", lambda _e: edited.append("editor"))
     monkeypatch.setattr(wx, "GetTextFromUser", lambda *a, **k: pytest.fail("renamed a bookmark"))
-    frame._on_rename(None)  # Edit > Rename's F2 accelerator lands here
+    list_keys.on_destination_key(frame, _F2())
     assert edited == ["editor"]
 
 
 def test_f2_on_a_built_in_row_says_why(frame, monkeypatch):
     _library(frame)
     frame.dest_list.SetSelection(_row(frame, "Inbox"))
-    monkeypatch.setattr(list_keys, "focused", lambda: frame.dest_list)
     monkeypatch.setattr(frame, "_on_collection_editor", lambda _e: pytest.fail("opened"))
-    frame._on_rename(None)
+    list_keys.on_destination_key(frame, _F2())
     assert frame.said[-1] == (
         "Inbox is built in, so it cannot be renamed. Only collections you made can be."
     )

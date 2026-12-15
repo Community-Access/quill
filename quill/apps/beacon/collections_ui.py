@@ -30,7 +30,7 @@ from quill.ui.dialog_contract import show_modal_dialog
 
 #: Tools > Delete Collection. Delete itself is Edit > Trash's key everywhere but
 #: the sidebar, so the menu row needs a key of its own; Delete on a collection in
-#: the sidebar reaches the same handler (``BeaconFrame._on_trash``). Its access
+#: the sidebar reaches the same handler (``edit_keys.trash``). Its access
 #: key is E because Scribe for Documents holds D in the Tools menu.
 DELETE_MENU_LABEL = "D&elete Collection...\tAlt+Delete"
 
