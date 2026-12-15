@@ -10,31 +10,36 @@ from typing import Any
 from quill.core.speech import phonon_language_packs as packs
 
 
-def show_phonon_language_packs(parent: Any, on_ready: Callable[[], None]) -> None:
+def show_phonon_language_packs(
+    parent: Any, on_ready: Callable[[], None], announce: Callable[[str], None] | None = None
+) -> None:
     import wx
 
     from quill.core.assistant_ai import _safe_mode_active
     from quill.core.speech.hf_auth import HF_TOKEN_URL, load_hf_token
     from quill.core.speech.phonon_tts import cpu_supported, ptts_importable
     from quill.ui.ai_transcribe_dialog import AIProgressDialog
+    from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 
     title = "Phonon Language Packs"
     if _safe_mode_active() or not (cpu_supported() and ptts_importable()):
-        wx.MessageBox(
+        show_message_box(
             "Language packs require a supported Phonon installation and are "
             "unavailable in Safe Mode.",
             title,
             wx.OK | wx.ICON_INFORMATION,
             parent,
+            announce=announce,
         )
         return
     language = "es"
     if packs.installed(language):
-        wx.MessageBox(
+        show_message_box(
             "Spanish is installed. Choose Spanish (Phonon 40M) in the voice list.",
             title,
             wx.OK | wx.ICON_INFORMATION,
             parent,
+            announce=announce,
         )
         on_ready()
         return
@@ -79,35 +84,41 @@ def show_phonon_language_packs(parent: Any, on_ready: Callable[[], None]) -> Non
             wx.Button(dialog, id=wx.ID_CANCEL),
         ):
             layout.Add(item, 0, wx.EXPAND | wx.ALL, 7)
+        apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
         dialog.SetSizerAndFit(layout)
         model.SetFocus()
-        if dialog.ShowModal() != wx.ID_OK or not consent.GetValue():
+        if show_modal_dialog(dialog, title, announce=announce) != wx.ID_OK or not consent.GetValue():
             return
         token = "" if use_other.GetValue() else saved_token
 
     if not token:
-        token = _request_token(wx, parent)
+        token = _request_token(wx, parent, announce)
     if token is None:
         return
     if not token:
-        wx.MessageBox(
+        show_message_box(
             "A Hugging Face read token is required to download this model.",
             title,
             wx.OK | wx.ICON_INFORMATION,
             parent,
+            announce=announce,
         )
         return
     _start_download(wx, parent, token, language, on_ready, AIProgressDialog)
 
 
-def _request_token(wx: Any, parent: Any) -> str | None:
+def _request_token(
+    wx: Any, parent: Any, announce: Callable[[str], None] | None
+) -> str | None:
+    from quill.ui.dialog_contract import show_modal_dialog
+
     with wx.PasswordEntryDialog(
         parent,
         "Paste a read token from the Hugging Face account that accepted the model terms. "
         "This dialog does not save the token.",
         "Authorize Phonon download",
     ) as prompt:
-        if prompt.ShowModal() != wx.ID_OK:
+        if show_modal_dialog(prompt, "Authorize Phonon download", announce=announce) != wx.ID_OK:
             return None
         return str(prompt.GetValue()).strip()
 

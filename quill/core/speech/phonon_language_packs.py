@@ -104,7 +104,7 @@ def _fetch_file(
             raise PackDownloadError("Hugging Face is rate-limiting downloads. Try again later.")
         if response.status_code != 200:
             raise PackDownloadError("Hugging Face did not return the model file. Try again later.")
-        revision = headers.get("X-Repo-Commit", "")
+        revision = str(headers.get("X-Repo-Commit", ""))
         if not re.fullmatch(r"[a-f0-9]{40}", revision) or (
             expected_commit is not None and revision != expected_commit
         ):

@@ -142,6 +142,7 @@ class SpeechHubDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         ok_btn = wx.Button(self.dialog, id=wx.ID_OK)
         cancel_btn = wx.Button(self.dialog, id=wx.ID_CANCEL)
+        self._phonon_announce = announce
         phonon_packs = wx.Button(self.dialog, label="Phonon Language Packs...")
         phonon_packs.Bind(wx.EVT_BUTTON, self._on_phonon_packs)
         btn_row.Add(phonon_packs, 0, wx.RIGHT, 6)
@@ -170,7 +171,7 @@ class SpeechHubDialog:
         self._end_previews()
         browser = self._voice_browser_offline
         show_phonon_language_packs(
-            self.dialog, lambda: browser._refresh_voices(browser._current_engine_id())
+            self.dialog, lambda: browser._refresh_voices(browser._current_engine_id()), self._phonon_announce
         )
 
     def _on_page_changed(self, event: object) -> None:

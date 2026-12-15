@@ -880,6 +880,8 @@
   "quill/ui/palette.py::GoToAnythingDialog.__init__::wx.Dialog": "hardened_custom",
   "quill/ui/paste_file.py::choose_paste_kind::wx.Dialog": "hardened_custom",
   "quill/ui/pdf_password.py::ask_pdf_password::wx.PasswordEntryDialog": "native",
+  "quill/ui/phonon_language_pack_dialog.py::_request_token::wx.PasswordEntryDialog": "native",
+  "quill/ui/phonon_language_pack_dialog.py::show_phonon_language_packs::wx.Dialog": "hardened_custom",
   "quill/ui/picture_copy.py::choose_format::wx.SingleChoiceDialog": "native",
   "quill/ui/picture_maker_keep.py::PictureKeepMixin._on_open_picture::wx.FileDialog": "native",
   "quill/ui/picture_maker_keep.py::PictureKeepMixin._on_save_as::wx.FileDialog": "native",
