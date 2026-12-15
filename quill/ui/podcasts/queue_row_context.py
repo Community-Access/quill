@@ -19,25 +19,59 @@ def _index(host: Any, show_id: str, guid: str) -> int:
     )
 
 
-def _change(host: Any, show_id: str, guid: str, title: str, *, remove: bool) -> None:
+def _change(host: Any, show_id: str, guid: str, title: str, *, where: str) -> None:
+    """Remove the episode, or move it to the "top" or the "bottom" of the queue."""
     # The menu can outlive a queue edit or a synchronized update.
     index = _index(host, show_id, guid)
     if index < 0:
         host._announce("That episode is no longer in the Play Queue.")
         return
     library = host._library
-    if remove:
+    last = len(library.queue) - 1
+    if where == "remove":
         queue_ops.remove_at(library, index)
         sentence = f"Removed {title} from the Play Queue."
-    elif index:
+    elif where == "top" and index:
         queue_ops.move(library, index, -index)
         sentence = f"Moved {title} to the top of the Play Queue."
+    elif where == "bottom" and index < last:
+        queue_ops.move(library, index, last - index)
+        sentence = f"Moved {title} to the bottom of the Play Queue."
     else:
         return
     host._on_library_changed()
     if getattr(host, "_current_place", "") == "queue":
         host._refresh_place(keep=True)
     host._announce(sentence)
+
+
+def open_queue_window(host: Any, show_id: str = "", guid: str = "") -> None:
+    """Cast's Play Queue place opens the one Play Queue window (#4436's row menu).
+
+    Mark for Move, Move Marked Above and Below, group headers, sorting and
+    shuffling a selection live in :class:`PlayQueueDialog`, with its own
+    Shift+F10 row menu (:func:`dialog_rows`) and keys. Cast reaches that same
+    window rather than growing a second copy of it in the place; the episode
+    the listener was on is the one selected when it opens.
+    """
+    from quill.ui.podcasts.play_queue_dialog import PlayQueueDialog
+
+    dialog = PlayQueueDialog(
+        host.frame,
+        library=host._library,
+        announce_cb=host._announce,
+        on_library_changed=host._on_library_changed,
+        on_play=lambda show, episode: host._play_specific_episode(show.id, episode.guid),
+    )
+    dialog._host = host  # Save Lineup and Apply Lineup ask the host
+    index = _index(host, show_id, guid) if show_id else -1
+    if index >= 0:
+        dialog._reload(select=index)
+    try:
+        dialog.show()
+    finally:
+        if getattr(host, "_current_place", "") == "queue":
+            host._refresh_place(keep=True)
 
 
 def episode_queue_rows(host: Any, show: Any, episode: Any) -> list[tuple[str, Row]]:
@@ -51,21 +85,33 @@ def episode_queue_rows(host: Any, show: Any, episode: Any) -> list[tuple[str, Ro
     rows = [
         (
             "&Remove from Play Queue",
-            Row(lambda: _change(host, show_id, guid, episode.title, remove=True)),
+            Row(lambda: _change(host, show_id, guid, episode.title, where="remove")),
         ),
     ]
     if getattr(host, "_current_place", "") == "queue":
-        rows.insert(
-            0,
+        last = len(host._library.queue) - 1
+        rows[:0] = [
             (
                 "Move to &Top",
                 Row(
-                    lambda: _change(host, show_id, guid, episode.title, remove=False),
+                    lambda: _change(host, show_id, guid, episode.title, where="top"),
                     enabled=index > 0,
                     reason="This episode is already first.",
                 ),
             ),
-        )
+            (
+                "Move to &Bottom",
+                Row(
+                    lambda: _change(host, show_id, guid, episode.title, where="bottom"),
+                    enabled=index < last,
+                    reason="This episode is already last.",
+                ),
+            ),
+        ]
+        rows.append((
+            "Arrange in the Play Queue &Window...",
+            Row(lambda: open_queue_window(host, show_id, guid)),
+        ))
     return rows
 
 

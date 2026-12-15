@@ -64,7 +64,7 @@ class EpisodeLinkWindow:
         self.copy_button.SetHelpText("Copy a Cast link to the verified episode, without its audio.")
         self.copy_button.Bind(wx.EVT_BUTTON, self._copy)
         row.Add(self.copy_button, 0, wx.RIGHT, 6)
-        close = wx.Button(panel, label="&Close")
+        close = wx.Button(panel, label="Close")
         close.SetHelpText("Close without playing or adding anything else.")
         bind_close_button(self.frame, close, modeless=True)
         row.Add(close)
