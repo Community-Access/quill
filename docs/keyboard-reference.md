@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 620.
+Editor commands with default bindings: 621.
 
 ## The QUILL editor
 
@@ -395,7 +395,7 @@ Editor commands with default bindings: 620.
 | Ctrl+Shift+F7 | Previous Misspelling | `tools.previous_misspelling` |
 | Ctrl+Shift+F9 | Pause or Resume Dictation | `tools.dictation_pause` |
 | Ctrl+Shift+G | Document Statistics... | `tools.word_count` |
-| Ctrl+Shift+PageUp | Transcriptions on This Computer... | `tools.windows_dictation_transcriptions` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+R | Replace Across Files... | `tools.replace_in_files` |
 | Ctrl+Shift+] | List Folds... | `tools.list_folds` |
 | Escape | Stop Dictation (keep speech) | `tools.dictation_emergency_stop` |
@@ -447,6 +447,7 @@ Editor commands with default bindings: 620.
 | Ctrl+, | Preferences... | `app.preferences` |
 | Ctrl+Q | Exit | `app.exit` |
 | Ctrl+Shift+P | Command Palette... | `app.command_palette` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
 | F11 | Command key | `app.command_key` |
 | F9 | Repeat Last Result | `app.repeat_last_result` |
 | QUILL Key + O | More Preferences... | `app.preferences_hub` |
@@ -897,6 +898,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+Left | Rewind | `radio.rewind` |
 | Ctrl+Shift+M | Manage Favorites... | `radio.manage_favorites` |
 | Ctrl+Shift+N | ACB Media Schedule... | `radio.acb_calendar` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
 | Ctrl+Shift+Q | Internet Radio: Listening Statistics... | `radio.statistics` |
 | Ctrl+Shift+R | Recordings... | `radio.recordings` |
 | Ctrl+Shift+Right | Forward | `radio.forward` |

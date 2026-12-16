@@ -316,6 +316,7 @@ class Settings(DictationSettings):
     problems_pane_visible: bool = False  # View > Problems, its pane box: QUILL's names
     problems_check_after_pause: bool = False
     problems_all_open_files: bool = False
+    open_progress_on_start: bool = True  # the Progress window's check box: QUILL's name
     language_servers_enabled: bool = True  # Navigate > Code > Language Servers
     language_servers_off: list[str] = field(default_factory=list)
     language_server_completions: bool = True

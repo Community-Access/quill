@@ -2014,6 +2014,8 @@ Control coverage: 44 audited sites (44 helped).
 
 **Practice Dictation.** A field of QUILL Transcribe's own that dictation types into, so you can learn and test dictation without writing into another program. Start Dictation Here starts it in the field; Read This Sentence reads a sentence aloud and says how many words were heard as you said them.
 
+**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or Minimize to Status Bar and follow it there.
+
 **QUILL Transcribe.** QUILL Transcribe types what you say into the program you are using. This window shows whether dictation is on, which model and microphone it uses, and what happened last. Start dictation from your start and stop key or the tray menu; it writes only into the field you started in, and pauses if you move. Closing this window keeps QUILL Transcribe in the tray.
 
 **QUILL Transcribe Tutorials.** Five short lessons: a first dictation in the Practice window, pausing and resuming, commands with the command word, snippets by voice, and review. Try It runs a step's command for you.
@@ -2043,8 +2045,6 @@ Control coverage: 44 audited sites (44 helped).
 **Start and Stop Key.** Choose the key that starts and stops dictation from any program. It is Alt+Shift+Backslash unless you change it. Type another, press Record Key to press it instead, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
 
 **Transcribe a Recording.** Choose a recording and model; transcription runs in the background and the finished text stays in Notifications.
-
-**Transcriptions on This Computer.** Queued, running and finished recordings stay here across restarts. Open a transcript, retry or stop work, or forget a finished row.
 
 **Update History: QUILL Transcribe.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
@@ -5395,6 +5395,8 @@ Control coverage: 299 audited sites (299 helped).
 
 **Preferences.** Every setting QUILL Lite has, in one window. Two of them live only here: what Control N creates, and how often unsaved work is copied aside. The rest -- theme, word wrap, and the editor font -- are also on the View menu, where you will reach them faster.
 
+**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or Minimize to Status Bar and follow it there.
+
 **Prompt Library.** Prompts you keep for the AI: QUILL's own and the ones you write. Choose one and Run with AI to send it with your selection filled in where it says {selection}. New, Edit, Disable and Delete manage the list; Import and Export share prompts as a prompt pack file.
 
 **Proofread.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -5452,8 +5454,6 @@ Control coverage: 299 audited sites (299 helped).
 **Tidied Dictation.** The dictated text with the recogniser's mistakes corrected -- misheard words, punctuation, fillers -- and nothing else changed. Replace My Selection puts it where the dictated text was; Control Z takes it back.
 
 **Transcribe a Recording.** Choose a recording and model; transcription runs in the background and the finished text stays in Notifications.
-
-**Transcriptions on This Computer.** Queued, running and finished recordings stay here across restarts. Open a transcript, retry or stop work, or forget a finished row.
 
 **Translation.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 

@@ -206,10 +206,16 @@ class DictationTranscribeMixin:
         )
 
     def cmd_open_transcriptions(self) -> None:
-        """Open the durable queue and saved transcripts for this computer."""
-        from quill.ui.transcription_queue_window import open_transcriptions
+        """Progress...: every long background job, in the shared Progress window."""
+        from quill.ui.work_progress_commands import open_progress_window
 
-        open_transcriptions(self)
+        open_progress_window(self)
+
+    def cmd_say_progress(self) -> None:
+        """Say Progress: what the Progress cell says, in full words, opening nothing."""
+        from quill.ui.work_progress_commands import say_progress
+
+        say_progress(self)
 
     def open_notification_target(self, target: str) -> None:
         """Open a saved dictation transcript only after its notice is activated."""

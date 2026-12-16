@@ -47,6 +47,7 @@ from quill.core.radio.recording_progress import (
     recording_cell_text,
 )
 from quill.ui.radio.status_cells import CellSpec, clamp_index
+from quill.ui.work_progress_commands import progress_cell_spec
 
 
 @dataclass
@@ -234,6 +235,7 @@ class RadioStatusBar:
                 activate=self._announce_clock,
                 help="The current time. Press Enter to hear the full date and time.",
             ),
+            progress_cell_spec(CellSpec, host, self._wx, bar="_status_bar"),  # AI stays last
             CellSpec(
                 key="ai",
                 name="AI",

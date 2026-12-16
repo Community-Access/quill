@@ -220,6 +220,7 @@
   "cmd_save_as": "covered",
   "cmd_save_clipboard": "covered",
   "cmd_say_clipboard": "covered",
+  "cmd_say_progress": "covered",
   "cmd_say_selection": "covered",
   "cmd_say_time": "covered",
   "cmd_say_windows_open": "covered",

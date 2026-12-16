@@ -669,6 +669,10 @@ and each one is something you can press:
 6. **Notifications**, with how many you have not read, such as "3 new", or
    "None new".
 7. **Time**, the time of day.
+8. **Progress**, at the end before the AI cell, with long work running in the background on this
+   computer, such as "Transcribing meeting, 42%, 6 min left" or a speech model
+   downloading; blank when nothing is running. Enter opens the family's
+   **Progress** window, and its menu has **Say Progress**.
 
 To use it:
 
@@ -698,6 +702,11 @@ To use it:
 
 To hide or show the whole bar, press **Ctrl+Shift+Alt+B** (**View > Show
 Status Bar**).
+
+**Say Progress** (**Ctrl+Shift+PageDown**, in the Help menu beside Activity)
+speaks what the Progress cell says, in full words, without moving you: "Nothing
+is running in the background", or "Transcribing meeting, 42 percent, about 6
+minutes left." It is the same key in every QuillVille app.
 
 #### What the status line is telling you
 

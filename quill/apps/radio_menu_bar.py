@@ -13,6 +13,7 @@ import wx
 from quill.apps import radio_audio_menu, radio_go_to, radio_playback_extras, radio_timeshift_menu
 from quill.apps.radio_command_key import append_command_key_rows
 from quill.ui.radio.radio_ai_host import RadioAiMixin
+from quill.ui.work_progress_commands import append_say_progress_row
 
 
 class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
@@ -402,6 +403,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         from quill.ui.support_menu import wire_support_surfaces
 
         wire_support_surfaces(self, menu_bar, help_menu, wx)
+        append_say_progress_row(self, help_menu, wx, "Say Pro&gress")  # plan 6, by Activity
         # The sheet sits beside the editor because they are the two halves of
         # one question: this one answers "what can I press?", the editor answers
         # "I want that somewhere else". Every menu item names its key since 3.0,

@@ -40,6 +40,9 @@ STATE_WORDS = {
 }
 
 SCHEMA_VERSION = 1
+#: The key each job's live progress is kept under (quill.core.work_progress_store).
+#: Unknown to older builds, which keep it through ``_extra`` and never read it.
+PROGRESS_KEY = "work"
 _EDIT_STALE_SECONDS = 10.0
 _RUNNER_STALE_SECONDS = 20.0
 
@@ -243,6 +246,7 @@ class TranscriptionQueue:
             ]
             for job in recovered:
                 job.state = QUEUED
+                job._extra.pop(PROGRESS_KEY, None)
                 job.progress = 0.0
                 job.message = "Ready to carry on"
                 job.started_at = 0.0
@@ -271,6 +275,7 @@ class TranscriptionQueue:
             found.state = QUEUED
             found.progress = 0.0
             found.message = "Queued to try again"
+            found._extra.pop(PROGRESS_KEY, None)
             found.output_id = ""
             found.output_path = ""
             found.started_at = 0.0
@@ -297,6 +302,56 @@ class TranscriptionQueue:
             if found is None or found.state not in FINISHED:
                 return False
             self._write([job for job in jobs if job.id != job_id])
+            return True
+
+    def set_progress(
+        self,
+        job_id: str,
+        progress: dict[str, Any],
+        *,
+        fraction: float | None = None,
+        message: str | None = None,
+    ) -> bool:
+        """Keep a running job's live progress where every app reads it.
+
+        *fraction* and *message* also update the job's own ``progress`` and
+        ``message``, which builds older than the progress model read.
+        """
+        with self._editing():
+            jobs = self._jobs_unlocked()
+            found = next((job for job in jobs if job.id == job_id), None)
+            if found is None:
+                return False
+            found._extra[PROGRESS_KEY] = dict(progress)
+            if fraction is not None:
+                found.progress = max(0.0, min(1.0, fraction))
+            if message is not None:
+                found.message = message
+            self._write(jobs)
+            return True
+
+    def move(self, job_id: str, offset: int) -> bool:
+        """Move a queued job *offset* places in its turn (-1 is sooner).
+
+        Turn order is ``created_at`` order (:meth:`claim_next`), so the job
+        trades its time with the queued neighbour it passes; the file is then
+        written in turn order, which is the order :func:`resume` reads it in.
+        """
+        with self._editing():
+            jobs = self._jobs_unlocked()
+            waiting = sorted(
+                (job for job in jobs if job.state == QUEUED), key=lambda job: job.created_at
+            )
+            index = next((at for at, job in enumerate(waiting) if job.id == job_id), -1)
+            target = index + offset
+            if index < 0 or offset == 0 or not 0 <= target < len(waiting):
+                return False
+            moved, other = waiting[index], waiting[target]
+            if moved.created_at == other.created_at:
+                other.created_at += -0.001 if offset < 0 else 0.001
+            moved.created_at, other.created_at = other.created_at, moved.created_at
+            jobs.sort(key=lambda job: job.created_at)
+            self._write(jobs)
             return True
 
     def waiting_count(self) -> int:
@@ -354,6 +409,7 @@ __all__ = [
     "DONE",
     "FAILED",
     "FINISHED",
+    "PROGRESS_KEY",
     "QUEUED",
     "SCHEMA_VERSION",
     "STATE_WORDS",

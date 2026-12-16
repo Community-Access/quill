@@ -2682,7 +2682,8 @@ Transcribe Audio File is the one for Transcript Actions such as meeting minutes.
    is ready, its completion notice appears in **Notifications**; activate that
    notice when you are ready to open the privately saved transcript.
 6. Press **Enter**. You hear "Transcribing meeting.mp3 in the background."
-7. Carry on with whatever you were doing. The status bar shows how far it has
+7. Carry on with whatever you were doing. The Progress window opens with the
+   recording selected; press Escape to hide it. The status bar shows how far it has
    got, and every quarter of the way you hear it quietly: "meeting.mp3: 25
    percent". When it is done you hear one sentence, such as "Transcribed
    meeting.mp3: 12 minutes, 1,804 words, in 6 minutes." The completion notice
@@ -2690,23 +2691,56 @@ Transcribe Audio File is the one for Transcript Actions such as meeting minutes.
 
 That is all there is to it. The rest of this section explains the choices.
 
-#### The transcription queue
+#### The transcription queue and the Progress window
 
 Choose more than one recording and they run one after another. Their queue is
 kept on this computer, not in the document and not in your cloud account.
-Press **Ctrl+Shift+PageUp**, or choose **Transcriptions on This Computer** from
-the same Dictation menu, to open a modeless stock list. It shows the recording,
-state, progress, set and last message. From there you can open a finished
-transcript, stop active work, retry a failed or stopped recording, or forget a
-finished row. Forgetting the row does not delete a transcript that was saved.
+
+**Progress** is the family's window for every long job in the background:
+recordings being transcribed and speech models downloading, in every QuillVille
+app. It opens by itself when work starts, with the new job selected; turn that
+off with **Show this window when work starts** at the bottom of the window
+(the `open_progress_on_start` setting, kept with your other settings).
+Press **Ctrl+Shift+PageUp**, or choose **Progress...** from the same Dictation
+menu, to open it or bring it forward.
+
+- **Jobs** lists running work first, then what is waiting in the order it will
+  run, then the last fifty finished jobs. Each row says its kind
+  ("Transcription: meeting", "Download: Parakeet"), its state, percent, time
+  taken, time left and engine. The list updates every second without moving
+  your place or reading the row again.
+- The progress bar under it carries the percent in its name, and **Details**
+  tells the whole story of the selected job: the step it is on, how much has
+  been heard, phrases, speakers found, speed, the engine, model and language,
+  where it is being saved, and any warning. A failed job says why, and what to
+  try. A download says how much has arrived, which file it is on ("encoder, 2
+  of 4 files") and when it is checking or installing the download.
+- **Stop**, **Retry**, **Move Up** and **Move Down** (Alt+W) work on the
+  selected job. Moving a waiting recording changes the order the queue runs
+  in, in every app. **Open Result** opens a finished transcript, **Open
+  Folder** shows its file, **Copy Details** copies the details, and **Forget**
+  removes a finished row without deleting its transcript. There is no Pause:
+  Stop, then Retry, does the same and starts the recording again.
+- **Minimize to Status Bar** (Alt+M), or **Escape**, hides the window while the
+  work carries on, and you hear "Still working. The status bar shows
+  progress." once. **Close** closes it; the work carries on either way.
+
+While anything is running, the status bar's **Progress** cell says it in one
+line, such as "Transcribing meeting, 42%, 6 min left". Press **Enter** on the
+cell, or click it, to bring the window back. **Say Progress**
+(**Ctrl+Shift+PageDown**, in the Help menu beside Activity) speaks the same
+thing in full words without opening anything: "Transcribing meeting, 42
+percent, about 6 minutes left." **Activity** (Shift+F9) lists work another
+app is running too.
 
 Queued work survives a restart. QUILL, QUILL Lite and QUILL Transcribe use the
 queue for their data folder, and only one of the apps sharing it runs a
 recording at a time. If you close the app that is transcribing, the current job
 goes back to the front of the queue for the next start. If another app is
-already doing the work, the list shows it but this app does not start a second
-copy. The queue stores recording paths and transcription choices only; it never
-stores the transcript, an API key or document text.
+already doing the work, the window shows it but this app does not start a second
+copy, and you hear one sentence when it finishes. The queue stores recording
+paths, transcription choices and how far each has got; it never stores the
+transcript, an API key or document text.
 
 OpenAI recordings still need the explicit consent given when they were queued.
 Safe Mode does not resume a cloud transcription. Local speech models continue

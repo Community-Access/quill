@@ -423,7 +423,11 @@ class SpeechModelsDialog(wx.Dialog):
 
         def work() -> None:
             try:
-                model_store.download(model, progress=progress, should_cancel=self._cancel.is_set)
+                # Reported into the shared progress model too, so the Progress window,
+                # the Progress cell and Say Progress show it, and their Stop works.
+                from quill.core.model_download_work import download_with_progress
+
+                download_with_progress(model, progress=progress, should_cancel=self._cancel.is_set)
             except BaseException as error:  # noqa: BLE001 - reported as a sentence
                 wx.CallAfter(self._finished, model, error)
                 return

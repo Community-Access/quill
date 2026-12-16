@@ -2,6 +2,26 @@
 
 ## 1.0.0
 
+### Progress: one window for long work in the background (2026-12-15)
+
+**Tools > Dictation > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions
+on This Computer. It is the family's window for every long job in the
+background, in every QuillVille app: recordings being transcribed and speech
+models downloading. Running work comes first, then what waits in the order it
+will run, then the last fifty finished jobs; each row says its kind, state,
+percent, time taken, time left and engine, and **Details** tells the rest,
+including why a job failed and what to try. **Move Up** and **Move Down** change
+the order the queue runs in, in every app; **Stop**, **Retry**, **Open Result**,
+**Open Folder**, **Copy Details** and **Forget** are beside them. It opens by
+itself when work starts, with the new job selected (**Show this window when
+work starts** turns that off). **Minimize to Status Bar** (Alt+M) or Escape
+hides it while the work carries on. A **Progress** cell in the status bar says
+the work in one line while it runs, and Enter on it brings the window back.
+**Help > Say Progress** (Ctrl+Shift+PageDown, the same key in every app) speaks
+it in full words, and **Activity** (Shift+F9) lists work another app is
+running. A transcription now writes how far it has got about every two seconds
+and on each step, so every app shows the same live percent.
+
 ### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
 
 The companies behind these models are shutting them down, so QUILL stops

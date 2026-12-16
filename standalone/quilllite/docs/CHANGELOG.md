@@ -7,6 +7,20 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Progress: one window for long work in the background (2026-12-15)
+
+- **Tools > Dictation > Progress...** (Ctrl+Shift+PageUp) replaces
+  Transcriptions on This Computer: transcriptions and speech model downloads
+  together, running first, then waiting in turn, then the last fifty finished,
+  with Stop, Retry, Move Up, Move Down, Open Result, Open Folder, Copy Details
+  and Forget. It opens by itself when work starts (a check box at its foot turns
+  that off); **Minimize to Status Bar** (Alt+M) or Escape hides it while the work
+  carries on.
+- **A Progress cell** in the status bar says the work in one line while it runs;
+  Enter on it brings the window back.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words. QUILL,
+  QUILL Transcribe and Quill Radio have it on the same key.
+
 ### OpenAI on your own key uses gpt-6-luna (2026-12-15)
 
 OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 January

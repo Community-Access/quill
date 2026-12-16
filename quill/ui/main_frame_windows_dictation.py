@@ -63,8 +63,8 @@ _ROWS: tuple[tuple[str, str, str, str], ...] = (
     ),
     (
         "tools.windows_dictation_transcriptions",
-        "Transcriptions on This Comp&uter...",
-        "Transcriptions on This Computer",
+        "Pro&gress...",
+        "Progress",
         "cmd_open_transcriptions",
     ),
     (

@@ -61,7 +61,7 @@ SHARED_COMMANDS: dict[str, str] = {
     "tools.windows_dictation_switch_language": "switch_dictation_language",
     # Shift+F5: a recording into text, with dictation's models.
     "tools.windows_dictation_transcribe_file": "transcribe_a_recording",
-    # Ctrl+Shift+PageUp: durable queued, running, failed and saved recordings.
+    # Ctrl+Shift+PageUp: the Progress window, every long job in the background.
     "tools.windows_dictation_transcriptions": "cmd_open_transcriptions",
     # Next Phrase Is a Dictation Command (D-1), with no key since F11 became the
     # Command Key (command-key.md decision 5). The next thing said is a command; twice,
@@ -75,6 +75,9 @@ SHARED_COMMANDS: dict[str, str] = {
     # the model and what is held. From another program, the system-wide
     # Dictation Status key, empty until chosen (transcribe_keys.py), says it.
     "tools.dictation_status": "speak_dictation_status",
+    # Ctrl+Shift+PageDown: Say Progress, the Progress cell in words, in Help
+    # beside Activity as in every app (transcription plan 6).
+    "app.say_progress": "cmd_say_progress",
 }
 
 #: QUILL Transcribe method -> the key it had in 1.0, still answered (rule 5).

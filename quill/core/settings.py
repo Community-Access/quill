@@ -169,6 +169,7 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
     problems_pane_visible: bool = False  # View > Problems > Show Pane; QUILL Lite's name too
     problems_check_after_pause: bool = False  # the pane's check box; QUILL Lite's too
     problems_all_open_files: bool = False  # View > Problems > All Open Files; Lite's too
+    open_progress_on_start: bool = True  # the Progress window's check box; Lite's too
     language_servers_enabled: bool = True  # Navigate > Code > Language Servers; Lite's too
     language_servers_off: list[str] = field(default_factory=list)
     language_server_completions: bool = True
@@ -979,6 +980,7 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
         problems_pane_visible = bool(data.get("problems_pane_visible", False))
         problems_check_after_pause = bool(data.get("problems_check_after_pause", False))
         problems_all_open_files = bool(data.get("problems_all_open_files", False))
+        open_progress_on_start = bool(data.get("open_progress_on_start", True))
         language_servers = language_server_fields(data)
         intellisense_as_you_type = bool(data.get("intellisense_as_you_type", False))
         snippet_trigger_expansion = bool(data.get("snippet_trigger_expansion", True))
@@ -1727,6 +1729,7 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
             problems_pane_visible=problems_pane_visible,
             problems_check_after_pause=problems_check_after_pause,
             problems_all_open_files=problems_all_open_files,
+            open_progress_on_start=open_progress_on_start,
             **language_servers,
             intellisense_as_you_type=intellisense_as_you_type,
             snippet_trigger_expansion=snippet_trigger_expansion,

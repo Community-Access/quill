@@ -41,6 +41,7 @@ from typing import Any
 
 from quill.core.podcasts.speed_scale import speed_label
 from quill.ui.podcasts.window_title import inbox_count
+from quill.ui.work_progress_commands import progress_cell_spec
 
 __all__ = ["CellSpec", "build_specs", "call_host"]
 
@@ -190,6 +191,9 @@ def build_specs(host: Any, wx: Any) -> list[CellSpec]:
             live_help=lambda: downloads_help(host),
             build_menu=lambda menu: _append(host, wx, menu, _DOWNLOAD_ROWS),
         ),
+        # Long background work across the family (transcription plan 6): a
+        # recording QUILL or Transcribe is transcribing, a speech model coming
+        # down. Enter opens the Progress window; its menu has Say Progress.
         CellSpec(
             key="notifications",
             name="Notifications",
@@ -221,6 +225,7 @@ def build_specs(host: Any, wx: Any) -> list[CellSpec]:
             activate=lambda: announce_clock(host),
             help="The current time. Press Enter to hear the full date and time.",
         ),
+        progress_cell_spec(CellSpec, host, wx, bar="_cast_status_bar"),  # AI stays last
         CellSpec(
             key="ai",
             name="AI",

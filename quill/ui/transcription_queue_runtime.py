@@ -24,6 +24,7 @@ from quill.ui.transcription_queue_notices import (
 )
 from quill.ui.transcription_queue_poll import after_lock
 from quill.ui.transcription_queue_poll import cancel as cancel_poll
+from quill.ui.transcription_queue_progress import QueueProgress
 from quill.ui.transcription_queue_record import stored_job
 from quill.ui.transcription_queue_repository import repository_for
 from quill.ui.transcription_queue_state import (
@@ -32,15 +33,11 @@ from quill.ui.transcription_queue_state import (
     RuntimeQueue,
     TranscriptPersistenceError,
 )
-from quill.ui.transcription_queue_state import (
-    runtime_queue as _runtime_queue,
-)
+from quill.ui.transcription_queue_state import runtime_queue as _runtime_queue
 
 _ids = itertools.count(1)
 _ACTION = "Transcribe"
 _TASK = "dictation-transcribe-file"
-
-
 _HEARTBEATS: set[Path] = set()
 
 
@@ -86,6 +83,9 @@ def enqueue_many(
         )
     if runtime.current is None:
         _start_next()
+    from quill.ui.work_progress_commands import open_when_work_starts
+
+    open_when_work_starts(host, made[0].id)
     return entries
 
 
@@ -267,9 +267,7 @@ def _start_next() -> None:
     name = entry.job.path.name
     repository = repository_for(host)
     if entry.queue_job is None:
-        [stored] = [
-            stored_job(entry.job, host, batch="", cloud_approved=False),
-        ]
+        stored = stored_job(entry.job, host, batch="", cloud_approved=False)
         repository.add([stored])
         entry.queue_job = stored
     if not repository.try_acquire(host._dictation_app_name()):  # type: ignore[attr-defined]
@@ -290,6 +288,9 @@ def _start_next() -> None:
         finished_at=0.0,
         attempts=attempts,
     )
+    job = entry.queue_job
+    entry.tracker = QueueProgress(repository, job.id, model_id=job.model, language=job.language)
+    entry.tracker.report(step="decoding")
     from quill.core import activity
 
     entry.operation = f"transcribe-{next(_ids)}"
@@ -330,6 +331,7 @@ def _start_next() -> None:
             )
 
         def progress(fraction: float | None, seconds: float) -> None:
+            entry.tracker.heard(fraction, seconds)
             if fraction is not None:
                 percent = int(fraction * 100)
                 if percent >= entry.notified_percent + 25 and percent < 100:
@@ -340,12 +342,6 @@ def _start_next() -> None:
                         body=f"{entry.notified_percent} percent complete.",
                         category="progress",
                     )
-                    if entry.queue_job is not None:
-                        entry.queue_job = repository.update(
-                            entry.queue_job.id,
-                            progress=max(0.0, min(1.0, fraction)),
-                            message=f"Transcribing, {entry.notified_percent} percent",
-                        )
             if progress_callback is not None:
                 progress_callback((fraction, seconds))
 
@@ -365,6 +361,7 @@ def _start_next() -> None:
             ).result()
             return Result(error=error, notice_error="" if notice_saved else entry.notice_error)
 
+        entry.tracker.report(step="formatting")
         text = transcript.text(entry.job.timestamps)
         from quill.core.windows_dictation.file_transcribe import done_sentence
 
@@ -373,6 +370,7 @@ def _start_next() -> None:
         transcript_path = ""
         storage_error: BaseException | None = None
         if text.strip():
+            entry.tracker.report(step="saving", output_format="Plain text")
             try:
                 transcript_id = host._dictation_save_transcript(text)
                 transcript_path = str(
@@ -446,8 +444,10 @@ def _start_next() -> None:
 def _persist_terminal(entry: Entry, result: Result, error: BaseException | None) -> None:
     if entry.queue_job is None:
         return
+    from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled
+
     repository = repository_for(entry.host)
-    if isinstance(error, _transcription_cancelled_type()):
+    if isinstance(error, TranscriptionCancelled):
         repository.update(
             entry.queue_job.id,
             state=STOPPED,
@@ -474,12 +474,6 @@ def _persist_terminal(entry: Entry, result: Result, error: BaseException | None)
             output_path=result.output_path,
             finished_at=repository._clock(),
         )
-
-
-def _transcription_cancelled_type() -> type[BaseException]:
-    from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled
-
-    return TranscriptionCancelled
 
 
 def _finish(entry: Entry, transcript: Any, error: BaseException | None) -> None:

@@ -608,6 +608,7 @@
             "problems_pane_visible": "bool",
             "problems_check_after_pause": "bool",
             "problems_all_open_files": "bool",
+            "open_progress_on_start": "bool",
             "language_servers_enabled": "bool",
             "language_servers_off": "list[str]",
             "language_server_completions": "bool",
@@ -646,7 +647,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "adds session_active_file (which reopened document to land in); older builds ignore it"
+      "note": ""
     },
     "quill.keymap": {
       "current": 1,
@@ -757,6 +758,7 @@
             "problems_pane_visible": "bool",
             "problems_check_after_pause": "bool",
             "problems_all_open_files": "bool",
+            "open_progress_on_start": "bool",
             "language_servers_enabled": "bool",
             "language_servers_off": "list[str]",
             "language_server_completions": "bool",
@@ -1175,6 +1177,7 @@
           "problems_pane_visible": "_ungrouped",
           "problems_check_after_pause": "_ungrouped",
           "problems_all_open_files": "editing",
+          "open_progress_on_start": "_ungrouped",
           "language_servers_enabled": "_ungrouped",
           "language_servers_off": "_ungrouped",
           "language_server_completions": "_ungrouped",

@@ -722,7 +722,7 @@ you can find it by walking the menu too.</p>
 </tr>
 <tr>
 <td><strong>Ctrl+Shift+PageUp</strong></td>
-<td>Transcriptions on This Computer…</td>
+<td>Progress…</td>
 </tr>
 <tr>
 <td><strong>Ctrl+Shift+F11</strong></td>
@@ -3752,17 +3752,31 @@ transcribed one after another with the same choices, and each one is
 saved with its own completion notice in <strong>Notifications</strong>
 when it finishes. If one is already running when you start another, you
 hear “Added to the queue”.</li>
-<li><strong>The durable queue.</strong> Press
-<strong>Ctrl+Shift+PageUp</strong>, or choose <strong>Transcriptions on
-This Computer</strong> in Tools &gt; Dictation. The modeless list shows
-queued, running, failed, stopped and finished recordings, with a
-persistent named set for recordings chosen together. It stays on this
-computer across restarts.</li>
-<li><strong>How far has it got?</strong> Arrow through the list for
-state and progress. Open a finished transcript there, stop the selected
-active job, retry a failed or stopped job, or forget a finished row.
-Forgetting a row does not delete its saved transcript. Closing the
-window leaves the work running.</li>
+<li><strong>The Progress window.</strong> It opens by itself when a
+transcription starts, with the new job selected (turn that off with
+<strong>Show this window when work starts</strong> at its foot). Press
+<strong>Ctrl+Shift+PageUp</strong>, or choose <strong>Progress…</strong>
+in Tools &gt; Dictation, to bring it back. It is the family’s window for
+every long job in the background, speech model downloads too: running
+work first, then waiting work in the order it will run, then the last
+fifty finished. It stays on this computer across restarts.</li>
+<li><strong>How far has it got?</strong> Arrow through
+<strong>Jobs</strong> for state, percent, time taken, time left and
+engine; <strong>Details</strong> tells the rest, including why a job
+failed and what to try. <strong>Stop</strong>, <strong>Retry</strong>,
+<strong>Move Up</strong> and <strong>Move Down</strong> (Alt+W, which
+changes the order the queue runs in), <strong>Open Result</strong>,
+<strong>Open Folder</strong>, <strong>Copy Details</strong> and
+<strong>Forget</strong> work on the selected job. Forgetting a row does
+not delete its saved transcript. There is no Pause; Stop then Retry
+starts the recording again.</li>
+<li><strong>Out of the way.</strong> <strong>Minimize to Status
+Bar</strong> (Alt+M), or Escape, hides the window and the work carries
+on; <strong>Close</strong> closes it. While anything runs, the status
+bar’s <strong>Progress</strong> cell says it in one line (“Transcribing
+meeting, 42%, 6 min left”): Enter or a click brings the window back.
+<strong>Say Progress</strong> (<strong>Ctrl+Shift+PageDown</strong>,
+Help menu) speaks it in full words.</li>
 <li><strong>Stopping everything queued from the command.</strong> Press
 <strong>Shift+F5</strong> again. In Transcribe a Recording, <strong>Stop
 Transcribing</strong> (Alt+S) stops the current recording and cancels

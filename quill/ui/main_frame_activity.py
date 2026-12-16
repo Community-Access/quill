@@ -23,17 +23,18 @@ class MainFrameActivityMixin(ActivityMixin):
         if ids is None:
             import wx
 
-            ids = (wx.NewIdRef(), wx.NewIdRef())
+            ids = (wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef())
             self._activity_ids = ids
         return ids
 
     def _append_activity_rows(self, help_menu: Any) -> None:
-        """The two rows, beside Status Page: what happened, and say it again."""
+        """The rows beside Status Page: what happened, say it again, and Say
+        Progress -- where long background work has got (transcription plan 6)."""
         import wx
 
         from quill.core.i18n import _
 
-        activity_id, repeat_id = self._activity_menu_ids()
+        activity_id, repeat_id, progress_id = self._activity_menu_ids()
         help_menu.Append(
             activity_id,
             self._menu_label(_("Activit&y..."), "app.activity"),  # type: ignore[attr-defined]
@@ -42,11 +43,16 @@ class MainFrameActivityMixin(ActivityMixin):
             repeat_id,
             self._menu_label(_("Repeat Last Res&ult"), "app.repeat_last_result"),  # type: ignore[attr-defined]
         )
+        help_menu.Append(
+            progress_id,
+            self._menu_label(_("Say Pro&gress"), "app.say_progress"),  # type: ignore[attr-defined]
+        )
         if not getattr(self, "_activity_wired", False):
             self._activity_wired = True
             frame: Any = self.frame  # type: ignore[attr-defined]
             frame.Bind(wx.EVT_MENU, lambda _e: self.open_activity(), id=activity_id)
             frame.Bind(wx.EVT_MENU, lambda _e: self.repeat_last_result(), id=repeat_id)
+            frame.Bind(wx.EVT_MENU, lambda _e: self.cmd_say_progress(), id=progress_id)  # type: ignore[attr-defined]
             self._register_activity_commands()
             # qc.md F-01: QUILL's settings writes report their outcome here.
             # Installed with the menu because that is the one hook every
@@ -57,9 +63,10 @@ class MainFrameActivityMixin(ActivityMixin):
 
     def _command_to_menu_id_map(self) -> dict[str, int]:
         mapping: dict[str, int] = super()._command_to_menu_id_map()  # type: ignore[misc]
-        activity_id, repeat_id = self._activity_menu_ids()
+        activity_id, repeat_id, progress_id = self._activity_menu_ids()
         mapping["app.activity"] = activity_id
         mapping["app.repeat_last_result"] = repeat_id
+        mapping["app.say_progress"] = progress_id
         return mapping
 
 

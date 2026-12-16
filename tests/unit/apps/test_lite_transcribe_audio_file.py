@@ -313,14 +313,26 @@ def test_cancel_in_the_window_queues_nothing(transcribe):
     assert win.app.task_manager.submitted == []
 
 
-def test_transcriptions_command_opens_the_durable_queue(transcribe, monkeypatch):
+def test_progress_command_opens_the_shared_progress_window(transcribe, monkeypatch):
     win, _recording, _opened = transcribe
-    from quill.ui import transcription_queue_window
+    from quill.ui import work_progress_commands
 
     opened: list[Any] = []
-    monkeypatch.setattr(transcription_queue_window, "open_transcriptions", opened.append)
+    monkeypatch.setattr(
+        work_progress_commands, "open_progress_window", lambda host: opened.append(host)
+    )
     win.cmd_open_transcriptions()
     assert opened == [win]
+
+
+def test_say_progress_speaks_the_background_work(transcribe, monkeypatch):
+    win, _recording, _opened = transcribe
+    from quill.ui import work_progress_commands
+
+    said: list[Any] = []
+    monkeypatch.setattr(work_progress_commands, "say_progress", lambda host: said.append(host))
+    win.cmd_say_progress()
+    assert said == [win]
 
 
 def test_a_failure_is_said_with_its_reason_and_kept_in_activity(transcribe):
