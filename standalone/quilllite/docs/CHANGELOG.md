@@ -79,6 +79,14 @@ When you save rich text as a new Word file, QUILL Lite carries over the
 source Word document's language. Otherwise it uses the spell checker's
 language, so a screen reader can choose the right voice.
 
+### Spelling and document language in Preferences (2026-12-16)
+
+Press **Ctrl+,** and then **Alt+L** to choose the language for spelling and
+new Word files. Word files that already have a language keep it. You can
+decline a dictionary download and still set the Word language. Safe Mode
+blocks downloads. Use **Alt+A**, then **Tab** for **Reload automatically when
+you have no unsaved edits**, which previously used **Alt+L**.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 **Parakeet Ultra 0.6B** joins the speech models you can download (671 MB). It

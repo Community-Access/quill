@@ -62,6 +62,17 @@ recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
 Progress, or **Shift+F9** to review recent speech model downloads after a
 restart.
 
+## Tell Word which language you write in
+
+Open **Preferences** with **Ctrl+,**. Press **Alt+L** for **Spelling and
+document language**. Pick a language and press **OK**. A new Word file can
+now tell Word and your screen reader that you wrote in French, for example.
+An existing Word file keeps its own language.
+
+You can decline the optional spelling dictionary. The Word language still
+applies. Spelling may fall back to English until the dictionary is available.
+For **Reload automatically**, use **Alt+A** and then **Tab**.
+
 ## Follow one voice in a transcript
 
 In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.

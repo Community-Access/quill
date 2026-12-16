@@ -43,6 +43,7 @@
   "quill/apps/lite_preferences_profile.py::ProfileRow.__init__::wx.TextCtrl": "helped",
   "quill/apps/lite_preferences_save_folder.py::DocumentFolderPrefs.__init__::wx.Button": "helped",
   "quill/apps/lite_preferences_save_folder.py::DocumentFolderPrefs.__init__::wx.TextCtrl": "helped",
+  "quill/apps/lite_spell_language.py::SpellLanguagePrefs.__init__::wx.Choice": "helped",
   "quill/apps/lite_window_status.py::DocumentStatusMixin._init_status_bar::wx.Button": "helped",
   "quill/apps/lite_window_words.py::show_dictionary_status::wx.Button": "helped",
   "quill/apps/lite_window_words.py::show_dictionary_status::wx.TextCtrl": "helped",

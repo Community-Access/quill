@@ -5282,7 +5282,7 @@ Control coverage: 413 audited sites (413 helped).
 
 ## QUILL Lite
 
-Control coverage: 300 audited sites (300 helped).
+Control coverage: 301 audited sites (301 helped).
 
 ### Every window, and what it is for
 
