@@ -97,13 +97,14 @@ menus is also a way to learn them.
   Documents, Bookmarks & Sync, Playlists, Recent, Preferences (Ctrl+, or
   Ctrl+P), the Show and Hide Key,
   Minimize to Tray (Ctrl+W) and Exit (Ctrl+Q).
-- **Play** (Alt+P) — Play (X), Pause (C), Stop (V), Stop After Current
-  (Ctrl+V), Previous Track (Z), Next Track (B), Jump to File (J), Jump to Time
+- **Play** (Alt+P) — Play (X), Pause (C), Stop (V), Stop with Fade (Shift+V),
+  Stop After Current (Ctrl+V), Previous Track (Z), Next Track (B), Jump to File (J), Jump to Time
   (Ctrl+J), Shuffle (R), Repeat (S), the Sleep Timer, Read My Notes Aloud, the
   two AI recaps, voice commands and Lyrics.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
   Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
-  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, ReplayGain, Effect Presets, Effects for This Item,
+  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, ReplayGain, Gapless Audio, Crossfade, Effect Presets,
+  Effects for This Item,
   Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
@@ -954,9 +955,27 @@ between songs on an album. **Off** is the default. Player keeps your
 choice for next time. It leaves your files alone. If a song has no level
 information, this choice may make no difference. ReplayGain needs libmpv.
 
-**V** stops right away. **Shift+V** lowers the sound over two seconds,
+**V** stops right away. **Play > Stop with Fade** (Shift+V) lowers the sound over two seconds,
 then stops. The next time you play, the volume is back at your chosen
 level. If you mute the sound while it fades, it stays muted.
+
+### Play songs back to back
+
+**Sound > Gapless Audio** is on by default. It asks libmpv to keep the
+audio output open between tracks. A change of format or output device
+may still cause a short pause.
+
+**Sound > Crossfade** starts **Off**. To blend one song into the next,
+choose a time from 1 to 10 seconds. Try 3 seconds with a local playlist.
+The next song rises as the current song fades. Up Next still goes first.
+A new song counts as played only when Player has loaded it. V stops
+both songs. Pausing or seeking ends the overlap.
+
+Player uses crossfade only for local music on libmpv. It skips books,
+chapters, streams and tracks too short to overlap. Stop After Current
+and sleep take priority. If the next track cannot be prepared, Player
+uses normal playback. Turn Crossfade off for a clean break. Both choices
+are saved on this computer.
 
 ---
 

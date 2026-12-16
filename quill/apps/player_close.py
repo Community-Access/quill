@@ -28,6 +28,7 @@ def on_player_close(app: Any, event: Any) -> None:
         "_handover_timer",
         "_pending_dsp",
         "_fade_call",
+        "_mix_timer",
     ):
         timer = getattr(app, name, None)
         if timer is None:
@@ -36,4 +37,6 @@ def on_player_close(app: Any, event: Any) -> None:
             timer.Stop()
         except Exception:  # noqa: BLE001 - a timer already gone is already stopped
             pass
+    if callable(getattr(app, "_discard_mix", None)):
+        app._discard_mix()
     event.Skip()

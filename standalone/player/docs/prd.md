@@ -408,8 +408,13 @@ Player asks libmpv for gapless audio and applies ReplayGain in Track,
 Album or Off mode. Off is the initial setting. It reads existing tags
 and keeps the listener's preference on this device.
 
-Gapless playback across a book's files (libmpv), with an optional short crossfade for
-music/mixed content. Falls back to sequential load on `wx.media`.
+Gapless Audio defaults to on. Music crossfade defaults to off. At 1 to
+10 seconds a second paused decoder can prepare the next local song.
+Only a successful load starts the equal-power overlap. The normal playback
+route still owns the queue, repeat, history and the new item's settings.
+Books, files with chapters, streams, an imminent sleep deadline and Stop
+After Current do not start a mix. An unavailable decoder falls back to
+sequential playback. The Windows fallback always plays sequentially.
 
 ### 7.16 BARD protected playback
 BARD Digital Talking Books play in this same player. Content protection is handled per
@@ -932,7 +937,7 @@ Defaults in **bold**. Setting keys are `media_*` in `settings_specs.py`.
 - Smart rewind — **On**; curve/amount (how much to rewind vs time away).
 - On resume — **Restore exact position**; Resume last book on launch (**off**).
 - Stop at end of chapter — **off**; Bookmark on pause — **off**.
-- Gapless playback — **On** (libmpv); Crossfade — **Off** / 1–12 s.
+- Gapless playback — **On** (libmpv); Crossfade — **Off** / 1–10 s.
 
 **Audio & DSP**
 - Audio backend — **Auto** / libmpv / wx.media (shows current + capability).

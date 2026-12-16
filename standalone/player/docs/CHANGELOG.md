@@ -10,6 +10,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Back-to-back songs (2026-12-16)
+
+- Turn Gapless Audio on or off. Crossfade mixes local songs for 1 to 10
+  seconds on libmpv. It starts off and skips books and chaptered tracks.
+- Stop After Current and sleep take priority. Up Next still plays first.
+
 ### Gentle stops and music levels (2026-12-16)
 
 - Shift+V now fades for two seconds and stops. V still stops immediately.

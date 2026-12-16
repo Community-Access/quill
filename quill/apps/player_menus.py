@@ -103,6 +103,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             ("&Play", "X", "play", ""),
             ("P&ause", "C", "pause", ""),
             ("&Stop", "V", "stop", ""),
+            ("Stop &with Fade", "Shift+V", "stop_fade", ""),
             ("Stop After C&urrent", "Ctrl+V", "stop_after_current", "stop_after"),
             ("Previous Trac&k", "Z", "previous", ""),
             ("Ne&xt Track", "B", "next", ""),

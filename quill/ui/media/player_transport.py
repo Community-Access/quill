@@ -92,6 +92,7 @@ class ListeningPanel(PlayerPanel):
             from pathlib import Path
 
             chapters = self._owner._read_chapters(Path(path))
+        self._owner._mix_for_load(self, path, chapters)
         self.awaiting_audio = True
         ok = super().load(path, chapters, **kwargs)
         if not ok:
@@ -116,32 +117,49 @@ class ListeningPanel(PlayerPanel):
             self._owner._sound_on_ready(item.path)
         super()._on_engine_loaded(length_ms)
         self._owner._listening_ready(item, book, self._resume_ms)
+        self._owner._start_overlap()
+
+    def toggle_mute(self) -> None:
+        super().toggle_mute()
+        if self._muted:
+            self._owner._discard_mix()
+
+    def set_output_device(self, name: str) -> bool:
+        self._owner._discard_mix()
+        return super().set_output_device(name)
 
     def pause(self) -> None:
         super().pause()
+        self._owner._discard_mix()
         self._owner._cancel_fade()
 
     def stop(self) -> None:
         super().stop()
+        self._owner._discard_mix()
         self._owner._cancel_fade()
 
     def stop_playback(self) -> None:
         super().stop_playback()
+        self._owner._discard_mix()
         self._owner._cancel_fade()
 
     def play_pause(self) -> None:
         super().play_pause()
+        self._owner._discard_mix()
         self._owner._cancel_fade()
 
     def seek_to(self, ms: int, *, announce: bool = True) -> None:
+        self._owner._discard_mix()
         self._owner._cancel_fade()
         super().seek_to(ms, announce=announce)
 
     def play_chapter(self, index: int) -> None:
+        self._owner._discard_mix()
         self._owner._cancel_fade()
         super().play_chapter(index)
 
     def _on_engine_error(self, message: str) -> None:
+        self._owner._discard_mix()
         self._owner._cancel_fade()
         if self.awaiting_audio:
             self.awaiting_audio = False

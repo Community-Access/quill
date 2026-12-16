@@ -844,9 +844,14 @@ default).</p>
 <p>Player asks libmpv for gapless audio and applies ReplayGain in Track,
 Album or Off mode. Off is the initial setting. It reads existing tags
 and keeps the listener’s preference on this device.</p>
-<p>Gapless playback across a book’s files (libmpv), with an optional
-short crossfade for music/mixed content. Falls back to sequential load
-on <code>wx.media</code>.</p>
+<p>Gapless Audio defaults to on. Music crossfade defaults to off. At 1
+to 10 seconds a second paused decoder can prepare the next local song.
+Only a successful load starts the equal-power overlap. The normal
+playback route still owns the queue, repeat, history and the new item’s
+settings. Books, files with chapters, streams, an imminent sleep
+deadline and Stop After Current do not start a mix. An unavailable
+decoder falls back to sequential playback. The Windows fallback always
+plays sequentially.</p>
 <h3 id="716-bard-protected-playback">7.16 BARD protected playback</h3>
 <p>BARD Digital Talking Books play in this same player. Content
 protection is handled per the <strong>sanctioned</strong> mechanism
@@ -1575,7 +1580,7 @@ book on launch (<strong>off</strong>).</li>
 <li>Stop at end of chapter — <strong>off</strong>; Bookmark on pause —
 <strong>off</strong>.</li>
 <li>Gapless playback — <strong>On</strong> (libmpv); Crossfade —
-<strong>Off</strong> / 1–12 s.</li>
+<strong>Off</strong> / 1–10 s.</li>
 </ul>
 <p><strong>Audio &amp; DSP</strong></p>
 <ul>

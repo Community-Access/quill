@@ -23,3 +23,23 @@ class Fade:
 
 def seconds_left(end_ms: int, position_ms: int, speed: float) -> float:
     return max(0, end_ms - position_ms) / (1000 * max(0.25, speed))
+
+
+def crossfade_seconds(raw: object) -> int:
+    try:
+        value = int(str(raw))
+    except ValueError:
+        return 0
+    return value if 1 <= value <= 10 else 0
+
+
+def overlap_levels(progress: float) -> tuple[float, float]:
+    """Equal-power envelopes, with exact zero at each silent end."""
+    from math import cos, pi, sin
+
+    if progress <= 0:
+        return 1.0, 0.0
+    if progress >= 1:
+        return 0.0, 1.0
+    angle = progress * pi / 2
+    return cos(angle), sin(angle)

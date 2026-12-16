@@ -5,12 +5,13 @@ from __future__ import annotations
 from time import monotonic
 from typing import Any
 
+from quill.apps.player_mix import PlayerMixMixin
 from quill.core.media.player_transitions import FADE_SECONDS, GAIN_MODES, Fade, seconds_left
 
 _LEVEL_NAMES = {"no": "Off", "track": "Track", "album": "Album"}
 
 
-class PlayerTransitionsMixin:
+class PlayerTransitionsMixin(PlayerMixMixin):
     _fade: Fade | None = None
     _fade_call: Any = None
     _replay_gain = "no"
@@ -31,6 +32,7 @@ class PlayerTransitionsMixin:
             self._gain_rows[mode] = gain.AppendRadioItem(key, "&" + _LEVEL_NAMES[mode])
             self.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self._choose_gain(m), id=key)
         menu.AppendSubMenu(gain, "ReplayG&ain")
+        self._mix_menu(menu)
 
     def _start_music(self) -> None:
         from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, read_device_pref
@@ -43,8 +45,7 @@ class PlayerTransitionsMixin:
                 self._announce("ReplayGain is unavailable on this playback engine.")
             self._replay_gain = "no"
         self._gain_rows[self._replay_gain].Check(True)
-        if self._player.supports_dsp() and not self._music_option(engine, "gapless-audio", "yes"):
-            self._announce("The engine could not turn on gapless audio.")
+        self._read_mix()
 
     @staticmethod
     def _music_option(engine: Any, key: str, value: str) -> bool:
@@ -93,6 +94,7 @@ class PlayerTransitionsMixin:
     def _begin_fade(self, reason: str, seconds: float) -> None:
         if self._fade is not None and self._fade.reason == reason:
             return
+        self._discard_mix()
         self._cancel_fade()
         now = monotonic()
         self._fade = Fade(reason, now, now + min(FADE_SECONDS, max(0, seconds)))
@@ -160,6 +162,7 @@ class PlayerTransitionsMixin:
         """Use the panel's existing timer to start the final two seconds."""
         if self._fade or not self._player.is_playing():
             return
+        self._mix_clock()
         if self._sleep_eoc:
             left = self._chapter_seconds()
             if left is not None and left <= FADE_SECONDS:
@@ -180,6 +183,7 @@ class PlayerTransitionsMixin:
             self._finish_fade("sleep")
 
     def _transition_at_end(self) -> bool:
+        self._discard_mix()
         if self._fade is not None:
             self._finish_fade(self._fade.reason)
             return True
