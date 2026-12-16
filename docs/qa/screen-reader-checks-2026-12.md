@@ -113,6 +113,15 @@ at normal and 200 percent scaling. Keep real announcement text out of logs.
 Use an isolated test profile with mocked services and empty test credentials.
 Keep the microphone off. Use no personal files, real keys or live requests.
 
+- [ ] In QUILL and Lite open Progress with Ctrl+Shift+PageUp. With an
+  empty list, Tab from Jobs through Details and Minimize to Status Bar
+  to Settings. Press Space. Check that App settings is selected. Press
+  F1 and Escape. Check the item, OK and Cancel in Tab order. Escape should
+  return to Settings. Press Alt+T, choose Set Up Cloud Transcription and
+  press Enter. Check Service, F1 and Escape. Close setup with Escape.
+  Focus should return to Settings, then to the editor on the next Escape.
+  Repeat the account choice in Safe Mode. Check for one spoken and brailled
+  explanation and no account window.
 - [ ] In QUILL, Lite and Transcribe, press Shift+F5, then Alt+V. In Cast,
   select a downloaded test episode and press Alt+Shift+M, then Alt+V.
   Check that Service has focus. With the arrow keys, compare Google Gemini,

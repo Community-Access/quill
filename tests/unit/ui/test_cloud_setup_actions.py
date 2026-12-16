@@ -331,3 +331,51 @@ def test_recording_uia_fixture_cannot_read_or_change_any_live_key(tmp_path):
             with pytest.raises(AssertionError, match="recording UIA test"):
                 guarded()
     assert cloud.store is original
+
+
+@pytest.mark.parametrize("safe", [False, True])
+def test_progress_account_route_uses_the_progress_owner_and_obeys_safe_mode(monkeypatch, safe):
+    """Follow the actual two-step dispatch. No settings, credentials or network."""
+    from quill.ui import cloud_transcription_setup
+    from quill.ui.windows_dictation_transcribe import DictationTranscribeMixin
+
+    class Host(DictationTranscribeMixin):
+        _safe_mode = safe
+        _dictation_say = MagicMock()
+        cmd_dictation_settings = MagicMock()
+        _dictation_run_modal = MagicMock(return_value=wx.ID_CANCEL)
+        _show_modal_dialog = MagicMock(return_value=wx.ID_OK)
+
+    host = Host()
+    progress = SimpleNamespace(_host=host)
+    picker = MagicMock()
+    picker.__enter__.return_value = picker
+    picker.GetSelection.return_value = 1
+    construct = MagicMock(return_value=picker)
+    setup = MagicMock()
+    monkeypatch.setattr(wx, "SingleChoiceDialog", construct)
+    monkeypatch.setattr(cloud, "safe_mode_on", lambda: False)
+    monkeypatch.setattr(cloud_transcription_setup, "CloudTranscriptionSetupDialog", setup)
+    ProgressActions._settings(progress)
+    parent, prompt, title, options = construct.call_args.args
+    assert parent is progress and prompt == "Which settings do you want to open?"
+    assert title == "Progress Settings" and options == [
+        "App settings",
+        "Set Up Cloud Transcription",
+    ]
+    host._show_modal_dialog.assert_called_once_with(picker, title)
+    help_text = picker.SetHelpText.call_args.args[0]
+    assert all(option in help_text for option in options)
+    picker.__exit__.assert_called_once()
+    host.cmd_dictation_settings.assert_not_called()
+    if safe:
+        setup.assert_not_called()
+        host._dictation_run_modal.assert_not_called()
+        host._dictation_say.assert_called_once_with(cloud.SAFE_MODE_SENTENCE)
+    else:
+        setup.assert_called_once_with(progress, service_id="", announce=host._dictation_say)
+        host._dictation_run_modal.assert_called_once_with(
+            setup.return_value, "Set Up Cloud Transcription"
+        )
+        setup.return_value.Destroy.assert_called_once_with()
+        host._dictation_say.assert_not_called()
