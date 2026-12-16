@@ -320,6 +320,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_dictation_words": "tools.windows_dictation_words",
     "cmd_transcribe_audio_file": "tools.windows_dictation_transcribe_file",
     "cmd_open_transcriptions": "tools.windows_dictation_transcriptions",
+    "cmd_cloud_transcription_setup": "tools.cloud_transcription_setup",
     # 2026-10-05, the dictation gap plan: the same shared mixins, the same chords.
     # Dictation Status is QUILL's Locked Dictation status key, which now answers
     # for live dictation whenever Locked Dictation is idle.

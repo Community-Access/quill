@@ -1593,6 +1593,105 @@ the installed files.
 Your sound pack may add a short completion tone. The words are still
 available. See **Options** above for the two notification settings.
 
+### Cloud transcription with Google Gemini, OpenAI or Microsoft Azure
+
+Press **Shift+F5** for **Transcribe a Recording**. The suggested model
+runs on your computer at no charge. Choose a local model for private
+material. A cloud model sends audio to a company and may cost money.
+
+| Service and model | Approximate US price per hour of audio | Speaker labels | Recording limit |
+|---|---|---|---|
+| Google Gemini Transcribe 1 | 20 cents on a paid account | Up to 8 per request | Up to 8 hours and 2 GB |
+| OpenAI gpt-transcribe | 27 cents | Available through local Find speakers | Speech goes in pieces of about one minute |
+| Microsoft Azure Fast Transcription | 36 cents | Optional | Less than 2 hours and less than 250 MB |
+| Microsoft MAI-Transcribe-2 | 54 cents | Optional for shorter recordings | Less than 2 hours and less than 250 MB |
+
+Estimates use December 2026 list prices. Check your account for current
+prices, availability, taxes and limits. Google bills for both audio and
+returned text. The amount depends on how much people say. Its free tier
+lists 300 requests a day per project. A single recording can take many
+requests.
+
+**Connect a service**
+
+1. Open **AI > Accounts and Usage > Set Up Cloud Transcription**.
+   You can also press **Alt+V** in Transcribe a Recording, or choose
+   **Settings** in Progress and then **Set Up Cloud Transcription**.
+2. Press **Alt+S** for Service and use the arrow keys. Read **About this
+   service** with **Alt+A** and **Privacy** with **Alt+P**. Press **F1**
+   for help where you are. **Alt+G** opens the company's key page.
+3. Press **Alt+K** and paste with **Ctrl+V**, or choose **Paste Key**
+   with **Alt+Y**. The key stays hidden. Clear your clipboard afterwards.
+   Leave Key empty to use a saved key. Never paste a key into Ask.
+4. For Azure, press **Alt+R**. Enter the Speech resource region such as
+   eastus, or its HTTPS endpoint, from **Keys and Endpoint** in the Azure
+   portal. Paste Key 1 in **Key**, never in the region box.
+5. **Alt+T** tests the connection. Choose Yes to send three seconds of
+   generated silence. This may use credit. Test uses neither your file
+   nor the microphone. It does not save your key or approve a recording.
+   You hear the result and can read it again with **Alt+A**.
+6. Press **Alt+V** to save. Press **Escape** to close. If you came from
+   Transcribe a Recording, focus returns to Speech model. Give the list
+   a moment to refresh. Pick the service yourself.
+
+Gemini shares the key from **Choose Your AI**. OpenAI shares the key from
+**Use My Own AI Key**. When OpenAI is enabled, opening the model list
+checks which models your key can use. No audio goes with that check.
+Keys use Windows Credential Manager or the portable copy's encrypted store.
+**Remove** (**Alt+M**) asks first. Azure forgets the key and region.
+For Gemini or OpenAI this turns off recordings only. To forget a shared
+key, remove it in the AI account settings. Save turns recordings back on.
+
+**Choose who hears each recording**
+
+Check the price estimate in About this model and this recording. Choose
+**Transcribe** and review the file name, company, model and privacy notice.
+Only send a file you have the right to share, with the speakers' agreement.
+The default is **No** for each file. You can decline one and approve the
+next. If you have vocabulary in **My Words and Phrases**, up to 1,000
+entries can go to Gemini, 200 to MAI or 100 to OpenAI. Azure Fast gets
+no vocabulary. Choose a local model if those terms are private.
+
+- Google may use free-tier recordings and transcripts to improve products.
+  People at Google may read them. Keep sensitive, confidential and personal
+  content off that tier. Use a paid account in the EEA, UK and Switzerland.
+  With billing enabled, Google can retain data for abuse checks.
+- OpenAI may keep data for abuse checks for up to 30 days by default. It
+  does not train on API content by default.
+- Microsoft processes the file at your Azure Speech resource. Check the
+  selected region and your organization's terms.
+
+Interrupted jobs may resume after restart. Changed files, settings or
+privacy terms can require new permission. **Retry** in Progress asks
+again and may incur another charge. **Safe Mode** blocks cloud setup
+and cloud transcription.
+
+**Find speakers** (**Alt+F**) asks Microsoft or Google for labels. They
+choose the number of speakers. Use Azure Fast for longer conversations.
+Gemini gets pieces of up to 14 minutes with overlaps. Check the labels
+where pieces join. With OpenAI, Find speakers uses the local speaker
+models after transcription. A single generic speaker label stays out
+of the plain text.
+
+**Which AI Am I Using** names the active transcription engine or the one
+used for the last completed recording. In **Ask**, try "How do I get
+speaker labels from Microsoft?" QUILL recognizes this question locally
+and offers to open Azure setup. You choose whether to open it.
+
+**Messages you might hear:**
+
+- **"... did not accept the saved key"** or **"Microsoft Azure did not accept
+  the key, or the Speech resource has used up its allowance"**: check the key,
+  and for Azure the region and the resource's pricing tier.
+- **"OpenAI says the account is out of credit or sending too fast"**, or
+  **"Google Gemini says this key has reached its rate limit or its daily
+  quota"**: wait, or check your account's plan and credit.
+- **"This recording is too large for ..."**: each service's own limit, above.
+  Split the recording, or choose a model on this computer.
+- **"... could not be reached. Check the internet connection"**: no
+  connection, or the company is not answering.
+- **"Microsoft Azure is limiting requests"**: wait a minute and try again.
+
 ## Quill Inkwell and QUILL Transcribe
 
 Quill Inkwell also has Dictate Anywhere. Only one of the two dictates at a time:

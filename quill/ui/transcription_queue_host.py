@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -154,7 +153,13 @@ def durable_host(host: Any) -> Any:
 
 
 def safe_mode(host: Any) -> bool:
-    return bool(os.environ.get("QUILL_SAFE_MODE") or getattr(host, "_safe_mode", False))
+    from quill.core.windows_dictation.cloud_files import safe_mode_on
+
+    return bool(
+        safe_mode_on()
+        or getattr(host, "_safe_mode", False)
+        or getattr(getattr(host, "app", None), "_safe_mode", False)
+    )
 
 
 __all__ = ["LiteTranscriptionHost", "durable_host", "safe_mode", "save_transcript"]

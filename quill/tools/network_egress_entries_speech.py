@@ -185,9 +185,9 @@ SPEECH_EGRESS: dict[str, str] = {
     # -- Google Gemini Transcribe 1, file transcription (plan 5a, appendix D) --
     "core/speech/gemini_transcribe_api.py::_exchange": (
         "Transcribing a recording with Google Gemini on the person's own Gemini key "
-        "(the one saved in Choose Your AI). Runs only when the person chooses Google "
-        "Gemini for a transcription and agrees to its consent text "
-        "(gemini_transcribe.CONSENT_TEXT); refused in Safe Mode before the file or "
+        "(shared with Choose Your AI). Versioned per-recording approval covers the "
+        "free and paid tiers. Test requires separate confirmation for three seconds "
+        "of generated silence only. Refused in Safe Mode before the file or "
         "key is read. HTTPS only, certificate-checked, to generativelanguage."
         "googleapis.com: the Files API upload (start, then the X-Goog-Upload-URL "
         "Google returns, host-checked as *.googleapis.com and sent no key), the "

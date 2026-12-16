@@ -33,6 +33,21 @@ The Progress window reports the speaker step after transcription. Labels
 follow the phrases into timed cues. The words survive a failed speaker step.
 Review the labels, especially with three or more voices.
 
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also reach it from AI > Accounts and Usage or Progress > Settings.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 - **Parakeet Ultra 0.6B** (671 MB) joins the Model Library: Parakeet TDT v3

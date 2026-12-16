@@ -1,45 +1,14 @@
 """Transcribe a Recording: a recording into text, in the background.
 
-The same pipeline live dictation uses, fed from a file instead of a microphone
-(the owner's request, 2026-10-05: "pass a mp3 and get it transcribed in the
-background as a part of the dictation logic")::
+Local engines and OpenAI use the same 16 kHz decoder, Silero phrase
+detector and composer as dictation. OpenAI receives about a minute of
+speech per request. Gemini and Azure instead return timed cues for the
+recording. All paths use the same paragraph writer and transcript type.
 
-    file -> decode, 16 kHz mono (audio_file.py) -> voice detection (Silero)
-         -> speech engine, a phrase at a time -> normaliser and composer
-         -> paragraphs, with optional timestamps
-
-* **Decoding** is :mod:`~quill.core.windows_dictation.audio_file`: libsndfile,
-  then Windows Media Foundation, then ffmpeg where there is one.
-* **Phrases** are found by the Silero voice detector dictation already ships
-  (``local_recognizer._vad``), so a recording is cut where its speakers pause,
-  exactly as dictation cuts a talker.
-* **The engines** are dictation's: the built-in Moonshine and Whisper, any
-  downloaded model (``local_recognizer.transcribe``, with its loaded-model
-  cache and its noise filter), or OpenAI with the person's own key
-  (``openai_transcribe.transcribe_phrase``, the same endpoint dictation uses,
-  sent about a minute at a time so every request stays far inside OpenAI's
-  25 MB limit).
-* **The text** goes through dictation's own tidying -- filler removal when
-  Dictation Settings has it on, My Words and Phrases corrections, the
-  composer's spacing and capitals, and the full stop a breath put in taken back
-  when the next phrase carries on -- but **not** its commands: "new paragraph"
-  spoken in a recording is two words, unless the person checks Obey spoken
-  punctuation and commands (:attr:`FileJob.obey_commands`).
-* **Paragraphs** break where the recording pauses for two seconds or more, and
-  at the next pause after two minutes of unbroken talk. Each may start with its
-  time in the recording, ``[00:01:23]``.
-* **Phrases** keep their start and end times and their written text
-  (:mod:`~quill.core.windows_dictation.file_transcript`), so a transcript can
-  also be timed cues (:meth:`FileTranscript.cues`).
-* **Speakers**, when :attr:`FileJob.find_speakers` asks, are found after the
-  words, on the same decoded recording (:mod:`~quill.core.windows_dictation.file_speakers`):
-  each phrase is given to "Speaker 1", "Speaker 2"... and the text says who
-  speaks where the speaker changes. Local only, like everything else here.
-
-Everything here runs on a worker thread and never touches the interface:
-progress, cancelling and the finished text go through the callables passed in.
-wx-free, and every heavy piece -- decoder, voice detector, engine -- is
-injectable, so the tests run with fakes.
+Spoken commands only run when explicitly requested. Local speaker finding
+runs after recognition. For whole-file services, speaker labels come with
+the timed lines. This module is wx-free. Its engines, decoder and speaker
+finder can be replaced by test doubles.
 """
 
 from __future__ import annotations
@@ -262,6 +231,11 @@ def local_engine(engine_id: str, language: str, task: str = "transcribe") -> tup
 
 def openai_engine(model: str, language: str, keywords: Sequence[str]) -> Recognize:
     """OpenAI's file transcription with the person's own key; one retry per piece."""
+    from quill.core.windows_dictation.cloud_files import (
+        openai_switched_off,
+        safe_mode_on,
+        supported_model,
+    )
     from quill.core.windows_dictation.openai_models import cloud_problem, load_key
     from quill.core.windows_dictation.openai_transcribe import (
         ModelGoneError,
@@ -269,6 +243,8 @@ def openai_engine(model: str, language: str, keywords: Sequence[str]) -> Recogni
         transcribe_phrase,
     )
 
+    if safe_mode_on() or not supported_model(f"openai:{model}") or openai_switched_off():
+        raise FileTranscribeError("OpenAI file transcription is unavailable. Check cloud setup.")
     problem = cloud_problem()
     if problem:
         raise FileTranscribeError(problem)
@@ -276,6 +252,8 @@ def openai_engine(model: str, language: str, keywords: Sequence[str]) -> Recogni
 
     def recognise(samples: Any) -> str:
         for attempt in (1, 2):
+            if safe_mode_on() or openai_switched_off():
+                raise FileTranscribeError("Cloud transcription is off. Nothing else was sent.")
             try:
                 return transcribe_phrase(
                     key, model, samples, language=language, keywords=keywords, timeout=180.0
@@ -304,11 +282,13 @@ class _Writer:
     _pieces_added: list[int] = field(default_factory=list)
     _times: list[tuple[float, float]] = field(default_factory=list)
     _auto_period: bool = False
+    #: Who is speaking now, for an engine that names speakers.
+    speaker: str = ""
 
     def break_paragraph(self) -> None:
         text = self._text.strip()
         if text:
-            self.paragraphs.append(Paragraph(self._start, text, self._phrases()))
+            self.paragraphs.append(Paragraph(self._start, text, self._phrases(), self.speaker))
         self._text = ""
         self._pieces_added = []
         self._times = []
@@ -319,7 +299,7 @@ class _Writer:
         for size, (start, end) in zip(self._pieces_added, self._times, strict=True):
             piece, at = self._text[at : at + size].strip(), at + size
             if piece:
-                out.append(Phrase(start, max(start, end), piece))
+                out.append(Phrase(start, max(start, end), piece, self.speaker))
         return tuple(out)
 
     def add(self, heard: str, start: float, end: float) -> None:
@@ -401,6 +381,9 @@ class FileTranscriber:
     clock: Callable[[], float] = time.monotonic
     #: ``speaker_count -> diarize``; None is sherpa-onnx with the downloaded models.
     diarizer: Callable[[int], Any] | None = None
+    #: ``(job, progress, cancelled) -> CloudFileResult`` for Google Gemini and
+    #: Microsoft Azure, which take the whole recording; None is the real one.
+    whole_file: Callable[..., Any] | None = None
 
     def run(
         self,
@@ -418,8 +401,22 @@ class FileTranscriber:
         and :class:`FileTranscribeError` (or ``AudioFileError``) with a sentence
         when something cannot be done.
         """
+        from quill.core.windows_dictation.cloud_files import (
+            is_cloud_model,
+            is_whole_file,
+            record_engine,
+        )
+
+        if is_whole_file(self.job.model):
+            from quill.core.windows_dictation.cloud_files_run import run_whole_file
+
+            transcript = run_whole_file(
+                self.job, self.rewrite, self.whole_file, self.clock, progress, cancelled
+            )
+            record_engine(self.job.model)
+            return transcript
         unloader: Any = None
-        if self.engine is None and not self.job.model.startswith("openai:"):
+        if self.engine is None and not is_cloud_model(self.job.model):
             # Dictation's loaded-model cache: kept while this runs, unloaded a
             # few minutes after the last user lets go (keep_up.IdleUnloader).
             from quill.core.windows_dictation.local_recognizer import _UNLOADER
@@ -427,10 +424,12 @@ class FileTranscriber:
             unloader = _UNLOADER
             unloader.busy()
         try:
-            return self._run(progress, cancelled, stage)
+            transcript = self._run(progress, cancelled, stage)
         finally:
             if unloader is not None:
                 unloader.idle()
+        record_engine(self.job.model)
+        return transcript
 
     def _run(
         self,
@@ -441,7 +440,7 @@ class FileTranscriber:
         started = self.clock()
         source = self.opener(self.job.path)
         recognise, notice = (self.engine or _real_engine)(self.job)
-        cloud = self.job.model.startswith("openai:")
+        cloud = self.job.model.startswith("openai:")  # a minute at a time
         segmenter = self.segmenter()
         writer = _Writer(self.job, self.rewrite)
         total = source.duration * RATE

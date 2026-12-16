@@ -8,6 +8,8 @@ from typing import Any
 
 import wx
 
+from quill.core.windows_dictation import cloud_file_consent as consent
+from quill.core.windows_dictation.cloud_files import SAFE_MODE_SENTENCE, is_cloud_model
 from quill.core.windows_dictation.file_queue import (
     ACTIVE,
     DONE,
@@ -22,7 +24,7 @@ from quill.ui.transcription_queue_notices import (
 )
 from quill.ui.transcription_queue_poll import after_lock
 from quill.ui.transcription_queue_poll import cancel as cancel_poll
-from quill.ui.transcription_queue_record import stored_job
+from quill.ui.transcription_queue_record import ask_to_send, stored_job
 from quill.ui.transcription_queue_repository import repository_for
 from quill.ui.transcription_queue_state import (
     Entry,
@@ -53,6 +55,7 @@ def enqueue_many(
     rewrite: Any = None,
     *,
     cloud_approved: bool = False,
+    scopes: list[str] | None = None,
 ) -> list[Entry]:
     """Persist several files once, then start the first and keep the rest queued."""
     if not jobs:
@@ -61,7 +64,13 @@ def enqueue_many(
     batch = ""
     if len(jobs) > 1:
         batch = f"{jobs[0].path.name} plus {len(jobs) - 1} more"
-    made = [stored_job(job, host, batch=batch, cloud_approved=cloud_approved) for job in jobs]
+    made = [
+        stored_job(job, host, batch=batch, cloud_approved=cloud_approved, cloud_scope=scope)
+        for job, scope in zip(jobs, scopes or [""] * len(jobs), strict=True)
+    ]
+    for job, stored in zip(jobs, made, strict=True):
+        if is_cloud_model(job.model) and (safe_mode(host) or not consent.can_send(stored, job)):
+            return []
     repository_for(host).add(made)
     runtime = _runtime_queue()
     entries = [
@@ -123,7 +132,16 @@ def retry(job_id: str, host: Any) -> bool:
         ]
     ):
         return False
-    if not repository_for(host).retry(job_id):
+    repository = repository_for(host)
+    stored = repository.get(job_id)
+    scope = ""
+    if stored is not None and is_cloud_model(stored.model):
+        if stored.state not in (FAILED, STOPPED):
+            return False
+        scope = ask_to_send(host, stored.file_job())
+        if not scope:
+            return False
+    if not repository.retry(job_id, cloud_scope=scope):
         return False
     resume(host)
     return True
@@ -172,12 +190,17 @@ def resume(host: Any) -> int:
     for stored in jobs:
         if stored.id in known:
             continue
-        if stored.model.startswith("openai:") and (not stored.cloud_approved or safe_mode(host)):
-            repository.update(
-                stored.id,
-                message="Waiting for a cloud transcription consent outside Safe Mode.",
-            )
-            continue
+        if is_cloud_model(stored.model):
+            if safe_mode(host):
+                repository.update(stored.id, message=SAFE_MODE_SENTENCE)
+                continue
+            if not consent.can_send(stored, stored.file_job()):
+                repository.update(
+                    stored.id,
+                    state=FAILED,
+                    message="This recording needs your permission. Choose Retry to review it.",
+                )
+                continue
         rewrite = getattr(host, "_dictation_file_rewrite", None)
         entry = Entry(
             stored.file_job(),
@@ -345,6 +368,15 @@ def _start_next() -> None:
 
         stage = queue_progress.StageReport(repository, entry, name, progress_callback, queue_notice)
         try:
+            if is_cloud_model(job.model) or is_cloud_model(entry.job.model):
+                from quill.core.windows_dictation.file_transcribe import FileTranscribeError
+
+                if safe_mode(host):
+                    raise FileTranscribeError(SAFE_MODE_SENTENCE)
+                if not consent.can_send(job, entry.job):
+                    raise FileTranscribeError("This recording needs your permission.")
+                if problem := consent.unavailable(job.model):
+                    raise FileTranscribeError(problem)
             transcriber = FileTranscriber(entry.job, rewrite=entry.rewrite)
             transcript = queue_progress.run_transcriber(transcriber, progress, cancelled, stage)
             if cancelled():

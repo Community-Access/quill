@@ -2038,6 +2038,8 @@ Control coverage: 44 audited sites (44 helped).
 
 **Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
+**Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
+
 **QUILL Transcribe.** QUILL Transcribe types what you say into the program you are using. This window shows whether dictation is on, which model and microphone it uses, and what happened last. Start dictation from your start and stop key or the tray menu; it writes only into the field you started in, and pauses if you move. Closing this window keeps QUILL Transcribe in the tray.
 
 **QUILL Transcribe Tutorials.** Five short lessons: a first dictation in the Practice window, pausing and resuming, commands with the command word, snippets by voice, and review. Try It runs a step's command for you.
@@ -2053,6 +2055,8 @@ Control coverage: 44 audited sites (44 helped).
 **Save Transcript As.** Choose where to save the transcript as a plain text file.
 
 **Send this recording to OpenAI?.** Before a recording goes to OpenAI, this says what is sent. No sends nothing.
+
+**Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 
 **Set Up QUILL Transcribe.** Choose your microphone, the speech model and, if you want one, the key that starts and stops dictation from any program. Finish keeps your choices; Skip changes nothing. Nothing listens and nothing downloads here.
 
@@ -5425,6 +5429,8 @@ Control coverage: 300 audited sites (300 helped).
 
 **Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
+**Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
+
 **Prompt Library.** Prompts you keep for the AI: QUILL's own and the ones you write. Choose one and Run with AI to send it with your selection filled in where it says {selection}. New, Edit, Disable and Delete manage the list; Import and Export share prompts as a prompt pack file.
 
 **Proofread.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -5460,6 +5466,8 @@ Control coverage: 300 audited sites (300 helped).
 **Run This Command?.** The agent wants to run a command in your project folder. The exact command is below the sentence, and a warning appears when QUILL sees a risk. QUILL cannot stop an allowed command from doing what your account can do.
 
 **Saved AI Conversations.** Your saved AI conversations, newest first. Every conversation with the AI is saved on this computer as it goes. Press Enter on one to open it and carry on where it left off; Delete removes one after asking.
+
+**Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
@@ -5855,6 +5863,7 @@ Control coverage: 300 audited sites (300 helped).
 
 - `self.box`: Remembers your choice in this app. Works out who is speaking. Wherever the speaker changes, a new paragraph starts with Speaker 1:, Speaker 2: and so on. It usually tells two voices apart; with three or more it makes more mistakes, so check the labels. It runs on this computer after the words, adding about 7 minutes for an hour of recording (longer on a slower computer). For this step nothing is sent online. Cloud transcription sends audio separately if you agree. Finding speakers needs two local models (about 42 MB). If they are missing, checking this offers to download them.
 - `self.count`: Choose Not sure to let Find speakers estimate the number of voices. If you know, choose 2 to 8. The right number helps avoid merging two voices or splitting one into several. This applies to the selected recordings only.
+- `self.box`: Ask this service to label speakers as part of transcription. It chooses the number of voices. Check the labels afterwards.
 #### DictationReviewFrame (`quill/ui/dictation_review_frame.py`)
 
 - `self.text`: The words waiting to be inserted. Read them with the arrow keys, type to change them, or keep dictating: what you say is written here, not into the document. Nothing is inserted until you press Control Enter.

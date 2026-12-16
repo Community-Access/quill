@@ -475,9 +475,8 @@ def test_safe_mode_blocks_openai_before_consent_or_submission(transcribe, monkey
     asked: list[bool] = []
     monkeypatch.setenv("QUILL_SAFE_MODE", "1")
     monkeypatch.setattr(
-        win,
-        "_transcribe_consent",
-        lambda: (asked.append(True), True)[1],
+        "quill.ui.dialog_contract.show_message_box",
+        lambda *a, **k: (asked.append(True), wx.YES)[1],
     )
     _choose(recording, model=_OPENAI)
     win.cmd_transcribe_audio_file()

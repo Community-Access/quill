@@ -61,6 +61,14 @@ recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
 Progress, or **Shift+F9** to review recent speech model downloads after a
 restart.
 
+## Choose who transcribes a recording
+
+Press **Shift+F5**, then **Alt+V** to set up Google Gemini, OpenAI or
+Microsoft Azure with your own key. Test asks before sending three seconds
+of generated silence. Check the estimated cost and privacy details first.
+Choose Yes or No separately for each file. A model on your computer is
+still the default. Safe Mode blocks cloud transcription.
+
 ## Follow a conversation by speaker
 
 Press **Shift+F5** and use **Alt+F** for **Find speakers**. The first time,

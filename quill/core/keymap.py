@@ -293,9 +293,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # Do a Document Task (codex.md 6.2): the last plain chord 10A.9 found free in
     # both editors and every APP_KEYMAPS app; core/lite/commands_ai.py says why.
     "tools.hosted_ai_task": "Ctrl+3",
-    # Propose Alt Text (codex.md 6.4): Do a Document Task with the request
-    # filled in. No key in either editor; rule 8 reason in the family gate.
+    # Propose Alt Text (codex.md 6.4), Set Up Cloud Transcription: no key; rule 8 in the gate.
     "tools.hosted_ai_alt_text": "",
+    "tools.cloud_transcription_setup": "",
     # Project tasks (code.md 6.4), the Developer profile only. No chord is free
     # in both editors (measured 2026-11-04: every three-modifier candidate is a
     # system-wide hotkey, a then-QuillVille launcher or a recent-file key), so QUILL

@@ -28,6 +28,14 @@ TRANSCRIPTION_PURPOSES: dict[str, str] = {
         "the finished text stays in Notifications."
     ),
     "Progress": PROGRESS_PURPOSE,
+    "Progress Settings": (
+        "Choose this app's settings or set up your own cloud transcription account."
+    ),
+    "Set Up Cloud Transcription": (
+        "Save, test or remove your own key for Google Gemini, OpenAI or Microsoft "
+        "Azure transcription. Test asks before sending three seconds of generated "
+        "silence. You must agree separately for every recording."
+    ),
 }
 
 

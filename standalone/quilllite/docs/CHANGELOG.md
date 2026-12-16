@@ -40,6 +40,21 @@ The Progress window reports the speaker step after transcription. Labels
 follow the phrases into timed cues. The words survive a failed speaker step.
 Review the labels, especially with three or more voices.
 
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also reach it from AI > Accounts and Usage or Progress > Settings.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
 ### OpenAI on your own key uses gpt-6-luna (2026-12-15)
 
 OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 January

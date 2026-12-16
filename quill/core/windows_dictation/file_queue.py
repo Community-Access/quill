@@ -67,6 +67,7 @@ class TranscriptionJob:
     find_speakers: bool = False
     speaker_count: int = 0
     cloud_approved: bool = False
+    cloud_scope: str = ""
     batch: str = ""
     state: str = QUEUED
     progress: float = 0.0
@@ -96,6 +97,9 @@ class TranscriptionJob:
         values["_extra"] = {key: item for key, item in value.items() if key not in known_fields}
         state = str(values.get("state", QUEUED))
         values["state"] = state
+        values["cloud_approved"] = values.get("cloud_approved") is True
+        if not isinstance(values.get("cloud_scope"), str):
+            values["cloud_scope"] = ""
         values["keywords"] = [
             str(word) for word in values.get("keywords", ()) or () if str(word).strip()
         ]
@@ -287,13 +291,15 @@ class TranscriptionQueue:
         )
         return job is not None
 
-    def retry(self, job_id: str) -> bool:
+    def retry(self, job_id: str, *, cloud_scope: str = "") -> bool:
         with self._editing():
             jobs = self._jobs_unlocked()
             found = next((job for job in jobs if job.id == job_id), None)
             if found is None or found.state not in {FAILED, STOPPED}:
                 return False
             found.state = QUEUED
+            found.cloud_scope = cloud_scope
+            found.cloud_approved = bool(cloud_scope)
             found.progress = 0.0
             found.message = "Queued to try again"
             found._extra.pop(PROGRESS_KEY, None)

@@ -14,6 +14,7 @@ def stored_job(
     *,
     batch: str,
     cloud_approved: bool,
+    cloud_scope: str = "",
 ) -> TranscriptionJob:
     return TranscriptionJob(
         app=host._dictation_app_name(),  # type: ignore[attr-defined]
@@ -28,9 +29,38 @@ def stored_job(
         keywords=[str(word) for word in job.keywords],
         find_speakers=bool(getattr(job, "find_speakers", False)),
         speaker_count=getattr(job, "speaker_count", 0),
-        cloud_approved=cloud_approved,
+        cloud_approved=cloud_approved is True and bool(cloud_scope),
+        cloud_scope=cloud_scope,
         batch=batch,
     )
 
 
-__all__ = ["stored_job"]
+def ask_to_send(host: Any, job: Any) -> str:
+    """On the UI thread, confirm this exact request. An empty answer cancels."""
+    import wx
+
+    from quill.core.windows_dictation import cloud_file_consent as consent
+    from quill.core.windows_dictation.cloud_files import SAFE_MODE_SENTENCE
+    from quill.ui.dialog_contract import show_message_box
+    from quill.ui.transcription_queue_host import safe_mode
+
+    problem = SAFE_MODE_SENTENCE if safe_mode(host) else consent.unavailable(job.model)
+    if problem:
+        host._dictation_say(problem)
+        return ""
+    scope = consent.approval_scope(job)
+    if not scope:
+        host._dictation_say("Choose an available recording in Transcribe a Recording.")
+        return ""
+    title, text = consent.question(job)
+    parent = getattr(host, "_dictation_parent", lambda: None)()
+    if (
+        not text
+        or show_message_box(text, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, parent)
+        != wx.YES
+    ):
+        return ""
+    return scope
+
+
+__all__ = ["ask_to_send", "stored_job"]

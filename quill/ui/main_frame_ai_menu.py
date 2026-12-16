@@ -97,7 +97,9 @@ class AiMenuMixin:
             self._id_hosted_ai_usage,
             self._menu_label(_("AI Usa&ge..."), "tools.hosted_ai_usage"),
         )
-        self._append_hosted_rows(accounts, ("tools.hosted_ai_web_searches",))
+        self._append_hosted_rows(
+            accounts, ("tools.hosted_ai_web_searches", "tools.cloud_transcription_setup")
+        )
         # Reachable with the feature switched off, deliberately: the agreement is
         # how somebody turns it on, and a row that appears only once you have
         # already agreed is a door on the inside of the room.

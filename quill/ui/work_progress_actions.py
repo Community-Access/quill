@@ -93,7 +93,12 @@ def _row(item: WorkItem) -> tuple[str, ...]:
 
 def settings_command(host: Any) -> Any:
     """Use the host's existing dialog, including its normal modal and focus handling."""
-    for name in ("edit_dictation_settings", "cmd_dictation_settings", "open_preferences"):
+    for name in (
+        "edit_dictation_settings",
+        "cmd_dictation_settings",
+        "open_preferences",
+        "cmd_cloud_transcription_setup",
+    ):
         action = getattr(host, name, None)
         if callable(action):
             return action
@@ -113,8 +118,33 @@ class ProgressActions:
 
     def _settings(self) -> None:
         action = settings_command(self._host)
-        if action:
-            action()
+        cloud = getattr(self._host, "cmd_cloud_transcription_setup", None)
+        if not callable(cloud):
+            if action:
+                action()
+            return
+        if action != cloud:
+            import wx
+
+            with wx.SingleChoiceDialog(
+                self,
+                "Which settings do you want to open?",
+                "Progress Settings",
+                ["App settings", "Set Up Cloud Transcription"],
+            ) as picker:
+                picker.SetHelpText(
+                    "Choose App settings for this app's preferences, or Set Up Cloud "
+                    "Transcription to connect your own transcription account."
+                )
+                if picker.ShowModal() != wx.ID_OK:
+                    return
+                choice = picker.GetSelection()
+            if choice == 0:
+                action()
+                return
+            if choice != 1:
+                return
+        cloud(parent=self)
 
     def _stop(self) -> None:
         item = self.selected()

@@ -428,28 +428,19 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "parses the JSON reply (including the OAuth error body on HTTP error)."
     ),
     "core/windows_dictation/openai_models.py::list_transcription_models": (
-        "OpenAI dictation, own key only (2026-10-05): reads the speech-to-text "
-        "models the person's own OpenAI key can use from OpenAI's /v1/models, so "
-        "they can choose one in More Dictation Settings and no model list is kept "
-        "in QUILL. Runs only when that window is opened on a computer where an "
-        "OpenAI key is saved in Use My Own AI Key (never with QUILL's free hosted "
-        "AI). Sends only the key, in the Authorization header, to api.openai.com "
-        "over verified TLS; nothing of the person's writing or speech. Refused in "
-        "Safe Mode (openai_models.cloud_problem)."
+        "List available OpenAI models at api.openai.com/v1/models, with the person's "
+        "saved OpenAI key only. More Dictation Settings and Transcribe a Recording "
+        "use the list, the latter only while OpenAI is enabled for recordings. "
+        "Authorization header over verified TLS, no writing or audio. Safe Mode refuses."
     ),
     "core/windows_dictation/openai_transcribe.py::transcribe_phrase": (
-        "OpenAI dictation, own key only (2026-10-05), a phrase at a time: each "
-        "phrase the voice detector heard is sent as a short WAV to OpenAI's "
-        "/v1/audio/transcriptions with the person's own key, and the words stream "
-        "back. Off by default; only after the person chose OpenAI as the speech "
-        "engine and agreed, in a plain consent naming what is sent, that their "
-        "speech goes to OpenAI (windows_dictation_openai_consent), and only while "
-        "dictation is on. Silence is never sent. With the person's words from My "
-        "Words and Phrases as keywords and, since 2026-10-05, the document's own "
-        "dictation context (a short description they wrote) as the prompt; "
-        "nothing else of the document. Verified TLS; the key travels "
-        "only in the Authorization header and is never logged. Refused in Safe "
-        "Mode, and with no key saved. Documented in docs/legal/PRIVACY.md."
+        "OpenAI /v1/audio/transcriptions, verified TLS, own key in the Authorization "
+        "header. Safe Mode refuses. While dictating with windows_dictation_openai_consent "
+        "send a short WAV per phrase, My Words and the optional dictation context. "
+        "For gpt-transcribe recordings send about a minute of speech at a time with "
+        "up to 100 vocabulary entries and no document context. Per-recording, versioned "
+        "consent in Transcribe a Recording. Separately confirmed Test uses three seconds "
+        "of generated silence with no vocabulary, microphone or document."
     ),
     "core/windows_dictation/openai_transcribe.py::open": (
         "OpenAI dictation, own key only (2026-10-05), live: one WebSocket to "
@@ -535,7 +526,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
     "core/speech/azure_fast_transcribe.py::_send": (
         "User-requested Fast/MAI-Transcribe-2 upload of one audio file to the user's own Azure "
         "Speech HTTPS endpoint; verified TLS, key in an unredirected header, Safe Mode blocks "
-        "it before the file is opened. Retries are bounded and limited to HTTP 429 and 503."
+        "it before opening. Bounded retries on HTTP 429 and 503. Separate Test consent "
+        "for three seconds of generated silence. Per-recording approval includes language, "
+        "optional speakers and up to 200 vocabulary hints for MAI."
     ),
     "core/speech/cloud_transcribers.py::transcribe_rest": (
         "User-initiated cloud transcription via a Quillin-declared, host-vetted "

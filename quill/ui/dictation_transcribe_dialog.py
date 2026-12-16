@@ -8,8 +8,8 @@ Speech > Live Dictation in QUILL, Shift+F5 in both). One small window:
 * **Speech model** -- every engine this computer has, most accurate first and
   the most accurate local one chosen (:mod:`~quill.core.windows_dictation.file_models`),
   with OpenAI's models joining the list once OpenAI has said which ones the
-  saved key may use. Under it, what the model is good for and how long this
-  recording should take with it.
+  saved key may use. Add a Cloud Service opens the shared setup. The description
+  explains the model and estimates the time or charge.
 * **Language**, **timestamps**, spoken commands, **translation into English**
   with a multilingual Whisper (dict.md D-26) and **Find speakers**. The
   transcript waits in Notifications until its notification is activated.
@@ -35,6 +35,7 @@ from quill.core.windows_dictation.file_models import (
 )
 from quill.core.windows_dictation.speech_language import SPEECH_LANGUAGES
 from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dictation_transcribe_cloud import TranscribeCloudRows
 from quill.ui.dpi import dip_size
 from quill.ui.transcribe_find_speakers import FindSpeakersOption
 
@@ -95,7 +96,7 @@ class _Drop(wx.FileDropTarget):
         return True
 
 
-class TranscribeFileDialog(wx.Dialog):
+class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
     """Ask what to transcribe and how. Read with :meth:`choice` after OK."""
 
     def __init__(
@@ -111,10 +112,12 @@ class TranscribeFileDialog(wx.Dialog):
         sample_job: Callable[[TranscribeChoice, Path], Any] | None = None,
         announce: Callable[[str], None] | None = None,
         find_speakers: bool = False,
+        setup_cloud: Callable[[Any], None] | None = None,
     ) -> None:
         super().__init__(parent, title="Transcribe a Recording")
         self._paths: list[Path] = [Path(path) for path in paths]
         self._openai: list[str] = []
+        self._init_cloud(setup_cloud, load_openai)  # dictation_transcribe_cloud.py
         self._models: list[FileModel] = []
         self._installed_models: list[Any] | None = None
         self._model_scan_pending = True
@@ -208,6 +211,7 @@ class TranscribeFileDialog(wx.Dialog):
         )
         root.Add(model_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.model, 0, wx.EXPAND | wx.ALL, _PAD)
+        self._add_cloud_button(root, _PAD)
         root.Add(about_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.about, 0, wx.EXPAND | wx.ALL, _PAD)
         if sample_job is not None:  # FUX-11: hear the job before committing an hour to it
@@ -274,7 +278,7 @@ class TranscribeFileDialog(wx.Dialog):
         self.file.SetFocus()
         self._load_installed_models()
         if load_openai:
-            self._load_openai()
+            self._load_cloud()
 
     # -- the recording ---------------------------------------------------------- #
 
@@ -400,8 +404,9 @@ class TranscribeFileDialog(wx.Dialog):
     def _fill_models(self) -> None:
         self._models = file_models(
             self._language(),
-            self._openai,
+            [] if self._openai_off else self._openai,
             installed=self._installed_models or (),
+            cloud=self._cloud,
         )
         self.model.Set([model.label for model in self._models])
         ids = [model.id for model in self._models]
@@ -448,6 +453,8 @@ class TranscribeFileDialog(wx.Dialog):
                 message += f"\nCould not check downloaded speech models: {self._model_scan_error}"
             self._set_about(message)
             return
+        if getattr(self, "speakers", None) is not None:
+            self.speakers.for_model(model.id)
         lines = [model.description]
         if self._model_scan_pending:
             lines.append(
@@ -484,32 +491,6 @@ class TranscribeFileDialog(wx.Dialog):
         self.about.SetValue(text)
         if keep is not None:
             self.about.SetInsertionPoint(min(keep, self.about.GetLastPosition()))
-
-    def _load_openai(self) -> None:
-        """OpenAI's list for the saved key, read on a worker; never on this thread."""
-        from quill.core.windows_dictation.openai_models import cloud_problem
-
-        if cloud_problem():
-            return  # no key, or Safe Mode: OpenAI is simply not offered
-        from quill.core.windows_dictation.openai_models import list_transcription_models, load_key
-        from quill.ui.update_download import thread_submit
-
-        key = load_key()
-
-        def work(**_kwargs: Any) -> tuple[list[str], str]:
-            return list_transcription_models(key)
-
-        def done(_name: str, result: Any) -> None:
-            wx.CallAfter(self.show_openai, list(result[0]))
-
-        thread_submit("quill-transcribe-openai-models", work, on_success=done)
-
-    def show_openai(self, models: Sequence[str]) -> None:
-        """Add OpenAI's models to the list, keeping the person's choice."""
-        if not self:
-            return
-        self._openai = list(models)
-        self._fill_models()
 
     # -- reading it back ----------------------------------------------------------- #
 
@@ -565,8 +546,8 @@ class TranscribeFileDialog(wx.Dialog):
         model = self.selected_model()
         if model is not None and model.cloud:
             return (
-                "Try the First Minute uses models on this computer; OpenAI charges "
-                "for every minute."
+                "Try the First Minute uses models on this computer; a cloud service "
+                "charges for every minute."
             )
         return ""
 

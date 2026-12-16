@@ -199,6 +199,20 @@ _REVIEWED: tuple[CommandSpec, ...] = (
         group="Help",
     ),
     CommandSpec(
+        "tools.cloud_transcription_setup",
+        "Set Up Cloud Transcription",
+        "Open the window for adding or removing a transcription service",
+        aliases=("cloud transcription settings", "transcription services"),
+        examples=(
+            "set up cloud transcription",
+            "open transcription services",
+            "show cloud transcription settings",
+        ),
+        risk=_C,
+        kind=Kind.OPENS_DIALOG,
+        group="AI",
+    ),
+    CommandSpec(
         "tools.windows_dictation_transcriptions",
         "Progress",
         "Open the Progress window: transcriptions and model downloads in the background",

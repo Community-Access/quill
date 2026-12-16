@@ -172,8 +172,11 @@ def worker_cancelled(entry: Any, repository: Any, token: Any) -> bool:
 def engine_words(model_id: str) -> tuple[str, str]:
     """``(engine, model)`` in words for a queue job's model id."""
     model_id = str(model_id or "")
-    if model_id.startswith("openai:"):
-        return "OpenAI, over the internet", model_id.split(":", 1)[1]
+    from quill.core.windows_dictation.cloud_files import service_for_model
+
+    provider = service_for_model(model_id)
+    if provider is not None:
+        return f"{provider.name}, over the internet", model_id.split(":", 1)[1]
     try:
         from quill.core.windows_dictation.file_models import describe
 

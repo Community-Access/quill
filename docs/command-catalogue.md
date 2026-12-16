@@ -6,7 +6,12 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ## QUILL
 
-65 commands can be asked for in a sentence here.
+66 commands can be asked for in a sentence here.
+
+### QUILL: AI
+
+- **Set Up Cloud Transcription.** Open the window for adding or removing a transcription service. It asks before it does it.
+  Say: "set up cloud transcription"; "open transcription services"; "show cloud transcription settings".
 
 ### QUILL: Edit
 
@@ -208,7 +213,12 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## QUILL Lite
 
-45 commands can be asked for in a sentence here.
+46 commands can be asked for in a sentence here.
+
+### QUILL Lite: AI
+
+- **Set Up Cloud Transcription.** Open the window for adding or removing a transcription service. It asks before it does it.
+  Say: "set up cloud transcription"; "open transcription services"; "show cloud transcription settings".
 
 ### QUILL Lite: Edit
 

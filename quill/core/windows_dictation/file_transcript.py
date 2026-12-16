@@ -86,9 +86,12 @@ class FileTranscript:
         them the text is exactly as before."""
         rows: list[str] = []
         previous = ""
+        # A sole automatic label adds nothing to plain text. Retain it in
+        # timed cues and always preserve an actual name, even for one voice.
+        label = self.speakers != ("Speaker 1",)
         for paragraph in self.paragraphs:
             body = paragraph.text
-            if paragraph.speaker and paragraph.speaker != previous:
+            if label and paragraph.speaker and paragraph.speaker != previous:
                 body = f"{paragraph.speaker}: {body}"
             previous = paragraph.speaker or previous
             rows.append(f"{timestamp(paragraph.start)} {body}" if timestamps else body)

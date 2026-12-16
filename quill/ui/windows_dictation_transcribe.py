@@ -30,10 +30,12 @@ activated.
 Every result, finished or failed, is also kept in Activity, so a sentence said
 while the person was elsewhere is still there to read.
 
-**OpenAI** is offered only with the person's own key, outside Safe Mode, and
-asks before each recording is sent
-(:data:`~quill.core.windows_dictation.file_models.FILE_CONSENT_TEXT`; No is the
-default).
+**OpenAI, Google Gemini and Microsoft Azure** are offered only with the
+person's own key, outside Safe Mode, and each asks before a recording is sent
+(:func:`~quill.core.windows_dictation.cloud_files.consent_for`; No is the
+default). **Set Up Cloud Transcription** (:meth:`cmd_cloud_transcription_setup`)
+is where the keys are saved, tested and removed; the window is
+:mod:`quill.ui.cloud_transcription_setup`.
 """
 
 from __future__ import annotations
@@ -98,6 +100,7 @@ class DictationTranscribeMixin:
             ),
             announce=self._dictation_say,  # type: ignore[attr-defined]
             find_speakers=bool(getattr(preferences, "find_speakers", False)),
+            setup_cloud=lambda parent: self.cmd_cloud_transcription_setup(parent=parent),
         )
         try:
             answer = self._dictation_run_modal(dialog, "Transcribe a Recording")  # type: ignore[attr-defined]
@@ -109,28 +112,32 @@ class DictationTranscribeMixin:
             return
         if choice is None:
             return
-        if should_remember(
+        from quill.core.windows_dictation.cloud_file_consent import terms_for
+        from quill.ui.transcription_queue_record import ask_to_send
+
+        if not choice.model.cloud and should_remember(
             choice.find_speakers, bool(getattr(preferences, "find_speakers", False))
         ):
             self._transcribe_remember_speakers(choice.find_speakers)
-        if choice.model.cloud:
-            from quill.core.windows_dictation.openai_models import cloud_problem
-
-            problem = cloud_problem()
-            if problem:
-                self._dictation_say(problem)  # type: ignore[attr-defined]
-                return
-            if not self._transcribe_consent():
-                return
         keywords: tuple[str, ...] = ()
         if choice.model.cloud:
-            keywords = self._transcribe_keywords()
-        jobs = [job_for(choice, path, preferences, keywords) for path in choice.paths]
+            keywords = terms_for(choice.model.id, self._transcribe_keywords())
+        jobs, scopes = [], []
+        for path in choice.paths:
+            job = job_for(choice, path, preferences, keywords)
+            scope = ask_to_send(self, job) if choice.model.cloud else ""
+            if choice.model.cloud and not scope:
+                continue
+            jobs.append(job)
+            scopes.append(scope)
+        if not jobs:
+            return
         queue_runtime.enqueue_many(
             jobs,
             self,
             preferences.rewrite,
             cloud_approved=choice.model.cloud,
+            scopes=scopes,
         )
         if _QUEUE.current is not None:
             count = len(_QUEUE.waiting)
@@ -149,17 +156,28 @@ class DictationTranscribeMixin:
         settings.windows_dictation_find_speakers = bool(value)
         self._dictation_save_settings()  # type: ignore[attr-defined]
 
-    def _transcribe_consent(self) -> bool:
-        from quill.core.windows_dictation.file_models import FILE_CONSENT_TEXT
-        from quill.ui.dialog_contract import show_message_box
+    def cmd_cloud_transcription_setup(self, parent: Any = None, *, service_id: str = "") -> None:
+        """Set Up Cloud Transcription: save, test or remove a cloud service's key.
 
-        answer = show_message_box(
-            FILE_CONSENT_TEXT,
-            "Send this recording to OpenAI?",
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-            self._dictation_parent(),  # type: ignore[attr-defined]
+        Refused in Safe Mode with one sentence, before the window opens.
+        """
+        from quill.core.windows_dictation.cloud_files import SAFE_MODE_SENTENCE
+        from quill.ui.transcription_queue_host import safe_mode
+
+        if safe_mode(self):
+            self._dictation_say(SAFE_MODE_SENTENCE)  # type: ignore[attr-defined]
+            return
+        from quill.ui.cloud_transcription_setup import TITLE, CloudTranscriptionSetupDialog
+
+        dialog = CloudTranscriptionSetupDialog(
+            parent if parent is not None else self._dictation_parent(),  # type: ignore[attr-defined]
+            service_id=service_id,
+            announce=self._dictation_say,  # type: ignore[attr-defined]
         )
-        return bool(answer == wx.YES)
+        try:
+            self._dictation_run_modal(dialog, TITLE)  # type: ignore[attr-defined]
+        finally:
+            dialog.Destroy()
 
     def _transcribe_keywords(self) -> tuple[str, ...]:
         from quill.core.windows_dictation.profile import load

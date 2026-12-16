@@ -270,6 +270,9 @@ UNBOUND_WITH_REASON: dict[str, str] = {
     "editors, and Parameter hints as you type says it unasked. Ctrl+Shift+. and "
     "Ctrl+Alt+Shift+Space (the Keyboard Manager) are taken in both, and nothing near "
     "them was free in both (measured 2026-11-08) (rule 9).",
+    "tools.cloud_transcription_setup": "Reached another way: AI > Accounts and Usage > Set Up "
+    "Cloud Transcription... in both editors, and Transcribe a Recording's Add a Cloud Service "
+    "button, where the need arises. A window for saving a key, opened once in a while (rule 9).",
     "tools.language_servers": "Reached another way: Navigate > Code > Language Servers... "
     "in both editors. A settings window visited once in a while (rule 9).",
     "edit.paste_file": "Reached another way: Edit > Clipboard > Paste Copied Files..., in both "

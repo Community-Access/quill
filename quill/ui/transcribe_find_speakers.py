@@ -141,6 +141,10 @@ class FindSpeakersOption:
             "Finding speakers needs two local models (about 42 MB). If they are missing, "
             "checking this offers to download them."
         )
+        self._local_help = self.box.GetHelpText()
+        self._local_choice = self.value
+        self._service_choice = False
+        self._remote_labels = False
         self.box.Bind(wx.EVT_CHECKBOX, self._on_tick)
         root.Add(self.box, 0, wx.ALL, _PAD)
         root.Add(wx.StaticText(dialog, label="&How many speakers:"), 0, wx.LEFT | wx.RIGHT, _PAD)
@@ -155,8 +159,31 @@ class FindSpeakersOption:
         self.count.Enable(self.value)
         root.Add(self.count, 0, wx.EXPAND | wx.ALL, _PAD)
 
+    def for_model(self, model_id: str) -> None:
+        """Google and Microsoft supply labels. OpenAI can use local finding."""
+        from quill.core.windows_dictation.cloud_files import is_whole_file
+
+        remote = is_whole_file(model_id)
+        if remote == self._remote_labels:
+            return
+        if remote:
+            self._local_choice = self.value
+            self.box.SetValue(self._service_choice)
+            self.box.SetHelpText(
+                "Ask this service to label speakers as part of transcription. "
+                "It chooses the number of voices. Check the labels afterwards."
+            )
+        else:
+            self._service_choice = self.value
+            self.box.SetValue(self._local_choice)
+            self.box.SetHelpText(self._local_help)
+        self._remote_labels = remote
+        self.count.Enable(self.value and not remote)
+
     @property
     def speaker_count(self) -> int:
+        if self._remote_labels:
+            return 0
         index = self.count.GetSelection()
         return index + 1 if self.value and 1 <= index <= 7 else 0
 
@@ -166,7 +193,7 @@ class FindSpeakersOption:
 
     def estimate_lines(self, audio_seconds: float) -> list[str]:
         """The estimate's extra sentence while checked, for *audio_seconds*."""
-        if not self.value or audio_seconds <= 0:
+        if self._remote_labels or not self.value or audio_seconds <= 0:
             return []
         from quill.core.windows_dictation.model_catalog_speakers import speaker_minutes
 
@@ -175,13 +202,13 @@ class FindSpeakersOption:
         return [f"Finding speakers adds about {minutes} {unit}."]
 
     def _changed(self) -> None:
-        self.count.Enable(self.value)
+        self.count.Enable(self.value and not self._remote_labels)
         if self._on_change is not None:
             self._on_change()
 
     def _on_tick(self, event: Any) -> None:
         event.Skip()
-        if not self.box.GetValue() or self._ready():
+        if self._remote_labels or not self.box.GetValue() or self._ready():
             self._changed()
             return
         outcome = self._offer(self._dialog, self._announce)

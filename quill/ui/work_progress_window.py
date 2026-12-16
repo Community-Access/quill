@@ -187,7 +187,7 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
         self.settings_button = self._button(
             files,
             "Se&ttings...",
-            "Opens this app's dictation settings or preferences.",
+            "Opens this app's settings. Where available, choose Set Up Cloud Transcription.",
             self._settings,
         )
         self.settings_button.Show(settings_command(host) is not None)
