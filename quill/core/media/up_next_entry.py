@@ -6,6 +6,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 
 from quill.core.media.player_sources import valid_web_source
+from quill.core.media.speed_scale import SPEED_LIMIT, SPEED_MIN
 
 __all__ = ["UpNextEntry", "after_playback"]
 
@@ -51,7 +52,7 @@ class UpNextEntry:
         speed_raw = data.get("speed")
         try:
             speed = float(speed_raw) if speed_raw is not None else None
-            if speed is not None and not 0.25 <= speed <= 5.0:
+            if speed is not None and not SPEED_MIN <= speed <= SPEED_LIMIT:
                 speed = None
         except (TypeError, ValueError, OverflowError):
             speed = None

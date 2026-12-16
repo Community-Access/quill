@@ -249,6 +249,12 @@ class PlayerDeckMixin(PlayerNavigationMixin):
         chapters = getattr(self, "_chapters", [])
         if chapters:
             lines.append(f"Chapters: {len(chapters)}")
+        if getattr(self, "_sound_state", None) is not None:
+            if sound := self._row_sound(self._sound_path()).status():
+                lines.append(f"Remembered: {sound}")
+            lines.append(f"Speed: {player.current_speed():g}x, volume {player.volume()}")
+            if self._pitch:
+                lines.append(f"Pitch: {self._pitch:+d} semitones")
         lines.append(f"Effects: {self._effects_summary()}")
         lines.append(f"Engine: {'libmpv' if player.supports_dsp() else 'wx.media'}")
         return "\n".join(lines)
@@ -259,7 +265,7 @@ class PlayerDeckMixin(PlayerNavigationMixin):
             return "none"
         settings = panel.settings()
         on = []
-        if any(abs(gain) > 0.01 for gain in settings.equalizer.gains):
+        if settings.equalizer is not None and not settings.equalizer.is_flat:
             on.append("equalizer")
         if settings.boost_db:
             on.append(f"volume boost {settings.boost_db:g} dB")

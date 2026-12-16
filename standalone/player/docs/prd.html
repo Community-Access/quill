@@ -627,8 +627,8 @@ minutes of 11 hours”). Media-key and headset-button support (Section
 grows with how long you were away (BookPlayer parity) — so you re-enter
 with context. Amount is configurable and can be disabled.</p>
 <h3 id="73-speed-control">7.3 Speed control</h3>
-<p>Global and <strong>per-book</strong> playback speed on the family’s
-one scale (<code>quill/core/media/speed_scale.py</code>): 0.25× to 5× by
+<p>Global, folder, playlist and item playback speed on the family’s one
+scale (<code>quill/core/media/speed_scale.py</code>): 0.25× to 5× by
 default, listed in quarter steps (twenty speeds), and up to the family’s
 <strong>Fastest speed</strong> (any value up to 100×, libmpv’s own
 limit) in whole numbers above 5×. <strong>Pitch preserving</strong> via
@@ -640,12 +640,16 @@ a percentage of the current speed;
 <code>quill/core/media/speed_prefs.py</code>), and Set Speed takes a
 number or a formula read by the Calculator’s safe evaluator. On the
 <code>wx.media</code> and Media Foundation fallbacks speed stops at 4×,
-and the player says so. Speed is remembered per book in
-<code>book_prefs</code>.</p>
+and the player says so. A track’s saved speed takes priority over its
+playlist, then its folder, then the default. Player stores choices in
+the local library with hashed item and folder keys. Only playlist
+members inherit its speed. An optional Rubber Band filter shifts pitch
+by up to 12 semitones either way for the session, independent of tempo.
+The fallback explains its absence.</p>
 <h3 id="74-volume-boost-and-normalization">7.4 Volume, boost, and
 normalization</h3>
-<p>Master volume, mute, and <strong>per-book volume</strong> (reuse
-<code>book_prefs</code>). <strong>Volume boost</strong> and loudness
+<p>Master volume, mute and saved item levels. Legacy book levels are
+read-only. <strong>Volume boost</strong> and loudness
 <strong>normalization</strong> for quiet recordings via libmpv
 <code>dynaudnorm</code> / <code>loudnorm</code>. Boost is expressed in
 dB with a safe ceiling and clipping guard.</p>

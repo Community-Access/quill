@@ -61,6 +61,7 @@ class PlayerLibraryMixin:
             queue.repeat,
             tuple(queue.order),
             self._whole_book,
+            self._playlist_sound,
         )
 
     def _save_library_playlist(self, *, detached: bool = False) -> None:
@@ -77,6 +78,10 @@ class PlayerLibraryMixin:
             self._replace_playlist(
                 [up_next_item(e) for e in record.entries], whole_book=record.whole_book, current=-1
             )
+            self._playlist_sound = record.sound
+            self._playlist_sound_changed()
+            self._refresh_playlist()
+            self._refresh_up_next()
             queue = self._play_queue()
             queue.shuffle, queue.repeat = record.shuffle, record.repeat
             queue.set_rows(range(len(self._playlist)))

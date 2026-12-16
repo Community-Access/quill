@@ -103,7 +103,7 @@ menus is also a way to learn them.
   two AI recaps, voice commands and Lyrics.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
   Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
-  (Ctrl+Alt+Shift+Up), Equalizer and Effects (Alt+G), Audio Output Device
+  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
   from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Sort, Randomise
@@ -559,6 +559,47 @@ Each one says the new speed, for example "Speed 1.25".
 
 A speed the keys reach between the quarter steps, such as 1.35 with fine
 steps, is kept exactly, and the Speed choice shows it.
+
+| Key | What it does |
+| --- | --- |
+| Ctrl+Alt+Shift+1 through 9 | Choose 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4 or 5 times, in order |
+| Ctrl+Alt+Shift+0 | Focus the Speed list. Use the arrows to pick a speed. |
+| Ctrl+Alt+Shift+Right or Left | Raise or lower pitch by one semitone |
+| Ctrl+Alt+Shift+Down | Return to the original pitch |
+| Ctrl+Alt+Shift+V or M | Remember or forget the volume for the open item |
+| Ctrl+Alt+Shift+E or K | Remember or forget its speed |
+
+Open **Sound > Speed** for the nine quick choices. Start a track first.
+The list offers 20 speeds by default. In Preferences, change **Fastest speed**
+to set a different limit, up to 100 times. When the Windows engine plays
+instead of libmpv, its limit is 4 times. Higher choices are unavailable.
+
+**Sound > Pitch** changes how high or low voices and music sound, up to
+one octave each way. The pace stays the same. This lasts for the session.
+If you see a message about Rubber Band in place of Pitch, the audio engine
+lacks the filter. Speed still works.
+
+#### Keep a speed or a volume
+
+For a quiet talk, set the volume and choose **Sound > Remember > Remember
+Volume for This Item**. The next time you open the talk it starts at that
+level. Use **Forget Its Volume** to clear it. Mute stays in effect when
+you change tracks. Player reads your old book volumes. Changes you make in
+Player stay in Player.
+
+Use **Remember Speed for This Item** and **Forget Its Speed** the same way.
+Or focus either list, press the Applications key or Shift+F10 and choose
+**Speed for This Item**. Type a speed or formula and press Enter. This
+works before you play it. Escape leaves it as it was.
+
+You can also keep or forget a speed for a local folder, the current
+playlist or everything from **Sound > Remember**. The most specific
+choice wins. Player checks the item first, then the playlist, then the
+folder, then everything. For example, a talk saved at 1.5 times keeps
+that speed in a playlist set to 2 times. Forget the talk's speed and
+it uses the playlist's speed. Both lists show saved choices in Status.
+Use Alt+3 for File Info. You can also search for the commands in the
+Command Palette.
 
 ### Other keys
 

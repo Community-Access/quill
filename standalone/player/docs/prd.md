@@ -224,7 +224,7 @@ you were away (BookPlayer parity) — so you re-enter with context. Amount is
 configurable and can be disabled.
 
 ### 7.3 Speed control
-Global and **per-book** playback speed on the family's one scale
+Global, folder, playlist and item playback speed on the family's one scale
 (`quill/core/media/speed_scale.py`): 0.25× to 5× by default, listed in quarter
 steps (twenty speeds), and up to the family's **Fastest speed** (any value up to
 100×, libmpv's own limit) in whole numbers above 5×. **Pitch preserving** via
@@ -234,11 +234,14 @@ is never silent. The keys move by the family's Speed Steps (quarter, fine 0.05, 
 step of one's own, or a percentage of the current speed;
 `quill/core/media/speed_prefs.py`), and Set Speed takes a number or a formula
 read by the Calculator's safe evaluator. On the `wx.media` and Media Foundation
-fallbacks speed stops at 4×, and the player says so. Speed is remembered per book
-in `book_prefs`.
+fallbacks speed stops at 4×, and the player says so. A track's saved speed takes priority over its playlist,
+then its folder, then the default. Player stores choices in the local library
+with hashed item and folder keys. Only playlist members inherit its speed.
+An optional Rubber Band filter shifts pitch by up to 12 semitones either
+way for the session, independent of tempo. The fallback explains its absence.
 
 ### 7.4 Volume, boost, and normalization
-Master volume, mute, and **per-book volume** (reuse `book_prefs`). **Volume boost**
+Master volume, mute and saved item levels. Legacy book levels are read-only. **Volume boost**
 and loudness **normalization** for quiet recordings via libmpv `dynaudnorm` /
 `loudnorm`. Boost is expressed in dB with a safe ceiling and clipping guard.
 

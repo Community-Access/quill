@@ -304,6 +304,7 @@ class PlayerListKeysMixin:
                 ("Move to &Up Next\tCtrl+Shift+Right", self._on_move_to_up_next),
             )
         entries += (
+            ("&Speed for This Item...", lambda: self._set_row_speed(side, row)),
             ("Cu&t\tCtrl+X", self._on_cut),
             ("Paste &After\tCtrl+V", lambda: self._on_paste(after=True)),
             ("Paste &Before\tCtrl+Shift+V", lambda: self._on_paste(after=False)),

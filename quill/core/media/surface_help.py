@@ -62,7 +62,9 @@ PURPOSES: dict[str, str] = {
         "Bookmarks, and the Audio equalizer. Open a file, a folder, a web "
         "address, a DAISY book, or a free LibriVox title. Books resume where "
         "you stopped. Short songs start at the beginning. File > Preferences "
-        "lets you set the length that counts as a book. Nothing here "
+        "lets you set the length that counts as a book. Sound offers quick speeds, "
+        "pitch on supported engines and Remember for speed and volume. "
+        "Alt+3 reports the saved choices. Nothing here "
         "needs an account, and playback stays on this computer. Press F1 again "
         "for the keyboard reference."
     ),

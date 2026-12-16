@@ -5,6 +5,7 @@ from __future__ import annotations
 import math
 
 from quill.core.media.player_info import spoken_duration
+from quill.core.media.speed_scale import SPEED_LIMIT, SPEED_MIN
 
 SKIP_SECONDS = (5, 10, 15, 30, 60, 120, 300, 600, 900, 1800, 3600)
 
@@ -33,7 +34,7 @@ def time_at_speed(
     sleep_at_chapter: bool = False,
 ) -> str:
     """Cast's position, remaining time, speed and sleep, all spoken as durations."""
-    if not math.isfinite(speed) or not 0.25 <= speed <= 5:
+    if not math.isfinite(speed) or not SPEED_MIN <= speed <= SPEED_LIMIT:
         speed = 1.0
     position_ms = max(0, position_ms)
     if length_ms <= 0:

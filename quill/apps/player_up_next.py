@@ -159,6 +159,8 @@ class PlayerUpNextMixin:
                 status.append("Playing" if self._player.is_playing() else "Paused")
             elif entry.in_progress:
                 status.append("In progress")
+            if sound := self._row_sound(entry.path).status():
+                status.append(sound)
             rows.append((entry.title, format_duration(length) if length else "", ", ".join(status)))
         view.show_queue(self._up_next.count_words(), rows)
         self._up_next_shown = entries

@@ -10,6 +10,14 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Pitch and listening choices (2026-12-16)
+
+- Pick a quick speed or shift pitch up or down without changing the pace.
+- Remember a speed for one item, a playlist, a folder or everything.
+  Remember volume for one item. See saved values in both lists and File Info.
+- Speed choices respect the active engine's limit. Time Left also works
+  above five times speed.
+
 ### Resume books and restart songs (2026-12-16)
 
 - The book length in Preferences now controls resume and the X key.

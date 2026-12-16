@@ -17,21 +17,23 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.player_sound import PlayerSoundMixin
+
 __all__ = ["PlayerSpeedKeysMixin"]
 
 
-class PlayerSpeedKeysMixin:
+class PlayerSpeedKeysMixin(PlayerSoundMixin):
     """Mixed into :class:`quill.apps.player.QuillMediaPlayerFrame`."""
 
     _player: Any
     _announce: Any
 
-    def _speed_say(self, applied: float) -> None:
+    def _speed_say(self, applied: float, wanted: float | None = None) -> None:
         from quill.core.media.speed_scale import speed_phrase
         from quill.ui.speed_prefs import engine_limit_note
 
         engine = getattr(self._player, "_engine", None)
-        note = engine_limit_note(engine, applied) if engine is not None else ""
+        note = engine_limit_note(engine, wanted or applied) if engine is not None else ""
         self._announce(f"{speed_phrase(applied)}.{note}")
 
     def _speed_ready(self) -> bool:
@@ -51,7 +53,7 @@ class PlayerSpeedKeysMixin:
         if abs(target - current) < 1e-9:
             self._announce(f"Already at {current:g} times speed.")
             return
-        self._speed_say(self._player.play_at(target))
+        self._speed_say(self._player.play_at(target), target)
 
     def _speed_normal(self) -> None:
         """Backspace on the Deck: back to normal speed."""
@@ -77,4 +79,4 @@ class PlayerSpeedKeysMixin:
         )
         if chosen is None:
             return
-        self._speed_say(self._player.play_at(chosen))
+        self._speed_say(self._player.play_at(chosen), chosen)

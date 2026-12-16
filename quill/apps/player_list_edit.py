@@ -148,6 +148,7 @@ class PlayerListEditMixin(PlayerTransferMixin):
         queue = self._play_queue()
         queue.order = follow_order(self._playlist, playlist, queue.order)
         self._playlist = list(playlist)
+        self._playlist_sound_changed()
         self._playlist_index = next((r for r, i in enumerate(playlist) if i is playing), -1)
         queue.follow(range(len(self._playlist)))
         if record:

@@ -145,6 +145,8 @@ def open_preferences(host: Any) -> None:
         go_elsewhere=lambda entry: go_to_setting(host, entry),
     )
     result = dialog.show()
+    if getattr(host, "_sound_state", None) is not None:
+        host._sync_sound_rows()
     if result is None:
         return
     checks, (sleep_index, book_index), _texts = result

@@ -8,10 +8,11 @@ name. Playback positions still come from PositionStore.
 from __future__ import annotations
 
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from quill.core.media.player_sound import ListeningChoices, SoundChoice
 from quill.core.media.up_next_entry import UpNextEntry
 from quill.core.radio.play_queue import normalize_repeat_mode
 
@@ -41,6 +42,7 @@ class SavedPlaylist:
     repeat: str = "off"
     order: tuple[int, ...] = ()
     whole_book: bool = False
+    sound: SoundChoice = SoundChoice()
 
     @property
     def mode(self) -> str:
@@ -55,6 +57,7 @@ class SavedPlaylist:
             "items": entries,
             "shuffle": self.shuffle,
             "book": self.whole_book,
+            "sound": self.sound.data(),
             "repeat": self.repeat,
             "order": list(self.order) if len(entries) == len(self.entries) else [],
         }
@@ -77,6 +80,7 @@ class SavedPlaylist:
             normalize_repeat_mode(raw.get("repeat")),
             tuple(order),
             raw.get("book") is True,
+            SoundChoice.read(raw.get("sound")),
         )
 
 
@@ -91,6 +95,7 @@ class PlayerLibrary:
         self.recent: tuple[UpNextEntry, ...] = ()
         self.favourites: tuple[UpNextEntry, ...] = ()
         self.problem = ""
+        self.sound = ListeningChoices()
         self._load()
 
     @property
@@ -114,6 +119,7 @@ class PlayerLibrary:
                 "Could not read the Player library. Changes will stay in memory this session."
             )
             return
+        self.sound = ListeningChoices(raw.get("sound"))
         lists = raw.get("playlists")
         if isinstance(lists, dict):
             for name, data in lists.items():
@@ -134,6 +140,7 @@ class PlayerLibrary:
         path = self.folder / FILE_NAME
         data = {
             "version": 1,
+            "sound": self.sound.data(),
             "active": self.active,
             "current": self.unnamed.data(),
             "playlists": {name: record.data() for name, record in self.playlists.items()},
@@ -172,6 +179,15 @@ class PlayerLibrary:
                 Path(e.path).parent for e in (*self.recent, *self.favourites) if "://" not in e.path
             )
         )
+
+    def save_sound(self, choice: SoundChoice) -> None:
+        """Write item and folder choices with the list's own override."""
+        record = replace(self.current, sound=choice)
+        if self.active:
+            self.playlists[self.active] = record
+        else:
+            self.unnamed = record
+        self._write()
 
     def save_current(self, record: SavedPlaylist, *, detached: bool = False) -> None:
         if not detached and self.current == record:

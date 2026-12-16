@@ -39,7 +39,7 @@ from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_up_next import PlayerUpNextMixin
-from quill.core.media import DspSettings, build_audio_filters, format_spoken
+from quill.core.media import DspSettings, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within
 from quill.core.media.playable_formats import unavailable_message
@@ -138,6 +138,7 @@ class QuillMediaPlayerFrame(
         self._build_menu_bar()
         self._build_main_panel()
         self._start_library()
+        self._start_sound()
         self._sync_skip_controls()
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
@@ -327,7 +328,7 @@ class QuillMediaPlayerFrame(
         event.Skip()
 
     def _apply_dsp(self, settings: DspSettings) -> None:
-        if self._player.apply_audio_filters(build_audio_filters(settings)):
+        if self._send_dsp(settings, self._pitch):
             self._announce("Audio effects applied.")
         else:
             self._announce("Audio effects need the libmpv engine.")

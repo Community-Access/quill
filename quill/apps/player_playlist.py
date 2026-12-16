@@ -115,7 +115,11 @@ class PlayerPlaylistMixin:
 
     def _replace_playlist(self, items: list, *, whole_book: bool, current: int = 0) -> None:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
+        from quill.core.media.player_sound import SoundChoice
+
+        self._playlist_sound = SoundChoice()
         self._playlist = list(items)
+        self._playlist_sound_changed()
         self._playlist_index = current if items else -1
         self._whole_book = whole_book
         self._history = ChangeHistory()  # a new Playlist starts a new history
@@ -131,6 +135,7 @@ class PlayerPlaylistMixin:
         queue = self._play_queue()
         queue.order = follow_order(old, items, queue.order)
         self._playlist = list(items)
+        self._playlist_sound_changed()
         self._playlist_index = current
         queue.follow(range(len(self._playlist)))
         self._whole_book = False  # an edited list is the listener's, not a book's
@@ -152,6 +157,8 @@ class PlayerPlaylistMixin:
             parts.append(queued)
         elif not playing and path in self._played:
             parts.append("Played")
+        if sound := self._row_sound(path).status():
+            parts.append(sound)
         return ", ".join(parts)
 
     def _refresh_playlist(self) -> None:
@@ -458,9 +465,12 @@ class PlayerPlaylistMixin:
             path = item_path(self._playlist[rows[0]])
             if path and "://" not in path:
                 title = self._playlist[rows[0]][0]
+                lines = [f"Title: {title}", *_file_lines(Path(path))]
+                if sound := self._row_sound(path).status():
+                    lines.append(f"Remembered: {sound}")
                 self._show_report(
                     "File Info",
-                    "\n".join([f"Title: {title}", *_file_lines(Path(path))]),
+                    "\n".join(lines),
                     "File &information:",
                 )
                 return
