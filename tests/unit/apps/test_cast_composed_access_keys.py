@@ -40,6 +40,12 @@ class _Menu:
     def AppendSeparator(self):
         pass
 
+    def GetMenuItemCount(self):
+        return len(self.labels)
+
+    def InsertSeparator(self, _position):
+        pass
+
     def Bind(self, *args, **kwargs):
         pass
 

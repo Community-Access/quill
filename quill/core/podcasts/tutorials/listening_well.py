@@ -527,7 +527,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "are one Tab away from the list. Read them with your usual reading "
                     "keys."
                 ),
-                keys=("Tab",),
+                keys=("Tab", "Alt+N"),
                 hear="The notes, from the top.",
             ),
             Step(

@@ -46,7 +46,9 @@ class CastTranscriptMenuMixin:
         app: Any = self
         self._register_transcript_commands()
         if not app._cast_area_enabled(TRANSCRIPT_AREA):
-            return None  # absent, like every switched-off area (cast_features)
+            # Only the menu goes: the commands stay registered above, so the
+            # Command Palette and Go To still find them by name.
+            return None
         menu = wx.Menu()
         for command_id, label, handler_name in TRANSCRIPT_ROWS:
             item_id = wx.NewIdRef()
@@ -77,7 +79,8 @@ class CastTranscriptMenuMixin:
         """The selected episode, else the playing one; None after saying why."""
         app: Any = self
         pair = app._selected_episode()
-        if pair is None:
+        playing = pair is None
+        if playing:
             state = getattr(getattr(app, "_podcast_controller", None), "state", None)
             show_id = str(getattr(state, "show_id", "") or "")
             guid = str(getattr(state, "episode_guid", "") or "")
@@ -89,7 +92,11 @@ class CastTranscriptMenuMixin:
             return None
         if not getattr(pair[1], "transcript_url", ""):
             # The context menu's own test: no published transcript, no row.
-            app._announce("This episode has no transcript.")
+            app._announce(
+                "The playing episode has no transcript."
+                if playing
+                else "This episode has no transcript."
+            )
             return None
         return pair
 

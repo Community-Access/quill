@@ -51,7 +51,7 @@ Ctrl+Shift+Q for the Play Queue, and so on. If you forget one, Go To (Ctrl+G)
 lists them all.
 
 Tab once more and you are in whatever that place holds, usually a list of
-episodes. One more Tab reaches the show notes for the episode under
+episodes. One more Tab reaches the show notes (Alt+N) for the episode under
 your cursor, so you can find out what it's about before you play it. Below
 them are the buttons, and every one says what it will act on: you hear "Play
 Blind Abilities", never a bare "Play".
@@ -450,8 +450,10 @@ The menu bar reads Podcasts, Edit, View, Episode, **Playback** (Alt+B),
 and Help. Playback has everything you press while listening; Transcript reads,
 saves or opens an episode's transcript; Tools has what you set up now and
 then, such as Watched Folders, Global Hotkeys and Quiet Hours; and AI has the
-AI help. No key changed. If you knew where something was, the user guide's
-"Where did it go?" table, in chapter 2, says where it is now.
+AI help. No menu command changed its shortcut. If you knew where something
+was, the user guide's "Where did it go?" table, in chapter 2, says where it
+is now. The Command Palette (Ctrl+Shift+P) finds any command by name,
+wherever it lives now.
 
 ## AI help, only when you ask
 

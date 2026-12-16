@@ -23,7 +23,7 @@ episodes, notes, bookmarks and settings all carry over.
 
 #### The menus, rearranged so none is a long walk
 
-Nothing changed its key; some things moved. Episode had grown to 49 rows and
+No menu command changed its shortcut; some things moved. Episode had grown to 49 rows and
 Help to 46, so they were split up, and four menus are new.
 
 - **Playback** (Alt+B) holds everything you press while listening, which used
@@ -46,9 +46,14 @@ Help to 46, so they were split up, and four menus are new.
   Mode, Inbox Folder and Rearrange Library and Inbox.
 - **Podcasts** gains a **Spotify** submenu for the two Spotify rows that were
   on Help.
-- In the main window, Show notes, Stop and Add Podcast gave up Alt+O, Alt+T
-  and Alt+A to the new menus. Tab still reaches the show notes, Ctrl+. stops
-  and Ctrl+N adds a podcast.
+- In the main window, Stop and Add Podcast gave up Alt+T and Alt+A to the
+  new menus; Ctrl+. stops and Ctrl+N adds a podcast from anywhere. Show
+  notes moved from Alt+O to Alt+N, which Find gave up because Ctrl+F
+  reaches it from anywhere.
+- View > Find is Alt+F on the View menu, and the Library and Inbox submenu
+  is N. Restore from a Backup, Follow ACB Media Podcasts, Preferences, Get
+  FFmpeg and Product Requirements have access letters, and the Advanced
+  rows of the Podcasts menu sit in groups, with Clear All Podcast Data last.
 - The user guide's chapter 2 has a "Where did it go?" table.
 
 #### Transcripts keep their speakers
@@ -85,7 +90,7 @@ Help to 46, so they were split up, and four menus are new.
   you used Cast before this change you start on fine steps, so the keys move
   exactly as they always have; new listeners start on quarter steps. The
   choice is shared: change it in any Quill app and every other app follows.
-- **Set Speed...** (Ctrl+Alt+Shift+Up, on the Episode menu and in the Command
+- **Set Speed...** (Ctrl+Alt+Shift+Up, in Playback > Speed and in the Command
   Palette) takes a speed or a formula. Type 2.5, or x2, /2, +0.5, +20% or
   150%, and Cast says what it set, such as "Speed 3.6x for this podcast". The
   Custom... row of the Now Playing speed choice takes the same formulas.

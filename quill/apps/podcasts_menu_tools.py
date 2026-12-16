@@ -22,6 +22,31 @@ import wx
 __all__ = ["CastToolsMenuMixin"]
 
 
+def check_menu_item(item: Any, checked: bool) -> None:
+    """Check *item* itself rather than looking its id up in the bar.
+
+    A menu finds an id through its submenus too, and an id the pool hands out
+    again can name a submenu row there, which wx refuses to check. An item
+    from a bar that has since been rebuilt is gone, and is left alone.
+    """
+    if item is None:
+        return
+    try:
+        item.Check(checked)
+    except RuntimeError:  # the bar was rebuilt and this item went with it
+        pass
+
+
+def separate_group(menu: Any, start: int) -> None:
+    """Put a separator before the rows appended since *start*, if there are any.
+
+    For a group of Advanced rows: in Simple mode none of them is shown, and
+    two separators in a row would be a step through nothing.
+    """
+    if menu.GetMenuItemCount() > start:
+        menu.InsertSeparator(start)
+
+
 class CastToolsMenuMixin:
     """Builds T&ools. Mixed into ``PodcastsAppFrame`` through the menu bar."""
 
@@ -39,9 +64,10 @@ class CastToolsMenuMixin:
             carry_id, app._menu_label("&Carry My Place Between Machines...", "media.sync_places")
         )
         app._resume_menu_item_id = wx.NewIdRef()
-        menu.AppendCheckItem(
+        app._resume_menu_item = menu.AppendCheckItem(
             app._resume_menu_item_id, "Resume Last Episode on Lau&nch\tCtrl+Alt+Shift+L"
-        ).Check(app._podcast_history.resume_on_launch)
+        )
+        app._resume_menu_item.Check(app._podcast_history.resume_on_launch)
         app._area_row(menu, "statistics", stats_id, "&Listening Statistics...\tCtrl+Alt+Shift+S")
         menu.AppendSeparator()
         # The Global Hotkeys manager opens the same dialog QUILL uses

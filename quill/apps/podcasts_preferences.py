@@ -450,9 +450,9 @@ class CastPreferencesMixin:
             folder_said = follow_new_folder(
                 getattr(self, "_podcast_download_queue", None), old_root, download_root()
             )
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        if menu_bar is not None and hasattr(self, "_resume_menu_item_id"):
-            menu_bar.Check(int(self._resume_menu_item_id), history.resume_on_launch)  # type: ignore[attr-defined]
+        from quill.apps.podcasts_menu_tools import check_menu_item
+
+        check_menu_item(getattr(self, "_resume_menu_item", None), history.resume_on_launch)
         monitor = getattr(self, "_podcast_check_monitor", None)
         said = ""
         # Any of the four check rows: retuning only the cadence used to leave
@@ -532,9 +532,9 @@ class CastPreferencesMixin:
         history = self._podcast_history  # type: ignore[attr-defined]
         history.resume_on_launch = not history.resume_on_launch
         podcast_history.save_history(app_data_dir(), history)
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        if menu_bar is not None and hasattr(self, "_resume_menu_item_id"):
-            menu_bar.Check(int(self._resume_menu_item_id), history.resume_on_launch)  # type: ignore[attr-defined]
+        from quill.apps.podcasts_menu_tools import check_menu_item
+
+        check_menu_item(getattr(self, "_resume_menu_item", None), history.resume_on_launch)
         self._announce(  # type: ignore[attr-defined]
             "QUILL Cast will pick up where you left off at launch."
             if history.resume_on_launch

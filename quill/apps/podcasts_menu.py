@@ -18,7 +18,11 @@ import wx
 
 from quill.apps.podcasts_menu_episode import CastEpisodeMenuMixin
 from quill.apps.podcasts_menu_playback import CastPlaybackMenuMixin
-from quill.apps.podcasts_menu_tools import CastToolsMenuMixin
+from quill.apps.podcasts_menu_tools import (
+    CastToolsMenuMixin,
+    check_menu_item,
+    separate_group,
+)
 from quill.apps.podcasts_menu_transcript import CastTranscriptMenuMixin
 from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import http_client
@@ -80,6 +84,10 @@ class CastMenuBarMixin(
             wx.EVT_MENU, lambda _e: self._podcast_open_add_dialog("browse"), id=browse_id
         )
         self._keep_menu_ids(browse_id)
+        # Open Episode Link sits with Add and Browse: all three bring something in.
+        from quill.ui.podcasts.episode_link_window import append_open_episode_link
+
+        append_open_episode_link(self, subs_menu)
         self._advanced_row(subs_menu, "import_opml", import_id, "&Import OPML...\tCtrl+Alt+I")
         self._advanced_row(subs_menu, "export_opml", export_id, "&Export OPML...\tCtrl+Alt+E")
         folder_id = wx.NewIdRef()
@@ -93,7 +101,7 @@ class CastMenuBarMixin(
         # Alt+Shift+P: Ctrl+Alt+L is the Chapter List's, used while listening (rule 3).
         local_id, acb_id = wx.NewIdRef(), wx.NewIdRef()
         self._area_row(subs_menu, "personal_audio", local_id, "Add &Personal Audio...\tAlt+Shift+P")
-        self._area_row(subs_menu, "acb_media", acb_id, "Follow ACB Media Podcasts\tCtrl+Alt+B")
+        self._area_row(subs_menu, "acb_media", acb_id, "Follo&w ACB Media Podcasts\tCtrl+Alt+B")
         subs_menu.AppendSeparator()
         subs_menu.Append(settings_id, "&Settings for This Podcast...\tCtrl+Alt+,")
         # The second directory's key. Somewhere you go, not something you meet:
@@ -129,6 +137,10 @@ class CastMenuBarMixin(
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_cast_feed_repairs(), id=feed_repairs_id)
         self._keep_menu_ids(feed_repairs_id)
+        # Advanced groups, each behind its own separator only when one of its
+        # rows is shown, so Simple mode never gets two separators in a row: how
+        # a row looks, then your data with Clear All last of all.
+        rows_start = subs_menu.GetMenuItemCount()
         quick_actions_id = wx.NewIdRef()
         self._advanced_row(
             subs_menu, "quick_actions", quick_actions_id, "&Quick Actions...\tCtrl+Alt+Q"
@@ -148,15 +160,11 @@ class CastMenuBarMixin(
             subs_menu, "choose_columns", columns_id, "Choose Col&umns...\tCtrl+Alt+Shift+C"
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_list_columns(self), id=columns_id)
+        separate_group(subs_menu, rows_start)
+        data_start = subs_menu.GetMenuItemCount()
         export_data_id, delete_data_id = wx.NewIdRef(), wx.NewIdRef()
         self._advanced_row(
             subs_menu, "export_data", export_data_id, "E&xport My Data...\tCtrl+Alt+Shift+E"
-        )
-        self._advanced_row(
-            subs_menu,
-            "delete_all_data",
-            delete_data_id,
-            "Clear All Podcast Data from &This Computer...\tCtrl+Alt+Shift+D",
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_export_data(), id=export_data_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_delete_all_data(), id=delete_data_id)
@@ -176,17 +184,22 @@ class CastMenuBarMixin(
             subs_menu,
             "restore",
             restore_id,
-            self._menu_label("Restore from a Backup...", "app.restore"),
+            self._menu_label("&Restore from a Backup...", "app.restore"),
+        )
+        # The one row that cannot be undone goes last of all.
+        self._advanced_row(
+            subs_menu,
+            "delete_all_data",
+            delete_data_id,
+            "Clear All Podcast Data from &This Computer...\tCtrl+Alt+Shift+D",
         )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.back_up_cast_data(), id=backup_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.restore_cast_data(), id=restore_id)
-        from quill.ui.podcasts.episode_link_window import append_open_episode_link
-
-        append_open_episode_link(self, subs_menu)
+        separate_group(subs_menu, data_start)
         self._append_spotify_submenu(subs_menu)  # moved from Help (R-MENUS)
         subs_menu.AppendSeparator()
         prefs_id = wx.NewIdRef()
-        subs_menu.Append(prefs_id, "Preferences...\tCtrl+,")
+        subs_menu.Append(prefs_id, "Prefere&nces...\tCtrl+,")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_preferences(), id=prefs_id)
         subs_menu.AppendSeparator()
         tray_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
@@ -273,7 +286,7 @@ class CastMenuBarMixin(
         # Every row has its own letter since R-MENUS took AI, Global Hotkeys,
         # Quiet Hours, Bookmarks, setup and Spotify elsewhere: P and U are the
         # shared Recent Problems' and Repeat Last Result's, so Palette and User
-        # Guide take E and D. The Advanced rows go without one (GATE-14).
+        # Guide take E and D (GATE-14).
         help_menu.Append(palette_id, self._menu_label("Command Pal&ette...", "app.command_palette"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_command_palette(), id=palette_id)
         # The Keyboard Shortcuts editor opens the same already-accessible dialog
@@ -321,7 +334,7 @@ class CastMenuBarMixin(
 
         wire_support_surfaces(self, menu_bar, help_menu, wx, setup=False, bookmarks=False)
         ffmpeg_id = wx.NewIdRef()
-        self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "Get FFmpeg...\tCtrl+Alt+Shift+F")
+        self._advanced_row(help_menu, "get_ffmpeg", ffmpeg_id, "&Get FFmpeg...\tCtrl+Alt+Shift+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
         help_menu.AppendSeparator()
         guide_id, notes_id, prd_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
@@ -336,7 +349,7 @@ class CastMenuBarMixin(
         help_menu.Append(notes_id, "&Release Notes\tCtrl+Alt+R")
         # The changelog, on the key every standalone QuillVille app gives it.
         self._cast_whats_new_id = append_whats_new_item(self, help_menu, "cast", "QUILL Cast")
-        self._advanced_row(help_menu, "prd", prd_id, "Product Requirements...\tCtrl+Alt+Y")
+        self._advanced_row(help_menu, "prd", prd_id, "Product Re&quirements...\tCtrl+Alt+Y")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._open_podcasts_doc("userguide"), id=guide_id)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._open_podcasts_doc("release-notes-2.0"), id=notes_id
@@ -405,13 +418,8 @@ class CastMenuBarMixin(
     def _refresh_sort_mode_menu(self) -> None:
         """Keep the Sort Podcasts radio group true to the live mode -- a
         manual Move Up/Down switches to custom without touching the menu."""
-        ids = getattr(self, "_sort_mode_menu_ids", None)
-        menu_bar = self.frame.GetMenuBar() if ids else None
-        if not ids or menu_bar is None:
-            return
-        item_id = ids.get(self._podcast_library.settings.show_sort_mode)
-        if item_id is not None:
-            menu_bar.Check(int(item_id), True)
+        items = getattr(self, "_sort_mode_menu_items", None) or {}
+        check_menu_item(items.get(self._podcast_library.settings.show_sort_mode), True)
 
     def _append_spotify_submenu(self, podcasts_menu: wx.Menu) -> None:
         """Podcasts > Spotify: Connect and Browse, moved from Help (R-MENUS).
@@ -422,6 +430,7 @@ class CastMenuBarMixin(
         """
         if not self.features.is_enabled("future.spotify") or self._safe_mode:
             return
+        podcasts_menu.AppendSeparator()
         spotify = wx.Menu()
         connect_id, browse_id = wx.NewIdRef(), wx.NewIdRef()
         spotify.Append(connect_id, "&Connect to Spotify...\tCtrl+Alt+S")

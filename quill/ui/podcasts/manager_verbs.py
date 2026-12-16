@@ -254,11 +254,12 @@ class ManagerVerbsMixin:
             )
         if not episode.transcript_url:
             return
-        save_tr_item = menu.Append(wx.ID_ANY, "Save &Transcript As...")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_save_transcript(show, episode), save_tr_item)
-        read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...")
+        # In the Transcript menu's order, with its keys (R-MENUS).
+        read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...\tAlt+Shift+R")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_read_transcript(show, episode), read_tr_item)
-        open_tr_item = menu.Append(wx.ID_ANY, "Open Transcript in &Editor")
+        save_tr_item = menu.Append(wx.ID_ANY, "Save &Transcript As...\tAlt+Shift+S")
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_save_transcript(show, episode), save_tr_item)
+        open_tr_item = menu.Append(wx.ID_ANY, "Open Transcript in &Editor\tAlt+Shift+O")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_open_transcript(show, episode), open_tr_item)
 
     def _queue_and_announce(self, action: object, message: str) -> None:

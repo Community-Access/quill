@@ -62,8 +62,10 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         root.Add(self._now_playing_text, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
         # 4.2: Find. Typing flattens the content pane into matches across the
-        # whole library; Escape puts the place back.
-        root.Add(wx.StaticText(panel, label="Fi&nd:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        # whole library; Escape puts the place back. No access key: Ctrl+F
+        # reaches it from anywhere, so its N went to the show notes, which have
+        # no other direct key (accessibility review of R-MENUS, 2026-12-15).
+        root.Add(wx.StaticText(panel, label="Find:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self._find_box = wx.TextCtrl(panel)
         set_accessible_name(self._find_box, "Find")  # VoiceOver (#1012)
         self._find_box.SetHelpText(
@@ -166,9 +168,9 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         self._notes_pane = NotesReader(
             panel,
             root,
-            # No access key: O is the Tools menu's and every other letter of
-            # "Show notes" is spent in this window (GATE-15, R-MENUS 2026-12-15).
-            label="Show notes:",
+            # Alt+N, Find's old letter: O is the Tools menu's since R-MENUS
+            # (GATE-15), and Tab from the list is the only other way here.
+            label="Show &notes:",
             announce=self._announce,
             on_seek=self._seek_selected_episode,
             show_modal=getattr(self, "_show_modal_dialog", None),
@@ -203,7 +205,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         self._stop_btn = wx.Button(panel, label="Stop")
         self._stop_btn.SetHelpText(
             "Stops the current episode. Enabled only while something is playing or "
-            "paused; Play starts playback again."
+            "paused; Play starts playback again. Ctrl+. stops from anywhere."
         )
         self._stop_btn.Bind(wx.EVT_BUTTON, lambda _e: self.podcast_stop())
         buttons.Add(self._stop_btn, 1, wx.EXPAND | wx.RIGHT, 6)
@@ -227,7 +229,7 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         add_button = wx.Button(panel, label="Add Podcast...")
         add_button.SetHelpText(
             "Opens Add Podcast, to find a podcast by name in a directory or follow "
-            "one by its feed address."
+            "one by its feed address. Ctrl+N opens it from anywhere."
         )
         add_button.Bind(wx.EVT_BUTTON, lambda _e: self._podcast_open_add_dialog())
         buttons.Add(add_button, 1, wx.EXPAND | wx.RIGHT, 6)

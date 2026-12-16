@@ -285,7 +285,8 @@ picks up where you left it, today or next month.
 
 The buttons in the main window do the same jobs, if you prefer them. **Play**
 (Alt+Y) says in its label which episode it will play. While something is
-playing it becomes **Pause** or **Resume** (Alt+S), and **Stop** is Alt+T.
+playing it becomes **Pause** or **Resume** (Alt+S), and **Stop** is Ctrl+.
+from anywhere.
 
 Chapter 3, Sit back and listen, has everything else for the episode that is
 playing: chapters, speed, a sleep timer and more.
@@ -491,13 +492,13 @@ press Tab a few times and listen to what you meet.
    stays out of your way. Come here when you want to hear a title again or
    spell a name letter by letter. **Ctrl+T** says the same thing from
    anywhere in Cast.
-2. **Find** (Alt+N, or Ctrl+F from anywhere). Type here to find anything in
+2. **Find** (Ctrl+F from anywhere). Type here to find anything in
    your library. There is a section on it below.
 3. **Places** (Alt+L). The map of Cast: the Inbox, the Play Queue, your
    podcasts and the rest.
 4. **The place you are in.** Whatever the selected place holds, usually a
    list of episodes.
-5. **Show notes**. The notes for the episode under your cursor. They
+5. **Show notes** (Alt+N). The notes for the episode under your cursor. They
    sit one Tab after the list, so you can check what an episode is about
    before you play it. Chapter 3, Sit back and listen, shows you how to read
    them.
@@ -513,8 +514,8 @@ press Tab a few times and listen to what you meet.
      and Ctrl+Z brings the podcast back if you change your mind.
    - **Add Podcast**, which is also Ctrl+N from anywhere.
 
-Show notes, Stop and Add Podcast have no Alt letter of their own: O, T and A
-open the Tools, Transcript and AI menus.
+Stop and Add Podcast have no Alt letter of their own: T and A open the
+Transcript and AI menus.
 
 The **status bar** runs along the very bottom. Tab skips it on purpose, so it
 never slows down your trip through the window. F6 takes you in and out, and
@@ -819,7 +820,7 @@ shows how to make folders and file podcasts into them.
 You half remember an episode about a ferry in Bristol, but not which podcast
 it was on. Find will turn it up.
 
-1. Press **Ctrl+F** from anywhere, or Alt+N.
+1. Press **Ctrl+F** from anywhere.
 2. Type part of a podcast's name, an episode title, or something you wrote in
    one of your own notes. Try "bristol".
 3. The list beside Places fills with matches. When you pause typing, Cast
@@ -909,7 +910,8 @@ on a quiet afternoon is a fine way to learn Cast.
 #### Where did it go?
 
 The menus were rearranged for Cast 2.0, so that no menu is a long walk.
-Nothing changed its key. If you knew the old places, here are the new ones:
+No menu command changed its shortcut. If you knew the old places, here are
+the new ones:
 
 | It was in | It is now in |
 | --- | --- |
@@ -932,6 +934,12 @@ Nothing changed its key. If you knew the old places, here are the new ones:
 | Help: Connect to Spotify, Browse Spotify Podcasts | Podcasts > Spotify |
 | Help: AI Features | The AI menu |
 | An episode's own menu only: Read Transcript, Save Transcript As, Open Transcript in Editor | Transcript, and still the episode's own menu |
+| Main window: Show notes, Alt+O | Show notes, Alt+N |
+| Main window: Stop, Alt+T | Ctrl+. from anywhere |
+| Main window: Add Podcast, Alt+A | Ctrl+N from anywhere |
+
+The Command Palette (Ctrl+Shift+P) finds any command by name, wherever it
+lives now.
 
 Now and then a menu row is dimmed. Cast tells you why, so you know what would
 make it work. Chapter 8 has more on that.
@@ -1710,7 +1718,7 @@ they talk about, and links to things they mention. In Cast they read like a
 small document, headings and links included.
 
 1. In any list, arrow to an episode.
-2. Press **Tab**. You are in the show notes.
+2. Press **Tab**. You are in the show notes. **Alt+N** goes there too.
 3. Read with your usual reading keys.
 
 The same notes reader is in Now Playing and in the **Show Notes** window
@@ -6650,9 +6658,9 @@ nothing; type "back up" in the Command Palette instead and press Enter.
 | Window menu | Alt+W |
 | Help menu | Alt+H |
 | Now playing line | Alt+G |
-| Find | Ctrl+F, or Alt+N in the main window |
+| Find | Ctrl+F |
 | Places list | Alt+L |
-| Show notes | Tab from the episode list |
+| Show notes | Alt+N |
 | Play, Pause or Resume button | Alt+Y or Alt+S |
 | Stop | Ctrl+. |
 | Add to Favorites button | Alt+F |

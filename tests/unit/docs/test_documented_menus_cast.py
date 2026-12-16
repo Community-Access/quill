@@ -129,8 +129,8 @@ def _control_clashes(frame) -> list[str]:
 
     menus = _menu_letters(frame)
     shown = labels(frame)
-    # A walk that saw nothing would pass everything; these are the three that moved.
-    assert {"Stop", "Add Podcast...", "Show notes:"} <= set(shown), shown
+    # A walk that saw nothing would pass everything; these are the four that moved.
+    assert {"Stop", "Add Podcast...", "Find:", "Show &notes:"} <= set(shown), shown
     clashes = [
         f"{label!r} takes Alt+{_letter(label)} from {menus[_letter(label)]!r}"
         for label in [*shown, *transport_intent.label_samples()]

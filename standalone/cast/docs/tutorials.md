@@ -142,7 +142,7 @@ Find a podcast, an episode or one of your own notes by typing a word or two. The
 *6 steps, about 4 minutes.*
 
 1. **Go to Find from anywhere.** Find looks through podcast names, episode titles and the notes you wrote yourself, all at once. It sits near the top of the window, and this key takes you there from anywhere in Cast.
-   - Keys: Ctrl+F, Alt+N
+   - Keys: Ctrl+F
    - You should hear: Find, edit.
 
 2. **Type a word or two.** Type part of a podcast's name, an episode title, or something from one of your notes. The list beside Places fills with matches, and when you pause typing Cast says how many it found.
@@ -787,7 +787,7 @@ Read the show notes like a small document and follow a link or a time in them. Y
 *6 steps, about 6 minutes.*
 
 1. **Read the show notes.** Wondering what an episode is about before you play it? Its notes are one Tab away from the list. Read them with your usual reading keys.
-   - Keys: Tab
+   - Keys: Tab, Alt+N
    - You should hear: The notes, from the top.
 
 2. **Move by heading and by link.** H and Shift+H move between headings. Tab and Shift+Tab move from link to link, and Enter opens one in your browser. A timestamp such as 12:34 is a link too: Enter plays the episode from there.

@@ -150,7 +150,7 @@ class CastViewMenuMixin:
         from quill.core.podcasts import places as places_model
 
         find_id = wx.NewIdRef()
-        view_menu.Append(find_id, "Fi&nd\tCtrl+F")
+        view_menu.Append(find_id, "&Find\tCtrl+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.focus_library_find(), id=find_id)
         self._keep_menu_ids(find_id)
         rows = {
@@ -263,6 +263,7 @@ class CastViewMenuMixin:
         Alt+Up/Alt+Down on a show (see _on_library_move_show)."""
         sort_menu = wx.Menu()
         self._sort_mode_menu_ids: dict[str, object] = {}
+        self._sort_mode_menu_items: dict[str, object] = {}
         for mode, label in (
             ("title_az", "&Ascending (A to Z)"),
             ("title_za", "&Descending (Z to A)"),
@@ -270,7 +271,8 @@ class CastViewMenuMixin:
         ):
             mode_id = wx.NewIdRef()
             self._sort_mode_menu_ids[mode] = mode_id
-            sort_menu.AppendRadioItem(mode_id, label)
+            # The item is kept so the live mode is checked on the item itself.
+            self._sort_mode_menu_items[mode] = sort_menu.AppendRadioItem(mode_id, label)
             self.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self._set_show_sort_mode(m), id=mode_id)
             self._keep_menu_ids(mode_id)
         view_menu.AppendSubMenu(sort_menu, "So&rt Podcasts")
@@ -278,7 +280,7 @@ class CastViewMenuMixin:
     def _append_library_and_inbox(self, view_menu: wx.Menu) -> None:
         """Library and Inbox: Hide Caught-Up Podcasts (R1), the Inbox's folder
         scope (R4) and Rearrange. No access letter on the submenu itself: every
-        letter of its name is spent on this menu (GATE-14)."""
+        N is its letter, the one free letter in its name (GATE-14)."""
         library = wx.Menu()
         self._hide_caught_up_item_id = wx.NewIdRef()
         # Check the item itself, never by id: a menu searches its submenus by
@@ -303,7 +305,12 @@ class CastViewMenuMixin:
         library.Append(arrange_id, "&Rearrange Library and Inbox...\tCtrl+Shift+R")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_library_view(), id=arrange_id)
         self._keep_menu_ids(self._hide_caught_up_item_id, scope_id, arrange_id)
-        view_menu.AppendSubMenu(library, "Library and Inbox")
+        view_menu.AppendSubMenu(
+            library,
+            "Library a&nd Inbox",
+            "Hide Caught-Up Podcasts, Inbox Folder Mode, Inbox Folder, and "
+            "Rearrange Library and Inbox.",
+        )
 
     def open_library_view(self) -> None:
         """View > Library and Inbox > Rearrange Library and Inbox... (Ctrl+Shift+R)."""

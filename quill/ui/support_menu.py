@@ -236,7 +236,7 @@ def _edit_label(menu_bar: Any) -> str:
                 taken.add(label.split("&", 1)[1][:1].lower())
     except Exception:  # noqa: BLE001 - a bar that cannot be read keeps the usual label
         return "&Edit"
-    # E, then I (T is QUILL Cast's Stop button and D is a Downloads menu).
+    # E, then I (T is QUILL Cast's Transcript menu and D is a Downloads menu).
     for index, letter in ((0, "e"), (2, "i"), (3, "t")):
         if letter not in taken:
             return "Edit"[:index] + "&" + "Edit"[index:]
