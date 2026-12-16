@@ -135,6 +135,17 @@ speaks up if there is something new. **Ctrl+Alt+U** checks whenever you like.
 Check While Typing** (**Ctrl+Alt+F7**), which is quicker to reach while you are
 writing.
 
+**Spelling and document language** (**Alt+L**) is English (United States). It is
+the language the spell checker uses, and the language a new Word file says it is
+written in, so Word proofs it in that language and a screen reader reads it with
+the right voice. A document that already declares its language, such as a Word
+file you opened, keeps its own. Languages marked "download" are fetched from
+QUILL's verified source after you press OK: QUILL Lite asks first, shows the
+download's progress, and says "Spell-check language set to French (France)" when
+it is done. If you say no, new Word files are still labelled in the language you
+chose; only the spell checker waits for the dictionary. QUILL has the same
+setting, as **Tools > Writing and Language > Spell Check Language**.
+
 **Curl quotes as I type** is off. It turns a straight quote into a matching
 curly one.
 

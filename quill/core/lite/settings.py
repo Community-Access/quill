@@ -327,6 +327,7 @@ class Settings(DictationSettings):
     #: that rule says to check. Turning it off here silences the live check
     #: everywhere; F7 still reviews on demand, because that one is asked for.
     spell_check_while_typing: bool = True
+    spellcheck_language: str = "en_US"  # QUILL's name: spelling, and a new Word file's w:lang
     #: The two halves of autocorrect, separately, which is QUILL's granularity
     #: and the better one: curly quotes and em dashes are different opinions and
     #: somebody may well want one without the other (bad.md T5). The Customize
@@ -461,6 +462,7 @@ class Settings(DictationSettings):
         self.markdown_hard_break_style = normalise_hard_break_style(self.markdown_hard_break_style)
         if self.spell_aloud_style not in _LETTER_STYLES:
             self.spell_aloud_style = "letters"
+        self.spellcheck_language = str(self.spellcheck_language).strip() or "en_US"
         if self.spell_review_context_mode not in {"sentence", "paragraph"}:
             self.spell_review_context_mode = "sentence"
         # Back to "before" rather than to "after", because "before" is the one

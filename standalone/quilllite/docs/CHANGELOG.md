@@ -23,6 +23,18 @@ When you save rich text as a new Word file, QUILL Lite carries over the
 source Word document's language. Otherwise it uses the spell checker's
 language, so a screen reader can choose the right voice.
 
+### Spelling and document language in Preferences (2026-12-15)
+
+Preferences has a new **Spelling and document language** list (Alt+L), the
+same setting QUILL has as Tools > Writing and Language > Spell Check Language.
+It sets the language the spell checker uses and the language a new Word file
+says it is written in. Until now QUILL Lite had no way to choose it, so a new Word file was
+always labelled US English and Word proofed French or Spanish as English. A
+language marked download is fetched from QUILL's verified source after you press
+OK, once you agree. To make room, **Reload automatically when you have no
+unsaved edits** no longer has an access key; it is one Tab after **Watch the open
+file for external changes** (Alt+A).
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 **Parakeet Ultra 0.6B** joins the speech models you can download (671 MB). It

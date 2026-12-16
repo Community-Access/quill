@@ -29,12 +29,7 @@ def open_spell_language_chooser(wx: Any, host: Any) -> None:
     ``_set_status``.
     """
     active = spellcheck.active_language()
-    installed = spellcheck.installed_languages()
-    installable = spellcheck.installable_languages()
-
-    # Installed languages first (active marked), then the downloadable ones.
-    entries: list[tuple[str, bool]] = [(lang, False) for lang in installed]
-    entries += [(lang, True) for lang in installable]
+    entries = language_entries()
     if not entries:
         host._show_message_box(
             "No spell-check languages are available.",
@@ -43,13 +38,7 @@ def open_spell_language_chooser(wx: Any, host: Any) -> None:
         )
         return
 
-    def _label(lang: str, needs_download: bool) -> str:
-        name = spellcheck.language_display_name(lang)
-        if needs_download:
-            return f"{name} - download"
-        return f"{name} - active" if lang == active else f"{name} - installed"
-
-    labels = [_label(lang, dl) for lang, dl in entries]
+    labels = [entry_label(lang, dl, active) for lang, dl in entries]
     dialog = wx.SingleChoiceDialog(
         host.frame,
         "Choose the spell-check language. Items marked 'download' are fetched "
@@ -75,9 +64,33 @@ def open_spell_language_chooser(wx: Any, host: Any) -> None:
         _apply_language(host, lang)
 
 
-def _apply_language(host: Any, lang: str) -> None:
+def language_entries() -> list[tuple[str, bool]]:
+    """``(tag, needs_download)`` for every language either editor offers.
+
+    Installed languages first, then the downloadable ones. QUILL's Spell Check
+    Language chooser and QUILL Lite's Preferences both list exactly these, so
+    the two editors cannot offer different languages.
+    """
+    entries = [(lang, False) for lang in spellcheck.installed_languages()]
+    return entries + [(lang, True) for lang in spellcheck.installable_languages()]
+
+
+def entry_label(lang: str, needs_download: bool, active: str) -> str:
+    """How a language reads in a chooser: its name, then active, installed or download."""
+    name = spellcheck.language_display_name(lang)
+    if needs_download:
+        return f"{name} - download"
+    return f"{name} - active" if lang == active else f"{name} - installed"
+
+
+def _apply_language(host: Any, lang: str, *, save: Callable[[], object] | None = None) -> None:
+    """Store, save and apply *lang*. *save* is the app's own (QUILL Lite's);
+    without one this is QUILL's settings file."""
     host.settings.spellcheck_language = lang
-    save_settings(host.settings)
+    if save is None:
+        save_settings(host.settings)
+    else:
+        save()
     spellcheck.set_active_language(lang)
     name = spellcheck.language_display_name(lang)
     host._set_status(f"Spell-check language set to {name}.")
@@ -85,11 +98,17 @@ def _apply_language(host: Any, lang: str) -> None:
 
 
 def _download_then_apply(
-    wx: Any, host: Any, lang: str, *, on_done: Callable[[bool], None] | None = None
+    wx: Any,
+    host: Any,
+    lang: str,
+    *,
+    on_done: Callable[[bool], None] | None = None,
+    save: Callable[[], object] | None = None,
 ) -> None:
     """Download *lang*'s dictionary and apply it. ``on_done(True)`` runs on
     success only (the hub's reopen-on-completion callback); a standalone caller
-    with no hub to return to just omits it."""
+    with no hub to return to just omits it. *save* is passed to
+    :func:`_apply_language`: QUILL Lite saves its own settings file."""
     from quill.ui.ai_transcribe_dialog import AIProgressDialog
 
     name = spellcheck.language_display_name(lang)
@@ -134,7 +153,7 @@ def _download_then_apply(
                 wx.CallAfter(host._announce, f"Could not install the {name} dictionary. {exc}")
             return
         wx.CallAfter(progress.close)
-        wx.CallAfter(_apply_language, host, lang)
+        wx.CallAfter(lambda: _apply_language(host, lang, save=save))
         if on_done is not None:
             wx.CallAfter(on_done, True)
 

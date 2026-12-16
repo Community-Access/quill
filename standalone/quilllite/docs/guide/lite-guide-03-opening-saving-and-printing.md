@@ -425,8 +425,9 @@ documents*, next.
 
 When you save rich text as a new Word file, it keeps the source Word
 document's language. With no source language, QUILL Lite uses the spell
-checker's language. Saving over an existing Word file keeps that file's
-language.
+checker's language, which you choose in **Preferences** as **Spelling and
+document language** (**Alt+L**); see [Chapter 11](lite-guide-11-making-quill-lite-yours.html#spelling-and-autocorrect).
+Saving over an existing Word file keeps that file's language.
 
 Since October 2026 QUILL Lite **edits** Word documents. Open a `.docx` and it
 arrives as rich text, with its headings, lists, bold and links shown formatted;
