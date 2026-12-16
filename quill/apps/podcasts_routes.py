@@ -60,57 +60,9 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
 
         say_where_am_i(self)
 
-    def _append_episode_extras(self, episode_menu: Any) -> None:
-        """Three Episode rows whose commands existed with nowhere to press them:
-        Bookmark This Moment (Ctrl+Alt+A), Skip Silence (Ctrl+Shift+9) and Say
-        Current Episode (Ctrl+T). Out of ``podcasts_menu.py`` under GATE-11.
-        The first two carry no access letter: the Episode menu has none free.
-        """
-        import wx
-
-        bookmark_id, silence_id, say_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
-        label = self._menu_label  # type: ignore[attr-defined]
-        self._area_row(
-            episode_menu, "notes", bookmark_id, label("Bookmark This Moment", "app.bookmark_moment")
-        )
-        self._area_row(
-            episode_menu, "skipping", silence_id, label("Skip Silence", "podcasts.skip_silence")
-        )
-        episode_menu.Append(say_id, label("Say &Current Episode", "podcasts.say_now_playing"))
-        note_id, marks_id = wx.NewIdRef(), wx.NewIdRef()
-        self._area_row(
-            episode_menu,
-            "notes",
-            note_id,
-            label("Bookmark with a Note...", "podcasts.bookmark_note"),
-        )
-        self._area_row(
-            episode_menu,
-            "notes",
-            marks_id,
-            label("Bookmarks in This Episode...", "podcasts.episode_bookmarks"),
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.bookmark_with_note(), id=note_id)  # type: ignore[attr-defined]
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_episode_bookmarks(), id=marks_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(note_id, marks_id)  # type: ignore[attr-defined]
-        remaining_id, where_id = wx.NewIdRef(), wx.NewIdRef()
-        episode_menu.Append(remaining_id, label("Time Remaining", "podcasts.time_remaining"))
-        episode_menu.Append(where_id, label("Where Am I?", "podcasts.where_am_i"))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.say_time_remaining(), id=remaining_id)  # type: ignore[attr-defined]
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.say_where_am_i(), id=where_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(remaining_id, where_id)  # type: ignore[attr-defined]
-        info_id = wx.NewIdRef()
-        episode_menu.Append(info_id, label("Player Information...", "podcasts.player_information"))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_player_information(), id=info_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(info_id)  # type: ignore[attr-defined]
-        frame = self.frame  # type: ignore[attr-defined]
-        frame.Bind(wx.EVT_MENU, lambda _e: self.bookmark_this_moment(), id=bookmark_id)  # type: ignore[attr-defined]
-        frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_toggle_skip_silence(), id=silence_id)  # type: ignore[attr-defined]
-        frame.Bind(wx.EVT_MENU, lambda _e: self.say_now_playing(), id=say_id)
-        self._keep_menu_ids(bookmark_id, silence_id, say_id)  # type: ignore[attr-defined]
-
-    def _append_queue_run_submenu(self, episode_menu: Any) -> None:
-        """Keep queue-run actions in their own access-key namespace (GATE-14)."""
+    def _append_queue_run_submenu(self, playback_menu: Any) -> None:
+        """Playback > Play Queue Run: the queue-run actions, in their own
+        access-key namespace (GATE-14)."""
         import wx
 
         queue_run = wx.Menu()
@@ -121,7 +73,7 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
             "Mark as Played and Ne&xt", "podcasts.mark_played_and_next"
         )
         queue_run.Append(played_next_id, label)
-        episode_menu.AppendSubMenu(queue_run, "Pla&y Queue Run")
+        playback_menu.AppendSubMenu(queue_run, "Pla&y Queue Run")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_next_in_queue(), id=next_id)  # type: ignore[attr-defined]
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_previous_in_queue(), id=prev_id)  # type: ignore[attr-defined]
         self.frame.Bind(  # type: ignore[attr-defined]
@@ -140,11 +92,11 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
         """
         self._own_tray_hotkey = CAST_TRAY_HOTKEY
         self._register_tray_hotkey(CAST_TRAY_HOTKEY)  # type: ignore[attr-defined]
-        # Help > Global Hotkeys offers only commands Cast has (qc.md 18.11), and
+        # Tools > Global Hotkeys offers only commands Cast has (qc.md 18.11), and
         # Time Remaining is one of them, so it is registered to be bindable.
         self._global_hotkeys_registered_only = True
-        # Every Episode row of Cast's own is a command too, so the Command
-        # Palette and the Tutorials' Try It can reach it, not only the menu.
+        # Every Episode and Playback row of Cast's own is a command too, so the
+        # Command Palette and the Tutorials' Try It can reach it, not only the menu.
         for command_id, title, handler in (
             ("podcasts.browse", "Browse Podcasts", "open_cast_podcast_discovery"),
             ("podcasts.open_episode_link", "Open Episode Link", "open_cast_episode_link"),
@@ -186,22 +138,6 @@ class CastPlaceRoutesMixin(CastFileCommandsMixin):
                 self._binding_for(command_id),  # type: ignore[attr-defined]
             )
         self._register_cast_file_commands()  # Copy Files, Hide (podcasts_file_commands)
-
-    def _append_podcasts_extras(self, subs_menu: Any) -> None:
-        """Carry My Place Between Machines..., beside Back Up and Restore: it was
-        reachable only from the Command Palette (qc.md C2-03)."""
-        import wx
-
-        from quill.ui.podcasts.episode_link_window import append_open_episode_link
-
-        append_open_episode_link(self, subs_menu)
-        carry_id = wx.NewIdRef()
-        label = self._menu_label  # type: ignore[attr-defined]
-        subs_menu.Append(
-            carry_id, label("Carry My P&lace Between Machines...", "media.sync_places")
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_sync_places(), id=carry_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(carry_id)  # type: ignore[attr-defined]
 
     # -- the old doors ---------------------------------------------------------- #
 

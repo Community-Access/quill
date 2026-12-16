@@ -2275,8 +2275,13 @@ The AI Hub has eight tabs:
   My Own AI Key** button, where you change it.
 - **On-Device**: what Ollama on this computer is and how to start with it. The
   Ollama address is set in Use My Own AI Key now.
-- **Audio Services**: enter your Deepgram API key for speaker diarization, and
-  set the default maximum number of speakers.
+- **Audio Services** explains where to find speaker labels and a Deepgram
+  key. Press **Shift+F5** for a recording and choose **Find speakers** for
+  local labels. For live Deepgram dictation, open **Dictation Settings**
+  (**Alt+Shift+F6**) and press **Alt+V** for **Speech Providers**. Choose
+  **Deepgram**, leave **Key** empty and press **Alt+S** to move an older
+  AI Hub key. QUILL asks first when there is a key to move. See chapter 9
+  for verification, existing keys and how to decline.
 - **Services**: document conversion and OCR, including which services send
   anything off your computer.
 - **Instructions**: read, change and share the built-in instructions for every
@@ -2820,8 +2825,8 @@ background. This table shows what each action sends, and where:
 | Rewrite / Summarize / Expand / TOC | Selected text or full document | Your configured AI provider | Do not invoke the action |
 | Document Q&A | Document text (up to 80 000 chars) + question | Your configured AI provider | Do not invoke the action |
 | Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | Google Gemini (`generativelanguage.googleapis.com`) or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
-| Transcribe Audio | Audio file bytes (up to 25 MB) | OpenAI gpt-transcribe (`api.openai.com`) | Transcribe locally with a Quillin extension |
-| Speaker Diarization | Audio file bytes (up to 2 GB) | Deepgram (`api.deepgram.com`) | Disable diarization in the transcription dialog |
+| Transcribe Audio | The recording you explicitly agree to send | Your selected transcription service (Google Gemini, OpenAI or Microsoft Azure) | Choose a local model in Transcribe a Recording |
+| Find speakers for a recording | Nothing for local speaker finding | Runs on this computer with downloaded models | Choose a local speech model to keep audio here |
 
 ### What QUILL never does
 

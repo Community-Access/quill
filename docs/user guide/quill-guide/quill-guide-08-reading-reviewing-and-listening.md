@@ -97,23 +97,33 @@ kept and keep working, so there is nothing to download.
 
 ### Phonon voices
 
-**Phonon** is a newer neural voice that comes with QUILL, so there is nothing
-to download. It has 37 English voices plus its own default voice, and it runs
-entirely on your computer. It starts talking quickly, which you notice most
-when you press a key and want to hear something now. It reads numbers, dates
-and email addresses well on its own.
+**Phonon** reads in English on your computer. You can try the default voice
+and 37 more voices. You only need the files once. If you already have them,
+including from an older version, QUILL uses your copy.
 
-Pick it in **Manage Voices** like any other engine, choose a voice, and press
-**Preview** to hear it. The speed control goes from 0.85 to 1.3 times normal.
-That is a narrower range than Kokoro's, because Phonon starts to fall apart
-past it, and QUILL would rather tell you than let you pick a speed that sounds
-broken. QUILL remembers your choices as `read_aloud_phonon_voice` and
-`read_aloud_phonon_speed`.
+1. Open **Tools > Speech > Speech and Dictation...**. On **Speech (Offline)**,
+   choose **Phonon (neural, offline)**. Moving through the list costs nothing.
+2. If the voice says **not downloaded**, press **Enter** in Voices or choose
+   **Download Phonon English** (Alt+D). Read the size, source, licence and
+   folder. The default is **No**, which keeps your current voice.
+3. Choose **Yes** for a one-time download of about 75 MB from Gradium on
+   huggingface.co. No sign-in is needed. QUILL checks each file. No text or
+   recording goes to the site.
+4. **Ctrl+Shift+PageDown** tells you how far it has got.
+   **Ctrl+Shift+PageUp** opens **Progress**. Use **Pause** or **Resume**,
+   or **Stop** to cancel. **Retry** asks again and starts a fresh copy.
+   If a file fails its check, QUILL deletes it. Check your connection
+   and free space before you retry.
+5. Return to **Speech (Offline)** when the voices are ready. Arrow to a voice,
+   press **Enter** to hear it, then choose **Set as Default** if you like it.
+   Speed ranges from 0.85 to 1.3 times normal. QUILL remembers your choices
+   as `read_aloud_phonon_voice` and `read_aloud_phonon_speed`.
 
-Phonon needs a processor from about 2015 or later (one with AVX2). On an older
-computer the voices are still listed, marked "needs a newer computer", and
-choosing one tells you so and suggests Piper, which runs almost anywhere.
-Phonon never sends your text anywhere.
+You can keep reading with the Windows system voice during the download.
+If you open an old project that needs a missing voice, choose an installed
+voice in Speech Settings. Safe Mode blocks new downloads. Older Windows
+processors without AVX2 cannot use Phonon. Try Piper or the system voice.
+Once the files are on your computer, Phonon works offline.
 
 Phonon 31m is by Gradium and is free under the Apache 2.0 licence. Phonon
 builds on Pocket TTS and the Mimi codec, developed by Kyutai. QUILL offers no

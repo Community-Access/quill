@@ -19,6 +19,7 @@ from quill.core.structure_announce import (
 from quill.core.structure_announce import (
     HEADING_POSITIONS as _HEADING_POSITIONS,
 )
+from quill.core.transcription_settings import notification_specs
 
 #: Bump when the exported document shape changes in a backward-incompatible way.
 SCHEMA_VERSION = 1
@@ -1938,6 +1939,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         keywords=("crash", "report", "support", "email", "send", "diagnostics"),
     ),
     # --- Transcription -----------------------------------------------------
+    *notification_specs(SettingSpec),
     SettingSpec(
         "bw_provider_mode",
         "Transcription provider preference",

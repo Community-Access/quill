@@ -149,8 +149,10 @@ def go_to_time(doc: TranscriptDocument, value: str) -> Position | None:
     return position_for_time(doc, parse_time(value))
 
 
-def where_am_i(doc: TranscriptDocument, pos: Position) -> str:
-    ms = _start(doc, pos)
+def where_am_i(
+    doc: TranscriptDocument, pos: Position, *, at_ms: int | None = None, timed: bool = True
+) -> str:
+    ms = _start(doc, pos) if at_ms is None else at_ms
     section = doc.section_at(ms)
     minutes, seconds = divmod(ms // 1000, 60)
     time = " ".join(
@@ -159,7 +161,7 @@ def where_am_i(doc: TranscriptDocument, pos: Position) -> str:
     parts = [
         doc.display_name(doc.turns[pos[0]].speaker_id),
         f"section {section.title}" if section and section.title else "",
-        time or "0 seconds",
+        (time or "0 seconds") if timed else "",
         f"turn {pos[0] + 1} of {doc.turn_count}",
     ]
     return ", ".join(filter(None, parts))

@@ -242,7 +242,9 @@ def _sha256(path: Path) -> str:
 def remove(model_id: str) -> None:
     """Delete a downloaded model, partial files and all. Raises
     :class:`ModelDownloadError` with a sentence when Windows will not let go."""
-    model = downloadable(model_id)
+    from quill.core.windows_dictation.model_catalog_speakers import speaker_model
+
+    model = downloadable(model_id) or speaker_model(model_id)
     if model is None:
         return
     folder = model_folder(model)

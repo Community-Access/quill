@@ -3447,6 +3447,12 @@ You can read with:
   included.
 - **Kokoro**, a higher-quality neural voice that runs on your computer, in
   English, Spanish, French, Hindi, Italian, and Brazilian Portuguese.
+- **Phonon English**, with a default voice and 37 more voices. Choose
+  **Tools > Speech > Speech and Dictation...**, then **Speech (Offline)**.
+  Press Enter on a missing voice to review a one-time download of about
+  75 MB. No keeps the current voice. Older local copies keep working.
+  **Ctrl+Shift+PageUp** opens Progress to stop or retry.
+  **Ctrl+Shift+PageDown** reads the status. Your text stays on the computer.
 - The **macOS system voice**, the same engine VoiceOver uses.
 - **Cloud voices** with your own key: OpenAI, Google Gemini, and ElevenLabs.
   Each shows a cost estimate before anything is spent, and can export MP3.
@@ -4390,3 +4396,38 @@ perfectly" helps as much as one that says it does not.
 
 Thank you for trying QUILL 1.0.0. I hope it becomes the place you like to
 write, and I look forward to hearing what you make with it.
+
+## Finding a finished job
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
+Open **Tools > Customize and Support > Show Notifications** to review earlier
+results.
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.
+
+## Follow a conversation by speaker
+
+Press **Shift+F5** and use **Alt+F** for **Find speakers**. The first time,
+you can download the local models in **Speech Models** (about 42 MB).
+Find speakers starts off. This editor remembers your choice. Use **Alt+H** to give the number
+of speakers, from 2 to 8, or choose **Not sure**. Review the labels before
+sharing, especially with three or more voices.
+
+The extra step runs locally after the words. On the test computer, it took
+about 7 minutes for an hour of recording. Press **Ctrl+Shift+PageUp** to
+review Progress. You can stop a job, though the engine may take time to
+return. If speaker finding fails, the words are kept. If only one voice is
+heard, you get plain text without speaker labels. The user guide explains
+the test results, both model licences and how to remove the download.

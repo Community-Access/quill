@@ -52,3 +52,69 @@ QUILL Lite 2.0 is about words, websites and never missing what happened. Your se
 ## More
 
 Dictation profiles and Spanish dictation, Prompt Library on Ctrl+7, a second sound scheme, and faster big files. **Help > What's New** (Alt+H, W) opens the full changelog. The release notes: https://www.quillforall.org/docs/quilllite-release-notes.html. The WordPress and Forms guide: https://www.quillforall.org/docs/wordpress-forms-guide.html. Stuck? Help > Get Help from Support (Ctrl+Alt+F2).
+
+## Find a finished job
+
+Press **Alt+H, N** for Notifications.
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.
+
+## Tell Word which language you write in
+
+Open **Preferences** with **Ctrl+,**. Press **Alt+L** for **Spelling and
+document language**. Pick a language and press **OK**. A new Word file can
+now tell Word and your screen reader that you wrote in French, for example.
+An existing Word file keeps its own language.
+
+You can decline the optional spelling dictionary. The Word language still
+applies. Spelling may fall back to English until the dictionary is available.
+For **Reload automatically**, use **Alt+A** and then **Tab**.
+
+## Choose the sections and format for a recording
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
+## Follow one voice in a transcript
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
+In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.
+Press **Alt+A** for **Read Transcript**. Opening the reader leaves your
+current document alone. **Open Result** still opens the result in its
+usual place.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+## Choose who transcribes a recording
+
+Use **Alt+I** to try the first minute with a model on this computer.
+The preview never sends audio. In cloud setup you can keep reading the
+details during Test. Removing a service returns focus to **Service**.
+
+Press **Shift+F5**, then **Alt+V** to set up Google Gemini, OpenAI or
+Microsoft Azure with your own key. Test asks before sending three seconds
+of generated silence. Check the estimated cost and privacy details first.
+Choose Yes or No separately for each file. A model on your computer is
+still the default. Safe Mode blocks cloud transcription.
+
+## Follow a conversation by speaker
+
+Press **Shift+F5** and use **Alt+F** for **Find speakers**. The first time,
+you can download the local models in **Speech Models** (about 42 MB).
+Find speakers starts off. This editor remembers your choice. Use **Alt+H** to give the number
+of speakers, from 2 to 8, or choose **Not sure**. Review the labels before
+sharing, especially with three or more voices.

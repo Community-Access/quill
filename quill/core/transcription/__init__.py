@@ -36,6 +36,7 @@ from __future__ import annotations
 from quill.core.transcription.build import (
     BuildOptions,
     from_cues,
+    from_file_transcript,
     from_paragraphs,
     with_sections_from_chapters,
 )
@@ -67,6 +68,8 @@ from quill.core.transcription.speakers import (
     speaker_numbers,
 )
 
+from .service import transcribe
+
 __all__ = [
     "PRESETS",
     "SCHEMA_VERSION",
@@ -85,6 +88,7 @@ __all__ = [
     "assign_speakers",
     "cues_with_speakers",
     "from_cues",
+    "from_file_transcript",
     "from_legacy_detail",
     "from_paragraphs",
     "preset",
@@ -92,5 +96,6 @@ __all__ = [
     "read_transcript",
     "render",
     "speaker_numbers",
+    "transcribe",
     "with_sections_from_chapters",
 ]

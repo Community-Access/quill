@@ -14,9 +14,17 @@ class TranscribeAiFeaturesMixin:
             INSTRUCTION_HELP,
             SPEAKERS_AND_SECTIONS,
             STARTER,
+            _review_frame,
             transcribe_task_facts,
             transcribe_task_tools,
         )
+
+        recording = getattr(self, "_last_recording_session", None)
+        if recording is not None and recording.timed and _review_frame(self) is None:
+            from quill.ui.recording_outline import review_recording
+
+            review_recording(self, "transcribe", recording)
+            return
 
         self._open_app_task(  # type: ignore[attr-defined]
             SPEAKERS_AND_SECTIONS,

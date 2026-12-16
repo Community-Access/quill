@@ -28,7 +28,7 @@ overlap, and given recording-wide speaker names
 (:mod:`quill.core.speech.gemini_transcribe_words`). Gemini numbers speakers
 afresh in every piece; matching them across a seam is a pluggable
 :data:`~quill.core.speech.gemini_transcribe_words.SpeakerMatcher`, by word
-identity in the overlap today and by voice from the local speaker model later.
+identity in the overlap and optionally by voice with installed local models.
 
 **What comes back** is :class:`GeminiTranscript`: phrase-sized
 :class:`~quill.core.podcasts.transcripts.TranscriptCue` lines (start, end,
@@ -401,6 +401,8 @@ def _with_speakers(
     duration = wav_duration_ms(decoded)
     if duration <= 0:
         raise GeminiEmptyAnswer("This recording has no audio to transcribe.")
+    if duration > MAX_RECORDING_MS:
+        raise GeminiTranscribeError("Google Gemini takes recordings up to 8 hours long.")
     client.check()
     pieces: list[Piece]
     if duration <= MAX_PIECE_MS:

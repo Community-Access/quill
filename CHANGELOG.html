@@ -244,6 +244,142 @@
 <main id="main-content" tabindex="-1">
 <h1 id="changelog">Changelog</h1>
 <h2 id="100">1.0.0</h2>
+<h3 id="phonon-english-voices-when-you-choose-them">Phonon English
+voices when you choose them</h3>
+<p><strong>QUILL</strong> keeps the local speech engine and offers a
+one-time download of about 75 MB for the default voice and 37 English
+voices. If an older copy is already on the computer, you can use it as
+before. Open <strong>Tools &gt; Speech &gt; Speech and
+Dictation…</strong>. On <strong>Speech (Offline)</strong> choose
+<strong>Phonon</strong>, then press <strong>Enter</strong> in Voices.
+<strong>No</strong> keeps your current voice. <strong>Yes</strong> gets
+the files from Gradium on huggingface.co. Your text and audio stay on
+the computer.</p>
+<p>Press <strong>Ctrl+Shift+PageUp</strong> to stop or retry the
+download in Progress. <strong>Ctrl+Shift+PageDown</strong> reads the
+status. You can keep using the system voice while you wait. Once
+downloaded, the voices work offline.</p>
+<h3
+id="progress-one-window-for-long-work-in-the-background-2026-12-15">Progress:
+one window for long work in the background (2026-12-15)</h3>
+<p><strong>Pause</strong> (Alt+P) holds a job at its next safe break.
+<strong>Resume</strong> (Alt+E) continues from that point. Details and
+F1 explain what you can do. Speech Models, offline speech setup,
+Whisperer and voice model downloads also report progress. Each shows the
+steps its provider can report.</p>
+<p><strong>Tools &gt; Dictation &gt; Progress…</strong>
+(Ctrl+Shift+PageUp) replaces Transcriptions on This Computer. It is the
+family’s window for every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading. Running work comes first, then what waits in the order it
+will run, then the last fifty finished jobs; each row says its kind,
+state, percent, time taken, time left and engine, and
+<strong>Details</strong> tells the rest, including why a job failed and
+what to try. <strong>Move Up</strong> and <strong>Move Down</strong>
+change the order the queue runs in, in every app; <strong>Stop</strong>,
+<strong>Retry</strong>, <strong>Open Result</strong>, <strong>Open
+Folder</strong>, <strong>Copy Details</strong> and
+<strong>Forget</strong> are beside them. It opens by itself when work
+starts, with the new job selected (<strong>Show this window when work
+starts</strong> turns that off). <strong>Minimize to Status Bar</strong>
+(Alt+M) or Escape hides it while the work carries on. A
+<strong>Progress</strong> cell in the status bar says the work in one
+line while it runs, and Enter on it brings the window back. <strong>Help
+&gt; Say Progress</strong> (Ctrl+Shift+PageDown, the same key in every
+app) speaks it in full words, and <strong>Activity</strong> (Shift+F9)
+lists work another app is running. A transcription now writes how far it
+has got about every two seconds and on each step, so every app shows the
+same live percent.</p>
+<p>After an accessibility review, the window keeps focus on the job’s
+row after Stop, Retry, Forget or Move (a button that turns itself off no
+longer drops focus somewhere else and cuts the sentence short), answers
+F1, is titled “Progress - QUILL”, holds one row saying “Nothing is
+running in the background.” when idle, and says where a moved job now
+waits (“2nd of 4 waiting”). Hiding it returns you to the window you came
+from. A job another app finished is said once, quietly, and only when
+that app has closed or the window is in front. Times are in whole words
+(“6 minutes left”), the status bar keeps the focused cell when the
+Progress cell comes or goes, and the Progress cell holds still while you
+are on it. Retrying a model download makes the same free-space and
+metered-connection checks as Speech Models, and Speech Models does not
+offer Download for a model already downloading. When a recording’s
+transcription reaches <strong>Finding speakers</strong>, the status bar,
+Activity, the Progress window and the notification say so, and you hear
+it once. Help &gt; Say Progress has no access key now: every letter of
+it was already taken in Help.</p>
+<h3 id="find-speakers-in-a-recording">Find speakers in a recording</h3>
+<p>Use <strong>Shift+F5</strong>, then <strong>Alt+F</strong> to label a
+conversation by who spoke first. <strong>Alt+H</strong> lets you choose
+<strong>Not sure</strong> or 2 to 8 speakers. Find speakers starts off.
+This editor remembers your choice.</p>
+<p>The local speaker models are an optional 42 MB download in
+<strong>Speech Models</strong>. The Progress window reports the speaker
+step after transcription. Labels follow the phrases into timed cues. The
+words survive a failed speaker step. Review the labels, especially with
+three or more voices.</p>
+<h3 id="choose-where-recordings-and-words-go-2026-12-16">Choose where
+recordings and words go (2026-12-16)</h3>
+<p>Captions and offline Watch Folders can use an installed shared
+recording model. An older engine you selected stays available. For
+automatic OpenAI transcription, read <strong>AI consent details</strong>
+in the watch profile and agree there. <strong>Then make</strong> can
+send transcript words to the selected AI. Preview the action before
+saving.</p>
+<p>For local speaker labels, choose <strong>Find speakers</strong> in
+<strong>Transcribe a Recording</strong> (<strong>Shift+F5</strong>). If
+you used a Deepgram key in AI Hub, open <strong>Dictation
+Settings</strong> (<strong>Alt+Shift+F6</strong>), press
+<strong>Alt+V</strong> and choose <strong>Deepgram</strong>. Leave
+<strong>Key</strong> blank and press <strong>Alt+S</strong>. If a key
+can move, QUILL asks before transferring it for live dictation.</p>
+<h3
+id="choose-the-sections-and-format-for-a-recording-2026-12-16">Choose
+the sections and format for a recording (2026-12-16)</h3>
+<p>Press <strong>Shift+F5</strong>, then <strong>Alt+U</strong> for
+<strong>Output and Sections</strong>. Open your transcript in a new
+document or insert it at the cursor when you open the result. A
+selection stays intact. Pick a format, use existing chapters or find
+them on this computer, then choose the speaker labels and times you want
+to read.</p>
+<p><strong>Transcribe a Recording</strong> is directly under
+<strong>Tools &gt; Speech</strong>. The offline audio or video row and
+the AI menu’s Transcribe Audio File open the same recording window.
+WordPress captions and audio transcripts use the same local models and
+return to the WordPress review.</p>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. <strong>Open
+Result</strong> opens a copy of older jobs that have no saved
+destination.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="choose-a-service-for-each-recording-2026-12-16">Choose a service
+for each recording (2026-12-16)</h3>
+<ul>
+<li><strong>Shift+F5</strong>, then <strong>Alt+V</strong>, opens
+<strong>Set Up Cloud Transcription</strong>. You can also reach it from
+AI &gt; Accounts and Usage or Progress &gt; Settings.</li>
+<li>Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or
+Microsoft Azure Fast Transcription and MAI-Transcribe-2 with your own
+key. Test asks before sending three seconds of generated silence. Safe
+Mode blocks cloud setup and transcription.</li>
+<li><strong>Try the First Minute</strong> uses a local model only. Cloud
+setup keeps focus on an available control during Test and after
+Remove.</li>
+<li>A local model remains the default. Review the cost estimate, company
+and privacy details before sending each recording. No is selected by
+default. Retry asks again. Keys stay in the system’s secure store.</li>
+<li>Google and Microsoft can supply speaker labels. With OpenAI, Find
+speakers runs locally. Which AI Am I Using names the current or last
+recording engine.</li>
+</ul>
 <h3
 id="more-retired-ai-models-are-gone-read-aloud-chat-and-pictures-2026-12-15">More
 retired AI models are gone: read-aloud, chat and pictures
@@ -375,6 +511,25 @@ our own test); for Spanish, Parakeet Ultra. Nemotron’s description now
 names the 28 languages NVIDIA rates ready to use, and Whisper large-v3
 names both its licences (MIT from OpenAI, Apache-2.0 on its Hugging Face
 card).</p>
+<h3 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h3>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Find the record in <strong>Tools &gt; Customize and Support &gt; Show
+Notifications</strong>. Open <strong>Settings &gt;
+Transcription</strong> to change the two notification switches. Press
+<strong>Shift+F9</strong> to review recent downloads even after a
+restart.</p>
 <h3 id="one-speed-scale-for-every-quill-app-2026-12-15">One speed scale
 for every Quill app (2026-12-15)</h3>
 <p>Podcasts and every player in QUILL now play from 0.25 to 5 times, the
@@ -9944,9 +10099,9 @@ names the stand-in); the AI Action Builder’s reference files;
 <code>converted.docx</code> LibreOffice never writes.</li>
 <li><strong>Announcements and intake:</strong> Import / Convert says
 “Opened X as editable text, read by QUILL’s own Excel reader. 2 sheets.
-Nothing was uploaded.”; the open summary says “read by <reader>” instead
-of an engine id; the Document Intake Report adds Read by, Contents,
-MarkItDown not used (why) and per-sheet truncation notes.
+Nothing was uploaded.”; the open summary says “read by &lt;reader&gt;”
+instead of an engine id; the Document Intake Report adds Read by,
+Contents, MarkItDown not used (why) and per-sheet truncation notes.
 <code>extraction_pack_missing</code> is stamped only for a PDF or an
 unreadable <code>.xls</code>.</li>
 <li><strong>Spreadsheet bounds</strong> (PERF-11) are 2,000 rows by 50
@@ -11319,8 +11474,8 @@ default) in both <code>Settings</code> classes;
 holds the rule and the words for both editors:
 <code>saves_after_collect</code> (only a named document),
 <code>COLLECTED_AND_SAVED</code> (“Collected and saved”, one sentence
-instead of collect-then-“Saved <name>”, the double announcement bad.md
-C4 removed), <code>collected_but_not_saved</code> plus
+instead of collect-then-“Saved &lt;name&gt;”, the double announcement
+bad.md C4 removed), <code>collected_but_not_saved</code> plus
 <code>disk_changed_reason</code> / <code>encoding_reason</code>.</li>
 <li>QUILL: <code>ClipboardCollectorMixin._collector_save</code> saves
 through <code>WriteSafetyMixin._write_named_document</code>, Save’s own
@@ -12195,29 +12350,30 @@ read-back</strong> (<code>windows_dictation_readback_marks</code>, on),
 in More Dictation Settings.</li>
 <li><strong>Clips, snippets, abbreviations and copying by voice</strong>
 (<code>voice_commands.py</code>): “copy all”, “copy that”, “show clips”,
-“show snippets”, “paste clip N” (1 to 12), “insert snippet <name>”
+“show snippets”, “paste clip N” (1 to 12), “insert snippet &lt;name&gt;”
 (exact, then a unique start, then contained words; several open the
 list, none says “No snippet called X.”), “insert abbreviation” / “expand
 abbreviation”. One phrase, one undo step; the read-back names it
-(“Snippet sign off”, “Pasted slot 3”). Bare “expand <word>” was rejected
-as a command: it is ordinary English.</li>
+(“Snippet sign off”, “Pasted slot 3”). Bare “expand &lt;word&gt;” was
+rejected as a command: it is ordinary English.</li>
 <li><strong>Characters and Markdown</strong>
 (<code>vocabulary.py</code>): spelling mode writes punctuation with no
-spaces; “spell <letters>” spells one word; “spell that” respells the
-last phrase; “caps on/off”, “all caps on/off”, “no space on/off” last
-until turned off or dictation stops and show in the status bar. New
+spaces; “spell &lt;letters&gt;” spells one word; “spell that” respells
+the last phrase; “caps on/off”, “all caps on/off”, “no space on/off”
+last until turned off or dictation stops and show in the status bar. New
 “Markdown and code” marks (backtick by count on the line, code fence,
 tilde, vertical bar, caret, greater/less than sign) and phrase-start
 line marks (bullet, numbered item, block quote, heading one to
 six).</li>
 <li><strong>Moving and selecting by words</strong>
-(<code>editing.py</code>): “select <words>”, “select <words> through
-<words>”, “go to / go before / go after <words>”, “correct <words>”,
-“select again / next / previous”, “select sentence / line / paragraph”,
-“go to start / end of paragraph”. Matching ignores case, punctuation and
-accents, and numbers match both ways; outcome said once (“Selected: the
-cat”, with “, line 40” when three or more lines away). Not found: the
-phrase is written and “Not found, written as text.” is said.</li>
+(<code>editing.py</code>): “select &lt;words&gt;”, “select &lt;words&gt;
+through &lt;words&gt;”, “go to / go before / go after &lt;words&gt;”,
+“correct &lt;words&gt;”, “select again / next / previous”, “select
+sentence / line / paragraph”, “go to start / end of paragraph”. Matching
+ignores case, punctuation and accents, and numbers match both ways;
+outcome said once (“Selected: the cat”, with “, line 40” when three or
+more lines away). Not found: the phrase is written and “Not found,
+written as text.” is said.</li>
 <li><strong>Live transcripts</strong> (<code>transcript.py</code>,
 <code>windows_dictation_extras.py</code>): Start or Stop Live Transcript
 (Ctrl+Alt+Shift+PageDown) writes into a new untitled document, always at
@@ -12240,8 +12396,9 @@ is never taken back.</li>
 description and saved contexts with five starters, kept in
 <code>dictation-contexts.json</code> beside <code>dictation.md</code>;
 the OpenAI engine’s prompt and part of Tidy Dictated Text’s
-instructions; voice “dictation context <name>”. Local engines cannot use
-it and the window says so. The OpenAI consent text now mentions it.</li>
+instructions; voice “dictation context &lt;name&gt;”. Local engines
+cannot use it and the window says so. The OpenAI consent text now
+mentions it.</li>
 <li><strong>Dictation Status</strong> (Alt+F9): QUILL Lite gains the
 row; in QUILL, Alt+F9 answers for Live Dictation whenever Locked
 Dictation is idle.</li>
@@ -14096,11 +14253,12 @@ id="the-transport-button-says-its-object-in-radio-and-cast-2026-10-01">The
 transport button says its object, in Radio and Cast (2026-10-01)</h3>
 <ul>
 <li>Quill Radio’s main-window Stop button is the one transport control
-again, and its label carries its object: Play <selected favorite>
-(Alt+L), Stop <what is playing> (Alt+T), Resume <it> (Alt+U), or “Play –
-nothing selected”, which explains itself when pressed. The Playback &gt;
-Play row reads the same word. The Volume slider’s access key moved to
-Alt+O to free U (<code>quill/ui/radio/main_transport_button.py</code>;
+again, and its label carries its object: Play &lt;selected favorite&gt;
+(Alt+L), Stop &lt;what is playing&gt; (Alt+T), Resume &lt;it&gt;
+(Alt+U), or “Play – nothing selected”, which explains itself when
+pressed. The Playback &gt; Play row reads the same word. The Volume
+slider’s access key moved to Alt+O to free U
+(<code>quill/ui/radio/main_transport_button.py</code>;
 <code>stop_button.py</code> removed).</li>
 <li>QUILL Cast’s Play/Pause/Resume button names its object in its label
 rather than in an accessible name, which wxMSW never reads on a button;
@@ -14372,7 +14530,7 @@ beside a portable copy;
 <code>%APPDATA%\Quill\logs\&lt;App&gt;-launch.log</code> next to
 <code>quill.log</code> for an installed one, truncated on every launch)
 and, on a non-zero exit, shows one MessageBox – the surface every screen
-reader reads unaided – with “<App> did not start” (or “stopped
+reader reads unaided – with “&lt;App&gt; did not start” (or “stopped
 unexpectedly” after a minute), the reason in words, the log’s path and
 the support address. Windows’ silent endings are translated
 (<code>STATUS_DLL_NOT_FOUND</code>, <code>STATUS_DLL_INIT_FAILED</code>,
@@ -16299,9 +16457,9 @@ now honours the same <strong>wrap_find</strong> setting QUILL does, in
 both directions, with a checkbox in Preferences.</p>
 <p>The two kinds of miss are worded differently on purpose, because the
 fixes differ. With wrapping on you get <strong>“Not found:
-<word>”</strong> – change what you are looking for. With wrapping off
-you get <strong>“No more matches. Reached the end of the document, and
-wrapping is off.”</strong> – go to the other end and press again.
+&lt;word&gt;”</strong> – change what you are looking for. With wrapping
+off you get <strong>“No more matches. Reached the end of the document,
+and wrapping is off.”</strong> – go to the other end and press again.
 Hearing the first when the second is true sends somebody looking for a
 word that is in the document.</p>
 <h3
@@ -18356,7 +18514,7 @@ gates watch the gates (2026-08-17)</h3>
 feels first:</p>
 <ul>
 <li><strong>Six keyboard chords stopped silently fighting.</strong> The
-QuillVille menu’s “Open <app>” rows claimed
+QuillVille menu’s “Open &lt;app&gt;” rows claimed
 <strong>Ctrl+Alt+Shift+1–3</strong> and Quill Radio’s Sort Favorites
 claimed <strong>4–6</strong> — the same chords the quick-play favorites
 (<code>radio.play_favorite_1..10</code>) and QUILL’s own
@@ -21263,11 +21421,11 @@ this text is <em>spoken</em> ride along: a reply opening with a wall of
 real word immediately, emoji and decorative characters are stripped from
 names and posts (accented letters, other alphabets and ordinary
 punctuation are kept, and an all-emoji name falls back to the handle),
-and each post is summarised as “3 minutes ago: <first sentence>” — a
-spoken time instead of a timestamp, and one post per key press when you
-arrow the list. <strong>View Mastodon Profile…</strong> now also shows
-the account’s bio and recent posts. (<code>core/speech_text.py</code>,
-<code>core/mastodon/social.py</code>,
+and each post is summarised as “3 minutes ago: &lt;first sentence&gt;” —
+a spoken time instead of a timestamp, and one post per key press when
+you arrow the list. <strong>View Mastodon Profile…</strong> now also
+shows the account’s bio and recent posts.
+(<code>core/speech_text.py</code>, <code>core/mastodon/social.py</code>,
 <code>ui/mastodon_social_dialogs.py</code>)</p></li>
 <li><p><strong>Every destructive question now defaults to No — across
 the whole family, and enforced forever.</strong> Twenty-seven

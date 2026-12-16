@@ -248,6 +248,82 @@ first. The release notes (<code>release-notes-1.0.md</code>) tell the
 same story as a narrative; this file is the itemized list.</p>
 <h2 id="100---2026-11-01">1.0.0 - 2026-11-01</h2>
 <h3
+id="progress-one-window-for-long-work-in-the-background-2026-12-15">Progress:
+one window for long work in the background (2026-12-15)</h3>
+<ul>
+<li><strong>File &gt; Progress…</strong> (Ctrl+Shift+PageUp) replaces
+Transcriptions on This Computer: transcriptions and speech model
+downloads together, running first, then waiting in turn, then the last
+fifty finished, with Stop, Retry, Move Up, Move Down, Open Result, Open
+Folder, Copy Details and Forget. It opens by itself when work starts;
+<strong>Minimize to Status Bar</strong> (Alt+M) or Escape hides it while
+the work carries on. The tray menu’s row is <strong>Progress…</strong>
+too.</li>
+<li><strong>F6</strong> reaches <strong>Background work</strong>. Its
+text stays still while you read it. Enter or the Progress button opens
+the job. F6 again returns to Start.</li>
+<li><strong>Pause</strong> (Alt+P) waits at a safe break.
+<strong>Resume</strong> (Alt+E) keeps your place. F1 explains the
+controls. Transcribe remembers your choice to open Progress
+automatically, even after a restart.</li>
+<li><strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown) speaks
+it in full words, on the same key as QUILL, QUILL Lite and Quill
+Radio.</li>
+</ul>
+<h3 id="find-speakers-in-a-recording">Find speakers in a recording</h3>
+<p>Use <strong>Shift+F5</strong>, then <strong>Alt+F</strong> to label a
+conversation by who spoke first. <strong>Alt+H</strong> lets you choose
+<strong>Not sure</strong> or 2 to 8 speakers. If the models are
+installed, Find speakers starts checked in QUILL Transcribe. Clear it to
+switch it off. The app remembers your choice.</p>
+<p>The local speaker models are an optional 42 MB download in
+<strong>Speech Models</strong>. The Progress window reports the speaker
+step after transcription. Labels follow the phrases into timed cues. The
+words survive a failed speaker step. Review the labels, especially with
+three or more voices.</p>
+<h3
+id="choose-the-sections-and-format-for-a-recording-2026-12-16">Choose
+the sections and format for a recording (2026-12-16)</h3>
+<p>In <strong>Transcribe a Recording</strong>
+(<strong>Shift+F5</strong>), press <strong>Alt+U</strong> to choose a
+format, find sections on this computer and control speaker labels and
+timestamps. Word is the initial save format. With a timed recording and
+Review Dictation closed, <strong>Ctrl+F3</strong> lets you review an AI
+summary, headings and names before applying them. Audio stays out of the
+AI review.</p>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="choose-a-service-for-each-recording-2026-12-16">Choose a service
+for each recording (2026-12-16)</h3>
+<ul>
+<li><strong>Shift+F5</strong>, then <strong>Alt+V</strong>, opens
+<strong>Set Up Cloud Transcription</strong>. You can also reach it from
+AI &gt; Accounts and Usage or Progress &gt; Settings.</li>
+<li>Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or
+Microsoft Azure Fast Transcription and MAI-Transcribe-2 with your own
+key. Test asks before sending three seconds of generated silence. Safe
+Mode blocks cloud setup and transcription.</li>
+<li><strong>Try the First Minute</strong> uses a local model only. Cloud
+setup keeps focus on an available control during Test and after
+Remove.</li>
+<li>A local model remains the default. Review the cost estimate, company
+and privacy details before sending each recording. No is selected by
+default. Retry asks again. Keys stay in the system’s secure store.</li>
+<li>Google and Microsoft can supply speaker labels. With OpenAI, Find
+speakers runs locally. Which AI Am I Using names the current or last
+recording engine.</li>
+</ul>
+<h3
 id="speech-models-parakeet-ultra-and-three-no-longer-offered-2026-12-15">Speech
 models: Parakeet Ultra, and three no longer offered (2026-12-15)</h3>
 <ul>
@@ -265,6 +341,27 @@ Parakeet Unified makes fewer English mistakes than any Whisper. See
 <li>Choose Model suggests by language: Parakeet Unified first for
 English, Parakeet Ultra for Spanish.</li>
 </ul>
+<h3 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h3>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Open <strong>Options</strong> with <strong>Alt+O</strong>. Press
+<strong>N</strong> for <strong>Notify When a Transcription or Model
+Download Finishes</strong> or <strong>D</strong> for <strong>Show
+Windows Notifications for Transcriptions and Downloads</strong>. Both
+start checked. Turn off the first to hear successes instead of seeing
+pop-ups. Turn off the second for speech even when a job fails. The
+notice stays in Notifications.</p>
 <h3 id="the-command-palette-key-2026-12-14">The Command Palette key
 (2026-12-14)</h3>
 <ul>

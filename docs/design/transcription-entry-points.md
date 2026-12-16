@@ -2,6 +2,47 @@
 
 Phase 7 engineering review, 15 December 2026. [Work item 4466](https://github.com/Community-Access/quill/issues/4466) and [parent 4450](https://github.com/Community-Access/quill/issues/4450).
 
+## Consolidation update for #4476, 16 December 2026
+
+The call index below is the earlier survey for #4466. Its line numbers
+belong to that snapshot. Use the following table for the recording branch.
+A shared model runs one recognition pass. No caption, preview or background
+client gains permission to send audio from a saved key.
+
+| Earlier finding | Current route and evidence |
+|---|---|
+| Queue, preview and private review (A) | `transcription.service.recognize` builds one FileTranscriber per request. `service.transcribe` and the private save both use `recording_result.structure`. The queue still owns its leases, stage events, recovery and result path. See `test_recording_service.py` and `test_transcription_queue_runtime.py`. |
+| QUILL’s separate file commands (B, C) | Superseded by #4475. The offline entry filters out cloud choices. The AI entry opens Transcribe a Recording. The old audio picker and speaker upload have been removed. The unrelated AI progress window remains. |
+| Older offline providers (B) | `speech.transcribe.transcribe_audio_file` is a compatibility call. Local selection checks the network flag before availability, ranks the shared models for the language, and honours an explicit installed choice. The Sherpa adapter calls the recording engine directly. It never goes back through the provider selector. |
+| Captions, Watch Folders, WordPress, probes and voice clips (B) | QUILL and Studio share `ui.recording_captions`. Both caption writers use the existing cue serializers. Watch profiles pass timing, language and model preferences. WordPress gets local phrases for review. Helpers for short clips, installed-component checks and the diagnostic probe keep their caller's format. The microphone lifecycle stays with its host. |
+| Cast’s extra chapter pass | `service.chapter_pass` first tries the chapter-only Vosk model. Missing or unusable Vosk falls back to a local recording model. Stopping never tries another model. See the chapter command and cache tests in `test_recording_service.py`. |
+| Unattended OpenAI and extensions (C, D) | Profile consent and host approval are separate. The 25 MB adapters use the existing OpenAI phrase transport with an invocation-local credential. They recheck authority on retry. Other REST kinds keep their reviewed adapter. See `test_transcription.py`, `test_quillin_providers.py` and `test_watch_transcription_profile.py`. |
+| Two Deepgram stores and a second speaker path (C) | Speech Providers owns the live key. The optional move verifies the destination before removing the matched old key. Reading, testing, removing and saving a different key never import it. Recording speakers use the local pass from #4471. See `test_deepgram_key.py`. |
+| Duplicate egress and oversized modules | The old OpenAI file POST and Deepgram diarization POST no longer exist. The network audit loses both entries. The size budgets for the editor and AI Hub are lower. |
+
+### Retirement conditions for whisper.cpp and Faster Whisper
+
+Keep both adapters for people who installed them. An explicit selection,
+an existing model or a guided self-test must keep working. A missing model
+must lead to setup or a clear error. It must never cause an upload.
+
+1. Route new recording work through the service. Prefer a suitable shared
+   model when the person has no saved preference. Keep the two older
+   providers available in Manage Speech Models during the transition.
+2. Before changing any saved choice, verify the replacement on Windows
+   for that language and task. Include translation, labels, silence, long
+   recordings, captions, stopping, CPU performance and memory. Compare the
+   same synthetic material on both engines. Check portable and installed
+   builds with a screen reader.
+3. Offer a named replacement with its size, licence and a way back. Keep
+   the previous files and choice until the person accepts. Retire a download
+   or adapter only after its users have an equivalent route, installer and
+   support documentation agree, and an owner approves removal.
+
+Windows assistive technology, live capture and packaged engines remain
+separate verification steps. The cross-platform checks use synthetic
+phrases and mock transports.
+
 ## Read this before moving an engine
 
 Start with the local file adapter. A change to the recording queue first would also affect the offline provider that already calls it. Moving the AI uploader first would change an extension and an unattended watch action as well as the editor. The three dependencies are visible at `core/speech/providers/sherpa_shared.py:96`, `core/speech/quillin_providers.py:206` and `core/watch_transcribe.py:302`.

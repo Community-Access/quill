@@ -17,12 +17,13 @@ from typing import Any
 import pytest
 import wx
 
-from quill.core import activity, notifications
+from quill.core import activity, notification_targets, notifications
 from quill.core.sound_events import SoundEvent
 from quill.core.windows_dictation import file_transcribe
 from quill.core.windows_dictation.file_models import FileModel
 from quill.core.windows_dictation.file_transcribe import (
     FileTranscribeError,
+    FileTranscriber,
     FileTranscript,
     Paragraph,
     TranscriptionCancelled,
@@ -116,6 +117,8 @@ def transcribe(monkeypatch, lite_window, tmp_path):
     monkeypatch.setattr(dialog_module, "TranscribeFileDialog", _FakeDialog)
     monkeypatch.setattr(file_transcribe, "FileTranscriber", _FakeTranscriber)
     monkeypatch.setattr(runner, "_QUEUE", runner._Queue())
+    # In front: the result is told in words, never as a real Windows toast.
+    monkeypatch.setattr("quill.ui.transcription_notify.app_in_front", lambda: True)
     monkeypatch.setattr(
         shared.WindowsDictationMixin,
         "_dictation_run_modal",
@@ -158,7 +161,9 @@ def test_transcript_is_private_and_opens_only_from_its_notification(transcribe):
     original = win.control.GetValue()
     selection = win.control.GetSelection()
     transcript_paths: list[Path] = []
+    documents: list[tuple[str, str]] = []
     win._dictation_open_transcript = transcript_paths.append
+    win._dictation_new_document = lambda text, name: documents.append((text, name))
     _choose(recording)
     win.cmd_transcribe_audio_file()
     assert opened == []
@@ -172,15 +177,20 @@ def test_transcript_is_private_and_opens_only_from_its_notification(transcribe):
     assert notice.category == "success"
     assert notice.title == "Transcription complete: meeting.mp3"
     assert notice.target.startswith("dictation-transcript:")
-    identifier = notice.target.removeprefix("dictation-transcript:")
+    # The target names the transcript and its job (complete.md section 7).
+    identifier, job_id = notification_targets.transcript_parts(notice.target)
+    assert job_id
     saved = Path(win.app.data_dir) / "dictation" / "transcripts" / f"{identifier}.txt"
     assert saved.read_text(encoding="utf-8") == "Can you send me the report?\n\nThe meeting moved."
     win.open_notification_target(notice.target)
-    assert transcript_paths == [saved]
+    # Its text in a new untitled document named for the recording -- never the
+    # private store's file, whose name is 32 hex digits.
+    assert transcript_paths == []
+    assert documents == [(saved.read_text(encoding="utf-8"), "meeting.mp3")]
     said = " | ".join(win.announcements)
     assert "Transcribing meeting.mp3 in the background." in said
     assert "Transcribed meeting.mp3: 12 minutes, 9 words, in 3 minutes." in said
-    assert "Open Notifications to read the transcript." in said
+    assert "Open Notifications (Help, Notifications) to read the transcript." in said
     kept = activity.LOG.recent()[0]
     assert kept.object_name == "meeting.mp3"
     assert not kept.is_problem
@@ -284,7 +294,9 @@ def test_timestamp_option_is_saved_without_changing_the_editor(transcribe):
     assert opened == []
     assert win.control.GetValue() == original
     notice = _stored_notices(win)[0]
-    identifier = notice.target.removeprefix("dictation-transcript:")
+    # The target names the transcript and its job (complete.md section 7).
+    identifier, job_id = notification_targets.transcript_parts(notice.target)
+    assert job_id
     saved = Path(win.app.data_dir) / "dictation" / "transcripts" / f"{identifier}.txt"
     assert saved.read_text(encoding="utf-8") == (
         "[00:00:00] Can you send me the report?\n\n[00:01:23] The meeting moved."
@@ -313,14 +325,26 @@ def test_cancel_in_the_window_queues_nothing(transcribe):
     assert win.app.task_manager.submitted == []
 
 
-def test_transcriptions_command_opens_the_durable_queue(transcribe, monkeypatch):
+def test_progress_command_opens_the_shared_progress_window(transcribe, monkeypatch):
     win, _recording, _opened = transcribe
-    from quill.ui import transcription_queue_window
+    from quill.ui import work_progress_commands
 
     opened: list[Any] = []
-    monkeypatch.setattr(transcription_queue_window, "open_transcriptions", opened.append)
+    monkeypatch.setattr(
+        work_progress_commands, "open_progress_window", lambda host: opened.append(host)
+    )
     win.cmd_open_transcriptions()
     assert opened == [win]
+
+
+def test_say_progress_speaks_the_background_work(transcribe, monkeypatch):
+    win, _recording, _opened = transcribe
+    from quill.ui import work_progress_commands
+
+    said: list[Any] = []
+    monkeypatch.setattr(work_progress_commands, "say_progress", lambda host: said.append(host))
+    win.cmd_say_progress()
+    assert said == [win]
 
 
 def test_a_failure_is_said_with_its_reason_and_kept_in_activity(transcribe):
@@ -451,12 +475,130 @@ def test_safe_mode_blocks_openai_before_consent_or_submission(transcribe, monkey
     asked: list[bool] = []
     monkeypatch.setenv("QUILL_SAFE_MODE", "1")
     monkeypatch.setattr(
-        win,
-        "_transcribe_consent",
-        lambda: (asked.append(True), True)[1],
+        "quill.ui.dialog_contract.show_message_box",
+        lambda *a, **k: (asked.append(True), wx.YES)[1],
     )
     _choose(recording, model=_OPENAI)
     win.cmd_transcribe_audio_file()
     assert asked == []
     assert win.app.task_manager.submitted == []
     assert any("Safe Mode is on" in line for line in win.announcements)
+
+
+class _SpeakerTranscriber(_FakeTranscriber):
+    """A transcriber with speaker finding: it reports the stage after the words."""
+
+    def run(self, progress: Any, cancelled: Any, stage: Any = None) -> FileTranscript:
+        progress(0.5, 30.0)
+        if stage is not None:
+            stage("Finding speakers")
+            stage("Finding speakers")  # said once, however often it is reported
+        return super().run(progress, cancelled)
+
+
+def test_finding_speakers_is_shown_said_once_quietly_and_noticed(transcribe, monkeypatch):
+    """The queue runtime passes the stage through (speaker finding, 2026-12-15)."""
+    win, recording, _opened = transcribe
+    monkeypatch.setattr(file_transcribe, "FileTranscriber", _SpeakerTranscriber)
+    quiet: list[str] = []
+    real_quiet = win._dictation_say_quietly
+    monkeypatch.setattr(
+        win, "_dictation_say_quietly", lambda text: (quiet.append(text), real_quiet(text))
+    )
+    bodies: list[str] = []
+    import quill.ui.transcription_queue_runtime as runtime_module
+
+    real_notice = runtime_module.queue_notice
+
+    def notice(entry: Any, **fields: Any) -> Any:
+        bodies.append(str(fields.get("body", "")))
+        return real_notice(entry, **fields)
+
+    monkeypatch.setattr(runtime_module, "queue_notice", notice)
+    _choose(recording)
+    win.cmd_transcribe_audio_file()
+    assert quiet.count("Finding speakers in meeting.mp3.") == 1
+    assert "Finding speakers in meeting.mp3..." in win.status_messages
+    assert "Finding speakers in meeting.mp3." in bodies
+
+
+def test_a_transcriber_without_stages_is_asked_the_old_way(transcribe):
+    """Before speaker finding lands, run() takes no stage and nothing breaks."""
+    win, recording, _opened = transcribe
+    _choose(recording)
+    win.cmd_transcribe_audio_file()
+    assert not any("Finding speakers" in line for line in win.status_messages)
+    assert runner._QUEUE.current is None
+
+
+def test_speaker_count_and_remembered_choice_reach_the_lite_command(transcribe, monkeypatch):
+    from quill.core.windows_dictation import post_passes
+    from quill.ui.transcription_queue_repository import repository_for
+
+    win, recording, _ = transcribe
+    monkeypatch.setattr(post_passes, "speakers_ready", lambda: True)
+    _choose(recording, find_speakers=True, speaker_count=3)
+    win.cmd_transcribe_audio_file()
+    assert _FakeTranscriber.jobs[-1].speaker_count == 3
+    assert win.app.settings.windows_dictation_find_speakers
+    [job] = repository_for(win).jobs()
+    assert job.find_speakers and job.speaker_count == 3
+    _FakeDialog.answer = wx.ID_CANCEL
+    win.cmd_transcribe_audio_file()
+    assert _FakeDialog.made[-1]["find_speakers"]
+    assert len(_FakeTranscriber.jobs) == 1
+
+
+@pytest.mark.parametrize("count", [2, 3])
+def test_lite_command_recognizes_synthetic_turns_and_opens_the_saved_labels(
+    count, transcribe, monkeypatch
+):
+    """Use the actual file pipeline. Only audio, recognition and inference are simulated."""
+    from quill.core.windows_dictation.audio_file import RATE, AudioSource
+    from quill.core.windows_dictation.file_transcribe import Segment
+
+    np = pytest.importorskip("numpy")
+    win, recording, _ = transcribe
+    opened = []
+    win._dictation_new_document = lambda text, name: opened.append((text, name))
+    words = ["Read a book.", "Take a walk.", "Bring a friend."][:count]
+
+    class Detector:
+        def accept(self, _samples):
+            return [Segment(i * RATE, np.full(RATE, i, "float32")) for i in range(count)]
+
+        def finish(self):
+            return []
+
+    def make(job, **kwargs):
+        def decoder(path):
+            return AudioSource(path, float(count), "test", lambda: iter([np.zeros(count * RATE)]))
+
+        def diarizer(requested):
+            assert requested == count
+
+            def label(samples, step):
+                assert len(samples) == count * RATE and not step(1, 2)
+                return [(i, i + 1, count - i) for i in range(count)]
+
+            return label
+
+        return FileTranscriber(
+            job,
+            opener=decoder,
+            segmenter=Detector,
+            engine=lambda _: (lambda segment: words[int(segment[0])], ""),
+            diarizer=diarizer,
+            **kwargs,
+        )
+
+    monkeypatch.setattr(file_transcribe, "FileTranscriber", make)
+    _choose(recording, find_speakers=True, speaker_count=count)
+    win.cmd_transcribe_audio_file()
+    [notice] = _stored_notices(win)
+    assert notice.category == "success" and not opened
+    assert win.status_messages.count("Finding speakers in meeting.mp3...") == 1
+    win.open_notification_target(notice.target)
+    [(text, name)] = opened
+    assert name == "meeting.mp3"
+    assert text.splitlines()[::2] == [f"Speaker {i + 1}: {word}" for i, word in enumerate(words)]

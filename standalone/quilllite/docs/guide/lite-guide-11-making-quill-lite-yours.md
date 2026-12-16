@@ -129,11 +129,43 @@ Ctrl+C is saved in the clip library by itself, not just the ones you keep with
 **Look for updates when QUILL Lite starts** is on. It looks once a day and only
 speaks up if there is something new. **Ctrl+Alt+U** checks whenever you like.
 
+Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
+the two check boxes. QUILL uses the same names. Lite keeps a separate profile
+and download history.
+
+**Notify when a transcription or model download finishes** is on by default.
+Turn it off to hear successful results instead of seeing a pop-up. **Show
+Windows notifications for transcriptions and downloads** controls all pop-ups
+for this work, including failures. Turn it off for speech instead. Both
+choices keep the entry in Notifications. During Quiet Hours, look there for a
+success that arrived while you were away.
+
 #### Spelling and autocorrect
 
 **Check spelling as I type** is on. It is the same switch as **Tools > Spelling >
 Check While Typing** (**Ctrl+Alt+F7**), which is quicker to reach while you are
 writing.
+
+**Spelling and document language** starts at English (United States).
+Press **Alt+L** in Preferences. Arrow to a language. Press **F1** for help
+or **OK** to keep it. Press **Escape** to leave your settings as they were.
+
+Try French (France) with a new rich text document. Save it as a new Word file.
+Word can now proof it in French. A screen reader that changes voices by
+language can use a French voice. A Word file that came with its own language
+keeps it. The setting does not translate the text.
+
+If a language says “download”, QUILL Lite asks before it gets the spelling
+dictionary. **No** is the default. **Yes** starts a download. You can follow
+the progress or cancel. QUILL Lite checks the file before using it. Safe Mode
+blocks downloads. Until the dictionary is available, spelling may fall back
+to English. New Word files still use your choice. To ask again, choose an
+installed language and press **OK**. Open Preferences and choose French again.
+
+QUILL has the same choice under **Tools > Writing and Language > Spell Check
+Language**. In Lite, **Alt+A** goes to **Watch the open file for external
+changes**. Press **Tab** once for **Reload automatically when you have no
+unsaved edits**.
 
 **Curl quotes as I type** is off. It turns a straight quote into a matching
 curly one.

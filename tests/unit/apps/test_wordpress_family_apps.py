@@ -115,9 +115,10 @@ def test_cast_with_nothing_selected_says_so(app) -> None:
 
 
 def test_cast_menu_row_has_its_key() -> None:
-    source = (_APPS / "podcasts_menu.py").read_text(encoding="utf-8")
-    assert '"Post This Episode to WordPress...\\tCtrl+Alt+P"' in source
-    assert "post_selected_episode(self)" in source
+    # On the Episode menu, with a letter of its own, since R-MENUS.
+    source = (_APPS / "podcasts_menu_episode.py").read_text(encoding="utf-8")
+    assert '"Post This Episode to &WordPress...\\tCtrl+Alt+P"' in source
+    assert "post_selected_episode(app)" in source
 
 
 # --------------------------------------------------------------------------- #
