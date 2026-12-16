@@ -94,7 +94,11 @@ def test_progress_reads_only_finished_jobs_without_launching_an_editor(local_fil
     assert len(shown) == 1 and shown[0][0] is progress
     path.unlink()
     ProgressActions._read(progress)
-    assert len(shown) == 1 and speech[-1] == "Choose a finished transcript to read."
+    assert len(shown) == 1
+    assert speech == [
+        "Choose a finished transcript to read.",
+        "That transcript is no longer available.",
+    ]
 
 
 def test_saved_result_retains_phrases_through_a_name_edit(local_file):

@@ -103,6 +103,46 @@ def _in_front(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(notify, "app_in_front", lambda: True)
 
 
+@pytest.mark.parametrize(
+    ("success", "all_toasts"), [(True, True), (False, True), (True, False), (False, False)]
+)
+def test_transcribe_switches_survive_restart_and_choose_the_right_notices(
+    tmp_path, toasts, monkeypatch, success, all_toasts
+):
+    """Use the Options handlers, a real saved profile and the actual toast decision."""
+    from quill.apps.transcribe_commands import TranscribeCommandsMixin
+    from quill.apps.transcribe_files import TranscribeFilesMixin
+    from quill.core.transcribe.settings import load_settings
+
+    class Transcribe(TranscribeCommandsMixin, TranscribeFilesMixin):
+        def __init__(self):
+            self._data_dir = tmp_path
+            self._settings = load_settings(tmp_path)
+
+    _elsewhere(monkeypatch)
+    app = Transcribe()
+    assert app._settings.notify_transcription_finished is True
+    assert app._settings.toasts_enabled is True
+    app.set_option("notify_transcription_finished", success)
+    app.set_option("toasts_enabled", all_toasts)
+
+    reopened = Transcribe()
+    assert reopened._notification_settings().notify_transcription_finished is success
+    assert reopened._notification_settings().toasts_enabled is all_toasts
+    path = tmp_path / "transcribe.json"
+    before = path.read_bytes()
+    for notice, expected in (
+        (tn.transcription_finished("Meeting"), all_toasts and success),
+        (tn.download_finished("Speech model"), all_toasts and success),
+        (tn.transcription_failed("Meeting", "Try again"), all_toasts),
+        (tn.download_failed("Speech model", "Try again"), all_toasts),
+    ):
+        toasts.clear()
+        assert notify.raise_toast(reopened, notice) is expected
+        assert len(toasts) == int(expected)
+    assert path.read_bytes() == before
+
+
 # -- the toast ----------------------------------------------------------------
 
 
