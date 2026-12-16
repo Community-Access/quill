@@ -28,6 +28,14 @@ from urllib.request import Request, urlopen
 from quill.core.error_codes import CodedError
 
 _TIMEOUT_S = 300.0
+AZURE_MAX_BYTES = 250_000_000
+_MAI_LANGUAGES = frozenset(
+    (
+        "af ar as az bg bn bs ca cs da de el en es et fa fi fil fr gl gu he hi hu hy id is it ja "
+        "kk kn ko lt lv mk ml mr ms nb ne nl or pa pl pt ro ru sk sl sv sw ta te th tr uk ur "
+        "vi yue zh"
+    ).split()
+)
 
 
 class CloudTranscribeError(CodedError):
@@ -114,7 +122,7 @@ CLOUD_REST_SPECS: dict[str, RestSpec] = {
         body_mode="multipart",
         file_field="audio",
         text_path=("combinedPhrases", 0, "text"),
-        max_file_mb=300.0,
+        max_file_mb=AZURE_MAX_BYTES / 1_000_000,
     ),
     "elevenlabs": RestSpec(
         host="api.elevenlabs.io",
@@ -154,11 +162,13 @@ def azure_mai_definition(
     definition: dict[str, Any] = {
         "enhancedMode": {"enabled": True, "model": "MAI-Transcribe-2", "modelOptions": options},
     }
-    if language in {"en", "es"}:
+    if language in _MAI_LANGUAGES:
         definition["locales"] = [language]
     if diarize:
         definition["diarization"] = {"enabled": True}
     wanted = [str(p).strip() for p in phrases if str(p).strip()]
+    if len(wanted) > 200:
+        raise CloudTranscribeError("MAI-Transcribe-2 accepts up to 200 keyword hints.")
     if wanted:
         definition["phraseList"] = {"phrases": wanted}
     return json.dumps(definition)
@@ -191,6 +201,8 @@ def _multipart_body(
     file_field: str,
     fields: Sequence[tuple[str, str]],
     json_fields: Sequence[tuple[str, str]] = (),
+    *,
+    audio: bytes | None = None,
 ) -> tuple[bytes, str]:
     boundary = uuid.uuid4().hex
     mime_type = mimetypes.guess_type(str(audio_path))[0] or "audio/mpeg"
@@ -206,10 +218,11 @@ def _multipart_body(
     for name, value in fields:
         disposition = f'Content-Disposition: form-data; name="{name}"'
         parts.append(f"--{boundary}\r\n{disposition}\r\n\r\n{value}\r\n".encode())
+    filename = audio_path.name.replace('"', "_").replace("\r", "_").replace("\n", "_")
     parts.append(
         f'--{boundary}\r\nContent-Disposition: form-data; name="{file_field}"; '
-        f'filename="{audio_path.name}"\r\nContent-Type: {mime_type}\r\n\r\n'.encode()
-        + audio_path.read_bytes()
+        f'filename="{filename}"\r\nContent-Type: {mime_type}\r\n\r\n'.encode()
+        + (audio_path.read_bytes() if audio is None else audio)
         + b"\r\n"
     )
     parts.append(f"--{boundary}--\r\n".encode())
@@ -244,6 +257,14 @@ def transcribe_rest(
         )
     if not target.lower().startswith("https://"):
         raise CloudTranscribeError("Cloud transcription must use a secure (HTTPS) endpoint.")
+
+    if spec == CLOUD_REST_SPECS["azure_mai"]:
+        from quill.core.speech.azure_fast_transcribe import mai_text
+
+        definition = dict(json_fields).get("definition") or azure_mai_definition(
+            language=language or "auto", diarize=diarize
+        )
+        return mai_text(audio_path, api_key, target, definition)
 
     query: list[tuple[str, str]] = list(spec.query)
     extra_fields: list[tuple[str, str]] = list(spec.fields)

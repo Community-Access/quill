@@ -538,6 +538,12 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "and page counts only — never file contents, OCR output, keys, or "
         "response bodies."
     ),
+    "core/speech/azure_fast_transcribe.py::_send": (
+        "User-requested Fast or MAI-Transcribe-2 transcription of a selected audio file. "
+        "Uses the supplied Azure Speech resource or regional Cognitive Services HTTPS endpoint, "
+        "verified TLS, and a subscription key header excluded from redirects. Safe Mode "
+        "blocks the upload before the file is opened. Retries are limited to HTTP 429."
+    ),
     "core/speech/cloud_transcribers.py::transcribe_rest": (
         "User-initiated cloud transcription via a Quillin-declared, host-vetted "
         "provider kind (#669: Groq, ElevenLabs, ...). HTTPS enforced (refuses "
