@@ -102,9 +102,7 @@ class ReaderCommands:
         return self._caret_index(self._session.view.text)
 
     def _go(self, index: int) -> None:
-        from quill.ui.transcript_reader import control_offset
-
-        pos = control_offset(self._session.view.text, index, platform=self._platform)
+        pos = self._coordinates(self._session.view.text).to_control(index)
         self._text.SetInsertionPoint(pos)
         self._text.ShowPosition(pos)
 

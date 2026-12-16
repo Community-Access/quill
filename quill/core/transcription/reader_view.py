@@ -26,7 +26,7 @@ Pure and wx-free.
 
 from __future__ import annotations
 
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import cached_property
@@ -119,7 +119,8 @@ class ReaderView:
             return here.position
         if here.section is None:
             return None
-        for later in self.lines[line + 1 :]:
+        for index in range(line + 1, len(self.lines)):
+            later = self.lines[index]
             if later.section is not None:
                 return None
             if later.position is not None:
@@ -129,13 +130,25 @@ class ReaderView:
     def first_paragraph_line(self) -> int | None:
         return next((n for n, line in enumerate(self.lines) if line.position is not None), None)
 
-    def heading_lines(self) -> list[int]:
-        """Lines that are section headings with something under them."""
-        return [
+    @cached_property
+    def _headings(self) -> tuple[int, ...]:
+        """Only headings with words under them. A new view gets a new index."""
+        return tuple(
             n
             for n, line in enumerate(self.lines)
             if line.section is not None and self.position_at(n) is not None
-        ]
+        )
+
+    def heading_lines(self) -> list[int]:
+        """Return a copy so a caller cannot change keyboard navigation."""
+        return list(self._headings)
+
+    def adjacent_heading(self, line: int, *, forward: bool) -> int | None:
+        if forward:
+            i = bisect_right(self._headings, line)
+        else:
+            i = bisect_left(self._headings, line) - 1
+        return self._headings[i] if 0 <= i < len(self._headings) else None
 
     def line_for_position(self, position: Position) -> int | None:
         """The line for *position*, or the nearest shown line before it.
@@ -235,36 +248,20 @@ def build_view(
     if not doc.turns:
         lines += [ViewLine(""), ViewLine("Section: Transcript"), ViewLine(EMPTY_TRANSCRIPT)]
         return ReaderView(doc, tuple(lines))
-    # The same (start, position) list layout() builds, so each block's lines
-    # pair with their positions in order: a turn stays under the section it
-    # starts in, exactly as layout() places it.
-    starts = [
-        (turn.start_ms, (i, j))
-        for i, turn in enumerate(doc.turns)
-        for j in range(len(turn.paragraphs))
-    ]
-    sections = doc.sections
-    blocks = layout(doc, options)
     section_index = 0
-    for block in blocks:
+    for block in layout(doc, options):
         if block.section is None:
             if not block.lines:
                 continue
             lines += [ViewLine(""), ViewLine("Section: Transcript")]
-            first = sections[0].start_ms if sections else None
-            positions = [p for s, p in starts if first is None or s < first]
         else:
-            index = section_index
-            section_index += 1
-            end = sections[index + 1].start_ms if index + 1 < len(sections) else None
-            begin = block.section.start_ms
-            suffix = f", {stamp(begin)}" if options.show_heading_times else ""
+            suffix = f", {stamp(block.section.start_ms)}" if options.show_heading_times else ""
             title = f"Section: {block.section.title}{suffix}"
-            lines += [ViewLine(""), ViewLine(title, section=index)]
-            positions = [p for s, p in starts if s >= begin and (end is None or s < end)]
-        for position, line in zip(positions, block.lines, strict=True):
+            lines += [ViewLine(""), ViewLine(title, section=section_index)]
+            section_index += 1
+        for line in block.lines:
             text, body = _written(line)
-            lines.append(ViewLine(text, position=position, body=body))
+            lines.append(ViewLine(text, position=line.position, body=body))
     return ReaderView(doc, tuple(lines))
 
 

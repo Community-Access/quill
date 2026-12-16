@@ -31,6 +31,8 @@ from __future__ import annotations
 
 import re
 import sys
+from array import array
+from bisect import bisect_left, bisect_right
 from collections.abc import Callable, Sequence
 from typing import Any
 
@@ -94,42 +96,43 @@ def cue_index_for_offset(offsets: Sequence[int], cues: Sequence[TranscriptCue], 
 _TWO_UNITS = re.compile("[\n\U00010000-\U0010ffff]")
 
 
-def control_offset(text: str, index: int, *, platform: str | None = None) -> int:
-    """The reader's text-control position for character *index* of *text*.
+class _TextPositions:
+    """Translate between Python text and a native multiline edit control.
 
-    Everything above -- :func:`line_starts`, Find's search -- counts Python
-    characters; the control does not (#3819). On Windows the reader's plain
-    multi-line box counts each line break and each emoji as two, so an index
-    used as a position lands early by one for every line and emoji before it.
-    Elsewhere positions are characters. Pure arithmetic rather than
-    ``XYToPosition``, which counts *wrapped* lines in a word-wrapped box.
-    *platform* defaults to ``sys.platform``.
+    Only a Windows newline (CRLF) or an astral character (a UTF-16 pair)
+    needs an extra position. Record the character indices and the control
+    positions after those pairs once for this immutable, read-only view.
     """
-    index = max(0, min(index, len(text)))
-    if (platform or sys.platform) != "win32":
-        return index
-    return index + sum(1 for _ in _TWO_UNITS.finditer(text, 0, index))
+
+    def __init__(self, text: str, platform: str | None) -> None:
+        self.text = text
+        self.platform = platform
+        # A transcript can be 32 MB. A packed integer costs far less than a
+        # Python object for each newline and emoji in a large caption file.
+        self._pairs = array("I")
+        if (platform or sys.platform) == "win32":
+            self._pairs.extend(m.start() for m in _TWO_UNITS.finditer(text))
+        self._after = array("I", (i + 2 + earlier for earlier, i in enumerate(self._pairs)))
+
+    def to_control(self, index: int) -> int:
+        index = max(0, min(index, len(self.text)))
+        return index + bisect_left(self._pairs, index)
+
+    def to_text(self, position: int) -> int:
+        # A caret between the two units means the next character. Only
+        # discount a pair once its second unit has been passed.
+        position = max(0, position)
+        return min(position - bisect_right(self._after, position), len(self.text))
+
+
+def control_offset(text: str, index: int, *, platform: str | None = None) -> int:
+    """The reader's native text-control position for a Python character index."""
+    return _TextPositions(text, platform).to_control(index)
 
 
 def text_offset(text: str, position: int, *, platform: str | None = None) -> int:
-    """The character index in *text* of control *position*: the inverse.
-
-    A position between the two halves of a line break or an emoji (which the
-    control should never report) maps to the character after it.
-    """
-    position = max(0, position)
-    if (platform or sys.platform) != "win32":
-        return min(position, len(text))
-    index = units = 0
-    for match in _TWO_UNITS.finditer(text):
-        gap = match.start() - index  # one unit per character before this one
-        if units + gap >= position:
-            return index + (position - units)
-        units += gap + 2
-        index = match.start() + 1
-        if units >= position:
-            return index
-    return min(index + (position - units), len(text))
+    """The Python character index for a native position, clamped to the text."""
+    return _TextPositions(text, platform).to_text(position)
 
 
 def describe_position(cue: TranscriptCue) -> str:
@@ -344,13 +347,24 @@ class TranscriptReader(ReaderCommands):
         self._text.ChangeValue(self._session.view.text)
         self._text.SetInsertionPoint(0)
 
+    def _coordinates(self, text: str) -> _TextPositions:
+        cached = getattr(self, "_text_positions", None)
+        if cached is None or cached.text is not text or cached.platform != self._platform:
+            cached = self._text_positions = _TextPositions(text, self._platform)
+        return cached
+
+    def _visible_text(self) -> str:
+        # The control is read-only. Reuse the exact string supplied on redraw
+        # instead of copying a long recording for every seek or search.
+        return self._session.view.text if getattr(self, "_session", None) else self._text.GetValue()
+
     def _caret_index(self, text: str) -> int:
-        """The caret as a character index into *text*, the control's value."""
-        return text_offset(text, self._text.GetInsertionPoint(), platform=self._platform)
+        """The caret as a character index into the visible text."""
+        return self._coordinates(text).to_text(self._text.GetInsertionPoint())
 
     def caret_cue_index(self) -> int:
         """Which cue the caret is in, however it got there."""
-        caret = self._caret_index(self._text.GetValue())
+        caret = self._caret_index(self._visible_text())
         if getattr(self, "_session", None):
             return self._session.cue_index(caret)
         return cue_index_for_offset(self._offsets, self._cues, caret)
@@ -380,13 +394,13 @@ class TranscriptReader(ReaderCommands):
         if not query:
             return -1
         self._query = query
-        text = self._text.GetValue()
+        text = self._visible_text()
         pattern = re.compile(re.escape(query), re.IGNORECASE)
         caret = self._caret_index(text)
         if self._text.GetStringSelection():
             selection = getattr(self._text, "GetSelection", lambda: ())()
             if selection:
-                caret = text_offset(text, min(selection), platform=self._platform)
+                caret = self._coordinates(text).to_text(min(selection))
         wrapped = ""
         if reverse:
             match = None
@@ -407,8 +421,8 @@ class TranscriptReader(ReaderCommands):
             self._announce(f"{query} was not found in this view.")
             return -1
         offset = match.start()
-        start = control_offset(text, offset, platform=self._platform)
-        end = control_offset(text, match.end(), platform=self._platform)
+        start = self._coordinates(text).to_control(offset)
+        end = self._coordinates(text).to_control(match.end())
         self._text.SetInsertionPoint(start)
         self._text.SetSelection(start, end)
         self._text.ShowPosition(start)

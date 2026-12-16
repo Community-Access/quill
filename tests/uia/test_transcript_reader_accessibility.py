@@ -42,6 +42,17 @@ def test_local_transcript_reader_keyboard_and_return(quill_app, tmp_path):
     # Escape first clears the filter, then closes. No external player or audio needed.
     reader.type_keys("sf{ESC}", set_foreground=False)
     assert reader.is_visible()
+    wait_until(5, 0.1, lambda: focus().startswith("Transcript"))
+    # The first Escape only leaves Key Describer. A cancelled rename
+    # should likewise return to the source line, without an edit file.
+    reader.type_keys("ds{ESC}", set_foreground=False)
+    reader.type_keys("{F2}", set_foreground=False)
+    rename = reader.child_window(title="Rename Speaker", control_type="Window")
+    rename.wait("enabled visible", timeout=5)
+    rename.type_keys("{ESC}", set_foreground=False)
+    rename.wait_not("visible", timeout=5)
+    wait_until(5, 0.1, lambda: focus().startswith("Transcript"))
+    assert not path.with_suffix(".vtt.quill-transcript.json").exists()
     for label in (
         "Navigate",
         "Find",

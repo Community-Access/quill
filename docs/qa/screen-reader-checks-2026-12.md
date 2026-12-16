@@ -126,3 +126,33 @@ Keep the microphone off. Use no personal files, real keys or live requests.
   how to choose a local model, and no audio leaves this computer. Press
   Alt+M, choose a local model, try the first minute of a synthetic sample
   and stop it. Check that no document, notification or job was created.
+
+## Read a long transcript
+
+Use a synthetic WebVTT file with two named voices, several turns for each
+and an emoji before a word you can search for. Keep the original to compare
+afterwards. Repeat the reading keys on a recording result with sections.
+
+- [ ] In QUILL press Alt+T, H, I, E. In Lite press Alt+T, D, E. Select
+  the sample. The transcript gets focus and F1 explains its own keys.
+  In the editor, the letters below must still type as usual.
+- [ ] In Cast open a downloaded episode's transcript with Alt+Shift+R.
+  In Transcribe open a finished job for review. In each app, Tab and
+  Shift+Tab should reach each named control in order. Return to the text.
+- [ ] Press S for the next voice and Shift+S to go back. Use Alt+S for
+  the next turn by this speaker. Press W to check the time, speaker
+  and section. Check both speech and braille. Playback must stay put.
+- [ ] At the end of a long transcript, use H and Shift+H to move by
+  section. Skip empty headings. Use Ctrl+F to find the word after the
+  emoji. V hides labels. Shift+T hides or restores times. Each change
+  should keep you on the same words. Check the cursor on braille.
+- [ ] F shows one speaker. Escape brings back the other voices. Open F2
+  and cancel. Focus returns to the text. Try a new name, refuse a merge,
+  then reopen the copy. The original file's bytes should still match.
+- [ ] Press D, then S. Hear the key description without moving. Escape
+  leaves Key Describer. Open Save As with Alt+A in the transcript reader.
+  Check the file format and save a copy with all voices. Check the name,
+  language and headings in Word. Read back caption times in a plain text
+  editor. Do not save changes to the original.
+- [ ] Close the reader with Escape. Check where the cursor returns in
+  each app. Repeat at 200 percent display scale with the same test data.

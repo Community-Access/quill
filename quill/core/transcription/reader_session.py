@@ -175,12 +175,8 @@ class ReaderSession:
         forward = command.startswith("next")
         line = self.view.line_at(offset)
         if command in ("previous_section", "next_section"):
-            headings = self.view.heading_lines()
-            if forward:
-                choices = (n for n in headings if n > line)
-            else:
-                choices = (n for n in reversed(headings) if n < line)
-            return next((self.view.starts[n] for n in choices), None)
+            heading = self.view.adjacent_heading(line, forward=forward)
+            return self.view.starts[heading] if heading is not None else None
         position = self.view.position_at(line)
         if position is None:
             rows = self.view.lines
