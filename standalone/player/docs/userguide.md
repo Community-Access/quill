@@ -118,6 +118,7 @@ menus is also a way to learn them.
   F6 and Shift+F6.
 - **View** (Alt+V) — Playlist (Alt+E), Elapsed or Remaining Time (T), Mini
   Player, Compact Mode, Magical Mode and Always on Top (Ctrl+Alt+Shift+T).
+- **Plugins** (Alt+J) has Track Facts, sharing and settings for audio effects.
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
   and copy.
@@ -643,7 +644,7 @@ claim it.
 | V | View menu | O | Forward |
 | I | AI menu | U | Mute or Unmute |
 | H | Help menu | D | Speed |
-| W | Window menu | | |
+| W | Window menu | J | Plugins menu |
 | E | Go to the Playlist | G | Equalizer and effects |
 | L | Book Library | 3 | File Info |
 | M | Add Bookmark (Bookmarks page) | K | Remove Bookmark (Bookmarks page) |
@@ -921,7 +922,7 @@ together. For a talk, try **Voice Clarity (plugin)** instead. It brings
 out the voice and can soften sharp S sounds.
 
 Press Enter on the new row to change its settings. You can also press
-**Alt+I** for **Plugins** and choose the plugin's Settings row.
+**Alt+J** for **Plugins** and choose the plugin's Settings row.
 A setting you save there applies in every chain that uses this plugin.
 In Player Effects, Escape cancels the chain preview. It leaves any
 plugin settings you saved in place.
@@ -953,6 +954,26 @@ A web track can include chapters. Press **Ctrl+Alt+C** to go to them.
 Player uses its own plugins. It cannot load Winamp DLLs. The two
 audio plugins that come with Player work offline. A playlist can name
 a plugin. It cannot install one or supply its own audio filters.
+
+### Share Now Playing
+
+1. Set up an account in QUILL's Mastodon Accounts. Start a track and
+   choose **Plugins > Share Now Playing**. This opens a draft. A song
+   can show its artist and title. A stream can also show the station.
+2. If Cast knows this exact episode, the draft includes the show, the
+   episode and your place. You may be asked to add a Cast link. It
+   includes your place to the second, the feed address and the episode
+   ID. Choose **Yes** only if both are public. **No** keeps just the
+   words. **Cancel** closes the draft.
+3. Review the draft. Edit the text and check the whole link. Tab or
+   Shift+Tab to choose an account, who can read the post, and a language.
+   The character count uses the usual Mastodon limit. Your server may
+   have a different limit.
+4. Choose **Send** to post. **Escape** discards the draft. Player sends
+   no audio. Opening a draft and changing accounts both work offline.
+
+You can disable Share Now Playing in **Plugins > Manage Plugins**.
+Safe Mode turns sharing off.
 
 ### What to try
 

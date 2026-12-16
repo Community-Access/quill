@@ -78,11 +78,19 @@ PURPOSES: dict[str, str] = {
         "Only Yes starts playback. Escape cancels."
     ),
     "Play Plugin Track": "Check the address or file. No cancels. Yes starts playback.",
+    "Share Now Playing": "Set up a Mastodon account in QUILL to share your current track.",
+    "Include the Episode Link": (
+        "Choose Yes for a public episode link, No to share words alone or Cancel to stop."
+    ),
+    "Post to Mastodon": (
+        "Edit your draft. Check the account and audience. Send posts the text. "
+        "Escape cancels without sharing."
+    ),
     "Player Effects": (
         "Choose an effect and press Add. Use Alt+U and Alt+D to move the selected "
         "effect up or down. Enter opens Settings. Delete removes an effect. "
         "Choose who the effects are for before you save. Escape cancels the preview. "
-        "Alt+I in Player opens Plugins. Plugin settings apply wherever you use that plugin."
+        "Alt+J in Player opens Plugins. Plugin settings apply wherever you use that plugin."
     ),
     "Effect Settings": "Choose a value. Enter applies it. Escape keeps the old setting.",
     "Save Effect Preset": "Name your effects. Use Save in Player Effects to keep the new preset.",

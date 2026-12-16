@@ -3024,6 +3024,8 @@ beyond the end is moved back to the end and announced, never
 refused.</p>
 <p><strong>In Progress.</strong> Enter resumes a book. Q queues it at
 its saved place. Shift+Q puts it first.</p>
+<p><strong>Include the Episode Link.</strong> Choose Yes for a public
+episode link, No to share words alone or Cancel to stop.</p>
 <p><strong>Jump to File.</strong> Type part of a title or a row number
 to narrow the Playlist. Enter plays the first match. Use Down to review
 matches and Enter to play one, or Escape to leave playback
@@ -3055,7 +3057,7 @@ cancels. Yes starts playback.</p>
 <p><strong>Player Effects.</strong> Choose an effect and press Add. Use
 Alt+U and Alt+D to move the selected effect up or down. Enter opens
 Settings. Delete removes an effect. Choose who the effects are for
-before you save. Escape cancels the preview. Alt+I in Player opens
+before you save. Escape cancels the preview. Alt+J in Player opens
 Plugins. Plugin settings apply wherever you use that plugin.</p>
 <p><strong>Player Information.</strong> What is playing, as one
 read-only report: title, position, chapter and the engine behind it.
@@ -3073,6 +3075,8 @@ save automatically.</p>
 <p><strong>Plugin Tracks.</strong> Choose a track with the arrows. Enter
 reviews its address or playlist row. Only Yes starts playback. Escape
 cancels.</p>
+<p><strong>Post to Mastodon.</strong> Edit your draft. Check the account
+and audience. Send posts the text. Escape cancels without sharing.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop,
@@ -3124,6 +3128,8 @@ themselves, and Progress and results: a sound, speech, both or neither
 for a conversion starting, each stage, finishing, and failing or needing
 you, with a button to hear the success and the failure sound. OK saves;
 Cancel leaves things as they were.</p>
+<p><strong>Share Now Playing.</strong> Set up a Mastodon account in
+QUILL to share your current track.</p>
 <p><strong>Show and Hide Key.</strong> Choose one key that shows and
 hides the player from any program. Type it, for example with Ctrl, Alt
 and Shift held, or leave the box empty for no key. A key another
@@ -3287,6 +3293,14 @@ Q.</li>
 stays. Delete.</li>
 <li><code>picker</code>: Type a unique playlist name. Enter saves it.
 Escape cancels.</li>
+</ul>
+<h4 id="playerpostdialog-quilluimediaplayer_postpy">PlayerPostDialog
+(<code>quill/ui/media/player_post.py</code>)</h4>
+<ul>
+<li><code>send</code>: Send this post from the chosen account. Escape
+cancels without posting.</li>
+<li><code>self._text</code>: Edit the draft. Check any episode link
+before sharing. Tab to Send when ready. Escape cancels.</li>
 </ul>
 <h4 id="listeningpanel-quilluimediaplayer_transportpy">ListeningPanel
 (<code>quill/ui/media/player_transport.py</code>)</h4>

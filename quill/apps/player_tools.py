@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.apps.player_catalogue import PlayerSourceMixin
+from quill.core.media.player_sharing import SHARE
 from quill.core.media.player_tools import FACTS, player_action, short_text, track_details
 from quill.core.quillins.player import PlayerContribution
 
@@ -67,12 +68,22 @@ class PlayerToolsMixin(PlayerSourceMixin):
         self._tool_busy = True
         host = self._app_host
 
-        def receive(reply: str) -> None:
+        if row.id == SHARE and "://" in path:
+            from quill.apps.player_sharing import stream_tags
+
+            snapshot.update(stream_tags(player))
+
+        def receive(reply: str, episode: Any) -> None:
             self._tool_busy = False
             if self._tool_row(row.id) is not row:
                 return
             if player.item is not item or not player.has_media() or self._sound_path() != path:
                 self._announce("The track changed. Try the plugin again.")
+                return
+            if row.id == SHARE:
+                from quill.apps.player_sharing import review_share
+
+                review_share(self, reply, episode)
                 return
             if row.kind == "announcer":
                 self._announce(short_text(reply, 500) or "No track details available.")
@@ -83,11 +94,24 @@ class PlayerToolsMixin(PlayerSourceMixin):
 
         def work() -> None:
             reply = ""
+            episode = None
             try:
                 context = {**track_details(path, title), **snapshot}
+                if row.id == SHARE:
+                    from quill.core.media.player_sharing import episode_draft
+                    from quill.core.paths import app_data_dir
+
+                    episode = episode_draft(path, position, app_data_dir())
+                    if episode is not None:
+                        context.update(
+                            episode=True,
+                            show=episode.show,
+                            title=episode.title,
+                            where=episode.where,
+                        )
                 reply = host.run_player_entry(row, context)
             finally:
-                self._wx.CallAfter(receive, reply)
+                self._wx.CallAfter(receive, reply, episode)
 
         self._run_quillin_in_background(row.display_name, work)
 

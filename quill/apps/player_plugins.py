@@ -70,9 +70,9 @@ class PlayerPluginsMixin(PlayerToolsMixin, QuillinsAppMixin):
         if self._plugins_closed:
             return
         bar = self.frame.GetMenuBar()
-        index = bar.FindMenu("Plugins") if bar else -1
+        index = getattr(self, "_plugins_menu_index", -1) if bar else -1
         if index >= 0:
-            old = bar.Replace(index, self._build_plugins_menu(), "Plug&ins")
+            old = bar.Replace(index, self._build_plugins_menu(), "Plugins (&J)")
             if old:
                 old.Destroy()
 

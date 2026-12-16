@@ -10,6 +10,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Share Now Playing (2026-12-16)
+
+- Open an editable Mastodon draft from Plugins. A matching Cast episode
+  can include a link to your place. Check the text and account first.
+  Only Send posts your words.
+
 ### Source plugins (2026-12-16)
 
 - A source plugin can offer web tracks with chapters or point to a
@@ -25,7 +31,7 @@ Not yet released. Everything since 1.0.0 is here, newest first.
 ### Listening plugins (2026-12-16)
 
 - Try Night Mode or Voice Clarity in Player Effects. Use Plugins
-  (Alt+I) to change settings and manage Quillins. Safe Mode skips them.
+  (Alt+J) to change settings and manage Quillins. Safe Mode skips them.
 - Player checks each effect before use. A saved playlist keeps just the
   plugin's name and place in the chain.
 

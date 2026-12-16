@@ -152,3 +152,40 @@ def test_saved_effect_id_is_inert_and_filter_checked_again():
         Effect(NIGHT, 1)
     with pytest.raises(ValueError):
         Effect(NIGHT, gains=(1,) * 10)
+
+
+def test_plugins_key_keeps_ai_transport_and_page_mnemonics_on_reload(plugins):
+    import ast
+    import inspect
+    import textwrap
+
+    from quill.ui.media.player_access_keys import PLAYER_PANEL_LABELS
+
+    app = plugins
+    tree = ast.parse(textwrap.dedent(inspect.getsource(app._build_menu_bar)))
+    labels = [
+        call.args[1].value
+        for call in ast.walk(tree)
+        if isinstance(call, ast.Call)
+        and len(call.args) >= 2
+        and isinstance(call.args[1], ast.Constant)
+        and ast.unparse(call.func) in {"menu_bar.Append", "self._append_app_ai_menu"}
+    ]
+    assert "A&I" in labels and "Plugins (&J)" in labels
+
+    def letter(label):
+        return label.partition("&")[2][:1].upper()
+
+    used = [letter(label) for label in labels]
+    assert len(set(used)) == len(used)
+    # Window, Deck, bookmarks, audio and reserved Winamp Alt shortcuts.
+    controls = set("WATCXRODUMKQBZEGL3")
+    controls.update(letter(s) for s in PLAYER_PANEL_LABELS.values())
+    assert not set(used).intersection(controls)
+
+    app._plugins_menu_index = 6
+    app.frame = Mock()
+    app._build_plugins_menu = Mock()
+    app._reload_quillins_menu()
+    bar = app.frame.GetMenuBar.return_value
+    bar.Replace.assert_called_once_with(6, app._build_plugins_menu.return_value, "Plugins (&J)")

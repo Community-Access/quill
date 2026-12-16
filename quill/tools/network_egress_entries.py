@@ -1,10 +1,7 @@
 """Every reviewed outbound call site, and why each one is allowed.
 
-Extracted from ``network_egress_audit`` under GATE-11 (extract, never
-rebaseline), and it is a real seam rather than a convenient one: this file is
-**data** -- which sites have been reviewed and the reasoning for each -- and it
-grows every time a feature reaches the network. The tool that walks the source
-tree looking for *unreviewed* sites is logic, and it changes almost never.
+This table belongs to the network egress audit. Each row explains an
+integration. The scanner lives separately in network_egress_audit.
 
 Adding an entry here is the review. The text is the record of what was checked:
 what is sent, what comes back, what triggers it, and how it behaves in Safe Mode.
@@ -20,6 +17,7 @@ from quill.tools.network_egress_entries_cast import (
 from quill.tools.network_egress_entries_command_key import COMMAND_KEY_EGRESS
 from quill.tools.network_egress_entries_connect import CONNECT_EGRESS
 from quill.tools.network_egress_entries_github import GITHUB_WORKBENCH_EGRESS
+from quill.tools.network_egress_entries_player import PLAYER_EGRESS
 from quill.tools.network_egress_entries_quillville import QUILLVILLE_EGRESS
 from quill.tools.network_egress_entries_radio import RADIO_EGRESS
 from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRESS
@@ -806,6 +804,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
 _NON_AST_EGRESS: dict[str, str] = {
     # The Copilot SDK native runtime and the commands a person approves for an agent.
     **AGENT_EGRESS,
+    **PLAYER_EGRESS,
     **SCAN_EGRESS,  # QUILL Scan's Granite Docling setup (uv) and offline runs
     **CAST_FIELD_CHECK_SUBPROCESS_EGRESS,  # the Cast field check's curl referee
     "core/lsp/client.py::start": (

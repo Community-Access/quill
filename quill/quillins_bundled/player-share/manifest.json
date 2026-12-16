@@ -1,0 +1,31 @@
+{
+  "schema": "quill.extension/1",
+  "id": "com.quill.playershare",
+  "name": "Share Now Playing...",
+  "version": "1.0.0",
+  "author": "QUILL Team",
+  "description": "Review and edit a draft about the current track before posting.",
+  "license": "MIT",
+  "categories": [
+    "integration"
+  ],
+  "targets": [
+    "player"
+  ],
+  "capabilities": [
+    "player.command",
+    "storage"
+  ],
+  "main": "extension.py",
+  "contributes": {
+    "player": [
+      {
+        "id": "ext.com.quill.playershare.share",
+        "kind": "command",
+        "display_name": "Share Now Playing...",
+        "handler": "share",
+        "description": "Review and edit a draft about the current track before posting."
+      }
+    ]
+  }
+}

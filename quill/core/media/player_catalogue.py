@@ -25,7 +25,7 @@ class SourcePick:
         return f"{self.title} — playlist row {self.row}"
 
 
-def _web(url: object) -> bool:
+def public_source(url: object) -> bool:
     if not isinstance(url, str) or len(url) > 2048 or not valid_web_source(url):
         return False
     if not url.isascii() or not url.isprintable() or any(c in url for c in " \\#"):
@@ -58,7 +58,7 @@ def _source(data: object) -> SourcePick | None:
         if type(row) is int and row > 0 and "chapters" not in data:
             return SourcePick(title, row=row)
         return None
-    if not _web(data["url"]):
+    if not public_source(data["url"]):
         return None
     chapters = data.get("chapters", [])
     if not isinstance(chapters, list) or len(chapters) > 200:

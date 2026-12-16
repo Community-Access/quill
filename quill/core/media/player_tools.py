@@ -14,7 +14,11 @@ def short_text(value: object, limit: int = 128) -> str:
     """Bound single-line speech and keep addresses and paths out of the reply channel."""
     if not isinstance(value, str) or not value.isprintable() or len(value) > limit:
         return ""
-    if any(mark in value for mark in ("://", "\\", "file:", "?", "www.")) or value.startswith("/"):
+    if (
+        any(mark in value.lower() for mark in ("://", chr(92), "file:", "www."))
+        or value.startswith("/")
+        or ("?" in value and "=" in value)
+    ):
         return ""
     return value.strip()
 

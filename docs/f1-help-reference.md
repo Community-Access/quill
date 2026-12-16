@@ -1236,6 +1236,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **In Progress.** Enter resumes a book. Q queues it at its saved place. Shift+Q puts it first.
 
+**Include the Episode Link.** Choose Yes for a public episode link, No to share words alone or Cancel to stop.
+
 **Jump to File.** Type part of a title or a row number to narrow the Playlist. Enter plays the first match. Use Down to review matches and Enter to play one, or Escape to leave playback unchanged.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
@@ -1252,7 +1254,7 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **Play Plugin Track.** Check the address or file. No cancels. Yes starts playback.
 
-**Player Effects.** Choose an effect and press Add. Use Alt+U and Alt+D to move the selected effect up or down. Enter opens Settings. Delete removes an effect. Choose who the effects are for before you save. Escape cancels the preview. Alt+I in Player opens Plugins. Plugin settings apply wherever you use that plugin.
+**Player Effects.** Choose an effect and press Add. Use Alt+U and Alt+D to move the selected effect up or down. Enter opens Settings. Delete removes an effect. Choose who the effects are for before you save. Escape cancels the preview. Alt+J in Player opens Plugins. Plugin settings apply wherever you use that plugin.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
 
@@ -1261,6 +1263,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 **Playlists.** Enter plays a saved Playlist in its own order. Ctrl+N saves the current Playlist under a new name. F2 renames it and Delete removes the selected name. Changes to the active Playlist save automatically.
 
 **Plugin Tracks.** Choose a track with the arrows. Enter reviews its address or playlist row. Only Yes starts playback. Escape cancels.
+
+**Post to Mastodon.** Edit your draft. Check the account and audience. Send posts the text. Escape cancels without sharing.
 
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Shift+V fade then stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Alt+G edits effects. Alt+3 reports the saved choices. Sound also offers ReplayGain, Gapless Audio and an optional Crossfade between local songs. The sleep timer fades before pausing. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
 
@@ -1283,6 +1287,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
 **Scribe for Documents Options.** One set of Scribe for Documents choices for the whole QUILL family: who is signed in and the pages left, Sign In or Sign Out, your account in the browser, the default formats, the download folder, whether results open by themselves, and Progress and results: a sound, speech, both or neither for a conversion starting, each stage, finishing, and failing or needing you, with a button to hear the success and the failure sound. OK saves; Cancel leaves things as they were.
+
+**Share Now Playing.** Set up a Mastodon account in QUILL to share your current track.
 
 **Show and Hide Key.** Choose one key that shows and hides the player from any program. Type it, for example with Ctrl, Alt and Shift held, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
 
@@ -1357,6 +1363,10 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 - `first`: Put this item first in Up Next. Shift+Q.
 - `remove`: Take this item out of Favourites. The file stays. Delete.
 - `picker`: Type a unique playlist name. Enter saves it. Escape cancels.
+#### PlayerPostDialog (`quill/ui/media/player_post.py`)
+
+- `send`: Send this post from the chosen account. Escape cancels without posting.
+- `self._text`: Edit the draft. Check any episode link before sharing. Tab to Send when ready. Escape cancels.
 #### ListeningPanel (`quill/ui/media/player_transport.py`)
 
 - `self._rate`: Choose playback speed. Ctrl+Alt+Shift+Up takes a number or a formula. Sound > Remember saves a speed for one track, a playlist, a folder or everything. The list respects this engine's limit.

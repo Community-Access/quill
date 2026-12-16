@@ -427,6 +427,12 @@ in url. A URL can include up to 200 chapters with a title and ascending
 position_ms. Player confirms the destination before opening. File paths
 and private network literals are refused. No source ships by default.
 
+Share Now Playing is the bundled command sample. It gets track details
+and returns draft text. The host alone can offer a Cast link for an
+exact episode match. It omits signed or credentialed links. An explicit
+choice adds a link to the editable draft. The account picker and draft
+use no network. Only Send invokes the shared Mastodon publishing path.
+
 ### 7.15 Gapless and crossfade
 
 Player asks libmpv for gapless audio and applies ReplayGain in Track,
