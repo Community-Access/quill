@@ -29,11 +29,12 @@ WAV between recorder and engine.
 
 from __future__ import annotations
 
-import shutil
 import struct
 import wave
 from dataclasses import dataclass
 from pathlib import Path
+
+from quill.core.atomic_io import atomic_output
 
 #: Analysis window. 30 ms is Silero's native hop and fine-grained enough that
 #: padding, not window size, decides how much quiet survives around speech.
@@ -143,16 +144,17 @@ def trim_for_transcription(wav_path: Path, out_dir: Path) -> TrimResult:
     if (removed_frames * 1000) // rate < _MIN_SAVINGS_MS:
         return TrimResult(path=wav_path, silent=False, trimmed_seconds=0.0)
 
-    out_dir.mkdir(parents=True, exist_ok=True)
     trimmed_path = out_dir / (wav_path.stem + ".trimmed.wav")
     try:
-        with wave.open(str(trimmed_path), "wb") as out:
+        with (
+            atomic_output(trimmed_path, require_nonempty=True) as temporary,
+            wave.open(str(temporary), "wb") as out,
+        ):
             out.setnchannels(1)
             out.setsampwidth(2)
             out.setframerate(rate)
             out.writeframes(frames[start_frame * 2 : end_frame * 2])
     except Exception:  # noqa: BLE001 - failing to write the trim keeps the original
-        shutil.rmtree(trimmed_path, ignore_errors=True)
         return TrimResult(path=wav_path, silent=False, trimmed_seconds=0.0)
     return TrimResult(
         path=trimmed_path,

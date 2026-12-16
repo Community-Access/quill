@@ -139,3 +139,28 @@ def test_reset_starts_a_new_utterance() -> None:
     announcer.feed(StreamSnapshot("first take"))
     announcer.reset()
     assert announcer.feed(StreamSnapshot("second")) == "second"
+
+
+def test_failed_trim_preserves_input_and_previous_output(tmp_path, monkeypatch):
+    source = tmp_path / "sample.wav"
+    _write_wav(source, [(2, 0), (1, 0.8), (2, 0)])
+    content = source.read_bytes()
+    destination = tmp_path / "sample.trimmed.wav"
+    calls = []
+
+    def fail_after_header(stream, data):
+        stream.writeframesraw(data[:20])
+        calls.append(1)
+        raise OSError("disk full")
+
+    monkeypatch.setattr(wave.Wave_write, "writeframes", fail_after_header)
+    for existing in (False, True):
+        if existing:
+            destination.write_bytes(content)
+        result = trim_for_transcription(source, tmp_path)
+        assert result.path == source and not result.silent
+        assert source.read_bytes() == content
+        assert set(tmp_path.iterdir()) == ({source, destination} if existing else {source})
+        if existing:
+            assert destination.read_bytes() == content
+    assert len(calls) == 2
