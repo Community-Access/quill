@@ -41,6 +41,7 @@ feed.** Jeff says publish.
 | #4476 | Shared transcription service and phase 7 consolidation | not started; map in `docs/design/transcription-entry-points.md` |
 | #4477 | All CI green after every landing; closes last | n/a |
 | #4479 | Quill Converter 1.0.0 signed demo build, Auphonic (beta) switch tested | any time |
+| #4480 | **Every open issue and PR to zero, across all apps**: verify each (many listed problems may be fixed or never real), fix, test, document per app. Start the umbrellas with #3842 (69 review findings, roster in #4370) | whenever the transcription pieces are blocked, and after them; closes last but for #4477 and #4478 |
 | #4478 | QUILL Cast 2.0.0 signed build in `C:\demo\Cast`. **Transcription ships in 2.0.0** (Jeff: a must); the current demo build is stale | **last**: after #4464 to #4476 land and main is green |
 
 #4468, #4467 and #4474 touch different files and can land whenever ready.
