@@ -55,8 +55,8 @@ tested**; earlier commits on the branch were. Branches with no such commit
 Each issue lists the review findings (B = blocker, S = should-fix, N = nit)
 still to confirm. If a finding list is too thin to act on, run a fresh
 accessibility review of that screen rather than guessing.
-`wip/player-up-next-PARKED` is **not** part of this work: Jeff paused QUILL
-Player 2.0 Up Next. Leave it.
+`wip/player-up-next-PARKED` is for later: QUILL Player (`player.md`, its Up
+Next first) comes only after #4480 reaches zero; see #4480.
 
 The worktrees are still on disk under `C:\QUILL\.claude\worktrees\agent-<id>`,
 but the branches are the source of truth now.
