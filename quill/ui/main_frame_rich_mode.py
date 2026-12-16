@@ -213,6 +213,15 @@ class RichModeMixin:
         declared = metadata_language(getattr(document, "source_metadata", None))
         return declared or getattr(getattr(self, "settings", None), "spellcheck_language", None)
 
+    def _rich_export_rtf(self, wrapper: object) -> str:
+        from quill.ui.richedit_rtf_surface import RichEditRtfError
+
+        try:
+            with self._theme_colour_off(wrapper):
+                return bytes(wrapper.get_rtf()).decode("utf-8", errors="replace")
+        except RichEditRtfError as error:
+            raise OSError(str(error)) from error
+
     def _save_rich_as_markup(
         self, document: object, target: Path, suffix: str, wrapper: object
     ) -> bool:
@@ -225,20 +234,8 @@ class RichModeMixin:
         """
         from quill.core.storage import write_text_atomic
         from quill.io.rtf_model import rich_to_markdown
-        from quill.ui.richedit_rtf_surface import RichEditRtfError
 
-        try:
-            with self._theme_colour_off(wrapper):  # as for .rtf
-                rtf = bytes(wrapper.get_rtf()).decode("utf-8", errors="replace")
-        except RichEditRtfError as error:
-            raise OSError(str(error)) from error
-        markdown = rich_to_markdown(rtf_to_rich(rtf))
-        # The document's own encoding and line endings, not UTF-8 and LF (bad.md
-        # F4). A Word document opened in rich mode and saved as .md used to come
-        # out re-encoded with its CRLFs flattened, which is a different file from
-        # the one the person thought they were saving -- and on Windows a .md
-        # with LF endings is a file every other tool here will re-save as CRLF,
-        # so the diff belongs to QUILL rather than to the author.
+        markdown = rich_to_markdown(rtf_to_rich(self._rich_export_rtf(wrapper)))
         from quill.io.text import _normalize_line_endings
 
         encoding = str(getattr(document, "encoding", "") or "utf-8")
@@ -281,14 +278,8 @@ class RichModeMixin:
         ones QUILL Lite makes too (``quill.core.docx_open``, 2026-10-17).
         """
         from quill.core import docx_open
-        from quill.ui.richedit_rtf_surface import RichEditRtfError
 
-        wrapper = self._active_richedit()
-        try:
-            with self._theme_colour_off(wrapper):
-                rtf = bytes(wrapper.get_rtf()).decode("utf-8", errors="replace")
-        except RichEditRtfError as error:
-            raise OSError(str(error)) from error
+        rtf = self._rich_export_rtf(self._active_richedit())
         if docx_open.needs_backup(
             flagged=getattr(tab, "docx_flagged", False),
             backup_done=getattr(tab, "rich_backup_done", False),
@@ -298,7 +289,7 @@ class RichModeMixin:
             tab.rich_backup_done = True
             if backup is not None:
                 self._set_status(f"Backed up the original to {backup.name}")
-        docx_open.write_docx_from_rtf(target, rtf)
+        docx_open.write_docx_from_rtf(target, rtf, language=self._rich_export_language(document))
         document.mark_saved(target)
 
     @staticmethod

@@ -193,15 +193,15 @@ def _is_empty(paragraph: Any) -> bool:
     return not "".join(str(span.text) for span in paragraph.spans).strip("\x00 \t\r\n ")
 
 
-def write_docx_from_rtf(target: Path, rtf: str) -> None:
+def write_docx_from_rtf(target: Path, rtf: str, *, language: str | None = None) -> None:
     """Write the rich control's RTF to *target* as Word, atomically.
 
     A Word file already at *target* keeps its title, author, creation date and
     language: the save rebuilds the file, but it is still the same document.
     """
     from quill.core.storage import write_bytes_atomic
-    from quill.io.docx_properties import existing_properties
+    from quill.io.docx_properties import DocxProperties, docx_language, existing_properties
 
     target = Path(target)
-    kept = existing_properties(target)
+    kept = existing_properties(target) or DocxProperties(language=docx_language(language))
     write_bytes_atomic(target, rtf_to_docx_bytes(rtf, kept, name=target.stem))

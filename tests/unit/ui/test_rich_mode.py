@@ -342,6 +342,22 @@ def test_rich_html_language_in_save_and_format_switch(
     assert f'<html lang="{expected}">' in frame._convert_buffer_format("markdown", "html", "Hello")
 
 
+@pytest.mark.parametrize(("declared", "expected"), [("fr_CA", "fr-CA"), ("", "de-DE")])
+def test_new_rich_word_save_language(tmp_path: Path, declared: str, expected: str) -> None:
+    from tests.docx_checks import assert_accessible_docx
+
+    frame = _frame("rich", _FakeWrapper())
+    frame._active_tab().docx_rich = True
+    frame.settings = SimpleNamespace(spellcheck_language="de_DE")
+    frame.document.source_metadata["language"] = declared
+    target = tmp_path / "new.docx"
+    assert frame._save_rich_document_natively(frame.document, target)
+    assert_accessible_docx(target, language=expected)
+    frame.document.source_metadata["language"] = "it-IT"
+    assert frame._save_rich_document_natively(frame.document, target)
+    assert_accessible_docx(target, language=expected)
+
+
 def test_switcher_offers_word_as_the_fifth_target() -> None:
     assert DOCUMENT_FORMATS["docx"] == ("Word (.docx)", ".docx")
 
