@@ -261,8 +261,8 @@ at <code>core/speech/providers/sherpa_shared.py:96</code>,
 <p><strong>Source and limits.</strong> Paths below start at
 <code>quill/</code> unless they begin with <code>tests/</code>,
 <code>standalone/</code> or <code>docs/</code>. Line numbers refer to
-the Round 2 tree through the speaker edits, based on <a
-href="https://github.com/Community-Access/quill/tree/1d04224403e8de16384d4191d7df3fd2543ad980">1d042244</a>.
+the Round 2 tree through the speaker edits, on main at <a
+href="https://github.com/Community-Access/quill/tree/3f1c2f3ea2dfd50629587ec8c632695cdff4fd84">3f1c2f3e</a>.
 The audit used no speech service. This static map still needs a Windows
 walkthrough. “Not traced” marks a missing connection or shortcut. It
 does not mean that no binding exists.</p>
@@ -298,7 +298,7 @@ request directly. The registry is in
 <code>core/ai/transcription.py:99–164</code> and
 <code>core/ai/diarization.py:52–67</code> take different paths. A
 request for speaker identification can bypass the ordinary transcription
-call altogether at <code>ui/main_frame.py:10843–10855</code>.</li>
+call altogether at <code>ui/main_frame.py:10830–10842</code>.</li>
 <li><strong>D — declared cloud providers.</strong> The host accepts a
 manifest, registers an adapter in B and calls either C or a host-owned
 HTTP client. See <code>core/quillins/validation.py:628–633</code>,
@@ -398,18 +398,18 @@ model, timestamp request and a save dialog.</td>
 <td>Studio, Voices &gt; Generate Captions (Offline), Ctrl+Shift+C. Also
 the demo completion action.</td>
 <td><strong>B</strong>.
-<code>apps/studio.py:1041–1043,1067,1126,1723–1728</code> and
+<code>apps/studio.py:1041–1043,1067,1126,1715–1720</code> and
 <code>apps/studio_demo_finish.py:200–202</code> →
 <code>ui/audio_studio/captions_command.py:21–78,95,110</code>. Saves
 captions or writes beside a supplied source. Provider and default model
-come from <code>apps/studio.py:1672,1718</code>.</td>
+come from <code>apps/studio.py:1664,1710</code>.</td>
 </tr>
 <tr>
 <td>QUILL, AI &gt; Transcribe Audio File. English translation is an
 option in that dialog. Key not traced.</td>
 <td><strong>C</strong>. <code>ui/main_frame_ai_menu.py:234–240</code> →
 <code>ui/main_frame_menu_bindings.py:613–614</code> →
-<code>ui/main_frame.py:10790–10819,10843–10855,10888</code>. OpenAI key,
+<code>ui/main_frame.py:10777–10806,10830–10842,10875</code>. OpenAI key,
 language, translate flag, speaker checkbox, maximum speakers and a
 second key when identifying speakers. The result opens for review.</td>
 </tr>
@@ -576,7 +576,7 @@ command, key not traced.</td>
 <td><strong>B</strong> interface.
 <code>ui/assistant_panel.py:457–498</code> and
 <code>ui/media/listen_mixin.py:46–62,111–150</code> use
-<code>ui/voice_services.py:28–39,72–109</code> with an injected
+<code>ui/voice_services.py:26–36,72–109</code> with an injected
 provider, model and microphone. The caller consumes the text.</td>
 </tr>
 </tbody>
@@ -670,13 +670,13 @@ caller of those two timed methods was not traced.</li>
 <li><strong>C speaker branch.</strong> The dialog checks for an OpenAI
 key before dispatch, then separately requests Deepgram when speakers are
 checked. That branch precedes the translation branch at
-<code>ui/main_frame.py:10807–10855</code>. The file service chooses
+<code>ui/main_frame.py:10794–10842</code>. The file service chooses
 Nova-3 or an alternate local diarizer at
 <code>core/ai/diarization.py:52–67,100–114,197</code>. A UI path to that
 local alternative is not traced.</li>
 <li><strong>Two Deepgram key identities.</strong> AI reads
 <code>QUILL_DEEPGRAM_API_KEY</code> at
-<code>ui/main_frame.py:10932–10942</code>. Dictation derives the target
+<code>ui/main_frame.py:10919–10929</code>. Dictation derives the target
 from the provider and field at
 <code>core/windows_dictation/cloud/credentials.py:106–111,133–154</code>
 for the provider at
@@ -698,15 +698,15 @@ retirement</h3>
 in <code>tools/network_egress_entries.py</code>. Neither can safely be
 deleted as part of this research.</p>
 <ol type="1">
-<li>Line 720, <code>core/ai/transcription.py::_post_audio</code>. Move
+<li>Line 714, <code>core/ai/transcription.py::_post_audio</code>. Move
 the dialog, translation, cloud watch action and OpenAI Quillin first.
-See <code>ui/main_frame.py:10851–10855</code>,
+See <code>ui/main_frame.py:10838–10842</code>,
 <code>core/ai/transcription.py:164</code>,
 <code>core/watch_transcribe.py:302</code> and
 <code>core/speech/quillin_providers.py:206</code>.</li>
-<li>Line 728, <code>core/ai/diarization.py::_diarize_deepgram</code>.
+<li>Line 722, <code>core/ai/diarization.py::_diarize_deepgram</code>.
 Preserve file speaker turns before removing the branch at
-<code>ui/main_frame.py:10846</code>. Live WebSocket recognition at
+<code>ui/main_frame.py:10833</code>. Live WebSocket recognition at
 <code>tools/network_egress_entries_speech.py:85</code> is a different
 operation.</li>
 </ol>
@@ -750,7 +750,7 @@ cancelling a preview without cancelling an unrelated queue item.</li>
 <li><strong>Move D and C together behind explicit consent.</strong>
 Target <code>core/speech/quillin_providers.py:206,233</code>,
 <code>core/watch_transcribe.py:302</code> and
-<code>ui/main_frame.py:10843–10855</code>. Existing mocked routing tests
+<code>ui/main_frame.py:10830–10842</code>. Existing mocked routing tests
 are at
 <code>tests/unit/core/speech/test_quillin_providers.py:60,80,103</code>,
 <code>tests/unit/core/speech/test_cloud_transcribers.py:38</code> and
@@ -1174,19 +1174,19 @@ deleted with an old user command. For example, the component check at
 </tr>
 <tr>
 <td>C</td>
-<td><code>ui/main_frame.py:10846</code></td>
+<td><code>ui/main_frame.py:10833</code></td>
 <td><code>MainFrame._ai_open_transcribe_dialog._on_transcribe._run</code></td>
 <td><code>diarize_file</code></td>
 </tr>
 <tr>
 <td>C</td>
-<td><code>ui/main_frame.py:10851</code></td>
+<td><code>ui/main_frame.py:10838</code></td>
 <td><code>MainFrame._ai_open_transcribe_dialog._on_transcribe._run</code></td>
 <td><code>translate_file</code></td>
 </tr>
 <tr>
 <td>C</td>
-<td><code>ui/main_frame.py:10855</code></td>
+<td><code>ui/main_frame.py:10842</code></td>
 <td><code>MainFrame._ai_open_transcribe_dialog._on_transcribe._run</code></td>
 <td><code>transcribe_file</code></td>
 </tr>
