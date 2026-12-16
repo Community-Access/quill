@@ -37,6 +37,7 @@ from quill.apps.player_list_edit import PlayerListEditMixin
 from quill.apps.player_list_keys import PlayerListKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
+from quill.apps.player_plugins import PlayerPluginsMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_up_next import PlayerUpNextMixin
 from quill.core.media import format_spoken
@@ -71,6 +72,7 @@ OPTIONAL_COMPONENTS: tuple[str, ...] = ("mpv",)
 
 class QuillMediaPlayerFrame(
     MediaPlayerMenuMixin,
+    PlayerPluginsMixin,
     PlayerAddressMixin,
     PlayerBookmarksMixin,
     PlayerJumpsMixin,
@@ -135,6 +137,7 @@ class QuillMediaPlayerFrame(
         self._listen_last_toggle = 0.0
         # The AI rows and the two recaps read their keys from APP_KEYMAPS.
         self._apply_app_keymap("player")
+        self._start_plugins()
         self._build_menu_bar()
         self._build_main_panel()
         self._start_library()

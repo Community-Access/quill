@@ -172,7 +172,12 @@ class PlayerEffectsMixin:
         """Only use a fallback when the built-in headphone filter was refused."""
 
         def send(bs2b: bool) -> bool:
-            filters = chain.filters(bs2b=bs2b)
+            filters = chain.filters(
+                bs2b=bs2b,
+                plugins=None
+                if getattr(self, "_safe_mode", False)
+                else getattr(self, "_plugin_filters", None),
+            )
             if shifted := pitch_filter(pitch):
                 filters.append(shifted)
             return self._player.apply_audio_filters(filters)

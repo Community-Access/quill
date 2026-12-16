@@ -10,6 +10,13 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Listening plugins (2026-12-16)
+
+- Try Night Mode or Voice Clarity in Player Effects. Use Plugins
+  (Alt+I) to change settings and manage Quillins. Safe Mode skips them.
+- Player checks each effect before use. A saved playlist keeps just the
+  plugin's name and place in the chain.
+
 ### Back-to-back songs (2026-12-16)
 
 - Turn Gapless Audio on or off. Crossfade mixes local songs for 1 to 10

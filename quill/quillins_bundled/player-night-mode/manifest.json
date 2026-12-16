@@ -1,0 +1,62 @@
+{
+  "schema": "quill.extension/1",
+  "id": "com.quill.playernight",
+  "name": "Night Mode",
+  "version": "1.0.0",
+  "author": "QUILL Team",
+  "description": "Even out loud and quiet passages, with a gentle lift for voices.",
+  "license": "MIT",
+  "categories": [
+    "integration"
+  ],
+  "targets": [
+    "player"
+  ],
+  "capabilities": [
+    "player.effect",
+    "storage",
+    "settings.own.read"
+  ],
+  "main": "extension.py",
+  "contributes": {
+    "player": [
+      {
+        "id": "ext.com.quill.playernight.night",
+        "kind": "effect",
+        "display_name": "Night Mode",
+        "handler": "audio_filter",
+        "description": "Even out loud and quiet passages, with a gentle lift for voices."
+      }
+    ],
+    "preferences": [
+      {
+        "id": "main",
+        "title": "Night Mode",
+        "description": "Even out loud and quiet passages, with a gentle lift for voices.",
+        "tabs": [
+          {
+            "id": "sound",
+            "title": "Sound",
+            "description": "Even out loud and quiet passages, with a gentle lift for voices.",
+            "order": 0,
+            "sections": [
+              {
+                "id": "audio",
+                "title": "Effect",
+                "settings": [
+                  {
+                    "key": "strong",
+                    "label": "Use stronger compression",
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Use a six to one ratio instead of four to one."
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -402,6 +402,18 @@ Alt+G the effects. X restarts a playing item only when it is not a book; a book 
 anything with chapters, an M4B, a DAISY book, a folder opened as a book, or longer
 than a threshold the listener sets (10 minutes by default).
 
+### Player plugins
+
+Player uses the companion Quillin host. A plugin names the player target,
+a main module, storage and a player capability for each kind in
+contributes.player. Each id begins with ext. and its manifest id.
+An effect worker returns one linear audio graph on load or settings
+change. Only highpass, lowpass, equalizer, acompressor, deesser and
+alimiter with bounded parameters can pass. No file, URL, expression or
+output plugin is accepted. Night Mode and Voice Clarity demonstrate the
+contract. The host loads after the window appears. Safe Mode, disable
+and reload invalidate old replies. The native chain skips missing ids.
+
 ### 7.15 Gapless and crossfade
 
 Player asks libmpv for gapless audio and applies ReplayGain in Track,

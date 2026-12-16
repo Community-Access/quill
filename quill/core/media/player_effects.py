@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from typing import Any
 
 from quill.core.media.dsp import EQ_PRESETS, DspSettings, Equalizer, build_audio_filters
+from quill.core.quillins.player import checked_filter, is_player_id
 
 # Stable identifiers and indices form the file format. Append new choices at the end.
 _STRENGTH = ("light", "medium", "strong")
@@ -37,7 +39,9 @@ class Effect:
     gains: tuple[int, ...] = ()
 
     def __post_init__(self) -> None:
-        if not isinstance(self.key, str) or self.key not in EFFECTS:
+        if not isinstance(self.key, str) or (
+            self.key not in EFFECTS and not is_player_id(self.key)
+        ):
             raise ValueError(_BAD)
         if type(self.choice) is not int or not 0 <= self.choice < len(self.options):
             raise ValueError(_BAD)
@@ -50,12 +54,17 @@ class Effect:
 
     @property
     def options(self) -> tuple[str, ...]:
-        return EFFECTS[self.key][1]
+        return EFFECTS[self.key][1] if self.key in EFFECTS else ("plugin",)
+
+    def title(self, plugins: Mapping[str, str] | None = None) -> str:
+        if self.key in EFFECTS:
+            return EFFECTS[self.key][0]
+        return (plugins or {}).get(self.key) or self.key.rsplit(".", 1)[-1] + " (plugin off)"
 
     @property
     def label(self) -> str:
         value = "custom" if self.gains else self.options[self.choice]
-        return f"{EFFECTS[self.key][0]}, {value}"
+        return f"{self.title()}, {value}"
 
     def data(self) -> list[object]:
         return [self.key, self.choice, list(self.gains)]
@@ -73,6 +82,8 @@ class Effect:
 
     def graph(self, *, bs2b: bool = True) -> str:
         """Compile only known recipes. Keep stereo operations useful for mono files too."""
+        if self.key not in EFFECTS:
+            return ""
         i = self.choice
         if self.key == "equalizer":
             return ",".join(build_audio_filters(DspSettings(equalizer=self.equalizer())))
@@ -130,6 +141,8 @@ class Chain:
     name: str = ""
 
     def __post_init__(self) -> None:
+        if len(self.rows) > len(EFFECTS) + 8:
+            raise ValueError("Remove an effect before adding another.")
         if len({e.key for e in self.rows}) != len(self.rows):
             raise ValueError("This effect is already in the list. Use Settings to change it.")
         if not isinstance(self.name, str) or (self.name and self.name != preset_name(self.name)):
@@ -143,7 +156,7 @@ class Chain:
         if not isinstance(data, dict) or type(data.get("v")) is not int or data["v"] != 1:
             raise ValueError(_BAD)
         rows = data.get("rows")
-        if not isinstance(rows, list) or len(rows) > len(EFFECTS):
+        if not isinstance(rows, list) or len(rows) > len(EFFECTS) + 8:
             raise ValueError(_BAD)
         return cls(tuple(Effect.read(e) for e in rows), data.get("name", ""))
 
@@ -154,8 +167,8 @@ class Chain:
         except ValueError:
             return None
 
-    def describe(self) -> str:
-        items = ", ".join(EFFECTS[e.key][0] for e in self.rows) or "off"
+    def describe(self, plugins: Mapping[str, str] | None = None) -> str:
+        items = ", ".join(e.title(plugins) for e in self.rows) or "off"
         return f"{self.name} ({items})" if self.name and items != self.name else items
 
     def move(self, index: int, delta: int) -> Chain:
@@ -180,8 +193,16 @@ class Chain:
                 return Chain(tuple(rows))
         return Chain((*self.rows, value)) if value else self
 
-    def filters(self, *, bs2b: bool = True) -> list[str]:
-        parts = [graph for row in self.rows if (graph := row.graph(bs2b=bs2b))]
+    def filters(self, *, bs2b: bool = True, plugins: Mapping[str, str] | None = None) -> list[str]:
+        parts = []
+        for row in self.rows:
+            if row.key in EFFECTS:
+                graph = row.graph(bs2b=bs2b)
+            else:
+                # Saved lists carry an inert id. Only the current host supplies a graph.
+                graph = checked_filter((plugins or {}).get(row.key, ""))
+            if graph:
+                parts.append(graph)
         return ["lavfi=[" + ",".join(parts) + "]"] if parts else []
 
     def controls(self) -> DspSettings:

@@ -329,6 +329,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_magical, id=magical_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_ontop, id=ontop_id)
         menu_bar.Append(view_menu, "&View")
+        menu_bar.Append(self._build_plugins_menu(), "Plug&ins")
         self._playlist_toggle_id = playlist_id
         # Preferences drives the same three rows and keeps their check marks true.
         self._view_toggle_ids = {"compact": compact_id, "magical": magical_id, "on_top": ontop_id}

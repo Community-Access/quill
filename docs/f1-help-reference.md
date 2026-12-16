@@ -1248,7 +1248,7 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **Open in Radio.** Choose Yes to open a station list in Radio or copy a link for Add Custom Station. Choose No to keep the item in Player.
 
-**Player Effects.** Choose an effect and press Add. Use Alt+U and Alt+D to move the selected effect up or down. Enter opens Settings. Delete removes an effect. Choose who the effects are for before you save. Escape cancels the preview.
+**Player Effects.** Choose an effect and press Add. Use Alt+U and Alt+D to move the selected effect up or down. Enter opens Settings. Delete removes an effect. Choose who the effects are for before you save. Escape cancels the preview. Alt+I in Player opens Plugins. Plugin settings apply wherever you use that plugin.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
 

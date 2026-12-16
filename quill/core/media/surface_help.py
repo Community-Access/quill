@@ -75,7 +75,8 @@ PURPOSES: dict[str, str] = {
     "Player Effects": (
         "Choose an effect and press Add. Use Alt+U and Alt+D to move the selected "
         "effect up or down. Enter opens Settings. Delete removes an effect. "
-        "Choose who the effects are for before you save. Escape cancels the preview."
+        "Choose who the effects are for before you save. Escape cancels the preview. "
+        "Alt+I in Player opens Plugins. Plugin settings apply wherever you use that plugin."
     ),
     "Effect Settings": "Choose a value. Enter applies it. Escape keeps the old setting.",
     "Save Effect Preset": "Name your effects. Use Save in Player Effects to keep the new preset.",

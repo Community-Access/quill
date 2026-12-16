@@ -265,7 +265,7 @@ class PlayerDeckMixin(PlayerNavigationMixin):
             if not self._player.supports_dsp():
                 return "unavailable on this playback engine"
             source = f" ({self._chain_source})" if self._chain_source else ""
-            return self._live_chain.describe() + source
+            return self._live_chain.describe(getattr(self, "_plugin_labels", None)) + source
         panel = getattr(self, "_dsp_panel", None)
         if panel is None:
             return "none"

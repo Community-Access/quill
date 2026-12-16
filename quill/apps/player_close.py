@@ -39,4 +39,6 @@ def on_player_close(app: Any, event: Any) -> None:
             pass
     if callable(getattr(app, "_discard_mix", None)):
         app._discard_mix()
+    if callable(getattr(app, "_close_plugins", None)):
+        app._close_plugins()
     event.Skip()

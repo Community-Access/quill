@@ -31,8 +31,12 @@ class PlayerEffectsDialog(wx.Dialog):
         row.Add(
             wx.StaticText(self, label="&Effect to add:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6
         )
+        self._plugins = dict(getattr(host, "_plugin_labels", {}))
         self._effect = wx.ComboBox(
-            self, choices=[info[0] for info in EFFECTS.values()], style=wx.CB_READONLY
+            self,
+            choices=[info[0] for info in EFFECTS.values()]
+            + [name + " (plugin)" for name in self._plugins.values()],
+            style=wx.CB_READONLY,
         )
         set_accessible_name(self._effect, "Effect to add")
         self._effect.SetHelpText(
@@ -131,7 +135,14 @@ class PlayerEffectsDialog(wx.Dialog):
         return _SCOPES[self._scope.GetSelection()]
 
     def _refresh(self, index: int, *, preview: bool = True) -> None:
-        labels = [f"{i}. {e.label}" for i, e in enumerate(self.chain.rows, 1)]
+        labels = []
+        for i, effect in enumerate(self.chain.rows, 1):
+            label = (
+                effect.label
+                if effect.key in EFFECTS
+                else effect.title(getattr(self, "_plugins", {}))
+            )
+            labels.append(f"{i}. {label}")
         self._list.Set(labels or ["No effects. Choose an effect and press Add."])
         self._list.SetSelection(max(0, min(index, len(labels) - 1)))
         self._preset.SetSelection(0)
@@ -157,7 +168,14 @@ class PlayerEffectsDialog(wx.Dialog):
                 host._apply_chain(host._live_chain, host._pitch)
                 host._announce("Could not preview these effects. Check the settings.")
                 return
-        summary = f"Effects: {len(self.chain.rows)} on."
+        bypassed = [
+            row.title(getattr(self, "_plugins", {}))
+            for row in self.chain.rows
+            if row.key not in EFFECTS and row.key not in getattr(host, "_plugin_filters", {})
+        ]
+        summary = f"Effects: {len(self.chain.rows) - len(bypassed)} on."
+        if bypassed:
+            summary += " Skipped " + ", ".join(bypassed) + "."
         if self._last_summary != summary:
             host._announce(summary)
             self._last_summary = summary
@@ -169,7 +187,11 @@ class PlayerEffectsDialog(wx.Dialog):
             event.Skip()
 
     def _add(self, _event: Any) -> None:
-        key = tuple(EFFECTS)[self._effect.GetSelection()]
+        available = (*EFFECTS, *getattr(self, "_plugins", {}))
+        selected = self._effect.GetSelection()
+        if not 0 <= selected < len(available):
+            return
+        key = available[selected]
         try:
             self.chain = Chain((*self.chain.rows, Effect(key, DEFAULTS.get(key, 0))))
         except ValueError as error:
@@ -197,6 +219,9 @@ class PlayerEffectsDialog(wx.Dialog):
         if not 0 <= index < len(self.chain.rows):
             return
         current = self.chain.rows[index]
+        if current.key not in EFFECTS:
+            self._host._plugin_settings(current.key, self)
+            return
         title = "Effect Settings"
         with wx.SingleChoiceDialog(
             self, EFFECTS[current.key][0], title, list(current.options)

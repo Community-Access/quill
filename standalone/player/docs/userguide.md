@@ -913,6 +913,29 @@ restores the sound. Your audio files never change.
    Setting** to remove the selected override and save. To keep one song
    free of effects, save an empty list for that item.
 
+### Plugins for listening
+
+Start a track, then press **Alt+G**. Choose **Night Mode (plugin)**
+and press **Alt+A**. It brings quiet speech and loud music closer
+together. For a talk, try **Voice Clarity (plugin)** instead. It brings
+out the voice and can soften sharp S sounds.
+
+Press Enter on the new row to change its settings. You can also press
+**Alt+I** for **Plugins** and choose the plugin's Settings row.
+A setting you save there applies in every chain that uses this plugin.
+In Player Effects, Escape cancels the chain preview. It leaves any
+plugin settings you saved in place.
+
+Choose **Plugins > Manage Plugins** to hear what each plugin can do.
+The dialog calls these add-ons Quillins. Choose one and press Disable
+to turn it off. Enable turns it back on. Safe Mode bypasses all of them.
+If a plugin is off, missing or still loading, Player skips its effect.
+A saved list keeps its place. Open Effects again after loading to check it.
+
+Player uses its own plugins. It cannot load Winamp DLLs. The two
+audio plugins that come with Player work offline. A playlist can name
+a plugin. It cannot install one or supply its own audio filters.
+
 ### What to try
 
 | If you want to… | Try |

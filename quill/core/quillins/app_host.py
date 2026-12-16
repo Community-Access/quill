@@ -453,6 +453,19 @@ class QuillinAppHost:
         """Only the enabled, granted providers for this particular Player."""
         return tuple(row for row, _, _ in self._player.values()) if not self._safe_mode else ()
 
+    def player_preferences(self, row: PlayerContribution) -> ExtensionManifest | None:
+        """Preferences are available only to the active owner with a read grant."""
+        binding = self._player.get(row.id)
+        if self._safe_mode or not binding or binding[0] is not row:
+            return None
+        manifest = binding[1]
+        granted = effective_granted_capabilities(manifest, self._grants.get(manifest.id, ()))
+        return (
+            manifest
+            if manifest.contributes.preferences and "settings.own.read" in granted
+            else None
+        )
+
     def run_player_entry(self, row: PlayerContribution, context: dict[str, Any]) -> str:
         """Worker thread only. Disable, reload and shutdown invalidate pending replies."""
         binding = self._player.get(row.id)
