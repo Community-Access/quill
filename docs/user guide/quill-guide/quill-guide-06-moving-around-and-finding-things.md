@@ -219,7 +219,8 @@ number, a **page**, a **bookmark** or a **heading**. A PDF with an outline adds
 a fifth, **Outline**.
 
 1. Press `Ctrl+G`.
-2. Choose the kind of place from the radio buttons at the top.
+2. Use Shift+Tab from the line number to reach the radio buttons. Arrow
+   between the kinds of place, then press Tab for the details.
 3. Type a number, or pick from the list, and press Enter.
 
 The number field and the list follow your choice. The one that does not apply
@@ -954,6 +955,10 @@ will read every word of it. Folding only changes where the jump commands take
 you.
 
 ### Inline notes
+
+If a private note cannot be saved, the previous notes stay unchanged.
+When adding or editing, your draft reopens. Copy it elsewhere if needed,
+then try saving again. Cancel discards the draft.
 
 Inline notes are comments you attach to a line or a selection: a question, a
 reminder, a note to yourself while you draft, or your thoughts on a plan
