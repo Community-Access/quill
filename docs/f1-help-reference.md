@@ -1182,7 +1182,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ## QUILL Player
 
-Control coverage: 39 audited sites (26 helped, 13 named-help).
+Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 ### Every window, and what it is for
 
@@ -1225,6 +1225,8 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 **Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the Playlist, nothing on disk.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
+
+**Move To.** Move the selected Playlist or Up Next item to another place. Type a number, top, last, or part of a title -- after storm, before storm -- and the matching places are listed below. Enter moves it to the first; Down goes into the list to choose another. Ctrl+Z puts it back.
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
 
@@ -1273,6 +1275,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 - `self._query`: A book title, or part of one, to look for in the free LibriVox catalog. Enter or the Search button runs the search; clearing this field clears the results.
 - `search_btn`: Look the typed title up in the LibriVox catalog. Focus moves to the results when any are found.
 - `self._results`: The books the search found, each as title and author. Enter or the Play button opens the highlighted book in the player, streamed section by section.
+- `self._results`: The books the search found, each as title and author. Enter or the Play button opens the highlighted book in the player, streamed section by section. Q queues it in Up Next and Shift+Q plays it next, and the dialog stays open.
 #### ListColumnsDialog (`quill/ui/media/list_columns_dialog.py`)
 
 - `ok_btn`: Keep the column changes for every list edited here. They are saved and apply to those lists from now on.
@@ -1283,13 +1286,17 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 - `self._current`: The line being sung now, kept up to date as the song plays. It is never read out by itself: come here to review it, or press Say Current Line to hear it.
 - `self._follow`: On, the cursor in the lyrics moves to the line being sung. Off, the lyrics hold still so you can read back without the song moving you; turning it on again catches up. Unavailable when the song has words but no timings.
 - `say`: Speaks the line being sung now, once.
+#### MoveToDialog (`quill/ui/media/move_to_dialog.py`)
+
+- `self._field`: Type a place -- 1 for the top, last for the bottom, or any number -- or part of a title, with after or before in front, such as after storm. Enter moves it to the first place that matches; Down goes to the list of matching places to choose another.
+- `self._list`: Every place that matches what you typed, as its position and the item it would follow. Enter moves the item to the highlighted one.
 #### PlayerInfoDialog (`quill/ui/media/player_info_dialog.py`)
 
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
-- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
+- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Q queues it in Up Next and Shift+Q plays it next. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it, M moves it to a place you type and Shift+M picks it up to move by ear; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
 - `self._up_btn`: Move the selected action one place earlier in the list. Alt+Up in the list does the same.

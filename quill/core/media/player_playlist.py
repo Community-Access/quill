@@ -11,7 +11,8 @@ tested in one place and never in the window:
 * :func:`move_rows`, :func:`remove_rows`, :func:`sort_items` and
   :func:`add_items` return the new list and where the selection lands;
 * :func:`place_words` says where an item now is ("2 of 9, after Arrival");
-* :class:`PlaylistUndo` keeps what each change replaced, so Ctrl+Z puts it back;
+* undo and redo are :class:`quill.core.media.up_next.ChangeHistory`, one
+  history over the Playlist and Up Next together;
 * :func:`follow_order` keeps a shuffled play order honest across an edit;
 * :func:`counts_as_book` is the "Treat items longer than N minutes as books"
   rule (player.md 4.1 and 16.4) that decides what X does while playing.
@@ -20,9 +21,9 @@ The play *order* rules (shuffle as a permutation, repeat, stop after current)
 are not here: they are :class:`quill.core.radio.play_queue.PlayQueue`'s, and
 the Player uses that one rather than a second copy.
 
-Up Next (player.md section 10) is a second list that will sit after this one.
-Nothing here assumes the Playlist is the only list: every function takes the
-items it works on.
+Up Next (player.md section 10, :mod:`quill.core.media.up_next`) is the second
+list, after this one. Nothing here assumes the Playlist is the only list: every
+function takes the items it works on.
 
 wx-free and strict-typed.
 """
@@ -31,8 +32,11 @@ from __future__ import annotations
 
 import random
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass, field
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from quill.core.media.up_next import UpNextEntry
 
 __all__ = [
     "BOOK_MINUTES_CHOICES",
@@ -40,7 +44,6 @@ __all__ = [
     "DEFAULT_BOOK_MINUTES",
     "SORT_KEYS",
     "Item",
-    "PlaylistUndo",
     "add_items",
     "counts_as_book",
     "follow_order",
@@ -51,6 +54,8 @@ __all__ = [
     "remove_rows",
     "sort_items",
     "track_item",
+    "up_next_entry",
+    "up_next_item",
 ]
 
 #: One Playlist item: its title and what plays it.
@@ -72,6 +77,22 @@ def track_item(path: Path | str) -> Item:
     """A file on this computer as a Playlist item, titled by its name."""
     file = Path(path)
     return (file.stem, ("track", (str(file), 0)))
+
+
+def up_next_entry(item: Item) -> UpNextEntry:
+    """A Playlist item as an Up Next entry (Q, Shift+Q, a move to Up Next)."""
+    from quill.core.media.up_next import UpNextEntry
+
+    kind, value = item[1]
+    position = int(value[1]) if kind == "track" and isinstance(value, tuple) else 0
+    return UpNextEntry(path=item_path(item), title=item[0], position_ms=max(0, position))
+
+
+def up_next_item(entry: UpNextEntry) -> Item:
+    """An Up Next entry as a Playlist item, playing from its saved place."""
+    if "://" in entry.path:
+        return (entry.title, ("load", entry.path))
+    return (entry.title, ("track", (entry.path, int(entry.position_ms))))
 
 
 def item_path(item: Item) -> str:
@@ -105,26 +126,17 @@ def counts_as_book(
     return length_ms > minutes * 60_000
 
 
-def _ordinal_words(row: int, total: int) -> str:
-    return f"{row + 1} of {total}"
-
-
 def place_words(items: Sequence[Item], rows: Sequence[int]) -> str:
-    """Where *rows* now are, said once after a move.
+    """Where *rows* now are, said once after a move ("2 of 9, after Arrival").
 
-    The screen reader reads the focused row's title itself, so this says only
-    the place and the neighbour above (GATE-13): "2 of 9, after Arrival", or
-    "1 of 9, at the top". A block names its span: "3 items, now 4 to 6 of 9".
+    The words are the family's, shared with Up Next
+    (:func:`quill.core.media.up_next.place_words`): the screen reader reads the
+    focused row's title itself, so this says only the place and the neighbour
+    above (GATE-13). A block names its span: "3 items, now 4 to 6 of 9".
     """
-    total = len(items)
-    if not rows or total == 0:
-        return ""
-    first, last = min(rows), max(rows)
-    if len(rows) > 1:
-        return f"{len(rows)} items, now {first + 1} to {last + 1} of {total}"
-    if first == 0:
-        return f"{_ordinal_words(first, total)}, at the top"
-    return f"{_ordinal_words(first, total)}, after {items[first - 1][0]}"
+    from quill.core.media.up_next import place_words as words
+
+    return words([item[0] for item in items], rows)
 
 
 def move_rows(
@@ -133,18 +145,12 @@ def move_rows(
     """Move the selected *rows* by *delta* places as one block, keeping their order.
 
     Answers the new list and the rows the block now occupies, or None when the
-    block is already at that end (the caller says so; nothing wraps).
+    block is already at that end (the caller says so; nothing wraps). The move
+    is the one Up Next makes (:func:`quill.core.media.up_next.shift_block`).
     """
-    chosen = sorted({row for row in rows if 0 <= row < len(items)})
-    if not chosen or delta == 0:
-        return None
-    if (delta < 0 and chosen[0] == 0) or (delta > 0 and chosen[-1] == len(items) - 1):
-        return None
-    block = [items[row] for row in chosen]
-    rest = [item for row, item in enumerate(items) if row not in set(chosen)]
-    start = max(0, min(len(rest), chosen[0] + delta))
-    moved = rest[:start] + block + rest[start:]
-    return moved, list(range(start, start + len(block)))
+    from quill.core.media.up_next import shift_block
+
+    return shift_block(items, rows, delta)
 
 
 def remove_rows(items: Sequence[Item], rows: Sequence[int], current: int) -> tuple[list[Item], int]:
@@ -204,33 +210,3 @@ def follow_order(old: Sequence[Item], new: Sequence[Item], order: Sequence[int])
             if target is not None:
                 rewritten.append(target)
     return rewritten
-
-
-@dataclass(slots=True)
-class _Change:
-    items: list[Item]
-    current: int
-    what: str
-
-
-@dataclass(slots=True)
-class PlaylistUndo:
-    """What each Playlist change replaced, newest last, so Ctrl+Z restores it."""
-
-    limit: int = 50
-    _changes: list[_Change] = field(default_factory=list)
-
-    def record(self, items: Sequence[Item], current: int, what: str) -> None:
-        """Keep the list as it was before a change described by *what*."""
-        self._changes.append(_Change(list(items), current, what))
-        del self._changes[: -self.limit]
-
-    def undo(self) -> tuple[list[Item], int, str] | None:
-        """The list before the last change, where play was, and what to say."""
-        if not self._changes:
-            return None
-        change = self._changes.pop()
-        return change.items, change.current, f"Undid {change.what}"
-
-    def __len__(self) -> int:
-        return len(self._changes)

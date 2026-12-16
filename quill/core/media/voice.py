@@ -192,6 +192,14 @@ def parse_voice_command(text: str) -> VoiceIntent | None:
         return None
 
     # Fixed commands (order matters: check specific before generic).
+    # Up Next first (player.md 10.4): "play this next" holds "next", and
+    # "what's next" is a question about the queue, not a chapter.
+    if t.replace("'", "") in {"whats next", "what is next", "whats queued", "what is queued"}:
+        return VoiceIntent("whats_next")
+    if t in {"play this next", "play it next", "play next", "play that next"}:
+        return VoiceIntent("play_next")
+    if t in {"queue this", "queue it", "queue that", "queue", "add to queue", "enqueue"}:
+        return VoiceIntent("queue")
     if "next chapter" in t or t in {"next", "skip chapter"}:
         return VoiceIntent("next_chapter")
     if "previous chapter" in t or "back a chapter" in t or "last chapter" in t or t == "previous":

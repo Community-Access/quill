@@ -10,6 +10,42 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Up Next, and moving things in both lists (2026-12-15)
+
+- **Up Next**, the queue, is a second list straight after the Playlist. Its
+  name says how many it holds ("Up Next, 3 items"), and when empty it says
+  what to do. **Ctrl+Shift+Q** goes there from anywhere in the window.
+- **Q** queues the selected Playlist rows ("Queued, 3rd"), or takes a queued
+  one off again; **Shift+Q** plays them next. The Playlist's Status column
+  says each row's place: "Up next, 2nd".
+- **Up Next plays first** when a track ends, then the Playlist carries on
+  from where it was. Shuffle and Repeat stay the Playlist's. **B** plays the
+  next queued item, **Z** goes back through what you heard, and **X** with
+  nothing open starts Up Next. A book in Up Next resumes from its place and
+  stays, "In progress", until it is finished. If a file cannot open, it stays
+  queued so you can retry it. Player tries the next available item.
+- **Moving, in both lists:** Alt+Up and Alt+Down (release a held key to hear
+  the final place), **Alt+Page Up** and **Alt+Page Down** ten
+  places, **Alt+Home** and **Alt+End** to the ends, **M** for **Move To...**
+  (a place or part of a title), **Shift+M** to pick an item up and walk it
+  through the list by ear, and **Ctrl+X**, **Ctrl+V** and **Ctrl+Shift+V** to
+  cut and paste after or before a row. **Ctrl+Shift+Right** and
+  **Ctrl+Shift+Left** move rows between the Playlist and Up Next. Every move
+  says the new place and neighbour, never the title your screen reader
+  already read, and you stay on the item you moved.
+- **Ctrl+Z** and now **Ctrl+Y** undo and redo every change to either list,
+  moves between them included.
+- **Up Next is kept** as you change it. **Clear Up Next**
+  (**Alt+Shift+Delete**) can be undone; **File > Save Up Next as
+  Playlist...** (**Ctrl+Alt+Shift+S**) and **Load Playlist into Up Next...**
+  (**Ctrl+Alt+Shift+O**) save and load it. Playlists save as M3U8 or XSPF.
+- **Queue from outside:** `--queue` and `--play-next` on the command line,
+  queued by a running Player without taking the focus; files dropped on Up
+  Next; **Q** and **Shift+Q** in the Book Library; and the voice commands
+  "queue this", "play this next" and "what's next".
+- **Where Am I?** (Enter on the Deck) ends with what comes next, and the tray
+  menu has an **Up Next** submenu of the next ten items.
+
 ### QUILL Player 2.0: the Deck, the Playlist and the Winamp keys (2026-12-15)
 
 Version 2.0.0, build 1. Quill Media Player is now **QUILL Player**. Your
@@ -216,7 +252,7 @@ books, bookmarks, places and settings carry over; only the name changed.
 - **Find the Part Where...** (Ctrl+F3, AI menu): tell it the place you want
   ("the chapter where the storm starts", "my bookmark about the map") and the
   AI works it out from the chapter list, your bookmarks and their notes, then
-  asks "Go to 1:02:30 in <book>." before it jumps there the way Go to Position
+  asks "Go to 1:02:30 in The Voyage." before it jumps there the way Go to Position
   does. There is no transcript to search, so it finds places by chapters,
   bookmarks and times. Needs GitHub Copilot or Codex; with another AI the item
   says "(needs Copilot or Codex)" and sends nothing.

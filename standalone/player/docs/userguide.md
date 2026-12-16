@@ -186,11 +186,17 @@ Changing it:
   is.)
 - **Ctrl+A** selects every row, and you hear how many.
 - **Ctrl+Z** undoes the last change, again and again, and says what it undid.
+  **Ctrl+Y** does it again.
 - **Ctrl+Shift+Delete** clears the whole Playlist. Ctrl+Z brings it back.
-- **Ctrl+S** saves the Playlist as an M3U8 file, which other players read too.
+- **Ctrl+S** saves the Playlist as an M3U8 or XSPF file, which other players
+  read too.
 
-The Applications key (or Shift+F10) on a row opens a short menu: Play, File
-Info, Show in Folder and Remove.
+Moving rows further, cutting and pasting, and queueing them in Up Next are in
+the next chapter, because the same keys work in both lists.
+
+The Applications key (or Shift+F10) on a row opens its menu: Play, Queue,
+Play Next, File Info, Show in Folder, Remove, Move to Up Next, Cut, the two
+Pastes, Move To and Pick Up to Move.
 
 ### The play order: Shuffle, Repeat and Stop After Current
 
@@ -203,6 +209,153 @@ Info, Show in Folder and Remove.
   once, and then the setting turns itself off.
 
 Shuffle and Repeat are kept for next time; Stop After Current is not.
+
+---
+
+## 3b. Up Next
+
+Up Next is the queue: the things you want to hear **next**, before the
+Playlist carries on. It is Winamp's queue under a plainer name. Press **Q** on
+a Playlist row and that track jumps the line; when the one playing now ends, it
+plays, and then the Playlist picks up where it was.
+
+### Where it is
+
+Up Next is the list straight after the Playlist. Tab from the Playlist reaches
+it, and **Ctrl+Shift+Q** goes straight there from anywhere in the window (the
+same key QUILL Cast and Quill Studio use for their queues). **Escape** takes
+you back to the Deck, as it does from the Playlist.
+
+Its name tells you how much is queued, so arriving on it answers that before
+you press a key: "Up Next, 3 items", or "Up Next, empty". When it is empty it
+holds one row that says what to do: "Nothing queued. Press Q on a playlist item, or Shift+Q to
+play it next."
+
+Up Next is always there, even when it is empty, so the order you Tab through
+never changes under you.
+
+### Putting things in it
+
+- **Q** on a Playlist row adds it to the end of Up Next: "Queued, 3rd". Press
+  Q again on a row that is already queued and it comes off: "Taken off Up
+  Next". Select several rows first and Q queues them all, in order: "4 queued,
+  3rd to 6th".
+- **Shift+Q** puts it at the top instead, to play next: "Plays next".
+- **Ctrl+Shift+Right** moves the selected Playlist rows out of the Playlist
+  and onto the end of Up Next. **Ctrl+Shift+Left** in Up Next does the
+  opposite: the item goes back into the Playlist, just after what is playing.
+- **Insert** and **Shift+Insert**, pressed in Up Next, queue files or a whole
+  folder rather than adding them to the Playlist.
+- **Drop files** from File Explorer onto the Up Next list to queue them.
+- **Ctrl+V** in Up Next queues files you copied in File Explorer.
+- In the **Book Library** (Alt+L), **Q** on a result queues that book and
+  **Shift+Q** plays it next. The dialog stays open, so you can queue several.
+- **File > Load Playlist into Up Next...** (**Ctrl+Alt+Shift+O**) queues
+  everything in a playlist file and leaves your Playlist alone.
+- By voice: "queue this", "play this next", and "what's next".
+- From a command prompt or a shortcut: `--queue` followed by files, folders
+  or https addresses queues them, and `--play-next` puts them at the top. If
+  QUILL Player is already running, it queues them without jumping in front of
+  what you are doing, and tells you once what it queued.
+
+On the Playlist, the Status column says where a queued row is waiting: "Up
+next, 2nd".
+
+### What plays when
+
+- When a track ends, **Up Next plays first**, top to bottom. Each item leaves
+  Up Next as it starts. When Up Next is empty, the Playlist carries on from
+  the row after the one it was on, and you hear "Next:" and the title.
+- **Shuffle and Repeat are the Playlist's only.** What you queued by hand
+  plays in your order, every time.
+- **Stop After Current** (Ctrl+V on the Deck) stops before Up Next too.
+- **B** plays the next thing in Up Next first. **Z** goes back through what
+  you actually heard, Up Next's items included.
+- **X** with nothing open starts Up Next.
+- **A book** in Up Next starts from the place you left it, and stays in Up
+  Next, marked "In progress", until it is finished or you take it off. Its
+  place is kept as it plays.
+- **Enter** on an Up Next row plays it now; the rest stay queued.
+- **Enter on the Deck** (Where Am I?) ends with what comes next: "Then: The
+  Storm, and 3 more queued".
+- The tray icon's menu has an **Up Next** submenu with the next ten items.
+  Choosing one plays it now.
+
+### Moving things, in either list
+
+These keys work the same in the Playlist and in Up Next. Every move says one
+line, the new place and the row it now follows, such as "2 of 9, after
+Arrival". It does not say the title, because your screen reader already reads
+the row you are on, and you stay on the item you moved, so pressing Alt+Down
+five times moves the same song five places.
+
+| Key | What it does |
+|---|---|
+| Alt+Up / Alt+Down | Move one place. Hold the keys to keep moving. You hear the final place when you let go |
+| Alt+Page Up / Alt+Page Down | Move ten places |
+| Alt+Home / Alt+End | Move to the top or the bottom |
+| M | **Move To...**: type where it should go |
+| Shift+M | **Pick up** the item and walk it through the list by ear |
+| Ctrl+X, then Ctrl+V | Cut, then paste **after** the row you are on. **Ctrl+Shift+V** pastes **before** it |
+| Ctrl+Shift+Right / Ctrl+Shift+Left | Move to Up Next / move to the Playlist |
+| Delete | Take it off the list. The file itself is never touched; in Up Next, the Playlist keeps it |
+| Ctrl+Z / Ctrl+Y | Undo / redo any change to either list, and hear what it was: "Undid move of The Storm" |
+
+Several selected rows move together as one block, in their own order: "3
+items, now 4 to 6 of 9". The track that is playing can be moved and keeps
+playing. At the top or bottom you hear "Already at the top" or "Already at the
+bottom", and nothing wraps round.
+
+**Move To...** (**M**) opens a small window with one field. Type a place,
+such as 1 for the top, last for the bottom, or any number, or type part of a
+title: "after storm" or "before storm" (just "storm" means after it). When you
+stop typing you hear how many places match and the first one, such as "3
+places. 5 of 9, after The Storm". **Enter** moves the item to that first
+place. To choose another, press **Down** to go into the list of matching
+places, arrow to the one you want, and press **Enter**; typing there carries on
+in the field. It is the quickest way across a long list.
+
+**Picking up** (**Shift+M**) is for when you would rather hear the list go by.
+You hear "Picked up The Storm. Up and Down to move it, Enter to drop, Escape
+to put it back." Then **Up** and **Down** move the item itself one place at a
+time, saying the row it now follows; **Page Up**, **Page Down**, **Home** and
+**End** jump. **Enter** drops it ("Dropped, 7 of 12"), **Escape** puts it back
+where it was ("Put back, 2 of 12"). Leaving the list any other way, with Tab,
+a click or a key that goes somewhere else, also puts it back, and you hear
+"Put back". While you hold an item, letters and the other move keys do
+nothing, so nothing plays, stops or moves by accident; the first one you press
+reminds you what you are holding. F1 and the Applications key still work.
+
+**Cut and paste.** **Ctrl+X** marks the selected rows "Cut" in the Status
+column. They stay where they are until you paste, so nothing disappears if
+you change your mind; **Escape** cancels the cut. Move to any row, in either
+list, and press **Ctrl+V** to paste after it or **Ctrl+Shift+V** to paste
+before it. In the two lists, Ctrl+V always means Paste; on the Deck it is
+still Stop After Current, as in Winamp.
+
+The letter keys and the move keys only act while you are in one of the two
+lists. Pressed anywhere else they tell you where they work, and do nothing.
+
+The Applications key (or Shift+F10) on a row opens its menu, with Cut, Paste
+After, Paste Before, Move To and Pick Up to Move, and the row's own commands.
+The **Playlist** menu has Queue, Play Next, a **Move** submenu, Undo, Redo
+and **Clear Up Next** (**Alt+Shift+Delete**); each acts on the list you were
+last in.
+
+### Keeping it
+
+Up Next is saved as you change it, so it is exactly as you left it after you
+close the player, after an update, or if the computer stops unexpectedly. If
+the saved queue cannot be read, Up Next starts empty and says so once.
+
+If a queued track cannot open, Player keeps it in Up Next and tries the next
+available track. Reconnect the drive or restore the file, then press Enter on
+its row to retry. Undoing a move keeps your latest listening position.
+
+- **Clear Up Next** (**Alt+Shift+Delete**) asks nothing, because **Ctrl+Z**
+  brings it back: "Up Next cleared. Ctrl+Z brings it back."
+- **File > Save Up Next as Playlist...** (**Ctrl+Alt+Shift+S**) saves it as
+  M3U8 or XSPF. **Ctrl+S** saves the Playlist the same two ways.
 
 ---
 
@@ -1090,8 +1243,8 @@ For the complete design and the phased build plan, see the PRD next to this guid
 
 QUILL Player keeps most of its options in its menus, and
 **Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every menu at
-once. (Preferences has its own **Find a setting** box for what is in that window;
-see Settings.)
+once. **Ctrl+Alt+Shift+S** now saves Up Next as a playlist. To search the
+settings in Preferences, press **Ctrl+,** and use **Find a setting**.
 
 1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "bookmarks". The list

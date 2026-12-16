@@ -14,7 +14,8 @@ supplies ``_announce`` / ``_show_modal_dialog`` / tray / updates.
 
 QUILL Player 2.0 (``player.md`` at the repository root): the window opens on
 the Deck (:mod:`quill.apps.player_deck`), the Playlist follows it
-(:mod:`quill.apps.player_playlist`), and the Winamp keys run both.
+(:mod:`quill.apps.player_playlist`), then Up Next (:mod:`quill.apps.player_up_next`),
+and the Winamp keys run all three.
 """
 
 from __future__ import annotations
@@ -27,14 +28,17 @@ from typing import Any
 import wx
 
 from quill.apps import player_close, player_first_task
-from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
+from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments, launch_mode
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
+from quill.apps.player_list_edit import PlayerListEditMixin
+from quill.apps.player_list_keys import PlayerListKeysMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
+from quill.apps.player_up_next import PlayerUpNextMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within
@@ -77,6 +81,9 @@ class QuillMediaPlayerFrame(
     PlayerJumpsMixin,
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,
+    PlayerUpNextMixin,  # before the Winamp keys: Up Next plays first (player.md 10.2)
+    PlayerListKeysMixin,
+    PlayerListEditMixin,
     PlayerPlaylistMixin,  # before the Winamp keys: it owns the order's saved prefs
     MediaListenMixin,
     NoteCuesMixin,
@@ -89,7 +96,11 @@ class QuillMediaPlayerFrame(
     _STATUS_LABELS = ("State", "Position", "Chapter", "Sleep", "Backend")
 
     def __init__(
-        self, *, safe_mode: bool = False, initial_paths: list[Path | str] | None = None
+        self,
+        *,
+        safe_mode: bool = False,
+        initial_paths: list[Path | str] | None = None,
+        initial_mode: str = "open",
     ) -> None:
         self._init_app_shell(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 620, 520), app_id="player"
@@ -135,7 +146,7 @@ class QuillMediaPlayerFrame(
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
         # Persist the listening position periodically so resume works next launch.
         self._resume_timer = wx.Timer(self.frame)
-        self.frame.Bind(wx.EVT_TIMER, lambda _e: self._save_resume(), self._resume_timer)
+        self.frame.Bind(wx.EVT_TIMER, lambda _e: self._on_resume_tick(), self._resume_timer)
         self._resume_timer.Start(15_000)
         self._sleep_timer = wx.Timer(self.frame)
         self.frame.Bind(wx.EVT_TIMER, lambda _e: self._on_sleep_fired(), self._sleep_timer)
@@ -143,20 +154,26 @@ class QuillMediaPlayerFrame(
         self.frame.Bind(wx.EVT_CLOSE, lambda e: player_close.on_player_close(self, e))
         # A file path or an https address (player_address.py); a second launch
         # hands its own over through the same door.
-        self._open_launch_arguments(str(raw) for raw in initial_paths or [])
+        self._open_launch_arguments([str(raw) for raw in initial_paths or []], mode=initial_mode)
         self._start_handover_poll()
 
     # -- menu bar --------------------------------------------------------------
 
     def _build_tray_menu(self, menu: wx.Menu) -> None:
-        """Nothing of its own, and that is the whole entry (#1465).
+        """Up Next's next ten, between the shared Show and Exit rows (player.md 10.3).
 
-        The shared tray menu already opens with "Show <title>" and closes with
-        "Exit <title>". This used to add a second row that did the same thing as
-        the first -- and did not even do it, because it was bound on the frame,
-        which is not where a tray menu's commands are routed.
+        Bound on the menu, never the frame: a frame is not where a tray menu's
+        commands are routed (#1465).
         """
-        return
+        self._append_tray_up_next(menu)
+
+    def _save_resume(self) -> None:
+        """Save both listening positions on a timer, track change or exit."""
+        self._keep_up_next_place()
+        super()._save_resume()
+
+    def _on_resume_tick(self) -> None:
+        self._save_resume()
 
     def _choose_output_device(self) -> None:
         """Playback > Audio Output Device...: which sound card to play through."""
@@ -190,6 +207,7 @@ class QuillMediaPlayerFrame(
         # The Deck, then the Playlist (player.md 3.1); Up Next will follow it.
         self._build_deck(panel, root)
         self._build_playlist(panel, root)
+        self._build_up_next(panel, root)  # always there, so Tab order never changes
         self._player = PlayerPanel(
             panel,
             announce=self._announce,
@@ -284,7 +302,7 @@ class QuillMediaPlayerFrame(
         self._main_panel = panel
 
         # Winamp transport keys (item 13); the mixin skips text fields.
-        self.frame.Bind(wx.EVT_CHAR_HOOK, self._on_winamp_char_hook)
+        self.frame.Bind(wx.EVT_CHAR_HOOK, self._on_player_char_hook)  # the lists' keys first
 
         # A rich multi-field status bar (State / Position / Chapter / Sleep / Backend),
         # reviewable field-by-field with F6 (the QUILL status-bar pattern).
@@ -368,6 +386,7 @@ class QuillMediaPlayerFrame(
                     status.SetStatusText(value, index)
             self._announce_reached_notes()
             self._refresh_playlist()
+            self._refresh_up_next()
             self._refresh_deck()  # silent: the reader is never told the clock moved
             # End-of-chapter sleep: pause when we cross into the next chapter.
             if self._sleep_eoc and self._chapters:
@@ -574,8 +593,8 @@ class QuillMediaPlayerFrame(
             self._announce(said)
             return False
         path = payload_path(payload)
-        if path and "://" not in path:  # a LibriVox address is not a file
-            self._book_path = Path(path)
+        self._book_path = Path(path) if path and "://" not in path else None
+        self._note_heard(title, payload)  # Z goes back through it (player.md 10.2)
         return True
 
     def _play_track_node(self, payload: tuple, title: str) -> None:
@@ -741,6 +760,7 @@ def main() -> int:
     safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
     start_in_tray = "--tray" in sys.argv
     initial_paths: list[Path | str] = list(launch_arguments(sys.argv[1:]))  # https kept whole
+    mode = launch_mode(sys.argv[1:])  # --queue and --play-next (player.md 10.4)
     from quill.core.ipc import (
         enqueue_open_request,
         release_primary_instance,
@@ -748,7 +768,7 @@ def main() -> int:
     )
 
     if not try_claim_primary_instance(slot=_IPC_SLOT):
-        hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=_IPC_SLOT)
+        hand_over(launch_arguments(sys.argv[1:]), enqueue_open_request, slot=_IPC_SLOT, mode=mode)
         return 0
 
     from quill.core import components
@@ -763,7 +783,9 @@ def main() -> int:
 
     enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
     app = wx.App()
-    frame = QuillMediaPlayerFrame(safe_mode=safe_mode, initial_paths=initial_paths)
+    frame = QuillMediaPlayerFrame(
+        safe_mode=safe_mode, initial_paths=initial_paths, initial_mode=mode
+    )
     frame._log_listener = log_listener
     if start_in_tray:
         frame.toggle_window_to_tray()

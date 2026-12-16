@@ -17,6 +17,13 @@ The hand-over rides the family's IPC queue (``quill.core.ipc``), whose request
 carries a ``Path``. A ``Path`` folds the ``//`` of an address and turns its
 slashes round on Windows, so an address travels hex-encoded under its own
 action and is decoded here; a file path travels as itself.
+
+**Queueing (player.md 10.4).** ``--queue`` and ``--play-next`` put the files,
+folders or addresses that follow into Up Next instead of opening them -- the
+command Explorer's "Queue in QUILL Player" runs, Winamp's Enqueue. Sent to a
+running Player, they travel under their own actions (``queue``, ``play-next``,
+and the same with ``-address`` for a web address) and are queued without the
+window coming to the front; the Player says what it queued, once.
 """
 
 from __future__ import annotations
@@ -26,8 +33,11 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from quill.core.media.player_sources import valid_web_source
+
 __all__ = [
     "HANDOVER_ACTION",
+    "QUEUE_MODES",
     "PlayerAddressMixin",
     "address_problem",
     "decode_handover",
@@ -35,6 +45,7 @@ __all__ = [
     "hand_over",
     "is_web_address",
     "launch_arguments",
+    "launch_mode",
     "title_for_address",
 ]
 
@@ -42,6 +53,9 @@ _TITLE = "QUILL Player"
 
 #: The IPC action a second launch uses for a web address.
 HANDOVER_ACTION = "play-address"
+
+#: What a launch can ask for besides opening: queue at the end, or play next.
+QUEUE_MODES = ("queue", "play-next")
 
 #: How often the running Player looks for a second launch's hand-over.
 _HANDOVER_POLL_MS = 600
@@ -55,20 +69,34 @@ def launch_arguments(argv: Iterable[str]) -> list[str]:
     return [arg for arg in argv if arg and not arg.startswith("-")]
 
 
+def launch_mode(argv: Iterable[str]) -> str:
+    """``"queue"`` for ``--queue``, ``"play-next"`` for ``--play-next``, else ``"open"``."""
+    switches = {arg.lower() for arg in argv if arg.startswith("--")}
+    for mode in QUEUE_MODES:
+        if f"--{mode}" in switches:
+            return mode
+    return "open"
+
+
 def is_web_address(text: str) -> bool:
     """True for anything shaped ``scheme://...``; a drive letter is not a scheme."""
     if "://" not in text:
         return False
-    scheme = urlsplit(text).scheme
-    return len(scheme) > 1 and scheme.isascii() and scheme.isalpha()
+    scheme = text.partition("://")[0]
+    return len(scheme) > 1 and scheme.isascii()
 
 
 def address_problem(url: str) -> str | None:
     """Why this address will not be played, or None when it will."""
-    parts = urlsplit(url.strip())
+    if valid_web_source(url.strip()):
+        return None
+    try:
+        parts = urlsplit(url.strip())
+    except ValueError:
+        return "That web address is not valid. Check the site name and port."
     scheme = parts.scheme.lower()
     if scheme == "https" and parts.hostname:
-        return None
+        return "Use a valid https address without a user name or password."
     if scheme == "https":
         return f"That web address has no site name in it, so there is nothing to play.\n\n{url}"
     if scheme == "http":
@@ -103,8 +131,11 @@ def decode_handover(path: Path | str) -> str | None:
         return None
 
 
-def hand_over(arguments: list[str], enqueue: Callable[..., None], *, slot: str) -> None:
-    """What a second launch sends the running Player: its things to open, or a nudge.
+def hand_over(
+    arguments: list[str], enqueue: Callable[..., None], *, slot: str, mode: str = "open"
+) -> None:
+    """What a second launch sends the running Player: its things to open or to
+    queue, or a nudge.
 
     With nothing to open it asks only to be shown, as before.
     """
@@ -112,7 +143,12 @@ def hand_over(arguments: list[str], enqueue: Callable[..., None], *, slot: str) 
         enqueue(None, slot=slot)
         return
     for argument in arguments:
-        if is_web_address(argument):
+        if mode in QUEUE_MODES:
+            if is_web_address(argument):
+                enqueue(encode_handover(argument), action=f"{mode}-address", slot=slot)
+            else:
+                enqueue(Path(argument), action=mode, slot=slot)
+        elif is_web_address(argument):
             enqueue(encode_handover(argument), action=HANDOVER_ACTION, slot=slot)
         else:
             enqueue(Path(argument), slot=slot)
@@ -128,12 +164,18 @@ class PlayerAddressMixin:
     _chapters: list
     _chapter_nodes: list
 
-    def _open_launch_arguments(self, arguments: Iterable[str]) -> bool:
+    def _open_launch_arguments(self, arguments: Iterable[str], *, mode: str = "open") -> bool:
         """Open the first thing in *arguments* that can be opened; True when one was.
 
         A web address plays at once; a file that exists loads the way File >
         Open loads it. A file that is not there is passed over, as it always was.
+        With ``--queue`` or ``--play-next`` (*mode*) they are queued instead.
         """
+        if mode in QUEUE_MODES:
+            wanted = list(arguments)
+            if wanted:
+                self._take_queue_handover(wanted, play_next=mode == "play-next")
+            return bool(wanted)
         for argument in arguments:
             if is_web_address(argument):
                 return self._open_address(argument)
@@ -207,19 +249,32 @@ class PlayerAddressMixin:
         self._take_handover(drain_open_requests(slot="player"))
 
     def _take_handover(self, requests: list) -> None:
-        """Open what a second launch sent, and bring the window forward."""
+        """Open what a second launch sent and bring the window forward; queue
+        what it asked to queue, leaving the window where it is (player.md 10.4)."""
         if not requests:
             return
         arguments: list[str] = []
+        queued: dict[str, list[str]] = {mode: [] for mode in QUEUE_MODES}
+        shown = False
         for request in requests:
             if request is None:
+                shown = True
                 continue
-            if request.action == HANDOVER_ACTION:
+            action = str(getattr(request, "action", "") or "")
+            mode = action.removesuffix("-address")
+            if mode in QUEUE_MODES:
+                address = decode_handover(request.path) if action != mode else None
+                queued[mode].append(address or str(request.path))
+            elif action == HANDOVER_ACTION:
                 url = decode_handover(request.path)
                 if url:
                     arguments.append(url)
             else:
                 arguments.append(str(request.path))
-        self._restore_from_tray()
+        for mode, paths in queued.items():
+            if paths:
+                self._take_queue_handover(paths, play_next=mode == "play-next")
+        if arguments or shown:
+            self._restore_from_tray()
         if arguments:
             self._open_launch_arguments(arguments)

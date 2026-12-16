@@ -8,13 +8,14 @@ the play order (R shuffle, S repeat, Ctrl+V stop after current) is the shared
 :mod:`quill.ui.media.winamp_mixin`.
 
 Keys (player.md 4.3), on the Playlist menu so the menu teaches them: Insert
-adds files, Shift+Insert a folder, Delete removes (never the file), Alt+Up and
-Alt+Down move, Ctrl+Shift+1, 2 and 3 sort, Ctrl+Shift+R randomises the list,
-Ctrl+Z undoes. Enter plays the highlighted row, Escape goes back to the Deck,
-Ctrl+A selects every row, and the Applications key opens the row menu.
+adds files, Shift+Insert a folder, Delete removes (never the file), Ctrl+Shift+1,
+2 and 3 sort, Ctrl+Shift+R randomises the list. Enter plays the highlighted
+row, Escape goes back to the Deck, Ctrl+A selects every row, and the
+Applications key opens the row menu. The moves, cut and paste, Move To, grab
+mode and undo work in both lists and are :mod:`quill.apps.player_list_edit`'s.
 
-Up Next (player.md 10.3) will be a second list straight after this one in the
-Tab order; the build leaves its place empty rather than reshuffling later.
+Up Next (player.md 10.3, :mod:`quill.apps.player_up_next`) is the second list,
+straight after this one in the Tab order.
 
 Split from :mod:`quill.apps.player` under GATE-11; the frame is ``self``.
 """
@@ -24,12 +25,11 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.core.media.list_moves import ChangeHistory
 from quill.core.media.player_playlist import (
-    PlaylistUndo,
     add_items,
     follow_order,
     item_path,
-    move_rows,
     place_words,
     randomised,
     remove_rows,
@@ -89,16 +89,20 @@ class PlayerPlaylistMixin:
         from quill.ui.dpi import dip_size
         from quill.ui.media.playlist_view import PlaylistView
 
-        self._playlist_undo = PlaylistUndo()
+        # One history over the Playlist and Up Next, so a move between them is
+        # one change and one Ctrl+Z (player_list_edit.py).
+        self._history: ChangeHistory[Any] = ChangeHistory()
         self._lengths: dict[str, int] = {}
         self._played: set[str] = set()
         view = PlaylistView(parent)
         view.SetMinSize(dip_size(parent, -1, 110))
         view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_row(e.GetIndex()))
-        view.Bind(wx.EVT_CONTEXT_MENU, self._on_playlist_context_menu)
+        view.Bind(wx.EVT_CONTEXT_MENU, self._on_list_context_menu)
+        view.Bind(wx.EVT_SET_FOCUS, self._on_list_focus)
+        view.Bind(wx.EVT_KEY_UP, self._on_move_release)
+        view.Bind(wx.EVT_KILL_FOCUS, self._on_list_blur)  # a held item goes back
         self._playlist_view = view
         sizer.Add(view, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
-        # Up Next (player.md 10.3) goes here, after the Playlist in the Tab order.
 
     def _playlist_has_focus(self) -> bool:
         import wx
@@ -133,14 +137,15 @@ class PlayerPlaylistMixin:
         self._playlist = list(items)
         self._playlist_index = current if items else -1
         self._whole_book = whole_book
-        self._playlist_undo = PlaylistUndo()
+        self._history = ChangeHistory()  # a new Playlist starts a new history
+        self._cut = None
         self._play_queue().set_rows(range(len(self._playlist)))
         self._refresh_playlist()
 
     def _edit_playlist(self, items: list, current: int, what: str) -> None:
         """Adopt an edited list, keeping the play order and an undo step."""
         old = self._playlist
-        self._playlist_undo.record(old, self._playlist_index, what)
+        self._history.record(self._lists_state(), what)
         queue = self._play_queue()
         queue.order = follow_order(old, items, queue.order)
         self._playlist = list(items)
@@ -150,9 +155,21 @@ class PlayerPlaylistMixin:
         self._refresh_playlist()
 
     def _row_status(self, row: int, path: str) -> str:
-        if row == self._playlist_index and self._player.has_media():
-            return "Playing" if self._player.is_playing() else "Paused"
-        return "Played" if path in self._played else ""
+        """Cut, Playing or Paused, its place in Up Next ("Up next, 2nd"), or Played."""
+        parts = ["Cut"] if self._is_cut("playlist", self._playlist[row]) else []
+        from_up_next = self._up_next_playing
+        if from_up_next is not None:
+            playing = path == from_up_next.path
+        else:
+            playing = row == self._playlist_index
+        if playing and self._player.has_media():
+            parts.append("Playing" if self._player.is_playing() else "Paused")
+        queued = self._up_next.status_words(path) if path else ""
+        if queued:
+            parts.append(queued)
+        elif not playing and path in self._played:
+            parts.append("Played")
+        return ", ".join(parts)
 
     def _refresh_playlist(self) -> None:
         """Rewrite the rows; called on every change and from the status tick."""
@@ -166,6 +183,8 @@ class PlayerPlaylistMixin:
             if 0 <= self._playlist_index < len(self._playlist)
             else ""
         )
+        if self._up_next_playing is not None:  # what plays is Up Next's, not this row
+            current_path = self._up_next_playing.path
         if current_path and self._player.has_media():
             self._played.add(current_path)
             length = self._player.length_ms()
@@ -189,9 +208,11 @@ class PlayerPlaylistMixin:
         if not 0 <= row < len(self._playlist):
             return
         title, payload = self._playlist[row]
-        self._playlist_index = row
+        previous, self._playlist_index = self._playlist_index, row
         if self._play_payload(payload, title, autoplay=True):
             self._now_playing.SetValue(title)
+        else:
+            self._playlist_index = previous
         self._refresh_playlist()
 
     # -- adding -----------------------------------------------------------
@@ -228,6 +249,9 @@ class PlayerPlaylistMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             paths = [Path(path) for path in picker.GetPaths()]
+        if self._list_side() == "up_next":  # Insert in Up Next queues them
+            self._announce(self._queue_paths([str(p) for p in paths], play_next=False))
+            return
         self._add_paths(paths, "add files")
 
     def _on_playlist_add_folder(self, _event: Any = None) -> None:
@@ -241,6 +265,9 @@ class PlayerPlaylistMixin:
         files = folder_files(folder)
         if not files:
             self._announce("No files this player can play were found in that folder.")
+            return
+        if self._list_side() == "up_next":
+            self._announce(self._queue_paths([str(f) for f in files], play_next=False))
             return
         self._add_paths(files, "add folder")
 
@@ -263,32 +290,11 @@ class PlayerPlaylistMixin:
             self._playlist_view.select_rows([min(rows[0], len(items) - 1)])
         self._announce(f"Removed {names}. Ctrl+Z puts it back.")
 
-    def _move_selection(self, delta: int) -> None:
-        rows = self._selected_rows()
-        if not rows:
-            self._announce("Nothing is selected in the playlist.")
-            return
-        moved = move_rows(self._playlist, rows, delta)
-        if moved is None:
-            self._announce("Already at the top" if delta < 0 else "Already at the bottom")
-            return
-        items, new_rows = moved
-        playing = (
-            self._playlist[self._playlist_index]
-            if 0 <= self._playlist_index < len(self._playlist)
-            else None
-        )
-        current = next((row for row, item in enumerate(items) if item is playing), -1)
-        self._edit_playlist(items, current, f"move of {self._playlist[rows[0]][0]}")
-        self._playlist_view.select_rows(new_rows)
-        # The reader reads the focused row's title; this says only where it went.
-        self._announce(place_words(items, new_rows))
-
     def _on_playlist_move_up(self, _event: Any = None) -> None:
-        self._move_selection(-1)
+        self._move_by(-1)  # in whichever list is in use (player_list_edit.py)
 
     def _on_playlist_move_down(self, _event: Any = None) -> None:
-        self._move_selection(1)
+        self._move_by(1)
 
     def _reorder(self, items: list, what: str, said: str) -> None:
         playing = (
@@ -328,26 +334,11 @@ class PlayerPlaylistMixin:
         self._announce("Playlist cleared. Ctrl+Z brings it back.")
 
     def _on_playlist_undo(self, _event: Any = None) -> None:
-        """Ctrl+Z: put back the last change, and say which it was."""
-        undone = self._playlist_undo.undo()
-        if undone is None:
-            self._announce("Nothing to undo.")
-            return
-        items, current, said = undone
-        queue = self._play_queue()
-        queue.order = follow_order(self._playlist, items, queue.order)
-        self._playlist = items
-        self._playlist_index = current
-        queue.follow(range(len(items)))
-        self._refresh_playlist()
-        if items:  # a rebuilt list has no focused row; give it one to stand on
-            self._playlist_view.select_rows([current if 0 <= current < len(items) else 0])
-        self._announce(said)
+        """Ctrl+Z: one history over both lists (player_list_edit.py)."""
+        self._on_list_undo()
 
     def _on_playlist_select_all(self) -> None:
-        self._playlist_view.select_all()
-        count = len(self._playlist)
-        self._announce(f"{count} selected")
+        self._on_list_select_all()
 
     # -- the Book Library (Alt+L): a LibriVox book is a Playlist of sections
 
@@ -357,7 +348,9 @@ class PlayerPlaylistMixin:
         from quill.core.media import librivox
         from quill.ui.media.library_dialog import LibraryDialog
 
-        dialog = LibraryDialog(self.frame, search_fn=lambda q: librivox.search(q))
+        dialog = LibraryDialog(
+            self.frame, search_fn=lambda q: librivox.search(q), on_queue=self._queue_book
+        )
         try:
             if self._show_modal_dialog(dialog, "Book Library") == wx.ID_OK:
                 book = dialog.selected_book()
@@ -419,7 +412,7 @@ class PlayerPlaylistMixin:
     def _on_save_playlist(self, _event: Any = None) -> None:
         import wx
 
-        from quill.core.media.playlist_files import SAVE_WILDCARD, write_m3u8
+        from quill.core.media.playlist_files import SAVE_WILDCARD, playlist_file_text
         from quill.core.storage import write_text_atomic
 
         if not self._playlist:
@@ -433,39 +426,16 @@ class PlayerPlaylistMixin:
         ) as picker:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
-            path = Path(picker.GetPath())
-        if path.suffix.lower() != ".m3u8":
-            path = path.with_suffix(".m3u8")
+            chosen = Path(picker.GetPath())
+        path, text = playlist_file_text(self._playlist, chosen)
         try:
-            write_text_atomic(path, write_m3u8(self._playlist))
+            write_text_atomic(path, text)
         except OSError as error:
             self._show_message_box(f"Could not save {path.name}.\n\n{error}", "QUILL Player")
             return
         self._announce(f"Playlist saved as {path.name}")
 
     # -- the row menu (Applications key, Shift+F10) ------------------------
-
-    def _on_playlist_context_menu(self, _event: Any = None) -> None:
-        import wx
-
-        rows = self._selected_rows()
-        if not rows:
-            self._announce("The playlist is empty.")
-            return
-        menu = wx.Menu()
-        entries = (
-            ("&Play\tEnter", lambda: self._play_row(rows[0])),
-            ("File &Info...\tAlt+3", self._on_row_file_info),
-            ("Show in &Folder", lambda: self._show_row_in_folder(rows[0])),
-            ("&Remove from Playlist\tDelete", self._on_playlist_remove),
-        )
-        for label, handler in entries:
-            item = menu.Append(wx.ID_ANY, label)
-            menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), item)
-        # At the row, not the mouse: the Applications key has no pointer.
-        rect = self._playlist_view.GetItemRect(rows[0])
-        self._playlist_view.PopupMenu(menu, rect.GetBottomLeft())
-        menu.Destroy()
 
     def _on_row_file_info(self) -> None:
         rows = self._selected_rows()

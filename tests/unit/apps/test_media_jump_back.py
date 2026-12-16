@@ -207,6 +207,10 @@ class _Player(PlayerJumpsMixin):
         pass
 
     _play_payload = QuillMediaPlayerFrame._play_payload
+
+    def _note_heard(self, _title: str, _payload: tuple) -> None:
+        pass  # Up Next's history of what was heard; not under test here
+
     _play_track_node = QuillMediaPlayerFrame._play_track_node
 
 
