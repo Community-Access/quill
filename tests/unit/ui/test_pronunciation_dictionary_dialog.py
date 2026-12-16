@@ -89,3 +89,77 @@ def test_manager_add_and_remove_entry(wx_app):
         dlg.dialog.Destroy()
     finally:
         frame.Destroy()
+
+
+def test_export_and_edit_have_separate_keys_and_edit_needs_a_word(wx_app):
+    from quill.ui.menu_routes import mnemonic_of
+
+    frame = wx.Frame(None)
+    try:
+        dlg = PronunciationDictionaryDialog(frame, project_dir=None, enabled_ids=set())
+        dlg._dicts = [PronunciationDictionary(id="example", entries=[PronunciationEntry(term="A")])]
+        dlg._refresh_dict_list()
+        labels = [
+            child.GetLabel()
+            for child in dlg.dialog.GetChildren()
+            if isinstance(child, (wx.Button, wx.StaticText, wx.CheckBox))
+        ]
+        keys = [key for label in labels if (key := mnemonic_of(label))]
+        assert len(set(keys)) == len(keys)
+        assert mnemonic_of(dlg._enabled.GetLabel()) == "X"
+        assert mnemonic_of(dlg._edit.GetLabel()) == "E"
+        assert not dlg._edit.IsEnabled()
+        dlg._entry_list.SetSelection(0)
+        event = wx.CommandEvent(wx.EVT_LISTBOX.typeId, dlg._entry_list.GetId())
+        event.SetEventObject(dlg._entry_list)
+        dlg._entry_list.GetEventHandler().ProcessEvent(event)
+        assert dlg._edit.IsEnabled()
+        dlg._on_remove_entry(None)
+        assert not dlg._edit.IsEnabled()
+        dlg.dialog.Destroy()
+    finally:
+        frame.Destroy()
+
+
+def test_edit_selection_contract(monkeypatch):
+    import sys
+    from unittest.mock import MagicMock, Mock
+
+    from quill.ui import pronunciation_dictionary_dialog as module
+    from quill.ui.menu_routes import mnemonic_of
+
+    controls = MagicMock()
+    labels = []
+
+    def widget(*args, label="", **kwargs):
+        labels.append(label)
+        return Mock(label=label)
+
+    controls.Button.side_effect = controls.CheckBox.side_effect = (
+        controls.StaticText.side_effect
+    ) = widget
+    dictionaries, entries = Mock(), Mock()
+    controls.ListBox.side_effect = [dictionaries, entries]
+    dictionaries.GetSelection.return_value = 0
+    entries.GetSelection.return_value = -1
+    monkeypatch.setitem(sys.modules, "wx", controls)
+    for name in ("dip_size", "set_accessible_name", "apply_listbox_activation", "apply_modal_ids"):
+        monkeypatch.setattr(module, name, Mock())
+    dictionary = PronunciationDictionary(id="words", entries=[PronunciationEntry(term="A")])
+    monkeypatch.setattr(module, "load_dictionaries", lambda _: [dictionary])
+    dlg = PronunciationDictionaryDialog(None, project_dir=None, enabled_ids=set())
+    keys = [k for label in labels if (k := mnemonic_of(label))]
+    assert len(keys) == len(set(keys))
+    assert mnemonic_of(dlg._enabled.label) == "X"
+    assert mnemonic_of(dlg._edit.label) == "E"
+    dlg._edit.Enable.assert_called_with(False)
+    entries.GetSelection.return_value = 0
+    entries.Bind.call_args.args[1](None)
+    dlg._edit.Enable.assert_called_with(True)
+    editor = Mock()
+    editor.return_value.show.return_value = PronunciationEntry(term="B")
+    monkeypatch.setattr(module, "PronunciationEntryDialog", editor)
+    dlg._edit.Bind.call_args.args[1](None)
+    assert dictionary.entries[0].term == "B"
+    entries.SetFocus.assert_called_once()
+    assert dictionary.enabled
