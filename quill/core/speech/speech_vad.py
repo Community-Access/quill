@@ -106,6 +106,12 @@ def trim_for_transcription(wav_path: Path, out_dir: Path) -> TrimResult:
     else passes through untouched — this pre-pass must never be the reason a
     transcription fails. The Silero refinement rides on the same decision shape
     and is attempted only when its runtime and model happen to be installed.
+
+    The caller owns *out_dir* and keeps it alive until the engine finishes.
+    Use the returned path, never a filename inferred from the input. Only a
+    complete, closed WAV replaces the previous trim. If writing or replacing
+    it fails, the result points to the original capture and reports zero
+    seconds removed. A silent result tells the caller to skip the engine.
     """
     try:
         with wave.open(str(wav_path), "rb") as wf:

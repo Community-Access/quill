@@ -2,6 +2,12 @@
 
 ## 1.0.0
 
+### Dictation keeps the original recording available during transcription (2026-12-16)
+
+When QUILL trims silence from a dictation, it finishes writing the temporary
+copy before using it. If that write fails, QUILL transcribes the original
+recording. You do not need to dictate again just because trimming failed.
+
 ### Phonon English voices when you choose them
 
 **QUILL** keeps the local speech engine and offers a one-time download
