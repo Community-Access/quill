@@ -150,6 +150,15 @@ def test_a_lone_label_in_a_transcript_is_a_sentence_not_a_speaker() -> None:
     assert cues[0].text == "Listen Up: this one passes the shape test."
 
 
+def test_a_lone_label_after_the_first_cue_is_still_a_sentence() -> None:
+    # Only the first cue may introduce a single speaker; a lone name-shaped
+    # label later on still needs a second label to be believed (rule 3).
+    raw = _srt("Welcome back to the show.", "Dana Lee: a lone label later on.", "More prose.")
+    cues = parse_transcript_cues(raw, "application/x-subrip")
+    assert [c.speaker for c in cues] == ["", "", ""]
+    assert cues[1].text == "Dana Lee: a lone label later on."
+
+
 def test_denied_words_do_not_count_towards_the_two_labels() -> None:
     raw = _srt("Note: one.", "Warning: two.", "Dana: three.")
     cues = parse_transcript_cues(raw, "application/x-subrip")
