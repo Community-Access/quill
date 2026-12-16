@@ -127,7 +127,13 @@ def append_support_items(host: Any, help_menu: Any, wx: Any) -> tuple[Any, ...]:
     # The label carries the unread count, read again each time the Help menu
     # opens, so news waiting is visible from the menu without opening the list.
     host._notices_menu_id = notices_id
-    host.frame.Bind(wx.EVT_MENU_OPEN, lambda event: _on_menu_open(host, help_menu, event))
+    # A persistent frame has one open handler even when its bar is replaced.
+    host._notices_menu = help_menu
+    if not getattr(host, "_notices_open_bound", False):
+        host.frame.Bind(
+            wx.EVT_MENU_OPEN, lambda event: _on_menu_open(host, host._notices_menu, event)
+        )
+        host._notices_open_bound = True
 
     quiet_id = wx.NewIdRef()
     help_menu.Append(quiet_id, host._menu_label("&Quiet Hours...", "app.quiet_hours"))

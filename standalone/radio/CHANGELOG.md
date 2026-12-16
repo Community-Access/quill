@@ -10,6 +10,13 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Menus in long listening sessions (2026-12-16)
+
+- You can open **Recently Played**, your favorites and the tray menu
+  repeatedly. Radio releases the old rows and keeps the Station menu list
+  separate from the tray.
+- Changing a shortcut rebuilds the menus without accumulating old commands.
+
 ### Every letter in a menu chooses one row (2026-12-14)
 
 - **Pressing a row's underlined letter now chooses it in the View, Audio and Community menus**, with every optional part of Radio switched on. Where two rows shared a letter, Windows only moved between them. The rows that moved: **Station Catalog Status** is now A in View; in Audio, **Play Described Audio** is P, **Forget Every Station's Own Volume** is F, **Background Station on Another Device** is G and **Mirror to Another Device** is R; and **Community Picks** is C in Community. Their shortcut keys are unchanged. The Station, Playback and Help menus have more rows than the alphabet has usable letters, so some of their letters are still shared.
