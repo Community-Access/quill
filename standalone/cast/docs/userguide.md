@@ -1877,10 +1877,11 @@ left it.
 
 #### Make a transcript of an episode or chapter
 
-Select a downloaded episode. Press **Alt+Shift+M** for **Make a
-Transcript of This Episode...**, or open **Transcript** (**Alt+T**)
-and choose that command. It is also on the episode's **Shift+F10**
-menu. If Cast asks for a download, save the episode locally first.
+Select a downloaded episode. Press **Alt+Shift+T** for **Make a
+Transcript of This Episode...**. You can also press **Alt+T**, then
+**M**, or use the episode's **Shift+F10** menu. If Cast asks for a
+download, save the episode locally first. **Alt+Shift+M** turns
+**App Sounds** on or off.
 
 For a shorter job, press **Alt+Shift+H** for **Make a Transcript of This
 Chapter...** and choose a chapter. In **Chapter List** you can also open
@@ -7040,7 +7041,7 @@ list, and arrows navigate its rows or tree.
 | Convert Linked Document with Scribe for Documents | Alt+Shift+F6 |
 | Bookmarks | Ctrl+Alt+Shift+J |
 | Listening Statistics | Ctrl+Alt+Shift+S |
-| Make a Transcript of This Episode | Alt+Shift+M |
+| Make a Transcript of This Episode | Alt+Shift+T |
 | Make a Transcript of This Chapter | Alt+Shift+H |
 | Preview Speakers, Sections and Summary | Ctrl+Shift+F3 |
 | Read Transcript | Alt+Shift+R |

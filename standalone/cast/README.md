@@ -31,7 +31,7 @@ Version 2.0.0 is in preparation. What's new is in
 - Turn off anything you do not use. Customize Features hides a whole feature,
   menu rows and all.
 - Add your own recordings and audiobooks as Personal Audio.
-- Select a downloaded episode. Press Alt+Shift+M for a transcript or
+- Select a downloaded episode. Press Alt+Shift+T for a transcript or
   Alt+Shift+H for one chapter. Choose a local model to work offline.
   Press Alt+Shift+R to read the episode and Alt+A to save a copy.
 

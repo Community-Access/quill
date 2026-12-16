@@ -37,7 +37,7 @@ chapter and all, and when an episode has chapters, **Ctrl+Alt+Right** and
 Chapter buttons right in the main window.
 
 Want to find a line in a long interview? Select the downloaded episode
-and press **Alt+Shift+M**. Pick a local model to make a transcript
+and press **Alt+Shift+T**. Pick a local model to make a transcript
 offline. Press **Alt+Shift+R** when it is ready. You can read at your
 own pace, jump between speakers if you chose to label them, or save a
 Word copy.

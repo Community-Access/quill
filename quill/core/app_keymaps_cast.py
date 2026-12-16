@@ -29,11 +29,10 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     "app.say_progress": "Ctrl+Shift+PageDown",
     # The Transcript menu (R-MENUS, 2026-12-15). Its three rows were on the
     # episode context menu only, with no key; a menu-bar row must show one.
-    # The letters are the verbs': R for Read, S for Save, O for Open. T is
-    # left for Make a Transcript, which the transcription plan adds next.
-    # M for Make, H in chapter. Alt+Shift+C already belongs to Clips.
+    # R for Read, S for Save, O for Open. T for Transcript and H in Chapter
+    # keep the family App Sounds key (Alt+Shift+M) and Clips (Alt+Shift+C) free.
     # Shift distinguishes the recording task from Find and Follow on Ctrl+F3.
-    "podcasts.make_transcript": "Alt+Shift+M",
+    "podcasts.make_transcript": "Alt+Shift+T",
     "podcasts.make_chapter_transcript": "Alt+Shift+H",
     "podcasts.recording_outline": "Ctrl+Shift+F3",
     "podcasts.read_transcript": "Alt+Shift+R",

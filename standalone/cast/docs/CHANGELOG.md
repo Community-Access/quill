@@ -30,7 +30,7 @@ for playback and search. Stopping the pass prevents another attempt.
 
 ### Make a transcript of an episode or chapter (2026-12-16)
 
-Select a downloaded episode. Press **Alt+Shift+M** to transcribe it
+Select a downloaded episode. Press **Alt+Shift+T** to transcribe it
 or **Alt+Shift+H** to choose one chapter. Pick the model and **Alt+U**
 for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
 Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an

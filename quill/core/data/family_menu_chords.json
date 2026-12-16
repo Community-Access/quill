@@ -188,6 +188,7 @@
   ["QUILL Cast", "ui/podcasts/queue_row_context.py Move to Bottom", "Ctrl+End"],
   ["QUILL Cast", "ui/podcasts/queue_row_context.py Move to Top", "Ctrl+Home"],
   ["QUILL Cast", "ui/podcasts/queue_row_context.py Remove from Play Queue", "Delete"],
+  ["QUILL Cast", "ui/podcasts/transcript_window.py Navigate...", "Alt+N"],
   ["QUILL Cast", "ui/podcasts/watched_folders_window.py Go to Its Files", "Enter"],
   ["QUILL Cast", "ui/podcasts/watched_folders_window.py Remove...", "Delete"],
   ["QUILL Lite", "apps/lite_window_context_menu.py Copy", "Ctrl+C"],

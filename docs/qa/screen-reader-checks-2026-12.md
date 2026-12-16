@@ -108,6 +108,35 @@ at normal and 200 percent scaling. Keep real announcement text out of logs.
   Use a mocked transfer for Safe Mode, metered, cancelled and failed downloads.
   Check that Retry selects the new attempt and Use for Dictation stays disabled.
 
+## Cast menus and recording keys
+
+Use an isolated Cast library with a synthetic downloaded episode, two
+chapters and a local timed transcript. Keep playback stopped. Try both
+Simple and Advanced mode with the default keys. Repeat at 200 percent.
+
+- [ ] Press Alt+N for Show notes. Press Alt+T to reach Transcript and
+  arrow through its commands. Check the menu names, letters and keys on
+  braille. Press Escape. Open Playback with Alt+B and check Stop is
+  Ctrl+period. Check Tools with Alt+O and Add Podcast with Ctrl+N.
+  Cancel without adding anything.
+- [ ] Press Alt+Shift+M. Check App Sounds changes once. The recording
+  window should stay closed. Repeat to restore the original choice.
+  Check that Episode still lists Ctrl+Alt+Shift+M for Make Clip.
+- [ ] Select the downloaded episode. Press Alt+Shift+T. Check the recording
+  name, its read-only state and F1. Press Escape. Repeat with Alt+T,
+  then M, with Shift+F10 and with the Command Palette (Ctrl+Shift+P).
+  All four routes should select the same episode and leave sounds alone.
+- [ ] Press Alt+Shift+H. Cancel at the chapter list. Repeat with Alt+T,
+  then C. Check the second chapter's name, start and length in the list.
+  Choose it and confirm the name on the recording field. Cancel without
+  starting a job. Try a row with no download and listen for what to do
+  next. Check focus returns to the list.
+- [ ] Open the local transcript with Alt+Shift+R. In the reader Alt+N
+  opens Navigate. Close it with Escape. Return to the main window and
+  check Alt+N still goes to Show notes. Press Ctrl+Shift+PageUp from
+  the main window, close Progress, then press Ctrl+Shift+PageDown. Check
+  for one progress report and no focus change.
+
 ## Cloud setup and local previews
 
 Use an isolated test profile with mocked services and empty test credentials.
@@ -123,7 +152,7 @@ Keep the microphone off. Use no personal files, real keys or live requests.
   Repeat the account choice in Safe Mode. Check for one spoken and brailled
   explanation and no account window.
 - [ ] In QUILL, Lite and Transcribe, press Shift+F5, then Alt+V. In Cast,
-  select a downloaded test episode and press Alt+Shift+M, then Alt+V.
+  select a downloaded test episode and press Alt+Shift+T, then Alt+V.
   Check that Service has focus. With the arrow keys, compare Google Gemini,
   OpenAI and Microsoft Azure. Only Azure shows Region or endpoint.
 - [ ] Tab through Service, About this service, Privacy, Key, Paste Key, the

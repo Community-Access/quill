@@ -379,6 +379,40 @@ late result cannot create a saved transcript.</label></li>
 metered, cancelled and failed downloads. Check that Retry selects the
 new attempt and Use for Dictation stays disabled.</label></li>
 </ul>
+<h2 id="cast-menus-and-recording-keys">Cast menus and recording
+keys</h2>
+<p>Use an isolated Cast library with a synthetic downloaded episode, two
+chapters and a local timed transcript. Keep playback stopped. Try both
+Simple and Advanced mode with the default keys. Repeat at 200
+percent.</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />Press Alt+N for Show notes. Press
+Alt+T to reach Transcript and arrow through its commands. Check the menu
+names, letters and keys on braille. Press Escape. Open Playback with
+Alt+B and check Stop is Ctrl+period. Check Tools with Alt+O and Add
+Podcast with Ctrl+N. Cancel without adding anything.</label></li>
+<li><label><input type="checkbox" />Press Alt+Shift+M. Check App Sounds
+changes once. The recording window should stay closed. Repeat to restore
+the original choice. Check that Episode still lists Ctrl+Alt+Shift+M for
+Make Clip.</label></li>
+<li><label><input type="checkbox" />Select the downloaded episode. Press
+Alt+Shift+T. Check the recording name, its read-only state and F1. Press
+Escape. Repeat with Alt+T, then M, with Shift+F10 and with the Command
+Palette (Ctrl+Shift+P). All four routes should select the same episode
+and leave sounds alone.</label></li>
+<li><label><input type="checkbox" />Press Alt+Shift+H. Cancel at the
+chapter list. Repeat with Alt+T, then C. Check the second chapter’s
+name, start and length in the list. Choose it and confirm the name on
+the recording field. Cancel without starting a job. Try a row with no
+download and listen for what to do next. Check focus returns to the
+list.</label></li>
+<li><label><input type="checkbox" />Open the local transcript with
+Alt+Shift+R. In the reader Alt+N opens Navigate. Close it with Escape.
+Return to the main window and check Alt+N still goes to Show notes.
+Press Ctrl+Shift+PageUp from the main window, close Progress, then press
+Ctrl+Shift+PageDown. Check for one progress report and no focus
+change.</label></li>
+</ul>
 <h2 id="cloud-setup-and-local-previews">Cloud setup and local
 previews</h2>
 <p>Use an isolated test profile with mocked services and empty test
@@ -396,7 +430,7 @@ on the next Escape. Repeat the account choice in Safe Mode. Check for
 one spoken and brailled explanation and no account window.</label></li>
 <li><label><input type="checkbox" />In QUILL, Lite and Transcribe, press
 Shift+F5, then Alt+V. In Cast, select a downloaded test episode and
-press Alt+Shift+M, then Alt+V. Check that Service has focus. With the
+press Alt+Shift+T, then Alt+V. Check that Service has focus. With the
 arrow keys, compare Google Gemini, OpenAI and Microsoft Azure. Only
 Azure shows Region or endpoint.</label></li>
 <li><label><input type="checkbox" />Tab through Service, About this

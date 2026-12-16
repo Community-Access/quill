@@ -24,7 +24,7 @@ _ALL_MENUS: list["_Menu"] = []
 class _Menu:
     def __init__(self):
         self.labels = []
-        self.chords = []
+        self.bindings = []
         self.dividers = []
         self.title = ""
         _ALL_MENUS.append(self)
@@ -33,7 +33,7 @@ class _Menu:
         name, _, key = label.partition("\t")
         self.labels.append(name)
         if key:
-            self.chords.append(key)
+            self.bindings.append((name.replace("&", ""), key))
         return self  # stands in for the wx.MenuItem, which Cast checks directly
 
     AppendRadioItem = AppendCheckItem = Append
@@ -93,10 +93,6 @@ class _Host(CastMenuBarMixin, CastPlaceRoutesMixin, CastViewMenuMixin):
         menu.AppendSubMenu(_Menu(), "&Scribe for Documents")
 
 
-def _app_sounds_row(_host, menu, *, label):
-    menu.AppendCheckItem(0, label)
-
-
 @pytest.mark.parametrize("advanced", [False, True])
 def test_composed_cast_menus_give_each_access_letter_one_target(monkeypatch, advanced):
     menus = {}
@@ -113,7 +109,8 @@ def test_composed_cast_menus_give_each_access_letter_one_target(monkeypatch, adv
     monkeypatch.setattr(wx, "Menu", _Menu)
     monkeypatch.setattr(wx, "MenuBar", lambda: SimpleNamespace(Append=attach))
     monkeypatch.setattr(wx, "NewIdRef", count(1).__next__)
-    monkeypatch.setattr("quill.ui.app_sounds.append_menu_item", _app_sounds_row)
+    # Run the real item builder. It adds the family shortcut even without a keymap entry.
+    monkeypatch.setattr("quill.ui.app_sounds.sounds_on", lambda host: True)
     host = _Host(advanced)
     with pytest.raises(Built):
         host._build_menu_bar()
@@ -149,6 +146,8 @@ def test_composed_cast_menus_give_each_access_letter_one_target(monkeypatch, adv
 @pytest.mark.parametrize(
     ("command_id", "chord", "opener"),
     [
+        ("podcasts.make_transcript", "Alt+Shift+T", "make_transcript"),
+        ("podcasts.make_chapter_transcript", "Alt+Shift+H", "choose_chapter"),
         ("podcasts.read_transcript", "Alt+Shift+R", "_on_read_transcript"),
         ("podcasts.save_transcript", "Alt+Shift+S", "_on_save_transcript"),
         ("podcasts.open_transcript", "Alt+Shift+O", "_on_open_transcript"),
@@ -202,6 +201,18 @@ def test_the_transcript_menu_and_palette_open_the_same_episode(
     )
     host._announce = Mock()
     calls = Mock()
+    if opener in {"make_transcript", "choose_chapter"}:
+        from quill.ui.podcasts import recording
+
+        monkeypatch.setattr(recording, opener, calls)
+        selected.transcript_url = ""
+        events[item_id](None)
+        calls.assert_called_once_with(host, show, selected)
+        calls.reset_mock()
+        rows[command_id][1]()
+        calls.assert_called_once_with(host, show, selected)
+        host._announce.assert_not_called()
+        return
     setattr(host, opener, calls)
     events[item_id](None)
     calls.assert_called_once_with(show, selected)
@@ -253,17 +264,21 @@ class _Bar:
         return len(self.entries)
 
 
+@pytest.mark.parametrize("spotify", [False, True])
 @pytest.mark.parametrize("advanced", [False, True])
-def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, advanced):
+def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, advanced, spotify):
     """Build the full bar, including the shared groups, without opening a window."""
     from quill.apps.podcasts import PodcastsAppFrame
-    from quill.core.app_keymaps import APP_KEYMAPS
+    from quill.core.app_keymaps import app_keymap_overrides
+    from quill.core.keymap import DEFAULT_KEYMAP
+    from quill.core.keymap_query import canonical_binding
 
     _ALL_MENUS.clear()
     monkeypatch.setattr(wx, "Menu", _Menu)
     monkeypatch.setattr(wx, "MenuBar", _Bar)
     monkeypatch.setattr(wx, "NewIdRef", count(1).__next__)
-    monkeypatch.setattr("quill.ui.app_sounds.append_menu_item", _app_sounds_row)
+    # Run the real item builder. It adds the family shortcut even without a keymap entry.
+    monkeypatch.setattr("quill.ui.app_sounds.sounds_on", lambda host: True)
     monkeypatch.setattr("quill.ui.support_menu.unread_notices", lambda: 0)
     host = PodcastsAppFrame.__new__(PodcastsAppFrame)
     monkeypatch.setattr(wx, "CallLater", Mock())
@@ -281,10 +296,11 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
     host._menu_id_refs = []
     host.frame = Mock()
     host.features = Mock()
-    host.features.is_enabled = lambda key: False
+    host.features.is_enabled = lambda key: key == "future.spotify" and spotify
     host._safe_mode = False
     host._cast_area_enabled = lambda area: True
-    host.keymap = dict(APP_KEYMAPS["cast"])
+    host.keymap = dict(DEFAULT_KEYMAP)
+    host.keymap.update(app_keymap_overrides("cast", host.keymap))
     host._build_menu_bar()
     bar = host.frame.SetMenuBar.call_args.args[0]
     menus = dict(bar.entries)
@@ -310,6 +326,7 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
     assert "Bookmarks..." not in plain
     assert "Quiet Hours..." not in plain
     podcasts = menus["&Podcasts"]
+    assert ("Spotify" in podcasts.labels) == spotify
     assert podcasts.labels[-1] == "Exit"
     assert len(podcasts.dividers) == len(set(podcasts.dividers))
     if advanced:
@@ -318,7 +335,7 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
         clear = podcasts.labels.index("Clear All Podcast Data from &This Computer...")
         assert clear + 1 in podcasts.dividers
         assert podcasts.labels[clear - 1] == "&Restore from a Backup..."
-    shortcuts = []
+    shortcuts = {}
     for menu in _ALL_MENUS:
         letters = []
         for label in menu.labels:
@@ -326,10 +343,16 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
             if "&" in raw:
                 letters.append(raw.partition("&")[2][:1].casefold())
         assert len(letters) == len(set(letters)), (menu.title, menu.labels)
-        shortcuts.extend(key.casefold() for key in menu.chords)
-    assert len(shortcuts) == len(set(shortcuts)), shortcuts
+        for name, key in menu.bindings:
+            chord = (canonical_binding(key) or key).casefold()
+            shortcuts.setdefault(chord, []).append(name)
+    assert not (duplicates := {k: v for k, v in shortcuts.items() if len(v) > 1}), duplicates
+    bindings = {pair for menu in _ALL_MENUS for pair in menu.bindings}
+    assert ("App Sounds", "Alt+Shift+M") in bindings
+    assert ("Make a Transcript of This Episode...", "Alt+Shift+T") in bindings
     assert {
         "alt+shift+m",
+        "alt+shift+t",
         "alt+shift+h",
         "ctrl+shift+f3",
         "ctrl+shift+pageup",
