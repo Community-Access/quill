@@ -1944,18 +1944,18 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "Notify when a transcription finishes",
         "transcription",
         "bool",
-        "A desktop toast, Transcript ready, when a transcription or a speech model "
+        "A Windows notification, Transcript ready, when a transcription or a model "
         "download finishes while QUILL is not in front; choosing it opens the result. "
-        "Off, the notice is still kept in Notifications. A failure is always told.",
+        "Off, QUILL says the result instead. A failure is always told.",
         keywords=("notification", "toast", "transcription", "transcript", "download"),
     ),
     SettingSpec(
         "toasts_enabled",
-        "Desktop toasts",
+        "Show Windows notifications for transcriptions and downloads",
         "transcription",
         "bool",
-        "Off, QUILL shows no desktop toast for transcriptions or model downloads, "
-        "failures included; Notifications still keeps every record.",
+        "Off, QUILL shows no Windows notification for a transcription or a model "
+        "download, failures included, and says the result aloud instead.",
         keywords=("notification", "toast", "desktop", "pop-up"),
     ),
     SettingSpec(

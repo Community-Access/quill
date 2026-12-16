@@ -1429,8 +1429,8 @@ Transcribe.
 - **Start QUILL Transcribe with Windows** (Ctrl+Alt+W) - opens it in the tray when you sign in.
 - **Start minimized to the tray** (Ctrl+Alt+M).
 - **Close button keeps QUILL Transcribe running** (Ctrl+Alt+C) - on by default.
-- **Notify When a Transcription Finishes** (Alt+O, N) - on by default. A desktop toast when a transcription or a speech model download finishes while QUILL Transcribe is not in front. Off, there is no toast for a success, but the notice is still kept in Notifications, and a failure is still told.
-- **Desktop Toasts** (Alt+O, D) - on by default. Off, QUILL Transcribe shows no desktop toast at all, failures included. Notifications still keeps every record, and what you hear does not change.
+- **Notify When a Transcription Finishes** (Alt+O, N) - on by default. A Windows notification when a transcription or a speech model download finishes while QUILL Transcribe is not in front. Off, QUILL Transcribe says a success aloud instead, and the notice is still kept in Notifications. A failure is always told.
+- **Show Windows Notifications for Transcriptions and Downloads** (Alt+O, D) - on by default. Off, QUILL Transcribe shows none, failures included, and says the result aloud instead. Notifications still keeps every record.
 
 QUILL and QUILL Lite have the same two settings, under the same names.
 
@@ -1487,30 +1487,48 @@ Nothing is typed, copied or saved unless you choose it.
 
 ### When it finishes while you are in another program
 
-- **A desktop toast.** If QUILL Transcribe's window is not in front when a
-  transcription finishes or fails, Windows shows a toast, for example
-  "Transcript ready: Episode 212, 58 minutes, 3 speakers" (any part it does
-  not know is left out) or "Transcription failed: meeting.mp3", followed by
-  the reason. Only the app that ran the transcription shows it.
-- **Choosing the toast** brings QUILL Transcribe forward and opens the result:
-  a finished transcript opens in **Review Transcript**, and a failed one opens
-  **Transcriptions on This Computer**, where you can try it again.
+The result is always told to you once: spoken in the app, or as a Windows
+notification when you are elsewhere.
+
+- **In QUILL Transcribe.** When its window is in front, the result is spoken
+  and brailled, for example "Transcribed Episode 212.mp3: 58 minutes, 9,804
+  words, 3 speakers, in 6 minutes. Open Notifications (File, Notifications,
+  Ctrl+Shift+N) to read the transcript." Speakers are counted only when there
+  were two or more. The Task finished tone plays first when your sound pack
+  has one. No Windows notification appears.
+- **Elsewhere.** When its window is not in front, Windows shows a
+  notification instead: **Transcript ready**, with the details, such as
+  "Episode 212, 58 minutes, 3 speakers" (any part it does not know is left
+  out), or **Transcription failed**, with the recording and the reason. Your
+  screen reader reads it, so QUILL Transcribe does not say it as well. Only
+  the app that ran the transcription shows it.
+- **When no notification can be shown**, because you turned them off, Focus
+  Assist (Do Not Disturb) is on, or Windows could not show one, QUILL
+  Transcribe says the result instead, without cutting off what you are
+  listening to.
+- **Choosing the notification** brings QUILL Transcribe forward and opens the
+  result: a finished transcript opens in **Review Transcript**, named for the
+  recording, and a failed one opens **Transcriptions on This Computer** with
+  that recording selected, where you can try it again. If a dialog is open,
+  QUILL Transcribe says once what will open when you close it, and opens it
+  then.
+- **A failure** always says what went wrong and what to do next: "Open
+  Transcriptions on This Computer to try again."
 - **Quiet hours.** During the Quiet Hours you set in Quill Radio or QUILL
-  Cast, a success toast is held back. A failure always gets through.
+  Cast, a finished transcription is held back while you are elsewhere, from
+  the notification and from speech alike, and waits in Notifications. A
+  failure always gets through.
 - **Notifications keeps it either way.** A finished transcription's notice
   names the transcript and the job; a failed one names the job.
-- **What you hear.** A finished transcription is always spoken, and
-  brailled, with the Task finished tone when your sound pack has one: the
-  sentence says how long the recording was and where the transcript went,
-  which no tone can. Quiet hours hold back the toast, not the spoken result.
-  A failure, a stop, or a recording that produced no text is always spoken.
 - **Speech model downloads** work the same way. When a model download
-  finishes or fails while QUILL Transcribe is not in front, a toast says
-  "Download finished: Parakeet Ultra is ready to use" or "Download failed",
-  with the reason. Choosing it opens **Activity** (Shift+F9), which keeps the
-  download's outcome, and a notice is kept in Notifications.
+  finishes or fails while QUILL Transcribe is not in front, a notification
+  says **Download finished**, "Parakeet Ultra is ready to use", or **Download
+  failed**, with the reason. Choosing it opens **Activity** (Shift+F9), which
+  keeps the download's outcome, or brings Speech Models back if it is still
+  open. A notice is kept in Notifications.
 - **Turning them off.** **Options > Notify When a Transcription Finishes**
-  (Alt+O, N) and **Options > Desktop Toasts** (Alt+O, D); see Options, above.
+  (Alt+O, N) and **Options > Show Windows Notifications for Transcriptions and
+  Downloads** (Alt+O, D); see Options, above.
 
 
 ## Quill Inkwell and QUILL Transcribe

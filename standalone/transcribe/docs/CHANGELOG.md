@@ -20,22 +20,28 @@ file is the itemized list.
 - Choose Model suggests by language: Parakeet Unified first for English,
   Parakeet Ultra for Spanish.
 
-### A toast when a transcription finishes (2026-12-15)
+### A Windows notification when a transcription finishes (2026-12-15)
 
-- When a transcription or a speech model download finishes or fails while
-  QUILL Transcribe is not in front, Windows shows a desktop toast, such as
-  "Transcript ready: Episode 212, 58 minutes, 3 speakers". Choosing it opens
-  the result: the transcript in Review Transcript, Transcriptions on This
-  Computer for a failed transcription, or Activity for a download.
-- Quiet Hours hold back a success toast, never a failure. The notice is kept
-  in Notifications either way, and now names the transcript and the job.
-- A finished transcription is always spoken (and brailled), with the Task
-  finished tone when your sound pack has one. Failures, stops and recordings
-  that produced no text are always spoken. Quiet Hours hold back the toast,
-  not the spoken result.
+- When a transcription or a speech model download finishes or fails, the
+  result is always told to you once: spoken in the app, or as a Windows
+  notification when you are elsewhere, such as **Transcript ready**, "Episode
+  212, 58 minutes, 3 speakers". Your screen reader reads the notification, so
+  QUILL Transcribe does not say it as well; when none can be shown, it says
+  it instead, without cutting in.
+- Choosing it opens the result: the transcript in Review Transcript, named
+  for the recording; Transcriptions on This Computer with the failed recording
+  selected; or Activity for a download.
+- A failure always gets through and says what to do next. Quiet Hours hold
+  back a finished transcription while you are elsewhere; it waits in
+  Notifications, which keeps every notice and now names the transcript and
+  the job.
+- The spoken result counts speakers when there were two or more, says where
+  Notifications is, and plays the Task finished tone when your sound pack has
+  one.
 - Two new check items on the Options menu, both on: **Notify When a
-  Transcription Finishes** (Alt+O, N) and **Desktop Toasts** (Alt+O, D), the
-  same settings QUILL and QUILL Lite have.
+  Transcription Finishes** (Alt+O, N) and **Show Windows Notifications for
+  Transcriptions and Downloads** (Alt+O, D), the same settings QUILL and
+  QUILL Lite have.
 
 ### The Command Palette key (2026-12-14)
 

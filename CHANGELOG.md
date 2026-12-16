@@ -76,25 +76,29 @@ Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
 
-### A toast when a transcription finishes (2026-12-15)
+### A Windows notification when a transcription finishes (2026-12-15)
 
-When a transcription from **Transcribe a Recording** (Shift+F5) finishes or
-fails, or a speech model download in Speech Models finishes or fails, while
-QUILL is not in front, Windows shows a desktop toast, such as "Transcript
-ready: Episode 212, 58 minutes, 3 speakers". Choosing it brings QUILL forward
-and opens the result: the transcript in the editor, Transcriptions on This
-Computer for a failed transcription, or Activity for a download. Quiet Hours
-hold back a success toast, never a failure. The notice is kept in
-Notifications either way, and now names the transcript and the job; a model
-download now writes a notice and keeps its outcome in Activity too. The result
-is always spoken (and brailled), because it says how long the recording was,
-how many speakers it had and where the transcript went; **When a command does
-something, give me** only decides whether the Task finished tone plays too.
-Neither silences the tone, never the result. Quiet Hours hold back the toast,
-not the spoken result. Two new settings on the Transcription page
-of Settings, both on: **Notify when a transcription finishes** and **Desktop
-toasts**. QUILL Lite, QUILL Transcribe and QUILL Cast have the same switches,
-and QUILL Cast and Quill Radio can now open a transcription notice QUILL wrote.
+When a transcription from **Transcribe a Recording** (Shift+F5) or a speech
+model download in Speech Models finishes or fails, the result is always told
+to you once: spoken in the app, or as a Windows notification when you are
+elsewhere, such as **Transcript ready**, "Episode 212, 58 minutes, 3
+speakers". Your screen reader reads the notification, so QUILL does not say
+it as well; when none can be shown (switched off, Focus Assist, or Quiet
+Hours holding back a success), QUILL says it instead, without cutting in.
+Choosing it brings QUILL forward and opens the result: the transcript in a
+new untitled document, Transcriptions on This Computer with the failed
+recording selected, or Activity for a download. If a dialog is open, QUILL
+says what will open when you close it, and opens it then. A failure always
+gets through and says what to do next. The spoken result now counts speakers
+when there were two or more, and says where Notifications is. **When a
+command does something, give me** decides only whether the Task finished tone
+plays as well. The notice is kept in Notifications either way, and now names
+the transcript and the job; a model download now writes a notice and keeps
+its outcome in Activity too. Two new settings on the Transcription page of
+Settings, both on: **Notify when a transcription finishes** and **Show Windows
+notifications for transcriptions and downloads**. QUILL Lite, QUILL
+Transcribe and QUILL Cast have the same switches, and QUILL Cast and Quill
+Radio can now open a transcription notice QUILL wrote.
 
 ### One speed scale for every Quill app (2026-12-15)
 

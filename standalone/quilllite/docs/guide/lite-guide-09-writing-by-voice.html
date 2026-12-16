@@ -3776,40 +3776,58 @@ Notifications…</strong> (Alt+H, N) opens them.</li>
 </ul>
 <h3 id="when-it-finishes-while-you-are-in-another-program">When it
 finishes while you are in another program</h3>
+<p>The result is always told to you once: spoken in the app, or as a
+Windows notification when you are elsewhere.</p>
 <ul>
-<li><strong>A desktop toast.</strong> If QUILL Lite is not in front when
-a transcription finishes or fails, Windows shows a toast, for example
-“Transcript ready: Episode 212, 58 minutes, 3 speakers” (any part QUILL
-Lite does not know is left out) or “Transcription failed: meeting.mp3”,
-followed by the reason. Only the app that ran the transcription shows
-it.</li>
-<li><strong>Choosing the toast</strong> brings QUILL Lite forward and
-opens the result: a finished transcript opens in a new document, and a
-failed one opens <strong>Transcriptions on This Computer</strong>, where
-you can try it again.</li>
+<li><strong>In QUILL Lite.</strong> When QUILL Lite is in front, the
+result is spoken and brailled, for example “Transcribed Episode 212.mp3:
+58 minutes, 9,804 words, 3 speakers, in 6 minutes. Open Notifications
+(Help, Notifications) to read the transcript.” Speakers are counted only
+when there were two or more. No Windows notification appears.</li>
+<li><strong>Elsewhere.</strong> When QUILL Lite is not in front, Windows
+shows a notification instead: <strong>Transcript ready</strong>, with
+the details, such as “Episode 212, 58 minutes, 3 speakers” (any part
+QUILL Lite does not know is left out), or <strong>Transcription
+failed</strong>, with the recording and the reason. Your screen reader
+reads it, so QUILL Lite does not say it as well. Only the app that ran
+the transcription shows it.</li>
+<li><strong>When no notification can be shown</strong>, because you
+turned them off, Focus Assist (Do Not Disturb) is on, or Windows could
+not show one, QUILL Lite says the result instead, without cutting off
+what you are listening to.</li>
+<li><strong>Choosing the notification</strong> brings QUILL Lite forward
+and opens the result: a finished transcript opens in a new untitled
+document, and a failed one opens <strong>Transcriptions on This
+Computer</strong> with that recording selected, where you can try it
+again. If a dialog is open, QUILL Lite says once what will open when you
+close it, and opens it then.</li>
+<li><strong>A failure</strong> always says what went wrong and what to
+do next: “Open Transcriptions on This Computer to try again.”</li>
 <li><strong>Quiet hours.</strong> During the Quiet Hours you set in
-Quill Radio or QUILL Cast, a success toast is held back. A failure
-always gets through.</li>
+Quill Radio or QUILL Cast, a finished transcription is held back while
+you are elsewhere, from the notification and from speech alike, and
+waits in Notifications. A failure always gets through. When QUILL Lite
+is in front, you hear the result as usual.</li>
 <li><strong>Notifications keeps it either way.</strong> A finished
 transcription’s notice names the transcript and the job; a failed one
 names the job.</li>
-<li><strong>What you hear.</strong> QUILL Lite always speaks the result,
-and brailles it, whatever <strong>When a command does something, give
-me</strong> in Preferences is set to: the sentence says how long the
-recording was and where the transcript went, which no tone can. Quiet
-hours hold back the toast, not the spoken result. A failure, a stop, or
-a recording that produced no text is always spoken too.</li>
+<li><strong>No finished tone.</strong> QUILL Lite has no Task finished
+tone, so <strong>When a command does something, give me</strong> set to
+<strong>Sound</strong> or <strong>Both</strong> behaves like
+<strong>Speech</strong> here: you hear the sentence and no tone.
+<strong>Neither</strong> does not silence the result either.</li>
 <li><strong>Speech model downloads</strong> work the same way. When a
 model you started downloading in Speech Models finishes or fails while
-QUILL Lite is not in front, a toast says “Download finished: Parakeet
-Ultra is ready to use” or “Download failed”, with the reason. Choosing
-it opens <strong>Activity</strong> (<strong>Shift+F9</strong>), which
-keeps the download’s outcome, and a notice is kept in
-Notifications.</li>
+QUILL Lite is not in front, a notification says <strong>Download
+finished</strong>, “Parakeet Ultra is ready to use”, or <strong>Download
+failed</strong>, with the reason. Choosing it opens
+<strong>Activity</strong> (<strong>Shift+F9</strong>), which keeps the
+download’s outcome, or brings Speech Models back if it is still open. A
+notice is kept in Notifications.</li>
 <li><strong>Turning them off.</strong> <strong>Notify when a
-transcription finishes</strong> and <strong>Show desktop toasts</strong>
-in Preferences (<strong>Ctrl+,</strong>) govern the toasts. Chapter 11
-explains both.</li>
+transcription finishes</strong> and <strong>Show Windows notifications
+for transcriptions and downloads</strong> in Preferences
+(<strong>Ctrl+,</strong>). Chapter 11 explains both.</li>
 </ul>
 <p>Only QUILL Lite’s own queue runs in this app’s separate data folder.
 A current job is requeued when QUILL Lite exits, then local work resumes

@@ -167,6 +167,21 @@ class TranscriptionsWindow(wx.Dialog):
         if callable(speak):
             speak(text)
 
+    def select_job(self, job_id: str) -> bool:
+        """Select, focus and show *job_id*'s row -- a failure's notice lands on it."""
+        if job_id not in self._ids:
+            self._refill(announce=False)
+        if job_id not in self._ids:
+            return False
+        index = self._ids.index(job_id)
+        for other in range(self.list.GetItemCount()):
+            self.list.Select(other, other == index)
+        self.list.Focus(index)
+        self.list.EnsureVisible(index)
+        self.list.SetFocus()
+        self._sync_selected()
+        return True
+
     def _selected_id(self) -> str:
         index = self.list.GetFirstSelected()
         return self._ids[index] if 0 <= index < len(self._ids) else ""
@@ -341,8 +356,11 @@ def _cache_owner(host: Any) -> Any:
     return app if hasattr(app, "frames") else host
 
 
-def open_transcriptions(host: Any) -> TranscriptionsWindow:
-    """Show the one queue window for this host or its QUILL Lite app."""
+def open_transcriptions(host: Any, *, job_id: str = "") -> TranscriptionsWindow:
+    """Show the one queue window for this host or its QUILL Lite app.
+
+    *job_id*, when given and still queued, is the row selected and focused.
+    """
     from quill.ui.transcription_queue_host import durable_host
 
     owner = _cache_owner(host)
@@ -353,6 +371,8 @@ def open_transcriptions(host: Any) -> TranscriptionsWindow:
         found.Show()
         found.Raise()
         found.list.SetFocus()
+        if job_id:
+            found.select_job(job_id)
         return found
     app = getattr(host, "app", None)
     window_parent = None
@@ -369,6 +389,8 @@ def open_transcriptions(host: Any) -> TranscriptionsWindow:
     owner._transcriptions_window = window
     window.Show()
     window.Raise()
+    if job_id:
+        window.select_job(job_id)
     return window
 
 

@@ -37,14 +37,28 @@ def test_each_notice_names_its_quiet_hours_kind() -> None:
 
 def test_the_toast_text_leaves_out_what_is_not_known() -> None:
     full = tn.transcription_finished("Episode 212", minutes=58, speakers=3)
-    assert full.body == "Transcript ready: Episode 212, 58 minutes, 3 speakers"
-    assert tn.transcription_finished("Episode 212").body == "Transcript ready: Episode 212"
+    assert full.sentence == "Transcript ready: Episode 212, 58 minutes, 3 speakers"
+    assert tn.transcription_finished("Episode 212").body == "Episode 212"
+    # One speaker is no news: only two or more are counted.
     one = tn.transcription_finished("Memo", minutes=1, speakers=1)
-    assert one.body == "Transcript ready: Memo, 1 minute, 1 speaker"
-    assert tn.download_finished("Parakeet Ultra").body == (
+    assert one.body == "Memo, 1 minute"
+    assert tn.download_finished("Parakeet Ultra").sentence == (
         "Download finished: Parakeet Ultra is ready to use"
     )
     assert tn.transcription_failed("a.mp3", "No sound.").failed
+
+
+def test_a_toast_says_its_outcome_once_title_then_details() -> None:
+    """A toast reads its title and its body: the outcome belongs in one of them."""
+    for notice in (
+        tn.transcription_finished("Episode 212", minutes=58, speakers=3),
+        tn.transcription_failed("a.mp3", "No sound."),
+        tn.download_finished("Parakeet Ultra"),
+        tn.download_failed("Parakeet Ultra", "No connection."),
+    ):
+        assert notice.title not in notice.body
+        assert notice.sentence == f"{notice.title}: {notice.body}"
+    assert tn.transcription_failed("a.mp3", "No sound.").body == "a.mp3. No sound."
 
 
 def _decide(notice: tn.Notice, **overrides: bool) -> bool:

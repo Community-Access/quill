@@ -116,6 +116,8 @@ def transcribe(monkeypatch, lite_window, tmp_path):
     monkeypatch.setattr(dialog_module, "TranscribeFileDialog", _FakeDialog)
     monkeypatch.setattr(file_transcribe, "FileTranscriber", _FakeTranscriber)
     monkeypatch.setattr(runner, "_QUEUE", runner._Queue())
+    # In front: the result is told in words, never as a real Windows toast.
+    monkeypatch.setattr("quill.ui.transcription_notify.app_in_front", lambda: True)
     monkeypatch.setattr(
         shared.WindowsDictationMixin,
         "_dictation_run_modal",
@@ -158,7 +160,9 @@ def test_transcript_is_private_and_opens_only_from_its_notification(transcribe):
     original = win.control.GetValue()
     selection = win.control.GetSelection()
     transcript_paths: list[Path] = []
+    documents: list[tuple[str, str]] = []
     win._dictation_open_transcript = transcript_paths.append
+    win._dictation_new_document = lambda text, name: documents.append((text, name))
     _choose(recording)
     win.cmd_transcribe_audio_file()
     assert opened == []
@@ -178,11 +182,14 @@ def test_transcript_is_private_and_opens_only_from_its_notification(transcribe):
     saved = Path(win.app.data_dir) / "dictation" / "transcripts" / f"{identifier}.txt"
     assert saved.read_text(encoding="utf-8") == "Can you send me the report?\n\nThe meeting moved."
     win.open_notification_target(notice.target)
-    assert transcript_paths == [saved]
+    # Its text in a new untitled document named for the recording -- never the
+    # private store's file, whose name is 32 hex digits.
+    assert transcript_paths == []
+    assert documents == [(saved.read_text(encoding="utf-8"), "meeting.mp3")]
     said = " | ".join(win.announcements)
     assert "Transcribing meeting.mp3 in the background." in said
     assert "Transcribed meeting.mp3: 12 minutes, 9 words, in 3 minutes." in said
-    assert "Open Notifications to read the transcript." in said
+    assert "Open Notifications (Help, Notifications) to read the transcript." in said
     kept = activity.LOG.recent()[0]
     assert kept.object_name == "meeting.mp3"
     assert not kept.is_problem

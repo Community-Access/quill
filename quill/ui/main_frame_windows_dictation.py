@@ -195,8 +195,20 @@ class WindowsDictationCommandsMixin(WindowsDictationMixin):
         return self._task_manager
 
     def _dictation_new_document(self, text: str, name: str) -> None:
-        del name  # a new tab is Untitled until it is saved, as in QUILL Lite
-        self._power_tools_open_text_in_new_buffer(text, "Transcript opened in a new document.")
+        # A new tab is Untitled until it is saved, as in QUILL Lite; the
+        # sentence names the recording so the person knows which one opened.
+        said = f"Transcript of {name} opened in a new document." if name else ""
+        self._power_tools_open_text_in_new_buffer(
+            text, said or "Transcript opened in a new document."
+        )
+
+    def _dictation_say_background(self, text: str) -> None:
+        # Not forced: a result that arrived while QUILL was not in front waits
+        # its turn behind the verbosity settings rather than cutting in.
+        self._announce(text)
+
+    def _dictation_notifications_where(self) -> str:
+        return "Tools, Customize and Support, Show Notifications"
 
     def _dictation_state_changed(self, state: Any) -> None:
         """QUILL's mirror of the state: the menu's check mark, and the status

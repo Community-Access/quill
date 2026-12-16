@@ -187,7 +187,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     _check(
         host,
         options,
-        "&Desktop Toasts (Alt+O, D)",
+        "Show Windows Notifications for Transcriptions and &Downloads (Alt+O, D)",
         host._settings.toasts_enabled,
         lambda on: host.set_option("toasts_enabled", on),
     )

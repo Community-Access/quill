@@ -348,16 +348,17 @@ def _transcription_row() -> AppRow:
     """The seventh switch, worded as the family words it in every app (complete.md 7).
 
     Unlike the six, off does not stop the notice being written: the notice is
-    the way back to the transcript. It governs the desktop toast. Access key H,
-    from "finishes": every earlier letter is claimed on this page (GATE-14).
+    the way back to the transcript. It governs the Windows notification. Access
+    key H, from "finishes": every earlier letter is claimed on this page (GATE-14).
     """
     return AppRow(
         notices.SWITCH_FIELDS[notices.TRANSCRIPTION_FINISHED],
-        "Notify when a transcription finis&hes",
-        "A desktop toast, Transcript ready, when a transcription Cast ran finishes "
-        "while Cast is not in front. Choosing it opens the transcript. Off, the "
-        "notification is still kept in Notifications; a transcription that fails "
-        "is always told, even in Quiet Hours.",
+        "Pop up a notification when a transcription finis&hes",
+        "A Windows notification, Transcript ready, when a transcription Cast ran "
+        "finishes while Cast is not in front; your screen reader reads it, and "
+        "choosing it opens the transcript. Off, the notice is still kept in "
+        "Notifications; a transcription that fails is always told, even in Quiet "
+        "Hours.",
         "telling",
     )
 

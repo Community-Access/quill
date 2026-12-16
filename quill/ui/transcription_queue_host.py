@@ -86,6 +86,21 @@ class LiteTranscriptionHost:
         if callable(speak):
             speak(text)
 
+    def _dictation_say_background(self, text: str) -> None:
+        """A result from while QUILL Lite was not in front: not cutting in."""
+        say = getattr(self._current(), "_dictation_say_background", None)
+        if callable(say):
+            say(text)
+            return
+        self._dictation_say(text)
+
+    def _notification_settings(self) -> Any:
+        """QUILL Lite's switches and ``action_feedback``: the app's settings."""
+        return getattr(self.app, "settings", None)
+
+    def _dictation_notifications_where(self) -> str:
+        return "Help, Notifications"
+
     def _dictation_say_quietly(self, text: str) -> None:
         current = self._current()
         say = getattr(current, "_dictation_say_quietly", None)

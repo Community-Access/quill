@@ -20,6 +20,7 @@ dictated phrase, and a part Windows did not take is kept for Recent Phrases.
 
 from __future__ import annotations
 
+import tempfile
 from pathlib import Path
 from typing import Any
 
@@ -125,6 +126,16 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
     def _dictation_app_name(self) -> str:
         return "QUILL Transcribe"
 
+    def _notification_settings(self) -> Any:
+        return self._settings  # type: ignore[attr-defined]
+
+    def _dictation_say_background(self, text: str) -> None:
+        # Not forced: a result from while you were elsewhere waits its turn.
+        self._announce(text)  # type: ignore[attr-defined]
+
+    def _dictation_notifications_where(self) -> str:
+        return "File, Notifications, Ctrl+Shift+N"
+
     def _dictation_profile_path(self) -> Path:
         from quill.core.speech.dictation_profile import default_profile_path
 
@@ -135,12 +146,28 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
         self.cmd_transcribe_audio_file()
 
     def _dictation_open_file(self, path: Path) -> None:
-        """A finished transcript's notice was opened: review it here."""
+        """A saved transcript was opened from Transcriptions on This Computer."""
         try:
             text = Path(path).read_text(encoding="utf-8")
         except OSError as error:
             self._dictation_say(f"The transcript could not be opened: {error.strerror or error}")
             return
+        self._review_transcript(text, Path(path))
+
+    def _dictation_new_document(self, text: str, name: str) -> None:
+        """A notice's transcript: reviewed here under the recording's name, never
+        the private store's 32-hex-digit file (a copy is written for Open in QUILL)."""
+        from quill.core.storage import write_text_atomic
+
+        stem = Path(name).stem or "Transcript"
+        copy = Path(tempfile.gettempdir()) / "QUILL Transcribe" / f"{stem} transcript.txt"
+        try:
+            write_text_atomic(copy, text, encoding="utf-8")
+        except OSError:
+            copy = Path(stem)
+        self._review_transcript(text, copy)
+
+    def _review_transcript(self, text: str, path: Path) -> None:
         # Ask's facts (codex.md 10C.3): the transcript last reviewed, by file name.
         self._last_transcript = (Path(path).stem, text)
         dialog = TranscriptReviewDialog(self.frame, text)

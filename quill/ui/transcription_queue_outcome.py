@@ -4,13 +4,19 @@ Moved out of :mod:`quill.ui.transcription_queue_runtime` (at its 600-line cap)
 when the ending gained a toast and a success tone (complete.md section 7,
 R-NOTIFY). The runtime calls :func:`report_outcome` once, from ``_finish``.
 
+Every ending is told once, in words (:func:`quill.ui.transcription_notify.tell`):
+spoken and brailled when the app is in front, a toast when it is not, and
+spoken in the background when no toast was really shown.
+
 * **Stopped**: always spoken; no toast, because the person stopped it.
-* **Failed**: the error tone and the reason, always spoken (failures are
-  outside ``action_feedback``); the notice is pointed at the job, and a toast
-  says so when the app is not in front -- quiet hours never hold it back.
-* **Finished**: the tone, the words or both, as ``action_feedback`` says; the
-  notice names the transcript and the job, and a toast says "Transcript ready"
-  when the app is not in front and its switches and quiet hours allow it.
+* **Failed**: the error tone always (failures are outside ``action_feedback``),
+  the reason and the next step -- "Open Transcriptions on This Computer to try
+  again." The notice is pointed at the job; quiet hours never hold it back.
+* **Finished**: the success tone if ``action_feedback`` asks for it; the
+  sentence says how long, how many words and speakers, and where Notifications
+  is. The notice names the transcript and the job.
+* **Saved nothing, or could not be kept in Notifications**: spoken, with no
+  toast, because the toast would promise a transcript that is not there.
 """
 
 from __future__ import annotations
@@ -27,6 +33,7 @@ from quill.ui.transcription_queue_state import Result, TranscriptPersistenceErro
 __all__ = ["report_outcome"]
 
 _ACTION = "Transcribe"
+_RETRY = "Open Transcriptions on This Computer to try again."
 
 
 def _job_id(entry: Any) -> str:
@@ -54,6 +61,25 @@ def _minutes(transcript: Any) -> int | None:
     if not isinstance(seconds, (int, float)) or seconds <= 0:
         return None
     return max(1, round(seconds / 60))
+
+
+def _with_speakers(sentence: str, speakers: int | None) -> str:
+    """ "..., 1,804 words, 3 speakers, in 3 minutes." -- two or more only."""
+    if not speakers or speakers < 2:
+        return sentence
+    head, found, tail = sentence.rpartition(", in ")
+    if not found:
+        return f"{sentence} {speakers} speakers."
+    return f"{head}, {speakers} speakers, in {tail}"
+
+
+def _notifications_where(host: Any) -> str:
+    """ "Open Notifications (Help, Notifications) to read the transcript." """
+    where = getattr(host, "_dictation_notifications_where", None)
+    place = str(where() if callable(where) else "").strip()
+    if place:
+        return f"Open Notifications ({place}) to read the transcript."
+    return "Open Notifications to read the transcript."
 
 
 def report_outcome(entry: Any, result: Result, *, has_worker_result: bool) -> None:
@@ -118,13 +144,14 @@ def report_outcome(entry: Any, result: Result, *, has_worker_result: bool) -> No
         if result.notice_error:
             reason += f" The outcome could not be kept in Notifications. {result.notice_error}"
         keep_outcome(_ACTION, summary, object_name=name, failed=True, reason=reason)
-        host._dictation_cue(SoundEvent.WINDOWS_DICTATION_ERROR)
-        host._dictation_say(f"{summary} {reason}")
-        notify.raise_toast(
-            host, transcription_notify.transcription_failed(name, plain(error), target=target)
+        notify.tell(
+            host,
+            transcription_notify.transcription_failed(name, plain(error), target=target),
+            f"{summary} {reason.rstrip()} {_RETRY}",
+            cue=SoundEvent.WINDOWS_DICTATION_ERROR,
         )
         return
-    sentence = done_sentence(name, transcript)
+    sentence = _with_speakers(done_sentence(name, transcript), _speakers(transcript))
     text = transcript.text(entry.job.timestamps)
     if transcript.notice:
         sentence += " " + transcript.notice
@@ -138,21 +165,19 @@ def report_outcome(entry: Any, result: Result, *, has_worker_result: bool) -> No
             f"be recorded in Notifications. {result.notice_error}"
         )
     elif text.strip():
-        sentence += " Open Notifications to read the transcript."
+        sentence += " " + _notifications_where(host)
     else:
         sentence += " No transcript text was produced."
     keep_outcome(_ACTION, sentence, object_name=name)
     if result.notice_error or not text.strip():
-        # Something went wrong, or nothing came of it: never down to a tone.
+        # Something went wrong, or nothing came of it: words, and no toast
+        # promising a transcript that is not there.
         host._dictation_say(sentence)
-    else:
-        notify.announce_success(host, sentence)
-        notify.raise_toast(
-            host,
-            transcription_notify.transcription_finished(
-                _display_name(entry),
-                minutes=_minutes(transcript),
-                speakers=_speakers(transcript),
-                target=target,
-            ),
-        )
+        return
+    notice = transcription_notify.transcription_finished(
+        _display_name(entry),
+        minutes=_minutes(transcript),
+        speakers=_speakers(transcript),
+        target=target,
+    )
+    notify.tell(host, notice, sentence, cue=notify.success_cue(host))

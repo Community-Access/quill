@@ -34,23 +34,24 @@ Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
 
-### A toast when a transcription finishes, and Help > Notifications (2026-12-15)
+### A Windows notification when a transcription finishes, and Help > Notifications (2026-12-15)
 
-When a transcription from **Transcribe a Recording** (Shift+F5) finishes or
-fails, or a speech model download finishes or fails, while QUILL Lite is not in
-front, Windows shows a desktop toast, such as "Transcript ready: Episode 212, 58
-minutes". Choosing it brings QUILL Lite forward and opens the result: the
-transcript in a new document, Transcriptions on This Computer for a failed
-transcription, or Activity for a download. Quiet Hours hold back a success
-toast, never a failure. The notice is kept in Notifications either way, and now
-names the transcript and the job. QUILL Lite always speaks (and brailles) a
-finished transcription, whatever **When a command does something, give me** is
-set to, because the sentence carries the length and where the transcript went;
-failures and stops are always spoken too. Two new check boxes in Preferences, both on:
-**Notify when a transcription finishes** and **Show desktop toasts**, the same
-settings QUILL has. And **Help > Notifications...** (Alt+H, N) now opens the
-notification centre, which only the status bar's Notifications cell reached
-before.
+When a transcription from **Transcribe a Recording** (Shift+F5) or a speech
+model download finishes or fails, the result is always told to you once:
+spoken in the app, or as a Windows notification when you are elsewhere, such
+as **Transcript ready**, "Episode 212, 58 minutes". Your screen reader reads
+the notification, so QUILL Lite does not say it as well; when none can be
+shown, QUILL Lite says it instead, without cutting in. Choosing it brings
+QUILL Lite forward and opens the result: the transcript in a new untitled
+document, Transcriptions on This Computer with the failed recording selected,
+or Activity for a download. A failure always gets through and says what to do
+next. The notice is kept in Notifications either way, and now names the
+transcript and the job. Two new check boxes in Preferences, right after
+**When a search misses**, both on: **Notify when a transcription finishes**
+and **Show Windows notifications for transcriptions and downloads**,
+the same settings QUILL has. And **Help > Notifications...** (Alt+H, N) now
+opens the notification centre, which only the status bar's Notifications cell
+reached before.
 
 ### Describe the screen, a window, the focused item or the clipboard picture (2026-12-09)
 

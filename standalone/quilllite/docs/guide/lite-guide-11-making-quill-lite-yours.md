@@ -129,17 +129,21 @@ Ctrl+C is saved in the clip library by itself, not just the ones you keep with
 **Look for updates when QUILL Lite starts** is on. It looks once a day and only
 speaks up if there is something new. **Ctrl+Alt+U** checks whenever you like.
 
-**Notify when a transcription finishes** is on. When a transcription from
-Transcribe a Recording, or a speech model download, finishes while QUILL Lite
-is not in front, Windows shows a desktop toast, such as "Transcript ready:
-Episode 212, 58 minutes". Choosing it opens the result. Turned off, there is
-no toast for a success, but the notice is still kept in Notifications, and a
-failure is still told.
+**Notify when a transcription finishes** is on. When a
+transcription from Transcribe a Recording, or a speech model download,
+finishes while QUILL Lite is not in front, Windows shows a notification, such
+as **Transcript ready**, "Episode 212, 58 minutes", and your screen reader
+reads it. Choosing it opens the result. Turned off, QUILL Lite says a success
+aloud instead, and the notice is still kept in Notifications. A failure is
+always told.
 
-**Show desktop toasts** is on. Turned off, QUILL Lite shows no desktop toast at
-all, failures included. Notifications still keeps every record, and what you
-hear does not change. Neither of these two check boxes has an access key; Tab
-reaches them. QUILL has the same two settings.
+**Show Windows notifications for transcriptions and downloads** is on. Turned
+off, QUILL Lite shows none, failures included, and says the result aloud
+instead. Notifications still keeps every record. Neither check box has an access key,
+because every letter in their names is already taken in Preferences; Tab
+reaches them. Both check boxes come right after **When a search misses**, so
+Tab goes from how results sound to how they reach you when you are elsewhere.
+QUILL has the same two settings.
 
 #### Spelling and autocorrect
 

@@ -253,8 +253,9 @@ has happened yet, it says so.
 list the status bar's **Notifications** cell opens. It keeps the results of
 background work, such as a finished or failed transcription and a speech model
 download. Press **Enter** on a notice to open its result: a finished
-transcript opens in a new document, a failed transcription opens
-Transcriptions on This Computer, and a model download opens Activity. It has no
+transcript opens in a new untitled document, a failed transcription opens
+Transcriptions on This Computer with that recording selected, and a model
+download opens Activity. It has no
 shortcut key, as in QUILL, where Show Notifications has none either.
 
 ### When a settings file cannot be saved

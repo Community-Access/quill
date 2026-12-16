@@ -101,6 +101,10 @@ def open_transcription_notice(host: Any, target: str, *, source_app: str) -> boo
         _open_reader(host, path, _job_name(job_id) or "Transcript", source_app)
         return True
     if kind == targets.KIND_TRANSCRIPTION_JOB:
+        from quill.ui.transcription_notify import open_job_progress
+
+        if open_job_progress(host, value, "transcription"):
+            return True
         job = _job(value)
         name = _job_name(value) or "This recording"
         reason = str(getattr(job, "message", "") or "").strip()
@@ -110,10 +114,9 @@ def open_transcription_notice(host: Any, target: str, *, source_app: str) -> boo
         say(f"{said} {_RETRY_WHERE}")
         return True
     if kind == targets.KIND_MODEL_DOWNLOAD:
-        activity = getattr(host, "open_activity", None)
-        if callable(activity):
-            activity()
-        else:
+        from quill.ui.transcription_notify import open_job_progress
+
+        if not open_job_progress(host, value, "download"):
             say(NOTHING_TO_OPEN)
         return True
     return False

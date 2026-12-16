@@ -2841,35 +2841,49 @@ last transcription finishes, which gives its memory back.
 
 #### When it finishes while you are in another program
 
-- **A desktop toast.** If QUILL is not in front when a transcription finishes
-  or fails, Windows shows a toast, for example "Transcript ready: Episode 212,
-  58 minutes, 3 speakers" (any part QUILL does not know is left out) or
-  "Transcription failed: meeting.mp3", followed by the reason. Only the app
-  that ran the transcription shows it. When QUILL is in front, there is no
-  toast; you hear the result instead.
-- **Choosing the toast** brings QUILL forward and opens the result: a finished
-  transcript opens in the editor, and a failed one opens **Transcriptions on
-  This Computer**, where you can try it again.
+The result is always told to you once: spoken in the app, or as a Windows
+notification when you are elsewhere.
+
+- **In QUILL.** When QUILL is in front, the result is spoken and brailled,
+  for example "Transcribed Episode 212.mp3: 58 minutes, 9,804 words, 3
+  speakers, in 6 minutes. Open Notifications (Tools, Customize and Support,
+  Show Notifications) to read the transcript." Speakers are counted only when
+  there were two or more. No Windows notification appears.
+- **Elsewhere.** When QUILL is not in front, Windows shows a notification
+  instead: **Transcript ready**, with the details, such as "Episode 212, 58
+  minutes, 3 speakers" (any part QUILL does not know is left out), or
+  **Transcription failed**, with the recording and the reason. Your screen
+  reader reads it, so QUILL does not say it as well. Only the app that ran the
+  transcription shows it.
+- **When no notification can be shown**, because you turned them off, Focus
+  Assist (Do Not Disturb) is on, or Windows could not show one, QUILL says the
+  result instead, without cutting off what you are listening to.
+- **Choosing the notification** brings QUILL forward and opens the result: a
+  finished transcript opens in a new untitled document, and a failed one opens
+  **Transcriptions on This Computer** with that recording selected, where you
+  can try it again. If a dialog is open, QUILL says once what will open when
+  you close it, and opens it then.
+- **A failure** always says what went wrong and what to do next: "Open
+  Transcriptions on This Computer to try again."
 - **Quiet hours.** During the Quiet Hours you set in Quill Radio or QUILL
-  Cast, a success toast is held back. A failure always gets through.
+  Cast, a finished transcription is held back while you are elsewhere, from
+  the notification and from speech alike, and waits in Notifications. A
+  failure always gets through. When QUILL is in front, you hear the result as
+  usual.
 - **Notifications keeps it either way.** A finished transcription's notice
   names the transcript and the job; a failed one names the job.
-- **What you hear.** A finished transcription is always spoken, and
-  brailled, because the sentence carries what no tone can: how long the
-  recording was, how many speakers it had and where the transcript went.
-  **When a command does something, give me** (Chapter 11) decides only
-  whether the Task finished tone plays as well: Sound and Both add it when
-  your sound pack has one; Speech and Neither do not. Neither silences the
-  tone, never the result. Quiet hours hold back the toast, not the spoken
-  result. A failure or a stop is always spoken too.
+- **The tone.** **When a command does something, give me** (Chapter 11)
+  decides only whether the Task finished tone plays as well: **Sound** and
+  **Both** add it when your sound pack has one; **Speech** and **Neither** do
+  not. **Neither** silences the tone, never the result.
 - **Speech model downloads** work the same way. When a model you started
   downloading in Speech Models finishes or fails while QUILL is not in front,
-  a toast says "Download finished: Parakeet Ultra is ready to use" or
-  "Download failed", with the reason. Choosing it opens **Activity**
-  (**Shift+F9**), which keeps the download's outcome, and a notice is kept in
-  Notifications.
-- **Turning them off.** Two settings on the Transcription page in Settings
-  govern the toasts; see "The Transcription page in Settings" below.
+  a notification says **Download finished**, "Parakeet Ultra is ready to use",
+  or **Download failed**, with the reason. Choosing it opens **Activity**
+  (**Shift+F9**), which keeps the download's outcome, or brings Speech Models
+  back if it is still open. A notice is kept in Notifications.
+- **Turning them off.** Two settings on the Transcription page in Settings;
+  see "The Transcription page in Settings" below.
 
 #### Which files it can read
 
@@ -3304,13 +3318,14 @@ Developers can read more in the Quillin guide, "Transcription providers".
 ### The Transcription page in Settings
 
 - **Notify when a transcription finishes** (`notify_transcription_finished`)
-  shows a desktop toast when a transcription or a speech model download
-  finishes while QUILL is not in front. On to begin with. Off, there is no
-  toast for a success, but the notice is still kept in Notifications, and a
-  failure is still told.
-- **Desktop toasts** (`toasts_enabled`) is the switch for every toast. On to
-  begin with. Off, QUILL shows no desktop toast at all, failures included;
-  Notifications still keeps every record, and what you hear does not change.
+  shows a Windows notification when a transcription or a speech model
+  download finishes while QUILL is not in front. On to begin with. Off, QUILL
+  says a success aloud instead, and the notice is still kept in
+  Notifications. A failure is always told.
+- **Show Windows notifications for transcriptions and downloads**
+  (`toasts_enabled`) is the switch for all of them. On to begin with. Off,
+  QUILL shows none, failures included, and says the result aloud instead;
+  Notifications still keeps every record.
 - **Transcription provider preference** is **Local first** (the default) or
   **Cloud first**, for when you have both kinds of provider.
 - **Show cloud transcription providers** lists cloud providers beside the

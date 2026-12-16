@@ -9,9 +9,10 @@ answer is :mod:`quill.ui.transcription_notify`.
 
 Four rules, each a test:
 
-* **A desktop toast only when the app is not in front.** In front, the spoken
-  sentence already reached the person; a toast on top of it is the same news
-  twice.
+* **Told once, in words.** In front, the sentence is spoken (and brailled)
+  and there is no toast. Elsewhere, the toast *is* the telling -- screen
+  readers read it aloud -- so the sentence is spoken only when no toast was
+  really shown (:mod:`quill.ui.transcription_notify`).
 * **Only the app that ran the job raises it.** QUILL, Transcribe, Cast and
   Radio share one notification file, so all of them can *show* the notice --
   but a toast from each would be four toasts for one recording.
@@ -54,7 +55,13 @@ TOASTS_SETTING = "toasts_enabled"
 
 @dataclass(frozen=True, slots=True)
 class Notice:
-    """One toast: its title and body, what it opens, and whether it is bad news."""
+    """One toast: its title and body, what it opens, and whether it is bad news.
+
+    The title is the outcome ("Transcript ready") and the body only the
+    details ("Episode 212, 58 minutes, 3 speakers"): a toast reads both, so
+    the outcome in the body too would be said twice. :attr:`sentence` joins
+    them for everywhere that shows one line -- the Notifications list.
+    """
 
     title: str
     body: str
@@ -62,6 +69,11 @@ class Notice:
     failed: bool = False
     #: ``"transcription"`` or ``"download"``: which quiet-hours kind applies.
     subject: str = "transcription"
+
+    @property
+    def sentence(self) -> str:
+        """ "Transcript ready: Episode 212, 58 minutes, 3 speakers"."""
+        return f"{self.title}: {self.body}" if self.body else self.title
 
 
 def _plural(count: int, word: str) -> str:
@@ -75,45 +87,42 @@ def transcription_finished(
     speakers: int | None = None,
     target: str = "",
 ) -> Notice:
-    """ "Transcript ready: Episode 212, 58 minutes, 3 speakers".
+    """Title "Transcript ready", body "Episode 212, 58 minutes, 3 speakers".
 
-    Unknown parts are left out rather than guessed: a transcript with no
-    speaker labels says nothing about speakers.
+    Unknown parts are left out rather than guessed, and so is one speaker: a
+    recording with one voice, or with no speaker labels, says nothing about
+    speakers.
     """
     parts = [str(name or "").strip() or "your recording"]
     if minutes is not None and minutes > 0:
         parts.append(_plural(int(minutes), "minute"))
-    if speakers is not None and speakers > 0:
+    if speakers is not None and speakers > 1:
         parts.append(_plural(int(speakers), "speaker"))
-    return Notice(
-        title="Transcript ready",
-        body=f"Transcript ready: {', '.join(parts)}",
-        target=target,
-    )
+    return Notice(title="Transcript ready", body=", ".join(parts), target=target)
 
 
 def transcription_failed(name: str, reason: str = "", *, target: str = "") -> Notice:
-    """ "Transcription failed: meeting.mp3. The file could not be read." """
-    body = f"Transcription failed: {str(name or '').strip() or 'your recording'}."
+    """Title "Transcription failed", body "meeting.mp3. The file could not be read." """
+    body = f"{str(name or '').strip() or 'your recording'}."
     if str(reason or "").strip():
         body += f" {str(reason).strip()}"
     return Notice(title="Transcription failed", body=body, target=target, failed=True)
 
 
 def download_finished(model_name: str, *, target: str = "") -> Notice:
-    """ "Download finished: Parakeet Ultra is ready to use"."""
+    """Title "Download finished", body "Parakeet Ultra is ready to use"."""
     name = str(model_name or "").strip() or "The speech model"
     return Notice(
         title="Download finished",
-        body=f"Download finished: {name} is ready to use",
+        body=f"{name} is ready to use",
         target=target,
         subject="download",
     )
 
 
 def download_failed(model_name: str, reason: str = "", *, target: str = "") -> Notice:
-    """ "Download failed: Parakeet Ultra. Check the internet connection." """
-    body = f"Download failed: {str(model_name or '').strip() or 'the speech model'}."
+    """Title "Download failed", body "Parakeet Ultra. Check the internet connection." """
+    body = f"{str(model_name or '').strip() or 'The speech model'}."
     if str(reason or "").strip():
         body += f" {str(reason).strip()}"
     return Notice(

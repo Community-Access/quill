@@ -262,7 +262,6 @@ def edit_preferences(
     )
     updates.SetValue(bool(getattr(settings, "check_updates_on_launch", True)))
     root.Add(updates, 0, wx.LEFT | wx.RIGHT, _PAD)
-    notify_prefs = NotifyPrefs(dialog, root, settings, pad=_PAD)  # no letter free
 
     # Release channels (plan 7.1): shown here, changed only in the shared
     # Release Channel window, never by a selection. The button has no access
@@ -358,6 +357,7 @@ def edit_preferences(
     )
     miss_choice.SetSelection(_feedback_index(getattr(settings, "find_not_found_feedback", "sound")))
     _stack(root, miss_label, miss_choice)
+    notify_prefs = NotifyPrefs(dialog, root, settings, pad=_PAD)  # beside what you hear
 
     heading_words = [HEADING_POSITION_LABELS[key] for key in HEADING_POSITIONS]
     heading_label = wx.StaticText(dialog, label="Say a &heading's level:")

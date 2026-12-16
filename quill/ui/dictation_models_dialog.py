@@ -63,6 +63,7 @@ from quill.core.windows_dictation.model_catalog import (
 from quill.core.windows_dictation.model_types import TIER_MEANINGS
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
+from quill.ui.transcription_notify import model_download_ended
 
 __all__ = ["SpeechModelsDialog", "offer_to_remove_replaced", "open_speech_models", "will_offer"]
 
@@ -467,12 +468,12 @@ class SpeechModelsDialog(wx.Dialog):
             self.use.SetFocus()
         else:
             self.models.SetFocus()
-        self._announce(said)
-        if not isinstance(error, DownloadCancelled):
-            # A notice, and a toast when the app is not in front (complete.md 7).
-            from quill.ui.transcription_notify import model_download_ended
-
-            model_download_ended(model.id, model.name, said if error is not None else "")
+        if isinstance(error, DownloadCancelled):
+            self._announce(said)
+            return
+        # Told once: said here in front, a toast elsewhere (complete.md section 7).
+        failure = said if error is not None else ""
+        model_download_ended(model.id, model.name, failure, said=said, say=self._announce)
 
     # -- remove and use ----------------------------------------------------- #
 

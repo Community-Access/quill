@@ -19,8 +19,12 @@ activated.
 * one sentence when it starts ("Transcribing meeting.mp3 in the background");
 * the percentage at each quarter, quietly, and the same percentage in the
   status bar as it moves (never spoken more often than that);
-* one sentence when it finishes ("Transcribed meeting.mp3: 12 minutes, 1,804
-  words, in 3 minutes.") or fails, with the plain reason;
+* the ending, told once (:mod:`quill.ui.transcription_notify`): spoken and
+  brailled when the app is in front ("Transcribed meeting.mp3: 12 minutes,
+  1,804 words, 3 speakers, in 3 minutes. Open Notifications (Help,
+  Notifications) to read the transcript."), a Windows notification when it is
+  not, and spoken without cutting in when no notification could be shown;
+  a failure carries its plain reason and the next step;
 * the error tone on failure.
 
 Every result, finished or failed, is also kept in Activity, so a sentence said
@@ -196,6 +200,41 @@ class DictationTranscribeMixin:
     def _dictation_open_transcript(self, path: Path) -> None:
         self._dictation_open_file(path)  # type: ignore[attr-defined]
 
+    # -- how a result is told (quill.ui.transcription_notify) ------------------ #
+
+    def _notification_settings(self) -> Any:
+        """Whose switches and ``action_feedback`` answer: this editor's own."""
+        return self._dictation_settings()  # type: ignore[attr-defined]
+
+    def _dictation_say_background(self, text: str) -> None:
+        """A result that arrived while the person was elsewhere: spoken and
+        brailled without cutting off whatever they are listening to."""
+        self._announce(text, interrupt=False)  # type: ignore[attr-defined]
+
+    def _dictation_notifications_where(self) -> str:
+        """Where Notifications is, for the sentence that sends you there."""
+        return "Help, Notifications"
+
+    def _dictation_new_document(self, text: str, name: str) -> None:
+        """*text* in a new, untitled document, said with the recording's name."""
+        _host, control = self._dictation_open_transcript_document()  # type: ignore[attr-defined]
+        control.SetValue(text)
+        control.SetInsertionPoint(0)
+        self._dictation_say(f"Transcript of {name} opened in a new document.")  # type: ignore[attr-defined]
+
+    def _dictation_job_name(self, job_id: str) -> str:
+        """ "Episode 212.mp3": the recording a queued job transcribed, or ``""``."""
+        if not job_id:
+            return ""
+        try:
+            from quill.core.windows_dictation.file_queue import TranscriptionQueue
+
+            job = TranscriptionQueue(self._dictation_data_dir()).get(job_id)
+        except Exception:  # noqa: BLE001 - an unreadable queue is a job we cannot name
+            return ""
+        source = str(getattr(job, "source_path", "") or "")
+        return Path(source).name if source else ""
+
     def open_dictation_notifications(self) -> None:
         from quill.ui.notification_center import open_notification_center
 
@@ -211,6 +250,12 @@ class DictationTranscribeMixin:
 
         open_transcriptions(self)
 
+    def open_transcription_job(self, job_id: str) -> None:
+        """Transcriptions on This Computer, with *job_id*'s row selected and focused."""
+        from quill.ui.transcription_queue_window import open_transcriptions
+
+        open_transcriptions(self, job_id=job_id)
+
     def open_notification_target(self, target: str) -> None:
         """Open a saved dictation transcript only after its notice is activated.
 
@@ -224,22 +269,31 @@ class DictationTranscribeMixin:
         opener = getattr(self, "open_github_accounts_notice", None)  # github_token_expiry
         if target == "github-accounts" and callable(opener):
             return opener()
-        kind, _value = notification_targets.parse(target)
-        if kind == notification_targets.KIND_TRANSCRIPTION_JOB:
-            return self.cmd_open_transcriptions()
-        if kind == notification_targets.KIND_MODEL_DOWNLOAD:
-            activity = getattr(self, "open_activity", None) or getattr(self, "cmd_activity", None)
-            if callable(activity):
-                return activity()
-        identifier, _job = notification_targets.transcript_parts(target)
+        kind, value = notification_targets.parse(target)
+        jobs = {
+            notification_targets.KIND_TRANSCRIPTION_JOB: "transcription",
+            notification_targets.KIND_MODEL_DOWNLOAD: "download",
+        }
+        if kind in jobs:
+            from quill.ui.notification_open import NOTHING_TO_OPEN
+            from quill.ui.transcription_notify import open_job_progress
+
+            if not open_job_progress(self, value, jobs[kind]):
+                self._dictation_say(NOTHING_TO_OPEN)  # type: ignore[attr-defined]
+            return None
+        identifier, job_id = notification_targets.transcript_parts(target)
         if not identifier:
             self._dictation_say("This notification has no transcript to open.")  # type: ignore[attr-defined]
             return
         path = self._dictation_data_dir() / "dictation" / "transcripts" / f"{identifier}.txt"
-        if not path.is_file():
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
             self._dictation_say("That transcript is no longer available.")  # type: ignore[attr-defined]
             return
-        self._dictation_open_transcript(path)
+        # The text, in a new untitled document named for the recording -- never
+        # the private store's own file, whose name is 32 hex digits.
+        self._dictation_new_document(text, self._dictation_job_name(job_id) or "the recording")
 
     def _dictation_save_transcript(self, text: str) -> str:
         from quill.ui.transcription_queue_host import save_transcript

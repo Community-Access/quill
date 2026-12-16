@@ -2457,33 +2457,50 @@ last transcription finishes, which gives its memory back.
 
 ### When it finishes while you are in another program
 
-- **A desktop toast.** If QUILL Lite is not in front when a transcription
-  finishes or fails, Windows shows a toast, for example "Transcript ready:
-  Episode 212, 58 minutes, 3 speakers" (any part QUILL Lite does not know is
-  left out) or "Transcription failed: meeting.mp3", followed by the reason.
-  Only the app that ran the transcription shows it.
-- **Choosing the toast** brings QUILL Lite forward and opens the result: a
-  finished transcript opens in a new document, and a failed one opens
-  **Transcriptions on This Computer**, where you can try it again.
+The result is always told to you once: spoken in the app, or as a Windows
+notification when you are elsewhere.
+
+- **In QUILL Lite.** When QUILL Lite is in front, the result is spoken and
+  brailled, for example "Transcribed Episode 212.mp3: 58 minutes, 9,804
+  words, 3 speakers, in 6 minutes. Open Notifications (Help, Notifications)
+  to read the transcript." Speakers are counted only when there were two or
+  more. No Windows notification appears.
+- **Elsewhere.** When QUILL Lite is not in front, Windows shows a
+  notification instead: **Transcript ready**, with the details, such as
+  "Episode 212, 58 minutes, 3 speakers" (any part QUILL Lite does not know is
+  left out), or **Transcription failed**, with the recording and the reason.
+  Your screen reader reads it, so QUILL Lite does not say it as well. Only the
+  app that ran the transcription shows it.
+- **When no notification can be shown**, because you turned them off, Focus
+  Assist (Do Not Disturb) is on, or Windows could not show one, QUILL Lite
+  says the result instead, without cutting off what you are listening to.
+- **Choosing the notification** brings QUILL Lite forward and opens the
+  result: a finished transcript opens in a new untitled document, and a failed
+  one opens **Transcriptions on This Computer** with that recording selected,
+  where you can try it again. If a dialog is open, QUILL Lite says once what
+  will open when you close it, and opens it then.
+- **A failure** always says what went wrong and what to do next: "Open
+  Transcriptions on This Computer to try again."
 - **Quiet hours.** During the Quiet Hours you set in Quill Radio or QUILL
-  Cast, a success toast is held back. A failure always gets through.
+  Cast, a finished transcription is held back while you are elsewhere, from
+  the notification and from speech alike, and waits in Notifications. A
+  failure always gets through. When QUILL Lite is in front, you hear the
+  result as usual.
 - **Notifications keeps it either way.** A finished transcription's notice
   names the transcript and the job; a failed one names the job.
-- **What you hear.** QUILL Lite always speaks the result, and brailles it,
-  whatever **When a command does something, give me** in Preferences is set
-  to: the sentence says how long the recording was and where the transcript
-  went, which no tone can. Quiet hours hold back the toast, not the spoken
-  result. A failure, a stop, or a recording that produced no text is always
-  spoken too.
+- **No finished tone.** QUILL Lite has no Task finished tone, so **When a
+  command does something, give me** set to **Sound** or **Both** behaves like
+  **Speech** here: you hear the sentence and no tone. **Neither** does not
+  silence the result either.
 - **Speech model downloads** work the same way. When a model you started
   downloading in Speech Models finishes or fails while QUILL Lite is not in
-  front, a toast says "Download finished: Parakeet Ultra is ready to use" or
-  "Download failed", with the reason. Choosing it opens **Activity**
-  (**Shift+F9**), which keeps the download's outcome, and a notice is kept in
-  Notifications.
+  front, a notification says **Download finished**, "Parakeet Ultra is ready
+  to use", or **Download failed**, with the reason. Choosing it opens
+  **Activity** (**Shift+F9**), which keeps the download's outcome, or brings
+  Speech Models back if it is still open. A notice is kept in Notifications.
 - **Turning them off.** **Notify when a transcription finishes** and **Show
-  desktop toasts** in Preferences (**Ctrl+,**) govern the toasts. Chapter 11
-  explains both.
+  Windows notifications for transcriptions and downloads** in Preferences
+  (**Ctrl+,**). Chapter 11 explains both.
 
 Only QUILL Lite's own queue runs in this app's separate data folder. A current
 job is requeued when QUILL Lite exits, then local work resumes after the next

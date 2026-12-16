@@ -3581,16 +3581,17 @@ you started finished, the sleep timer's last minute, or a personal audio
 import finished. Turning one off only stops the notice. The episodes still
 arrive, download and queue as usual.
 
-A seventh switch sits beside them: **Notify when a transcription finishes**
-(Alt+H on that page). When a transcription Cast ran finishes while Cast is
-not in front, Windows shows a desktop toast, such as "Transcript ready:
-Episode 212, 58 minutes", and choosing it opens the transcript. It covers a
-speech model download too, since a model is downloaded so a transcription can
-use it. Unlike the six, turning it off does not stop the notice: the notice
-is kept in Notifications either way, because it is the way back to the
-transcript. A transcription that fails is always told, even in quiet hours.
-**Desktop toasts for new episodes and finished downloads** governs these
-toasts as well: turned off, Cast shows none.
+A seventh switch sits beside them: **Pop up a notification when a
+transcription finishes** (Alt+H on that page). When a transcription Cast ran
+finishes while Cast is not in front, Windows shows a notification, such as
+**Transcript ready**, "Episode 212, 58 minutes"; your screen reader reads it,
+and choosing it opens the transcript. It covers a speech model download too,
+since a model is downloaded so a transcription can use it. Unlike the six,
+turning it off does not stop the notice: the notice is kept in Notifications
+either way, because it is the way back to the transcript. A transcription
+that fails is always told, even in quiet hours. **Desktop toasts for new
+episodes and finished downloads** governs these notifications as well: turned
+off, Cast shows none.
 
 Notifications also opens transcription notices that QUILL, QUILL Lite or QUILL
 Transcribe wrote, since they share one list. Press Enter on one (or choose
@@ -4356,9 +4357,10 @@ chapter where you would use them, and F1 on any row tells you more.
   - **Tell me about: a download you started finished**
   - **Tell me about: the sleep timer's last minute**
   - **Tell me about: a personal audio import finished**
-- **Notify when a transcription finishes**: a desktop toast when a
-  transcription or a speech model download Cast ran finishes while Cast is
-  not in front. Off, the notice is still kept in Notifications.
+- **Pop up a notification when a transcription finishes**: a Windows
+  notification when a transcription or a speech model download Cast ran
+  finishes while Cast is not in front. Off, the notice is still kept in
+  Notifications.
 - **Desktop toasts for new episodes and finished downloads** and **Notify me
   when downloads finish**: the pop-ups.
 - **One sentence on launch about what arrived while Cast was closed**.
