@@ -22,11 +22,8 @@ What is deliberate here:
 * **The description updates on every selection, not on demand.** It is the same
   text Describe Character gives for the character once it is in the document, so
   choosing one and then inspecting it later answer in the same words.
-* **Nothing is announced from here.** The reader says the dialog title, the
-  control names and the row you land on; this only fills in what it alone knows,
-  through the status line and the description pane, both of which are read
-  because they are labelled controls rather than because anybody spoke them
-  (GATE-13).
+* **Only the search summary is announced.** Wait for a typing pause and
+  cancel when focus leaves Search. The list speaks its own selected row.
 
 Shared rather than duplicated, because "QUILL Lite may never be ahead of QUILL":
 one dialog, one catalogue, and neither editor can offer a character the other
@@ -66,6 +63,7 @@ class SpecialCharacterDialog:
         # Whether the last fill was empty, so "nothing matched" is said once on
         # the way into that state rather than on every further keystroke.
         self._was_empty = False
+        self._summary_timer: wx.CallLater | None = None
 
         self.dialog = wx.Dialog(
             parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -133,9 +131,7 @@ class SpecialCharacterDialog:
         root.Add(detail_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self._detail, 1, wx.EXPAND | wx.ALL, _PAD)
 
-        # A labelled read-only readout rather than an announcement: how many
-        # rows there are is a fact the reader will not say on its own, and
-        # speaking it would talk over the list it is describing (GATE-12/13).
+        # Keep the same summary available visually and on demand.
         self._status = wx.StaticText(panel, label="")
         set_accessible_name(self._status, "Status")
         root.Add(self._status, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
@@ -165,6 +161,8 @@ class SpecialCharacterDialog:
 
         self._search.Bind(wx.EVT_TEXT, self._on_search)
         self._search.Bind(wx.EVT_TEXT_ENTER, self._on_search_enter)
+        self._search.Bind(wx.EVT_KILL_FOCUS, self._on_search_blur)
+        self._search.Bind(wx.EVT_WINDOW_DESTROY, self._on_search_blur)
         self._groups.Bind(wx.EVT_LISTBOX, self._on_group)
         self._results.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_selected)
         self._results.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_activated)
@@ -194,6 +192,7 @@ class SpecialCharacterDialog:
                 return None
             return self._selected_char()
         finally:
+            self._cancel_summary()
             self.dialog.Destroy()
 
     # ------------------------------------------------------------------ #
@@ -235,15 +234,38 @@ class SpecialCharacterDialog:
     # Events
     # ------------------------------------------------------------------ #
 
+    def _cancel_summary(self) -> None:
+        if self._summary_timer is not None:
+            self._summary_timer.Stop()
+            self._summary_timer = None
+
+    def _on_search_blur(self, event: wx.Event) -> None:
+        self._cancel_summary()
+        self._was_empty = False
+        event.Skip()
+
+    def _say_summary(self) -> None:
+        if self._summary_timer is None:
+            return
+        self._summary_timer = None
+        if wx.Window.FindFocus() is not self._search:
+            return
+        if self._rows or not self._was_empty:
+            self._was_empty = not self._rows
+            self._announce(self._count_text(len(self._rows)))
+
     def _on_search(self, _event: wx.CommandEvent) -> None:
+        self._cancel_summary()
         query = self._search.GetValue().strip()
         if query:
             self._show(catalogue.search(query))
-            return
-        selection = self._groups.GetSelection()
-        index = selection if selection != wx.NOT_FOUND else 0
-        if self._categories:
-            self._show(catalogue.list_by_category(self._categories[index]))
+        else:
+            selection = self._groups.GetSelection()
+            index = selection if selection != wx.NOT_FOUND else 0
+            self._show(
+                catalogue.list_by_category(self._categories[index]) if self._categories else []
+            )
+        self._summary_timer = wx.CallLater(250, self._say_summary)
 
     def _on_search_enter(self, _event: wx.CommandEvent) -> None:
         """Enter in the search box moves to the results rather than accepting.
