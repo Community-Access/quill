@@ -138,6 +138,7 @@ class QuillMediaPlayerFrame(
         self._build_menu_bar()
         self._build_main_panel()
         self._start_library()
+        self._sync_skip_controls()
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
         # Persist the listening position periodically so resume works next launch.
@@ -349,7 +350,7 @@ class QuillMediaPlayerFrame(
 
     def _status_values(self) -> list[tuple[str, str]]:
         """The (label, value) pair for each status field, in order."""
-        if self._book_path is None:
+        if not self._player.has_media():
             return [(label, "-") for label in self._STATUS_LABELS]
         try:
             playing = self._player.is_playing()
@@ -369,7 +370,7 @@ class QuillMediaPlayerFrame(
             "Playing" if playing else "Paused",
             pos_text,
             chapter,
-            "On" if self._sleep_timer.IsRunning() else "Off",
+            "End of chapter" if self._sleep_eoc else self._sleep_status(),
             "libmpv" if self._player.supports_dsp() else "wx.media",
         ]
         return list(zip(self._STATUS_LABELS, values, strict=False))
@@ -380,6 +381,7 @@ class QuillMediaPlayerFrame(
             if status is not None:
                 for index, (_label, value) in enumerate(self._status_values()):
                     status.SetStatusText(value, index)
+            self._sync_skip_controls()
             self._announce_reached_notes()
             self._refresh_playlist()
             self._refresh_up_next()
@@ -388,7 +390,7 @@ class QuillMediaPlayerFrame(
             if self._sleep_eoc and self._chapters:
                 current = self._player.current_chapter_index()
                 if current > self._sleep_eoc_from:
-                    self._sleep_eoc = False
+                    self._arm_sleep(0)
                     self._player.pause()
                     self._save_resume()
                     self._announce("End of chapter. Paused. Goodnight.")
@@ -592,19 +594,16 @@ class QuillMediaPlayerFrame(
 
     def _on_set_sleep(self, event: Any) -> None:
         minutes = self._sleep_minutes_by_id.get(event.GetId(), 0)
-        self._sleep_timer.Stop()
-        self._sleep_eoc = False
+        self._arm_sleep(minutes)
         if minutes == -1:
-            self._sleep_eoc = True
-            self._sleep_eoc_from = self._player.current_chapter_index()
             self._announce("Sleep at the end of this chapter.")
         elif minutes > 0:
-            self._sleep_timer.StartOnce(minutes * 60 * 1_000)
             self._announce(f"Sleep timer set for {minutes} minutes.")
         else:
             self._announce("Sleep timer off.")
 
     def _on_sleep_fired(self) -> None:
+        self._arm_sleep(0)
         self._player.pause()
         self._save_resume()
         self._announce("Sleep timer: paused. Goodnight.")
@@ -671,15 +670,10 @@ class QuillMediaPlayerFrame(
         self.cmd_player_recap()
 
     def voice_set_sleep(self, minutes: int) -> None:
-        self._sleep_timer.Stop()
-        self._sleep_eoc = False
-        if minutes > 0:
-            self._sleep_timer.StartOnce(minutes * 60 * 1_000)
+        self._arm_sleep(max(0, minutes))
 
     def voice_sleep_eoc(self) -> None:
-        self._sleep_timer.Stop()
-        self._sleep_eoc = True
-        self._sleep_eoc_from = self._player.current_chapter_index()
+        self._arm_sleep(-1)
 
     def _on_toggle_compact(self, event: Any) -> None:
         self._compact = event.IsChecked()

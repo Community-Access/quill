@@ -83,7 +83,8 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         file_menu.AppendSeparator()
         # Ctrl+, is Preferences in every app in the family (qc.md X-01).
         prefs_id = wx.NewIdRef()
-        file_menu.Append(prefs_id, "Pr&eferences...\tCtrl+,")
+        prefs = file_menu.Append(prefs_id, "Pr&eferences...\tCtrl+,")
+        prefs.AddExtraAccel(wx.AcceleratorEntry(wx.ACCEL_CTRL, ord("P")))
         self.frame.Bind(wx.EVT_MENU, lambda _e: open_preferences(self), id=prefs_id)
         self._keep_menu_ids(prefs_id)
         file_menu.Append(tray_id, "Minimize to &Tray\tCtrl+W")
@@ -282,6 +283,8 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         nav_menu.Append(prev_ch_id, "Previous C&hapter\tCtrl+Alt+Left")
         nav_menu.Append(next_ch_id, "Nex&t Chapter\tCtrl+Alt+Right")
         nav_menu.AppendSeparator()
+        self._navigation_rows(nav_menu)
+        nav_menu.AppendSeparator()
         nav_menu.Append(add_bm_id, "Add &Bookmark\tCtrl+B")
         nav_menu.Append(note_bm_id, "Add Bookmark with &Note...\tCtrl+Shift+B")
         nav_menu.Append(edit_bm_id, "&Edit Bookmark Note...\tCtrl+Alt+N")
@@ -316,7 +319,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         view_menu.Append(mini_id, "Mini &Player\tCtrl+Shift+M")
         view_menu.AppendCheckItem(compact_id, "&Compact Mode\tCtrl+Alt+K")
         view_menu.AppendCheckItem(magical_id, "&Magical Mode\tCtrl+Shift+G")
-        view_menu.AppendCheckItem(ontop_id, "Always on &Top\tCtrl+Shift+T")
+        view_menu.AppendCheckItem(ontop_id, "Always on &Top\tCtrl+Alt+Shift+T")
         self.frame.Bind(wx.EVT_MENU, self._on_open_mini_player, id=mini_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_compact, id=compact_id)
         self.frame.Bind(wx.EVT_MENU, self._on_toggle_magical, id=magical_id)
@@ -381,7 +384,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             (note_bm_id, self._on_add_bookmark_note),
             (edit_bm_id, self._on_edit_bookmark),
             (copy_bm_id, self._on_copy_bookmark),
-            (focus_bm_id, lambda _e: self._bookmarks_list.SetFocus()),
+            (focus_bm_id, lambda _e: self._show_page(1)),
             (next_bm_id, lambda _e: self._step_bookmark(1)),
             (prev_bm_id, lambda _e: self._step_bookmark(-1)),
             (focus_deck_id, lambda _e: self._focus_deck()),

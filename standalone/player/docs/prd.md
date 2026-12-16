@@ -478,10 +478,13 @@ and period/comma anywhere, Shift+Up/Down and Backspace on the Deck, and Set Spee
 (Ctrl+Alt+Shift+Up) through `quill.ui.speed_prefs.ask_speed`. A speed between the quarter
 steps is kept exactly and added to the Speed choice (`PlayerSpeedMixin.play_at`).
 
-**Deferred from 2.0:** Shift+V fade (the engine has no fade);
-the clip keys and skip-amount keys; Ctrl+Shift+T (it is Always on Top); per-item
-effects and speed; a Recent submenu; a Plugins menu; global keys; the resume half
-of the book threshold; keeping the Playlist across restarts; tag editing.
+**Navigation in 2.0 review.** Music and books each remember a skip
+distance. Ctrl+Left and Ctrl+Right and the transport buttons use that
+distance. Shift with a bracket changes it. The five and thirty second
+arrow steps stay fixed. Ctrl+Shift+T follows Cast's time report and uses
+spoken durations, including the speed adjustment and sleep timer.
+Always on Top moved to Ctrl+Alt+Shift+T. Pressing F1 in the main help
+opens the keyboard reference. Ctrl+P also opens Preferences.
 
 ### 9.0a Up Next and moving things in both lists (2.0 review)
 

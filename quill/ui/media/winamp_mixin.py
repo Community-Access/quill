@@ -163,6 +163,10 @@ class MediaWinampKeysMixin:
             self._winamp_outside_playlist(alt=alt, down=code == getattr(wx, "WXK_DOWN", -1))
             return
         key = normalize_player_key_code(code, wx)
+        if not key and not (ctrl or alt):
+            char = getattr(event, "GetUnicodeKey", lambda: 0)()
+            if char in (ord("["), ord("]"), ord("{"), ord("}")):
+                key = normalize_player_key_code(char, wx)
         if not key or self._winamp_focus_is_text_entry():
             event.Skip()
             return
@@ -257,6 +261,11 @@ class MediaWinampKeysMixin:
             wk.ACTION_SPEED_UP: lambda: self._winamp_host_call("_speed_step", 1),
             wk.ACTION_SPEED_DOWN: lambda: self._winamp_host_call("_speed_step", -1),
             wk.ACTION_SPEED_NORMAL: lambda: self._winamp_host_call("_speed_normal"),
+            wk.ACTION_TIME_AT_SPEED: lambda: self._winamp_host_call("_say_time_at_speed"),
+            wk.ACTION_SKIP_BACK: lambda: self._winamp_host_call("_chosen_skip", -1),
+            wk.ACTION_SKIP_FORWARD: lambda: self._winamp_host_call("_chosen_skip", 1),
+            wk.ACTION_SHORTER_SKIP: lambda: self._winamp_host_call("_adjust_skip", -1),
+            wk.ACTION_LONGER_SKIP: lambda: self._winamp_host_call("_adjust_skip", 1),
         }
         if action.startswith(wk.ACTION_PERCENT_PREFIX):
             percent = int(action.removeprefix(wk.ACTION_PERCENT_PREFIX))

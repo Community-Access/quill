@@ -10,6 +10,16 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Move and check time by ear (2026-12-16)
+
+- Set a separate skip for music and books with Shift and either bracket.
+  Ctrl+Left, Ctrl+Right, Rewind and Forward use it. Left and Right alone
+  keep their five-second step.
+- Ctrl+Shift+T reports time left at the current speed and the sleep timer.
+  Always on Top moved to Ctrl+Alt+Shift+T.
+- F1 opens help. Press F1 again there for the keys. Ctrl+P also opens
+  Preferences. Jump to Chapters with Ctrl+Alt+C or Bookmarks with Ctrl+Alt+M.
+
 ### Protect a saved queue (2026-12-16)
 
 - Up Next keeps a recovery copy before replacing a damaged list. A locked

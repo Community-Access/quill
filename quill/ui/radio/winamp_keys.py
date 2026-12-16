@@ -164,6 +164,11 @@ ACTION_WHERE_AM_I: Final = "where_am_i"
 ACTION_TO_START: Final = "to_start"
 ACTION_TO_END: Final = "to_end"
 ACTION_TOTAL_LENGTH: Final = "total_length"
+ACTION_TIME_AT_SPEED: Final = "time_at_speed"
+ACTION_SKIP_BACK: Final = "player_skip_back"
+ACTION_SKIP_FORWARD: Final = "player_skip_forward"
+ACTION_SHORTER_SKIP: Final = "shorter_skip"
+ACTION_LONGER_SKIP: Final = "longer_skip"
 ACTION_PREVIOUS_CHAPTER: Final = "previous_chapter"
 ACTION_NEXT_CHAPTER: Final = "next_chapter"
 ACTION_BACK_10_TRACKS: Final = "back_10_tracks"
@@ -215,6 +220,11 @@ _NUMPAD_MAP: Final[dict[str, str]] = {
 _PLAYER_MAP: Final[dict[tuple[str, bool, bool, bool], str]] = {
     ("L", False, True, False): ACTION_OPEN_FOLDER,
     ("T", False, True, False): ACTION_TOTAL_LENGTH,
+    ("T", True, True, False): ACTION_TIME_AT_SPEED,
+    ("LEFT", True, False, False): ACTION_SKIP_BACK,
+    ("RIGHT", True, False, False): ACTION_SKIP_FORWARD,
+    ("[", False, True, False): ACTION_SHORTER_SKIP,
+    ("]", False, True, False): ACTION_LONGER_SKIP,
     # QUILL Cast's and Quill Radio's speed keys, so one habit works in all three.
     ("UP", True, True, False): ACTION_SPEED_UP,
     ("DOWN", True, True, False): ACTION_SPEED_DOWN,
@@ -229,6 +239,11 @@ DECK_ACTION_LABELS: Final[dict[str, str]] = {
     ACTION_TO_START: "Start of the item",
     ACTION_TO_END: "The last 10 seconds",
     ACTION_TOTAL_LENGTH: "Total length",
+    ACTION_TIME_AT_SPEED: "Time left at this speed and the sleep timer",
+    ACTION_SKIP_BACK: "Skip back by the chosen amount",
+    ACTION_SKIP_FORWARD: "Skip forward by the chosen amount",
+    ACTION_SHORTER_SKIP: "Shorter skip",
+    ACTION_LONGER_SKIP: "Longer skip",
     ACTION_PREVIOUS_CHAPTER: "Previous chapter",
     ACTION_NEXT_CHAPTER: "Next chapter",
     ACTION_BACK_10_TRACKS: "Back 10 tracks",
@@ -295,6 +310,10 @@ def normalize_player_key_code(code: int, wx: object) -> str:
             return f"NUM{digit}"
     if 48 <= code <= 57:  # the top-row digits
         return chr(code)
+    if code in (ord("["), ord("{")):
+        return "["
+    if code in (ord("]"), ord("}")):
+        return "]"
     if code == 44:
         return "COMMA"
     if code == 46:
@@ -320,6 +339,14 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Enter (on the Deck)", deck[ACTION_WHERE_AM_I]),
         ("Ctrl+Alt+Left / Ctrl+Alt+Right", "Previous / next chapter"),
         ("Shift+T", deck[ACTION_TOTAL_LENGTH]),
+        ("Ctrl+Shift+T", deck[ACTION_TIME_AT_SPEED]),
+        ("Ctrl+Left / Ctrl+Right", "Skip back / forward by the chosen amount"),
+        ("Shift+[ / Shift+] ({ / })", "Shorter / longer skip, separately for music and books"),
+        ("Ctrl+Alt+C / Ctrl+Alt+M", "Go to Chapters / Bookmarks"),
+        ("Ctrl+Alt+W", "Where Am I?"),
+        ("Ctrl+Alt+Shift+T", "Always on Top"),
+        ("Ctrl+, or Ctrl+P", "Preferences"),
+        ("F1, then F1 again", "Context help, then this keyboard reference"),
         ("Shift+L", deck[ACTION_OPEN_FOLDER]),
         ("Ctrl+Shift+Up / Ctrl+Shift+Down", "Faster / slower, by your Speed Steps"),
         ("Period / Comma", "Faster / slower"),

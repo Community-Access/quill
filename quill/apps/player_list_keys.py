@@ -200,6 +200,9 @@ class PlayerListKeysMixin:
 
         code = event.GetKeyCode()
         ctrl, shift, alt = bool(event.ControlDown()), bool(event.ShiftDown()), bool(event.AltDown())
+        if code == wx.WXK_F1 and not (ctrl or shift or alt):
+            self._player_help()
+            return True
         side = self._focused_list()
         if self._grab is not None:
             if side == self._grab[0]:

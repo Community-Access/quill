@@ -19,6 +19,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.apps.player_navigation import PlayerNavigationMixin
 from quill.core.media.player_playlist import DEFAULT_BOOK_MINUTES, counts_as_book
 
 __all__ = ["BOOK_MINUTES_KEY", "PlayerDeckMixin"]
@@ -33,11 +34,13 @@ _DECK_HELP = (
     "End to the last 10 seconds; the digits 0 to 9 jump to that tenth of the "
     "item; Space plays and pauses; Enter says where you are. X plays (and "
     "restarts a short track), C pauses, V stops, Z and B are the previous "
-    "and next track. Help > Winamp Keys lists every key."
+    "and next track. Ctrl+Left or Ctrl+Right skips by your chosen amount. "
+    "Use Shift with a bracket to change it. Ctrl+Shift+T says the time left "
+    "at this speed. Press F1 again for the keyboard reference."
 )
 
 
-class PlayerDeckMixin:
+class PlayerDeckMixin(PlayerNavigationMixin):
     """The Deck, its jumps and reports, and the window-level toggles."""
 
     frame: Any
@@ -108,6 +111,7 @@ class PlayerDeckMixin:
         from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, save_device_pref
 
         save_device_pref(MEDIA_PLAYER_PREFS, BOOK_MINUTES_KEY, str(int(minutes)))
+        self._skip_control_key = None
         self._announce(f"Items longer than {int(minutes)} minutes are books.")
 
     def _playing_a_book(self) -> bool:

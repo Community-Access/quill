@@ -58,16 +58,18 @@ PURPOSES: dict[str, str] = {
         "name is what is playing and its value is where you are, and the Winamp "
         "keys run it -- X play, C pause, V stop, Z and B the previous and next "
         "track, Left and Right to seek, Up and Down for the volume. Tab goes to "
-        "the Playlist, then the transport buttons, then three pages -- Chapters, "
+        "the Playlist, Up Next, the transport buttons, then three pages -- Chapters, "
         "Bookmarks, and the Audio equalizer. Open a file, a folder, a web "
         "address, a DAISY book, or a free LibriVox title; your place is saved "
         "as you listen, so a book resumes where you left it. Nothing here "
-        "needs an account, and playback stays on this computer."
+        "needs an account, and playback stays on this computer. Press F1 again "
+        "for the keyboard reference."
     ),
     "Open Location": (
         "Play a file or a stream from the web. Type or paste its address, "
         "which must start with https; an https link on the clipboard is "
-        "already in the box, so Enter plays it. Nothing is downloaded or saved."
+        "already in the box. Enter plays it. Player asks before sending a feed "
+        "or station to another app. The local library skips temporary links."
     ),
     "Player Library": (
         "Use Up and Down to choose an item, then Enter to play. In Playlists, Ctrl+N "

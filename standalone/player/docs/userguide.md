@@ -94,7 +94,8 @@ menus is also a way to learn them.
 - **File** (Alt+F) — Open File (Ctrl+O), Open Folder as Book (Shift+L), Open
   Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book Library (Alt+L), Open
   Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S), File Info (Alt+3), Scribe for
-  Documents, Bookmarks & Sync, Preferences (Ctrl+,), the Show and Hide Key,
+  Documents, Bookmarks & Sync, Playlists, Recent, Preferences (Ctrl+, or
+  Ctrl+P), the Show and Hide Key,
   Minimize to Tray (Ctrl+W) and Exit (Ctrl+Q).
 - **Play** (Alt+P) — Play (X), Pause (C), Stop (V), Stop After Current
   (Ctrl+V), Previous Track (Z), Next Track (B), Jump to File (J), Jump to Time
@@ -109,10 +110,12 @@ menus is also a way to learn them.
   Order (Ctrl+Shift+R), Undo (Ctrl+Z) and Clear Playlist (Ctrl+Shift+Delete).
 - **Navigation** (Alt+N) — Go to Position (Ctrl+G), Back to Where I Was
   (Alt+Left), Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right),
-  the bookmark commands, Go to the Deck (Ctrl+Alt+P), and the status bar keys
+  Chapters (Ctrl+Alt+C), the bookmark commands, Skip Amount, Skip Back,
+  Skip Forward, Time Left at This Speed, Where Am I? (Ctrl+Alt+W),
+  Go to the Deck (Ctrl+Alt+P), and the status bar keys
   F6 and Shift+F6.
 - **View** (Alt+V) — Playlist (Alt+E), Elapsed or Remaining Time (T), Mini
-  Player, Compact Mode, Magical Mode and Always on Top.
+  Player, Compact Mode, Magical Mode and Always on Top (Ctrl+Alt+Shift+T).
 - **AI** (Alt+I), **Help** (Alt+H) and **Window** (Alt+W). Help has **Winamp
   Keys...** (Ctrl+F1), the whole key map in a window you can read line by line
   and copy.
@@ -478,6 +481,14 @@ answer to — one shared map, so nothing has to be relearned per app.
 | S | Repeat: off, all, or this track |
 | T | Elapsed time, or time remaining — press again to swap |
 | Shift+T | Total length |
+| Ctrl+Shift+T | How much time is left at this speed and when sleep starts |
+| Ctrl+Alt+Shift+T | Turn Always on Top on or off |
+| Ctrl+Left / Ctrl+Right | Skip back / forward by your chosen amount |
+| Shift+[ / Shift+] | Shorten / lengthen the skip |
+| Ctrl+Alt+W | Where Am I? from anywhere in the window |
+| Ctrl+Alt+C / Ctrl+Alt+M | Go to Chapters / Bookmarks |
+| Ctrl+P or Ctrl+, | Preferences |
+| F1, then F1 again | Help for the current control, then the keyboard reference |
 | J | Jump to File. Type words from a title or a row number. Enter plays the first match, Down lets you choose, and Escape leaves playback alone |
 | Ctrl+J | Go to Position |
 | L | Open File... |
@@ -601,6 +612,21 @@ either; on the Deck, Enter does the same. The Bookmarks and Audio letters work
 while that page is the one showing (Ctrl+Tab moves between pages).
 
 ### Arrows in the Chapters tree, sliders and page tabs
+
+**Choose a skip distance.** Ctrl+Left and Ctrl+Right use your choice.
+The Rewind and Forward buttons use it too. Start at 10 seconds for music
+and 30 seconds for books. Press the left or right bracket with Shift
+(**{** or **}**) to change the skip. You can also choose **Navigation >
+Skip Amount**. The choices are 5, 10, 15 or 30 seconds, 1, 2, 5, 10, 15
+or 30 minutes, and 1 hour. Player remembers separate choices for music
+and books.
+
+**Check your time.** T swaps elapsed and remaining time. Shift+T gives the
+total. Ctrl+Shift+T tells you how much listening time you have left. For
+example, with 30 minutes left at 1.5 times speed, you will hear it takes
+20 minutes. It also tells you when the sleep timer will pause the item.
+For a live stream you hear the time so far and that the length is unknown.
+Always on Top moved to Ctrl+Alt+Shift+T.
 
 Left and Right seek five seconds back and forward (Shift with them, thirty
 seconds) from anywhere in the window except where the focused control needs
@@ -1242,7 +1268,7 @@ boost, normalize, and skip-silence (**Sound > Equalizer and Effects**, Alt+G, ta
 you there); **Play > Sleep Timer**; **Sound > Audio
 Output Device...** (Ctrl+Shift+K); and the **View** menu for Mini Player (Ctrl+Shift+M),
 Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G), and Always on Top
-(Ctrl+Shift+T). Your listening position, per-book volume, and bookmarks are
+(Ctrl+Alt+Shift+T). Your listening position, per-book volume, and bookmarks are
 remembered automatically.
 
 Per-book overrides and importing or exporting settings, specified in the PRD
