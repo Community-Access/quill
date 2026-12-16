@@ -23,8 +23,7 @@ what it plays rather than invented for it:
 * **L (Open)** is Open File..., which is what Open means on a player whose
   content is files rather than a subscribed library.
 
-Shift+V is stop-with-fade in Winamp; this engine has no fade, so it stops
-cleanly rather than pretending, exactly as the other two surfaces do.
+Shift+V uses Player's two-second volume ramp. Hosts without a ramp stop at once.
 
 **QUILL Player 2.0 (player.md sections 3 and 4).** The Deck answers the
 shared map's Deck layer first (:func:`~quill.ui.radio.winamp_keys.resolve_player_action`):
@@ -233,7 +232,7 @@ class MediaWinampKeysMixin:
             wk.ACTION_PAUSE: self._winamp_pause,
             wk.ACTION_PLAY_PAUSE: self._winamp_pause,
             wk.ACTION_STOP: self._winamp_stop,
-            wk.ACTION_STOP_FADE: self._winamp_stop,
+            wk.ACTION_STOP_FADE: getattr(self, "_fade_to_stop", self._winamp_stop),
             wk.ACTION_NEXT: lambda: self._winamp_step(1),
             wk.ACTION_PREVIOUS: lambda: self._winamp_step(-1),
             wk.ACTION_BACK_10_TRACKS: lambda: self._winamp_step(-10),
@@ -390,7 +389,7 @@ class MediaWinampKeysMixin:
         self._announce("Paused" if was_playing else "Playing")
 
     def _winamp_stop(self) -> None:
-        """V (and Shift+V): stop. No engine fade, so Shift+V stops cleanly."""
+        """V stops immediately. The final step of a fade uses the same stop."""
         if not self._player.has_media():
             self._announce("Nothing is playing.")
             return

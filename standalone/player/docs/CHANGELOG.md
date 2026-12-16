@@ -10,6 +10,13 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Gentle stops and music levels (2026-12-16)
+
+- Shift+V now fades for two seconds and stops. V still stops immediately.
+- The sleep timer fades at the end of a countdown or chapter. Your
+  volume and mute choices remain in place.
+- Use ReplayGain under Sound to read track or album levels with libmpv.
+
 ### Live audio effects (2026-12-16)
 
 - Press Alt+G to order effects, adjust settings, save named presets and

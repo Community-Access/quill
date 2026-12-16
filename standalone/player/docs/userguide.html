@@ -356,8 +356,8 @@ Read My Notes Aloud, the two AI recaps, voice commands and Lyrics.</li>
 <li><strong>Sound</strong> (Alt+S) — Volume Up (Ctrl+Up), Volume Down
 (Ctrl+Down), Mute or Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower
 (Ctrl+Shift+Down), Set Speed (Ctrl+Alt+Shift+Up), Speed, Pitch,
-Remember, Effect Presets, Effects for This Item, Equalizer and Effects
-(Alt+G), Audio Output Device (Ctrl+Shift+K) and App Sounds
+Remember, ReplayGain, Effect Presets, Effects for This Item, Equalizer
+and Effects (Alt+G), Audio Output Device (Ctrl+Shift+K) and App Sounds
 (Alt+Shift+M).</li>
 <li><strong>Playlist</strong> (Alt+Y) — Add Files (Insert), Add Folder
 (Shift+Insert), Remove from Playlist (Delete), Move Up (Alt+Up), Move
@@ -813,8 +813,7 @@ again from the top</td>
 </tr>
 <tr>
 <td>Shift+V</td>
-<td>Stop (Winamp’s fade-out; this engine has no fade, so it stops
-cleanly)</td>
+<td>Fade out over two seconds, then stop</td>
 </tr>
 <tr>
 <td>Ctrl+V</td>
@@ -1646,12 +1645,28 @@ it is missing, you hear an explanation and can still play the track.</p>
 playlist and folder effects along. Other players can ignore the extra
 comment line. Imported folder effects stay with that playlist. Your own
 local folder choices win. PLS and XSPF keep the tracks only.</p>
+<h3 id="music-levels-and-a-gentle-stop">Music levels and a gentle
+stop</h3>
+<p><strong>Sound &gt; ReplayGain</strong> uses level information already
+saved in the music. Choose <strong>Track</strong> for a mix of songs or
+<strong>Album</strong> to keep the differences between songs on an
+album. <strong>Off</strong> is the default. Player keeps your choice for
+next time. It leaves your files alone. If a song has no level
+information, this choice may make no difference. ReplayGain needs
+libmpv.</p>
+<p><strong>V</strong> stops right away. <strong>Shift+V</strong> lowers
+the sound over two seconds, then stops. The next time you play, the
+volume is back at your chosen level. If you mute the sound while it
+fades, it stays muted.</p>
 <hr />
 <h2 id="9-sleep-timer">9. Sleep timer</h2>
-<p><strong>Play &gt; Sleep Timer</strong> stops the player after 15, 30,
-or 60 minutes, or at the <strong>End of Chapter</strong>. When it fires
-it pauses, saves your place, and says “goodnight,” so you never lose
-your spot overnight. (A gentle fade-out is a future refinement.)</p>
+<p>Choose <strong>Play &gt; Sleep Timer</strong>. Pick 15, 30 or 60
+minutes, or choose <strong>End of Chapter</strong>. The sound fades in
+the last two seconds. Player pauses, keeps your place in a book and says
+goodnight. The chapter fade follows your speed and where you seek. With
+no next chapter, it uses the end of the file. Choosing
+<strong>Off</strong> while the sound is fading brings the volume back.
+<strong>Ctrl+Shift+T</strong> reports how long you have left.</p>
 <hr />
 <h2 id="10-announcements-earcons-and-braille">10. Announcements,
 earcons, and braille</h2>

@@ -34,7 +34,8 @@ _DECK_HELP = (
     "End to the last 10 seconds; the digits 0 to 9 jump to that tenth of the "
     "item; Space plays and pauses; Enter says where you are. X plays (and "
     "restarts a short track), C pauses, V stops, Z and B are the previous "
-    "and next track. Ctrl+Left or Ctrl+Right skips by your chosen amount. "
+    "and next track. Shift+V fades for two seconds and stops. Ctrl+Left or "
+    "Ctrl+Right skips by your chosen amount. "
     "Use Shift with a bracket to change it. Ctrl+Shift+T says the time left "
     "at this speed. Press F1 again for the keyboard reference."
 )

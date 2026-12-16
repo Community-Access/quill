@@ -56,7 +56,8 @@ PURPOSES: dict[str, str] = {
     "QUILL Player": (
         "The main window. Focus starts on the Deck, which is the player: its "
         "name is what is playing and its value is where you are, and the Winamp "
-        "keys run it -- X play, C pause, V stop, Z and B the previous and next "
+        "keys run it -- X play, C pause, V stop, Shift+V fade then stop, "
+        "Z and B the previous and next "
         "track, Left and Right to seek, Up and Down for the volume. Tab goes to "
         "the Playlist, Up Next, the transport buttons, then three pages -- Chapters, "
         "Bookmarks, and the Audio equalizer. Open a file, a folder, a web "
@@ -64,7 +65,9 @@ PURPOSES: dict[str, str] = {
         "you stopped. Short songs start at the beginning. File > Preferences "
         "lets you set the length that counts as a book. Sound offers quick speeds, "
         "pitch on supported engines and Remember for speed and volume. "
-        "Alt+G edits effects. Alt+3 reports the saved choices. Nothing here "
+        "Alt+G edits effects. Alt+3 reports the saved choices. Sound also "
+        "offers ReplayGain for track or album levels. The sleep timer fades "
+        "before pausing. Nothing here "
         "needs an account, and playback stays on this computer. Press F1 again "
         "for the keyboard reference."
     ),

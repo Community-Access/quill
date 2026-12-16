@@ -6,11 +6,12 @@ import math
 import time
 from typing import Any
 
+from quill.apps.player_transitions import PlayerTransitionsMixin
 from quill.core.media.player_info import spoken_duration
 from quill.core.media.player_navigation import SKIP_SECONDS, skip_seconds, step_skip, time_at_speed
 
 
-class PlayerNavigationMixin:
+class PlayerNavigationMixin(PlayerTransitionsMixin):
     _sleep_deadline: float = 0.0
     _skip_state: tuple[bool, int] | None = None
     _skip_control_key: tuple | None = None
@@ -115,6 +116,8 @@ class PlayerNavigationMixin:
         self._winamp_seek(direction * self._skip_amount() * 1000)
 
     def _arm_sleep(self, minutes: int) -> None:
+        if self._fade is not None and self._fade.reason != "stop":
+            self._cancel_fade()
         self._sleep_timer.Stop()
         self._sleep_deadline = 0.0
         self._sleep_eoc = minutes == -1

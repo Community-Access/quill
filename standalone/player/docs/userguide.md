@@ -103,7 +103,7 @@ menus is also a way to learn them.
   two AI recaps, voice commands and Lyrics.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
   Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
-  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, Effect Presets, Effects for This Item,
+  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, ReplayGain, Effect Presets, Effects for This Item,
   Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
@@ -472,7 +472,7 @@ answer to — one shared map, so nothing has to be relearned per app.
 | X | Play, or resume what is paused. While a song is playing, start it again from the top |
 | C | Pause / unpause |
 | V | Stop |
-| Shift+V | Stop (Winamp's fade-out; this engine has no fade, so it stops cleanly) |
+| Shift+V | Fade out over two seconds, then stop |
 | Ctrl+V | Stop after the current track |
 | B | Next track |
 | Z | Previous track |
@@ -946,13 +946,28 @@ Other players can ignore the extra comment line. Imported folder effects
 stay with that playlist. Your own local folder choices win. PLS and
 XSPF keep the tracks only.
 
+### Music levels and a gentle stop
+
+**Sound > ReplayGain** uses level information already saved in the music.
+Choose **Track** for a mix of songs or **Album** to keep the differences
+between songs on an album. **Off** is the default. Player keeps your
+choice for next time. It leaves your files alone. If a song has no level
+information, this choice may make no difference. ReplayGain needs libmpv.
+
+**V** stops right away. **Shift+V** lowers the sound over two seconds,
+then stops. The next time you play, the volume is back at your chosen
+level. If you mute the sound while it fades, it stays muted.
+
 ---
 
 ## 9. Sleep timer
 
-**Play > Sleep Timer** stops the player after 15, 30, or 60 minutes, or at the
-**End of Chapter**. When it fires it pauses, saves your place, and says "goodnight,"
-so you never lose your spot overnight. (A gentle fade-out is a future refinement.)
+Choose **Play > Sleep Timer**. Pick 15, 30 or 60 minutes, or choose
+**End of Chapter**. The sound fades in the last two seconds. Player
+pauses, keeps your place in a book and says goodnight. The chapter fade
+follows your speed and where you seek. With no next chapter, it uses
+the end of the file. Choosing **Off** while the sound is fading brings
+the volume back. **Ctrl+Shift+T** reports how long you have left.
 
 ---
 

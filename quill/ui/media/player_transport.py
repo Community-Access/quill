@@ -15,6 +15,19 @@ class ListeningPanel(PlayerPanel):
         self._next_item: ListeningItem | None = None
         self.awaiting_audio = False
         super().__init__(parent, **kwargs)
+        self._rate.SetHelpText(
+            "Choose playback speed. Ctrl+Alt+Shift+Up takes a number or a formula. "
+            "Sound > Remember saves a speed for one track, a playlist, a folder or everything. "
+            "The list respects this engine's limit."
+        )
+        self._volume.SetHelpText(
+            "Set playback volume. Shift+V fades and stops without changing this slider. "
+            "Use Sound > Remember to keep this level for the current item."
+        )
+        self._mute_btn.SetHelpText(
+            "Ctrl+M mutes or restores the sound at the slider level. "
+            "Mute stays on through fades and track changes."
+        )
 
     def rate_limit(self) -> float:
         from quill.core.media.player_sound import supported_speed
@@ -69,6 +82,7 @@ class ListeningPanel(PlayerPanel):
         self._next_item = item
 
     def load(self, path: str, chapters: list, **kwargs: Any) -> bool:
+        self._owner._cancel_fade()
         previous, self.item, self._next_item = self.item, self._next_item, None
         if self.item is None or self.item.path != path:
             self.item = ListeningItem(path, path)
@@ -103,7 +117,32 @@ class ListeningPanel(PlayerPanel):
         super()._on_engine_loaded(length_ms)
         self._owner._listening_ready(item, book, self._resume_ms)
 
+    def pause(self) -> None:
+        super().pause()
+        self._owner._cancel_fade()
+
+    def stop(self) -> None:
+        super().stop()
+        self._owner._cancel_fade()
+
+    def stop_playback(self) -> None:
+        super().stop_playback()
+        self._owner._cancel_fade()
+
+    def play_pause(self) -> None:
+        super().play_pause()
+        self._owner._cancel_fade()
+
+    def seek_to(self, ms: int, *, announce: bool = True) -> None:
+        self._owner._cancel_fade()
+        super().seek_to(ms, announce=announce)
+
+    def play_chapter(self, index: int) -> None:
+        self._owner._cancel_fade()
+        super().play_chapter(index)
+
     def _on_engine_error(self, message: str) -> None:
+        self._owner._cancel_fade()
         if self.awaiting_audio:
             self.awaiting_audio = False
             self._owner._listening_failed(self.item)

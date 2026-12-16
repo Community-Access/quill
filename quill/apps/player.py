@@ -139,6 +139,7 @@ class QuillMediaPlayerFrame(
         self._build_main_panel()
         self._start_library()
         self._start_sound()
+        self._start_music()
         self._sync_skip_controls()
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
@@ -212,6 +213,7 @@ class QuillMediaPlayerFrame(
             owner=self,
             announce=self._announce,
             on_finished=self._on_finished,
+            on_tick=self._playback_clock,
             output_device=read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY),
             labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
         )
@@ -383,14 +385,6 @@ class QuillMediaPlayerFrame(
             self._refresh_playlist()
             self._refresh_up_next()
             self._refresh_deck()  # silent: the reader is never told the clock moved
-            # End-of-chapter sleep: pause when we cross into the next chapter.
-            if self._sleep_eoc and self._chapters:
-                current = self._player.current_chapter_index()
-                if current > self._sleep_eoc_from:
-                    self._arm_sleep(0)
-                    self._player.pause()
-                    self._save_resume()
-                    self._announce("End of chapter. Paused. Goodnight.")
         except Exception:  # noqa: BLE001 - a status update must never break playback
             pass
 
@@ -564,7 +558,8 @@ class QuillMediaPlayerFrame(
 
     def _on_finished(self) -> None:
         # Continuous play by the shared order rules: repeat, shuffle, stop after.
-        self._after_track_finished()
+        if not self._transition_at_end():
+            self._after_track_finished()
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
         path = payload_path(payload)
@@ -606,12 +601,6 @@ class QuillMediaPlayerFrame(
             self._announce(f"Sleep timer set for {minutes} minutes.")
         else:
             self._announce("Sleep timer off.")
-
-    def _on_sleep_fired(self) -> None:
-        self._arm_sleep(0)
-        self._player.pause()
-        self._save_resume()
-        self._announce("Sleep timer: paused. Goodnight.")
 
     # -- voice commands --------------------------------------------------------
 

@@ -3067,17 +3067,19 @@ and Delete removes the selected name. Changes to the active Playlist
 save automatically.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
-where you are, and the Winamp keys run it – X play, C pause, V stop, Z
-and B the previous and next track, Left and Right to seek, Up and Down
-for the volume. Tab goes to the Playlist, Up Next, the transport
-buttons, then three pages – Chapters, Bookmarks, and the Audio
-equalizer. Open a file, a folder, a web address, a DAISY book, or a free
-LibriVox title. Books resume where you stopped. Short songs start at the
-beginning. File &gt; Preferences lets you set the length that counts as
-a book. Sound offers quick speeds, pitch on supported engines and
-Remember for speed and volume. Alt+G edits effects. Alt+3 reports the
-saved choices. Nothing here needs an account, and playback stays on this
-computer. Press F1 again for the keyboard reference.</p>
+where you are, and the Winamp keys run it – X play, C pause, V stop,
+Shift+V fade then stop, Z and B the previous and next track, Left and
+Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up
+Next, the transport buttons, then three pages – Chapters, Bookmarks, and
+the Audio equalizer. Open a file, a folder, a web address, a DAISY book,
+or a free LibriVox title. Books resume where you stopped. Short songs
+start at the beginning. File &gt; Preferences lets you set the length
+that counts as a book. Sound offers quick speeds, pitch on supported
+engines and Remember for speed and volume. Alt+G edits effects. Alt+3
+reports the saved choices. Sound also offers ReplayGain for track or
+album levels. The sleep timer fades before pausing. Nothing here needs
+an account, and playback stays on this computer. Press F1 again for the
+keyboard reference.</p>
 <p><strong>Quick Actions.</strong> Decide what pressing Enter on a row
 does, and the order of the row’s right-click menu. The first action in
 each list is the default and the whole list is rearranged by position –
@@ -3277,6 +3279,19 @@ Q.</li>
 stays. Delete.</li>
 <li><code>picker</code>: Type a unique playlist name. Enter saves it.
 Escape cancels.</li>
+</ul>
+<h4 id="listeningpanel-quilluimediaplayer_transportpy">ListeningPanel
+(<code>quill/ui/media/player_transport.py</code>)</h4>
+<ul>
+<li><code>self._rate</code>: Choose playback speed. Ctrl+Alt+Shift+Up
+takes a number or a formula. Sound &gt; Remember saves a speed for one
+track, a playlist, a folder or everything. The list respects this
+engine’s limit.</li>
+<li><code>self._volume</code>: Set playback volume. Shift+V fades and
+stops without changing this slider. Use Sound &gt; Remember to keep this
+level for the current item.</li>
+<li><code>self._mute_btn</code>: Ctrl+M mutes or restores the sound at
+the slider level. Mute stays on through fades and track changes.</li>
 </ul>
 <h4 id="playlistview-quilluimediaplaylist_viewpy">PlaylistView
 (<code>quill/ui/media/playlist_view.py</code>)</h4>

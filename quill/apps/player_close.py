@@ -27,6 +27,7 @@ def on_player_close(app: Any, event: Any) -> None:
         "_listen_timer",
         "_handover_timer",
         "_pending_dsp",
+        "_fade_call",
     ):
         timer = getattr(app, name, None)
         if timer is None:

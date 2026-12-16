@@ -350,9 +350,11 @@ Positions are classified **content**, not cache: they are the least reproducible
 data in the media stack (`quill/core/media/positions.py`).
 
 ### 7.11 Sleep timer
-Duration-based or **end-of-chapter** sleep, with a **fade-out** and an auto-bookmark
-at stop. Reuse `SleepTimerWatcher`; host marshals the fire callback via `wx.CallAfter`.
-Announced countdown at intervals; extendable with one key ("still awake?").
+Player 2.0 uses the playback clock to start a volume fade during the final
+two seconds of a countdown or chapter. It pauses and saves the listening
+position for books. The clock uses the current speed and rechecks the
+chapter boundary after a seek. Shift+V fades before stopping. V is immediate.
+Periodic spoken reminders and a new bookmark are outside the 2.0 plan.
 
 ### 7.12 Managed library (unified, new surface over existing store)
 One **Media Library** over `audio_studio/library.py` with pinned views —
@@ -401,6 +403,11 @@ anything with chapters, an M4B, a DAISY book, a folder opened as a book, or long
 than a threshold the listener sets (10 minutes by default).
 
 ### 7.15 Gapless and crossfade
+
+Player asks libmpv for gapless audio and applies ReplayGain in Track,
+Album or Off mode. Off is the initial setting. It reads existing tags
+and keeps the listener's preference on this device.
+
 Gapless playback across a book's files (libmpv), with an optional short crossfade for
 music/mixed content. Falls back to sequential load on `wx.media`.
 
