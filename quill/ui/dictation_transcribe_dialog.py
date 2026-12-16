@@ -40,6 +40,7 @@ from quill.core.windows_dictation.file_models import (
 from quill.core.windows_dictation.speech_language import SPEECH_LANGUAGES
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.transcribe_find_speakers import FindSpeakersOption
 
 __all__ = ["STOP_TRANSCRIBING", "TranscribeChoice", "TranscribeFileDialog", "job_for"]
 
@@ -60,6 +61,8 @@ class TranscribeChoice:
     obey_commands: bool
     #: Into English instead of the words said (multilingual Whisper only).
     translate: bool = False
+    #: Find who spoke when, after the words (transcribe_find_speakers.py).
+    find_speakers: bool = False
 
 
 def job_for(
@@ -75,6 +78,7 @@ def job_for(
         timestamps=choice.timestamps,
         obey_commands=choice.obey_commands,
         translate=choice.translate,
+        find_speakers=choice.find_speakers,
         remove_fillers=preferences.remove_fillers,
         dash=preferences.dash,
         keywords=keywords,
@@ -108,6 +112,7 @@ class TranscribeFileDialog(wx.Dialog):
         warn: Callable[[str], None] | None = None,
         sample_job: Callable[[TranscribeChoice, Path], Any] | None = None,
         announce: Callable[[str], None] | None = None,
+        find_speakers: bool = False,
     ) -> None:
         super().__init__(parent, title="Transcribe a Recording")
         self._paths: list[Path] = [Path(path) for path in paths]
@@ -251,6 +256,7 @@ class TranscribeFileDialog(wx.Dialog):
         root.Add(self.translate, 0, wx.ALL, _PAD)
         for box in (self.timestamps, self.obey, self.translate):
             box.Bind(wx.EVT_CHECKBOX, lambda _e: self._describe())
+        self.speakers = FindSpeakersOption(self, root, value=find_speakers, announce=announce)
 
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         ok = self.FindWindowById(wx.ID_OK, self)
@@ -524,6 +530,7 @@ class TranscribeFileDialog(wx.Dialog):
             timestamps=self.timestamps.GetValue(),
             obey_commands=self.obey.GetValue(),
             translate=self._can_translate() and self.translate.GetValue(),
+            find_speakers=self.speakers.value,
         )
         event.Skip()
 
@@ -552,6 +559,7 @@ class TranscribeFileDialog(wx.Dialog):
             timestamps=self.timestamps.GetValue(),
             obey_commands=self.obey.GetValue(),
             translate=self._can_translate() and self.translate.GetValue(),
+            find_speakers=self.speakers.value,
         )
 
     def sample_problem(self) -> str:

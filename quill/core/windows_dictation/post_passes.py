@@ -13,23 +13,24 @@ audio, through the same sherpa-onnx runtime every local model already uses:
   replacing whisper.cpp's tinydiarize and, for local use, the gated pyannote
   Quillin.
 
-**Built, not switched on.** dict.md says both are gated: the punctuation
-model's English quality is unverified (gate it on the real-voice benchmark,
-B-1), and the speaker models' sizes, licences and memory on the 8 GB machine
-are unmeasured. So :data:`PUNCTUATION_ADOPTED` and :data:`SPEAKERS_ADOPTED`
-are ``False`` and no model is in the download catalogue; :func:`punctuation_ready`
-and :func:`speakers_ready` stay ``False`` until both a measurement says yes and
-a pinned model is added. Everything below that point -- building the sherpa-onnx
-objects, running them, and matching speakers to a transcript's paragraphs -- is
-here and tested with fakes, so adopting a model is a catalogue entry and a flag.
+**Punctuation is built, not switched on**: its model's English quality is
+unverified (gate it on the real-voice benchmark, B-1), so
+:data:`PUNCTUATION_ADOPTED` is ``False`` and :func:`punctuation_ready` stays
+``False``.
+
+**Speaker labels are on** (transcription plan, phase 1, 2026-12-15): the two
+models are pinned in :mod:`~quill.core.windows_dictation.model_catalog_speakers`
+and downloaded in Speech Models, and Transcribe a Recording's Find speakers
+runs them (:mod:`~quill.core.windows_dictation.file_speakers`).
+:func:`speakers_ready` is ``True`` once both are on this computer.
 
 **Measured 2026-10-17 (dictation design record section 41).** Punctuation:
 not adopted. The CT-Transformer writes Chinese full-width marks into English
 text, and neither it nor the English cased model came near the engines' own
 marks. Speaker labels: pyannote 3.0 with NeMo TitaNet small at threshold 0.8
 labelled 92 and 89 percent of turns right (two and three voices) at about a
-fifth of one thread and under 400 MB, enough to offer on request once the
-models are pinned in the catalogue and wired in; still off until then.
+fifth of one thread and under 400 MB. Measured again on 2026-12-15 with the
+pinned files, before switching it on (``model_catalog_speakers``).
 
 wx-free. sherpa-onnx is passed in, never imported here.
 """
@@ -42,6 +43,11 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.transcription.speakers import as_voice_spans, speaker_numbers
+from quill.core.windows_dictation.model_catalog_speakers import (
+    EMBEDDING_FILE,
+    SEGMENTATION_FILE,
+    SPEAKER_FINDING,
+)
 
 __all__ = [
     "PUNCTUATION_ADOPTED",
@@ -53,24 +59,26 @@ __all__ = [
     "label_spans",
     "punctuate",
     "punctuation_ready",
+    "speaker_model_paths",
     "speaker_turns",
     "speakers_ready",
 ]
 
 #: Switched on only after B-1 shows the English punctuation model helps.
 PUNCTUATION_ADOPTED = False
-#: Switched on only after the speaker models are pinned and their memory is
-#: measured on the 8 GB machine (B-8).
-SPEAKERS_ADOPTED = False
+#: Switched on 2026-12-15: both models pinned, measured and wired in.
+SPEAKERS_ADOPTED = True
 
 #: Folders under the shared model store a pinned model will use.
 PUNCTUATION_FOLDER = "punctuation-ct-transformer"
-SEGMENTATION_FOLDER = "speaker-segmentation"
-EMBEDDING_FOLDER = "speaker-embedding"
+SPEAKERS_FOLDER = SPEAKER_FINDING.folder
 
-#: Said (as a transcription warning) when somebody asks for speaker labels.
+#: Said (as a transcription warning) when somebody asks for speaker labels and
+#: the two models are not on this computer.
 SPEAKERS_UNAVAILABLE = (
-    "Speaker labels are not available with this engine yet, so the transcript has none."
+    "Speaker labels need the two speaker finding models, which are not on this computer, "
+    "so the transcript has none. Download them in Dictation Settings, Speech Models "
+    "(Better Accuracy), or tick Find speakers in Transcribe a Recording."
 )
 
 _THREADS = 2
@@ -125,13 +133,24 @@ class Turn:
     speaker: int
 
 
+def speaker_model_paths(
+    find: Callable[[str, str], Path | None] = _store_file,
+) -> tuple[Path, Path] | None:
+    """``(segmentation, embedding)`` model files on this computer, or None
+    when either is missing (or speaker finding is not adopted)."""
+    if not SPEAKERS_ADOPTED:
+        return None
+    if any(find(SPEAKERS_FOLDER, item.name) is None for item in SPEAKER_FINDING.files):
+        return None
+    segmentation = find(SPEAKERS_FOLDER, SEGMENTATION_FILE.name)
+    embedding = find(SPEAKERS_FOLDER, EMBEDDING_FILE.name)
+    assert segmentation is not None and embedding is not None  # found just above
+    return segmentation, embedding
+
+
 def speakers_ready(find: Callable[[str, str], Path | None] = _store_file) -> bool:
     """Adopted, and both speaker models on this computer."""
-    return (
-        SPEAKERS_ADOPTED
-        and find(SEGMENTATION_FOLDER, "model.onnx") is not None
-        and find(EMBEDDING_FOLDER, "model.onnx") is not None
-    )
+    return speaker_model_paths(find) is not None
 
 
 def build_diarizer(
@@ -164,9 +183,19 @@ def build_diarizer(
     return sherpa_onnx.OfflineSpeakerDiarization(config)
 
 
-def speaker_turns(diarizer: Any, samples: Any) -> list[Turn]:
-    """Who spoke when, in 16 kHz *samples*, in order."""
-    result = diarizer.process(samples)
+def speaker_turns(
+    diarizer: Any, samples: Any, step: Callable[[int, int], bool] | None = None
+) -> list[Turn]:
+    """Who spoke when, in 16 kHz *samples*, in order.
+
+    *step(done, total)* is called as sherpa-onnx works through the recording's
+    chunks; returning True stops it (the caller then raises its own cancel)."""
+    if step is None:
+        result = diarizer.process(samples)
+    else:
+        result = diarizer.process(
+            samples, callback=lambda done, total: 1 if step(int(done), int(total)) else 0
+        )
     ordered = result.sort_by_start_time() if hasattr(result, "sort_by_start_time") else result
     return [Turn(float(s.start), float(s.end), int(s.speaker)) for s in ordered]
 

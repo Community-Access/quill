@@ -2652,7 +2652,7 @@ downloaded and no ffmpeg, because it uses the models dictation already has
 and reads recordings with parts of Windows; it can use any speech model you
 downloaded for dictation; and it writes paragraphs, with times if you want
 them, straight into a document. Transcribe Audio or Video (Offline) is the
-one for video files, captions and speaker labels, and AI > Transcribe Audio >
+one for video files and captions, and AI > Transcribe Audio >
 Transcribe Audio File is the one for Transcript Actions such as meeting minutes.
 
 #### Your first transcription, step by step
@@ -2746,6 +2746,49 @@ between sentences. A few more things happen on the way:
   other model, or for an English recording, the box is unavailable. Off
   unless you check it.
 
+#### Finding who is speaking
+
+Check **Find speakers** (Alt+F) and the transcript says who is talking. A new
+paragraph starts wherever the speaker changes, and it begins with the speaker's
+label, like this:
+
+    Speaker 1: Welcome to the show. It is good to have you here.
+
+    Speaker 2: Thanks for having me.
+
+Speakers are numbered in the order they first speak, so "Speaker 1" is whoever
+spoke first. A speaker's following paragraphs carry no label until somebody
+else speaks. With **Add timestamps** checked as well, the time comes first:
+"[00:00:05] Speaker 2: Thanks for having me." If only one voice is heard, the
+transcript has no labels at all, and the completion notice says so.
+
+- **How it works.** After the words are written, QUILL listens to the
+  recording again with two small speaker models: one finds where each voice
+  starts and stops, the other tells voices apart. Each phrase goes to the voice
+  that covers most of it.
+- **How long it takes.** About 6 to 7 minutes for an hour of recording on a
+  typical processor, on top of the transcription itself (measured on
+  15 December 2026). The progress moves on through a "Finding speakers" step
+  after the words, and Stop Transcribing stops it like any other part.
+- **How accurate it is.** In QUILL's own test, on conversations built from
+  recordings of ten different readers, 89 percent of turns went to the right
+  speaker with two voices and 74 percent with three, with turns of only about
+  three seconds each. Longer turns are easier; people talking over each other,
+  a noisy room or voices that sound alike are harder. Read the labels as a
+  first draft, like the words.
+- **Privacy.** It runs entirely on your computer. Nothing is sent anywhere,
+  with any model, and no account is needed.
+- **Getting the models.** The two models are a single download of 42 MB, from
+  Hugging Face: pyannote's segmentation 3.0 (MIT licence) and NVIDIA's TitaNet
+  small (CC BY 4.0), both converted for sherpa-onnx. The first time you check
+  **Find speakers** without them, you are asked whether to download them, and
+  Yes opens **Speech Models** on their row, **Speaker finding models**; press
+  **Download...** there. You can also download or remove them in Dictation
+  Settings, Speech Models at any time. They are shared with the other Quill apps
+  on this computer.
+
+**Find speakers** is off unless you check it, and the window remembers your
+choice for next time (the setting is `windows_dictation_find_speakers`).
 #### Which model for which recording
 
 The **Speech model** list shows every model on your computer, most accurate

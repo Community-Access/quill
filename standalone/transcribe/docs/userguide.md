@@ -1449,6 +1449,26 @@ built-in Whisper, or a multilingual Whisper you downloaded (not the ones marked
 English). With any other model, or for an English recording, the box is
 unavailable.
 
+**Finding who is speaking.** Check **Find speakers** (Alt+F) in the Transcribe a
+Recording window and the transcript says who is talking: a new paragraph starts wherever the speaker
+changes, beginning "Speaker 1:", "Speaker 2:" and so on, numbered in the order
+they first speak. If only one voice is heard there are no labels, and the
+completion notice says so. It is off unless you check it, and remembered.
+
+- **How long it takes.** About 6 to 7 minutes for an hour of recording on a
+  typical processor, after the words are written (measured 15 December 2026).
+  Progress continues through a "Finding speakers" step; Stop Transcribing stops
+  it too.
+- **How accurate it is.** In our test, on conversations built from recordings
+  of ten different readers with turns of about three seconds, 89 percent of
+  turns went to the right speaker with two voices and 74 percent with three.
+  Overlapping talk, noise and similar voices are harder.
+- **Privacy.** It runs on your computer only; nothing is sent anywhere.
+- **Getting the models.** Two small models, one 42 MB download from Hugging
+  Face (pyannote segmentation 3.0, MIT; NVIDIA TitaNet small, CC BY 4.0). The
+  first time you check the box without them, QUILL Transcribe offers to open
+  **Speech Models** on the **Speaker finding models** row; press
+  **Download...**. They are shared with QUILL and QUILL Lite on this computer.
 When it finishes, you hear how long the recording was and how many words came
 out. Open **Notifications** (Ctrl+Shift+N) and press Enter on the transcript to
 review it. If you stop it, you hear "Stopped transcribing meeting.mp3. No

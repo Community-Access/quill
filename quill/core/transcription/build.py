@@ -7,6 +7,8 @@
   ("yeah", "mm-hmm" under about a second, while somebody else is talking)
   are kept, folded in or dropped; unnamed speakers are numbered in the order
   they are first heard.
+* :func:`from_file_transcript` -- Transcribe a Recording's result, with real
+  speakers when Find speakers found them.
 * :func:`from_paragraphs` -- today's Transcribe a Recording output
   (``file_transcribe.Paragraph(start, text)``): no speakers, so one turn per
   paragraph by the unknown speaker, which renders with no label.
@@ -40,6 +42,7 @@ __all__ = [
     "BACK_CHANNEL_WORDS",
     "BuildOptions",
     "from_cues",
+    "from_file_transcript",
     "from_paragraphs",
     "is_back_channel_text",
     "with_sections_from_chapters",
@@ -289,6 +292,38 @@ def from_paragraphs(
             )
         )
     return TranscriptDocument(meta=meta, sections=tuple(sections or ()), turns=tuple(turns))
+
+
+class _FileTranscriptLike(Protocol):
+    """``file_transcript.FileTranscript``: its paragraphs, length and cues."""
+
+    @property
+    def paragraphs(self) -> Sequence[_ParagraphLike]: ...
+    @property
+    def audio_seconds(self) -> float: ...
+    @property
+    def speakers(self) -> Sequence[str]: ...
+    def cues(self) -> Sequence[TranscriptCue]: ...
+
+
+def from_file_transcript(
+    transcript: _FileTranscriptLike,
+    meta: TranscriptMeta | None = None,
+    sections: Sequence[Section] | None = None,
+) -> TranscriptDocument:
+    """Transcribe a Recording's result as a transcript.
+
+    With speakers found (Find speakers), every phrase is a cue carrying its
+    "Speaker N", so the document has real speakers and turns
+    (:func:`from_cues`); without them it is :func:`from_paragraphs`, as before.
+    The recording's length fills ``meta.duration_ms`` when *meta* leaves it 0.
+    """
+    meta = meta or TranscriptMeta()
+    if not meta.duration_ms and transcript.audio_seconds > 0:
+        meta = replace(meta, duration_ms=round(transcript.audio_seconds * 1000))
+    if transcript.speakers:
+        return from_cues(transcript.cues(), meta=meta, sections=sections)
+    return from_paragraphs(transcript.paragraphs, meta=meta, sections=sections)
 
 
 class _ChapterLike(Protocol):

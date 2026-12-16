@@ -2233,28 +2233,52 @@ instead. It needs a model that translates: the built-in Whisper, or a
 multilingual Whisper you downloaded (not the ones marked English). With
 any other model, or for an English recording, the box is
 unavailable.</p>
-<p>When it finishes, you hear how long the recording was and how many
-words came out. Open <strong>Notifications</strong> (Ctrl+Shift+N) and
-press Enter on the transcript to review it. If you stop it, you hear
-“Stopped transcribing meeting.mp3. No transcript was kept; transcribe it
-again to start over.” The <strong>Review Transcript</strong> window
-shows it read-only, with:</p>
+<p><strong>Finding who is speaking.</strong> Check <strong>Find
+speakers</strong> (Alt+F) in the Transcribe a Recording window and the
+transcript says who is talking: a new paragraph starts wherever the
+speaker changes, beginning “Speaker 1:”, “Speaker 2:” and so on,
+numbered in the order they first speak. If only one voice is heard there
+are no labels, and the completion notice says so. It is off unless you
+check it, and remembered.</p>
 <ul>
-<li><strong>Type into a Field</strong> - types the transcript, or only
-the part you selected, into another program. QUILL Transcribe says
+<li><p><strong>How long it takes.</strong> About 6 to 7 minutes for an
+hour of recording on a typical processor, after the words are written
+(measured 15 December 2026). Progress continues through a “Finding
+speakers” step; Stop Transcribing stops it too.</p></li>
+<li><p><strong>How accurate it is.</strong> In our test, on
+conversations built from recordings of ten different readers with turns
+of about three seconds, 89 percent of turns went to the right speaker
+with two voices and 74 percent with three. Overlapping talk, noise and
+similar voices are harder.</p></li>
+<li><p><strong>Privacy.</strong> It runs on your computer only; nothing
+is sent anywhere.</p></li>
+<li><p><strong>Getting the models.</strong> Two small models, one 42 MB
+download from Hugging Face (pyannote segmentation 3.0, MIT; NVIDIA
+TitaNet small, CC BY 4.0). The first time you check the box without
+them, QUILL Transcribe offers to open <strong>Speech Models</strong> on
+the <strong>Speaker finding models</strong> row; press
+<strong>Download…</strong>. They are shared with QUILL and QUILL Lite on
+this computer. When it finishes, you hear how long the recording was and
+how many words came out. Open <strong>Notifications</strong>
+(Ctrl+Shift+N) and press Enter on the transcript to review it. If you
+stop it, you hear “Stopped transcribing meeting.mp3. No transcript was
+kept; transcribe it again to start over.” The <strong>Review
+Transcript</strong> window shows it read-only, with:</p></li>
+<li><p><strong>Type into a Field</strong> - types the transcript, or
+only the part you selected, into another program. QUILL Transcribe says
 “Switch to the field you want. The phrase is typed there.”, and types it
-once you are there, with the same checks as dictation;</li>
-<li><strong>Copy All</strong> - puts the whole transcript on the
-clipboard;</li>
-<li><strong>Save As</strong> - saves it as a text file where you choose.
-You hear the file and its folder, for example “Saved meeting.txt in
-Documents.”, and the same sentence stays in <strong>Activity</strong>
+once you are there, with the same checks as dictation;</p></li>
+<li><p><strong>Copy All</strong> - puts the whole transcript on the
+clipboard;</p></li>
+<li><p><strong>Save As</strong> - saves it as a text file where you
+choose. You hear the file and its folder, for example “Saved meeting.txt
+in Documents.”, and the same sentence stays in <strong>Activity</strong>
 (Shift+F9), where <strong>Open Folder</strong> shows you the file.
-<strong>Repeat Last Result</strong> (F9) says it again;</li>
-<li><strong>Open in QUILL</strong> - opens it in QUILL to edit, or in
+<strong>Repeat Last Result</strong> (F9) says it again;</p></li>
+<li><p><strong>Open in QUILL</strong> - opens it in QUILL to edit, or in
 QUILL Lite when QUILL is not installed. You hear “Opening the transcript
 in QUILL.” With neither editor installed, Transcribe says so, and Save
-As keeps a copy.</li>
+As keeps a copy.</p></li>
 </ul>
 <p>Press <strong>Ctrl+Shift+PageUp</strong>, or choose <strong>File &gt;
 Transcriptions on This Computer…</strong>, to see durable queued,

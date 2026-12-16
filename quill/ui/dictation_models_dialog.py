@@ -4,40 +4,27 @@ Reached from Dictation Settings (Better Accuracy: Speech Models...) in both
 editors, through the shared dialog, so QUILL and QUILL Lite cannot drift.
 
 **What it promises.** Dictation already works with the built-in engines; this
-window only adds. Nothing downloads until the person presses Download and says
-yes to a sentence that names the source, the sizes, the licence, where the
-model will be saved and that their voice never leaves the computer. On a
-metered connection it asks first. It checks the free space, shows progress
-with a Cancel Download button, keeps what arrived so the next Download carries
-on, checks every file against its pinned checksum, and Remove frees the space
-again. The models are shared with the other editor on the same computer, and in
-a portable copy they are saved inside the portable folder
-(:mod:`quill.core.windows_dictation.model_store`).
+window only adds. Nothing downloads until the person says yes to a sentence naming
+the source, sizes, licence, folder and that their voice never leaves the computer
+(a metered connection asks first). Free space is checked, progress shown with Cancel
+Download, partial files kept, every file checked against its pin; Remove frees the
+space. The models are shared by the family (:mod:`quill.core.windows_dictation.model_store`).
 
 **The two-second check** (:mod:`quill.core.windows_dictation.speed_check`) runs
-when the window opens, on a worker; each model's details then say whether this
-computer should keep up, and the download question repeats it.
+on a worker when the window opens; each model's details say whether this computer
+should keep up. **Speaker finding's models** (Find speakers) are the last row:
+downloaded and removed here, never used for dictation.
 
 **The recommendation** (dict.md D-22, :mod:`quill.core.windows_dictation.model_advice`)
-sits above the list as read-only text: one model for this computer, the
-dictation language and What matters most, with its reasons. It is written
-from the cores and memory at once and rewritten when the timed check ends.
-Show Recommended Model moves to its row; nothing is downloaded or chosen for
-the person. Switch to Recommended Model chooses it, when it is on this
-computer, and changes nothing but the model. Every row and details box names
-the model's tier (Lightweight, Balanced or High accuracy).
+sits above the list as read-only text: one model for this computer, the dictation
+language and What matters most, with its reasons, rewritten when the timed check
+ends. Show Recommended Model moves to its row; Switch to Recommended Model chooses it
+when it is here, changing nothing else. Every row names the tier.
 
-**After a switch** (:func:`offer_to_remove_replaced`), once the new model is
-saved, the old one's files are offered for deletion -- No by default, naming
-the space it frees -- because a switch is when a large download stops earning
-its place, and the person may never come back here to remove it. Never while
-dictation may still hold the old model (the delete would fail), and the
-question leads with what changed, because it arrives after the window that
-made the change has closed (accessibility review, 2026-10-23).
-
-The list is our suggested order: the models VS Code offers first, with
-Nemotron as the suggested download, then the rest of the Whisper family. The
-built-in Whisper tiny is listed in its VS Code place, already installed.
+**After a switch** (:func:`offer_to_remove_replaced`), once saved, the old model's
+files are offered for deletion (No by default, naming the space freed), never while
+dictation may hold it; the question leads with what changed (review, 2026-10-23).
+The list is our suggested order: VS Code's models first, then the rest of Whisper.
 
 Speech here is only what the screen reader cannot know (GATE-13): when a
 download starts, every quarter, and how it ended.
@@ -59,6 +46,11 @@ from quill.core.windows_dictation.model_catalog import (
     downloadable,
     megabytes,
     offered,
+)
+from quill.core.windows_dictation.model_catalog_speakers import (
+    SPEAKER_FINDING,
+    is_speaker_model,
+    speaker_details,
 )
 from quill.core.windows_dictation.model_types import TIER_MEANINGS
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
@@ -93,6 +85,7 @@ class SpeechModelsDialog(wx.Dialog):
         *,
         run_check: Callable[[], speed_check.SpeedCheck] | None = None,
         language: str = "en",
+        select: str = "",
     ) -> None:
         super().__init__(
             parent, title="Speech Models", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -113,6 +106,7 @@ class SpeechModelsDialog(wx.Dialog):
             self._rows.append(model)
             if model.id == _TINY_AFTER:
                 self._rows.append(None)
+        self._rows.append(SPEAKER_FINDING)  # Find speakers' two models, never for dictation
 
         root = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(
@@ -233,7 +227,8 @@ class SpeechModelsDialog(wx.Dialog):
         self.remove.Bind(wx.EVT_BUTTON, self._on_remove)
         self.use.Bind(wx.EVT_BUTTON, self._on_use)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
-        self.models.SetSelection(0)
+        ids = [row.id if row is not None else "" for row in self._rows]
+        self.models.SetSelection(ids.index(select) if select and select in ids else 0)
         self._show_details()
         self._show_advice(speed_check.latest())
         self.models.SetFocus()
@@ -244,6 +239,8 @@ class SpeechModelsDialog(wx.Dialog):
     def _row_text(self, row: DownloadableModel | None) -> str:
         if row is None:
             return _TINY_ROW
+        if is_speaker_model(row):
+            return f"{row.name}: {row.good_for} {megabytes(row.download_bytes)}. {_status(row)}."
         return (
             f"{row.name}, {row.tier}: {row.good_for} {megabytes(row.download_bytes)}. "
             f"{_status(row)}."
@@ -261,6 +258,8 @@ class SpeechModelsDialog(wx.Dialog):
         self._show_details()
 
     def details_text(self, model: DownloadableModel) -> str:
+        if is_speaker_model(model):
+            return speaker_details(model, model_store.model_folder(model), _status(model))
         verdict = speed_check.verdict(model, self._check)
         lines = [
             model.description,
@@ -290,7 +289,7 @@ class SpeechModelsDialog(wx.Dialog):
         self.remove.Enable(
             idle and model is not None and (here or _status(model).startswith("Partly"))
         )
-        self.use.Enable(here)
+        self.use.Enable(here and not is_speaker_model(model))
 
     # -- the two-second check ----------------------------------------------- #
 
@@ -375,7 +374,7 @@ class SpeechModelsDialog(wx.Dialog):
 
     def confirmation(self, model: DownloadableModel) -> str:
         """The question asked before anything is downloaded."""
-        verdict = speed_check.verdict(model, self._check)
+        verdict = "" if is_speaker_model(model) else speed_check.verdict(model, self._check)
         return (
             f"Download {model.name}?\n\n"
             f"It comes from {model.source}: {megabytes(model.download_bytes)} to download, "
@@ -453,7 +452,9 @@ class SpeechModelsDialog(wx.Dialog):
         if error is None:
             self.gauge.SetValue(100)
             said = (
-                f"{model.name} is downloaded. Press Use for Dictation, or choose it in "
+                f"{model.name} are downloaded. Find speakers can now be used."
+                if is_speaker_model(model)
+                else f"{model.name} is downloaded. Press Use for Dictation, or choose it in "
                 "the Speech engine list."
             )
         elif isinstance(error, DownloadCancelled):
@@ -578,14 +579,19 @@ def offer_to_remove_replaced(
 
 
 def open_speech_models(
-    parent: Any, announce: Callable[[str], None] | None = None, *, language: str = "en"
+    parent: Any,
+    announce: Callable[[str], None] | None = None,
+    *,
+    language: str = "en",
+    select: str = "",
 ) -> str | None:
     """Show Speech Models; return the model chosen with Use for Dictation or
     Switch to Recommended Model, if any.
-    *language* is the dictation language, which the recommendation follows."""
+    *language* is the dictation language, which the recommendation follows;
+    *select* is the id of the row to start on (Find speakers' models)."""
     from quill.ui.dialog_contract import show_modal_dialog
 
-    dialog = SpeechModelsDialog(parent, announce, language=language)
+    dialog = SpeechModelsDialog(parent, announce, language=language, select=select)
     try:
         show_modal_dialog(dialog, "Speech Models")
         return dialog.chosen

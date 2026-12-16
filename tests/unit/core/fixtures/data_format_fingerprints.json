@@ -555,6 +555,7 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "windows_dictation_find_speakers": "bool",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -646,7 +647,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "adds session_active_file (which reopened document to land in); older builds ignore it"
+      "note": ""
     },
     "quill.keymap": {
       "current": 1,
@@ -705,6 +706,7 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "windows_dictation_find_speakers": "bool",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1123,6 +1125,7 @@
           "windows_dictation_self_repair": "_ungrouped",
           "windows_dictation_polish": "_ungrouped",
           "windows_dictation_share_family": "_ungrouped",
+          "windows_dictation_find_speakers": "_ungrouped",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",

@@ -1,0 +1,266 @@
+"""Find speakers: who spoke when in a recording, after its words are written.
+
+Transcribe a Recording's **Find speakers** step (transcription plan, section 4
+and appendix A.3). Once :class:`~quill.core.windows_dictation.file_transcribe.FileTranscriber`
+has written every phrase, the decoded recording goes through sherpa-onnx's
+offline speaker diarization (:func:`~quill.core.windows_dictation.post_passes.build_diarizer`,
+the two models in :mod:`~quill.core.windows_dictation.model_catalog_speakers`)
+and each phrase goes to the voice that covers most of it -- the shared rule in
+:func:`quill.core.transcription.speakers.speaker_numbers`. Speakers are
+"Speaker 1", "Speaker 2"... in the order they are first heard, and a paragraph
+is split where the speaker changes, so the visible text can say who speaks.
+
+The words are never at risk: one voice gives no labels at all, and models that
+are missing or will not load leave the transcript exactly as it was, with one
+sentence saying why and how to get them. Stopping is honoured while the
+diarizer works (its progress callback returns "stop").
+
+Local only: nothing is sent anywhere. wx-free; sherpa-onnx is imported only
+by :func:`real_diarizer`, so the tests run with a fake.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from dataclasses import replace
+from typing import Any
+
+from quill.core.error_codes import CodedError
+from quill.core.transcription.speakers import VoiceSpan, speaker_numbers
+from quill.core.windows_dictation.file_transcript import FileTranscript, Paragraph, Phrase
+
+__all__ = [
+    "FINDING_SPEAKERS",
+    "ONE_VOICE",
+    "SPEAKERS_FROM",
+    "Diarize",
+    "SpeakerFindingError",
+    "find_speakers",
+    "label_transcript",
+    "real_diarizer",
+    "speaker_step",
+    "speakers_missing_sentence",
+]
+
+#: The step's name, for a progress line or a status bar.
+FINDING_SPEAKERS = "Finding speakers"
+#: With Find speakers, the share of the progress the words take; speaker
+#: finding takes the rest.
+SPEAKERS_FROM = 0.5
+#: Said (as the transcript's notice) when only one voice was heard.
+ONE_VOICE = "Only one voice was heard, so the transcript has no speaker labels."
+
+#: ``(samples, step) -> voices``: *step(done, total)* reports progress and
+#: returns True to stop.
+Diarize = Callable[[Any, Callable[[int, int], bool]], list[VoiceSpan]]
+
+
+class SpeakerFindingError(CodedError):
+    """Speakers could not be found. The message is a sentence."""
+
+    code = "QUILL-DICTATION-SPEAKERS-FAILED"
+
+
+def speakers_missing_sentence() -> str:
+    """How to get the two models, for a person who asked for speakers."""
+    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+    from quill.core.windows_dictation.model_types import megabytes
+
+    size = megabytes(SPEAKER_FINDING.download_bytes)
+    return (
+        "Speakers were not found: speaker finding needs its two models "
+        f"({size} together), which are not on this computer. Tick "
+        "Find speakers in Transcribe a Recording to download them, or download them in "
+        "Dictation Settings, Speech Models."
+    )
+
+
+def real_diarizer(speakers: int = 0) -> Diarize:
+    """sherpa-onnx speaker finding with the downloaded models. *speakers* is
+    how many took part, or 0 when not known (the clustering decides).
+
+    Raises :class:`SpeakerFindingError` with a sentence when the models are
+    missing or will not load."""
+    from quill.core.windows_dictation.post_passes import (
+        build_diarizer,
+        speaker_model_paths,
+        speaker_turns,
+    )
+
+    paths = speaker_model_paths()
+    if paths is None:
+        raise SpeakerFindingError(speakers_missing_sentence())
+    try:
+        from quill.core.windows_dictation.local_recognizer import _import_sherpa
+
+        diarizer = build_diarizer(
+            _import_sherpa(), paths[0], paths[1], speakers=speakers if speakers > 1 else -1
+        )
+    except Exception as error:  # noqa: BLE001 - said as a sentence; the words are kept
+        raise SpeakerFindingError(
+            f"Speakers were not found: the speaker finding models could not be loaded "
+            f"({error}). Remove them in Dictation Settings, Speech Models, and download "
+            "them again."
+        ) from error
+
+    def run(samples: Any, step: Callable[[int, int], bool]) -> list[VoiceSpan]:
+        return [(t.start, t.end, t.speaker) for t in speaker_turns(diarizer, samples, step)]
+
+    return run
+
+
+def _with_notice(transcript: FileTranscript, sentence: str) -> FileTranscript:
+    notice = " ".join(part for part in (transcript.notice, sentence) if part)
+    return replace(transcript, notice=notice)
+
+
+def find_speakers(
+    transcript: FileTranscript,
+    blocks: list[Any],
+    *,
+    speakers: int = 0,
+    diarizer: Callable[[int], Diarize] | None = None,
+    cancelled: Callable[[], bool] = lambda: False,
+    check: Callable[[], None] = lambda: None,
+    report: Callable[[float], None] = lambda _fraction: None,
+) -> FileTranscript:
+    """The step itself: *blocks* (the decoded 16 kHz recording, emptied here
+    to free the memory) through the diarizer, then :func:`label_transcript`.
+
+    *report(fraction)* follows the diarizer through the recording; *check()*
+    raises the caller's own "stopped" once *cancelled()* says so. Missing or
+    broken models, and a single voice, return *transcript* with a sentence in
+    its notice -- never an error that would lose the words."""
+    if not transcript.paragraphs:
+        blocks.clear()
+        return transcript
+    try:
+        diarize = (diarizer or real_diarizer)(speakers)
+    except SpeakerFindingError as error:
+        blocks.clear()
+        return _with_notice(transcript, str(error.args[0]) if error.args else str(error))
+    import numpy as np
+
+    samples = np.concatenate(blocks) if blocks else np.zeros(0, dtype=np.float32)
+    blocks.clear()
+
+    def step(done: int, total: int) -> bool:
+        if total > 0:
+            report(min(1.0, done / total))
+        return cancelled()
+
+    try:
+        voices = diarize(samples, step)
+    except Exception as error:  # noqa: BLE001 - the words are kept; the reason is said
+        check()
+        return _with_notice(transcript, f"Speakers were not found: {error}")
+    check()
+    labelled = label_transcript(transcript, voices)
+    return labelled if labelled.speakers else _with_notice(transcript, ONE_VOICE)
+
+
+def speaker_step(
+    transcript: FileTranscript,
+    kept: list[Any],
+    speakers: int = 0,
+    diarizer: Callable[[int], Diarize] | None = None,
+    *,
+    progress: Callable[[float | None, float], None] | None = None,
+    cancelled: Callable[[], bool] = lambda: False,
+    check: Callable[[], None] = lambda: None,
+    stage: Callable[[str], None] | None = None,
+) -> FileTranscript:
+    """Transcribe a Recording's last step: *stage* hears :data:`FINDING_SPEAKERS`,
+    and *progress(fraction, seconds)* moves on from :data:`SPEAKERS_FROM` to the
+    end as the diarizer works through the recording."""
+    if stage is not None:
+        stage(FINDING_SPEAKERS)
+    heard = transcript.audio_seconds
+    last = [-1]
+
+    def report(fraction: float) -> None:
+        overall = min(0.99, SPEAKERS_FROM + (1.0 - SPEAKERS_FROM) * fraction)
+        if progress is not None and int(overall * 100) != last[0]:
+            last[0] = int(overall * 100)
+            progress(overall, heard)
+
+    report(0.0)
+    return find_speakers(
+        transcript,
+        kept,
+        speakers=speakers,
+        diarizer=diarizer,
+        cancelled=cancelled,
+        check=check,
+        report=report,
+    )
+
+
+def _filled(numbers: Sequence[int | None]) -> list[int] | None:
+    """Each phrase's voice, a phrase no voice covers taking the one before it
+    (the one after it, at the very start); None when no voice covers any."""
+    first = next((n for n in numbers if n is not None), None)
+    if first is None:
+        return None
+    out: list[int] = []
+    last = first
+    for number in numbers:
+        last = number if number is not None else last
+        out.append(last)
+    return out
+
+
+def _capitalised(text: str) -> str:
+    return text[:1].upper() + text[1:] if text[:1].islower() else text
+
+
+def label_transcript(transcript: FileTranscript, voices: Sequence[VoiceSpan]) -> FileTranscript:
+    """*transcript* with each phrase given to a speaker, and paragraphs split
+    where the speaker changes. Unchanged when fewer than two voices speak."""
+    units: list[tuple[int, Phrase | None]] = []  # (paragraph index, phrase)
+    spans: list[tuple[float, float]] = []
+    for index, (paragraph, span) in enumerate(
+        zip(transcript.paragraphs, transcript.spans(), strict=True)
+    ):
+        if paragraph.phrases:
+            for phrase in paragraph.phrases:
+                units.append((index, phrase))
+                spans.append((phrase.start, max(phrase.start, phrase.end)))
+        else:
+            units.append((index, None))
+            spans.append(span)
+    filled = _filled(speaker_numbers(spans, voices)) if units else None
+    if filled is None:
+        return transcript
+    order: dict[int, str] = {}
+    for number in filled:
+        order.setdefault(number, f"Speaker {len(order) + 1}")
+    if len(order) < 2:
+        return transcript
+    labels = [order[number] for number in filled]
+
+    by_paragraph: dict[int, list[tuple[Phrase | None, str]]] = {}
+    for (index, unit), label in zip(units, labels, strict=True):
+        by_paragraph.setdefault(index, []).append((unit, label))
+    paragraphs: list[Paragraph] = []
+    for index, paragraph in enumerate(transcript.paragraphs):
+        mine = by_paragraph[index]
+        if not paragraph.phrases:
+            paragraphs.append(replace(paragraph, speaker=mine[0][1]))
+            continue
+        groups: list[tuple[str, list[Phrase]]] = []
+        for found, label in mine:
+            assert found is not None
+            labelled = replace(found, speaker=label)
+            if groups and groups[-1][0] == label:
+                groups[-1][1].append(labelled)
+            else:
+                groups.append((label, [labelled]))
+        if len(groups) == 1:
+            label, phrases = groups[0]
+            paragraphs.append(replace(paragraph, phrases=tuple(phrases), speaker=label))
+            continue
+        for label, phrases in groups:
+            text = _capitalised(" ".join(p.text for p in phrases))
+            paragraphs.append(Paragraph(phrases[0].start, text, tuple(phrases), label))
+    return replace(transcript, paragraphs=tuple(paragraphs))

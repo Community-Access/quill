@@ -125,6 +125,10 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
     def _dictation_app_name(self) -> str:
         return "QUILL Transcribe"
 
+    def _transcribe_remember_speakers(self, value: bool) -> None:
+        """Find speakers, kept in QUILL Transcribe's own dictation settings."""
+        self._set_dictation_field("windows_dictation_find_speakers", bool(value))  # type: ignore[attr-defined]
+
     def _dictation_profile_path(self) -> Path:
         from quill.core.speech.dictation_profile import default_profile_path
 

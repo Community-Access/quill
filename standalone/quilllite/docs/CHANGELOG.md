@@ -7,6 +7,25 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Find speakers: who said what, on your computer (2026-12-15)
+
+**Transcribe a Recording** (Shift+F5) has a new **Find speakers** check box
+(Alt+F). Checked, the transcript starts a new paragraph wherever the speaker
+changes and labels it "Speaker 1:", "Speaker 2:" and so on, in the order people
+first speak. One voice gives no labels, and the notice says so. It is off
+unless you check it, and the window remembers your choice.
+
+It runs on your computer after the words are written: about 6 to 7 minutes for
+an hour of recording on a typical processor. In our test on conversations of
+ten different readers, 89 percent of turns went to the right speaker with two
+voices and 74 percent with three. Nothing is sent anywhere.
+
+It needs two small models, one 42 MB download from Hugging Face: pyannote
+segmentation 3.0 (MIT) and NVIDIA TitaNet small (CC BY 4.0). The first time you
+check the box without them, you are offered **Speech Models**, where they are
+the **Speaker finding models** row. Transcripts with speakers also carry them
+into timed cues and the shared transcript model.
+
 ### OpenAI on your own key uses gpt-6-luna (2026-12-15)
 
 OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 January
