@@ -150,10 +150,10 @@ def test_caption_options_never_lose_supplied_times(reading, kind, mime):
 def test_sidecar_rejects_changed_source_and_leaves_original_json_alone(reading, tmp_path):
     text = reading.doc.to_json()
     path = tmp_path / "private.json"
-    path.write_text(text)
+    path.write_text(text, encoding="utf-8")
     stored = reader_store.for_file(path, text)
     stored.save(reading.doc)
-    assert stored.path != path and path.read_text() == text
+    assert stored.path != path and path.read_text(encoding="utf-8") == text
     assert stored.load() == reading.doc
     assert reader_store.for_file(path, text + " ").load() is None
     stored.path.write_text(json.dumps({"source_sha256": stored.source, "schema": 999}))
