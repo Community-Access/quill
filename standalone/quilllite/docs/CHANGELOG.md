@@ -7,6 +7,14 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Retry a note and navigate by keyboard (2026-12-16)
+
+If a private inline note cannot be saved, your previous notes stay in place.
+The Add or Edit dialog reopens with your draft so you can try again.
+In Go To, use the arrow keys to choose a kind of destination, then press Tab
+for the number or list. In Insert Special Character, pause in the search box
+to hear the number of matches or that nothing matched.
+
 ### Progress: one window for long work in the background (2026-12-15)
 
 - **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)

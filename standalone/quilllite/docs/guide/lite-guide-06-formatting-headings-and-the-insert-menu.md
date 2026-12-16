@@ -558,6 +558,10 @@ a single tag is what you want.
 **Insert > Special Character...** (**Ctrl+Shift+F2**) opens a picker with 357
 characters that your keyboard has no key for. There are two ways to find one.
 
+Pause after typing to hear how many characters match or that nothing
+matched. Clear the search to hear the size of the selected group. Press Enter
+to move to the results when there is a match.
+
 #### Search for it
 
 The window opens in the search box. Type part of a name, such as `dash`,

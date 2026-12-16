@@ -10,6 +10,11 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Spotify player startup (2026-12-16)
+
+If the Spotify player cannot open, QUILL now closes the local player
+resources before you try again.
+
 ### Read by speaker or section (2026-12-16)
 
 Moving between speakers and sections is faster in long transcripts.

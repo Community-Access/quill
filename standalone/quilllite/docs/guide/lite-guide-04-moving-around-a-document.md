@@ -293,7 +293,7 @@ you choose what to go to.
 1. Press **Ctrl+G**.
 2. At the top, arrow to **Line**, **Bookmark** or **Heading**. A PDF adds
    **Page**, and **Outline** too if the PDF has one.
-3. The rest of the window changes to match. For a line you get a number box.
+3. Press **Tab** when you have chosen a kind. The details follow your choice. For a line you get a number box.
    For everything else you get a list. Bookmarks start with their number,
    headings with their level, and outline entries with their title, so you
    can pick one out by its first word.
