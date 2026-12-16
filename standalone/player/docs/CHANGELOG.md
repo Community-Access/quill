@@ -10,6 +10,15 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Playlists and listening history (2026-12-16)
+
+- Save and rename playlists in **File > Playlists**. Each keeps its own
+  play order. Moving, dropping a row or undoing a change updates that list.
+- **File > Recent** brings back recent items, unfinished books, favourites
+  and folders. Queue one with Q or play it next with Shift+Q.
+- Choose whether to open a feed in Cast or a station list in Radio.
+  Player asks before copying an address to the clipboard.
+
 ### Opening files, folders and CUE sheets (2026-12-16)
 
 - **Open File**, **Open Folder as Book** and **Add Folder** share the audio

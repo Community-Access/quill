@@ -50,6 +50,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         file_menu.Append(location_id, "Open &Location...\tCtrl+L")
         file_menu.Append(daisy_id, "Open &DAISY Book...\tCtrl+Alt+D")
         file_menu.Append(library_id, "Boo&k Library...\tAlt+L")
+        self._library_menu(file_menu)
         file_menu.Append(open_list_id, "Open Pla&ylist...\tCtrl+Alt+O")
         file_menu.Append(save_list_id, "&Save Playlist...\tCtrl+S")
         # Up Next as a file both ways (player.md 10.7): the Playlist's own

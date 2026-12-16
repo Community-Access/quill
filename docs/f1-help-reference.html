@@ -2923,7 +2923,7 @@ from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
 move it.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 41 audited sites (28 helped, 13 named-help).</p>
+<p>Control coverage: 48 audited sites (35 helped, 13 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2965,6 +2965,8 @@ Delete signs a signed-in one out.</p>
 straight at a file Scribe for Documents can take. Choose one and press
 OK; the Convert dialog then says what will be sent before anything
 goes.</p>
+<p><strong>Clear Recently Played.</strong> Clear recent items only.
+Positions, playlists and favourites stay.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -2983,6 +2985,8 @@ audio, MP3 audio or braille. The first box says exactly what will be
 sent and where; nothing is sent until you press Send and Convert.
 Settings for language, voice, braille and pictures follow the formats,
 and Pages says how many of your Scribe pages it uses.</p>
+<p><strong>Delete Playlist.</strong> Remove this name and its list. The
+files will stay on disk.</p>
 <p><strong>Documents in My Scribe Account.</strong> Every document in
 your Scribe account, and the Trash. Download Formats (Enter) downloads a
 format or makes a new one, which uses no pages for a document already
@@ -2995,6 +2999,8 @@ dialog for the document already in your Scribe account; nothing is
 uploaded and no pages are used.</p>
 <p><strong>Edit Bookmark.</strong> Change the note on the highlighted
 bookmark. Only the words change – the bookmark keeps its position.</p>
+<p><strong>Favourites.</strong> Enter plays. Q queues. Shift+Q puts the
+chosen favourite first in Up Next.</p>
 <p><strong>File Info.</strong> What is playing, as text you can review
 line by line and copy: the title, position and length, the file’s name,
 folder, kind and size, its title, artist and album tags, its chapters
@@ -3005,11 +3011,15 @@ this app, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one, exactly as choosing it from its
 menu would. An option says whether it is on, and doing it switches it
 and says the new state.</p>
+<p><strong>Folders.</strong> Enter opens a folder as a book. Q queues
+its files and Shift+Q puts them first.</p>
 <p><strong>Go to Position.</strong> Jump to an exact place in the open
 file. Give it hours, minutes and seconds, or type a single timecode such
 as 1:23:45 – a typed timecode wins over the three fields. A position
 beyond the end is moved back to the end and announced, never
 refused.</p>
+<p><strong>In Progress.</strong> Enter resumes a book. Q queues it at
+its saved place. Shift+Q puts it first.</p>
 <p><strong>Jump to File.</strong> Type part of a title or a row number
 to narrow the Playlist. Enter plays the first match. Use Down to review
 matches and Enter to play one, or Escape to leave playback
@@ -3024,15 +3034,30 @@ to another place. Type a number, top, last, or part of a title – after
 storm, before storm – and the matching places are listed below. Enter
 moves it to the first; Down goes into the list to choose another. Ctrl+Z
 puts it back.</p>
+<p><strong>New Playlist.</strong> Type a unique name to keep this
+Playlist. Enter saves it. Escape cancels.</p>
 <p><strong>Open Location.</strong> Play a file or a stream from the web.
 Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box, so Enter plays it. Nothing is
 downloaded or saved.</p>
+<p><strong>Open in Cast.</strong> Choose Yes to open a subscription list
+in Cast or copy a feed address for Ctrl+N.</p>
+<p><strong>Open in Radio.</strong> Choose Yes to open a station list in
+Radio or copy a link for Add Custom Station. Choose No to keep the item
+in Player.</p>
 <p><strong>Player Information.</strong> What is playing, as one
 read-only report: title, position, chapter and the engine behind it.
 Arrow through it as many times as you like at your own pace – reviewing
 it never touches playback – and Copy takes the whole report to the
 clipboard.</p>
+<p><strong>Player Library.</strong> Use Up and Down to choose an item,
+then Enter to play. In Playlists, Ctrl+N names the list, F2 renames and
+Delete removes it. In other lists, Q queues your selection and Shift+Q
+puts it first. Escape returns to Player.</p>
+<p><strong>Playlists.</strong> Enter plays a saved Playlist in its own
+order. Ctrl+N saves the current Playlist under a new name. F2 renames it
+and Delete removes the selected name. Changes to the active Playlist
+save automatically.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop, Z
@@ -3051,8 +3076,12 @@ every list as it was.</p>
 your place in the book, with nothing from further on. It is made from
 the book’s own text or a transcript of at most five minutes, made on
 this computer. Copy puts it on the clipboard.</p>
+<p><strong>Recently Played.</strong> Choose an item you opened recently.
+Enter plays, Q queues and Shift+Q plays next.</p>
 <p><strong>Rename.</strong> The document’s new title in your Scribe
 account.</p>
+<p><strong>Rename Playlist.</strong> Type a new name. The items and
+their play order will stay the same.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
 Beacon place should point: the start, or one of its headings. The place
 remembers the Scribe document, so Beacon can download it again if the
@@ -3178,6 +3207,27 @@ id="playerinfodialog-quilluimediaplayer_info_dialogpy">PlayerInfoDialog
 plain text, ready to paste into a document or a support message.</li>
 <li><code>close_btn</code>: Close the report. It changes nothing; reopen
 it any time for the current state.</li>
+</ul>
+<h4
+id="playerlibrarydialog-quilluimediaplayer_library_dialogpy">PlayerLibraryDialog
+(<code>quill/ui/media/player_library_dialog.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: Up and Down review the list. Enter plays
+the selection. Escape returns to Player. In Playlists, Ctrl+N saves the
+current list, F2 renames and Delete removes a name. In the other lists,
+Q queues the item and Shift+Q puts it first.</li>
+<li><code>new</code>: Save the current Playlist with its own name and
+play order. Ctrl+N.</li>
+<li><code>rename</code>: Give the selected playlist a new name. F2.</li>
+<li><code>delete</code>: Remove a saved playlist after confirmation. The
+files stay on disk.</li>
+<li><code>queue</code>: Add the item to Up Next, or take it off again.
+Q.</li>
+<li><code>first</code>: Put this item first in Up Next. Shift+Q.</li>
+<li><code>remove</code>: Take this item out of Favourites. The file
+stays. Delete.</li>
+<li><code>picker</code>: Type a unique playlist name. Enter saves it.
+Escape cancels.</li>
 </ul>
 <h4 id="playlistview-quilluimediaplaylist_viewpy">PlaylistView
 (<code>quill/ui/media/playlist_view.py</code>)</h4>

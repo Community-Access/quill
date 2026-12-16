@@ -137,6 +137,7 @@ class QuillMediaPlayerFrame(
         self._apply_app_keymap("player")
         self._build_menu_bar()
         self._build_main_panel()
+        self._start_library()
         self._ensure_tray_icon(self._build_tray_menu, tooltip=_TITLE)
         self._start_show_hide_key("player")  # none until chosen (family_chords.py)
         # Persist the listening position periodically so resume works next launch.
@@ -529,6 +530,7 @@ class QuillMediaPlayerFrame(
         refresh_player_card(self, title=path.stem)
         self._refresh_chapters()
         self._refresh_bookmarks()
+        self._library_heard(path.stem, ("track", (str(path), 0)))
         self._set_status(f"Loaded {path.name}")
         if self._magical and resume > 0:
             self._announce(self._welcome_back(resume))

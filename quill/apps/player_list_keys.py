@@ -122,6 +122,7 @@ class PlayerListKeysMixin:
             if grab.at != grab.origin:
                 restored, _rows = block_to(items, [grab.at], grab.origin)
                 self._history.record(self._state_with(side, restored), f"move of {grab.title}")
+            self._save_library_playlist()
             self._announce(grab.drop_words(len(items)))
         elif code == wx.WXK_ESCAPE:
             self._put_back(say=True)

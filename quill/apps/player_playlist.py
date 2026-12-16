@@ -105,6 +105,9 @@ class PlayerPlaylistMixin:
         from quill.ui.media.output_device_apps import MEDIA_PLAYER_PREFS, save_device_pref
 
         queue = self._play_queue()
+        self._save_library_playlist()
+        if self._list_library is not None and self._list_library.active:
+            return
         save_device_pref(MEDIA_PLAYER_PREFS, _ORDER_SHUFFLE_KEY, "on" if queue.shuffle else "off")
         save_device_pref(MEDIA_PLAYER_PREFS, _ORDER_REPEAT_KEY, queue.repeat)
 
@@ -118,6 +121,7 @@ class PlayerPlaylistMixin:
         self._history = ChangeHistory()  # a new Playlist starts a new history
         self._cut = None
         self._play_queue().set_rows(range(len(self._playlist)))
+        self._save_library_playlist(detached=True)
         self._refresh_playlist()
 
     def _edit_playlist(self, items: list, current: int, what: str) -> None:
@@ -130,6 +134,7 @@ class PlayerPlaylistMixin:
         self._playlist_index = current
         queue.follow(range(len(self._playlist)))
         self._whole_book = False  # an edited list is the listener's, not a book's
+        self._save_library_playlist()
         self._refresh_playlist()
 
     def _row_status(self, row: int, path: str) -> str:

@@ -5,6 +5,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
+from quill.apps.player_library import PlayerLibraryMixin
 from quill.core.media.playable_formats import OPEN_WILDCARD, PLAYLISTS, FolderScan, scan_folder
 from quill.core.media.player_playlist import Item
 
@@ -35,7 +36,7 @@ def _playlist_file(host: Any, path: Path) -> Any:
     return result
 
 
-class PlayerOpenMixin:
+class PlayerOpenMixin(PlayerLibraryMixin):
     """Keep the meaning of a file independent of where it was opened."""
 
     def _on_open_file(self, _event: Any = None) -> None:
@@ -80,6 +81,12 @@ class PlayerOpenMixin:
         result = _playlist_file(self, path)
         if result is None:
             return False
+        from quill.apps.player_handoff import offer_file
+
+        if all(kind == "load" for _title, (kind, _value) in result.items):
+            answer = offer_file(self, path, online_playlist=True)
+            if answer is not None:
+                return answer
         self._replace_playlist(result.items, whole_book=False, current=-1)
         self._play_row(0)
         skipped = (

@@ -1182,7 +1182,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ## QUILL Player
 
-Control coverage: 41 audited sites (28 helped, 13 named-help).
+Control coverage: 48 audited sites (35 helped, 13 named-help).
 
 ### Every window, and what it is for
 
@@ -1204,11 +1204,15 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 **Choose a Linked Document.** The links here that point straight at a file Scribe for Documents can take. Choose one and press OK; the Convert dialog then says what will be sent before anything goes.
 
+**Clear Recently Played.** Clear recent items only. Positions, playlists and favourites stay.
+
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
 **Convert from a Link.** The address of a file for Scribe for Documents to fetch, such as a link to a PDF. It must start with https:// or http:// and point straight at a file, not a web page or a page behind a sign-in.
 
 **Convert with Scribe for Documents.** Send a document to Scribe for Documents, Pneuma Solutions' service, and choose what you want back: Word, accessible HTML, tagged PDF, EPUB, Kindle, DAISY with audio, MP3 audio or braille. The first box says exactly what will be sent and where; nothing is sent until you press Send and Convert. Settings for language, voice, braille and pictures follow the formats, and Pages says how many of your Scribe pages it uses.
+
+**Delete Playlist.** Remove this name and its list. The files will stay on disk.
 
 **Documents in My Scribe Account.** Every document in your Scribe account, and the Trash. Download Formats (Enter) downloads a format or makes a new one, which uses no pages for a document already there. Rename, Move to Trash, Recover, Delete Forever, Ask for Human Review and Copy Details are buttons, and the Applications key lists them.
 
@@ -1216,11 +1220,17 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
 
+**Favourites.** Enter plays. Q queues. Shift+Q puts the chosen favourite first in Up Next.
+
 **File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
 
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
+**Folders.** Enter opens a folder as a book. Q queues its files and Shift+Q puts them first.
+
 **Go to Position.** Jump to an exact place in the open file. Give it hours, minutes and seconds, or type a single timecode such as 1:23:45 -- a typed timecode wins over the three fields. A position beyond the end is moved back to the end and announced, never refused.
+
+**In Progress.** Enter resumes a book. Q queues it at its saved place. Shift+Q puts it first.
 
 **Jump to File.** Type part of a title or a row number to narrow the Playlist. Enter plays the first match. Use Down to review matches and Enter to play one, or Escape to leave playback unchanged.
 
@@ -1228,9 +1238,19 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 **Move To.** Move the selected Playlist or Up Next item to another place. Type a number, top, last, or part of a title -- after storm, before storm -- and the matching places are listed below. Enter moves it to the first; Down goes into the list to choose another. Ctrl+Z puts it back.
 
+**New Playlist.** Type a unique name to keep this Playlist. Enter saves it. Escape cancels.
+
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box, so Enter plays it. Nothing is downloaded or saved.
 
+**Open in Cast.** Choose Yes to open a subscription list in Cast or copy a feed address for Ctrl+N.
+
+**Open in Radio.** Choose Yes to open a station list in Radio or copy a link for Add Custom Station. Choose No to keep the item in Player.
+
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
+
+**Player Library.** Use Up and Down to choose an item, then Enter to play. In Playlists, Ctrl+N names the list, F2 renames and Delete removes it. In other lists, Q queues your selection and Shift+Q puts it first. Escape returns to Player.
+
+**Playlists.** Enter plays a saved Playlist in its own order. Ctrl+N saves the current Playlist under a new name. F2 renames it and Delete removes the selected name. Changes to the active Playlist save automatically.
 
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, then the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title; your place is saved as you listen, so a book resumes where you left it. Nothing here needs an account, and playback stays on this computer.
 
@@ -1238,7 +1258,11 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 **Recap.** The AI's reminder of what was happening up to your place in the book, with nothing from further on. It is made from the book's own text or a transcript of at most five minutes, made on this computer. Copy puts it on the clipboard.
 
+**Recently Played.** Choose an item you opened recently. Enter plays, Q queues and Shift+Q plays next.
+
 **Rename.** The document's new title in your Scribe account.
+
+**Rename Playlist.** Type a new name. The items and their play order will stay the same.
 
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
 
@@ -1294,6 +1318,16 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
+#### PlayerLibraryDialog (`quill/ui/media/player_library_dialog.py`)
+
+- `self._list`: Up and Down review the list. Enter plays the selection. Escape returns to Player. In Playlists, Ctrl+N saves the current list, F2 renames and Delete removes a name. In the other lists, Q queues the item and Shift+Q puts it first.
+- `new`: Save the current Playlist with its own name and play order. Ctrl+N.
+- `rename`: Give the selected playlist a new name. F2.
+- `delete`: Remove a saved playlist after confirmation. The files stay on disk.
+- `queue`: Add the item to Up Next, or take it off again. Q.
+- `first`: Put this item first in Up Next. Shift+Q.
+- `remove`: Take this item out of Favourites. The file stays. Delete.
+- `picker`: Type a unique playlist name. Enter saves it. Escape cancels.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
 - `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Q queues it in Up Next and Shift+Q plays it next. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it, M moves it to a place you type and Shift+M picks it up to move by ear; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Space selects or clears the focused row. Slash says the selection. Escape goes back to the Deck, and Alt+E hides or shows the playlist.

@@ -544,6 +544,19 @@ on the list; Q and Shift+Q in the Book Library; Load Playlist into Up Next
 Up Next as Playlist (Ctrl+Alt+Shift+S) writes M3U8, XSPF, M3U or PLS. Where Am I? ends with
 "Then: The Storm, and 3 more queued"; the tray has an Up Next submenu of ten.
 
+**Listening library.** File > Playlists names the current list and stores
+its own Shuffle, Repeat and permutation. A completed edit, undo or redo
+updates one local snapshot. A grab in flight does not. Opening a new source
+detaches the active name. Unreadable or future library data stays untouched.
+File > Recent includes the 50 most recent items, favourites, folders and
+the shared In Progress view of saved local listening positions. Links with
+a query or fragment stay out of the library file.
+
+Cast owns subscriptions and Radio owns stations. Offer OPML and web-only
+station playlists through their existing file routes. For recognised feed
+or station URLs ask before writing to the clipboard. No automatic network
+probe, subscription or clipboard write.
+
 **Explorer and selection.** The Player installer registers a per-user Queue
 verb on files and folders. It invokes QuillPlayer.exe --queue with a quoted
 path. The generator and the file pickers consume the same list in

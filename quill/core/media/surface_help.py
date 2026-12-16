@@ -69,6 +69,33 @@ PURPOSES: dict[str, str] = {
         "which must start with https; an https link on the clipboard is "
         "already in the box, so Enter plays it. Nothing is downloaded or saved."
     ),
+    "Player Library": (
+        "Use Up and Down to choose an item, then Enter to play. In Playlists, Ctrl+N "
+        "names the list, F2 renames and Delete removes it. In other lists, Q queues "
+        "your selection and Shift+Q puts it first. Escape returns to Player."
+    ),
+    "Playlists": (
+        "Enter plays a saved Playlist in its own order. Ctrl+N saves the current Playlist "
+        "under a new name. F2 renames it and Delete removes the selected name. "
+        "Changes to the active Playlist save automatically."
+    ),
+    "New Playlist": "Type a unique name to keep this Playlist. Enter saves it. Escape cancels.",
+    "Rename Playlist": "Type a new name. The items and their play order will stay the same.",
+    "Delete Playlist": "Remove this name and its list. The files will stay on disk.",
+    "Recently Played": (
+        "Choose an item you opened recently. Enter plays, Q queues and Shift+Q plays next."
+    ),
+    "In Progress": "Enter resumes a book. Q queues it at its saved place. Shift+Q puts it first.",
+    "Favourites": "Enter plays. Q queues. Shift+Q puts the chosen favourite first in Up Next.",
+    "Folders": "Enter opens a folder as a book. Q queues its files and Shift+Q puts them first.",
+    "Clear Recently Played": "Clear recent items only. Positions, playlists and favourites stay.",
+    "Open in Cast": (
+        "Choose Yes to open a subscription list in Cast or copy a feed address for Ctrl+N."
+    ),
+    "Open in Radio": (
+        "Choose Yes to open a station list in Radio or copy a link for Add Custom Station. "
+        "Choose No to keep the item in Player."
+    ),
     "File Info": (
         "What is playing, as text you can review line by line and copy: the "
         "title, position and length, the file's name, folder, kind and size, "

@@ -214,10 +214,7 @@ class PlayerDeckMixin:
             dialog.Destroy()
         if not url:
             return
-        if self._open_address(url):
-            from quill.apps.player_address import title_for_address
-
-            self._replace_playlist([(title_for_address(url), ("load", url))], whole_book=False)
+        self._open_address(url)
 
     def _file_info_text(self) -> str:
         from quill.core.media.player_info import PlayerInfo, player_info_lines

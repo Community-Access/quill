@@ -153,6 +153,7 @@ class PlayerListEditMixin(PlayerTransferMixin):
         if record:
             self._whole_book = False  # an edited list is the listener's, not a book's
         self._up_next.restore(up_next)
+        self._save_library_playlist()
         self._forget_lost_cut()
         self._save_up_next()
         self._refresh_playlist()

@@ -27,9 +27,9 @@ A book you start in one continues in the other, at the same place.
 > **Book Library** (LibriVox), the **sleep timer**, the **mini-player**, the
 > **multi-field status bar** (F6 review), the Magical **welcome-back** recap, the **AI
 > chapter summary/recap**, and **voice commands** — both hands-free (offline, with QUILL's speech
-> engines) and say-or-type. Still to come: **Up Next** (a queue that plays before the
-> Playlist carries on), an **always-on hotword** and **BARD sources** (pending the NLS
-> contract). Where a feature is still future, this guide says so.
+> engines) and say-or-type. **Up Next** plays your queue before the Playlist
+> carries on. You can name a Playlist and keep its play order. The always-on
+> hotword and BARD sources are still future features.
 
 ---
 
@@ -168,6 +168,52 @@ closing never loses the last few seconds.
   (wx.media) cannot open a format, the message identifies the file and
   suggests the libmpv engine. MIDI needs a sound font. This build also
   leaves out audio CDs.
+
+### Find something you played before
+
+Choose **File > Recent**. In each list, use Up and Down to choose a row.
+**Enter** plays it. **Q** adds it to Up Next, or takes it out again.
+**Shift+Q** puts it first. Escape returns to Player.
+
+- **Recently Played** (**Ctrl+Alt+Shift+R**) lists up to 50 items, newest
+  first. **Ctrl+Alt+Shift+L** opens the last one again.
+- **In Progress** (**Ctrl+Alt+Shift+I**) shows local items that have a
+  saved place and can still be found. Enter resumes at that place.
+- **Favourites** (**Ctrl+Alt+Shift+F**) holds your own choices. Use
+  **Ctrl+Alt+Shift+B** on a row in either main list to add or remove it.
+  In Favourites, Delete removes a favourite even if the file has moved.
+- **Folders** (**Ctrl+Alt+Shift+D**) lists folders from your recent items
+  and favourites. Enter opens a folder as a book. Q queues its files.
+- **Clear Recently Played** (**Ctrl+Alt+Shift+Delete**) asks first. It
+  leaves your files, listening positions, playlists and favourites alone.
+
+These lists stay on this computer. Web links with a query or a fragment
+can contain a private key. Player skips them in this library, including
+when it saves your current Playlist.
+
+### Keep more than one Playlist
+
+Build a Playlist, choose **File > Playlists** (**Ctrl+Shift+N**) and
+press **Ctrl+N**. Type a name, then press Enter. Escape returns to Player.
+The named list is now active. It saves as you edit it. Each list keeps its
+own order, including Shuffle (**R**) and Repeat (**S**).
+
+Open Playlists again to hear which list is active. Use **Enter** to
+play the chosen list, **F2** to rename it or **Delete** to remove its
+name after a check. The files stay on disk. Opening a new file starts a
+separate list. The next time Player starts it shows your last Playlist
+and waits for you to play it.
+
+### Send a feed or station to another app
+
+Open an OPML file to pass a list of shows to **QUILL Cast**. Open an M3U,
+M3U8 or PLS list of web stations to send it to **Quill Radio**. Player
+asks first. For a station list, No keeps the list in Player.
+
+For a feed or station link it recognises, Player asks before replacing
+your clipboard with the address and opening the other app. In Cast press
+**Ctrl+N** to add the feed. In Radio paste it in **Add Custom Station**.
+You can decline. Player does not subscribe you.
 
 ## 3a. The Playlist
 

@@ -427,6 +427,7 @@ class PlayerUpNextMixin:
             self._up_next_playing = None
         row = self._playlist_index
         anchor = self._playlist[row] if 0 <= row < len(self._playlist) else None
+        self._library_heard(title, payload)
         self._heard.append((title, payload, self._starting_from_up_next, anchor))
         del self._heard[:-_HEARD_LIMIT]
 

@@ -8,8 +8,8 @@ as a file path, so ``https://site/a.mp3`` became ``https:\\site\\a.mp3`` and
 nothing played, and the second route dropped its arguments and was never read.
 
 An address is played the way a local file is: the shared transport panel loads
-it and the engine streams it. Nothing is written to disk and no resume position
-is kept for it, because a web address is not a file the listener owns. Only
+it and the engine streams it. The library skips signed links. Playback positions
+are saved for local items only. Only
 ``https`` is accepted; ``http`` is refused in words, the same rule the
 connection to a WordPress site follows.
 
@@ -189,7 +189,11 @@ class PlayerAddressMixin(PlayerOpenMixin):
     def _open_launch_file(self, path: Path) -> bool:
         """A file: a DAISY book by its ``.ncx`` or as a DAISY zip (QUILL's Send to
         Media Player, PRD 8.3), otherwise as File > Open loads it."""
+        from quill.apps.player_handoff import offer_file
+
         suffix = path.suffix.lower()
+        if suffix == ".opml":
+            return bool(offer_file(self, path))
         if suffix in PLAYLISTS:
             return self._open_playlist_path(path)
         if suffix in {".mid", ".midi"}:
@@ -222,6 +226,11 @@ class PlayerAddressMixin(PlayerOpenMixin):
         if problem is not None:
             self._show_message_box(problem, _TITLE)
             return False
+        from quill.apps.player_handoff import offer_link
+
+        answer = offer_link(self, url)
+        if answer is not None:
+            return answer
         title = title_for_address(url)
         if not self._player.load(url, [], resume_ms=0, autoplay=True):
             self._show_message_box(f"Could not play {title}.\n\n{url}", _TITLE)
@@ -232,7 +241,8 @@ class PlayerAddressMixin(PlayerOpenMixin):
         self._book_key = url  # bookmarks still work while it plays
         self._chapters = []
         self._chapter_nodes = []
-        self._set_playlist_from_nodes()
+        self._replace_playlist([(title, ("load", url))], whole_book=False)
+        self._library_heard(title, ("load", url))
         self._now_playing.SetValue(title)
         refresh_player_card(self, title=title)
         self._refresh_chapters()

@@ -276,10 +276,10 @@ Library</strong> (LibriVox), the <strong>sleep timer</strong>, the
 bar</strong> (F6 review), the Magical <strong>welcome-back</strong>
 recap, the <strong>AI chapter summary/recap</strong>, and <strong>voice
 commands</strong> — both hands-free (offline, with QUILL’s speech
-engines) and say-or-type. Still to come: <strong>Up Next</strong> (a
-queue that plays before the Playlist carries on), an <strong>always-on
-hotword</strong> and <strong>BARD sources</strong> (pending the NLS
-contract). Where a feature is still future, this guide says so.</p>
+engines) and say-or-type. <strong>Up Next</strong> plays your queue
+before the Playlist carries on. You can name a Playlist and keep its
+play order. The always-on hotword and BARD sources are still future
+features.</p>
 </blockquote>
 <hr />
 <h2 id="1-getting-started">1. Getting started</h2>
@@ -433,6 +433,57 @@ MOV, WMV, FLV, MPEG, TS and 3GP. Player plays the sound.</li>
 suggests the libmpv engine. MIDI needs a sound font. This build also
 leaves out audio CDs.</li>
 </ul>
+<h3 id="find-something-you-played-before">Find something you played
+before</h3>
+<p>Choose <strong>File &gt; Recent</strong>. In each list, use Up and
+Down to choose a row. <strong>Enter</strong> plays it.
+<strong>Q</strong> adds it to Up Next, or takes it out again.
+<strong>Shift+Q</strong> puts it first. Escape returns to Player.</p>
+<ul>
+<li><strong>Recently Played</strong> (<strong>Ctrl+Alt+Shift+R</strong>)
+lists up to 50 items, newest first. <strong>Ctrl+Alt+Shift+L</strong>
+opens the last one again.</li>
+<li><strong>In Progress</strong> (<strong>Ctrl+Alt+Shift+I</strong>)
+shows local items that have a saved place and can still be found. Enter
+resumes at that place.</li>
+<li><strong>Favourites</strong> (<strong>Ctrl+Alt+Shift+F</strong>)
+holds your own choices. Use <strong>Ctrl+Alt+Shift+B</strong> on a row
+in either main list to add or remove it. In Favourites, Delete removes a
+favourite even if the file has moved.</li>
+<li><strong>Folders</strong> (<strong>Ctrl+Alt+Shift+D</strong>) lists
+folders from your recent items and favourites. Enter opens a folder as a
+book. Q queues its files.</li>
+<li><strong>Clear Recently Played</strong>
+(<strong>Ctrl+Alt+Shift+Delete</strong>) asks first. It leaves your
+files, listening positions, playlists and favourites alone.</li>
+</ul>
+<p>These lists stay on this computer. Web links with a query or a
+fragment can contain a private key. Player skips them in this library,
+including when it saves your current Playlist.</p>
+<h3 id="keep-more-than-one-playlist">Keep more than one Playlist</h3>
+<p>Build a Playlist, choose <strong>File &gt; Playlists</strong>
+(<strong>Ctrl+Shift+N</strong>) and press <strong>Ctrl+N</strong>. Type
+a name, then press Enter. Escape returns to Player. The named list is
+now active. It saves as you edit it. Each list keeps its own order,
+including Shuffle (<strong>R</strong>) and Repeat
+(<strong>S</strong>).</p>
+<p>Open Playlists again to hear which list is active. Use
+<strong>Enter</strong> to play the chosen list, <strong>F2</strong> to
+rename it or <strong>Delete</strong> to remove its name after a check.
+The files stay on disk. Opening a new file starts a separate list. The
+next time Player starts it shows your last Playlist and waits for you to
+play it.</p>
+<h3 id="send-a-feed-or-station-to-another-app">Send a feed or station to
+another app</h3>
+<p>Open an OPML file to pass a list of shows to <strong>QUILL
+Cast</strong>. Open an M3U, M3U8 or PLS list of web stations to send it
+to <strong>Quill Radio</strong>. Player asks first. For a station list,
+No keeps the list in Player.</p>
+<p>For a feed or station link it recognises, Player asks before
+replacing your clipboard with the address and opening the other app. In
+Cast press <strong>Ctrl+N</strong> to add the feed. In Radio paste it in
+<strong>Add Custom Station</strong>. You can decline. Player does not
+subscribe you.</p>
 <h2 id="3a-the-playlist">3a. The Playlist</h2>
 <p>The Playlist is the list of what plays, in order. Opening a file
 makes a Playlist of one; opening a folder or a book with several files

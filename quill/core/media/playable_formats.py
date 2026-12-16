@@ -66,7 +66,7 @@ OPEN_WILDCARD = (
     f"All playable files|{_mask(AUDIO + VIDEO + PLAYLISTS)}"
     f"|Audio and audiobook files|{_mask(AUDIO)}"
     f"|Video soundtracks|{_mask(VIDEO)}"
-    f"|{PLAYLIST_WILDCARD}|All files (*.*)|*.*"
+    f"|{PLAYLIST_WILDCARD}|Cast subscription lists (*.opml)|*.opml|All files (*.*)|*.*"
 )
 
 
