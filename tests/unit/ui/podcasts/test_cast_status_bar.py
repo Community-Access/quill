@@ -508,6 +508,9 @@ class _FakeMenu:
     def Destroy(self) -> None:  # noqa: N802 - wx shape
         self.destroyed = True
 
+    def GetMenuItems(self) -> list[SimpleNamespace]:  # noqa: N802 - wx shape
+        return [SimpleNamespace(GetSubMenu=lambda: None) for _ in self.labels]
+
     def press(self, label: str) -> None:
         """Fire the row with this label, the way a click on it would."""
         item_id = self._ids[self.labels.index(label)]
