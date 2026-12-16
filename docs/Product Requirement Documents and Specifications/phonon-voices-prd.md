@@ -142,7 +142,9 @@ Non-goals:
 
 - R-13. **Ask once before starting a transfer.** In Speech Settings, explain
   the source, licence, folder, metered cost when applicable and approximate
-  75 MB size. Default to No. The shared downloader checks every file in
+  75 MB size. No is the default; Escape cancels. Enter on a missing voice
+  offers the download even if a preview clip is available. If the engine
+  itself is missing, explain how to restore it instead. The shared downloader checks every file in
   the English pack against the 43 SHA-256 pins in phonon_model_pins.json.
   Keep the model card as MODEL-CARD.md and only the 37 English entries in
   the local catalogue. Stage on the same drive and publish the whole folder
@@ -324,12 +326,14 @@ an email address, and a 2,000-word chapter; five runs, median reported.
   appears in the build inventory, so the notices gate sees it.
 - R-44. Studio portable builds also omit the model. The manifest is part
   of the packaged app and the runtime checks read it without a download.
+  Removing the English pack saves about 75 MB of uncompressed payload per
+  shared runtime. This is not a measured reduction in compressed installer size.
 
 ## 17. Tests and gates
 
 - T-1. Unit tests for `phonon_tts.py`: model folder discovery, voice listing,
-  the CPU check's cache and its invalidation, rate mapping, and the fallback
-  messages -- without importing `ptts`, by faking the child-process answer.
+  the operating system's AVX2 check, rate mapping and fallback messages.
+  Use synthetic files for download and recovery tests; no contact with the host is needed.
 - T-2. Every Read Aloud and Studio handler that gained a `phonon` branch has a
   behavioural test that calls it.
 - T-3. The network-blocked synthesis test (R-41), marked so it runs only where
@@ -342,6 +346,9 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 - T-5. A person with NVDA and a person with JAWS on the low machine, added to
   `docs/qa/screen-reader-checks-2026-10.md`: choose the voice, read a chapter,
   type during reading, fail the CPU check on a second machine.
+- T-6. Follow “Phonon English in Speech Settings” in
+  `docs/qa/screen-reader-checks-2026-12.md` for the offer, Progress, focus
+  return, braille and display scaling in QUILL and Studio.
 
 ## 18. Phases
 
@@ -366,7 +373,7 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 - K-5. **The 40m gate.** Mirroring without asking could sour the relationship
   with a vendor that has shown it is willing to help. Mitigated by D-2.
 - K-6. **In-process native code.** A crash in `ptts` is a crash in QUILL.
-  Mitigated by the child-process check; if crashes appear in the field, move
+  Check AVX2 before importing the engine; if crashes appear in the field, move
   synthesis into a worker process like the one Piper already uses.
 
 ## 20. Open decisions for Jeff

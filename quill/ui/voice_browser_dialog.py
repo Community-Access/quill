@@ -335,7 +335,7 @@ class VoiceBrowserDialog:
         self._filter_ctrl.Bind(wx.EVT_TEXT, lambda _e: self._on_filter_changed())
         self._voice_lb.Bind(wx.EVT_LISTBOX, lambda _e: self._on_voice_selected())
         self._voice_lb.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._do_preview())
-        self._voice_lb.Bind(wx.EVT_KEY_DOWN, self._on_voice_key_down)
+        self._voice_lb.Bind(wx.EVT_CHAR_HOOK, self._on_voice_key_down)
         self._preview_btn.Bind(wx.EVT_BUTTON, lambda _e: self._do_preview())
         self._download_btn.Bind(wx.EVT_BUTTON, lambda _e: self._do_download())
         self._export_btn.Bind(wx.EVT_BUTTON, lambda _e: self._do_export())
@@ -541,7 +541,7 @@ class VoiceBrowserDialog:
         wx = self._wx
         key = event.GetKeyCode()  # type: ignore[attr-defined]
         if key in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
-            self._do_preview()
+            self._do_preview(activate=key != wx.WXK_SPACE)
         else:
             event.Skip()  # type: ignore[attr-defined]
 
@@ -549,7 +549,7 @@ class VoiceBrowserDialog:
         """True when the engine is installed AND the voice's model is present."""
         return self._engine_available.get(eng, True) and bool(getattr(voice, "installed", True))
 
-    def _do_preview(self) -> None:
+    def _do_preview(self, *, activate: bool = False) -> None:
         if self._previewing:
             self._stop_preview()
             return
@@ -560,9 +560,8 @@ class VoiceBrowserDialog:
         eng = self._current_engine_id()
         v = self._displayed_voices[idx]
         ready = self._voice_is_ready(eng, v)
-        # Downloaded -> real synthesis with the model; not downloaded -> the
-        # bundled pre-recorded sample (if one ships for this voice).
-        if not ready and not self._has_preview_sample(eng, v.id):
+        # Enter offers Phonon even when Preview can play a bundled clip.
+        if not ready and (eng == "phonon" and activate or not self._has_preview_sample(eng, v.id)):
             if eng == "phonon":
                 self._do_download()
             return

@@ -95,7 +95,7 @@ def test_either_hub_asks_and_decline_keeps_the_current_voice(host, monkeypatch, 
     )
     question, title, style = host._show_message_box.call_args.args
     assert title == "Download Phonon English"
-    assert style & wx.NO_DEFAULT and style & wx.YES_NO
+    assert style & wx.NO_DEFAULT and style & wx.YES_NO and style & wx.CANCEL
     for part in (
         "metered",
         "one-time",
@@ -136,10 +136,10 @@ def test_enter_on_missing_voice_requests_the_offer_instead_of_a_silent_preview(h
         _current_engine_id=lambda: "phonon",
         _displayed_voices=engine.voice_options(),
         _voice_is_ready=lambda *_: False,
-        _has_preview_sample=lambda *_: False,
+        _has_preview_sample=lambda *_: True,
         _do_download=Mock(),
     )
-    stub._do_preview = lambda: VoiceBrowserDialog._do_preview(stub)
+    stub._do_preview = lambda **kwargs: VoiceBrowserDialog._do_preview(stub, **kwargs)
     VoiceBrowserDialog._on_voice_key_down(stub, SimpleNamespace(GetKeyCode=lambda: wx.WXK_RETURN))
     stub._do_download.assert_called_once()
     labels = voice_browser_settings.row_labels("phonon", stub._displayed_voices)

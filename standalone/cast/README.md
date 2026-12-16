@@ -8,7 +8,9 @@ It is part of the QUILL family, from Community Access. If you also use QUILL
 or Quill Radio, they share one library with Cast: follow a podcast in one and
 it is there in the others.
 
-Version 2.0.0 is in preparation. What's new is in
+## Version 2.0.0
+
+This version is in preparation. What's new is in
 [the release notes](docs/release-notes-2.0.md) and
 [the announcement](docs/announcement-2.0.md).
 

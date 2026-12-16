@@ -142,6 +142,9 @@ def test_no_download_when_blocked(english, monkeypatch, reason):
         monkeypatch.setattr(engine, "cpu_supported", lambda: False)
     else:
         monkeypatch.setattr(engine, "ptts_importable", lambda: False)
+        # With neither engine nor voices installed the browser must not
+        # advertise a model download that the worker is going to refuse.
+        assert engine.phonon_status() == "engine"
     with pytest.raises(packs.PackDownloadError, match=reason):
         _get()
     assert english.requests == []
@@ -157,15 +160,24 @@ def test_broken_pin_list_never_becomes_a_url(english):
     assert not english.requests
 
 
-def test_old_bundle_suppresses_download(english, tmp_path, monkeypatch):
+@pytest.mark.parametrize("source", ["app_root", "frozen"])
+def test_old_bundle_suppresses_download(tmp_path, monkeypatch, source):
+    monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path / "empty-profile")
+    monkeypatch.setattr(engine, "cpu_supported", lambda: True)
+    monkeypatch.setattr(engine, "ptts_importable", lambda: True)
+    monkeypatch.delenv("QUILL_APP_ROOT", raising=False)
+    monkeypatch.setattr(packs, "_fetch", lambda *_: pytest.fail("downloaded an installed pack"))
     bundle = tmp_path / "old" / "phonon-models" / "en"
     bundle.mkdir(parents=True)
     for name in engine._REQUIRED:
         (bundle / name).write_bytes(b"old")
-    monkeypatch.setattr(engine, "_candidate_dirs", lambda: [packs.pack_dir(), bundle])
+    if source == "app_root":
+        monkeypatch.setenv("QUILL_APP_ROOT", str(tmp_path / "old"))
+    else:
+        monkeypatch.setattr(engine.sys, "_MEIPASS", str(tmp_path / "old"), raising=False)
     assert engine.phonon_status() == "ready"
     assert _get() == bundle
-    assert not english.requests
+    assert not packs.pack_dir().exists()
 
 
 def test_running_in_another_app_is_recognised(english, tmp_path):

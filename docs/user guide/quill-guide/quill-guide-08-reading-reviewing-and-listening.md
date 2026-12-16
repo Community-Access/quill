@@ -107,8 +107,8 @@ including from an older version, QUILL uses your copy.
    **Download Phonon English** (Alt+D). Read the size, source, licence and
    folder. The default is **No**, which keeps your current voice.
 3. Choose **Yes** for a one-time download of about 75 MB from Gradium on
-   huggingface.co. No sign-in is needed. QUILL checks each file. No text or
-   recording goes to the site.
+   huggingface.co. Allow 100 MB of free space. No sign-in is needed.
+   QUILL checks each file. No text or recording goes to the site.
 4. **Ctrl+Shift+PageDown** tells you how far it has got.
    **Ctrl+Shift+PageUp** opens **Progress**. Use **Pause** or **Resume**,
    or **Stop** to cancel. **Retry** asks again and starts a fresh copy.
@@ -121,8 +121,10 @@ including from an older version, QUILL uses your copy.
 
 You can keep reading with the Windows system voice during the download.
 If you open an old project that needs a missing voice, choose an installed
-voice in Speech Settings. Safe Mode blocks new downloads. Older Windows
-processors without AVX2 cannot use Phonon. Try Piper or the system voice.
+voice in Speech Settings. Safe Mode blocks new downloads. If a voice says
+**engine missing**, reinstall QUILL to restore the speech engine; downloading
+voices won't fix it. If it says **needs AVX2**, this processor cannot run
+Phonon. Choose Piper or the system voice instead.
 Once the files are on your computer, Phonon works offline.
 
 Phonon 31m is by Gradium and is free under the Apache 2.0 licence. Phonon

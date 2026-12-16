@@ -55,7 +55,9 @@ def offer(host: Any) -> None:
         "Choose Yes to download. You can stop it in Progress. No keeps your current voice."
     )
     answer = host._show_message_box(
-        question, "Download Phonon English", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
+        question,
+        "Download Phonon English",
+        wx.YES_NO | wx.NO_DEFAULT | wx.CANCEL | wx.ICON_QUESTION,
     )
     if answer == wx.YES:
         _start(host)

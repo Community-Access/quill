@@ -1450,7 +1450,7 @@ Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 **Sleep Timer.** Stop playback by itself. Turn the timer on and give it a delay in minutes, or choose to stop at the end of the current chapter instead. It fires once and then turns itself off -- arming it again is a fresh visit here.
 
-**Speech Settings.** Choose an engine and voice for QUILL and Studio. Press Enter on a voice to preview it. If Phonon English is missing, review the size and licence first. Choose No to keep your current voice.
+**Speech Settings.** Choose an engine and voice for QUILL and Studio. Press Enter on a voice to preview it. If Phonon says not downloaded, Enter lets you review the size and licence; No keeps your current voice. If it says needs AVX2, choose Piper or the system voice instead.
 
 **Stream a call.** Set up a call (Zoom, ClubDeck) and your soundboard for the stream without a virtual cable. Say which program is which, read what will happen, and follow the steps. Studio takes each program's sound from the program, and every sound is heard once.
 

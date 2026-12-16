@@ -444,12 +444,15 @@ licence</h2>
 <ul>
 <li>R-13. <strong>Ask once before starting a transfer.</strong> In
 Speech Settings, explain the source, licence, folder, metered cost when
-applicable and approximate 75 MB size. Default to No. The shared
-downloader checks every file in the English pack against the 43 SHA-256
-pins in phonon_model_pins.json. Keep the model card as MODEL-CARD.md and
-only the 37 English entries in the local catalogue. Stage on the same
-drive and publish the whole folder only after verification. Stop drops
-the staged files. Retry asks again.</li>
+applicable and approximate 75 MB size. No is the default; Escape
+cancels. Enter on a missing voice offers the download even if a preview
+clip is available. If the engine itself is missing, explain how to
+restore it instead. The shared downloader checks every file in the
+English pack against the 43 SHA-256 pins in phonon_model_pins.json. Keep
+the model card as MODEL-CARD.md and only the 37 English entries in the
+local catalogue. Stage on the same drive and publish the whole folder
+only after verification. Stop drops the staged files. Retry asks
+again.</li>
 <li>R-14. <strong>No model in new installers.</strong> Use the app data
 folder under phonon-models/en first, then any complete copy from an
 older build. Both QUILL and Studio use that search order and the same
@@ -716,14 +719,16 @@ the runtime build and appears in the build inventory, so the notices
 gate sees it.</li>
 <li>R-44. Studio portable builds also omit the model. The manifest is
 part of the packaged app and the runtime checks read it without a
-download.</li>
+download. Removing the English pack saves about 75 MB of uncompressed
+payload per shared runtime. This is not a measured reduction in
+compressed installer size.</li>
 </ul>
 <h2 id="17-tests-and-gates">17. Tests and gates</h2>
 <ul>
 <li>T-1. Unit tests for <code>phonon_tts.py</code>: model folder
-discovery, voice listing, the CPU check’s cache and its invalidation,
-rate mapping, and the fallback messages – without importing
-<code>ptts</code>, by faking the child-process answer.</li>
+discovery, voice listing, the operating system’s AVX2 check, rate
+mapping and fallback messages. Use synthetic files for download and
+recovery tests; no contact with the host is needed.</li>
 <li>T-2. Every Read Aloud and Studio handler that gained a
 <code>phonon</code> branch has a behavioural test that calls it.</li>
 <li>T-3. The network-blocked synthesis test (R-41), marked so it runs
@@ -738,6 +743,10 @@ new surface expected), dialog inventory.</li>
 added to <code>docs/qa/screen-reader-checks-2026-10.md</code>: choose
 the voice, read a chapter, type during reading, fail the CPU check on a
 second machine.</li>
+<li>T-6. Follow “Phonon English in Speech Settings” in
+<code>docs/qa/screen-reader-checks-2026-12.md</code> for the offer,
+Progress, focus return, braille and display scaling in QUILL and
+Studio.</li>
 </ul>
 <h2 id="18-phases">18. Phases</h2>
 <table>
@@ -796,8 +805,8 @@ use. R-20 says what we do.</li>
 sour the relationship with a vendor that has shown it is willing to
 help. Mitigated by D-2.</li>
 <li>K-6. <strong>In-process native code.</strong> A crash in
-<code>ptts</code> is a crash in QUILL. Mitigated by the child-process
-check; if crashes appear in the field, move synthesis into a worker
+<code>ptts</code> is a crash in QUILL. Check AVX2 before importing the
+engine; if crashes appear in the field, move synthesis into a worker
 process like the one Piper already uses.</li>
 </ul>
 <h2 id="20-open-decisions-for-jeff">20. Open decisions for Jeff</h2>

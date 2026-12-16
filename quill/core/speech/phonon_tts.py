@@ -159,14 +159,14 @@ def phonon_status(model_dir: Path | None = None) -> str:
     """Ready or a reason code for CPU, engine, missing model or active download."""
     if not cpu_supported():
         return "cpu"
+    if not ptts_importable():
+        return "engine"
     if not phonon_model_ready(model_dir):
         from quill.core.speech.phonon_language_packs import downloading
 
         if model_dir is None and downloading():
             return "downloading"
         return "model"
-    if not ptts_importable():
-        return "engine"
     return "ready"
 
 

@@ -311,7 +311,7 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 3. Press **Ctrl+Shift+PageDown** to hear the download status.
    **Ctrl+Shift+PageUp** opens **Progress**. Use **Pause**, **Resume** or
    **Stop** there. If a file fails its check, Studio deletes it. Check the
-   connection and free space, then choose **Retry** to get a fresh copy.
+   connection and allow 100 MB of free space, then choose **Retry** to get a fresh copy.
 4. When the voices are ready, reopen the Speech Hub. Press **Enter** to try
    a voice. Choose the voice you want for narration. It works offline.
 
@@ -326,8 +326,9 @@ there after you restart. **Clear List** clears the session. To remove a saved
 download record, select it in **Progress** and choose **Forget**. This keeps
 the installed files.
 
-Safe Mode blocks new downloads. If the processor lacks AVX2, or while the
-voices download, you can use the Windows system voice.
+Safe Mode blocks new downloads. If the list says **engine missing**, reinstall
+Studio to restore the speech engine. If it says **needs AVX2**, this processor
+cannot run Phonon. You can use Piper or the Windows system voice instead.
 
 ### The Speech Hub
 
@@ -410,7 +411,7 @@ The run happens in the background with several files at once, so the window stay
 
 Everything heavy downloads on demand, with progress and a working Cancel:
 
-- The Speech Hub offers **Download Voice** for Piper voices and the Kokoro and Phonon packs, and engine downloads for Piper and eSpeak-NG right where you would use them. DECtalk must be installed separately.
+- The Speech Hub offers individual Piper voices, the Kokoro pack and **Download Phonon English** where you choose a voice. It also offers engine downloads for Piper and eSpeak-NG. DECtalk must be installed separately.
 - **Voices > Manage Speech Models...** (Ctrl+Shift+M) manages the speech-recognition engines and models used by Generate Captions and AI chapter titles: Whisper.cpp, the QUILL speech models and Faster Whisper. See "Speech recognition: the engines that listen" above.
 - **Voices > Download Optional Components...** (Ctrl+Alt+Shift+D) is the hub for everything else: see what is installed versus available, download, **Test** it in place, or **Remove** it. The audio pack here bundles the mpv player engine and ffmpeg in one download.
 - **Voices > Get FFmpeg...** is the safety net for ffmpeg alone - the tool behind compressed formats, audiobook assembly, loudness measurement, and silence detection. Both packaged flavors already bundle it.

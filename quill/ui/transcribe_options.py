@@ -11,6 +11,7 @@ from quill.core.transcription import reader_store
 from quill.core.transcription.options import TIMESTAMP_CHOICES
 from quill.core.transcription.recording_output import Episode, RecordingOutput
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
+from quill.ui.spin_value import spin_value
 from quill.ui.transcript_reader_commands import TIME_NAMES
 from quill.ui.transcript_reader_save import FORMATS
 
@@ -166,7 +167,7 @@ class OutputDialog(wx.Dialog):
             show_speakers=self.speakers.GetValue(),
             sections=tuple(SECTIONS)[self.sections.GetSelection()],
             timestamps=TIMESTAMP_CHOICES[self.times.GetSelection()],
-            interval_minutes=self.minutes.GetValue(),
+            interval_minutes=spin_value(self.minutes),
         )
         return OutputChoice(where, output)
 

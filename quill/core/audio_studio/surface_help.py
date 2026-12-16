@@ -330,8 +330,9 @@ PURPOSES: dict[str, str] = {
     ),
     "Speech Settings": (
         "Choose an engine and voice for QUILL and Studio. Press Enter on a "
-        "voice to preview it. If Phonon English is missing, review the size "
-        "and licence first. Choose No to keep your current voice."
+        "voice to preview it. If Phonon says not downloaded, Enter lets you "
+        "review the size and licence; No keeps your current voice. If it "
+        "says needs AVX2, choose Piper or the system voice instead."
     ),
     "Manage Voices & Reading Aloud": (
         "Choose an engine, filter the list and press Enter on a voice. "

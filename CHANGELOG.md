@@ -6044,9 +6044,10 @@ of these in the same change.
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline Read Aloud voice.** Gradium's Phonon 31m now comes
-  with QUILL and QUILL Studio: 37 English voices plus its own default, nothing
-  to download, and nothing sent anywhere. Choose **Phonon (neural, offline)**
+- **Phonon, a new offline Read Aloud voice.** This version bundled Gradium's
+  Phonon 31m with QUILL and QUILL Studio: 37 English voices plus its default.
+  New installs now offer the English pack as an optional download.
+  Choose **Phonon (neural, offline)**
   in Manage Voices. It starts speaking quickly and reads numbers, dates and
   email addresses well. Speed runs from 0.85 to 1.3 times normal. It needs a
   processor from about 2015 or later; on an older one the voices are marked

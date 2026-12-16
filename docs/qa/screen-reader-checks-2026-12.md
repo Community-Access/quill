@@ -22,7 +22,7 @@ Lite has a separate queue. Use a shared data folder for the other apps.
   Background work or Details through a refresh and verify the text stays put.
 - [ ] Select a job. Check state, percent, time taken and left, engine, model,
   language, the labelled gauge and Details. Confirm that moving between jobs
-  or reading text is possible without a spoken update on every tick.
+  or reading text is possible without an announcement each time the gauge changes.
 - [ ] Press Alt+P, wait for Paused, then Alt+E. Stop during a second pause.
   Check focus returns to the row. Retry the stopped job and move a waiting
   job up and down. Confirm the order with the second app.

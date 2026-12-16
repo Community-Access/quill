@@ -181,10 +181,11 @@ engine", later in this chapter.
   and only after you choose one and answer Yes.
 - **QUILL's free AI never carries your voice.** It is not used for dictation
   at all.
-- **AI > Transcribe Audio > Transcribe Audio File...** and the cloud
-  providers on the **Dictation (Online)** tab are separate: they upload a
-  recording only when you ask them to transcribe it. See "Transcribe Audio
-  File" and "Cloud transcription providers".
+- **Transcribe a Recording** (Shift+F5) starts with a local model. To
+  use the AI menu shortcut instead, turn on **Use Artificial Intelligence**
+  and check **Show advanced AI features** on that menu. Neither route sends
+  audio just by opening the window. Cloud recording services are separate
+  from the providers on the **Dictation (Online)** tab.
 
 ### Cloud engines: OpenAI and the twelve speech providers
 
@@ -3310,7 +3311,8 @@ or configure a cloud service. Check the provider, file and terms before
 agreeing to send anything. For a translation, choose Spanish and a model
 that supports **Translate into English**.
 
-In WordPress, **Tools > WordPress > More Media > Transcript for Audio...**
+If the WordPress menus are hidden, turn on WordPress in **Profiles and Features...**.
+Then **Tools > WordPress > More Media > Transcript for Audio...**
 and **Captions for Video...** use the same local models. The media is
 already chosen. Review the words in WordPress before adding them to your page.
 See *Captions, transcripts and listening versions* in the WordPress and

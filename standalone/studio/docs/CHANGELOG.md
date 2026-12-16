@@ -206,7 +206,7 @@ Testing build: **2.0.0 (build 2)**. Builds since the first have not been publish
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline voice for narration** (2026-11-02). Gradium's Phonon 31m comes with Studio: 37 English voices plus its own default, nothing to download, and nothing sent anywhere. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It starts speaking quickly and handles numbers, dates and email addresses on its own. Its speed runs from 0.85 to 1.3 times normal, because past that the voice breaks up. It needs a processor from about 2015 or later; on an older one the voices say "needs a newer computer" and Studio suggests Piper. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
+- **Phonon, a new offline voice for narration** (2026-11-02). This build bundled Gradium's Phonon 31m, its default voice and 37 English voices. New installs now offer the English pack as an optional download. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It handles numbers, dates and email addresses and supports 0.85 to 1.3 times normal speed. It requires AVX2; on older processors, choose Piper or the system voice. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
 
 ### VS Code Signals sound scheme (2026-11-02)
 

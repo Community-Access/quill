@@ -911,8 +911,8 @@ audio.</li>
 status. <strong>Ctrl+Shift+PageUp</strong> opens
 <strong>Progress</strong>. Use <strong>Pause</strong>,
 <strong>Resume</strong> or <strong>Stop</strong> there. If a file fails
-its check, Studio deletes it. Check the connection and free space, then
-choose <strong>Retry</strong> to get a fresh copy.</li>
+its check, Studio deletes it. Check the connection and allow 100 MB of
+free space, then choose <strong>Retry</strong> to get a fresh copy.</li>
 <li>When the voices are ready, reopen the Speech Hub. Press
 <strong>Enter</strong> to try a voice. Choose the voice you want for
 narration. It works offline.</li>
@@ -927,8 +927,10 @@ speech model downloads are still there after you restart. <strong>Clear
 List</strong> clears the session. To remove a saved download record,
 select it in <strong>Progress</strong> and choose
 <strong>Forget</strong>. This keeps the installed files.</p>
-<p>Safe Mode blocks new downloads. If the processor lacks AVX2, or while
-the voices download, you can use the Windows system voice.</p>
+<p>Safe Mode blocks new downloads. If the list says <strong>engine
+missing</strong>, reinstall Studio to restore the speech engine. If it
+says <strong>needs AVX2</strong>, this processor cannot run Phonon. You
+can use Piper or the Windows system voice instead.</p>
 <h3 id="the-speech-hub">The Speech Hub</h3>
 <p><strong>Voices &gt; Speech Hub (Voices and Engines)…</strong>
 (Ctrl+Shift+H) is the one place to see and set everything: offline
@@ -1101,10 +1103,10 @@ engines, and components</h3>
 <p>Everything heavy downloads on demand, with progress and a working
 Cancel:</p>
 <ul>
-<li>The Speech Hub offers <strong>Download Voice</strong> for Piper
-voices and the Kokoro and Phonon packs, and engine downloads for Piper
-and eSpeak-NG right where you would use them. DECtalk must be installed
-separately.</li>
+<li>The Speech Hub offers individual Piper voices, the Kokoro pack and
+<strong>Download Phonon English</strong> where you choose a voice. It
+also offers engine downloads for Piper and eSpeak-NG. DECtalk must be
+installed separately.</li>
 <li><strong>Voices &gt; Manage Speech Models…</strong> (Ctrl+Shift+M)
 manages the speech-recognition engines and models used by Generate
 Captions and AI chapter titles: Whisper.cpp, the QUILL speech models and

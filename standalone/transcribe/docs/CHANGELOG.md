@@ -57,7 +57,8 @@ every turn in your chosen format. Timed captions keep their times.
 ### Choose a service for each recording (2026-12-16)
 
 - **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
-  You can also reach it from AI > Accounts and Usage or Progress > Settings.
+  You can also choose **AI > Accounts and Usage > Set Up Cloud Transcription...**.
+  In the Progress window, choose **Settings**, then **Set Up Cloud Transcription**.
 - Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
   Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
   asks before sending three seconds of generated silence. Safe Mode blocks

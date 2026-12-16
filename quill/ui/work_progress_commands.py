@@ -283,12 +283,16 @@ def append_progress_rows(host: Any, menu: Any, wx: Any) -> tuple[Any, Any]:
 
     Quill Radio's and QUILL Cast's Help menus, beside Activity (support_menu).
     The keys are the family's, Ctrl+Shift+PageUp and Ctrl+Shift+PageDown (rule
-    2). No access keys: every letter of either name is taken in both Help menus
-    (GATE-14), and the chord is shown beside each.
+    2). Radio reserves O and E; Cast's Help menu has no free letter in either name.
     """
+    radio = getattr(host, "_app_keymap_id", "") == "radio"
     rows = (
-        ("Progress...", "tools.windows_dictation_transcriptions", open_progress_window),
-        ("Say Progress", "app.say_progress", say_progress),
+        (
+            "Pr&ogress..." if radio else "Progress...",
+            "tools.windows_dictation_transcriptions",
+            open_progress_window,
+        ),
+        ("Say Progr&ess" if radio else "Say Progress", "app.say_progress", say_progress),
     )
     ids = []
     for label, command, action in rows:
