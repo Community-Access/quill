@@ -544,6 +544,12 @@ on the list; Q and Shift+Q in the Book Library; Load Playlist into Up Next
 Up Next as Playlist (Ctrl+Alt+Shift+S) writes M3U8, XSPF, M3U or PLS. Where Am I? ends with
 "Then: The Storm, and 3 more queued"; the tray has an Up Next submenu of ten.
 
+**Queue recovery.** Recheck the saved file before each write, including
+Activity retries. Preserve damaged bytes as a numbered .bad-N file before
+replacement. If reading or preservation fails, report the failure and
+keep the original. A valid list that was locked at launch stays intact for
+the next launch. Retry writes the current queue, including later edits.
+
 **Listening library.** File > Playlists names the current list and stores
 its own Shuffle, Repeat and permutation. A completed edit, undo or redo
 updates one local snapshot. A grab in flight does not. Opening a new source

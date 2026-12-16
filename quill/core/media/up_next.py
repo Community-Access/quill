@@ -38,7 +38,6 @@ wx-free and strict-typed.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Callable, MutableSequence, Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -521,29 +520,34 @@ def load_up_next(data_dir: Path) -> tuple[list[UpNextEntry], str]:
     is an empty queue too, said once, because a queue the listener built has
     gone and they should not have to discover it.
     """
-    path = data_dir / FILE_NAME
+    from quill.core.media.up_next_storage import queue_rows
+    from quill.core.storage import StoreUnreadableError
+
     try:
-        text = path.read_text(encoding="utf-8")
-    except FileNotFoundError:
-        return [], ""
-    except (OSError, UnicodeError):
+        rows = queue_rows(data_dir / FILE_NAME)
+    except StoreUnreadableError:
         return [], "Up Next could not be read, so it starts empty."
-    try:
-        raw = json.loads(text)
-    except (ValueError, RecursionError):
-        return [], "Up Next could not be read, so it starts empty."
-    if not isinstance(raw, dict) or not isinstance(raw.get("entries"), list):
-        return [], "Up Next could not be read, so it starts empty."
-    entries = [entry for entry in map(UpNextEntry.from_dict, raw["entries"]) if entry is not None]
+    entries = [entry for entry in map(UpNextEntry.from_dict, rows or []) if entry is not None]
     return _unique(entries), ""
 
 
-def save_up_next(data_dir: Path, entries: Sequence[UpNextEntry]) -> None:
+def save_up_next(
+    data_dir: Path, entries: Sequence[UpNextEntry], *, failed_at_launch: bool = False
+) -> Path | None:
     """Keep Up Next, atomically (temp file and ``os.replace``), with each
     item's position. A failure is reported in Activity with a Retry."""
     from quill.core import storage
+    from quill.core.media.up_next_storage import preserve_before_save
     from quill.core.persistence_outcome import guarded_write
 
     path = data_dir / FILE_NAME
     data = {"version": 1, "entries": [entry.to_dict() for entry in entries]}
-    guarded_write("QUILL Player's Up Next", path, lambda: storage.write_json_atomic(path, data))
+    backup: Path | None = None
+
+    def write() -> None:
+        nonlocal backup
+        backup = preserve_before_save(path, failed_at_launch=failed_at_launch)
+        storage.write_json_atomic(path, data)
+
+    guarded_write("QUILL Player's Up Next", path, write)
+    return backup

@@ -10,6 +10,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Protect a saved queue (2026-12-16)
+
+- Up Next keeps a recovery copy before replacing a damaged list. A locked
+  file or a failed backup stays untouched. Player explains how to keep
+  your new queue and offers a retry in Activity.
+
 ### Playlists and listening history (2026-12-16)
 
 - Save and rename playlists in **File > Playlists**. Each keeps its own

@@ -569,6 +569,18 @@ is empty it holds one row that says what to do: “Nothing queued. Press Q
 on a playlist item, or Shift+Q to play it next.”</p>
 <p>Up Next is always there, even when it is empty, so the order you Tab
 through never changes under you.</p>
+<h3 id="if-up-next-cannot-open-its-saved-list">If Up Next cannot open
+its saved list</h3>
+<p>Player tells you if it has to start with an empty queue. At the next
+save it keeps a damaged file in your Player data folder and tells you
+the name, such as player_up_next.json.bad-1. That copy can help with
+recovery.</p>
+<p>If the file is locked or Player cannot keep the copy, it leaves the
+original alone. Use <strong>File &gt; Save Up Next as Playlist</strong>
+(<strong>Ctrl+Alt+Shift+S</strong>) to keep your new choices before
+closing. Retry the save in Activity. If the original list becomes
+readable again, restart Player to open it. You can load the playlist you
+saved into Up Next.</p>
 <h3 id="putting-things-in-it">Putting things in it</h3>
 <ul>
 <li><strong>Q</strong> on a Playlist row adds it to the end of Up Next:

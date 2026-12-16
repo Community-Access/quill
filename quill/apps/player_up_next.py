@@ -54,6 +54,8 @@ class PlayerUpNextMixin:
     #: The Up Next entry playing now, or None when the Playlist is playing.
     _up_next_playing: UpNextEntry | None = None
     _starting_from_up_next: bool = False
+    _queue_read_failed: bool = False
+    _last_queue_warning: str = ""
 
     # -- building and keeping it --------------------------------------------
 
@@ -66,6 +68,7 @@ class PlayerUpNextMixin:
         from quill.ui.media.up_next_view import UpNextView
 
         entries, problem = load_up_next(app_data_dir())
+        self._queue_read_failed = bool(problem)
         self._up_next = UpNext(entries, history_limit=0)  # one history over both lists
         self._heard: list[tuple[str, tuple, bool, Any]] = []
         from quill.ui.media.player_drag import bind_list_drag
@@ -95,13 +98,42 @@ class PlayerUpNextMixin:
             return False
 
     def _save_up_next(self) -> None:
-        from quill.core.media.up_next import save_up_next
-        from quill.core.paths import app_data_dir
+        from quill.core.media.up_next_storage import QueueNotSaved
 
         try:
-            save_up_next(app_data_dir(), self._up_next.entries)
+            self._write_up_next()
+        except QueueNotSaved as error:
+            warning = str(error)
+            if warning != self._last_queue_warning:
+                self._last_queue_warning = warning
+                self._queue_notice(warning)
+            return
         except OSError:
-            pass  # Activity has said so, with a Retry (persistence_outcome)
+            return  # Activity has said so, with a Retry (persistence_outcome)
+
+    def _write_up_next(self) -> None:
+        """Retry writes the current queue and propagates failures to Activity."""
+        from quill.core.media.up_next import save_up_next
+        from quill.core.paths import app_data_dir
+        from quill.core.persistence_outcome import retry_with
+
+        with retry_with(self._write_up_next):
+            backup = save_up_next(
+                app_data_dir(), self._up_next.entries, failed_at_launch=self._queue_read_failed
+            )
+        self._queue_read_failed = False
+        self._last_queue_warning = ""
+        if backup is not None:
+            self._queue_notice(f"Up Next kept the old file as {backup.name} in Player data.")
+
+    def _queue_notice(self, message: str) -> None:
+        """Let the queue command finish speaking before the one-time recovery notice."""
+        import wx
+
+        if wx.GetApp():
+            wx.CallAfter(self._announce, message)
+        else:
+            self._announce(message)
 
     def _refresh_up_next(self) -> None:
         view = self._up_next_view

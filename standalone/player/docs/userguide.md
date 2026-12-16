@@ -297,6 +297,18 @@ play it next."
 Up Next is always there, even when it is empty, so the order you Tab through
 never changes under you.
 
+### If Up Next cannot open its saved list
+
+Player tells you if it has to start with an empty queue. At the next save
+it keeps a damaged file in your Player data folder and tells you the name,
+such as player_up_next.json.bad-1. That copy can help with recovery.
+
+If the file is locked or Player cannot keep the copy, it leaves the
+original alone. Use **File > Save Up Next as Playlist**
+(**Ctrl+Alt+Shift+S**) to keep your new choices before closing. Retry the
+save in Activity. If the original list becomes readable again, restart
+Player to open it. You can load the playlist you saved into Up Next.
+
 ### Putting things in it
 
 - **Q** on a Playlist row adds it to the end of Up Next: "Queued, 3rd". Press
