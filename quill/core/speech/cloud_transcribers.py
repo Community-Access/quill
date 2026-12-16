@@ -16,10 +16,12 @@ from __future__ import annotations
 
 import json
 import mimetypes
+import re
 import uuid
 from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from threading import Event
 from typing import Any
 from urllib.error import HTTPError
 from urllib.parse import urlencode
@@ -162,8 +164,16 @@ def azure_mai_definition(
     definition: dict[str, Any] = {
         "enhancedMode": {"enabled": True, "model": "MAI-Transcribe-2", "modelOptions": options},
     }
-    if language in _MAI_LANGUAGES:
-        definition["locales"] = [language]
+    tag = language.strip().lower()
+    if tag != "auto":
+        code = tag.partition("-")[0]
+        if code not in _MAI_LANGUAGES or not re.fullmatch(
+            r"[a-z]{2,3}(?:-[a-z]{4})?(?:-(?:[a-z]{2}|[0-9]{3}))?", tag
+        ):
+            raise CloudTranscribeError(
+                f"MAI-Transcribe-2 does not support the language {language!r}."
+            )
+        definition["locales"] = [code]
     if diarize:
         definition["diarization"] = {"enabled": True}
     wanted = [str(p).strip() for p in phrases if str(p).strip()]
@@ -204,6 +214,16 @@ def _multipart_body(
     *,
     audio: bytes | None = None,
 ) -> tuple[bytes, str]:
+    prefix, suffix, content_type = _multipart_parts(audio_path, file_field, fields, json_fields)
+    return prefix + (audio_path.read_bytes() if audio is None else audio) + suffix, content_type
+
+
+def _multipart_parts(
+    audio_path: Path,
+    file_field: str,
+    fields: Sequence[tuple[str, str]],
+    json_fields: Sequence[tuple[str, str]],
+) -> tuple[bytes, bytes, str]:
     boundary = uuid.uuid4().hex
     mime_type = mimetypes.guess_type(str(audio_path))[0] or "audio/mpeg"
     parts: list[bytes] = []
@@ -222,11 +242,9 @@ def _multipart_body(
     parts.append(
         f'--{boundary}\r\nContent-Disposition: form-data; name="{file_field}"; '
         f'filename="{filename}"\r\nContent-Type: {mime_type}\r\n\r\n'.encode()
-        + (audio_path.read_bytes() if audio is None else audio)
-        + b"\r\n"
     )
-    parts.append(f"--{boundary}--\r\n".encode())
-    return b"".join(parts), f"multipart/form-data; boundary={boundary}"
+    suffix = f"\r\n--{boundary}--\r\n".encode()
+    return b"".join(parts), suffix, f"multipart/form-data; boundary={boundary}"
 
 
 def transcribe_rest(
@@ -237,6 +255,7 @@ def transcribe_rest(
     language: str | None = None,
     diarize: bool = False,
     endpoint: str = "",
+    cancel: Event | None = None,
     json_fields: Sequence[tuple[str, str]] = (),
 ) -> str:
     """Transcribe ``audio_path`` via ``spec`` and return the transcript text.
@@ -264,7 +283,7 @@ def transcribe_rest(
         definition = dict(json_fields).get("definition") or azure_mai_definition(
             language=language or "auto", diarize=diarize
         )
-        return mai_text(audio_path, api_key, target, definition)
+        return mai_text(audio_path, api_key, target, definition, cancel)
 
     query: list[tuple[str, str]] = list(spec.query)
     extra_fields: list[tuple[str, str]] = list(spec.fields)
