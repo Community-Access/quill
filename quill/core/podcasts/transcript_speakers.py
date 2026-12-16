@@ -125,14 +125,16 @@ def apply_labels(cues: Sequence[tuple[str, str]]) -> list[tuple[str, str]]:
     1. Only a cue without a voice span is read for a label; a voice span wins.
     2. A label must have :func:`label_of`'s shape.
     3. A label on the first cue can introduce a single speaker. Otherwise two
-       cues must carry labels before they are treated as speaker changes.
+       distinct labels must appear before they are treated as speaker changes.
 
     Where labels are believed, a cue with neither a label nor a voice keeps the
     speaker before it, because the SubRip habit (and :func:`cues_to_srt`) names
     the speaker only when the speaker changes.
     """
     labels = [None if who else label_of(text) for who, text in cues]
-    if not labels or (labels[0] is None and sum(label is not None for label in labels) < 2):
+    if not labels or (
+        labels[0] is None and len({label[0].casefold() for label in labels if label}) < 2
+    ):
         return list(cues)
     result: list[tuple[str, str]] = []
     current = ""

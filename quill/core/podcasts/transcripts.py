@@ -221,7 +221,7 @@ def _timestamp_ms(hours: str | None, minutes: str, seconds: str, fraction: str) 
     return ((int(hours or 0) * 3600 + int(minutes) * 60 + int(seconds)) * 1000) + int(fraction)
 
 
-def _parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
+def parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
     """WebVTT and SRT into cues. One parser for both, as the text path already
     does: they differ only in the decimal separator and the cue-index line.
 
@@ -263,7 +263,7 @@ def _parse_vtt_or_srt_cues(text: str) -> list[TranscriptCue]:
     ]
 
 
-def _parse_json_cues(data: object) -> list[TranscriptCue]:
+def parse_json_cues(data: object) -> list[TranscriptCue]:
     """Podcasting 2.0 JSON (``segments[]``) and YouTube ``json3`` (``events[]``).
 
     Two shapes, one function, because both arrive here through the same
@@ -305,6 +305,11 @@ def _parse_json_cues(data: object) -> list[TranscriptCue]:
             cues.append(TranscriptCue(start, start + duration, body))
         return cues
     return []
+
+
+# Kept for callers of the original Cast helpers.
+_parse_vtt_or_srt_cues = parse_vtt_or_srt_cues
+_parse_json_cues = parse_json_cues
 
 
 def _seconds_to_ms(value: object) -> int:
