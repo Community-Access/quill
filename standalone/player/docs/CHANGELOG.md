@@ -10,6 +10,11 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Find Player commands by name or shortcut (2026-12-16)
+
+- Ctrl+Shift+P now includes keys on the Deck, chapters and list rows.
+  Find **Say What's Playing** to check the title and position.
+
 ### Choose an audio track (2026-12-16)
 
 - Sound > Audio Track puts described tracks first, remembers a choice

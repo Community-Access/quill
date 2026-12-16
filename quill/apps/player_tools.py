@@ -33,7 +33,7 @@ class PlayerToolsMixin(PlayerSourceMixin):
             label = row.display_name.replace("&", "&&")
             if row.id == FACTS:
                 label = "Track &Facts\tCtrl+Shift+I"
-            add(label, lambda r=row: self._run_player_tool(r))
+            add(label, lambda r=row: self._run_player_tool(r), "tool:" + row.id)
 
     def _track_facts(self) -> None:
         row = self._tool_row(FACTS) if getattr(self, "_app_host", None) else None

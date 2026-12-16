@@ -43,8 +43,11 @@ class PlayerPluginsMixin(PlayerToolsMixin, QuillinsAppMixin):
         wx = self._wx
         menu = wx.Menu()
 
-        def add(title: str, callback: Any) -> None:
+        self._player_plugin_keys: dict[int, str] = {}
+
+        def add(title: str, callback: Any, identity: str = "") -> None:
             item = menu.Append(wx.ID_ANY, title)
+            self._player_plugin_keys[item.GetId()] = identity
             menu.Bind(wx.EVT_MENU, lambda _evt: callback(), id=item.GetId())
 
         add("&Manage Plugins...", self.open_quillins_manager)
@@ -55,6 +58,7 @@ class PlayerPluginsMixin(PlayerToolsMixin, QuillinsAppMixin):
             add(
                 self._menu_label(title.replace("&", "&&"), command_id),
                 lambda cid=command_id: self._app_host.run_command(cid),
+                "command:" + command_id,
             )
         self._add_player_tools(add)
         add("Equalizer and &Effects...", self._on_toggle_effects)
@@ -63,6 +67,7 @@ class PlayerPluginsMixin(PlayerToolsMixin, QuillinsAppMixin):
                 add(
                     row.display_name.replace("&", "&&") + " Settings...",
                     lambda key=row.id: self._plugin_settings(key),
+                    "settings:" + row.id,
                 )
         return menu
 

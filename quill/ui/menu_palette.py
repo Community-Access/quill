@@ -14,6 +14,7 @@ now)" so a search for it is answered rather than met with nothing.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
@@ -100,13 +101,19 @@ def _run(host: Any, row: MenuRow) -> None:
         host._announce(f"{row.label}, {'on' if item.IsChecked() else 'off'}.")
 
 
-def open_menu_palette(host: Any) -> None:
+def open_menu_palette(
+    host: Any,
+    *,
+    rows: list[MenuRow] | None = None,
+    activate: Callable[[Any, MenuRow], None] | None = None,
+) -> None:
     """Show the search; Enter does the chosen row."""
     import wx
 
     from quill.ui.dialog_contract import apply_modal_ids
 
-    rows = [row for row in menu_rows(host.frame.GetMenuBar()) if row.label != TITLE]
+    if rows is None:
+        rows = [row for row in menu_rows(host.frame.GetMenuBar()) if row.label != TITLE]
     dialog = wx.Dialog(host.frame, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     root = wx.BoxSizer(wx.VERTICAL)
     root.Add(wx.StaticText(dialog, label="&Find a setting or command:"), 0, wx.LEFT | wx.TOP, 8)
@@ -167,7 +174,7 @@ def open_menu_palette(host: Any) -> None:
     if not row.enabled:
         host._announce(f"{row.label} is not available now.")
         return
-    wx.CallAfter(_run, host, row)
+    wx.CallAfter(activate or _run, host, row)
 
 
 #: The family's Command Palette key: Ctrl+Shift+P opens the palette in every app
@@ -180,13 +187,13 @@ def open_menu_palette(host: Any) -> None:
 PALETTE_KEY = "Ctrl+Shift+P"
 
 
-def append_palette_row(host: Any, menu: Any) -> Any:
+def append_palette_row(host: Any, menu: Any, *, opener: Callable[[Any], None] | None = None) -> Any:
     """Help > Find a Setting or Command..., at the top of *menu*."""
     import wx
 
     item_id = wx.NewIdRef()
     menu.Prepend(item_id, f"Find a Setting or Co&mmand...\t{PALETTE_KEY}")
-    host.frame.Bind(wx.EVT_MENU, lambda _e: open_menu_palette(host), id=item_id)
+    host.frame.Bind(wx.EVT_MENU, lambda _e: (opener or open_menu_palette)(host), id=item_id)
     keep = getattr(host, "_keep_menu_ids", None)
     if callable(keep):
         keep(item_id)

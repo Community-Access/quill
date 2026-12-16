@@ -47,10 +47,9 @@ PURPOSES: dict[str, str] = {
         "are told whose it is."
     ),
     "Find a Setting or Command": (
-        "Every menu command in this app, searchable by name. Type part of a "
-        "name; Down moves into the matches; Enter does the highlighted one, exactly "
-        "as choosing it from its menu would. An option says whether it is on, and "
-        "doing it switches it and says the new state."
+        "Search by name or shortcut for a Player menu, Deck or list command. "
+        "Down moves into the matches. Enter runs the highlighted one. "
+        "An option tells you whether it is on or off. Escape cancels."
     ),
     # -- the windows -------------------------------------------------------------
     "QUILL Player": (

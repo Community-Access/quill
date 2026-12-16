@@ -414,9 +414,10 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         help_menu = wx.Menu()
         updates_id, about_id, keys_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         help_menu.Append(updates_id, "Check for &Updates...\tCtrl+Alt+U")
+        from quill.ui.media.player_commands import open_palette
         from quill.ui.menu_palette import append_palette_row
 
-        append_palette_row(self, help_menu)  # qc.md X-01
+        append_palette_row(self, help_menu, opener=open_palette)  # qc.md X-01
         # The whole key map, made from the map itself so it cannot drift.
         help_menu.Append(keys_id, "Winamp &Keys...\tCtrl+F1")
         self.frame.Bind(wx.EVT_MENU, self._on_winamp_keys, id=keys_id)
@@ -489,7 +490,6 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         bar.SetLabel(int(ids["repeat"]), f"{self._repeat_label()}\tS")
 
     # -- About ------------------------------------------------------------
-    #
     # Moved here with the bar it hangs off, under GATE-11: the Help menu's
     # own row, and nothing else in the app reads it.
 

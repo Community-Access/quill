@@ -402,6 +402,13 @@ Alt+G the effects. X restarts a playing item only when it is not a book; a book 
 anything with chapters, an M4B, a DAISY book, a folder opened as a book, or longer
 than a threshold the listener sets (10 minutes by default).
 
+### Player commands
+
+Use the current menus and the Deck's key map for Ctrl+Shift+P. Show
+the key, state and location, including commands tied to a list or chapter.
+Look the choice up again before running it. Treat plugin owners separately
+even if their command names match.
+
 ### Audio tracks
 
 Sound > Audio Track reads mpv's internal audio streams for a local file.

@@ -1722,13 +1722,16 @@ For the complete design and the phased build plan, see the PRD next to this guid
 ## Finding a setting or a command
 
 QUILL Player keeps most of its options in its menus, and
-**Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every menu at
-once. **Ctrl+Alt+Shift+S** now saves Up Next as a playlist. To search the
+**Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches menus,
+the Deck and the lists. Try **Say What's Playing** for the title, chapter,
+time and playback state, or **Resume the Last Item** to pick up where you
+left off. Choose the row you want in a list before opening the search. **Ctrl+Alt+Shift+S** now saves Up Next as a playlist. To search the
 settings in Preferences, press **Ctrl+,** and use **Find a setting**.
 
 1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "bookmarks". The list
-   below narrows as you type, and each row says which menu the command is in.
+   below narrows as you type. Each row names its menu or control and gives
+   its shortcut if it has one. You can also type a key such as Ctrl+O.
    An option also says whether it is on or off.
 3. Press **Down** to move into the list, and **Enter** on the one you want.
 

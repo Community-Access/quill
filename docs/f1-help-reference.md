@@ -1240,7 +1240,7 @@ Control coverage: 64 audited sites (51 helped, 13 named-help).
 
 **Find Plugin Tracks.** Enter search words for the selected plugin. Leave blank to browse.
 
-**Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
+**Find a Setting or Command.** Search by name or shortcut for a Player menu, Deck or list command. Down moves into the matches. Enter runs the highlighted one. An option tells you whether it is on or off. Escape cancels.
 
 **Folders.** Enter opens a folder as a book. Q queues its files and Shift+Q puts them first.
 
