@@ -22,7 +22,7 @@ wx = pytest.importorskip("wx")
 
 
 @pytest.fixture
-def host(tmp_path, monkeypatch):
+def host(tmp_path, monkeypatch, wx_call_after):
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
     monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
     monkeypatch.setattr(model_download_work, "work_root", lambda: tmp_path)
@@ -30,7 +30,7 @@ def host(tmp_path, monkeypatch):
     monkeypatch.setattr(engine, "cpu_supported", lambda: True)
     monkeypatch.setattr(engine, "ptts_importable", lambda: True)
     monkeypatch.setattr(net_metered, "connection_cost", lambda: net_metered.METERED)
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    wx_call_after()
     monkeypatch.setattr(packs, "download_pack", Mock(side_effect=AssertionError("no live fetch")))
     progress = Mock()
     monkeypatch.setattr(work_progress_commands, "open_when_work_starts", progress)

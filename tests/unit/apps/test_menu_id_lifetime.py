@@ -310,12 +310,12 @@ def inkwell(probe):
 
 
 @pytest.fixture
-def pool(monkeypatch):
+def pool(monkeypatch, wx_call_after):
     p = Pool()
     monkeypatch.setattr(wx, "Menu", Menu)
     monkeypatch.setattr(wx, "MenuBar", Bar)
     monkeypatch.setattr(wx, "NewIdRef", p.reserve)
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    wx_call_after()
     monkeypatch.setattr(wx, "CallLater", nop)
     monkeypatch.setattr(wx, "AcceleratorTable", nop)
     monkeypatch.setattr(wx, "AcceleratorEntry", nop)

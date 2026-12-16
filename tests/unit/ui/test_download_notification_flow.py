@@ -20,7 +20,7 @@ from quill.ui.transcription_queue_notices import _NOTICE_WRITER
 
 
 @pytest.fixture
-def host(tmp_path, monkeypatch):
+def host(tmp_path, monkeypatch, wx_call_after):
     from quill.core import paths
     from quill.ui import quiet_hours_ui, toast
 
@@ -36,7 +36,7 @@ def host(tmp_path, monkeypatch):
     monkeypatch.setattr(notify, "_blocker", lambda host: None)
     monkeypatch.setattr(commands, "open_when_work_starts", Mock())
     monkeypatch.setattr(commands, "open_progress_window", Mock())
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *a, **kw: fn(*a, **kw))
+    wx_call_after()
     shown = []
     monkeypatch.setattr(
         toast,

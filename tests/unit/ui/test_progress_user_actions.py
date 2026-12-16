@@ -175,18 +175,17 @@ def test_cast_and_radio_help_rows_dispatch_the_named_shortcuts(
 def test_provider_transfer_reports_outcome_without_storing_provider_messages(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    wx_call_after: Any,
     outcome: str,
 ) -> None:
     import threading
-
-    import wx
 
     from quill.core.speech.provider import SpeechError
     from quill.ui import model_transfer_progress as transfer
     from quill.ui import transcription_notify
 
     notices = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    wx_call_after()
     monkeypatch.setattr(
         transcription_notify,
         "model_download_ended",
@@ -237,16 +236,14 @@ def test_provider_transfer_reports_outcome_without_storing_provider_messages(
 
 
 def test_whisperer_and_voice_workers_publish_truthful_controls(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, wx_call_after: Any
 ) -> None:
-    import wx
-
     from quill.core import bw_speech
     from quill.ui import model_transfer_progress as transfer
     from quill.ui import transcription_notify
 
     notices = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    wx_call_after()
     monkeypatch.setattr(
         transcription_notify,
         "model_download_ended",

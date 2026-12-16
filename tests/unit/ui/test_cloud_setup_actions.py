@@ -67,12 +67,12 @@ def test_setup_test_no_and_remove_no_leave_everything_alone(monkeypatch):
     assert "Google Gemini" in messages[1]
 
 
-def test_test_freezes_account_without_leaving_focus_on_disabled_control(monkeypatch):
+def test_test_freezes_account_without_leaving_focus_on_disabled_control(monkeypatch, wx_call_after):
     d = _dialog()
     d.test.HasFocus.return_value = True
     d.remove.IsEnabled.return_value = False
     monkeypatch.setattr(dialog_contract, "show_message_box", lambda *a: wx.YES)
-    monkeypatch.setattr(wx, "CallAfter", lambda func, *args: func(*args))
+    wx_call_after()
     monkeypatch.setattr(cloud_files_run, "check_service", lambda *a: "Mock answer.")
     Setup._on_test(d)
     assert d._testing
@@ -89,10 +89,12 @@ def test_test_freezes_account_without_leaving_focus_on_disabled_control(monkeypa
     d._say.assert_called_once_with("Mock answer.")
 
 
-def test_closed_setup_ignores_late_result_and_unknown_errors_are_private(monkeypatch):
+def test_closed_setup_ignores_late_result_and_unknown_errors_are_private(
+    monkeypatch, wx_call_after
+):
     d = _dialog()
     monkeypatch.setattr(dialog_contract, "show_message_box", lambda *a: wx.YES)
-    monkeypatch.setattr(wx, "CallAfter", lambda func, *args: func(*args))
+    wx_call_after()
     Setup._on_test(d)
     failed = d._submit.call_args.kwargs["on_failure"]
     d.IsBeingDeleted = lambda: True
@@ -208,13 +210,13 @@ def test_service_speakers_skip_local_download_and_restore_local_choices():
     option.box.SetHelpText.assert_called_with("local help")
 
 
-def test_old_model_discovery_cannot_restore_removed_service(monkeypatch):
+def test_old_model_discovery_cannot_restore_removed_service(monkeypatch, wx_call_after):
     rows = TranscribeCloudRows()
     rows._init_cloud(lambda _: None, True)
     rows.model = MagicMock()
     rows._fill_models = MagicMock()
     pending = []
-    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    wx_call_after()
     monkeypatch.setattr(
         update_download,
         "thread_submit",
