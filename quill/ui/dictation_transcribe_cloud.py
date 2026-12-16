@@ -56,7 +56,7 @@ class TranscribeCloudRows:
         self.add_cloud.Bind(wx.EVT_BUTTON, lambda _e: self._on_add_cloud())
         root.Add(self.add_cloud, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, pad)
 
-    def _load_cloud(self) -> None:
+    def _load_cloud(self, *, online: bool = True) -> None:
         """Read keys off the UI thread. Ignore results from a previous setup."""
         from quill.ui.update_download import thread_submit
 
@@ -75,7 +75,8 @@ class TranscribeCloudRows:
         def show(result: Any) -> None:
             if self and self._cloud_revision == revision:
                 self.show_cloud(list(result[0]), bool(result[1]))
-                if not self._openai_off:
+                # A Radio handoff cannot trigger even an online model lookup.
+                if online and not self._openai_off:
                     self._load_openai()
 
         def done(_name: str, result: Any) -> None:

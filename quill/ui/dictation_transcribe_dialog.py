@@ -132,7 +132,11 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         super().__init__(parent, title="Transcribe a Recording")
         self.purpose = purpose
         self.result = result or OutputChoice.defaults("QUILL")
-        self._fixed = self.result.output.episode is not None or purpose == "wordpress"
+        self._fixed = self.result.output.episode is not None or purpose in (
+            "wordpress",
+            "radio",
+            "radio-safe",
+        )
         self._paths: list[Path] = [Path(path) for path in paths]
         self._openai: list[str] = []
         from quill.core.windows_dictation.cloud_files import safe_mode_on
@@ -315,7 +319,7 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self.file.SetFocus()
         self.local.scan()
         if load_openai:
-            self._load_cloud()
+            self._load_cloud(online=purpose != "radio")
 
     # -- the recording ---------------------------------------------------------- #
 

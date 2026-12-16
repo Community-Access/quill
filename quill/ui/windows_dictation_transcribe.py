@@ -105,7 +105,7 @@ class DictationTranscribeMixin:
             self._dictation_parent(),  # type: ignore[attr-defined]
             language=preferences.speech_language,
             saved_model=getattr(preferences, "engine", ""),
-            safe_mode=lambda: safe_mode(self),
+            safe_mode=lambda: purpose == "radio-safe" or safe_mode(self),
             paths=paths or (),
             result=initial,
             speaker_count=speaker_count,

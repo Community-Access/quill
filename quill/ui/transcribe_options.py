@@ -194,6 +194,13 @@ def configure(dialog: Any, root: Any, choice: OutputChoice) -> None:
         dialog.output.SetLabel("Uses a model on this computer for the WordPress draft.")
         dialog.output.SetHelpText("Cancel returns without making a transcript or uploading audio.")
         return
+    if dialog.purpose in ("radio", "radio-safe"):
+        dialog.file.SetEditable(False)
+        dialog.file.SetName("Saved Radio recording")
+        dialog.file.SetHelpText(
+            "Your selected Radio recording. Cancel to choose another recording in Radio. "
+            "For OpenAI, choose Add a Cloud Service to refresh its model list."
+        )
     if episode is not None:
         # Never let a different dropped file inherit this episode's identity or bounds.
         dialog.file.SetEditable(False)

@@ -4339,6 +4339,25 @@ made it offers **Stop Recording**. Its menus are **Recordings** (Alt+R, with
 **Window**. To choose what each row says,
 see "What each row says" in Chapter 14.
 
+#### Transcribe a saved recording
+
+1. In **Radio Recordings** (**Ctrl+Shift+R**), select one finished local file.
+   Clear other marks. Press **Shift+F10**, then **T** for **Transcribe Recording**.
+   This command appears only when Radio finds QUILL Transcribe. For portable
+   copies keep the `QuillRadio` and `QuillTranscribe` folders side by side.
+2. **Transcribe a Recording** opens in QUILL Transcribe with that file selected.
+   Choose the language and a local model, or use **Get More Models**. **Download**
+   keeps the recording selected. **Download and Transcribe** starts that job
+   after verification. **Escape** closes the dialog without starting a job.
+3. To use a cloud service, choose **Add a Cloud Service** to set up your own
+   account or refresh the OpenAI model list. Select a cloud model and choose
+   **Transcribe**. Review the service and estimated cost, or the notice that
+   a price is unavailable. Only **Yes** sends the recording. Safe Mode blocks
+   cloud use and downloads.
+
+Opening the dialog leaves your file in place and sends no audio. It cannot
+transcribe a live stream. If the file changed, select it again in Radio.
+
 #### Winamp keys in Radio Recordings
 
 If Winamp's classic keys are second nature to you, they work in the Radio
