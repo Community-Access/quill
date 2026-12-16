@@ -323,3 +323,32 @@ def test_a_note_in_the_file_cues_and_next_note_does_not_double_up(
     _caret_to(win, 0)
     _caret_to(win, win.control.GetValue().index("Write the tests") + 3)
     assert heard["sound"] == ["inline_note_line"]
+
+
+def test_retry_private_note_keeps_the_text(lite_window, note_dialog, monkeypatch, tmp_path):
+    from quill.core import inline_notes
+
+    win = lite_window(DOC, cursor=0)
+    win.path = tmp_path / "plan.md"
+    vault = inline_notes.InlineNoteVault(path=tmp_path / "notes.json")
+    win._inline_note_vault = vault
+    calls, answers = note_dialog
+    answers.extend([("save", "keep this", False)] * 2)
+    write = inline_notes.write_json_atomic
+    attempts = []
+
+    def retry(*args, **kwargs):
+        attempts.append(1)
+        if len(attempts) == 1:
+            raise OSError("full")
+        return write(*args, **kwargs)
+
+    monkeypatch.setattr(inline_notes, "write_json_atomic", retry)
+    win.cmd_add_inline_note()
+    assert calls[1]["initial"] == "keep this"
+    assert [
+        n.text
+        for n in inline_notes.InlineNoteVault.load(vault.path).notes_for(vault.key_for(win.path))
+    ] == ["keep this"]
+    assert win.announcements.count("Inline note added.") == 1
+    assert win.control.GetValue() == DOC
