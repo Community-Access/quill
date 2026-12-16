@@ -351,7 +351,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## Quill Radio
 
-35 commands can be asked for in a sentence here.
+36 commands can be asked for in a sentence here.
 
 ### Quill Radio: Edit
 
@@ -438,6 +438,11 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "sleep in 20 minutes"; "stop playing in an hour"; "set a sleep timer".
 - **Wake Timer (Ctrl+Alt+Z).** Start the radio at a time you choose.
   Say: "wake me at 7"; "set a wake timer"; "start the radio in the morning".
+
+### Quill Radio: Tools
+
+- **Progress (Ctrl+Shift+PageUp).** Open the Progress window: transcriptions and model downloads in the background.
+  Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
 
 ### Quill Radio: Volume
 

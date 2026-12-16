@@ -222,6 +222,8 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 **Windows titled "Now Playing...".** Everything known about what is playing, as reviewable, copyable text: the station's own details, the current track, and the live playback status. It is a snapshot -- open it again for fresh facts.
 
+**Windows titled "Progress - ...".** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
+
 **Windows titled "Rules for ...".** The rules of one lineup, each as a sentence: what it brings in, how long its items stay, and what it finds now. Anything any rule finds is in the lineup. Below them, where new items go, a play-through budget, and whether live items are skipped when the lineup plays through.
 
 **Windows titled "Song History...".** What each station has played while you listened: every title the stream reported, newest first, with the time it was heard.
@@ -798,6 +800,8 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 **Windows titled "Playback Speed...".** How fast this one podcast plays, remembered between its episodes, so a host who talks slowly stays sped up without setting it each time.
 
 **Windows titled "Preview...".** This show before you follow it: what it is about, and its most recent episodes. Nothing joins your library until you say so, and you can play an episode from here to try it first.
+
+**Windows titled "Progress - ...".** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 **Windows titled "Queue Expiry...".** How long this one podcast's episodes wait in the Play Queue before they drop out. Zero means they wait indefinitely. Dropping out of the queue does not delete an episode or mark it played.
 
@@ -2014,7 +2018,7 @@ Control coverage: 44 audited sites (44 helped).
 
 **Practice Dictation.** A field of QUILL Transcribe's own that dictation types into, so you can learn and test dictation without writing into another program. Start Dictation Here starts it in the field; Read This Sentence reads a sentence aloud and says how many words were heard as you said them.
 
-**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or Minimize to Status Bar and follow it there.
+**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 **QUILL Transcribe.** QUILL Transcribe types what you say into the program you are using. This window shows whether dictation is on, which model and microphone it uses, and what happened last. Start dictation from your start and stop key or the tray menu; it writes only into the field you started in, and pauses if you move. Closing this window keeps QUILL Transcribe in the tray.
 
@@ -2053,6 +2057,8 @@ Control coverage: 44 audited sites (44 helped).
 **Use OpenAI.** Before your speech goes to OpenAI, this says what is sent and where. No keeps the model you had; nothing is sent unless you agree.
 
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
+
+**Windows titled "Progress - ...".** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 ### Every authored control help sentence
 
@@ -2107,6 +2113,9 @@ Control coverage: 44 audited sites (44 helped).
 - `save`: Save the transcript as a text file where you choose.
 - `quill`: Open the transcript in QUILL to edit it.
 - `close`: Close the transcript. It stays in Notifications.
+#### TranscribeFilesMixin (`quill/apps/transcribe_files.py`)
+
+- `self._background_text`: Long work running in the background, such as a recording being transcribed or a speech model downloading, and how far it has got; empty when nothing runs. Ctrl+Shift+PageUp opens the Progress window.
 #### PracticeDictationFrame (`quill/apps/transcribe_practice.py`)
 
 - `self.sentence`: The sentence for the recognition test. Press Read This Sentence, then read it aloud at your usual pace. Next Sentence gives you another.
@@ -5395,7 +5404,7 @@ Control coverage: 299 audited sites (299 helped).
 
 **Preferences.** Every setting QUILL Lite has, in one window. Two of them live only here: what Control N creates, and how often unsaved work is copied aside. The rest -- theme, word wrap, and the editor font -- are also on the View menu, where you will reach them faster.
 
-**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or Minimize to Status Bar and follow it there.
+**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 **Prompt Library.** Prompts you keep for the AI: QUILL's own and the ones you write. Choose one and Run with AI to send it with your selection filled in where it says {selection}. New, Edit, Disable and Delete manage the list; Import and Export share prompts as a prompt pack file.
 
@@ -5470,6 +5479,8 @@ Control coverage: 299 audited sites (299 helped).
 **Windows titled "Help:...".** This is the help window itself: the purpose of the window you were in, then the control you were on. Escape returns you to it.
 
 **Windows titled "Key for ...".** Press the key combination you want, and it appears in the box. Pressing another replaces it. Escape leaves the command on the key it has now.
+
+**Windows titled "Progress - ...".** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
 
 ### Every authored control help sentence
 

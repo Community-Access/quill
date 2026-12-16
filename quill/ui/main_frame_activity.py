@@ -45,7 +45,9 @@ class MainFrameActivityMixin(ActivityMixin):
         )
         help_menu.Append(
             progress_id,
-            self._menu_label(_("Say Pro&gress"), "app.say_progress"),  # type: ignore[attr-defined]
+            # No access key: every letter of "Say Progress" is taken in Help
+            # (GATE-14), and Ctrl+Shift+PageDown is beside it.
+            self._menu_label(_("Say Progress"), "app.say_progress"),  # type: ignore[attr-defined]
         )
         if not getattr(self, "_activity_wired", False):
             self._activity_wired = True

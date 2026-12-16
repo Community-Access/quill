@@ -248,6 +248,7 @@ class QuillTranscribeFrame(
         )
         root.Add(next_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self._next_text, 1, wx.EXPAND | wx.ALL, _PAD)
+        self._build_background_field(panel, root, _PAD)
 
         # The AI line (codex.md decision 19): what Which AI Am I Using says,
         # shortened. No access key: this window has none left that is not
@@ -340,11 +341,6 @@ class QuillTranscribeFrame(
         lines = [_WHAT_HAPPENS]
         if self._last_message:
             lines.append(f"Last: {self._last_message}")
-        from quill.ui.work_progress_commands import cell_text  # transcription plan 6
-
-        self._progress_line = cell_text(self)
-        if self._progress_line:
-            lines.append(f"In the background: {self._progress_line}. Progress: Ctrl+Shift+PageUp.")
         return "\n\n".join(lines)
 
     def _refresh_view(self) -> None:
@@ -456,10 +452,7 @@ class QuillTranscribeFrame(
             controller.finish_overdue()
         if not self._safe_mode:
             self._keep_wake_standby()  # the wake phrase, as the program in front allows (D-9)
-        from quill.ui.work_progress_commands import cell_text  # the Progress line, kept current
-
-        if cell_text(self) != getattr(self, "_progress_line", ""):
-            self._refresh_view()
+        self._refresh_background_field()  # transcription plan 6: the Background work line
 
     # -- closing -------------------------------------------------------------------- #
 

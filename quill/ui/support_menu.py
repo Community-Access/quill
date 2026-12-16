@@ -117,6 +117,10 @@ def append_support_items(host: Any, help_menu: Any, wx: Any) -> tuple[Any, ...]:
     help_menu.Append(repeat_id, host._menu_label("Repeat Last Res&ult", "app.repeat_last_result"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_activity(), id=activity_id)
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.repeat_last_result(), id=repeat_id)
+    # Background work, the Activity group's last rows (transcription plan 6).
+    from quill.ui.work_progress_commands import append_progress_rows
+
+    host._progress_menu_ids = append_progress_rows(host, help_menu, wx)
 
     # Beside Recent Problems because they answer the same shape of question:
     # that one is what went wrong, this is what you were told. Both are lists

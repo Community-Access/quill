@@ -95,6 +95,46 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
 
     frame: Any
     _task_manager: Any
+    #: No status bar here: the Progress window says "Hide", not "Minimize to
+    #: Status Bar", and the Background work field carries the cell's line.
+    has_progress_cell = False
+
+    def _build_background_field(self, panel: Any, root: Any, pad: int) -> None:
+        """Background work: its own read-only line (transcription plan 6).
+
+        Its own field, not a line in What happens next, because a field the
+        reader is in must not be rewritten under the caret every two seconds.
+        No access key: this window has none left (GATE-14); Tab reaches it.
+        """
+        label = wx.StaticText(panel, label="Background work:")
+        self._background_text = wx.TextCtrl(panel, style=wx.TE_READONLY)
+        self._background_text.SetName("Background work")
+        self._background_text.SetHelpText(
+            "Long work running in the background, such as a recording being "
+            "transcribed or a speech model downloading, and how far it has got; "
+            "empty when nothing runs. Ctrl+Shift+PageUp opens the Progress window."
+        )
+        self._background_text.Bind(wx.EVT_KILL_FOCUS, self._on_background_blur)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        row.Add(label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        row.Add(self._background_text, 1)
+        root.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, pad)
+        self._refresh_background_field()
+
+    def _refresh_background_field(self) -> None:
+        """Bring the line up to date, unless the reader is in it (caught up on leaving)."""
+        field = getattr(self, "_background_text", None)
+        if field is None or not field or field.HasFocus():
+            return
+        from quill.ui.work_progress_commands import cell_text
+
+        text = cell_text(self)
+        if field.GetValue() != text:
+            field.SetValue(text)
+
+    def _on_background_blur(self, event: Any) -> None:
+        event.Skip()
+        wx.CallAfter(self._refresh_background_field)
 
     def _dictation_parent(self) -> Any:
         return self.frame

@@ -7,7 +7,7 @@
   full words: "Transcribing Episode 212, 42 percent, about 6 minutes left; 1
   download queued." -- or "Nothing is running in the background."
 * **The Progress status cell** reads the short form ("Transcribing Episode
-  212, 42%, 6 min left; 2 queued"), is empty when nothing runs, and Enter or a
+  212, 42%, 6 minutes left; 2 queued"), is empty when nothing runs, and Enter or a
   click on it opens the window. :func:`cell_text` is what every bar shows;
   :func:`progress_cell_spec` is Cast's and Radio's cell, built for their
   ``CellSpec`` classes.
@@ -28,16 +28,25 @@ import time
 from pathlib import Path
 from typing import Any
 
-from quill.core.work_progress import KIND_TRANSCRIPTION, RUNNING, WorkItem, spoken_summary, summary
+from quill.core.work_progress import (
+    KIND_TRANSCRIPTION,
+    RUNNING,
+    WorkItem,
+    item_sentence,
+    spoken_summary,
+    summary,
+)
 from quill.ui.work_progress_sources import app_name, data_dir, say, source_for
 
 __all__ = [
     "CELL_HELP",
     "CELL_NAME",
     "activity_lines",
-    "append_say_progress_row",
+    "append_progress_rows",
     "build_cell_menu",
     "cell_text",
+    "coarse_key",
+    "held_text",
     "items_for",
     "keep_current",
     "open_progress_window",
@@ -79,6 +88,33 @@ def items_for(host: Any, *, fresh: bool = False) -> list[WorkItem]:
 def cell_text(host: Any) -> str:
     """The Progress cell: everything running and waiting, or ``""`` when idle."""
     return summary(items_for(host))
+
+
+def held_text(host: Any, *, focused: bool) -> str:
+    """The cell's text, held still while the person is on it.
+
+    A focused cell whose label changes is read again, so while somebody is on
+    it the cell changes only for a new step or state, or another ten percent --
+    not for every percent and every second of "time left". Off it, it is live.
+    """
+    items = items_for(host)
+    key = coarse_key(items)
+    shown = getattr(host, "_progress_cell_shown_text", None)
+    if focused and shown is not None and key == getattr(host, "_progress_cell_key", None):
+        return str(shown)
+    text = summary(items)
+    host._progress_cell_shown_text = text
+    host._progress_cell_key = key
+    return text
+
+
+def coarse_key(items: list[WorkItem]) -> tuple[Any, ...]:
+    """Each live job's state, step and tens of percent: what a focused cell follows."""
+    return tuple(
+        (item.id, item.state, item.progress.step, int((item.progress.percent or 0) // 10))
+        for item in items
+        if item.active
+    )
 
 
 def say_progress(host: Any) -> str:
@@ -176,9 +212,30 @@ def open_when_work_starts(host: Any, item_id: str) -> None:
 
 def _open_safely(host: Any, item_id: str) -> None:
     try:
+        if not _may_take_focus(host):
+            # Another program is in front, or a dialog is waiting for an answer:
+            # opening a window now would pull focus out from under the person.
+            # One sentence instead, and the window stays where the key is.
+            item = next(
+                (entry for entry in items_for(host, fresh=True) if entry.id == item_id), None
+            )
+            started = item_sentence(item) if item is not None else "Background work started"
+            say(host, f"{started}. Progress: Ctrl+Shift+PageUp.", quiet=True)
+            return
         open_progress_window(host, select=item_id)
     except Exception:  # noqa: BLE001 - never let the window stop the work
         return
+
+
+def _may_take_focus(host: Any) -> bool:
+    """Whether a window of this app is in front and no modal dialog is up."""
+    del host  # wx.GetActiveWindow answers for this app's own windows only
+    import wx
+
+    active = wx.GetActiveWindow()
+    if active is None or not active:
+        return False
+    return not (isinstance(active, wx.Dialog) and active.IsModal())
 
 
 # -- the cell, for Cast's and Radio's bars -------------------------------------
@@ -188,26 +245,42 @@ def build_cell_menu(host: Any, wx: Any, menu: Any) -> None:
     """The cell's context menu: open the window, or hear where things are.
 
     No access keys: a popup inherits the window's letters (GATE-14), and two
-    rows are quicker to arrow than to remember.
+    rows are quicker to arrow than to remember. Each shows its key, so the
+    menu teaches the way round it.
     """
-    for label, action in (
-        ("Progress...", lambda: open_progress_window(host)),
-        ("Say Progress", lambda: say_progress(host)),
+    label_for = getattr(host, "_menu_label", None)
+    for label, command, action in (
+        (
+            "Progress...",
+            "tools.windows_dictation_transcriptions",
+            lambda: open_progress_window(host),
+        ),
+        ("Say Progress", "app.say_progress", lambda: say_progress(host)),
     ):
         item_id = wx.NewIdRef()
-        menu.Append(item_id, label)
+        menu.Append(item_id, label_for(label, command) if callable(label_for) else label)
         menu.Bind(wx.EVT_MENU, lambda _e, run=action: run(), id=item_id)
 
 
-def append_say_progress_row(host: Any, menu: Any, wx: Any, label: str) -> Any:
-    """Append Say Progress to *menu* on the app's own key, bound to *host*; the id."""
-    item_id = wx.NewIdRef()
-    menu.Append(item_id, host._menu_label(label, "app.say_progress"))
-    host.frame.Bind(wx.EVT_MENU, lambda _e: say_progress(host), id=item_id)
-    keep = getattr(host, "_keep_menu_ids", None)
-    if callable(keep):
-        keep(item_id)
-    return item_id
+def append_progress_rows(host: Any, menu: Any, wx: Any) -> tuple[Any, Any]:
+    """Progress... and Say Progress on *menu*, on the app's own keys; their ids.
+
+    Quill Radio's and QUILL Cast's Help menus, beside Activity (support_menu).
+    The keys are the family's, Ctrl+Shift+PageUp and Ctrl+Shift+PageDown (rule
+    2). No access keys: every letter of either name is taken in both Help menus
+    (GATE-14), and the chord is shown beside each.
+    """
+    rows = (
+        ("Progress...", "tools.windows_dictation_transcriptions", open_progress_window),
+        ("Say Progress", "app.say_progress", say_progress),
+    )
+    ids = []
+    for label, command, action in rows:
+        item_id = wx.NewIdRef()
+        menu.Append(item_id, host._menu_label(label, command))
+        host.frame.Bind(wx.EVT_MENU, lambda _e, run=action: run(host), id=item_id)
+        ids.append(item_id)
+    return ids[0], ids[1]
 
 
 def progress_cell_spec(spec_class: Any, host: Any, wx: Any, *, bar: str = "") -> Any:
@@ -219,9 +292,10 @@ def progress_cell_spec(spec_class: Any, host: Any, wx: Any, *, bar: str = "") ->
     """
 
     def text() -> str:
-        if bar:
-            keep_current(host, bar)
-        return cell_text(host)
+        if not bar:
+            return cell_text(host)
+        keep_current(host, bar)
+        return held_text(host, focused=_cell_focused(getattr(host, bar, None)))
 
     return spec_class(
         key="progress",
@@ -230,6 +304,19 @@ def progress_cell_spec(spec_class: Any, host: Any, wx: Any, *, bar: str = "") ->
         activate=lambda: open_progress_window(host),
         help=CELL_HELP,
         build_menu=lambda menu: build_cell_menu(host, wx, menu),
+    )
+
+
+def _cell_focused(bar: Any) -> bool:
+    """Whether the Progress cell of *bar* (Cast's or Radio's) has the focus."""
+    try:
+        import wx
+
+        focus = wx.Window.FindFocus()
+    except Exception:  # noqa: BLE001 - no wx, no focus
+        return False
+    return focus is not None and any(
+        cell.spec.key == "progress" and cell.button is focus for cell in getattr(bar, "_cells", ())
     )
 
 
@@ -245,7 +332,7 @@ def keep_current(host: Any, bar: str) -> None:
         host._progress_tick = True
     except Exception:  # noqa: BLE001 - no tick without wx
         return
-    shown = [cell_text(host)]
+    shown = [held_text(host, focused=False)]
 
     def tick() -> None:
         frame = getattr(host, "frame", None)
@@ -256,7 +343,7 @@ def keep_current(host: Any, bar: str) -> None:
         if not callable(refresh):
             return
         try:
-            now = cell_text(host)
+            now = held_text(host, focused=_cell_focused(target))
             if now != shown[0]:
                 shown[0] = now
                 refresh()

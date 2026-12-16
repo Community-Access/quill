@@ -359,10 +359,11 @@ def progress_cell(frame: Any) -> str:
             wx.CallLater(1000, tick)
         except Exception:  # noqa: BLE001 - no tick in a headless test
             frame._progress_tick = False
-    from quill.ui.work_progress_commands import cell_text
+    from quill.ui.work_progress_commands import held_text
 
     try:
-        text = cell_text(frame)
+        cell = getattr(frame, "_status_buttons", {}).get("progress")
+        text = held_text(frame, focused=bool(cell) and cell.HasFocus())
     except Exception:  # noqa: BLE001 - a status cell never takes the bar down
         text = ""
     frame._progress_shown = text
@@ -451,6 +452,27 @@ def first_shown_index(buttons: Mapping[str, Any], index: int, step: int) -> int 
 #: Cells shown only while they have something to say; hidden, they leave the
 #: row and the arrow keys step over them.
 SHOWN_ONLY_WITH_TEXT = frozenset({"page", "project", "progress"})
+
+
+def step_off_before_hiding(buttons: Mapping[str, Any], key: str) -> None:
+    """Move focus off cell *key* to its neighbour before the cell is hidden.
+
+    Hiding the focused button (the Progress cell when the last job ends) lets
+    Windows put focus wherever it likes; the neighbour is where the arrow key
+    would have gone.
+    """
+    if not buttons[key].HasFocus():
+        return
+    index = next(i for i, cell in enumerate(CELLS) if cell.key == key)
+    for step in (1, -1):
+        found = (
+            first_shown_index(buttons, index + step, step)
+            if 0 <= index + step < len(CELLS)
+            else None
+        )
+        if found is not None:
+            buttons[CELLS[found].key].SetFocus()
+            return
 
 
 def page_cell_text(text: str, position: int) -> str:

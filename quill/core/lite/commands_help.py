@@ -32,8 +32,9 @@ HELP_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     ("&Help", "&Repeat Last Result", "F9", "cmd_repeat_last_result", ""),
     # Say Progress (transcription plan 6): the Activity group's third row, in every
     # app on the same chord (rule 2). Ctrl+Shift+PageDown is the spoken half of
-    # Progress's Ctrl+Shift+PageUp, and free across the family: page keys with
-    # Ctrl+Shift do nothing in either editor, and no app binds this one.
+    # Progress's Ctrl+Shift+PageUp. Free in both editors, where page keys with
+    # Ctrl+Shift do nothing. The one other binding in the family is Workbench's
+    # Load All (QUILL), in the Workbench window only: there Load All wins.
     ("&Help", "Say &Progress", "Ctrl+Shift+PageDown", "cmd_say_progress", ""),
     # The family item and key: Lite's users least know where else to write.
     ("&Help", "&Get Help from Support...", "Ctrl+Alt+F2", "cmd_get_help_from_support", ""),

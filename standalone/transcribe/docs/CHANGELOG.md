@@ -16,6 +16,11 @@ file is the itemized list.
   it while the work carries on. The tray menu's row is **Progress...** too.
 - **What happens next** ends with the background work in one line while it
   runs.
+- **Background work** is a field of its own under What happens next, so the
+  line about background work no longer rewrites What happens next under your
+  caret every two seconds, and it waits while you are in it. In the Progress
+  window, **Hide** (Alt+I) replaces Minimize to Status Bar, since QUILL
+  Transcribe has no status bar, and F1 answers.
 - **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, on the
   same key as QUILL, QUILL Lite and Quill Radio.
 

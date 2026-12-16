@@ -899,6 +899,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+M | Manage Favorites... | `radio.manage_favorites` |
 | Ctrl+Shift+N | ACB Media Schedule... | `radio.acb_calendar` |
 | Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+Q | Internet Radio: Listening Statistics... | `radio.statistics` |
 | Ctrl+Shift+R | Recordings... | `radio.recordings` |
 | Ctrl+Shift+Right | Forward | `radio.forward` |
@@ -965,6 +966,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+E | New folder | `podcasts.new_folder` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+J | Episode bookmarks | `podcasts.episode_bookmarks` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+T | Podcasts: Time Remaining | `podcasts.time_remaining` |
 | Ctrl+Shift+V | Move to folder | `podcasts.move_to_folder` |
 | Ctrl+Shift+W | Where Am I? | `podcasts.where_am_i` |

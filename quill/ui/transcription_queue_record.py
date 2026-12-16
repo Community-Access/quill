@@ -26,6 +26,7 @@ def stored_job(
         dash=str(job.dash),
         translate=bool(job.translate),
         keywords=[str(word) for word in job.keywords],
+        find_speakers=bool(getattr(job, "find_speakers", False)),
         cloud_approved=cloud_approved,
         batch=batch,
     )

@@ -19,8 +19,9 @@ been published.
 - **A Progress cell** in the status bar says what is running in the background
   on this computer in any QuillVille app, such as a recording being transcribed
   or a speech model downloading. Enter opens the family's Progress window.
-- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, the
-  same key as in QUILL, QUILL Lite and QUILL Transcribe.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, and
+  **Help > Progress...** (Ctrl+Shift+PageUp) opens the window: the same keys as
+  in QUILL, QUILL Lite and QUILL Transcribe.
 
 ### One speed scale for every Quill app (2026-12-15)
 

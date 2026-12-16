@@ -44,7 +44,7 @@ from quill.core.work_progress import (
 )
 from quill.core.work_progress_store import WorkReporter, WorkStore
 
-__all__ = ["download_with_progress", "set_work_root", "work_root"]
+__all__ = ["download_with_progress", "downloading", "set_work_root", "work_root"]
 
 _ROOT: list[Path] = []
 _APP: list[str] = []
@@ -70,6 +70,27 @@ def work_root() -> Path:
 
 def _work_app() -> str:
     return _APP[0] if _APP else ""
+
+
+def downloading(model_id: str, store: WorkStore | None = None) -> bool:
+    """Whether *model_id* is downloading now, in this app or another one.
+
+    The Speech Models window and the Progress window's Retry both ask, so one
+    model is never fetched twice at once into the same ``.part`` files.
+    """
+    from quill.core.work_progress import RUNNING
+
+    store = store or WorkStore(work_root())
+    try:
+        items = store.items()
+    except OSError:
+        return False
+    return any(
+        item.kind == KIND_MODEL_DOWNLOAD
+        and item.state == RUNNING
+        and store.extra(item.id).get("model_id") == model_id
+        for item in items
+    )
 
 
 def download_with_progress(

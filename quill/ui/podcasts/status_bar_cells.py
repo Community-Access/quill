@@ -225,7 +225,8 @@ def build_specs(host: Any, wx: Any) -> list[CellSpec]:
             activate=lambda: announce_clock(host),
             help="The current time. Press Enter to hear the full date and time.",
         ),
-        progress_cell_spec(CellSpec, host, wx, bar="_cast_status_bar"),  # AI stays last
+        # Progress just before AI, which stays last.
+        progress_cell_spec(CellSpec, host, wx, bar="_cast_status_bar"),
         CellSpec(
             key="ai",
             name="AI",

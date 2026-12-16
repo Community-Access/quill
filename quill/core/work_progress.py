@@ -311,9 +311,10 @@ def _verb(item: WorkItem) -> str:
 def item_sentence(item: WorkItem, *, short: bool = True) -> str:
     """One job in one line.
 
-    *short* is the status cell's wording ("Transcribing Episode 212, 42%, 6 min
-    left"); the long form is what Say Progress speaks ("Transcribing Episode
-    212, 42 percent, about 6 minutes left").
+    *short* is the status cell's wording ("Transcribing Episode 212, 42%, 6
+    minutes left"); the long form is what Say Progress speaks ("Transcribing
+    Episode 212, 42 percent, about 6 minutes left"). Both use whole words for
+    time -- "min" and "hr" are read letter by letter by some voices.
     """
     done_verb, failed_verb = _KIND_WORDS.get(item.kind, ("", "", "Finished", "finish"))[2:]
     if item.state == QUEUED:
@@ -332,9 +333,7 @@ def item_sentence(item: WorkItem, *, short: bool = True) -> str:
     left = item.progress.remaining_seconds
     if left is not None:
         parts.append(
-            f"{duration_words(left, short=True)} left"
-            if short
-            else f"about {duration_words(left)} left"
+            f"{duration_words(left)} left" if short else f"about {duration_words(left)} left"
         )
     return ", ".join(parts)
 

@@ -84,6 +84,9 @@ class FirstMinute:
     def lines(self) -> list[str]:
         """What the details box adds about the sample, current or out of date."""
         if self.running:
+            stage = getattr(self, "_stage", "")  # "Finding speakers", once it gets there
+            if stage:
+                return [f"{stage} in the first minute..."]
             return ["Transcribing the first minute with these choices..."]
         if self._result is None:
             return []
@@ -115,6 +118,7 @@ class FirstMinute:
         cancel = threading.Event()
         self._cancel = cancel
         self.button.SetLabel("Stop the First M&inute")
+        self._stage = ""
         self._dialog.refresh_about()
         self._say("Transcribing the first minute. Press again to stop.")
 
@@ -123,11 +127,17 @@ class FirstMinute:
                 FileTranscriber,
                 first_seconds,
             )
+            from quill.ui.transcription_queue_progress import run_transcriber
 
             try:
                 clip = first_seconds(SAMPLE_SECONDS)
                 transcriber = FileTranscriber(job, opener=clip, rewrite=rewrite)
-                transcript: Any = transcriber.run(cancelled=cancel.is_set)
+                transcript: Any = run_transcriber(
+                    transcriber,
+                    None,
+                    cancel.is_set,
+                    lambda text: wx.CallAfter(self._on_stage, text),
+                )
                 error: BaseException | None = None
             except BaseException as exc:  # noqa: BLE001 - said on the UI thread
                 transcript, error = None, exc
@@ -136,6 +146,12 @@ class FirstMinute:
         threading.Thread(  # GATE-40-OK: one-shot sample; Stop sets its event, close orphans it
             target=work, daemon=True, name="transcribe-first-minute"
         ).start()
+
+    def _on_stage(self, text: str) -> None:
+        """A later stage of the sample: shown in the details box, not said --
+        the person pressed the button here and is waiting on this window."""
+        self._stage = str(text).strip()
+        self._dialog.refresh_about()
 
     def stop(self) -> None:
         if self._cancel is not None:

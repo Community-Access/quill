@@ -6,26 +6,38 @@ It replaces "Transcriptions on This Computer" and keeps its key,
 Ctrl+Shift+PageUp, in QUILL, QUILL Lite and QUILL Transcribe; QUILL Cast and
 Quill Radio reach it from their Progress status cell.
 
-**What kind of window.** A modeless top-level ``wx.Frame``, so it is in the
-Alt+Tab list (and the Window menu of an app that has one) and stays open while
-you work. One per app: asking again brings the open one forward.
+**What kind of window.** A modeless top-level ``wx.Frame`` titled "Progress -
+<app>", so it is in the Alt+Tab list (and the Window menu of an app that has
+one) and stays open while you work. One per app: asking again brings the open
+one forward. F1 answers from every app's catalogue by the "Progress - " prefix
+(:mod:`quill.core.windows_dictation.surface_help`).
 
 **What it holds.** A list of jobs -- running first, then queued in turn order,
 then the last fifty finished -- with each one's title and kind, state,
-percentage, time taken, time left and engine; a native gauge for the selected
-job, named with its percentage; and a read-only box with the job's whole story
-(:func:`quill.core.work_progress.detail_lines`).
+percentage, time taken, time left and engine; a labelled gauge for the selected
+job; and a read-only box with the job's whole story
+(:func:`quill.core.work_progress.detail_lines`). With nothing to show, the list
+holds one row that says so.
 
-**Hiding it.** Minimize to Status Bar (and Escape) hides it; the work goes on
-and the Progress cell keeps showing it. The first hide while something is
-running says, once, "Still working. The status bar shows progress." Close
-closes it, and the work goes on there too.
+**Focus.** A button never takes focus with it when it is disabled: wxMSW moves
+focus somewhere of its own choosing and the reader cuts off whatever was being
+said. So an action puts focus on the list row first and speaks after, and the
+once-a-second refresh moves focus to the selected row before it disables the
+button that has it.
+
+**Hiding it.** Minimize to Status Bar (Hide in an app with no Progress cell),
+and Escape, hide it and give focus back to the window that was in front when it
+opened; the work goes on. The first hide while something is running says, once,
+how to hear where the work has got. Close closes it, and the work goes on there
+too.
 
 **What it speaks** (GATE-13). Nothing the reader already says: the list is
 updated in place about once a second, only cells whose text changed are
-rewritten, and the selection never moves under you. The one thing it says on
-its own is a job finishing in *another* app while the window is open -- a job
-this app ran is already announced by the app that ran it.
+rewritten, and the selection never moves under you. On its own it says only that
+a job finished in *another* app, and only when that app can no longer say it
+(it has closed) or this window is the one in front -- and never for a job this
+window just acted on. That news takes the quiet path, which Quiet Mode and
+Meeting Mode may hold back.
 
 Every route to speech goes through the host's announcement service, which
 brailles too (GATE-BRAILLE).
@@ -39,7 +51,10 @@ from typing import Any
 import wx
 
 from quill.core.work_progress import (
+    DONE,
+    FAILED,
     FINISHED,
+    QUEUED,
     RUNNING,
     WorkItem,
     detail_lines,
@@ -52,27 +67,68 @@ from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
 from quill.ui.work_progress_sources import WorkSource, app_name, say, source_for
 
-__all__ = ["TITLE", "WorkProgressWindow", "open_progress"]
+__all__ = ["TITLE", "WorkProgressWindow", "open_progress", "process_running"]
 
 TITLE = "Progress"
 _REFRESH_MS = 1000
 _PAD = 8
-_STILL_WORKING = "Still working. The status bar shows progress."
+_STILL_WORKING = "Still working. Say Progress, Ctrl+Shift+PageDown, tells you where it has got."
+_NOTHING = "Nothing is running in the background."
 #: Owners that have already heard the hide sentence this session.
 _TOLD: set[int] = set()
 
 
+def _ordinal(number: int) -> str:
+    if 10 <= number % 100 <= 20:
+        suffix = "th"
+    else:
+        suffix = {1: "st", 2: "nd", 3: "rd"}.get(number % 10, "th")
+    return f"{number}{suffix}"
+
+
+def process_running(pid: int) -> bool:
+    """Whether process *pid* is still alive (``True`` when it cannot be told)."""
+    if pid <= 0:
+        return False
+    if pid == os.getpid():
+        return True
+    if os.name == "nt":
+        import ctypes
+
+        kernel = ctypes.windll.kernel32  # type: ignore[attr-defined]
+        handle = kernel.OpenProcess(0x1000, False, pid)  # PROCESS_QUERY_LIMITED_INFORMATION
+        if not handle:
+            return False
+        try:
+            code = ctypes.c_ulong()
+            if not kernel.GetExitCodeProcess(handle, ctypes.byref(code)):
+                return True
+            return code.value == 259  # STILL_ACTIVE
+        finally:
+            kernel.CloseHandle(handle)
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    except OSError:
+        return True
+    return True
+
+
 def _row(item: WorkItem) -> tuple[str, ...]:
+    """The six cells, each saying what it is: "3 minutes taken", "about 6 minutes left"."""
     progress = item.progress
     state = item.step_words() if item.state == RUNNING and progress.step else item.state_words
     percent = (
         ""
-        if progress.percent is None or item.state not in {RUNNING, "done"}
-        else (f"{int(progress.percent)}%")
+        if progress.percent is None or item.state not in {RUNNING, DONE}
+        else f"{int(progress.percent)}%"
     )
-    elapsed = duration_words(progress.elapsed_seconds) if progress.elapsed_seconds else ""
+    elapsed = (
+        f"{duration_words(progress.elapsed_seconds)} taken" if progress.elapsed_seconds else ""
+    )
     left = (
-        duration_words(progress.remaining_seconds)
+        f"about {duration_words(progress.remaining_seconds)} left"
         if item.state == RUNNING and progress.remaining_seconds is not None
         else ""
     )
@@ -86,18 +142,26 @@ def _row(item: WorkItem) -> tuple[str, ...]:
     )
 
 
+def has_progress_cell(host: Any) -> bool:
+    """Whether the app shows a Progress cell to minimize to (QUILL Transcribe has none)."""
+    return bool(getattr(host, "has_progress_cell", True))
+
+
 class WorkProgressWindow(wx.Frame):
     """Watch, stop, retry, reorder and open every long background job."""
 
     def __init__(self, parent: Any, host: Any) -> None:
-        super().__init__(parent, title=TITLE, style=wx.DEFAULT_FRAME_STYLE)
-        self._host = host
-        # The title alone, never "Progress - QUILL": F1 finds the window's purpose
-        # by its title, in every app's catalogue, and Alt+Tab already says which app.
         self._app = app_name(host)
+        title = f"{TITLE} - {self._app}" if self._app else TITLE
+        super().__init__(parent, title=title, style=wx.DEFAULT_FRAME_STYLE)
+        self._host = host
         self._items: list[WorkItem] = []
         self._states: dict[str, str] = {}
+        #: Jobs this window just stopped, retried or forgot: their end is not news.
+        self._acted: set[str] = set()
         self._cache_owner: Any = None
+        #: The window that was in front when this one opened; hiding returns there.
+        self.return_to: Any = None
         panel = wx.Panel(self)
         self.panel = panel
 
@@ -110,21 +174,27 @@ class WorkProgressWindow(wx.Frame):
             "then the last fifty finished. Each row says the kind of job and its title, "
             "its state, how far it has got, the time taken, the time left and the "
             "engine. The list updates in place about once a second and never moves "
-            "your place. Enter opens a finished transcript."
+            "your place. Enter opens a finished transcript. With nothing to show, "
+            "it holds one row that says so."
         )
         for index, (label, width) in enumerate((
             ("Job", 260),
             ("State", 150),
             ("Percent", 70),
-            ("Elapsed", 110),
-            ("Left", 110),
+            ("Taken", 130),
+            ("Left", 150),
             ("Engine", 170),
         )):
             self.list.InsertColumn(index, label, width=self.FromDIP(width))
 
+        # A gauge's name is not read on wxMSW, so a visible label says what it is.
+        gauge_label = wx.StaticText(panel, label="Selected job's progress:")
         self.gauge = wx.Gauge(panel, range=100, style=wx.GA_HORIZONTAL)
         self.gauge.SetName(gauge_name(None))
-        self.gauge.SetHelpText("How far the selected job has got. Its name says the percentage.")
+        self.gauge.SetHelpText(
+            "How far the selected job has got, as a bar. The Percent column and "
+            "Details say the same in words."
+        )
         details_label = wx.StaticText(panel, label="&Details:")
         self.details = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.details.SetName("Details")
@@ -139,19 +209,29 @@ class WorkProgressWindow(wx.Frame):
 
         actions = wx.BoxSizer(wx.HORIZONTAL)
         files = wx.BoxSizer(wx.HORIZONTAL)
+        if has_progress_cell(host):
+            hide_label = "&Minimize to Status Bar"
+            hide_help = (
+                "Hides this window. The work carries on, and the Progress cell on the "
+                "status bar keeps showing it; press Enter on that cell to bring this "
+                "window back. Escape does the same."
+            )
+        else:
+            hide_label = "H&ide"  # S&how owns H here (GATE-14)
+            hide_help = (
+                "Hides this window. The work carries on; Say Progress "
+                "(Ctrl+Shift+PageDown) tells you where it has got, and "
+                "Ctrl+Shift+PageUp brings this window back. Escape does the same."
+            )
         self.minimize_button = self._button(
-            actions,
-            "&Minimize to Status Bar",
-            "Hides this window. The work carries on, and the Progress cell on the "
-            "status bar keeps showing it; press Enter on that cell to bring this "
-            "window back. Escape does the same.",
-            self.minimize_to_status_bar,
+            actions, hide_label, hide_help, self.minimize_to_status_bar
         )
         self.stop_button = self._button(
             actions,
             "&Stop",
-            "Stops the selected job, running or waiting. A stopped transcription keeps "
-            "nothing; a stopped download keeps what arrived, so Retry carries on.",
+            "Stops the selected job. A waiting job comes out of the queue; a running "
+            "transcription keeps nothing; a stopped download keeps what arrived, so "
+            "Retry carries on.",
             self._stop,
         )
         self.retry_button = self._button(
@@ -197,8 +277,8 @@ class WorkProgressWindow(wx.Frame):
         self.open_on_start = wx.CheckBox(panel, label="S&how this window when work starts")
         self.open_on_start.SetHelpText(
             "When checked, starting a transcription or a model download opens this "
-            "window with the new job selected. Uncheck it to follow work on the "
-            "status bar alone."
+            "window with the new job selected. Uncheck it to follow work with Say "
+            "Progress, or on the status bar, alone."
         )
         from quill.ui.work_progress_commands import opens_on_start, set_opens_on_start
 
@@ -215,6 +295,7 @@ class WorkProgressWindow(wx.Frame):
         root.Add(self.summary, 0, wx.EXPAND | wx.ALL, _PAD)
         root.Add(jobs_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self.list, 1, wx.EXPAND | wx.ALL, _PAD)
+        root.Add(gauge_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self.gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
         root.Add(details_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.details, 0, wx.EXPAND | wx.ALL, _PAD)
@@ -228,6 +309,16 @@ class WorkProgressWindow(wx.Frame):
         self.SetInitialSize(dip_size(self, 900, 600))
         self.SetMinSize(dip_size(self, 700, 480))
 
+        self._buttons = (
+            self.stop_button,
+            self.retry_button,
+            self.up_button,
+            self.down_button,
+            self.open_button,
+            self.folder_button,
+            self.copy_button,
+            self.forget_button,
+        )
         self.list.Bind(wx.EVT_LIST_ITEM_SELECTED, lambda _e: self._sync_selected())
         self.list.Bind(wx.EVT_LIST_ITEM_DESELECTED, lambda _e: self._sync_selected())
         self.list.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda _e: self._open())
@@ -235,6 +326,12 @@ class WorkProgressWindow(wx.Frame):
         self.Bind(wx.EVT_CHAR_HOOK, self._on_char_hook)
         self.Bind(wx.EVT_CLOSE, self._on_close)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
+        # F1: the window's purpose, then the focused control's own help. Bound
+        # after Escape's hook, so it is asked first and passes every other key on.
+        from quill.ui import app_context_help
+
+        app_context_help.ensure_help_provider(wx)
+        app_context_help.install(self, wx)
         self._timer = wx.Timer(self)
         self.Bind(wx.EVT_TIMER, lambda _e: self.refresh(), self._timer)
         self.refresh(first=True)
@@ -279,12 +376,21 @@ class WorkProgressWindow(wx.Frame):
         self.refresh()
         for index, item in enumerate(self._items):
             if item.id == item_id:
-                self.list.Select(index, True)
-                self.list.Focus(index)
-                self.list.EnsureVisible(index)
+                self._select_index(index)
                 self._sync_selected()
                 return True
         return False
+
+    def _select_index(self, index: int) -> None:
+        self.list.Select(index, True)
+        self.list.Focus(index)
+        self.list.EnsureVisible(index)
+
+    def focus_list(self) -> None:
+        """Put focus on the selected row (the first, when none is selected)."""
+        if self.list.GetItemCount() and self.list.GetFirstSelected() < 0:
+            self._select_index(0)
+        self.list.SetFocus()
 
     def refresh(self, *, first: bool = False) -> None:
         """Re-read the shared state and update the list in place."""
@@ -295,30 +401,43 @@ class WorkProgressWindow(wx.Frame):
             return
         self._announce_finished(items, first=first)
         selected = self.selected_id()
-        if [item.id for item in items] != [item.id for item in self._items]:
-            self._rebuild(items, selected)
+        old_index = self.list.GetFirstSelected()
+        placeholder = not self._items and self.list.GetItemCount() == 1
+        if [item.id for item in items] != [item.id for item in self._items] or (
+            placeholder and items
+        ):
+            self._rebuild(items, selected, old_index)
         else:
             self._items = items
             for index, item in enumerate(items):
                 for column, text in enumerate(_row(item)):
                     if self.list.GetItemText(index, column) != text:
                         self.list.SetItem(index, column, text)
+            if not items and self.list.GetItemCount() == 0:
+                self._rebuild(items, selected, old_index)
         text = summary(items)
         finished = sum(item.state in FINISHED for item in items)
         if not text:
-            text = "Nothing is running in the background."
+            text = _NOTHING
         if finished:
             text += f" {finished} finished."
         if self.summary.GetLabel() != text:
             self.summary.SetLabel(text)
         self._sync_selected()
 
-    def _rebuild(self, items: list[WorkItem], selected: str) -> None:
+    def _rebuild(self, items: list[WorkItem], selected: str, old_index: int) -> None:
         had_focus = self.list.HasFocus()
         self.list.Freeze()
         try:
             self.list.DeleteAllItems()
             self._items = items
+            if not items:
+                # One row that says so, rather than an empty list a reader calls
+                # "list, 0 items" -- or calls nothing at all.
+                self.list.InsertItem(0, _NOTHING)
+                self.list.Select(0, True)
+                self.list.Focus(0)
+                return
             keep = -1
             for index, item in enumerate(items):
                 row = _row(item)
@@ -327,28 +446,30 @@ class WorkProgressWindow(wx.Frame):
                     self.list.SetItem(index, column, text)
                 if item.id == selected:
                     keep = index
-            if keep < 0 and items:
-                keep = 0
-            if keep >= 0:
-                self.list.Select(keep, True)
-                self.list.Focus(keep)
+            if keep < 0:
+                # The selected row went away: take the row now where it was.
+                keep = min(max(old_index, 0), len(items) - 1)
+            self.list.Select(keep, True)
+            self.list.Focus(keep)
         finally:
             self.list.Thaw()
-        if had_focus:
-            self.list.SetFocus()
+            if had_focus:
+                self.list.SetFocus()
 
     def _announce_finished(self, items: list[WorkItem], *, first: bool) -> None:
-        """One sentence for a job another app finished while this was open."""
+        """One sentence for a job another app finished, when no one else will say it."""
         for item in items:
             before = self._states.get(item.id)
             if (
                 not first
-                and before in {"queued", RUNNING}
+                and before in {QUEUED, RUNNING}
                 and item.state in FINISHED
+                and item.id not in self._acted
                 and not self._ran_here(item)
                 and self.IsShown()
+                and (not process_running(item.pid) or self.IsActive())
             ):
-                say(self._host, item_sentence(item, short=False) + ".")
+                say(self._host, item_sentence(item, short=False) + ".", quiet=item.state != FAILED)
         self._states = {item.id: item.state for item in items}
 
     def _ran_here(self, item: WorkItem) -> bool:
@@ -362,7 +483,7 @@ class WorkProgressWindow(wx.Frame):
         source = WorkSource
         name = gauge_name(item)
         value = 0 if item is None or item.progress.percent is None else int(item.progress.percent)
-        if item is not None and item.state == "done":
+        if item is not None and item.state == DONE:
             value = 100
         if self.gauge.GetValue() != value:
             self.gauge.SetValue(value)
@@ -371,16 +492,26 @@ class WorkProgressWindow(wx.Frame):
         text = "\n".join(detail_lines(item)) if item is not None else ""
         if not self.details.HasFocus() and self.details.GetValue() != text:
             self.details.SetValue(text)
-        self.stop_button.Enable(item is not None and source.can_stop(item))
-        self.retry_button.Enable(item is not None and source.can_retry(item))
-        self.forget_button.Enable(item is not None and source.can_forget(item))
         movable = item is not None and source.can_move(item)
-        waiting = [entry for entry in self._items if entry.state == "queued"]
-        self.up_button.Enable(movable and bool(waiting) and waiting[0] is not item)
-        self.down_button.Enable(movable and bool(waiting) and waiting[-1] is not item)
-        self.open_button.Enable(item is not None and source.result_path(item) is not None)
-        self.folder_button.Enable(item is not None and source.folder(item) is not None)
-        self.copy_button.Enable(item is not None)
+        waiting = [entry for entry in self._items if entry.state == QUEUED]
+        wanted = {
+            self.stop_button: item is not None and source.can_stop(item),
+            self.retry_button: item is not None and source.can_retry(item),
+            self.forget_button: item is not None and source.can_forget(item),
+            self.up_button: movable and bool(waiting) and waiting[0] is not item,
+            self.down_button: movable and bool(waiting) and waiting[-1] is not item,
+            self.open_button: item is not None and source.result_path(item) is not None,
+            self.folder_button: item is not None and source.folder(item) is not None,
+            self.copy_button: item is not None,
+        }
+        focused = wx.Window.FindFocus()
+        if focused in wanted and not wanted[focused] and focused.IsEnabled():
+            # Disabling the focused button lets Windows put focus anywhere; put
+            # it on the job's row first, where the reader says what changed.
+            self.focus_list()
+        for button, enabled in wanted.items():
+            if button.IsEnabled() != enabled:
+                button.Enable(enabled)
 
     def _on_details_blur(self, event: Any) -> None:
         event.Skip()
@@ -388,41 +519,58 @@ class WorkProgressWindow(wx.Frame):
 
     # -- actions ------------------------------------------------------------
 
-    def _act(self, sentence: str) -> None:
+    def _act(self, item: WorkItem, sentence: str) -> None:
+        """After an action: focus the row, bring the list up to date, then speak."""
+        self._acted.add(item.id)
+        self.focus_list()
+        self.refresh()
         if sentence:
             say(self._host, sentence)
-        self.refresh()
 
     def _stop(self) -> None:
         item = self.selected()
         if item is not None:
-            self._act(self._source().stop(item))
+            self._act(item, self._source().stop(item))
 
     def _retry(self) -> None:
         item = self.selected()
         if item is not None:
-            self._act(self._source().retry(item))
+            self._act(item, self._source().retry(item))
 
     def _forget(self) -> None:
         item = self.selected()
         if item is not None:
-            self._act(self._source().forget(item))
+            self._act(item, self._source().forget(item))
 
     def _move(self, offset: int) -> None:
         item = self.selected()
         if item is None:
             return
+        direction = "up" if offset < 0 else "down"
+        self.focus_list()
         if not self._source().move(item, offset):
-            say(self._host, f"{item.title} cannot move {'up' if offset < 0 else 'down'}.")
+            say(self._host, f"{item.title} cannot move {direction}.")
             return
-        self.select(item.id)  # the reader reads the moved row where it now is
+        self.select(item.id)  # the moved row, where it now is, keeps the focus
+        waiting = [entry.id for entry in self._items if entry.state == QUEUED]
+        place = waiting.index(item.id) + 1 if item.id in waiting else 0
+        where = f"; {_ordinal(place)} of {len(waiting)} waiting" if place else ""
+        say(self._host, f"Moved {item.title} {direction}{where}.")
 
     def _open(self) -> None:
         item = self.selected()
-        if item is not None and WorkSource.result_path(item) is not None:
+        if item is None:
+            return
+        if WorkSource.result_path(item) is not None:
             said = self._source().open_result(item)
             if said:
                 say(self._host, said)
+            return
+        if item.state in {QUEUED, RUNNING}:
+            doing = item.step_words().lower() if item.state == RUNNING else "waiting"
+            say(self._host, f"{item.title} is still {doing}; nothing to open yet.")
+        elif item.state == FAILED:
+            say(self._host, f"{item.title} did not finish, so there is nothing to open.")
 
     def _open_folder(self) -> None:
         item = self.selected()
@@ -447,9 +595,11 @@ class WorkProgressWindow(wx.Frame):
         owner = id(self._cache_owner if self._cache_owner is not None else self)
         working = any(item.active for item in self._items)
         self.Hide()
-        parent = self.GetParent()
-        if parent is not None and parent.IsShown():
-            parent.Raise()
+        back = self.return_to
+        if not _usable(back):
+            back = self.GetParent()
+        if _usable(back) and back.IsShown():
+            back.Raise()
         if working and owner not in _TOLD:
             _TOLD.add(owner)
             say(self._host, _STILL_WORKING)
@@ -492,6 +642,14 @@ class WorkProgressWindow(wx.Frame):
             timer.Stop()
 
 
+def _usable(window: Any) -> bool:
+    """A live top-level window (a destroyed wx window is falsy)."""
+    try:
+        return bool(window) and isinstance(window, wx.TopLevelWindow)
+    except RuntimeError:
+        return False
+
+
 def _cache_owner(host: Any) -> Any:
     app = getattr(host, "app", None)
     return app if hasattr(app, "frames") else host
@@ -513,6 +671,7 @@ def _parent_for(host: Any) -> Any:
 def open_progress(host: Any, *, select: str = "") -> WorkProgressWindow:
     """Show this app's one Progress window, with *select*'s row chosen and focused."""
     owner = _cache_owner(host)
+    active = wx.GetActiveWindow()
     found = getattr(owner, "_work_progress_window", None)
     if found is not None:
         try:
@@ -530,10 +689,12 @@ def open_progress(host: Any, *, select: str = "") -> WorkProgressWindow:
         windows = getattr(owner, "_windows", None)
         register = getattr(windows, "register", None)
         if callable(register):
-            register(found, TITLE, focus=found.list.SetFocus, on_show=found.refresh)
+            register(found, found.GetTitle(), focus=found.focus_list, on_show=found.refresh)
         found.Show()
         found.Raise()
+    if _usable(active) and active is not found:
+        found.return_to = active
     if not (select and found.select(select)):
         found.refresh()
-    found.list.SetFocus()
+    found.focus_list()
     return found

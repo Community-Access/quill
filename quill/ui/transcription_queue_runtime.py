@@ -16,6 +16,7 @@ from quill.core.windows_dictation.file_queue import (
     STOPPED,
     TRANSCRIBING,
 )
+from quill.ui import transcription_queue_progress as queue_progress
 from quill.ui.transcription_queue_host import durable_host, safe_mode
 from quill.ui.transcription_queue_notices import (
     cancel_notice,
@@ -24,7 +25,6 @@ from quill.ui.transcription_queue_notices import (
 )
 from quill.ui.transcription_queue_poll import after_lock
 from quill.ui.transcription_queue_poll import cancel as cancel_poll
-from quill.ui.transcription_queue_progress import QueueProgress
 from quill.ui.transcription_queue_record import stored_job
 from quill.ui.transcription_queue_repository import repository_for
 from quill.ui.transcription_queue_state import (
@@ -289,7 +289,9 @@ def _start_next() -> None:
         attempts=attempts,
     )
     job = entry.queue_job
-    entry.tracker = QueueProgress(repository, job.id, model_id=job.model, language=job.language)
+    entry.tracker = queue_progress.QueueProgress(
+        repository, job.id, model_id=job.model, language=job.language
+    )
     entry.tracker.report(step="decoding")
     from quill.core import activity
 
@@ -347,8 +349,10 @@ def _start_next() -> None:
 
         from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled, plain
 
+        stage = queue_progress.StageReport(repository, entry, name, progress_callback, queue_notice)
         try:
-            transcript = FileTranscriber(entry.job, rewrite=entry.rewrite).run(progress, cancelled)
+            transcriber = FileTranscriber(entry.job, rewrite=entry.rewrite)
+            transcript = queue_progress.run_transcriber(transcriber, progress, cancelled, stage)
             if entry.cancel.is_set():
                 raise TranscriptionCancelled("Transcription stopped.")
         except Exception as error:  # noqa: BLE001 - persist terminal state without failing the worker
@@ -409,6 +413,8 @@ def _start_next() -> None:
         )
 
     def on_progress(_operation: str, payload: Any) -> None:
+        if queue_progress.show_stage(entry, host, payload):  # "Finding speakers in ..."
+            return
         fraction, seconds = payload
         if fraction is None:
             from quill.core.windows_dictation.file_models import spoken_length

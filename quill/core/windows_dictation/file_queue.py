@@ -62,6 +62,9 @@ class TranscriptionJob:
     dash: str = "em"
     translate: bool = False
     keywords: list[str] = field(default_factory=list)
+    #: Find Speakers: who said what, as a stage after transcribing. Kept so a
+    #: job resumed after a restart still does it; older entries read False.
+    find_speakers: bool = False
     cloud_approved: bool = False
     batch: str = ""
     state: str = QUEUED
@@ -114,6 +117,9 @@ class TranscriptionJob:
     def file_job(self) -> Any:
         from quill.core.windows_dictation.file_transcribe import FileJob
 
+        choices: dict[str, Any] = {}
+        if "find_speakers" in {item.name for item in fields(FileJob)}:
+            choices["find_speakers"] = self.find_speakers  # a build with speaker finding
         return FileJob(
             path=Path(self.source_path),
             model=self.model,
@@ -124,6 +130,7 @@ class TranscriptionJob:
             dash=self.dash,
             keywords=tuple(self.keywords),
             translate=self.translate,
+            **choices,
         )
 
 

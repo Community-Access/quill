@@ -1,19 +1,38 @@
-"""Shared F1 purposes for recording transcription surfaces."""
+"""Shared F1 purposes for recording transcription surfaces, and the Progress window.
+
+The Progress window (:mod:`quill.ui.work_progress_window`) is titled
+"Progress - <app name>", so every app that opens it answers F1 for it through
+:data:`PROGRESS_PREFIX_PURPOSES` rather than an exact title.
+"""
 
 from __future__ import annotations
+
+#: What F1 says about the Progress window, in every app that opens it.
+PROGRESS_PURPOSE = (
+    "Every long job in the background, in every QuillVille app: recordings being "
+    "transcribed and speech models downloading, running first, then waiting in "
+    "turn, then the last fifty finished. Stop, retry or reorder a job, open its "
+    "result or folder, or hide this window and follow the work with Say Progress, "
+    "Ctrl+Shift+PageDown."
+)
+
+#: "Progress - QUILL", "Progress - Quill Radio": the window's title carries the app.
+PROGRESS_TITLE_PREFIX = "Progress - "
+
+PROGRESS_PREFIX_PURPOSES: tuple[tuple[str, str], ...] = ((PROGRESS_TITLE_PREFIX, PROGRESS_PURPOSE),)
 
 TRANSCRIPTION_PURPOSES: dict[str, str] = {
     "Transcribe a Recording": (
         "Choose a recording and model; transcription runs in the background and "
         "the finished text stays in Notifications."
     ),
-    "Progress": (
-        "Every long job in the background, in every QuillVille app: recordings being "
-        "transcribed and speech models downloading, running first, then waiting in "
-        "turn, then the last fifty finished. Stop, retry or reorder a job, open its "
-        "result or folder, or Minimize to Status Bar and follow it there."
-    ),
+    "Progress": PROGRESS_PURPOSE,
 }
 
 
-__all__ = ["TRANSCRIPTION_PURPOSES"]
+__all__ = [
+    "PROGRESS_PREFIX_PURPOSES",
+    "PROGRESS_PURPOSE",
+    "PROGRESS_TITLE_PREFIX",
+    "TRANSCRIPTION_PURPOSES",
+]

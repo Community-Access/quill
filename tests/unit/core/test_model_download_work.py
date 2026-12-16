@@ -127,3 +127,32 @@ def test_the_work_root_follows_the_app(tmp_path: Path) -> None:
     finally:
         model_download_work._ROOT.clear()
         model_download_work._APP.clear()
+
+
+def test_downloading_knows_a_model_already_on_its_way(tmp_path: Path) -> None:
+    store = WorkStore(tmp_path)
+    assert not model_download_work.downloading("fake-model", store)
+    reporter = store.begin(KIND_MODEL_DOWNLOAD, "Fake Model", extra={"model_id": "fake-model"})
+    assert model_download_work.downloading("fake-model", store)
+    assert not model_download_work.downloading("other-model", store)
+    reporter.finish(DONE)
+    assert not model_download_work.downloading("fake-model", store)
+
+
+def test_retry_refuses_what_speech_models_would(monkeypatch: pytest.MonkeyPatch) -> None:
+    """S11: already downloading, too little space, or a metered connection."""
+    from quill.core import net_metered
+    from quill.core.windows_dictation import model_store
+    from quill.ui import model_download_retry
+
+    model = SimpleNamespace(id="fake-model", name="Fake Model")
+    monkeypatch.setattr(model_download_work, "downloading", lambda model_id: True)
+    assert model_download_retry._refusal(model) == "Fake Model is already downloading."
+    monkeypatch.setattr(model_download_work, "downloading", lambda model_id: False)
+    monkeypatch.setattr(model_store, "free_space_problem", lambda m: "The drive is full.")
+    assert model_download_retry._refusal(model) == "The drive is full."
+    monkeypatch.setattr(model_store, "free_space_problem", lambda m: "")
+    monkeypatch.setattr(net_metered, "connection_cost", lambda: net_metered.METERED)
+    assert "metered" in model_download_retry._refusal(model)
+    monkeypatch.setattr(net_metered, "connection_cost", lambda: "unmetered")
+    assert model_download_retry._refusal(model) == ""

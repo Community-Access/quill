@@ -472,3 +472,49 @@ def test_safe_mode_blocks_openai_before_consent_or_submission(transcribe, monkey
     assert asked == []
     assert win.app.task_manager.submitted == []
     assert any("Safe Mode is on" in line for line in win.announcements)
+
+
+class _SpeakerTranscriber(_FakeTranscriber):
+    """A transcriber with speaker finding: it reports the stage after the words."""
+
+    def run(self, progress: Any, cancelled: Any, stage: Any = None) -> FileTranscript:
+        progress(0.5, 30.0)
+        if stage is not None:
+            stage("Finding speakers")
+            stage("Finding speakers")  # said once, however often it is reported
+        return super().run(progress, cancelled)
+
+
+def test_finding_speakers_is_shown_said_once_quietly_and_noticed(transcribe, monkeypatch):
+    """The queue runtime passes the stage through (speaker finding, 2026-12-15)."""
+    win, recording, _opened = transcribe
+    monkeypatch.setattr(file_transcribe, "FileTranscriber", _SpeakerTranscriber)
+    quiet: list[str] = []
+    real_quiet = win._dictation_say_quietly
+    monkeypatch.setattr(
+        win, "_dictation_say_quietly", lambda text: (quiet.append(text), real_quiet(text))
+    )
+    bodies: list[str] = []
+    import quill.ui.transcription_queue_runtime as runtime_module
+
+    real_notice = runtime_module.queue_notice
+
+    def notice(entry: Any, **fields: Any) -> Any:
+        bodies.append(str(fields.get("body", "")))
+        return real_notice(entry, **fields)
+
+    monkeypatch.setattr(runtime_module, "queue_notice", notice)
+    _choose(recording)
+    win.cmd_transcribe_audio_file()
+    assert quiet.count("Finding speakers in meeting.mp3.") == 1
+    assert "Finding speakers in meeting.mp3..." in win.status_messages
+    assert "Finding speakers in meeting.mp3." in bodies
+
+
+def test_a_transcriber_without_stages_is_asked_the_old_way(transcribe):
+    """Before speaker finding lands, run() takes no stage and nothing breaks."""
+    win, recording, _opened = transcribe
+    _choose(recording)
+    win.cmd_transcribe_audio_file()
+    assert not any("Finding speakers" in line for line in win.status_messages)
+    assert runner._QUEUE.current is None

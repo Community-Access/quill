@@ -670,9 +670,11 @@ and each one is something you can press:
    "None new".
 7. **Time**, the time of day.
 8. **Progress**, at the end before the AI cell, with long work running in the background on this
-   computer, such as "Transcribing meeting, 42%, 6 min left" or a speech model
-   downloading; blank when nothing is running. Enter opens the family's
-   **Progress** window, and its menu has **Say Progress**.
+   computer, such as "Transcribing meeting, 42%, 6 minutes left" or a speech
+   model downloading; blank when nothing is running. Enter opens the family's
+   **Progress** window, and its menu has **Progress...** and **Say Progress**,
+   each with its key. While you are on the cell it changes only for a new step
+   or another ten percent, so it is not read again every second.
 
 To use it:
 
@@ -706,7 +708,9 @@ Status Bar**).
 **Say Progress** (**Ctrl+Shift+PageDown**, in the Help menu beside Activity)
 speaks what the Progress cell says, in full words, without moving you: "Nothing
 is running in the background", or "Transcribing meeting, 42 percent, about 6
-minutes left." It is the same key in every QuillVille app.
+minutes left." **Progress...** (**Ctrl+Shift+PageUp**, beside it) opens the
+Progress window. They are the same keys in every QuillVille app. Neither has an
+access key: every letter of both is taken in the Help menu.
 
 #### What the status line is telling you
 

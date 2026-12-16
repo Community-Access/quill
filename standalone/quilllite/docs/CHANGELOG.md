@@ -18,6 +18,12 @@ The 2.0.0 changes below are in development and are not part of this release.
   carries on.
 - **A Progress cell** in the status bar says the work in one line while it runs;
   Enter on it brings the window back.
+- **After an accessibility review**, focus stays on the job's row after Stop,
+  Retry, Forget or Move; F1 answers in the window, titled "Progress - QUILL
+  Lite"; an idle list says "Nothing is running in the background."; a moved
+  job says where it now waits; hiding returns you to where you were; and the
+  Progress cell hands focus to its neighbour before it leaves the status bar.
+  Times are in whole words ("6 minutes left").
 - **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words. QUILL,
   QUILL Transcribe and Quill Radio have it on the same key.
 

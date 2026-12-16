@@ -2698,37 +2698,58 @@ kept on this computer, not in the document and not in your cloud account.
 
 **Progress** is the family's window for every long job in the background:
 recordings being transcribed and speech models downloading, in every QuillVille
-app. It opens by itself when work starts, with the new job selected; turn that
-off with **Show this window when work starts** at the bottom of the window
-(the `open_progress_on_start` setting, kept with your other settings).
+app. Its title is "Progress - QUILL", and F1 in it says what it is for. It
+opens by itself when work starts, with the new job selected; turn that off
+with **Show this window when work starts** at the bottom of the window (the
+`open_progress_on_start` setting, kept with your other settings). If you are
+in another program, or a dialog is waiting for an answer, it does not take
+focus: you hear one sentence instead, ending "Progress: Ctrl+Shift+PageUp."
 Press **Ctrl+Shift+PageUp**, or choose **Progress...** from the same Dictation
 menu, to open it or bring it forward.
+
+The window's Tab order is: Jobs, Details, Minimize to Status Bar, Stop, Retry,
+Move Up, Move Down, Open Result, Open Folder, Copy Details, Forget, Show this
+window when work starts, Close. The progress bar between Jobs and Details is
+not a Tab stop.
 
 - **Jobs** lists running work first, then what is waiting in the order it will
   run, then the last fifty finished jobs. Each row says its kind
   ("Transcription: meeting", "Download: Parakeet"), its state, percent, time
-  taken, time left and engine. The list updates every second without moving
-  your place or reading the row again.
-- The progress bar under it carries the percent in its name, and **Details**
+  taken ("3 minutes taken"), time left ("about 6 minutes left") and engine.
+  The list updates every second without moving your place or reading the row
+  again. With nothing to show, it holds one row: "Nothing is running in the
+  background."
+- **Selected job's progress** is a bar under the list, and **Details**
   tells the whole story of the selected job: the step it is on, how much has
   been heard, phrases, speakers found, speed, the engine, model and language,
   where it is being saved, and any warning. A failed job says why, and what to
   try. A download says how much has arrived, which file it is on ("encoder, 2
   of 4 files") and when it is checking or installing the download.
 - **Stop**, **Retry**, **Move Up** and **Move Down** (Alt+W) work on the
-  selected job. Moving a waiting recording changes the order the queue runs
-  in, in every app. **Open Result** opens a finished transcript, **Open
+  selected job. Stop on a waiting recording takes it out of the queue.
+  Moving a waiting recording changes the order the queue runs in, in every
+  app, and you hear where it now waits ("Moved meeting up; 2nd of 4
+  waiting."). After any of them, focus stays on the job's row. Enter on a
+  finished transcription opens it; on one still running you hear that there
+  is nothing to open yet. **Open Result** opens a finished transcript, **Open
   Folder** shows its file, **Copy Details** copies the details, and **Forget**
   removes a finished row without deleting its transcript. There is no Pause:
   Stop, then Retry, does the same and starts the recording again.
 - **Minimize to Status Bar** (Alt+M), or **Escape**, hides the window while the
-  work carries on, and you hear "Still working. The status bar shows
-  progress." once. **Close** closes it; the work carries on either way.
+  work carries on, and returns you to the window you were in. The first time,
+  you hear "Still working. Say Progress, Ctrl+Shift+PageDown, tells you where
+  it has got." **Close** closes it; the work carries on either way.
+- On its own the window says only that a job another app was running has
+  finished, and only when that app has closed or this window is in front. That
+  sentence is held back by Quiet Mode and Meeting Mode.
 
 While anything is running, the status bar's **Progress** cell says it in one
-line, such as "Transcribing meeting, 42%, 6 min left". Press **Enter** on the
+line, such as "Transcribing meeting, 42%, 6 minutes left". While you are on
+the cell it changes only for a new step or another ten percent, so it is not
+read again every second. Press **Enter** on the
 cell, or click it, to bring the window back. **Say Progress**
-(**Ctrl+Shift+PageDown**, in the Help menu beside Activity) speaks the same
+(**Ctrl+Shift+PageDown**, in the Help menu beside Activity, with no access
+key because every letter of it is taken in Help) speaks the same
 thing in full words without opening anything: "Transcribing meeting, 42
 percent, about 6 minutes left." **Activity** (Shift+F9) lists work another
 app is running too.

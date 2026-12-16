@@ -109,6 +109,7 @@ from quill.apps.lite_status_cells import (
     newline_name,
     page_cell_text,
     shared_ai_cells,
+    step_off_before_hiding,
 )
 from quill.apps.lite_window_dictation import dictation_cell
 
@@ -313,6 +314,8 @@ class DocumentStatusMixin:
             for key, text in values.items():
                 button = self._status_buttons[key]
                 if key in SHOWN_ONLY_WITH_TEXT and button.IsShown() != bool(text):
+                    if not text:  # focus first: a hidden focused cell drops it anywhere
+                        step_off_before_hiding(self._status_buttons, key)
                     button.Show(bool(text))
                     widened = True  # a cell came or went: the row moved
                 if button.GetLabel() == text or not text and key in SHOWN_ONLY_WITH_TEXT:

@@ -93,10 +93,18 @@ def app_name(host: Any) -> str:
     return str(getattr(host, "app_title", "") or getattr(host, "_app_title", "") or "")
 
 
-def say(host: Any, text: str) -> None:
-    """Through the host's announcement service, which speaks and brailles."""
+def say(host: Any, text: str, *, quiet: bool = False) -> None:
+    """Through the host's announcement service, which speaks and brailles.
+
+    *quiet* is for news the user did not ask for (a job another app finished):
+    it takes the path Quiet Mode and Meeting Mode may hold back. An answer to a
+    key press, and every failure, is said in full.
+    """
     owner = _durable(host)
-    for candidate, name in ((owner, "_dictation_say"), (host, "_announce"), (owner, "_announce")):
+    routes = ((owner, "_dictation_say"), (host, "_announce"), (owner, "_announce"))
+    if quiet:
+        routes = ((owner, "_dictation_say_quietly"), (host, "_announce"), (owner, "_announce"))
+    for candidate, name in routes:
         route = getattr(candidate, name, None)
         if callable(route):
             route(text)
@@ -179,7 +187,11 @@ class WorkSource:
             done = self.queue.stop(
                 item.id, "Stopped." if item.state != QUEUED else "Stopped waiting."
             )
-        return f"Stopping {item.title}." if done else f"{item.title} cannot be stopped now."
+        if not done:
+            return f"{item.title} cannot be stopped now."
+        if item.state == QUEUED:
+            return f"Removed {item.title} from the queue."
+        return f"Stopping {item.title}."
 
     def retry(self, item: WorkItem) -> str:
         if item.kind != KIND_TRANSCRIPTION:

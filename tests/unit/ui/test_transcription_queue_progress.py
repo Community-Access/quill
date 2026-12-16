@@ -89,3 +89,88 @@ def test_engine_words() -> None:
     engine, model = engine_words("moonshine")
     assert engine == "On this computer"
     assert model.startswith("Moonshine")
+
+
+# -- stages, and the speaker-finding choice ------------------------------------
+
+
+def test_run_transcriber_passes_a_stage_only_to_a_run_that_takes_one() -> None:
+    from quill.ui.transcription_queue_progress import run_transcriber
+
+    class Old:
+        def run(self, progress: Any, cancelled: Any) -> str:
+            return "old"
+
+    class New:
+        def run(self, progress: Any, cancelled: Any, stage: Any = None) -> str:
+            stage("Finding speakers")
+            return "new"
+
+    stages: list[str] = []
+    assert run_transcriber(Old(), None, lambda: False, stages.append) == "old"
+    assert run_transcriber(New(), None, lambda: False, stages.append) == "new"
+    assert stages == ["Finding speakers"]
+
+
+def test_a_stage_reaches_the_queue_and_holds_against_late_progress(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from quill.ui.transcription_queue_progress import StageReport, said_stage, step_for_stage
+
+    clock = _Clock()
+    tracker, queue, job_id = _tracker(tmp_path, clock)
+    entry = SimpleNamespace(tracker=tracker, queue_job=queue.get(job_id))
+    forwarded: list[Any] = []
+    notices: list[dict[str, Any]] = []
+    report = StageReport(
+        queue, entry, "talk.mp3", forwarded.append, lambda e, **f: notices.append(f)
+    )
+    report("Finding speakers")
+    assert step_for_stage("Finding speakers") == "finding_speakers"
+    assert tracker.progress.step == "finding_speakers"
+    stored = queue.get(job_id)
+    assert stored is not None and stored.message == "Finding speakers in talk.mp3"
+    assert notices[0]["body"] == "Finding speakers in talk.mp3."
+    assert forwarded == [("stage", "Finding speakers in talk.mp3")]
+    tracker.heard(1.0, 60.0)  # the recognizer's last report does not take the step back
+    assert tracker.progress.step == "finding_speakers"
+    assert said_stage(entry, forwarded[0]) == "Finding speakers in talk.mp3"
+    assert said_stage(entry, forwarded[0]) == ""  # once
+    assert said_stage(entry, (0.5, 30.0)) == ""
+
+
+def test_the_speaker_choice_survives_a_restart(tmp_path: Path) -> None:
+    from types import SimpleNamespace
+
+    from quill.ui.transcription_queue_record import stored_job
+
+    host = SimpleNamespace(_dictation_app_name=lambda: "QUILL")
+    choice = SimpleNamespace(
+        path=tmp_path / "talk.mp3",
+        model="moonshine",
+        language="en",
+        timestamps=False,
+        obey_commands=False,
+        remove_fillers=False,
+        dash="em",
+        translate=False,
+        keywords=(),
+        find_speakers=True,
+    )
+    queue = TranscriptionQueue(tmp_path)
+    queue.add([stored_job(choice, host, batch="", cloud_approved=False)])
+    reread = TranscriptionQueue(tmp_path).jobs()[0]
+    assert reread.find_speakers is True
+    del choice.find_speakers  # a FileJob from before speaker finding
+    assert stored_job(choice, host, batch="", cloud_approved=False).find_speakers is False
+    old_entry = TranscriptionJob.from_mapping({"id": "x", "source_path": "a.mp3"})
+    assert old_entry is not None and old_entry.find_speakers is False
+    from dataclasses import fields
+
+    from quill.core.windows_dictation.file_transcribe import FileJob
+
+    made = reread.file_job()
+    if "find_speakers" in {item.name for item in fields(FileJob)}:
+        assert made.find_speakers is True
+    else:
+        assert isinstance(made, FileJob)

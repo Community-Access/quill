@@ -3778,48 +3778,67 @@ queue is kept on this computer, not in the document and not in your
 cloud account.</p>
 <p><strong>Progress</strong> is the family’s window for every long job
 in the background: recordings being transcribed and speech models
-downloading, in every QuillVille app. It opens by itself when work
-starts, with the new job selected; turn that off with <strong>Show this
-window when work starts</strong> at the bottom of the window (the
+downloading, in every QuillVille app. Its title is “Progress - QUILL”,
+and F1 in it says what it is for. It opens by itself when work starts,
+with the new job selected; turn that off with <strong>Show this window
+when work starts</strong> at the bottom of the window (the
 <code>open_progress_on_start</code> setting, kept with your other
-settings). Press <strong>Ctrl+Shift+PageUp</strong>, or choose
-<strong>Progress…</strong> from the same Dictation menu, to open it or
-bring it forward.</p>
+settings). If you are in another program, or a dialog is waiting for an
+answer, it does not take focus: you hear one sentence instead, ending
+“Progress: Ctrl+Shift+PageUp.” Press <strong>Ctrl+Shift+PageUp</strong>,
+or choose <strong>Progress…</strong> from the same Dictation menu, to
+open it or bring it forward.</p>
+<p>The window’s Tab order is: Jobs, Details, Minimize to Status Bar,
+Stop, Retry, Move Up, Move Down, Open Result, Open Folder, Copy Details,
+Forget, Show this window when work starts, Close. The progress bar
+between Jobs and Details is not a Tab stop.</p>
 <ul>
 <li><strong>Jobs</strong> lists running work first, then what is waiting
 in the order it will run, then the last fifty finished jobs. Each row
 says its kind (“Transcription: meeting”, “Download: Parakeet”), its
-state, percent, time taken, time left and engine. The list updates every
-second without moving your place or reading the row again.</li>
-<li>The progress bar under it carries the percent in its name, and
-<strong>Details</strong> tells the whole story of the selected job: the
-step it is on, how much has been heard, phrases, speakers found, speed,
-the engine, model and language, where it is being saved, and any
+state, percent, time taken (“3 minutes taken”), time left (“about 6
+minutes left”) and engine. The list updates every second without moving
+your place or reading the row again. With nothing to show, it holds one
+row: “Nothing is running in the background.”</li>
+<li><strong>Selected job’s progress</strong> is a bar under the list,
+and <strong>Details</strong> tells the whole story of the selected job:
+the step it is on, how much has been heard, phrases, speakers found,
+speed, the engine, model and language, where it is being saved, and any
 warning. A failed job says why, and what to try. A download says how
 much has arrived, which file it is on (“encoder, 2 of 4 files”) and when
 it is checking or installing the download.</li>
 <li><strong>Stop</strong>, <strong>Retry</strong>, <strong>Move
 Up</strong> and <strong>Move Down</strong> (Alt+W) work on the selected
-job. Moving a waiting recording changes the order the queue runs in, in
-every app. <strong>Open Result</strong> opens a finished transcript,
-<strong>Open Folder</strong> shows its file, <strong>Copy
+job. Stop on a waiting recording takes it out of the queue. Moving a
+waiting recording changes the order the queue runs in, in every app, and
+you hear where it now waits (“Moved meeting up; 2nd of 4 waiting.”).
+After any of them, focus stays on the job’s row. Enter on a finished
+transcription opens it; on one still running you hear that there is
+nothing to open yet. <strong>Open Result</strong> opens a finished
+transcript, <strong>Open Folder</strong> shows its file, <strong>Copy
 Details</strong> copies the details, and <strong>Forget</strong> removes
 a finished row without deleting its transcript. There is no Pause: Stop,
 then Retry, does the same and starts the recording again.</li>
 <li><strong>Minimize to Status Bar</strong> (Alt+M), or
 <strong>Escape</strong>, hides the window while the work carries on, and
-you hear “Still working. The status bar shows progress.” once.
+returns you to the window you were in. The first time, you hear “Still
+working. Say Progress, Ctrl+Shift+PageDown, tells you where it has got.”
 <strong>Close</strong> closes it; the work carries on either way.</li>
+<li>On its own the window says only that a job another app was running
+has finished, and only when that app has closed or this window is in
+front. That sentence is held back by Quiet Mode and Meeting Mode.</li>
 </ul>
 <p>While anything is running, the status bar’s <strong>Progress</strong>
-cell says it in one line, such as “Transcribing meeting, 42%, 6 min
-left”. Press <strong>Enter</strong> on the cell, or click it, to bring
-the window back. <strong>Say Progress</strong>
-(<strong>Ctrl+Shift+PageDown</strong>, in the Help menu beside Activity)
-speaks the same thing in full words without opening anything:
-“Transcribing meeting, 42 percent, about 6 minutes left.”
-<strong>Activity</strong> (Shift+F9) lists work another app is running
-too.</p>
+cell says it in one line, such as “Transcribing meeting, 42%, 6 minutes
+left”. While you are on the cell it changes only for a new step or
+another ten percent, so it is not read again every second. Press
+<strong>Enter</strong> on the cell, or click it, to bring the window
+back. <strong>Say Progress</strong>
+(<strong>Ctrl+Shift+PageDown</strong>, in the Help menu beside Activity,
+with no access key because every letter of it is taken in Help) speaks
+the same thing in full words without opening anything: “Transcribing
+meeting, 42 percent, about 6 minutes left.” <strong>Activity</strong>
+(Shift+F9) lists work another app is running too.</p>
 <p>Queued work survives a restart. QUILL, QUILL Lite and QUILL
 Transcribe use the queue for their data folder, and only one of the apps
 sharing it runs a recording at a time. If you close the app that is

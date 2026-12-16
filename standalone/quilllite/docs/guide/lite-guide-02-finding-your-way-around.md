@@ -180,7 +180,7 @@ If you press F6 while the bar is hidden, QUILL Lite tells you it is hidden.
 | **Encoding** | How this file stores its letters and accents | change it |
 | **Line Endings** | How this file marks the end of a line | change it |
 | **Saved State** | Whether you have unsaved changes | saves |
-| **Progress** | Long work running in the background in any QuillVille app, such as "Transcribing meeting, 42%, 6 min left" or a speech model downloading. Only there while something runs or waits | opens the Progress window |
+| **Progress** | Long work running in the background in any QuillVille app, such as "Transcribing meeting, 42%, 6 minutes left" or a speech model downloading. Only there while something runs or waits | opens the Progress window |
 | **Project** | The open project and its git branch, and "waiting for you" when the project task needs an answer. Only there while a project is open, in the Developer profile | opens Do a Project Task |
 | **AI** | Which AI (artificial intelligence) is in use, such as "AI: ChatGPT plan" | opens Choose Your AI |
 

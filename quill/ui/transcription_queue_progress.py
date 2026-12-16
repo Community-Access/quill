@@ -24,7 +24,122 @@ from typing import Any
 
 from quill.core.work_progress import ProgressThrottle, WorkProgress, estimate_remaining
 
-__all__ = ["QueueProgress", "engine_words", "move"]
+__all__ = [
+    "QueueProgress",
+    "StageReport",
+    "engine_words",
+    "move",
+    "run_transcriber",
+    "said_stage",
+    "show_stage",
+    "step_for_stage",
+]
+
+#: Steps a transcription can be on that come after "transcribing": the
+#: recognizer's late progress reports do not take the step back from them.
+_LATE_STEPS = frozenset({"finding_speakers", "formatting", "saving"})
+
+
+def step_for_stage(text: str) -> str:
+    """The step key for a transcriber's stage name: "Finding speakers" -> "finding_speakers"."""
+    return "_".join(str(text or "").strip().lower().split())
+
+
+def run_transcriber(
+    transcriber: Any,
+    progress: Callable[[float | None, float], None] | None = None,
+    cancelled: Callable[[], bool] = lambda: False,
+    stage: Callable[[str], None] | None = None,
+) -> Any:
+    """``transcriber.run(progress, cancelled, stage=stage)``, where *run* takes a stage.
+
+    ``FileTranscriber.run`` gained ``stage`` with speaker finding; a build
+    without it is asked the old way, and simply never reports a stage.
+    """
+    if stage is not None:
+        import inspect
+
+        try:
+            takes_stage = "stage" in inspect.signature(transcriber.run).parameters
+        except (TypeError, ValueError):
+            takes_stage = False
+        if takes_stage:
+            return transcriber.run(progress, cancelled, stage=stage)
+    return transcriber.run(progress, cancelled)
+
+
+class StageReport:
+    """A running job's stage ("Finding speakers"), from the worker thread on.
+
+    Calling it (on the worker thread) records the step in the durable queue --
+    so every app's Progress window and cell show it -- sets the job's message,
+    updates the job's notice through *notice* (the runner's ``queue_notice``),
+    and hands the sentence to *forward*, the task manager's progress callback,
+    which delivers it on the UI thread to :func:`show_stage`.
+    """
+
+    def __init__(self, repository: Any, entry: Any, name: str, forward: Any, notice: Any) -> None:
+        self._repository = repository
+        self._entry = entry
+        self._name = name
+        self._forward = forward
+        self._notice = notice
+
+    def __call__(self, text: str) -> None:
+        sentence = f"{str(text).strip()} in {self._name}"
+        try:
+            if self._entry.tracker is not None:
+                self._entry.tracker.report(step=step_for_stage(text))
+            self._repository.update(self._entry.queue_job.id, message=sentence)
+            if callable(self._notice):
+                title = f"Transcribing: {self._name}"
+                self._notice(self._entry, title=title, body=f"{sentence}.", category="progress")
+        except Exception:  # noqa: BLE001 - progress is a courtesy (see the module)
+            pass
+        if callable(self._forward):
+            self._forward(("stage", sentence))
+
+
+def show_stage(entry: Any, host: Any, payload: Any) -> bool:
+    """On the UI thread: show and say a stage once; whether *payload* was one.
+
+    The status bar and the activity log take the sentence; it is said once, on
+    the quiet path -- the person is somewhere else, so this is news, and Quiet
+    Mode and Meeting Mode may hold it back.
+    """
+    if not (isinstance(payload, tuple) and len(payload) == 2 and payload[0] == "stage"):
+        return False
+    sentence = said_stage(entry, payload)
+    if not sentence:
+        return True
+    try:
+        from quill.core import activity
+
+        update = activity.Progress(
+            entry.operation, "transcribing", sentence, entry.percent, 100, can_cancel=True
+        )
+        activity.LOG.update(update)
+    except Exception:  # noqa: BLE001 - the log is a courtesy
+        pass
+    host._dictation_status(f"{sentence}...")
+    host._dictation_say_quietly(f"{sentence}.")
+    return True
+
+
+def said_stage(entry: Any, payload: Any) -> str:
+    """The UI half: a stage's sentence, the first time it arrives; else "".
+
+    *payload* is what reached the runner's ``on_progress``; a stage is
+    ``("stage", sentence)``. Each stage of a job is said once.
+    """
+    if not (isinstance(payload, tuple) and len(payload) == 2 and payload[0] == "stage"):
+        return ""
+    sentence = str(payload[1])
+    told = entry.__dict__.setdefault("stages_said", set()) if hasattr(entry, "__dict__") else set()
+    if sentence in told:
+        return ""
+    told.add(sentence)
+    return sentence
 
 
 def engine_words(model_id: str) -> tuple[str, str]:
@@ -103,7 +218,8 @@ class QueueProgress:
             facts["remaining_seconds"] = estimate_remaining(percent, elapsed)
         if elapsed > 1 and seconds > 0:
             facts["speed"] = seconds / elapsed
-        return self.report(step="transcribing", **facts)
+        late = self.progress.step in _LATE_STEPS  # e.g. still finding speakers
+        return self.report(step=None if late else "transcribing", **facts)
 
 
 def move(job_id: str, offset: int, host: Any) -> bool:

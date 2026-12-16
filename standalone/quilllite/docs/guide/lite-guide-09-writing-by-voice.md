@@ -2444,19 +2444,25 @@ last transcription finishes, which gives its memory back.
   in Tools > Dictation, to bring it back. It is the family's window for every
   long job in the background, speech model downloads too: running work first,
   then waiting work in the order it will run, then the last fifty finished.
-  It stays on this computer across restarts.
-- **How far has it got?** Arrow through **Jobs** for state, percent, time taken,
-  time left and engine; **Details** tells the rest, including why a job failed
-  and what to try. **Stop**, **Retry**, **Move Up** and **Move Down** (Alt+W,
-  which changes the order the queue runs in), **Open Result**, **Open Folder**,
-  **Copy Details** and **Forget** work on the selected job. Forgetting a row
-  does not delete its saved transcript. There is no Pause; Stop then Retry
-  starts the recording again.
+  It stays on this computer across restarts. Its title is "Progress - QUILL
+  Lite", and F1 in it says what it is for. If a dialog is waiting for an
+  answer when work starts, it does not open; you hear one sentence instead.
+- **How far has it got?** Arrow through **Jobs** for state, percent, time taken
+  ("3 minutes taken"), time left ("about 6 minutes left") and engine;
+  **Selected job's progress** is a bar under it, and **Details** tells the
+  rest, including why a job failed and what to try. **Stop**, **Retry**,
+  **Move Up** and **Move Down** (Alt+W, which changes the order the queue runs
+  in; you hear where the job now waits), **Open Result**, **Open Folder**,
+  **Copy Details** and **Forget** work on the selected job, and focus stays on
+  its row afterwards. Stop on a waiting job takes it out of the queue.
+  Forgetting a row does not delete its saved transcript. There is no Pause;
+  Stop then Retry starts the recording again.
 - **Out of the way.** **Minimize to Status Bar** (Alt+M), or Escape, hides the
-  window and the work carries on; **Close** closes it. While anything runs, the
-  status bar's **Progress** cell says it in one line ("Transcribing meeting,
-  42%, 6 min left"): Enter or a click brings the window back. **Say Progress**
-  (**Ctrl+Shift+PageDown**, Help menu) speaks it in full words.
+  window, returns you to where you were, and the work carries on; **Close**
+  closes it. While anything runs, the status bar's **Progress** cell says it in
+  one line ("Transcribing meeting, 42%, 6 minutes left"): Enter or a click
+  brings the window back. **Say Progress** (**Ctrl+Shift+PageDown**, Help
+  menu) speaks it in full words.
 - **Stopping everything queued from the command.** Press **Shift+F5** again.
   In Transcribe a Recording, **Stop Transcribing** (Alt+S) stops the current
   recording and cancels the recordings waiting in that run.

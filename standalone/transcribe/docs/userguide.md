@@ -1479,11 +1479,14 @@ left and engine; **Details** tells the rest, including why a job failed and what
 to try. **Stop**, **Retry**, **Move Up** and **Move Down** (which change the
 order the queue runs in), **Open Result**, **Open Folder**, **Copy Details** and
 **Forget** work on the selected job; forgetting a row never deletes its saved
-transcript. There is no Pause: Stop, then Retry, starts it again. **Minimize to
-Status Bar** (Alt+M), or Escape, hides the window and the work carries on.
+transcript. There is no Pause: Stop, then Retry, starts it again. **Hide**
+(Alt+I), or Escape, hides the window, returns you to the main window, and the
+work carries on. F1 in the window says what it is for.
 
-While anything runs, the **What happens next** field ends with it in one line:
-"In the background: Transcribing meeting, 42%, 6 min left." **Say Progress**
+While anything runs, the **Background work** field, after What happens next,
+says it in one line: "Transcribing meeting, 42%, 6 minutes left." It is a
+field of its own, so it never changes under you while you read the other one,
+and it waits while you are in it. **Say Progress**
 (**Ctrl+Shift+PageDown**, Help menu) speaks it in full words without opening
 anything. Closing
 QUILL Transcribe requeues the current local job for the next app start; QUILL

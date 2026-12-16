@@ -32,7 +32,10 @@ Wording rules, unchanged from Radio's, so the entries stay worth hearing:
 from __future__ import annotations
 
 from quill.core.editor_tools_surface_help import SHARED_TOOL_PURPOSES
-from quill.core.windows_dictation.surface_help import TRANSCRIPTION_PURPOSES
+from quill.core.windows_dictation.surface_help import (
+    PROGRESS_PREFIX_PURPOSES,
+    TRANSCRIPTION_PURPOSES,
+)
 
 __all__ = [
     "CONTAINS_PURPOSES",
@@ -569,6 +572,9 @@ GENERIC_PURPOSE = (
     "A QUILL Lite window. Tab moves between its controls, Escape closes it, and "
     "F1 on any control explains that control."
 )
+
+# The Progress window, titled "Progress - <app>" (transcription plan 6).
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
 
 
 def purpose_for_title(title: str) -> str:

@@ -840,10 +840,12 @@ everything at once.
 
 The **Progress** cell says what is running in the background on this computer,
 in any QuillVille app: a recording being transcribed, or a speech model
-downloading, such as "Transcribing meeting, 42%, 6 min left". It is blank when
-nothing is running. Enter opens the family's **Progress** window, where you can
-stop, retry or reorder the work, and the cell's menu (Shift+F10) has **Say
-Progress**, which speaks it in full words.
+downloading, such as "Transcribing meeting, 42%, 6 minutes left". It is blank
+when nothing is running. Enter opens the family's **Progress** window, where you
+can stop, retry or reorder the work, and the cell's menu (Shift+F10) has
+**Progress...** and **Say Progress**, which speaks it in full words. Both are in
+the Help menu too, beside Activity, on the family's keys: **Ctrl+Shift+PageUp**
+opens the window and **Ctrl+Shift+PageDown** says the progress.
 
 1. Press **F6** to step into it.
 2. **Left Arrow** and **Right Arrow** move from cell to cell. Home and End go

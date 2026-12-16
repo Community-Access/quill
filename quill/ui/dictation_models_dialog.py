@@ -52,6 +52,7 @@ from typing import Any
 
 import wx
 
+from quill.core.model_download_work import download_with_progress, downloading
 from quill.core.windows_dictation import model_advice, model_store, speed_check
 from quill.core.windows_dictation.model_catalog import (
     CATALOGUE,
@@ -285,7 +286,8 @@ class SpeechModelsDialog(wx.Dialog):
             self.details.SetValue(self.details_text(model))
         here = model is not None and model_store.installed(model)
         idle = self._busy is None
-        self.download.Enable(idle and model is not None and not here)
+        elsewhere = model is not None and idle and downloading(str(model.id))  # Retry, or elsewhere
+        self.download.Enable(idle and model is not None and not here and not elsewhere)
         self.cancel_download.Enable(not idle)
         self.remove.Enable(
             idle and model is not None and (here or _status(model).startswith("Partly"))
@@ -390,6 +392,8 @@ class SpeechModelsDialog(wx.Dialog):
         model = self.selected()
         if model is None or self._busy is not None or model_store.installed(model):
             return
+        if downloading(str(model.id)):  # Retry in the Progress window, or another app
+            return self._tell(f"{model.name} is already downloading.", wx.ICON_INFORMATION)
         if os.environ.get("QUILL_SAFE_MODE") == "1":
             self._tell("Downloading speech models is turned off in Safe Mode.", wx.ICON_WARNING)
             return
@@ -423,10 +427,7 @@ class SpeechModelsDialog(wx.Dialog):
 
         def work() -> None:
             try:
-                # Reported into the shared progress model too, so the Progress window,
-                # the Progress cell and Say Progress show it, and their Stop works.
-                from quill.core.model_download_work import download_with_progress
-
+                # Into the shared progress model too: the Progress window, cell and Stop.
                 download_with_progress(model, progress=progress, should_cancel=self._cancel.is_set)
             except BaseException as error:  # noqa: BLE001 - reported as a sentence
                 wx.CallAfter(self._finished, model, error)

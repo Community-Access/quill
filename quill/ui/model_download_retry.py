@@ -22,6 +22,34 @@ from quill.core.work_progress import WorkItem
 __all__ = ["retry_download"]
 
 
+def _refusal(model: Any) -> str:
+    """The Speech Models window's checks, as a sentence: "" when Retry may go.
+
+    Already downloading (here or in another app), not enough free space, or a
+    metered connection. Speech Models asks before a metered download; Retry
+    has no one to ask from a list row, so it sends the person there instead.
+    """
+    from quill.core.model_download_work import downloading
+    from quill.core.net_metered import METERED, connection_cost
+    from quill.core.windows_dictation import model_store
+
+    if downloading(str(model.id)):
+        return f"{model.name} is already downloading."
+    problem = model_store.free_space_problem(model)
+    if problem:
+        return str(problem)
+    try:
+        metered = connection_cost() == METERED
+    except Exception:  # noqa: BLE001 - an unknown connection is not metered
+        metered = False
+    if metered:
+        return (
+            f"This connection is metered, so {model.name} was not downloaded again. "
+            "Download it from Speech Models, which asks first."
+        )
+    return ""
+
+
 def retry_download(host: Any, item: WorkItem, extra: dict[str, Any]) -> str:
     """Start *item*'s model downloading again; the sentence to say, or ``""``."""
     from quill.core.windows_dictation.model_catalog import downloadable
@@ -31,6 +59,9 @@ def retry_download(host: Any, item: WorkItem, extra: dict[str, Any]) -> str:
         return ""
     if os.environ.get("QUILL_SAFE_MODE") == "1":
         return "Downloading speech models is turned off in Safe Mode."
+    refused = _refusal(model)
+    if refused:
+        return refused
     import wx
 
     from quill.core.model_download_work import download_with_progress

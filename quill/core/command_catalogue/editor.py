@@ -218,6 +218,7 @@ _REVIEWED: tuple[CommandSpec, ...] = (
         risk=_S,
         kind=Kind.OPENS_DIALOG,
         group="Tools",
+        apps=("quill", "radio"),
     ),
     CommandSpec(
         "app.say_progress",

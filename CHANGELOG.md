@@ -22,6 +22,22 @@ it in full words, and **Activity** (Shift+F9) lists work another app is
 running. A transcription now writes how far it has got about every two seconds
 and on each step, so every app shows the same live percent.
 
+After an accessibility review, the window keeps focus on the job's row after
+Stop, Retry, Forget or Move (a button that turns itself off no longer drops
+focus somewhere else and cuts the sentence short), answers F1, is titled
+"Progress - QUILL", holds one row saying "Nothing is running in the background."
+when idle, and says where a moved job now waits ("2nd of 4 waiting"). Hiding it
+returns you to the window you came from. A job another app finished is said
+once, quietly, and only when that app has closed or the window is in front.
+Times are in whole words ("6 minutes left"), the status bar keeps the focused
+cell when the Progress cell comes or goes, and the Progress cell holds still
+while you are on it. Retrying a model download makes the same free-space and
+metered-connection checks as Speech Models, and Speech Models does not offer
+Download for a model already downloading. When a recording's transcription
+reaches **Finding speakers**, the status bar, Activity, the Progress window
+and the notification say so, and you hear it once. Help > Say Progress has no
+access key now: every letter of it was already taken in Help.
+
 ### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
 
 The companies behind these models are shutting them down, so QUILL stops

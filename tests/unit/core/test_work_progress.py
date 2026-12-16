@@ -34,7 +34,7 @@ def _running(title: str = "Episode 212", **facts: object) -> WorkItem:
 
 
 def test_the_cell_sentence_reads_like_the_plan() -> None:
-    assert item_sentence(_running()) == "Transcribing Episode 212, 42%, 6 min left"
+    assert item_sentence(_running()) == "Transcribing Episode 212, 42%, 6 minutes left"
 
 
 def test_the_spoken_sentence_uses_words_not_symbols() -> None:
@@ -63,7 +63,7 @@ def test_a_download_says_its_kind() -> None:
         state=RUNNING,
         progress=WorkProgress(step="downloading", percent=61.4, remaining_seconds=120),
     )
-    assert item_sentence(item) == "Downloading Parakeet Ultra, 61%, 2 min left"
+    assert item_sentence(item) == "Downloading Parakeet Ultra, 61%, 2 minutes left"
     item.progress.step = "verifying"
     assert item_sentence(item).startswith("Checking Parakeet Ultra")
 
@@ -78,7 +78,7 @@ def test_summary_joins_running_work_and_counts_what_waits() -> None:
     )
     queued = WorkItem(id="q", kind=KIND_TRANSCRIPTION, title="Episode 213", state=QUEUED)
     assert summary([download, queued]) == (
-        "Downloading Parakeet Ultra, 61%, 2 min left; 1 transcription queued"
+        "Downloading Parakeet Ultra, 61%, 2 minutes left; 1 transcription queued"
     )
     two = [queued, WorkItem(id="r", kind=KIND_TRANSCRIPTION, title="x", state=QUEUED)]
     assert summary(two) == "2 transcriptions queued"
