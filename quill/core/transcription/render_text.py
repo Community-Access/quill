@@ -33,12 +33,11 @@ from quill.core.transcription.render_common import (
     AUTOMATIC_NOTICE,
     EMPTY_TRANSCRIPT,
     Line,
-    duration_words,
     extras_position,
     layout,
-    recorded_date,
     speaker_entries,
     stamp,
+    subtitle,
     summary_paragraphs,
 )
 
@@ -84,17 +83,8 @@ def render_text(doc: TranscriptDocument, options: TranscriptRenderOptions = DEFA
     """*doc* as plain text with CRLF line endings, ending in one CRLF."""
     meta = doc.meta
     out: list[str] = [meta.title.strip() or "Transcript"]
-    subtitle = [
-        part
-        for part in (
-            meta.show.strip(),
-            duration_words(meta.duration_ms),
-            f"recorded {recorded_date(meta.created)}" if meta.created.strip() else "",
-        )
-        if part
-    ]
-    if subtitle:
-        out.append(", ".join(subtitle) + ".")
+    if sub := subtitle(doc, plain=True):
+        out.append(sub)
     if meta.automatic:
         out.append(AUTOMATIC_NOTICE)
 

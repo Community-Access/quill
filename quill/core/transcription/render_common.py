@@ -31,6 +31,7 @@ __all__ = [
     "recorded_date",
     "speaker_entries",
     "stamp",
+    "subtitle",
     "summary_paragraphs",
 ]
 
@@ -113,15 +114,18 @@ def extras_position(options: TranscriptRenderOptions) -> str:
     return "bottom" if options.summary == "bottom" else "top"
 
 
-def subtitle(doc: TranscriptDocument) -> str:
+def subtitle(doc: TranscriptDocument, *, markdown: bool = False, plain: bool = False) -> str:
+    """Share metadata and ordering while preserving the plain-text C.5.5 style."""
     meta = doc.meta
+    show = meta.show.strip()
     parts = (
-        meta.show.strip(),
+        f"*{show}*" if markdown and show else show,
         duration_words(meta.duration_ms),
         f"recorded {recorded_date(meta.created)}" if meta.created.strip() else "",
-        language_words(meta.language),
+        "" if plain else language_words(meta.language),
     )
-    return " · ".join(part for part in parts if part)
+    line = (", " if plain else " · ").join(part for part in parts if part)
+    return line + "." if plain and line else line
 
 
 def extra_groups(
