@@ -90,22 +90,22 @@ def parse_time(text: str, *, base_ms: int = 0) -> int | None:
     raw = text.strip().lower()
     if not raw:
         return None
-    match = _TIME.match(raw)
-    if match:
-        hours, minutes, seconds, frac = match.groups()
-        if int(seconds) >= 60 or (hours is not None and int(minutes) >= 60):
-            return None
-        total = (int(hours or 0) * 60 + int(minutes)) * 60 + int(seconds)
-        return total * 1000 + int((frac or "0").ljust(3, "0"))
-    rel = _RELATIVE.match(raw)
-    if rel:
-        sign, number, unit = rel.groups()
-        scale = 60 if unit and unit.startswith("m") else 1
-        delta = int(round(float(number) * scale * 1000))
-        return max(0, base_ms + (delta if sign == "+" else -delta))
     try:
+        match = _TIME.match(raw)
+        if match:
+            hours, minutes, seconds, frac = match.groups()
+            if int(seconds) >= 60 or (hours is not None and int(minutes) >= 60):
+                return None
+            total = (int(hours or 0) * 60 + int(minutes)) * 60 + int(seconds)
+            return total * 1000 + int((frac or "0").ljust(3, "0"))
+        rel = _RELATIVE.match(raw)
+        if rel:
+            sign, number, unit = rel.groups()
+            scale = 60 if unit and unit.startswith("m") else 1
+            delta = int(round(float(number) * scale * 1000))
+            return max(0, base_ms + (delta if sign == "+" else -delta))
         return max(0, int(round(float(raw) * 1000)))
-    except ValueError:
+    except (ValueError, OverflowError):
         return None
 
 
