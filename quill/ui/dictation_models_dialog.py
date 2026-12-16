@@ -1,46 +1,8 @@
-"""Speech Models: the optional, better-accuracy models, downloaded on request.
+"""Optional speech models shared by both editors and Transcribe.
 
-Reached from Dictation Settings (Better Accuracy: Speech Models...) in both
-editors, through the shared dialog, so QUILL and QUILL Lite cannot drift.
-
-**What it promises.** Dictation already works with the built-in engines; this
-window only adds. Nothing downloads until the person presses Download and says
-yes to a sentence that names the source, the sizes, the licence, where the
-model will be saved and that their voice never leaves the computer. On a
-metered connection it asks first. It checks the free space, shows progress
-with a Cancel Download button, keeps what arrived so the next Download carries
-on, checks every file against its pinned checksum, and Remove frees the space
-again. The models are shared with the other editor on the same computer, and in
-a portable copy they are saved inside the portable folder
-(:mod:`quill.core.windows_dictation.model_store`).
-
-**The two-second check** (:mod:`quill.core.windows_dictation.speed_check`) runs
-when the window opens, on a worker; each model's details then say whether this
-computer should keep up, and the download question repeats it.
-
-**The recommendation** (dict.md D-22, :mod:`quill.core.windows_dictation.model_advice`)
-sits above the list as read-only text: one model for this computer, the
-dictation language and What matters most, with its reasons. It is written
-from the cores and memory at once and rewritten when the timed check ends.
-Show Recommended Model moves to its row; nothing is downloaded or chosen for
-the person. Switch to Recommended Model chooses it, when it is on this
-computer, and changes nothing but the model. Every row and details box names
-the model's tier (Lightweight, Balanced or High accuracy).
-
-**After a switch** (:func:`offer_to_remove_replaced`), once the new model is
-saved, the old one's files are offered for deletion -- No by default, naming
-the space it frees -- because a switch is when a large download stops earning
-its place, and the person may never come back here to remove it. Never while
-dictation may still hold the old model (the delete would fail), and the
-question leads with what changed, because it arrives after the window that
-made the change has closed (accessibility review, 2026-10-23).
-
-The list is our suggested order: the models VS Code offers first, with
-Nemotron as the suggested download, then the rest of the Whisper family. The
-built-in Whisper tiny is listed in its VS Code place, already installed.
-
-Speech here is only what the screen reader cannot know (GATE-13): when a
-download starts, every quarter, and how it ended.
+A recommendation never downloads a model. The user confirms the source,
+size, licence and destination. Metered-network checks, pinned hashes,
+resumable downloads and removal use the shared model store.
 """
 
 from __future__ import annotations
@@ -52,6 +14,7 @@ from typing import Any
 
 import wx
 
+from quill.core.model_download_work import download_with_progress, downloading
 from quill.core.windows_dictation import model_advice, model_store, speed_check
 from quill.core.windows_dictation.model_catalog import (
     CATALOGUE,
@@ -285,7 +248,8 @@ class SpeechModelsDialog(wx.Dialog):
             self.details.SetValue(self.details_text(model))
         here = model is not None and model_store.installed(model)
         idle = self._busy is None
-        self.download.Enable(idle and model is not None and not here)
+        elsewhere = model is not None and idle and downloading(str(model.id))  # Retry, or elsewhere
+        self.download.Enable(idle and model is not None and not here and not elsewhere)
         self.cancel_download.Enable(not idle)
         self.remove.Enable(
             idle and model is not None and (here or _status(model).startswith("Partly"))
@@ -390,6 +354,8 @@ class SpeechModelsDialog(wx.Dialog):
         model = self.selected()
         if model is None or self._busy is not None or model_store.installed(model):
             return
+        if downloading(str(model.id)):  # Retry in the Progress window, or another app
+            return self._tell(f"{model.name} is already downloading.", wx.ICON_INFORMATION)
         if os.environ.get("QUILL_SAFE_MODE") == "1":
             self._tell("Downloading speech models is turned off in Safe Mode.", wx.ICON_WARNING)
             return
@@ -414,6 +380,8 @@ class SpeechModelsDialog(wx.Dialog):
         self._last_quarter = -1
         self.gauge.SetValue(0)
         self.progress.SetValue(f"Downloading {model.name}...")
+        # Move before disabling Download on Windows. Put the next focus on Cancel.
+        self.models.SetFocus()
         self._show_details()
         self.cancel_download.SetFocus()
         self._announce(f"Downloading {model.name}.")
@@ -421,9 +389,18 @@ class SpeechModelsDialog(wx.Dialog):
         def progress(fraction: float, _message: str) -> None:
             wx.CallAfter(self._on_progress, fraction)
 
+        owner = getattr(self._announce, "__self__", None)
+
         def work() -> None:
+            from quill.ui.model_transfer_progress import show_transfer
+
             try:
-                model_store.download(model, progress=progress, should_cancel=self._cancel.is_set)
+                download_with_progress(
+                    model,
+                    progress=progress,
+                    should_cancel=self._cancel.is_set,
+                    on_start=(lambda reporter: show_transfer(owner, reporter)) if owner else None,
+                )
             except BaseException as error:  # noqa: BLE001 - reported as a sentence
                 wx.CallAfter(self._finished, model, error)
                 return
@@ -438,7 +415,8 @@ class SpeechModelsDialog(wx.Dialog):
             return
         percent = int(fraction * 100)
         self.gauge.SetValue(percent)
-        self.progress.SetValue(f"Downloading {self._busy.name}: {percent} percent.")
+        if not self.progress.HasFocus():
+            self.progress.SetValue(f"Downloading {self._busy.name}: {percent} percent.")
         quarter = percent // 25
         if 0 < quarter < 4 and quarter != self._last_quarter:
             self._last_quarter = quarter
@@ -460,13 +438,15 @@ class SpeechModelsDialog(wx.Dialog):
             said = f"Download of {model.name} stopped. What arrived is kept; Download carries on."
         else:
             said = str(error.args[0]) if error.args else f"{model.name} could not be downloaded."
-        self.progress.SetValue(said)
-        self._refresh()
-        # Cancel Download is disabled now; focus must not stay on it (#3683).
-        if error is None and self.use.IsEnabled():
-            self.use.SetFocus()
-        else:
+        # Move only if the focused button will be disabled. Keep a reader's caret.
+        on_cancel = self.cancel_download.HasFocus()
+        if on_cancel:
             self.models.SetFocus()
+        if not self.progress.HasFocus():
+            self.progress.SetValue(said)
+        self._refresh()
+        if on_cancel and error is None and self.use.IsEnabled():
+            self.use.SetFocus()
         self._announce(said)
 
     # -- remove and use ----------------------------------------------------- #

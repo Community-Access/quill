@@ -270,6 +270,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_word_rhymes": "tools.word_rhymes",
     "cmd_find_word": "tools.find_word",
     "cmd_repeat_last_result": "app.repeat_last_result",
+    "cmd_say_progress": "app.say_progress",
     "cmd_ai_privacy": "tools.hosted_ai_privacy",
     "cmd_ai_sign_in": "tools.hosted_ai_sign_in",
     "cmd_ai_usage": "tools.hosted_ai_usage",

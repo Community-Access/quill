@@ -10,6 +10,17 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Progress in the status bar (2026-12-15)
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **A Progress cell** in the status bar says what is running in the background
+  on this computer in any QuillVille app, such as a recording being transcribed
+  or a speech model downloading. Enter opens the family's Progress window.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, the
+  same key as in QUILL, QUILL Lite and QUILL Transcribe.
+
 ### Every letter in a menu chooses one row (2026-12-14)
 
 - **Pressing a row's underlined letter now chooses it in the View, Audio and Community menus**, with every optional part of Radio switched on. Where two rows shared a letter, Windows only moved between them. The rows that moved: **Station Catalog Status** is now A in View; in Audio, **Play Described Audio** is P, **Forget Every Station's Own Volume** is F, **Background Station on Another Device** is G and **Mirror to Another Device** is R; and **Community Picks** is C in Community. Their shortcut keys are unchanged. The Station, Playback and Help menus have more rows than the alphabet has usable letters, so some of their letters are still shared.

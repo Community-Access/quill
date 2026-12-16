@@ -139,6 +139,15 @@ in, starting it in the tray if it is not running.
 
 ---
 
+### Check a background job without losing your place
+
+Press **Ctrl+Shift+PageDown** to hear progress while you work. Press
+**Ctrl+Shift+PageUp** to open Progress. Select the job and Tab to Details.
+When Pause is available, **Alt+P** holds the job at its next safe break.
+**Alt+E** resumes it. **F1** explains each control. **Escape** returns
+you to your work. You can reopen Progress to find a result or read how to
+recover from a failure.
+
 ## If you tried a test build
 
 Everything in QUILL Transcribe is new, but if you tried a test build, these

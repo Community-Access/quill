@@ -81,7 +81,7 @@ doing, which model it uses, and which dictation profile is in use. Then:
 - **Resume**, **Resume in This Field** and **Discard Held Words**, when dictation is paused
 - **Choose Model**, **Choose Microphone**, **Dictation Settings**, **Dictation Profile** and **Model Library**
 - **Transcribe a Recording**
-- **Transcriptions on This Computer**
+- **Progress**
 - **User Guide** and **Check for Updates**
 - **Show QUILL Transcribe** and **Exit QUILL Transcribe**
 
@@ -1387,7 +1387,7 @@ same key: Ctrl+F11 starts and stops, Alt+Shift+F6 also opens Dictation Settings
 Alt+Shift+F10 opens My Words and Phrases, Ctrl+Shift+F11 switches the language,
 Shift+F11 opens Recent Phrases, Shift+F4 is Review
 Dictation, Alt+F9 is Dictation Status, Shift+F5 transcribes a recording, and
-Ctrl+Shift+PageUp opens Transcriptions on This Computer. The keys
+Ctrl+Shift+PageUp opens Progress. The keys
 from version 1.0 (Ctrl+D, Ctrl+, and Ctrl+O) still work. These work in the
 QUILL Transcribe window; from other programs, use your start and stop key.
 
@@ -1468,11 +1468,31 @@ Transcript** window shows it read-only, with:
   is not installed. You hear "Opening the transcript in QUILL." With neither
   editor installed, Transcribe says so, and Save As keeps a copy.
 
-Press **Ctrl+Shift+PageUp**, or choose **File > Transcriptions on This
-Computer...**, to see durable queued, running, failed, stopped and finished
-recordings. Open a finished transcript, stop the selected active job, retry a
-failed or stopped job, or forget a finished row without deleting its saved
-transcript. Recordings chosen together keep one persistent set name. Closing
+**Progress** is the family's window for every long job in the background:
+recordings being transcribed and speech models downloading. It opens by itself
+when a transcription starts, with the new job selected (turn that off with
+**Show this window when work starts** at its foot). Press
+**Ctrl+Shift+PageUp**, or choose **File > Progress...**, to bring it back. It
+lists running work first, then what waits in the order it will run, then the
+last fifty finished jobs, each with its kind, state, percent, time taken, time
+left and engine; **Details** tells the rest, including why a job failed and what
+to try. **Stop**, **Retry**, **Move Up** and **Move Down** (which change the
+order the queue runs in), **Open Result**, **Open Folder**, **Copy Details** and
+**Forget** work on the selected job; forgetting a row never deletes its saved
+transcript. Choose **Pause** (Alt+P) to hold a job at its next safe break.
+The row changes from **Pausing** to **Paused**. **Resume** (Alt+E) carries
+on from that point. Stop and Retry start the recording over. **Settings**
+(Alt+T) opens Dictation Settings. **Minimize to Status Bar** (Alt+M) or Escape
+hides Progress and returns you to your work. F1 explains the focused control.
+
+While anything runs, the **Background work** field, after What happens next,
+says it in one line: "Transcribing meeting, 42%, 6 minutes left." It is a
+field of its own, so it never changes under you while you read the other one,
+and it waits while you are in it. Press **F6** to reach the field. **Enter**
+or the **Progress...** button opens the selected job. F6 again goes back to
+Start. When the queue is idle, the field hides and F6 says so. **Say Progress**
+(**Ctrl+Shift+PageDown**, Help menu) speaks it in full words without opening
+anything. Closing
 QUILL Transcribe requeues the current local job for the next app start; QUILL
 can take it over from the same shared QUILL data folder. Only one app runs a
 recording at a time. The queue stores recording paths and choices, never
@@ -1773,7 +1793,10 @@ In the QUILL Transcribe window:
 | Model library | Ctrl+L |
 | Dictation settings | Ctrl+, (or Alt+Shift+F6) |
 | Transcribe a recording | Shift+F5 (or Ctrl+O) |
-| Transcriptions on This Computer | Ctrl+Shift+PageUp |
+| Progress | Ctrl+Shift+PageUp |
+| Background work, then back to Start | F6 |
+| Pause or Resume in Progress | Alt+P or Alt+E |
+| Say Progress (Help menu) | Ctrl+Shift+PageDown |
 | Notifications | Ctrl+Shift+N |
 | Minimize to tray | Ctrl+W |
 | Exit | Ctrl+Q |

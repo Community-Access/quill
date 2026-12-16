@@ -329,7 +329,7 @@ Dictation</strong></li>
 <strong>Dictation Settings</strong>, <strong>Dictation Profile</strong>
 and <strong>Model Library</strong></li>
 <li><strong>Transcribe a Recording</strong></li>
-<li><strong>Transcriptions on This Computer</strong></li>
+<li><strong>Progress</strong></li>
 <li><strong>User Guide</strong> and <strong>Check for
 Updates</strong></li>
 <li><strong>Show QUILL Transcribe</strong> and <strong>Exit QUILL
@@ -2171,10 +2171,9 @@ Dictation Settings (whose menu row shows Ctrl+,, the family’s settings
 key), Alt+Shift+F10 opens My Words and Phrases, Ctrl+Shift+F11 switches
 the language, Shift+F11 opens Recent Phrases, Shift+F4 is Review
 Dictation, Alt+F9 is Dictation Status, Shift+F5 transcribes a recording,
-and Ctrl+Shift+PageUp opens Transcriptions on This Computer. The keys
-from version 1.0 (Ctrl+D, Ctrl+, and Ctrl+O) still work. These work in
-the QUILL Transcribe window; from other programs, use your start and
-stop key.</p>
+and Ctrl+Shift+PageUp opens Progress. The keys from version 1.0 (Ctrl+D,
+Ctrl+, and Ctrl+O) still work. These work in the QUILL Transcribe
+window; from other programs, use your start and stop key.</p>
 <p>Three of the editors’ dictation commands are not in QUILL Transcribe,
 because they work on a document and QUILL Transcribe has none: Live
 Transcript, Dictation Context and Tidy Dictated Text.</p>
@@ -2256,17 +2255,43 @@ QUILL Lite when QUILL is not installed. You hear “Opening the transcript
 in QUILL.” With neither editor installed, Transcribe says so, and Save
 As keeps a copy.</li>
 </ul>
-<p>Press <strong>Ctrl+Shift+PageUp</strong>, or choose <strong>File &gt;
-Transcriptions on This Computer…</strong>, to see durable queued,
-running, failed, stopped and finished recordings. Open a finished
-transcript, stop the selected active job, retry a failed or stopped job,
-or forget a finished row without deleting its saved transcript.
-Recordings chosen together keep one persistent set name. Closing QUILL
-Transcribe requeues the current local job for the next app start; QUILL
-can take it over from the same shared QUILL data folder. Only one app
-runs a recording at a time. The queue stores recording paths and
-choices, never transcript text, document content or an API key, and Safe
-Mode leaves cloud work queued.</p>
+<p><strong>Progress</strong> is the family’s window for every long job
+in the background: recordings being transcribed and speech models
+downloading. It opens by itself when a transcription starts, with the
+new job selected (turn that off with <strong>Show this window when work
+starts</strong> at its foot). Press <strong>Ctrl+Shift+PageUp</strong>,
+or choose <strong>File &gt; Progress…</strong>, to bring it back. It
+lists running work first, then what waits in the order it will run, then
+the last fifty finished jobs, each with its kind, state, percent, time
+taken, time left and engine; <strong>Details</strong> tells the rest,
+including why a job failed and what to try. <strong>Stop</strong>,
+<strong>Retry</strong>, <strong>Move Up</strong> and <strong>Move
+Down</strong> (which change the order the queue runs in), <strong>Open
+Result</strong>, <strong>Open Folder</strong>, <strong>Copy
+Details</strong> and <strong>Forget</strong> work on the selected job;
+forgetting a row never deletes its saved transcript. Choose
+<strong>Pause</strong> (Alt+P) to hold a job at its next safe break. The
+row changes from <strong>Pausing</strong> to <strong>Paused</strong>.
+<strong>Resume</strong> (Alt+E) carries on from that point. Stop and
+Retry start the recording over. <strong>Settings</strong> (Alt+T) opens
+Dictation Settings. <strong>Minimize to Status Bar</strong> (Alt+M) or
+Escape hides Progress and returns you to your work. F1 explains the
+focused control.</p>
+<p>While anything runs, the <strong>Background work</strong> field,
+after What happens next, says it in one line: “Transcribing meeting,
+42%, 6 minutes left.” It is a field of its own, so it never changes
+under you while you read the other one, and it waits while you are in
+it. Press <strong>F6</strong> to reach the field. <strong>Enter</strong>
+or the <strong>Progress…</strong> button opens the selected job. F6
+again goes back to Start. When the queue is idle, the field hides and F6
+says so. <strong>Say Progress</strong>
+(<strong>Ctrl+Shift+PageDown</strong>, Help menu) speaks it in full
+words without opening anything. Closing QUILL Transcribe requeues the
+current local job for the next app start; QUILL can take it over from
+the same shared QUILL data folder. Only one app runs a recording at a
+time. The queue stores recording paths and choices, never transcript
+text, document content or an API key, and Safe Mode leaves cloud work
+queued.</p>
 <p>Nothing is typed, copied or saved unless you choose it.</p>
 <h2 id="quill-inkwell-and-quill-transcribe">Quill Inkwell and QUILL
 Transcribe</h2>
@@ -2654,8 +2679,20 @@ app.</p>
 <td>Shift+F5 (or Ctrl+O)</td>
 </tr>
 <tr>
-<td>Transcriptions on This Computer</td>
+<td>Progress</td>
 <td>Ctrl+Shift+PageUp</td>
+</tr>
+<tr>
+<td>Background work, then back to Start</td>
+<td>F6</td>
+</tr>
+<tr>
+<td>Pause or Resume in Progress</td>
+<td>Alt+P or Alt+E</td>
+</tr>
+<tr>
+<td>Say Progress (Help menu)</td>
+<td>Ctrl+Shift+PageDown</td>
 </tr>
 <tr>
 <td>Notifications</td>

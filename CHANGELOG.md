@@ -2,6 +2,47 @@
 
 ## 1.0.0
 
+### Progress: one window for long work in the background (2026-12-15)
+
+**Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+Speech Models, offline speech setup, Whisperer and voice model downloads
+also report progress. Each shows the steps its provider can report.
+
+**Tools > Dictation > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions
+on This Computer. It is the family's window for every long job in the
+background, in every QuillVille app: recordings being transcribed and speech
+models downloading. Running work comes first, then what waits in the order it
+will run, then the last fifty finished jobs; each row says its kind, state,
+percent, time taken, time left and engine, and **Details** tells the rest,
+including why a job failed and what to try. **Move Up** and **Move Down** change
+the order the queue runs in, in every app; **Stop**, **Retry**, **Open Result**,
+**Open Folder**, **Copy Details** and **Forget** are beside them. It opens by
+itself when work starts, with the new job selected (**Show this window when
+work starts** turns that off). **Minimize to Status Bar** (Alt+M) or Escape
+hides it while the work carries on. A **Progress** cell in the status bar says
+the work in one line while it runs, and Enter on it brings the window back.
+**Help > Say Progress** (Ctrl+Shift+PageDown, the same key in every app) speaks
+it in full words, and **Activity** (Shift+F9) lists work another app is
+running. A transcription now writes how far it has got about every two seconds
+and on each step, so every app shows the same live percent.
+
+After an accessibility review, the window keeps focus on the job's row after
+Stop, Retry, Forget or Move (a button that turns itself off no longer drops
+focus somewhere else and cuts the sentence short), answers F1, is titled
+"Progress - QUILL", holds one row saying "Nothing is running in the background."
+when idle, and says where a moved job now waits ("2nd of 4 waiting"). Hiding it
+returns you to the window you came from. A job another app finished is said
+once, quietly, and only when that app has closed or the window is in front.
+Times are in whole words ("6 minutes left"), the status bar keeps the focused
+cell when the Progress cell comes or goes, and the Progress cell holds still
+while you are on it. Retrying a model download makes the same free-space and
+metered-connection checks as Speech Models, and Speech Models does not offer
+Download for a model already downloading. When a recording's transcription
+reaches **Finding speakers**, the status bar, Activity, the Progress window
+and the notification say so, and you hear it once. Help > Say Progress has no
+access key now: every letter of it was already taken in Help.
+
 ### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
 
 The companies behind these models are shutting them down, so QUILL stops

@@ -1,0 +1,38 @@
+# Checks to try with your screen reader, December 2026
+
+Run these checks with NVDA and JAWS on Windows. Use a test profile and a
+synthetic local recording. Record the app, build, reader version, display
+scale and result. Keep the boxes clear until you have tried each step.
+Do not include recording text, credentials or real announcements in logs.
+
+## Progress and the status bar
+
+Repeat in QUILL, QUILL Lite, QUILL Transcribe, QUILL Cast and Quill Radio.
+Lite has a separate queue. Use a shared data folder for the other apps.
+
+- [ ] With the queue idle, press Ctrl+Shift+PageDown. Hear one short answer
+  and check it on braille. The cursor stays where it was.
+- [ ] Press Ctrl+Shift+PageUp. Hear the title and reach Jobs. An empty queue
+  has one explanatory row. Press F1 on the list, Details and each button.
+- [ ] Start a local job. Check the open-on-start setting, then restart and
+  check the saved choice. Switch to another program. A new job must leave
+  keyboard focus there. With two apps open, compare their Progress rows.
+- [ ] Press F6. Reach Progress with the arrows. Enter opens the same frame.
+  In Transcribe use F6, Enter, Escape and F6 again. Keep the caret in
+  Background work or Details through a refresh and verify the text stays put.
+- [ ] Select a job. Check state, percent, time taken and left, engine, model,
+  language, the labelled gauge and Details. Confirm that moving between jobs
+  or reading text is possible without a spoken update on every tick.
+- [ ] Press Alt+P, wait for Paused, then Alt+E. Stop during a second pause.
+  Check focus returns to the row. Retry the stopped job and move a waiting
+  job up and down. Confirm the order with the second app.
+- [ ] Leave focus on a control that will turn off. Confirm focus moves to a
+  real control before the old one disappears. Check Tab and Shift+Tab at
+  100 and 200 percent. Each visible, enabled action has a unique access key
+  where assigned. The gauge is described in text.
+- [ ] With a known synthetic result, check Open Result and Open Folder.
+  Forget removes the row and leaves the file intact. Close leaves work
+  running. Escape returns to the exact control you came from.
+- [ ] In Speech Models, check Download and Cancel with a test double.
+  Check success, a failed transfer and Retry, including the metered-network
+  refusal. A dialog that needs your answer keeps focus.

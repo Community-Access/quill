@@ -123,6 +123,15 @@ paste.
 
 ---
 
+### Check a background job without losing your place
+
+Press **Ctrl+Shift+PageDown** to hear progress while you work. Press
+**Ctrl+Shift+PageUp** to open Progress. Select the job and Tab to Details.
+When Pause is available, **Alt+P** holds the job at its next safe break.
+**Alt+E** resumes it. **F1** explains each control. **Escape** returns
+you to your work. You can reopen Progress to find a result or read how to
+recover from a failure.
+
 ## Before you update
 
 1. Choose **Help > Check for Updates** (**Ctrl+Alt+U**). Compare the

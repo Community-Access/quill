@@ -139,6 +139,7 @@ def test_settings_never_hold_transcript_text_or_keys(tmp_path: Path) -> None:
         "discard_hotkey",
         "start_in_tray",
         "close_to_tray",
+        "open_progress_on_start",
         "inkwell_checked",
         "dictation",
         # Its own AI choice (decision 2): names and flags, never a key or a token.

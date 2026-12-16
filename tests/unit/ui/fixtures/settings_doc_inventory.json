@@ -201,6 +201,7 @@
   "ollama_base_url": "documented",
   "open_blank_document_at_startup": "documented",
   "open_on": "documented",
+  "open_progress_on_start": "documented",
   "page_estimate_words_per_page": "documented",
   "parameter_hints_as_you_type": "documented",
   "persistent_undo": "documented",

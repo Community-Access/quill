@@ -416,7 +416,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Shift+F11** | Recent Phrases... |
 | **Alt+Shift+F10** | My Words and Phrases... |
 | **Shift+F5** | Transcribe a Recording... |
-| **Ctrl+Shift+PageUp** | Transcriptions on This Computer... |
+| **Ctrl+Shift+PageUp** | Progress... |
 | **Ctrl+Shift+F11** | Switch Dictation Language |
 | **Ctrl+Alt+Shift+PageDown** | Start or Stop Live Transcript |
 | **Ctrl+Alt+Shift+PageUp** | Dictation Context for This Document... |
@@ -485,6 +485,7 @@ what is actually bound. **Ctrl+F1** shows this list inside the app.
 | **Ctrl+Shift+F1** | Open User Guide |
 | **Shift+F9** | Activity... |
 | **F9** | Repeat Last Result |
+| **Ctrl+Shift+PageDown** | Say Progress |
 | **Ctrl+Alt+F2** | Get Help from Support... |
 | **Ctrl+Alt+U** | Check for Updates... |
 | **Shift+F1** | About QUILL Lite |

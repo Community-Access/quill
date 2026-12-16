@@ -6,6 +6,22 @@ file is the itemized list.
 
 ## 1.0.0 - 2026-11-01
 
+### Progress: one window for long work in the background (2026-12-15)
+
+- **File > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions on This
+  Computer: transcriptions and speech model downloads together, running first,
+  then waiting in turn, then the last fifty finished, with Stop, Retry, Move Up,
+  Move Down, Open Result, Open Folder, Copy Details and Forget. It opens by
+  itself when work starts; **Minimize to Status Bar** (Alt+M) or Escape hides
+  it while the work carries on. The tray menu's row is **Progress...** too.
+- **F6** reaches **Background work**. Its text stays still while you read it.
+  Enter or the Progress button opens the job. F6 again returns to Start.
+- **Pause** (Alt+P) waits at a safe break. **Resume** (Alt+E) keeps your place.
+  F1 explains the controls. Transcribe remembers your choice to open Progress
+  automatically, even after a restart.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, on the
+  same key as QUILL, QUILL Lite and Quill Radio.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 - **Parakeet Ultra 0.6B** (671 MB) joins the Model Library: Parakeet TDT v3

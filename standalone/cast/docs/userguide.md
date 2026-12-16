@@ -834,8 +834,23 @@ If you would rather be walked through it, Help > Tutorials has a lesson called
 
 The status bar is a row of small readouts along the bottom of the window:
 what is playing, mute, volume, speed, how many episodes are in the Queue, the
-Inbox and Downloads, unread notifications, the sleep timer and the clock. It
-is a good place to check everything at once.
+Inbox and Downloads, long work running in the background, unread
+notifications, the sleep timer and the clock. It is a good place to check
+everything at once.
+
+The **Progress** cell says what is running in the background on this computer,
+in any QuillVille app: a recording being transcribed, or a speech model
+downloading, such as "Transcribing meeting, 42%, 6 minutes left". It is blank
+when nothing is running. Enter opens the family's **Progress** window, where you
+can stop, retry or reorder the work, and the cell's menu (Shift+F10) has
+**Progress...** and **Say Progress**, which speaks it in full words. Both are in
+the Help menu too, beside Activity, on the family's keys: **Ctrl+Shift+PageUp**
+opens the window and **Ctrl+Shift+PageDown** says the progress.
+
+Select a running job and choose **Pause** (Alt+P). It says **Pausing** until
+the next break. When it says **Paused**, **Resume** (Alt+E) keeps your place.
+A download may offer fewer actions. Tab to **Details** to read a failure
+and what to try. Escape returns you to Cast while the job continues.
 
 1. Press **F6** to step into it.
 2. **Left Arrow** and **Right Arrow** move from cell to cell. Home and End go

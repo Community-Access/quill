@@ -342,7 +342,7 @@ walking the menu too.
 | **Shift+F11** | Recent Phrases... |
 | **Alt+Shift+F10** | My Words and Phrases... |
 | **Shift+F5** | Transcribe a Recording... |
-| **Ctrl+Shift+PageUp** | Transcriptions on This Computer... |
+| **Ctrl+Shift+PageUp** | Progress... |
 | **Ctrl+Shift+F11** | Switch Dictation Language |
 | **Ctrl+Alt+Shift+PageDown** | Start or Stop Live Transcript |
 | **Ctrl+Alt+Shift+PageUp** | Dictation Context for This Document... |
@@ -2438,15 +2438,36 @@ last transcription finishes, which gives its memory back.
   is saved with its own completion notice in **Notifications** when it
   finishes. If one is already running
   when you start another, you hear "Added to the queue".
-- **The durable queue.** Press **Ctrl+Shift+PageUp**, or choose
-  **Transcriptions on This Computer** in Tools > Dictation. The modeless list
-  shows queued, running, failed, stopped and finished recordings, with a
-  persistent named set for recordings chosen together. It stays on this
-  computer across restarts.
-- **How far has it got?** Arrow through the list for state and progress. Open a
-  finished transcript there, stop the selected active job, retry a failed or
-  stopped job, or forget a finished row. Forgetting a row does not delete its
-  saved transcript. Closing the window leaves the work running.
+- **The Progress window.** It opens by itself when a transcription starts,
+  with the new job selected (turn that off with **Show this window when work
+  starts** at its foot). Press **Ctrl+Shift+PageUp**, or choose **Progress...**
+  in Tools > Dictation, to bring it back. It is the family's window for every
+  long job in the background, speech model downloads too: running work first,
+  then waiting work in the order it will run, then the last fifty finished.
+  It stays on this computer across restarts. Its title is "Progress - QUILL
+  Lite", and F1 in it says what it is for. If a dialog is waiting for an
+  answer when work starts, it does not open; you hear one sentence instead.
+- **How far has it got?** Arrow through **Jobs** for state, percent, time taken
+  ("3 minutes taken"), time left ("about 6 minutes left") and engine;
+  **Selected job's progress** is a bar under it, and **Details** tells the
+  rest, including why a job failed and what to try. **Stop**, **Retry**,
+  **Move Up** and **Move Down** (Alt+W, which changes the order the queue runs
+  in; you hear where the job now waits), **Open Result**, **Open Folder**,
+  **Copy Details** and **Forget** work on the selected job, and focus stays on
+  its row afterwards. Stop on a waiting job takes it out of the queue.
+  Forgetting a row does not delete its saved transcript.
+- **Pause** (Alt+P) waits for the next safe break in a running job. The
+  row changes from **Pausing** to **Paused**. Press **Resume** (Alt+E) to
+  keep your place. Stop and Retry start the recording over. **Settings**
+  (Alt+T) opens Dictation Settings. A download can show only the steps its
+  provider reports. In Speech Models the dialog keeps focus and you can
+  still use its Cancel Download button.
+- **Out of the way.** **Minimize to Status Bar** (Alt+M), or Escape, hides the
+  window, returns you to where you were, and the work carries on; **Close**
+  closes it. While anything runs, the status bar's **Progress** cell says it in
+  one line ("Transcribing meeting, 42%, 6 minutes left"): Enter or a click
+  brings the window back. **Say Progress** (**Ctrl+Shift+PageDown**, Help
+  menu) speaks it in full words.
 - **Stopping everything queued from the command.** Press **Shift+F5** again.
   In Transcribe a Recording, **Stop Transcribing** (Alt+S) stops the current
   recording and cancels the recordings waiting in that run.

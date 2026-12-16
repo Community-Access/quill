@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.core.error_codes import user_facing_message
+from quill.ui.model_transfer_progress import provider_transfer, voice_transfer
 
 
 class SpeechDownloadsMixin:
@@ -582,7 +583,7 @@ class SpeechDownloadsMixin:
                 provider = default_registry().get(engine_id)
                 if provider is None:
                     raise RuntimeError("The speech engine was not available after installing.")
-                provider.download_model(model_id, _p)  # type: ignore[attr-defined]
+                provider_transfer(self, provider, model_id, _p, cancel)
                 # The engine + model just set up is what the user wants to
                 # dictate/transcribe with -- make it the default so Dictate
                 # (Offline)/Transcribe/Captions use it without a separate
@@ -1630,11 +1631,14 @@ class SpeechDownloadsMixin:
             # forever, because readiness also needs the importable package.
             # Fetch whichever piece is missing so the row updates to Installed.
             if not kokoro_onnx_ready(target):
-                fetch_component(
-                    "kokoro",
+                voice_transfer(
+                    self,
+                    "Kokoro",
                     target,
-                    progress=lambda fraction, message: progress(message, int(fraction * 100), 100),
-                    label="Downloading Kokoro voices...",
+                    lambda **hooks: fetch_component(
+                        "kokoro", target, label="Downloading Kokoro voices...", **hooks
+                    ),
+                    lambda fraction, message: progress(message, int(fraction * 100), 100),
                 )
             if not is_kokoro_onnx_available():
                 install_kokoro_onnx(
@@ -1853,7 +1857,7 @@ class SpeechDownloadsMixin:
 
         def _run() -> None:
             try:
-                provider.download_model(model_id, _on_chunk)  # type: ignore[attr-defined]
+                provider_transfer(self, provider, model_id, _on_chunk, cancel)
             except SpeechError as exc:
                 wx.CallAfter(progress.close)
                 if cancel.is_set():

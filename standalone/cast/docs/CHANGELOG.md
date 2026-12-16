@@ -21,6 +21,19 @@ episodes, notes, bookmarks and settings all carry over.
 
 ### New in the final days before release
 
+#### Progress in the status bar
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **A Progress cell** says what is running in the background on this computer
+  in any QuillVille app, such as a recording being transcribed or a speech
+  model downloading. Enter opens the family's Progress window, and the cell's
+  menu (Shift+F10) has **Say Progress**.
+- **Help > Progress...** (Ctrl+Shift+PageUp) and **Help > Say Progress**
+  (Ctrl+Shift+PageDown), beside Activity: the family's keys, as in QUILL, QUILL
+  Lite, QUILL Transcribe and Quill Radio.
+
 #### Transcripts keep their speakers
 
 - **Speaker names in a transcript are kept.** A WebVTT transcript that names

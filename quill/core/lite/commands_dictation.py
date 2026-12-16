@@ -23,9 +23,12 @@ fails on any difference.
   is nothing either editor does in Word (Go Back), Notepad or WordPad; every
   function-key chord past F9 is taken, and Ctrl+Alt+Shift+F11 was then a
   QuillVille launcher row.
-* **Ctrl+Shift+PageUp**, Transcriptions on This Computer: the occasional queue
-  monitor. Page navigation is free in the editor, and unlike Ctrl+Alt+PageUp it
-  does not take one of the show/hide examples that the family reserves.
+* **Ctrl+Shift+PageUp**, Progress (2026-12-15; it was Transcriptions on This
+  Computer): every long background job, transcriptions and model downloads, in
+  the family's shared Progress window. Page navigation is free in the editor, and
+  unlike Ctrl+Alt+PageUp it does not take one of the show/hide examples that the
+  family reserves. Say Progress, its spoken half, is Ctrl+Shift+PageDown, in Help
+  beside Activity (commands_help.py).
 * **Ctrl+Shift+F11**, Switch Dictation Language (2026-10-05, dict.md question
   5): beside Ctrl+F11 and Shift+F11, so the dictation keys stay one family.
   Free in QUILL Lite; in QUILL it was Forget External Change Answers, a
@@ -65,7 +68,7 @@ DICTATION_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     ),
     (
         "&Tools|&Dictation",
-        "Transcriptions on This Comp&uter...",
+        "Pro&gress...",
         "Ctrl+Shift+PageUp",
         "cmd_open_transcriptions",
         "",

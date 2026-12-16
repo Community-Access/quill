@@ -608,6 +608,7 @@
             "problems_pane_visible": "bool",
             "problems_check_after_pause": "bool",
             "problems_all_open_files": "bool",
+            "open_progress_on_start": "bool",
             "language_servers_enabled": "bool",
             "language_servers_off": "list[str]",
             "language_server_completions": "bool",
@@ -646,7 +647,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "adds session_active_file (which reopened document to land in); older builds ignore it"
+      "note": ""
     },
     "quill.keymap": {
       "current": 1,
@@ -757,6 +758,7 @@
             "problems_pane_visible": "bool",
             "problems_check_after_pause": "bool",
             "problems_all_open_files": "bool",
+            "open_progress_on_start": "bool",
             "language_servers_enabled": "bool",
             "language_servers_off": "list[str]",
             "language_server_completions": "bool",
@@ -1175,6 +1177,7 @@
           "problems_pane_visible": "_ungrouped",
           "problems_check_after_pause": "_ungrouped",
           "problems_all_open_files": "editing",
+          "open_progress_on_start": "_ungrouped",
           "language_servers_enabled": "_ungrouped",
           "language_servers_off": "_ungrouped",
           "language_server_completions": "_ungrouped",
@@ -1860,6 +1863,7 @@
             "close_to_tray": "bool",
             "inkwell_checked": "bool",
             "dictation": "dict[str, Any]",
+            "open_progress_on_start": "bool",
             "ai_connection": "str",
             "ai_own_key_provider": "str",
             "ai_own_key_model": "str",
@@ -1871,11 +1875,11 @@
             "read_only": "bool"
           }
         },
-        "function:quill.core.transcribe.settings:save_settings": "sha256:a56ec0b467983505",
+        "function:quill.core.transcribe.settings:save_settings": "sha256:d7665ca0a133c3ef",
         "constant:quill.core.transcribe.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Add open_progress_on_start as an optional local boolean, default true. Old releases ignore the preference and continue reading every existing field."
     },
     "weather.settings": {
       "current": 1,

@@ -669,6 +669,12 @@ and each one is something you can press:
 6. **Notifications**, with how many you have not read, such as "3 new", or
    "None new".
 7. **Time**, the time of day.
+8. **Progress**, at the end before the AI cell, with long work running in the background on this
+   computer, such as "Transcribing meeting, 42%, 6 minutes left" or a speech
+   model downloading; blank when nothing is running. Enter opens the family's
+   **Progress** window, and its menu has **Progress...** and **Say Progress**,
+   each with its key. While you are on the cell it changes only for a new step
+   or another ten percent, so it is not read again every second.
 
 To use it:
 
@@ -698,6 +704,18 @@ To use it:
 
 To hide or show the whole bar, press **Ctrl+Shift+Alt+B** (**View > Show
 Status Bar**).
+
+**Say Progress** (**Ctrl+Shift+PageDown**, in the Help menu beside Activity)
+speaks what the Progress cell says, in full words, without moving you: "Nothing
+is running in the background", or "Transcribing meeting, 42 percent, about 6
+minutes left." **Progress...** (**Ctrl+Shift+PageUp**, beside it) opens the
+Progress window. They are the same keys in every QuillVille app. Neither has an
+access key: every letter of both is taken in the Help menu.
+
+Choose a running job. **Pause** (Alt+P) waits for the next safe break.
+The row changes from **Pausing** to **Paused**. **Resume** (Alt+E)
+carries on. Some downloads can report only start and finish. Tab to
+**Details** for the next step after a failure. Escape returns you to Radio.
 
 #### What the status line is telling you
 

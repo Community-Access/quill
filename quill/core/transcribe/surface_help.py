@@ -17,7 +17,10 @@ Wording: one to three sentences, to the person, no key-by-key tours.
 
 from __future__ import annotations
 
-from quill.core.windows_dictation.surface_help import TRANSCRIPTION_PURPOSES
+from quill.core.windows_dictation.surface_help import (
+    PROGRESS_PREFIX_PURPOSES,
+    TRANSCRIPTION_PURPOSES,
+)
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -192,6 +195,9 @@ GENERIC_PURPOSE = (
 from quill.core.updater.wording import window_titles as _channel_windows  # noqa: E402
 
 PURPOSES.update(_channel_windows("QUILL Transcribe"))
+
+# The Progress window, titled "Progress - <app>" (transcription plan 6).
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
 
 
 def purpose_for_title(title: str) -> str:

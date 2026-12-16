@@ -95,6 +95,72 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
 
     frame: Any
     _task_manager: Any
+    # F6 and the button on the Background work line reach the same window as Enter.
+    has_progress_cell = True
+
+    def _build_background_field(self, panel: Any, root: Any, pad: int) -> None:
+        """Background work: its own read-only line (transcription plan 6).
+
+        Its own field, not a line in What happens next, because a field the
+        reader is in must not be rewritten under the caret every two seconds.
+        No access key: this window has none left (GATE-14); Tab reaches it.
+        """
+        label = wx.StaticText(panel, label="Background work:")
+        self._background_text = wx.TextCtrl(panel, style=wx.TE_READONLY | wx.TE_PROCESS_ENTER)
+        self._background_text.SetName("Background work")
+        self._background_text.SetHelpText(
+            "Long work running in the background, such as a recording being "
+            "transcribed or a speech model downloading, and how far it has got; "
+            "shown while work is active. F6 moves here. Enter or Ctrl+Shift+PageUp "
+            "opens the Progress window."
+        )
+        self._background_text.Bind(wx.EVT_KILL_FOCUS, self._on_background_blur)
+        self._background_text.Bind(wx.EVT_TEXT_ENTER, lambda _event: self.cmd_open_transcriptions())
+        self.frame.Bind(wx.EVT_CHAR_HOOK, self._on_background_key)
+        self._progress_button = wx.Button(panel, label="Progress...")
+        self._progress_button.SetHelpText(
+            "Opens the Progress window on the running job. Ctrl+Shift+PageUp does the same."
+        )
+        self._progress_button.Bind(wx.EVT_BUTTON, lambda _event: self.cmd_open_transcriptions())
+        self._progress_button.Bind(wx.EVT_KILL_FOCUS, self._on_background_blur)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        row.Add(label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6)
+        row.Add(self._background_text, 1)
+        row.Add(self._progress_button, 0, wx.LEFT, 6)
+        self._background_row = row
+        self._background_panel = panel
+        root.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, pad)
+        self._refresh_background_field()
+
+    def _refresh_background_field(self) -> None:
+        """Bring the line up to date, unless the reader is in it (caught up on leaving)."""
+        field = getattr(self, "_background_text", None)
+        if field is None or not field or field.HasFocus():
+            return
+        from quill.ui.work_progress_commands import cell_text
+
+        text = cell_text(self)
+        button = getattr(self, "_progress_button", None)
+        if button and not button.HasFocus() and button.IsShown() != bool(text):
+            self._background_row.ShowItems(bool(text))
+            self._background_panel.Layout()
+        if field.GetValue() != text:
+            field.SetValue(text)
+
+    def _on_background_key(self, event: Any) -> None:
+        if event.GetKeyCode() != wx.WXK_F6 or event.HasAnyModifiers():
+            event.Skip()
+            return
+        if self._background_text.HasFocus() or self._progress_button.HasFocus():
+            self._start_button.SetFocus()  # type: ignore[attr-defined]
+        elif self._background_text.IsShown():
+            self._background_text.SetFocus()
+        else:
+            self.cmd_say_progress()
+
+    def _on_background_blur(self, event: Any) -> None:
+        event.Skip()
+        wx.CallAfter(self._refresh_background_field)
 
     def _dictation_parent(self) -> Any:
         return self.frame

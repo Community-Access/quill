@@ -250,6 +250,34 @@ id="112--current-published-release-temporary-weather-release-hold">1.1.2
 is built. The 2.0.0 changes below are in development and are not part of
 this release.</p>
 <h2 id="200">2.0.0</h2>
+<h3
+id="progress-one-window-for-long-work-in-the-background-2026-12-15">Progress:
+one window for long work in the background (2026-12-15)</h3>
+<ul>
+<li><p><strong>Pause</strong> (Alt+P) holds a job at its next safe
+break. <strong>Resume</strong> (Alt+E) continues from that point.
+Details and F1 explain what you can do.</p></li>
+<li><p><strong>Tools &gt; Dictation &gt; Progress…</strong>
+(Ctrl+Shift+PageUp) replaces Transcriptions on This Computer:
+transcriptions and speech model downloads together, running first, then
+waiting in turn, then the last fifty finished, with Stop, Retry, Move
+Up, Move Down, Open Result, Open Folder, Copy Details and Forget. It
+opens by itself when work starts (a check box at its foot turns that
+off); <strong>Minimize to Status Bar</strong> (Alt+M) or Escape hides it
+while the work carries on.</p></li>
+<li><p><strong>A Progress cell</strong> in the status bar says the work
+in one line while it runs; Enter on it brings the window back.</p></li>
+<li><p><strong>After an accessibility review</strong>, focus stays on
+the job’s row after Stop, Retry, Forget or Move; F1 answers in the
+window, titled “Progress - QUILL Lite”; an idle list says “Nothing is
+running in the background.”; a moved job says where it now waits; hiding
+returns you to where you were; and the Progress cell hands focus to its
+neighbour before it leaves the status bar. Times are in whole words (“6
+minutes left”).</p></li>
+<li><p><strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown)
+speaks it in full words. QUILL, QUILL Transcribe and Quill Radio have it
+on the same key.</p></li>
+</ul>
 <h3 id="openai-on-your-own-key-uses-gpt-6-luna-2026-12-15">OpenAI on
 your own key uses gpt-6-luna (2026-12-15)</h3>
 <p>OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14
@@ -4199,29 +4227,30 @@ read-back</strong> (<code>windows_dictation_readback_marks</code>, on),
 in More Dictation Settings.</li>
 <li><strong>Clips, snippets, abbreviations and copying by voice</strong>
 (<code>voice_commands.py</code>): “copy all”, “copy that”, “show clips”,
-“show snippets”, “paste clip N” (1 to 12), “insert snippet <name>”
+“show snippets”, “paste clip N” (1 to 12), “insert snippet &lt;name&gt;”
 (exact, then a unique start, then contained words; several open the
 list, none says “No snippet called X.”), “insert abbreviation” / “expand
 abbreviation”. One phrase, one undo step; the read-back names it
-(“Snippet sign off”, “Pasted slot 3”). Bare “expand <word>” was rejected
-as a command: it is ordinary English.</li>
+(“Snippet sign off”, “Pasted slot 3”). Bare “expand &lt;word&gt;” was
+rejected as a command: it is ordinary English.</li>
 <li><strong>Characters and Markdown</strong>
 (<code>vocabulary.py</code>): spelling mode writes punctuation with no
-spaces; “spell <letters>” spells one word; “spell that” respells the
-last phrase; “caps on/off”, “all caps on/off”, “no space on/off” last
-until turned off or dictation stops and show in the status bar. New
+spaces; “spell &lt;letters&gt;” spells one word; “spell that” respells
+the last phrase; “caps on/off”, “all caps on/off”, “no space on/off”
+last until turned off or dictation stops and show in the status bar. New
 “Markdown and code” marks (backtick by count on the line, code fence,
 tilde, vertical bar, caret, greater/less than sign) and phrase-start
 line marks (bullet, numbered item, block quote, heading one to
 six).</li>
 <li><strong>Moving and selecting by words</strong>
-(<code>editing.py</code>): “select <words>”, “select <words> through
-<words>”, “go to / go before / go after <words>”, “correct <words>”,
-“select again / next / previous”, “select sentence / line / paragraph”,
-“go to start / end of paragraph”. Matching ignores case, punctuation and
-accents, and numbers match both ways; outcome said once (“Selected: the
-cat”, with “, line 40” when three or more lines away). Not found: the
-phrase is written and “Not found, written as text.” is said.</li>
+(<code>editing.py</code>): “select &lt;words&gt;”, “select &lt;words&gt;
+through &lt;words&gt;”, “go to / go before / go after &lt;words&gt;”,
+“correct &lt;words&gt;”, “select again / next / previous”, “select
+sentence / line / paragraph”, “go to start / end of paragraph”. Matching
+ignores case, punctuation and accents, and numbers match both ways;
+outcome said once (“Selected: the cat”, with “, line 40” when three or
+more lines away). Not found: the phrase is written and “Not found,
+written as text.” is said.</li>
 <li><strong>Live transcripts</strong> (<code>transcript.py</code>,
 <code>windows_dictation_extras.py</code>): Start or Stop Live Transcript
 (Ctrl+Alt+Shift+PageDown) writes into a new untitled document, always at
@@ -4244,8 +4273,9 @@ is never taken back.</li>
 description and saved contexts with five starters, kept in
 <code>dictation-contexts.json</code> beside <code>dictation.md</code>;
 the OpenAI engine’s prompt and part of Tidy Dictated Text’s
-instructions; voice “dictation context <name>”. Local engines cannot use
-it and the window says so. The OpenAI consent text now mentions it.</li>
+instructions; voice “dictation context &lt;name&gt;”. Local engines
+cannot use it and the window says so. The OpenAI consent text now
+mentions it.</li>
 <li><strong>Dictation Status</strong> (Alt+F9): QUILL Lite gains the
 row; in QUILL, Alt+F9 answers for Live Dictation whenever Locked
 Dictation is idle.</li>

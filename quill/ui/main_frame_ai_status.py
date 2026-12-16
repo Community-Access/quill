@@ -22,6 +22,7 @@ this one for the same reason: another cell QUILL Lite has with the same words
 from __future__ import annotations
 
 from quill.ui.main_frame_github_status import GitHubWorkbenchStatusCellMixin
+from quill.ui.main_frame_progress_status import ProgressStatusCellMixin
 
 __all__ = ["AiStatusCellMixin"]
 
@@ -29,7 +30,7 @@ _AI = "ai"
 _PROJECT = "project"
 
 
-class AiStatusCellMixin(GitHubWorkbenchStatusCellMixin):
+class AiStatusCellMixin(GitHubWorkbenchStatusCellMixin, ProgressStatusCellMixin):
     """The ``ai`` status cell's text and its Enter."""
 
     def _statusbar_text_for_item(self, item: str) -> str:

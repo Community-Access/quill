@@ -23,4 +23,8 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # B for Beginning. Ctrl+Shift+0 (Reset Speed) and Home (the list's first
     # row) were the obvious ones, and both are taken.
     "podcasts.start_over": "Alt+Shift+B",
+    # Progress... and Say Progress (transcription plan 6), on Help beside
+    # Activity: the family's keys in every app (rule 2), free here.
+    "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",
+    "app.say_progress": "Ctrl+Shift+PageDown",
 }

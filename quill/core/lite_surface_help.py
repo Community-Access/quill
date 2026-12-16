@@ -32,7 +32,10 @@ Wording rules, unchanged from Radio's, so the entries stay worth hearing:
 from __future__ import annotations
 
 from quill.core.editor_tools_surface_help import SHARED_TOOL_PURPOSES
-from quill.core.windows_dictation.surface_help import TRANSCRIPTION_PURPOSES
+from quill.core.windows_dictation.surface_help import (
+    PROGRESS_PREFIX_PURPOSES,
+    TRANSCRIPTION_PURPOSES,
+)
 
 __all__ = [
     "CONTAINS_PURPOSES",
@@ -542,6 +545,7 @@ from quill.core.updater.wording import window_titles as _channel_windows  # noqa
 PURPOSES.update(_channel_windows("QUILL Lite") | SHARED_TOOL_PURPOSES)
 
 PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    *PROGRESS_PREFIX_PURPOSES,
     # Titled "Key for <command>". It sat in PURPOSES as an exact "Key for"
     # until 2026-10-04, which no real title ever equals, so the window answered
     # F1 with the generic paragraph; the audit's prefix check hid it.

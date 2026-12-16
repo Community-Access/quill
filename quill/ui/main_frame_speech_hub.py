@@ -341,13 +341,15 @@ class SpeechHubMixin:
 
             try:
                 # Mirror-first (assets-v1, SHA-verified), upstream files as fallback.
-                download_piper_voice(
-                    _vid,
+                from quill.ui.model_transfer_progress import voice_transfer
+
+                voice_transfer(
+                    self,
+                    f"Piper {_vid}",
                     piper_dir,
-                    progress=lambda fr, msg: wx.CallAfter(
-                        progress.set_progress, int(fr * 100), msg
-                    ),
-                    should_cancel=cancel.is_set,
+                    lambda **hooks: download_piper_voice(_vid, piper_dir, **hooks),
+                    lambda fr, msg: wx.CallAfter(progress.set_progress, int(fr * 100), msg),
+                    cancel,
                 )
             except Exception as exc:  # noqa: BLE001
                 wx.CallAfter(progress.close)

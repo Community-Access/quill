@@ -453,6 +453,15 @@ to start. **Ask About These Show Notes** is Ctrl+Alt+Z, and **Choose Your
 AI** (Ctrl+Shift+F8) lets you use QUILL's free AI, your ChatGPT plan, or your
 own key.
 
+### Check a background job without losing your place
+
+Press **Ctrl+Shift+PageDown** to hear progress while you work. Press
+**Ctrl+Shift+PageUp** to open Progress. Select the job and Tab to Details.
+When Pause is available, **Alt+P** holds the job at its next safe break.
+**Alt+E** resumes it. **F1** explains each control. **Escape** returns
+you to your work. You can reopen Progress to find a result or read how to
+recover from a failure.
+
 ## Getting help
 
 **F1** works everywhere. In any window, it tells you what the window is for

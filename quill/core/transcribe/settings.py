@@ -96,6 +96,7 @@ class TranscribeSettings:
     inkwell_checked: bool = False
     #: The shared dictation settings, under their shared names.
     dictation: dict[str, Any] = field(default_factory=dict)
+    open_progress_on_start: bool = True
     #: Choose Your AI (codex.md 10A.6): "" is "not yet decided", migrated once.
     ai_connection: str = ""
     ai_own_key_provider: str = "openai"
@@ -132,6 +133,7 @@ def load_settings(data_dir: Path) -> TranscribeSettings:
         setattr(settings, name, str(raw.get(name, "") or "").strip())
     settings.start_in_tray = bool(raw.get("start_in_tray", False))
     settings.close_to_tray = bool(raw.get("close_to_tray", True))
+    settings.open_progress_on_start = bool(raw.get("open_progress_on_start", True))
     settings.inkwell_checked = bool(raw.get("inkwell_checked", False))
     dictation = raw.get("dictation", {})
     if isinstance(dictation, dict):
@@ -175,6 +177,7 @@ def save_settings(data_dir: Path, settings: TranscribeSettings) -> None:
                 **{name: getattr(settings, name) for name in OPTIONAL_KEY_FIELDS},
                 "start_in_tray": settings.start_in_tray,
                 "close_to_tray": settings.close_to_tray,
+                "open_progress_on_start": settings.open_progress_on_start,
                 "inkwell_checked": settings.inkwell_checked,
                 "dictation": dict(settings.dictation),
                 **{name: getattr(settings, name) for name in _AI_FIELDS},

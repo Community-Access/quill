@@ -47,6 +47,7 @@ from quill.core.radio.recording_progress import (
     recording_cell_text,
 )
 from quill.ui.radio.status_cells import CellSpec, clamp_index
+from quill.ui.work_progress_commands import progress_cell_spec
 
 
 @dataclass
@@ -234,6 +235,8 @@ class RadioStatusBar:
                 activate=self._announce_clock,
                 help="The current time. Press Enter to hear the full date and time.",
             ),
+            # Progress just before AI, which stays last.
+            progress_cell_spec(CellSpec, host, self._wx, bar="_status_bar"),
             CellSpec(
                 key="ai",
                 name="AI",
@@ -451,8 +454,13 @@ class RadioStatusBar:
         """Repaint every cell's label from live state (dead-widget safe)."""
         for cell in self._cells:
             try:
-                cell.button.SetLabel(self._button_label(cell.spec))
-                cell.button.SetName(self._button_name(cell.spec))
+                # Only what changed: rewriting the focused cell's name or label
+                # makes the reader say it again (the Progress cell ticks).
+                label, name = self._button_label(cell.spec), self._button_name(cell.spec)
+                if cell.button.GetLabel() != label:
+                    cell.button.SetLabel(label)
+                if cell.button.GetName() != name:
+                    cell.button.SetName(name)
                 if cell.spec.live_help is not None:
                     cell.button.SetHelpText(self._cell_help(cell.spec))
             except RuntimeError:
