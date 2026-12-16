@@ -12,6 +12,7 @@ import urllib.error
 import urllib.request
 from dataclasses import dataclass
 
+from quill.core.ai import openai_reasoning
 from quill.core.ai.response_read import dict_items as _items
 from quill.core.ai.response_read import field as _field
 from quill.core.ai.response_read import read_json
@@ -214,8 +215,7 @@ def send_prompt(
         payload = {"model": model_id, "messages": messages, "stream": False}
         data = _post_json(f"{url}/api/chat", payload, {}, TIMEOUT_CHAT_S)
         return str(_field(data.get("message"), "content") or "")
-    else:
-        # OpenAI-compatible
+    else:  # OpenAI-compatible
         if not api_key and pdef["needs_key"]:
             raise AIChatCredentialError(f"No API key configured for {pdef['label']}")
         headers: dict[str, str] = {"Content-Type": "application/json"}
@@ -224,7 +224,7 @@ def send_prompt(
         payload = {
             "model": model_id,
             "messages": messages,
-            ("max_completion_tokens" if provider_id == "openai" else "max_tokens"): 4096,  # GPT-6
+            **openai_reasoning.completion_fields(provider_id, model_id, 4096),  # GPT-6
         }
         data = _post_json(f"{url}/chat/completions", payload, headers, TIMEOUT_CHAT_S)
         choices = data.get("choices")
@@ -234,11 +234,11 @@ def send_prompt(
         content = str(_field(message, "content") or "")
         if content.strip():
             return content
-        # Reasoning models (e.g. gpt-oss on Ollama Cloud) leave `content` empty
-        # and put the answer on a reasoning channel; surface it rather than
-        # returning an empty string the caller cannot use.
+        # Reasoning models (gpt-oss) may answer on a reasoning channel instead.
         for key in ("reasoning_content", "reasoning"):
             reasoning = _field(message, key)
             if isinstance(reasoning, str) and reasoning.strip():
                 return reasoning
+        if spent := openai_reasoning.spent_thinking(data):
+            raise AIChatProviderError(spent)
         return content

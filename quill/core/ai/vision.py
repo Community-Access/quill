@@ -19,7 +19,7 @@ import json
 import time
 from pathlib import Path
 
-from quill.core.ai import model_fallback
+from quill.core.ai import model_fallback, openai_reasoning
 from quill.core.ai.description_text import clean_description
 from quill.core.assistant_ai import (
     _DEFAULT_MAX_TOKENS,
@@ -147,13 +147,12 @@ def build_image_description_body(
         {"type": "image_url", "image_url": {"url": data_uri}},
     ]
     # OpenAI's own models (GPT-6, which replaced gpt-4o) refuse max_tokens and
-    # take max_completion_tokens, as build_chat_body already sends; other
-    # OpenAI-compatible hosts keep the older name.
-    limit = "max_completion_tokens" if normalized == "openai" else "max_tokens"
+    # take max_completion_tokens with the lowest reasoning effort, as
+    # build_chat_body sends; other OpenAI-compatible hosts keep the older name.
     return {
         "model": model,
         "messages": [{"role": "user", "content": content}],
-        limit: max_tokens,
+        **openai_reasoning.completion_fields(normalized, model, max_tokens),
     }
 
 

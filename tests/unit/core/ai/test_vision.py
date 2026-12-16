@@ -39,7 +39,7 @@ def test_openai_body_uses_image_url_data_uri() -> None:
         "openai", "gpt-6-luna", "Describe", _B64, "image/png", max_tokens=128
     )
     assert body["model"] == "gpt-6-luna"
-    assert body["max_completion_tokens"] == 128  # GPT-6 refuses max_tokens
+    assert body["max_completion_tokens"] == 25_000  # GPT-6: room to reason (floor)
     content = body["messages"][0]["content"]  # type: ignore[index]
     assert content[0] == {"type": "text", "text": "Describe"}
     assert content[1]["type"] == "image_url"

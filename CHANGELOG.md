@@ -29,6 +29,13 @@ names:
   OpenAI or OpenRouter, asks for gpt-6-luna. Translate Audio File's
   translation step uses it too. Picture descriptions sent to OpenAI now name
   their length limit the way GPT-6 requires.
+- **GPT-6 answers are not cut short.** GPT-6 models think before they answer,
+  and the thinking comes out of the same allowance as the answer, so a short
+  allowance could leave nothing to say. QUILL now asks OpenAI's models for the
+  least thinking each one accepts (none for gpt-6-luna, low for the others),
+  gives every answer room for OpenAI's recommended 25,000 tokens (you pay only
+  for what is used), and if the model still runs out before writing anything,
+  says so in a sentence instead of staying silent.
 - **Gemini pictures** use **gemini-3.1-flash-lite-image**. Google shuts down
   gemini-2.5-flash-image, the old default, on 15 March 2027.
 

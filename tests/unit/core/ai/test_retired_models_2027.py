@@ -200,7 +200,7 @@ def test_openai_requests_name_their_length_limit_the_way_gpt_6_requires() -> Non
     other = build_image_description_body("openrouter", "x", "Describe", "AAAA", "image/png")
     assert "max_tokens" in other
     chat = assistant_ai.build_chat_body("openai", "gpt-6-luna", "Hi", max_tokens=100)
-    assert chat["max_completion_tokens"] == 100 and "temperature" not in chat
+    assert chat["max_completion_tokens"] == 25_000 and "temperature" not in chat
 
 
 def test_ai_chat_send_prompt_uses_max_completion_tokens_for_openai(monkeypatch) -> None:
@@ -214,7 +214,7 @@ def test_ai_chat_send_prompt_uses_max_completion_tokens_for_openai(monkeypatch) 
 
     monkeypatch.setattr(ai_chat, "_post_json", fake_post)
     assert ai_chat.send_prompt("openai", "gpt-6-luna", "hi", api_key="k") == "ok"
-    assert sent["max_completion_tokens"] == 4096 and "max_tokens" not in sent
+    assert sent["max_completion_tokens"] == 25_000 and "max_tokens" not in sent
 
 
 # -- Gemini pictures --------------------------------------------------------------------
