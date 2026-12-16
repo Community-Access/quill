@@ -40,7 +40,8 @@ feed.** Jeff says publish.
 | #4475 | Phase 3 hosts: Cast Transcript commands, dialog options, older commands folded in, chapters in every app | not started |
 | #4476 | Shared transcription service and phase 7 consolidation | not started; map in `docs/design/transcription-entry-points.md` |
 | #4477 | All CI green after every landing; closes last | n/a |
-| #4478 | QUILL Cast 2.0.0 signed build in `C:\demo\Cast` | after #4472, the Cast-visible transcription pieces, and green |
+| #4479 | Quill Converter 1.0.0 signed demo build, Auphonic (beta) switch tested | any time |
+| #4478 | QUILL Cast 2.0.0 signed build in `C:\demo\Cast`. **Transcription ships in 2.0.0** (Jeff: a must); the current demo build is stale | **last**: after #4464 to #4476 land and main is green |
 
 #4468, #4467 and #4474 touch different files and can land whenever ready.
 
@@ -233,7 +234,7 @@ you say publish.
 
 | App | Version in code | Last published | Code | Docs | Demo build in `C:\demo` |
 |---|---|---|---|---|---|
-| QUILL Cast | 2.0.0 | never as a GitHub release (only the `podcast-v1` audio) | Done | Current | Current (rebuilt 15 Dec midday) |
+| QUILL Cast | 2.0.0 | never as a GitHub release (only the `podcast-v1` audio) | Transcription still landing | Current to 15 Dec | **Stale**: built 12:12 on 15 Dec, before #4438 and all transcription; #4478 rebuilds it last |
 | QUILL Capture | 0.1.0 (development preview) | never | Done | Current | Current |
 | QUILL Transcribe | 1.0.0 | never | Done | Current | Current |
 | Quill Converter | 1.0.0 | never | Done: Auphonic is behind a beta switch (bc5da1270) | Current | **Out of date**: rebuild to include the Auphonic switch |
