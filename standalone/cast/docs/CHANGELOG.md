@@ -36,6 +36,11 @@ for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
 Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
 optional AI preview of speaker names, sections and a summary.
 
+Both editions include Moonshine and Whisper for local transcripts. The
+two models for speaker labels are optional. Check **Find speakers**
+(**Alt+F**) to get them. In **Output and Sections**, **Alt+F** lets you
+choose Word even on a computer without Microsoft Office.
+
 To try the first minute of a recording, choose a local model and press
 **Alt+I**. No preview audio is sent. In cloud setup, Test and Remove keep
 focus on a control you can use.

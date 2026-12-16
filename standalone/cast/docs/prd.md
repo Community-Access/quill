@@ -1,9 +1,8 @@
 # QUILL Cast -- Product Requirements
 
-Version 2.0.0, **shipped 14 December 2026** (build 1). Use Help > About
-QUILL Cast to identify the build. Everything this document describes shipped
-in 2.0.0 unless a section marks it as not built, deferred or experimental;
-section 24 records the work that landed in the final days before release.
+Version 2.0.0, planned. Use Help > About QUILL Cast to identify the build.
+The candidate includes recording transcripts. The earlier demo predates
+these commands. Section 24 records changes leading to this version.
 
 **Distribution licensing:** Installed Cast editions use the QuillVille
 Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW, although
@@ -56,10 +55,20 @@ In scope (all reused from upstream):
 - **Keyboard Shortcuts...** (the shared Keymap Editor, scoped to this app's commands) and **Global Hotkeys...** (system-wide keys for Play/Pause, Stop, and Show/Hide QUILL Cast to the Tray).
 - **Spotify podcasts (experimental)**, behind `future.spotify`, which has been on by default since the unlock-code gate was withdrawn (2026-08-12): its two Help rows show in both menu modes, and playing needs Spotify Premium, a user-supplied Client ID, and WebView2. Play-only -- Spotify audio is DRM-protected and cannot be downloaded. Off in Safe Mode.
 - Help: Get FFmpeg (recovery download if the bundled copy goes missing), Open in Quill, Redeem Unlock Code (shared unlock store), Check for Updates against this repo's releases, About.
+- Transcript > Make a Transcript of This Episode (Alt+Shift+M) and Make a
+  Transcript of This Chapter (Alt+Shift+H) use the shared recording dialog.
+  The initial format is Markdown. Output and Sections (Alt+U) offers Word,
+  Markdown, text, HTML and, with timing, WebVTT, SubRip and JSON. The local
+  path works offline. A cloud job requires consent for that recording.
+  Progress (Ctrl+Shift+PageUp) keeps the result. Read the episode with
+  Alt+Shift+R. A chapter result preserves the whole episode's copy.
 
 Out of scope, by decision (D-1, "basic level of functionality"):
 
-- Speech transcription engines for transcripts or dictation (whisper.cpp / Faster Whisper / the QUILL speech models). Feed transcripts are plain downloads and remain fully functional; generating a transcript to read from audio is full-QUILL territory. Two deliberate exceptions, neither an engine choice the listener sees: the small bundled Vosk English model, used only to find chapters when **How long to spend looking** is **As long as it takes** (section 16, `Deep transcribes locally`; Vosk does nothing else anywhere in the family since 2026-10-13), and Edit > Dictate Here (Ctrl+F11), which asks QUILL Transcribe to dictate with whatever engine it uses (section 23.28) rather than adding one here.
+- Dictating into an edit control with Cast's own microphone engine. Edit >
+  Dictate Here (Ctrl+F11) sends that request to QUILL Transcribe (section
+  23.28). Reading a feed transcript or making one from a downloaded episode
+  or chapter is part of Cast.
 - QUILL's editor, AI assistants, braille translation stacks (liblouis tables, BRF authoring), neural TTS voice stacks (Kokoro/Piper), Pandoc conversions. The installer excludes their payloads outright. Braille *announcements* are in scope and are not part of those payloads: they are written through the screen reader's own bridge, which requires no translation stack here.
 - "Send Show Notes to Editor" copies to the clipboard instead (documented standalone difference).
 
@@ -87,6 +96,12 @@ Out of scope, by decision (D-1, "basic level of functionality"):
 - P-4. The portable ZIP contains the standalone program and its `data`
   directory. Keep the directory together during backup and recovery.
 - P-5. Windows startup is opt-in and per-user. Only an installed Windows copy may add or remove Cast's entry under the signed-in account's Run key; a portable copy never changes startup settings. This does not require administrator rights.
+- P-6. Both editions include Moonshine, English and multilingual Whisper,
+  the voice detector and the pinned recognition package beside the launcher.
+  The build verifies model file hashes and includes notices. A Compact
+  install keeps this directory when it omits the books. The portable
+  includes the Word template and XML backend. Speaker separation is an
+  optional download through Speech Models, with consent and Safe Mode checks.
 
 ## 6. Update requirements
 
@@ -779,23 +794,15 @@ do-nothing floor -- worse than dividing the episode by *n*. It remains available
 under Deep, where the listener has accepted a weak answer over none, and for a
 recording (`inference_budget.for_recording`), where there is nothing else.
 
-**Deep transcribes locally, and the engine ships in the box** (~40 MB, CPU-only,
-in `DEFAULT_BUNDLED_DEPENDENCY_GROUPS` with its model staged by
-`_stage_vosk_model`). `speech.service.preferred_chapter_provider_id` is
-deliberately **not** the dictation ladder: dictation wants an engine that never
-invents text from silence; chapters want cue boundaries that fall on pauses.
-The engine that wins the second is a 40 MB model that beat one thirty-five times
-its size on measurement (0.372 against 0.316) at 4.7 times the speed.
+**Deep transcribes locally.** The shared chapter pass first looks for
+Vosk. Its small English model follows pauses well, so the portable stages
+it for chapter finding. In the earlier comparison it scored 0.372 against
+0.316 for a model 35 times its size and ran 4.7 times as fast. These are
+chapter boundary results. They do not measure word accuracy.
 
-That engine is Vosk, and since 2026-10-13 chapters are the only thing it does.
-QUILL stopped offering it for dictation and the voice features (English only,
-last release 2022, models checked by MD5 only; the bundled Moonshine tiny
-replaced it there), and this path did not change: the wheel, the staged model
-and `preferred_chapter_provider_id` are as described above.
-
-Bundling is what makes the feature real: chapters have to answer the first time
-somebody asks, and an engine that must be downloaded first means the first
-answer is always "no chapters could be found".
+When Vosk is unavailable, including in the shared
+runtime, the pass can use a local recording model. A cancelled pass stops
+there. Finding chapters never chooses a cloud provider.
 
 Outside services, the credit each one asks for, and the ffmpeg MP3 decision for chapter and clip audio are recorded in `docs/design/data-sources-and-credits.md`.
 

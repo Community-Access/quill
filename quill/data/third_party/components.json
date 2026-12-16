@@ -1869,7 +1869,8 @@
       "products": [
         "quill",
         "quilllite",
-        "transcribe"
+        "transcribe",
+        "cast"
       ],
       "delivery": "bundled",
       "pypi": "sherpa_onnx"
@@ -2319,7 +2320,8 @@
       "products": [
         "quilllite",
         "transcribe",
-        "quill"
+        "quill",
+        "cast"
       ],
       "delivery": "bundled"
     },
@@ -2339,7 +2341,8 @@
       "products": [
         "quilllite",
         "transcribe",
-        "quill"
+        "quill",
+        "cast"
       ],
       "delivery": "on-request-upstream",
       "obligations": "Keep the pyannote MIT licence beside the segmentation model. See https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE and the NVIDIA TitaNet-S card at https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0 which refers to https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE. The converted files, their source revisions and their checksums are listed in model_catalog_speakers.py."

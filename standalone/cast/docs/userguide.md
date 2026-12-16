@@ -1889,6 +1889,11 @@ episode and FFmpeg to prepare that section. Check the start and end
 before using a cloud service. Chapter times stay relative to the episode.
 A chapter transcript leaves the full episode's transcript alone.
 
+The installer and portable copy include Moonshine for English and Whisper
+for English and Spanish. Once the episode is on your computer, you can
+turn it into text offline. You do not need a service key. If you use
+a portable copy, keep the **dictation-models** folder beside the program.
+
 1. Check the recording name, **Language** (**Alt+L**) and **Speech model**
    (**Alt+M**). The recording is fixed to your selection. Choose a local
    model to keep the sound on this computer. **Add a Cloud Service**
@@ -1899,12 +1904,23 @@ A chapter transcript leaves the full episode's transcript alone.
    To switch back to a local model, press **Alt+M**. In cloud setup,
    confirming **Remove** returns focus to **Service**. **Escape** closes
    setup and returns you to the model list.
-2. **Find speakers** starts on when the local speaker models are ready.
-   Cast remembers your choice. Check **How many speakers**. A feed can
-   name guests, the host and a producer. These are hints. Choose **Not
-   sure** or the number of voices you actually hear, from 2 to 8.
+2. For a local transcript, press **Alt+F** to change **Find speakers**.
+   Cast remembers your choice. If two small models are missing, you can
+   get them from Hugging Face (about 42 MB). Choose **Yes** to open
+   **Speech Models**. Choose **Download** (**Alt+D**) and wait there
+   until it finishes. Close Speech Models. Or choose **No** and continue
+   without labels. Safe Mode blocks new downloads. Speaker finding runs
+   on this computer when you use a local model.
+
+   If **How many speakers** is available, choose **Not sure** or the
+   number of voices you hear, from 2 to 8. The feed may also list a
+   producer who never speaks. Google and Microsoft count the voices for
+   you when you ask them for speaker labels. Check the names as you read.
 3. Press **Alt+U** for the format and sections. The initial format is
-   Markdown. Press **Enter** to go back, then **Enter** to queue the job.
+   Markdown. For a Word file, press **Alt+F** in Output and Sections
+   and choose **Word document**. This selects the format for **Save As**.
+   You can save a Word document without installing Word. Press **Enter**
+   to go back, then **Enter** to queue the job.
 4. In **Transcript**, choose **Progress...** (**Ctrl+Shift+PageUp**) to
    check, stop, retry or open a job. **Say Progress** (**Ctrl+Shift+PageDown**)
    reports progress without moving focus. You can also open the completed
@@ -1915,6 +1931,8 @@ A chapter transcript leaves the full episode's transcript alone.
    in Progress. For a single chapter use **Copy This Chapter's Transcript**
    in Chapter List or open that job in Progress. The copy command prefers
    the chapter's own transcript.
+6. With the transcript open, press **Alt+A** for **Save As**. Check the
+   format, choose a folder and name, then save the copy.
 
 #### Output and Sections for a recording
 

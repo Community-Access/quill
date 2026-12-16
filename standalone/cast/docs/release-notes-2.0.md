@@ -44,6 +44,13 @@ for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
 Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
 optional AI preview of speaker names, sections and a summary.
 
+You can take a downloaded episode offline and still make a transcript.
+Both the installed and portable copies include English and Spanish speech
+models. To label voices, check **Find speakers** (**Alt+F**). The first time,
+Cast offers a separate download. You can say no and still get the words.
+To save in Word format, press **Alt+U**, then **Alt+F** and choose **Word
+document**. Once you open the transcript, press **Alt+A** for **Save As**.
+
 To try the first minute of a recording, choose a local model and press
 **Alt+I**. No preview audio is sent. In cloud setup, Test and Remove keep
 focus on a control you can use.
