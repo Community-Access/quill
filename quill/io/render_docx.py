@@ -53,7 +53,7 @@ def _contents(built: Any, doc: TranscriptDocument, options: TranscriptRenderOpti
             paragraph.add_run()._r.append(_element("fldChar", fldCharType="begin"))
             code = _element("instrText")
             code.set(qn("xml:space"), "preserve")
-            code.text = r' TOC \o "1-2" \h \z \u \n '
+            code.text = r' TOC \o "2-2" \h \z \u \n '
             paragraph.add_run()._r.append(code)
             paragraph.add_run()._r.append(_element("fldChar", fldCharType="separate"))
         link = _element("hyperlink", anchor=f"section{index}")

@@ -79,6 +79,7 @@ def test_standalone_export_goldens(name: str | None) -> None:
     assert len(page.select("main")) == len(page.select("h1")) == 1
     assert page.select_one("h1").get_text() == META.title
     assert not page.select("script, h3, h4, h5, h6")
+    assert len(page.select("p.continued")) == sum(len(t.paragraphs) - 1 for t in doc.turns)
     assert all(p.get_text(strip=True) for p in page.select("p"))
     assert [
         h.get("id") for h in page.select("section > h2[id^=s]") if h.get("id", "")[1:].isdigit()
@@ -110,7 +111,11 @@ def test_linked_contents_and_times() -> None:
     assert all(page.select_one(link["href"]) for link in links)
     assert page.select_one('time[datetime="PT3M42S"]').get_text() == "3:42"
     built = assert_accessible_docx(render(doc, "docx"))
-    assert "TOC" in built.element.xpath("//w:instrText")[0].text
+    assert built.element.xpath("//w:instrText")[0].text.strip() == r'TOC \o "2-2" \h \z \u \n'
+    entries = ["".join(h.itertext()) for h in built.element.xpath("//w:hyperlink/w:r/w:t")]
+    assert entries == [p.text for p in built.paragraphs if p.style.name == "Heading 2"]
+    instruction = built.element.xpath("//w:instrText")[0].text.strip()
+    _golden("contents.docx.txt", "\n".join([instruction, *entries]) + "\n")
     assert [h.get(qn("w:anchor")) for h in built.element.xpath("//w:hyperlink")] == [
         b.get(qn("w:name")) for b in built.element.xpath("//w:bookmarkStart")
     ]

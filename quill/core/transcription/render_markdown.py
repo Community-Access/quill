@@ -35,19 +35,16 @@ from quill.core.transcription.render_common import (
     AUTOMATIC_NOTICE,
     EMPTY_TRANSCRIPT,
     Line,
-    duration_words,
     extra_groups,
     extras_position,
-    language_words,
     layout,
-    recorded_date,
     speaker_entries,
     stamp,
+    subtitle,
 )
 
 __all__ = ["render_markdown"]
 
-_SEPARATOR = " · "  # a middle dot, as in C.5.3
 #: A line starting with one of these would become a heading, quote or list.
 _BLOCK_START = re.compile(r"^(#|>|[-+*]\s|\d+[.)]\s)")
 
@@ -94,18 +91,8 @@ def render_markdown(
     """*doc* as a Markdown document, ending in one newline."""
     meta = doc.meta
     out: list[str] = [f"# {meta.title.strip() or 'Transcript'}", ""]
-    subtitle = [
-        part
-        for part in (
-            f"*{meta.show.strip()}*" if meta.show.strip() else "",
-            duration_words(meta.duration_ms),
-            f"recorded {recorded_date(meta.created)}" if meta.created.strip() else "",
-            language_words(meta.language),
-        )
-        if part
-    ]
-    if subtitle:
-        out += [_SEPARATOR.join(subtitle), ""]
+    if sub := subtitle(doc, markdown=True):
+        out += [sub, ""]
     if meta.automatic:
         out += [f"> {AUTOMATIC_NOTICE}", ""]
 

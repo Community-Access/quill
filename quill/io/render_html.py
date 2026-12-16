@@ -95,7 +95,8 @@ def render_html(doc: TranscriptDocument, options: TranscriptRenderOptions) -> st
             )
         for line in block.lines:
             if content := _line(line, options.label_style == "bold", audio):
-                out.append(f"<p>{content}</p>")
+                attr = ' class="continued"' if line.continuation else ""
+                out.append(f"<p{attr}>{content}</p>")
         if block.section:
             out.append("</section>")
     out.append("</section>")
