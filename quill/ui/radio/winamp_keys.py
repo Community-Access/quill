@@ -347,6 +347,8 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Ctrl+Alt+Shift+T", "Always on Top"),
         ("Ctrl+Alt+Shift+1 through 9", "Quick speeds from 1 to 5 times"),
         ("Ctrl+Alt+Shift+0", "Focus the Speed list"),
+        ("Alt+G", "Edit the order, settings and scope of audio effects"),
+        ("Ctrl+Alt+Shift+G", "Effects for this item"),
         ("Ctrl+Alt+Shift+Right / Left", "Pitch up / down one semitone when supported"),
         ("Ctrl+Alt+Shift+Down", "Original pitch"),
         ("Ctrl+Alt+Shift+V / M", "Remember / forget volume for this item"),

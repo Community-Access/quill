@@ -103,7 +103,8 @@ menus is also a way to learn them.
   two AI recaps, voice commands and Lyrics.
 - **Sound** (Alt+S) — Volume Up (Ctrl+Up), Volume Down (Ctrl+Down), Mute or
   Unmute (Ctrl+M), Faster (Ctrl+Shift+Up), Slower (Ctrl+Shift+Down), Set Speed
-  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, Equalizer and Effects (Alt+G), Audio Output Device
+  (Ctrl+Alt+Shift+Up), Speed, Pitch, Remember, Effect Presets, Effects for This Item,
+  Equalizer and Effects (Alt+G), Audio Output Device
   (Ctrl+Shift+K) and App Sounds (Alt+Shift+M).
 - **Playlist** (Alt+Y) — Add Files (Insert), Add Folder (Shift+Insert), Remove
   from Playlist (Delete), Move Up (Alt+Up), Move Down (Alt+Down), Sort, Randomise
@@ -497,7 +498,8 @@ answer to — one shared map, so nothing has to be relearned per app.
 | Alt+L | Book Library... |
 | Alt+3 | File Info |
 | Alt+E | Go to the Playlist, or hide it |
-| Alt+G | Equalizer and effects, or back to the Deck |
+| Alt+G | Edit effects and change their order |
+| Ctrl+Alt+Shift+G | Effects for this item |
 | Ctrl+Up / Ctrl+Down | Volume up / down |
 
 **X and books.** In Winamp, X on a playing song starts it again. That is what
@@ -648,7 +650,7 @@ claim it.
 | Z | Normalize loudness (Audio page) | | |
 
 Skip silence, on the Audio page, has no Alt letter: every letter in its name
-is taken. Tab to it, or press Alt+G and then Tab. Where am I? has no Alt letter
+is taken. Tab to it on the Audio page, or use Find a setting. Where am I? has no Alt letter
 either; on the Deck, Enter does the same. The Bookmarks and Audio letters work
 while that page is the one showing (Ctrl+Tab moves between pages).
 
@@ -875,7 +877,7 @@ spoken "14:32" is ambiguous in a way the written form is not.
 - **Volume** — **Ctrl+Up** and **Ctrl+Down** from anywhere in the window, or Up
   and Down on the Volume slider (Home is full volume and End silence, unless
   you chose the Windows slider keys under **Slider Keys...**); the **Mute** button mutes, and unmuting
-  restores your level. Volume is remembered per book.
+  restores your level. Use **Sound > Remember** to save a level for a track.
 - **Speed** — the Speed choice in the player controls, from 0.25× to 5× (or
   your Fastest Speed), pitch-preserving, and the speed keys in Section 4.
 - **Volume boost / normalization** lifts quiet recordings (Audio page).
@@ -884,11 +886,65 @@ spoken "14:32" is ambiguous in a way the written form is not.
   decibels, so your screen reader speaks a real number.
 - **Skip silence** shortens long gaps.
 
-Find these on the **Audio** page of the notebook.
+### Try an effect
 
-The rich audio effects (EQ, boost, skip-silence, gapless) run on the bundled
-**libmpv** engine. On the rare system where libmpv can't load, those controls are
-disabled and the player tells you why — core playback still works.
+For a talk with sharp S sounds, start the talk and press **Alt+G**.
+Choose **Speech clarity** and press **Alt+A** to add it. In the list,
+press Enter, choose **soften S sounds** and press Enter again. After a
+short pause you can hear the result. **Escape** cancels your edits and
+restores the sound. Your audio files never change.
+
+1. Open **Sound > Equalizer and Effects** with **Alt+G**. Or press
+   **Ctrl+Alt+Shift+G** to start with **This item**. On either list,
+   the Applications key also offers **Effects for This Item**. You can
+   set up a track before you play it. Preview works on the current track.
+2. Choose an effect and press Add. Up and Down read the list in the
+   order it runs. Enter opens Settings. Each effect can appear once.
+   **Alt+U** moves the selected effect up. **Alt+D** moves it down.
+   **Delete** removes it. The number of effects is announced after a
+   pause. F1 explains the current control.
+3. Under **On for**, use the arrows to choose this item, its folder,
+   this playlist or everything. Choose **Save**. A folder needs a
+   local file. A playlist setting applies only to its own tracks.
+4. Use Alt+3 to check the live effects and their source. Status in each
+   list shows saved choices. An item takes priority over its playlist.
+   Then Player checks the folder, then everything. Choose **Use Wider
+   Setting** to remove the selected override and save. To keep one song
+   free of effects, save an empty list for that item.
+
+### What to try
+
+| If you want to… | Try |
+| --- | --- |
+| Shape the tone | Equalizer. Use a preset or set the ten bands on the Audio tab before opening Effects. |
+| Raise a quiet voice | Volume boost, 3 or 6 dB. Start with your volume low. |
+| Even out changes in level | Normalize loudness, or try Compressor for sudden peaks. |
+| Hear words more clearly | Speech clarity. Skip silence shortens long pauses. |
+| Hear more low notes | Bass boost |
+| Change how far apart the speakers sound | Stereo width |
+| Hear both channels in one ear | Mono. You can also listen to just the left or right channel. |
+| Soften the split in headphones | Headphone crossfeed |
+| Sing along | Vocal reduction. It reduces sounds in the centre and may also remove instruments. |
+| Add a sense of space | Reverb |
+| Favour one ear | Balance |
+
+### Keep a mix
+
+Pick a preset or create your own list. Choose **Save Preset As**, give
+it a new name, then choose **Save**. Presets stay on this computer.
+**Sound > Effect Presets** applies a mix to the current item. Start
+with Clear speech, Late night, One ear or Headphones, or choose
+**Saved Preset** to find a name you saved.
+
+The Audio tab still gives you the ten bands, volume boost, normalization
+and skip silence. Tab edits are temporary. To keep them, open Alt+G and
+save. Player needs the libmpv engine for live effects. If it is missing,
+you hear an explanation and can still play the track.
+
+Save as **M3U** or **M3U8** to take playlist and folder effects along.
+Other players can ignore the extra comment line. Imported folder effects
+stay with that playlist. Your own local folder choices win. PLS and
+XSPF keep the tracks only.
 
 ---
 
@@ -1317,16 +1373,13 @@ the settings that stay in the main window: type "skip silence", press Down to
 the match and press Enter, and Preferences closes, the Audio page comes forward and the focus lands on Skip
 silence.
 
-The same settings are also in the menus: the **Audio** page for the equalizer,
-boost, normalize, and skip-silence (**Sound > Equalizer and Effects**, Alt+G, takes
-you there); **Play > Sleep Timer**; **Sound > Audio
-Output Device...** (Ctrl+Shift+K); and the **View** menu for Mini Player (Ctrl+Shift+M),
-Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G), and Always on Top
-(Ctrl+Alt+Shift+T). Your listening position, per-book volume, and bookmarks are
-remembered automatically.
-
-Per-book overrides and importing or exporting settings, specified in the PRD
-(Section 10), are not built yet.
+Use **Alt+G** for the effects list or the **Audio** page to adjust the
+ten bands. The menus also offer Sleep Timer under Play and Audio Output
+Device (Ctrl+Shift+K) under Sound. View holds Mini Player (Ctrl+Shift+M),
+Compact Mode (Ctrl+Alt+K), Magical Mode (Ctrl+Shift+G) and Always on Top
+(Ctrl+Alt+Shift+T). Player saves listening positions for books and keeps
+bookmarks. Use **Sound > Remember** for item speed and volume. Section 8
+explains how to keep effects.
 
 ---
 

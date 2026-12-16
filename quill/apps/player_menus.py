@@ -183,6 +183,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         self.frame.Bind(wx.EVT_MENU, self._on_set_speed, id=set_speed_id)
         self._keep_menu_ids(faster_id, slower_id, set_speed_id)
         self._sound_menu(sound_menu)
+        self._effect_commands(sound_menu)
         sound_menu.AppendSeparator()
         sound_menu.Append(effects_id, "&Equalizer and Effects\tAlt+G")
         # Which sound card the book plays out of. Ctrl+Shift+K is the chord

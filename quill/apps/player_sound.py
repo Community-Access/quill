@@ -6,17 +6,17 @@ from collections.abc import Callable
 from dataclasses import replace
 from typing import Any
 
+from quill.apps.player_effects import PlayerEffectsMixin
 from quill.core.media.player_playlist import item_path
 from quill.core.media.player_sound import (
     AppliedSound,
     ListeningChoices,
     SoundChoice,
-    pitch_filter,
 )
 from quill.core.media.speed_scale import QUICK_SPEEDS
 
 
-class PlayerSoundMixin:
+class PlayerSoundMixin(PlayerEffectsMixin):
     _sound_state: ListeningChoices | None = None
     _playlist_sound = SoundChoice()
     _pitch = 0
@@ -125,14 +125,6 @@ class PlayerSoundMixin:
         self._pitch = value
         self._announce(f"Pitch {value:+d} semitones." if value else "Original pitch.")
 
-    def _send_dsp(self, settings: Any, pitch: int) -> bool:
-        from quill.core.media import build_audio_filters
-
-        filters = build_audio_filters(settings)
-        if shifted := pitch_filter(pitch):
-            filters.append(shifted)
-        return self._player.apply_audio_filters(filters)
-
     def _quick_speed(self, rate: float) -> None:
         if self._speed_ready():
             self._speed_say(self._player.play_at(rate), rate)
@@ -188,6 +180,7 @@ class PlayerSoundMixin:
         applied = self._player.play_at(speed)
         if not editing:
             self._initial_speed = applied
+            self._effects_ready(path)
         if applied != speed:
             self._speed_say(applied, speed)
 

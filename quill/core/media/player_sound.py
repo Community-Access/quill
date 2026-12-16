@@ -9,6 +9,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
+from quill.core.media.player_effects import Chain
 from quill.core.media.speed_scale import SPEED_LIMIT, SPEED_MIN, clamp_speed
 
 
@@ -21,7 +22,7 @@ def _key(path: str) -> str:
     return hashlib.sha256(path.encode("utf-8", errors="surrogatepass")).hexdigest()
 
 
-def _folder(path: str) -> str:
+def folder_key(path: str) -> str:
     return _key(str(Path(path).parent)) if path and "://" not in path else ""
 
 
@@ -51,6 +52,8 @@ class SoundChoice:
     speed: float | None = None
     volume: int | None = None
     ignore_legacy_volume: bool = False
+    effects: Chain | None = None
+    imports: tuple[tuple[str, Chain], ...] = ()
 
     def data(self) -> dict[str, object]:
         out: dict[str, object] = {}
@@ -60,6 +63,10 @@ class SoundChoice:
             out["volume"] = self.volume
         if self.ignore_legacy_volume:
             out["ignore_legacy_volume"] = True
+        if self.effects is not None:
+            out["effects"] = self.effects.data()
+        if self.imports:
+            out["imported_folders"] = {k: v.data() for k, v in self.imports}
         return out
 
     @classmethod
@@ -76,7 +83,23 @@ class SoundChoice:
         volume = data.get("volume")
         if type(volume) is not int or not 0 <= volume <= 100:
             volume = None
-        return cls(speed, volume, data.get("ignore_legacy_volume") is True)
+        raw = data.get("imported_folders")
+        imports = (
+            tuple(
+                (k, chain)
+                for k, v in raw.items()
+                if isinstance(k, str) and len(k) == 64 and (chain := Chain.optional(v)) is not None
+            )
+            if isinstance(raw, dict)
+            else ()
+        )
+        return cls(
+            speed,
+            volume,
+            data.get("ignore_legacy_volume") is True,
+            Chain.optional(data.get("effects")),
+            imports,
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -85,12 +108,17 @@ class AppliedSound:
     source: str = ""
     volume: int | None = None
 
+    effects: Chain | None = None
+    effect_source: str = ""
+
     def status(self) -> str:
         words = []
         if self.speed is not None:
             words.append(f"{self.speed:g}x ({self.source})")
         if self.volume is not None:
             words.append(f"volume {self.volume}")
+        if self.effects is not None:
+            words.append(f"Effects {self.effects.describe()} ({self.effect_source})")
         return ", ".join(words)
 
 
@@ -102,6 +130,12 @@ class ListeningChoices:
         self.items = self._mapping(raw.get("items"))
         self.folders = self._mapping(raw.get("folders"))
         self.default = SoundChoice.read(raw.get("default"))
+        self.presets: dict[str, Chain] = {}
+        presets = raw.get("presets")
+        if isinstance(presets, list):
+            for entry in presets:
+                if (chain := Chain.optional(entry)) and chain.name:
+                    self.presets[chain.name] = chain
 
     @staticmethod
     def _mapping(raw: object) -> dict[str, SoundChoice]:
@@ -118,13 +152,14 @@ class ListeningChoices:
             "items": {key: row.data() for key, row in self.items.items()},
             "folders": {key: row.data() for key, row in self.folders.items()},
             "default": self.default.data(),
+            "presets": [p.data() for p in self.presets.values()],
         }
 
     def item(self, path: str) -> SoundChoice:
         return self.items.get(_key(path), SoundChoice())
 
     def folder(self, path: str) -> SoundChoice:
-        return self.folders.get(_folder(path), SoundChoice())
+        return self.folders.get(folder_key(path), SoundChoice())
 
     def put(self, path: str, scope: str, choice: SoundChoice) -> None:
         if scope == "everything":
@@ -132,7 +167,9 @@ class ListeningChoices:
             return
         if scope not in ("item", "folder"):
             raise ValueError("Choose an item, a folder or everything.")
-        store, key = (self.items, _key(path)) if scope == "item" else (self.folders, _folder(path))
+        store, key = (
+            (self.items, _key(path)) if scope == "item" else (self.folders, folder_key(path))
+        )
         if not key:
             raise ValueError("Choose a local file for a folder setting.")
         if choice == SoundChoice():
@@ -158,12 +195,22 @@ class ListeningChoices:
         volume = item.volume
         if volume is None and not item.ignore_legacy_volume and 0 <= legacy <= 100:
             volume = legacy
+        folder = self.folder(path)
+        if playlist and playlist.imports and folder.effects is None:
+            folder = replace(folder, effects=dict(playlist.imports).get(folder_key(path)))
+        speed: float | None = None
+        effects: Chain | None = None
+        source = effect_source = ""
         for scope, row in (
             ("item", item),
             ("playlist", playlist),
-            ("folder", self.folder(path)),
+            ("folder", folder),
             ("everything", self.default),
         ):
-            if row and row.speed is not None:
-                return AppliedSound(clamp_speed(row.speed), scope, volume)
-        return AppliedSound(volume=volume)
+            if row is None:
+                continue
+            if speed is None and row.speed is not None:
+                speed, source = clamp_speed(row.speed), scope
+            if effects is None and row.effects is not None:
+                effects, effect_source = row.effects, scope
+        return AppliedSound(speed, source, volume, effects, effect_source)

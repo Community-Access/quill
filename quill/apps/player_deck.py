@@ -260,6 +260,11 @@ class PlayerDeckMixin(PlayerNavigationMixin):
         return "\n".join(lines)
 
     def _effects_summary(self) -> str:
+        if getattr(self, "_sound_state", None) is not None:
+            if not self._player.supports_dsp():
+                return "unavailable on this playback engine"
+            source = f" ({self._chain_source})" if self._chain_source else ""
+            return self._live_chain.describe() + source
         panel = getattr(self, "_dsp_panel", None)
         if panel is None:
             return "none"
@@ -333,28 +338,8 @@ class PlayerDeckMixin(PlayerNavigationMixin):
         self._main_panel.Layout()
 
     def _on_toggle_effects(self, _event: Any = None) -> None:
-        """Alt+G: the equalizer and effects (the Audio page), or back to the Deck."""
-        import wx
-
-        panel = getattr(self, "_dsp_panel", None)
-        if panel is None:
-            return
-        focused = wx.Window.FindFocus()
-        if focused is not None and (focused is panel or panel.IsDescendant(focused)):
-            self._focus_deck()
-            return
-        if getattr(self, "_compact", False):
-            from quill.apps.player_preferences import _toggle
-
-            _toggle(self, "compact", "_on_toggle_compact", False)
-        notebook = self._notebook
-        for index in range(notebook.GetPageCount()):
-            if notebook.GetPage(index) is panel:
-                # ChangeSelection: the page-changed handler would say "Audio",
-                # and focus landing on the preset already says where we are.
-                notebook.ChangeSelection(index)
-                break
-        panel._preset.SetFocus()
+        """Alt+G opens the ordered chain. The ten sliders remain on the Audio tab."""
+        self._edit_effects(self._sound_path())
 
 
 def _clipboard_address(is_web_address: Any) -> str:

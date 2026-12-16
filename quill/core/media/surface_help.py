@@ -64,10 +64,18 @@ PURPOSES: dict[str, str] = {
         "you stopped. Short songs start at the beginning. File > Preferences "
         "lets you set the length that counts as a book. Sound offers quick speeds, "
         "pitch on supported engines and Remember for speed and volume. "
-        "Alt+3 reports the saved choices. Nothing here "
+        "Alt+G edits effects. Alt+3 reports the saved choices. Nothing here "
         "needs an account, and playback stays on this computer. Press F1 again "
         "for the keyboard reference."
     ),
+    "Player Effects": (
+        "Choose an effect and press Add. Use Alt+U and Alt+D to move the selected "
+        "effect up or down. Enter opens Settings. Delete removes an effect. "
+        "Choose who the effects are for before you save. Escape cancels the preview."
+    ),
+    "Effect Settings": "Choose a value. Enter applies it. Escape keeps the old setting.",
+    "Save Effect Preset": "Name your effects. Use Save in Player Effects to keep the new preset.",
+    "Saved Effect Preset": "Find a preset for this item. Escape leaves the sound alone.",
     "Open Location": (
         "Play a file or a stream from the web. Type or paste its address, "
         "which must start with https; an https link on the clipboard is "

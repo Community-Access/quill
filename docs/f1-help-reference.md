@@ -1182,7 +1182,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ## QUILL Player
 
-Control coverage: 48 audited sites (35 helped, 13 named-help).
+Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 ### Every window, and what it is for
 
@@ -1220,6 +1220,8 @@ Control coverage: 48 audited sites (35 helped, 13 named-help).
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
 
+**Effect Settings.** Choose a value. Enter applies it. Escape keeps the old setting.
+
 **Favourites.** Enter plays. Q queues. Shift+Q puts the chosen favourite first in Up Next.
 
 **File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
@@ -1246,13 +1248,15 @@ Control coverage: 48 audited sites (35 helped, 13 named-help).
 
 **Open in Radio.** Choose Yes to open a station list in Radio or copy a link for Add Custom Station. Choose No to keep the item in Player.
 
+**Player Effects.** Choose an effect and press Add. Use Alt+U and Alt+D to move the selected effect up or down. Enter opens Settings. Delete removes an effect. Choose who the effects are for before you save. Escape cancels the preview.
+
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
 
 **Player Library.** Use Up and Down to choose an item, then Enter to play. In Playlists, Ctrl+N names the list, F2 renames and Delete removes it. In other lists, Q queues your selection and Shift+Q puts it first. Escape returns to Player.
 
 **Playlists.** Enter plays a saved Playlist in its own order. Ctrl+N saves the current Playlist under a new name. F2 renames it and Delete removes the selected name. Changes to the active Playlist save automatically.
 
-**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Alt+3 reports the saved choices. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
+**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Alt+G edits effects. Alt+3 reports the saved choices. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
 
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
 
@@ -1264,7 +1268,11 @@ Control coverage: 48 audited sites (35 helped, 13 named-help).
 
 **Rename Playlist.** Type a new name. The items and their play order will stay the same.
 
+**Save Effect Preset.** Name your effects. Use Save in Player Effects to keep the new preset.
+
 **Save a Beacon Place.** Where in the document the Quill Beacon place should point: the start, or one of its headings. The place remembers the Scribe document, so Beacon can download it again if the file is gone.
+
+**Saved Effect Preset.** Find a preset for this item. Escape leaves the sound alone.
 
 **Scribe Status.** Who is signed in to Scribe for Documents, the pages left, and every conversion on this computer, in one text field to arrow through or pan in braille. The first line is the most important fact; Account, Usage, Now converting, Waiting and Recent follow. Refresh reads your account again. Escape closes it.
 
@@ -1314,6 +1322,21 @@ Control coverage: 48 audited sites (35 helped, 13 named-help).
 
 - `self._field`: Type a place -- 1 for the top, last for the bottom, or any number -- or part of a title, with after or before in front, such as after storm. Enter moves it to the first place that matches; Down goes to the list of matching places to choose another.
 - `self._list`: Every place that matches what you typed, as its position and the item it would follow. Enter moves the item to the highlighted one.
+#### PlayerEffectsDialog (`quill/ui/media/player_effects_dialog.py`)
+
+- `self._effect`: Use the arrows to choose an effect. Alt+A adds it to the end of the list.
+- `add`: Append this effect. Each effect can appear once. Use Settings to adjust it.
+- `self._list`: The sound passes through the list from top to bottom. Up and Down read the rows. Enter opens Settings. Delete removes an effect. Alt+U and Alt+D move it.
+- `self._up`: Apply this effect one place earlier. Focus follows the row.
+- `self._down`: Apply this effect one place later. Focus follows the row.
+- `self._remove`: Take this effect out of the list. Remove every effect to turn effects off at this scope.
+- `self._options`: Choose the selected effect's setting. For custom EQ bands use the Audio tab before opening this window.
+- `self._preset`: Choose a named list of effects. Custom means your own mix. Escape restores your previous sound.
+- `save_as`: Give these effects a new name. Save keeps the new preset. Escape discards it.
+- `self._scope`: Choose where Save applies this list. Player checks the item, then playlist, folder and everything. Folder needs a local file.
+- `inherit`: Remove this override and save. The next wider setting takes over. For Everything this returns to the session sound.
+- `dialog`: Use the arrows to pick a setting. Enter applies it. Escape keeps the current value.
+- `dialog`: Give these effects a new name of up to 64 characters. Escape cancels.
 #### PlayerInfoDialog (`quill/ui/media/player_info_dialog.py`)
 
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.

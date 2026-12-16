@@ -493,6 +493,7 @@
   ["QUILL Lite", "core/lite/commands_words.py Use It in a Sentence", "Alt+Shift+="],
   ["QUILL Lite", "core/lite/commands_words.py Where It Comes From", "Alt+Shift+,"],
   ["QUILL Lite", "core/lite/commands_words.py Word Explorer...", "Ctrl+F10"],
+  ["QUILL Player", "apps/player_effects.py Effects for This Item...", "Ctrl+Alt+Shift+G"],
   ["QUILL Player", "apps/player_library.py Clear Recently Played...", "Ctrl+Alt+Shift+Delete"],
   ["QUILL Player", "apps/player_library.py Favourites...", "Ctrl+Alt+Shift+F"],
   ["QUILL Player", "apps/player_library.py Folders...", "Ctrl+Alt+Shift+D"],

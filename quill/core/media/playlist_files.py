@@ -24,6 +24,7 @@ from pathlib import Path
 
 from quill.core.media.playable_formats import PLAYABLE_SUFFIXES, PLAYLIST_WILDCARD
 from quill.core.media.player_playlist import Item, item_path, track_item
+from quill.core.media.player_sound import ListeningChoices, SoundChoice
 from quill.core.media.player_sources import valid_web_source
 
 __all__ = [
@@ -47,6 +48,8 @@ class PlaylistRead:
 
     items: list[Item] = field(default_factory=list)
     skipped: int = 0
+    sound: SoundChoice = SoundChoice()
+    ignored_effects: bool = False
     chapters: dict[str, list[tuple[int, str]]] = field(default_factory=dict)
 
 
@@ -135,25 +138,42 @@ def read_playlist_text(text: str, path: Path) -> PlaylistRead:
     else:
         pairs = m3u_entries(text)
     result = PlaylistRead()
+    paths: list[str] = []
     for title, location in pairs:
         item = _playlist_entry(path.parent, location, title)
+        paths.append(item_path(item) if item else "")
         if item is None:
             result.skipped += 1
         else:
             result.items.append(item)
+    if suffix in (".m3u", ".m3u8"):
+        from quill.core.media.playlist_effects import read_header
+
+        try:
+            result.sound = read_header(text, paths)
+        except ValueError:
+            result.ignored_effects = True
     return result
 
 
-def write_m3u8(items: list[Item]) -> str:
+def write_m3u8(
+    items: list[Item], *, choice: SoundChoice | None = None, state: ListeningChoices | None = None
+) -> str:
     """The Playlist as extended M3U8 text, one ``#EXTINF`` and one line per item."""
+    from quill.core.media.playlist_effects import header
+
     lines = ["#EXTM3U"]
+    paths = []
     for title, _payload in items:
         target = item_path((title, _payload))
-        if not target:
+        if not target or len(target.splitlines()) != 1 or target.endswith(("\r", "\n")):
             continue
+        paths.append(target)
         clean = " ".join(title.split())
         lines.append(f"#EXTINF:-1,{clean}")
         lines.append(target)
+    if extra := header(paths, choice or SoundChoice(), state):
+        lines.insert(1, extra)
     return "\n".join(lines) + "\n"
 
 
@@ -198,11 +218,20 @@ def write_pls(items: list[Item]) -> str:
     return "\n".join([*rows, f"NumberOfEntries={number}", "Version=2", ""])
 
 
-def playlist_file_text(items: list[Item], path: Path, *, selected: int = 0) -> tuple[Path, str]:
+def playlist_file_text(
+    items: list[Item],
+    path: Path,
+    *,
+    selected: int = 0,
+    choice: SoundChoice | None = None,
+    state: ListeningChoices | None = None,
+) -> tuple[Path, str]:
     """An explicit playlist suffix wins. Otherwise use the file picker's choice."""
     if path.suffix.lower() not in SAVE_TYPES:
         path = path.with_suffix(
             SAVE_TYPES[selected] if 0 <= selected < len(SAVE_TYPES) else ".m3u8"
         )
     writers = {".xspf": write_xspf, ".pls": write_pls}
-    return path, writers.get(path.suffix.lower(), write_m3u8)(items)
+    if writer := writers.get(path.suffix.lower()):
+        return path, writer(items)
+    return path, write_m3u8(items, choice=choice, state=state)

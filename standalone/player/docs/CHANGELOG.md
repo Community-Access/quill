@@ -10,6 +10,14 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Live audio effects (2026-12-16)
+
+- Press Alt+G to order effects, adjust settings, save named presets and
+  preview changes. Escape restores the previous sound.
+- Keep different effects for a track, a folder, a playlist or everything.
+  M3U and M3U8 can carry playlist and folder effects.
+- The Audio page still gives you direct access to all ten equalizer bands.
+
 ### Pitch and listening choices (2026-12-16)
 
 - Pick a quick speed or shift pitch up or down without changing the pace.

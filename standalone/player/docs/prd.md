@@ -249,10 +249,16 @@ and loudness **normalization** for quiet recordings via libmpv `dynaudnorm` /
 A multi-band **graphic EQ** (10 bands, ±12 dB) implemented via the libmpv
 `anequalizer`/`equalizer` audio filter. Ships **presets** (Flat, Speech/Voice,
 Bass Boost, Treble Boost, Night, Podcast) plus user presets. EQ is applied live,
-stored globally and optionally **per-book**. Fully keyboard-operable: each band is a
-labeled slider with value announced in dB; presets are a combobox. When the active
-backend cannot do EQ (`wx.media`), the EQ controls are disabled with an announced,
-explained reason and a one-key offer to enable the mpv backend.
+with a ten-band keyboard interface on the Audio tab. Alt+G opens a list
+of effects. A 220 ms delay combines rapid edits into one preview. The chain
+supports EQ, boost, normalization, silence removal, compression, speech
+clarity, bass, width, mono, crossfeed, vocal reduction, room and balance.
+An explicit empty chain turns effects off at its scope. Otherwise the item
+takes priority over its playlist, folder and default. The local library
+stores the choices and named presets. M3U and M3U8 carry a versioned
+`#EXTQUILL:effects=` comment with playlist and folder choices. The reader
+accepts only known settings. A bad comment leaves the tracks playable.
+No playlist can set a global folder default or supply a raw filter.
 
 ### 7.6 Skip silence (new)
 Optional **silence trimming** (BookPlayer "Smart Speed" analog) via libmpv

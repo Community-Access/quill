@@ -2923,7 +2923,7 @@ from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
 move it.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 48 audited sites (35 helped, 13 named-help).</p>
+<p>Control coverage: 58 audited sites (45 helped, 13 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2999,6 +2999,8 @@ dialog for the document already in your Scribe account; nothing is
 uploaded and no pages are used.</p>
 <p><strong>Edit Bookmark.</strong> Change the note on the highlighted
 bookmark. Only the words change – the bookmark keeps its position.</p>
+<p><strong>Effect Settings.</strong> Choose a value. Enter applies it.
+Escape keeps the old setting.</p>
 <p><strong>Favourites.</strong> Enter plays. Q queues. Shift+Q puts the
 chosen favourite first in Up Next.</p>
 <p><strong>File Info.</strong> What is playing, as text you can review
@@ -3046,6 +3048,10 @@ in Cast or copy a feed address for Ctrl+N.</p>
 <p><strong>Open in Radio.</strong> Choose Yes to open a station list in
 Radio or copy a link for Add Custom Station. Choose No to keep the item
 in Player.</p>
+<p><strong>Player Effects.</strong> Choose an effect and press Add. Use
+Alt+U and Alt+D to move the selected effect up or down. Enter opens
+Settings. Delete removes an effect. Choose who the effects are for
+before you save. Escape cancels the preview.</p>
 <p><strong>Player Information.</strong> What is playing, as one
 read-only report: title, position, chapter and the engine behind it.
 Arrow through it as many times as you like at your own pace – reviewing
@@ -3069,9 +3075,9 @@ equalizer. Open a file, a folder, a web address, a DAISY book, or a free
 LibriVox title. Books resume where you stopped. Short songs start at the
 beginning. File &gt; Preferences lets you set the length that counts as
 a book. Sound offers quick speeds, pitch on supported engines and
-Remember for speed and volume. Alt+3 reports the saved choices. Nothing
-here needs an account, and playback stays on this computer. Press F1
-again for the keyboard reference.</p>
+Remember for speed and volume. Alt+G edits effects. Alt+3 reports the
+saved choices. Nothing here needs an account, and playback stays on this
+computer. Press F1 again for the keyboard reference.</p>
 <p><strong>Quick Actions.</strong> Decide what pressing Enter on a row
 does, and the order of the row’s right-click menu. The first action in
 each list is the default and the whole list is rearranged by position –
@@ -3087,10 +3093,14 @@ Enter plays, Q queues and Shift+Q plays next.</p>
 account.</p>
 <p><strong>Rename Playlist.</strong> Type a new name. The items and
 their play order will stay the same.</p>
+<p><strong>Save Effect Preset.</strong> Name your effects. Use Save in
+Player Effects to keep the new preset.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
 Beacon place should point: the start, or one of its headings. The place
 remembers the Scribe document, so Beacon can download it again if the
 file is gone.</p>
+<p><strong>Saved Effect Preset.</strong> Find a preset for this item.
+Escape leaves the sound alone.</p>
 <p><strong>Scribe Status.</strong> Who is signed in to Scribe for
 Documents, the pages left, and every conversion on this computer, in one
 text field to arrow through or pan in braille. The first line is the
@@ -3203,6 +3213,40 @@ another.</li>
 <li><code>self._list</code>: Every place that matches what you typed, as
 its position and the item it would follow. Enter moves the item to the
 highlighted one.</li>
+</ul>
+<h4
+id="playereffectsdialog-quilluimediaplayer_effects_dialogpy">PlayerEffectsDialog
+(<code>quill/ui/media/player_effects_dialog.py</code>)</h4>
+<ul>
+<li><code>self._effect</code>: Use the arrows to choose an effect. Alt+A
+adds it to the end of the list.</li>
+<li><code>add</code>: Append this effect. Each effect can appear once.
+Use Settings to adjust it.</li>
+<li><code>self._list</code>: The sound passes through the list from top
+to bottom. Up and Down read the rows. Enter opens Settings. Delete
+removes an effect. Alt+U and Alt+D move it.</li>
+<li><code>self._up</code>: Apply this effect one place earlier. Focus
+follows the row.</li>
+<li><code>self._down</code>: Apply this effect one place later. Focus
+follows the row.</li>
+<li><code>self._remove</code>: Take this effect out of the list. Remove
+every effect to turn effects off at this scope.</li>
+<li><code>self._options</code>: Choose the selected effect’s setting.
+For custom EQ bands use the Audio tab before opening this window.</li>
+<li><code>self._preset</code>: Choose a named list of effects. Custom
+means your own mix. Escape restores your previous sound.</li>
+<li><code>save_as</code>: Give these effects a new name. Save keeps the
+new preset. Escape discards it.</li>
+<li><code>self._scope</code>: Choose where Save applies this list.
+Player checks the item, then playlist, folder and everything. Folder
+needs a local file.</li>
+<li><code>inherit</code>: Remove this override and save. The next wider
+setting takes over. For Everything this returns to the session
+sound.</li>
+<li><code>dialog</code>: Use the arrows to pick a setting. Enter applies
+it. Escape keeps the current value.</li>
+<li><code>dialog</code>: Give these effects a new name of up to 64
+characters. Escape cancels.</li>
 </ul>
 <h4
 id="playerinfodialog-quilluimediaplayer_info_dialogpy">PlayerInfoDialog

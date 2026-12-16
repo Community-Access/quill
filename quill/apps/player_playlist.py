@@ -113,11 +113,13 @@ class PlayerPlaylistMixin:
 
     # -- keeping the list current -----------------------------------------
 
-    def _replace_playlist(self, items: list, *, whole_book: bool, current: int = 0) -> None:
+    def _replace_playlist(
+        self, items: list, *, whole_book: bool, current: int = 0, sound: Any = None
+    ) -> None:
         """A new Playlist (Open File, Open Location, Open Playlist)."""
         from quill.core.media.player_sound import SoundChoice
 
-        self._playlist_sound = SoundChoice()
+        self._playlist_sound = sound or SoundChoice()
         self._playlist = list(items)
         self._playlist_sound_changed()
         self._playlist_index = current if items else -1
@@ -437,7 +439,17 @@ class PlayerPlaylistMixin:
                 return
             chosen = Path(picker.GetPath())
             selected = getattr(picker, "GetFilterIndex", lambda: 0)()
-        path, text = playlist_file_text(self._playlist, chosen, selected=selected)
+        try:
+            path, text = playlist_file_text(
+                self._playlist,
+                chosen,
+                selected=selected,
+                choice=self._playlist_sound,
+                state=self._sound_state,
+            )
+        except ValueError as error:
+            self._announce(str(error))
+            return
         if path != chosen and path.exists():
             if (
                 self._show_message_box(

@@ -35,7 +35,7 @@ class AudioDspPanel(wx.Panel):
 
         root = wx.BoxSizer(wx.VERTICAL)
 
-        # Q, not E: Alt+E shows and hides the Playlist and Alt+G comes here, as in
+        # Q, not E: Alt+E shows and hides the Playlist and Alt+G opens Effects, as in
         # Winamp (player.md 5); Alt+S is the Sound menu and Alt+L the Book Library,
         # so Normalize moves to Z and Skip silence, every letter of it taken,
         # keeps none (GATE-14: none rather than a duplicate).
@@ -92,6 +92,16 @@ class AudioDspPanel(wx.Panel):
             root.Add(check, 0, wx.ALL, 6)
 
         self.SetSizer(root)
+
+    def show_settings(self, settings: DspSettings) -> None:
+        """Reflect a chain without replaying slider or choice events."""
+        eq = settings.equalizer or Equalizer()
+        self._preset.SetSelection(_EQ_KEYS.index(eq.name) if eq.name in _EQ_KEYS else wx.NOT_FOUND)
+        for slider, gain in zip(self._band_sliders, eq.gains, strict=True):
+            slider.SetValue(int(gain))
+        self._boost.SetSelection(_BOOST_VALUES.index(int(settings.boost_db)))
+        self._normalize.SetValue(settings.normalize)
+        self._skip_silence.SetValue(settings.skip_silence)
 
     def settings(self) -> DspSettings:
         """The current DSP settings from the live controls."""

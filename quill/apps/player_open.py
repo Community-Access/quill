@@ -87,13 +87,15 @@ class PlayerOpenMixin(PlayerLibraryMixin):
             answer = offer_file(self, path, online_playlist=True)
             if answer is not None:
                 return answer
-        self._replace_playlist(result.items, whole_book=False, current=-1)
+        self._replace_playlist(result.items, whole_book=False, current=-1, sound=result.sound)
         self._play_row(0)
         skipped = (
             f" Left out {result.skipped} that could not be found or played."
             if result.skipped
             else ""
         )
+        if result.ignored_effects:
+            skipped += " Could not read the playlist effects. Skipped those settings."
         self._announce(f"{len(result.items)} items from {path.stem}.{skipped}")
         return True
 

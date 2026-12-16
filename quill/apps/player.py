@@ -39,7 +39,7 @@ from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.apps.player_up_next import PlayerUpNextMixin
-from quill.core.media import DspSettings, format_spoken
+from quill.core.media import format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within
 from quill.core.media.playable_formats import unavailable_message
@@ -326,12 +326,6 @@ class QuillMediaPlayerFrame(
         else:
             self._announce(name)
         event.Skip()
-
-    def _apply_dsp(self, settings: DspSettings) -> None:
-        if self._send_dsp(settings, self._pitch):
-            self._announce("Audio effects applied.")
-        else:
-            self._announce("Audio effects need the libmpv engine.")
 
     def _refresh_chapters(self) -> None:
         tree = self._chapter_tree
