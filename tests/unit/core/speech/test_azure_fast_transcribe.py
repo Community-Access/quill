@@ -55,10 +55,13 @@ def definition(http):
         == ENDPOINT + "/speechtotext/transcriptions:transcribe?api-version=2025-10-15"
     )
     assert request.get_method() == "POST"
-    assert KEY not in request.full_url and KEY.encode() not in request.data
+    assert not isinstance(request.data, bytes)
+    body = b"".join(request.data)
+    assert len(body) == int(request.get_header("Content-length"))
+    assert KEY not in request.full_url and KEY.encode() not in body
     assert request.unredirected_hdrs["Ocp-apim-subscription-key"] == KEY
     header = f"Content-Type: {request.get_header('Content-type')}\r\n\r\n".encode()
-    message = BytesParser(policy=policy.default).parsebytes(header + request.data)
+    message = BytesParser(policy=policy.default).parsebytes(header + body)
     parts = {p.get_param("name", header="content-disposition"): p for p in message.iter_parts()}
     assert set(parts) == {"definition", "audio"}
     assert parts["audio"].get_payload(decode=True) == b"mock file contents"
@@ -252,3 +255,85 @@ def test_speakers_are_numbered_from_one_in_order_of_appearance(clip, http):
     http.side_effect = lambda *_a, **_kw: io.BytesIO(json.dumps(payload).encode())
     cues = azure.transcribe_fast(clip, KEY, ENDPOINT)
     assert [c.speaker for c in cues] == ["Speaker 1", "Speaker 2", "Speaker 1"]
+
+
+@pytest.mark.parametrize(
+    ("tag", "locale", "language"),
+    [
+        ("en-US", "en-US", "en"),
+        ("pt-BR", "pt-BR", "pt"),
+        ("zh-Hans-CN", "zh-CN", "zh"),
+        ("en", "en-US", "en"),
+        ("FR-ca", "fr-CA", "fr"),
+        ("pt", "pt-BR", "pt"),
+    ],
+)
+def test_language_mapping(clip, http, tag, locale, language):
+    azure.transcribe_fast(clip, KEY, ENDPOINT, locales=tag)
+    assert definition(http)["locales"] == [locale]
+    azure.transcribe_mai(clip, KEY, ENDPOINT, language=tag)
+    assert definition(http)["locales"] == [language]
+
+
+def test_unknown_language(clip, http):
+    for client, kwargs in [
+        (azure.transcribe_fast, {"locales": "zz-ZZ"}),
+        (azure.transcribe_mai, {"language": "zz-ZZ"}),
+    ]:
+        with pytest.raises(registry.CloudTranscribeError, match="zz-ZZ"):
+            client(clip, KEY, ENDPOINT, **kwargs)
+    http.assert_not_called()
+
+
+@pytest.mark.parametrize(
+    ("header", "expected"),
+    [
+        ("90", 60),
+        ("17", 17),
+        ("invalid", 2),
+        ("Thu, 01 Jan 1970 00:00:37 GMT", 27),
+        ("Thu, 01 Jan 1970 00:00:01 GMT", 0),
+    ],
+)
+@pytest.mark.parametrize("status", [429, 503])
+def test_retry_after(clip, http, monkeypatch, header, expected, status):
+    failure = failed(status)
+    failure.headers["Retry-After"] = header
+    http.side_effect = [failure, io.BytesIO(json.dumps(PAYLOAD).encode())]
+    sleep = Mock()
+    monkeypatch.setattr(azure.time, "time", lambda: 10)
+    monkeypatch.setattr(azure.time, "sleep", sleep)
+    azure.transcribe_fast(clip, KEY, ENDPOINT)
+    sleep.assert_called_once_with(expected)
+
+
+def test_cancel_during_retry(clip, http):
+    cancel = Mock()
+    cancel.is_set.return_value = False
+    cancel.wait.return_value = True
+    http.side_effect = failed(503)
+    with pytest.raises(registry.CloudTranscribeError, match="cancelled"):
+        azure.transcribe_mai(clip, KEY, ENDPOINT, cancel=cancel)
+    cancel.wait.assert_called_once_with(2)
+    assert http.call_count == 1
+
+
+def test_replay_stream_on_retry(clip, http, monkeypatch):
+    data = b"x" * 180000
+    clip.write_bytes(data)
+    monkeypatch.setattr(type(clip), "read_bytes", Mock(side_effect=AssertionError))
+    monkeypatch.setattr(azure.time, "sleep", Mock())
+    bodies = []
+
+    def consume(request, **kwargs):
+        chunks = list(request.data)
+        assert max(map(len, chunks)) <= 65536
+        bodies.append(b"".join(chunks))
+        if len(bodies) == 1:
+            raise failed(503)
+        return io.BytesIO(json.dumps(PAYLOAD).encode())
+
+    http.side_effect = consume
+    azure.transcribe_fast(clip, KEY, ENDPOINT)
+    assert bodies[0] == bodies[1]
+    assert data in bodies[0]

@@ -40,7 +40,8 @@ class TestTheRequestShape:
 
     def test_language_hints_follow_the_mai_2_language_table(self) -> None:
         assert self._definition(language="fr")["locales"] == ["fr"]
-        assert "locales" not in self._definition(language="unknown")
+        with pytest.raises(ct.CloudTranscribeError, match="unknown"):
+            self._definition(language="unknown")
 
     def test_the_style_reaches_the_request(self) -> None:
         for style in ("clean", "verbatim"):
