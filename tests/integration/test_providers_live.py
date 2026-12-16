@@ -33,9 +33,9 @@ import pytest
 # QUILL_LIVE_MODEL_<PROVIDER> when a default is not enabled on the account.
 _CHEAP_MODEL = {
     "claude": "claude-haiku-4-5-20251001",
-    "openai": "gpt-4o-mini",
+    "openai": "gpt-6-luna",
     "gemini": "gemini-3.8-flash",
-    "openrouter": "openai/gpt-4o-mini",
+    "openrouter": "openai/gpt-6-luna",
     "ollama_cloud": "gemma3:12b",
 }
 

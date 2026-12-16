@@ -224,7 +224,7 @@ def send_prompt(
         payload = {
             "model": model_id,
             "messages": messages,
-            "max_tokens": 4096,
+            ("max_completion_tokens" if provider_id == "openai" else "max_tokens"): 4096,  # GPT-6
         }
         data = _post_json(f"{url}/chat/completions", payload, headers, TIMEOUT_CHAT_S)
         choices = data.get("choices")

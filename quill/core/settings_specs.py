@@ -73,12 +73,12 @@ def _ai_tts_voice_choices() -> tuple[tuple[str, str], ...]:
     try:
         from quill.core.ai.cloud_tts import provider_label, voices_for
 
-        for provider in ("openai", "gemini", "elevenlabs"):
+        for provider in ("gemini", "elevenlabs"):
             label = provider_label(provider)
             for voice_id, voice_name in voices_for(provider):
                 choices.append((voice_id, f"{label}: {voice_name}"))
     except Exception:  # noqa: BLE001 - keep settings loadable without the AI modules
-        choices.extend([("nova", "OpenAI: Nova"), ("Kore", "Gemini: Kore")])
+        choices.append(("Kore", "Gemini: Kore"))
     return tuple(choices)
 
 
@@ -1692,14 +1692,15 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "read_aloud",
         "choice",
         "Cloud provider for the AI Voice read-aloud and audio export actions. "
-        "ElevenLabs is audio-export only and needs the optional elevenlabs extra.",
+        "ElevenLabs is audio-export only and needs the optional elevenlabs extra. "
+        "OpenAI is no longer offered: it shuts down its read-aloud voices on "
+        "6 January 2027, and a saved OpenAI choice moves to Google Gemini.",
         choices=(
-            ("openai", "OpenAI"),
             ("gemini", "Google Gemini"),
             ("elevenlabs", "ElevenLabs (export only)"),
         ),
         feature_id="core.read_aloud",
-        keywords=("ai voice", "cloud tts", "openai", "gemini", "elevenlabs", "provider"),
+        keywords=("ai voice", "cloud tts", "gemini", "elevenlabs", "provider"),
     ),
     SettingSpec(
         "ai_tts_model",
@@ -1709,10 +1710,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "Model used by the selected AI Voice provider (blank uses the provider default).",
         choices=(
             ("", "Provider default"),
-            ("tts-1", "OpenAI: tts-1 (fast)"),
-            ("tts-1-hd", "OpenAI: tts-1-hd (higher quality)"),
-            ("gemini-2.5-flash-preview-tts", "Gemini: 2.5 Flash (fast)"),
-            ("gemini-2.5-pro-preview-tts", "Gemini: 2.5 Pro (higher quality)"),
+            ("gemini-3.8-flash-tts", "Gemini: 3.8 Flash (more languages)"),
+            ("gemini-3.8-flash-lite-tts", "Gemini: 3.8 Flash-Lite (lower cost)"),
             ("eleven_multilingual_v2", "ElevenLabs: Multilingual v2 (high quality)"),
             ("eleven_flash_v2_5", "ElevenLabs: Flash v2.5 (fast)"),
         ),

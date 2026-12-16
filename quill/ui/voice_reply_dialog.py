@@ -157,10 +157,12 @@ class VoiceReplyDialog:
             self._provider_ids = list(PROVIDERS)
             labels = [provider_label(p) for p in self._provider_ids]
         except Exception:  # noqa: BLE001 - dialog must open without the AI extras
-            self._provider_ids = ["openai", "gemini"]
-            labels = ["OpenAI", "Google Gemini"]
+            self._provider_ids = ["gemini"]
+            labels = ["Google Gemini"]
         self._provider.Set(labels)
-        current = str(getattr(self._settings, "ai_tts_provider", "openai")).lower()
+        # A saved OpenAI choice is not in the list (its voices shut down
+        # 2027-01-06), so it shows the first provider, and Save keeps that.
+        current = str(getattr(self._settings, "ai_tts_provider", "gemini")).lower()
         self._provider.SetSelection(
             self._provider_ids.index(current) if current in self._provider_ids else 0
         )
@@ -168,8 +170,8 @@ class VoiceReplyDialog:
     def _refresh_provider_lists(self) -> None:
         """Rebuild the model and voice lists for the selected provider.
 
-        This is the point of the dialog: the flat settings list let a Gemini
-        voice be chosen for OpenAI. Rebuilding per provider makes that
+        This is the point of the dialog: the flat settings list let one
+        provider's voice be chosen for another. Rebuilding per provider makes that
         unrepresentable rather than merely discouraged.
         """
         provider = self._selected_provider()
@@ -209,7 +211,7 @@ class VoiceReplyDialog:
         index = self._provider.GetSelection()
         if 0 <= index < len(self._provider_ids):
             return self._provider_ids[index]
-        return "openai"
+        return "gemini"
 
     def _selected(self, control: Any, ids: list[str]) -> str:
         index = control.GetSelection()

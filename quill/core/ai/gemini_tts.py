@@ -1,8 +1,10 @@
-"""Google Gemini 2.5 Text-to-Speech integration for QUILL.
+"""Google Gemini Text-to-Speech integration for QUILL.
 
-Mirrors :mod:`quill.core.ai.tts` (OpenAI) so the AI Voice feature can use either
-provider. Gemini's TTS models return raw 24 kHz, 16-bit, mono PCM (base64 in the
-response), which this module wraps into WAV. Long text is split on sentence
+The AI Voice feature's read-aloud provider. Gemini's TTS models return 24 kHz,
+16-bit, mono audio (base64 in the response): raw PCM from the retired 2.5
+previews, and a WAV file by default from the 3.8 models, so
+:func:`_pcm_from_audio` takes the samples out of either before this module wraps
+them into one WAV. Long text is split on sentence
 boundaries by the shared :mod:`quill.core.ai.tts_chunk` splitter so no request
 ends mid-sentence, and concatenated chunks get a small inter-chunk gap plus a
 short trailing tail so sentence endings are never clipped.
@@ -44,9 +46,30 @@ _SAMPLE_RATE = 24000  # Gemini TTS native output
 _INTER_CHUNK_GAP_S = 0.18
 _FINAL_TAIL_S = 0.35
 
-DEFAULT_MODEL = "gemini-2.5-flash-preview-tts"
-PRO_MODEL = "gemini-2.5-pro-preview-tts"
+#: Google's stable TTS models (aistudio.google.com/docs/deprecations, read
+#: 2026-12-15: both "Stable", released 2026-09-22, no shutdown date). Flash speaks
+#: more languages; Flash-Lite costs less for its audio.
+DEFAULT_MODEL = "gemini-3.8-flash-tts"
+LITE_MODEL = "gemini-3.8-flash-lite-tts"
 DEFAULT_VOICE = "Kore"
+
+#: Gemini TTS models Google has shut down, and what QUILL asks for instead. The
+#: same page lists the two 2.5 previews and gemini-3.1-flash-tts-preview as shut
+#: down on 2026-12-18, replaced by "gemini-3.8-flash-tts or
+#: gemini-3.8-flash-lite-tts"; a saved one becomes Flash, the closer in quality
+#: and the one that speaks every language the previews did.
+RETIRED: dict[str, str] = {
+    "gemini-2.5-flash-preview-tts": DEFAULT_MODEL,
+    "gemini-2.5-pro-preview-tts": DEFAULT_MODEL,
+    "gemini-3.1-flash-tts-preview": DEFAULT_MODEL,
+}
+
+
+def current_model(model: str) -> str:
+    """*model*, or its replacement when Google has shut it down; "" stays ""."""
+    name = gemini_model_id(str(model or "").strip())
+    return RETIRED.get(name, name)
+
 
 # The 30 prebuilt Gemini TTS voices.
 VOICES: list[tuple[str, str]] = [
@@ -94,6 +117,7 @@ def request_speech_pcm(text: str, api_key: str, model: str, voice: str) -> bytes
     Raises :class:`TTSAuthError` on 401/403, :class:`TTSQuotaError` on 429, and
     :class:`TTSError` otherwise.
     """
+    model = current_model(model) or DEFAULT_MODEL
     body = json.dumps({
         "contents": [{"parts": [{"text": text}]}],
         "generationConfig": {
@@ -128,7 +152,24 @@ def request_speech_pcm(text: str, api_key: str, model: str, voice: str) -> bytes
         b64 = data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
     except (KeyError, IndexError, TypeError) as exc:
         raise TTSError("Gemini TTS returned no audio data.") from exc
-    return base64.b64decode(b64)
+    return _pcm_from_audio(base64.b64decode(b64))
+
+
+def _pcm_from_audio(audio: bytes) -> bytes:
+    """The 16-bit samples in *audio*, whether it came as raw PCM or as a WAV file.
+
+    Google's speech-generation guide (read 2026-12-15) says the 3.8 models answer
+    a one-shot request with a WAV file (a RIFF header) where the previews sent
+    headerless PCM. Joining WAV files as if they were samples would put each
+    header in the middle of the speech as a click, so the header is taken off.
+    """
+    if not audio.startswith(b"RIFF"):
+        return audio
+    try:
+        with wave.open(io.BytesIO(audio), "rb") as handle:
+            return handle.readframes(handle.getnframes())
+    except (wave.Error, EOFError) as exc:
+        raise TTSError("Gemini TTS returned audio QUILL could not read.") from exc
 
 
 def _silence_pcm(seconds: float) -> bytes:

@@ -250,8 +250,10 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
     read_aloud_elevenlabs_voice: str = ""
     read_aloud_elevenlabs_model: str = ""
     # AI Voice (cloud TTS): which provider/model/voice the AI read-aloud and
-    # export actions use. Provider is "openai" or "gemini".
-    ai_tts_provider: str = "openai"
+    # export actions use. Provider is "gemini" or "elevenlabs" (export only). A
+    # saved "openai" still loads, so the place that uses it can say once that
+    # OpenAI's read-aloud voices are gone (cloud_tts.current_provider).
+    ai_tts_provider: str = "gemini"
     ai_tts_model: str = ""
     ai_tts_voice: str = ""
     ai_tts_speed: float = 1.0
@@ -1046,9 +1048,9 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
         read_aloud_espeak_rate = _clamp_int(data.get("read_aloud_espeak_rate", 175), 175, 80, 450)
         read_aloud_macos_voice = str(data.get("read_aloud_macos_voice", "")).strip()
         read_aloud_macos_rate = _clamp_int(data.get("read_aloud_macos_rate", 175), 175, 80, 450)
-        ai_tts_provider = str(data.get("ai_tts_provider", "openai")).strip().lower()
+        ai_tts_provider = str(data.get("ai_tts_provider", "gemini")).strip().lower()
         if ai_tts_provider not in {"openai", "gemini", "elevenlabs"}:
-            ai_tts_provider = "openai"
+            ai_tts_provider = "gemini"
         ai_tts_model = str(data.get("ai_tts_model", "")).strip()
         ai_tts_voice = str(data.get("ai_tts_voice", "")).strip()
         try:

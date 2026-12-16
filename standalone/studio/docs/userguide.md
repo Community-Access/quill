@@ -294,7 +294,7 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 - **Phonon** - 37 English neural voices that come with Studio, so there is nothing to download. Quick to start, good with numbers and email addresses, and its speed runs from 0.85 to 1.3 times normal. It needs a processor from about 2015 or later; on an older one the voices are marked "needs a newer computer" and Studio suggests Piper instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on Pocket TTS and the Mimi codec by Kyutai.
 - **eSpeak-NG** - compact and fast, speaks a very large number of languages.
 - **macOS (system voice)** - on a Mac, the system `say` voices.
-- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and OpenAI / Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
+- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
 
 ### The Speech Hub
 
@@ -413,7 +413,7 @@ The window asks for:
 
 Press **Continue** and Studio counts the pictures. Nothing has been sent yet. Then one question names the count and who receives them, for example: "50 pictures will go to OpenAI on your ChatGPT plan, with each picture's date, camera and lens, one at a time. 12 are described already and not sent again. This run stops after 50; 150 are left for the next run. Send them?" No is the default. The first time pictures go to a connection, Studio also asks where pictures go, as Describe a Picture does.
 
-**What it may cost, on your own key.** When the pictures go to your own key, the question also says what the run is likely to cost, because nothing on screen shows the bill going up. Ollama on this computer says "no charge"; Ollama Cloud says "your plan"; a service of your own, or a model Studio's price list does not know, says "no price known" rather than guessing; and a model it knows gets an estimate, for example "Estimated cost: about $0.42 for 50 pictures on your OpenAI account with gpt-4.1-mini, from QUILL's price list of 2026-12-09. It is an estimate, not a bill." The estimate counts each picture, the prompt and a paragraph back at the company's list price on that date; the company's own usage page has the real figure. Nothing about cost is said on QUILL's free AI, a ChatGPT plan or Copilot, which do not charge you by the picture, and the line never stops a run.
+**What it may cost, on your own key.** When the pictures go to your own key, the question also says what the run is likely to cost, because nothing on screen shows the bill going up. Ollama on this computer says "no charge"; Ollama Cloud says "your plan"; a service of your own, or a model Studio's price list does not know, says "no price known" rather than guessing; and a model it knows gets an estimate, for example "Estimated cost: about $0.14 for 50 pictures on your OpenAI account with gpt-6.1-terra, from QUILL's price list of 2026-12-09. It is an estimate, not a bill." The estimate counts each picture, the prompt and a paragraph back at the company's list price on that date; the company's own usage page has the real figure. Nothing about cost is said on QUILL's free AI, a ChatGPT plan or Copilot, which do not charge you by the picture, and the line never stops a run.
 
 While it works, you hear how far it has got now and then, like "20 of 200 described", never once per picture. When it is done you hear the count of pictures described, the ones described after a retry and in which style, the ones the AI declined with its reason, any pictures it couldn't read by name, and how many are left, and the descriptions open in QUILL. **Stop Describing the Folder** (Alt+Shift+F5) stops after the picture being described; what was described is kept, and the document is written but not opened.
 
@@ -480,7 +480,7 @@ Set Up AI is separate from Choose Your AI. The provider it sets up powers three 
 
 - **AI chapter titles** - the Workbench's "Propose AI titles..." (local transcription first; only text goes to the AI).
 - **Translated editions** - "Translate with: AI provider" on the voices page. LibreTranslate remains the local, no-AI alternative.
-- **Cloud narration voices** - the OpenAI / Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
+- **Cloud narration voices** - the Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
 
 All AI features are unavailable in Safe Mode.
 

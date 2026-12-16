@@ -225,7 +225,7 @@ else:
         AssistantConnectionSettings(
             provider="openai",
             host="https://api.openai.com",
-            model="gpt-4o-mini",
+            model="gpt-6-luna",
         ),
         OPENAI_KEY,
     )

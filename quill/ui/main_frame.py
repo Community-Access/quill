@@ -10367,10 +10367,11 @@ class MainFrame(
     def _build_voice_services(self):
         """Build VoiceServices for the chat, or None when voice I/O is unavailable.
 
-        Resolves an installed speech-to-text model (for Ctrl+F9 voice questions) and
-        an OpenAI key (for spoken answers + Save as media). Each piece degrades
-        independently: no mic/model => text input only; no TTS key => screen-reader
-        announcements instead of an audio player.
+        Resolves an installed speech-to-text model (for Ctrl+F9 voice questions);
+        no mic/model => text input only. Answers are screen-reader announcements:
+        the audio player's spoken answers used OpenAI's read-aloud voices, which
+        OpenAI shuts down on 2027-01-06 with no replacement on that endpoint
+        (quill.core.ai.tts), so VoiceServices no longer synthesizes speech.
         """
         if getattr(self, "_safe_mode", False):
             return None
@@ -10398,24 +10399,10 @@ class MainFrame(
         except Exception:  # noqa: BLE001
             device_index = -1
 
-        tts_key = ""
-        try:
-            from quill.core.assistant_ai import (
-                load_assistant_api_key,
-                load_assistant_connection_settings,
-            )
-
-            conn = load_assistant_connection_settings()
-            if (conn.provider or "").strip().lower() == "openai":
-                tts_key = load_assistant_api_key() or ""
-        except Exception:  # noqa: BLE001
-            tts_key = ""
-
         return VoiceServices(
             stt_provider=provider,
             stt_model_id=model_id,
             device_index=device_index,
-            tts_api_key=tts_key,
         )
 
     def _build_companion_conversation(self):
@@ -10908,7 +10895,7 @@ class MainFrame(
     def _get_openai_api_key(self) -> str:
         """Return the OpenAI API key, or '' if none.
 
-        Whisper transcription/translation and OpenAI TTS always call OpenAI, so
+        OpenAI transcription and translation always call OpenAI, so
         they need the OpenAI key specifically — not whatever provider the
         assistant happens to be set to. Using the active assistant key here sent
         (say) an Anthropic key to OpenAI and produced a confusing 401.
@@ -10961,15 +10948,20 @@ class MainFrame(
         """Return (provider, model, voice, speed, api_key, key_hint) for AI Voice.
 
         Falls back to each provider's default model/voice when settings are blank.
-        ``key_hint`` is the status message to show when ``api_key`` is empty.
+        ``key_hint`` is the status message to show when ``api_key`` is empty. A
+        saved choice that was retired moves on and is saved, and the sentence
+        saying so waits in ``_ai_tts_notice`` for the next status line.
         """
         from quill.core.ai import cloud_tts
 
         s = self.settings
-        provider = (getattr(s, "ai_tts_provider", "openai") or "openai").strip().lower()
-        if provider not in cloud_tts.PROVIDERS:
-            provider = "openai"
-        model = (getattr(s, "ai_tts_model", "") or "").strip() or cloud_tts.default_model(provider)
+        before = (s.ai_tts_provider, s.ai_tts_model, s.ai_tts_voice)
+        notice = cloud_tts.move_retired_choice(s)  # OpenAI's voices are gone (2027-01-06)
+        if (s.ai_tts_provider, s.ai_tts_model, s.ai_tts_voice) != before:
+            save_settings(s)
+        self._ai_tts_notice = f"{notice} " if notice else ""
+        provider = s.ai_tts_provider
+        model = (s.ai_tts_model or "").strip() or cloud_tts.default_model(provider)
         voice = (getattr(s, "ai_tts_voice", "") or "").strip() or cloud_tts.default_voice(provider)
         try:
             speed = float(getattr(s, "ai_tts_speed", 1.0))
@@ -10978,19 +10970,16 @@ class MainFrame(
         if provider == "gemini":
             api_key = self._get_gemini_api_key()
             key_hint = "Gemini API key not configured. Open AI Hub to add your Gemini key."
-        elif provider == "elevenlabs":
+        else:
             api_key = self._get_elevenlabs_api_key()
             key_hint = (
                 "ElevenLabs API key not configured. Add an 'ElevenLabs API key' "
                 "credential (the same key the ElevenLabs transcription provider uses)."
             )
-        else:
-            api_key = self._get_openai_api_key()
-            key_hint = "OpenAI API key not configured. Open AI Hub to add your key."
-        return provider, model, voice, speed, api_key, key_hint
+        return provider, model, voice, speed, api_key, self._ai_tts_notice + key_hint
 
     # ------------------------------------------------------------------
-    # AI TTS: Read Aloud via OpenAI TTS provider
+    # AI TTS: Read Aloud via the AI Voice provider (cloud_tts)
     # ------------------------------------------------------------------
 
     def ai_tts_read_selection(self) -> None:
@@ -11034,7 +11023,8 @@ class MainFrame(
 
         word_count = len(text.split())
         self._set_status(
-            f"AI reading {source} ({word_count} words) with {cloud_tts.provider_label(provider)} "
+            f"{self._ai_tts_notice}AI reading {source} ({word_count} words) with "
+            f"{cloud_tts.provider_label(provider)} "
             f"voice {voice}..."
         )
 
@@ -11075,7 +11065,7 @@ class MainFrame(
             self._set_status("Document is empty.")
             return
 
-        # OpenAI exports MP3; Gemini exports WAV (its native PCM output).
+        # ElevenLabs exports MP3; Gemini exports WAV (its native PCM output).
         if provider == "gemini":
             wildcard, default_file = "WAV files (*.wav)|*.wav", "document.wav"
         else:
@@ -11099,7 +11089,8 @@ class MainFrame(
         word_count = len(text.split())
         cost = cloud_tts.estimate_cost_usd(provider, model, len(text))
         self._set_status(
-            f"Exporting {word_count} words with {cloud_tts.provider_label(provider)} "
+            f"{self._ai_tts_notice}Exporting {word_count} words with "
+            f"{cloud_tts.provider_label(provider)} "
             f"voice {voice}. {cloud_tts.format_cost(cost)}..."
         )
 

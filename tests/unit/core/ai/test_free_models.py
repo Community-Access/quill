@@ -47,7 +47,8 @@ class TestCostTier:
         assert fm.cost_tier_for("x/y", pricing) == fm.TIER_FLAGSHIP
 
     def test_low_tier_by_name_hint(self) -> None:
-        assert fm.cost_tier_for("gpt-4o-mini") == fm.TIER_LOW
+        assert fm.cost_tier_for("gpt-6-luna") == fm.TIER_LOW
+        assert fm.cost_tier_for("gpt-5.4-mini") == fm.TIER_LOW
         assert fm.cost_tier_for("claude-haiku-4-5") == fm.TIER_LOW
         assert fm.cost_tier_for("gemini-3.8-flash") == fm.TIER_LOW
 
@@ -64,7 +65,7 @@ class TestToolUse:
 
     def test_strong_families_pass(self) -> None:
         assert fm.supports_tool_use("meta-llama/llama-3.3-70b-instruct:free")
-        assert fm.supports_tool_use("gpt-4o-mini")
+        assert fm.supports_tool_use("gpt-6-luna")
         assert fm.supports_tool_use("claude-haiku-4-5")
 
     def test_unknown_size_defaults_true(self) -> None:
@@ -77,7 +78,7 @@ class TestWritingQuality:
         assert fm.writing_quality("x/7b") > fm.writing_quality("x/1b")
 
     def test_unknown_size_is_capable(self) -> None:
-        assert fm.writing_quality("gpt-4o-mini") >= 45
+        assert fm.writing_quality("gpt-6-luna") >= 45
 
 
 class TestRankingAndDefaults:

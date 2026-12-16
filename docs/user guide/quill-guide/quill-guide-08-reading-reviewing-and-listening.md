@@ -67,9 +67,12 @@ The rest of the **Read Aloud** page in Settings tunes the voice:
   when the engine is ElevenLabs. Pick a voice in the Voice Browser rather than
   typing one; left blank, ElevenLabs uses its default voice and model.
 - **AI Voice provider**, **AI Voice model** and **AI Voice** choose the cloud
-  voice used by Read Aloud with AI Voice and by audio export: **OpenAI** (the
-  default), **Google Gemini**, or **ElevenLabs (export only)**. Leave the
-  model and voice on **Provider default** unless you have a favourite.
+  voice used by Read Aloud with AI Voice and by audio export: **Google
+  Gemini** (the default) or **ElevenLabs (export only)**. Leave the model and
+  voice on **Provider default** unless you have a favourite. OpenAI is no
+  longer offered: it shuts down its read-aloud voices on 6 January 2027 with
+  no replacement QUILL can use, so a saved OpenAI choice moves to Google
+  Gemini the next time you use AI Voice, and QUILL tells you once.
 
 ### Choosing a voice
 
@@ -81,8 +84,8 @@ keeps the installer smaller. **DECtalk** works if you have installed it
 yourself; QUILL no longer downloads or distributes it, because its
 redistribution terms are unclear. Before any download starts, QUILL
 tells you what is available right now and what it suggests you do next. For
-cloud voices, see Read Aloud with AI Voice, which covers OpenAI and Google
-Gemini voices.
+cloud voices, see Read Aloud with AI Voice, which covers Google Gemini and
+ElevenLabs voices.
 
 The **Kokoro** voice models (about 120 MB) and the **eSpeak NG** engine with
 its voice data (about 40 MB) are not in the installer. The first time you choose one of these voices,

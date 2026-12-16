@@ -36,10 +36,10 @@ def test_default_prompt_mentions_blind_reader() -> None:
 
 def test_openai_body_uses_image_url_data_uri() -> None:
     body = build_image_description_body(
-        "openai", "gpt-4o", "Describe", _B64, "image/png", max_tokens=128
+        "openai", "gpt-6-luna", "Describe", _B64, "image/png", max_tokens=128
     )
-    assert body["model"] == "gpt-4o"
-    assert body["max_tokens"] == 128
+    assert body["model"] == "gpt-6-luna"
+    assert body["max_completion_tokens"] == 128  # GPT-6 refuses max_tokens
     content = body["messages"][0]["content"]  # type: ignore[index]
     assert content[0] == {"type": "text", "text": "Describe"}
     assert content[1]["type"] == "image_url"

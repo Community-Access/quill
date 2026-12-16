@@ -1614,14 +1614,6 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             self._assistant = shim
         return shim
 
-    def _get_openai_api_key(self) -> str:
-        try:
-            from quill.core.assistant_ai import load_keyed_provider_api_key
-
-            return load_keyed_provider_api_key("openai")
-        except Exception:  # noqa: BLE001
-            return ""
-
     def _get_gemini_api_key(self) -> str:
         try:
             from quill.core.assistant_ai import load_provider_api_key

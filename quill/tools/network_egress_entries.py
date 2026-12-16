@@ -693,14 +693,8 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "developer running `python -m quill.core.contributors` to refresh that tuple. "
         "There is no silent runtime path."
     ),
-    "core/ai/tts.py::request_speech": (
-        "OpenAI TTS speech synthesis. Triggered only by an explicit user action: "
-        "AI > Read Selection Aloud or AI > Read Document Aloud. The user must have "
-        "configured an OpenAI-compatible provider and API key in AI Hub. Request is "
-        "HTTPS-only (TTS_ENDPOINT is a hardcoded openai.com URL); no silent background calls."
-    ),
     "core/ai/gemini_tts.py::request_speech_pcm": (
-        "Google Gemini 2.5 TTS speech synthesis. Triggered only by an explicit user "
+        "Google Gemini TTS speech synthesis. Triggered only by an explicit user "
         "action: AI Voice read-aloud or export with the provider set to Gemini. The user "
         "must have configured a Gemini API key. HTTPS-only (endpoint is a hardcoded "
         "generativelanguage.googleapis.com URL); the key travels in the x-goog-api-key "

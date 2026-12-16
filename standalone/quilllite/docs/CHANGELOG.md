@@ -7,6 +7,16 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### OpenAI on your own key uses gpt-6-luna (2026-12-15)
+
+OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 January
+2027 and names **gpt-6-luna** as the replacement for all four. With your own
+OpenAI key and no model chosen, QUILL Lite now asks for gpt-6-luna rather than
+gpt-4o-mini; if you had chosen one of the four, it asks for gpt-6-luna in its
+place, and the retiring models are no longer listed. Describing a picture with
+OpenAI now names its length limit the way GPT-6 requires. QUILL has the same
+change.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 **Parakeet Ultra 0.6B** joins the speech models you can download (671 MB). It

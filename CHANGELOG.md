@@ -2,6 +2,36 @@
 
 ## 1.0.0
 
+### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
+
+The companies behind these models are shutting them down, so QUILL stops
+offering them now and moves a saved choice to the replacement each company
+names:
+
+- **Gemini read-aloud voices** use **Gemini 3.8 Flash** (the default) or
+  **Gemini 3.8 Flash-Lite** (costs less). Google shuts down the Gemini 2.5
+  Flash and Pro voices on 18 December 2026. A saved 2.5 choice uses 3.8 Flash;
+  the voices keep their names.
+- **OpenAI is no longer a read-aloud choice.** OpenAI shuts down all of its
+  read-aloud voices (tts-1, tts-1-hd and gpt-4o-mini-tts) on 6 January 2027,
+  and the only replacement it names needs a live voice connection that QUILL
+  does not use. AI Voice set to OpenAI moves to Google Gemini the next time you
+  use it, and says so once. Voice replies in Ask Quill that were set to an
+  OpenAI voice are read in QUILL's own voice until you choose another, and say
+  why. A translated audio export that named an OpenAI voice is read with your
+  Read Aloud voice instead. Ask Quill's answers are no longer spoken in an
+  OpenAI voice; they come through your screen reader.
+- **OpenAI chat** uses **gpt-6-luna**. OpenAI shuts down gpt-4o, gpt-4o-mini,
+  gpt-4.1 and gpt-4.1-mini on 14 January 2027 and names gpt-6-luna for all
+  four. It is the new OpenAI default (and the default for a custom
+  OpenAI-compatible service), the suggested models are gpt-6-luna,
+  gpt-6.1-terra and gpt-6.2-sol, and a saved choice of a retiring model, on
+  OpenAI or OpenRouter, asks for gpt-6-luna. Translate Audio File's
+  translation step uses it too. Picture descriptions sent to OpenAI now name
+  their length limit the way GPT-6 requires.
+- **Gemini pictures** use **gemini-3.1-flash-lite-image**. Google shuts down
+  gemini-2.5-flash-image, the old default, on 15 March 2027.
+
 ### Word and web pages say what they are (2026-12-15)
 
 Rich-mode HTML saves and new Word files use the document’s declared language or your spelling language.

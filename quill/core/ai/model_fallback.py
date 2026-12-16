@@ -61,12 +61,35 @@ _SCHEMA_VERSION = 1
 #: gemini-2.5-pro and gemini-2.5-flash as shut down on 2026-12-01, rerouted.
 #: Both move to the Gemini chat default (providers.default_model_for_provider),
 #: gemini-3.8-flash, which that page names as gemini-2.5-pro's replacement.
+#:
+#: OpenAI's https://developers.openai.com/api/docs/deprecations (2026-12-15)
+#: shuts gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini (with their dated
+#: snapshots) down on 2027-01-14 and names gpt-6-luna for all four; it is the
+#: OpenAI chat default too. OpenRouter serves those same OpenAI models under
+#: an "openai/" prefix, so they move with them. The "custom" provider is left
+#: alone: another OpenAI-compatible host keeps its own models and its own dates.
+_GPT6_LUNA = "gpt-6-luna"
 RETIRED: dict[str, dict[str, str]] = {
     "gemini": {
         "gemini-2.5-pro": "gemini-3.8-flash",
         "gemini-2.5-flash": "gemini-3.8-flash",
     },
+    "openai": {
+        "gpt-4o": _GPT6_LUNA,
+        "gpt-4o-mini": _GPT6_LUNA,
+        "gpt-4.1": _GPT6_LUNA,
+        "gpt-4.1-mini": _GPT6_LUNA,
+    },
+    "openrouter": {
+        "openai/gpt-4o": "openai/" + _GPT6_LUNA,
+        "openai/gpt-4o-mini": "openai/" + _GPT6_LUNA,
+        "openai/gpt-4.1": "openai/" + _GPT6_LUNA,
+        "openai/gpt-4.1-mini": "openai/" + _GPT6_LUNA,
+    },
 }
+
+#: A dated snapshot ("gpt-4o-2024-08-06") goes where the model it pins goes.
+_SNAPSHOT = re.compile(r"-\d{4}-\d{2}-\d{2}$")
 
 #: Providers whose models are not retired under the person: Ollama's are the
 #: ones pulled on this computer, and a missing one means "not pulled yet".
@@ -170,7 +193,11 @@ def successor(provider: str, model: str) -> str:
     name = model.strip().lower().removeprefix("models/")
     provider = provider.strip().lower()
     tables = [RETIRED.get(provider, {})] if provider else list(RETIRED.values())
-    return next((table[name] for table in tables if name in table), "")
+    for key in (name, _SNAPSHOT.sub("", name)):
+        found = next((table[key] for table in tables if key in table), "")
+        if found:
+            return found
+    return ""
 
 
 def remembered(provider: str, model: str) -> str:

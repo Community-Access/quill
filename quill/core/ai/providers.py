@@ -73,7 +73,10 @@ def default_host_for_provider(provider: str) -> str:
 def default_model_for_provider(provider: str) -> str:
     normalized = provider.strip().lower()
     if normalized == "openai":
-        return "gpt-4o-mini"
+        # OpenAI shuts gpt-4o-mini down on 2027-01-14 and names gpt-6-luna, its
+        # low-cost GPT-6 model, as the replacement (deprecations page, read
+        # 2026-12-15); a saved gpt-4o-mini moves with it (model_fallback.RETIRED).
+        return "gpt-6-luna"
     if normalized == "claude":
         return "claude-haiku-4-5-20251001"
     if normalized == "openrouter":
@@ -94,7 +97,7 @@ def default_model_for_provider(provider: str) -> str:
         # empty content on long tool prompts. See providers/regression learnings.
         return "gemma3:12b"
     if normalized == "custom":
-        return "gpt-4o-mini"
+        return "gpt-6-luna"
     if normalized == "off":
         return ""
     return "llama3.2:1b-instruct-q4_K_M"
@@ -178,7 +181,7 @@ def provider_help_text(provider: str) -> str:
 def recommended_models_for_provider(provider: str) -> list[str]:
     normalized = provider.strip().lower()
     if normalized == "openai":
-        return ["gpt-4o-mini", "gpt-4.1-mini", "gpt-4.1"]
+        return ["gpt-6-luna", "gpt-6.1-terra", "gpt-6.2-sol"]
     if normalized == "claude":
         return ["claude-haiku-4-5-20251001", "claude-sonnet-5", "claude-sonnet-4-6"]
     if normalized == "openrouter":
@@ -189,7 +192,7 @@ def recommended_models_for_provider(provider: str) -> list[str]:
         )
         return [
             free_default,
-            "openai/gpt-4o-mini",
+            "openai/gpt-6-luna",
             "openrouter/auto",
             "anthropic/claude-sonnet-4-6",
         ]
@@ -215,7 +218,7 @@ def recommended_models_for_provider(provider: str) -> list[str]:
             "qwen2.5:3b-instruct-q4_K_M",
             "llava:7b",
         ]
-    return ["gpt-4o-mini", "claude-sonnet-5", "gemini-3.8-flash"]
+    return ["gpt-6-luna", "claude-sonnet-5", "gemini-3.8-flash"]
 
 
 def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
@@ -265,7 +268,7 @@ def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
     if normalized == "openai":
         return [
             ModelRecommendation(
-                model="gpt-4o-mini",
+                model="gpt-6-luna",
                 framing="Cost-aware daily use",
                 reason=(
                     "Fast and inexpensive, and handles the great majority of writing tasks "
@@ -274,7 +277,7 @@ def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
                 ),
             ),
             ModelRecommendation(
-                model="gpt-4.1",
+                model="gpt-6.1-terra",
                 framing="High-quality reasoning",
                 reason=(
                     "Noticeably stronger on complex transformations, nuanced editing, and "
@@ -321,7 +324,7 @@ def recommended_model_guidance(provider: str) -> list[ModelRecommendation]:
                 ),
             ),
             ModelRecommendation(
-                model="openai/gpt-4o-mini",
+                model="openai/gpt-6-luna",
                 framing="Predictable speed and cost",
                 reason=(
                     "A specific fast, low-cost paid model for stable, repeatable behavior — "

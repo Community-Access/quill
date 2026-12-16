@@ -493,10 +493,10 @@ def test_a_wrong_key_lists_nothing_and_never_repeats_the_key(providers, monkeypa
 
 
 def test_openai_ordering_is_unchanged_by_the_second_provider() -> None:
-    assert ordered(["gpt-4o", "gpt-6", "gpt-6-luna", "text-embedding-3-small"]) == [
+    assert ordered(["gpt-5.4", "gpt-6", "gpt-6-luna", "text-embedding-3-small"]) == [
         "gpt-6-luna",
         "gpt-6",
-        "gpt-4o",
+        "gpt-5.4",
     ]
 
 

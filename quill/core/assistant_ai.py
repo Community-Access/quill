@@ -852,7 +852,7 @@ def load_keyed_provider_api_key(provider: str) -> str:
 
     Prefers the per-provider stored key; falls back to the active assistant key
     only when *provider* is the active provider. A feature that always calls one
-    specific provider (e.g. OpenAI transcription or OpenAI TTS) must use
+    specific provider (e.g. OpenAI transcription) must use
     this rather than :func:`load_assistant_api_key`, so it never sends another
     provider's active key to OpenAI and gets a confusing 401.
     """

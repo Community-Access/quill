@@ -59,18 +59,26 @@ def test_chunk_text_rejects_nonpositive_limit() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_estimate_cost_openai_per_character() -> None:
-    cost = cloud_tts.estimate_cost_usd("openai", "tts-1", 1_000_000)
-    assert cost == pytest.approx(15.0)
+def test_estimate_cost_openai_is_unknown_now_its_voices_are_gone() -> None:
+    assert cloud_tts.estimate_cost_usd("openai", "tts-1", 1_000_000) is None
 
 
 def test_estimate_cost_gemini_token_based() -> None:
-    cost = cloud_tts.estimate_cost_usd("gemini", "gemini-2.5-flash-preview-tts", 4000)
-    assert cost is not None and cost > 0
+    # Google's 2027 prices: $1.00 per million input tokens, $18 (Flash) and $12
+    # (Flash-Lite) per million audio tokens -- so Flash-Lite costs less.
+    flash = cloud_tts.estimate_cost_usd("gemini", gemini_tts.DEFAULT_MODEL, 4000)
+    lite = cloud_tts.estimate_cost_usd("gemini", gemini_tts.LITE_MODEL, 4000)
+    assert flash == pytest.approx(1000 / 1e6 * 1.0 + 1800 / 1e6 * 18.0)
+    assert lite is not None and flash is not None and lite < flash
+
+
+def test_estimate_cost_retired_gemini_model_prices_as_its_replacement() -> None:
+    retired = cloud_tts.estimate_cost_usd("gemini", "gemini-2.5-pro-preview-tts", 4000)
+    assert retired == cloud_tts.estimate_cost_usd("gemini", gemini_tts.DEFAULT_MODEL, 4000)
 
 
 def test_estimate_cost_unknown_returns_none() -> None:
-    assert cloud_tts.estimate_cost_usd("openai", "no-such-model", 1000) is None
+    assert cloud_tts.estimate_cost_usd("gemini", "no-such-model", 1000) is None
     assert cloud_tts.estimate_cost_usd("nope", "x", 1000) is None
 
 
@@ -85,7 +93,9 @@ def test_format_cost() -> None:
 
 
 def test_catalog_defaults() -> None:
-    assert cloud_tts.PROVIDERS == ("openai", "gemini", "elevenlabs")
+    assert cloud_tts.PROVIDERS == ("gemini", "elevenlabs")
+    assert cloud_tts.models_for("gemini") == ["gemini-3.8-flash-tts", "gemini-3.8-flash-lite-tts"]
+    assert cloud_tts.models_for("openai") == [] and cloud_tts.voices_for("openai") == []
     assert cloud_tts.default_voice("gemini") == "Kore"
     assert cloud_tts.default_model("gemini") == gemini_tts.DEFAULT_MODEL
     assert len(cloud_tts.voices_for("gemini")) == 30
@@ -200,6 +210,37 @@ def test_gemini_request_maps_http_errors(monkeypatch) -> None:
         gemini_tts.request_speech_pcm("Hi", "k", gemini_tts.DEFAULT_MODEL, "Kore")
 
 
+def test_gemini_wav_answer_is_unwrapped_to_samples(monkeypatch) -> None:
+    """The 3.8 models answer with a WAV file; only its samples are kept."""
+    buffer = io.BytesIO()
+    with wave.open(buffer, "wb") as handle:
+        handle.setnchannels(1)
+        handle.setsampwidth(2)
+        handle.setframerate(24000)
+        handle.writeframes(b"\x05\x06" * 10)
+    monkeypatch.setattr(
+        gemini_tts, "urlopen", lambda req, **_k: _FakeResp(_gemini_response(buffer.getvalue()))
+    )
+    pcm = gemini_tts.request_speech_pcm("Hi", "k", gemini_tts.DEFAULT_MODEL, "Kore")
+    assert pcm == b"\x05\x06" * 10
+
+
+@pytest.mark.parametrize(
+    "saved",
+    ["gemini-2.5-flash-preview-tts", "gemini-2.5-pro-preview-tts", "gemini-3.1-flash-tts-preview"],
+)
+def test_gemini_request_for_a_retired_model_asks_for_3_8_flash(monkeypatch, saved) -> None:
+    captured: dict = {}
+
+    def fake_urlopen(req, **kwargs):
+        captured["url"] = req.full_url
+        return _FakeResp(_gemini_response(b"\x01\x02"))
+
+    monkeypatch.setattr(gemini_tts, "urlopen", fake_urlopen)
+    gemini_tts.request_speech_pcm("Hi", "k", saved, "Kore")
+    assert "/models/gemini-3.8-flash-tts:generateContent" in captured["url"]
+
+
 def test_gemini_synthesize_wav_has_header_and_tail(monkeypatch) -> None:
     # Two chunks -> we should see an inter-chunk gap plus a final tail of silence.
     monkeypatch.setattr(gemini_tts, "TTS_CHUNK_CHARS", 20)
@@ -226,13 +267,18 @@ def test_gemini_synthesize_wav_has_header_and_tail(monkeypatch) -> None:
 
 def test_speak_text_routes_to_provider(monkeypatch) -> None:
     calls: list[str] = []
-    monkeypatch.setattr(cloud_tts.openai_tts, "speak_text", lambda *a, **k: calls.append("openai"))
     monkeypatch.setattr(cloud_tts.gemini_tts, "speak_text", lambda *a, **k: calls.append("gemini"))
-    cloud_tts.speak_text("openai", "hi", "k", model="tts-1", voice="nova")
     cloud_tts.speak_text("gemini", "hi", "k", model=gemini_tts.DEFAULT_MODEL, voice="Kore")
-    assert calls == ["openai", "gemini"]
+    assert calls == ["gemini"]
     with pytest.raises(TTSError):
         cloud_tts.speak_text("bogus", "hi", "k", model="x", voice="y")
+
+
+def test_openai_is_refused_with_the_reason() -> None:
+    with pytest.raises(TTSError, match="6 January 2027"):
+        cloud_tts.speak_text("openai", "hi", "k", model="tts-1", voice="nova")
+    with pytest.raises(TTSError, match="6 January 2027"):
+        cloud_tts.export_audio("openai", "hi", "out.mp3", "k", model="tts-1", voice="nova")
 
 
 def test_export_audio_uses_wav_for_gemini(monkeypatch, tmp_path) -> None:
