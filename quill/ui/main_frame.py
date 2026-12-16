@@ -166,10 +166,8 @@ from quill.core.publishing_linkage import (
 from quill.core.quick_nav import (
     NavItem,
     build_nav_index,
-    filter_nav_items,
     include_nav_items,
     nav_category,
-    nav_item_display,
     nav_type_summary,
 )
 from quill.core.read_aloud import (
@@ -8299,7 +8297,10 @@ class MainFrame(
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
             size=dip_size(self.frame, 640, 640),
         )
-        chosen: dict[str, NavItem | None] = {"item": None}
+        from quill.ui.quick_nav_results import QuickNavResults
+
+        matches: QuickNavResults | None = None
+        chosen: NavItem | None = None
         try:
             inner = wx.BoxSizer(wx.VERTICAL)
             inner.Add(
@@ -8340,59 +8341,22 @@ class MainFrame(
             inner.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
             dialog.SetSizer(inner)
 
-            filtered: list[NavItem] = []
-            # SET-2: only start matching once the query reaches the configured
-            # minimum length; shorter queries fall back to showing the whole
-            # (category-filtered) list rather than an empty result set.
-            min_chars = max(1, int(getattr(self.settings, "quick_nav_min_chars", 1) or 1))
-            # SET-2: debounce type-ahead filtering so large documents do not
-            # re-filter on every keystroke.
-            debounce_ms = int(getattr(self.settings, "quick_nav_debounce_ms", 250) or 0)
-            debounce_timer: dict[str, object] = {"handle": None}
-
-            def refresh() -> None:
-                nonlocal filtered
-                index = category_box.GetSelection()
-                category = category_values[index] if 0 <= index < len(category_values) else None
-                raw_query = search.GetValue()
-                query = raw_query if len(raw_query.strip()) >= min_chars else ""
-                filtered = filter_nav_items(items, query, category)
-                results.Set([nav_item_display(item) for item in filtered])
-                if filtered:
-                    results.SetSelection(0)
-
-            def schedule_refresh() -> None:
-                if debounce_ms <= 0:
-                    refresh()
-                    return
-                handle = debounce_timer.get("handle")
-                stop = getattr(handle, "Stop", None)
-                if callable(stop):
-                    stop()
-                call_later = getattr(wx, "CallLater", None)
-                if callable(call_later):
-                    debounce_timer["handle"] = call_later(debounce_ms, refresh)
-                else:
-                    refresh()
-
-            def on_text(_event: object) -> None:
-                schedule_refresh()
-
-            def on_category(_event: object) -> None:
-                refresh()
+            matches = QuickNavResults(
+                items, search, category_box, category_values, results, self.settings, wx
+            )
 
             def on_activate(_event: object) -> None:
-                index = results.GetSelection()
-                if 0 <= index < len(filtered):
-                    chosen["item"] = filtered[index]
+                nonlocal chosen
+                chosen = matches.accept()
+                if chosen is not None:
                     dialog.EndModal(wx.ID_OK)
 
-            search.Bind(wx.EVT_TEXT, on_text)
-            category_box.Bind(wx.EVT_LISTBOX, on_category)
+            search.Bind(wx.EVT_TEXT, matches.schedule)
+            category_box.Bind(wx.EVT_LISTBOX, matches.refresh)
             results.Bind(wx.EVT_LISTBOX_DCLICK, on_activate)
             go_button.SetDefault()
             apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
-            refresh()
+            matches.refresh()
             call_after = getattr(wx, "CallAfter", None)
             if callable(call_after):
                 call_after(search.SetFocus)
@@ -8401,18 +8365,12 @@ class MainFrame(
             # Held so the same key can close it -- see _close_open_quick_nav.
             self._quick_nav_dialog = dialog
             if self._show_modal_dialog(dialog, "Quick Nav") == wx.ID_OK:
-                if chosen["item"] is None:
-                    index = results.GetSelection()
-                    if 0 <= index < len(filtered):
-                        chosen["item"] = filtered[index]
-                return chosen["item"]
+                return chosen if chosen is not None else matches.accept()
             return None
         finally:
             self._quick_nav_dialog = None
-            handle = debounce_timer.get("handle")
-            stop = getattr(handle, "Stop", None)
-            if callable(stop):
-                stop()
+            if matches is not None:
+                matches.close()
             dialog.Destroy()
             self.editor.SetFocus()
 
