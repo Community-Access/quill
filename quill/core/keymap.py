@@ -34,6 +34,7 @@ from quill.core.keymap_query import (
     duplicate_bindings,
     find_keymap_conflicts,
 )
+from quill.core.keymap_transcription import default_bindings as transcription_bindings
 from quill.core.paths import app_data_dir
 from quill.core.retired_commands import is_retired_command
 from quill.core.scribe.keys import default_bindings as scribe_key_bindings
@@ -293,9 +294,9 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # Do a Document Task (codex.md 6.2): the last plain chord 10A.9 found free in
     # both editors and every APP_KEYMAPS app; core/lite/commands_ai.py says why.
     "tools.hosted_ai_task": "Ctrl+3",
-    # Propose Alt Text (codex.md 6.4): Do a Document Task with the request
-    # filled in. No key in either editor; rule 8 reason in the family gate.
+    # Propose Alt Text (codex.md 6.4), Set Up Cloud Transcription: no key; rule 8 in the gate.
     "tools.hosted_ai_alt_text": "",
+    "tools.cloud_transcription_setup": "",
     # Project tasks (code.md 6.4), the Developer profile only. No chord is free
     # in both editors (measured 2026-11-04: every three-modifier candidate is a
     # system-wide hotkey, a then-QuillVille launcher or a recent-file key), so QUILL
@@ -611,8 +612,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.windows_dictation_settings": "Alt+Shift+F6",
     "tools.windows_dictation_recent": "Shift+F11",
     "tools.windows_dictation_words": "Alt+Shift+F10",
-    "tools.windows_dictation_transcribe_file": "Shift+F5",
-    "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",
+    **transcription_bindings(),
     "tools.windows_dictation_switch_language": "Ctrl+Shift+F11",
     "tools.windows_dictation_live_transcript": "Ctrl+Alt+Shift+PageDown",
     "tools.windows_dictation_context": "Ctrl+Alt+Shift+PageUp",
@@ -741,11 +741,11 @@ DEFAULT_KEYMAP: dict[str, str] = {
     # use to buy one they have never had. Both are in the command palette and
     # rebindable in the Keymap Editor, which is what the issue actually asks for.
     "app.repeat_last_announcement": "",
-    # qc.md F-10: the same two keys in every QuillVille app. F9 says the last
-    # result again; Shift+F9 shows them all. Free in both editors and every
-    # app (Word's F9 updates fields, which QUILL does not have).
+    # qc.md F-10: the same keys in every QuillVille app. F9 says the last result again;
+    # Shift+F9 shows them all (Word's F9 updates fields, which QUILL does not have).
     "app.repeat_last_result": "F9",
     "app.activity": "Shift+F9",
+    "app.say_progress": "Ctrl+Shift+PageDown",  # plan 6: Progress's PageUp, said
     "app.announcement_self_test": "",
     "app.open_media_player": "",
     # Ctrl+Enter is Word's page break (rule 1), and QUILL Lite's, so the

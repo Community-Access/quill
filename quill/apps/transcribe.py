@@ -248,6 +248,7 @@ class QuillTranscribeFrame(
         )
         root.Add(next_label, 0, wx.LEFT | wx.RIGHT, _PAD)
         root.Add(self._next_text, 1, wx.EXPAND | wx.ALL, _PAD)
+        self._build_background_field(panel, root, _PAD)
 
         # The AI line (codex.md decision 19): what Which AI Am I Using says,
         # shortened. No access key: this window has none left that is not
@@ -451,6 +452,7 @@ class QuillTranscribeFrame(
             controller.finish_overdue()
         if not self._safe_mode:
             self._keep_wake_standby()  # the wake phrase, as the program in front allows (D-9)
+        self._refresh_background_field()  # transcription plan 6: the Background work line
 
     # -- closing -------------------------------------------------------------------- #
 

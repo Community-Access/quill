@@ -39,6 +39,8 @@ class Phrase:
     start: float
     end: float
     text: str
+    #: ``"Speaker 1"``... when speakers were found; ``""`` otherwise.
+    speaker: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,6 +49,8 @@ class Paragraph:
     text: str
     #: The phrases it was written from, in the order spoken (empty when built by hand).
     phrases: tuple[Phrase, ...] = field(default=())
+    #: Who said it, when speakers were found (every phrase in it is theirs).
+    speaker: str = ""
 
     @property
     def end(self) -> float | None:
@@ -77,11 +81,26 @@ class FileTranscript:
     notice: str = ""
 
     def text(self, timestamps: bool = False) -> str:
-        rows = [
-            f"{timestamp(paragraph.start)} {paragraph.text}" if timestamps else paragraph.text
-            for paragraph in self.paragraphs
-        ]
+        """The paragraphs, a blank line apart. When speakers were found, a
+        paragraph where the speaker changes starts ``Speaker 2:``; without
+        them the text is exactly as before."""
+        rows: list[str] = []
+        previous = ""
+        # A sole automatic label adds nothing to plain text. Retain it in
+        # timed cues and always preserve an actual name, even for one voice.
+        label = self.speakers != ("Speaker 1",)
+        for paragraph in self.paragraphs:
+            body = paragraph.text
+            if label and paragraph.speaker and paragraph.speaker != previous:
+                body = f"{paragraph.speaker}: {body}"
+            previous = paragraph.speaker or previous
+            rows.append(f"{timestamp(paragraph.start)} {body}" if timestamps else body)
         return "\n\n".join(rows)
+
+    @property
+    def speakers(self) -> tuple[str, ...]:
+        """The speakers found, in the order first heard (empty when none were)."""
+        return tuple(dict.fromkeys(p.speaker for p in self.paragraphs if p.speaker))
 
     @property
     def words(self) -> int:
@@ -108,13 +127,17 @@ class FileTranscript:
         """One Cast ``TranscriptCue`` per phrase, in milliseconds, in the order spoken.
 
         A paragraph built without phrases becomes one cue over its :meth:`spans`.
+        Each cue carries its phrase's speaker (``""`` when none were found).
         """
         from quill.core.podcasts.transcripts import TranscriptCue
 
         out: list[TranscriptCue] = []
         for paragraph, (start, end) in zip(self.paragraphs, self.spans(), strict=True):
-            timed = paragraph.phrases or (Phrase(start, end, paragraph.text),)
-            out.extend(TranscriptCue(_ms(p.start), _ms(p.end), p.text) for p in timed)
+            timed = paragraph.phrases or (Phrase(start, end, paragraph.text, paragraph.speaker),)
+            out.extend(
+                TranscriptCue(_ms(p.start), _ms(p.end), p.text, p.speaker or paragraph.speaker)
+                for p in timed
+            )
         return tuple(out)
 
 

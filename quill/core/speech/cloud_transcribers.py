@@ -95,7 +95,9 @@ TRANSCRIPTION_PROVIDER_KINDS: tuple[str, ...] = ("openai_whisper", "groq", "elev
 #: is what makes "a manifest may only name a known kind" a real guarantee. A
 #: kind whose address comes from configuration would let a manifest aim the
 #: host at an arbitrary server if it were declarable, so it is not.
-HOST_ONLY_PROVIDER_KINDS: tuple[str, ...] = ("azure_mai",)
+# Gemini and Azure Fast use their native clients on the file pipeline.
+# No Quillin manifest may choose the host's credentials or Azure endpoint.
+HOST_ONLY_PROVIDER_KINDS: tuple[str, ...] = ("azure_mai", "azure_fast", "gemini")
 
 #: Vetted synchronous-REST cloud kinds. Hosts here are reflected in the egress audit.
 CLOUD_REST_SPECS: dict[str, RestSpec] = {

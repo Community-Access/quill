@@ -6,6 +6,72 @@ file is the itemized list.
 
 ## 1.0.0 - 2026-11-01
 
+### Progress: one window for long work in the background (2026-12-15)
+
+- **File > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions on This
+  Computer: transcriptions and speech model downloads together, running first,
+  then waiting in turn, then the last fifty finished, with Stop, Retry, Move Up,
+  Move Down, Open Result, Open Folder, Copy Details and Forget. It opens by
+  itself when work starts; **Minimize to Status Bar** (Alt+M) or Escape hides
+  it while the work carries on. The tray menu's row is **Progress...** too.
+- **F6** reaches **Background work**. Its text stays still while you read it.
+  Enter or the Progress button opens the job. F6 again returns to Start.
+- **Pause** (Alt+P) waits at a safe break. **Resume** (Alt+E) keeps your place.
+  F1 explains the controls. Transcribe remembers your choice to open Progress
+  automatically, even after a restart.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, on the
+  same key as QUILL, QUILL Lite and Quill Radio.
+
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. If the models are installed, Find speakers starts checked in QUILL Transcribe.
+Clear it to switch it off. The app remembers your choice.
+
+The local speaker models are an optional 42 MB download in **Speech Models**.
+The Progress window reports the speaker step after transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
+### Choose the sections and format for a recording (2026-12-16)
+
+In **Transcribe a Recording** (**Shift+F5**), press **Alt+U**
+to choose a format, find sections on this computer and control speaker
+labels and timestamps. Word is the initial save format. With a timed
+recording and Review Dictation closed, **Ctrl+F3** lets you review an AI
+summary, headings and names before applying them. Audio stays out of
+the AI review.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also choose **AI > Accounts and Usage > Set Up Cloud Transcription...**.
+  In the Progress window, choose **Settings**, then **Set Up Cloud Transcription**.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- **Try the First Minute** uses a local model only. Cloud setup keeps
+  focus on an available control during Test and after Remove.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 - **Parakeet Ultra 0.6B** (671 MB) joins the Model Library: Parakeet TDT v3
@@ -19,6 +85,25 @@ file is the itemized list.
   See "Models no longer offered for download" in the user guide.
 - Choose Model suggests by language: Parakeet Unified first for English,
   Parakeet Ultra for Spanish.
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Open **Options** with **Alt+O**. Press **N** for **Notify When a Transcription
+or Model Download Finishes** or **D** for **Show Windows Notifications for
+Transcriptions and Downloads**. Both start checked. Turn off the first to hear
+successes instead of seeing pop-ups. Turn off the second for speech even when
+a job fails. The notice stays in Notifications.
 
 ### The Command Palette key (2026-12-14)
 

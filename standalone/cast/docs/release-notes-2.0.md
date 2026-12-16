@@ -30,6 +30,48 @@ same.
 
 Jeff
 
+## Listen for chapters with local models
+
+When you ask Cast to listen for chapters, it can use a shared local
+recording model if the chapter model is unavailable. It keeps timed words
+for playback and search. Stopping the pass prevents another attempt.
+
+## Make a transcript of an episode or chapter
+
+Select a downloaded episode. Press **Alt+Shift+T** to transcribe it
+or **Alt+Shift+H** to choose one chapter. Pick the model and **Alt+U**
+for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
+Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
+optional AI preview of speaker names, sections and a summary.
+
+You can take a downloaded episode offline and still make a transcript.
+Both the installed and portable copies include English and Spanish speech
+models. To label voices, check **Find speakers** (**Alt+F**). The first time,
+Cast offers a separate download. You can say no and still get the words.
+To save in Word format, press **Alt+U**, then **Alt+F** and choose **Word
+document**. Once you open the transcript, press **Alt+A** for **Save As**.
+
+To try the first minute of a recording, choose a local model and press
+**Alt+I**. No preview audio is sent. In cloud setup, Test and Remove keep
+focus on a control you can use.
+
+## Follow one voice in a transcript
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),
+**Rename Speakers** (Alt+Shift+N) and **Timestamps** (Ctrl+Shift+1 through
+Ctrl+Shift+5). In the reader, use **Ctrl+.** to go to the part playing.
+Your cursor stays put while you listen.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ## QUILL Cast in one picture
 
 Cast is a single window, and you can picture it as a short column of things,
@@ -51,7 +93,7 @@ Ctrl+Shift+Q for the Play Queue, and so on. If you forget one, Go To (Ctrl+G)
 lists them all.
 
 Tab once more and you are in whatever that place holds, usually a list of
-episodes. One more Tab reaches the show notes (Alt+O) for the episode under
+episodes. One more Tab reaches the show notes (Alt+N) for the episode under
 your cursor, so you can find out what it's about before you play it. Below
 them are the buttons, and every one says what it will act on: you hear "Play
 Blind Abilities", never a bare "Play".
@@ -181,8 +223,8 @@ next unheard episode and tells you what it's playing. To choose a particular
 episode, press Right Arrow to open the podcast, arrow to the one you want,
 and press Enter. Left Arrow takes you back up.
 
-A handful of keys do most of the work, and they live on the Episode menu
-(Alt+E) if you forget one:
+A handful of keys do most of the work, and they live on the Playback menu
+(Alt+B) if you forget one:
 
 - **Ctrl+P** pauses, and pressing it again carries on from the same spot.
 - **Ctrl+Right** skips ahead 30 seconds, and **Ctrl+Left** goes back 15.
@@ -399,7 +441,7 @@ library, with your podcasts, playlists, places, notes and bookmarks, to one
 file. **Restore from a Backup...** (Ctrl+Alt+F12) puts it back, and starts on
 No so a stray Enter can't replace anything. Both are on the Podcasts menu once
 **View > Advanced Features** (Ctrl+Alt+Shift+G) is on, and in the Command
-Palette (Ctrl+Shift+P) any time. When you get a new computer, **Help > Export
+Palette (Ctrl+Shift+P) any time. When you get a new computer, **Tools > Export
 My Setup** (Ctrl+Alt+Shift+X) moves your library, settings and keys across in
 one file.
 
@@ -438,20 +480,45 @@ Every key is yours to change in **Help > Keyboard Shortcuts...**
 (Ctrl+Alt+Shift+W), and **Help > Keyboard Shortcuts Sheet...**
 (Ctrl+Alt+Shift+K) lists the keys you have now.
 
-**Help > Quiet Hours** (Ctrl+Alt+Shift+Z) keeps Cast from talking on its own
+**Tools > Quiet Hours** (Ctrl+Alt+Shift+Z) keeps Cast from talking on its own
 overnight; anything you ask for still answers. Close the window and Cast can
 keep playing from the system tray, and from any program, Ctrl+Alt+Shift+F12
 shows and hides it.
+
+## Menus that are a short walk
+
+The menu bar reads Podcasts, Edit, View, Episode, **Playback** (Alt+B),
+**Transcript** (Alt+T), Downloads, **Tools** (Alt+O), **AI** (Alt+A), Window
+and Help. Playback holds the listening controls. Tools has Watched
+Folders, Global Hotkeys and Quiet Hours.
+
+Select an episode and press **Alt+Shift+R** to read its transcript,
+**Alt+Shift+S** to save it or **Alt+Shift+O** to open it in your editor.
+If you have no episode selected, Cast uses the one playing.
+
+In the main window, **Alt+N** goes to the show notes. **Ctrl+F** finds
+a podcast or episode, **Ctrl+.** stops playback and **Ctrl+N** adds a
+podcast. The guide's chapter 2 has a table called "Where did it go?"
+You can also press **Ctrl+Shift+P** and type a command's name.
 
 ## AI help, only when you ask
 
 Cast can summarize an episode's show notes or answer a question about them,
 suggest folders for a messy library, or tell you what a podcast is about. It
 is off until you turn it on, nothing is sent until you ask, and every
-suggestion waits in a list until you apply it. **Help > AI Features** is where
+suggestion waits in a list until you apply it. The **AI** menu (Alt+A) is where
 to start. **Ask About These Show Notes** is Ctrl+Alt+Z, and **Choose Your
 AI** (Ctrl+Shift+F8) lets you use QUILL's free AI, your ChatGPT plan, or your
 own key.
+
+### Check a background job without losing your place
+
+Press **Ctrl+Shift+PageDown** to hear progress while you work. Press
+**Ctrl+Shift+PageUp** to open Progress. Select the job and Tab to Details.
+When Pause is available, **Alt+P** holds the job at its next safe break.
+**Alt+E** resumes it. **F1** explains each control. **Escape** returns
+you to your work. You can reopen Progress to find a result or read how to
+recover from a failure.
 
 ## Getting help
 
@@ -541,3 +608,17 @@ better for the next listener.
 
 Start with Ctrl+N, follow something you love, and press F1 whenever you
 wonder where you are. Then let me know what you think. Happy listening.
+
+## Finding a finished job
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Cast also lists
+notices under **View > Notifications** (**Ctrl+Shift+N**).
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
+In **Preferences > Telling you**, press **Alt+H** for **Pop up a notification
+when a transcription finishes**. This seventh switch starts on. The desktop
+notification switch applies too. If you turn off pop-ups, the entry remains in
+Notifications.

@@ -198,8 +198,9 @@ def test_help_says_the_count_once_and_runs_the_pick(monkeypatch: pytest.MonkeyPa
     monkeypatch.setattr(ui, "show_command_help", show)
     picked = host.show_help("")
     assert picked is not None
-    # 34 since Set Speed joined Radio's catalogue (2026-12-15).
-    assert len(spoken) == 1 and spoken[0].startswith("34 things you can do here, in ")
+    commands = sum(row.candidate is not None for row in shown[0])
+    groups = len(shown[0]) - commands
+    assert spoken == [f"{commands} things you can do here, in {groups} groups."]
 
 
 def test_help_with_a_filter_that_finds_nothing(monkeypatch: pytest.MonkeyPatch) -> None:

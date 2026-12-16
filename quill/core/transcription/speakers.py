@@ -8,10 +8,7 @@ heard, so "Speaker 1" is whoever spoke first.
 
 This is the one copy of that rule. It started life as
 ``quill.core.windows_dictation.post_passes.label_spans``, which now delegates
-here and keeps its name and behaviour. (``quill.core.ai.diarization.
-align_transcript_with_speakers`` solves the opposite problem -- it buckets
-Whisper *words* into a cloud service's turns by word midpoint -- and is left
-as it is.)
+here and keeps its name and behaviour.
 
 Pure; no wx, no sherpa-onnx.
 """

@@ -24,11 +24,7 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from quill.core import http_client
 from quill.core.error_codes import CodedError
-from quill.core.net import verified_ssl_context
-from quill.core.net_public import host_is_private
-from quill.core.podcasts import feed_auth, transport
 from quill.core.podcasts import transcript_speakers as voices
 from quill.core.podcasts.time_values import ms_or_none, seconds_to_ms_or_none
 from quill.core.speech.reuse_core import is_cue_index
@@ -64,6 +60,11 @@ def refuse_in_safe_mode(safe_mode: bool) -> None:
 
 def _fetch_transcript_bytes(url: str, *, auth_header: str = "") -> bytes:
     """One HTTPS GET returning raw transcript bytes -- the reviewed egress site."""
+    from quill.core import http_client
+    from quill.core.net import verified_ssl_context
+    from quill.core.net_public import host_is_private
+    from quill.core.podcasts import feed_auth, transport
+
     if not transport.is_allowed(url):
         raise TranscriptError("A transcript link must start with https:// or http://.")
     # A feed names this address, and the body is shown: it must not reach into
@@ -401,6 +402,7 @@ def fetch_transcript_cues(
     *,
     safe_mode: bool = False,
     auth_header: str = "",
+    include_untimed: bool = False,
 ) -> list[TranscriptCue]:
     """Fetch *url* once and parse it into timed cues.
 
@@ -413,7 +415,11 @@ def fetch_transcript_cues(
     if not url:
         return []
     raw = _fetch_transcript_bytes(url, auth_header=auth_header)
-    return parse_transcript_cues(raw, transcript_type)
+    cues = parse_transcript_cues(raw, transcript_type)
+    if include_untimed and not cues:
+        words = parse_transcript(raw, transcript_type)
+        return [TranscriptCue(0, 0, line.strip()) for line in words.splitlines() if line.strip()]
+    return cues
 
 
 def _cache_dir() -> Path:
@@ -505,6 +511,17 @@ def cache_transcription(show_id: str, episode_guid: str, result: object) -> bool
     if cues:
         save_cached_transcript_vtt(show_id, episode_guid, cues_to_vtt(cues))
     return True
+
+
+def has_cached_transcript(show_id: str, episode_guid: str) -> bool:
+    """A menu availability check. Leave reading and parsing to the worker."""
+    if not show_id or not episode_guid:
+        return False
+    directory = _cache_dir()
+    return any(
+        (directory / name(show_id, episode_guid)).is_file()
+        for name in (_timed_cache_name, _safe_cache_name)
+    )
 
 
 def load_cached_transcript_vtt(show_id: str, episode_guid: str) -> str:

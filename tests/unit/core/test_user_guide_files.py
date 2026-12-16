@@ -59,6 +59,15 @@ def test_a_single_file_document_reads_as_itself(tmp_path: Path) -> None:
     assert ugf.read_guide_text(doc) == "# Notes\n"
 
 
+def test_lite_release_notes_keep_their_text_when_linking_to_a_chapter(tmp_path: Path) -> None:
+    _small_guide(tmp_path)
+    notes = tmp_path / "release-notes-2.0.md"
+    text = "# Notes\n\n[Start](book/book-01-start.html)\n\n## Finding a finished job\n"
+    notes.write_text(text, encoding="utf-8")
+    assert ugf.chapter_paths(notes) == []
+    assert ugf.single_document_text(notes) == text
+
+
 def test_anchors_follow_pandoc_and_the_in_app_renderer() -> None:
     assert ugf.gfm_anchor("Saving -- your work") == "saving--your-work"
     assert ugf.gfm_anchor("Do a Document Task (Ctrl+3)") == "do-a-document-task-ctrl3"

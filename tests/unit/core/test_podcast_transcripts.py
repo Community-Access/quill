@@ -121,8 +121,16 @@ class TestTranscriptCache:
 
 
 def test_fetch_transcript_bytes_sends_auth_header(monkeypatch) -> None:
+    import socket
+
     from quill.core.podcasts import transcripts
 
+    # The test intercepts the request. Keep the earlier host lookup local too.
+    def lookup(host, _port, **_options):
+        assert host == "h.example.com"
+        return [(socket.AF_INET, socket.SOCK_STREAM, 0, "", ("93.184.216.34", 0))]
+
+    monkeypatch.setattr(socket, "getaddrinfo", lookup)
     captured: dict[str, str] = {}
 
     class _Resp:

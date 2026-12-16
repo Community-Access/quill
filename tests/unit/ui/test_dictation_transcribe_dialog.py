@@ -323,3 +323,66 @@ def test_the_recording_length_is_read_off_the_ui_thread_and_kept(
         assert "The recording is 2 seconds long." in dialog.about.GetValue()
     finally:
         dialog.Destroy()
+
+
+def test_output_controls_keep_editor_choices_local_until_ok(wx_app, models, tmp_path, monkeypatch):
+    import wx
+
+    from quill.core.transcription import reader_store
+    from quill.core.transcription.options import TIMESTAMP_CHOICES
+    from quill.ui import transcribe_options as options
+
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    dialog, _warned = _dialog()
+    initial = dialog.result
+
+    def choose(output, title):
+        assert title == options.TITLE and output.place is not None
+        assert output.place.GetName() == "Put the transcript"
+        assert output.format.GetHelpText() and output.sections.GetHelpText()
+        assert not output.minutes.IsEnabled()
+        output.place.SetSelection(1)
+        output.sections.SetSelection(1)
+        output.format.SetSelection(tuple(output.formats).index("docx"))
+        output.times.SetSelection(TIMESTAMP_CHOICES.index("interval"))
+        output._interval()
+        assert output.minutes.IsEnabled()
+        output.minutes.SetValue(12)
+        return result
+
+    monkeypatch.setattr(options, "show_modal_dialog", choose)
+    try:
+        result = wx.ID_CANCEL
+        options.change_options(dialog)
+        assert dialog.result == initial
+        result = wx.ID_OK
+        options.change_options(dialog)
+        chosen = dialog.result
+        assert chosen.destination == "cursor" and chosen.output.format == "docx"
+        assert chosen.output.sections == "find" and chosen.output.timestamps == "interval"
+        assert chosen.output.interval_minutes == 12
+        assert not reader_store._preferences_path().exists()
+    finally:
+        dialog.Destroy()
+
+
+def test_episode_choice_has_no_cursor_or_way_to_replace_the_recording(
+    wx_app, models, tmp_path, monkeypatch
+):
+    from quill.core.transcription import reader_store
+    from quill.ui import transcribe_options as options
+
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    episode = options.Episode("show", "guid", "A test")
+    choice = options.OutputChoice.defaults("QUILL Cast", episode)
+    path = tmp_path / "test.synthetic"
+    dialog, _warned = _dialog(result=choice, paths=(path,))
+    output = options.OutputDialog(dialog, choice)
+    try:
+        dialog.set_paths([tmp_path / "other.synthetic"])
+        assert list(dialog._paths) == [path] and not dialog.file.IsEditable()
+        assert output.place is None and "document" not in output.formats
+        assert output.value() == choice and choice.output.format == "md"
+    finally:
+        output.Destroy()
+        dialog.Destroy()
