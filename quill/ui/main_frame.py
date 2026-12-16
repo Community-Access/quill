@@ -14187,7 +14187,7 @@ class MainFrame(
             if not clipboard.Open():
                 return False
             try:
-                return bool(clipboard.SetData(wx.TextDataObject(text)) or True)
+                return bool(clipboard.SetData(wx.TextDataObject(text)))
             except Exception:  # noqa: BLE001 - a busy clipboard is not a crash
                 return False
             finally:
