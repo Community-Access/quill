@@ -64,13 +64,21 @@ class ChooseAiMixin:
         if not self._ai_switched_on():
             return
         service = self._ai_service()
+
+        def say(sentence: str) -> None:
+            # And which engine transcribed the last recording, local or cloud
+            # (transcription plan, section 5a).
+            from quill.core.windows_dictation.cloud_files import transcription_clause
+
+            self._announce(f"{sentence} {transcription_clause()}".strip())
+
         later = getattr(service, "which_ai_later", None)
         if callable(later):  # GitHub's count is fetched off the UI thread
-            later(self._announce)
+            later(say)
             return
         which = getattr(service, "which_ai", None)
         if callable(which):
-            self._announce(which())
+            say(which())
 
     def cmd_ai_choose(self) -> None:
         """Open Choose Your AI on the row in use."""

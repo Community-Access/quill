@@ -2030,6 +2030,8 @@ Control coverage: 44 audited sites (44 helped).
 
 **Send this recording to OpenAI?.** Before a recording goes to OpenAI, this says what is sent. No sends nothing.
 
+**Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Audio is sent only when you choose a cloud model in Transcribe a Recording and agree.
+
 **Set Up QUILL Transcribe.** Choose your microphone, the speech model and, if you want one, the key that starts and stops dictation from any program. Finish keeps your choices; Skip changes nothing. Nothing listens and nothing downloads here.
 
 **Show and Hide Key.** Choose one key that shows and hides the QUILL Transcribe window from any program, or leave the box empty for no key. A key another QuillVille app already uses is refused, and you are told whose it is.
@@ -5431,6 +5433,8 @@ Control coverage: 299 audited sites (299 helped).
 
 **Saved AI Conversations.** Your saved AI conversations, newest first. Every conversation with the AI is saved on this computer as it goes. Press Enter on one to open it and carry on where it left off; Delete removes one after asking.
 
+**Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Audio is sent only when you choose a cloud model in Transcribe a Recording and agree.
+
 **Shorter.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
@@ -5821,6 +5825,7 @@ Control coverage: 299 audited sites (299 helped).
 - `self.translate`: Off unless you check it. Writes the recording in English instead of the language spoken. It needs a recording in a language other than English and a model that translates: the built-in Whisper, or a multilingual Whisper you downloaded. With any other model this box is unavailable.
 - `self.running`: What is being transcribed at the moment, how far it has got, and how many recordings are waiting after it.
 - `stop`: Stops the transcription that is running and cancels any recordings waiting after it. The outcomes remain in Notifications; nothing is written into a document.
+- `self.add_cloud`: Opens Set Up Cloud Transcription, where you save your own key for Google Gemini, OpenAI or Microsoft Azure. When you close it, the services you set up join the Speech model list. Cloud models are never chosen for you.
 #### DictationReviewFrame (`quill/ui/dictation_review_frame.py`)
 
 - `self.text`: The words waiting to be inserted. Read them with the arrow keys, type to change them, or keep dictating: what you say is written here, not into the document. Nothing is inserted until you press Control Enter.
