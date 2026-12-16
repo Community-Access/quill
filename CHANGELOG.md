@@ -11,7 +11,9 @@ names:
 - **Gemini read-aloud voices** use **Gemini 3.8 Flash** (the default) or
   **Gemini 3.8 Flash-Lite** (costs less). Google shuts down the Gemini 2.5
   Flash and Pro voices on 18 December 2026. A saved 2.5 choice uses 3.8 Flash;
-  the voices keep their names.
+  the voices keep their names. Read-aloud now asks Gemini the way Google's
+  speech guide shows for the 3.8 voices (its Interactions API), rather than
+  the older request the 2.5 voices took.
 - **OpenAI is no longer a read-aloud choice.** OpenAI shuts down all of its
   read-aloud voices (tts-1, tts-1-hd and gpt-4o-mini-tts) on 6 January 2027,
   and the only replacement it names needs a live voice connection that QUILL

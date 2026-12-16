@@ -139,7 +139,7 @@ def test_elevenlabs_export_dispatches_to_gateway(monkeypatch, tmp_path) -> None:
 
 
 # ---------------------------------------------------------------------------
-# Gemini REST request
+# Gemini REST request (the Interactions API, as Google's speech guide shows it)
 # ---------------------------------------------------------------------------
 
 
@@ -147,9 +147,14 @@ def _gemini_response(pcm: bytes) -> bytes:
     import base64
 
     payload = {
-        "candidates": [
-            {"content": {"parts": [{"inlineData": {"data": base64.b64encode(pcm).decode()}}]}}
-        ]
+        "id": "int-1",
+        "steps": [
+            {"type": "user_input", "content": [{"type": "text", "text": "Hi"}]},
+            {
+                "type": "model_output",
+                "content": [{"type": "audio", "data": base64.b64encode(pcm).decode()}],
+            },
+        ],
     }
     return json.dumps(payload).encode()
 
@@ -180,12 +185,16 @@ def test_gemini_request_speech_pcm_shape(monkeypatch) -> None:
     monkeypatch.setattr(gemini_tts, "urlopen", fake_urlopen)
     pcm = gemini_tts.request_speech_pcm("Hi", "KEY123", gemini_tts.DEFAULT_MODEL, "Kore")
     assert pcm == b"\x01\x02\x03\x04"
-    assert captured["url"].startswith("https://generativelanguage.googleapis.com")
+    assert captured["url"] == "https://generativelanguage.googleapis.com/v1beta/interactions"
     # Key travels in the header, never the URL.
     assert "KEY123" not in captured["url"]
     assert captured["headers"]["X-goog-api-key"] == "KEY123"
-    vc = captured["body"]["generationConfig"]["speechConfig"]["voiceConfig"]
-    assert vc["prebuiltVoiceConfig"]["voiceName"] == "Kore"
+    assert captured["body"] == {
+        "model": "gemini-3.8-flash-tts",
+        "input": [{"type": "user_input", "content": [{"type": "text", "text": "Hi"}]}],
+        "response_format": {"type": "audio", "mime_type": "audio/l16", "sample_rate": 24000},
+        "generation_config": {"speech_config": [{"voice": "Kore"}]},
+    }
 
 
 def test_gemini_request_maps_http_errors(monkeypatch) -> None:
@@ -233,12 +242,44 @@ def test_gemini_request_for_a_retired_model_asks_for_3_8_flash(monkeypatch, save
     captured: dict = {}
 
     def fake_urlopen(req, **kwargs):
-        captured["url"] = req.full_url
+        captured["body"] = json.loads(req.data.decode())
         return _FakeResp(_gemini_response(b"\x01\x02"))
 
     monkeypatch.setattr(gemini_tts, "urlopen", fake_urlopen)
     gemini_tts.request_speech_pcm("Hi", "k", saved, "Kore")
-    assert "/models/gemini-3.8-flash-tts:generateContent" in captured["url"]
+    assert captured["body"]["model"] == "gemini-3.8-flash-tts"
+
+
+def test_the_last_audio_item_of_the_model_output_is_read() -> None:
+    import base64
+
+    def audio(raw: bytes) -> dict:
+        return {"type": "audio", "data": base64.b64encode(raw).decode()}
+
+    reply = {
+        "steps": [
+            {"type": "user_input", "content": [audio(b"not this")]},
+            {"type": "model_output", "content": [{"type": "text", "text": "x"}, audio(b"one")]},
+            {"type": "model_output", "content": [audio(b"two")]},
+        ]
+    }
+    assert gemini_tts.audio_from_reply(reply) == b"two"
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        {},
+        {"steps": []},
+        {"steps": [{"type": "model_output", "content": [{"type": "text", "text": "no"}]}]},
+        {"candidates": [{"content": {"parts": [{"inlineData": {"data": "AAAA"}}]}}]},
+        {"steps": [{"type": "model_output", "content": [{"type": "audio", "data": "@@@"}]}]},
+        None,
+    ],
+)
+def test_a_reply_without_audio_is_a_sentence(reply) -> None:
+    with pytest.raises(TTSError, match="Gemini TTS returned"):
+        gemini_tts.audio_from_reply(reply)
 
 
 def test_gemini_synthesize_wav_has_header_and_tail(monkeypatch) -> None:

@@ -1,10 +1,18 @@
 """Google Gemini Text-to-Speech integration for QUILL.
 
-The AI Voice feature's read-aloud provider. Gemini's TTS models return 24 kHz,
-16-bit, mono audio (base64 in the response): raw PCM from the retired 2.5
-previews, and a WAV file by default from the 3.8 models, so
-:func:`_pcm_from_audio` takes the samples out of either before this module wraps
-them into one WAV. Long text is split on sentence
+The AI Voice feature's read-aloud provider. Each chunk is one request to
+Google's **Interactions API** (``POST /v1beta/interactions``), the only way
+Google's speech-generation guide documents for the 3.8 TTS models
+(aistudio.google.com/docs/speech-generation, read 2026-12-15): its examples
+are all Interactions requests, and its only word on ``generateContent`` is a
+one-line migration note. The ``generateContent`` request the retired 2.5
+previews took is therefore not relied on for 3.8.
+
+The reply is 24 kHz, 16-bit, mono audio, base64 in the last ``audio`` item of
+the ``model_output`` steps. QUILL asks for headerless ``audio/l16`` at 24 kHz
+(the guide's output-format example); a one-shot reply is a WAV file by
+default, so :func:`_pcm_from_audio` still takes the samples out of either
+before this module wraps them into one WAV. Long text is split on sentence
 boundaries by the shared :mod:`quill.core.ai.tts_chunk` splitter so no request
 ends mid-sentence, and concatenated chunks get a small inter-chunk gap plus a
 short trailing tail so sentence endings are never clipped.
@@ -38,7 +46,7 @@ from quill.core.net import verified_ssl_context
 from quill.core.safe_redirect import Request, urlopen
 
 _HOST = "https://generativelanguage.googleapis.com"
-_ENDPOINT = _HOST + "/v1beta/models/{model}:generateContent"
+_ENDPOINT = _HOST + "/v1beta/interactions"
 # Gemini TTS accepts large inputs; keep chunks well under the request cap so a
 # single round-trip stays responsive and ends on a sentence boundary.
 TTS_CHUNK_CHARS = 3000
@@ -111,22 +119,54 @@ def _tls_context() -> ssl.SSLContext:
     return verified_ssl_context()
 
 
+def build_speech_body(text: str, model: str, voice: str) -> dict[str, object]:
+    """The Interactions request for one chunk, in the guide's shape (pure).
+
+    ``input`` is one ``user_input`` item holding one ``text`` part;
+    ``response_format`` asks for audio as headerless 16-bit PCM at 24 kHz; the
+    single-speaker ``speech_config`` is a list of one ``{"voice": ...}``.
+    """
+    return {
+        "model": gemini_model_id(current_model(model) or DEFAULT_MODEL),
+        "input": [{"type": "user_input", "content": [{"type": "text", "text": text}]}],
+        "response_format": {
+            "type": "audio",
+            "mime_type": "audio/l16",
+            "sample_rate": _SAMPLE_RATE,
+        },
+        "generation_config": {"speech_config": [{"voice": voice or DEFAULT_VOICE}]},
+    }
+
+
+def audio_from_reply(data: object) -> bytes:
+    """The audio in an Interactions reply: the last ``audio`` item of its
+    ``model_output`` steps, base64-decoded (the guide's own jq path)."""
+    found = ""
+    steps = data.get("steps") if isinstance(data, dict) else None
+    for step in steps if isinstance(steps, list) else []:
+        if not isinstance(step, dict) or step.get("type") != "model_output":
+            continue
+        content = step.get("content")
+        for item in content if isinstance(content, list) else []:
+            if isinstance(item, dict) and item.get("type") == "audio" and item.get("data"):
+                found = str(item["data"])
+    if not found:
+        raise TTSError("Gemini TTS returned no audio data.")
+    try:
+        return base64.b64decode(found, validate=True)
+    except (ValueError, TypeError) as exc:
+        raise TTSError("Gemini TTS returned audio QUILL could not read.") from exc
+
+
 def request_speech_pcm(text: str, api_key: str, model: str, voice: str) -> bytes:
-    """POST one chunk to the Gemini TTS endpoint; return raw 16-bit PCM bytes.
+    """POST one chunk to the Gemini Interactions API; return raw 16-bit PCM bytes.
 
     Raises :class:`TTSAuthError` on 401/403, :class:`TTSQuotaError` on 429, and
     :class:`TTSError` otherwise.
     """
-    model = current_model(model) or DEFAULT_MODEL
-    body = json.dumps({
-        "contents": [{"parts": [{"text": text}]}],
-        "generationConfig": {
-            "responseModalities": ["AUDIO"],
-            "speechConfig": {"voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voice}}},
-        },
-    }).encode()
+    body = json.dumps(build_speech_body(text, model, voice)).encode()
     req = Request(
-        _ENDPOINT.format(model=gemini_model_id(model)),
+        _ENDPOINT,
         data=body,
         headers={
             "x-goog-api-key": api_key,  # header, so the key never lands in a URL/log
@@ -148,11 +188,7 @@ def request_speech_pcm(text: str, api_key: str, model: str, voice: str) -> bytes
         except Exception:  # noqa: BLE001
             pass
         raise TTSError(f"Gemini TTS HTTP {exc.code}: {detail[:200]}") from exc
-    try:
-        b64 = data["candidates"][0]["content"]["parts"][0]["inlineData"]["data"]
-    except (KeyError, IndexError, TypeError) as exc:
-        raise TTSError("Gemini TTS returned no audio data.") from exc
-    return _pcm_from_audio(base64.b64decode(b64))
+    return _pcm_from_audio(audio_from_reply(data))
 
 
 def _pcm_from_audio(audio: bytes) -> bytes:
