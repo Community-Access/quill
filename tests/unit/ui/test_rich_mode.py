@@ -342,6 +342,21 @@ def test_rich_html_language_in_save_and_format_switch(
     assert f'<html lang="{expected}">' in frame._convert_buffer_format("markdown", "html", "Hello")
 
 
+def test_rich_html_utf8_fallback_keeps_the_language(tmp_path: Path) -> None:
+    # An encoding the page cannot be written in falls back to UTF-8; the
+    # re-rendered page must still carry the document's language.
+    wrapper = _FakeWrapper()
+    wrapper.get_rtf = lambda: b"{\\rtf1\\ansi hello}"
+    frame = _frame("rich", wrapper)
+    frame.settings = SimpleNamespace(spellcheck_language="de_DE")
+    frame.document.source_metadata["language"] = "fr_CA"
+    frame.document.encoding = "no-such-codec"
+    target = tmp_path / "fallback.html"
+    assert frame._save_rich_document_natively(frame.document, target)
+    page = target.read_text(encoding="utf-8")
+    assert '<html lang="fr-CA">' in page and 'charset="utf-8"' in page
+
+
 @pytest.mark.parametrize(("declared", "expected"), [("fr_CA", "fr-CA"), ("", "de-DE")])
 def test_new_rich_word_save_language(tmp_path: Path, declared: str, expected: str) -> None:
     from tests.docx_checks import assert_accessible_docx

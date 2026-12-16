@@ -236,6 +236,8 @@ class RichModeMixin:
         from quill.io.rtf_model import rich_to_markdown
 
         markdown = rich_to_markdown(rtf_to_rich(self._rich_export_rtf(wrapper)))
+        # The document's own encoding and line endings, not UTF-8 and LF (bad.md F4):
+        # anything else is a different file from the one the person thought they saved.
         from quill.io.text import _normalize_line_endings
 
         encoding = str(getattr(document, "encoding", "") or "utf-8")
@@ -258,8 +260,6 @@ class RichModeMixin:
             )
             encoding = "utf-8"
             if suffix in {".html", ".htm", ".xhtml"}:
-                from quill.io.export import markdown_to_html
-
                 content = _normalize_line_endings(
                     markdown_to_html(markdown, target.stem, charset=encoding, lang=language),
                     line_ending,
