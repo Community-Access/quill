@@ -38,6 +38,11 @@ names:
   says so in a sentence instead of staying silent.
 - **Gemini pictures** use **gemini-3.1-flash-lite-image**. Google shuts down
   gemini-2.5-flash-image, the old default, on 15 March 2027.
+- **OpenAI pictures** use **gpt-image-2.6-flare**, for making and for changing
+  a picture. OpenAI shuts down gpt-image-2, the old default, on 10 February
+  2027 and names gpt-image-2.6-flare (fast) or gpt-image-2.6-sunburst
+  (detailed editing). A saved older OpenAI picture model, including ones
+  OpenAI has already shut down, asks for gpt-image-2.6-flare.
 
 ### Word and web pages say what they are (2026-12-15)
 

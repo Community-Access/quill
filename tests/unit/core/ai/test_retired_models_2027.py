@@ -234,5 +234,50 @@ def test_a_saved_gemini_2_5_picture_model_asks_for_its_replacement() -> None:
     assert "/models/gemini-3.1-flash-lite-image:generateContent" in endpoint
 
 
+# -- OpenAI pictures (gpt-image-2 shuts down 2027-02-10) -----------------------------
+
+
+def test_openai_pictures_default_to_gpt_image_2_6_flare() -> None:
+    assert image_generation.DEFAULT_MODELS["openai"] == "gpt-image-2.6-flare"
+    request = image_generation.ImageRequest(provider="openai", api_key="k", prompt="a fox")
+    assert request.effective_model == "gpt-image-2.6-flare"
+
+
+@pytest.mark.parametrize(
+    "saved",
+    ["gpt-image-2", "gpt-image-2-2026-04-21", "gpt-image-1.5", "gpt-image-1", "dall-e-3"],
+)
+def test_a_saved_retired_openai_picture_model_asks_for_flare(saved: str) -> None:
+    import json
+
+    request = image_generation.ImageRequest(provider="openai", api_key="k", prompt="a", model=saved)
+    _endpoint, _headers, body = image_generation.build_request(request)
+    assert json.loads(body)["model"] == "gpt-image-2.6-flare"
+
+
+def test_an_edit_on_a_retired_picture_model_asks_for_flare() -> None:
+    sent: list[bytes] = []
+
+    class _Reply:
+        def __enter__(self) -> _Reply:
+            return self
+
+        def __exit__(self, *_a: object) -> bool:
+            return False
+
+        def read(self) -> bytes:
+            return b'{"data": [{"b64_json": "iVBORw0KGgo="}]}'
+
+    def opener(request: object, **_k: object) -> _Reply:
+        sent.append(request.data)  # type: ignore[attr-defined]
+        return _Reply()
+
+    image_generation.edit_image(
+        "openai", "k", b"\x89PNG", "darker", model="gpt-image-2", opener=opener
+    )
+    assert b'name="model"\r\n\r\ngpt-image-2.6-flare' in sent[0]
+    assert b"gpt-image-2\r\n" not in sent[0]
+
+
 def test_retired_tables_cover_every_provider_named() -> None:
     assert set(model_fallback.RETIRED) == {"gemini", "openai", "openrouter"}
