@@ -47,6 +47,8 @@ class Paragraph:
     text: str
     #: The phrases it was written from, in the order spoken (empty when built by hand).
     phrases: tuple[Phrase, ...] = field(default=())
+    #: Who said it, when the engine names speakers ("Speaker 1"); "" otherwise.
+    speaker: str = ""
 
     @property
     def end(self) -> float | None:
@@ -77,11 +79,20 @@ class FileTranscript:
     notice: str = ""
 
     def text(self, timestamps: bool = False) -> str:
-        rows = [
-            f"{timestamp(paragraph.start)} {paragraph.text}" if timestamps else paragraph.text
-            for paragraph in self.paragraphs
-        ]
+        # A speaker label only says something when there is more than one voice.
+        named = len(self.speakers) > 1
+        rows = []
+        for paragraph in self.paragraphs:
+            body = paragraph.text
+            if named and paragraph.speaker:
+                body = f"{paragraph.speaker}: {body}"
+            rows.append(f"{timestamp(paragraph.start)} {body}" if timestamps else body)
         return "\n\n".join(rows)
+
+    @property
+    def speakers(self) -> tuple[str, ...]:
+        """Each speaker named, in the order first heard (empty when none were)."""
+        return tuple(dict.fromkeys(p.speaker for p in self.paragraphs if p.speaker))
 
     @property
     def words(self) -> int:
@@ -114,7 +125,9 @@ class FileTranscript:
         out: list[TranscriptCue] = []
         for paragraph, (start, end) in zip(self.paragraphs, self.spans(), strict=True):
             timed = paragraph.phrases or (Phrase(start, end, paragraph.text),)
-            out.extend(TranscriptCue(_ms(p.start), _ms(p.end), p.text) for p in timed)
+            out.extend(
+                TranscriptCue(_ms(p.start), _ms(p.end), p.text, paragraph.speaker) for p in timed
+            )
         return tuple(out)
 
 

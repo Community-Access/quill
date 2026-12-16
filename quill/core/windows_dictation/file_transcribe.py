@@ -19,6 +19,10 @@ background as a part of the dictation logic")::
   (``openai_transcribe.transcribe_phrase``, the same endpoint dictation uses,
   sent about a minute at a time so every request stays far inside OpenAI's
   25 MB limit).
+* **Google Gemini and Microsoft Azure** take the whole recording at once
+  (:mod:`~quill.core.windows_dictation.cloud_files`), and their timed lines,
+  speakers included, go through the same tidying and become paragraphs at
+  each change of speaker.
 * **The text** goes through dictation's own tidying -- filler removal when
   Dictation Settings has it on, My Words and Phrases corrections, the
   composer's spacing and capitals, and the full stop a breath put in taken back
@@ -124,6 +128,9 @@ class FileJob:
     keywords: tuple[str, ...] = ()
     #: Into English instead of the words said: multilingual Whisper only (D-26).
     translate: bool = False
+    #: Name who speaks, where the engine can. Google Gemini then sends pieces of
+    #: 14 minutes or less (cloud_files.py); Microsoft Azure always names them.
+    speakers: bool = False
 
     @property
     def task(self) -> str:
@@ -295,11 +302,13 @@ class _Writer:
     _pieces_added: list[int] = field(default_factory=list)
     _times: list[tuple[float, float]] = field(default_factory=list)
     _auto_period: bool = False
+    #: Who is speaking now, for an engine that names speakers.
+    speaker: str = ""
 
     def break_paragraph(self) -> None:
         text = self._text.strip()
         if text:
-            self.paragraphs.append(Paragraph(self._start, text, self._phrases()))
+            self.paragraphs.append(Paragraph(self._start, text, self._phrases(), self.speaker))
         self._text = ""
         self._pieces_added = []
         self._times = []
@@ -390,6 +399,9 @@ class FileTranscriber:
     engine: Callable[[FileJob], tuple[Recognize, str]] | None = None
     rewrite: Callable[[str], str] | None = None
     clock: Callable[[], float] = time.monotonic
+    #: ``(job, progress, cancelled) -> CloudFileResult`` for Google Gemini and
+    #: Microsoft Azure, which take the whole recording; None is the real one.
+    whole_file: Callable[..., Any] | None = None
 
     def run(
         self,
@@ -402,8 +414,18 @@ class FileTranscriber:
         and :class:`FileTranscribeError` (or ``AudioFileError``) with a sentence
         when something cannot be done.
         """
+        from quill.core.windows_dictation.cloud_files import (
+            is_cloud_model,
+            is_whole_file,
+            record_engine,
+        )
+
+        if is_whole_file(self.job.model):
+            transcript = self._run_whole_file(progress, cancelled)
+            record_engine(self.job.model)
+            return transcript
         unloader: Any = None
-        if self.engine is None and not self.job.model.startswith("openai:"):
+        if self.engine is None and not is_cloud_model(self.job.model):
             # Dictation's loaded-model cache: kept while this runs, unloaded a
             # few minutes after the last user lets go (keep_up.IdleUnloader).
             from quill.core.windows_dictation.local_recognizer import _UNLOADER
@@ -411,10 +433,24 @@ class FileTranscriber:
             unloader = _UNLOADER
             unloader.busy()
         try:
-            return self._run(progress, cancelled)
+            transcript = self._run(progress, cancelled)
         finally:
             if unloader is not None:
                 unloader.idle()
+        record_engine(self.job.model)
+        return transcript
+
+    def _run_whole_file(
+        self,
+        progress: Callable[[float | None, float], None] | None,
+        cancelled: Callable[[], bool],
+    ) -> FileTranscript:
+        """Google Gemini or Microsoft Azure: the whole recording in, timed lines out."""
+        from quill.core.windows_dictation.cloud_files_run import run_whole_file
+
+        return run_whole_file(
+            self.job, self.rewrite, self.whole_file, self.clock, progress, cancelled
+        )
 
     def _run(
         self,
@@ -424,7 +460,7 @@ class FileTranscriber:
         started = self.clock()
         source = self.opener(self.job.path)
         recognise, notice = (self.engine or _real_engine)(self.job)
-        cloud = self.job.model.startswith("openai:")
+        cloud = self.job.model.startswith("openai:")  # a minute at a time
         segmenter = self.segmenter()
         writer = _Writer(self.job, self.rewrite)
         total = source.duration * RATE
