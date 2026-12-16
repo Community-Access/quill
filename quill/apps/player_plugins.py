@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.player_tools import PlayerToolsMixin
 from quill.core.quillins.player import KINDS, PlayerContribution
 from quill.ui.app_quillins import QuillinsAppMixin
 
 
-class PlayerPluginsMixin(QuillinsAppMixin):
+class PlayerPluginsMixin(PlayerToolsMixin, QuillinsAppMixin):
     _plugins_closed = False
     _plugin_generation = 0
 
@@ -55,6 +56,7 @@ class PlayerPluginsMixin(QuillinsAppMixin):
                 self._menu_label(title.replace("&", "&&"), command_id),
                 lambda cid=command_id: self._app_host.run_command(cid),
             )
+        self._add_player_tools(add)
         add("Equalizer and &Effects...", self._on_toggle_effects)
         for row in self._active_plugins():
             if self._app_host.player_preferences(row):
@@ -83,6 +85,7 @@ class PlayerPluginsMixin(QuillinsAppMixin):
         if self._plugins_closed:
             return
         super()._load_app_quillins()
+        self._register_player_tools()
         self._resolve_effect_plugins()
 
     def _plugin_settings(self, key: str, editor: Any = None) -> None:

@@ -344,6 +344,7 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Shift+[ / Shift+] ({ / })", "Shorter / longer skip, separately for music and books"),
         ("Ctrl+Alt+C / Ctrl+Alt+M", "Go to Chapters / Bookmarks"),
         ("Ctrl+Alt+W", "Where Am I?"),
+        ("Ctrl+Shift+I", "Track Facts, when the plugin is on"),
         ("Ctrl+Alt+Shift+T", "Always on Top"),
         ("Ctrl+Alt+Shift+1 through 9", "Quick speeds from 1 to 5 times"),
         ("Ctrl+Alt+Shift+0", "Focus the Speed list"),

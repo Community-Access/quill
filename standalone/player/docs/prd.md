@@ -414,6 +414,12 @@ output plugin is accepted. Night Mode and Voice Clarity demonstrate the
 contract. The host loads after the window appears. Safe Mode, disable
 and reload invalidate old replies. The native chain skips missing ids.
 
+Track Facts (Ctrl+Shift+I) speaks on request. Command handlers may
+request play, pause, seek to position_ms within this track or queue
+a one-based row in the unchanged playlist. Each handler returns one
+JSON object naming the action and its one parameter if needed. No
+file, URL, arbitrary command name or stale reply is accepted.
+
 ### 7.15 Gapless and crossfade
 
 Player asks libmpv for gapless audio and applies ReplayGain in Track,

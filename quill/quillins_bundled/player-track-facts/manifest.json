@@ -1,0 +1,31 @@
+{
+  "schema": "quill.extension/1",
+  "id": "com.quill.playerfacts",
+  "name": "Track Facts",
+  "version": "1.0.0",
+  "author": "QUILL Team",
+  "description": "Hear available tags, bit rate and ReplayGain when you ask.",
+  "license": "MIT",
+  "categories": [
+    "integration"
+  ],
+  "targets": [
+    "player"
+  ],
+  "capabilities": [
+    "player.announcer",
+    "storage"
+  ],
+  "main": "extension.py",
+  "contributes": {
+    "player": [
+      {
+        "id": "ext.com.quill.playerfacts.facts",
+        "kind": "announcer",
+        "display_name": "Track Facts",
+        "handler": "facts",
+        "description": "Hear available tags, bit rate and ReplayGain when you ask."
+      }
+    ]
+  }
+}

@@ -10,6 +10,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Track Facts (2026-12-16)
+
+- Press Ctrl+Shift+I to hear local tags, bit rate and ReplayGain on
+  request. Find Track Facts in Plugins. Command plugins can also ask
+  for playback changes and queue a playlist row.
+
 ### Listening plugins (2026-12-16)
 
 - Try Night Mode or Voice Clarity in Player Effects. Use Plugins
