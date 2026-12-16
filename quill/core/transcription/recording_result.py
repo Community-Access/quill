@@ -75,12 +75,11 @@ def _cache(episode: Episode, doc: TranscriptDocument, cues: tuple[TranscriptCue,
     _cast_store(show_id, guid, vtt).save(doc, cues=cues)
 
 
-def keep_recording(
-    path: Path, text: str, transcript: FileTranscript, title: str, job: FileJob | None
-) -> None:
+def structure(
+    transcript: FileTranscript, title: str, job: FileJob | None
+) -> tuple[TranscriptDocument, tuple[TranscriptCue, ...]]:
+    """Use episode time for Cast and recording time for every other caller."""
     cues = transcript.cues()
-    if not cues:
-        return
     output = getattr(job, "output", None)
     episode = output.episode if output else None
     total = round(transcript.audio_seconds * 1000)
@@ -94,6 +93,8 @@ def keep_recording(
         show=episode.show if episode else "",
         automatic=True,
         duration_ms=total + offset,
+        language=("en" if job.translate else job.language) if job else "",
+        engine=job.model if job else "",
     )
     sections = _sections(job.path, output, cues, total) if job and output else ()
     doc = build.from_cues(
@@ -102,6 +103,14 @@ def keep_recording(
         sections=sections,
         options=build.BuildOptions(back_channels="keep", split_at_sections=True),
     )
+    return doc, cues
+
+
+def keep_recording(
+    path: Path, text: str, transcript: FileTranscript, title: str, job: FileJob | None
+) -> None:
+    doc, cues = structure(transcript, title, job)
+    episode = job.output.episode if job and job.output else None
     if doc.turns:
         reader_store.for_file(path, text).save(doc, cues=cues)
         if episode:

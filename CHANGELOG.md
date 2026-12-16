@@ -66,6 +66,20 @@ The Progress window reports the speaker step after transcription. Labels
 follow the phrases into timed cues. The words survive a failed speaker step.
 Review the labels, especially with three or more voices.
 
+### Choose where recordings and words go (2026-12-16)
+
+Captions and offline Watch Folders can use an installed shared recording
+model. An older engine you selected stays available. For automatic OpenAI
+transcription, read **AI consent details** in the watch profile and agree
+there. **Then make** can send transcript words to the selected AI. Preview
+the action before saving.
+
+For local speaker labels, choose **Find speakers** in **Transcribe a
+Recording** (**Shift+F5**). If you used a Deepgram key in AI Hub, open
+**Dictation Settings** (**Alt+Shift+F6**), press **Alt+V** and choose
+**Deepgram**. Leave **Key** blank and press **Alt+S**. If a key can move,
+QUILL asks before transferring it for live dictation.
+
 ### Choose the sections and format for a recording (2026-12-16)
 
 Press **Shift+F5**, then **Alt+U** for **Output and Sections**.

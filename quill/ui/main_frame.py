@@ -10791,20 +10791,6 @@ class MainFrame(
         except Exception:  # noqa: BLE001
             return ""
 
-    def _get_deepgram_api_key(self) -> str:
-        """Return the stored Deepgram API key (AI Hub > Audio), or '' if none.
-
-        Speaker diarization calls Deepgram, which needs its own key — not the
-        OpenAI key the rest of the transcribe flow uses.
-        """
-        try:
-            from quill.platform.windows.credential_manager import load_generic_credential
-
-            stored = load_generic_credential("QUILL_DEEPGRAM_API_KEY")
-            return (stored.secret if stored else "") or ""
-        except Exception:  # noqa: BLE001
-            return ""
-
     def _get_elevenlabs_api_key(self) -> str:
         """Return the stored 'ElevenLabs API key' credential, or '' if none.
 

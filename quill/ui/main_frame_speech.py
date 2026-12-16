@@ -47,8 +47,8 @@ class SpeechCommandsMixin:
         if chosen:
             provider = registry.get(chosen)  # type: ignore[attr-defined]
             try:  # offline means offline: a cloud transcriber is never used here
-                if provider is not None and provider.is_available():
-                    if not getattr(provider, "requires_network", False):
+                if provider is not None and not getattr(provider, "requires_network", False):
+                    if provider.is_available():
                         return provider
             except Exception:  # noqa: BLE001 - fall back to the bundled engine
                 pass
@@ -97,7 +97,11 @@ class SpeechCommandsMixin:
             else:
                 provider = self._speech_registry().get(chosen)  # type: ignore[attr-defined]
             try:
-                if provider is not None and provider.is_available():
+                if (
+                    provider is not None
+                    and not getattr(provider, "requires_network", False)
+                    and provider.is_available()
+                ):
                     return provider
             except Exception:  # noqa: BLE001 - fall back to the main engine
                 pass
@@ -204,41 +208,9 @@ class SpeechCommandsMixin:
     # -- captions --------------------------------------------------------- #
 
     def generate_captions_offline(self) -> None:
-        provider = self._speech_provider()
-        self._check_installed_speech_models(
-            provider,
-            "Generate Captions",
-            self._generate_captions_with_models,
-        )
+        from quill.ui.recording_captions import generate
 
-    def _generate_captions_with_models(self, provider: object, installed: list) -> None:
-        wx = self._wx
-        model_id = self._default_model_id(installed)
-        with wx.FileDialog(
-            self.frame,
-            "Choose an audio or video file to caption",
-            wildcard=_AUDIO_VIDEO_WILDCARD,
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as dialog:
-            if self._show_modal_dialog(dialog, "Generate Captions") != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-
-        from quill.core.speech.provider import TranscriptionRequest
-
-        request = TranscriptionRequest(
-            source_path=source, model_id=model_id, output_timestamps=True
-        )
-
-        def _work(progress):
-            def _on_progress(fraction: float, message: str) -> None:
-                progress(message, int(fraction * 100), 100)
-
-            return provider.transcribe_file(request, _on_progress)  # type: ignore[attr-defined]
-
-        self._run_background_task(
-            f"Captioning {source.name}", _work, lambda result: self._save_captions(result, source)
-        )
+        generate(self, lambda: _AUDIO_VIDEO_WILDCARD, self._save_captions)
 
     def _save_captions(self, result: object, source: Path) -> None:
         from quill.core.speech import formatters

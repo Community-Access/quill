@@ -980,13 +980,13 @@ use QUILL Transcribe.</p>
 which is the file of speech knowledge the engine uses. There are three
 engines to choose from:</p>
 <ul>
-<li><strong>Whisper.cpp</strong> - the recommended default: light and
-fast, and works on any computer. The engine is a small download (about 8
-MB) from QUILL’s own verified release, fetched the first time you need
-it if your copy does not have it yet. Its models then download in Manage
-Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place
-to start), a Small English model that can tell speakers apart, and
-larger ones. Bigger models make fewer mistakes and take longer.</li>
+<li><strong>Whisper.cpp</strong> remains available for older models. The
+engine is a small download (about 8 MB) from QUILL’s own verified
+release, fetched the first time you need it if your copy does not have
+it yet. Its models then download in Manage Speech Models: Tiny (75 MB),
+Base (145 MB), Small (465 MB, a good place to start), a Small English
+model that can tell speakers apart, and larger ones. Bigger models make
+fewer mistakes and take longer.</li>
 <li><strong>QUILL speech models (Parakeet, Nemotron and more)</strong> -
 the same models QUILL Transcribe, QUILL Lite and QUILL’s live dictation
 use. A model you downloaded for any of them is already here, and is
@@ -1019,18 +1019,26 @@ called <strong>Dictation (offline speech)</strong>. Choose it and you
 are offered the three engines in the order above, recommended first,
 then a model. <strong>Test</strong> on that row proves the engine works
 once it is installed.</p>
-<p>The Studio shares its speech settings with QUILL, so an engine you
-choose in either one is used by both. If the engine you chose is not
-ready, the Studio uses Whisper.cpp instead, so captions still work.</p>
+<p>QUILL and Studio use the same local caption command. An installed
+whisper.cpp or Faster Whisper model you chose stays available. With no
+saved preference, Studio looks first for a shared local model for your
+speech language. It checks for models in the background. The command
+never asks a cloud service to listen. If the selected engine needs a
+model, press <strong>Ctrl+Shift+M</strong> to review the local
+choices.</p>
+<p>A caption keeps the start and end of the original phrase. WebVTT
+carries speaker names when available, even if a name includes
+<strong>&amp;</strong>. When you make captions beside a recording,
+Studio keeps any existing files and reports the names of the new ones.
+If there was no speech, it tells you and writes no captions.</p>
 <h4 id="example-captions-for-a-finished-chapter">Example: captions for a
 finished chapter</h4>
 <ol type="1">
 <li>Press <strong>Ctrl+Shift+C</strong> (Voices &gt; Generate Captions
 (Offline)…).</li>
-<li>If no model is installed yet, the Studio asks “No offline speech
-model is installed yet. Open Manage Speech Models to download one?”
-Choose Yes, download Whisper.cpp’s Small model, close the window, and
-press Ctrl+Shift+C again.</li>
+<li>If Studio offers to open Manage Speech Models, choose
+<strong>Yes</strong>, pick a local model, then press
+<strong>Ctrl+Shift+C</strong> again.</li>
 <li>Choose the audio or video file, such as chapter 3 of your book.</li>
 <li>Wait while it works. The Studio tells you how it is getting on, and
 says when it has finished. Captions made beside a recording are named

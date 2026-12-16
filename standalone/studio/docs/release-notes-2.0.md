@@ -2,6 +2,14 @@
 
 Built, not yet released.
 
+### Caption a recording with local speech models
+
+**Generate Captions (Offline)** (**Ctrl+Shift+C**) uses the same local
+recording models as QUILL. It respects an installed model you chose.
+Review models with **Ctrl+Shift+M**. WebVTT keeps supplied times and
+speaker names. When you save beside a recording, existing files stay in
+place and Studio reports each new name.
+
 ### Phonon English voices when you choose them
 
 **Studio** keeps the local speech engine and offers a one-time download

@@ -82,24 +82,9 @@ def speak_problem() -> str:
 
 
 def _transcribe(job: FileJob) -> Any:
-    from quill.core.speech.provider import TranscriptionResult, TranscriptionSegment
-    from quill.core.windows_dictation.cloud_files import is_cloud_model
-    from quill.core.windows_dictation.file_transcribe import FileTranscriber
+    from quill.core.transcription.service import local_result
 
-    if is_cloud_model(job.model):
-        raise ValueError("Select an offline model for a WordPress recording.")
-    transcript = FileTranscriber(job).run()
-    return TranscriptionResult(
-        full_text=transcript.text(),
-        segments=tuple(
-            TranscriptionSegment(c.start_ms / 1000, c.end_ms / 1000, c.text, c.speaker)
-            for c in transcript.cues()
-        ),
-        model_id=job.model,
-        language=job.language,
-        duration_seconds=transcript.audio_seconds,
-        warnings=(transcript.notice,) if transcript.notice else (),
-    )
+    return local_result(job)
 
 
 def _speak(title: str, html_text: str, out_mp3: Path) -> int:

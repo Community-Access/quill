@@ -127,7 +127,9 @@ def test_watch_profile_editor_has_consent_and_dry_run_preview() -> None:
     # WATCH-6: per-profile AI consent control and a side-effect-free dry-run preview.
     assert 'consent.SetName("AI consent for this profile")' in WATCH_UI_SOURCE
     assert "def _watch_ai_consent_detail(self) -> str:" in SOURCE
-    assert 'preview_button = wx.Button(dialog, label="Pre&view (dry run)")' in WATCH_UI_SOURCE
+    assert 'preview_button = wx.Button(form, label="Pre&view (dry run)")' in WATCH_UI_SOURCE
+    assert "form = wx.ScrolledWindow(dialog," in WATCH_UI_SOURCE
+    assert "root.Add(dialog," not in WATCH_UI_SOURCE
     assert "self._watch_service.registry.dry_run(" in WATCH_UI_SOURCE
     assert "def _watch_dry_run_sample(self, profile: WatchProfile) -> Path:" in SOURCE
 

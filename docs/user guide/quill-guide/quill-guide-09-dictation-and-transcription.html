@@ -292,15 +292,12 @@ is the same dictation QUILL Lite, QUILL Transcribe and Quill Inkwell
 have, on the same keys. You choose its engine in the <strong>Speech
 engine</strong> list in <strong>Dictation Settings</strong>
 (<code>Alt+Shift+F6</code>).</li>
-<li><strong>The offline speech tools, which only QUILL has.</strong>
-Locked Dictation (<code>Ctrl+F9</code>), <strong>Dictate
-(Offline)</strong>, <strong>Transcribe Audio or Video
-(Offline)…</strong>, <strong>Generate Captions (Offline)…</strong> and
-watch folders. You choose their engine in Manage Speech Models
-(<strong>Tools &gt; Speech &gt; Speech and Dictation…</strong>), or in
-the guided setup: <strong>Help &gt; Download Optional
-Components…</strong>, row <strong>Dictation (offline
-speech)</strong>.</li>
+<li><strong>Local speech tools.</strong> Locked Dictation, Dictate
+(Offline), captions and local watch profiles can reuse an installed
+speech engine. Open <strong>Tools &gt; Speech &gt; Speech and
+Dictation…</strong> to manage those models. <strong>Transcribe Audio or
+Video (Offline)…</strong> opens the same recording window as
+<strong>Shift+F5</strong>, with only the local choices.</li>
 </ol>
 <table>
 <thead>
@@ -328,8 +325,13 @@ Recording</td>
 <td>Manage Speech Models</td>
 </tr>
 <tr>
-<td>Transcribe Audio or Video (Offline), captions, watch folders</td>
-<td>The offline tools’</td>
+<td>Transcribe Audio or Video (Offline)</td>
+<td>Local recording models</td>
+<td>Speech model in Transcribe a Recording</td>
+</tr>
+<tr>
+<td>Captions and local watch profiles</td>
+<td>Your saved local choice or a shared local model</td>
 <td>Manage Speech Models</td>
 </tr>
 <tr>
@@ -452,13 +454,12 @@ full list of models, their sizes and their measured speed is in “Better
 accuracy: optional speech models”.</p>
 <h3 id="the-offline-speech-tools-engines">The offline speech tools’
 engines</h3>
-<p>Locked Dictation, Dictate (Offline), Transcribe Audio or Video
-(Offline), captions and watch folders use one of three engines. The
-guided setup on <strong>Help &gt; Download Optional Components…</strong>
-offers them in this order:</p>
+<p>Locked Dictation, Dictate (Offline), captions and local watch
+profiles can use three engines. The guided setup on <strong>Help &gt;
+Download Optional Components…</strong> offers them in this order:</p>
 <ol type="1">
-<li><strong>Whisper.cpp</strong>, the default: “light and fast, works on
-any computer”. The engine itself is about 8 MB and is not in the
+<li><strong>Whisper.cpp</strong> is an older option for existing
+installations. The engine itself is about 8 MB and is not in the
 installer; QUILL offers to fetch it from QUILL’s own verified release
 the first time you need it. Then you choose a model in Manage Speech
 Models: <strong>Tiny</strong> (75 MB), <strong>Base</strong> (145 MB),
@@ -488,12 +489,14 @@ QUILL speech models engine; then Whisper.cpp, once it has a model; and
 otherwise the built-in Moonshine through the QUILL speech models engine.
 That last step is why Locked Dictation needs no model: once the small
 Whisper.cpp engine is here, the built-in Moonshine transcribes until
-Whisper.cpp has a model of its own. Dictate (Offline), Transcribe Audio
-or Video (Offline) and captions do not fall back like that: they use the
-engine you chose and ask you for one of its models if it has none. With
-<strong>QUILL speech models</strong> chosen, every one of them works
-with nothing downloaded, because the built-in Moonshine and Whisper
-count as its models. Whisper.cpp stays the default for now.</p>
+Whisper.cpp has a model of its own. For a new recording, start with
+<strong>Shift+F5</strong> and choose a model for that file. For captions
+and local watch profiles, QUILL can keep using an installed whisper.cpp
+or Faster Whisper model you selected. With no saved preference it looks
+for a shared local model for the speech language first. You can try
+<strong>QUILL speech models</strong> without removing an older engine or
+its files. If a selected local engine needs a model, check Manage Speech
+Models.</p>
 <p><strong>If you used Nemotron or Parakeet in an earlier
 QUILL.</strong> Locked Dictation used to have its own Nemotron and
 Parakeet engines, with their own copy of the models. They are now one
@@ -3033,6 +3036,29 @@ unless you choose Yes.</li>
 </ol>
 <p><strong>Remove</strong> (<strong>Alt+M</strong>) forgets everything
 saved for that company, keys included.</p>
+<p><strong>Moving a Deepgram key from AI Hub.</strong> Deepgram is for
+live dictation. Use <strong>Find speakers</strong> in <strong>Transcribe
+a Recording</strong> for local speaker labels. You need no Deepgram
+account for that.</p>
+<ol type="1">
+<li>In <strong>Dictation Settings</strong>
+(<strong>Alt+Shift+F6</strong>), press <strong>Alt+V</strong> and choose
+<strong>Deepgram</strong>.</li>
+<li>Leave <strong>Key</strong> empty and press <strong>Alt+S</strong>.
+If Speech Providers has no key and QUILL finds one from AI Hub, it
+offers to move it. <strong>No</strong> is the default. <strong>Test
+Connection</strong> never moves a key.</li>
+<li>Choose <strong>Yes</strong> to store the key in Speech Providers.
+QUILL reads back the saved key before removing the matching earlier
+entry. If it reports a problem, keep your old copy and check the result
+message. A different saved key is left alone. Close the page and choose
+<strong>OK</strong> in Dictation Settings to keep the other
+details.</li>
+</ol>
+<p>Moving a key sends no speech. Choosing a cloud engine for dictation
+still asks for your agreement. <strong>Remove</strong> in Speech
+Providers forgets the shared key. QUILL never silently brings back a key
+left in the earlier store.</p>
 <p><strong>Which ones show words while you speak.</strong> Azure,
 Amazon, Deepgram, AssemblyAI, Speechmatics, ElevenLabs, Gladia, Rev.ai
 and IBM Watson do. Google, Groq and Mistral send each phrase when you
@@ -4620,43 +4646,53 @@ act on the file you chose.</li>
 into one folder and let QUILL open them in the background. They respect
 Do Not Disturb and run quietly.</p>
 <h3 id="transcribing-arriving-audio">Transcribing arriving audio</h3>
-<p>Each watch profile runs one action on every file it picks up. As well
-as opening, moving, copying, converting, running a macro or a sandboxed
-transform, and OCR, a profile can <strong>transcribe arriving
-audio</strong>. Any audio or video file dropped into the folder is
-transcribed on your machine with the offline speech engine, and a
-transcript is written next to it. Nothing is uploaded.</p>
-<p>Choose the <strong>Transcript format</strong> in the profile:</p>
+<p>Open <strong>Tools &gt; Watch Folder &gt; Watch Folder
+Profiles…</strong>. Add a profile or edit one. Choose the folder and
+file filters before giving permission. Tab through the form. The
+<strong>AI consent details</strong> field explains what would leave this
+computer. <strong>Preview (dry run)</strong> (<strong>Alt+V</strong>)
+shows an example without writing a transcript or sending anything.</p>
 <ul>
-<li>plain <strong>Text</strong> (<code>.txt</code>)</li>
-<li><strong>SubRip captions</strong> (<code>.srt</code>)</li>
-<li><strong>WebVTT captions</strong> (<code>.vtt</code>)</li>
-<li><strong>Markdown</strong> (<code>.md</code>)</li>
+<li><strong>Transcribe audio (offline)</strong> keeps the recording
+here. Choose <strong>Text</strong>, <strong>Markdown</strong>,
+<strong>SubRip</strong> or <strong>WebVTT</strong> in <strong>Transcript
+format</strong>. The two caption formats keep timings and speaker labels
+when present. If the engine supplies no timing, QUILL saves text
+instead. Check <strong>Manage Speech Models</strong> if no matching
+model is installed.</li>
+<li><strong>Transcribe audio (OpenAI)</strong> sends speech in pieces to
+OpenAI. Your account may be billed for each matching recording. Turn on
+AI, set up your own OpenAI key and allow OpenAI for recordings. Read
+<strong>AI consent details</strong> and press <strong>Space</strong> on
+<strong>AI consent for this profile</strong> to agree. QUILL skips
+unsupported formats and files over 25 MB. Safe Mode, missing permission
+or a missing key prevents the transfer. QUILL never tries another
+company on failure.</li>
 </ul>
-<p>The caption formats carry timestamps. If the engine returns no timed
-parts, they fall back to plain text, so you never get an empty caption
-file. This needs no consent. If no speech model is installed yet, the
-profile tells you to download one from Manage Speech Models
-(<strong>Tools &gt; Speech &gt; Speech and Dictation…</strong>).</p>
-<p>There is also a separate <strong>Transcribe audio (OpenAI)</strong>
-action for cloud transcription, once you have turned on AI and set up a
-key.</p>
+<p>A successful job writes a sibling file. For example, a second text
+transcript of <code>standup.mp3</code> becomes
+<code>standup (2).txt</code> when <code>standup.txt</code> already
+exists. A Watch Folder permission applies to this profile. It does not
+approve a file in the recording window.</p>
 <h3 id="making-minutes-automatically">Making minutes automatically</h3>
-<p>A transcribe profile can also <strong>chain an AI Action onto each
-recording</strong>:</p>
 <ol type="1">
-<li>In <strong>Tools &gt; Watch Folder &gt; Watch Folder
-Profiles…</strong>, point a profile at a folder (for example,
-<em>Meetings</em>).</li>
-<li>Choose a transcribe action (offline or OpenAI).</li>
-<li>Under <strong>Then make</strong>, pick a Transcript Action, such as
-<em>Meeting Minutes</em>.</li>
+<li>Choose the profile’s folder and transcription action.</li>
+<li>In <strong>Then make</strong>, choose a Transcript Action such as
+<strong>Meeting Minutes</strong>. The selected AI receives the
+<strong>transcript words</strong>. With offline recognition the
+recording still stays on this computer.</li>
+<li>Read the updated <strong>AI consent details</strong>. Check
+<strong>AI consent for this profile</strong> only if you agree to all
+the listed transfers. Save the profile with <strong>OK</strong>.
+Changing the folder, filters, action or <strong>Then make</strong>
+clears the checkbox. Recheck it after reviewing the new details.</li>
 </ol>
-<p>From then on, every recording that lands in that folder is
-transcribed, and the minutes document is written next to it, with a name
-like <code>standup-meeting-minutes.md</code>. If AI is off or no
-provider is set up, you still get the transcript. The action step is
-skipped with a note, never an error.</p>
+<p>With an offline profile you can leave the box clear to keep just the
+transcript. If the optional document step fails after transcription, the
+transcript remains. A successful extra document has a name such as
+<code>standup-meeting-minutes.md</code>. Choose <strong>None (just the
+transcript)</strong> to turn off the extra step. Review older automatic
+document profiles once to confirm permission for that step.</p>
 <h3 id="the-watch-folders-page-in-settings">The Watch Folders page in
 Settings</h3>
 <ul>
@@ -4745,24 +4781,23 @@ Downloading is turned off in Safe Mode.</p>
 local engine is available, it asks which <strong>Speech Engine</strong>
 to use. A <strong>Set as Default</strong> button (or a right-click
 option) chooses which downloaded model QUILL uses without switching
-engines. QUILL remembers your choice and uses it for transcription,
-captions and dictation.</p>
+engines. QUILL remembers your choice for captions, new offline watch
+profiles and offline dictation.</p>
 <h3 id="choosing-a-speech-engine-1">Choosing a speech engine</h3>
-<p><strong>Choosing a speech engine.</strong> This choice is for the
-offline speech tools: Locked Dictation, Dictate (Offline), Transcribe
-Audio or Video (Offline), captions and watch folders. Live Dictation has
-its own engine setting, in Dictation Settings
-(<code>Alt+Shift+F6</code>). All three engines run <strong>entirely on
-your computer</strong>:</p>
+<p><strong>Choosing a speech engine.</strong> This choice covers Locked
+Dictation, Dictate (Offline), captions and new local watch profiles.
+Live Dictation has its own setting in Dictation Settings
+(<strong>Alt+Shift+F6</strong>). All three engines below run on your
+computer.</p>
 <ul>
-<li><strong>Whisper.cpp</strong>, the default: light and fast, and works
-on any computer. The engine is a small download (about 8 MB) the first
-time you need it; see “Getting the offline engine”. Its models download
-in Manage Speech Models, from <strong>Tiny</strong> (75 MB) to
-<strong>Large (v3)</strong> (about 3.1 GB); <strong>Small</strong> (465
-MB) is the recommended starting point. Only Whisper.cpp has the
-<strong>Small English with speaker detection</strong> model, which
-labels who is speaking. Choose it when you are not sure.</li>
+<li><strong>Whisper.cpp</strong> remains available for your existing
+models. The engine is a small download (about 8 MB) the first time you
+need it; see “Getting the offline engine”. Its models download in Manage
+Speech Models, from <strong>Tiny</strong> (75 MB) to <strong>Large
+(v3)</strong> (about 3.1 GB); <strong>Small</strong> (465 MB) is the
+recommended starting point. Only Whisper.cpp has the <strong>Small
+English with speaker detection</strong> model, which labels who is
+speaking. Choose it when you are not sure.</li>
 <li><strong>QUILL speech models (Parakeet, Nemotron and more)</strong>:
 the same models Live Dictation, QUILL Lite and QUILL Transcribe use, in
 the same folder, so a model you already downloaded for Live Dictation is
@@ -4809,12 +4844,12 @@ turned off in Safe Mode. If you said no then, fetch it any time from the
 all-in-one <strong>Help &gt; Download Optional Components…</strong> list
 described below. There is no separate menu item for it. You need the
 engine, but not yet a model, for Locked Dictation: until Whisper.cpp has
-a model, Locked Dictation uses the built-in Moonshine tiny. Dictate
-(Offline) and Transcribe Audio or Video need a Whisper.cpp model. To
-skip all of this, choose <strong>QUILL speech models</strong> as the
-engine instead. If you are <strong>upgrading</strong> from a version
-that bundled the engine, your existing copy is kept and keeps working,
-with nothing to download.</p>
+a model, Locked Dictation uses the built-in Moonshine tiny. For
+<strong>Dictate (Offline)</strong> with whisper.cpp, install one of its
+models. To skip that download, choose <strong>QUILL speech
+models</strong> or open the local recording window. If you are
+<strong>upgrading</strong> from a version that bundled the engine, your
+existing copy is kept and keeps working, with nothing to download.</p>
 <p>The installer does not include it and has no option to add it. In a
 portable copy you can also place the executable under
 <code>tools\speech\whispercpp</code> yourself. You do not need to
@@ -4838,22 +4873,21 @@ Credential Manager, never in a settings file. Leave the box blank to
 remove a saved token.</p>
 <h3 id="cloud-transcription-providers">Cloud transcription
 providers</h3>
-<p>The offline engines keep everything on your machine. If you also want
-a cloud provider, for example OpenAI’s <strong>gpt-transcribe</strong>
-for its accuracy, install the <strong>OpenAI Transcription</strong>
-Quillin (a bundled extension) and set up an OpenAI API key in AI Hub. It
-then shows up as a provider on the <strong>Dictation (Online)</strong>
-tab of Speech Settings. That tab is kept apart from the offline engines,
-so local engines (install once) and cloud ones (API key, paid per use)
-are never mixed in one list. If no cloud provider is installed, the tab
-tells you how to add one.</p>
+<p>Use <strong>Shift+F5</strong> and <strong>Set Up Cloud
+Transcription</strong> to choose a service for a recording. Read the
+question about that file before agreeing. You can use OpenAI there
+without adding an extension. Older transcription Quillins may also
+appear on the <strong>Dictation (Online)</strong> tab in Speech
+Settings. Adding an extension or saving a key does not grant it
+permission to send a recording.</p>
 <p>Cloud providers are <strong>opt-in and never silent</strong>:</p>
 <ul>
 <li>Audio is uploaded only when you choose to transcribe a file with
 that provider. Never offline, and never in Safe Mode.</li>
-<li>The watch folder’s offline transcription always uses the on-device
-engines, so a cloud provider can never upload your audio
-automatically.</li>
+<li>The offline Watch Folder action always keeps audio on your computer.
+The separate OpenAI action needs your agreement for that profile.
+<strong>Then make</strong> also requires permission to use transcript
+words.</li>
 <li>An extension that adds a provider contains no code and asks for no
 network permission. QUILL does the upload itself, through its own
 checked network path, so the extension never sees your audio or your

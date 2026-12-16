@@ -330,7 +330,7 @@ def _start_next() -> None:
     host._dictation_status(f"{message}...")
     _schedule_heartbeat(host)
 
-    from quill.core.windows_dictation.file_transcribe import FileTranscriber
+    from quill.core.transcription.service import recognize
 
     def work(cancellation_token: Any = None, progress_callback: Any = None, **_kwargs: Any) -> Any:
         if entry.notice_future is None:
@@ -384,8 +384,14 @@ def _start_next() -> None:
                     raise FileTranscribeError("This recording needs your permission.")
                 if problem := consent.unavailable(job.model):
                     raise FileTranscribeError(problem)
-            transcriber = FileTranscriber(entry.job, rewrite=entry.rewrite)
-            transcript = queue_progress.run_transcriber(transcriber, progress, cancelled, stage)
+            transcript = recognize(
+                entry.job,
+                rewrite=entry.rewrite,
+                progress=progress,
+                cancelled=cancelled,
+                stage=stage,
+                approval=lambda current: consent.can_send(job, current),
+            )
             if cancelled():
                 raise TranscriptionCancelled("Transcription stopped.")
         except Exception as error:  # noqa: BLE001 - persist terminal state without failing the worker

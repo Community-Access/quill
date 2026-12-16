@@ -123,20 +123,16 @@ class FirstMinute:
         self._say("Transcribing the first minute. Press again to stop.")
 
         def work() -> None:
-            from quill.core.windows_dictation.file_transcribe import (
-                FileTranscriber,
-                first_seconds,
-            )
-            from quill.ui.transcription_queue_progress import run_transcriber
+            from quill.core.transcription.service import recognize
+            from quill.core.windows_dictation.audio_file import first_seconds
 
             try:
-                clip = first_seconds(SAMPLE_SECONDS)
-                transcriber = FileTranscriber(job, opener=clip, rewrite=rewrite)
-                transcript: Any = run_transcriber(
-                    transcriber,
-                    None,
-                    cancel.is_set,
-                    lambda text: wx.CallAfter(self._on_stage, text),
+                transcript: Any = recognize(
+                    job,
+                    opener=first_seconds(SAMPLE_SECONDS),
+                    rewrite=rewrite,
+                    cancelled=cancel.is_set,
+                    stage=lambda text: wx.CallAfter(self._on_stage, text),
                 )
                 error: BaseException | None = None
             except BaseException as exc:  # noqa: BLE001 - said on the UI thread

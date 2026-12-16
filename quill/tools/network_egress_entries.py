@@ -439,7 +439,10 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "send a short WAV per phrase, My Words and the optional dictation context. "
         "For gpt-transcribe recordings send about a minute of speech at a time with "
         "up to 100 vocabulary entries and no document context. Per-recording, versioned "
-        "consent in Transcribe a Recording. Separately confirmed Test uses three seconds "
+        "consent in Transcribe a Recording. Watch Folders requires AI and explicit "
+        "profile consent. A Quillin requires host approval and its selected key. "
+        "Both adapters cap inputs at 25 MB and recheck permission before retries. "
+        "Redirects cannot forward the key. Separately confirmed Test uses three seconds "
         "of generated silence with no vocabulary, microphone or document."
     ),
     "core/windows_dictation/openai_transcribe.py::open": (
@@ -697,20 +700,6 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "a verified TLS context (plain HTTP is refused except to loopback, which only "
         "tests use); the key travels in the x-goog-api-key header, never in the URL, "
         "and is scrubbed from every error sentence. Stoppable mid-stream."
-    ),
-    "core/ai/transcription.py::_post_audio": (
-        "OpenAI gpt-transcribe audio transcription (whisper-1 retired 2026-12-15; "
-        "Translate Audio File transcribes here, then translates the text through AI "
-        "Translate's reviewed request). Triggered only by an explicit "
-        "user action: AI > Transcribe Audio File or AI > Translate Audio File. The user "
-        "must have configured an OpenAI API key; the file is chosen interactively by the "
-        "user in AITranscribeDialog. HTTPS with a verified TLS context; 25 MB size guard."
-    ),
-    "core/ai/diarization.py::_diarize_deepgram": (
-        "Deepgram Nova-3 speaker diarization. Triggered only when the user explicitly "
-        "enables speaker diarization in AITranscribeDialog and invokes the transcription "
-        "action. A Deepgram API key is required. HTTPS with a verified TLS context; "
-        "no silent background calls."
     ),
     "core/ai/translation.py::_translate_libretranslate": (
         "LibreTranslate local/self-hosted translation. Triggered only when the user "

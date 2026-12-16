@@ -98,9 +98,9 @@ def _built_in_folder(engine_id: str) -> Path | None:
 
 
 def _run_file(job: Any, progress: Callable[[float | None, float], None], cancelled: Any) -> Any:
-    from quill.core.windows_dictation.file_transcribe import FileTranscriber
+    from quill.core.transcription.service import recognize
 
-    return FileTranscriber(job).run(progress, cancelled)
+    return recognize(job, progress=progress, cancelled=cancelled)
 
 
 def model_info(model: Any) -> SpeechModelInfo:

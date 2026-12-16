@@ -14,6 +14,14 @@ go to that download in **Progress**. Quiet Hours can hold a successful result.
 A failure still reaches you. Studio uses the notification switches in QUILL's
 Transcription settings.
 
+### Caption a recording with local speech models (2026-12-16)
+
+**Generate Captions (Offline)** (**Ctrl+Shift+C**) uses the same local
+recording models as QUILL. It respects an installed model you chose.
+Review models with **Ctrl+Shift+M**. WebVTT keeps supplied times and
+speaker names. When you save beside a recording, existing files stay in
+place and Studio reports each new name.
+
 ### Phonon English voices when you choose them
 
 **Studio** keeps the local speech engine and offers a one-time download

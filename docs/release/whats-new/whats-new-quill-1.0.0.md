@@ -61,6 +61,20 @@ recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
 Progress, or **Shift+F9** to review recent speech model downloads after a
 restart.
 
+## Choose where recordings and words go
+
+Captions and offline Watch Folders can use an installed shared recording
+model. An older engine you selected stays available. For automatic OpenAI
+transcription, read **AI consent details** in the watch profile and agree
+there. **Then make** can send transcript words to the selected AI. Preview
+the action before saving.
+
+For local speaker labels, choose **Find speakers** in **Transcribe a
+Recording** (**Shift+F5**). If you used a Deepgram key in AI Hub, open
+**Dictation Settings** (**Alt+Shift+F6**), press **Alt+V** and choose
+**Deepgram**. Leave **Key** blank and press **Alt+S**. If a key can move,
+QUILL asks before transferring it for live dictation.
+
 ## Choose the sections and format for a recording
 
 Press **Shift+F5**, then **Alt+U** for **Output and Sections**.

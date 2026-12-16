@@ -22,6 +22,12 @@ releases the old menu commands. Earlier builds could run out of window IDs
 or send a choice to an old command. Temporary tray and status bar commands
 stay available until their menu closes.
 
+### Listen for chapters with local models (2026-12-16)
+
+When you ask Cast to listen for chapters, it can use a shared local
+recording model if the chapter model is unavailable. It keeps timed words
+for playback and search. Stopping the pass prevents another attempt.
+
 ### Make a transcript of an episode or chapter (2026-12-16)
 
 Select a downloaded episode. Press **Alt+Shift+M** to transcribe it

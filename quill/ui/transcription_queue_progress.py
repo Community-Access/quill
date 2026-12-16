@@ -22,6 +22,7 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from quill.core.transcription.service import run_transcriber
 from quill.core.work_progress import ProgressThrottle, WorkProgress, estimate_remaining
 
 __all__ = [
@@ -43,29 +44,6 @@ _LATE_STEPS = frozenset({"finding_speakers", "formatting", "saving"})
 def step_for_stage(text: str) -> str:
     """The step key for a transcriber's stage name: "Finding speakers" -> "finding_speakers"."""
     return "_".join(str(text or "").strip().lower().split())
-
-
-def run_transcriber(
-    transcriber: Any,
-    progress: Callable[[float | None, float], None] | None = None,
-    cancelled: Callable[[], bool] = lambda: False,
-    stage: Callable[[str], None] | None = None,
-) -> Any:
-    """``transcriber.run(progress, cancelled, stage=stage)``, where *run* takes a stage.
-
-    ``FileTranscriber.run`` gained ``stage`` with speaker finding; a build
-    without it is asked the old way, and simply never reports a stage.
-    """
-    if stage is not None:
-        import inspect
-
-        try:
-            takes_stage = "stage" in inspect.signature(transcriber.run).parameters
-        except (TypeError, ValueError):
-            takes_stage = False
-        if takes_stage:
-            return transcriber.run(progress, cancelled, stage=stage)
-    return transcriber.run(progress, cancelled)
 
 
 class StageReport:

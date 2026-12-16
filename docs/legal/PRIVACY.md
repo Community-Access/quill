@@ -137,6 +137,20 @@ the proposal before applying it. A WordPress audio or video transcript uses
 a temporary local copy of the selected media. Publishing media or text to
 your site is a separate step.
 
+The offline Watch Folder action keeps audio on the computer. The
+**Transcribe audio (OpenAI)** action sends speech from each matching file
+to OpenAI in short pieces after you allow it for the profile. The **Then
+make** step can send the resulting transcript words to your chosen AI.
+Read **AI consent details** before allowing the transfers. Changing the
+folder, filters or requested action clears the agreement. A transcription
+extension uses a host-controlled adapter only with permission for the
+request. Saving a key alone does not approve audio transfers.
+
+Speech Providers stores the Deepgram key for live dictation. Choosing
+**Save** with a blank Key field can offer to move a key from the old AI Hub
+store. QUILL verifies the copy before removing the matching old entry. It
+does not use Deepgram to label speakers in local recordings.
+
 The cloud setup file holds the Azure region or
 approved endpoint and disabled services. It contains no API keys.
 An interrupted job can resume after restart. Retry asks again. Safe Mode

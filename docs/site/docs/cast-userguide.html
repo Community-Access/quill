@@ -1837,13 +1837,15 @@ stop it any time.</li>
 </ul></li>
 <li>Press <strong>Save</strong>.</li>
 </ol>
-<p>To listen to an episode, Cast uses a small speech engine that comes
-with it, called Vosk. It is already installed, so there is nothing to
-download, and the audio never leaves your computer. It writes down
-English. Cast uses it for one job only, finding chapters: it is not a
-dictation engine, and there is no other engine to choose here. To say
-something into a search box instead, see “Dictating into a search box”
-in Chapter 4, which uses QUILL Transcribe.</p>
+<p>When you ask Cast to listen for chapters, it first looks for words it
+already has. If it needs to recognise speech, it tries Vosk, the small
+local English model used only for chapters. If that model is
+unavailable, Cast can use a shared recording model on this computer. It
+never uploads audio to find chapters. Stopping a pass stops the search
+instead of trying another engine.</p>
+<p>Cast keeps the timing and speaker labels it receives so the
+transcript can be searched and followed during playback. For dictating
+into a search box, see “Dictating into a search box” in Chapter 4.</p>
 <p><strong>Work out chapters</strong>, in the same section, chooses
 whether Cast does this never, only for downloaded episodes, or for every
 episode. The rest of the Chapters section lets you choose where Cast

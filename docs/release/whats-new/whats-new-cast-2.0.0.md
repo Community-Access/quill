@@ -2,6 +2,12 @@
 
 Cast brings your podcasts, folders, listening position, notes, and settings into one keyboard-friendly window.
 
+## Listen for chapters with local models
+
+When you ask Cast to listen for chapters, it can use a shared local
+recording model if the chapter model is unavailable. It keeps timed words
+for playback and search. Stopping the pass prevents another attempt.
+
 ## Make a transcript of an episode or chapter
 
 Select a downloaded episode. Press **Alt+Shift+M** to transcribe it

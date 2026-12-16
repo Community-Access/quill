@@ -231,7 +231,14 @@ def local_engine(engine_id: str, language: str, task: str = "transcribe") -> tup
     return (lambda samples: transcribe(chosen, samples, language, task)), notice
 
 
-def openai_engine(model: str, language: str, keywords: Sequence[str]) -> Recognize:
+def openai_engine(
+    model: str,
+    language: str,
+    keywords: Sequence[str],
+    *,
+    credential: str | None = None,
+    permitted: Callable[[], bool] | None = None,
+) -> Recognize:
     """OpenAI's file transcription with the person's own key; one retry per piece."""
     from quill.core.windows_dictation.cloud_files import (
         openai_switched_off,
@@ -247,14 +254,23 @@ def openai_engine(model: str, language: str, keywords: Sequence[str]) -> Recogni
 
     if safe_mode_on() or not supported_model(f"openai:{model}") or openai_switched_off():
         raise FileTranscribeError("OpenAI file transcription is unavailable. Check cloud setup.")
-    problem = cloud_problem()
-    if problem:
-        raise FileTranscribeError(problem)
-    key = load_key()
+    if credential is None:
+        problem = cloud_problem()
+        if problem:
+            raise FileTranscribeError(problem)
+        key = load_key()
+    elif not credential.strip() or permitted is None:
+        raise FileTranscribeError("Check the key and permission for this recording.")
+    else:
+        key = credential
 
     def recognise(samples: Any) -> str:
         for attempt in (1, 2):
-            if safe_mode_on() or openai_switched_off():
+            if (
+                safe_mode_on()
+                or openai_switched_off()
+                or (permitted is not None and not permitted())
+            ):
                 raise FileTranscribeError("Cloud transcription is off. Nothing else was sent.")
             try:
                 return transcribe_phrase(

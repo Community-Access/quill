@@ -351,7 +351,7 @@ Narration is the Studio speaking. A few features need the opposite: the Studio l
 
 The listening is done by a speech-recognition engine and a model, which is the file of speech knowledge the engine uses. There are three engines to choose from:
 
-- **Whisper.cpp** - the recommended default: light and fast, and works on any computer. The engine is a small download (about 8 MB) from QUILL's own verified release, fetched the first time you need it if your copy does not have it yet. Its models then download in Manage Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place to start), a Small English model that can tell speakers apart, and larger ones. Bigger models make fewer mistakes and take longer.
+- **Whisper.cpp** remains available for older models. The engine is a small download (about 8 MB) from QUILL's own verified release, fetched the first time you need it if your copy does not have it yet. Its models then download in Manage Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place to start), a Small English model that can tell speakers apart, and larger ones. Bigger models make fewer mistakes and take longer.
 - **QUILL speech models (Parakeet, Nemotron and more)** - the same models QUILL Transcribe, QUILL Lite and QUILL's live dictation use. A model you downloaded for any of them is already here, and is never downloaded twice. NVIDIA Parakeet understands 25 European languages and never invents text from silence, which matters on a long recording with pauses.
 - **Faster Whisper** - the most accurate, a larger download that uses more memory, and the only engine that can use a graphics card. It installs on demand, and is offered only where this copy of the Studio can install it.
 
@@ -365,12 +365,24 @@ Every engine keeps the audio on your computer. Nothing is uploaded, and the Stud
 
 If you would rather be walked through it, **Voices > Download Optional Components...** (Ctrl+Alt+Shift+D) has a row called **Dictation (offline speech)**. Choose it and you are offered the three engines in the order above, recommended first, then a model. **Test** on that row proves the engine works once it is installed.
 
-The Studio shares its speech settings with QUILL, so an engine you choose in either one is used by both. If the engine you chose is not ready, the Studio uses Whisper.cpp instead, so captions still work.
+QUILL and Studio use the same local caption command. An installed
+whisper.cpp or Faster Whisper model you chose stays available. With no
+saved preference, Studio looks first for a shared local model for your
+speech language. It checks for models in the background. The command never
+asks a cloud service to listen. If the selected engine needs a model, press
+**Ctrl+Shift+M** to review the local choices.
+
+A caption keeps the start and end of the original phrase. WebVTT carries
+speaker names when available, even if a name includes **&**. When you
+make captions beside a recording, Studio keeps any existing files and
+reports the names of the new ones. If there was no speech, it tells you
+and writes no captions.
 
 #### Example: captions for a finished chapter
 
 1. Press **Ctrl+Shift+C** (Voices > Generate Captions (Offline)...).
-2. If no model is installed yet, the Studio asks "No offline speech model is installed yet. Open Manage Speech Models to download one?" Choose Yes, download Whisper.cpp's Small model, close the window, and press Ctrl+Shift+C again.
+2. If Studio offers to open Manage Speech Models, choose **Yes**, pick
+   a local model, then press **Ctrl+Shift+C** again.
 3. Choose the audio or video file, such as chapter 3 of your book.
 4. Wait while it works. The Studio tells you how it is getting on, and says when it has finished. Captions made beside a recording are named one by one, with their folder, for example "Saved Chapter 3.srt, Chapter 3.vtt and Chapter 3.transcript.txt in Book."
 5. Choose the caption format, **SubRip captions (.srt)** or **WebVTT captions (.vtt)**, then choose where to save. The file is named after the recording to begin with.

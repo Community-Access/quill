@@ -68,6 +68,8 @@ from quill.core.transcription.speakers import (
     speaker_numbers,
 )
 
+from .service import transcribe
+
 __all__ = [
     "PRESETS",
     "SCHEMA_VERSION",
@@ -94,5 +96,6 @@ __all__ = [
     "read_transcript",
     "render",
     "speaker_numbers",
+    "transcribe",
     "with_sections_from_chapters",
 ]

@@ -1668,8 +1668,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         if chosen:
             provider = registry.get(chosen)  # type: ignore[attr-defined]
             try:  # offline means offline: a cloud transcriber is never used here
-                if provider is not None and provider.is_available():
-                    if not getattr(provider, "requires_network", False):
+                if provider is not None and not getattr(provider, "requires_network", False):
+                    if provider.is_available():
                         return provider
             except Exception:  # noqa: BLE001 - fall back to the bundled engine
                 pass
