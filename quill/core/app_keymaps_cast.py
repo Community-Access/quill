@@ -23,4 +23,28 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # B for Beginning. Ctrl+Shift+0 (Reset Speed) and Home (the list's first
     # row) were the obvious ones, and both are taken.
     "podcasts.start_over": "Alt+Shift+B",
+    # Progress... and Say Progress (transcription plan 6), on Help beside
+    # Activity: the family's keys in every app (rule 2), free here.
+    "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",
+    "app.say_progress": "Ctrl+Shift+PageDown",
+    # The Transcript menu (R-MENUS, 2026-12-15). Its three rows were on the
+    # episode context menu only, with no key; a menu-bar row must show one.
+    # R for Read, S for Save, O for Open. T for Transcript and H in Chapter
+    # keep the family App Sounds key (Alt+Shift+M) and Clips (Alt+Shift+C) free.
+    # Shift distinguishes the recording task from Find and Follow on Ctrl+F3.
+    "podcasts.make_transcript": "Alt+Shift+T",
+    "podcasts.make_chapter_transcript": "Alt+Shift+H",
+    "podcasts.recording_outline": "Ctrl+Shift+F3",
+    "podcasts.read_transcript": "Alt+Shift+R",
+    "podcasts.save_transcript": "Alt+Shift+S",
+    "podcasts.open_transcript": "Alt+Shift+O",
+    # K in Speakers and N in Rename. Ctrl+Shift+1 through 5 are consecutive
+    # choices, in menu order, clear of the dynamic recent-episode shortcuts.
+    "podcasts.transcript_speakers": "Alt+Shift+K",
+    "podcasts.rename_speakers": "Alt+Shift+N",
+    "podcasts.time_none": "Ctrl+Shift+1",
+    "podcasts.time_headings": "Ctrl+Shift+2",
+    "podcasts.time_turn": "Ctrl+Shift+3",
+    "podcasts.time_paragraph": "Ctrl+Shift+4",
+    "podcasts.time_interval": "Ctrl+Shift+5",
 }

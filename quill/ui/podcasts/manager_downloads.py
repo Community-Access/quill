@@ -101,7 +101,14 @@ class ManagerDownloadsMixin:
 
     def on_download_status_changed(self, item: DownloadItem) -> None:
         """Called (off the UI thread) by the mixin's queue callback."""
-        self._wx.CallAfter(self._refresh_episode_row_for_item, item)
+
+        def repaint() -> None:
+            from quill.ui.surface_lifetime import window_is_going
+
+            if not self._download_ui_closed and not window_is_going(self.dialog):
+                self._refresh_episode_row_for_item(item)
+
+        self._wx.CallAfter(repaint)
 
     def on_download_completed(self, item: DownloadItem) -> None:
         # The owning frame has already applied retention and saved the library.
@@ -111,10 +118,6 @@ class ManagerDownloadsMixin:
     _download_ui_closed = False
 
     def _refresh_episode_row_for_item(self, item: DownloadItem) -> None:
-        from quill.ui.surface_lifetime import window_is_going
-
-        if self._download_ui_closed or window_is_going(self.dialog):
-            return
         for row, episode in enumerate(self._current_episodes):
             if episode.guid == item.episode_guid:
                 show = self._row_show(row)

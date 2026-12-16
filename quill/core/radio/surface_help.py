@@ -28,10 +28,6 @@ Wording rules, so the entries stay worth reading:
 
 from __future__ import annotations
 
-# The app-agnostic pieces -- the role sentences and the body composition --
-# moved to quill.core.control_help when F1 went family-wide (2026-08-23);
-# re-exported here so this module stays the one import Radio's help code and
-# tests need.
 from quill.core.control_help import (
     compose_control_body as compose_control_body,
 )
@@ -39,6 +35,12 @@ from quill.core.control_help import (
     role_usage as role_usage,
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
+
+# The app-agnostic pieces -- the role sentences and the body composition --
+# moved to quill.core.control_help when F1 went family-wide (2026-08-23);
+# re-exported here so this module stays the one import Radio's help code and
+# tests need.
+from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -522,6 +524,9 @@ GENERIC_PURPOSE = (
     "A Quill Radio window. Tab moves between its controls, Escape closes it, "
     "and F1 on any control explains that control."
 )
+
+# The Progress window, titled "Progress - <app>" (transcription plan 6).
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
 
 
 def purpose_for_title(title: str) -> str:

@@ -193,7 +193,8 @@ class DocumentWordMixin:
     def _word_export_language(self) -> str | None:
         from quill.core.spellcheck import active_language
 
-        # Lite uses the shared checker directly. There is no separate preference.
+        # The shared checker's language, which the app sets from the
+        # spellcheck_language preference at startup and after Preferences (#4467).
         return docx_open.rich_export_language({"language": self._word_language}, active_language())
 
     def _write_word(self, destination: Path) -> None:

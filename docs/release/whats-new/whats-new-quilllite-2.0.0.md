@@ -1,54 +1,33 @@
 # What's new in QUILL Lite 2.0
 
-QUILL Lite 2.0 is about words, websites and never missing what happened. Your settings, recent files and recovered work come with you.
-
 ## Before you update
 
-- **Using the portable QUILL Lite 1.1.2? Update by hand this once.** Its Install and restart can delete its data folder. Close QUILL Lite, copy the data folder next to QuillLite.exe somewhere safe, unzip the new zip into a new folder, and copy your data folder into it.
-- **Keys that moved:** Keyboard Manager Ctrl+Alt+Shift+Space, Snippets Ctrl+Alt+Shift+Home, Remove Quote Marks Alt+Shift+. (period), Collect Selection Alt+Shift+C, Trim Trailing Spaces Ctrl+Alt+R.
+**Using portable QUILL Lite 1.1.2? Update by hand this once.** Its Install and restart can delete your data folder. Close QUILL Lite, copy the data folder next to QuillLite.exe somewhere safe, unzip the update into a new folder, then copy your data folder into it.
 
-## WordPress
+Keys that moved: Keyboard Manager is **Ctrl+Alt+Shift+Space**, Snippets is **Ctrl+Alt+Shift+Home**, Remove Quote Marks is **Alt+Shift+.**, Collect Selection is **Alt+Shift+C**, and Trim Trailing Spaces is **Ctrl+Alt+R**.
 
-- **Write and publish from QUILL Lite.** File > WordPress > Connect a Site: approve QUILL in your browser. Then New Post, or Open by Web Address.
-- **Ctrl+S only saves on this computer.** Publish checks the page first, and nothing someone else changed is overwritten.
-- **Blocks read as plain text.** Check This Page checks a page the way a visitor meets it.
-- **Looking after the site:** comments, categories and tags, people, menus and the Media Library.
-- **The WordPress Workbench** runs the whole site, with a preview before every change and Ctrl+Z.
-- **Ctrl+Alt+Shift+Grave, then a letter:** O Open, P Publish, D Save Draft, M Media Library, H the Workbench.
+## Read a recording
 
-### Forms
+Press **Shift+F5** to choose a recording. **Alt+I** tries the first minute on your computer. **Alt+U** chooses the format, sections, speaker labels and timestamps. Insert the result at the cursor without replacing a selection, or open a new document.
 
-- **File > New Form** writes an accessible form as plain text. Form Rules reads each rule as a sentence, and **Tools > Forms** checks it, lets you fill it in yourself, publishes it with the QUILL Accessible Forms plugin, reads the responses, or saves it in large print or braille.
-- **Payments:** Stripe and PayPal fields, in test mode first; chapter 16 walks you through it.
+**Find speakers** (Alt+F) starts off. In Speech Models you can download the optional local models (about 42 MB). **Alt+H** lets you give a count from 2 to 8 or choose **Not sure**. Review the labels before sharing.
 
-## Say it, or find it
+A local model is the default. **Alt+V** sets up Google Gemini, OpenAI or Microsoft Azure. Test asks before sending generated silence. Review the cost and privacy details and decide separately for each recording. Safe Mode blocks cloud transcription.
 
-- **Say or Type a Command (F11):** say what you want in your own words. Free and offline; Jev or your own AI helps if you say yes.
-- **The Developer profile:** open a project folder and Ctrl+3 asks an AI to work on it. You review every change and allow every command first.
-- **The Command Palette (Ctrl+Shift+P)** is in Tools and in every profile, and reaches every command and menu item.
+**Ctrl+Shift+PageUp** opens Progress. Select a finished recording and choose **Read Transcript** under Actions (Alt+A) without changing your document. In the reader, **Alt+N** lists commands, **S** finds the next change of speaker, **Alt+S** follows one person, and **Alt+A** saves a copy.
 
-## GitHub
+## Write and publish
 
-- **From the line you are on:** the GitHub menu copies a link to the line, says who changed it, opens its pull request, or starts an issue from your selection.
-- **The GitHub Workbench:** one window for all of GitHub. Alt+Enter changes anything, Ctrl+Z undoes it, and Dry Run tries a command first. Help > Practice on GitHub gives you a repository to learn on.
+Open Preferences with **Ctrl+,** and press **Alt+L** for Spelling and document language. A new Word file tells Word and your screen reader which language you chose. An existing file keeps its language. You can decline the spelling dictionary and still set the document language.
 
-## Choose Your AI
+**Ctrl+Enter** inserts a page break in Word. **Ctrl+Alt+T** inserts a table you can read cell by cell. **Shift+F7** opens the thesaurus. PDFs open as text with OCR on your computer. Scribe for Documents can convert inaccessible files with your permission.
 
-- **Choose Your AI (Ctrl+4)**: QUILL's free AI, your ChatGPT plan, GitHub Copilot, Codex or your own key. **Which AI Am I Using (Ctrl+8)** says which is in use; **Do a Document Task (Ctrl+3)** gives Copilot or Codex a job to do.
+Connect a WordPress site through your browser. **Ctrl+S** saves locally; publishing is a separate choice. Preview changes and undo them in the WordPress Workbench. **File > New Form** lets you write an accessible form, try it as a visitor and test payments before publishing.
 
-## Words, tables and documents
+## Find commands and review activity
 
-- **Thesaurus (Shift+F7)**, **Look Up Word (Alt+F10)** without the internet, and an AI dictionary.
-- **Word documents open and save as Word**, and **Ctrl+Enter** is a page break. PDFs open as text, with OCR on this computer.
-- **Insert > Table (Ctrl+Alt+T)** in any document; the arrows read a table cell by cell.
-- **Find in Open Documents (Ctrl+Alt+Shift+F8)**, Search in Files and Replace Across Files.
-- **Spell check skips** web addresses, file names and code.
-- **Scribe for Documents** (off until you turn it on) sends a scanned document to Pneuma Solutions for Word, DAISY, MP3 or braille. Chapter 17.
+**F11** lets you say or type a command in your own words. **Ctrl+Shift+P** searches the Command Palette. **Ctrl+4** chooses your AI, **Ctrl+8** names it, and **Ctrl+3** starts a document task. In the Developer profile, review changes and commands before an AI works on your project. The GitHub Workbench offers a Dry Run and undo.
 
-## Knowing what happened
+**F9** repeats the last announcement. **Shift+F9** opens Activity, including recent model downloads after a restart. **Alt+H, N** opens Notifications.
 
-- **Activity (Shift+F9)** lists everything QUILL Lite told you; **F9** says the last thing again. If NVDA or JAWS stops, unsaved work is saved first.
-
-## More
-
-Dictation profiles and Spanish dictation, Prompt Library on Ctrl+7, a second sound scheme, and faster big files. **Help > What's New** (Alt+H, W) opens the full changelog. The release notes: https://www.quillforall.org/docs/quilllite-release-notes.html. The WordPress and Forms guide: https://www.quillforall.org/docs/wordpress-forms-guide.html. Stuck? Help > Get Help from Support (Ctrl+Alt+F2).
+For more, open **Help > What's New** or read the [QUILL Lite release notes](https://www.quillforall.org/docs/quilllite-release-notes.html).

@@ -243,103 +243,63 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-10">What’s new in QUILL 1.0</h1>
-<p>QUILL 1.0 is the first general release. These are the newest parts;
-the full release notes cover everything else.</p>
-<h2 id="wordpress">WordPress</h2>
-<ul>
-<li><strong>Write and publish from QUILL.</strong> File &gt; WordPress
-&gt; Connect a Site fetches the password with your browser. Then New
-Post, or Open by Web Address.</li>
-<li><strong>Ctrl+S saves on this computer only.</strong> Save Draft to
-Site and Publish or Update are separate, Publish checks the page first,
-and nothing someone else changed is overwritten. Save Draft on a
-published post asks first.</li>
-<li><strong>Pictures</strong> ask for alternative text. Scheduling and
-earlier versions are there too.</li>
-<li><strong>Blocks, made plain:</strong> Next Block and Where Am I in
-Edit &gt; WordPress. A block QUILL does not know goes back
-untouched.</li>
-<li><strong>Checking:</strong> Check This Page with axe-core, and Check
-the Whole Site with safe fixes in bulk.</li>
-<li><strong>Looking after the site:</strong> comments, categories and
-tags, people, menus and the Media Library.</li>
-<li><strong>The WordPress Workbench</strong> (Ctrl+Alt+Shift+Grave, then
-H) runs the whole site, with a preview before every change, Ctrl+Z,
-Needs My Attention and F1.</li>
-<li><strong>Moving and copying:</strong> WXR files, Copy to Site,
-snapshots, and a Practice Site to try it all. Six plugins, from
-WooCommerce to Gravity Forms.</li>
-</ul>
-<h3 id="forms">Forms</h3>
-<ul>
-<li><strong>File &gt; New Form</strong> writes an accessible form as a
-short <code>.qaf</code> text document, in the language of the QUILL
-Accessible Forms plugin (formerly BITS Accessible Forms).</li>
-<li><strong>Tools &gt; Forms &gt; Fill It In Yourself</strong> lets you
-tab through your own form as a visitor would, before anyone else sees
-it.</li>
-<li>Check This Form, rules read as sentences in Format &gt; Form Rules,
-and saving as a web page, Word, large print or braille-ready text.
-Publish and Responses work with sites running the plugin.</li>
-<li><strong>Payments:</strong> Stripe and PayPal fields, set up and
-verified in test mode first. Publishing checks the site is ready, and
-Responses show each payment. Chapter 18 of the guide walks through
-it.</li>
-</ul>
-<h2 id="scribe-for-documents">Scribe for Documents</h2>
-<ul>
-<li><strong>Tools &gt; Scribe for Documents</strong> sends a scanned or
-badly made document to Pneuma Solutions, with your say each time, for
-Word, tagged PDF, DAISY with audio, MP3 or braille. 100 free pages;
-chapter 19. Six other apps use it too.</li>
-</ul>
-<h2 id="github">GitHub</h2>
-<ul>
-<li><strong>From the line you are on:</strong> GitHub &gt; From This
-Line copies a link to the line, says who changed it, opens its pull
-request, or starts an issue from your selection.</li>
-<li><strong>The GitHub Workbench:</strong> one window for all of GitHub.
-Alt+Enter changes anything, Ctrl+Z undoes it, and Dry Run tries a
-command first. Help &gt; Practice on GitHub gives you a repository to
-learn on.</li>
-</ul>
-<h2 id="say-or-type-a-command">Say or Type a Command</h2>
-<ul>
-<li><strong>F11:</strong> type what you want in your own words, such as
-“make this bold”. It does only what this window can, free and offline.
-If you say yes, Jev or your own AI helps when it is not sure.
-<strong>What Can I Say Here? (Ctrl+Alt+Shift+F1)</strong> lists the
-rest.</li>
-</ul>
-<h2 id="ai-and-code">AI and code</h2>
-<ul>
-<li><strong>Choose Your AI (Ctrl+4)</strong> lists QUILL’s free AI, your
-ChatGPT plan, GitHub Copilot, Codex and your own key. <strong>Which AI
-Am I Using (Ctrl+8)</strong> says where your words go.</li>
-<li><strong>Do a Document Task (Ctrl+3)</strong> gives Copilot or Codex
-a job with several steps, and asks before each change.</li>
-<li><strong>Project tasks,</strong> in the Developer profile: open a
-folder of code, press Ctrl+3, and review every change and every command
-before it happens. Undo Last Agent Turn puts everything back.</li>
-</ul>
-<h2 id="writing">Writing</h2>
-<ul>
-<li><strong>Ctrl+Enter</strong> inserts a page break, as in Word. Word
-documents keep their page breaks now.</li>
-<li><strong>The Command Palette (Ctrl+Shift+P)</strong> finds every menu
-item, recent files and open documents included.</li>
-<li><strong>Tables</strong> you can read cell by cell, and Insert Table
-(Ctrl+Alt+T). <strong>Find in Open Documents</strong>
-(Ctrl+Shift+F10).</li>
-</ul>
-<h2 id="more">More</h2>
-<p><strong>Help &gt; What’s New</strong> (Alt+H, W) opens the full
-changelog. QUILL Lite has all of this too, in the same places. The full
-release notes: <a
-href="https://www.quillforall.org/docs/release1.0.0.html">https://www.quillforall.org/docs/release1.0.0.html</a>.
-The WordPress and Forms guide: <a
-href="https://www.quillforall.org/docs/wordpress-forms-guide.html">https://www.quillforall.org/docs/wordpress-forms-guide.html</a>.
-Stuck? Help &gt; Get Help from Support (Ctrl+Alt+F2).</p>
+<h2 id="turn-a-recording-into-a-document">Turn a recording into a
+document</h2>
+<p>Press <strong>Shift+F5</strong> for Transcribe a Recording. A local
+model is the default. <strong>Alt+I</strong> tries the first minute on
+your computer. <strong>Alt+U</strong> chooses the format, sections,
+speaker labels and timestamps. Open the result in a new document or
+insert it at the cursor without replacing a selection.</p>
+<p><strong>Find speakers</strong> (Alt+F) starts off. Download the
+optional local models in Speech Models (about 42 MB); then choose
+<strong>Not sure</strong> or give a count from 2 to 8. Review the labels
+before sharing.</p>
+<p>To use Google Gemini, OpenAI or Microsoft Azure instead, press
+<strong>Alt+V</strong>. Review the cost and privacy details and decide
+separately for each file. Test asks before sending generated silence.
+Safe Mode blocks cloud transcription. Watch Folders have their own
+consent settings: check what audio or transcript words a watch action
+would send before saving it.</p>
+<p>Press <strong>Ctrl+Shift+PageUp</strong> for Progress, select a
+completed recording, then choose <strong>Read Transcript</strong> under
+Actions (Alt+A). This leaves your document alone. In the reader,
+<strong>Alt+N</strong> lists navigation commands, <strong>S</strong>
+skips to a change of speaker and <strong>Alt+S</strong> follows one
+person. <strong>Alt+A</strong> saves a copy.</p>
+<h2 id="listen-to-your-writing">Listen to your writing</h2>
+<p>In Speech and Dictation, open <strong>Speech (Offline)</strong> and
+choose <strong>Phonon</strong>. Press Enter in Voices to try an
+installed voice or review the one-time English download (about 75 MB).
+No keeps your current voice. QUILL can use an older installed copy. Once
+installed, the voices work offline. <strong>Ctrl+Shift+PageDown</strong>
+reports progress without moving you.</p>
+<h2 id="publish-a-site-or-a-form">Publish a site or a form</h2>
+<p>Connect a WordPress site through your browser.
+<strong>Ctrl+S</strong> saves on your computer only. Save Draft to Site
+and Publish or Update are separate; publishing checks the page first.
+The WordPress Workbench previews changes, supports undo and includes a
+Practice Site.</p>
+<p><strong>File &gt; New Form</strong> starts an accessible form. Try it
+as a visitor with <strong>Tools &gt; Forms &gt; Fill It In
+Yourself</strong> before publishing. Test Stripe or PayPal payments
+before accepting real ones.</p>
+<h2 id="writing-commands-and-ai">Writing, commands and AI</h2>
+<p><strong>Ctrl+Enter</strong> inserts a page break.
+<strong>Ctrl+Alt+T</strong> inserts a table you can read cell by cell.
+<strong>Ctrl+Shift+P</strong> searches the Command Palette, including
+recent files and open documents. <strong>F11</strong> lets you say or
+type a command in your own words.</p>
+<p><strong>Ctrl+4</strong> chooses your AI; <strong>Ctrl+8</strong> says
+where your words go. <strong>Ctrl+3</strong> starts a document task with
+your approval before changes. In the Developer profile you can also
+review proposed changes to a project. The GitHub menu can copy a link to
+the current line or open its pull request.</p>
+<p>Scribe for Documents can send an inaccessible file to Pneuma
+Solutions with your permission and return Word, tagged PDF, audio or
+braille.</p>
+<p>For more, open <strong>Help &gt; What’s New</strong> or read the <a
+href="https://www.quillforall.org/docs/release1.0.0.html">QUILL 1.0
+release notes</a>.</p>
 </main>
 </body>
 </html>

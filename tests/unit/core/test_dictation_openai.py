@@ -139,6 +139,8 @@ def test_a_phrase_streams_its_words_and_sends_your_words_as_keywords(monkeypatch
         _KEY, "gpt-transcribe", [0.0] * 1600, keywords=["Okonkwo"], on_delta=deltas.append
     )
     assert text == "Call Dr. Okonkwo."
+    assert sent[0].get_header("Authorization") == f"Bearer {_KEY}"
+    assert "Authorization" not in sent[0].headers
     assert deltas == ["Call Dr.", "Call Dr. Okonkwo."]
     body = sent[0].data
     assert b'name="keywords[]"' in body and b"Okonkwo" in body and b"RIFF" in body

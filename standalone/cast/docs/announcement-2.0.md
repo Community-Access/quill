@@ -36,6 +36,12 @@ chapter and all, and when an episode has chapters, **Ctrl+Alt+Right** and
 **Ctrl+Alt+Left** hop between them, or use the Previous Chapter and Next
 Chapter buttons right in the main window.
 
+Want to find a line in a long interview? Select the downloaded episode
+and press **Alt+Shift+T**. Pick a local model to make a transcript
+offline. Press **Alt+Shift+R** when it is ready. You can read at your
+own pace, jump between speakers if you chose to label them, or save a
+Word copy.
+
 Speed goes up to 5 times by default, and you can choose a faster top speed,
 up to 100 times. **Set Speed** (Ctrl+Alt+Shift+Up) understands things like
 "double" or "+20%", and a setting chooses how big each speed step is. Cast

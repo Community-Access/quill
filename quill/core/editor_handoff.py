@@ -27,7 +27,10 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from quill.core.transcription.reader_session import ReaderSession
 
 #: How many "name (n).md" to try before giving up on a readable name.
 _MAX_NAMES = 500
@@ -114,6 +117,32 @@ def transcript_document(
     return text, first_body_line + sum(heights[:caret_index])
 
 
+def reader_document(
+    session: ReaderSession,
+    offset: int,
+    *,
+    source_app: str,
+    bookmarks: Sequence[tuple[int, str]] = (),
+) -> tuple[str, int | None]:
+    """Keep the selected paragraph, every turn and the user's display settings."""
+    from quill.core.podcasts.transcript_export import timestamp
+    from quill.core.transcription.render_markdown import render_markdown
+
+    ms = session.time_at(offset)
+    at = timestamp(ms) if ms is not None else ""
+    lead = origin_sentence(source_app, at=at) if session.timed else f"Sent from {source_app}."
+    preface = (lead, "", *bookmark_lines(bookmarks)[:-2])
+    lines: list[int] = []
+    content = render_markdown(
+        session.doc, session.shown_options, preface=preface, paragraph_lines=lines
+    )
+    pos = session.position(offset)
+    if pos is None:
+        return content, None
+    index = sum(len(t.paragraphs) for t in session.doc.turns[: pos[0]]) + pos[1]
+    return content, lines[index] if 0 <= index < len(lines) else None
+
+
 def text_document(text: str, *, kind: str, title: str, show: str, source_app: str) -> str:
     """Plain text (show notes, a transcript) as a QUILL document that names
     the episode, the show and the app it came from."""
@@ -139,5 +168,6 @@ __all__ = [
     "document_filename",
     "origin_sentence",
     "text_document",
+    "reader_document",
     "transcript_document",
 ]

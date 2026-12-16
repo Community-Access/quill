@@ -403,7 +403,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             id=bug_id,
         )
         ffmpeg_id = wx.NewIdRef()
-        help_menu.Append(ffmpeg_id, "R&epair FFmpeg...\tCtrl+Alt+F")
+        help_menu.Append(ffmpeg_id, "Repair &FFmpeg...\tCtrl+Alt+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
         # Beside Repair FFmpeg: the two media tools both downloads bundle, so
         # these are emergency repair only (named so in 3.0.1). A copy from the

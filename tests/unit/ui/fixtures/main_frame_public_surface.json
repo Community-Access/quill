@@ -12,7 +12,6 @@
   "ai_spell_check",
   "ai_spell_check_interactive",
   "ai_transcribe_audio_file",
-  "ai_translate_audio_file",
   "ai_translate_document",
   "ai_translate_selection",
   "ai_tts_export_mp3",

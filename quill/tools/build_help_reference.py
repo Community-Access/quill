@@ -81,6 +81,7 @@ APPS: tuple[AppConfig, ...] = (
         (
             "quill/apps/studio.py",
             "quill/apps/studio_capture.py",
+            "quill/ui/voice_browser_dialog.py",
             "quill/ui/studio_capture_*.py",
             "quill/apps/studio_demo*.py",
             "quill/ui/studio_demo_*.py",
@@ -183,6 +184,7 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/dictation_models_dialog.py",
             "quill/ui/speech_providers_dialog.py",
             "quill/ui/dictation_transcribe_dialog.py",
+            "quill/ui/transcribe_find_speakers.py",
             "quill/ui/dictation_review_frame.py",
             "quill/ui/recent_documents_dialog.py",
             "quill/ui/ai_diff_review_dialog.py",

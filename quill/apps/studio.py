@@ -1085,6 +1085,9 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         help_menu.AppendSeparator()
         help_menu.Append(palette_id, "&Command Palette...\tCtrl+Shift+P")
         result_items = append_result_items(self, help_menu)  # Activity, F9
+        from quill.ui.work_progress_commands import append_progress_rows
+
+        self._keep_menu_ids(*append_progress_rows(self, help_menu, wx))
         help_menu.AppendSeparator()
         help_menu.Append(updates_id, "Check for &Updates...\tCtrl+Alt+U")
         from quill.ui.updates.shell import append_release_channel_item
@@ -1665,8 +1668,8 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
         if chosen:
             provider = registry.get(chosen)  # type: ignore[attr-defined]
             try:  # offline means offline: a cloud transcriber is never used here
-                if provider is not None and provider.is_available():
-                    if not getattr(provider, "requires_network", False):
+                if provider is not None and not getattr(provider, "requires_network", False):
+                    if provider.is_available():
                         return provider
             except Exception:  # noqa: BLE001 - fall back to the bundled engine
                 pass
@@ -1870,6 +1873,10 @@ class StudioAppFrame(AppShellFrame, SpeechDownloadsMixin, StudioCaptureMixin, St
             announce=self._announce,
         )
         ra_result, dict_result = hub.show(self._show_modal_dialog)
+        from quill.ui.phonon_download import handle_selection
+
+        if handle_selection(self, ra_result):
+            return
 
         if ra_result is not None:
             if ra_result.action == "download":
