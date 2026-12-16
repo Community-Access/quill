@@ -91,3 +91,12 @@ def prepare_edit(
     finally:
         if not keep:
             staged.unlink(missing_ok=True)
+
+
+def place_new_file(temp: Path, dest: Path) -> None:
+    """Expose only a complete new file. Never replace an unexpected sibling."""
+    if os.name == "nt":
+        os.rename(temp, dest)  # Windows rename fails on an existing destination
+    else:
+        os.link(temp, dest)
+        temp.unlink()

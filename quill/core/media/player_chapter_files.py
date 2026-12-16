@@ -12,7 +12,7 @@ from pathlib import Path
 from quill.core.audio.chapter_plan import vorbis_chapter_comments, write_cue_beside
 from quill.core.file_lock import guarded_write
 from quill.core.media.player_chapters import ChapterDraft, title_text
-from quill.core.media.player_edits import Revision, _lock, prepare_edit, revision
+from quill.core.media.player_edits import Revision, _lock, place_new_file, prepare_edit, revision
 from quill.core.media.player_remux import MUXED, remux_chapters
 from quill.core.paths import app_data_dir
 from quill.core.speech.chapter_io import parse_cue_pairs
@@ -43,15 +43,6 @@ class ChapterSave:
         return text
 
 
-def _publish_new(temp: Path, dest: Path) -> None:
-    """Expose only a complete new file. Never replace an unexpected sibling."""
-    if os.name == "nt":
-        os.rename(temp, dest)  # Windows rename fails on an existing destination
-    else:
-        os.link(temp, dest)
-        temp.unlink()
-
-
 def _backup(path: Path, expected: Revision) -> Path:
     root = app_data_dir() / "Backups"
     root.mkdir(parents=True, exist_ok=True)
@@ -79,7 +70,7 @@ def _backup(path: Path, expected: Revision) -> Path:
             if revision(path) != expected or temp.stat().st_size != expected.size:
                 raise OSError("The recording changed during backup.")
             backup = root / f"{path.stem[:50]}-{key}-{digest.hexdigest()[:20]}{path.suffix}"
-            _publish_new(temp, backup)
+            place_new_file(temp, backup)
             return backup
 
 
@@ -199,7 +190,7 @@ def _save_cue(draft: ChapterDraft, rows: list[Chapter]) -> ChapterSave:
             if draft.cue_original:
                 os.replace(staged, target)
             else:
-                _publish_new(staged, target)
+                place_new_file(staged, target)
     return ChapterSave(target, backup, draft.original, revision(target), tuple(actual))
 
 
