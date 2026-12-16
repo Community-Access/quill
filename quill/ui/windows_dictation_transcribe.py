@@ -44,6 +44,7 @@ from typing import Any
 import wx
 
 from quill.ui import transcription_queue_runtime as queue_runtime
+from quill.ui.transcribe_find_speakers import should_remember
 
 __all__ = ["DictationTranscribeMixin", "queue_text"]
 
@@ -96,6 +97,7 @@ class DictationTranscribeMixin:
                 preferences.rewrite,
             ),
             announce=self._dictation_say,  # type: ignore[attr-defined]
+            find_speakers=bool(getattr(preferences, "find_speakers", False)),
         )
         try:
             answer = self._dictation_run_modal(dialog, "Transcribe a Recording")  # type: ignore[attr-defined]
@@ -107,6 +109,10 @@ class DictationTranscribeMixin:
             return
         if choice is None:
             return
+        if should_remember(
+            choice.find_speakers, bool(getattr(preferences, "find_speakers", False))
+        ):
+            self._transcribe_remember_speakers(choice.find_speakers)
         if choice.model.cloud:
             from quill.core.windows_dictation.openai_models import cloud_problem
 
@@ -135,6 +141,13 @@ class DictationTranscribeMixin:
         queue_runtime.resume(self)
 
     # -- pieces ------------------------------------------------------------------ #
+
+    def _transcribe_remember_speakers(self, value: bool) -> None:
+        """Keep Find speakers for next time, in this program only (it is one of
+        the family-local dictation settings). QUILL Transcribe overrides this."""
+        settings = self._dictation_settings()  # type: ignore[attr-defined]
+        settings.windows_dictation_find_speakers = bool(value)
+        self._dictation_save_settings()  # type: ignore[attr-defined]
 
     def _transcribe_consent(self) -> bool:
         from quill.core.windows_dictation.file_models import FILE_CONSENT_TEXT

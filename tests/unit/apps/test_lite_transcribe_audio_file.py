@@ -23,6 +23,7 @@ from quill.core.windows_dictation import file_transcribe
 from quill.core.windows_dictation.file_models import FileModel
 from quill.core.windows_dictation.file_transcribe import (
     FileTranscribeError,
+    FileTranscriber,
     FileTranscript,
     Paragraph,
     TranscriptionCancelled,
@@ -529,3 +530,76 @@ def test_a_transcriber_without_stages_is_asked_the_old_way(transcribe):
     win.cmd_transcribe_audio_file()
     assert not any("Finding speakers" in line for line in win.status_messages)
     assert runner._QUEUE.current is None
+
+
+def test_speaker_count_and_remembered_choice_reach_the_lite_command(transcribe, monkeypatch):
+    from quill.core.windows_dictation import post_passes
+    from quill.ui.transcription_queue_repository import repository_for
+
+    win, recording, _ = transcribe
+    monkeypatch.setattr(post_passes, "speakers_ready", lambda: True)
+    _choose(recording, find_speakers=True, speaker_count=3)
+    win.cmd_transcribe_audio_file()
+    assert _FakeTranscriber.jobs[-1].speaker_count == 3
+    assert win.app.settings.windows_dictation_find_speakers
+    [job] = repository_for(win).jobs()
+    assert job.find_speakers and job.speaker_count == 3
+    _FakeDialog.answer = wx.ID_CANCEL
+    win.cmd_transcribe_audio_file()
+    assert _FakeDialog.made[-1]["find_speakers"]
+    assert len(_FakeTranscriber.jobs) == 1
+
+
+@pytest.mark.parametrize("count", [2, 3])
+def test_lite_command_recognizes_synthetic_turns_and_opens_the_saved_labels(
+    count, transcribe, monkeypatch
+):
+    """Use the actual file pipeline. Only audio, recognition and inference are simulated."""
+    from quill.core.windows_dictation.audio_file import RATE, AudioSource
+    from quill.core.windows_dictation.file_transcribe import Segment
+
+    np = pytest.importorskip("numpy")
+    win, recording, _ = transcribe
+    opened = []
+    win._dictation_new_document = lambda text, name: opened.append((text, name))
+    words = ["Read a book.", "Take a walk.", "Bring a friend."][:count]
+
+    class Detector:
+        def accept(self, _samples):
+            return [Segment(i * RATE, np.full(RATE, i, "float32")) for i in range(count)]
+
+        def finish(self):
+            return []
+
+    def make(job, **kwargs):
+        def decoder(path):
+            return AudioSource(path, float(count), "test", lambda: iter([np.zeros(count * RATE)]))
+
+        def diarizer(requested):
+            assert requested == count
+
+            def label(samples, step):
+                assert len(samples) == count * RATE and not step(1, 2)
+                return [(i, i + 1, count - i) for i in range(count)]
+
+            return label
+
+        return FileTranscriber(
+            job,
+            opener=decoder,
+            segmenter=Detector,
+            engine=lambda _: (lambda segment: words[int(segment[0])], ""),
+            diarizer=diarizer,
+            **kwargs,
+        )
+
+    monkeypatch.setattr(file_transcribe, "FileTranscriber", make)
+    _choose(recording, find_speakers=True, speaker_count=count)
+    win.cmd_transcribe_audio_file()
+    [notice] = _stored_notices(win)
+    assert notice.category == "success" and not opened
+    assert win.status_messages.count("Finding speakers in meeting.mp3...") == 1
+    win.open_notification_target(notice.target)
+    [(text, name)] = opened
+    assert name == "meeting.mp3"
+    assert text.splitlines()[::2] == [f"Speaker {i + 1}: {word}" for i, word in enumerate(words)]

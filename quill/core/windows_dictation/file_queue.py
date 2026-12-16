@@ -65,6 +65,7 @@ class TranscriptionJob:
     #: Find Speakers: who said what, as a stage after transcribing. Kept so a
     #: job resumed after a restart still does it; older entries read False.
     find_speakers: bool = False
+    speaker_count: int = 0
     cloud_approved: bool = False
     batch: str = ""
     state: str = QUEUED
@@ -98,6 +99,8 @@ class TranscriptionJob:
         values["keywords"] = [
             str(word) for word in values.get("keywords", ()) or () if str(word).strip()
         ]
+        count = _int(values.get("speaker_count"))
+        values["speaker_count"] = count if 2 <= count <= 8 else 0
         values["progress"] = max(0.0, min(1.0, _float(values.get("progress"))))
         for key in ("attempts",):
             values[key] = max(0, _int(values.get(key)))
@@ -117,9 +120,6 @@ class TranscriptionJob:
     def file_job(self) -> Any:
         from quill.core.windows_dictation.file_transcribe import FileJob
 
-        choices: dict[str, Any] = {}
-        if "find_speakers" in {item.name for item in fields(FileJob)}:
-            choices["find_speakers"] = self.find_speakers  # a build with speaker finding
         return FileJob(
             path=Path(self.source_path),
             model=self.model,
@@ -130,7 +130,8 @@ class TranscriptionJob:
             dash=self.dash,
             keywords=tuple(self.keywords),
             translate=self.translate,
-            **choices,
+            find_speakers=self.find_speakers,
+            speaker_count=self.speaker_count if self.find_speakers else 0,
         )
 
 

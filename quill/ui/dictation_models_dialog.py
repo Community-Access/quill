@@ -23,7 +23,11 @@ from quill.core.windows_dictation.model_catalog import (
     megabytes,
     offered,
 )
-from quill.core.windows_dictation.model_types import TIER_MEANINGS
+from quill.core.windows_dictation.model_catalog_speakers import (
+    SPEAKER_FINDING,
+    is_speaker_model,
+)
+from quill.ui import dictation_model_text as model_text
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dpi import dip_size
 
@@ -38,14 +42,6 @@ _TINY_ROW = (
 _TINY_AFTER = "whisper_base"
 
 
-def _status(model: DownloadableModel) -> str:
-    if model_store.installed(model):
-        return "Downloaded"
-    if model_store.remaining_bytes(model) < model.download_bytes:
-        return "Partly downloaded; Download carries on"
-    return "Suggested download" if model.suggested else "Not downloaded"
-
-
 class SpeechModelsDialog(wx.Dialog):
     """The optional speech models. :attr:`chosen` is set by Use for Dictation."""
 
@@ -56,6 +52,7 @@ class SpeechModelsDialog(wx.Dialog):
         *,
         run_check: Callable[[], speed_check.SpeedCheck] | None = None,
         language: str = "en",
+        select: str = "",
     ) -> None:
         super().__init__(
             parent, title="Speech Models", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -76,6 +73,7 @@ class SpeechModelsDialog(wx.Dialog):
             self._rows.append(model)
             if model.id == _TINY_AFTER:
                 self._rows.append(None)
+        self._rows.append(SPEAKER_FINDING)  # Find speakers' two models, never for dictation
 
         root = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(
@@ -134,10 +132,11 @@ class SpeechModelsDialog(wx.Dialog):
         label = wx.StaticText(self, label="Speech &models:")
         self.models = wx.ListBox(self, choices=[self._row_text(row) for row in self._rows])
         self.models.SetHelpText(
-            "The optional speech models, the ones VS Code offers first and then the rest "
-            "of the Whisper family. Each row says its tier (Lightweight, Balanced or High "
+            "The optional speech models, the ones VS Code offers first and then the rest of "
+            "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
             "accuracy), what the model is good for, its size and whether it is on this "
-            "computer. Details below say more."
+            "computer. Details below say more. The last row, Speaker finding models, is used "
+            "only by Find speakers in Transcribe a Recording, never for dictation."
         )
         self.models.Bind(wx.EVT_LISTBOX, lambda _e: self._show_details())
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
@@ -200,7 +199,8 @@ class SpeechModelsDialog(wx.Dialog):
         self.remove.Bind(wx.EVT_BUTTON, self._on_remove)
         self.use.Bind(wx.EVT_BUTTON, self._on_use)
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
-        self.models.SetSelection(0)
+        ids = [row.id if row is not None else "" for row in self._rows]
+        self.models.SetSelection(ids.index(select) if select and select in ids else 0)
         self._show_details()
         self._show_advice(speed_check.latest())
         self.models.SetFocus()
@@ -211,9 +211,14 @@ class SpeechModelsDialog(wx.Dialog):
     def _row_text(self, row: DownloadableModel | None) -> str:
         if row is None:
             return _TINY_ROW
+        if is_speaker_model(row):
+            return (
+                f"{row.name}: {row.good_for} {megabytes(row.download_bytes)}. "
+                f"{model_text.status(row)}."
+            )
         return (
             f"{row.name}, {row.tier}: {row.good_for} {megabytes(row.download_bytes)}. "
-            f"{_status(row)}."
+            f"{model_text.status(row)}."
         )
 
     def selected(self) -> DownloadableModel | None:
@@ -228,21 +233,7 @@ class SpeechModelsDialog(wx.Dialog):
         self._show_details()
 
     def details_text(self, model: DownloadableModel) -> str:
-        verdict = speed_check.verdict(model, self._check)
-        lines = [
-            model.description,
-            f"Good for: {model.good_for}",
-            f"Tier: {TIER_MEANINGS[model.tier]}",
-            f"Languages: {model.language_names}.",
-            f"Download: {megabytes(model.download_bytes)}. On disk: {megabytes(model.disk_bytes)}.",
-            f"Works best on: {model.works_best_on}",
-            verdict or "Checking this computer's speed...",
-            f"Accuracy: {model.accuracy}",
-            f"Licence: {model.licence}, {model.licence_url}",
-            f"Saved in: {model_store.model_folder(model)}",
-            f"Status: {_status(model)}.",
-        ]
-        return "\n".join(lines)
+        return model_text.details_text(model, self._check)
 
     def _show_details(self) -> None:
         model = self.selected()
@@ -256,9 +247,9 @@ class SpeechModelsDialog(wx.Dialog):
         self.download.Enable(idle and model is not None and not here and not elsewhere)
         self.cancel_download.Enable(not idle)
         self.remove.Enable(
-            idle and model is not None and (here or _status(model).startswith("Partly"))
+            idle and model is not None and (here or model_text.status(model).startswith("Partly"))
         )
-        self.use.Enable(here)
+        self.use.Enable(here and not is_speaker_model(model))
 
     # -- the two-second check ----------------------------------------------- #
 
@@ -342,17 +333,7 @@ class SpeechModelsDialog(wx.Dialog):
     # -- download ----------------------------------------------------------- #
 
     def confirmation(self, model: DownloadableModel) -> str:
-        """The question asked before anything is downloaded."""
-        verdict = speed_check.verdict(model, self._check)
-        return (
-            f"Download {model.name}?\n\n"
-            f"It comes from {model.source}: {megabytes(model.download_bytes)} to download, "
-            f"{megabytes(model.disk_bytes)} on disk. It will be saved in "
-            f"{model_store.model_folder(model)}, and QUILL and QUILL Lite on this computer "
-            "share it. It stays on this computer: your voice is never sent anywhere.\n\n"
-            f"Licence: {model.licence} ({model.licence_url})."
-            + (f"\n\n{verdict}" if verdict else "")
-        )
+        return model_text.confirmation(model, self._check)
 
     def _on_download(self, _event: Any) -> None:
         model = self.selected()
@@ -448,7 +429,9 @@ class SpeechModelsDialog(wx.Dialog):
         if error is None:
             self.gauge.SetValue(100)
             said = (
-                f"{model.name} is downloaded. Press Use for Dictation, or choose it in "
+                f"{model.name} are downloaded. Find speakers can now be used."
+                if is_speaker_model(model)
+                else f"{model.name} is downloaded. Press Use for Dictation, or choose it in "
                 "the Speech engine list."
             )
         elif isinstance(error, DownloadCancelled):
@@ -489,13 +472,13 @@ class SpeechModelsDialog(wx.Dialog):
             self._tell(str(error.args[0]), wx.ICON_WARNING)
             return
         self.progress.SetValue(f"{model.name} was removed. {megabytes(model.disk_bytes)} freed.")
+        self.models.SetFocus()  # Move before disabling Remove on Windows.
         self._refresh()
-        self.models.SetFocus()  # Remove is disabled now; focus must not fall to nowhere
         self._announce(f"{model.name} removed.")
 
     def _on_use(self, _event: Any) -> None:
         model = self.selected()
-        if model is not None and model_store.installed(model):
+        if model is not None and not is_speaker_model(model) and model_store.installed(model):
             self.chosen = model.id
             self.EndModal(wx.ID_OK)
 
@@ -507,7 +490,9 @@ class SpeechModelsDialog(wx.Dialog):
     # -- asking ------------------------------------------------------------- #
 
     def _ask(self, question: str) -> bool:
-        answer = show_message_box(question, "Speech Models", wx.YES_NO | wx.ICON_QUESTION, self)
+        answer = show_message_box(
+            question, "Speech Models", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self
+        )
         return answer == wx.YES
 
     def _tell(self, sentence: str, icon: int) -> None:
@@ -581,14 +566,19 @@ def offer_to_remove_replaced(
 
 
 def open_speech_models(
-    parent: Any, announce: Callable[[str], None] | None = None, *, language: str = "en"
+    parent: Any,
+    announce: Callable[[str], None] | None = None,
+    *,
+    language: str = "en",
+    select: str = "",
 ) -> str | None:
     """Show Speech Models; return the model chosen with Use for Dictation or
     Switch to Recommended Model, if any.
-    *language* is the dictation language, which the recommendation follows."""
+    *language* is the dictation language, which the recommendation follows;
+    *select* is the id of the row to start on (Find speakers' models)."""
     from quill.ui.dialog_contract import show_modal_dialog
 
-    dialog = SpeechModelsDialog(parent, announce, language=language)
+    dialog = SpeechModelsDialog(parent, announce, language=language, select=select)
     try:
         show_modal_dialog(dialog, "Speech Models")
         return dialog.chosen

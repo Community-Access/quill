@@ -82,3 +82,21 @@ at normal and 200 percent scaling. Keep real announcement text out of logs.
 - [ ] Press Shift+F9 before and after restart. Check Activity has one row per
   download and Lite has its own history. Clear the session, then use Forget
   in Progress. Check the voice files remain installed.
+
+## Find speakers
+
+- [ ] Check Shift+F5 in QUILL, Lite and Transcribe with a clean profile. Tab
+  reaches Find speakers. F1 explains the local step. With no models present,
+  opening the window asks nothing. Press Alt+F and decline. Check that focus
+  returns to the unchecked box and the count is unavailable.
+- [ ] On an offline test installation with a verified pair of models, check
+  Alt+F and Alt+H. Read the count and help on braille. Check Not sure and 2
+  through 8. Uncheck and confirm that Tab skips the count. Check that only
+  Transcribe starts checked with the models present and no saved preference.
+- [ ] Use synthetic two- and three-voice recordings. Check that progress
+  changes to Finding speakers once without moving focus. Review the speakers
+  and times after opening the notification. Stop a synthetic run during the
+  speaker pass. Check that a late result cannot create a saved transcript.
+- [ ] Review clipping and focus order at 200 percent with a screen reader.
+  Use a mocked transfer for Safe Mode, metered, cancelled and failed downloads.
+  Check that Retry selects the new attempt and Use for Dictation stays disabled.

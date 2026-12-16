@@ -278,6 +278,7 @@
   "quill/ui/spelling_voice_dialog.py::edit_spelling_voice::wx.SpinCtrl#4": "helped",
   "quill/ui/spelling_voice_dialog.py::edit_spelling_voice::wx.TextCtrl": "helped",
   "quill/ui/text_editor_prefs.py::TextEditorPrefs.__init__::wx.Button": "helped",
+  "quill/ui/transcribe_find_speakers.py::FindSpeakersOption.__init__::wx.Choice": "helped",
   "quill/ui/windows_dictation_cloud.py::CloudProvidersMixin._make_speech_providers_button::wx.Button": "helped",
   "quill/ui/windows_dictation_dialog.py::WindowsDictationDialog.__init__::wx.Button": "helped",
   "quill/ui/windows_dictation_dialog.py::WindowsDictationDialog.__init__::wx.Button#2": "helped",

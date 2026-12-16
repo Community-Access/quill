@@ -281,7 +281,11 @@ def _start_next() -> None:
     name = entry.job.path.name
     job = entry.queue_job
     entry.tracker = queue_progress.QueueProgress(
-        repository, job.id, model_id=job.model, language=job.language
+        repository,
+        job.id,
+        model_id=job.model,
+        language=job.language,
+        find_speakers=job.find_speakers,
     )
     entry.tracker.report(step="decoding")
     from quill.core import activity
@@ -318,9 +322,11 @@ def _start_next() -> None:
             return queue_progress.worker_cancelled(entry, repository, cancellation_token)
 
         def progress(fraction: float | None, seconds: float) -> None:
-            if entry.tracker.progress.step == "finding_speakers":
-                return  # a trailing decoder callback must not replace a later stage
             entry.tracker.heard(fraction, seconds)
+            if entry.tracker.progress.step == "finding_speakers":
+                # Only the durable row needs the percentage. Do not replace
+                # the stage on the status bar or say a second announcement.
+                return
             if fraction is not None:
                 percent = int(fraction * 100)
                 if percent >= entry.notified_percent + 25 and percent < 100:

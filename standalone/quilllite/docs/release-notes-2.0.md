@@ -1889,3 +1889,18 @@ Choose a notification to read the transcript or reach the exact failed
 recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
 Progress, or **Shift+F9** to review recent speech model downloads after a
 restart.
+
+## Follow a conversation by speaker
+
+Press **Shift+F5** and use **Alt+F** for **Find speakers**. The first time,
+you can download the local models in **Speech Models** (about 42 MB).
+Find speakers starts off. This editor remembers your choice. Use **Alt+H** to give the number
+of speakers, from 2 to 8, or choose **Not sure**. Review the labels before
+sharing, especially with three or more voices.
+
+The extra step runs locally after the words. On the test computer, it took
+about 7 minutes for an hour of recording. Press **Ctrl+Shift+PageUp** to
+review Progress. You can stop a job, though the engine may take time to
+return. If speaker finding fails, the words are kept. If only one voice is
+heard, you get plain text without speaker labels. The user guide explains
+the test results, both model licences and how to remove the download.

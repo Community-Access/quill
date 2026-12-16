@@ -374,6 +374,8 @@ def test_transcribe_command_drives_the_queue_and_saves_only_finished_output(
     monkeypatch.setattr(dialog, "TranscribeFileDialog", lambda *_a, **_kw: selected)
     monkeypatch.setattr(public, "_QUEUE", RuntimeQueue())
     monkeypatch.setattr(outcome_report, "keep_outcome", lambda *_a, **_kw: None)
+    remembered: list[bool] = []
+    host._transcribe_remember_speakers = remembered.append
     host._dictation_run_modal = lambda *_: wx.ID_CANCEL if answer == "cancel" else wx.ID_OK
     host._dictation_parent = lambda: None
     host._dictation_preferences = lambda: SimpleNamespace(
@@ -395,6 +397,7 @@ def test_transcribe_command_drives_the_queue_and_saves_only_finished_output(
     class SyntheticEngine:
         def __init__(self, job: Any, **kwargs: Any) -> None:
             assert job.path == source
+            assert job.find_speakers
 
         def run(self, progress: Any, cancelled: Any, *, stage: Any) -> Any:
             assert not cancelled()
@@ -421,6 +424,7 @@ def test_transcribe_command_drives_the_queue_and_saves_only_finished_output(
     host._dictation_task_manager = lambda: SimpleNamespace(submit=submit)
     public.DictationTranscribeMixin.cmd_transcribe_audio_file(host, [source])
     assert destroyed == [True]
+    assert remembered == ([] if answer == "cancel" else [True])
     if answer == "cancel":
         assert not WorkSource(host).items()
         assert not saved.exists()

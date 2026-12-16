@@ -31,6 +31,10 @@ background as a part of the dictation logic")::
 * **Phrases** keep their start and end times and their written text
   (:mod:`~quill.core.windows_dictation.file_transcript`), so a transcript can
   also be timed cues (:meth:`FileTranscript.cues`).
+* **Speakers**, when :attr:`FileJob.find_speakers` asks, are found after the
+  words, on the same decoded recording (:mod:`~quill.core.windows_dictation.file_speakers`):
+  each phrase is given to "Speaker 1", "Speaker 2"... and the text says who
+  speaks where the speaker changes. Local only, like everything else here.
 
 Everything here runs on a worker thread and never touches the interface:
 progress, cancelling and the finished text go through the callables passed in.
@@ -43,7 +47,7 @@ from __future__ import annotations
 import re
 import time
 from collections.abc import Callable, Iterator, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -51,6 +55,7 @@ from quill.core.error_codes import CodedError
 from quill.core.windows_dictation.audio_file import RATE, AudioSource, open_audio
 from quill.core.windows_dictation.composer import compose
 from quill.core.windows_dictation.editing import _CONTINUATIONS
+from quill.core.windows_dictation.file_speakers import SPEAKERS_FROM
 from quill.core.windows_dictation.file_transcript import (
     FileTranscript,
     Paragraph,
@@ -124,6 +129,10 @@ class FileJob:
     keywords: tuple[str, ...] = ()
     #: Into English instead of the words said: multilingual Whisper only (D-26).
     translate: bool = False
+    #: Find who spoke when, after the words (file_speakers.py); off for dictation.
+    find_speakers: bool = False
+    #: How many people speak, when known; 0 lets the clustering decide.
+    speaker_count: int = 0
 
     @property
     def task(self) -> str:
@@ -390,13 +399,20 @@ class FileTranscriber:
     engine: Callable[[FileJob], tuple[Recognize, str]] | None = None
     rewrite: Callable[[str], str] | None = None
     clock: Callable[[], float] = time.monotonic
+    #: ``speaker_count -> diarize``; None is sherpa-onnx with the downloaded models.
+    diarizer: Callable[[int], Any] | None = None
 
     def run(
         self,
         progress: Callable[[float | None, float], None] | None = None,
         cancelled: Callable[[], bool] = lambda: False,
+        stage: Callable[[str], None] | None = None,
     ) -> FileTranscript:
         """Transcribe, calling *progress(fraction, seconds_heard)* now and then.
+
+        With :attr:`FileJob.find_speakers`, the words take the first
+        :data:`SPEAKERS_FROM` of the fraction and speaker finding the rest, and
+        *stage* hears ``"Finding speakers"`` when that step begins.
 
         Raises :class:`TranscriptionCancelled` as soon as *cancelled* says so,
         and :class:`FileTranscribeError` (or ``AudioFileError``) with a sentence
@@ -411,7 +427,7 @@ class FileTranscriber:
             unloader = _UNLOADER
             unloader.busy()
         try:
-            return self._run(progress, cancelled)
+            return self._run(progress, cancelled, stage)
         finally:
             if unloader is not None:
                 unloader.idle()
@@ -420,6 +436,7 @@ class FileTranscriber:
         self,
         progress: Callable[[float | None, float], None] | None,
         cancelled: Callable[[], bool],
+        stage: Callable[[str], None] | None = None,
     ) -> FileTranscript:
         started = self.clock()
         source = self.opener(self.job.path)
@@ -433,6 +450,9 @@ class FileTranscriber:
         last_end: int | None = None
         paragraph_from = 0
         unit: list[Segment] = []
+        #: The decoded recording, kept for speaker finding (None when not wanted).
+        kept: list[Any] | None = [] if self.job.find_speakers else None
+        share = SPEAKERS_FROM if kept is not None else 1.0  # file_speakers.py
 
         def check() -> None:
             if cancelled():
@@ -468,10 +488,12 @@ class FileTranscriber:
         for block in _blocks(source):
             check()
             heard += len(block)
+            if kept is not None:
+                kept.append(block)
             for segment in segmenter.accept(block):
                 take(segment)
             if progress is not None:
-                fraction = min(0.99, heard / total) if total > 0 else None
+                fraction = min(0.99, heard / total) * share if total > 0 else None
                 step = int(fraction * 100) if fraction is not None else heard // (RATE * 60)
                 if step != reported:
                     reported = step
@@ -482,7 +504,21 @@ class FileTranscriber:
         writer.break_paragraph()
         audio = source.duration or heard / RATE
         paragraphs = clamp_phrases(tuple(writer.paragraphs), audio)
-        return FileTranscript(paragraphs, audio, self.clock() - started, notice)
+        transcript = FileTranscript(paragraphs, audio, 0.0, notice)
+        if kept is not None:
+            from quill.core.windows_dictation.file_speakers import speaker_step
+
+            transcript = speaker_step(
+                transcript,
+                kept,
+                self.job.speaker_count,
+                self.diarizer,
+                progress=progress,
+                cancelled=cancelled,
+                check=check,
+                stage=stage,
+            )
+        return replace(transcript, elapsed_seconds=self.clock() - started)
 
 
 def _blocks(source: AudioSource) -> Iterator[Any]:

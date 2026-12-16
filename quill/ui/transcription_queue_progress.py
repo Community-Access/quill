@@ -193,11 +193,13 @@ class QueueProgress:
         *,
         model_id: str = "",
         language: str = "",
+        find_speakers: bool = False,
         clock: Callable[[], float] = time.time,
         throttle: ProgressThrottle | None = None,
     ) -> None:
         self._repository = repository
         self._job_id = job_id
+        self._find_speakers = find_speakers
         self._clock = clock
         self._started = clock()
         self._throttle = throttle or ProgressThrottle()
@@ -238,13 +240,26 @@ class QueueProgress:
 
     def heard(self, fraction: float | None, seconds: float) -> bool:
         """The recognizer's own report: the share done and the audio heard so far."""
+        from quill.core.windows_dictation.file_speakers import SPEAKERS_FROM
+
         elapsed = max(0.0, self._clock() - self._started)
+        in_speakers = self.progress.step == "finding_speakers"
+        if in_speakers and (
+            fraction is None
+            or fraction < SPEAKERS_FROM
+            or fraction * 100 < (self.progress.percent or 0.0)
+        ):
+            return False  # a trailing decoder callback, not the speaker pass
         facts: dict[str, Any] = {"heard_seconds": max(0.0, seconds)}
         if fraction is not None:
             percent = max(0.0, min(100.0, fraction * 100))
             facts["percent"] = percent
-            if fraction > 0.01:
-                facts["total_seconds"] = seconds / fraction
+            if in_speakers:
+                # The whole recording has already been decoded.
+                facts["total_seconds"] = seconds
+            elif fraction > 0.01:
+                share = SPEAKERS_FROM if self._find_speakers else 1.0
+                facts["total_seconds"] = seconds * share / fraction
             facts["remaining_seconds"] = estimate_remaining(percent, elapsed)
         if elapsed > 1 and seconds > 0:
             facts["speed"] = seconds / elapsed

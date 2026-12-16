@@ -56,6 +56,16 @@ reaches **Finding speakers**, the status bar, Activity, the Progress window
 and the notification say so, and you hear it once. Help > Say Progress has no
 access key now: every letter of it was already taken in Help.
 
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. Find speakers starts off. This editor remembers your choice.
+
+The local speaker models are an optional 42 MB download in **Speech Models**.
+The Progress window reports the speaker step after transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
 ### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
 
 The companies behind these models are shutting them down, so QUILL stops

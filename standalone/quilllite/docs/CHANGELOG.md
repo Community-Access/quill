@@ -30,6 +30,16 @@ The 2.0.0 changes below are in development and are not part of this release.
 - **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words. QUILL,
   QUILL Transcribe and Quill Radio have it on the same key.
 
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. Find speakers starts off. This editor remembers your choice.
+
+The local speaker models are an optional 42 MB download in **Speech Models**.
+The Progress window reports the speaker step after transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
 ### OpenAI on your own key uses gpt-6-luna (2026-12-15)
 
 OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 January

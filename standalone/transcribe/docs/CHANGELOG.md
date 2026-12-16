@@ -22,6 +22,17 @@ file is the itemized list.
 - **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, on the
   same key as QUILL, QUILL Lite and Quill Radio.
 
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. If the models are installed, Find speakers starts checked in QUILL Transcribe.
+Clear it to switch it off. The app remembers your choice.
+
+The local speaker models are an optional 42 MB download in **Speech Models**.
+The Progress window reports the speaker step after transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 - **Parakeet Ultra 0.6B** (671 MB) joins the Model Library: Parakeet TDT v3

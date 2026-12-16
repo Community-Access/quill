@@ -12,6 +12,9 @@ Press **Alt+H, N** to open Notifications. Press **Enter** to review a result
 or open the original job in Progress. Use **Ctrl+Shift+PageUp** to open
 Progress directly. **Shift+F9** opens Activity, including recent downloads.
 
+In **Transcribe a Recording** (**Shift+F5**), use **Alt+F** for **Find speakers**.
+When it is checked, **Alt+H** moves to **How many speakers**.
+
 <!-- keys:start -->
 
 Generated from the same table that builds the menus, so it cannot drift from

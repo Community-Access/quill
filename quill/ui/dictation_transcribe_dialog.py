@@ -10,16 +10,12 @@ Speech > Live Dictation in QUILL, Shift+F5 in both). One small window:
   with OpenAI's models joining the list once OpenAI has said which ones the
   saved key may use. Under it, what the model is good for and how long this
   recording should take with it.
-* **Language**, **timestamps** on each paragraph, whether spoken punctuation
-  and commands are obeyed, and -- for a recording in another language with a
-  multilingual Whisper model -- **translation into English** (dict.md D-26:
-  the same translation QUILL's offline transcription has, on the same models).
-  The transcript is kept in Notifications and opens only when the person
-  activates its notification.
+* **Language**, **timestamps**, spoken commands, **translation into English**
+  with a multilingual Whisper (dict.md D-26) and **Find speakers**. The
+  transcript waits in Notifications until its notification is activated.
 
-While a transcription is running the window says so, and **Stop Transcribing**
-stops it and anything waiting. The work itself is
-:mod:`quill.ui.windows_dictation_transcribe`'s; this window only asks.
+While a transcription runs, **Stop Transcribing** stops it and anything
+waiting. The work is :mod:`quill.ui.windows_dictation_transcribe`'s.
 """
 
 from __future__ import annotations
@@ -40,6 +36,7 @@ from quill.core.windows_dictation.file_models import (
 from quill.core.windows_dictation.speech_language import SPEECH_LANGUAGES
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
+from quill.ui.transcribe_find_speakers import FindSpeakersOption
 
 __all__ = ["STOP_TRANSCRIBING", "TranscribeChoice", "TranscribeFileDialog", "job_for"]
 
@@ -60,6 +57,9 @@ class TranscribeChoice:
     obey_commands: bool
     #: Into English instead of the words said (multilingual Whisper only).
     translate: bool = False
+    #: Find who spoke when, after the words (transcribe_find_speakers.py).
+    find_speakers: bool = False
+    speaker_count: int = 0
 
 
 def job_for(
@@ -75,6 +75,8 @@ def job_for(
         timestamps=choice.timestamps,
         obey_commands=choice.obey_commands,
         translate=choice.translate,
+        find_speakers=choice.find_speakers,
+        speaker_count=getattr(choice, "speaker_count", 0) if choice.find_speakers else 0,
         remove_fillers=preferences.remove_fillers,
         dash=preferences.dash,
         keywords=keywords,
@@ -108,6 +110,7 @@ class TranscribeFileDialog(wx.Dialog):
         warn: Callable[[str], None] | None = None,
         sample_job: Callable[[TranscribeChoice, Path], Any] | None = None,
         announce: Callable[[str], None] | None = None,
+        find_speakers: bool = False,
     ) -> None:
         super().__init__(parent, title="Transcribe a Recording")
         self._paths: list[Path] = [Path(path) for path in paths]
@@ -251,6 +254,9 @@ class TranscribeFileDialog(wx.Dialog):
         root.Add(self.translate, 0, wx.ALL, _PAD)
         for box in (self.timestamps, self.obey, self.translate):
             box.Bind(wx.EVT_CHECKBOX, lambda _e: self._describe())
+        self.speakers = FindSpeakersOption(
+            self, root, value=find_speakers, announce=announce, on_change=self._describe
+        )
 
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         ok = self.FindWindowById(wx.ID_OK, self)
@@ -463,6 +469,9 @@ class TranscribeFileDialog(wx.Dialog):
         elif len(self._paths) > 1:
             total = sum(self._durations[path][1] for path in self._paths)
             lines.append(estimate_sentence(model, total, weak=self._weak))
+        if not unknown and getattr(self, "speakers", None) is not None:
+            seconds = sum(self._durations[path][1] for path in self._paths)
+            lines.extend(self.speakers.estimate_lines(seconds))
         if getattr(self, "first_minute", None) is not None:
             lines.extend(self.first_minute.lines())
         self._set_about("\n".join(lines))
@@ -515,16 +524,8 @@ class TranscribeFileDialog(wx.Dialog):
                 show_message_box(problem, "Transcribe a Recording", wx.OK | wx.ICON_WARNING, self)
             (self.model if "model" in problem else self.file).SetFocus()
             return
-        model = self.selected_model()
-        assert model is not None
-        self.chosen = TranscribeChoice(
-            paths=tuple(self._paths),
-            model=model,
-            language=self._language(),
-            timestamps=self.timestamps.GetValue(),
-            obey_commands=self.obey.GetValue(),
-            translate=self._can_translate() and self.translate.GetValue(),
-        )
+        self.chosen = self.current_choice()
+        assert self.chosen is not None
         event.Skip()
 
     def _problem(self) -> str:
@@ -552,6 +553,8 @@ class TranscribeFileDialog(wx.Dialog):
             timestamps=self.timestamps.GetValue(),
             obey_commands=self.obey.GetValue(),
             translate=self._can_translate() and self.translate.GetValue(),
+            find_speakers=self.speakers.value,
+            speaker_count=self.speakers.speaker_count,
         )
 
     def sample_problem(self) -> str:

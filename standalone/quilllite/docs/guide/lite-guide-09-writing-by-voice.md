@@ -2356,6 +2356,61 @@ between sentences. A few more things happen on the way:
   other model, or for an English recording, the box is unavailable. Off
   unless you check it.
 
+### Finding who is speaking
+
+Press **Shift+F5** to open **Transcribe a Recording**. Choose a recording
+and check **Find speakers** with **Alt+F**. Find speakers starts off. This editor remembers your choice.
+
+1. If the two models are missing, you can open **Speech Models** on the
+   **Speaker finding models** row. Choose **No** to carry on without labels.
+   Nothing downloads when you open either window.
+2. To get the models, choose **Download...**, check the source, size,
+   licence and folder, and confirm. Keep **Speech Models** open until the
+   download finishes. A metered connection needs a separate confirmation.
+   Safe Mode blocks downloads. Close Speech Models to return to the recording.
+3. Press **Alt+H** for **How many speakers**. Use the arrow keys to choose
+   **Not sure** or a number from **2** to **8**. If you know the count, give
+   it. This helps keep two voices apart and avoids splitting one voice in
+   two. The count applies to the selected recordings. It survives a queue
+   restart and resets to **Not sure** when you open a new dialog.
+4. Press **F1** on either control for help. Choose **Transcribe**. After
+   the words, **Progress** shows **Finding speakers**. Press
+   **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
+   while the local engine is busy. A stopped job saves no transcript.
+
+The first person to speak is Speaker 1. A new voice starts a new paragraph.
+A speaker who continues into a second paragraph keeps the same label without
+having it repeated. If you asked for timestamps, the time comes first.
+
+    [00:00:00] Speaker 1: Welcome to the show.
+    [00:00:05] Speaker 2: Thanks for having me.
+
+If only one voice is detected, the text has no labels. If the models are
+missing or the speaker step fails, you still get the words. The completion
+notice explains what happened. For a failed model download, select it in
+Progress and choose **Retry**. On a metered connection, go back to **Speech
+Models** to confirm first.
+
+**Check the labels before sharing.** QUILL's December tests used short turns
+from ten readers. With two voices, about 89 percent of turns went to the
+right speaker. With three, about 74 percent did. The model found the right
+count in about 6 of 10 three-voice tests. Overlapping or similar voices and
+background noise can make results worse. On the test computer this step took
+about 7 minutes per hour of recording. Slower computers can take longer.
+
+**What stays on your computer.** Speaker finding runs locally. If you
+separately choose cloud transcription and approve it, the transcription
+service receives audio. No recording is needed to download the two local
+models, about 42 MB together from Hugging Face. The download uses sherpa-onnx
+conversions of [pyannote segmentation 3.0 (MIT)](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE)
+and [NVIDIA TitaNet-S](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0)
+under the [NeMo Toolkit licence (Apache 2.0)](https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE).
+Remove the pair together in **Dictation Settings**, **Speech Models**.
+The apps sharing this models folder will all lose access to the pair.
+Removing them leaves saved transcripts intact.
+
+The editor saves this choice as `windows_dictation_find_speakers`.
+
 ### Which model for which recording
 
 The **Speech model** list shows every model on your computer, most accurate

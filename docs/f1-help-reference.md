@@ -5277,7 +5277,7 @@ Control coverage: 413 audited sites (413 helped).
 
 ## QUILL Lite
 
-Control coverage: 299 audited sites (299 helped).
+Control coverage: 300 audited sites (300 helped).
 
 ### Every window, and what it is for
 
@@ -5819,7 +5819,7 @@ Control coverage: 299 audited sites (299 helped).
 - `self.advice`: The model that suits this computer and why: whether it keeps up, about how soon your words appear after you pause, its tier and its download size. The figures are estimates. Nothing changes until you choose a model.
 - `self.show_recommended`: Move to the recommended model in the list below, to read its details and download or use it. It does not download or choose anything.
 - `self.switch_recommended`: Choose the recommended model as the speech engine, changing nothing else. From Dictation Settings, press OK there to keep it. A model not yet on this computer is not downloaded: you are told, and taken to its row.
-- `self.models`: The optional speech models, the ones VS Code offers first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more.
+- `self.models`: The optional speech models, the ones VS Code offers first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more. The last row, Speaker finding models, is used only by Find speakers in Transcribe a Recording, never for dictation.
 - `self.details`: About the chosen model: what it is better at, its languages, download and disk size, what computer suits it and whether this one should keep up, its published accuracy, its licence and where it is saved.
 - `self.progress`: How far the current download has got, or how it ended. Open a download notification to find the job in Progress. If it failed, check the details there and choose Retry.
 - `self.gauge`: How far the current download has got.
@@ -5851,6 +5851,10 @@ Control coverage: 299 audited sites (299 helped).
 - `self.translate`: Off unless you check it. Writes the recording in English instead of the language spoken. It needs a recording in a language other than English and a model that translates: the built-in Whisper, or a multilingual Whisper you downloaded. With any other model this box is unavailable.
 - `self.running`: What is being transcribed at the moment, how far it has got, and how many recordings are waiting after it.
 - `stop`: Stops the transcription that is running and cancels any recordings waiting after it. The outcomes remain in Notifications; nothing is written into a document.
+#### FindSpeakersOption (`quill/ui/transcribe_find_speakers.py`)
+
+- `self.box`: Remembers your choice in this app. Works out who is speaking. Wherever the speaker changes, a new paragraph starts with Speaker 1:, Speaker 2: and so on. It usually tells two voices apart; with three or more it makes more mistakes, so check the labels. It runs on this computer after the words, adding about 7 minutes for an hour of recording (longer on a slower computer). For this step nothing is sent online. Cloud transcription sends audio separately if you agree. Finding speakers needs two local models (about 42 MB). If they are missing, checking this offers to download them.
+- `self.count`: Choose Not sure to let Find speakers estimate the number of voices. If you know, choose 2 to 8. The right number helps avoid merging two voices or splitting one into several. This applies to the selected recordings only.
 #### DictationReviewFrame (`quill/ui/dictation_review_frame.py`)
 
 - `self.text`: The words waiting to be inserted. Read them with the arrow keys, type to change them, or keep dictating: what you say is written here, not into the document. Nothing is inserted until you press Control Enter.

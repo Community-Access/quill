@@ -52,8 +52,10 @@ def _refusal(model: Any) -> str:
 def retry_download(host: Any, item: WorkItem, extra: dict[str, Any]) -> str:
     """Start *item*'s model downloading again; the sentence to say, or ``""``."""
     from quill.core.windows_dictation.model_catalog import downloadable
+    from quill.core.windows_dictation.model_catalog_speakers import speaker_model
 
-    model = downloadable(str(extra.get("model_id") or ""))
+    model_id = str(extra.get("model_id") or "")
+    model = downloadable(model_id) or speaker_model(model_id)
     if model is None:
         return ""
     if os.environ.get("QUILL_SAFE_MODE") == "1":

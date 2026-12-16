@@ -64,6 +64,8 @@ TRANSCRIBE_DICTATION_DEFAULTS: dict[str, Any] = {
     # and where nothing on screen shows the wait, so it ticks by default; the
     # editors' status bar already says "hearing you".
     "windows_dictation_working_tick": True,
+    # For recording jobs only. Missing models never trigger a download on open.
+    "windows_dictation_find_speakers": True,
     # Strict mode (D-1): a bare "scratch that" is typed as words, and only
     # "QUILL scratch that" is a command. A command typed by mistake is cheap to
     # undo in an editor and expensive in somebody's email.

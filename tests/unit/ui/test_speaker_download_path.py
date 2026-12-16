@@ -1,0 +1,113 @@
+"""Speaker finding reuses Speech Models, its consent and Progress retry. No network."""
+
+from __future__ import annotations
+
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+import pytest
+import wx
+
+from quill.core.windows_dictation import model_store, post_passes
+from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+from quill.core.work_progress import FAILED, KIND_MODEL_DOWNLOAD
+from quill.ui import dialog_contract, dictation_model_text, transcribe_find_speakers
+
+
+def test_size_mismatch_and_missing_licence_both_prevent_loading(tmp_path, monkeypatch):
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    folder = model_store.model_folder(SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in SPEAKER_FINDING.files:
+        with (folder / item.name).open("wb") as file:
+            file.truncate(item.size)
+    assert post_passes.speakers_ready()
+    (folder / "LICENSE").unlink()
+    assert not post_passes.speakers_ready()
+    (folder / "LICENSE").write_bytes(b"truncated")
+    assert not post_passes.speakers_ready()
+
+
+def test_consent_has_both_sources_and_is_separate_from_opening_speech_models(tmp_path, monkeypatch):
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    prompt = Mock(return_value=wx.NO)
+    monkeypatch.setattr(dialog_contract, "show_message_box", prompt)
+    opened = Mock()
+    result = transcribe_find_speakers.offer_speaker_models(None, open_models=opened)
+    assert result == "declined"
+    opened.assert_not_called()
+    text, _, style, _ = prompt.call_args.args
+    assert "42 MB" in text and "Hugging Face" in text and style & wx.NO_DEFAULT
+    for text in (
+        dictation_model_text.confirmation(SPEAKER_FINDING, None),
+        dictation_model_text.details_text(SPEAKER_FINDING, None),
+    ):
+        for part in ("Apache 2.0", "MIT", "titanet_small/1.19.0", "42 MB", str(tmp_path)):
+            assert part in text
+        assert "Tier:" not in text
+
+
+def test_safe_mode_declines_both_the_offer_and_retry(tmp_path, monkeypatch):
+    from quill.ui.model_download_retry import retry_download
+
+    monkeypatch.setenv("QUILL_SAFE_MODE", "1")
+    prompt = Mock(return_value=wx.YES)
+    monkeypatch.setattr(dialog_contract, "show_message_box", prompt)
+    opened = Mock()
+    assert transcribe_find_speakers.offer_speaker_models(None, open_models=opened) == "declined"
+    opened.assert_not_called()
+    assert "Safe Mode" in prompt.call_args.args[0]
+    assert "Safe Mode" in retry_download(None, None, {"model_id": SPEAKER_FINDING.id})
+
+
+def test_retry_belongs_to_speaker_models_not_a_speech_engine(tmp_path, monkeypatch):
+    from quill.core import model_download_work
+    from quill.ui import model_download_retry, transcription_notify, work_progress_commands
+    from quill.ui.work_progress_sources import WorkSource
+
+    host = SimpleNamespace(_dictation_data_dir=lambda: tmp_path)
+    source = WorkSource(host)
+    reporter = source.store.begin(
+        KIND_MODEL_DOWNLOAD,
+        SPEAKER_FINDING.name,
+        extra={"model_id": SPEAKER_FINDING.id},
+    )
+    reporter.finish(FAILED, failure="Synthetic interruption")
+    [row] = source.store.items()
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    monkeypatch.setattr(model_download_retry, "_refusal", lambda _: "")
+    seen = []
+
+    def restart(model, *, on_start):
+        seen.append(model)
+        on_start(SimpleNamespace(item_id="another-attempt"))
+
+    monkeypatch.setattr(model_download_work, "download_with_progress", restart)
+    monkeypatch.setattr(
+        model_download_retry,
+        "threading",
+        SimpleNamespace(Thread=lambda target, **_: SimpleNamespace(start=target)),
+    )
+    opened, told = Mock(), Mock()
+    monkeypatch.setattr(work_progress_commands, "open_when_work_starts", opened)
+    monkeypatch.setattr(transcription_notify, "model_download_ended", told)
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args, **kwargs: fn(*args, **kwargs))
+    assert source.can_retry(row)
+    assert "again" in source.retry(row)
+    assert seen == [SPEAKER_FINDING]
+    opened.assert_called_once_with(host, "another-attempt")
+    told.assert_called_once_with(
+        SPEAKER_FINDING.id, SPEAKER_FINDING.name, "", host=host, item_id="another-attempt"
+    )
+
+
+@pytest.mark.parametrize("selected, expected", [(-1, 0), (0, 0), (1, 2), (2, 3), (7, 8), (8, 0)])
+def test_count_choice_applies_only_while_checked(selected, expected):
+    option = object.__new__(transcribe_find_speakers.FindSpeakersOption)
+    option.box, option.count = Mock(), Mock()
+    option.count.GetSelection.return_value = selected
+    option.box.GetValue.return_value = True
+    assert option.speaker_count == expected
+    option.box.GetValue.return_value = False
+    assert option.speaker_count == 0

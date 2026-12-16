@@ -156,6 +156,7 @@ def test_the_speaker_choice_survives_a_restart(tmp_path: Path) -> None:
         translate=False,
         keywords=(),
         find_speakers=True,
+        speaker_count=3,
     )
     queue = TranscriptionQueue(tmp_path)
     queue.add([stored_job(choice, host, batch="", cloud_approved=False)])
@@ -165,12 +166,39 @@ def test_the_speaker_choice_survives_a_restart(tmp_path: Path) -> None:
     assert stored_job(choice, host, batch="", cloud_approved=False).find_speakers is False
     old_entry = TranscriptionJob.from_mapping({"id": "x", "source_path": "a.mp3"})
     assert old_entry is not None and old_entry.find_speakers is False
-    from dataclasses import fields
-
-    from quill.core.windows_dictation.file_transcribe import FileJob
-
+    assert old_entry.file_job().speaker_count == 0
     made = reread.file_job()
-    if "find_speakers" in {item.name for item in fields(FileJob)}:
-        assert made.find_speakers is True
-    else:
-        assert isinstance(made, FileJob)
+    assert made.find_speakers is True and made.speaker_count == 3
+
+
+@pytest.mark.parametrize("count", [-1, 1, 9, "invalid", None])
+def test_invalid_saved_speaker_count_means_not_sure(count: object) -> None:
+    job = TranscriptionJob.from_mapping({
+        "id": "test",
+        "find_speakers": True,
+        "speaker_count": count,
+    })
+    assert job is not None and job.file_job().speaker_count == 0
+
+
+def test_speaker_pass_advances_without_doubling_the_audio_length(tmp_path: Path) -> None:
+    clock = _Clock()
+    _, queue, job_id = _tracker(tmp_path, clock)
+    tracker = QueueProgress(
+        queue, job_id, find_speakers=True, clock=clock, throttle=ProgressThrottle(clock=clock)
+    )
+    assert tracker.heard(0.25, 30.0)
+    assert tracker.progress.total_seconds == pytest.approx(60.0)
+    assert tracker.report(step="finding_speakers")
+    clock.now += 3
+    assert tracker.heard(0.75, 60.0)
+    stored = queue.get(job_id)
+    assert stored is not None
+    assert stored.progress == pytest.approx(0.75)
+    assert stored._extra[PROGRESS_KEY]["step"] == "finding_speakers"
+    assert stored._extra[PROGRESS_KEY]["total_seconds"] == pytest.approx(60.0)
+    clock.now += 3
+    for late in (None, 0.49, 0.7):
+        assert not tracker.heard(late, 56.0)
+    assert tracker.progress.percent == 75
+    assert tracker.progress.heard_seconds == 60

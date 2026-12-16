@@ -556,6 +556,7 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "windows_dictation_find_speakers": "bool",
             "notify_transcription_finished": "bool",
             "toasts_enabled": "bool",
             "theme": "str",
@@ -650,7 +651,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
+      "note": "Optional local find-speakers preference defaults off in the editors. Prior versions ignore the new boolean, and the previous queue preserves unknown speaker counts."
     },
     "quill.keymap": {
       "current": 1,
@@ -709,6 +710,7 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "windows_dictation_find_speakers": "bool",
             "notify_transcription_finished": "bool",
             "toasts_enabled": "bool",
             "theme": "str",
@@ -1130,6 +1132,7 @@
           "windows_dictation_self_repair": "_ungrouped",
           "windows_dictation_polish": "_ungrouped",
           "windows_dictation_share_family": "_ungrouped",
+          "windows_dictation_find_speakers": "_ungrouped",
           "notify_transcription_finished": "transcription",
           "toasts_enabled": "transcription",
           "theme": "general",
@@ -1509,7 +1512,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
+      "note": "Optional local find-speakers preference defaults off in the editors. Prior versions ignore the new boolean, and the previous queue preserves unknown speaker counts."
     },
     "quillville.settings": {
       "current": 1,
