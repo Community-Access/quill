@@ -3008,6 +3008,8 @@ line by line and copy: the title, position and length, the file’s name,
 folder, kind and size, its title, artist and album tags, its chapters
 and the effects in use. Copy puts it all on the clipboard. It changes
 nothing.</p>
+<p><strong>Find Plugin Tracks.</strong> Enter search words for the
+selected plugin. Leave blank to browse.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
 this app, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one, exactly as choosing it from its
@@ -3048,6 +3050,8 @@ in Cast or copy a feed address for Ctrl+N.</p>
 <p><strong>Open in Radio.</strong> Choose Yes to open a station list in
 Radio or copy a link for Add Custom Station. Choose No to keep the item
 in Player.</p>
+<p><strong>Play Plugin Track.</strong> Check the address or file. No
+cancels. Yes starts playback.</p>
 <p><strong>Player Effects.</strong> Choose an effect and press Add. Use
 Alt+U and Alt+D to move the selected effect up or down. Enter opens
 Settings. Delete removes an effect. Choose who the effects are for
@@ -3066,6 +3070,9 @@ puts it first. Escape returns to Player.</p>
 order. Ctrl+N saves the current Playlist under a new name. F2 renames it
 and Delete removes the selected name. Changes to the active Playlist
 save automatically.</p>
+<p><strong>Plugin Tracks.</strong> Choose a track with the arrows. Enter
+reviews its address or playlist row. Only Yes starts playback. Escape
+cancels.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop,
@@ -3338,6 +3345,16 @@ again.</li>
 with Note (Navigation menu) adds words to it.</li>
 <li><code>self._remove_bm_btn</code>: Delete the highlighted bookmark
 from this book; the audio and your place stay.</li>
+</ul>
+<h4 id="playersourcemixin-quillappsplayer_cataloguepy">PlayerSourceMixin
+(<code>quill/apps/player_catalogue.py</code>)</h4>
+<ul>
+<li><code>dialog</code>: Type a name for this plugin to find. Do not
+type a password or private link. Enter asks the plugin for tracks.
+Escape cancels.</li>
+<li><code>choices</code>: Use arrows to hear each title and site or
+playlist row. Press Enter to check the details before playing. Escape
+cancels.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
 <p>Control coverage: 335 audited sites (11 help-elsewhere, 324

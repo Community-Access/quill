@@ -420,6 +420,13 @@ a one-based row in the unchanged playlist. Each handler returns one
 JSON object naming the action and its one parameter if needed. No
 file, URL, arbitrary command name or stale reply is accepted.
 
+A player.source contribution receives query and playlist_count. The
+reply is a JSON list of up to 100 suggestions. Each includes a title
+and either a one-based row in the unchanged playlist or an HTTPS URL
+in url. A URL can include up to 200 chapters with a title and ascending
+position_ms. Player confirms the destination before opening. File paths
+and private network literals are refused. No source ships by default.
+
 ### 7.15 Gapless and crossfade
 
 Player asks libmpv for gapless audio and applies ReplayGain in Track,

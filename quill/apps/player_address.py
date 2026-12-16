@@ -219,7 +219,7 @@ class PlayerAddressMixin(PlayerOpenMixin):
         self._load_book(path)
         return True
 
-    def _open_address(self, url: str) -> bool:
+    def _open_address(self, url: str, *, source: Any = None) -> bool:
         """Stream *url* from the start: loaded, then playing, with nothing saved."""
         url = url.strip()
         problem = address_problem(url)
@@ -234,10 +234,18 @@ class PlayerAddressMixin(PlayerOpenMixin):
         answer = offer_link(self, url)
         if answer is not None:
             return answer
-        title = title_for_address(url)
+        title = source.title if source else title_for_address(url)
+        chapters = []
+        if source and source.chapters:
+            from quill.core.speech.chapters import Chapter
+
+            points = source.chapters
+            for i, (ms, name) in enumerate(points):
+                end = points[i + 1][0] if i + 1 < len(points) else ms + 1
+                chapters.append(Chapter(i + 1, name, ms, end))
         self._save_resume()
         self._prepare_item(url, title)
-        if not self._player.load(url, [], resume_ms=0, autoplay=True):
+        if not self._player.load(url, chapters, resume_ms=0, autoplay=True):
             self._show_message_box(f"Could not play {title}.\n\n{url}", _TITLE)
             return False
         from quill.ui.media.now_playing_apps import refresh_player_card
@@ -245,8 +253,8 @@ class PlayerAddressMixin(PlayerOpenMixin):
         self._up_next_playing = None
         self._book_path = None  # nothing on disk, so no resume position is kept
         self._book_key = url  # bookmarks still work while it plays
-        self._chapters = []
-        self._chapter_nodes = []
+        self._chapters = chapters
+        self._chapter_nodes = [(c.title, ("seek", c.start_ms), 1) for c in chapters]
         self._replace_playlist([(title, ("load", url))], whole_book=False)
         self._library_heard(title, ("load", url))
         self._now_playing.SetValue(title)

@@ -4,11 +4,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.player_catalogue import PlayerSourceMixin
 from quill.core.media.player_tools import FACTS, player_action, short_text, track_details
 from quill.core.quillins.player import PlayerContribution
 
 
-class PlayerToolsMixin:
+class PlayerToolsMixin(PlayerSourceMixin):
     _tool_busy = False
 
     def _tool_row(self, key: str) -> PlayerContribution | None:
@@ -16,7 +17,7 @@ class PlayerToolsMixin:
 
     def _register_player_tools(self) -> None:
         for row in self._active_plugins():
-            if row.kind in ("command", "announcer"):
+            if row.kind in ("command", "announcer", "source"):
                 self.register_command(
                     row.id,
                     row.display_name,
@@ -26,7 +27,7 @@ class PlayerToolsMixin:
 
     def _add_player_tools(self, add: Any) -> None:
         for row in self._active_plugins():
-            if row.kind not in ("command", "announcer") or row.id not in self._quillin_command_ids:
+            if row.kind == "effect" or row.id not in self._quillin_command_ids:
                 continue
             label = row.display_name.replace("&", "&&")
             if row.id == FACTS:
@@ -41,6 +42,9 @@ class PlayerToolsMixin:
             self._announce("Track Facts is unavailable. Check Plugins after startup.")
 
     def _run_player_tool(self, row: PlayerContribution) -> None:
+        if row.kind == "source":
+            self._run_player_source(row)
+            return
         if self._tool_row(row.id) is not row or row.kind not in ("announcer", "command"):
             return
         if self._tool_busy:

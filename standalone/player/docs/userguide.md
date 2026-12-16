@@ -943,6 +943,13 @@ When you run one it can ask Player to play, pause, go to a time, or
 queue a numbered row from the current playlist. You can undo that
 queue change with **Ctrl+Z**. Track Facts only reads information.
 
+If you have a source plugin, choose it from **Plugins**. Enter a name
+or leave the search blank to browse. Your search goes to the plugin.
+Keep passwords and private links out. Use the arrows to hear a title
+and site or playlist row. Press Enter to check the full address or file.
+Choose **Yes** to start playing or **No** to go back. **Escape** cancels.
+A web track can include chapters. Press **Ctrl+Alt+C** to go to them.
+
 Player uses its own plugins. It cannot load Winamp DLLs. The two
 audio plugins that come with Player work offline. A playlist can name
 a plugin. It cannot install one or supply its own audio filters.

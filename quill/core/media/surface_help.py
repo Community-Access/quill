@@ -72,6 +72,12 @@ PURPOSES: dict[str, str] = {
         "needs an account, and playback stays on this computer. Press F1 again "
         "for the keyboard reference."
     ),
+    "Find Plugin Tracks": "Enter search words for the selected plugin. Leave blank to browse.",
+    "Plugin Tracks": (
+        "Choose a track with the arrows. Enter reviews its address or playlist row. "
+        "Only Yes starts playback. Escape cancels."
+    ),
+    "Play Plugin Track": "Check the address or file. No cancels. Yes starts playback.",
     "Player Effects": (
         "Choose an effect and press Add. Use Alt+U and Alt+D to move the selected "
         "effect up or down. Enter opens Settings. Delete removes an effect. "

@@ -10,6 +10,12 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Source plugins (2026-12-16)
+
+- A source plugin can offer web tracks with chapters or point to a
+  row in your playlist. Check the destination before you choose Yes.
+  No source plugin is required for normal playback.
+
 ### Track Facts (2026-12-16)
 
 - Press Ctrl+Shift+I to hear local tags, bit rate and ReplayGain on

@@ -856,6 +856,13 @@ request play, pause, seek to position_ms within this track or queue a
 one-based row in the unchanged playlist. Each handler returns one JSON
 object naming the action and its one parameter if needed. No file, URL,
 arbitrary command name or stale reply is accepted.</p>
+<p>A player.source contribution receives query and playlist_count. The
+reply is a JSON list of up to 100 suggestions. Each includes a title and
+either a one-based row in the unchanged playlist or an HTTPS URL in url.
+A URL can include up to 200 chapters with a title and ascending
+position_ms. Player confirms the destination before opening. File paths
+and private network literals are refused. No source ships by
+default.</p>
 <h3 id="715-gapless-and-crossfade">7.15 Gapless and crossfade</h3>
 <p>Player asks libmpv for gapless audio and applies ReplayGain in Track,
 Album or Off mode. Off is the initial setting. It reads existing tags

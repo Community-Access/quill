@@ -1226,6 +1226,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
 
+**Find Plugin Tracks.** Enter search words for the selected plugin. Leave blank to browse.
+
 **Find a Setting or Command.** Every menu command in this app, searchable by name. Type part of a name; Down moves into the matches; Enter does the highlighted one, exactly as choosing it from its menu would. An option says whether it is on, and doing it switches it and says the new state.
 
 **Folders.** Enter opens a folder as a book. Q queues its files and Shift+Q puts them first.
@@ -1248,6 +1250,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **Open in Radio.** Choose Yes to open a station list in Radio or copy a link for Add Custom Station. Choose No to keep the item in Player.
 
+**Play Plugin Track.** Check the address or file. No cancels. Yes starts playback.
+
 **Player Effects.** Choose an effect and press Add. Use Alt+U and Alt+D to move the selected effect up or down. Enter opens Settings. Delete removes an effect. Choose who the effects are for before you save. Escape cancels the preview. Alt+I in Player opens Plugins. Plugin settings apply wherever you use that plugin.
 
 **Player Information.** What is playing, as one read-only report: title, position, chapter and the engine behind it. Arrow through it as many times as you like at your own pace -- reviewing it never touches playback -- and Copy takes the whole report to the clipboard.
@@ -1255,6 +1259,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 **Player Library.** Use Up and Down to choose an item, then Enter to play. In Playlists, Ctrl+N names the list, F2 renames and Delete removes it. In other lists, Q queues your selection and Shift+Q puts it first. Escape returns to Player.
 
 **Playlists.** Enter plays a saved Playlist in its own order. Ctrl+N saves the current Playlist under a new name. F2 renames it and Delete removes the selected name. Changes to the active Playlist save automatically.
+
+**Plugin Tracks.** Choose a track with the arrows. Enter reviews its address or playlist row. Only Yes starts playback. Escape cancels.
 
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Shift+V fade then stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Alt+G edits effects. Alt+3 reports the saved choices. Sound also offers ReplayGain, Gapless Audio and an optional Crossfade between local songs. The sleep timer fades before pausing. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
 
@@ -1372,6 +1378,10 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Navigation menu) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.
+#### PlayerSourceMixin (`quill/apps/player_catalogue.py`)
+
+- `dialog`: Type a name for this plugin to find. Do not type a password or private link. Enter asks the plugin for tracks. Escape cancels.
+- `choices`: Use arrows to hear each title and site or playlist row. Press Enter to check the details before playing. Escape cancels.
 
 ## QUILL Studio
 
