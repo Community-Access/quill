@@ -637,6 +637,90 @@ but 1.4 points from it rather than 7.8.</li>
 titles are made the same way.</li>
 <li>The three synthetic fixtures score 100 before and after.</li>
 </ul>
+<h2
+id="titles-without-ai-measured-nothing-promoted-15-december-2026-4465">Titles
+without AI, measured: nothing promoted, 15 December 2026 (#4465)</h2>
+<p>Five ideas for naming a section without AI were measured as
+<code>title-&lt;idea&gt;</code> variants. They live in
+<code>quill/core/podcasts/chapter_titles_experimental.py</code>, and
+nothing in the app imports them. Each variant uses the shipped breaks,
+so only the title overlap moves.</p>
+<p>Every idea’s title first passes the same listening rules
+(<code>tidy_title</code>): 2 to 6 words, sentence case, no filler such
+as “so”, “um” or “you know”, no trailing “and” or “the”, and never a cut
+word. When an idea has nothing to offer, the tidied opening is used
+instead.</p>
+<table>
+<thead>
+<tr>
+<th>Variant</th>
+<th>What it names a section from</th>
+<th>Title overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transcript</code> (shipped)</td>
+<td>The first 60 characters, cut at a word</td>
+<td>5.8%</td>
+</tr>
+<tr>
+<td><code>title-opening</code></td>
+<td>The first sentence, tidied</td>
+<td>4.4%</td>
+</tr>
+<tr>
+<td><code>title-tfidf</code></td>
+<td>The three most distinctive words against the episode’s other
+sections</td>
+<td>6.4%</td>
+</tr>
+<tr>
+<td><code>title-tfidf-2</code></td>
+<td>The same, two words</td>
+<td>5.3%</td>
+</tr>
+<tr>
+<td><code>title-phrase</code></td>
+<td>The longest run of content words in the first sentences</td>
+<td>6.4%</td>
+</tr>
+<tr>
+<td><code>title-question</code></td>
+<td>A question of 3 to 6 words asked near the break</td>
+<td>5.4%</td>
+</tr>
+<tr>
+<td><code>title-entity</code></td>
+<td>A name said at least twice in the section</td>
+<td>5.1%</td>
+</tr>
+<tr>
+<td><code>title-entity+tfidf</code></td>
+<td>The name, else the distinctive words</td>
+<td>6.0%</td>
+</tr>
+</tbody>
+</table>
+<p>The bar was about 2 points above the baseline, which is the noise on
+this corpus. The best ideas gain 0.6 over the shipped titles, and 1.8
+over the 4.6% measured before #4464. Neither clears the bar, so
+<strong>nothing was promoted</strong>, and the shipped titles are
+unchanged.</p>
+<p>What the numbers hide:</p>
+<ul>
+<li>The two best ideas sound worse than they score. <code>tfidf</code>
+gives word lists such as “Disaster mine and torn”, and
+<code>phrase</code> gives fragments such as “Case I’m”.</li>
+<li>Tidying the opening costs overlap (5.8% to 4.4%). The shipped title
+carries about ten words, and shorter titles have fewer chances to share
+a word with the publisher’s.</li>
+<li>Questions of 6 words or fewer are rare near a break, so
+<code>question</code> mostly falls back to the opening.</li>
+<li>Publishers’ titles are often wordplay (“The Sipping Sage”) or
+numbered lists, which no word-picking idea can match. Naming may need
+AI, or a different measure than word overlap.</li>
+</ul>
 </main>
 </body>
 </html>

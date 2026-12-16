@@ -174,3 +174,29 @@ The old finder stays in the registry as `transcript-old`. `test_the_pause_varian
 - At 30 s it is still just below the `even` floor (27.9), but 1.4 points from it rather than 7.8.
 - Title overlap rose only because different breaks were matched. The titles are made the same way.
 - The three synthetic fixtures score 100 before and after.
+
+## Titles without AI, measured: nothing promoted, 15 December 2026 (#4465)
+
+Five ideas for naming a section without AI were measured as `title-<idea>` variants. They live in `quill/core/podcasts/chapter_titles_experimental.py`, and nothing in the app imports them. Each variant uses the shipped breaks, so only the title overlap moves.
+
+Every idea's title first passes the same listening rules (`tidy_title`): 2 to 6 words, sentence case, no filler such as "so", "um" or "you know", no trailing "and" or "the", and never a cut word. When an idea has nothing to offer, the tidied opening is used instead.
+
+| Variant | What it names a section from | Title overlap |
+|---|---|---|
+| `transcript` (shipped) | The first 60 characters, cut at a word | 5.8% |
+| `title-opening` | The first sentence, tidied | 4.4% |
+| `title-tfidf` | The three most distinctive words against the episode's other sections | 6.4% |
+| `title-tfidf-2` | The same, two words | 5.3% |
+| `title-phrase` | The longest run of content words in the first sentences | 6.4% |
+| `title-question` | A question of 3 to 6 words asked near the break | 5.4% |
+| `title-entity` | A name said at least twice in the section | 5.1% |
+| `title-entity+tfidf` | The name, else the distinctive words | 6.0% |
+
+The bar was about 2 points above the baseline, which is the noise on this corpus. The best ideas gain 0.6 over the shipped titles, and 1.8 over the 4.6% measured before #4464. Neither clears the bar, so **nothing was promoted**, and the shipped titles are unchanged.
+
+What the numbers hide:
+
+- The two best ideas sound worse than they score. `tfidf` gives word lists such as "Disaster mine and torn", and `phrase` gives fragments such as "Case I'm".
+- Tidying the opening costs overlap (5.8% to 4.4%). The shipped title carries about ten words, and shorter titles have fewer chances to share a word with the publisher's.
+- Questions of 6 words or fewer are rare near a break, so `question` mostly falls back to the opening.
+- Publishers' titles are often wordplay ("The Sipping Sage") or numbered lists, which no word-picking idea can match. Naming may need AI, or a different measure than word overlap.
