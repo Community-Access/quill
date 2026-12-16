@@ -10,7 +10,15 @@ from tests.uia.test_dialog_accessibility import _open_dialog_via_keys
 pytestmark = pytest.mark.uia
 
 
-def test_local_transcript_reader_keyboard_and_return(quill_app, tmp_path):
+def test_local_transcript_reader_keyboard_and_return(recording_app, tmp_path):
+    _reader_keys(recording_app, tmp_path, "%thie")
+
+
+def test_lite_local_transcript_reader_keyboard_and_return(lite_recording_app, tmp_path):
+    _reader_keys(lite_recording_app, tmp_path, "%tde")
+
+
+def _reader_keys(app, tmp_path, keys):
     from pywinauto.timings import wait_until
 
     path = tmp_path / "ReaderExample.vtt"
@@ -19,8 +27,8 @@ def test_local_transcript_reader_keyboard_and_return(quill_app, tmp_path):
         "00:04.000 --> 00:08.000\n<v Ben>Good day.</v>\n",
         encoding="utf-8",
     )
-    main = quill_app.main_window
-    picker = _open_dialog_via_keys(quill_app, "%thie", "Read Transcript")
+    main = app.main_window
+    picker = _open_dialog_via_keys(app, keys, "Read Transcript")
     filename = picker.child_window(control_type="Edit", auto_id="1148")
     filename.wait("visible enabled", timeout=5)
     filename.set_edit_text(str(path))

@@ -138,7 +138,7 @@ def _corpus_sample_path() -> Path:
     )
 
 
-def _seed_profile(data_dir: Path) -> None:
+def _seed_profile(data_dir: Path, *, recording_test: bool = False) -> None:
     data_dir.mkdir(parents=True, exist_ok=True)
     from quill.core.onboarding import current_trust_consent_version
 
@@ -146,7 +146,7 @@ def _seed_profile(data_dir: Path) -> None:
         json.dumps({
             "setup_wizard_completed": True,
             "auto_check_updates": False,
-            "announcement_trace_enabled": True,
+            "announcement_trace_enabled": not recording_test,
             # Keep runs deterministic and quiet: no tips, no tray.
             "show_tips_on_startup": False,
         }),
@@ -167,6 +167,8 @@ def _seed_profile(data_dir: Path) -> None:
     (data_dir / "trusted_locations.json").write_text(
         json.dumps([str(documents.resolve())]), encoding="utf-8"
     )
+    if recording_test:
+        return
     # Pre-seed the Audio Studio audiobooks MRU so the edit journey's
     # EditSourcePage ComboBox already has the corpus sample at the top.
     # The Workbench-on-corpus UIA test does not need to drive a FileDialog.
@@ -230,14 +232,22 @@ def recording_app(request: pytest.FixtureRequest) -> Iterator[QuillApp]:
     yield from _launch(request, "tests.uia.recording_host")
 
 
-def _launch(request: pytest.FixtureRequest, module: str) -> Iterator[QuillApp]:
+@pytest.fixture
+def lite_recording_app(request: pytest.FixtureRequest) -> Iterator[QuillApp]:
+    """Run Lite's real editor with test-only languages and no providers."""
+    yield from _launch(request, "tests.uia.lite_recording_host", title_marker="QUILL Lite")
+
+
+def _launch(
+    request: pytest.FixtureRequest, module: str, *, title_marker: str = _TITLE_MARKER
+) -> Iterator[QuillApp]:
     from pywinauto import Application
 
     # The dev-build QUILL_DATA_DIR override must live under the user's home
     # directory (core.paths constraint), so the profile goes to LOCALAPPDATA.
     base = Path(os.environ.get("LOCALAPPDATA", str(Path.home()))) / "QuillUiaTests"
     data_dir = base / uuid.uuid4().hex[:12]
-    _seed_profile(data_dir)
+    _seed_profile(data_dir, recording_test=module != "quill")
 
     env = dict(os.environ)
     env["QUILL_DATA_DIR"] = str(data_dir)
@@ -258,7 +268,7 @@ def _launch(request: pytest.FixtureRequest, module: str) -> Iterator[QuillApp]:
                 raise AssertionError(f"QUILL exited during launch with code {process.returncode}")
             try:
                 app.connect(process=process.pid)
-                window = app.window(title_re=f".*{_TITLE_MARKER}.*")
+                window = app.window(title_re=f".*{title_marker}.*")
                 window.wait("exists visible", timeout=2)
                 break
             except Exception as exc:  # noqa: BLE001 - keep polling until deadline

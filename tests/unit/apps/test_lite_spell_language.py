@@ -360,3 +360,34 @@ def test_dictionary_result_is_applied_only_while_still_wanted(
         "error": "checksum mismatch",
     }
     assert expected[ending] in host._announce.call_args.args[0]
+
+
+def test_lite_uia_fixture_exercises_preferences_without_downloads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import json
+
+    from quill.core import spellcheck
+    from quill.ui.spell_language import language_entries
+    from tests.uia import conftest as uia
+    from tests.uia.lite_recording_host import run, synthetic_languages
+
+    # A recording-only test must not touch the real corpus or leave a
+    # diagnostic trace. Reject an accidental start on a non-test profile.
+    monkeypatch.setattr(uia, "_corpus_sample_path", lambda: pytest.fail("unexpected corpus"))
+    profile = tmp_path / "profile"
+    uia._seed_profile(profile, recording_test=True)
+    settings = json.loads((profile / "settings.json").read_text(encoding="utf-8"))
+    assert not settings["announcement_trace_enabled"]
+    assert not (profile / "audio-studio-recent-audiobooks.json").exists()
+    monkeypatch.setenv("QUILL_UIA_TESTS", "1")
+    monkeypatch.setenv("QUILL_DEV_BUILD", "1")
+    monkeypatch.setenv("QUILL_DATA_DIR", str(profile))
+    with pytest.raises(SystemExit, match="isolated UIA profile"):
+        run()
+    downloader = spellcheck.install_language
+    with synthetic_languages():
+        assert language_entries() == [("en_US", False), ("fr_FR", True)]
+        with pytest.raises(AssertionError, match="dictionary"):
+            spellcheck.install_language("fr_FR")
+    assert spellcheck.install_language is downloader

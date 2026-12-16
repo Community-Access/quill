@@ -156,3 +156,21 @@ afterwards. Repeat the reading keys on a recording result with sections.
   editor. Do not save changes to the original.
 - [ ] Close the reader with Escape. Check where the cursor returns in
   each app. Repeat at 200 percent display scale with the same test data.
+
+## Spelling and document language in Lite
+
+- [ ] Start with a fresh profile. Press Ctrl+Comma, then Alt+L. Check
+  that you hear **Spelling and document language**, its role, the active
+  language and whether the dictionary is installed. Check braille too.
+- [ ] Shift+Tab reaches **Check spelling as I type**. Two Tabs should
+  take you through Language to **Curl quotes as I type**. Return with
+  Shift+Tab, open F1, then press Escape. Check focus and the help about
+  new Word files, existing documents and dictionary downloads.
+- [ ] Arrow to French and cancel Preferences. The editor should regain
+  focus. Reopen the dialog and confirm that nothing changed. Select French
+  and press Enter. If a dictionary is offered, check that No has focus.
+  Decline. The editor should regain focus and French should stay selected.
+- [ ] Save a new rich document in Word format and check its proofing
+  language. Open an existing Word file marked with another language.
+  Save a copy and confirm it retained its own language. Restart Lite
+  and check the preference. Repeat with Safe Mode and no new dictionary.
