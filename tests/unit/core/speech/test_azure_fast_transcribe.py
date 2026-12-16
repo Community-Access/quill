@@ -68,7 +68,7 @@ def definition(http):
 
 def test_fast_request_and_phrase_response(clip, http, caplog):
     cues = azure.transcribe_fast(clip, KEY, ENDPOINT, locales=["fr-FR", "en-GB"], max_speakers=4)
-    assert cues == [TranscriptCue(500, 740, "Good day.", "Speaker 0")]
+    assert cues == [TranscriptCue(500, 740, "Good day.", "Speaker 1")]
     assert definition(http) == {
         "profanityFilterMode": "None",
         "locales": ["fr-FR", "en-GB"],
@@ -80,8 +80,8 @@ def test_fast_request_and_phrase_response(clip, http, caplog):
 @pytest.mark.parametrize("client", [azure.transcribe_fast, azure.transcribe_mai])
 def test_word_cues_keep_the_phrase_speaker(client, clip, http):
     assert client(clip, KEY, ENDPOINT, word_level=True) == [
-        TranscriptCue(510, 600, "Good", "Speaker 0"),
-        TranscriptCue(620, 730, "day.", "Speaker 0"),
+        TranscriptCue(510, 600, "Good", "Speaker 1"),
+        TranscriptCue(620, 730, "day.", "Speaker 1"),
     ]
     fields = definition(http)
     if client == azure.transcribe_mai:
@@ -237,3 +237,18 @@ def test_size_checked_again_on_read(monkeypatch, clip, http):
     with pytest.raises(azure.AzureSizeError):
         azure.transcribe_fast(clip, KEY, ENDPOINT)
     http.assert_not_called()
+
+
+def test_speakers_are_numbered_from_one_in_order_of_appearance(clip, http):
+    def phrase(start, speaker):
+        return {
+            "offsetMilliseconds": start,
+            "durationMilliseconds": 10,
+            "text": "x",
+            "speaker": speaker,
+        }
+
+    payload = {"phrases": [phrase(0, 3), phrase(20, 0), phrase(40, 3)]}
+    http.side_effect = lambda *_a, **_kw: io.BytesIO(json.dumps(payload).encode())
+    cues = azure.transcribe_fast(clip, KEY, ENDPOINT)
+    assert [c.speaker for c in cues] == ["Speaker 1", "Speaker 2", "Speaker 1"]

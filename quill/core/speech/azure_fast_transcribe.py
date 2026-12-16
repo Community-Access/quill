@@ -145,11 +145,16 @@ def _cues(result: dict[str, Any], word_level: bool) -> list[TranscriptCue]:
     if not isinstance(phrases, list):
         raise CloudTranscribeError("Azure returned no list of timed phrases.")
     cues = []
+    # Azure's speaker numbers are arbitrary ids (its examples start at 0);
+    # name them Speaker 1, 2, ... in order of first appearance, as QUILL does.
+    order: dict[object, int] = {}
     for phrase in phrases:
         if not isinstance(phrase, dict):
             raise CloudTranscribeError("Azure returned an unreadable phrase.")
         number = phrase.get("speaker")
-        speaker = f"Speaker {number}" if number is not None else ""
+        if number is not None:
+            order.setdefault(number, len(order) + 1)
+        speaker = f"Speaker {order[number]}" if number is not None else ""
         pieces = phrase.get("words") if word_level else None
         if pieces is not None and not isinstance(pieces, list):
             raise CloudTranscribeError("Azure returned unreadable word timings.")

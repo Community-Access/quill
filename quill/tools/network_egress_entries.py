@@ -539,10 +539,9 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "response bodies."
     ),
     "core/speech/azure_fast_transcribe.py::_send": (
-        "User-requested Fast or MAI-Transcribe-2 transcription of a selected audio file. "
-        "Uses the supplied Azure Speech resource or regional Cognitive Services HTTPS endpoint, "
-        "verified TLS, and a subscription key header excluded from redirects. Safe Mode "
-        "blocks the upload before the file is opened. Retries are limited to HTTP 429."
+        "User-requested Fast/MAI-Transcribe-2 upload of one audio file to the user's own Azure "
+        "Speech HTTPS endpoint; verified TLS, key in an unredirected header, Safe Mode blocks "
+        "it before the file is opened, and only HTTP 429 is retried, a bounded number of times."
     ),
     "core/speech/cloud_transcribers.py::transcribe_rest": (
         "User-initiated cloud transcription via a Quillin-declared, host-vetted "
