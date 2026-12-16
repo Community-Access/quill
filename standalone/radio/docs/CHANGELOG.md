@@ -14,6 +14,13 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Menus in long listening sessions (2026-12-16)
+
+- You can open **Recently Played**, your favorites and the tray menu
+  repeatedly. Radio releases the old rows and keeps the Station menu list
+  separate from the tray.
+- Changing a shortcut rebuilds the menus without accumulating old commands.
+
 ### One speed scale for every Quill app (2026-12-15)
 
 - **Speed now goes up to 5 times, a quarter step at a time.** Play Faster,

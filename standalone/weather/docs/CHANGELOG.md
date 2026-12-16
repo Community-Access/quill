@@ -4,6 +4,15 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Tray menu
+
+- You can open the Weather tray menu and check **Watched Places** many
+  times. Closing the menu now releases its temporary commands. Earlier
+  builds could run out of window IDs during a long session. This change
+  leaves the places you watch and their alerts alone.
+
 ## [3.1.1] - 2026-12-14
 
 Two fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.

@@ -19,6 +19,7 @@ import wx
 from quill.apps.podcasts_menu_episode import append_chapter_and_speed_rows
 from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import http_client
+from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.whats_new import append_whats_new_item
 
 #: QUILL Cast's identity. It lives beside the menu bar because that is where
@@ -42,6 +43,7 @@ _REPO = APP_REPO
 class CastMenuBarMixin(CastScribeMixin):
     """Builds QUILL Cast's menu bar. Mixed into ``PodcastsAppFrame``."""
 
+    @rebuilt_menu_bar
     def _build_menu_bar(self) -> None:
         menu_bar = wx.MenuBar()
 
@@ -354,7 +356,7 @@ class CastMenuBarMixin(CastScribeMixin):
         # spent every one in the name, and a duplicate is worse than none.
         from quill.ui import app_sounds
 
-        app_sounds.append_menu_item(self, episode_menu, label="App Sounds")
+        self._keep_menu_ids(app_sounds.append_menu_item(self, episode_menu, label="App Sounds"))
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_toggle_play_pause(), id=play_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_stop(), id=stop_id)
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_mute_toggle(), id=mute_id)
@@ -512,7 +514,7 @@ class CastMenuBarMixin(CastScribeMixin):
         help_menu.Append(updates_id, "&Check for Updates...\tCtrl+Alt+U")
         from quill.ui.updates.shell import append_release_channel_item
 
-        append_release_channel_item(self, help_menu, "cast", updates_id)  # Alt+H, L
+        release_channel_id = append_release_channel_item(self, help_menu, "cast", updates_id)
         help_menu.AppendSeparator()
         help_menu.Append(about_id, "&About QUILL Cast\tCtrl+Alt+O")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_redeem_unlock_code_dialog(), id=redeem_id)
@@ -524,19 +526,10 @@ class CastMenuBarMixin(CastScribeMixin):
         self.frame.Bind(wx.EVT_MENU, lambda _e: self._show_about(), id=about_id)
         menu_bar.Append(help_menu, "&Help")
 
-        self.frame.SetMenuBar(menu_bar)
-        # Pin every menu id for the frame's lifetime (see _keep_menu_ids).
+        # Keep IDs until this bar and its frame bindings have been retired.
         self._keep_menu_ids(
-            quick_actions_id,
-            columns_id,
-            export_data_id,
-            backup_id,
-            restore_id,
-            delete_data_id,
-            stop_after_id,
-            mark_all_id,
-            keep_id,
-            stats_id,
+            *(directory_id, quick_actions_id, columns_id, export_data_id, backup_id, restore_id),
+            *(delete_data_id, stop_after_id, mark_all_id, keep_id, stats_id),
             sleep_episode_id,
             sleep_extend_id,
             free_space_id,
@@ -561,6 +554,11 @@ class CastMenuBarMixin(CastScribeMixin):
             play_id,
             stop_id,
             mute_id,
+            vol_up_id,
+            vol_down_id,
+            now_playing_id,
+            wp_post_id,
+            device_id,
             next_id,
             prev_id,
             about_ep_id,
@@ -578,6 +576,7 @@ class CastMenuBarMixin(CastScribeMixin):
             prd_id,
             redeem_id,
             updates_id,
+            release_channel_id,
             about_id,
             shortcuts_id,
             hotkeys_id,
@@ -586,6 +585,7 @@ class CastMenuBarMixin(CastScribeMixin):
             go_to_id,
             *self._sort_mode_menu_ids.values(),
         )
+        self.frame.SetMenuBar(menu_bar)
         self._refresh_sort_mode_menu()
 
     def _refresh_sort_mode_menu(self) -> None:

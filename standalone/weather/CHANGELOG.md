@@ -9,6 +9,15 @@ Quill Weather shares weather code with Quill Radio, but the two release and
 update independently. Quill Weather 3.0.0 is the first public release; the
 earlier numbers (2.2.0, 2.2.1 and 2.3.0) were test copies, never released.
 
+## Unreleased
+
+### Tray menu
+
+- You can open the Weather tray menu and check **Watched Places** many
+  times. Closing the menu now releases its temporary commands. Earlier
+  builds could run out of window IDs during a long session. This change
+  leaves the places you watch and their alerts alone.
+
 ## [3.1.1] - 2026-12-14
 
 Two fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.
