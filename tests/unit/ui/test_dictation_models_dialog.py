@@ -217,17 +217,19 @@ def test_focus_leaves_the_disabled_cancel_button_when_a_download_ends(
 
     monkeypatch.setattr(model_store, "free_space_problem", lambda _m: "")
     _questions(monkeypatch, dialog_module)
-    monkeypatch.setattr(model_store, "download", lambda model, **_kw: None)
-    said: list[str] = []
-    dialog = _open(dialog_module, said)
-    moved: list[object] = []
+    dialog = _open(dialog_module)
+    focused_during_download: list[bool] = []
+
+    def download(model, **_kw):
+        focused_during_download.append(dialog.cancel_download.HasFocus())
+
+    monkeypatch.setattr(model_store, "download", download)
     try:
-        for name in ("models", "use", "cancel_download"):
-            control = getattr(dialog, name)
-            monkeypatch.setattr(control, "SetFocus", lambda name=name: moved.append(name))
+        dialog.Show()
         dialog._on_download(None)
-        assert moved[-1] in ("models", "use")
-        assert "cancel_download" not in moved[1:]
+        assert focused_during_download == [True]
+        assert not dialog.cancel_download.IsEnabled()
+        assert dialog.models.HasFocus()
     finally:
         dialog.Destroy()
 

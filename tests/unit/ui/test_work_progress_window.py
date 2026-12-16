@@ -12,6 +12,7 @@ import wx
 
 from quill.core.windows_dictation.file_queue import (
     DONE,
+    PROGRESS_KEY,
     QUEUED,
     TRANSCRIBING,
     TranscriptionJob,
@@ -76,7 +77,9 @@ def window_for(wx_session_app: Any) -> Any:
     wx_session_app.Yield()
 
 
-def _jobs(tmp_path: Path) -> tuple[TranscriptionQueue, list[TranscriptionJob]]:
+def _jobs(
+    tmp_path: Path, *, runner_pid: int = 0
+) -> tuple[TranscriptionQueue, list[TranscriptionJob]]:
     queue = TranscriptionQueue(tmp_path)
     running = TranscriptionJob(
         app="QUILL Transcribe",
@@ -84,16 +87,18 @@ def _jobs(tmp_path: Path) -> tuple[TranscriptionQueue, list[TranscriptionJob]]:
         state=TRANSCRIBING,
         created_at=1.0,
         started_at=1.0,
+        _extra={
+            "runner_pid": runner_pid,
+            PROGRESS_KEY: WorkProgress(
+                step="transcribing", percent=42.0, remaining_seconds=360.0
+            ).to_mapping(),
+        },
     )
     waiting = [
         TranscriptionJob(source_path=str(tmp_path / f"{name}.mp3"), created_at=float(at))
         for at, name in ((2, "first"), (3, "second"), (4, "third"))
     ]
     queue.add([running, *waiting])
-    queue.set_progress(
-        running.id,
-        WorkProgress(step="transcribing", percent=42.0, remaining_seconds=360.0).to_mapping(),
-    )
     return queue, [running, *waiting]
 
 
@@ -216,9 +221,12 @@ def test_escape_minimizes_to_the_status_bar_and_says_so_once(
     assert host.said == [said]  # once
 
 
-def test_a_job_another_app_finishes_is_said_once(window_for: Any, tmp_path: Path) -> None:
+def test_a_job_another_app_finishes_is_said_once(
+    window_for: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     host = _Host(tmp_path)
-    queue, jobs = _jobs(tmp_path)
+    queue, jobs = _jobs(tmp_path, runner_pid=os.getpid() + 1)
+    monkeypatch.setattr(progress_window, "process_running", lambda pid: False)
     window = window_for(host)
     queue.update(jobs[0].id, state=DONE)
     window.refresh()
@@ -472,9 +480,9 @@ def test_a_job_this_window_stopped_is_not_announced_when_it_ends(
 def test_a_job_whose_app_is_still_running_is_left_to_that_app(
     window_for: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """S2: the app running it says it, unless this window is the one in front."""
+    """A live runner reports its own completion."""
     host = _Host(tmp_path)
-    queue, jobs = _jobs(tmp_path)
+    queue, jobs = _jobs(tmp_path, runner_pid=os.getpid() + 1)
     window = window_for(host)
     monkeypatch.setattr(progress_window, "process_running", lambda pid: True)
     monkeypatch.setattr(window, "IsActive", lambda: False)

@@ -117,6 +117,7 @@ def transcribe(monkeypatch, lite_window, tmp_path):
     monkeypatch.setattr(dialog_module, "TranscribeFileDialog", _FakeDialog)
     monkeypatch.setattr(file_transcribe, "FileTranscriber", _FakeTranscriber)
     monkeypatch.setattr(runner, "_QUEUE", runner._Queue())
+    monkeypatch.setattr("quill.ui.transcription_notify._RUNNER", None)
     # In front: the result is told in words, never as a real Windows toast.
     monkeypatch.setattr("quill.ui.transcription_notify.app_in_front", lambda: True)
     monkeypatch.setattr(
@@ -127,6 +128,7 @@ def transcribe(monkeypatch, lite_window, tmp_path):
     recording = tmp_path / "meeting.mp3"
     recording.write_bytes(b"not really sound")
     win = lite_window("Notes.", cursor=6)
+    win.app.settings.open_progress_on_start = False
     win.app.task_manager = _NowManager()
     opened: list[Any] = []
 
