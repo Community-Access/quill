@@ -15,8 +15,8 @@ from quill.core.podcasts.transcripts import (
 from quill.core.transcription.document import TranscriptDocument
 from quill.core.transcription.options import TranscriptRenderOptions
 
-# Plan C.4 and issue #4461 follow the timed text style guide's maximum
-# duration and English line limits (https://partnerhelp.netflixstudios.com/hc/en-us/articles/215758617).
+# Plan C.4 and issue #4461: common subtitle practice for English is at most
+# two lines of about 42 characters, shown for no more than about 7 seconds.
 MAX_CUE_MS = 7000
 MAX_LINES = 2
 LINE_WIDTH = 42
