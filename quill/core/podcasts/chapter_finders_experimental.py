@@ -38,6 +38,9 @@ The finders:
 * ``pause-snap`` and ``signposts-snap`` -- the baseline's boundaries, each
   moved to the nearest clue within :data:`SNAP_MS`. The other way to use a
   clue: not to find breaks, only to place the ones found more exactly.
+* ``title-<idea>`` -- the shipped breaks, named by one idea from
+  :mod:`quill.core.podcasts.chapter_titles_experimental`. Only the title
+  overlap moves; every boundary number equals ``transcript``.
 
 wx-free, strict-typed. Every variant runs the shipped
 :func:`quill.core.podcasts.chapter_segment.find_breaks` with its own clues and
@@ -66,6 +69,7 @@ from quill.core.podcasts.chapter_segment import (
     find_breaks,
 )
 from quill.core.podcasts.chapter_segment import pause_clues as _shipped_pause_clues
+from quill.core.podcasts.chapter_titles_experimental import TITLERS, sections_of
 from quill.core.podcasts.transcripts import TranscriptCue
 
 __all__ = [
@@ -251,6 +255,30 @@ def _snapped(kind: str) -> Finder:
     return _find
 
 
+def _titled(name: str) -> Finder:
+    """The shipped breaks, named by one title idea (#4465): only the titles differ."""
+    titler = TITLERS[name]
+
+    def _find(case: EvalCase) -> list[Mark] | None:
+        cues = _rows(case.cues)
+        rows = _timed(cues)
+        hosts = [
+            row
+            for row, cue in zip(rows, cues, strict=True)
+            if cue.speaker.strip().casefold() in {"host", "co-host", "cohost"}
+        ]
+        chapters = segment_transcript(rows, total_ms=case.duration_ms)
+        sections = sections_of(rows, [c.start_ms for c in chapters], host_rows=hosts)
+        # Returning the raw quotation on failure would let the experiment
+        # score a title longer than six words or made entirely of filler.
+        return [
+            Mark(section.start_ms, titler(section) or f"Section {index}")
+            for index, section in enumerate(sections, 1)
+        ]
+
+    return _find
+
+
 def _silence_marks(case: EvalCase) -> list[Mark] | None:
     """Tier 4 over the case's audio, with the shipped podcast parameters."""
     audio = case.audio_path
@@ -326,4 +354,5 @@ FINDERS: dict[str, Finder] = {
     "pause+signposts": _boosted("pause", "signposts"),
     "pause-snap": _snapped("pause"),
     "signposts-snap": _snapped("signposts"),
+    **{f"title-{name}": _titled(name) for name in TITLERS},
 }
