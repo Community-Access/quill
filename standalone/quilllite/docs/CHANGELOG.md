@@ -17,6 +17,12 @@ place, and the retiring models are no longer listed. Describing a picture with
 OpenAI now names its length limit the way GPT-6 requires. QUILL has the same
 change.
 
+### Language in new Word files (2026-12-15)
+
+When you save rich text as a new Word file, QUILL Lite carries over the
+source Word document's language. Otherwise it uses the spell checker's
+language, so a screen reader can choose the right voice.
+
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
 **Parakeet Ultra 0.6B** joins the speech models you can download (671 MB). It

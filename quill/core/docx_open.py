@@ -55,6 +55,7 @@ __all__ = [
     "is_rich_word_path",
     "needs_backup",
     "read_docx_as_rtf",
+    "rich_export_language",
     "rtf_to_docx_bytes",
     "word_rich_available",
     "write_docx_from_rtf",
@@ -191,6 +192,13 @@ def _is_empty(paragraph: Any) -> bool:
     if getattr(paragraph, "style", "paragraph") != "paragraph":
         return False
     return not "".join(str(span.text) for span in paragraph.spans).strip("\x00 \t\r\n ")
+
+
+def rich_export_language(metadata: object, spelling: str | None) -> str | None:
+    """Prefer the source's declared language to the editor's spelling language."""
+    from quill.io.docx_properties import metadata_language
+
+    return metadata_language(metadata) or spelling
 
 
 def write_docx_from_rtf(target: Path, rtf: str, *, language: str | None = None) -> None:

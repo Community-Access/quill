@@ -208,10 +208,10 @@ class RichModeMixin:
         return False
 
     def _rich_export_language(self, document: object) -> str | None:
-        from quill.io.docx_properties import metadata_language
+        from quill.core.docx_open import rich_export_language
 
-        declared = metadata_language(getattr(document, "source_metadata", None))
-        return declared or getattr(getattr(self, "settings", None), "spellcheck_language", None)
+        fallback = getattr(getattr(self, "settings", None), "spellcheck_language", None)
+        return rich_export_language(getattr(document, "source_metadata", None), fallback)
 
     def _rich_export_rtf(self, wrapper: object) -> str:
         from quill.ui.richedit_rtf_surface import RichEditRtfError
