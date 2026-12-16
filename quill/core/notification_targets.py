@@ -17,18 +17,49 @@ across the product rather than two that drift apart.
 no prefix and are still in people's files; reading one as a show is what keeps
 Enter working on a notification written before this module existed.
 
+### Transcriptions and speech-model downloads
+
+A finished transcription names **its job and where its result went**
+(``dictation-transcript:<transcript id>?job=<job id>``): the transcript is the
+private ``dictation/transcripts/<id>.txt`` in the data folder that raised it,
+and the job is its row in Progress. A failed one has no
+result, so it names only the job (``transcription-job:<job id>``), and a speech
+model download names the attempt (``model-download:<work id>``). Every app that
+reads the shared list understands all three, so a notice QUILL raised opens in
+QUILL Cast and Quill Radio too (complete.md section 7, R-NOTIFY).
+
 wx-free, no I/O, no dependencies: every app that raises or follows a notice
-reads the same three functions.
+reads the same functions.
 """
 
 from __future__ import annotations
 
-__all__ = ["KIND_SHOW", "KIND_STREAM", "for_show", "for_stream", "parse"]
+__all__ = [
+    "KIND_MODEL_DOWNLOAD",
+    "KIND_SHOW",
+    "KIND_STREAM",
+    "KIND_TRANSCRIPT",
+    "KIND_TRANSCRIPTION_JOB",
+    "for_model_download",
+    "for_show",
+    "for_stream",
+    "for_transcript",
+    "for_transcription_job",
+    "parse",
+    "transcript_parts",
+]
 
 KIND_SHOW = "show"
 KIND_STREAM = "stream"
+#: A saved transcript; the prefix the queue has always written, kept as it was
+#: so a notice from before the job was named still opens.
+KIND_TRANSCRIPT = "dictation-transcript"
+KIND_TRANSCRIPTION_JOB = "transcription-job"
+KIND_MODEL_DOWNLOAD = "model-download"
 
-_KINDS = (KIND_SHOW, KIND_STREAM)
+_KINDS = (KIND_SHOW, KIND_STREAM, KIND_TRANSCRIPT, KIND_TRANSCRIPTION_JOB, KIND_MODEL_DOWNLOAD)
+_JOB_MARK = "?job="
+_HEX = frozenset("0123456789abcdef")
 
 
 def for_show(show_id: str) -> str:
@@ -41,6 +72,43 @@ def for_stream(stream_url: str) -> str:
     """The target for a station, or ``""`` when it has no address."""
     cleaned = str(stream_url or "").strip()
     return f"{KIND_STREAM}:{cleaned}" if cleaned else ""
+
+
+def for_transcript(transcript_id: str, job_id: str = "") -> str:
+    """The target for a saved transcript, naming its job when there is one."""
+    cleaned = str(transcript_id or "").strip().lower()
+    if not cleaned:
+        return ""
+    job = str(job_id or "").strip()
+    return f"{KIND_TRANSCRIPT}:{cleaned}{_JOB_MARK}{job}" if job else f"{KIND_TRANSCRIPT}:{cleaned}"
+
+
+def for_transcription_job(job_id: str) -> str:
+    """The target for a transcription with no result to open (one that failed)."""
+    cleaned = str(job_id or "").strip()
+    return f"{KIND_TRANSCRIPTION_JOB}:{cleaned}" if cleaned else ""
+
+
+def for_model_download(model_id: str) -> str:
+    """The target for a speech model download that finished or failed."""
+    cleaned = str(model_id or "").strip()
+    return f"{KIND_MODEL_DOWNLOAD}:{cleaned}" if cleaned else ""
+
+
+def transcript_parts(target: str) -> tuple[str, str]:
+    """``(transcript id, job id)`` from a transcript target, or ``("", "")``.
+
+    The transcript id must be the 32 lower-case hex digits the queue writes: it
+    becomes a file name, so anything else is refused rather than trusted.
+    """
+    kind, rest = parse(target)
+    if kind != KIND_TRANSCRIPT:
+        return ("", "")
+    identifier, _mark, job = rest.partition(_JOB_MARK)
+    identifier = identifier.strip().lower()
+    if len(identifier) != 32 or not set(identifier) <= _HEX:
+        return ("", "")
+    return (identifier, job.strip())
 
 
 def parse(target: str) -> tuple[str, str]:

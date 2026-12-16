@@ -28,9 +28,9 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 
 ## Summary by licence
 
-- MIT License: 77 components
+- MIT License: 78 components
 - BSD 3-Clause License: 25 components
-- Apache License, version 2.0: 21 components
+- Apache License, version 2.0: 22 components
 - GNU General Public License, version 2: 10 components
 - GNU General Public License, version 3: 7 components
 - GNU Lesser General Public License, version 2.1: 6 components
@@ -1028,7 +1028,7 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 ### sherpa-onnx (with ONNX Runtime)
 
 - **What it is:** Runs the offline dictation and speech models on the processor, without a graphics card.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** 1.13.8
 - **Licence:** Apache-2.0; the bundled ONNX Runtime is MIT
 - **Copyright:** Copyright (c) Xiaomi Corporation and the sherpa-onnx development team; ONNX Runtime: Copyright (c) Microsoft Corporation
@@ -1489,13 +1489,24 @@ Speech engines, voices and recognition models.
 ### Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD
 
 - **What it is:** Offline dictation. A NOTICE file beside the models names each one and its licence.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** sherpa-onnx conversions, SHA-256 pinned in quill/core/windows_dictation/engines.py
 - **Licence:** MIT (each model); converted and distributed by the sherpa-onnx project (Apache-2.0)
 - **Copyright:** Moonshine: Copyright (c) 2024 Useful Sensors; Whisper: Copyright (c) 2022 OpenAI; Silero VAD: Copyright (c) 2020-present Silero Team
 - **Upstream:** https://github.com/k2-fsa/sherpa-onnx
 - **How it reaches you:** Bundled: it is inside the installer or the portable zip.
 - **What the licence asks of us:** Keep the copyright notice and the permission notice with every copy.
+
+### Find speakers for local recording transcripts
+
+- **What it is:** Labels the voices in a recording locally after the words are recognized. The optional pair is a separate download from Hugging Face.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
+- **Version:** pyannote segmentation 3.0 and NVIDIA TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx
+- **Licence:** MIT (pyannote segmentation 3.0) and Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)
+- **Copyright:** Segmentation model copyright (c) 2022 CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx project.
+- **Upstream:** https://k2-fsa.github.io/sherpa/onnx/nemo/index.html
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
+- **What the licence asks of us:** Keep the pyannote MIT licence beside the segmentation model. See https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE and the NVIDIA TitaNet-S card at https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0 which refers to https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE. The converted files, their source revisions and their checksums are listed in model_catalog_speakers.py.
 
 ### eSpeak NG
 
@@ -1521,13 +1532,13 @@ Speech engines, voices and recognition models.
 
 ### Phonon 31m English model and voices
 
-- **What it is:** Offline neural English voices for Read Aloud and Studio narration, in the shared runtime at phonon-models\en. Unmodified; the voice catalogue is filtered to the English voices.
-- **Included in:** Every product in the family.
+- **What it is:** Optional English voices for Read Aloud and Studio narration. Downloaded on request and verified before local use. The voice catalogue contains the English entries only.
+- **Included in:** QUILL for All, QUILL Studio.
 - **Version:** phonon-31m-en 8c64b55; phonon-voices da6c9ec (37 English voices)
 - **Licence:** Apache-2.0
 - **Copyright:** Copyright Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
 - **Upstream:** https://huggingface.co/gradium/phonon-31m-en
-- **How it reaches you:** Bundled: it is inside the installer or the portable zip.
+- **How it reaches you:** Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
 - **What the licence asks of us:** Keep the Apache-2.0 text and the model card, which ships beside the weights as MODEL-CARD.md because neither repository carries a LICENSE file. Credit: Phonon 31m by Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
 
 ### MathCAT
@@ -2595,7 +2606,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 
 ### Apache License, version 2.0
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Find speakers for local recording transcripts, Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech recognition (with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
@@ -5152,7 +5163,7 @@ Library.
 
 ### MIT License
 
-Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, Git for Windows (MinGit) and GitHub CLI, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG Drop Deck (adapted code), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest, ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS, JSON and Markdown language servers (vscode-langservers-extracted), Pyright, Prettier, GitHub REST API description, pyclipper, Windows Capture.
+Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, Git for Windows (MinGit) and GitHub CLI, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG Drop Deck (adapted code), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, Find speakers for local recording transcripts, Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest, ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS, JSON and Markdown language servers (vscode-langservers-extracted), Pyright, Prettier, GitHub REST API description, pyclipper, Windows Capture.
 
 What it asks of us: Keep the copyright notice and the permission notice with every copy.
 

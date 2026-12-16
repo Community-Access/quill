@@ -390,7 +390,7 @@ class BwSpeechMixin:
         self._set_status("Opened QUILL Whisperer capability matrix")
 
     def _start_bw_model_download(self, spec: object) -> None:
-        from quill.core.bw_speech import download_model as bw_download_model
+        from quill.ui.model_transfer_progress import whisperer_transfer
 
         if self._bw_safe_mode_locked():
             self._show_message_box(
@@ -426,7 +426,7 @@ class BwSpeechMixin:
                 progress("Downloading model", done, total)
 
             try:
-                return bw_download_model(spec, progress=_progress)
+                return whisperer_transfer(self, spec, _progress)
             except Exception:
                 self._wx.CallAfter(
                     self._set_bw_download_status,
@@ -448,15 +448,17 @@ class BwSpeechMixin:
                 started_at=started_at,
                 finished_at=datetime.now(UTC).isoformat(),
             )
-            self._set_status(f"Downloaded {model_name}. Check Help -> Status Page for details.")
+            self._set_status_quiet(
+                f"Downloaded {model_name}. Check Help > Status Page for details."
+            )
 
         self._run_background_task(
             f"QUILL Whisperer model download: {model_name}",
             work,
             on_success,
-            notify_on_success=True,
-            notify_on_error=True,
-            notification_category="speech",
+            # The shared transfer already delivered and recorded the outcome.
+            notify_on_success=False,
+            notify_on_error=False,
         )
         if bool(
             getattr(

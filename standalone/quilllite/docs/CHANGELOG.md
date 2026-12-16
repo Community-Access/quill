@@ -7,6 +7,77 @@ The 2.0.0 changes below are in development and are not part of this release.
 
 ## 2.0.0
 
+### Progress: one window for long work in the background (2026-12-15)
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **Tools > Dictation > Progress...** (Ctrl+Shift+PageUp) replaces
+  Transcriptions on This Computer: transcriptions and speech model downloads
+  together, running first, then waiting in turn, then the last fifty finished,
+  with Stop, Retry, Move Up, Move Down, Open Result, Open Folder, Copy Details
+  and Forget. It opens by itself when work starts (a check box at its foot turns
+  that off); **Minimize to Status Bar** (Alt+M) or Escape hides it while the work
+  carries on.
+- **A Progress cell** in the status bar says the work in one line while it runs;
+  Enter on it brings the window back.
+- **After an accessibility review**, focus stays on the job's row after Stop,
+  Retry, Forget or Move; F1 answers in the window, titled "Progress - QUILL
+  Lite"; an idle list says "Nothing is running in the background."; a moved
+  job says where it now waits; hiding returns you to where you were; and the
+  Progress cell hands focus to its neighbour before it leaves the status bar.
+  Times are in whole words ("6 minutes left").
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words. QUILL,
+  QUILL Transcribe and Quill Radio have it on the same key.
+
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. Find speakers starts off. This editor remembers your choice.
+
+The local speaker models are an optional 42 MB download in **Speech Models**.
+The Progress window reports the speaker step after transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
+### Choose the sections and format for a recording (2026-12-16)
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also reach it from AI > Accounts and Usage or Progress > Settings.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- **Try the First Minute** uses a local model only. Cloud setup keeps
+  focus on an available control during Test and after Remove.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
 ### OpenAI on your own key uses gpt-6-luna (2026-12-15)
 
 OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14 January
@@ -22,6 +93,14 @@ change.
 When you save rich text as a new Word file, QUILL Lite carries over the
 source Word document's language. Otherwise it uses the spell checker's
 language, so a screen reader can choose the right voice.
+
+### Spelling and document language in Preferences (2026-12-16)
+
+Press **Ctrl+,** and then **Alt+L** to choose the language for spelling and
+new Word files. Word files that already have a language keep it. You can
+decline a dictionary download and still set the Word language. Safe Mode
+blocks downloads. Use **Alt+A**, then **Tab** for **Reload automatically when
+you have no unsaved edits**, which previously used **Alt+L**.
 
 ### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
 
@@ -49,6 +128,22 @@ for v3, and the fewest mistakes in our own test); for Spanish, Parakeet Ultra.
 Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Open **Help > Notifications...** (**Alt+H, N**). A completed transcript opens
+in a new document. A failed transcription or model download opens the exact
+Progress row. Press **Shift+F9** for recent downloads, including earlier
+sessions.
+
+Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
+the two check boxes. QUILL uses the same names. Lite keeps a separate profile
+and download history.
 
 ### Describe the screen, a window, the focused item or the clipboard picture (2026-12-09)
 

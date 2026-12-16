@@ -244,67 +244,57 @@
 <main id="main-content" tabindex="-1">
 <h1 id="whats-new-in-quill-transcribe-10">What’s new in QUILL Transcribe
 1.0</h1>
-<p>QUILL Transcribe types what you say into the program you are using,
-with the same speech models and dictation as QUILL and QUILL Lite. Your
-speech stays on your computer unless you choose an internet model
-yourself.</p>
-<h2 id="dictating">Dictating</h2>
-<ul>
-<li><strong>Press Alt+Shift+Backslash in the field you want, and
-speak.</strong> Each phrase is typed when you pause. Change the key in
-File &gt; Start and Stop Key… (Ctrl+Alt+Shift+D), where Record Key
-writes out the keys you press.</li>
-<li>Hold the key to talk, or say “Quill dictate”, if you turn either
-on.</li>
-<li><strong>Your screen reader stays quiet</strong>: no more “period”
-after every phrase. A soft tick plays while a slow phrase is worked on,
-and the words so far appear on a braille display.</li>
-<li><strong>Paused, never misplaced.</strong> Move to another field and
-typing stops; what you say next is held until you resume or discard
-it.</li>
-</ul>
-<h2 id="commands-and-correcting">Commands and correcting</h2>
-<ul>
-<li>Say “QUILL” before a command so it is never typed, such as “QUILL
-scratch that”, or press F11 and say it.</li>
-<li>“Correct that”, “replace Tuesday with Wednesday” and “delete last
-sentence” work on the words QUILL Transcribe typed.</li>
-<li>Dictation profiles (Ctrl+Shift+F), Review Dictation (Shift+F4) and
-Dictation Status (Alt+F9).</li>
-</ul>
-<h2 id="models">Models</h2>
-<ul>
-<li><strong>Recommended for this computer</strong> names the model that
-suits your computer, and why, from tests with recordings of real
-people.</li>
-<li>The built-in Moonshine and Whisper models need no download and no
-internet; between them they take English and Spanish. Ten larger models
-download from the Model Library (Ctrl+L) only when you ask.</li>
-<li>The model you choose is the one that runs. If it cannot run, you are
-told; nothing else is used without your say.</li>
-<li>OpenAI and twelve other speech providers can listen instead, with
-your own account. Nothing is sent until you say yes.</li>
-</ul>
-<h2 id="also-in-10">Also in 1.0</h2>
-<ul>
-<li><strong>Transcribe a Recording</strong> turns an audio or video file
-into text in the background.</li>
-<li>Its windows stay sharp at 150 and 200 percent display scaling.</li>
-<li><strong>Dictate Here (Ctrl+F11)</strong> in Quill Cast and Quill
-Radio dictates into the box you are in.</li>
-<li>Your dictation settings can be shared with QUILL, QUILL Lite and
-Quill Inkwell. Recent Phrases (Shift+F11) keeps words that could not be
-typed.</li>
-<li>It never types into password fields or into programs running as
-administrator, and recordings of your voice are never kept.</li>
-<li>Help &gt; What’s New (Ctrl+Shift+F1) opens the full changelog in
-your browser, and Help &gt; Release Channel… chooses Stable, Beta or
-Dev.</li>
-</ul>
-<p>The full release notes: <a
-href="https://www.quillforall.org/docs/transcribe-release-notes.html">https://www.quillforall.org/docs/transcribe-release-notes.html</a>.
-Stuck? Help &gt; Get Help from Support, or <a
-href="mailto:support@community-access.org">support@community-access.org</a>.</p>
+<h2 id="dictate-into-the-field-you-are-using">Dictate into the field you
+are using</h2>
+<p>Press <strong>Alt+Shift+Backslash</strong> and speak. Each phrase is
+typed when you pause. Move to a different field and typing stops; you
+can resume or discard the held words. Transcribe won’t type into
+password fields or programs running as administrator.</p>
+<p>Change the key in <strong>File &gt; Start and Stop Key…</strong>. You
+can also turn on hold-to-talk or the phrase “Quill dictate”. To give a
+command without typing it, say “QUILL scratch that”, or press
+<strong>F11</strong> and say the command. <strong>Shift+F4</strong>
+reviews dictation; <strong>Shift+F11</strong> lists recent phrases that
+could not be typed.</p>
+<p>Local speech stays on your computer. The built-in Moonshine and
+Whisper models work offline. <strong>Ctrl+L</strong> opens the Model
+Library for more choices. If your model cannot run, Transcribe tells you
+rather than silently switching.</p>
+<h2 id="transcribe-a-recording">Transcribe a recording</h2>
+<p>Press <strong>Shift+F5</strong> to choose an audio or video file.
+<strong>Alt+I</strong> tries the first minute using a local model.
+<strong>Alt+U</strong> chooses the save format (initially Word), finds
+sections locally, and sets speaker labels and timestamps.</p>
+<p><strong>Find speakers</strong> (Alt+F) starts checked if its local
+models are installed. Speech Models offers the optional download (about
+42 MB). Clear the box to turn it off; the app remembers your choice.
+<strong>Alt+H</strong> lets you give a speaker count from 2 to 8, or
+choose <strong>Not sure</strong>.</p>
+<p>A local model is the default. To use Google Gemini, OpenAI or
+Microsoft Azure with your own key, press <strong>Alt+V</strong>. Test
+asks before sending three seconds of generated silence. Check the
+estimated cost and privacy details, then decide separately for each
+recording. Safe Mode blocks cloud transcription.</p>
+<h2 id="read-by-speaker-or-section">Read by speaker or section</h2>
+<p>Press <strong>Ctrl+Shift+PageUp</strong> for Progress. Select a
+finished recording and choose <strong>Read Transcript</strong> under
+Actions (Alt+A). Opening the reader does not change your current
+document. A notification can take you straight to the transcript or to a
+job that needs attention.</p>
+<p>In the reader, press <strong>Alt+N</strong> for navigation.
+<strong>S</strong> skips to the next change of speaker,
+<strong>Alt+S</strong> follows one person, <strong>W</strong> reports
+where you are and <strong>F2</strong> renames a speaker.
+<strong>T</strong> chooses timestamps. <strong>Alt+A</strong> saves a
+copy; timed captions keep their times.</p>
+<p>With a timed recording and Review Dictation closed,
+<strong>Ctrl+F3</strong> offers an optional AI review of speaker names,
+sections and a summary. Review changes before applying them. The review
+uses transcript words, not audio.</p>
+<p>For more, open <strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1)
+or read the <a
+href="https://www.quillforall.org/docs/transcribe-release-notes.html">QUILL
+Transcribe release notes</a>.</p>
 </main>
 </body>
 </html>

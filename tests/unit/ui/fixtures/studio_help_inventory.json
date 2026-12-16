@@ -333,5 +333,18 @@
   "quill/ui/studio_video_question.py::VideoQuestionDialog.__init__::wx.Choice": "helped",
   "quill/ui/studio_video_question.py::VideoQuestionDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/studio_video_question.py::VideoQuestionDialog.__init__::wx.TextCtrl#2": "helped",
-  "quill/ui/studio_video_question.py::VideoQuestionDialog.__init__::wx.TextCtrl#3": "helped"
+  "quill/ui/studio_video_question.py::VideoQuestionDialog.__init__::wx.TextCtrl#3": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Button": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Button#2": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Button#3": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Button#4": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Button#5": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Button#6": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.Choice": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.ListBox": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.SpinCtrl": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.SpinCtrl#2": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.SpinCtrl#3": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.SpinCtrlDouble": "helped",
+  "quill/ui/voice_browser_dialog.py::VoiceBrowserDialog._build_ui::wx.TextCtrl": "helped"
 }

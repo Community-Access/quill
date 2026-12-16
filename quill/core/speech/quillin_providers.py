@@ -3,7 +3,7 @@
 A Quillin may *declare* a transcription provider (the ``transcription_providers``
 manifest contribution). It never performs the upload itself -- the QUILL host
 runs a vetted adapter here, under the network-egress audit, using the existing
-``quill.core.ai.transcription`` machinery. The sandbox therefore never touches
+shared recording and REST adapters. The sandbox therefore never touches
 audio bytes or the API key.
 
 Every adapter here sets ``requires_network = True`` so the *offline* paths
@@ -20,6 +20,7 @@ from __future__ import annotations
 import logging
 from collections.abc import Callable, Sequence
 from pathlib import Path
+from threading import Event, Lock
 
 try:
     from quill.core.quillins.model import TranscriptionProviderContribution
@@ -42,6 +43,14 @@ logger = logging.getLogger(__name__)
 
 #: The virtual model id cloud providers report (they have no on-disk models).
 _CLOUD_MODEL_ID = "cloud"
+
+# The host binds credentials to the reviewed destination. In particular,
+# omitting Groq's or ElevenLabs' label must never select the OpenAI key.
+_CREDENTIALS = {
+    "openai_whisper": "",
+    "groq": "Groq API key",
+    "elevenlabs": "ElevenLabs API key",
+}
 
 
 def _resolve_api_key(credential_label: str) -> str | None:
@@ -67,10 +76,9 @@ def _resolve_api_key(credential_label: str) -> str | None:
 
 
 def _safe_mode_active() -> bool:
-    # Process-level, matching the offline providers and the assistant network gate.
-    import os
+    from quill.core.windows_dictation.cloud_files import safe_mode_on
 
-    return os.environ.get("QUILL_SAFE_MODE") == "1"
+    return safe_mode_on()
 
 
 class _CloudProviderBase:
@@ -90,7 +98,7 @@ class _CloudProviderBase:
         self.description = (
             contribution.description or f"Cloud transcription via {contribution.display_name}."
         )
-        self._credential_label = contribution.credential
+        self._credential_label = _CREDENTIALS[contribution.kind]
         self._max_file_mb = contribution.max_file_mb
 
     # -- availability ----------------------------------------------------
@@ -129,7 +137,7 @@ class _CloudProviderBase:
         # A cloud provider is "ready" when a key is set; surface one virtual model
         # so it is selectable in the transcribe UI. The path is a placeholder --
         # nothing on disk is read for cloud providers.
-        if _resolve_api_key(self._credential_label) is None:
+        if _safe_mode_active() or _resolve_api_key(self._credential_label) is None:
             return []
         return [
             InstalledSpeechModel(
@@ -154,10 +162,15 @@ class _CloudProviderBase:
 
     # -- transcription ---------------------------------------------------
 
-    def _checked_key(self, path: Path, default_limit_mb: float) -> str:
+    def _checked_key(self, request: TranscriptionRequest, default_limit_mb: float) -> str:
         """Enforce the upload-size ceiling and return the API key, or raise."""
-        limit = int((self._max_file_mb or default_limit_mb) * 1024 * 1024)
-        size = path.stat().st_size if path.exists() else 0
+        if request.cloud_approved is not True or _safe_mode_active():
+            raise SpeechError("Cloud transcription needs your permission and is off in Safe Mode.")
+        path = Path(request.source_path)
+        if not path.is_file():
+            raise SpeechError("Choose an existing audio file.")
+        limit = int(min(self._max_file_mb or default_limit_mb, default_limit_mb) * 1024 * 1024)
+        size = path.stat().st_size
         if size > limit:
             raise SpeechError(
                 f"{path.name} is {size / (1024 * 1024):.1f} MB, over the "
@@ -184,29 +197,60 @@ class OpenAiWhisperProvider(_CloudProviderBase):
     """Cloud transcription via OpenAI's gpt-transcribe (kind ``openai_whisper``, a
     name kept for saved manifests; whisper-1 itself was retired 2026-12-15).
 
-    Routes through ``quill.core.ai.transcription`` (GATE-9 reviewed egress).
+    Only this provider's host-selected credential is used.
     """
+
+    def __init__(self, contribution: TranscriptionProviderContribution) -> None:
+        super().__init__(contribution)
+        self._busy = Lock()
+        self._stop = Event()
+
+    def cancel(self) -> None:
+        self._stop.set()
 
     def transcribe_file(
         self, request: TranscriptionRequest, progress: ProgressCallback | None = None
-    ) -> TranscriptionResult:  # noqa: ARG002
-        from quill.core.ai.transcription import (
+    ) -> TranscriptionResult:
+        from quill.core.transcription.openai_file import (
             SUPPORTED_AUDIO_EXTENSIONS,
             TranscriptionError,
+            enabled,
             transcribe_file,
         )
+        from quill.core.transcription.service import provider_result
 
         path = Path(request.source_path)
         if path.suffix.lower() not in SUPPORTED_AUDIO_EXTENSIONS:
             raise SpeechError(
                 f"{path.name} is not a supported audio format for cloud transcription."
             )
-        api_key = self._checked_key(path, 25.0)
+        if not enabled():
+            raise SpeechError("OpenAI recording transcription is off.")
+        if not self._busy.acquire(blocking=False):
+            raise SpeechError("This transcription provider is already in use.")
+        self._stop.clear()
+
+        def report(fraction: float | None, _heard: float) -> None:
+            if progress:
+                progress(0.5 if fraction is None else fraction, "Transcribing...")
+
         try:
-            text = transcribe_file(path, api_key, language=request.language)
+            api_key = self._checked_key(request, 25.0)
+            heard = transcribe_file(
+                path,
+                api_key,
+                language=request.language,
+                translate=request.translate_to_english,
+                find_speakers=request.diarize,
+                progress=report,
+                approved=lambda: request.cloud_approved is True and not _safe_mode_active(),
+                cancelled=self._stop.is_set,
+            )
+            return provider_result(heard, self.id, _CLOUD_MODEL_ID, request.language or "")
         except TranscriptionError as exc:
-            raise SpeechError(str(exc)) from exc
-        return TranscriptionResult(full_text=text, provider_id=self.id, model_id=_CLOUD_MODEL_ID)
+            raise SpeechError(str(exc)) from None
+        finally:
+            self._busy.release()
 
 
 class RestCloudProvider(_CloudProviderBase):
@@ -228,7 +272,9 @@ class RestCloudProvider(_CloudProviderBase):
         from .cloud_transcribers import CloudTranscribeError, transcribe_rest
 
         path = Path(request.source_path)
-        api_key = self._checked_key(path, self._spec.max_file_mb)
+        api_key = self._checked_key(request, self._spec.max_file_mb)
+        if _safe_mode_active():
+            raise SpeechError("Cloud transcription is off in Safe Mode.")
         try:
             text = transcribe_rest(
                 self._spec,
@@ -238,7 +284,7 @@ class RestCloudProvider(_CloudProviderBase):
                 diarize=request.diarize,
             )
         except CloudTranscribeError as exc:
-            raise SpeechError(str(exc)) from exc
+            raise SpeechError(str(exc)) from None
         return TranscriptionResult(full_text=text, provider_id=self.id, model_id=_CLOUD_MODEL_ID)
 
 
@@ -252,7 +298,8 @@ _ADAPTERS: dict[str, Callable[[TranscriptionProviderContribution], SpeechToTextP
 from .cloud_transcribers import CLOUD_REST_SPECS as _CLOUD_REST_SPECS  # noqa: E402
 
 for _kind in _CLOUD_REST_SPECS:
-    _ADAPTERS.setdefault(_kind, RestCloudProvider)
+    if _kind in _CREDENTIALS:
+        _ADAPTERS.setdefault(_kind, RestCloudProvider)
 
 #: Process-wide active set, populated by the Quillin loader.
 _ACTIVE: list[SpeechToTextProvider] = []
@@ -265,6 +312,9 @@ def build_provider(
     adapter = _ADAPTERS.get(contribution.kind)
     if adapter is None:
         logger.warning("No host adapter for transcription provider kind %r", contribution.kind)
+        return None
+    if contribution.credential and contribution.credential != _CREDENTIALS[contribution.kind]:
+        logger.warning("A transcription provider named a different credential for its service.")
         return None
     return adapter(contribution)
 

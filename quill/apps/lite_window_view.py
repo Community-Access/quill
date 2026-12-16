@@ -23,6 +23,7 @@ from __future__ import annotations
 import wx
 
 from quill.apps.lite_preferences import edit_preferences
+from quill.apps.lite_spell_language import offer_dictionary_download
 from quill.core.lite import APP_NAME
 from quill.core.metrics import DEFAULT_REPEAT_WINDOW_MS, RepeatPress, statistics_report
 from quill.ui.richedit_editing import RICH
@@ -111,6 +112,7 @@ class DocumentViewCommandsMixin:
         if getattr(self.app, "settings_dirty", False):
             if self.app.save_settings() is not False:
                 self._announce("Settings are now saved")
+        language_before = str(getattr(self.app.settings, "spellcheck_language", ""))
         result = edit_preferences(
             self,
             self.app.settings,
@@ -128,11 +130,13 @@ class DocumentViewCommandsMixin:
         if not result.features_changed:
             if settings_saved:
                 self._announce("Preferences saved")
+            offer_dictionary_download(self, language_before)
             return
         self.app.save_features()
         self.app.rebuild_all_menus()
         if settings_saved:
             self._announce("Preferences saved. The menus have been rebuilt.")
+        offer_dictionary_download(self, language_before)
 
     def cmd_statistics(self) -> None:
         """Speak the document's size. The same numbers the status bar carries,

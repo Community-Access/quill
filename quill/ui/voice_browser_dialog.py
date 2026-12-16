@@ -164,6 +164,9 @@ class VoiceBrowserDialog:
             style=wx.RA_SPECIFY_ROWS,
         )
         self._engine_rb.SetName("Engine")
+        self._engine_rb.SetHelpText(
+            "Use the arrow keys to choose an engine, then Tab to filter or browse its voices."
+        )
         cur_idx = (
             self._engine_values.index(self._current_engine)
             if self._current_engine in self._engine_values
@@ -177,6 +180,10 @@ class VoiceBrowserDialog:
         filter_lbl = wx.StaticText(parent, label="Filter &voices:")
         self._filter_ctrl = wx.TextCtrl(parent)
         self._filter_ctrl.SetName("Filter voices")
+        self._filter_ctrl.SetHelpText(
+            "Type part of a name, accent or style. "
+            "Clear the text to show all voices for this engine."
+        )
         self._filter_ctrl.SetHint("type to search by name, accent, or style...")
         filter_row.Add(filter_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         filter_row.Add(self._filter_ctrl, 1, wx.EXPAND)
@@ -187,6 +194,10 @@ class VoiceBrowserDialog:
         root.Add(voices_lbl, 0, wx.LEFT | wx.TOP, 10)
         self._voice_lb = wx.ListBox(parent, style=wx.LB_SINGLE)
         self._voice_lb.SetName("Voices")
+        self._voice_lb.SetHelpText(
+            "Press Enter to preview a voice. On a missing Phonon voice, Enter offers "
+            "a one-time download. Choosing No leaves your voice unchanged."
+        )
         self._voice_lb.SetMinSize(dip_size(self._voice_lb, -1, 160))
         root.Add(self._voice_lb, 1, wx.EXPAND | wx.ALL, 10)
 
@@ -208,6 +219,9 @@ class VoiceBrowserDialog:
         # TextCtrl, which does not inherit the parent's SetName. The helper
         # names both so the number box is announced with its label.
         set_accessible_name(self._rate_spin, "Rate (words per minute)")
+        self._rate_spin.SetHelpText(
+            "Set the reading rate in words per minute. Use Preview to hear this rate."
+        )
         rate_row.Add(self._rate_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         rate_row.Add(self._rate_spin, 1, wx.EXPAND)
         settings_box.Add(rate_row, 0, wx.EXPAND | wx.ALL, 4)
@@ -218,6 +232,7 @@ class VoiceBrowserDialog:
             sb, min=0, max=100, initial=getattr(s, "read_aloud_volume", 100)
         )
         set_accessible_name(self._vol_spin, "Volume (0 to 100)")
+        self._vol_spin.SetHelpText("Choose a volume from 0 for silence to 100 for full volume.")
         vol_row.Add(self._vol_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         vol_row.Add(self._vol_spin, 1, wx.EXPAND)
         settings_box.Add(vol_row, 0, wx.EXPAND | wx.ALL, 4)
@@ -228,6 +243,7 @@ class VoiceBrowserDialog:
             sb, min=0, max=100, initial=getattr(s, "read_aloud_pitch", 50)
         )
         set_accessible_name(self._pitch_spin, "Pitch (0 to 100)")
+        self._pitch_spin.SetHelpText("Choose a pitch from 0 to 100. The middle setting is 50.")
         pitch_row.Add(self._pitch_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         pitch_row.Add(self._pitch_spin, 1, wx.EXPAND)
         settings_box.Add(pitch_row, 0, wx.EXPAND | wx.ALL, 4)
@@ -238,6 +254,9 @@ class VoiceBrowserDialog:
             sb, min=0.5, max=2.0, initial=getattr(s, "read_aloud_kokoro_speed", 1.0), inc=0.1
         )
         set_accessible_name(self._kok_spin, "Speed multiplier")
+        self._kok_spin.SetHelpText(
+            "Choose a speed multiplier. Use 1 for normal speed. Phonon supports 0.85 to 1.3."
+        )
         set_spoken_name(self._kok_spin, "Kokoro speed multiplier, 0.5 to 2.0")
         kok_row.Add(self._kok_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         kok_row.Add(self._kok_spin, 1, wx.EXPAND)
@@ -252,6 +271,9 @@ class VoiceBrowserDialog:
         self._variant_lbl = wx.StaticText(sb, label="Voice &character:")
         self._variant_choice = wx.Choice(sb, choices=self._espeak_variant_labels)
         self._variant_choice.SetName("Voice character")
+        self._variant_choice.SetHelpText(
+            "Choose an eSpeak voice character to combine with the selected accent."
+        )
         self._variant_choice.SetSelection(0)
         variant_row.Add(self._variant_lbl, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 8)
         variant_row.Add(self._variant_choice, 1, wx.EXPAND)
@@ -276,10 +298,17 @@ class VoiceBrowserDialog:
         )
         self._download_btn = wx.Button(parent, label="&Download Voice...")
         self._download_btn.SetName("Download voice model")
+        self._download_btn.SetHelpText(
+            "Review the download before it starts. Phonon offers all 37 English voices "
+            "in one download of about 75 MB. No keeps your current voice. "
+            "Ctrl+Shift+PageUp opens Progress to stop or retry the download."
+        )
         self._export_btn = wx.Button(parent, label="E&xport to Audio File...")
         self._export_btn.SetName("Export document to audio file")
+        self._export_btn.SetHelpText("Choose an audio file for the document using this voice.")
         self._set_default_btn = wx.Button(parent, label="&Set as Default")
         self._set_default_btn.SetName("Set selected voice as default")
+        self._set_default_btn.SetHelpText("Use this engine and voice by default for Read Aloud.")
         btn_row.Add(self._preview_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._download_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._export_btn, 0, wx.RIGHT, 6)
@@ -288,6 +317,8 @@ class VoiceBrowserDialog:
         if not self._embed_mode:
             ok_btn = wx.Button(parent, id=wx.ID_OK)
             cancel_btn = wx.Button(parent, id=wx.ID_CANCEL)
+            ok_btn.SetHelpText("Save the current voice settings and close.")
+            cancel_btn.SetHelpText("Close without applying further changes.")
             btn_row.AddStretchSpacer()
             # #53: native button order -- Cancel-left/OK-right on macOS.
             first_btn, second_btn = ok_cancel_platform_order(ok_btn, cancel_btn)
@@ -304,7 +335,7 @@ class VoiceBrowserDialog:
         self._filter_ctrl.Bind(wx.EVT_TEXT, lambda _e: self._on_filter_changed())
         self._voice_lb.Bind(wx.EVT_LISTBOX, lambda _e: self._on_voice_selected())
         self._voice_lb.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._do_preview())
-        self._voice_lb.Bind(wx.EVT_KEY_DOWN, self._on_voice_key_down)
+        self._voice_lb.Bind(wx.EVT_CHAR_HOOK, self._on_voice_key_down)
         self._preview_btn.Bind(wx.EVT_BUTTON, lambda _e: self._do_preview())
         self._download_btn.Bind(wx.EVT_BUTTON, lambda _e: self._do_download())
         self._export_btn.Bind(wx.EVT_BUTTON, lambda _e: self._do_export())
@@ -335,26 +366,7 @@ class VoiceBrowserDialog:
         )
 
     def _current_voice_id_for(self, eng: str) -> str:
-        from pathlib import Path as _Path
-
-        s = self._settings
-        if eng == "dectalk":
-            return str(getattr(s, "read_aloud_dectalk_voice", "") or "paul")
-        if eng == "piper":
-            model = str(getattr(s, "read_aloud_piper_model", "") or "")
-            return _Path(model).stem if model else ""
-        if eng == "kokoro":
-            return str(getattr(s, "read_aloud_kokoro_voice", "") or "af_heart")
-        if eng == "phonon":
-            return str(getattr(s, "read_aloud_phonon_voice", "") or "default")
-        if eng == "espeak":
-            raw = str(getattr(s, "read_aloud_espeak_voice", "") or "en-gb")
-            return raw.split("+")[0]  # strip stored variant for list matching
-        if eng == "macos":
-            return str(getattr(s, "read_aloud_macos_voice", "") or "")
-        if eng == "elevenlabs":
-            return str(getattr(s, "read_aloud_elevenlabs_voice", "") or "")
-        return str(getattr(s, "read_aloud_voice", "") or "")
+        return voice_browser_settings.current_voice_id(self._settings, eng)
 
     def _espeak_combined_voice_id(self, accent_id: str) -> str:
         """Return ``accent`` or ``accent+variant`` for the currently selected variant."""
@@ -389,20 +401,9 @@ class VoiceBrowserDialog:
         else:
             self._displayed_voices = list(self._all_voices)
 
-        labels = []
-        # Phonon ships with the app: a voice it cannot speak means this computer cannot run it.
-        missing = "  [not downloaded]"
-        if self._current_engine_id() == "phonon":
-            missing = "  [needs a newer computer]"
-        for v in self._displayed_voices:
-            accent = getattr(v, "accent", "")
-            desc = getattr(v, "description", "")
-            installed = getattr(v, "installed", True)
-            parts = [p for p in [accent, desc] if p]
-            meta = " · ".join(parts)
-            tag = "" if installed else missing
-            labels.append(f"{v.name}  —  {meta}{tag}" if meta else f"{v.name}{tag}")
-
+        labels = voice_browser_settings.row_labels(
+            self._current_engine_id(), self._displayed_voices
+        )
         self._voice_lb.Set(labels)
         if self._displayed_voices:
             self._voice_lb.SetSelection(0)
@@ -455,7 +456,12 @@ class VoiceBrowserDialog:
         self._settings_sb.Show(has_any)
 
         eng_ok = self._engine_available.get(eng, True)
-        if eng == "piper" and not eng_ok:
+        if eng == "phonon" and not eng_ok:
+            from quill.core.speech.phonon_tts import phonon_status
+
+            self._download_btn.SetLabel("&Download Phonon English (about 75 MB)...")
+            self._download_btn.Show(phonon_status() == "model")
+        elif eng == "piper" and not eng_ok:
             self._download_btn.SetLabel("&Download Piper Engine (~22 MB)...")
             self._download_btn.Show(True)
         elif eng == "piper":
@@ -517,13 +523,7 @@ class VoiceBrowserDialog:
         parts = [p for p in [accent, desc] if p]
         detail = " · ".join(parts)
         if not eng_ok:
-            _NOT_READY_MSG = {
-                "dectalk": "DECtalk is not installed. QUILL does not distribute it.",
-                "piper": "Piper is not installed. Use the download button to get it.",
-                "espeak": "eSpeak-NG is not installed. Use the download button to get it.",
-                "kokoro": "Kokoro models are not downloaded. Use the download button to get them.",
-            }
-            hint = _NOT_READY_MSG.get(eng, f"{eng} is not available.")
+            hint = voice_browser_settings.missing_hint(eng)
             detail = f"{detail} — {hint}" if detail else hint
         elif not getattr(v, "installed", True):
             not_dl = "Not downloaded. Preview plays a sample; use Download Voice for full quality."
@@ -541,7 +541,7 @@ class VoiceBrowserDialog:
         wx = self._wx
         key = event.GetKeyCode()  # type: ignore[attr-defined]
         if key in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER, wx.WXK_SPACE):
-            self._do_preview()
+            self._do_preview(activate=key != wx.WXK_SPACE)
         else:
             event.Skip()  # type: ignore[attr-defined]
 
@@ -549,7 +549,7 @@ class VoiceBrowserDialog:
         """True when the engine is installed AND the voice's model is present."""
         return self._engine_available.get(eng, True) and bool(getattr(voice, "installed", True))
 
-    def _do_preview(self) -> None:
+    def _do_preview(self, *, activate: bool = False) -> None:
         if self._previewing:
             self._stop_preview()
             return
@@ -560,9 +560,10 @@ class VoiceBrowserDialog:
         eng = self._current_engine_id()
         v = self._displayed_voices[idx]
         ready = self._voice_is_ready(eng, v)
-        # Downloaded -> real synthesis with the model; not downloaded -> the
-        # bundled pre-recorded sample (if one ships for this voice).
-        if not ready and not self._has_preview_sample(eng, v.id):
+        # Enter offers Phonon even when Preview can play a bundled clip.
+        if not ready and (eng == "phonon" and activate or not self._has_preview_sample(eng, v.id)):
+            if eng == "phonon":
+                self._do_download()
             return
         voice_id = self._espeak_combined_voice_id(v.id) if eng == "espeak" else v.id
         # Push the current rate/speed/volume controls into the shared settings

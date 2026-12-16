@@ -24,6 +24,8 @@ class Entry:
     notice_future: Future[bool] | None = None
     queue_job: TranscriptionJob | None = None
     suspended: bool = False
+    #: The live progress writer (quill.ui.transcription_queue_progress), once it runs.
+    tracker: Any = None
 
 
 @dataclass

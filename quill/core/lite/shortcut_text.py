@@ -46,6 +46,10 @@ def shortcut_text(keymap: dict[str, str] | None = None) -> str:
                 else f"{_plain(parent)} menu"
             )
         lines.append(f"  {key}: {_plain(label)}" if key else f"  No key: {_plain(label)}")
+    from quill.core.transcription.reader_keys import READER_KEYS
+
+    lines += ["", "Transcript reader (in the read-only transcript only)"]
+    lines.extend(f"  {row.key}: {_plain(row.label)}" for row in READER_KEYS if row.key)
     lines += [
         "",
         "Window menu",

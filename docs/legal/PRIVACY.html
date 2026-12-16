@@ -442,18 +442,57 @@ long, is set by OpenAI’s own terms (openai.com/policies).</li>
 saved, QUILL asks OpenAI which speech models your key can use. That
 request sends your key and nothing else. QUILL’s free hosted AI is never
 used for dictation. OpenAI dictation is refused in Safe Mode.</p>
-<p><strong>Transcribe a Recording</strong> (Shift+F5, added October
-2026) reads a recording you choose on your own computer, with the same
-engines, and keeps only the text. If your own OpenAI key is saved,
-OpenAI’s speech models are offered in its list too (the list is asked of
-OpenAI the same way, sending only your key). They are never chosen for
-you, and are refused in Safe Mode. Choosing one asks, for each
-recording, whether to send it; the answer is No unless you choose Yes.
-If you agree, the speech in that recording is sent to OpenAI’s
-transcription service about a minute at a time, over an encrypted
-connection, with your key and the words from My Words and Phrases, and
-OpenAI bills your account. Nothing goes through QUILL’s servers and
-QUILL keeps no copy.</p>
+<p><strong>Transcribe a Recording</strong> (Shift+F5) suggests a model
+on this computer. You can choose Google Gemini, OpenAI or Microsoft
+Azure with your own key. Opening the model list can ask OpenAI which
+models your saved key can access. This sends no audio. In Set Up Cloud
+Transcription, Test asks before sending three seconds of generated
+silence with your key. This may cost money. It does not approve any
+recordings.</p>
+<p>Each recording requires a separate Yes. QUILL sends the audio over
+HTTPS to the chosen provider, with the language and any requested
+speaker options. Up to 1,000 entries from My Words and Phrases may go to
+Google, 200 to Microsoft MAI or 100 to OpenAI. Microsoft Fast gets no
+vocabulary. OpenAI receives about a minute of speech per request. Google
+may receive overlapping segments for speaker labels. Microsoft receives
+the file at the selected Azure Speech resource. Your provider’s terms
+apply. On Google’s free tier, people may review recordings and
+transcripts for product improvement. Choose a local model for private
+material.</p>
+<p>The local queue keeps the source path, job options, vocabulary hints,
+a record of the approval and the result location. QUILL saves completed
+transcripts locally. A companion .quill-transcript.json file in the same
+directory can contain the spoken words, source phrase times and names.
+Changing a speaker in an imported transcript also creates a local
+companion beside that file. For fetched captions a local edited copy
+stays under transcript-edits, identified by a hash. It is readable text.
+Deleting a record from Progress leaves the saved files in place. Delete
+both the original and any companion if you intend to remove the
+transcript. For downloaded episodes, Cast also keeps a searchable
+transcript, a timed copy and local edits. A chapter has a separate copy.
+If you start the optional speaker and summary task, the selected AI
+receives transcript words and speaker labels. This task does not include
+the recording. Read the proposal before applying it. A WordPress audio
+or video transcript uses a temporary local copy of the selected media.
+Publishing media or text to your site is a separate step.</p>
+<p>The offline Watch Folder action keeps audio on the computer. The
+<strong>Transcribe audio (OpenAI)</strong> action sends speech from each
+matching file to OpenAI in short pieces after you allow it for the
+profile. The <strong>Then make</strong> step can send the resulting
+transcript words to your chosen AI. Read <strong>AI consent
+details</strong> before allowing the transfers. Changing the folder,
+filters or requested action clears the agreement. A transcription
+extension uses a host-controlled adapter only with permission for the
+request. Saving a key alone does not approve audio transfers.</p>
+<p>Speech Providers stores the Deepgram key for live dictation. Choosing
+<strong>Save</strong> with a blank Key field can offer to move a key
+from the old AI Hub store. QUILL verifies the copy before removing the
+matching old entry. It does not use Deepgram to label speakers in local
+recordings.</p>
+<p>The cloud setup file holds the Azure region or approved endpoint and
+disabled services. It contains no API keys. An interrupted job can
+resume after restart. Retry asks again. Safe Mode blocks cloud setup and
+uploads.</p>
 <p><strong>Tidy Dictated Text</strong> sends the passage you choose, and
 your My Dictation Instructions if you wrote any, to the AI service you
 use with your own key or ChatGPT subscription, only when you press

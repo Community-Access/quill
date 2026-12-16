@@ -275,9 +275,9 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 77 components</li>
+<li>MIT License: 78 components</li>
 <li>BSD 3-Clause License: 25 components</li>
-<li>Apache License, version 2.0: 21 components</li>
+<li>Apache License, version 2.0: 22 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
 <li>GNU General Public License, version 3: 7 components</li>
 <li>GNU Lesser General Public License, version 2.1: 6 components</li>
@@ -1854,8 +1854,8 @@ Runtime)</h3>
 <ul>
 <li><strong>What it is:</strong> Runs the offline dictation and speech
 models on the processor, without a graphics card.</li>
-<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL
-Transcribe.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
 <li><strong>Version:</strong> 1.13.8</li>
 <li><strong>Licence:</strong> Apache-2.0; the bundled ONNX Runtime is
 MIT</li>
@@ -2680,8 +2680,8 @@ Silero VAD</h3>
 <ul>
 <li><strong>What it is:</strong> Offline dictation. A NOTICE file beside
 the models names each one and its licence.</li>
-<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL
-Transcribe.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
 <li><strong>Version:</strong> sherpa-onnx conversions, SHA-256 pinned in
 quill/core/windows_dictation/engines.py</li>
 <li><strong>Licence:</strong> MIT (each model); converted and
@@ -2695,6 +2695,35 @@ href="https://github.com/k2-fsa/sherpa-onnx">https://github.com/k2-fsa/sherpa-on
 installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="find-speakers-for-local-recording-transcripts">Find speakers for
+local recording transcripts</h3>
+<ul>
+<li><strong>What it is:</strong> Labels the voices in a recording
+locally after the words are recognized. The optional pair is a separate
+download from Hugging Face.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> pyannote segmentation 3.0 and NVIDIA
+TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx</li>
+<li><strong>Licence:</strong> MIT (pyannote segmentation 3.0) and
+Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)</li>
+<li><strong>Copyright:</strong> Segmentation model copyright (c) 2022
+CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx
+project.</li>
+<li><strong>Upstream:</strong> <a
+href="https://k2-fsa.github.io/sherpa/onnx/nemo/index.html">https://k2-fsa.github.io/sherpa/onnx/nemo/index.html</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the pyannote MIT
+licence beside the segmentation model. See <a
+href="https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE">https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE</a>
+and the NVIDIA TitaNet-S card at <a
+href="https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0">https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0</a>
+which refers to <a
+href="https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE">https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE</a>.
+The converted files, their source revisions and their checksums are
+listed in model_catalog_speakers.py.</li>
 </ul>
 <h3 id="espeak-ng">eSpeak NG</h3>
 <ul>
@@ -2743,10 +2772,10 @@ source manifest and the archives it names.</li>
 <h3 id="phonon-31m-english-model-and-voices">Phonon 31m English model
 and voices</h3>
 <ul>
-<li><strong>What it is:</strong> Offline neural English voices for Read
-Aloud and Studio narration, in the shared runtime at phonon-models\en.
-Unmodified; the voice catalogue is filtered to the English voices.</li>
-<li><strong>Included in:</strong> Every product in the family.</li>
+<li><strong>What it is:</strong> Optional English voices for Read Aloud
+and Studio narration. Downloaded on request and verified before local
+use. The voice catalogue contains the English entries only.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Studio.</li>
 <li><strong>Version:</strong> phonon-31m-en 8c64b55; phonon-voices
 da6c9ec (37 English voices)</li>
 <li><strong>Licence:</strong> Apache-2.0</li>
@@ -2754,8 +2783,8 @@ da6c9ec (37 English voices)</li>
 Pocket TTS and the Mimi codec, developed by Kyutai.</li>
 <li><strong>Upstream:</strong> <a
 href="https://huggingface.co/gradium/phonon-31m-en">https://huggingface.co/gradium/phonon-31m-en</a></li>
-<li><strong>How it reaches you:</strong> Bundled: it is inside the
-installer or the portable zip.</li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
 <li><strong>What the licence asks of us:</strong> Keep the Apache-2.0
 text and the model card, which ships beside the weights as MODEL-CARD.md
 because neither repository carries a LICENSE file. Credit: Phonon 31m by
@@ -4105,11 +4134,12 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 <p>Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with
 libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests,
 sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex
-app-server (codex-app-server.exe), Kokoro-82M voices and kokoro-onnx,
-ptts (Phonon text-to-speech runtime), Phonon 31m English model and
-voices, Vosk small English model (vosk-model-small-en-us-0.15), Vosk
-speech recognition (with Kaldi), typescript-language-server, TypeScript
-(tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.</p>
+app-server (codex-app-server.exe), Find speakers for local recording
+transcripts, Kokoro-82M voices and kokoro-onnx, ptts (Phonon
+text-to-speech runtime), Phonon 31m English model and voices, Vosk small
+English model (vosk-model-small-en-us-0.15), Vosk speech recognition
+(with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV
+(opencv-python-headless), OpenVINO, zxing-cpp.</p>
 <p>What it asks of us: Ship the licence text and keep copyright notices.
 Pass on any NOTICE file the component carries. Say so if we changed the
 component.</p>
@@ -6648,15 +6678,15 @@ projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX
 Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm,
 truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG
 Drop Deck (adapted code), Dictation models: Moonshine tiny (English),
-Whisper tiny.en and tiny (ONNX), Silero VAD, Kokoro-82M voices and
-kokoro-onnx, ptts (Phonon text-to-speech runtime), MathCAT, Piper
-text-to-speech engine, Whisper models (GGML format), whisper.cpp, Emoji
-catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data),
-BlindRadio network table, Image Description Toolkit (ideas and image
-prompt text), App icons, Page-turn sound
-(quill/assets/audio/page_turn.wav), Dial tuning hiss
-(quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL
-sound packs (Ink and the indent-tone packs), VS Code accessibility
+Whisper tiny.en and tiny (ONNX), Silero VAD, Find speakers for local
+recording transcripts, Kokoro-82M voices and kokoro-onnx, ptts (Phonon
+text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper
+models (GGML format), whisper.cpp, Emoji catalog (Unicode
+emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network
+table, Image Description Toolkit (ideas and image prompt text), App
+icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning
+hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav),
+QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility
 signal sounds (the VS Code Signals sound pack), Weather alert sound
 (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest,
 ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS,
@@ -7045,7 +7075,8 @@ patent must be licensed for everyone&#39;s free use or not licensed at all.
 
   The precise terms and conditions for copying, distribution and
 modification follow.
-
+
+
             GNU GENERAL PUBLIC LICENSE
    TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
 
@@ -7100,7 +7131,8 @@ above, provided that you also meet all of these conditions:
     License.  (Exception: if the Program itself is interactive but
     does not normally print such an announcement, your work based on
     the Program is not required to print an announcement.)
-
+
+
 These requirements apply to the modified work as a whole.  If
 identifiable sections of that work are not derived from the Program,
 and can be reasonably considered independent and separate works in
@@ -7158,7 +7190,8 @@ access to copy from a designated place, then offering equivalent
 access to copy the source code from the same place counts as
 distribution of the source code, even though third parties are not
 compelled to copy the source along with the object code.
-
+
+
   4. You may not copy, modify, sublicense, or distribute the Program
 except as expressly provided under this License.  Any attempt
 otherwise to copy, modify, sublicense or distribute the Program is
@@ -7215,7 +7248,8 @@ impose that choice.
 
 This section is intended to make thoroughly clear what is believed to
 be a consequence of the rest of this License.
-
+
+
   8. If the distribution and/or use of the Program is restricted in
 certain countries either by patents or by copyrighted interfaces, the
 original copyright holder who places the Program under this License
@@ -7268,7 +7302,8 @@ PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGES.
 
              END OF TERMS AND CONDITIONS
-
+
+
         How to Apply These Terms to Your New Programs
 
   If you develop a new program, and you want it to be of the greatest
@@ -9676,7 +9711,8 @@ library.  If the library is modified by someone else and passed on, we
 want its recipients to know that what they have is not the original
 version, so that any problems introduced by others will not reflect on
 the original authors&#39; reputations.
-
+
+
   Finally, any free program is threatened constantly by software
 patents.  We wish to avoid the danger that companies distributing free
 software will individually obtain patent licenses, thus in effect
@@ -9723,7 +9759,8 @@ works together with the library.
 
   Note that it is possible for a library to be covered by the ordinary
 General Public License rather than by this special one.
-
+
+
                   GNU LIBRARY GENERAL PUBLIC LICENSE
    TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
 
@@ -9770,7 +9807,8 @@ Library.
   You may charge a fee for the physical act of transferring a copy,
 and you may at your option offer warranty protection in exchange for a
 fee.
-
+
+
   2. You may modify your copy or copies of the Library or any portion
 of it, thus forming a work based on the Library, and copy and
 distribute such modifications or work under the terms of Section 1
@@ -9828,7 +9866,8 @@ instead of to this License.  (If a newer version than version 2 of the
 ordinary GNU General Public License has appeared, then you can specify
 that version instead if you wish.)  Do not make any other change in
 these notices.
-
+
+
   Once this change is made in a given copy, it is irreversible for
 that copy, so the ordinary GNU General Public License applies to all
 subsequent copies and derivative works made from that copy.
@@ -9879,7 +9918,8 @@ Library will still fall under Section 6.)
 distribute the object code for the work under the terms of Section 6.
 Any executables containing that work also fall under Section 6,
 whether or not they are linked directly with the Library itself.
-
+
+
   6. As an exception to the Sections above, you may also compile or
 link a &quot;work that uses the Library&quot; with the Library to produce a
 work containing portions of the Library, and distribute that work
@@ -9933,7 +9973,8 @@ restrictions of other proprietary libraries that do not normally
 accompany the operating system.  Such a contradiction means you cannot
 use both them and the Library together in an executable that you
 distribute.
-
+
+
   7. You may place library facilities that are a work based on the
 Library side-by-side in a single library together with other library
 facilities not covered by this License, and distribute such a combined
@@ -9974,7 +10015,8 @@ subject to these terms and conditions.  You may not impose any further
 restrictions on the recipients&#39; exercise of the rights granted herein.
 You are not responsible for enforcing compliance by third parties to
 this License.
-
+
+
   11. If, as a consequence of a court judgment or allegation of patent
 infringement or for any other reason (not limited to patent issues),
 conditions are imposed on you (whether by court order, agreement or
@@ -10026,7 +10068,8 @@ conditions either of that version or of any later version published by
 the Free Software Foundation.  If the Library does not specify a
 license version number, you may choose any version ever published by
 the Free Software Foundation.
-
+
+
   14. If you wish to incorporate parts of the Library into other free
 programs whose distribution conditions are incompatible with these,
 write to the author to ask for permission.  For software which is
@@ -10060,7 +10103,8 @@ SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGES.
 
                      END OF TERMS AND CONDITIONS
-
+
+
            How to Apply These Terms to Your New Libraries
 
   If you develop a new library, and you want it to be of the greatest

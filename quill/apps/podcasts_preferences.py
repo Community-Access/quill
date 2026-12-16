@@ -308,7 +308,7 @@ def app_rows(host: Any) -> list[AppRow]:
         AppRow(
             "ai_help_enabled",
             "AI help (sends the show notes you ask about to QUILL's servers) (&J)",
-            "Help > AI Features: summarize, explain or ask about the show notes "
+            "The AI menu: summarize, explain or ask about the show notes "
             "of the episode you are on, and describe a picture. The notes you ask "
             "about are sent over the internet to QUILL and on to OpenAI, or "
             "straight to OpenAI or Google on your own key or plan. Off until you "
@@ -328,6 +328,9 @@ def app_rows(host: Any) -> list[AppRow]:
         ),
     ]
     for kind in notices.KINDS:
+        if kind == notices.TRANSCRIPTION_FINISHED:
+            rows.append(_transcription_row())
+            continue
         rows.append(
             AppRow(
                 notices.SWITCH_FIELDS[kind],
@@ -339,6 +342,25 @@ def app_rows(host: Any) -> list[AppRow]:
             )
         )
     return rows
+
+
+def _transcription_row() -> AppRow:
+    """The seventh switch, worded as the family words it in every app (complete.md 7).
+
+    Unlike the six, off does not stop the notice being written: the notice is
+    the way back to the transcript. It governs the Windows notification. Access
+    key H, from "finishes": every earlier letter is claimed on this page (GATE-14).
+    """
+    return AppRow(
+        notices.SWITCH_FIELDS[notices.TRANSCRIPTION_FINISHED],
+        "Pop up a notification when a transcription finis&hes",
+        "A Windows notification, Transcript ready, when a transcription Cast ran "
+        "finishes while Cast is not in front; your screen reader reads it, and "
+        "choosing it opens the transcript. Off, the notice is still kept in "
+        "Notifications; a transcription that fails is always told, even in Quiet "
+        "Hours.",
+        "telling",
+    )
 
 
 def _letter(kind: str) -> str:
@@ -450,9 +472,9 @@ class CastPreferencesMixin:
             folder_said = follow_new_folder(
                 getattr(self, "_podcast_download_queue", None), old_root, download_root()
             )
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        if menu_bar is not None and hasattr(self, "_resume_menu_item_id"):
-            menu_bar.Check(int(self._resume_menu_item_id), history.resume_on_launch)  # type: ignore[attr-defined]
+        from quill.apps.podcasts_menu_tools import check_menu_item
+
+        check_menu_item(getattr(self, "_resume_menu_item", None), history.resume_on_launch)
         monitor = getattr(self, "_podcast_check_monitor", None)
         said = ""
         # Any of the four check rows: retuning only the cadence used to leave
@@ -532,9 +554,9 @@ class CastPreferencesMixin:
         history = self._podcast_history  # type: ignore[attr-defined]
         history.resume_on_launch = not history.resume_on_launch
         podcast_history.save_history(app_data_dir(), history)
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        if menu_bar is not None and hasattr(self, "_resume_menu_item_id"):
-            menu_bar.Check(int(self._resume_menu_item_id), history.resume_on_launch)  # type: ignore[attr-defined]
+        from quill.apps.podcasts_menu_tools import check_menu_item
+
+        check_menu_item(getattr(self, "_resume_menu_item", None), history.resume_on_launch)
         self._announce(  # type: ignore[attr-defined]
             "QUILL Cast will pick up where you left off at launch."
             if history.resume_on_launch
