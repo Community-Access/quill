@@ -25,8 +25,16 @@ class TranscribeCloudRows:
     _setup_cloud: Callable[[Any], None] | None
     _load_cloud_rows: bool
     model: Any
+    _selected_model_id: str | None = None
+    _safe: Callable[[], bool]
 
-    def _init_cloud(self, setup_cloud: Callable[[Any], None] | None, load: bool) -> None:
+    def _init_cloud(
+        self,
+        setup_cloud: Callable[[Any], None] | None,
+        load: bool,
+        safe: Callable[[], bool] = lambda: False,
+    ) -> None:
+        self._safe = safe
         self._cloud_revision = 0
         self._cloud = []
         self._openai_off = False
@@ -41,7 +49,9 @@ class TranscribeCloudRows:
         self.add_cloud.SetHelpText(
             "Opens Set Up Cloud Transcription, where you save your own key for Google "
             "Gemini, OpenAI or Microsoft Azure. When you close it, the services you set "
-            "up join the Speech model list. Cloud models are never chosen for you."
+            "up join the Speech model list. Sign in with the provider to obtain an API key. "
+            "Azure also needs your Speech region or address. Choose a model yourself. "
+            "Setup never sends your recording. Approve the cost and upload separately."
         )
         self.add_cloud.Bind(wx.EVT_BUTTON, lambda _e: self._on_add_cloud())
         root.Add(self.add_cloud, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, pad)
@@ -116,13 +126,22 @@ class TranscribeCloudRows:
 
     def _on_add_cloud(self) -> None:
         """Set Up Cloud Transcription, then the list again with what was set up."""
-        if self._setup_cloud is None:
+        if self._setup_cloud is None or self._safe():
             return
         self._setup_cloud(self)
+        if not self:
+            return
+        from quill.core.windows_dictation.cloud_files import is_cloud_model
+
+        if is_cloud_model(self._selected_model_id or ""):
+            self._selected_model_id = None
+            if not self._load_cloud_rows:
+                self._fill_models()
         if self._load_cloud_rows:
             self._openai = []
             self.show_cloud([], True)
-            self._load_cloud()
+            if not self._safe():
+                self._load_cloud()
         self.model.SetFocus()
 
     # Supplied by the dialog.

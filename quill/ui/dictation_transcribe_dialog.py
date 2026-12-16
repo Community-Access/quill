@@ -21,24 +21,24 @@ waiting. The work is :mod:`quill.ui.windows_dictation_transcribe`'s.
 from __future__ import annotations
 
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
 import wx
 
 from quill.core.transcription.recording_output import RecordingOutput
+from quill.core.windows_dictation.cloud_file_consent import source_identity
 from quill.core.windows_dictation.file_models import (
     FileModel,
-    default_model,
     estimate_sentence,
-    file_models,
 )
 from quill.core.windows_dictation.speech_language import SPEECH_LANGUAGES
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dictation_transcribe_cloud import TranscribeCloudRows
 from quill.ui.dpi import dip_size
 from quill.ui.transcribe_find_speakers import FindSpeakersOption
+from quill.ui.transcribe_local_models import RecordingModels
 from quill.ui.transcribe_options import OutputChoice, configure
 
 __all__ = ["STOP_TRANSCRIBING", "TranscribeChoice", "TranscribeFileDialog", "job_for"]
@@ -65,6 +65,10 @@ class TranscribeChoice:
     speaker_count: int = 0
     destination: str = "new"
     output: RecordingOutput | None = None
+    # Only the measurements for this selection. Never put them in a queue receipt.
+    lengths: tuple[tuple[Path, float], ...] = ()
+    sources: tuple[tuple[Path, tuple[int, ...]], ...] = ()
+    after_download: str = ""
 
 
 def job_for(
@@ -122,6 +126,8 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         result: OutputChoice | None = None,
         purpose: str = "",
         setup_cloud: Callable[[Any], None] | None = None,
+        saved_model: str = "",
+        safe_mode: Callable[[], bool] | None = None,
     ) -> None:
         super().__init__(parent, title="Transcribe a Recording")
         self.purpose = purpose
@@ -129,13 +135,19 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self._fixed = self.result.output.episode is not None or purpose == "wordpress"
         self._paths: list[Path] = [Path(path) for path in paths]
         self._openai: list[str] = []
-        self._init_cloud(setup_cloud, load_openai)  # dictation_transcribe_cloud.py
+        from quill.core.windows_dictation.cloud_files import safe_mode_on
+
+        self.local = RecordingModels(self, saved_model, announce, safe_mode or safe_mode_on)
+        load_openai = (
+            load_openai and purpose not in ("offline", "wordpress") and not self.local.safe_mode()
+        )
+        self._init_cloud(setup_cloud, load_openai, self.local.safe_mode)
         self._models: list[FileModel] = []
-        self._installed_models: list[Any] | None = None
         self._model_scan_pending = True
         # Recording lengths are read on a worker (the container is parsed, a network
         # path may block) and kept: path -> (is a file, seconds). #3691
         self._durations: dict[Path, tuple[bool, float]] = {}
+        self._sources: dict[Path, tuple[int, ...]] = {}
         self._measuring: set[Path] = set()
         self._typing: Any = None
         self._model_scan_error = ""
@@ -192,9 +204,11 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self.language = wx.Choice(
             self, choices=[label.split(" (", 1)[0] for _v, label in SPEECH_LANGUAGES]
         )
-        self.language.SetSelection(
-            self._languages.index(language) if language in self._languages else 0
-        )
+        if language not in self._languages:
+            self._languages.append("")
+            self.language.Append("Unsupported language. Choose English or Spanish.")
+            language = ""
+        self.language.SetSelection(self._languages.index(language))
         self.language.SetHelpText(
             "English or Spanish. The model list shows only the models that know the "
             "language chosen here."
@@ -205,9 +219,11 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
 
         model_label = wx.StaticText(self, label="Speech &model:")
         self.model = wx.Choice(self)
+        self.model.SetName("Speech model")
         self.model.SetHelpText(
             "Choose a model for the language of the recording. The recommended "
-            "model runs on this computer. If this window offers Google Gemini, "
+            "model runs on this computer. Use Get More Models to browse local models. "
+            "Add a Cloud Service opens setup. If this window offers Google Gemini, "
             "OpenAI or Microsoft Azure, you must select a cloud model and approve "
             "each recording before any audio is sent. Try the First Minute uses "
             "a local model only."
@@ -224,7 +240,10 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         )
         root.Add(model_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.model, 0, wx.EXPAND | wx.ALL, _PAD)
-        self._add_cloud_button(root, _PAD)
+        model_buttons = wx.BoxSizer(wx.HORIZONTAL)
+        self.local.add_button(model_buttons, _PAD)
+        self._add_cloud_button(model_buttons, _PAD)
+        root.Add(model_buttons, 0, wx.EXPAND)
         root.Add(about_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.about, 0, wx.EXPAND | wx.ALL, _PAD)
         if sample_job is not None:  # FUX-11: hear the job before committing an hour to it
@@ -294,7 +313,7 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self.SetSizerAndFit(root)
         apply_modal_ids(self, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         self.file.SetFocus()
-        self._load_installed_models()
+        self.local.scan()
         if load_openai:
             self._load_cloud()
 
@@ -307,44 +326,13 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self._show_paths()
         self._describe()
 
-    def _load_installed_models(self) -> None:
-        """Scan optional installed models away from the dialog's event thread."""
-        from quill.core.windows_dictation.model_store import installed_models
-        from quill.ui.update_download import thread_submit
-
-        def work(**_kwargs: Any) -> list[Any]:
-            return installed_models()
-
-        def done(_name: str, result: Any) -> None:
-            wx.CallAfter(self._installed_models_done, list(result))
-
-        def failed(_name: str, error: BaseException) -> None:
-            wx.CallAfter(self._installed_models_failed, error)
-
-        thread_submit(
-            "quill-transcribe-installed-models",
-            work,
-            on_success=done,
-            on_failure=failed,
-        )
-
-    def _installed_models_done(self, models: list[Any]) -> None:
-        if not self:
-            return
-        self._installed_models = models
-        self._model_scan_pending = False
-        self._fill_models()
-
     def _installed_models_failed(self, error: BaseException) -> None:
         if not self:
             return
-        self._installed_models = []
         self._model_scan_pending = False
         self._model_scan_error = str(error) or error.__class__.__name__
         self._fill_models()
-        self.about.SetValue(
-            f"Could not check downloaded speech models. Built-in models remain available. {error}"
-        )
+        self.local.say(self.local.message)
 
     def _show_paths(self) -> None:
         if len(self._paths) > 1:
@@ -374,29 +362,30 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self._measuring.update(todo)
         from quill.ui.update_download import thread_submit
 
-        def work(**_kwargs: Any) -> list[tuple[Path, bool, float]]:
+        def work(**_kwargs: Any) -> list[tuple[Path, bool, float, tuple[int, ...]]]:
             from quill.core.windows_dictation.audio_file import duration_of
 
-            found: list[tuple[Path, bool, float]] = []
+            found: list[tuple[Path, bool, float, tuple[int, ...]]] = []
             for path in todo:
                 try:
-                    found.append(
-                        (path, True, duration_of(path)) if path.is_file() else (path, False, 0.0)
-                    )
+                    source = source_identity(path)
+                    ok = path.is_file() and bool(source)
+                    found.append((path, ok, duration_of(path) if ok else 0.0, source))
                 except OSError:
-                    found.append((path, False, 0.0))
+                    found.append((path, False, 0.0, ()))
             return found
 
         def done(_name: str, result: Any) -> None:
             wx.CallAfter(self._measured, list(result))
 
         def failed(_name: str, _error: BaseException) -> None:
-            wx.CallAfter(self._measured, [(path, False, 0.0) for path in todo])
+            wx.CallAfter(self._measured, [(path, False, 0.0, ()) for path in todo])
 
         thread_submit("quill-transcribe-durations", work, on_success=done, on_failure=failed)
 
-    def _measured(self, found: list[tuple[Path, bool, float]]) -> None:
-        for path, is_file, seconds in found:
+    def _measured(self, found: list[tuple[Path, bool, float, tuple[int, ...]]]) -> None:
+        for path, is_file, seconds, source in found:
+            self._sources[path] = source
             self._durations[path] = (is_file, seconds)
             self._measuring.discard(path)
         if self:
@@ -422,23 +411,11 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         return self._languages[max(0, self.language.GetSelection())]
 
     def _fill_models(self) -> None:
-        self._models = file_models(
-            self._language(),
-            [] if self._openai_off else self._openai,
-            installed=self._installed_models or (),
-            cloud=self._cloud,
-        )
-        self.model.Set([model.label for model in self._models])
-        ids = [model.id for model in self._models]
-        keep = self._selected_model_id if self._selected_model_id in ids else None
-        fallback = default_model(self._models)
-        target = keep or (fallback.id if fallback is not None else None)
-        if target is not None:
-            self.model.SetSelection(ids.index(target))
-        self._describe()
+        self.local.fill()
 
     def _on_model_choice(self, _event: Any) -> None:
         selected = self.selected_model()
+        self.local.wait_for_choice = False
         self._selected_model_id = selected.id if selected is not None else None
         self._describe()
 
@@ -462,37 +439,25 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
             self.translate.Enable(can)
             if not can:
                 self.translate.SetValue(False)
+        unknown = [path for path in self._paths if path not in self._durations]
+        if unknown:
+            self._measure(unknown)
         model = self.selected_model()
         if model is None:
-            message = (
-                "Checking downloaded speech models..."
-                if self._model_scan_pending
-                else "No speech model is available for this language here."
-            )
-            if self._model_scan_error:
-                message += f"\nCould not check downloaded speech models: {self._model_scan_error}"
-            self._set_about(message)
+            self._set_about(self.local.message or "Choose a speech model.")
             return
         if getattr(self, "speakers", None) is not None:
             self.speakers.for_model(model.id)
         lines = [model.description, *self.result.details(self.purpose)]
-        if self._model_scan_pending:
-            lines.append(
-                "Checking for downloaded speech models; built-in models are available now."
-            )
-        elif self._model_scan_error:
-            lines.append(
-                "Could not check downloaded speech models; built-in models are available. "
-                f"{self._model_scan_error}"
-            )
-        unknown = [path for path in self._paths if path not in self._durations]
+        if self.local.message:
+            lines.append(self.local.message)
         if unknown:
-            self._measure(unknown)
             lines.append("Working out how long this takes...")
         elif len(self._paths) == 1 and self._durations[self._paths[0]][0]:
             lines.append(estimate_sentence(model, self.total_seconds(), weak=self._weak))
         elif len(self._paths) > 1:
-            total = sum(self._durations[path][1] for path in self._paths)
+            lengths = [self._durations[path][1] for path in self._paths]
+            total = sum(lengths) if all(value > 0 for value in lengths) else 0.0
             lines.append(estimate_sentence(model, total, weak=self._weak))
         if not unknown and getattr(self, "speakers", None) is not None:
             lines.extend(self.speakers.estimate_lines(self.total_seconds()))
@@ -512,7 +477,31 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
     # -- reading it back ----------------------------------------------------------- #
 
     def _on_ok(self, event: Any) -> None:
+        if self.chosen is not None or self.local.busy:
+            return
         problem = self._problem()
+        selected = self.selected_model()
+        if not problem and selected and not selected.cloud:
+            from quill.core.windows_dictation import recording_models as local
+
+            if not local.present(selected.id, self._language()) or local.runtime()[0]:
+                problem = (
+                    "This speech model is no longer ready. Checking the available models again."
+                )
+                self.local.scan()
+        if not problem and selected and selected.cloud:
+            if self.local.safe_mode() or self.purpose in ("offline", "wordpress"):
+                problem = "Cloud models are unavailable in this mode. No audio was sent."
+            elif any(
+                path not in self._durations
+                or (self._sources.get(path) and self._sources[path] != source_identity(path))
+                for path in self._paths
+            ):
+                self._measure(self._paths)
+                problem = (
+                    "Checking the recording length for the cost estimate. "
+                    "Choose Transcribe again shortly."
+                )
         if problem:
             if self._warn is not None:
                 self._warn(problem)
@@ -520,11 +509,20 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
                 from quill.ui.dialog_contract import show_message_box
 
                 show_message_box(problem, "Transcribe a Recording", wx.OK | wx.ICON_WARNING, self)
-            (self.model if "model" in problem else self.file).SetFocus()
+            if selected is None and self.local.button.IsEnabled() and self._paths:
+                self.local.button.SetFocus()
+            else:
+                (self.model if "model" in problem else self.file).SetFocus()
             return
         self.chosen = self.current_choice()
         assert self.chosen is not None
-        event.Skip()
+        if event is None:
+            where = self.chosen.destination
+            subject = where if where in ("episode", "chapter") else "recording"
+            self.chosen = replace(self.chosen, after_download=subject)
+            self.EndModal(wx.ID_OK)
+        else:
+            event.Skip()
 
     def _problem(self) -> str:
         if not self._paths:
@@ -533,7 +531,7 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         if missing:
             return f"{missing[0]} was not found. Check the path, or choose it with Browse."
         if self.selected_model() is None:
-            return "There is no speech model for this language here; choose another language."
+            return self.local.message or "Choose a speech model."
         return ""
 
     def choice(self) -> TranscribeChoice | None:
@@ -555,6 +553,10 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
             speaker_count=self.speakers.speaker_count,
             destination=self.result.destination,
             output=self.result.output,
+            sources=tuple((path, self._sources.get(path, ())) for path in self._paths),
+            lengths=tuple(
+                (path, self._durations.get(path, (False, 0.0))[1]) for path in self._paths
+            ),
         )
 
     def sample_problem(self) -> str:

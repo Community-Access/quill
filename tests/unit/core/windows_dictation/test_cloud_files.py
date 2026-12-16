@@ -162,7 +162,9 @@ def test_safe_mode_refuses_saving_and_offers_nothing(keys, monkeypatch):
 
 def test_cloud_rows_join_the_list_last_and_are_never_suggested(keys):
     keys[GEMINI] = GEMINI_KEY
-    rows = file_models("en", installed=(), cloud=cloud_files.offered_models())
+    rows = file_models(
+        "en", installed=(), built_in=("whisper",), cloud=cloud_files.offered_models()
+    )
     assert rows[-1].id == GEMINI_MODEL
     assert rows[-1].cloud
     from quill.core.windows_dictation.file_models import default_model

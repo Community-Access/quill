@@ -97,12 +97,15 @@ class DictationTranscribeMixin:
             job_for,
         )
         from quill.ui.transcribe_options import OutputChoice
+        from quill.ui.transcription_queue_host import safe_mode
 
         preferences = self._dictation_preferences()  # type: ignore[attr-defined]
         initial = OutputChoice.defaults(self._dictation_app_name(), episode)
         dialog = TranscribeFileDialog(
             self._dictation_parent(),  # type: ignore[attr-defined]
             language=preferences.speech_language,
+            saved_model=getattr(preferences, "engine", ""),
+            safe_mode=lambda: safe_mode(self),
             paths=paths or (),
             result=initial,
             speaker_count=speaker_count,
@@ -116,7 +119,7 @@ class DictationTranscribeMixin:
             announce=self._dictation_say,  # type: ignore[attr-defined]
             find_speakers=bool(getattr(preferences, "find_speakers", False)),
             setup_cloud=None
-            if purpose == "offline"
+            if purpose in ("offline", "wordpress")
             else lambda parent: self.cmd_cloud_transcription_setup(parent=parent),
         )
         try:
@@ -140,9 +143,17 @@ class DictationTranscribeMixin:
         if choice.model.cloud:
             keywords = terms_for(choice.model.id, self._transcribe_keywords())
         jobs, scopes = [], []
+        sources = dict(getattr(choice, "sources", ()))
+        lengths = dict(getattr(choice, "lengths", ()))
         for path in choice.paths:
             job = job_for(choice, path, preferences, keywords)
-            scope = ask_to_send(self, job) if choice.model.cloud else ""
+            scope = (
+                ask_to_send(
+                    self, job, measured_seconds=lengths.get(path, 0.0), source=sources.get(path, ())
+                )
+                if choice.model.cloud
+                else ""
+            )
             if choice.model.cloud and not scope:
                 continue
             jobs.append(job)
@@ -163,13 +174,20 @@ class DictationTranscribeMixin:
                     reader_store.save_options(chosen)
                 except OSError:
                     self._dictation_say("The display options could not be remembered.")  # type: ignore[attr-defined]
-        queue_runtime.enqueue_many(
+        after_download = getattr(choice, "after_download", "")
+        entries = queue_runtime.enqueue_many(
             jobs,
             self,
             preferences.rewrite,
             cloud_approved=choice.model.cloud,
             scopes=scopes,
+            after_download=after_download,
         )
+        if after_download:
+            if entries and not entries[0].operation:
+                entries[0].after_download = ""
+                self._dictation_say(f"Model ready. Your {after_download} is queued.")  # type: ignore[attr-defined]
+            return
         if _QUEUE.current is not None:
             count = len(_QUEUE.waiting)
             self._dictation_say(  # type: ignore[attr-defined]
