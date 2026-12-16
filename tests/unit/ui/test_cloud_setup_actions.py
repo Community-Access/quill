@@ -228,3 +228,106 @@ def test_old_model_discovery_cannot_restore_removed_service(monkeypatch, wx_call
     pending[2][1]("", ([], True))
     pending[1][1]("", ["gpt-transcribe"])
     assert rows._openai == [] and rows._openai_off
+
+
+def test_confirming_remove_moves_focus_before_disabling_the_button(monkeypatch):
+    """The active control stays valid during a complete reset of the service."""
+    d = _dialog()
+    order = []
+    d.service.SetFocus.side_effect = lambda: order.append("service")
+    d.remove.Enable.side_effect = lambda enabled: order.append(("remove", enabled))
+    d.location_label = MagicMock()
+    d.Layout = MagicMock()
+    d.privacy = MagicMock()
+    d._fill_about = MagicMock()
+    d._show_service = lambda: Setup._show_service(d)
+    monkeypatch.setattr(dialog_contract, "show_message_box", lambda *a: wx.YES)
+    monkeypatch.setattr(cloud, "remove_service", lambda *_: "Recordings switched off.")
+    monkeypatch.setattr(cloud, "service_state", lambda *_: cloud.ServiceState(True, True))
+    Setup._on_remove(d)
+    assert order == ["service", ("remove", False)]
+    assert d.changed
+    d._say.assert_called_once_with("Recordings switched off.")
+
+
+@pytest.mark.parametrize(
+    "origin", ["service", "key", "paste_key", "location", "test", "remove", "about"]
+)
+def test_test_mnemonic_protects_focused_input_and_preserves_the_readers_place(monkeypatch, origin):
+    d = _dialog()
+    events = []
+    for control in d._inputs():
+        control.HasFocus.return_value = control is getattr(d, origin)
+        control.Enable.side_effect = lambda enabled: events.append(("enabled", enabled))
+    d.about.SetFocus.side_effect = lambda: events.append("about")
+    monkeypatch.setattr(dialog_contract, "show_message_box", lambda *a: wx.YES)
+    Setup._on_test(d)
+    assert events == ([] if origin == "about" else ["about"]) + [("enabled", False)] * len(
+        d._inputs()
+    )
+    d._submit.assert_called_once()
+
+
+@pytest.mark.parametrize(
+    "model_id",
+    ["openai:gpt-transcribe", cloud.GEMINI_MODEL, cloud.AZURE_MAI_MODEL, cloud.AZURE_FAST_MODEL],
+)
+def test_first_minute_explains_the_local_choice_for_each_cloud_model(
+    monkeypatch, tmp_path, model_id
+):
+    from quill.core.windows_dictation import file_models, openai_models
+    from quill.ui.dictation_transcribe_dialog import TranscribeFileDialog
+    from quill.ui.transcribe_first_minute import FirstMinute
+
+    monkeypatch.setattr(openai_models, "cloud_problem", lambda **_k: "")
+    models = file_models.file_models(
+        "en",
+        ["gpt-transcribe"],
+        installed=(),
+        cloud=[
+            (cloud.GEMINI_MODEL, "Gemini", "Test"),
+            (cloud.AZURE_FAST_MODEL, "Fast", "Test"),
+            (cloud.AZURE_MAI_MODEL, "MAI", "Test"),
+        ],
+    )
+    selected = next(row for row in models if row.id == model_id)
+    recording = tmp_path / "example.wav"
+    recording.write_bytes(b"not audio")
+    dialog = SimpleNamespace(_paths=[recording], selected_model=lambda: selected)
+    dialog._problem = lambda: TranscribeFileDialog._problem(dialog)
+    dialog.sample_problem = lambda: TranscribeFileDialog.sample_problem(dialog)
+    notices = []
+    preview = SimpleNamespace(
+        running=False, _dialog=dialog, _make_job=MagicMock(), _say=notices.append
+    )
+    FirstMinute.press(preview)
+    assert len(notices) == 1
+    assert "Choose a model on this computer" in notices[0]
+    assert "No audio was sent" in notices[0]
+    preview._make_job.assert_not_called()
+
+
+def test_recording_uia_fixture_cannot_read_or_change_any_live_key(tmp_path):
+    from quill.core.windows_dictation import openai_models
+    from quill.platform.windows import credential_manager
+    from tests.uia.recording_host import isolated_recordings
+
+    original = cloud.store
+    with isolated_recordings(tmp_path):
+        assert cloud.store is not original
+        assert cloud.store.folder() == tmp_path
+        assert not cloud.offered_models()
+        assert not openai_models.load_key()
+        assert not credential_manager.load_generic_credential("synthetic")
+        for guarded in (
+            cloud.store.save_ai_key,
+            cloud.store.save_azure_key,
+            cloud.store.delete_azure_key,
+            credential_manager.save_generic_credential,
+            credential_manager.delete_generic_credential,
+            openai_models.list_transcription_models,
+            cloud_files_run.check_service,
+        ):
+            with pytest.raises(AssertionError, match="recording UIA test"):
+                guarded()
+    assert cloud.store is original

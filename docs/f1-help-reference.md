@@ -5866,7 +5866,7 @@ Control coverage: 301 audited sites (301 helped).
 - `self.file`: The recording to turn into text: MP3, M4A, AAC, WAV, Ogg, Opus, FLAC or WMA. Type its full path, choose it with Browse, or drop the file on this window. Choosing several with Browse transcribes them one after another.
 - `browse`: Opens the file picker. Hold Ctrl to choose several recordings; they are transcribed one after another with the same choices.
 - `self.language`: English or Spanish. The model list shows only the models that know the language chosen here.
-- `self.model`: Every speech model on this computer, most accurate first, with the most accurate one chosen for you: the two built into QUILL, any you downloaded in Dictation Settings, Speech Models, and OpenAI's models when your own OpenAI key is saved. A slower model is fine for a recording: nobody is waiting for each phrase, and you can keep working.
+- `self.model`: Choose a model for the language of the recording. The recommended model runs on this computer. If this window offers Google Gemini, OpenAI or Microsoft Azure, you must select a cloud model and approve each recording before any audio is sent. Try the First Minute uses a local model only.
 - `self.about`: What the chosen model is good for, how long the recording is, and about how long transcribing it should take on this computer.
 - `self.output`: The editor stays where it is while transcription runs. Open Notifications and activate the completed result when you are ready to read it.
 - `self.timestamps`: Off unless you check it. Start paragraphs in the private text copy with times. For times in the document or reader, use Output and Sections.

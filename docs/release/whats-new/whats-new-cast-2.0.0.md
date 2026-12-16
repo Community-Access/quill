@@ -16,6 +16,10 @@ for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
 Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
 optional AI preview of speaker names, sections and a summary.
 
+To try the first minute of a recording, choose a local model and press
+**Alt+I**. No preview audio is sent. In cloud setup, Test and Remove keep
+focus on a control you can use.
+
 ## Follow one voice in a transcript
 
 Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),

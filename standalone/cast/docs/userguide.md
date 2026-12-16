@@ -1894,6 +1894,11 @@ A chapter transcript leaves the full episode's transcript alone.
    model to keep the sound on this computer. **Add a Cloud Service**
    (**Alt+V**) lets you set up Google Gemini, OpenAI or Microsoft Azure.
    Read the consent prompt for each recording before sending it.
+   **Try the First Minute** (**Alt+I**) uses a local model only. It samples
+   the start of the selected episode or chapter without sending the audio.
+   To switch back to a local model, press **Alt+M**. In cloud setup,
+   confirming **Remove** returns focus to **Service**. **Escape** closes
+   setup and returns you to the model list.
 2. **Find speakers** starts on when the local speaker models are ready.
    Cast remembers your choice. Check **How many speakers**. A feed can
    name guests, the host and a producer. These are hints. Choose **Not

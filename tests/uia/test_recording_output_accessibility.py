@@ -10,10 +10,10 @@ from tests.uia.test_dialog_accessibility import _open_dialog_via_keys
 pytestmark = pytest.mark.uia
 
 
-def test_recording_output_keyboard_order_escape_and_return(quill_app) -> None:
+def test_recording_output_keyboard_order_escape_and_return(recording_app) -> None:
     from pywinauto.timings import wait_until
 
-    owner = _open_dialog_via_keys(quill_app, "+{F5}", "Transcribe a Recording")
+    owner = _open_dialog_via_keys(recording_app, "+{F5}", "Transcribe a Recording")
     launcher = owner.child_window(control_type="Button", title_re="Output and Sections.*")
     launcher.wait("visible enabled", timeout=5)
     owner.type_keys("%u", set_foreground=False)
@@ -46,5 +46,5 @@ def test_recording_output_keyboard_order_escape_and_return(quill_app) -> None:
     owner.type_keys("{ESC}", set_foreground=False)
     owner.wait_not("visible", timeout=5)
     wait_until(
-        5, 0.1, lambda: any(c.has_keyboard_focus() for c in quill_app.main_window.descendants())
+        5, 0.1, lambda: any(c.has_keyboard_focus() for c in recording_app.main_window.descendants())
     )

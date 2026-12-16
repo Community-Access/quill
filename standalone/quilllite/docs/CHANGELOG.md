@@ -64,6 +64,8 @@ every turn in your chosen format. Timed captions keep their times.
   Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
   asks before sending three seconds of generated silence. Safe Mode blocks
   cloud setup and transcription.
+- **Try the First Minute** uses a local model only. Cloud setup keeps
+  focus on an available control during Test and after Remove.
 - A local model remains the default. Review the cost estimate, company and
   privacy details before sending each recording. No is selected by default.
   Retry asks again. Keys stay in the system's secure store.

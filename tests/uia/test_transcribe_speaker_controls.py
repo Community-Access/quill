@@ -10,10 +10,10 @@ from tests.uia.test_dialog_accessibility import _open_dialog_via_keys
 pytestmark = pytest.mark.uia
 
 
-def test_find_speakers_is_named_unchecked_and_followed_by_a_disabled_count(quill_app) -> None:
+def test_find_speakers_is_named_unchecked_and_followed_by_a_disabled_count(recording_app) -> None:
     from pywinauto.timings import wait_until
 
-    dialog = _open_dialog_via_keys(quill_app, "+{F5}", "Transcribe a Recording")
+    dialog = _open_dialog_via_keys(recording_app, "+{F5}", "Transcribe a Recording")
     box = dialog.child_window(control_type="CheckBox", title="Find speakers")
     box.wait("visible enabled", timeout=5)
     assert box.get_toggle_state() == 0
@@ -32,5 +32,5 @@ def test_find_speakers_is_named_unchecked_and_followed_by_a_disabled_count(quill
     assert box.has_keyboard_focus()
     dialog.type_keys("{ESC}", set_foreground=False)
     dialog.wait_not("visible", timeout=5)
-    main = quill_app.main_window
+    main = recording_app.main_window
     wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))

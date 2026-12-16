@@ -221,6 +221,16 @@ def _preserve_profile(item: pytest.Item, data_dir: Path, pid: int, exit_code: in
 @pytest.fixture
 def quill_app(request: pytest.FixtureRequest) -> Iterator[QuillApp]:
     """Launch QUILL on an isolated profile; yield the connected UIA app."""
+    yield from _launch(request, "quill")
+
+
+@pytest.fixture
+def recording_app(request: pytest.FixtureRequest) -> Iterator[QuillApp]:
+    """Isolate cloud discovery and credentials before opening Shift+F5."""
+    yield from _launch(request, "tests.uia.recording_host")
+
+
+def _launch(request: pytest.FixtureRequest, module: str) -> Iterator[QuillApp]:
     from pywinauto import Application
 
     # The dev-build QUILL_DATA_DIR override must live under the user's home
@@ -234,7 +244,7 @@ def quill_app(request: pytest.FixtureRequest) -> Iterator[QuillApp]:
     env["QUILL_DEV_BUILD"] = "1"
 
     process = subprocess.Popen(  # noqa: S603 - launching our own app under test
-        [sys.executable, "-m", "quill"],
+        [sys.executable, "-m", module],
         env=env,
         cwd=str(Path(__file__).resolve().parents[2]),
     )

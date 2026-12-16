@@ -100,3 +100,29 @@ at normal and 200 percent scaling. Keep real announcement text out of logs.
 - [ ] Review clipping and focus order at 200 percent with a screen reader.
   Use a mocked transfer for Safe Mode, metered, cancelled and failed downloads.
   Check that Retry selects the new attempt and Use for Dictation stays disabled.
+
+## Cloud setup and local previews
+
+Use an isolated test profile with mocked services and empty test credentials.
+Keep the microphone off. Use no personal files, real keys or live requests.
+
+- [ ] In QUILL, Lite and Transcribe, press Shift+F5, then Alt+V. In Cast,
+  select a downloaded test episode and press Alt+Shift+M, then Alt+V.
+  Check that Service has focus. With the arrow keys, compare Google Gemini,
+  OpenAI and Microsoft Azure. Only Azure shows Region or endpoint.
+- [ ] Tab through Service, About this service, Privacy, Key, Paste Key, the
+  optional region, Get a Key, Test, Save, Remove and Close. Check F1, names,
+  tab order and braille at 100 and 200 percent. Remove is skipped without a
+  saved test entry. Key must never speak or show the value on the display.
+- [ ] On the mock host, press Alt+T from Key and decline. Check that nothing
+  runs. Approve a simulated reply. Focus should move to About before Key
+  becomes unavailable. Repeat while reading Privacy. Check that your place
+  stays put and the result is told once. Press Alt+A to review it.
+- [ ] With a disposable saved mock entry, press Alt+M. Decline once, then
+  confirm. Focus should be on Service before Remove becomes unavailable.
+  Escape should return to Speech model. Press Escape again and check focus
+  in the app. Check that Safe Mode refuses setup.
+- [ ] Select each simulated cloud model and press Alt+I. Check that you hear
+  how to choose a local model, and no audio leaves this computer. Press
+  Alt+M, choose a local model, try the first minute of a synthetic sample
+  and stop it. Check that no document, notification or job was created.

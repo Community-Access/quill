@@ -2311,6 +2311,12 @@ writing while it listens, and it tells you when it is done.
    about how long it should take on your computer, for example "The recording
    is 12 minutes long. With Parakeet Ultra 0.6B, transcribing it should
    take about 6 minutes on this computer."
+
+   To check the language and model, press **Try the First Minute** (**Alt+I**).
+   Read the sample and time estimate in **About this model and this recording**.
+   Press **Alt+I** again to stop. Nothing is queued or saved. The preview needs
+   a local model. If you selected a cloud model, press **Alt+M** to choose one
+   on this computer. No preview audio is sent.
 5. Press **Alt+U** to choose **Output and Sections**. For a first try,
    keep **In a new document** and **Document**. Press **Enter** to return.
 6. Press **Enter**. You hear "Transcribing meeting.mp3 in the background."
@@ -2756,7 +2762,9 @@ requests.
 5. **Alt+T** tests the connection. Choose Yes to send three seconds of
    generated silence. This may use credit. Test uses neither your file
    nor the microphone. It does not save your key or approve a recording.
-   You hear the result and can read it again with **Alt+A**.
+   If the control you are using becomes unavailable, focus moves to
+   **About this service** before the test starts. You hear the result
+   and can read it again with **Alt+A**.
 6. Press **Alt+V** to save. Press **Escape** to close. If you came from
    Transcribe a Recording, focus returns to Speech model. Give the list
    a moment to refresh. Pick the service yourself.
@@ -2765,7 +2773,8 @@ Gemini shares the key from **Choose Your AI**. OpenAI shares the key from
 **Use My Own AI Key**. When OpenAI is enabled, opening the model list
 checks which models your key can use. No audio goes with that check.
 Keys use Windows Credential Manager or the portable copy's encrypted store.
-**Remove** (**Alt+M**) asks first. Azure forgets the key and region.
+**Remove** (**Alt+M**) asks first. If you confirm, focus returns to
+**Service**. Azure forgets the key and region.
 For Gemini or OpenAI this turns off recordings only. To forget a shared
 key, remove it in the AI account settings. Save turns recordings back on.
 

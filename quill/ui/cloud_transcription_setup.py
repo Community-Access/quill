@@ -276,9 +276,12 @@ class CloudTranscriptionSetupDialog(wx.Dialog):
             return
         self._testing = True
         self._remove_was_enabled = self.remove.IsEnabled()
-        if self.test.HasFocus():
+        # Alt+T can activate Test while the caret is in Key or another input.
+        # Leave About and Privacy alone if the person is reading there.
+        inputs = self._inputs()
+        if any(control.HasFocus() for control in inputs):
             self.about.SetFocus()
-        for control in self._inputs():
+        for control in inputs:
             control.Enable(False)
         self._announce(f"Testing {name}.")
 
@@ -371,9 +374,10 @@ class CloudTranscriptionSetupDialog(wx.Dialog):
             self._say(plain(error))
             return
         self.changed = True
+        # Refresh disables Remove. Move first so Windows never loses focus.
+        self.service.SetFocus()
         self._show_service()
         self._say(sentence)
-        self.service.SetFocus()
 
 
 def offer_setup_in_ask(frame: Any, message: str) -> bool:

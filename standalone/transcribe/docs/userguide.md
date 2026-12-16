@@ -1445,8 +1445,9 @@ and the model; it is transcribed in the background while you carry on.
 Before a long recording, **Try the First Minute** (Alt+I) transcribes only its
 first minute with the model, language and options you chose, and shows the words
 and a measured estimate for the whole recording in **About this model and this
-recording**. Nothing is queued or saved. It is unavailable for OpenAI's models,
-which charge for every minute.
+recording**. Nothing is queued or saved. The preview works only with a model
+on this computer. If you selected a cloud model, press **Alt+M** and choose
+a local one first. No preview audio is sent.
 
 For a recording in Spanish, check **Translate into English** (Alt+E) and the
 transcript is written in English instead. It needs a model that translates: the
@@ -1743,7 +1744,9 @@ requests.
 5. **Alt+T** tests the connection. Choose Yes to send three seconds of
    generated silence. This may use credit. Test uses neither your file
    nor the microphone. It does not save your key or approve a recording.
-   You hear the result and can read it again with **Alt+A**.
+   If the control you are using becomes unavailable, focus moves to
+   **About this service** before the test starts. You hear the result
+   and can read it again with **Alt+A**.
 6. Press **Alt+V** to save. Press **Escape** to close. If you came from
    Transcribe a Recording, focus returns to Speech model. Give the list
    a moment to refresh. Pick the service yourself.
@@ -1752,7 +1755,8 @@ Gemini shares the key from **Choose Your AI**. OpenAI shares the key from
 **Use My Own AI Key**. When OpenAI is enabled, opening the model list
 checks which models your key can use. No audio goes with that check.
 Keys use Windows Credential Manager or the portable copy's encrypted store.
-**Remove** (**Alt+M**) asks first. Azure forgets the key and region.
+**Remove** (**Alt+M**) asks first. If you confirm, focus returns to
+**Service**. Azure forgets the key and region.
 For Gemini or OpenAI this turns off recordings only. To forget a shared
 key, remove it in the AI account settings. Save turns recordings back on.
 

@@ -9,7 +9,7 @@ words with what it measured: how long the minute took here, and what the whole
 recording, or every recording chosen, should take at that pace.
 
 Nothing is written into a document or Notifications, and nothing is queued.
-OpenAI's models are not offered, because every minute sent costs money. The
+The preview never sends a recording to a cloud service. The
 result is kept only for the choices it was made with; when the recording, the
 model or an option changes, the window says it is out of date.
 """
@@ -65,8 +65,8 @@ class FirstMinute:
             "Transcribes only the first minute of the first recording, with the model, "
             "language and options chosen here, and shows the words and what the whole "
             "recording should take on this computer. Nothing is queued or saved. Press "
-            "again to stop. With OpenAI's models it says why it does not run: they "
-            "charge for every minute sent."
+            "again to stop. Choose a model on this computer to try it. The preview "
+            "never sends audio to a cloud service."
         )
         self.button.Bind(wx.EVT_BUTTON, lambda _e: self.press())
         sizer.Add(self.button, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)

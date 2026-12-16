@@ -341,6 +341,10 @@ every turn in your chosen format. Timed captions keep their times.
 
 ## Choose who transcribes a recording
 
+Use **Alt+I** to try the first minute with a model on this computer.
+The preview never sends audio. In cloud setup you can keep reading the
+details during Test. Removing a service returns focus to **Service**.
+
 Press **Shift+F5**, then **Alt+V** to set up Google Gemini, OpenAI or
 Microsoft Azure with your own key. Test asks before sending three seconds
 of generated silence. Check the estimated cost and privacy details first.

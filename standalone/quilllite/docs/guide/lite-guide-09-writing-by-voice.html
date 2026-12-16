@@ -3560,33 +3560,40 @@ when it is done.</p>
 <h3 id="your-first-transcription-step-by-step">Your first transcription,
 step by step</h3>
 <ol type="1">
-<li>Press <strong>Shift+F5</strong>, or choose <strong>Tools &gt;
+<li><p>Press <strong>Shift+F5</strong>, or choose <strong>Tools &gt;
 Dictation &gt; Transcribe a Recording…</strong>. The Transcribe a
 Recording window opens with the cursor in
-<strong>Recording</strong>.</li>
-<li>Type the full path of the file, or press <strong>Browse…</strong>
+<strong>Recording</strong>.</p></li>
+<li><p>Type the full path of the file, or press <strong>Browse…</strong>
 (Alt+B) and choose it. You can also drag a file from File Explorer and
-drop it on the window.</li>
-<li>Check <strong>Language spoken in the recording</strong> (Alt+L):
-English or Spanish.</li>
-<li>Check <strong>Speech model</strong> (Alt+M). The most accurate model
-on your computer is already chosen for you. Just below it, <strong>About
-this model and this recording</strong> says what the model is good for,
-how long the recording is, and about how long it should take on your
-computer, for example “The recording is 12 minutes long. With Parakeet
-Ultra 0.6B, transcribing it should take about 6 minutes on this
-computer.”</li>
-<li>Press <strong>Alt+U</strong> to choose <strong>Output and
+drop it on the window.</p></li>
+<li><p>Check <strong>Language spoken in the recording</strong> (Alt+L):
+English or Spanish.</p></li>
+<li><p>Check <strong>Speech model</strong> (Alt+M). The most accurate
+model on your computer is already chosen for you. Just below it,
+<strong>About this model and this recording</strong> says what the model
+is good for, how long the recording is, and about how long it should
+take on your computer, for example “The recording is 12 minutes long.
+With Parakeet Ultra 0.6B, transcribing it should take about 6 minutes on
+this computer.”</p>
+<p>To check the language and model, press <strong>Try the First
+Minute</strong> (<strong>Alt+I</strong>). Read the sample and time
+estimate in <strong>About this model and this recording</strong>. Press
+<strong>Alt+I</strong> again to stop. Nothing is queued or saved. The
+preview needs a local model. If you selected a cloud model, press
+<strong>Alt+M</strong> to choose one on this computer. No preview audio
+is sent.</p></li>
+<li><p>Press <strong>Alt+U</strong> to choose <strong>Output and
 Sections</strong>. For a first try, keep <strong>In a new
 document</strong> and <strong>Document</strong>. Press
-<strong>Enter</strong> to return.</li>
-<li>Press <strong>Enter</strong>. You hear “Transcribing meeting.mp3 in
-the background.”</li>
-<li>Carry on with whatever you were doing. The status bar shows how far
-it has got, and every quarter of the way you hear it quietly:
+<strong>Enter</strong> to return.</p></li>
+<li><p>Press <strong>Enter</strong>. You hear “Transcribing meeting.mp3
+in the background.”</p></li>
+<li><p>Carry on with whatever you were doing. The status bar shows how
+far it has got, and every quarter of the way you hear it quietly:
 “meeting.mp3: 25 percent”. When it is done you hear one sentence, such
 as “Transcribed meeting.mp3: 12 minutes, 1,804 words, in 6 minutes, in a
-new document.”</li>
+new document.”</p></li>
 </ol>
 <p>That is all there is to it. The rest of this section explains the
 choices.</p>
@@ -4222,7 +4229,9 @@ Endpoint</strong> in the Azure portal. Paste Key 1 in
 <li><strong>Alt+T</strong> tests the connection. Choose Yes to send
 three seconds of generated silence. This may use credit. Test uses
 neither your file nor the microphone. It does not save your key or
-approve a recording. You hear the result and can read it again with
+approve a recording. If the control you are using becomes unavailable,
+focus moves to <strong>About this service</strong> before the test
+starts. You hear the result and can read it again with
 <strong>Alt+A</strong>.</li>
 <li>Press <strong>Alt+V</strong> to save. Press <strong>Escape</strong>
 to close. If you came from Transcribe a Recording, focus returns to
@@ -4234,10 +4243,10 @@ shares the key from <strong>Use My Own AI Key</strong>. When OpenAI is
 enabled, opening the model list checks which models your key can use. No
 audio goes with that check. Keys use Windows Credential Manager or the
 portable copy’s encrypted store. <strong>Remove</strong>
-(<strong>Alt+M</strong>) asks first. Azure forgets the key and region.
-For Gemini or OpenAI this turns off recordings only. To forget a shared
-key, remove it in the AI account settings. Save turns recordings back
-on.</p>
+(<strong>Alt+M</strong>) asks first. If you confirm, focus returns to
+<strong>Service</strong>. Azure forgets the key and region. For Gemini
+or OpenAI this turns off recordings only. To forget a shared key, remove
+it in the AI account settings. Save turns recordings back on.</p>
 <p><strong>Choose who hears each recording</strong></p>
 <p>Check the price estimate in About this model and this recording.
 Choose <strong>Transcribe</strong> and review the file name, company,

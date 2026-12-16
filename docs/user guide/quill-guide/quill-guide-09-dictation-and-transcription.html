@@ -3759,9 +3759,10 @@ and options chosen in this window, and adds to the same box the words it
 heard, how long that minute took, and what the whole recording should
 take at that pace. Nothing is queued and nothing goes to Notifications.
 Press it again to stop. If you change the recording, the model or an
-option afterwards, the box says the result is out of date. It is
-unavailable for OpenAI’s models, which charge for every minute
-sent.</p></li>
+option afterwards, the box says the result is out of date. The preview
+works only with a model on this computer. If you selected a cloud model,
+press <strong>Alt+M</strong> to choose a local one before trying the
+first minute. No preview audio is sent.</p></li>
 <li><p>Press <strong>Alt+U</strong> to choose <strong>Output and
 Sections</strong>. For a first try, keep <strong>In a new
 document</strong> and <strong>Document</strong>. Press
@@ -4464,7 +4465,9 @@ Endpoint</strong> in the Azure portal. Paste Key 1 in
 <li><strong>Alt+T</strong> tests the connection. Choose Yes to send
 three seconds of generated silence. This may use credit. Test uses
 neither your file nor the microphone. It does not save your key or
-approve a recording. You hear the result and can read it again with
+approve a recording. If the control you are using becomes unavailable,
+focus moves to <strong>About this service</strong> before the test
+starts. You hear the result and can read it again with
 <strong>Alt+A</strong>.</li>
 <li>Press <strong>Alt+V</strong> to save. Press <strong>Escape</strong>
 to close. If you came from Transcribe a Recording, focus returns to
@@ -4476,10 +4479,10 @@ shares the key from <strong>Use My Own AI Key</strong>. When OpenAI is
 enabled, opening the model list checks which models your key can use. No
 audio goes with that check. Keys use Windows Credential Manager or the
 portable copy’s encrypted store. <strong>Remove</strong>
-(<strong>Alt+M</strong>) asks first. Azure forgets the key and region.
-For Gemini or OpenAI this turns off recordings only. To forget a shared
-key, remove it in the AI account settings. Save turns recordings back
-on.</p>
+(<strong>Alt+M</strong>) asks first. If you confirm, focus returns to
+<strong>Service</strong>. Azure forgets the key and region. For Gemini
+or OpenAI this turns off recordings only. To forget a shared key, remove
+it in the AI account settings. Save turns recordings back on.</p>
 <p><strong>Choose who hears each recording</strong></p>
 <p>Check the price estimate in About this model and this recording.
 Choose <strong>Transcribe</strong> and review the file name, company,

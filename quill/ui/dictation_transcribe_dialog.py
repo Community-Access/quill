@@ -7,8 +7,8 @@ Speech > Live Dictation in QUILL, Shift+F5 in both). One small window:
   another), or dropped on the window.
 * **Speech model** -- every engine this computer has, most accurate first and
   the most accurate local one chosen (:mod:`~quill.core.windows_dictation.file_models`),
-  with OpenAI's models joining the list once OpenAI has said which ones the
-  saved key may use. Add a Cloud Service opens the shared setup. The description
+  plus any configured Gemini, OpenAI and Azure recording models.
+  Add a Cloud Service opens the shared setup. The description
   explains the model and estimates the time or charge.
 * **Language**, **timestamps**, spoken commands, **translation into English**
   with a multilingual Whisper (dict.md D-26) and **Find speakers**. The
@@ -206,11 +206,11 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         model_label = wx.StaticText(self, label="Speech &model:")
         self.model = wx.Choice(self)
         self.model.SetHelpText(
-            "Every speech model on this computer, most accurate first, with the most "
-            "accurate one chosen for you: the two built into QUILL, any you downloaded "
-            "in Dictation Settings, Speech Models, and OpenAI's models when your own "
-            "OpenAI key is saved. A slower model is fine for a recording: nobody is "
-            "waiting for each phrase, and you can keep working."
+            "Choose a model for the language of the recording. The recommended "
+            "model runs on this computer. If this window offers Google Gemini, "
+            "OpenAI or Microsoft Azure, you must select a cloud model and approve "
+            "each recording before any audio is sent. Try the First Minute uses "
+            "a local model only."
         )
         self.model.Bind(wx.EVT_CHOICE, self._on_model_choice)
         about_label = wx.StaticText(self, label="&About this model and this recording:")
@@ -565,8 +565,8 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         model = self.selected_model()
         if model is not None and model.cloud:
             return (
-                "Try the First Minute uses models on this computer; a cloud service "
-                "charges for every minute."
+                "Choose a model on this computer to try the first minute. "
+                "No audio was sent. Cloud transcription may use credit."
             )
         return ""
 
