@@ -41,8 +41,7 @@ class CastToolsMenuMixin:
         app._resume_menu_item_id = wx.NewIdRef()
         menu.AppendCheckItem(
             app._resume_menu_item_id, "Resume Last Episode on Lau&nch\tCtrl+Alt+Shift+L"
-        )
-        menu.Check(app._resume_menu_item_id, app._podcast_history.resume_on_launch)
+        ).Check(app._podcast_history.resume_on_launch)
         app._area_row(menu, "statistics", stats_id, "&Listening Statistics...\tCtrl+Alt+Shift+S")
         menu.AppendSeparator()
         # The Global Hotkeys manager opens the same dialog QUILL uses

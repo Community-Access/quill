@@ -29,6 +29,7 @@ class _Menu:
 
     def Append(self, item, label):
         self.labels.append(label.split("\t")[0])
+        return self  # stands in for the wx.MenuItem, which Cast checks directly
 
     AppendRadioItem = AppendCheckItem = Append
 

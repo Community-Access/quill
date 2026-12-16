@@ -281,10 +281,12 @@ class CastViewMenuMixin:
         letter of its name is spent on this menu (GATE-14)."""
         library = wx.Menu()
         self._hide_caught_up_item_id = wx.NewIdRef()
+        # Check the item itself, never by id: a menu searches its submenus by
+        # id, and an id the pool hands out again can name a submenu row there,
+        # which wx refuses to check (seen on a Quillins rebuild of the bar).
         library.AppendCheckItem(
             self._hide_caught_up_item_id, "Hide Caught-&Up Podcasts\tCtrl+Shift+H"
-        )
-        library.Check(self._hide_caught_up_item_id, self._podcast_history.hide_caught_up)
+        ).Check(self._podcast_history.hide_caught_up)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_hide_caught_up(), id=self._hide_caught_up_item_id
         )
@@ -313,19 +315,18 @@ class CastViewMenuMixin:
 
     def _append_appearance_items(self, view_menu: wx.Menu) -> None:
         self._status_bar_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(self._status_bar_item_id, "Show Status &Bar\tCtrl+Shift+B")
-        view_menu.Check(self._status_bar_item_id, self._podcast_history.show_status_bar)
+        view_menu.AppendCheckItem(self._status_bar_item_id, "Show Status &Bar\tCtrl+Shift+B").Check(
+            self._podcast_history.show_status_bar
+        )
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_cast_status_bar(), id=self._status_bar_item_id
         )
         # Present in both modes, always, and it says which mode is in force: the
         # one row a mode must never hide is the row that changes the mode.
         self._advanced_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(self._advanced_item_id, "Advanced Feature&s\tCtrl+Alt+Shift+G")
-        view_menu.Check(
-            self._advanced_item_id,
-            menu_mode.normalize_mode(self._podcast_history.menu_mode) == menu_mode.ADVANCED,
-        )
+        view_menu.AppendCheckItem(
+            self._advanced_item_id, "Advanced Feature&s\tCtrl+Alt+Shift+G"
+        ).Check(menu_mode.normalize_mode(self._podcast_history.menu_mode) == menu_mode.ADVANCED)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_advanced_menus(), id=self._advanced_item_id
         )
