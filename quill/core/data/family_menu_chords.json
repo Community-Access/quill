@@ -528,6 +528,7 @@
   ["QUILL Player", "apps/player_menus.py Copy Bookmark to Clipboard", "Ctrl+Shift+C"],
   ["QUILL Player", "apps/player_menus.py Down 10 Places", "Alt+PgDn"],
   ["QUILL Player", "apps/player_menus.py Edit Bookmark Note...", "Ctrl+Alt+N"],
+  ["QUILL Player", "apps/player_menus.py Edit Selected Tags...", "Ctrl+Shift+E"],
   ["QUILL Player", "apps/player_menus.py Equalizer and Effects", "Alt+G"],
   ["QUILL Player", "apps/player_menus.py Exit", "Ctrl+Q"],
   ["QUILL Player", "apps/player_menus.py Export Bookmarks...", "Ctrl+Alt+E"],

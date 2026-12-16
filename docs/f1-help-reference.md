@@ -1182,7 +1182,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ## QUILL Player
 
-Control coverage: 58 audited sites (45 helped, 13 named-help).
+Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 ### Every window, and what it is for
 
@@ -1206,6 +1206,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **Clear Recently Played.** Clear recent items only. Positions, playlists and favourites stay.
 
+**Clear Tags.** Choose Yes to clear only the listed tags. No returns to the editor.
+
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
 **Convert from a Link.** The address of a file for Scribe for Documents to fetch, such as a link to a PDF. It must start with https:// or http:// and point straight at a file, not a web page or a page behind a sign-in.
@@ -1220,11 +1222,13 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 **Edit Bookmark.** Change the note on the highlighted bookmark. Only the words change -- the bookmark keeps its position.
 
+**Edit Player Tags.** Check Apply to all selected beside a field to change it for a batch. A checked blank field clears that tag. Save writes your edits. Escape cancels.
+
 **Effect Settings.** Choose a value. Enter applies it. Escape keeps the old setting.
 
 **Favourites.** Enter plays. Q queues. Shift+Q puts the chosen favourite first in Up Next.
 
-**File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. It changes nothing.
+**File Info.** What is playing, as text you can review line by line and copy: the title, position and length, the file's name, folder, kind and size, its title, artist and album tags, its chapters and the effects in use. Copy puts it all on the clipboard. Edit Tags opens the fields for a local recording.
 
 **Find Plugin Tracks.** Enter search words for the selected plugin. Leave blank to browse.
 
@@ -1239,6 +1243,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 **Include the Episode Link.** Choose Yes for a public episode link, No to share words alone or Cancel to stop.
 
 **Jump to File.** Type part of a title or a row number to narrow the Playlist. Enter plays the first match. Use Down to review matches and Enter to play one, or Escape to leave playback unchanged.
+
+**Keep Edited Copy.** Player kept the edited file separately. Your original was left alone.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
@@ -1295,6 +1301,8 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 **Sign In to Scribe for Documents.** Your browser is open at Scribe's own sign-in page; sign in there and come back. QUILL never sees what you type. Copy Sign-in Link copies the address for another browser, and Continue closes this once you are signed in.
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
+
+**Tag Results.** Review files that could not be updated. Copy saves the list to the clipboard.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -1353,6 +1361,7 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 - `copy_btn`: Put the whole report on the clipboard as plain text, ready to paste into a document or a support message.
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
+- `edit`: Change this file's tags. Press Escape to leave the file unchanged.
 #### PlayerLibraryDialog (`quill/ui/media/player_library_dialog.py`)
 
 - `self._list`: Up and Down review the list. Enter plays the selection. Escape returns to Player. In Playlists, Ctrl+N saves the current list, F2 renames and Delete removes a name. In the other lists, Q queues the item and Shift+Q puts it first.
@@ -1367,6 +1376,10 @@ Control coverage: 58 audited sites (45 helped, 13 named-help).
 
 - `send`: Send this post from the chosen account. Escape cancels without posting.
 - `self._text`: Edit the draft. Check any episode link before sharing. Tab to Send when ready. Escape cancels.
+#### PlayerTagsDialog (`quill/ui/media/player_tags_dialog.py`)
+
+- `save`: Apply the selected tag changes. Only checked fields change in a batch.
+- `cancel`: Close without changing files.
 #### ListeningPanel (`quill/ui/media/player_transport.py`)
 
 - `self._rate`: Choose playback speed. Ctrl+Alt+Shift+Up takes a number or a formula. Sound > Remember saves a speed for one track, a playlist, a folder or everything. The list respects this engine's limit.

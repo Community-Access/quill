@@ -39,6 +39,7 @@ from quill.apps.player_menus import MediaPlayerMenuMixin
 from quill.apps.player_playlist import PlayerPlaylistMixin
 from quill.apps.player_plugins import PlayerPluginsMixin
 from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
+from quill.apps.player_tags import PlayerTagMixin
 from quill.apps.player_up_next import PlayerUpNextMixin
 from quill.core.media import format_spoken
 from quill.core.media.bookmarks import BookmarkStore
@@ -78,6 +79,7 @@ class QuillMediaPlayerFrame(
     PlayerJumpsMixin,
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,
+    PlayerTagMixin,
     PlayerUpNextMixin,  # before the Winamp keys: Up Next plays first (player.md 10.2)
     PlayerListKeysMixin,
     PlayerListEditMixin,

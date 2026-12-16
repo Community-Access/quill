@@ -10,6 +10,13 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Edit tags (2026-12-16)
+
+- Use Alt+3 to edit the current file or Ctrl+Shift+E for selected tracks.
+  Choose which fields to apply. A checked blank asks before clearing.
+- Player checks an edited copy and retries a locked playing file when
+  you pause, stop or change tracks. Other tags, lyrics and pictures stay.
+
 ### Share Now Playing (2026-12-16)
 
 - Open an editable Mastodon draft from Plugins. A matching Cast episode

@@ -346,9 +346,10 @@ walk through the menus is also a way to learn them.</p>
 <li><strong>File</strong> (Alt+F) — Open File (Ctrl+O), Open Folder as
 Book (Shift+L), Open Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D),
 Book Library (Alt+L), Open Playlist (Ctrl+Alt+O), Save Playlist
-(Ctrl+S), File Info (Alt+3), Scribe for Documents, Bookmarks &amp; Sync,
-Playlists, Recent, Preferences (Ctrl+, or Ctrl+P), the Show and Hide
-Key, Minimize to Tray (Ctrl+W) and Exit (Ctrl+Q).</li>
+(Ctrl+S), File Info (Alt+3), Edit Selected Tags (Ctrl+Shift+E), Scribe
+for Documents, Bookmarks &amp; Sync, Playlists, Recent, Preferences
+(Ctrl+, or Ctrl+P), the Show and Hide Key, Minimize to Tray (Ctrl+W) and
+Exit (Ctrl+Q).</li>
 <li><strong>Play</strong> (Alt+P) — Play (X), Pause (C), Stop (V), Stop
 with Fade (Shift+V), Stop After Current (Ctrl+V), Previous Track (Z),
 Next Track (B), Jump to File (J), Jump to Time (Ctrl+J), Shuffle (R),
@@ -914,7 +915,11 @@ alone</td>
 </tr>
 <tr>
 <td>Alt+3</td>
-<td>File Info</td>
+<td>File Info and Edit Tags for the current file</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+E</td>
+<td>Edit tags for selected playlist files</td>
 </tr>
 <tr>
 <td>Alt+E</td>
@@ -1191,6 +1196,30 @@ a timecode field for <code>1:23:45</code>.</p>
 can read line by line and copy: the title, the place and length, the
 file’s name, folder, kind and size, its title, artist and album tags,
 its chapters, and which effects are on.</p>
+<h3 id="edit-tags-in-a-recording">Edit tags in a recording</h3>
+<p>For the current recording, press <strong>Alt+3</strong> and choose
+<strong>Edit Tags</strong>. To change several files, select their rows
+in the Playlist and press <strong>Ctrl+Shift+E</strong>. You can also
+choose <strong>File &gt; Edit Selected Tags</strong>. Choose local MP3,
+M4A, M4B, MP4, FLAC, Ogg or Opus files. A web address is read only.</p>
+<p>Use Tab to move or jump straight to a field. <strong>Alt+T</strong>
+goes to Title, <strong>Alt+A</strong> to Artist, <strong>Alt+B</strong>
+to Album and <strong>Alt+R</strong> to Album artist.
+<strong>Alt+K</strong> goes to Track number. Tab once for the total.
+<strong>Alt+Y</strong> goes to Year, <strong>Alt+G</strong> to Genre and
+<strong>Alt+M</strong> to Comment. Press <strong>F1</strong> for help in
+a field.</p>
+<p>For example, to give five songs the same album name, enter the name
+in Album and check <strong>Apply to all selected</strong> beside it.
+Leave the other boxes unchecked. You keep each title, artist and track
+number. A field that differs across the group starts blank. A checked
+blank field clears that tag. Player asks before clearing it.</p>
+<p>Choose <strong>Save</strong> to write the changes, or
+<strong>Escape</strong> to cancel. Player checks an edited copy of each
+file first and tells you how many changed. If a file is in use, pause or
+stop the track, or play the next track. Player tries again at that
+point. If the file changed elsewhere, Player leaves the original alone
+and tells you where to find the edited copy.</p>
 <h3 id="alt-letters-in-the-window">Alt letters in the window</h3>
 <p>Every button and labelled control in the window has its own Alt
 letter, and none of them is a letter the menu bar or a Winamp key uses.

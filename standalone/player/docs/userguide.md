@@ -93,7 +93,7 @@ menus is also a way to learn them.
 
 - **File** (Alt+F) — Open File (Ctrl+O), Open Folder as Book (Shift+L), Open
   Location (Ctrl+L), Open DAISY Book (Ctrl+Alt+D), Book Library (Alt+L), Open
-  Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S), File Info (Alt+3), Scribe for
+  Playlist (Ctrl+Alt+O), Save Playlist (Ctrl+S), File Info (Alt+3), Edit Selected Tags (Ctrl+Shift+E), Scribe for
   Documents, Bookmarks & Sync, Playlists, Recent, Preferences (Ctrl+, or
   Ctrl+P), the Show and Hide Key,
   Minimize to Tray (Ctrl+W) and Exit (Ctrl+Q).
@@ -498,7 +498,8 @@ answer to — one shared map, so nothing has to be relearned per app.
 | Shift+L | Open Folder as Book... |
 | Ctrl+L | Open Location... |
 | Alt+L | Book Library... |
-| Alt+3 | File Info |
+| Alt+3 | File Info and Edit Tags for the current file |
+| Ctrl+Shift+E | Edit tags for selected playlist files |
 | Alt+E | Go to the Playlist, or hide it |
 | Alt+G | Edit effects and change their order |
 | Ctrl+Alt+Shift+G | Effects for this item |
@@ -626,6 +627,32 @@ Minutes and Seconds spin controls, plus a timecode field for `1:23:45`.
 **File Info** (Alt+3) shows what is playing as text you can read line by line
 and copy: the title, the place and length, the file's name, folder, kind and
 size, its title, artist and album tags, its chapters, and which effects are on.
+
+### Edit tags in a recording
+
+For the current recording, press **Alt+3** and choose **Edit Tags**.
+To change several files, select their rows in the Playlist and press
+**Ctrl+Shift+E**. You can also choose **File > Edit Selected Tags**.
+Choose local MP3, M4A, M4B, MP4, FLAC, Ogg or Opus files. A web
+address is read only.
+
+Use Tab to move or jump straight to a field. **Alt+T** goes to Title,
+**Alt+A** to Artist, **Alt+B** to Album and **Alt+R** to Album artist.
+**Alt+K** goes to Track number. Tab once for the total. **Alt+Y** goes
+to Year, **Alt+G** to Genre and **Alt+M** to Comment. Press **F1**
+for help in a field.
+
+For example, to give five songs the same album name, enter the name
+in Album and check **Apply to all selected** beside it. Leave the other
+boxes unchecked. You keep each title, artist and track number. A field
+that differs across the group starts blank. A checked blank field
+clears that tag. Player asks before clearing it.
+
+Choose **Save** to write the changes, or **Escape** to cancel. Player
+checks an edited copy of each file first and tells you how many changed.
+If a file is in use, pause or stop the track, or play the next track.
+Player tries again at that point. If the file changed elsewhere, Player
+leaves the original alone and tells you where to find the edited copy.
 
 ### Alt letters in the window
 

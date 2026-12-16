@@ -29,6 +29,7 @@ class PlayerInfoDialog:
         title: str = "Player Information",
         text: str | None = None,
         field_label: str = "Player &information:",
+        edit_tags: bool = False,
     ) -> None:
         # *text* shows a report made elsewhere (QUILL Player's File Info and
         # Winamp Keys) in the same reviewable field, rather than a second dialog.
@@ -67,6 +68,11 @@ class PlayerInfoDialog:
             "Close the report. It changes nothing; reopen it any time for the current state."
         )
         buttons.AddStretchSpacer(1)
+        if edit_tags:
+            edit = wx.Button(self.dialog, label="&Edit Tags...")
+            edit.SetHelpText("Change this file's tags. Press Escape to leave the file unchanged.")
+            edit.Bind(wx.EVT_BUTTON, lambda event: self.dialog.EndModal(wx.ID_EDIT))
+            buttons.Add(edit, 0, wx.RIGHT, 6)
         buttons.Add(copy_btn, 0, wx.RIGHT, 6)
         buttons.Add(close_btn, 0)
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, 10)

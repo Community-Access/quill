@@ -480,11 +480,7 @@ class PlayerPlaylistMixin:
                 lines = [f"Title: {title}", *_file_lines(Path(path))]
                 if sound := self._row_sound(path).status():
                     lines.append(f"Remembered: {sound}")
-                self._show_report(
-                    "File Info",
-                    "\n".join(lines),
-                    "File &information:",
-                )
+                self._show_track_report("\n".join(lines), Path(path))
                 return
         self._on_file_info()
 

@@ -2923,7 +2923,7 @@ from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
 move it.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 58 audited sites (45 helped, 13 named-help).</p>
+<p>Control coverage: 61 audited sites (48 helped, 13 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2967,6 +2967,8 @@ OK; the Convert dialog then says what will be sent before anything
 goes.</p>
 <p><strong>Clear Recently Played.</strong> Clear recent items only.
 Positions, playlists and favourites stay.</p>
+<p><strong>Clear Tags.</strong> Choose Yes to clear only the listed
+tags. No returns to the editor.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -2999,6 +3001,9 @@ dialog for the document already in your Scribe account; nothing is
 uploaded and no pages are used.</p>
 <p><strong>Edit Bookmark.</strong> Change the note on the highlighted
 bookmark. Only the words change – the bookmark keeps its position.</p>
+<p><strong>Edit Player Tags.</strong> Check Apply to all selected beside
+a field to change it for a batch. A checked blank field clears that tag.
+Save writes your edits. Escape cancels.</p>
 <p><strong>Effect Settings.</strong> Choose a value. Enter applies it.
 Escape keeps the old setting.</p>
 <p><strong>Favourites.</strong> Enter plays. Q queues. Shift+Q puts the
@@ -3006,8 +3011,8 @@ chosen favourite first in Up Next.</p>
 <p><strong>File Info.</strong> What is playing, as text you can review
 line by line and copy: the title, position and length, the file’s name,
 folder, kind and size, its title, artist and album tags, its chapters
-and the effects in use. Copy puts it all on the clipboard. It changes
-nothing.</p>
+and the effects in use. Copy puts it all on the clipboard. Edit Tags
+opens the fields for a local recording.</p>
 <p><strong>Find Plugin Tracks.</strong> Enter search words for the
 selected plugin. Leave blank to browse.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
@@ -3030,6 +3035,8 @@ episode link, No to share words alone or Cancel to stop.</p>
 to narrow the Playlist. Enter plays the first match. Use Down to review
 matches and Enter to play one, or Escape to leave playback
 unchanged.</p>
+<p><strong>Keep Edited Copy.</strong> Player kept the edited file
+separately. Your original was left alone.</p>
 <p><strong>Mini Player.</strong> A small always-on-top window carrying
 just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
@@ -3142,6 +3149,8 @@ another browser, and Continue closes this once you are signed in.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
+<p><strong>Tag Results.</strong> Review files that could not be updated.
+Copy saves the list to the clipboard.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -3272,6 +3281,8 @@ id="playerinfodialog-quilluimediaplayer_info_dialogpy">PlayerInfoDialog
 plain text, ready to paste into a document or a support message.</li>
 <li><code>close_btn</code>: Close the report. It changes nothing; reopen
 it any time for the current state.</li>
+<li><code>edit</code>: Change this file’s tags. Press Escape to leave
+the file unchanged.</li>
 </ul>
 <h4
 id="playerlibrarydialog-quilluimediaplayer_library_dialogpy">PlayerLibraryDialog
@@ -3301,6 +3312,14 @@ Escape cancels.</li>
 cancels without posting.</li>
 <li><code>self._text</code>: Edit the draft. Check any episode link
 before sharing. Tab to Send when ready. Escape cancels.</li>
+</ul>
+<h4
+id="playertagsdialog-quilluimediaplayer_tags_dialogpy">PlayerTagsDialog
+(<code>quill/ui/media/player_tags_dialog.py</code>)</h4>
+<ul>
+<li><code>save</code>: Apply the selected tag changes. Only checked
+fields change in a batch.</li>
+<li><code>cancel</code>: Close without changing files.</li>
 </ul>
 <h4 id="listeningpanel-quilluimediaplayer_transportpy">ListeningPanel
 (<code>quill/ui/media/player_transport.py</code>)</h4>

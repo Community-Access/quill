@@ -402,6 +402,16 @@ Alt+G the effects. X restarts a playing item only when it is not a book; a book 
 anything with chapters, an M4B, a DAISY book, a folder opened as a book, or longer
 than a threshold the listener sets (10 minutes by default).
 
+### Editing recording tags
+
+File Info and Edit Selected Tags reuse the Studio and Converter controls,
+field definitions and codecs. Player applies only the selected values
+to a working copy of a local MP3, M4A, M4B, MP4, FLAC, Ogg or Opus file.
+It reads back the fields and checks the source revision before swapping.
+A sharing lock on the playing file defers the swap to pause, stop, track
+change or close. A conflict leaves the original and reports the copy.
+A failed file is listed separately from other completed changes.
+
 ### Player plugins
 
 Player uses the companion Quillin host. A plugin names the player target,

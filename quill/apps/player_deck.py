@@ -283,7 +283,30 @@ class PlayerDeckMixin(PlayerNavigationMixin):
 
     def _on_file_info(self, _event: Any = None) -> None:
         """Alt+3, as in Winamp: what is playing, as text you can review and copy."""
-        self._show_report("File Info", self._file_info_text(), "File &information:")
+        self._show_track_report(self._file_info_text(), self._tag_target())
+
+    def _show_track_report(self, text: str, target: Path | None) -> None:
+        import wx
+
+        from quill.core.speech.audio_tag_patch import FORMATS
+        from quill.ui.media.player_info_dialog import PlayerInfoDialog
+
+        if target is not None and target.suffix.lower() not in FORMATS:
+            target = None
+        report = PlayerInfoDialog(
+            self.frame,
+            None,
+            title="File Info",
+            text=text,
+            field_label="File &information:",
+            edit_tags=target is not None,
+        )
+        try:
+            answer = self._show_modal_dialog(report.dialog, "File Info")
+        finally:
+            report.close()
+        if target and answer == wx.ID_EDIT:
+            self._edit_player_tags([target])
 
     def _on_winamp_keys(self, _event: Any = None) -> None:
         """Help > Winamp Keys: the whole key map, made from the map itself."""

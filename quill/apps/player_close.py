@@ -16,6 +16,10 @@ __all__ = ["on_player_close"]
 
 def on_player_close(app: Any, event: Any) -> None:
     """Save the position, stop the clocks, and let the window close."""
+    if getattr(app, "_editing_tags", False) and event.CanVeto():
+        event.Veto()
+        app._announce("Finish editing tags before closing Player.")
+        return
     try:
         app._save_resume()
     except Exception:  # noqa: BLE001 - closing must never be blocked by a save
@@ -39,6 +43,8 @@ def on_player_close(app: Any, event: Any) -> None:
             pass
     if callable(getattr(app, "_discard_mix", None)):
         app._discard_mix()
+    if getattr(app, "_pending_tags", None):
+        app._check_pending_tags(closing=True)
     if callable(getattr(app, "_close_plugins", None)):
         app._close_plugins()
     event.Skip()

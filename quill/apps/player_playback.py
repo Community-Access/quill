@@ -65,6 +65,8 @@ class PlayerPlaybackMixin:
             self._chapter_nodes = [(c.title, ("seek", int(c.start_ms)), 1) for c in self._chapters]
             self._refresh_chapters()
             self._refresh_bookmarks()
+        if getattr(self, "_pending_tags", None):
+            self._check_pending_tags()
         self._sync_skip_controls()
         self._now_playing.SetValue(item.title)
         self._library_heard(item.title, ("load", item.path))

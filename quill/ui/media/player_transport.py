@@ -132,21 +132,29 @@ class ListeningPanel(PlayerPanel):
         super().pause()
         self._owner._discard_mix()
         self._owner._cancel_fade()
+        if getattr(self._owner, "_pending_tags", None):
+            self._owner._check_pending_tags(stopped=False)
 
     def stop(self) -> None:
         super().stop()
         self._owner._discard_mix()
         self._owner._cancel_fade()
+        if getattr(self._owner, "_pending_tags", None):
+            self._owner._check_pending_tags(stopped=True)
 
     def stop_playback(self) -> None:
         super().stop_playback()
         self._owner._discard_mix()
         self._owner._cancel_fade()
+        if getattr(self._owner, "_pending_tags", None):
+            self._owner._check_pending_tags(stopped=True)
 
     def play_pause(self) -> None:
         super().play_pause()
         self._owner._discard_mix()
         self._owner._cancel_fade()
+        if getattr(self._owner, "_pending_tags", None):
+            self._owner._check_pending_tags(stopped=False)
 
     def seek_to(self, ms: int, *, announce: bool = True) -> None:
         self._owner._discard_mix()

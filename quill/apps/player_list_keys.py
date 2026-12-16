@@ -200,6 +200,9 @@ class PlayerListKeysMixin:
 
         code = event.GetKeyCode()
         ctrl, shift, alt = bool(event.ControlDown()), bool(event.ShiftDown()), bool(event.AltDown())
+        if code == ord("E") and ctrl and shift and not alt:
+            self._on_edit_selected_tags()
+            return True
         if code == ord("I") and ctrl and shift and not alt:
             self._track_facts()
             return True

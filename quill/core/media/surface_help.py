@@ -128,11 +128,18 @@ PURPOSES: dict[str, str] = {
         "Choose Yes to open a station list in Radio or copy a link for Add Custom Station. "
         "Choose No to keep the item in Player."
     ),
+    "Edit Player Tags": (
+        "Check Apply to all selected beside a field to change it for a batch. "
+        "A checked blank field clears that tag. Save writes your edits. Escape cancels."
+    ),
+    "Tag Results": "Review files that could not be updated. Copy saves the list to the clipboard.",
+    "Clear Tags": "Choose Yes to clear only the listed tags. No returns to the editor.",
+    "Keep Edited Copy": "Player kept the edited file separately. Your original was left alone.",
     "File Info": (
         "What is playing, as text you can review line by line and copy: the "
         "title, position and length, the file's name, folder, kind and size, "
         "its title, artist and album tags, its chapters and the effects in use. "
-        "Copy puts it all on the clipboard. It changes nothing."
+        "Copy puts it all on the clipboard. Edit Tags opens the fields for a local recording."
     ),
     "Winamp Keys": (
         "Every key QUILL Player answers, one to a line, made from the key map "
