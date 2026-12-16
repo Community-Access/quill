@@ -307,6 +307,7 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
+from quill.ui.editor_splitters import configure_editor_splitter
 from quill.ui.extend_selection_mode import ExtendSelectionMixin
 from quill.ui.html_paste_cleaner import analyze_paste
 from quill.ui.keybinding_parse import KeybindingParseMixin
@@ -2033,7 +2034,7 @@ class MainFrame(
         splitter.SetName("Editor area")
         splitter.Bind(wx.EVT_SET_FOCUS, self._on_container_focus)
         self._apply_silent_accessible(splitter)
-        splitter.SetMinimumPaneSize(160)
+        configure_editor_splitter(splitter, wx)
         # #616: TE_RICH2 and TE_NOHIDESEL are Windows-specific. On Windows,
         # TE_RICH2 forces a RichEdit control whose IAccessible value is
         # reported correctly to screen readers (see the comment near the
@@ -2348,7 +2349,7 @@ class MainFrame(
                 on_return=self._focus_editor_from_preview,
                 on_goto_source=self._on_preview_goto_source,
             )
-        sash = max(splitter.GetClientSize().x // 2, 200)
+        sash = max(splitter.GetClientSize().x // 2, 1)
         splitter.SplitVertically(tab.editor, tab.preview.control, sash)
         self._update_side_preview(tab)
 
