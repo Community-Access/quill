@@ -292,6 +292,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         nav_menu.Append(next_ch_id, "Nex&t Chapter\tCtrl+Alt+Right")
         nav_menu.AppendSeparator()
         self._navigation_rows(nav_menu)
+        self._chapter_menu(nav_menu)
         nav_menu.AppendSeparator()
         nav_menu.Append(add_bm_id, "Add &Bookmark\tCtrl+B")
         nav_menu.Append(note_bm_id, "Add Bookmark with &Note...\tCtrl+Shift+B")

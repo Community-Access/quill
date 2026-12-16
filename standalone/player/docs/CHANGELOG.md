@@ -10,6 +10,15 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Edit chapters (2026-12-16)
+
+- Press Ctrl+Alt+H for Chapters. Insert, F2 and Delete add, rename and
+  remove markers. Alt+arrows retime them. Enter previews the result.
+  Ctrl+Alt+C remains Summarize This Chapter.
+- Find breaks in local audio or a timed transcript. Review and undo
+  changes before saving. Ctrl+S on Chapters writes a checked copy with
+  a first-save backup, or a CUE sheet for other formats.
+
 ### Edit tags (2026-12-16)
 
 - Use Alt+3 to edit the current file or Ctrl+Shift+E for selected tracks.
@@ -88,7 +97,7 @@ Not yet released. Everything since 1.0.0 is here, newest first.
 - Ctrl+Shift+T reports time left at the current speed and the sleep timer.
   Always on Top moved to Ctrl+Alt+Shift+T.
 - F1 opens help. Press F1 again there for the keys. Ctrl+P also opens
-  Preferences. Jump to Chapters with Ctrl+Alt+C or Bookmarks with Ctrl+Alt+M.
+  Preferences. Jump to Chapters with Ctrl+Alt+H or Bookmarks with Ctrl+Alt+M.
 
 ### Protect a saved queue (2026-12-16)
 

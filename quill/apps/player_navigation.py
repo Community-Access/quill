@@ -25,7 +25,7 @@ class PlayerNavigationMixin(PlayerTransitionsMixin):
             self._keep_menu_ids(ref)
             self.frame.Bind(wx.EVT_MENU, lambda _e: callback(), id=ref)
 
-        add("Go to the Chapter&s Page\tCtrl+Alt+C", lambda: self._show_page(0))
+        add("Go to the Chapter&s Page\tCtrl+Alt+H", lambda: self._show_page(0))
         add("&Where Am I?\tCtrl+Alt+W", self._deck_where_am_i)
         add("Time &Left at This Speed\tCtrl+Shift+T", self._say_time_at_speed)
         add("Skip B&ack\tCtrl+Left", lambda: self._chosen_skip(-1))

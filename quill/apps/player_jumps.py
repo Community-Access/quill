@@ -123,7 +123,11 @@ class PlayerJumpsMixin(PlayerPlaybackMixin):
         kind = payload[0]
         if kind == "seek":
             self._note_jump(int(payload[1]))
-            self._player.seek_to(int(payload[1]))
+            preview = getattr(self._player, "preview_chapter", None)
+            if callable(preview):
+                preview(int(payload[1]))
+            else:
+                self._player.seek_to(int(payload[1]))
         elif kind in ("load", "track"):
             self._note_jump()  # another file of the book
             self._play_track_node(payload, self._chapter_tree.GetItemText(item))

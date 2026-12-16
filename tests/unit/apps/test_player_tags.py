@@ -23,7 +23,7 @@ from tests.unit.apps.test_player_sound import listening as listening
 from tests.unit.core.speech.test_audio_tags import silent_mp3 as silent_mp3
 
 
-def _submit(name, job, *, on_success, on_failure):
+def _submit(name, job, *, on_success, on_failure, safe_to_cancel=True):
     try:
         result = job()
     except Exception as error:

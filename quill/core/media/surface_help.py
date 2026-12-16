@@ -128,6 +128,16 @@ PURPOSES: dict[str, str] = {
         "Choose Yes to open a station list in Radio or copy a link for Add Custom Station. "
         "Choose No to keep the item in Player."
     ),
+    "Rename Chapter": "Type a chapter name, then Enter. Ctrl+S on Chapters saves it.",
+    "Open Timed Transcript": "Choose a local VTT, SRT or JSON transcript with times.",
+    "Preview Suggested Chapters": (
+        "Choose Yes to try these chapter breaks. Enter previews, F2 renames and Ctrl+Z "
+        "returns to your own list. Only Save Chapters writes changes."
+    ),
+    "Save Chapter Changes": (
+        "Choose Yes to save all changed chapters or No to discard them. Cancel keeps Player open."
+    ),
+    "Chapter Save Results": "Review files that could not be saved. The edits are still in Player.",
     "Edit Player Tags": (
         "Check Apply to all selected beside a field to change it for a batch. "
         "A checked blank field clears that tag. Save writes your edits. Escape cancels."

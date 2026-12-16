@@ -31,6 +31,7 @@ from quill.apps import player_close, player_first_task
 from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments, launch_mode
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
+from quill.apps.player_chapters import PlayerChapterMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_list_edit import PlayerListEditMixin
@@ -79,6 +80,7 @@ class QuillMediaPlayerFrame(
     PlayerJumpsMixin,
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,
+    PlayerChapterMixin,
     PlayerTagMixin,
     PlayerUpNextMixin,  # before the Winamp keys: Up Next plays first (player.md 10.2)
     PlayerListKeysMixin,
@@ -254,7 +256,10 @@ class QuillMediaPlayerFrame(
             "The book's table of contents. Enter on a heading jumps playback "
             "there -- a seek within the current file, or the right section "
             "file of a multi-file book. DAISY books keep their heading "
-            "levels; flat MP3 or M4B chapters are a single level."
+            "levels. On a local file, Insert adds a chapter, F2 renames it and "
+            "Delete removes it. Alt+Up or Down moves the start by a quarter "
+            "second. Alt+Page Up or Down moves it by five. Ctrl+Z undoes, "
+            "Ctrl+Y redoes and Ctrl+S saves with a backup."
         )
         self._chapter_root = self._chapter_tree.AddRoot("Chapters")
         self._chapter_tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, self._on_chapter_activate)
@@ -326,8 +331,8 @@ class QuillMediaPlayerFrame(
     def _on_page_changed(self, event: Any) -> None:
         page = event.GetSelection()
         name = self._notebook.GetPageText(page) if page != wx.NOT_FOUND else ""
-        if name == "Chapters":
-            self._announce(f"Chapters, {len(self._chapter_nodes)} headings")
+        if name.startswith("Chapters"):
+            self._announce(f"{name}, {len(self._chapter_nodes)} headings")
         elif name == "Bookmarks":
             self._announce(f"Bookmarks, {self._bookmarks_list.GetCount()} items")
         else:
@@ -335,11 +340,12 @@ class QuillMediaPlayerFrame(
         event.Skip()
 
     def _refresh_chapters(self) -> None:
+        state = self._chapter_overlay()
         tree = self._chapter_tree
         tree.DeleteChildren(self._chapter_root)
         # Map depth -> the most recent item at that depth, to nest children.
         parents: dict[int, Any] = {0: self._chapter_root}
-        for title, payload, depth in self._chapter_nodes:
+        for row, (title, payload, depth) in enumerate(self._chapter_nodes):
             parent = parents.get(depth - 1, self._chapter_root)
             if payload[0] == "seek":
                 label = f"{title} - {format_timestamp(int(payload[1]))}"  # type: ignore[arg-type]
@@ -347,6 +353,8 @@ class QuillMediaPlayerFrame(
                 label = title
             item = tree.AppendItem(parent, label)
             tree.SetItemData(item, payload)
+            if state and row == state.focus:
+                tree.SelectItem(item)
             parents[depth] = item
             for deeper in [d for d in parents if d > depth]:
                 del parents[deeper]
@@ -553,11 +561,11 @@ class QuillMediaPlayerFrame(
 
     @staticmethod
     def _read_chapters(path: Path) -> list:
-        """Best-effort chapter extraction (ID3 / M4B); empty on any failure."""
+        """Read local chapters for playback. An unreadable table never blocks listening."""
         try:
-            from quill.core.speech.audiobook import read_chapters
+            from quill.core.media.player_chapter_files import read_track_chapters
 
-            return read_chapters(path)
+            return read_track_chapters(path)
         except Exception:  # noqa: BLE001 - a book without readable chapters still plays
             return []
 

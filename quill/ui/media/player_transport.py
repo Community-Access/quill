@@ -161,6 +161,21 @@ class ListeningPanel(PlayerPanel):
         self._owner._cancel_fade()
         super().seek_to(ms, announce=announce)
 
+    def preview_chapter(self, ms: int) -> None:
+        """Start even from pause, announcing the chapter and its position only once."""
+        from quill.core.media.player_chapters import time_words
+
+        if not self.has_media():
+            return
+        self.seek_to(ms, announce=False)
+        self.play()
+        for index, chapter in enumerate(self._chapters):
+            if chapter.start_ms == ms:
+                self._announced_chapter = index
+                self._announce(f"{chapter.title}, {time_words(ms)}.")
+                return
+        self._announce(time_words(ms))
+
     def play_chapter(self, index: int) -> None:
         self._owner._discard_mix()
         self._owner._cancel_fade()

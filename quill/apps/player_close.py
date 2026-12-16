@@ -20,8 +20,13 @@ def on_player_close(app: Any, event: Any) -> None:
         event.Veto()
         app._announce("Finish editing tags before closing Player.")
         return
+    if getattr(app, "_chapter_drafts", None) and not app._chapters_allow_close(event):
+        return
     try:
-        app._save_resume()
+        # A just-saved edit may be reopening. Never replace its listening
+        # position with the decoder's transient zero while loading.
+        if getattr(getattr(app, "_player", None), "awaiting_audio", False) is not True:
+            app._save_resume()
     except Exception:  # noqa: BLE001 - closing must never be blocked by a save
         pass
     for name in (

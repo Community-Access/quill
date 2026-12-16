@@ -367,10 +367,10 @@ Down (Alt+Down), Sort, Randomise Order (Ctrl+Shift+R), Undo (Ctrl+Z) and
 Clear Playlist (Ctrl+Shift+Delete).</li>
 <li><strong>Navigation</strong> (Alt+N) — Go to Position (Ctrl+G), Back
 to Where I Was (Alt+Left), Previous Chapter (Ctrl+Alt+Left), Next
-Chapter (Ctrl+Alt+Right), Chapters (Ctrl+Alt+C), the bookmark commands,
-Skip Amount, Skip Back, Skip Forward, Time Left at This Speed, Where Am
-I? (Ctrl+Alt+W), Go to the Deck (Ctrl+Alt+P), and the status bar keys F6
-and Shift+F6.</li>
+Chapter (Ctrl+Alt+Right), Chapters (Ctrl+Alt+H), Chapter Edits, the
+bookmark commands, Skip Amount, Skip Back, Skip Forward, Time Left at
+This Speed, Where Am I? (Ctrl+Alt+W), Go to the Deck (Ctrl+Alt+P), and
+the status bar keys F6 and Shift+F6.</li>
 <li><strong>View</strong> (Alt+V) — Playlist (Alt+E), Elapsed or
 Remaining Time (T), Mini Player, Compact Mode, Magical Mode and Always
 on Top (Ctrl+Alt+Shift+T).</li>
@@ -876,8 +876,12 @@ again from the top</td>
 <td>Where Am I? from anywhere in the window</td>
 </tr>
 <tr>
-<td>Ctrl+Alt+C / Ctrl+Alt+M</td>
+<td>Ctrl+Alt+H / Ctrl+Alt+M</td>
 <td>Go to Chapters / Bookmarks</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+C</td>
+<td>Summarize This Chapter with AI</td>
 </tr>
 <tr>
 <td>Ctrl+P or Ctrl+,</td>
@@ -1389,20 +1393,20 @@ beside it, sets how far the speed keys move (Section 4, “Speed”); it is
 one choice for every Quill app.</p>
 <hr />
 <h2 id="5-chapters">5. Chapters</h2>
-<p>Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting
-2.0 lists, and <strong>DAISY</strong> navigation. They appear as a
+<p>Chapters come from audio and video files, CUE sheets, Podcasting 2.0
+lists and <strong>DAISY</strong> navigation. They appear as a
 <strong>tree</strong>, so a multi-level table of contents (common in
 DAISY) keeps its hierarchy — parts with their chapters nested beneath —
 while a flat book shows a single level.</p>
 <ul>
-<li>Move by chapter with <strong>Z</strong> and <strong>B</strong>
-(previous and next), or the Previous chapter and Next chapter buttons;
-entering a new chapter is announced with its place in the book (“The
-Return, chapter 12 of 30, 14 minutes 5 seconds long.”). Previous
-restarts the chapter you are in, and says so, unless you are in its
-first three seconds; then it goes to the one before, or says “This is
-the first chapter.” In a book of one file per chapter, Z and B step by
-file, which is the same thing.</li>
+<li>Move by chapter with <strong>Ctrl+Alt+Left</strong> and
+<strong>Ctrl+Alt+Right</strong>, or the Previous chapter and Next
+chapter buttons; entering a new chapter is announced with its place in
+the book (“The Return, chapter 12 of 30, 14 minutes 5 seconds long.”).
+Previous restarts the chapter you are in, and says so, unless you are in
+its first three seconds; then it goes to the one before, or says “This
+is the first chapter.” In a book of one file per chapter, Z and B step
+by file, which is the same thing.</li>
 <li>Open the <strong>Chapters</strong> tree, arrow through it (in and
 out of levels), and press <strong>Enter</strong> to jump. Each row reads
 as a full sentence with its title and time.</li>
@@ -1418,6 +1422,96 @@ automatically rolls into the next.</li>
 one via <strong>File &gt; Open DAISY Book…</strong> (single- and
 multi-file books). Full DAISY 3 read-along (text + audio sync) is a
 future item.</p>
+<hr />
+<h2 id="5a-edit-chapters-in-a-recording">5a. Edit chapters in a
+recording</h2>
+<p>You can turn a long recording into a book. For example, play a
+lecture, pause at the start of the second talk and press
+<strong>Ctrl+Alt+H</strong> to go to the Chapters tree. Press
+<strong>Insert</strong>. If the file has no chapters, Player adds one
+for the opening and one at your position. Press <strong>F2</strong>,
+type a name for the new chapter and press Enter. Press
+<strong>Enter</strong> in the tree to play from that point.
+<strong>Alt+Left</strong> takes you back to where you were.</p>
+<p>These keys apply while the Chapters tree has focus. You can also use
+<strong>Navigation &gt; Chapter Edits</strong>. Press
+<strong>F1</strong> on the tree for a reminder.</p>
+<table>
+<thead>
+<tr>
+<th>Key on Chapters</th>
+<th>Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Insert</td>
+<td>Add a chapter at the playhead. The new row is selected.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Say the name and starting time and play from there.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Rename the selected chapter. Escape keeps the old name.</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Remove a chapter marker. The audio stays intact.</td>
+</tr>
+<tr>
+<td>Alt+Up or Alt+Down</td>
+<td>Move the start earlier or later by a quarter second.</td>
+</tr>
+<tr>
+<td>Alt+Page Up or Alt+Page Down</td>
+<td>Move the start earlier or later by five seconds.</td>
+</tr>
+<tr>
+<td>Ctrl+Z or Ctrl+Y</td>
+<td>Undo or redo an edit.</td>
+</tr>
+<tr>
+<td>Ctrl+S</td>
+<td>Save chapters for this recording. Elsewhere Ctrl+S saves a
+playlist.</td>
+</tr>
+</tbody>
+</table>
+<p>The page says <strong>Chapters (changed)</strong> until you save or
+undo your edits. You can switch tracks and come back. On exit, Player
+asks once about all your unsaved chapters. Yes saves them, No discards
+them and Cancel keeps Player open. Save chapter changes before you edit
+the same file’s tags.</p>
+<h3 id="find-chapter-breaks">Find chapter breaks</h3>
+<p>Choose <strong>Suggest from Audio</strong> in Chapter Edits to look
+for pauses. Or choose <strong>Suggest from Transcript</strong> and
+select a local VTT, SRT or JSON transcript with times. Player looks for
+changes of topic. Both searches run on your computer. Neither sends a
+recording or transcript anywhere.</p>
+<p>Choose Yes to try the list. Listen to each break with Enter and use
+F2 to give it a clear name. Ctrl+Z restores your previous list if you
+change your mind. If the search finds no breaks, add them with Insert.
+Press Ctrl+S on the tree when you are ready to write them.</p>
+<h3 id="save-a-chapter-list">Save a chapter list</h3>
+<p>Player writes MP3, M4B, M4A, MP4, MKA, Ogg, Opus and FLAC chapters
+into the file. It checks a working copy and keeps the first original in
+<strong>Backups</strong> in your QUILL data folder. Player tells you
+where to find it. Keep enough free space for the original, the backup
+and the working files. Player releases the track to save it and returns
+to the same position, even when the save fails.</p>
+<p>For other local formats, such as WAV, Player creates a <strong>CUE
+sheet</strong> with the same base name beside the recording. Keep both
+together. Player recognizes its own sheets when you reopen the audio.
+CUE times use 75 frames per second, so a time may round by a few
+milliseconds.</p>
+<p>Open an individual recording to edit its chapters. DAISY books, books
+opened as folders, web tracks and imported CUE sheets keep their own
+tables of contents. Player leaves an existing third-party CUE sheet
+alone. If another program changed the recording or the backup is
+damaged, Player stops the save and keeps your edits in memory. Check the
+reported files before you try again.</p>
 <hr />
 <h2 id="6-go-to-position-hms">6. Go to Position (H:M:S)</h2>
 <p>Press <strong>Ctrl+G</strong> to jump to an exact time.</p>
@@ -1639,7 +1733,7 @@ the plugin. Keep passwords and private links out. Use the arrows to hear
 a title and site or playlist row. Press Enter to check the full address
 or file. Choose <strong>Yes</strong> to start playing or
 <strong>No</strong> to go back. <strong>Escape</strong> cancels. A web
-track can include chapters. Press <strong>Ctrl+Alt+C</strong> to go to
+track can include chapters. Press <strong>Ctrl+Alt+H</strong> to go to
 them.</p>
 <p>Player uses its own plugins. It cannot load Winamp DLLs. The two
 audio plugins that come with Player work offline. A playlist can name a

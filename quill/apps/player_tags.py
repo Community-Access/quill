@@ -43,6 +43,9 @@ class PlayerTagMixin:
         if self._pending_tags:
             self._announce("Pause the track to finish the pending tag edit first.")
             return
+        if any(d.path in paths for d in self._dirty_chapters()):
+            self._announce("Save the chapter changes for this file before changing its tags.")
+            return
         self._editing_tags = True
 
         def failed(_op: Any, error: BaseException) -> None:

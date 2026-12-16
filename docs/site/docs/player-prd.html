@@ -840,6 +840,19 @@ Alt+G the effects. X restarts a playing item only when it is not a book;
 a book is anything with chapters, an M4B, a DAISY book, a folder opened
 as a book, or longer than a threshold the listener sets (10 minutes by
 default).</p>
+<h3 id="editing-chapters">Editing chapters</h3>
+<p>Ctrl+Alt+H focuses Chapters. Ctrl+Alt+C remains the AI chapter
+summary. A draft belongs to one local recording. Changes update the tree
+and playback panel without writing. The Studio edit functions and local
+silence scan and Cast timed transcript parser supply the edit commands
+and suggestions. Ctrl+S on the tree or Save Chapters commits a draft.
+Closing offers one save decision across pending recordings.</p>
+<p>The save job releases playback, verifies a working copy and records
+the first original in Backups. It guards file identity and checks
+previous markers. It uses ID3 chapter frames, Vorbis comments or FFmpeg
+stream copy as appropriate. Unsupported formats receive a companion CUE
+sheet. A foreign CUE sheet and DAISY navigation stay untouched. Success
+and failure both restore the listening position.</p>
 <h3 id="editing-recording-tags">Editing recording tags</h3>
 <p>File Info and Edit Selected Tags reuse the Studio and Converter
 controls, field definitions and codecs. Player applies only the selected

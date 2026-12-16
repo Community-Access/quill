@@ -590,7 +590,7 @@
   ["QUILL Player", "apps/player_menus.py numbered row", "Ctrl+Shift+7"],
   ["QUILL Player", "apps/player_menus.py numbered row", "Ctrl+Shift+8"],
   ["QUILL Player", "apps/player_menus.py numbered row", "Ctrl+Shift+9"],
-  ["QUILL Player", "apps/player_navigation.py Go to the Chapters Page", "Ctrl+Alt+C"],
+  ["QUILL Player", "apps/player_navigation.py Go to the Chapters Page", "Ctrl+Alt+H"],
   ["QUILL Player", "apps/player_navigation.py Skip Back", "Ctrl+Left"],
   ["QUILL Player", "apps/player_navigation.py Skip Forward", "Ctrl+Right"],
   ["QUILL Player", "apps/player_navigation.py Time Left at This Speed", "Ctrl+Shift+T"],

@@ -112,7 +112,7 @@ menus is also a way to learn them.
   Order (Ctrl+Shift+R), Undo (Ctrl+Z) and Clear Playlist (Ctrl+Shift+Delete).
 - **Navigation** (Alt+N) — Go to Position (Ctrl+G), Back to Where I Was
   (Alt+Left), Previous Chapter (Ctrl+Alt+Left), Next Chapter (Ctrl+Alt+Right),
-  Chapters (Ctrl+Alt+C), the bookmark commands, Skip Amount, Skip Back,
+  Chapters (Ctrl+Alt+H), Chapter Edits, the bookmark commands, Skip Amount, Skip Back,
   Skip Forward, Time Left at This Speed, Where Am I? (Ctrl+Alt+W),
   Go to the Deck (Ctrl+Alt+P), and the status bar keys
   F6 and Shift+F6.
@@ -489,7 +489,8 @@ answer to — one shared map, so nothing has to be relearned per app.
 | Ctrl+Left / Ctrl+Right | Skip back / forward by your chosen amount |
 | Shift+[ / Shift+] | Shorten / lengthen the skip |
 | Ctrl+Alt+W | Where Am I? from anywhere in the window |
-| Ctrl+Alt+C / Ctrl+Alt+M | Go to Chapters / Bookmarks |
+| Ctrl+Alt+H / Ctrl+Alt+M | Go to Chapters / Bookmarks |
+| Ctrl+Alt+C | Summarize This Chapter with AI |
 | Ctrl+P or Ctrl+, | Preferences |
 | F1, then F1 again | Help for the current control, then the keyboard reference |
 | J | Jump to File. Type words from a title or a row number. Enter plays the first match, Down lets you choose, and Escape leaves playback alone |
@@ -748,12 +749,12 @@ for every Quill app.
 
 ## 5. Chapters
 
-Chapters come from M4B chapter atoms, MP3 chapter tags, Podcasting 2.0 lists, and
+Chapters come from audio and video files, CUE sheets, Podcasting 2.0 lists and
 **DAISY** navigation. They appear as a **tree**, so a multi-level table of contents
 (common in DAISY) keeps its hierarchy — parts with their chapters nested beneath —
 while a flat book shows a single level.
 
-- Move by chapter with **Z** and **B** (previous and next), or the Previous
+- Move by chapter with **Ctrl+Alt+Left** and **Ctrl+Alt+Right**, or the Previous
   chapter and Next chapter buttons; entering a new chapter is announced with its
   place in the book ("The Return, chapter 12 of 30, 14 minutes 5 seconds long."). Previous restarts
   the chapter you are in, and says so, unless you are in its first three
@@ -772,6 +773,69 @@ while a flat book shows a single level.
 **DAISY talking books** add navigation by heading — open one via **File > Open DAISY
 Book…** (single- and multi-file books). Full DAISY 3 read-along (text + audio sync)
 is a future item.
+
+---
+
+## 5a. Edit chapters in a recording
+
+You can turn a long recording into a book. For example, play a lecture,
+pause at the start of the second talk and press **Ctrl+Alt+H** to go to
+the Chapters tree. Press **Insert**. If the file has no chapters, Player
+adds one for the opening and one at your position. Press **F2**, type
+a name for the new chapter and press Enter. Press **Enter** in the tree
+to play from that point. **Alt+Left** takes you back to where you were.
+
+These keys apply while the Chapters tree has focus. You can also use
+**Navigation > Chapter Edits**. Press **F1** on the tree for a reminder.
+
+| Key on Chapters | Action |
+|---|---|
+| Insert | Add a chapter at the playhead. The new row is selected. |
+| Enter | Say the name and starting time and play from there. |
+| F2 | Rename the selected chapter. Escape keeps the old name. |
+| Delete | Remove a chapter marker. The audio stays intact. |
+| Alt+Up or Alt+Down | Move the start earlier or later by a quarter second. |
+| Alt+Page Up or Alt+Page Down | Move the start earlier or later by five seconds. |
+| Ctrl+Z or Ctrl+Y | Undo or redo an edit. |
+| Ctrl+S | Save chapters for this recording. Elsewhere Ctrl+S saves a playlist. |
+
+The page says **Chapters (changed)** until you save or undo your edits.
+You can switch tracks and come back. On exit, Player asks once about all
+your unsaved chapters. Yes saves them, No discards them and Cancel keeps
+Player open. Save chapter changes before you edit the same file's tags.
+
+### Find chapter breaks
+
+Choose **Suggest from Audio** in Chapter Edits to look for pauses.
+Or choose **Suggest from Transcript** and select a local VTT, SRT or JSON
+transcript with times. Player looks for changes of topic. Both searches
+run on your computer. Neither sends a recording or transcript anywhere.
+
+Choose Yes to try the list. Listen to each break with Enter and use F2
+to give it a clear name. Ctrl+Z restores your previous list if you change
+your mind. If the search finds no breaks, add them with Insert.
+Press Ctrl+S on the tree when you are ready to write them.
+
+### Save a chapter list
+
+Player writes MP3, M4B, M4A, MP4, MKA, Ogg, Opus and FLAC chapters into
+the file. It checks a working copy and keeps the first original in
+**Backups** in your QUILL data folder. Player tells you where to find it.
+Keep enough free space for the original, the backup and the working
+files. Player releases the track to save it and returns to the same
+position, even when the save fails.
+
+For other local formats, such as WAV, Player creates a **CUE sheet** with
+the same base name beside the recording. Keep both together. Player
+recognizes its own sheets when you reopen the audio. CUE times use
+75 frames per second, so a time may round by a few milliseconds.
+
+Open an individual recording to edit its chapters. DAISY books, books
+opened as folders, web tracks and imported CUE sheets keep their own
+tables of contents. Player leaves an existing third-party CUE sheet
+alone. If another program changed the recording or the backup is
+damaged, Player stops the save and keeps your edits in memory. Check
+the reported files before you try again.
 
 ---
 
@@ -976,7 +1040,7 @@ or leave the search blank to browse. Your search goes to the plugin.
 Keep passwords and private links out. Use the arrows to hear a title
 and site or playlist row. Press Enter to check the full address or file.
 Choose **Yes** to start playing or **No** to go back. **Escape** cancels.
-A web track can include chapters. Press **Ctrl+Alt+C** to go to them.
+A web track can include chapters. Press **Ctrl+Alt+H** to go to them.
 
 Player uses its own plugins. It cannot load Winamp DLLs. The two
 audio plugins that come with Player work offline. A playlist can name

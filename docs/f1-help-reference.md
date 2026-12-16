@@ -1196,6 +1196,8 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 **Book Library.** Search LibriVox, the free public-domain audiobook catalog, and choose a book. Type a title, press Search, pick a result, and Play streams the book's sections here in order. No account is involved and nothing is saved to disk.
 
+**Chapter Save Results.** Review files that could not be saved. The edits are still in Player.
+
 **Chapter Summary.** The AI's summary of the chapter you are in, in a sentence or two, made from the book's own text or a short transcript made on this computer. Copy puts it on the clipboard; asking again for the same chapter gives the same answer without sending anything.
 
 **Choose Columns.** Decide what a row of the chosen list says, and in what order. A row is read out one column at a time, so hiding a column removes it from every spoken row, and the preview line reads exactly what one row will say. Cancel leaves every list as it was.
@@ -1254,6 +1256,8 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 **Open Location.** Play a file or a stream from the web. Type or paste its address, which must start with https; an https link on the clipboard is already in the box. Enter plays it. Player asks before sending a feed or station to another app. The local library skips temporary links.
 
+**Open Timed Transcript.** Choose a local VTT, SRT or JSON transcript with times.
+
 **Open in Cast.** Choose Yes to open a subscription list in Cast or copy a feed address for Ctrl+N.
 
 **Open in Radio.** Choose Yes to open a station list in Radio or copy a link for Add Custom Station. Choose No to keep the item in Player.
@@ -1272,6 +1276,8 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 **Post to Mastodon.** Edit your draft. Check the account and audience. Send posts the text. Escape cancels without sharing.
 
+**Preview Suggested Chapters.** Choose Yes to try these chapter breaks. Enter previews, F2 renames and Ctrl+Z returns to your own list. Only Save Chapters writes changes.
+
 **QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Shift+V fade then stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Alt+G edits effects. Alt+3 reports the saved choices. Sound also offers ReplayGain, Gapless Audio and an optional Crossfade between local songs. The sleep timer fades before pausing. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
 
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
@@ -1282,7 +1288,11 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 **Rename.** The document's new title in your Scribe account.
 
+**Rename Chapter.** Type a chapter name, then Enter. Ctrl+S on Chapters saves it.
+
 **Rename Playlist.** Type a new name. The items and their play order will stay the same.
+
+**Save Chapter Changes.** Choose Yes to save all changed chapters or No to discard them. Cancel keeps Player open.
 
 **Save Effect Preset.** Name your effects. Use Save in Player Effects to keep the new preset.
 
@@ -1397,7 +1407,7 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 #### QuillMediaPlayerFrame (`quill/apps/player.py`)
 
 - `self._now_playing`: The title of the open book or file, as read-only text you can arrow through and copy. It fills in when you open something; nothing is typed here.
-- `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels; flat MP3 or M4B chapters are a single level.
+- `self._chapter_tree`: The book's table of contents. Enter on a heading jumps playback there -- a seek within the current file, or the right section file of a multi-file book. DAISY books keep their heading levels. On a local file, Insert adds a chapter, F2 renames it and Delete removes it. Alt+Up or Down moves the start by a quarter second. Alt+Page Up or Down moves it by five. Ctrl+Z undoes, Ctrl+Y redoes and Ctrl+S saves with a backup.
 - `self._bookmarks_list`: Your bookmarks in this book, each with its note and position. Enter jumps playback to the highlighted bookmark; a bookmark with a note is read aloud when playback reaches it again.
 - `self._add_bm_btn`: Drop a bookmark here. Add Bookmark with Note (Navigation menu) adds words to it.
 - `self._remove_bm_btn`: Delete the highlighted bookmark from this book; the audio and your place stay.

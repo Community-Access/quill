@@ -2946,6 +2946,8 @@ Scribe tells you the cost.</p>
 public-domain audiobook catalog, and choose a book. Type a title, press
 Search, pick a result, and Play streams the book’s sections here in
 order. No account is involved and nothing is saved to disk.</p>
+<p><strong>Chapter Save Results.</strong> Review files that could not be
+saved. The edits are still in Player.</p>
 <p><strong>Chapter Summary.</strong> The AI’s summary of the chapter you
 are in, in a sentence or two, made from the book’s own text or a short
 transcript made on this computer. Copy puts it on the clipboard; asking
@@ -3054,6 +3056,8 @@ Type or paste its address, which must start with https; an https link on
 the clipboard is already in the box. Enter plays it. Player asks before
 sending a feed or station to another app. The local library skips
 temporary links.</p>
+<p><strong>Open Timed Transcript.</strong> Choose a local VTT, SRT or
+JSON transcript with times.</p>
 <p><strong>Open in Cast.</strong> Choose Yes to open a subscription list
 in Cast or copy a feed address for Ctrl+N.</p>
 <p><strong>Open in Radio.</strong> Choose Yes to open a station list in
@@ -3084,6 +3088,9 @@ reviews its address or playlist row. Only Yes starts playback. Escape
 cancels.</p>
 <p><strong>Post to Mastodon.</strong> Edit your draft. Check the account
 and audience. Send posts the text. Escape cancels without sharing.</p>
+<p><strong>Preview Suggested Chapters.</strong> Choose Yes to try these
+chapter breaks. Enter previews, F2 renames and Ctrl+Z returns to your
+own list. Only Save Chapters writes changes.</p>
 <p><strong>QUILL Player.</strong> The main window. Focus starts on the
 Deck, which is the player: its name is what is playing and its value is
 where you are, and the Winamp keys run it – X play, C pause, V stop,
@@ -3112,8 +3119,12 @@ this computer. Copy puts it on the clipboard.</p>
 Enter plays, Q queues and Shift+Q plays next.</p>
 <p><strong>Rename.</strong> The document’s new title in your Scribe
 account.</p>
+<p><strong>Rename Chapter.</strong> Type a chapter name, then Enter.
+Ctrl+S on Chapters saves it.</p>
 <p><strong>Rename Playlist.</strong> Type a new name. The items and
 their play order will stay the same.</p>
+<p><strong>Save Chapter Changes.</strong> Choose Yes to save all changed
+chapters or No to discard them. Cancel keeps Player open.</p>
 <p><strong>Save Effect Preset.</strong> Name your effects. Use Save in
 Player Effects to keep the new preset.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
@@ -3369,7 +3380,10 @@ open something; nothing is typed here.</li>
 <li><code>self._chapter_tree</code>: The book’s table of contents. Enter
 on a heading jumps playback there – a seek within the current file, or
 the right section file of a multi-file book. DAISY books keep their
-heading levels; flat MP3 or M4B chapters are a single level.</li>
+heading levels. On a local file, Insert adds a chapter, F2 renames it
+and Delete removes it. Alt+Up or Down moves the start by a quarter
+second. Alt+Page Up or Down moves it by five. Ctrl+Z undoes, Ctrl+Y
+redoes and Ctrl+S saves with a backup.</li>
 <li><code>self._bookmarks_list</code>: Your bookmarks in this book, each
 with its note and position. Enter jumps playback to the highlighted
 bookmark; a bookmark with a note is read aloud when playback reaches it
