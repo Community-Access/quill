@@ -1182,7 +1182,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 ## QUILL Player
 
-Control coverage: 61 audited sites (48 helped, 13 named-help).
+Control coverage: 64 audited sites (51 helped, 13 named-help).
 
 ### Every window, and what it is for
 
@@ -1210,11 +1210,15 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 **Clear Tags.** Choose Yes to clear only the listed tags. No returns to the editor.
 
+**Clips.** Up and Down choose a clip. Enter previews. F2 renames. Delete removes the saved range after confirmation. Renaming and deleting leave audio files alone.
+
 **Conversions on This Computer.** Every Scribe for Documents job on this computer, from every QUILL app, with its formats and stage. Details below the list has the percent, time left and Scribe's latest message. Enter opens the result, Delete removes the row, and the Applications key lists every command, Next Steps among them. The rows never move under you, and nothing is spoken unless you choose it in Options. Escape closes it.
 
 **Convert from a Link.** The address of a file for Scribe for Documents to fetch, such as a link to a PDF. It must start with https:// or http:// and point straight at a file, not a web page or a page behind a sign-in.
 
 **Convert with Scribe for Documents.** Send a document to Scribe for Documents, Pneuma Solutions' service, and choose what you want back: Word, accessible HTML, tagged PDF, EPUB, Kindle, DAISY with audio, MP3 audio or braille. The first box says exactly what will be sent and where; nothing is sent until you press Send and Convert. Settings for language, voice, braille and pictures follow the formats, and Pages says how many of your Scribe pages it uses.
+
+**Delete Clip.** Yes removes only this marker pair. No keeps the clip.
 
 **Delete Playlist.** Remove this name and its list. The files will stay on disk.
 
@@ -1247,6 +1251,8 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 **Jump to File.** Type part of a title or a row number to narrow the Playlist. Enter plays the first match. Use Down to review matches and Enter to play one, or Escape to leave playback unchanged.
 
 **Keep Edited Copy.** Player kept the edited file separately. Your original was left alone.
+
+**Make Clip.** Name a new file with the same extension. Existing files stay unchanged. In the Deck, use brackets to mark a range and P to preview it.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
@@ -1289,6 +1295,8 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 **Rename.** The document's new title in your Scribe account.
 
 **Rename Chapter.** Type a chapter name, then Enter. Ctrl+S on Chapters saves it.
+
+**Rename Clip.** Type a new name for the list, then press Enter. Escape cancels.
 
 **Rename Playlist.** Type a new name. The items and their play order will stay the same.
 
@@ -1352,6 +1360,11 @@ Control coverage: 61 audited sites (48 helped, 13 named-help).
 
 - `self._field`: Type a place -- 1 for the top, last for the bottom, or any number -- or part of a title, with after or before in front, such as after storm. Enter moves it to the first place that matches; Down goes to the list of matching places to choose another.
 - `self._list`: Every place that matches what you typed, as its position and the item it would follow. Enter moves the item to the highlighted one.
+#### PlayerClipsDialog (`quill/ui/media/player_clips_dialog.py`)
+
+- `self._list`: Enter plays the range and returns to your place. F2 changes the name here. Delete removes the marks after confirmation. Your audio files stay on disk.
+- `rename`: Change the selected clip name in this list. F2.
+- `remove`: Remove this clip from the list after confirmation. Delete.
 #### PlayerEffectsDialog (`quill/ui/media/player_effects_dialog.py`)
 
 - `self._effect`: Use the arrows to choose an effect. Alt+A adds it to the end of the list.

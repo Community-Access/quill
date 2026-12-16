@@ -32,6 +32,7 @@ from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_argu
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
 from quill.apps.player_chapters import PlayerChapterMixin
+from quill.apps.player_clips import PlayerClipMixin
 from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_list_edit import PlayerListEditMixin
@@ -81,6 +82,7 @@ class QuillMediaPlayerFrame(
     PlayerDeckMixin,
     PlayerSpeedKeysMixin,
     PlayerChapterMixin,
+    PlayerClipMixin,
     PlayerTagMixin,
     PlayerUpNextMixin,  # before the Winamp keys: Up Next plays first (player.md 10.2)
     PlayerListKeysMixin,
@@ -175,7 +177,7 @@ class QuillMediaPlayerFrame(
 
     def _save_resume(self) -> None:
         """Save both listening positions on a timer, track change or exit."""
-        if self._player.has_media() and self._playing_a_book():
+        if not self._clip_preview and self._player.has_media() and self._playing_a_book():
             self._keep_up_next_place()
             super()._save_resume()
 

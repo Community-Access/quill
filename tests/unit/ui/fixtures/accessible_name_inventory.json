@@ -940,6 +940,7 @@
   "quill/ui/media/lyrics_window.py::LyricsWindow.__init__::wx.TextCtrl#2": "modal-hook",
   "quill/ui/media/move_to_dialog.py::MoveToDialog.__init__::wx.ListBox": "named",
   "quill/ui/media/move_to_dialog.py::MoveToDialog.__init__::wx.TextCtrl": "named",
+  "quill/ui/media/player_clips_dialog.py::PlayerClipsDialog.__init__::wx.ListBox": "named",
   "quill/ui/media/player_effects_dialog.py::PlayerEffectsDialog.__init__::wx.ComboBox": "named",
   "quill/ui/media/player_effects_dialog.py::PlayerEffectsDialog.__init__::wx.ComboBox#2": "named",
   "quill/ui/media/player_effects_dialog.py::PlayerEffectsDialog.__init__::wx.ListBox": "named",

@@ -128,6 +128,16 @@ PURPOSES: dict[str, str] = {
         "Choose Yes to open a station list in Radio or copy a link for Add Custom Station. "
         "Choose No to keep the item in Player."
     ),
+    "Make Clip": (
+        "Name a new file with the same extension. Existing files stay unchanged. "
+        "In the Deck, use brackets to mark a range and P to preview it."
+    ),
+    "Clips": (
+        "Up and Down choose a clip. Enter previews. F2 renames. Delete removes the saved range "
+        "after confirmation. Renaming and deleting leave audio files alone."
+    ),
+    "Rename Clip": "Type a new name for the list, then press Enter. Escape cancels.",
+    "Delete Clip": "Yes removes only this marker pair. No keeps the clip.",
     "Rename Chapter": "Type a chapter name, then Enter. Ctrl+S on Chapters saves it.",
     "Open Timed Transcript": "Choose a local VTT, SRT or JSON transcript with times.",
     "Preview Suggested Chapters": (

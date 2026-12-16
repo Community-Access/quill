@@ -37,7 +37,9 @@ _DECK_HELP = (
     "and next track. Shift+V fades for two seconds and stops. Ctrl+Left or "
     "Ctrl+Right skips by your chosen amount. "
     "Use Shift with a bracket to change it. Ctrl+Shift+T says the time left "
-    "at this speed. Press F1 again for the keyboard reference."
+    "at this speed. Left and right brackets mark a clip. Alt with a bracket "
+    "extends the range by a quarter second. P previews. Ctrl+Alt+Shift+M saves "
+    "a new clip. Alt+Shift+C opens Clips. Press F1 again for the keyboard reference."
 )
 
 

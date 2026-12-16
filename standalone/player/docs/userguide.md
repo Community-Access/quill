@@ -501,6 +501,9 @@ answer to — one shared map, so nothing has to be relearned per app.
 | Alt+L | Book Library... |
 | Alt+3 | File Info and Edit Tags for the current file |
 | Ctrl+Shift+E | Edit tags for selected playlist files |
+| Ctrl+Alt+Shift+M | Make Clip in a new file |
+| Alt+Shift+C | Clips for this file |
+| Ctrl+Alt+Shift+U | Forget the volume saved for this item |
 | Alt+E | Go to the Playlist, or hide it |
 | Alt+G | Edit effects and change their order |
 | Ctrl+Alt+Shift+G | Effects for this item |
@@ -522,6 +525,9 @@ chapter marks has no tracks to step through, so they step by chapter instead.
 | Key | Action |
 | --- | --- |
 | Up / Down | Volume up / down |
+| [ / ] | Mark the start / end of a clip |
+| Alt+[ / Alt+] | Move the start earlier / the end later by a quarter second |
+| P | Preview the clip. Press again to stop and return to your place |
 | Shift+Up / Shift+Down | Faster / slower |
 | Backspace | Normal speed |
 | Space | Play or pause |
@@ -589,7 +595,7 @@ lacks the filter. Speed still works.
 
 For a quiet talk, set the volume and choose **Sound > Remember > Remember
 Volume for This Item**. The next time you open the talk it starts at that
-level. Use **Forget Its Volume** to clear it. Mute stays in effect when
+level. Use **Forget Its Volume** (Ctrl+Alt+Shift+U) to clear it. Mute stays in effect when
 you change tracks. Player reads your old book volumes. Changes you make in
 Player stay in Player.
 
@@ -836,6 +842,50 @@ tables of contents. Player leaves an existing third-party CUE sheet
 alone. If another program changed the recording or the backup is
 damaged, Player stops the save and keeps your edits in memory. Check
 the reported files before you try again.
+
+---
+
+## 5b. Save a clip
+
+A clip is a passage from a local file. You can listen to it before
+saving. Press **Ctrl+Alt+P** to focus the Deck. These commands are also
+in **File > Clips**.
+
+1. Play or pause at the first word you want to keep. Press the left
+   bracket **[**. Player tells you the start time.
+2. At the last word, press the right bracket **]**. If you start with
+   the right bracket, the clip starts at the beginning of the file.
+   Keep at least half a second between the marks.
+3. Press **P** to hear the passage. When it ends, Player pauses and
+   returns to your earlier position. Press P again to return sooner.
+4. To include a little more audio, use **Alt+[** for an earlier start
+   or **Alt+]** for a later end. Each press moves a quarter second.
+   Set a mark again to shorten the passage. Shift with a bracket
+   still changes your skip distance.
+5. Press **Ctrl+Alt+Shift+M** for **Make Clip**. Type a new file name
+   with the same extension. Press Enter. Player says the file name
+   and folder when it finishes. Escape cancels the save dialog.
+
+Player exports the audio in its original format. A start on an audio
+packet boundary lets Player copy the compressed sound. Otherwise it
+uses the source codec and bit rate, or keeps a lossless format lossless.
+A final audio packet may extend just past your end mark. Saving needs
+FFmpeg and FFprobe. Some uncommon codecs have no matching encoder.
+If Player cannot check the new file, it stops and reports the problem.
+It never appends to a recording or overwrites one.
+
+### Return to saved clips
+
+With the source file open, press **Alt+Shift+C** for **Clips**. Arrow
+through the names, start times and lengths. Enter plays a range from
+the source and returns you to your place. F2 changes the name in the
+list. Delete asks before removing the range. Your exported audio
+stays on disk in both cases. Use Open File to play that copy on its own.
+
+The list is tied to the source location. If you move a source, open
+the exported file directly. When Player saves a clip but cannot update
+the list, it gives the saved file's location so you can still open it.
+Player and QUILL Cast have separate clip lists.
 
 ---
 

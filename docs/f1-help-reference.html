@@ -2923,7 +2923,7 @@ from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
 move it.</li>
 </ul>
 <h2 id="quill-player">QUILL Player</h2>
-<p>Control coverage: 61 audited sites (48 helped, 13 named-help).</p>
+<p>Control coverage: 64 audited sites (51 helped, 13 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -2971,6 +2971,9 @@ goes.</p>
 Positions, playlists and favourites stay.</p>
 <p><strong>Clear Tags.</strong> Choose Yes to clear only the listed
 tags. No returns to the editor.</p>
+<p><strong>Clips.</strong> Up and Down choose a clip. Enter previews. F2
+renames. Delete removes the saved range after confirmation. Renaming and
+deleting leave audio files alone.</p>
 <p><strong>Conversions on This Computer.</strong> Every Scribe for
 Documents job on this computer, from every QUILL app, with its formats
 and stage. Details below the list has the percent, time left and
@@ -2989,6 +2992,8 @@ audio, MP3 audio or braille. The first box says exactly what will be
 sent and where; nothing is sent until you press Send and Convert.
 Settings for language, voice, braille and pictures follow the formats,
 and Pages says how many of your Scribe pages it uses.</p>
+<p><strong>Delete Clip.</strong> Yes removes only this marker pair. No
+keeps the clip.</p>
 <p><strong>Delete Playlist.</strong> Remove this name and its list. The
 files will stay on disk.</p>
 <p><strong>Documents in My Scribe Account.</strong> Every document in
@@ -3039,6 +3044,9 @@ matches and Enter to play one, or Escape to leave playback
 unchanged.</p>
 <p><strong>Keep Edited Copy.</strong> Player kept the edited file
 separately. Your original was left alone.</p>
+<p><strong>Make Clip.</strong> Name a new file with the same extension.
+Existing files stay unchanged. In the Deck, use brackets to mark a range
+and P to preview it.</p>
 <p><strong>Mini Player.</strong> A small always-on-top window carrying
 just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
@@ -3121,6 +3129,8 @@ Enter plays, Q queues and Shift+Q plays next.</p>
 account.</p>
 <p><strong>Rename Chapter.</strong> Type a chapter name, then Enter.
 Ctrl+S on Chapters saves it.</p>
+<p><strong>Rename Clip.</strong> Type a new name for the list, then
+press Enter. Escape cancels.</p>
 <p><strong>Rename Playlist.</strong> Type a new name. The items and
 their play order will stay the same.</p>
 <p><strong>Save Chapter Changes.</strong> Choose Yes to save all changed
@@ -3249,6 +3259,18 @@ another.</li>
 <li><code>self._list</code>: Every place that matches what you typed, as
 its position and the item it would follow. Enter moves the item to the
 highlighted one.</li>
+</ul>
+<h4
+id="playerclipsdialog-quilluimediaplayer_clips_dialogpy">PlayerClipsDialog
+(<code>quill/ui/media/player_clips_dialog.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: Enter plays the range and returns to your
+place. F2 changes the name here. Delete removes the marks after
+confirmation. Your audio files stay on disk.</li>
+<li><code>rename</code>: Change the selected clip name in this list.
+F2.</li>
+<li><code>remove</code>: Remove this clip from the list after
+confirmation. Delete.</li>
 </ul>
 <h4
 id="playereffectsdialog-quilluimediaplayer_effects_dialogpy">PlayerEffectsDialog

@@ -16,6 +16,10 @@ __all__ = ["on_player_close"]
 
 def on_player_close(app: Any, event: Any) -> None:
     """Save the position, stop the clocks, and let the window close."""
+    if getattr(app, "_making_clip", False) and event.CanVeto():
+        event.Veto()
+        app._announce("The clip is being saved. Close Player when it finishes.")
+        return
     if getattr(app, "_editing_tags", False) and event.CanVeto():
         event.Veto()
         app._announce("Finish editing tags before closing Player.")
@@ -38,6 +42,7 @@ def on_player_close(app: Any, event: Any) -> None:
         "_pending_dsp",
         "_fade_call",
         "_mix_timer",
+        "_clip_clock",
     ):
         timer = getattr(app, name, None)
         if timer is None:
@@ -46,6 +51,8 @@ def on_player_close(app: Any, event: Any) -> None:
             timer.Stop()
         except Exception:  # noqa: BLE001 - a timer already gone is already stopped
             pass
+    if getattr(app, "_clip_preview", None):
+        app._drop_clip()
     if callable(getattr(app, "_discard_mix", None)):
         app._discard_mix()
     if getattr(app, "_pending_tags", None):

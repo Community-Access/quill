@@ -162,7 +162,8 @@ class PlayerTransitionsMixin(PlayerMixMixin):
         """Use the panel's existing timer to start the final two seconds."""
         if self._fade or not self._player.is_playing():
             return
-        self._mix_clock()
+        if not getattr(self, "_clip_preview", None):
+            self._mix_clock()
         if self._sleep_eoc:
             left = self._chapter_seconds()
             if left is not None and left <= FADE_SECONDS:

@@ -82,6 +82,7 @@ class ListeningPanel(PlayerPanel):
         self._next_item = item
 
     def load(self, path: str, chapters: list, **kwargs: Any) -> bool:
+        self._release_clip()
         self._owner._cancel_fade()
         previous, self.item, self._next_item = self.item, self._next_item, None
         if self.item is None or self.item.path != path:
@@ -129,6 +130,7 @@ class ListeningPanel(PlayerPanel):
         return super().set_output_device(name)
 
     def pause(self) -> None:
+        self._release_clip()
         super().pause()
         self._owner._discard_mix()
         self._owner._cancel_fade()
@@ -136,6 +138,7 @@ class ListeningPanel(PlayerPanel):
             self._owner._check_pending_tags(stopped=False)
 
     def stop(self) -> None:
+        self._release_clip()
         super().stop()
         self._owner._discard_mix()
         self._owner._cancel_fade()
@@ -143,6 +146,7 @@ class ListeningPanel(PlayerPanel):
             self._owner._check_pending_tags(stopped=True)
 
     def stop_playback(self) -> None:
+        self._release_clip()
         super().stop_playback()
         self._owner._discard_mix()
         self._owner._cancel_fade()
@@ -150,6 +154,7 @@ class ListeningPanel(PlayerPanel):
             self._owner._check_pending_tags(stopped=True)
 
     def play_pause(self) -> None:
+        self._release_clip()
         super().play_pause()
         self._owner._discard_mix()
         self._owner._cancel_fade()
@@ -157,9 +162,20 @@ class ListeningPanel(PlayerPanel):
             self._owner._check_pending_tags(stopped=False)
 
     def seek_to(self, ms: int, *, announce: bool = True) -> None:
+        self._release_clip()
         self._owner._discard_mix()
         self._owner._cancel_fade()
         super().seek_to(ms, announce=announce)
+
+    def _release_clip(self) -> None:
+        if getattr(self._owner, "_clip_preview", None):
+            self._owner._drop_clip()
+
+    def _on_engine_finished(self) -> None:
+        if getattr(self._owner, "_clip_preview", None):
+            self._owner._finish_clip()
+            return
+        super()._on_engine_finished()
 
     def preview_chapter(self, ms: int) -> None:
         """Start even from pause, announcing the chapter and its position only once."""
@@ -177,11 +193,13 @@ class ListeningPanel(PlayerPanel):
         self._announce(time_words(ms))
 
     def play_chapter(self, index: int) -> None:
+        self._release_clip()
         self._owner._discard_mix()
         self._owner._cancel_fade()
         super().play_chapter(index)
 
     def _on_engine_error(self, message: str) -> None:
+        self._release_clip()
         self._owner._discard_mix()
         self._owner._cancel_fade()
         if self.awaiting_audio:

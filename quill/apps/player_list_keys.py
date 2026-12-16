@@ -200,6 +200,8 @@ class PlayerListKeysMixin:
 
         code = event.GetKeyCode()
         ctrl, shift, alt = bool(event.ControlDown()), bool(event.ShiftDown()), bool(event.AltDown())
+        if self._clip_keys(event, code, ctrl, shift, alt):
+            return True
         if self._chapter_keys(code, ctrl, shift, alt):
             return True
         if code == ord("E") and ctrl and shift and not alt:

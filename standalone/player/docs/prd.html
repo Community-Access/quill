@@ -840,6 +840,16 @@ Alt+G the effects. X restarts a playing item only when it is not a book;
 a book is anything with chapters, an M4B, a DAISY book, a folder opened
 as a book, or longer than a threshold the listener sets (10 minutes by
 default).</p>
+<h3 id="local-clips">Local clips</h3>
+<p>The Deck’s brackets and P use shared clip marks, timing and ranges.
+An active preview belongs to one load. Reaching the end returns to the
+listening place without advancing the queue. Make Clip exports a new
+file using the source format. It checks the selected stream and packet
+boundary, copies aligned audio or uses the source codec and rate, then
+verifies the result before making it visible. FLAC copies need new frame
+numbers, length and checksums so seeking works. The encoded subframes
+are preserved. The local range index is separate from Cast. Removing or
+renaming a range never changes an audio file.</p>
 <h3 id="editing-chapters">Editing chapters</h3>
 <p>Ctrl+Alt+H focuses Chapters. Ctrl+Alt+C remains the AI chapter
 summary. A draft belongs to one local recording. Changes update the tree

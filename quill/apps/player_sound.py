@@ -56,7 +56,7 @@ class PlayerSoundMixin(PlayerEffectsMixin):
             "Remember &Volume for This Item\tCtrl+Alt+Shift+V",
             lambda: self._remember_volume(True),
         )
-        add(memory, "Forget Its Vol&ume\tCtrl+Alt+Shift+M", lambda: self._remember_volume(False))
+        add(memory, "Forget Its Vol&ume\tCtrl+Alt+Shift+U", lambda: self._remember_volume(False))
         add(
             memory,
             "Remember &Speed for This Item\tCtrl+Alt+Shift+E",

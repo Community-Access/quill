@@ -10,6 +10,13 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Mark and save clips (2026-12-16)
+
+- On the Deck, mark a passage with the brackets, adjust it with Alt
+  and a bracket and preview with P. Ctrl+Alt+Shift+M makes a new file.
+  Use Alt+Shift+C to play, rename or remove ranges in Clips.
+- Use Ctrl+Alt+Shift+U to forget a saved volume.
+
 ### Edit chapters (2026-12-16)
 
 - Press Ctrl+Alt+H for Chapters. Insert, F2 and Delete add, rename and

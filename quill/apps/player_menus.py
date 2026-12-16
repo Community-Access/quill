@@ -66,6 +66,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         file_menu.Append(edit_tags_id, "Edit Selected Ta&gs...\tCtrl+Shift+E")
         self.frame.Bind(wx.EVT_MENU, self._on_edit_selected_tags, id=edit_tags_id)
         self._keep_menu_ids(edit_tags_id)
+        self._clip_menu(file_menu)
         # Scribe for Documents (PRD 8.3): a document as a book to listen to,
         # and the family's shared rows, on the keys they have in every app.
         listen_id = wx.NewIdRef()

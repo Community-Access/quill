@@ -167,7 +167,7 @@ def test_menu_keys_reach_actual_player_and_command_palette_labels(
         ("Remember Volume for This Item", "V"),
         ("Remember Speed for This Item", "E"),
         ("Forget Its Speed", "K"),
-        ("Forget Its Volume", "M"),
+        ("Forget Its Volume", "U"),
     ]:
         actions[labels[f"{name}\tCtrl+Alt+Shift+{key}"]](None)
         assert host.said[-1].startswith(("Remembered", "Forgot"))

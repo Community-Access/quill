@@ -926,6 +926,18 @@ alone</td>
 <td>Edit tags for selected playlist files</td>
 </tr>
 <tr>
+<td>Ctrl+Alt+Shift+M</td>
+<td>Make Clip in a new file</td>
+</tr>
+<tr>
+<td>Alt+Shift+C</td>
+<td>Clips for this file</td>
+</tr>
+<tr>
+<td>Ctrl+Alt+Shift+U</td>
+<td>Forget the volume saved for this item</td>
+</tr>
+<tr>
 <td>Alt+E</td>
 <td>Go to the Playlist, or hide it</td>
 </tr>
@@ -966,6 +978,18 @@ so they step by chapter instead.</p>
 <tr>
 <td>Up / Down</td>
 <td>Volume up / down</td>
+</tr>
+<tr>
+<td>[ / ]</td>
+<td>Mark the start / end of a clip</td>
+</tr>
+<tr>
+<td>Alt+[ / Alt+]</td>
+<td>Move the start earlier / the end later by a quarter second</td>
+</tr>
+<tr>
+<td>P</td>
+<td>Preview the clip. Press again to stop and return to your place</td>
 </tr>
 <tr>
 <td>Shift+Up / Shift+Down</td>
@@ -1130,9 +1154,9 @@ of Pitch, the audio engine lacks the filter. Speed still works.</p>
 <p>For a quiet talk, set the volume and choose <strong>Sound &gt;
 Remember &gt; Remember Volume for This Item</strong>. The next time you
 open the talk it starts at that level. Use <strong>Forget Its
-Volume</strong> to clear it. Mute stays in effect when you change
-tracks. Player reads your old book volumes. Changes you make in Player
-stay in Player.</p>
+Volume</strong> (Ctrl+Alt+Shift+U) to clear it. Mute stays in effect
+when you change tracks. Player reads your old book volumes. Changes you
+make in Player stay in Player.</p>
 <p>Use <strong>Remember Speed for This Item</strong> and <strong>Forget
 Its Speed</strong> the same way. Or focus either list, press the
 Applications key or Shift+F10 and choose <strong>Speed for This
@@ -1512,6 +1536,47 @@ tables of contents. Player leaves an existing third-party CUE sheet
 alone. If another program changed the recording or the backup is
 damaged, Player stops the save and keeps your edits in memory. Check the
 reported files before you try again.</p>
+<hr />
+<h2 id="5b-save-a-clip">5b. Save a clip</h2>
+<p>A clip is a passage from a local file. You can listen to it before
+saving. Press <strong>Ctrl+Alt+P</strong> to focus the Deck. These
+commands are also in <strong>File &gt; Clips</strong>.</p>
+<ol type="1">
+<li>Play or pause at the first word you want to keep. Press the left
+bracket <strong>[</strong>. Player tells you the start time.</li>
+<li>At the last word, press the right bracket <strong>]</strong>. If you
+start with the right bracket, the clip starts at the beginning of the
+file. Keep at least half a second between the marks.</li>
+<li>Press <strong>P</strong> to hear the passage. When it ends, Player
+pauses and returns to your earlier position. Press P again to return
+sooner.</li>
+<li>To include a little more audio, use <strong>Alt+[</strong> for an
+earlier start or <strong>Alt+]</strong> for a later end. Each press
+moves a quarter second. Set a mark again to shorten the passage. Shift
+with a bracket still changes your skip distance.</li>
+<li>Press <strong>Ctrl+Alt+Shift+M</strong> for <strong>Make
+Clip</strong>. Type a new file name with the same extension. Press
+Enter. Player says the file name and folder when it finishes. Escape
+cancels the save dialog.</li>
+</ol>
+<p>Player exports the audio in its original format. A start on an audio
+packet boundary lets Player copy the compressed sound. Otherwise it uses
+the source codec and bit rate, or keeps a lossless format lossless. A
+final audio packet may extend just past your end mark. Saving needs
+FFmpeg and FFprobe. Some uncommon codecs have no matching encoder. If
+Player cannot check the new file, it stops and reports the problem. It
+never appends to a recording or overwrites one.</p>
+<h3 id="return-to-saved-clips">Return to saved clips</h3>
+<p>With the source file open, press <strong>Alt+Shift+C</strong> for
+<strong>Clips</strong>. Arrow through the names, start times and
+lengths. Enter plays a range from the source and returns you to your
+place. F2 changes the name in the list. Delete asks before removing the
+range. Your exported audio stays on disk in both cases. Use Open File to
+play that copy on its own.</p>
+<p>The list is tied to the source location. If you move a source, open
+the exported file directly. When Player saves a clip but cannot update
+the list, it gives the saved file’s location so you can still open it.
+Player and QUILL Cast have separate clip lists.</p>
 <hr />
 <h2 id="6-go-to-position-hms">6. Go to Position (H:M:S)</h2>
 <p>Press <strong>Ctrl+G</strong> to jump to an exact time.</p>
