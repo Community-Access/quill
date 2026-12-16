@@ -2335,6 +2335,8 @@ class MainFrame(
         self._wx.CallAfter(self._show_side_preview_for, tab)
 
     def _show_side_preview_for(self, tab) -> None:
+        if not self._preview_tab_is_open(tab):
+            return
         splitter = getattr(tab, "splitter", None)
         if splitter is None or splitter.IsSplit():
             return
@@ -3381,6 +3383,8 @@ class MainFrame(
 
         # Quillin quill.shutdown event (best-effort; non-blocking). Fired before
         # teardown so a Quillin can persist its own state on exit.
+        self._previews_closing = True
+        _safely("side preview", self._cancel_side_preview)
         self._fire_quillin_event("quill.shutdown", {})
 
         def _shutdown_sound_manager() -> None:
@@ -5626,6 +5630,7 @@ class MainFrame(
             "title": getattr(closing_doc, "name", ""),
         }
         self._fire_quillin_event("document.before_close", close_context)
+        self._cancel_side_preview(self._document_tabs[index])
         self.notebook.DeletePage(index)
         self._discard_remote_download(self._document_tabs[index])
         del self._document_tabs[index]
@@ -7096,6 +7101,7 @@ class MainFrame(
         if index < 0:
             index = self._active_tab_index
         if 0 <= index < len(self._document_tabs):
+            self._cancel_side_preview(self._document_tabs[index])
             self.notebook.DeletePage(index)
             del self._document_tabs[index]
         self._finish_open_document(
