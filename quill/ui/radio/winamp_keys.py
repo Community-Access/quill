@@ -327,6 +327,8 @@ def player_keymap_rows() -> list[tuple[str, str]]:
         ("Backspace (on the Deck)", deck[ACTION_SPEED_NORMAL]),
         ("Ctrl+Alt+Shift+Up", "Set Speed: type a speed or a change such as x2 or +20%"),
         # The two lists, the Playlist and Up Next (player.md 10).
+        ("Space (in a list)", "Select or unselect the focused row"),
+        ("/ (in a list)", "Say the selection"),
         ("Q (in a list)", "Queue in Up Next; in Up Next, take it off"),
         ("Shift+Q (in a list)", "Play next; in Up Next, move it to the top"),
         ("Ctrl+Shift+Q", "Go to Up Next"),

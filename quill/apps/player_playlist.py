@@ -203,6 +203,42 @@ class PlayerPlaylistMixin:
 
     # -- playing a row ----------------------------------------------------
 
+    def _winamp_jump_to_file(self) -> None:
+        """J: live title filtering with the same keyboard picker as the editor."""
+        import wx
+
+        from quill.ui.searchable_picker import choose_searchable_option
+
+        if not self._playlist:
+            self._announce("There are no tracks to jump to.")
+            return
+        # Include row numbers so identically titled tracks can be distinguished.
+        choices = {f"{row + 1}. {item[0]}": item for row, item in enumerate(self._playlist)}
+
+        def find(query: str) -> list[str]:
+            words = query.casefold().split()
+            return [label for label in choices if all(word in label.casefold() for word in words)]
+
+        picked = choose_searchable_option(
+            wx,
+            self.frame,
+            self._show_modal_dialog,
+            {},
+            title="Jump to File",
+            prompt="&Find a title or row number:",
+            dialog_label="Jump to File",
+            initial_choices=list(choices),
+            search_callback=find,
+        )
+        if not picked:
+            return
+        row = next((i for i, item in enumerate(self._playlist) if item is choices[picked]), -1)
+        if row < 0:
+            self._announce("That item has left the Playlist.")
+            return
+        self._playlist_view.select_rows([row])
+        self._play_row(row)
+
     def _play_row(self, row: int) -> None:
         """Enter on a row: play it from its start."""
         if not 0 <= row < len(self._playlist):

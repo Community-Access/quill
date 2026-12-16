@@ -68,7 +68,11 @@ class PlayerUpNextMixin:
         entries, problem = load_up_next(app_data_dir())
         self._up_next = UpNext(entries, history_limit=0)  # one history over both lists
         self._heard: list[tuple[str, tuple, bool, Any]] = []
-        view = UpNextView(parent, on_drop_files=self._on_up_next_drop)
+        from quill.ui.media.player_drag import bind_list_drag
+
+        view = UpNextView(parent)
+        bind_list_drag(self, self._playlist_view, "playlist")
+        bind_list_drag(self, view, "up_next")
         view.SetMinSize(dip_size(parent, -1, 80))
         view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_up_next_row(e.GetIndex()))
         view.Bind(wx.EVT_CONTEXT_MENU, self._on_list_context_menu)
@@ -189,9 +193,6 @@ class PlayerUpNextMixin:
             self._history.record(before, result.what)
             self._up_next_changed()
         return result.said
-
-    def _on_up_next_drop(self, filenames: list[str]) -> None:
-        self._announce(self._queue_paths(filenames, play_next=False))
 
     def _queue_book(self, book: Any, play_next: bool) -> None:
         """Q or Shift+Q on a Book Library result: its sections, in order."""

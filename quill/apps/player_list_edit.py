@@ -49,6 +49,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.player_transfer import PlayerTransferMixin
 from quill.core.media.up_next import block_to, paste_block, place_words
 
 __all__ = ["PlayerListEditMixin"]
@@ -57,7 +58,7 @@ PLAYLIST = "playlist"
 UP_NEXT = "up_next"
 
 
-class PlayerListEditMixin:
+class PlayerListEditMixin(PlayerTransferMixin):
     """The moves, cut and paste and undo, for both of the Player's lists.
 
     The keys that drive them, grab mode and the row menu are
@@ -270,7 +271,10 @@ class PlayerListEditMixin:
             return
         items, new_rows = block_to(self._playlist, rows, target)
         if new_rows == sorted(rows):
-            self._announce("Already at the top" if target <= 0 else "Already at the bottom")
+            edge = "Already at the top" if target <= 0 else "Already at the bottom"
+            self._announce(
+                edge if target <= 0 or target >= len(items) - len(rows) else "Already there"
+            )
             return
         self._playlist_move(sorted(rows), (items, new_rows))
 
@@ -377,32 +381,6 @@ class PlayerListEditMixin:
         at = max(0, anchor + (1 if after else 0)) if self._items_of(side) else 0
         self._move_across(from_side, cut_rows, at=at)
 
-    def _paste_copied_files(self, side: str, *, after: bool) -> None:
-        """Ctrl+V with nothing cut: files copied in Explorer, else "Nothing to paste"."""
-        import wx
-
-        paths: list[str] = []
-        clipboard = wx.TheClipboard
-        if clipboard.Open():
-            try:
-                data = wx.FileDataObject()
-                if clipboard.IsSupported(wx.DataFormat(wx.DF_FILENAME)) and clipboard.GetData(data):
-                    paths = list(data.GetFilenames())
-            finally:
-                clipboard.Close()
-        if not paths:
-            self._announce("Nothing to paste")
-            return
-        if side == UP_NEXT:
-            self._announce(self._queue_paths(paths, play_next=False))
-            return
-        from pathlib import Path
-
-        from quill.apps.player_playlist import PLAYABLE_SUFFIXES
-
-        files = [Path(p) for p in paths if Path(p).suffix.lower() in PLAYABLE_SUFFIXES]
-        self._add_paths(files, "paste")
-
     # -- between the lists ----------------------------------------------------------
 
     def _on_move_to_up_next(self, _event: Any = None) -> None:
@@ -441,7 +419,9 @@ class PlayerListEditMixin:
         if from_side == PLAYLIST:
             moving = [up_next_entry(item) for item in chosen]
             queued = {entry.path for entry in self._up_next.entries}
-            moving = [entry for entry in moving if entry.path not in queued]
+            moving = list(
+                {entry.path: entry for entry in moving if entry.path not in queued}.values()
+            )
             target = list(self._up_next.entries)
             names, where = [item[0] for item in chosen], "Up Next"
         else:

@@ -47,6 +47,19 @@ class _List:
     def selected_rows(self):
         return self.selection[:]
 
+    def marked_rows(self):
+        return self.selection[:]
+
+    def IsSelected(self, index):  # noqa: N802 - wx
+        return index in self.selection
+
+    def Select(self, index, selected=True):  # noqa: N802 - wx
+        if selected and index not in self.selection:
+            self.selection.append(index)
+            self.selection.sort()
+        elif not selected and index in self.selection:
+            self.selection.remove(index)
+
     def select_all(self):
         self.select_rows(list(range(len(self.rows))))
 
@@ -342,3 +355,121 @@ def test_undo_clear_redo_and_grab_cancel(host):
     assert host._up_next.titles() == list("ABC")
     press(host, "Y", ctrl=True)
     assert not host._up_next.entries
+
+
+@pytest.mark.parametrize("side", ["playlist", "up_next"])
+def test_select_with_space_and_read_with_slash_never_starts_audio(host, side):
+    queue(host, 0, 1, 2)
+    host._active_list = side
+    view = host._view_of(side)
+    view.select_rows([0])
+    view.focus = 2
+    press(host, wx.WXK_SPACE)
+    press(host, "/")
+    assert host.said[-1] == "2 selected: A, C"
+    press(host, "A", ctrl=True)
+    assert len(view.marked_rows()) == len(host._items_of(side))
+    for i in view.marked_rows():
+        view.focus = i
+        press(host, wx.WXK_SPACE)
+    press(host, "/")
+    assert host.said[-1] == "Nothing selected."
+    assert not host.started
+
+
+@pytest.mark.parametrize("side", ["playlist", "up_next"])
+@pytest.mark.parametrize("before", [True, False])
+def test_files_from_clipboard_land_beside_focus_with_one_undo(
+    host, side, before, monkeypatch, quill_data_dir
+):
+    queue(host, 0, 1, 2)
+    host._active_list = side
+    view = host._view_of(side)
+    view.select_rows([0, 2])
+    view.focus = 1
+    original = host._titles_of(side)
+    files = [quill_data_dir / f"{name}.mp3" for name in "XY"]
+    for file in files:
+        file.touch()
+    clipboard = Mock()
+    monkeypatch.setattr(wx, "TheClipboard", clipboard)
+    monkeypatch.setattr(
+        wx, "FileDataObject", lambda: SimpleNamespace(GetFilenames=lambda: list(map(str, files)))
+    )
+    press(host, "V", ctrl=True, shift=before)
+    slot = 1 if before else 2
+    assert host._titles_of(side) == original[:slot] + ["X", "Y"] + original[slot:]
+    assert view.selected_rows() == [slot, slot + 1]
+    assert not host._queue.stop_after_current
+    clipboard.Close.assert_called_once()
+    press(host, "Z", ctrl=True)
+    assert host._titles_of(side) == original
+
+
+def test_empty_clipboard_never_arms_stop_after_current(host, monkeypatch):
+    clipboard = Mock()
+    clipboard.Open.return_value = False
+    monkeypatch.setattr(wx, "TheClipboard", clipboard)
+    press(host, "V", ctrl=True)
+    assert host.said == ["Nothing to paste"]
+    assert not host._queue.stop_after_current
+
+
+def test_drag_preserves_block_and_interrupting_playback_cannot_move_an_unrelated_item(host):
+    queue(host, 0, 1, 2, 3, 4)
+    host._up_next_view.select_rows([0, 2])
+    assert host._begin_drag("up_next", b"local", 2)
+    assert not host._drop_rows(b"unknown", "playlist", 0)
+    assert host._drop_rows(b"local", "up_next", 5)
+    assert host._up_next.titles() == list("BDEAC")
+    assert host._up_next_view.selected_rows() == [3, 4]
+    press(host, "Z", ctrl=True)
+    assert host._up_next.titles() == list("ABCDE")
+    assert host._begin_drag("up_next", b"other", 0)
+    host._after_track_finished()
+    assert not host._drop_rows(b"other", "playlist", 1)
+    assert host._up_next.titles() == list("BCDE")
+
+
+def test_drop_between_lists_is_one_undo(host):
+    host._playlist_view.select_rows([1, 2])
+    assert host._begin_drag("playlist", b"ticket", 1)
+    assert host._drop_rows(b"ticket", "up_next", 0)
+    assert host._up_next.titles() == ["B", "C"]
+    assert host._titles_of("playlist") == ["A", "D", "E"]
+    press(host, "Z", ctrl=True)
+    assert host._titles_of("playlist") == list("ABCDE")
+    assert not host._up_next.entries
+
+
+@pytest.mark.parametrize(("y", "slot"), [(0, 0), (8, 0), (18, 1), (29, 1), (33, 2), (50, 2)])
+def test_visible_drop_line_matches_insertion_position(y, slot):
+    from quill.ui.media.player_drag import insertion
+
+    view = SimpleNamespace(
+        GetItemCount=lambda: 2,
+        HitTest=lambda p: (p[1] // 20 if p[1] < 40 else -1, 0),
+        GetTopItem=lambda: 0,
+        GetCountPerPage=lambda: 2,
+        GetItemRect=lambda i: SimpleNamespace(top=i * 20, bottom=(i + 1) * 20, height=20),
+    )
+    assert insertion(view, 10, y) == (slot, slot * 20)
+
+
+def test_j_filters_duplicates_live_and_enter_plays_the_chosen_row(host, monkeypatch):
+    from quill.ui import searchable_picker
+
+    host._playlist[4] = ("B", host._playlist[4][1])
+    host.frame = Mock()
+
+    def choose(*args, search_callback, **kwargs):
+        assert search_callback("b") == ["2. B", "5. B"]
+        assert search_callback("b 5.") == ["5. B"]
+        assert search_callback("no match") == []
+        return "5. B"
+
+    monkeypatch.setattr(searchable_picker, "choose_searchable_option", choose)
+    press(host, "J")
+    assert host._playlist_index == 4
+    assert host._playlist_view.focus == 4
+    assert host.started == ["B"]

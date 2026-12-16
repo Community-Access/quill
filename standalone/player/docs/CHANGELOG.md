@@ -10,6 +10,16 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Choosing and arranging tracks (2026-12-16)
+
+- Press **J** to filter the Playlist as you type. Row numbers distinguish
+  tracks with the same title. Down reviews matches and Enter plays a match.
+- **Space** selects a row in either list. Press **/** to hear the selection.
+  Paste files from Explorer beside the focused row with **Ctrl+V** (after)
+  or **Ctrl+Shift+V** (before).
+- Drag rows within either list or between lists. A line marks the drop.
+  **Ctrl+Z** restores the previous order in both lists.
+
 ### Up Next, and moving things in both lists (2026-12-15)
 
 - **Up Next**, the queue, is a second list straight after the Playlist. Its

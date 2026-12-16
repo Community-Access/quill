@@ -153,8 +153,9 @@ PURPOSES: dict[str, str] = {
         "without a microphone."
     ),
     "Jump to File": (
-        "Type any part of a track's title and the first track that matches "
-        "starts playing. It searches the Playlist, nothing on disk."
+        "Type part of a title or a row number to narrow the Playlist. "
+        "Enter plays the first match. Use Down to review matches and Enter "
+        "to play one, or Escape to leave playback unchanged."
     ),
     "Add Bookmark": (
         "A note to keep with the bookmark being added at the current "

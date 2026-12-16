@@ -1222,7 +1222,7 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 
 **Go to Position.** Jump to an exact place in the open file. Give it hours, minutes and seconds, or type a single timecode such as 1:23:45 -- a typed timecode wins over the three fields. A position beyond the end is moved back to the end and announced, never refused.
 
-**Jump to File.** Type any part of a track's title and the first track that matches starts playing. It searches the Playlist, nothing on disk.
+**Jump to File.** Type part of a title or a row number to narrow the Playlist. Enter plays the first match. Use Down to review matches and Enter to play one, or Escape to leave playback unchanged.
 
 **Mini Player.** A small always-on-top window carrying just the transport -- Play/Pause and the chapter moves -- so the book stays in reach while you work somewhere else. It drives the same playback session as the main window; there is no second audio stream, and closing it stops nothing.
 
@@ -1296,7 +1296,7 @@ Control coverage: 41 audited sites (28 helped, 13 named-help).
 - `close_btn`: Close the report. It changes nothing; reopen it any time for the current state.
 #### PlaylistView (`quill/ui/media/playlist_view.py`)
 
-- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Q queues it in Up Next and Shift+Q plays it next. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it, M moves it to a place you type and Shift+M picks it up to move by ear; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
+- `self`: What plays, in order. Up and Down move through it and Enter plays the highlighted item. Q queues it in Up Next and Shift+Q plays it next. Delete takes it off the playlist (the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down move it, M moves it to a place you type and Shift+M picks it up to move by ear; Insert adds files and Shift+Insert a folder. The Winamp letters work here too, X to play and B for the next track. Space selects or clears the focused row. Slash says the selection. Escape goes back to the Deck, and Alt+E hides or shows the playlist.
 #### QuickActionsDialog (`quill/ui/media/quick_actions_dialog.py`)
 
 - `self._up_btn`: Move the selected action one place earlier in the list. Alt+Up in the list does the same.

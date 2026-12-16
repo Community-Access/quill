@@ -48,6 +48,7 @@ class PlaylistView(wx.ListCtrl):
                 "M moves it to a place you type and Shift+M picks it up to move "
                 "by ear; Insert adds files and Shift+Insert a folder. The Winamp "
                 "letters work here too, X to play and B for the next track. "
+                "Space selects or clears the focused row. Slash says the selection. "
                 "Escape goes back to the Deck, and Alt+E hides or shows the playlist."
             )
 
@@ -73,13 +74,18 @@ class PlaylistView(wx.ListCtrl):
                 if self.GetItemText(index, column) != text:
                     self.SetItem(index, column, text)
 
-    def selected_rows(self) -> list[int]:
-        """Every selected row, top to bottom; the focused row when none is."""
+    def marked_rows(self) -> list[int]:
+        """Only rows actually marked, even when another row has focus."""
         rows: list[int] = []
         row = self.GetFirstSelected()
         while row != -1:
             rows.append(row)
             row = self.GetNextSelected(row)
+        return rows
+
+    def selected_rows(self) -> list[int]:
+        """Commands can also act on the focused row when nothing is marked."""
+        rows = self.marked_rows()
         if not rows and self.GetFocusedItem() >= 0:
             rows.append(self.GetFocusedItem())
         return rows
@@ -94,8 +100,9 @@ class PlaylistView(wx.ListCtrl):
         for row in rows:
             if not self.IsSelected(row):
                 self.Select(row, True)
+        wanted = set(rows)
         for row in range(self.GetItemCount()):
-            if row not in rows and self.IsSelected(row):
+            if row not in wanted and self.IsSelected(row):
                 self.Select(row, False)
 
     def select_all(self) -> None:

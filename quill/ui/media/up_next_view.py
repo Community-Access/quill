@@ -18,7 +18,7 @@ handed to the Player through *on_drop_files*, which says what it did.
 
 from __future__ import annotations
 
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 
 import wx
 
@@ -37,31 +37,17 @@ _HELP = (
     "Alt+Down move it, Alt+Home and Alt+End to the top or bottom, M to a place "
     "you type and Shift+M picks it up to move by ear. Delete takes it off Up "
     "Next (the Playlist keeps it), and Ctrl+Z puts back any change. Escape "
-    "goes back to the Deck."
+    "goes back to the Deck. Space selects or clears the focused row. Slash says the selection."
 )
-
-
-class _FileDrop(wx.FileDropTarget):
-    def __init__(self, on_drop: Callable[[list[str]], None]) -> None:
-        super().__init__()
-        self._on_drop = on_drop
-
-    def OnDropFiles(self, _x: int, _y: int, filenames: Sequence[str]) -> bool:  # noqa: N802 - wx API
-        self._on_drop(list(filenames))
-        return True
 
 
 class UpNextView(PlaylistView):
     """Up Next: the queue, named with its count, with one row that says so when empty."""
 
-    def __init__(
-        self, parent: wx.Window, *, on_drop_files: Callable[[list[str]], None] | None = None
-    ) -> None:
+    def __init__(self, parent: wx.Window) -> None:
         super().__init__(parent, name="Up Next")
         self._empty = True
         self.SetHelpText(_HELP)
-        if on_drop_files is not None:
-            self.SetDropTarget(_FileDrop(on_drop_files))
 
     @property
     def is_empty(self) -> bool:

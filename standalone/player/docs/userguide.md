@@ -326,12 +326,24 @@ a click or a key that goes somewhere else, also puts it back, and you hear
 nothing, so nothing plays, stops or moves by accident; the first one you press
 reminds you what you are holding. F1 and the Applications key still work.
 
+**Select by ear.** In either list, press **Space** to select or unselect the
+focused row. Use **Shift+Up** or **Shift+Down** for a range and **Ctrl+A** for
+all rows. Press **/** (slash) to hear the count and up to five names. Space on
+the Deck plays or pauses. **C** pauses or resumes from either list.
+
+**Drag with a mouse.** Drag your selection to the line between two rows and
+release. You can also drag from one list to the other. The same place is
+announced as for a keyboard move. **Ctrl+Z** reverses the whole move.
+
 **Cut and paste.** **Ctrl+X** marks the selected rows "Cut" in the Status
 column. They stay where they are until you paste, so nothing disappears if
 you change your mind; **Escape** cancels the cut. Move to any row, in either
 list, and press **Ctrl+V** to paste after it or **Ctrl+Shift+V** to paste
 before it. In the two lists, Ctrl+V always means Paste; on the Deck it is
-still Stop After Current, as in Winamp.
+still Stop After Current, as in Winamp. If nothing is cut, copy audio files in
+Explorer. In either list, **Ctrl+V** puts them after the focused row and
+**Ctrl+Shift+V** puts them before it. Without anything to paste, the list says
+"Nothing to paste" and the stop setting stays as it was.
 
 The letter keys and the move keys only act while you are in one of the two
 lists. Pressed anywhere else they tell you where they work, and do nothing.
@@ -387,7 +399,7 @@ answer to — one shared map, so nothing has to be relearned per app.
 | S | Repeat: off, all, or this track |
 | T | Elapsed time, or time remaining — press again to swap |
 | Shift+T | Total length |
-| J | Jump to a track: type any part of its title |
+| J | Jump to File. Type words from a title or a row number. Enter plays the first match, Down lets you choose, and Escape leaves playback alone |
 | Ctrl+J | Go to Position |
 | L | Open File... |
 | Shift+L | Open Folder as Book... |

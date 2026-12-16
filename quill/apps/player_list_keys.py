@@ -212,6 +212,13 @@ class PlayerListKeysMixin:
                     return True
             else:
                 self._put_back(say=True)
+        if side is not None and not (ctrl or shift or alt):
+            if code == wx.WXK_SPACE:
+                self._toggle_focused_row(side)
+                return True
+            if code == ord("/") or getattr(event, "GetUnicodeKey", lambda: 0)() == ord("/"):
+                self._say_selection(side)
+                return True
         if side is not None and alt and not (ctrl or shift) and code in (wx.WXK_UP, wx.WXK_DOWN):
             self._move_key_down = True
             self._move_by(-1 if code == wx.WXK_UP else 1)
