@@ -5,7 +5,7 @@ run (``tests/unit/apps/test_lite_ai.py``). What is Cast-specific and tested
 here: that Cast grows no command of its own, that the switch and the agreement
 live in the history record and round-trip, that the notes pane is what the
 commands read, that an answer never writes into Cast, and that every row in
-the AI Features submenu has a chord Cast actually binds.
+the AI menu has a chord Cast actually binds.
 """
 
 from __future__ import annotations
@@ -105,10 +105,12 @@ def test_every_ai_row_has_a_cast_chord_and_a_unique_mnemonic() -> None:
         match = re.search(r"&(.)", label)
         assert match is not None, label
         letter = match.group(1).lower()
-        assert letter not in seen, f"mnemonic {letter!r} claimed twice in AI Features"
+        assert letter not in seen, f"mnemonic {letter!r} claimed twice in the AI menu"
         seen.add(letter)
 
 
-def test_the_help_menu_carries_the_submenu() -> None:
+def test_the_menu_bar_carries_the_ai_menu() -> None:
+    """A top-level AI menu since R-MENUS (2026-12-15), not Help > AI Features."""
     source = Path("quill/apps/podcasts_menu.py").read_text(encoding="utf-8")
-    assert "_append_cast_ai_submenu(help_menu)" in source
+    assert "_append_cast_ai_menu(menu_bar)" in source
+    assert "_append_cast_ai_submenu" not in source

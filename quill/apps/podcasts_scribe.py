@@ -12,11 +12,9 @@ one the person chooses by its address (URL input, direct file links only):
 
 The result opens in QUILL, or QUILL Lite when only Lite is installed, from
 Open Result or Next Steps -- never by itself, so the result sentence is not
-cut off by the editor coming to the front. The Podcasts menu's Scribe for
-Documents submenu holds the family's shared rows.
-
-The Episode and Podcasts menus have spent their access letters (as the
-WordPress row says), so the row has its key and no letter.
+cut off by the editor coming to the front. The Tools menu's Scribe for
+Documents submenu holds the family's shared rows (it was on the Podcasts
+menu until the menus were reorganised on 2026-12-15).
 """
 
 from __future__ import annotations
@@ -28,24 +26,15 @@ from quill.ui.scribe_app_host import ENTRY_KEY, AppScribeMixin, append_scribe_su
 __all__ = ["CastScribeMixin"]
 
 _TITLE = "QUILL Cast"
-ROW_LABEL = "Convert Linked Document with Scribe for Documents..."
-
-
-def _before_tray(menu: Any) -> int | None:
-    """The Podcasts menu: above the separator before Send to Tray and Exit."""
-    items = list(menu.GetMenuItems())
-    for index, item in enumerate(items):
-        if item.GetItemLabelText().startswith("Send to Tra"):
-            return index - 1 if index and items[index - 1].IsSeparator() else index
-    return None
+ROW_LABEL = "Convert Linked &Document with Scribe for Documents..."
 
 
 class CastScribeMixin(AppScribeMixin):
-    """The Episode row and the Podcasts menu's Scribe for Documents submenu."""
+    """The Episode row and the Tools menu's Scribe for Documents submenu."""
 
     scribe_app_name = _TITLE
 
-    def _append_scribe_rows(self, episode_menu: Any, podcasts_menu: Any) -> None:
+    def _append_scribe_episode_row(self, episode_menu: Any) -> None:
         import wx
 
         row_id = wx.NewIdRef()
@@ -53,14 +42,13 @@ class CastScribeMixin(AppScribeMixin):
         self.frame.Bind(  # type: ignore[attr-defined]
             wx.EVT_MENU, lambda _e: self.scribe_convert_linked_episode(), id=row_id
         )
-        ids = append_scribe_submenu(
-            self,
-            podcasts_menu,
-            wx,
-            title="Scribe for Documents",
-            position=_before_tray(podcasts_menu),
-        )
-        self._keep_menu_ids(row_id, *ids)  # type: ignore[attr-defined]
+        self._keep_menu_ids(row_id)  # type: ignore[attr-defined]
+
+    def _append_scribe_tools_submenu(self, tools_menu: Any) -> None:
+        import wx
+
+        ids = append_scribe_submenu(self, tools_menu, wx, title="&Scribe for Documents")
+        self._keep_menu_ids(*ids)  # type: ignore[attr-defined]
 
     def scribe_convert_linked_episode(self) -> None:
         from quill.core.scribe.links import documents_in_html

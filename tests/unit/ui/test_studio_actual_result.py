@@ -149,6 +149,14 @@ class _Picker:
     def ShowModal(self):  # noqa: N802 - wx's name
         return wx.ID_OK
 
+    def SetFilterIndex(self, index):  # noqa: N802 - wx picker
+        self.default_index = index
+
+    def GetFilterIndex(self):  # noqa: N802 - wx picker
+        from quill.ui.transcript_reader_save import FORMATS
+
+        return list(FORMATS).index(self._path.suffix[1:])
+
     def GetPath(self):  # noqa: N802 - wx's name
         return str(self._path)
 

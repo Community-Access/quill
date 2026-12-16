@@ -64,10 +64,15 @@ class DownloadFile:
     """One file of a model: its name on disk, the part it plays, and its pin."""
 
     name: str
-    #: ``encoder``, ``decoder``, ``joiner``, ``tokens`` or ``licence``.
+    #: ``encoder``, ``decoder``, ``joiner``, ``tokens`` or ``licence``
+    #: (speaker finding: ``segmentation`` and ``embedding``).
     role: str
     size: int
     sha256: str
+    #: A file pinned in another repository than its model's, at its own commit
+    #: (speaker finding's two models download as one); ``""`` is the model's own.
+    repo: str = ""
+    commit: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -166,7 +171,8 @@ class DownloadableModel:
         return f"{_HF}{self.repo}/tree/{self.commit}"
 
     def url(self, item: DownloadFile) -> str:
-        return f"{_HF}{self.repo}/resolve/{self.commit}/{item.name}"
+        repo, commit = item.repo or self.repo, item.commit or self.commit
+        return f"{_HF}{repo}/resolve/{commit}/{item.name}"
 
 
 def megabytes(size: int) -> str:

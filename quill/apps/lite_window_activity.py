@@ -13,7 +13,7 @@ from quill.ui.activity_window import repeat_last_result, show_activity
 
 
 class DocumentActivityMixin:
-    """Help > Activity... and Help > Repeat Last Result for a document window."""
+    """Help > Activity..., Repeat Last Result and Notifications... for a document window."""
 
     def cmd_activity(self) -> None:
         """Shift+F9: this session's results, each with what can be done about it."""
@@ -22,6 +22,11 @@ class DocumentActivityMixin:
     def cmd_repeat_last_result(self) -> None:
         """F9: say the newest important result again."""
         repeat_last_result(self)
+
+    def cmd_notifications(self) -> None:
+        """Help > Notifications...: everything the apps have told you, each
+        notice opening its result -- the window the status cell opens."""
+        self.open_dictation_notifications()  # type: ignore[attr-defined]
 
 
 __all__ = ["DocumentActivityMixin"]

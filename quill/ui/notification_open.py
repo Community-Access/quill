@@ -28,7 +28,13 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["NOTHING_TO_OPEN", "open_in_cast", "open_in_radio", "resolve_show"]
+__all__ = [
+    "NOTHING_TO_OPEN",
+    "open_in_cast",
+    "open_in_radio",
+    "open_transcription_notice",
+    "resolve_show",
+]
 
 #: What the notification centre itself says for a notice with no target. Said
 #: here too, so a target that no longer resolves and a target that never
@@ -64,6 +70,114 @@ def resolve_show(target: str) -> tuple[Any, str]:
     return (show, "") if show is not None else (None, _GONE)
 
 
+_TRANSCRIPT_GONE = "That transcript is no longer available."
+_RETRY_WHERE = "Open Progress in QUILL, QUILL Lite or QUILL Transcribe to try it again."
+
+
+def open_transcription_notice(host: Any, target: str, *, source_app: str) -> bool:
+    """Open a transcription or speech-model notice raised by another app.
+
+    QUILL, QUILL Transcribe, QUILL Cast and Quill Radio share one notification
+    file, so a transcript QUILL made is in Cast's list too (complete.md section
+    7). Returns ``False`` when *target* is not one of these, so the caller's
+    own door handles it; ``True`` once it has opened something or said why not.
+
+    A finished transcript opens in the shared transcript reader, read-only, with
+    Save As and Open in QUILL. A failed job or a model download opens Progress on its own row.
+    """
+    from quill.core import notification_targets as targets
+
+    kind, value = targets.parse(target)
+    say = _say(host)
+    if kind == targets.KIND_TRANSCRIPT:
+        identifier, job_id = targets.transcript_parts(target)
+        path = _transcript_path(identifier)
+        if path is None:
+            say(_TRANSCRIPT_GONE)
+            return True
+        if source_app == "QUILL Cast" and callable(getattr(host, "_dictation_data_dir", None)):
+            from quill.ui.recording_delivery import open_result
+
+            if open_result(host, path, job_id=job_id):
+                return True
+        _open_reader(host, path, _job_name(job_id) or "Transcript", source_app)
+        return True
+    if kind == targets.KIND_TRANSCRIPTION_JOB:
+        from quill.ui.transcription_notify import open_job_progress
+
+        if open_job_progress(host, value, "transcription"):
+            return True
+        job = _job(value)
+        name = _job_name(value) or "This recording"
+        reason = str(getattr(job, "message", "") or "").strip()
+        said = f"{name} was not transcribed."
+        if reason:
+            said += f" {reason.rstrip('.')}."
+        say(f"{said} {_RETRY_WHERE}")
+        return True
+    if kind == targets.KIND_MODEL_DOWNLOAD:
+        from quill.ui.transcription_notify import open_job_progress
+
+        if not open_job_progress(host, value, "download"):
+            say(NOTHING_TO_OPEN)
+        return True
+    return False
+
+
+def _data_dir() -> Any:
+    from quill.core.paths import app_data_dir
+
+    return app_data_dir()
+
+
+def _transcript_path(identifier: str) -> Any:
+    if not identifier:
+        return None
+    path = _data_dir() / "dictation" / "transcripts" / f"{identifier}.txt"
+    return path if path.is_file() else None
+
+
+def _job(job_id: str) -> Any:
+    if not job_id:
+        return None
+    try:
+        from quill.core.windows_dictation.file_queue import TranscriptionQueue
+
+        return TranscriptionQueue(_data_dir()).get(job_id)
+    except Exception:  # noqa: BLE001 - an unreadable queue is a job we cannot name
+        return None
+
+
+def _job_name(job_id: str) -> str:
+    from pathlib import Path
+
+    source = str(getattr(_job(job_id), "source_path", "") or "")
+    return Path(source).name if source else ""
+
+
+def _open_reader(host: Any, path: Any, title: str, source_app: str) -> None:
+    """The transcript in the shared reader: one line a paragraph, no player."""
+    from quill.core.podcasts.transcripts import TranscriptCue
+    from quill.core.transcription.reader_source import from_text
+    from quill.ui.recording_delivery import read_saved_text
+    from quill.ui.transcript_reader import TranscriptReader
+
+    text = read_saved_text(path, _say(host))
+    if text is None:
+        return
+    cues = [TranscriptCue(0, 0, line.strip()) for line in text.splitlines() if line.strip()]
+    reader = TranscriptReader(
+        getattr(host, "frame", None),
+        title=title,
+        cues=cues,
+        session=from_text(text, title, path, automatic=True),
+        announce=_say(host),
+        show_modal_dialog=getattr(host, "_show_modal_dialog", None),
+        source_app=source_app,
+    )
+    reader.show()
+
+
 def open_in_radio(host: Any, target: str) -> None:
     """Quill Radio's door: Browse Stations, cursor on the show.
 
@@ -73,6 +187,8 @@ def open_in_radio(host: Any, target: str) -> None:
     window to the front rather than building a second one, and the dialog it
     kept is on the frame either way.
     """
+    if open_transcription_notice(host, target, source_app="Quill Radio"):
+        return
     say = _say(host)
     from quill.core import notification_targets
 
@@ -104,6 +220,8 @@ def open_in_cast(host: Any, target: str) -> None:
     verb -- the same one Add a Podcast finishes with -- so a notification
     lands exactly where adding the show would have.
     """
+    if open_transcription_notice(host, target, source_app="QUILL Cast"):
+        return
     say = _say(host)
     show, refusal = resolve_show(target)
     if show is None:

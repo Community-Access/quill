@@ -176,13 +176,10 @@ def test_safe_mode_refuses_find_and_follow(cast, agent_window, monkeypatch) -> N
 
 
 @_REAL
-def test_the_row_is_in_ai_features_on_ctrl_f3_without_a_digit(cast) -> None:
-    labels: list[str] = []
+def test_the_row_is_on_the_ai_menu_on_ctrl_f3_without_a_digit(cast) -> None:
     bar = cast.frame.GetMenuBar()
-    for index in range(bar.GetMenuCount()):
-        for item in bar.GetMenu(index).GetMenuItems():
-            if item.GetSubMenu():
-                labels += [sub.GetItemLabel() for sub in item.GetSubMenu().GetMenuItems()]
+    ai_menu = bar.GetMenu(bar.FindMenu("AI"))  # a top-level menu since R-MENUS
+    labels = [item.GetItemLabel() for item in ai_menu.GetMenuItems()]
     row = next(label for label in labels if label.startswith("Find and Fo&llow"))
     assert row.endswith("\tCtrl+F3")
     assert cast.commands.get("tools.hosted_ai_task") is not None

@@ -2,6 +2,27 @@
 
 Built, not yet released.
 
+### Caption a recording with local speech models
+
+**Generate Captions (Offline)** (**Ctrl+Shift+C**) uses the same local
+recording models as QUILL. It respects an installed model you chose.
+Review models with **Ctrl+Shift+M**. WebVTT keeps supplied times and
+speaker names. When you save beside a recording, existing files stay in
+place and Studio reports each new name.
+
+### Phonon English voices when you choose them
+
+**Studio** keeps the local speech engine and offers a one-time download
+of about 75 MB for the default voice and 37 English voices. If an older
+copy is already on the computer, you can use it as before. Open **Voices > Speech Hub (Ctrl+Shift+H)**.
+On **Speech (Offline)** choose **Phonon**, then press **Enter** in Voices.
+**No** keeps your current voice. **Yes** gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.
+
+Press **Ctrl+Shift+PageUp** to stop or retry the download in Progress.
+**Ctrl+Shift+PageDown** reads the status. You can keep using the system
+voice while you wait. Once downloaded, the voices work offline.
+
 ## Since build 2: speech engines, licensing and the chapter sound
 
 QUILL no longer downloads or distributes DECtalk while its redistribution
@@ -250,3 +271,16 @@ The drawing was made for the size that actually matters. At 16 by 16 pixels -- t
 Still-picture inspection and version-bound alternative-text review are in development. AI suggestions require a billing-enabled API key and separate approval. Shared safe-copy metadata integration and Windows screen-reader verification are pending.
 
 In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.
+
+## Finding a finished job
+
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.

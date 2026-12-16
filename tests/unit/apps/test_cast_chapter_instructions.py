@@ -28,15 +28,18 @@ def test_cast_lessons_keep_letter_navigation_and_use_unambiguous_menus():
 
 def test_episode_menu_reaches_the_actions_named_in_the_books(monkeypatch):
     wx = pytest.importorskip("wx")
-    from quill.apps.podcasts_menu_episode import append_chapter_and_speed_rows
+    from quill.apps.podcasts_menu_episode import CastEpisodeMenuMixin
 
     monkeypatch.setattr(wx, "NewIdRef", itertools.count(100).__next__)
+    monkeypatch.setattr(wx, "Menu", Mock)
     host = Mock()
-    append_chapter_and_speed_rows(host, object(), 1, 2)
+    host._podcast_history.episodes = []
+    CastEpisodeMenuMixin._build_episode_menu(host, Mock())
     handlers = {call.kwargs["id"]: call.args[1] for call in host.frame.Bind.call_args_list}
     rows = {
         call.args[3].split("\t")[0].replace("&", ""): call.args[2]
         for call in host._area_row.call_args_list
+        if isinstance(call.args[3], str)  # the rest are labelled by _menu_label
     }
     for label, action in (
         ("Chapter List...", host.open_podcast_chapter_list),

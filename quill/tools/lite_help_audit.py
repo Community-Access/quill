@@ -80,6 +80,7 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/speech_providers_dialog.py",
     # Transcribe a Recording, the same window in both editors (2026-10-05).
     "quill/ui/dictation_transcribe_dialog.py",
+    "quill/ui/transcribe_find_speakers.py",
     # Review Dictation, the same window in both editors and QUILL Transcribe (D-2).
     "quill/ui/dictation_review_frame.py",
     # File > Recent Documents, the same window in both editors (2026-10-04).

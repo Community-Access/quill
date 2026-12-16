@@ -13,6 +13,10 @@
         "criterion": "Close this document. For example: \"close this document\".",
         "stepped": false
       },
+      "lite.cmd_cloud_transcription_setup": {
+        "criterion": "Open the window for adding or removing a transcription service. For example: \"set up cloud transcription\".",
+        "stepped": false
+      },
       "lite.cmd_command_palette": {
         "criterion": "Show every command, to search them. For example: \"show me every command\".",
         "stepped": false
@@ -70,7 +74,7 @@
         "stepped": false
       },
       "lite.cmd_open_transcriptions": {
-        "criterion": "Open the durable queue for recording transcriptions. For example: \"show the transcription queue\".",
+        "criterion": "Open the Progress window: transcriptions and model downloads in the background. For example: \"show the transcription queue\".",
         "stepped": false
       },
       "lite.cmd_parameter_hints": {
@@ -83,6 +87,10 @@
       },
       "lite.cmd_print": {
         "criterion": "Print this document. For example: \"print this\".",
+        "stepped": false
+      },
+      "lite.cmd_read_transcript": {
+        "criterion": "Choose a local transcript to read by speaker, section or time. For example: \"read transcript\".",
         "stepped": false
       },
       "lite.cmd_recent_documents": {
@@ -99,6 +107,10 @@
       },
       "lite.cmd_save_as": {
         "criterion": "Save a copy of this document under a new name or in another place. For example: \"save this under a new name\".",
+        "stepped": false
+      },
+      "lite.cmd_say_progress": {
+        "criterion": "Say how far the background work has got: transcriptions and model downloads. For example: \"how far has the transcription got\".",
         "stepped": false
       },
       "lite.cmd_say_selection": {
@@ -181,6 +193,10 @@
     "quill": {
       "app.command_palette": {
         "criterion": "Show every command, to search them. For example: \"show me every command\".",
+        "stepped": false
+      },
+      "app.say_progress": {
+        "criterion": "Say how far the background work has got: transcriptions and model downloads. For example: \"how far has the transcription got\".",
         "stepped": false
       },
       "edit.find": {
@@ -363,6 +379,10 @@
         "criterion": "Say where you are and the state of the document. For example: \"where am I\".",
         "stepped": false
       },
+      "tools.cloud_transcription_setup": {
+        "criterion": "Open the window for adding or removing a transcription service. For example: \"set up cloud transcription\".",
+        "stepped": false
+      },
       "tools.next_misspelling": {
         "criterion": "Move to the next misspelled word. For example: \"go to the next spelling mistake\".",
         "stepped": false
@@ -375,6 +395,10 @@
         "criterion": "Stop reading the document aloud. For example: \"stop reading to me\".",
         "stepped": false
       },
+      "tools.read_transcript": {
+        "criterion": "Choose a local transcript to read by speaker, section or time. For example: \"read transcript\".",
+        "stepped": false
+      },
       "tools.sound_toggle": {
         "criterion": "Turn QUILL's sounds on or off. For example: \"turn the sounds off\".",
         "stepped": false
@@ -384,7 +408,7 @@
         "stepped": false
       },
       "tools.windows_dictation_transcriptions": {
-        "criterion": "Open the durable queue for recording transcriptions. For example: \"show the transcription queue\".",
+        "criterion": "Open the Progress window: transcriptions and model downloads in the background. For example: \"show the transcription queue\".",
         "stepped": false
       },
       "tools.word_count": {
@@ -437,6 +461,10 @@
       }
     },
     "radio": {
+      "app.say_progress": {
+        "criterion": "Say how far the background work has got: transcriptions and model downloads. For example: \"how far has the transcription got\".",
+        "stepped": false
+      },
       "app.undo_last": {
         "criterion": "Undo the last thing you did. For example: \"undo the last thing\".",
         "stepped": false
@@ -571,6 +599,10 @@
       },
       "radio.where_is_sound": {
         "criterion": "Say what is playing or recording, and which sound card it is on. For example: \"where is the sound going\".",
+        "stepped": false
+      },
+      "tools.windows_dictation_transcriptions": {
+        "criterion": "Open the Progress window: transcriptions and model downloads in the background. For example: \"show the transcription queue\".",
         "stepped": false
       }
     }

@@ -252,13 +252,21 @@ class ManagerVerbsMixin:
                 lambda _e: open_episode_extras(self, show, episode),
                 about_item,
             )
-        if not episode.transcript_url:
+        from quill.ui.podcasts.transcript_actions import has_transcript
+
+        if callable(getattr(self, "cmd_transcribe_audio_file", None)):
+            from quill.ui.podcasts.recording import make_transcript
+
+            make = menu.Append(wx.ID_ANY, "Make a Transcript of This Episode...")
+            menu.Bind(wx.EVT_MENU, lambda _e: make_transcript(self, show, episode), make)
+        if not has_transcript(show, episode):
             return
-        save_tr_item = menu.Append(wx.ID_ANY, "Save &Transcript As...")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_save_transcript(show, episode), save_tr_item)
-        read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...")
+        # In the Transcript menu's order, with its keys (R-MENUS).
+        read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...\tAlt+Shift+R")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_read_transcript(show, episode), read_tr_item)
-        open_tr_item = menu.Append(wx.ID_ANY, "Open Transcript in &Editor")
+        save_tr_item = menu.Append(wx.ID_ANY, "Save &Transcript As...\tAlt+Shift+S")
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_save_transcript(show, episode), save_tr_item)
+        open_tr_item = menu.Append(wx.ID_ANY, "Open Transcript in &Editor\tAlt+Shift+O")
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_open_transcript(show, episode), open_tr_item)
 
     def _queue_and_announce(self, action: object, message: str) -> None:

@@ -11,7 +11,7 @@ chords: press Ctrl+Shift+Grave, release, then the second key. Every
 binding here is a *default* -- the in-app reference (Help > Open
 Keyboard Reference) always shows your own customised keymap.
 
-Editor commands with default bindings: 620.
+Editor commands with default bindings: 623.
 
 ## The QUILL editor
 
@@ -318,6 +318,7 @@ Editor commands with default bindings: 620.
 | (unbound by default) | Switch AI Engine | `tools.ai_switch_engine` |
 | (unbound by default) | AI Thesaurus... | `tools.ai_thesaurus` |
 | (unbound by default) | Translate Selection... | `tools.ai_translate_selection` |
+| (unbound by default) | Cloud transcription setup | `tools.cloud_transcription_setup` |
 | (unbound by default) | Open CSV in Table Studio (Experimental) | `tools.csv_studio` |
 | (unbound by default) | Describe the Clipboard Picture | `tools.describe_clipboard_picture` |
 | (unbound by default) | Describe the Focused Item | `tools.describe_focus` |
@@ -325,6 +326,7 @@ Editor commands with default bindings: 620.
 | (unbound by default) | Describe the Active Window | `tools.describe_window` |
 | (unbound by default) | Propose Alt Text... | `tools.hosted_ai_alt_text` |
 | (unbound by default) | Language Servers... | `tools.language_servers` |
+| (unbound by default) | Read Transcript... | `tools.read_transcript` |
 | (unbound by default) | Table Studio (Experimental) | `tools.table_studio` |
 | (unbound by default) | Voice Command (Offline) | `tools.voice_command` |
 | (unbound by default) | Voice Conversation Mode | `tools.voice_conversation` |
@@ -395,7 +397,7 @@ Editor commands with default bindings: 620.
 | Ctrl+Shift+F7 | Previous Misspelling | `tools.previous_misspelling` |
 | Ctrl+Shift+F9 | Pause or Resume Dictation | `tools.dictation_pause` |
 | Ctrl+Shift+G | Document Statistics... | `tools.word_count` |
-| Ctrl+Shift+PageUp | Transcriptions on This Computer... | `tools.windows_dictation_transcriptions` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+R | Replace Across Files... | `tools.replace_in_files` |
 | Ctrl+Shift+] | List Folds... | `tools.list_folds` |
 | Escape | Stop Dictation (keep speech) | `tools.dictation_emergency_stop` |
@@ -447,6 +449,7 @@ Editor commands with default bindings: 620.
 | Ctrl+, | Preferences... | `app.preferences` |
 | Ctrl+Q | Exit | `app.exit` |
 | Ctrl+Shift+P | Command Palette... | `app.command_palette` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
 | F11 | Command key | `app.command_key` |
 | F9 | Repeat Last Result | `app.repeat_last_result` |
 | QUILL Key + O | More Preferences... | `app.preferences_hub` |
@@ -897,6 +900,8 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+Left | Rewind | `radio.rewind` |
 | Ctrl+Shift+M | Manage Favorites... | `radio.manage_favorites` |
 | Ctrl+Shift+N | ACB Media Schedule... | `radio.acb_calendar` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+Q | Internet Radio: Listening Statistics... | `radio.statistics` |
 | Ctrl+Shift+R | Recordings... | `radio.recordings` |
 | Ctrl+Shift+Right | Forward | `radio.forward` |
@@ -928,6 +933,13 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+E | Podcasts: Mark All Episodes as Played... | `podcasts.mark_all_played` |
 | Alt+Shift+F | Copy Files | `podcasts.copy_files` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Alt+Shift+H | Make a Transcript of This Chapter... | `podcasts.make_chapter_transcript` |
+| Alt+Shift+K | Show Speakers | `podcasts.transcript_speakers` |
+| Alt+Shift+N | Rename Speakers... | `podcasts.rename_speakers` |
+| Alt+Shift+O | Open Transcript in Editor | `podcasts.open_transcript` |
+| Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
+| Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
+| Alt+Shift+T | Make a Transcript of This Episode... | `podcasts.make_transcript` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |
@@ -957,12 +969,20 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+F8 | Which AI Am I Using | `tools.hosted_ai_which` |
 | Ctrl+G | Go to | `app.go_to` |
 | Ctrl+I | Player Information... | `podcasts.player_information` |
+| Ctrl+Shift+1 | Timestamps: None | `podcasts.time_none` |
+| Ctrl+Shift+2 | Timestamps: Section Headings Only | `podcasts.time_headings` |
+| Ctrl+Shift+3 | Timestamps: Each Speaker Turn | `podcasts.time_turn` |
+| Ctrl+Shift+4 | Timestamps: Each Paragraph | `podcasts.time_paragraph` |
+| Ctrl+Shift+5 | Timestamps: Every N Minutes... | `podcasts.time_interval` |
 | Ctrl+Shift+8 | Ask AI a Question... | `tools.hosted_ai_chat_key` |
 | Ctrl+Shift+9 | Skip silence | `podcasts.skip_silence` |
 | Ctrl+Shift+D | Bookmark note | `podcasts.bookmark_note` |
 | Ctrl+Shift+E | New folder | `podcasts.new_folder` |
+| Ctrl+Shift+F3 | Preview Speakers, Sections and Summary... | `podcasts.recording_outline` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+J | Episode bookmarks | `podcasts.episode_bookmarks` |
+| Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |
+| Ctrl+Shift+PageUp | Progress... | `tools.windows_dictation_transcriptions` |
 | Ctrl+Shift+T | Podcasts: Time Remaining | `podcasts.time_remaining` |
 | Ctrl+Shift+V | Move to folder | `podcasts.move_to_folder` |
 | Ctrl+Shift+W | Where Am I? | `podcasts.where_am_i` |
@@ -1353,6 +1373,37 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Shift+F1 | What Can I Do Here? | `wordpress.workbench.what_can_i_do` |
 | Shift+F6 | Previous Pane | `wordpress.workbench.previous_pane` |
 | Shift+F9 | Explain That | `wordpress.workbench.explain_result` |
+
+## Read-only transcript reader
+
+These shortcuts apply while the read-only transcript has focus. Press Escape to leave Key Describer, then to clear a speaker filter.
+
+| Key | Command | What it does |
+| --- | --- | --- |
+| Down | Next Turn | Moves to the next line: the next turn, or the next paragraph of a long one. |
+| Up | Previous Turn | Moves to the line above. |
+| S | Next Speaker Change | Moves to the next time somebody else starts speaking, skipping the rest of this speaker's paragraphs. |
+| Shift+S | Previous Speaker Change | Moves back to where the previous speaker started. |
+| Alt+S | Same Speaker's Next Turn | Moves to the next turn by the person speaking on this line. |
+| Alt+Shift+S | Same Speaker's Previous Turn | Moves to the previous turn by the person speaking on this line. |
+| H | Next Section | Moves to the next section heading, which says when the section starts. |
+| Shift+H | Previous Section | Moves to the heading of the section you are in, or the one before it. |
+| Ctrl+Shift+H | Sections List | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+G | Go to Time | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
+| Ctrl+. | Go to What's Playing | Moves to the line being played now. Playback never moves your place by itself. |
+| Enter | Play from Here | Plays from the line you are on, when this transcript's recording is playing. |
+| W | Where Am I | Says who is speaking, the section, the time and which turn this is. |
+| Ctrl+F | Find | Finds words in the transcript and says when they were said and by whom. |
+| F3 | Find Next | Finds the same words again, further on. |
+| Shift+F3 | Find Previous | Finds the same words again, further back. |
+| Ctrl+Shift+L | Links | Lists every web address in the transcript, to open or copy. |
+| F2 | Rename Speaker | Names the speaker on this line everywhere in the transcript, and keeps the name for next time. A name another speaker has offers to merge the two. |
+| V | Show Speakers | Show or hide speaker names without moving off the current words. |
+| T | Timestamps | Choose none, section headings, each turn, each paragraph or a regular interval. |
+| Shift+T | Show Timestamps | Hide times or restore the last visible timestamp setting. |
+| F | Show Only This Speaker | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
+| D | Key Describer | Describe a reader key without running it. D or Escape exits. |
+| Ctrl+Shift+N | Say the Speaker's Name on Every Paragraph | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
 
 ## Studio still-picture commands (development build)
 

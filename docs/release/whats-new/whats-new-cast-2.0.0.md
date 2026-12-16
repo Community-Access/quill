@@ -1,24 +1,25 @@
 # What's new in QUILL Cast 2.0
 
-Cast brings your podcasts, folders, listening position, notes, and settings into one keyboard-friendly window.
+## Read an episode or a chapter
 
-## Find something to listen to
+Select a downloaded episode. Press **Alt+Shift+T** to transcribe it all, or **Alt+Shift+H** to choose a chapter. Pick a model; **Alt+I** tries the first minute on your computer without sending audio. Use **Alt+U** to choose the output format and sections. When you ask Cast to find chapters it can use an installed recording model if the chapter model is unavailable.
 
-- **Podcasts > Browse Podcasts**: explore Apple shows, episodes and categories by country, or try Podcast Index Trending. Combined Shows lists each matching feed once. Rows indicate shows you follow; Preview lists recent episodes' extras and publisher recommendations when available.
-- **Play from Browse**: play or queue a verified episode without following. The regular player still has chapters when the episode provides them.
-- **Episode links**: paste an Apple Podcasts link or open a QUILL Cast link in the installed Windows edition. Cast shows the verified episode and waits for you to choose Play or Add to Play Queue. Portable users can paste either link.
+Press **Ctrl+Shift+PageUp** for Progress. Open a notification to read the finished transcript or go to the job that needs attention. **Shift+F9** lists recent downloads even after you restart.
 
-## Manage what's next
+Press **Alt+Shift+R** to read an episode transcript. **Ctrl+.** takes you to the passage playing; otherwise your cursor stays put. Press **Alt+N** for navigation, **S** for the next speaker change, **Alt+S** to follow one person, or **F2** to rename a speaker. **Alt+A** saves a copy. Timed captions keep their times.
 
-- **Play Queue**: press Shift+F10 on a queue row for **Move to Top**. On an episode that's already queued, choose **Remove from Play Queue**. Neither action stops playback.
-- **Play Queue folders**: in Queue View, enable Copy Podcast Folder Structure and choose Folder Tree, or return to Flat List. Filter by title or podcast without changing playback order.
-- **Inbox**: use **View > Inbox Folder Mode** for a tree or a flat list. **Filter episodes** matches a title or podcast. You can also copy podcast folder paths for new arrivals without refiling old episodes.
-- **Downloads**: press Shift+F10 on a waiting transfer for **Move to Front**, **Move Up**, or **Move Down**. Current transfers keep running and paused items stay paused.
+The Transcript menu also lets you show or rename speakers and change the timestamps. **Ctrl+Shift+F3** offers a separate AI review of names, sections and a summary; you choose what to apply.
 
-## Listen and find your way
+## Find something to play
 
-- **Previous Chapter**, **Next Chapter**, and **Chapter List** are in the player and episode menus. Tab skips the player buttons when chapters aren't available.
-- Go To (Ctrl+G) finds every place. Open Podcasts with Ctrl+Shift+S, Play Queue with Ctrl+Shift+Q, and Now Playing with Ctrl+2. Ctrl+N opens Add Podcast.
-- **Playback speed**: set a speed directly with Ctrl+Alt+Shift+Up, or adjust the speed steps in Preferences.
-- Also new in 2.0: shared QUILL Lineups, linked document conversion with Scribe, dictation into search, and portable updates that can roll back on failure.
-- For the full changelog, press Ctrl+Shift+F1. For release notes, press Ctrl+Alt+R. For tutorials, press Ctrl+Alt+F1.
+In **Podcasts > Browse Podcasts**, explore Apple shows and episodes by country or try Podcast Index Trending. Play or queue an episode without following its podcast. Paste an Apple Podcasts link to find the episode, then choose Play or Add to Play Queue.
+
+**Ctrl+G** opens Go To. Use **Ctrl+Shift+S** for Podcasts, **Ctrl+Shift+Q** for Play Queue and **Ctrl+2** for Now Playing. **Ctrl+N** adds a podcast. Use Previous Chapter, Next Chapter or Chapter List when the episode has chapters.
+
+## Organize your listening
+
+Press **Shift+F10** on a queue row to move it to the top or remove it without stopping playback. In the downloads list, the same key lets you reorder waiting transfers without interrupting one already running.
+
+Show the queue or Inbox as a folder tree or a flat list. Filter by title or podcast without changing the order. Set playback speed directly with **Ctrl+Alt+Shift+Up**, or change the speed steps in Preferences.
+
+For the full changelog press **Ctrl+Shift+F1**; for release notes press **Ctrl+Alt+R**; for tutorials press **Ctrl+Alt+F1**.

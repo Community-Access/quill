@@ -173,6 +173,7 @@ def transcribe_phrase(
     from urllib.request import Request, urlopen
 
     from quill.core.net import verified_ssl_context
+    from quill.core.safe_redirect import keep_credentials_here
 
     model = current_model(model)  # a retiring model's saved choice or queued job
     fields = [("model", model), ("stream", "true"), *language_fields(model, language)]
@@ -187,6 +188,7 @@ def transcribe_phrase(
         headers={"Authorization": f"Bearer {key}", "Content-Type": content_type},
         method="POST",
     )
+    keep_credentials_here(request)
     try:
         with urlopen(request, timeout=timeout, context=verified_ssl_context()) as response:
             return _read_stream(response, on_delta)

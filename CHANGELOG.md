@@ -2,6 +2,127 @@
 
 ## 1.0.0
 
+### Phonon English voices when you choose them
+
+**QUILL** keeps the local speech engine and offers a one-time download
+of about 75 MB for the default voice and 37 English voices. If an older
+copy is already on the computer, you can use it as before. Open **Tools > Speech > Speech and Dictation...**.
+On **Speech (Offline)** choose **Phonon**, then press **Enter** in Voices.
+**No** keeps your current voice. **Yes** gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.
+
+Press **Ctrl+Shift+PageUp** to stop or retry the download in Progress.
+**Ctrl+Shift+PageDown** reads the status. You can keep using the system
+voice while you wait. Once downloaded, the voices work offline.
+
+### Progress: one window for long work in the background (2026-12-15)
+
+**Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+Speech Models, offline speech setup, Whisperer and voice model downloads
+also report progress. Each shows the steps its provider can report.
+
+**Tools > Dictation > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions
+on This Computer. It is the family's window for every long job in the
+background, in every QuillVille app: recordings being transcribed and speech
+models downloading. Running work comes first, then what waits in the order it
+will run, then the last fifty finished jobs; each row says its kind, state,
+percent, time taken, time left and engine, and **Details** tells the rest,
+including why a job failed and what to try. **Move Up** and **Move Down** change
+the order the queue runs in, in every app; **Stop**, **Retry**, **Open Result**,
+**Open Folder**, **Copy Details** and **Forget** are beside them. It opens by
+itself when work starts, with the new job selected (**Show this window when
+work starts** turns that off). **Minimize to Status Bar** (Alt+M) or Escape
+hides it while the work carries on. A **Progress** cell in the status bar says
+the work in one line while it runs, and Enter on it brings the window back.
+**Help > Say Progress** (Ctrl+Shift+PageDown, the same key in every app) speaks
+it in full words, and **Activity** (Shift+F9) lists work another app is
+running. A transcription now writes how far it has got about every two seconds
+and on each step, so every app shows the same live percent.
+
+After an accessibility review, the window keeps focus on the job's row after
+Stop, Retry, Forget or Move (a button that turns itself off no longer drops
+focus somewhere else and cuts the sentence short), answers F1, is titled
+"Progress - QUILL", holds one row saying "Nothing is running in the background."
+when idle, and says where a moved job now waits ("2nd of 4 waiting"). Hiding it
+returns you to the window you came from. A job another app finished is said
+once, quietly, and only when that app has closed or the window is in front.
+Times are in whole words ("6 minutes left"), the status bar keeps the focused
+cell when the Progress cell comes or goes, and the Progress cell holds still
+while you are on it. Retrying a model download makes the same free-space and
+metered-connection checks as Speech Models, and Speech Models does not offer
+Download for a model already downloading. When a recording's transcription
+reaches **Finding speakers**, the status bar, Activity, the Progress window
+and the notification say so, and you hear it once. Help > Say Progress has no
+access key now: every letter of it was already taken in Help.
+
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. Find speakers starts off. This editor remembers your choice.
+
+The local speaker models are an optional 42 MB download in **Speech Models**.
+The Progress window reports the speaker step after transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
+### Choose where recordings and words go (2026-12-16)
+
+Captions and offline Watch Folders can use an installed shared recording
+model. An older engine you selected stays available. For automatic OpenAI
+transcription, read **AI consent details** in the watch profile and agree
+there. **Then make** can send transcript words to the selected AI. Preview
+the action before saving.
+
+For local speaker labels, choose **Find speakers** in **Transcribe a
+Recording** (**Shift+F5**). If you used a Deepgram key in AI Hub, open
+**Dictation Settings** (**Alt+Shift+F6**), press **Alt+V** and choose
+**Deepgram**. Leave **Key** blank and press **Alt+S**. If a key can move,
+QUILL asks before transferring it for live dictation.
+
+### Choose the sections and format for a recording (2026-12-16)
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
+**Transcribe a Recording** is directly under **Tools > Speech**.
+The offline audio or video row and the AI menu's Transcribe Audio File
+open the same recording window. WordPress captions and audio transcripts
+use the same local models and return to the WordPress review.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also reach it from AI > Accounts and Usage or Progress > Settings.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- **Try the First Minute** uses a local model only. Cloud setup keeps
+  focus on an available control during Test and after Remove.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
 ### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
 
 The companies behind these models are shutting them down, so QUILL stops
@@ -119,6 +240,23 @@ for v3, and the fewest mistakes in our own test); for Spanish, Parakeet Ultra.
 Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Find the record in **Tools > Customize and Support > Show Notifications**.
+Open **Settings > Transcription** to change the two notification switches.
+Press **Shift+F9** to review recent downloads even after a restart.
 
 ### One speed scale for every Quill app (2026-12-15)
 
@@ -5906,9 +6044,10 @@ of these in the same change.
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline Read Aloud voice.** Gradium's Phonon 31m now comes
-  with QUILL and QUILL Studio: 37 English voices plus its own default, nothing
-  to download, and nothing sent anywhere. Choose **Phonon (neural, offline)**
+- **Phonon, a new offline Read Aloud voice.** This version bundled Gradium's
+  Phonon 31m with QUILL and QUILL Studio: 37 English voices plus its default.
+  New installs now offer the English pack as an optional download.
+  Choose **Phonon (neural, offline)**
   in Manage Voices. It starts speaking quickly and reads numbers, dates and
   email addresses well. Speed runs from 0.85 to 1.3 times normal. It needs a
   processor from about 2015 or later; on an older one the voices are marked

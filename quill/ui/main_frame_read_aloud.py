@@ -110,6 +110,13 @@ class ReadAloudMixin:
                 end = None
         try:
             read_aloud_engine = self.settings.read_aloud_engine.strip().lower() or "sapi5"
+            if read_aloud_engine == "phonon":
+                from quill.core.speech.phonon_tts import phonon_engine_ready
+                from quill.ui.phonon_download import offer
+
+                if not phonon_engine_ready():
+                    offer(self)
+                    return
             el_params = self._elevenlabs_read_aloud_params(read_aloud_engine)
             if el_params is None:
                 return  # ElevenLabs consent declined or no key
@@ -392,12 +399,10 @@ class ReadAloudMixin:
         elif engine == "phonon":
             from quill.core.speech import phonon_tts
 
-            status = phonon_tts.phonon_status()
-            if status != "ready":
-                self._show_message_box(
-                    phonon_tts.unavailable_message(status), _TITLE, wx.ICON_ERROR | wx.OK
-                )
-                self._set_status("Speech generation cancelled")
+            if not phonon_tts.phonon_engine_ready():
+                from quill.ui.phonon_download import offer
+
+                offer(self)
                 return
 
         save_settings(s)

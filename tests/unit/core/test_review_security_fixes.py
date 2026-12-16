@@ -97,13 +97,13 @@ def test_assistant_ai_still_treats_real_local_addresses_as_local(host: str) -> N
 
 
 def test_ai_clients_send_their_keys_through_the_redirect_safe_urlopen() -> None:
-    """Every AI client that carries a key imports urlopen from safe_redirect (#2337, #2466)."""
+    """Every AI client that carries a key uses safe_redirect (#2337, #2466)."""
     import pathlib
 
     root = pathlib.Path(__file__).resolve().parents[3] / "quill" / "core"
     for rel in (
-        "ai/transcription.py",
-        "ai/diarization.py",
+        "windows_dictation/openai_transcribe.py",
+        "speech/cloud_transcribers.py",
         "ai/image_generation.py",
         "ai/gemini_tts.py",
         "ai/own_key_gemini.py",
@@ -112,6 +112,9 @@ def test_ai_clients_send_their_keys_through_the_redirect_safe_urlopen() -> None:
         text = (root / rel).read_text(encoding="utf-8")
         assert "quill.core.safe_redirect" in text, rel
         assert "urllib.request.urlopen(" not in text, rel
+    for rel in ("windows_dictation/openai_transcribe.py", "speech/cloud_transcribers.py"):
+        text = (root / rel).read_text(encoding="utf-8")
+        assert text.index("keep_credentials_here(") < text.index("with urlopen("), rel
     gateway = (root / "ai/gateway_client.py").read_text(encoding="utf-8")
     assert "keep_credentials_here(request)" in gateway
     assert "keep_credentials_here(request)" in (root / "ai/chatgpt_http.py").read_text(
