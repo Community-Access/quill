@@ -39,8 +39,10 @@ DOC = TranscriptDocument(
         (nav.next_turn_by_same_speaker, (0, 1), (2, 0)),
         (nav.previous_turn_by_same_speaker, (2, 0), (0, 0)),
         (nav.next_section, (0, 1), (2, 0)),
-        (nav.previous_section, (3, 0), (0, 0)),
-        (nav.previous_section, (1, 0), None),
+        (nav.previous_section, (3, 0), (2, 0)),
+        (nav.previous_section, (2, 0), (0, 0)),
+        (nav.previous_section, (1, 0), (0, 0)),
+        (nav.previous_section, (0, 0), None),
         (nav.next_section, (2, 0), None),
     ],
 )
@@ -62,6 +64,18 @@ def test_inverse_on_every_position():
             dest = forward(DOC, (i, 0))
             if dest is not None:
                 assert back(DOC, dest) == (i, 0)
+
+
+def test_section_moves_invert_and_back_finds_the_heading_above():
+    for target in nav.sections(DOC):
+        dest = nav.next_section(DOC, target.position)
+        if dest is not None:
+            assert nav.previous_section(DOC, dest) == target.position
+    # Partway through a section, going back lands on that section's own start.
+    for i, t in enumerate(DOC.turns):
+        for j in range(len(t.paragraphs)):
+            above = [s.position for s in nav.sections(DOC) if s.position < (i, j)]
+            assert nav.previous_section(DOC, (i, j)) == (above[-1] if above else None)
 
 
 @pytest.mark.parametrize("bad", ["-1", "1:60", "1:61:20", "abc", "1:2", "", ":", "1:01:00:00"])

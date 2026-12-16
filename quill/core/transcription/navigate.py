@@ -110,9 +110,12 @@ def next_section(doc: TranscriptDocument, pos: Position) -> Position | None:
 
 
 def previous_section(doc: TranscriptDocument, pos: Position) -> Position | None:
-    targets = sections(doc)
-    current = max((i for i, s in enumerate(targets) if s.position <= pos), default=-1)
-    return targets[current - 1].position if current > 0 else None
+    """The nearest section start before *pos*, as Shift+H finds the heading above.
+
+    From inside a section that is that section's own start, not the one before
+    it: a listener partway through "Pricing" who goes back lands on "Pricing".
+    """
+    return next((s.position for s in reversed(sections(doc)) if s.position < pos), None)
 
 
 def position_for_time(doc: TranscriptDocument, ms: int) -> Position | None:
