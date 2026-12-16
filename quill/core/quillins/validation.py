@@ -32,6 +32,7 @@ from quill.core.quillins.model import (
     CAP_SCHEDULE,
     CAP_SETTINGS_OWN_READ,
     CAP_SETTINGS_OWN_WRITE,
+    CAP_STORAGE,
     CAP_STUDIO_PIPELINE,
     CAP_UI_COMMAND,
     CAP_UI_STATUS,
@@ -66,6 +67,7 @@ from quill.core.quillins.model import (
     StatusBarContribution,
     TranscriptionProviderContribution,
 )
+from quill.core.quillins.player import PLAYER_CAPABILITIES, parse_player
 from quill.core.quillins.smart_triggers import (
     SMART_TRIGGER_NAME_PATTERN,
     SMART_TRIGGER_NAME_RULE,
@@ -120,6 +122,7 @@ _CONTRIBUTES_KEYS = frozenset({
     "feed_auth_providers",
     "directory_providers",
     "pipeline_steps",
+    "player",
     "location_resolvers",
 })
 _FEED_AUTH_PROVIDER_KEYS = frozenset({
@@ -1362,6 +1365,7 @@ def _validate_contributes(
         feed_auth_providers=feed_auth_providers,
         directory_providers=directory_providers,
         pipeline_steps=pipeline_steps,
+        player=parse_player(raw["player"], errors) if "player" in raw else (),
         location_resolvers=location_resolvers,
     )
     return contributions, contributed_ids, any_handler, has_document_events
@@ -1600,6 +1604,18 @@ def validate_manifest(
             )
         if main is None:
             errors.append("contributes.directory_providers requires a top-level 'main' module")
+
+    requested_player = set(capabilities) & PLAYER_CAPABILITIES
+    if requested_player or contributions.player:
+        if "player" not in targets:
+            errors.append("Player capabilities require the 'player' target")
+        if main is None or CAP_STORAGE not in capabilities:
+            errors.append("contributes.player requires a main module and the 'storage' capability")
+        if {row.capability for row in contributions.player} != requested_player:
+            errors.append("contributes.player must match the declared player capabilities")
+        for row in contributions.player:
+            if not row.id.startswith(f"ext.{extension_id}.") or row.id in contributed_ids:
+                errors.append("contributes.player requires distinct ext.<manifest id>.<name> ids")
 
     # Audio-processing steps (Audio Studio) are host-mediated: the handler
     # returns an ffmpeg filter fragment the host appends to the graph. They

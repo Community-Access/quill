@@ -57,7 +57,11 @@
           "podcast.feed.auth",
           "radio.directory",
           "studio.pipeline",
-          "beacon.resolver"
+          "beacon.resolver",
+          "player.effect",
+          "player.command",
+          "player.announcer",
+          "player.source"
         ]
       }
     },
@@ -67,7 +71,7 @@
       "uniqueItems": true,
       "description": "Apps this Quillin loads in. Omit for the editor-only default (['quill']). Editor-only capabilities (editor.read/write, document.directives, document.events) cannot target a non-editor app.",
       "items": {
-        "enum": ["quill", "radio", "cast", "weather", "studio", "beacon"]
+        "enum": ["quill", "radio", "cast", "weather", "studio", "beacon", "player"]
       }
     },
     "categories": {
@@ -616,6 +620,24 @@
                 "type": "string",
                 "description": "Optional browse trio: receives {key} from a station row that carried one and returns the playable URL at play time. Requires stations_handler."
               }
+            }
+          }
+        },
+        "player": {
+          "type": "array",
+          "description": "Player worker contributions. Requires player in targets, main, storage and one player.<kind> capability per kind. IDs start with ext.<manifest id>.",
+          "minItems": 1,
+          "maxItems": 32,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "kind", "handler", "display_name", "description"],
+            "properties": {
+              "id": { "type": "string", "pattern": "^ext\\.[a-z0-9]+([._-][a-z0-9]+)*$", "maxLength": 160 },
+              "kind": { "enum": ["effect", "command", "announcer", "source"] },
+              "handler": { "type": "string", "pattern": "^[a-zA-Z_][a-zA-Z_0-9]{0,79}$" },
+              "display_name": { "type": "string", "minLength": 1, "maxLength": 80 },
+              "description": { "type": "string", "minLength": 1, "maxLength": 400 }
             }
           }
         },

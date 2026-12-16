@@ -49,6 +49,7 @@ from quill.core.quillins.model import (
     CAP_STUDIO_PIPELINE,
     ExtensionManifest,
 )
+from quill.core.quillins.player import RESULT_KEY, PlayerContribution, checked_filter
 from quill.core.quillins.registry import (
     ContributionRegistry,
     build_registry,
@@ -170,6 +171,7 @@ class QuillinAppHost:
         self._directory_provider_ids: set[str] = set()
         self._pipeline_step_ids: set[str] = set()
         self._resolver_ids: set[str] = set()
+        self._player: dict[str, tuple[PlayerContribution, ExtensionManifest, Path]] = {}
         # #3274: ``background(name, work)`` runs a handler command off the UI
         # thread (the app's task manager); None runs it inline. A command
         # already running is refused, not queued, and says so once per run.
@@ -240,6 +242,17 @@ class QuillinAppHost:
             directory = entry.directory
             if manifest.contributes.document_events:
                 self._event_index[manifest.id] = (manifest, directory)
+            if (
+                self._app_id == "player"
+                and "player" in manifest.target_apps
+                and entry.enabled
+                and entry.is_valid
+                and entry.manifest == manifest
+            ):
+                granted = effective_granted_capabilities(manifest, entry.granted_capabilities)
+                for row in manifest.contributes.player:
+                    if row.capability in granted and "storage" in granted:
+                        self._player.setdefault(row.id, (row, manifest, directory))
             self._register_feed_auth_providers(manifest, directory)
             self._register_directory_providers(manifest, directory)
             self._register_pipeline_steps(manifest, directory)
@@ -275,6 +288,7 @@ class QuillinAppHost:
         self._teardown_runtime()
 
     def _teardown_runtime(self) -> None:
+        self._player.clear()
         for timer in self._timers:
             timer.stop()
         self._timers = []
@@ -435,6 +449,22 @@ class QuillinAppHost:
             self._timers.append(timer)
 
     # -- host-mediated provider handler (shared) -----------------------------
+    def player_entries(self) -> tuple[PlayerContribution, ...]:
+        """Only the enabled, granted providers for this particular Player."""
+        return tuple(row for row, _, _ in self._player.values()) if not self._safe_mode else ()
+
+    def run_player_entry(self, row: PlayerContribution, context: dict[str, Any]) -> str:
+        """Worker thread only. Disable, reload and shutdown invalidate pending replies."""
+        binding = self._player.get(row.id)
+        if self._safe_mode or binding is None or row is not binding[0]:
+            return ""
+        _, manifest, directory = binding
+        data = {} if row.kind == "effect" else context
+        raw = self._invoke_result_handler(manifest, directory, row.handler, data, RESULT_KEY)
+        if self._safe_mode or self._player.get(row.id) is not binding or len(raw) > 65536:
+            return ""
+        return checked_filter(raw) if row.kind == "effect" else raw
+
     def _invoke_result_handler(
         self,
         manifest: ExtensionManifest,

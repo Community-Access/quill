@@ -15,6 +15,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 
 from quill.core.error_codes import CodedError
+from quill.core.quillins.player import PLAYER_CAPABILITIES, PlayerContribution
 
 # The manifest schema discriminator and the host API version. The schema string
 # is a stable wire identifier; the integer version tracks the Python
@@ -102,6 +103,7 @@ CAPABILITIES: frozenset[str] = frozenset({
     CAP_RADIO_DIRECTORY,
     CAP_STUDIO_PIPELINE,
     CAP_BEACON_RESOLVER,
+    *PLAYER_CAPABILITIES,
 })
 
 # The set of application ids a manifest may declare in its ``targets`` field.
@@ -115,6 +117,7 @@ APP_IDS: frozenset[str] = frozenset({
     "weather",
     "studio",
     "beacon",
+    "player",
 })
 
 # The default ``targets`` for a manifest that omits the field: the editor only.
@@ -586,6 +589,7 @@ class Contributions:
     # Host-mediated location resolvers (Quill Beacon). Each entry is a
     # LocationResolverContribution; requires the 'beacon.resolver' capability.
     location_resolvers: tuple[LocationResolverContribution, ...] = ()
+    player: tuple[PlayerContribution, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
