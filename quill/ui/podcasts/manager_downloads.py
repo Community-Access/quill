@@ -104,19 +104,17 @@ class ManagerDownloadsMixin:
         self._wx.CallAfter(self._refresh_episode_row_for_item, item)
 
     def on_download_completed(self, item: DownloadItem) -> None:
-        def apply() -> None:
-            for show in self._library.shows:
-                if show.id != item.show_id:
-                    continue
-                episode = show.find_episode(item.episode_guid)
-                if episode is not None:
-                    episode.downloaded_path = str(item.destination)
-            self._on_library_changed()
-            self._refresh_episode_row_for_item(item)
+        # The owning frame has already applied retention and saved the library.
+        # A delayed repaint must never replay the write.
+        self.on_download_status_changed(item)
 
-        self._wx.CallAfter(apply)
+    _download_ui_closed = False
 
     def _refresh_episode_row_for_item(self, item: DownloadItem) -> None:
+        from quill.ui.surface_lifetime import window_is_going
+
+        if self._download_ui_closed or window_is_going(self.dialog):
+            return
         for row, episode in enumerate(self._current_episodes):
             if episode.guid == item.episode_guid:
                 show = self._row_show(row)
