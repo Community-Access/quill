@@ -448,15 +448,17 @@ class BwSpeechMixin:
                 started_at=started_at,
                 finished_at=datetime.now(UTC).isoformat(),
             )
-            self._set_status(f"Downloaded {model_name}. Check Help -> Status Page for details.")
+            self._set_status_quiet(
+                f"Downloaded {model_name}. Check Help > Status Page for details."
+            )
 
         self._run_background_task(
             f"QUILL Whisperer model download: {model_name}",
             work,
             on_success,
-            notify_on_success=True,
-            notify_on_error=True,
-            notification_category="speech",
+            # The shared transfer already delivered and recorded the outcome.
+            notify_on_success=False,
+            notify_on_error=False,
         )
         if bool(
             getattr(

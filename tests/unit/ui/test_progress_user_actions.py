@@ -179,9 +179,19 @@ def test_provider_transfer_reports_outcome_without_storing_provider_messages(
 ) -> None:
     import threading
 
+    import wx
+
     from quill.core.speech.provider import SpeechError
     from quill.ui import model_transfer_progress as transfer
+    from quill.ui import transcription_notify
 
+    notices = []
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(
+        transcription_notify,
+        "model_download_ended",
+        lambda *args, **kwargs: notices.append((args, kwargs)),
+    )
     store = WorkStore(tmp_path)
     monkeypatch.setattr(transfer, "work_root", lambda: tmp_path)
     started: list[str] = []
@@ -215,6 +225,13 @@ def test_provider_transfer_reports_outcome_without_storing_provider_messages(
             run()
     assert store.items()[0].state == outcome
     assert cancel.is_set() is (outcome == "stopped")
+    if outcome == "stopped":
+        assert notices == []
+    else:
+        [(words, fields)] = notices
+        assert fields["item_id"] == started[0]
+        assert bool(words[2]) == (outcome == "failed")
+        assert "private example error" not in str(words)
     disk = store.path.read_text(encoding="utf-8")
     assert "untrusted message" not in disk and "private example error" not in disk
 
@@ -222,9 +239,19 @@ def test_provider_transfer_reports_outcome_without_storing_provider_messages(
 def test_whisperer_and_voice_workers_publish_truthful_controls(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    import wx
+
     from quill.core import bw_speech
     from quill.ui import model_transfer_progress as transfer
+    from quill.ui import transcription_notify
 
+    notices = []
+    monkeypatch.setattr(wx, "CallAfter", lambda fn, *args: fn(*args))
+    monkeypatch.setattr(
+        transcription_notify,
+        "model_download_ended",
+        lambda *args, **kwargs: notices.append((args, kwargs)),
+    )
     store = WorkStore(tmp_path)
     host = _host(tmp_path)
     monkeypatch.setattr(transfer, "work_root", lambda: tmp_path)
@@ -251,6 +278,8 @@ def test_whisperer_and_voice_workers_publish_truthful_controls(
 
     transfer.voice_transfer(host, "Synthetic voice", tmp_path, fetch_voice, lambda *_: None)
     assert [item.state for item in store.items()] == ["done", "done"]
+    assert len(notices) == 2
+    assert {fields["item_id"] for _, fields in notices} == {i.id for i in store.items()}
 
 
 def test_transcribe_f6_enter_and_caret_do_not_interfere(

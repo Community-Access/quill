@@ -174,6 +174,23 @@ Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
 
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Find the record in **Tools > Customize and Support > Show Notifications**.
+Open **Settings > Transcription** to change the two notification switches.
+Press **Shift+F9** to review recent downloads even after a restart.
+
 ### One speed scale for every Quill app (2026-12-15)
 
 Podcasts and every player in QUILL now play from 0.25 to 5 times, the same as

@@ -419,6 +419,10 @@ class CastMainPanelMixin(CastLibraryFindMixin):
         """
         from quill.ui import notification_open
 
+        # A transcript or speech-model notice another app raised opens where it
+        # is, in the transcript reader, without moving Cast's own place.
+        if notification_open.open_transcription_notice(self, target, source_app="QUILL Cast"):
+            return
         self.show_place("podcasts", focus=False)
         notification_open.open_in_cast(self, target)
         self._content.focus()

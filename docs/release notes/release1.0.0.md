@@ -4396,3 +4396,18 @@ perfectly" helps as much as one that says it does not.
 
 Thank you for trying QUILL 1.0.0. I hope it becomes the place you like to
 write, and I look forward to hearing what you make with it.
+
+## Finding a finished job
+
+Open **Tools > Customize and Support > Show Notifications** to review earlier
+results.
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.

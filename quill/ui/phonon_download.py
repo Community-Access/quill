@@ -131,6 +131,13 @@ def _run(host: Any, reporter: WorkReporter) -> None:
 
 def _ended(host: Any, item_id: str, failure: str) -> None:
     """One completion event, including the durable id used by the Progress row."""
-    from quill.ui.work_progress_sources import say
+    from quill.ui.transcription_notify import model_download_ended
 
-    say(host, failure or "Phonon English is ready. Choose your voice in Speech Settings.")
+    model_download_ended(
+        packs.PACK_ID,
+        packs.PACK_NAME,
+        failure,
+        host=host,
+        item_id=item_id,
+        said=failure or "Phonon English is ready. Choose your voice in Speech Settings.",
+    )

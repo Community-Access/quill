@@ -6549,6 +6549,25 @@ podcast episodes and reminders, and you can read it whenever you like.
 QUILL Cast shares the same list, so whichever app you have open can show you
 what the other one found.
 
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Choose a completed transcript to open the read-only transcript reader. Use
+**Find**, **Copy**, **Save As** or **Open in QUILL**. Open in QUILL saves a
+copy under Documents. Transcripts from the shared profile are available here.
+Lite keeps its own profile.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
 #### What's New, in one key
 
 **Community > What's New** (Alt+Shift+N) tells you, in one sentence, what

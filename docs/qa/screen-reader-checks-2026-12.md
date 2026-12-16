@@ -59,3 +59,26 @@ checks. Record the app, scaling, device and result. Do not save speech text.
   notice in and out of the app, including when Windows holds notifications.
 - [ ] Repeat with an older local model, in Safe Mode and on a PC without
   AVX2. Each explains its own condition. None makes a network request.
+
+## Confirm each result is reported once
+
+Use a temporary profile, synthetic names and mocked transfers. Test with
+NVDA, JAWS and Narrator. Record results for speech, braille and keyboard
+at normal and 200 percent scaling. Keep real announcement text out of logs.
+
+- [ ] Start a test job in QUILL, Lite and Transcribe. Repeat a model job in
+  Studio. Check one spoken and brailled result in front, without a pop-up.
+- [ ] Switch away. Check one Windows notification and no second sentence.
+  Reject a notification and test Do Not Disturb. Check one quiet fallback.
+- [ ] In Quiet Hours, check a success stays in history. Simulate a failure
+  and verify the reason and next step are still available. Turn off each
+  switch separately. Check Lite's Help menu with Alt+H, N.
+- [ ] Activate the original failed notice after a retry. Confirm the first
+  attempt is selected in Progress. Check Cast and Radio too. Keep a modal
+  open, choose the notice, then close the modal and check the selected row.
+- [ ] Leave focus on Cancel Download, then a reading field, at completion.
+  Check focus before controls disable. Hold focus on a status cell while the
+  bar changes. Check Tab order, the cursor and the F1 description.
+- [ ] Press Shift+F9 before and after restart. Check Activity has one row per
+  download and Lite has its own history. Clear the session, then use Forget
+  in Progress. Check the voice files remain installed.

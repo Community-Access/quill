@@ -2904,6 +2904,45 @@ last transcription finishes, which gives its memory back.
   transcription this session, finished or failed, with the reason when
   something went wrong.
 
+#### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+For example, you might hear “Transcript ready, Episode 212, 58 minutes, 3
+speakers.” A missing count is left out. The speaker count appears only when at
+least two speakers were found. The app that did the work reports the result.
+Other apps can read the same history without announcing it again.
+
+Open **Tools > Customize and Support > Show Notifications** to check an
+earlier result.
+
+A completed transcript opens in a new, unsaved document named for the
+recording. Save it where you want it. A job that found no words says so.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
+**When a command does something, give me** controls the optional completion
+tone. With a sound pack, **Play a sound** and **Both a sound and speech** can
+add the Task finished tone. You still get the result in words. You hear
+progress at the quarter marks only in the foreground, according to that
+preference.
+
+Open **Settings > Transcription** to change how the app reaches you. For
+Phonon, Piper or Kokoro, return to Speech Settings to choose the voice after
+the download.
+
 #### Which files it can read
 
 MP3, M4A, AAC, WAV, Ogg, Opus, FLAC and WMA, and also the sound in an MP4 file
@@ -3336,6 +3375,12 @@ Developers can read more in the Quillin guide, "Transcription providers".
 
 ### The Transcription page in Settings
 
+**Notify when a transcription or model download finishes** (`notify_transcription_finished`) is on by default.
+Turn it off to hear successful results instead of seeing a pop-up. **Show
+Windows notifications for transcriptions and downloads** (`toasts_enabled`) controls all pop-ups
+for this work, including failures. Turn it off for speech instead. Both
+choices keep the entry in Notifications. During Quiet Hours, look there for a
+success that arrived while you were away.
 - **Transcription provider preference** is **Local first** (the default) or
   **Cloud first**, for when you have both kinds of provider.
 - **Show cloud transcription providers** lists cloud providers beside the

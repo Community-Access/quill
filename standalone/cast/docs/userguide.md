@@ -3596,6 +3596,30 @@ you started finished, the sleep timer's last minute, or a personal audio
 import finished. Turning one off only stops the notice. The episodes still
 arrive, download and queue as usual.
 
+In **Preferences > Telling you**, press **Alt+H** for **Pop up a notification
+when a transcription finishes**. This seventh switch starts on. The desktop
+notification switch applies too. If you turn off pop-ups, the entry remains in
+Notifications.
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Cast also lists
+notices under **View > Notifications** (**Ctrl+Shift+N**).
+
+Choose a completed transcript to open the read-only transcript reader. Use
+**Find**, **Copy**, **Save As** or **Open in QUILL**. Open in QUILL saves a
+copy under Documents. Transcripts from the shared profile are available here.
+Lite keeps its own profile.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
 If a busy morning brings a flood of announcements, **At most this many
 spoken announcements an hour** sets a ceiling. Anything over it is folded
 into one summary instead of being said twenty times. Two more rows, which
@@ -4352,6 +4376,7 @@ chapter where you would use them, and F1 on any row tells you more.
   - **Tell me about: a download you started finished**
   - **Tell me about: the sleep timer's last minute**
   - **Tell me about: a personal audio import finished**
+- **Pop up a notification when a transcription finishes** (Alt+H). Turn this off to hear a result instead of seeing a Windows notification. Quiet Hours hold back successes in the background. Failures always get through.
 - **Desktop toasts for new episodes and finished downloads** and **Notify me
   when downloads finish**: the pop-ups.
 - **One sentence on launch about what arrived while Cast was closed**.

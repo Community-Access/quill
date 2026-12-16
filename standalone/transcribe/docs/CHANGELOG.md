@@ -36,6 +36,25 @@ file is the itemized list.
 - Choose Model suggests by language: Parakeet Unified first for English,
   Parakeet Ultra for Spanish.
 
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Open **Options** with **Alt+O**. Press **N** for **Notify When a Transcription
+or Model Download Finishes** or **D** for **Show Windows Notifications for
+Transcriptions and Downloads**. Both start checked. Turn off the first to hear
+successes instead of seeing pop-ups. Turn off the second for speech even when
+a job fails. The notice stays in Notifications.
+
 ### The Command Palette key (2026-12-14)
 
 - **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that

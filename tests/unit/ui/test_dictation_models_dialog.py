@@ -246,7 +246,9 @@ def test_a_failed_download_is_its_sentence(wx_app, dialog_module, monkeypatch) -
     dialog = _open(dialog_module, said)
     try:
         dialog._on_download(None)
-        assert said[-1] == "It did not match its checksum, so it was deleted."
+        assert said[-1] == (
+            "It did not match its checksum, so it was deleted. Open Progress and choose Retry."
+        )
         assert dialog.progress.GetValue() == said[-1]
     finally:
         dialog.Destroy()

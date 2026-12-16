@@ -2212,7 +2212,14 @@ program, so neither can QUILL Transcribe.</p>
 opens it in the tray when you sign in.</li>
 <li><strong>Start minimized to the tray</strong> (Ctrl+Alt+M).</li>
 <li><strong>Close button keeps QUILL Transcribe running</strong>
-(Ctrl+Alt+C) - on by default.</li>
+(Ctrl+Alt+C) - on by default. Open <strong>Options</strong> with
+<strong>Alt+O</strong>. Press <strong>N</strong> for <strong>Notify When
+a Transcription or Model Download Finishes</strong> or
+<strong>D</strong> for <strong>Show Windows Notifications for
+Transcriptions and Downloads</strong>. Both start checked. Turn off the
+first to hear successes instead of seeing pop-ups. Turn off the second
+for speech even when a job fails. The notice stays in
+Notifications.</li>
 </ul>
 <h2 id="transcribing-a-recording">Transcribing a recording</h2>
 <p><strong>Transcribe a Recording</strong> (Shift+F5 in the window, as
@@ -2293,6 +2300,38 @@ time. The queue stores recording paths and choices, never transcript
 text, document content or an API key, and Safe Mode leaves cloud work
 queued.</p>
 <p>Nothing is typed, copied or saved unless you choose it.</p>
+<h3 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h3>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>For example, you might hear “Transcript ready, Episode 212, 58
+minutes, 3 speakers.” A missing count is left out. The speaker count
+appears only when at least two speakers were found. The app that did the
+work reports the result. Other apps can read the same history without
+announcing it again.</p>
+<p>Open <strong>File &gt; Notifications</strong>
+(<strong>Ctrl+Shift+N</strong>). A completed transcript opens in
+<strong>Review Transcript</strong>. Read it privately, then choose Copy,
+Save As, or Open in QUILL. Opening the notice alone makes no extra file.
+<strong>Open in QUILL</strong> creates a separate editable copy.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
+<p>Your sound pack may add a short completion tone. The words are still
+available. See <strong>Options</strong> above for the two notification
+settings.</p>
 <h2 id="quill-inkwell-and-quill-transcribe">Quill Inkwell and QUILL
 Transcribe</h2>
 <p>Quill Inkwell also has Dictate Anywhere. Only one of the two dictates

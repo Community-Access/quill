@@ -2032,7 +2032,7 @@ Control coverage: 44 audited sites (44 helped).
 
 **My Words and Phrases.** The words, phrases and corrections dictation uses, the same list as QUILL. Import adds the new entries from a Markdown or CSV file after showing them; Export saves the list to one.
 
-**Notifications.** Finished, failed and cancelled transcriptions. Open one to review its transcript.
+**Notifications.** Press Enter to review a finished transcript. A failure or a speech model download opens the job in Progress, where you can check the details and retry.
 
 **Practice Dictation.** A field of QUILL Transcribe's own that dictation types into, so you can learn and test dictation without writing into another program. Start Dictation Here starts it in the field; Read This Sentence reads a sentence aloud and says how many words were heard as you said them.
 
@@ -5821,7 +5821,7 @@ Control coverage: 299 audited sites (299 helped).
 - `self.switch_recommended`: Choose the recommended model as the speech engine, changing nothing else. From Dictation Settings, press OK there to keep it. A model not yet on this computer is not downloaded: you are told, and taken to its row.
 - `self.models`: The optional speech models, the ones VS Code offers first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more.
 - `self.details`: About the chosen model: what it is better at, its languages, download and disk size, what computer suits it and whether this one should keep up, its published accuracy, its licence and where it is saved.
-- `self.progress`: How far the current download has got, or how it ended.
+- `self.progress`: How far the current download has got, or how it ended. Open a download notification to find the job in Progress. If it failed, check the details there and choose Retry.
 - `self.gauge`: How far the current download has got.
 - `self.download`: Download the chosen model, after a question that names where it comes from, its size, its licence and where it will be saved. A download that was stopped carries on from where it stopped.
 - `self.cancel_download`: Stop the download. What has arrived is kept, so Download carries on later.

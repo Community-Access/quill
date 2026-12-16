@@ -93,6 +93,15 @@ def downloading(model_id: str, store: WorkStore | None = None) -> bool:
     )
 
 
+def download_failure(error: BaseException, model_name: str) -> str:
+    """Only curated, user-facing model-store errors can enter local history."""
+    from quill.core.windows_dictation.model_store import ModelDownloadError
+
+    if isinstance(error, ModelDownloadError) and error.args:
+        return str(error.args[0])
+    return f"{model_name} could not be downloaded. Check the connection and free space."
+
+
 def download_with_progress(
     model: Any,
     store: WorkStore | None = None,
@@ -182,7 +191,7 @@ def download_with_progress(
         reporter.finish(STOPPED, message="Stopped. What arrived is kept, so Retry carries on.")
         raise
     except Exception as error:
-        reason = str(error.args[0]) if getattr(error, "args", None) else str(error)
+        reason = download_failure(error, str(model.name))
         reporter.finish(FAILED, failure=reason, advice=_FAILED_ADVICE)
         raise
     reporter.finish(

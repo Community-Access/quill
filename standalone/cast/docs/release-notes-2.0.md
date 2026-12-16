@@ -550,3 +550,17 @@ better for the next listener.
 
 Start with Ctrl+N, follow something you love, and press F1 whenever you
 wonder where you are. Then let me know what you think. Happy listening.
+
+## Finding a finished job
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Cast also lists
+notices under **View > Notifications** (**Ctrl+Shift+N**).
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
+In **Preferences > Telling you**, press **Alt+H** for **Pop up a notification
+when a transcription finishes**. This seventh switch starts on. The desktop
+notification switch applies too. If you turn off pop-ups, the entry remains in
+Notifications.

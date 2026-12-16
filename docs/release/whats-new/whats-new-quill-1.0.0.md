@@ -53,3 +53,10 @@ QUILL 1.0 is the first general release. These are the newest parts; the full rel
   **Ctrl+Shift+PageUp** opens Progress and **Ctrl+Shift+PageDown** reports it.
 
 **Help > What's New** (Alt+H, W) opens the full changelog. QUILL Lite has all of this too, in the same places. The full release notes: https://www.quillforall.org/docs/release1.0.0.html. The WordPress and Forms guide: https://www.quillforall.org/docs/wordpress-forms-guide.html. Stuck? Help > Get Help from Support (Ctrl+Alt+F2).
+
+## Find a finished job
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.

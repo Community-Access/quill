@@ -40,6 +40,7 @@ from quill.apps.lite_preferences_ai import add_ai_consent_row
 from quill.apps.lite_preferences_collector import CollectorSavePrefs
 from quill.apps.lite_preferences_files import FileChangePrefs
 from quill.apps.lite_preferences_note_cue import NoteLineCuePrefs
+from quill.apps.lite_preferences_notify import NotifyPrefs
 from quill.apps.lite_preferences_portable import set_shared
 from quill.apps.lite_preferences_problems import ProblemsPanePrefs
 from quill.apps.lite_preferences_profile import ProfileRow
@@ -356,6 +357,7 @@ def edit_preferences(
     )
     miss_choice.SetSelection(_feedback_index(getattr(settings, "find_not_found_feedback", "sound")))
     _stack(root, miss_label, miss_choice)
+    notify_prefs = NotifyPrefs(dialog, root, settings, pad=_PAD)  # beside what you hear
 
     heading_words = [HEADING_POSITION_LABELS[key] for key in HEADING_POSITIONS]
     heading_label = wx.StaticText(dialog, label="Say a &heading's level:")
@@ -491,7 +493,7 @@ def edit_preferences(
         features_changed = profile_row.apply()
         folder_changed = document_folder.apply()
         files_changed = file_prefs.apply() | collector_prefs.apply() | typing_prefs.apply()
-        files_changed |= note_cue_prefs.apply() | problems_prefs.apply()
+        files_changed |= note_cue_prefs.apply() | problems_prefs.apply() | notify_prefs.apply()
         before = (
             settings.default_mode,
             settings.theme,

@@ -8,6 +8,10 @@ and come back when you wonder whether there is a key for something.
 name to narrow it. If a key does not suit you, *Changing what a key does*, in
 Chapter 11, shows you how to pick another.
 
+Press **Alt+H, N** to open Notifications. Press **Enter** to review a result
+or open the original job in Progress. Use **Ctrl+Shift+PageUp** to open
+Progress directly. **Shift+F9** opens Activity, including recent downloads.
+
 <!-- keys:start -->
 
 Generated from the same table that builds the menus, so it cannot drift from

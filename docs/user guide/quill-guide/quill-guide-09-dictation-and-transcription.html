@@ -4039,6 +4039,44 @@ transcript. <strong>Shift+F9</strong> opens Activity, which keeps every
 transcription this session, finished or failed, with the reason when
 something went wrong.</li>
 </ul>
+<h4 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h4>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>For example, you might hear “Transcript ready, Episode 212, 58
+minutes, 3 speakers.” A missing count is left out. The speaker count
+appears only when at least two speakers were found. The app that did the
+work reports the result. Other apps can read the same history without
+announcing it again.</p>
+<p>Open <strong>Tools &gt; Customize and Support &gt; Show
+Notifications</strong> to check an earlier result.</p>
+<p>A completed transcript opens in a new, unsaved document named for the
+recording. Save it where you want it. A job that found no words says
+so.</p>
+<p>Choose the notification or press Enter on its entry in
+<strong>Notifications</strong>. A failed transcription or a model
+download opens <strong>Progress</strong> on that attempt. Read
+<strong>Details</strong> and choose <strong>Retry</strong> if offered.
+If a dialog is in front, finish or close it first. Press
+<strong>Ctrl+Shift+PageUp</strong> to return to Progress at any
+time.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
+<p><strong>When a command does something, give me</strong> controls the
+optional completion tone. With a sound pack, <strong>Play a
+sound</strong> and <strong>Both a sound and speech</strong> can add the
+Task finished tone. You still get the result in words. You hear progress
+at the quarter marks only in the foreground, according to that
+preference.</p>
+<p>Open <strong>Settings &gt; Transcription</strong> to change how the
+app reaches you. For Phonon, Piper or Kokoro, return to Speech Settings
+to choose the voice after the download.</p>
 <h4 id="which-files-it-can-read">Which files it can read</h4>
 <p>MP3, M4A, AAC, WAV, Ogg, Opus, FLAC and WMA, and also the sound in an
 MP4 file and AIFF. QUILL reads all of them itself, using parts of
@@ -4496,6 +4534,14 @@ key.</li>
 providers”.</p>
 <h3 id="the-transcription-page-in-settings">The Transcription page in
 Settings</h3>
+<p><strong>Notify when a transcription or model download
+finishes</strong> (<code>notify_transcription_finished</code>) is on by
+default. Turn it off to hear successful results instead of seeing a
+pop-up. <strong>Show Windows notifications for transcriptions and
+downloads</strong> (<code>toasts_enabled</code>) controls all pop-ups
+for this work, including failures. Turn it off for speech instead. Both
+choices keep the entry in Notifications. During Quiet Hours, look there
+for a success that arrived while you were away.</p>
 <ul>
 <li><strong>Transcription provider preference</strong> is <strong>Local
 first</strong> (the default) or <strong>Cloud first</strong>, for when

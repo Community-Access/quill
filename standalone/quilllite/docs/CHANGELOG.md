@@ -73,6 +73,22 @@ Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
 
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Open **Help > Notifications...** (**Alt+H, N**). A completed transcript opens
+in a new document. A failed transcription or model download opens the exact
+Progress row. Press **Shift+F9** for recent downloads, including earlier
+sessions.
+
+Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
+the two check boxes. QUILL uses the same names. Lite keeps a separate profile
+and download history.
+
 ### Describe the screen, a window, the focused item or the clipboard picture (2026-12-09)
 
 **Tools > AI > Describe** has your AI describe the whole screen, the window in

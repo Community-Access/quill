@@ -52,3 +52,12 @@ QUILL Lite 2.0 is about words, websites and never missing what happened. Your se
 ## More
 
 Dictation profiles and Spanish dictation, Prompt Library on Ctrl+7, a second sound scheme, and faster big files. **Help > What's New** (Alt+H, W) opens the full changelog. The release notes: https://www.quillforall.org/docs/quilllite-release-notes.html. The WordPress and Forms guide: https://www.quillforall.org/docs/wordpress-forms-guide.html. Stuck? Help > Get Help from Support (Ctrl+Alt+F2).
+
+## Find a finished job
+
+Press **Alt+H, N** for Notifications.
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.

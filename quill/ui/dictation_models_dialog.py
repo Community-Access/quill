@@ -14,7 +14,7 @@ from typing import Any
 
 import wx
 
-from quill.core.model_download_work import download_with_progress, downloading
+from quill.core.model_download_work import download_failure, download_with_progress, downloading
 from quill.core.windows_dictation import model_advice, model_store, speed_check
 from quill.core.windows_dictation.model_catalog import (
     CATALOGUE,
@@ -156,7 +156,11 @@ class SpeechModelsDialog(wx.Dialog):
         progress_label = wx.StaticText(self, label="&Progress:")
         self.progress = wx.TextCtrl(self, style=wx.TE_READONLY)
         self.progress.SetName("Download progress")
-        self.progress.SetHelpText("How far the current download has got, or how it ended.")
+        self.progress.SetHelpText(
+            "How far the current download has got, or how it ended. "
+            "Open a download notification to find the job in Progress. "
+            "If it failed, check the details there and choose Retry."
+        )
         self.gauge = wx.Gauge(self, range=100)
         self.gauge.SetName("Download progress")
         self.gauge.SetHelpText("How far the current download has got.")
@@ -394,17 +398,25 @@ class SpeechModelsDialog(wx.Dialog):
         def work() -> None:
             from quill.ui.model_transfer_progress import show_transfer
 
+            item_id = ""
+
+            def started(reporter: Any) -> None:
+                nonlocal item_id
+                item_id = reporter.item_id
+                if owner is not None and hasattr(owner, "_announce"):
+                    show_transfer(owner, reporter)
+
             try:
                 download_with_progress(
                     model,
                     progress=progress,
                     should_cancel=self._cancel.is_set,
-                    on_start=(lambda reporter: show_transfer(owner, reporter)) if owner else None,
+                    on_start=started,
                 )
             except BaseException as error:  # noqa: BLE001 - reported as a sentence
-                wx.CallAfter(self._finished, model, error)
+                wx.CallAfter(self._finished, model, error, item_id)
                 return
-            wx.CallAfter(self._finished, model, None)
+            wx.CallAfter(self._finished, model, None, item_id)
 
         threading.Thread(  # GATE-40-OK: user-started model download, results marshalled back
             target=work, name="quill-dictation-model-download", daemon=True
@@ -420,9 +432,14 @@ class SpeechModelsDialog(wx.Dialog):
         quarter = percent // 25
         if 0 < quarter < 4 and quarter != self._last_quarter:
             self._last_quarter = quarter
-            self._announce(f"{percent} percent.")
+            from quill.ui.transcription_notify import app_in_front
 
-    def _finished(self, model: DownloadableModel, error: BaseException | None) -> None:
+            if app_in_front():
+                self._announce(f"{percent} percent.")
+
+    def _finished(
+        self, model: DownloadableModel, error: BaseException | None, item_id: str = ""
+    ) -> None:
         if not self:
             return
         from quill.core.release_assets import DownloadCancelled
@@ -437,7 +454,8 @@ class SpeechModelsDialog(wx.Dialog):
         elif isinstance(error, DownloadCancelled):
             said = f"Download of {model.name} stopped. What arrived is kept; Download carries on."
         else:
-            said = str(error.args[0]) if error.args else f"{model.name} could not be downloaded."
+            reason = download_failure(error, model.name).rstrip(".")
+            said = f"{reason}. Open Progress and choose Retry."
         # Move only if the focused button will be disabled. Keep a reader's caret.
         on_cancel = self.cancel_download.HasFocus()
         if on_cancel:
@@ -447,7 +465,12 @@ class SpeechModelsDialog(wx.Dialog):
         self._refresh()
         if on_cancel and error is None and self.use.IsEnabled():
             self.use.SetFocus()
-        self._announce(said)
+        if isinstance(error, DownloadCancelled):
+            self._announce(said)
+            return
+        from quill.ui.transcription_notify import finish_dialog_download
+
+        finish_dialog_download(model, error, item_id, said, self._announce)
 
     # -- remove and use ----------------------------------------------------- #
 

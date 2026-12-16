@@ -6,6 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+### One result for each voice download
+
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
 ### Phonon English voices when you choose them
 
 **Studio** keeps the local speech engine and offers a one-time download

@@ -2474,7 +2474,40 @@ last transcription finishes, which gives its memory back.
 - **If you missed the result sentence.** **Shift+F9** opens Activity, which
   keeps the transcription outcome and any failure reason for this session.
   To open the saved transcript, activate its completion notice in
-  **Notifications**.
+  **Notifications**. Open **Help > Notifications...** (**Alt+H, N**).
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+For example, you might hear “Transcript ready, Episode 212, 58 minutes, 3
+speakers.” A missing count is left out. The speaker count appears only when at
+least two speakers were found. The app that did the work reports the result.
+Other apps can read the same history without announcing it again.
+
+A completed transcript opens in a new, unsaved document named for the
+recording. Save it where you want it. A job that found no words says so.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
+Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
+the two check boxes. QUILL uses the same names. Lite keeps a separate profile
+and download history.
+
+Lite gives the result in words even when there is no completion tone. See
+Chapter 11 for the two Windows notification settings.
 
 Only QUILL Lite's own queue runs in this app's separate data folder. A current
 job is requeued when QUILL Lite exits, then local work resumes after the next

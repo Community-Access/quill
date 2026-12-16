@@ -53,8 +53,7 @@ from quill.core.settings_portable import (
 )
 from quill.core.storage import write_json_atomic
 from quill.core.structure_announce import HEADING_POSITIONS
-from quill.core.windows_dictation.settings_fields import DictationSettings
-from quill.core.windows_dictation.settings_fields import load_fields as load_dictation_fields
+from quill.core.transcription_settings import EditorDictationSettings, editor_fields
 
 __all__ = ["MAX_SESSION", "SCHEMA", "Settings", "load", "save"]
 
@@ -98,7 +97,7 @@ _MIN_AUTOSAVE_SECONDS = 15
 
 
 @dataclass
-class Settings(DictationSettings):
+class Settings(EditorDictationSettings):
     """Everything QUILL Lite remembers between sessions. Dictation's settings
     are QUILL's own, inherited (windows_dictation/settings_fields.py)."""
 
@@ -503,7 +502,7 @@ class Settings(DictationSettings):
             _coerce_action_feedback(self.windows_dictation_phrase_feedback)
         )
         data = asdict(self)
-        for name, value in (load_dictation_fields(data) | load_connection_fields(data)).items():
+        for name, value in (editor_fields(data) | load_connection_fields(data)).items():
             setattr(self, name, value)  # the same cleaning QUILL's loader does
         return self
 

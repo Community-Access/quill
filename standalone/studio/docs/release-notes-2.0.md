@@ -263,3 +263,16 @@ The drawing was made for the size that actually matters. At 16 by 16 pixels -- t
 Still-picture inspection and version-bound alternative-text review are in development. AI suggestions require a billing-enabled API key and separate approval. Shared safe-copy metadata integration and Windows screen-reader verification are pending.
 
 In the development build, **Revise this copy** opens a separate approval for an image-guided edit. Choose a source in Versions, type instructions and Tab to Revise this copy. The response becomes a new version. Windows screen-reader verification remains pending.
+
+## Finding a finished job
+
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.

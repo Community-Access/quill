@@ -32,3 +32,10 @@ QUILL Transcribe types what you say into the program you are using, with the sam
 - Help > What's New (Ctrl+Shift+F1) opens the full changelog in your browser, and Help > Release Channel... chooses Stable, Beta or Dev.
 
 The full release notes: https://www.quillforall.org/docs/transcribe-release-notes.html. Stuck? Help > Get Help from Support, or support@community-access.org.
+
+## Find a finished job
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.

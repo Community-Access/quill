@@ -140,9 +140,10 @@ def show_activity(host: Any) -> None:
     """Open the Activity window. Modal, house pattern; changes nothing by itself."""
     import wx
 
+    from quill.ui.activity_downloads import recent_activity
     from quill.ui.dialog_contract import apply_listbox_activation, apply_modal_ids
 
-    results = activity.LOG.recent()
+    results = recent_activity(host)
     parent = getattr(host, "frame", None) or getattr(host, "_ai_parent", lambda: None)()
     dialog = wx.Dialog(parent, title=TITLE, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
     root = wx.BoxSizer(wx.VERTICAL)
@@ -151,10 +152,11 @@ def show_activity(host: Any) -> None:
     root.Add(summary_label, 0, wx.ALL, 8)
     root.Add(wx.StaticText(dialog, label="&What happened:"), 0, wx.LEFT | wx.RIGHT, 8)
     listbox = wx.ListBox(dialog, choices=[r.row() for r in results], style=wx.LB_SINGLE)
+    listbox.SetName("What happened")
     listbox.SetHelpText(
-        "Everything this app reported in this session, newest first: whether it "
-        "worked, what it was, and when. Problems stay here after they were "
-        "spoken. Nothing here is sent anywhere."
+        "Results from this session and recent speech model downloads, newest first. "
+        "Download history is shared with Progress and survives a restart. "
+        "Choose Forget in Progress to remove a download from history."
     )
     root.Add(listbox, 1, wx.EXPAND | wx.ALL, 8)
 
@@ -177,10 +179,11 @@ def show_activity(host: Any) -> None:
     copy_btn.SetHelpText("Copies the selected result's details as text, for a support message.")
     clear_btn = wx.Button(dialog, label="C&lear List")
     clear_btn.SetHelpText(
-        "Empties this session's list. Recent Problems keeps its own record of failures."
+        "Clears this session's results. Download history stays until you choose Forget "
+        "in Progress. Recent Problems keeps its own record of failures."
     )
     close_btn = wx.Button(dialog, wx.ID_CLOSE, label="Close")
-    close_btn.SetHelpText("Closes Activity. The list is kept for this session.")
+    close_btn.SetHelpText("Close Activity. Speech model downloads stay in Progress.")
     for button in (copy_btn, clear_btn, close_btn):
         row.Add(button, 0, wx.RIGHT, 6)
     root.Add(row, 0, wx.ALL, 8)
@@ -201,12 +204,14 @@ def show_activity(host: Any) -> None:
         details.SetValue(current.details_text() if current is not None else "")
         for action_id, button in buttons.items():
             available = can_run(current, action_id)
+            if not available and button.HasFocus():
+                listbox.SetFocus()
             button.Enable(available)
         copy_btn.Enable(current is not None)
-        clear_btn.Enable(bool(live))
+        clear_btn.Enable(bool(activity.LOG.recent()))
 
     def _refill(keep: str | None, previous: int) -> None:
-        live[:] = activity.LOG.recent()
+        live[:] = recent_activity(host)
         listbox.Set([r.row() for r in live])
         summary_label.SetLabel(_summary(live, host))
         index = activity.restore_index([r.operation_id for r in live], keep, previous)
@@ -248,9 +253,15 @@ def show_activity(host: Any) -> None:
         announce_result(host._announce, copied, "Details copied.", "Could not copy the details.")
 
     def _on_clear(_event: Any) -> None:
+        # A disabled Clear button loses focus on Windows.
+        listbox.SetFocus()
         removed = activity.LOG.clear()
         _refill(None, -1)
-        host._announce(f"Cleared {removed} result(s).")
+        noun = "result" if removed == 1 else "results"
+        message = f"Cleared {removed} session {noun}."
+        if live:
+            message += " Download history remains. Choose Forget in Progress to remove a row."
+        host._announce(message)
 
     for action_id, button in buttons.items():
         button.Bind(wx.EVT_BUTTON, lambda _e, a=action_id: _run(a))

@@ -1429,6 +1429,11 @@ Transcribe.
 - **Start QUILL Transcribe with Windows** (Ctrl+Alt+W) - opens it in the tray when you sign in.
 - **Start minimized to the tray** (Ctrl+Alt+M).
 - **Close button keeps QUILL Transcribe running** (Ctrl+Alt+C) - on by default.
+Open **Options** with **Alt+O**. Press **N** for **Notify When a Transcription
+or Model Download Finishes** or **D** for **Show Windows Notifications for
+Transcriptions and Downloads**. Both start checked. Turn off the first to hear
+successes instead of seeing pop-ups. Turn off the second for speech even when
+a job fails. The notice stays in Notifications.
 
 ## Transcribing a recording
 
@@ -1500,6 +1505,37 @@ transcript text, document content or an API key, and Safe Mode leaves cloud
 work queued.
 
 Nothing is typed, copied or saved unless you choose it.
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+For example, you might hear “Transcript ready, Episode 212, 58 minutes, 3
+speakers.” A missing count is left out. The speaker count appears only when at
+least two speakers were found. The app that did the work reports the result.
+Other apps can read the same history without announcing it again.
+
+Open **File > Notifications** (**Ctrl+Shift+N**). A completed transcript opens
+in **Review Transcript**. Read it privately, then choose Copy, Save As, or
+Open in QUILL. Opening the notice alone makes no extra file. **Open in QUILL**
+creates a separate editable copy.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
+Your sound pack may add a short completion tone. The words are still
+available. See **Options** above for the two notification settings.
 
 ## Quill Inkwell and QUILL Transcribe
 

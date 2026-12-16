@@ -36,6 +36,12 @@ HELP_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     # Ctrl+Shift do nothing. The one other binding in the family is Workbench's
     # Load All (QUILL), in the Workbench window only: there Load All wins.
     ("&Help", "Say &Progress", "Ctrl+Shift+PageDown", "cmd_say_progress", ""),
+    # The notification centre, which only a status cell reached until 2026-12-15
+    # (complete.md section 7). No key, as in QUILL, where Tools > Customize and
+    # Support > Show Notifications has none either: no chord is free in both
+    # editors, and it is opened to catch up, not in the editing loop (rule 9).
+    # Alt+H, N. See KEYLESS_WITH_REASON.
+    ("&Help", "&Notifications...", "", "cmd_notifications", ""),
     # The family item and key: Lite's users least know where else to write.
     ("&Help", "&Get Help from Support...", "Ctrl+Alt+F2", "cmd_get_help_from_support", ""),
     # This session's log on the clipboard, as a file and as its path, for a

@@ -17,6 +17,53 @@ from quill.core.work_progress import DONE, FAILED, KIND_MODEL_DOWNLOAD, STOPPED,
 from quill.core.work_progress_store import WorkReporter, WorkStore
 
 
+class ReportedDownloadFailure(RuntimeError):
+    """The download's own notification and Progress row already explain the failure."""
+
+
+def _finish(
+    host: Any,
+    reporter: WorkReporter | None,
+    name: str,
+    *,
+    output: str = "",
+    failure: str = "",
+    stopped: bool = False,
+    model_id: str = "",
+) -> None:
+    """Finish the durable attempt before notifying. Never speak in a worker."""
+    from functools import partial
+
+    from quill.ui.transcription_notify import model_download_ended
+
+    if stopped:
+        if reporter:
+            reporter.finish(STOPPED, message="Download stopped.")
+        return
+    if reporter:
+        if failure:
+            reporter.finish(
+                FAILED,
+                failure=failure,
+                advice="Check the connection and free space, then choose Retry in Progress.",
+            )
+        else:
+            reporter.finish(DONE, message=f"{name} is ready.", output_path=output)
+    wx = getattr(host, "_wx", None)
+    if wx is None:
+        import wx
+    wx.CallAfter(
+        partial(
+            model_download_ended,
+            model_id or name,
+            name,
+            failure,
+            host=host,
+            item_id=reporter.item_id if reporter else "",
+        )
+    )
+
+
 def show_transfer(host: Any, reporter: WorkReporter) -> None:
     """Worker thread. Defer even the preference and focus checks to the UI thread."""
     import wx
@@ -42,11 +89,13 @@ def _begin(
     provider_id: str = "",
     controllable: bool = True,
 ) -> WorkReporter | None:
+    from quill.ui.work_progress_sources import app_name
+
     try:
         reporter = WorkStore(work_root()).begin(
             KIND_MODEL_DOWNLOAD,
             title,
-            app="QUILL",
+            app=app_name(host) or "QUILL",
             progress=WorkProgress(step="downloading", model=title, engine=provider_id or source),
             extra={"source": source, "model_id": model_id, "provider": provider_id},
             can_pause=controllable,
@@ -87,22 +136,15 @@ def provider_transfer(
     try:
         result = provider.download_model(model_id, report)
     except Exception:
-        if reporter:
-            if cancel.is_set():
-                reporter.finish(STOPPED, message="Download stopped.")
-            else:
-                reporter.finish(
-                    FAILED,
-                    failure="The speech model did not download.",
-                    advice="Check the connection and free space, then choose Retry in QUILL.",
-                )
-        raise
-    if reporter:
-        reporter.finish(
-            DONE,
-            message=f"{model_id} is ready.",
-            output_path=str(getattr(result, "path", "")),
+        _finish(
+            host,
+            reporter,
+            model_id,
+            stopped=cancel.is_set(),
+            failure="The speech model did not download. Check the connection and free space.",
         )
+        raise
+    _finish(host, reporter, model_id, output=str(getattr(result, "path", "")))
     return result
 
 
@@ -115,16 +157,11 @@ def whisperer_transfer(host: Any, spec: Any, progress: Callable[[int, int], None
     )
     try:
         path = download_model(spec, progress=progress)
-    except Exception:
-        if reporter:
-            reporter.finish(
-                FAILED,
-                failure="Whisperer could not get the model.",
-                advice="Check the connection and free space. Retry in QUILL.",
-            )
-        raise
-    if reporter:
-        reporter.finish(DONE, message=f"{spec.name} is ready.", output_path=str(path))
+    except Exception as exc:
+        reason = "Whisperer could not get the model. Check the connection and free space."
+        _finish(host, reporter, str(spec.name), failure=reason, model_id=str(spec.id))
+        raise ReportedDownloadFailure(reason) from exc
+    _finish(host, reporter, str(spec.name), output=str(path), model_id=str(spec.id))
     return path
 
 
@@ -153,18 +190,47 @@ def voice_transfer(
     try:
         download(progress=report, should_cancel=should_cancel)
     except Exception:
-        if reporter:
-            if cancelled.is_set():
-                reporter.finish(STOPPED, message="Download stopped.")
-            else:
-                reporter.finish(
-                    FAILED,
-                    failure="The voice model did not download.",
-                    advice="Review the connection and free space. Retry from Manage Voices.",
-                )
+        _finish(
+            host,
+            reporter,
+            name,
+            stopped=cancelled.is_set(),
+            failure="The voice model did not download. Check the connection and free space.",
+        )
         raise
-    if reporter:
-        reporter.finish(DONE, message=f"{name} is ready.", output_path=str(target))
+    _finish(host, reporter, name, output=str(target))
+
+
+def kokoro_transfer(
+    host: Any,
+    target: Path,
+    progress: Callable[[float, str], None],
+    *,
+    fetch_models: bool,
+    cancel: threading.Event,
+) -> None:
+    """One outcome for the model and the engine, whichever pieces were missing."""
+    from quill.core.read_aloud import kokoro_onnx_ready
+    from quill.core.release_assets import DownloadCancelled, fetch_component
+    from quill.core.speech.engine_install import install_kokoro_onnx, is_kokoro_onnx_available
+
+    def install(*, progress: Any, should_cancel: Callable[[], bool]) -> None:
+        if fetch_models:
+            fetch_component(
+                "kokoro",
+                target,
+                progress=lambda f, text: progress(0.8 * f, text),
+                should_cancel=should_cancel,
+                label="Downloading Kokoro voices...",
+            )
+        if should_cancel():
+            raise DownloadCancelled("Stopped.")
+        if not is_kokoro_onnx_available():
+            install_kokoro_onnx(progress=lambda f, text: progress(0.8 + 0.2 * f, text))
+        if not kokoro_onnx_ready(target):
+            raise SpeechError("Kokoro model files are incomplete.")
+
+    voice_transfer(host, "Kokoro", target, install, progress, cancel)
 
 
 def retry_transfer(host: Any, extra: dict[str, Any]) -> str:

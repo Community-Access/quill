@@ -355,18 +355,14 @@ class SpeechHubMixin:
                     lambda fr, msg: wx.CallAfter(progress.set_progress, int(fr * 100), msg),
                     cancel,
                 )
-            except Exception as exc:  # noqa: BLE001
+            except Exception:  # noqa: BLE001 - the transfer tells failures once
                 wx.CallAfter(progress.close)
                 if cancel.is_set():
                     wx.CallAfter(self._set_status, "Piper voice download cancelled.")
-                else:
-                    wx.CallAfter(self._set_status, f"Piper voice download failed: {exc}")
                 return
             done_msg = (
                 f"Piper voice '{_vid}' is ready. Click OK to open Manage Voices and select it."
             )
-            wx.CallAfter(self._set_status, f"Piper voice '{_vid}' downloaded.")
-            wx.CallAfter(self._announce, f"Piper voice {_vid} downloaded.")
             progress.switch_to_ok(done_msg, on_ok=self.choose_read_aloud_configuration)
 
         threading.Thread(  # GATE-40-OK: Piper voice download worker.
@@ -431,54 +427,25 @@ class SpeechHubMixin:
         self._announce("Downloading Kokoro models.")
 
         def _run() -> None:
+            from quill.ui.model_transfer_progress import kokoro_transfer
+
             try:
-                from quill.core.release_assets import fetch_component
-                from quill.core.speech.engine_install import (
-                    install_kokoro_onnx,
-                    is_kokoro_onnx_available,
+                kokoro_transfer(
+                    self,
+                    dest_dir,
+                    lambda fr, msg: wx.CallAfter(progress.set_progress, int(fr * 100), msg),
+                    fetch_models=force or not kokoro_onnx_ready(dest_dir),
+                    cancel=cancel,
                 )
-
-                if force or not (model_path.exists() and voices_path.exists()):
-                    # Reserve 0-80% for the model + voices, 80-100% for the package.
-                    def _model_progress(frac: float, msg: str) -> None:
-                        wx.CallAfter(progress.set_progress, int(frac * 80), msg)
-
-                    fetch_component(
-                        "kokoro",
-                        dest_dir,
-                        progress=_model_progress,
-                        should_cancel=cancel.is_set,
-                        label="Downloading Kokoro voices...",
-                    )
-                if not is_kokoro_onnx_available():
-
-                    def _pkg_progress(frac: float, msg: str) -> None:
-                        wx.CallAfter(progress.set_progress, 80 + int(frac * 20), msg)
-
-                    # GATE-40-OK: Kokoro engine install worker.
-                    install_kokoro_onnx(progress=_pkg_progress)
-            except Exception as exc:  # noqa: BLE001
+            except Exception:  # noqa: BLE001 - the transfer tells failures once
                 wx.CallAfter(progress.close)
                 if cancel.is_set():
                     wx.CallAfter(self._set_status, "Kokoro download cancelled.")
-                else:
-                    wx.CallAfter(self._set_status, f"Kokoro download failed: {exc}")
                 return
-            if kokoro_onnx_ready():
-                done_msg = "Kokoro is ready. Click OK to open Manage Voices and select a voice."
-                wx.CallAfter(self._set_status, "Kokoro ready.")
-                wx.CallAfter(self._announce, "Kokoro models downloaded.")
-                progress.switch_to_ok(
-                    done_msg,
-                    on_ok=(lambda: on_done(True))
-                    if on_done
-                    else self.choose_read_aloud_configuration,
-                )
-            else:
-                wx.CallAfter(progress.close)
-                wx.CallAfter(
-                    self._set_status, "Kokoro download failed; check your internet connection."
-                )
+            progress.switch_to_ok(
+                "Kokoro is ready. Choose OK to open Manage Voices and select a voice.",
+                on_ok=(lambda: on_done(True)) if on_done else self.choose_read_aloud_configuration,
+            )
 
         threading.Thread(  # GATE-40-OK: Kokoro model download worker.
             target=_run, daemon=True

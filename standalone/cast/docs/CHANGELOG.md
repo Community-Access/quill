@@ -52,6 +52,17 @@ episodes, notes, bookmarks and settings all carry over.
   reading, search, clips, chapters and the AI features can use it without
   making it again.
 
+#### Open a transcription notice
+
+In **Preferences > Telling you**, press **Alt+H** for **Pop up a notification
+when a transcription finishes**. This seventh switch starts on. The desktop
+notification switch applies too. If you turn off pop-ups, the entry remains in
+Notifications.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
 #### One speed scale for every Quill app
 
 - **Speeds above 4 times really play now.** Cast has always let you choose up

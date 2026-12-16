@@ -161,6 +161,7 @@
   "cmd_next_window_mdi": "covered",
   "cmd_normal_text": "covered",
   "cmd_normalize_whitespace": "covered",
+  "cmd_notifications": "covered",
   "cmd_number_lines": "covered",
   "cmd_open": "covered",
   "cmd_open_command_output": "covered",

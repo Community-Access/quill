@@ -299,3 +299,20 @@ Installed Transcribe uses the shared QuillVille Runtime, which includes
 PyMuPDF 1.28.2 under AGPL-3.0 through GLOW. Transcribe does not itself expose
 GLOW. The exact source of PyMuPDF, and of every other GPL part, is published
 with each release, and the portable package leaves it out.
+
+## Finding a finished job
+
+Open **File > Notifications** (**Ctrl+Shift+N**). A completed transcript opens
+in **Review Transcript**. Read it privately, then choose Copy, Save As, or
+Open in QUILL. Opening the notice alone makes no extra file. **Open in QUILL**
+creates a separate editable copy.
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose a notification to read the transcript or reach the exact failed
+recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
+Progress, or **Shift+F9** to review recent speech model downloads after a
+restart.

@@ -26,6 +26,15 @@ been published.
   **Help > Progress...** (Ctrl+Shift+PageUp) opens the window: the same keys as
   in QUILL, QUILL Lite and QUILL Transcribe.
 
+### Open a transcription notice
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
 ### One speed scale for every Quill app (2026-12-15)
 
 - **Speed now goes up to 5 times, a quarter step at a time.** Play Faster,

@@ -6,9 +6,8 @@ again for the same model and it carries on where it stopped. It runs on its own
 thread, as the Speech Models window's Download does, and its new job opens in
 the Progress window like any work that starts (unless that is turned off).
 
-The outcome is said through the host's announcement service: the Progress
-window does not announce a job this app ran (GATE-13: it would be said twice
-once notifications for downloads arrive), so the one sentence is said here.
+The shared completion route tells the result once and selects the retry's
+own row when the user activates its notification.
 """
 
 from __future__ import annotations
@@ -69,19 +68,28 @@ def retry_download(host: Any, item: WorkItem, extra: dict[str, Any]) -> str:
     from quill.ui.work_progress_sources import say
 
     def work() -> None:
+        from quill.core.model_download_work import download_failure
         from quill.core.release_assets import DownloadCancelled
+        from quill.ui.transcription_notify import model_download_ended
 
+        item_id = ""
+
+        def started(reporter: Any) -> None:
+            nonlocal item_id
+            item_id = reporter.item_id
+            wx.CallAfter(open_when_work_starts, host, item_id)
+
+        failure = ""
         try:
-            download_with_progress(
-                model, on_start=lambda reporter: open_when_work_starts(host, reporter.item_id)
-            )
+            download_with_progress(model, on_start=started)
         except DownloadCancelled:
-            said = f"Download of {model.name} stopped. What arrived is kept."
-        except Exception as error:  # noqa: BLE001 - reported as a sentence
-            said = str(error.args[0]) if error.args else f"{model.name} could not be downloaded."
-        else:
-            said = f"{model.name} is downloaded."
-        wx.CallAfter(say, host, said)
+            wx.CallAfter(say, host, f"Download of {model.name} stopped. What arrived is kept.")
+            return
+        except Exception as error:  # noqa: BLE001 - never include a server response
+            failure = download_failure(error, model.name)
+        wx.CallAfter(
+            model_download_ended, model.id, model.name, failure, host=host, item_id=item_id
+        )
 
     threading.Thread(  # GATE-40-OK: user-started model download, results marshalled back
         target=work, name="quill-model-download-retry", daemon=True

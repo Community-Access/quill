@@ -22,3 +22,9 @@ Cast brings your podcasts, folders, listening position, notes, and settings into
 - **Playback speed**: set a speed directly with Ctrl+Alt+Shift+Up, or adjust the speed steps in Preferences.
 - Also new in 2.0: shared QUILL Lineups, linked document conversion with Scribe, dictation into search, and portable updates that can roll back on failure.
 - For the full changelog, press Ctrl+Shift+F1. For release notes, press Ctrl+Alt+R. For tutorials, press Ctrl+Alt+F1.
+
+## Find a finished job
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.

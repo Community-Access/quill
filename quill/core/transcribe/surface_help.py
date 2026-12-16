@@ -160,7 +160,8 @@ PURPOSES: dict[str, str] = {
         "nothing you already have is replaced."
     ),
     "Notifications": (
-        "Finished, failed and cancelled transcriptions. Open one to review its transcript."
+        "Press Enter to review a finished transcript. A failure or a speech model "
+        "download opens the job in Progress, where you can check the details and retry."
     ),
     "Send this recording to OpenAI?": (
         "Before a recording goes to OpenAI, this says what is sent. No sends nothing."

@@ -75,6 +75,7 @@
             "notify_download_finished": "bool",
             "notify_sleep_last_minute": "bool",
             "notify_import_finished": "bool",
+            "notify_transcription_finished": "bool",
             "launch_digest": "bool",
             "toasts_enabled": "bool",
             "announce_up_next": "bool",
@@ -104,7 +105,7 @@
         "function:quill.core.podcasts.history:save_history": "sha256:11569cd7e59cd52f"
       },
       "classification": "additive, compatible",
-      "note": "adds refresh_after_import (default on); older builds ignore the key"
+      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "cast.library": {
       "current": 3,
@@ -555,6 +556,8 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "theme": "str",
             "font_name": "str",
             "font_size": "int",
@@ -647,7 +650,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "quill.keymap": {
       "current": 1,
@@ -706,6 +709,8 @@
             "windows_dictation_self_repair": "bool",
             "windows_dictation_polish": "bool",
             "windows_dictation_share_family": "str",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "theme": "str",
             "keyboard_pack": "str",
             "soft_wrap": "bool",
@@ -1125,6 +1130,8 @@
           "windows_dictation_self_repair": "_ungrouped",
           "windows_dictation_polish": "_ungrouped",
           "windows_dictation_share_family": "_ungrouped",
+          "notify_transcription_finished": "transcription",
+          "toasts_enabled": "transcription",
           "theme": "general",
           "keyboard_pack": "_ungrouped",
           "soft_wrap": "editing",
@@ -1502,7 +1509,7 @@
         "constant:quill.core.settings_migration:SETTINGS_SCHEMA_VERSION": "2"
       },
       "classification": "additive, compatible",
-      "note": ""
+      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "quillville.settings": {
       "current": 1,
@@ -1862,6 +1869,8 @@
             "start_in_tray": "bool",
             "close_to_tray": "bool",
             "inkwell_checked": "bool",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "dictation": "dict[str, Any]",
             "open_progress_on_start": "bool",
             "ai_connection": "str",
@@ -1875,11 +1884,11 @@
             "read_only": "bool"
           }
         },
-        "function:quill.core.transcribe.settings:save_settings": "sha256:d7665ca0a133c3ef",
+        "function:quill.core.transcribe.settings:save_settings": "sha256:79bbcd3f99da4daf",
         "constant:quill.core.transcribe.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",
-      "note": "Add open_progress_on_start as an optional local boolean, default true. Old releases ignore the preference and continue reading every existing field."
+      "note": "Optional notification switches default on. Prior loaders ignore the new keys and still read existing settings."
     },
     "weather.settings": {
       "current": 1,

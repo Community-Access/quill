@@ -400,7 +400,7 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
                 and item.id not in self._acted
                 and not self._ran_here(item)
                 and self.IsShown()
-                and (not process_running(item.pid) or self.IsActive())
+                and not process_running(item.pid)
             ):
                 say(self._host, item_sentence(item, short=False) + ".", quiet=item.state != FAILED)
         self._states = {item.id: item.state for item in items}

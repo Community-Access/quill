@@ -31,11 +31,8 @@ from quill.core.speech.sherpa_migration import migrate_choice
 from quill.core.speech.sherpa_migration import migration_notice as sherpa_notice
 from quill.core.speech.vosk_retirement import migrate_vosk_choices
 from quill.core.structure_announce import HEADING_POSITIONS as _HEADING_POSITIONS
+from quill.core.transcription_settings import EditorDictationSettings, editor_fields
 from quill.core.versioned_store import load_with_migration
-from quill.core.windows_dictation.settings_fields import DictationSettings
-from quill.core.windows_dictation.settings_fields import (
-    load_fields as load_windows_dictation_fields,
-)
 
 __all__ = [
     "STATUS_BAR_ITEMS",
@@ -86,7 +83,7 @@ def _suffix_list(value: object) -> list[str]:
 
 
 @dataclass(slots=True)
-class Settings(DictationSettings):  # the windows_dictation_* fields, shared with QUILL Lite
+class Settings(EditorDictationSettings):  # the windows_dictation_* fields, shared with QUILL Lite
     theme: str = "system"
     keyboard_pack: str = "Quill Default"
     soft_wrap: bool = True
@@ -1134,7 +1131,7 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
         dictation_intelligent_spacing = bool(data.get("dictation_intelligent_spacing", True))
         dictation_onboarding_shown = bool(data.get("dictation_onboarding_shown", False))
         dictation_remove_fillers = bool(data.get("dictation_remove_fillers", False))
-        windows_dictation = load_windows_dictation_fields(data) | load_ai_fields(data)
+        windows_dictation = editor_fields(data) | load_ai_fields(data)
         announce_formatting_on_move = bool(data.get("announce_formatting_on_move", False))
         find_use_quill_dialog = bool(data.get("find_use_quill_dialog", False))
         dictionary_online_lookups = bool(data.get("dictionary_online_lookups", False))

@@ -5080,6 +5080,10 @@ class MainFrame(
             # stray cue can't fire after the failure was already reported.
             self._cancel_preview_cue_timer()
             self._track_background_task_finish(task_id, "failed", str(error))
+            from quill.ui.model_transfer_progress import ReportedDownloadFailure
+
+            if isinstance(error, ReportedDownloadFailure):
+                return  # Whisperer already told the user and kept its actionable notice.
             self._set_status(f"{label} failed")
             # FUX-16: plain words, the next step that fits, the error behind Copy Details.
             self._report_background_failure(label, error, retry)

@@ -91,7 +91,12 @@ def app_name(host: Any) -> str:
             return str(named())
         except Exception:  # noqa: BLE001 - a name is a nicety
             return ""
-    return str(getattr(host, "app_title", "") or getattr(host, "_app_title", "") or "")
+    return str(
+        getattr(host, "app_title", "")
+        or getattr(host, "_app_title", "")
+        or getattr(host, "_app_sounds_name", "")
+        or ""
+    )
 
 
 def say(host: Any, text: str, *, quiet: bool = False) -> None:

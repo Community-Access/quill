@@ -315,6 +315,17 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 4. When the voices are ready, reopen the Speech Hub. Press **Enter** to try
    a voice. Choose the voice you want for narration. It works offline.
 
+When a voice download finishes in Studio, you hear one result. If you are
+using another program, Windows can show it instead. Choose the notification to
+go to that download in **Progress**. Quiet Hours can hold a successful result.
+A failure still reaches you. Studio uses the notification switches in QUILL's
+Transcription settings.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
 Safe Mode blocks new downloads. If the processor lacks AVX2, or while the
 voices download, you can use the Windows system voice.
 
