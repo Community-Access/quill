@@ -84,6 +84,13 @@ def test_player_mpv_speed_chain_and_stop_ramp(tmp_path, monkeypatch):
         assert mpv.set_str("mute", "yes") >= 0
         assert engine.load(str(source))
         until(lambda: panel._loaded)
+        from quill.core.media.player_tracks import clip_index, read_options, switch
+
+        options = read_options(mpv)
+        assert len(options) == 1 and options[0].active
+        switch(mpv, options[0])
+        assert clip_index(mpv) == 0
+        switch(mpv, None)
         assert panel.play_at(1.5) == 1.5
         assert mpv.get_double("speed") == pytest.approx(1.5)
         assert host._apply_chain(Chain((Effect("bass"),)), 0)

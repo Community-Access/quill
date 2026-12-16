@@ -35,6 +35,7 @@ class PlayerSoundMixin(PlayerEffectsMixin):
             self.frame.Bind(wx.EVT_MENU, lambda _e: action(), id=key)
             return row
 
+        add(menu, "Audio Trac&k...", self._on_audio_track)
         quick = wx.Menu()
         self._quick_rows = {}
         for i, rate in enumerate(QUICK_SPEEDS, 1):

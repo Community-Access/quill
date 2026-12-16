@@ -91,6 +91,7 @@
   "quill/apps/player_playlist.py::PlayerPlaylistMixin._on_playlist_add_files::wx.FileDialog": "native",
   "quill/apps/player_playlist.py::PlayerPlaylistMixin._on_playlist_add_folder::wx.DirDialog": "native",
   "quill/apps/player_playlist.py::PlayerPlaylistMixin._on_save_playlist::wx.FileDialog": "native",
+  "quill/apps/player_tracks.py::PlayerTracksMixin._on_audio_track::wx.SingleChoiceDialog": "native",
   "quill/apps/player_up_next.py::PlayerUpNextMixin._on_load_into_up_next::wx.FileDialog": "native",
   "quill/apps/player_up_next.py::PlayerUpNextMixin._on_save_up_next::wx.FileDialog": "native",
   "quill/apps/podcasts_extensions.py::CastExtensionsMixin.bookmark_with_note::wx.TextEntryDialog": "native",

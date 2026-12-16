@@ -65,6 +65,7 @@ PURPOSES: dict[str, str] = {
         "you stopped. Short songs start at the beginning. File > Preferences "
         "lets you set the length that counts as a book. Sound offers quick speeds, "
         "pitch on supported engines and Remember for speed and volume. "
+        "Use Audio Track to choose described audio. "
         "Alt+G edits effects. Alt+3 reports the saved choices. Sound also "
         "offers ReplayGain, Gapless Audio and an optional Crossfade between local "
         "songs. The sleep timer fades "
@@ -127,6 +128,11 @@ PURPOSES: dict[str, str] = {
     "Open in Radio": (
         "Choose Yes to open a station list in Radio or copy a link for Add Custom Station. "
         "Choose No to keep the item in Player."
+    ),
+    "Audio Track": (
+        "Use the arrows to choose a language, title or described audio track. "
+        "Enter remembers it for this local file. Automatic forgets the choice. "
+        "Escape leaves the track alone."
     ),
     "Make Clip": (
         "Name a new file with the same extension. Existing files stay unchanged. "

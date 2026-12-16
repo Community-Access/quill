@@ -1017,6 +1017,25 @@ spoken "14:32" is ambiguous in a way the written form is not.
 
 ## 8. Sound, speed, and the equalizer
 
+### Choose a language or described audio
+
+With a local file open, choose **Sound > Audio Track...**. On the
+built-in mpv engine, the list gives the language and title when the
+file has them. Described tracks come first. A track may be marked as
+described by the file or by a label such as "Audio Description".
+Some files lack those labels. The number distinguishes similar tracks.
+
+The current track says **selected**. Arrow to a track and press Enter.
+Player switches audio and remembers the choice for that file. Clips you
+make use the chosen track. Press Escape to leave things as they are.
+To clear a choice, choose **Automatic** at the end of the list. A file
+with just one track normally gives a short report instead of a list.
+
+If the saved track no longer matches, Player tells you. Check the list
+again if you replaced the file. Press F1 in Audio Track for help.
+
+### Volume, speed and pitch
+
 - **Volume** — **Ctrl+Up** and **Ctrl+Down** from anywhere in the window, or Up
   and Down on the Volume slider (Home is full volume and End silence, unless
   you chose the Windows slider keys under **Slider Keys...**); the **Mute** button mutes, and unmuting

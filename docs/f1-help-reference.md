@@ -1194,6 +1194,8 @@ Control coverage: 64 audited sites (51 helped, 13 named-help).
 
 **Ask for Human Review.** Tell Scribe's people what is wrong with the document. Human review is Scribe's paid remediation; Scribe tells you the cost.
 
+**Audio Track.** Use the arrows to choose a language, title or described audio track. Enter remembers it for this local file. Automatic forgets the choice. Escape leaves the track alone.
+
 **Book Library.** Search LibriVox, the free public-domain audiobook catalog, and choose a book. Type a title, press Search, pick a result, and Play streams the book's sections here in order. No account is involved and nothing is saved to disk.
 
 **Chapter Save Results.** Review files that could not be saved. The edits are still in Player.
@@ -1284,7 +1286,7 @@ Control coverage: 64 audited sites (51 helped, 13 named-help).
 
 **Preview Suggested Chapters.** Choose Yes to try these chapter breaks. Enter previews, F2 renames and Ctrl+Z returns to your own list. Only Save Chapters writes changes.
 
-**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Shift+V fade then stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Alt+G edits effects. Alt+3 reports the saved choices. Sound also offers ReplayGain, Gapless Audio and an optional Crossfade between local songs. The sleep timer fades before pausing. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
+**QUILL Player.** The main window. Focus starts on the Deck, which is the player: its name is what is playing and its value is where you are, and the Winamp keys run it -- X play, C pause, V stop, Shift+V fade then stop, Z and B the previous and next track, Left and Right to seek, Up and Down for the volume. Tab goes to the Playlist, Up Next, the transport buttons, then three pages -- Chapters, Bookmarks, and the Audio equalizer. Open a file, a folder, a web address, a DAISY book, or a free LibriVox title. Books resume where you stopped. Short songs start at the beginning. File > Preferences lets you set the length that counts as a book. Sound offers quick speeds, pitch on supported engines and Remember for speed and volume. Use Audio Track to choose described audio. Alt+G edits effects. Alt+3 reports the saved choices. Sound also offers ReplayGain, Gapless Audio and an optional Crossfade between local songs. The sleep timer fades before pausing. Nothing here needs an account, and playback stays on this computer. Press F1 again for the keyboard reference.
 
 **Quick Actions.** Decide what pressing Enter on a row does, and the order of the row's right-click menu. The first action in each list is the default and the whole list is rearranged by position -- Move Up, Move Down, Make Default -- never by checkbox. Cancel leaves every list as it was.
 

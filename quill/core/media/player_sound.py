@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import math
 import os
+import re
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -130,6 +131,15 @@ class ListeningChoices:
         self.items = self._mapping(raw.get("items"))
         self.folders = self._mapping(raw.get("folders"))
         self.default = SoundChoice.read(raw.get("default"))
+        self.tracks: dict[str, str] = {}
+        tracks = raw.get("tracks")
+        if isinstance(tracks, dict):
+            for key, token in tracks.items():
+                if all(
+                    isinstance(part, str) and re.fullmatch("[0-9a-f]{64}", part)
+                    for part in (key, token)
+                ):
+                    self.tracks[key] = token
         self.presets: dict[str, Chain] = {}
         presets = raw.get("presets")
         if isinstance(presets, list):
@@ -152,8 +162,23 @@ class ListeningChoices:
             "items": {key: row.data() for key, row in self.items.items()},
             "folders": {key: row.data() for key, row in self.folders.items()},
             "default": self.default.data(),
+            "tracks": dict(self.tracks),
             "presets": [p.data() for p in self.presets.values()],
         }
+
+    def track_for(self, path: str) -> str:
+        return self.tracks.get(_key(path), "") if path and "://" not in path else ""
+
+    def set_track(self, path: str, token: str) -> None:
+        if not path or "://" in path:
+            raise ValueError("Select a local file before choosing an audio track.")
+        key = _key(path)
+        if token == "":
+            self.tracks.pop(key, None)
+        elif re.fullmatch("[0-9a-f]{64}", token):
+            self.tracks[key] = token
+        else:
+            raise ValueError("Invalid audio track choice.")
 
     def item(self, path: str) -> SoundChoice:
         return self.items.get(_key(path), SoundChoice())

@@ -10,6 +10,11 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Choose an audio track (2026-12-16)
+
+- Sound > Audio Track puts described tracks first, remembers a choice
+  for each local file and uses that track when you make a clip.
+
 ### Mark and save clips (2026-12-16)
 
 - On the Deck, mark a passage with the brackets, adjust it with Alt

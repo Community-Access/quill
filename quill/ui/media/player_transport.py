@@ -116,6 +116,7 @@ class ListeningPanel(PlayerPanel):
         if getattr(self._owner, "_sound_state", None) is not None:
             self.apply_listening_volume(self._owner._sound_for_load(item.path))
             self._owner._sound_on_ready(item.path)
+            self._owner._restore_track(item, self._engine)
         super()._on_engine_loaded(length_ms)
         self._owner._listening_ready(item, book, self._resume_ms)
         self._owner._start_overlap()

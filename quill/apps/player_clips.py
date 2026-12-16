@@ -201,11 +201,11 @@ class PlayerClipMixin:
             path = path.with_suffix(suffix)
         try:
             clip = state.selection(path.stem)
-        except ValueError as error:
+            audio = self._clip_track()
+        except (OSError, RuntimeError, ValueError) as error:
             self._announce(str(error))
             return
         library = PlayerClips(app_data_dir())
-        audio = self._clip_track()
         self._making_clip = True
         self._announce(f"Saving {path.name}.")
 
@@ -229,7 +229,9 @@ class PlayerClipMixin:
             failed(None, error)
 
     def _clip_track(self) -> int:
-        return 0
+        from quill.core.media.player_tracks import clip_index
+
+        return clip_index(getattr(self._player._engine, "_mpv", None))
 
     def _list_clips(self) -> None:
         import wx

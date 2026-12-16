@@ -402,6 +402,15 @@ Alt+G the effects. X restarts a playing item only when it is not a book; a book 
 anything with chapters, an M4B, a DAISY book, a folder opened as a book, or longer
 than a threshold the listener sets (10 minutes by default).
 
+### Audio tracks
+
+Sound > Audio Track reads mpv's internal audio streams for a local file.
+Show the current track, language and title, putting described choices
+first. Reuse Radio's description rules alongside mpv's accessibility
+flag. Save a fingerprint per file, restore before playback, and return
+to automatic choice for the next file. Check the list again before
+switching. Map the active track to its audio stream when making a clip.
+
 ### Local clips
 
 The Deck's brackets and P use shared clip marks, timing and ranges.
