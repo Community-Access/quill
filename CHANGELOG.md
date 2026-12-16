@@ -2,6 +2,34 @@
 
 ## 1.0.0
 
+### Cloud transcription: Google Gemini, OpenAI and Microsoft Azure (2026-12-15)
+
+Transcribe a Recording can now send a recording to Google Gemini (Gemini
+Transcribe 1), OpenAI (gpt-transcribe) or Microsoft Azure (MAI-Transcribe-2 or
+Fast Transcription), each with your own key.
+
+- **Set Up Cloud Transcription...** is new, in **AI > Accounts and Usage**, and behind the new
+  **Add a Cloud Service...** button in Transcribe a Recording. Choose a
+  service, read what it costs, whether it names speakers and where the audio
+  goes, paste a key (and for Azure, the region or endpoint), then **Test**,
+  **Save** or **Remove**. Test sends one second of silence, only when you press
+  it, and says how long the company took to answer or why it failed.
+- Keys stay in Windows Credential Manager, never in settings or logs. The
+  Gemini and OpenAI keys are the ones Choose Your AI and Use My Own AI Key
+  already keep, so a key saved there works here.
+- **Microsoft Azure always names speakers**, and Google Gemini does when you
+  ask, in pieces of 14 minutes or less. A new paragraph starts at each change
+  of speaker, labelled "Speaker 1", "Speaker 2" and so on.
+- Before you send, the window says roughly what the recording will cost, and
+  a question names the company and what it does with the audio. No is the
+  default, every time. Cloud services are never chosen for you, and Safe Mode
+  offers none.
+- Failures are one plain sentence: a key the company did not accept, no
+  credit, a recording too large for that service, no connection, or too many
+  requests.
+- **Which AI Am I Using** also says which engine transcribed the last
+  recording, and whether it ran on this computer or in a company's cloud.
+
 ### More retired AI models are gone: read-aloud, chat and pictures (2026-12-15)
 
 The companies behind these models are shutting them down, so QUILL stops

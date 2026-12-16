@@ -3809,6 +3809,151 @@ at openai.com/policies.</li>
 people speaking in them have agreed to. The live model,
 gpt-live-transcribe, is not in this list: it is made for a microphone,
 not a file.</p>
+<h3
+id="cloud-transcription-google-gemini-openai-and-microsoft-azure">Cloud
+transcription: Google Gemini, OpenAI and Microsoft Azure</h3>
+<p>Transcribe a Recording can also send a recording to a company that
+transcribes it in the cloud, with <strong>your own key</strong>. Three
+companies are offered. The models on your computer cost nothing and send
+nothing anywhere; a cloud service is never chosen for you.</p>
+<table>
+<thead>
+<tr>
+<th>Service</th>
+<th>Roughly what it costs</th>
+<th>Speakers</th>
+<th>Longest recording</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Google Gemini</strong> (Gemini Transcribe 1)</td>
+<td>About 20 cents an hour of audio on a paid key; nothing on Google’s
+free tier, which allows 300 requests a day</td>
+<td>Up to 8, when you ask for speakers</td>
+<td>8 hours, 2 GB</td>
+</tr>
+<tr>
+<td><strong>OpenAI</strong> (gpt-transcribe)</td>
+<td>About 27 cents an hour</td>
+<td>No</td>
+<td>Any length: sent a minute at a time</td>
+</tr>
+<tr>
+<td><strong>Microsoft Azure</strong> (MAI-Transcribe-2, or Fast
+Transcription)</td>
+<td>About 54 cents an hour with MAI-Transcribe-2, about 36 cents with
+Fast Transcription</td>
+<td>Always</td>
+<td>Under 2 hours and 250 MB</td>
+</tr>
+</tbody>
+</table>
+<p>These are list prices in December 2026. <strong>Check the company’s
+current price</strong> before you rely on them; your own account is
+billed, never QUILL. Before you send a recording, About this model and
+this recording says what it should cost, for example “about 52 cents
+with Microsoft Azure at list price”.</p>
+<p><strong>Setting one up.</strong> Open <strong>Tools &gt; AI &gt;
+Accounts and Usage &gt; Set Up Cloud Transcription…</strong>, or press
+<strong>Add a Cloud Service…</strong> in Transcribe a Recording, beside
+the Speech model list. The <strong>Set Up Cloud Transcription</strong>
+window has:</p>
+<ul>
+<li><strong>Service</strong>: Google Gemini, OpenAI or Microsoft
+Azure;</li>
+<li><strong>About this service</strong>: the price, speakers, limits,
+how to get a key, and whether it is set up;</li>
+<li><strong>Privacy</strong>: where the audio goes and what that company
+does with it;</li>
+<li><strong>Key</strong>, and for Microsoft Azure <strong>Region or
+endpoint</strong>;</li>
+<li><strong>Get a Key…</strong>, which opens the company’s key page in
+your browser;</li>
+<li><strong>Test</strong>, <strong>Save</strong>,
+<strong>Remove</strong> and <strong>Close</strong>.</li>
+</ul>
+<p><strong>Getting a key.</strong></p>
+<ul>
+<li><strong>Google Gemini:</strong> sign in at Google AI Studio
+(aistudio.google.com) and choose Get API key. It is the same key Choose
+Your AI uses, so if you already saved one there, Gemini is offered with
+nothing more to do.</li>
+<li><strong>OpenAI:</strong> create a key at platform.openai.com, under
+API keys, and add credit to the account. It is the same key as Use My
+Own AI Key.</li>
+<li><strong>Microsoft Azure:</strong> in the Azure portal, create a
+<strong>Speech</strong> resource. Its <strong>Keys and Endpoint</strong>
+page has Key 1, and the Location (the region, such as eastus) or the
+Endpoint address. Paste the key, type the region or the address, and
+choose Save.</li>
+</ul>
+<p>Keys are kept in Windows Credential Manager (or the portable copy’s
+encrypted key file), never in QUILL’s settings, never in a log, and
+never shown again. A Key box left empty keeps the key already saved.</p>
+<p><strong>Testing.</strong> Press <strong>Test</strong> to send one
+second of silence with the key you pasted (or the saved one). It costs a
+fraction of a cent, and only happens when you press it. You hear, for
+example, “Google Gemini answered in 1.2 seconds. Your key works for
+transcription.”, or the reason it did not: a key the company did not
+accept, an account with no credit, too many requests, or no internet
+connection. The sentence stays in About this service.</p>
+<p><strong>Removing.</strong> <strong>Remove</strong> stops offering a
+service for recordings. For Microsoft Azure it forgets the key and
+region. The Gemini and OpenAI keys stay saved, because Choose Your AI
+and Use My Own AI Key use them too; forget them there if you no longer
+want them. Save turns a removed service back on.</p>
+<p><strong>Privacy.</strong> A cloud service sends the recording
+<strong>away from this computer</strong> to the company named. Every
+time you choose one and press Transcribe, a question names the company
+and says what it does with the audio; the answer is No unless you choose
+Yes.</p>
+<ul>
+<li><strong>Google Gemini:</strong> on Google’s <strong>free
+tier</strong>, Google may use the recording and transcript to improve
+its products, and people at Google may read them; Google asks that
+nothing sensitive, confidential or personal be sent. With billing turned
+on, Google does not use them that way, but keeps them for a limited time
+to check for misuse.</li>
+<li><strong>OpenAI:</strong> by default OpenAI does not train on what is
+sent through its API, and may keep it for up to 30 days to watch for
+abuse.</li>
+<li><strong>Microsoft Azure:</strong> the recording goes to your own
+Speech resource, in the region you chose.</li>
+</ul>
+<p>For private recordings, choose a model on this computer.</p>
+<p><strong>Speakers.</strong> Microsoft Azure names speakers on every
+recording, as “Speaker 1”, “Speaker 2” and so on, and a new paragraph
+starts whenever the speaker changes. Google Gemini names them when you
+ask for speakers; it then sends the recording in pieces of 14 minutes or
+less, because past 15 minutes Google’s model merges voices and drops
+words. With only one voice, no label is written. OpenAI does not name
+speakers.</p>
+<p><strong>Which AI Am I Using</strong> also says which engine
+transcribed your last recording, for example “The last recording was
+transcribed with Google Gemini, gemini-transcribe-1, in Google’s
+cloud.”</p>
+<p><strong>Safe Mode</strong> never sends anything to the internet: the
+window does not open, and cloud models are not offered.</p>
+<p><strong>Messages you might hear:</strong></p>
+<ul>
+<li><strong>“… did not accept the saved key”</strong> or
+<strong>“Microsoft Azure did not accept the key, or the Speech resource
+has used up its allowance”</strong>: check the key, and for Azure the
+region and the resource’s pricing tier.</li>
+<li><strong>“OpenAI says the account is out of credit or sending too
+fast”</strong>, or <strong>“Google Gemini says this key has reached its
+rate limit or its daily quota”</strong>: wait, or check your account’s
+plan and credit.</li>
+<li><strong>“This recording is too large for …”</strong>: each service’s
+own limit, above. Split the recording, or choose a model on this
+computer.</li>
+<li><strong>“… could not be reached. Check the internet
+connection”</strong>: no connection, or the company is not
+answering.</li>
+<li><strong>“Microsoft Azure is limiting requests”</strong>: wait a
+minute and try again.</li>
+</ul>
 <h3 id="messages-you-might-hear">Messages you might hear</h3>
 <ul>
 <li><strong>“meeting.mp3 was not found.”</strong> The file was moved or

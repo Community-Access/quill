@@ -1481,6 +1481,109 @@ work queued.
 
 Nothing is typed, copied or saved unless you choose it.
 
+### Cloud transcription: Google Gemini, OpenAI and Microsoft Azure
+
+Transcribe a Recording can also send a recording to a company that
+transcribes it in the cloud, with **your own key**. Three companies are
+offered. The models on your computer cost nothing and send nothing anywhere;
+a cloud service is never chosen for you.
+
+| Service | Roughly what it costs | Speakers | Longest recording |
+|---|---|---|---|
+| **Google Gemini** (Gemini Transcribe 1) | About 20 cents an hour of audio on a paid key; nothing on Google's free tier, which allows 300 requests a day | Up to 8, when you ask for speakers | 8 hours, 2 GB |
+| **OpenAI** (gpt-transcribe) | About 27 cents an hour | No | Any length: sent a minute at a time |
+| **Microsoft Azure** (MAI-Transcribe-2, or Fast Transcription) | About 54 cents an hour with MAI-Transcribe-2, about 36 cents with Fast Transcription | Always | Under 2 hours and 250 MB |
+
+These are list prices in December 2026. **Check the company's current price**
+before you rely on them; your own account is billed, never QUILL. Before you
+send a recording, About this model and this recording says what it should
+cost, for example "about 52 cents with Microsoft Azure at list price".
+
+**Setting one up.** Open **AI > Accounts and Usage > Set Up Cloud Transcription...**, or press **Add a Cloud Service...** in
+Transcribe a Recording, beside the Speech model list. The **Set Up Cloud
+Transcription** window has:
+
+- **Service**: Google Gemini, OpenAI or Microsoft Azure;
+- **About this service**: the price, speakers, limits, how to get a key, and
+  whether it is set up;
+- **Privacy**: where the audio goes and what that company does with it;
+- **Key**, and for Microsoft Azure **Region or endpoint**;
+- **Get a Key...**, which opens the company's key page in your browser;
+- **Test**, **Save**, **Remove** and **Close**.
+
+**Getting a key.**
+
+- **Google Gemini:** sign in at Google AI Studio (aistudio.google.com) and
+  choose Get API key. It is the same key Choose Your AI uses, so if you
+  already saved one there, Gemini is offered with nothing more to do.
+- **OpenAI:** create a key at platform.openai.com, under API keys, and add
+  credit to the account. It is the same key as Use My Own AI Key.
+- **Microsoft Azure:** in the Azure portal, create a **Speech** resource.
+  Its **Keys and Endpoint** page has Key 1, and the Location (the region,
+  such as eastus) or the Endpoint address. Paste the key, type the region or
+  the address, and choose Save.
+
+Keys are kept in Windows Credential Manager (or the portable copy's
+encrypted key file), never in QUILL's settings, never in a log, and never
+shown again. A Key box left empty keeps the key already saved.
+
+**Testing.** Press **Test** to send one second of silence with the key you
+pasted (or the saved one). It costs a fraction of a cent, and only happens
+when you press it. You hear, for example, "Google Gemini answered in 1.2
+seconds. Your key works for transcription.", or the reason it did not: a key
+the company did not accept, an account with no credit, too many requests, or
+no internet connection. The sentence stays in About this service.
+
+**Removing.** **Remove** stops offering a service for recordings. For
+Microsoft Azure it forgets the key and region. The Gemini and OpenAI keys stay
+saved, because Choose Your AI and Use My Own AI Key use them too; forget them
+there if you no longer want them. Save turns a removed service back on.
+
+**Privacy.** A cloud service sends the recording **away from this computer**
+to the company named. Every time you choose one and press Transcribe, a
+question names the company and says what it does with the audio; the answer
+is No unless you choose Yes.
+
+- **Google Gemini:** on Google's **free tier**, Google may use the recording
+  and transcript to improve its products, and people at Google may read them;
+  Google asks that nothing sensitive, confidential or personal be sent. With
+  billing turned on, Google does not use them that way, but keeps them for a
+  limited time to check for misuse.
+- **OpenAI:** by default OpenAI does not train on what is sent through its
+  API, and may keep it for up to 30 days to watch for abuse.
+- **Microsoft Azure:** the recording goes to your own Speech resource, in the
+  region you chose.
+
+For private recordings, choose a model on this computer.
+
+**Speakers.** Microsoft Azure names speakers on every recording, as "Speaker
+1", "Speaker 2" and so on, and a new paragraph starts whenever the speaker
+changes. Google Gemini names them when you ask for speakers; it then sends the
+recording in pieces of 14 minutes or less, because past 15 minutes Google's
+model merges voices and drops words. With only one voice, no label is written.
+OpenAI does not name speakers.
+
+**Which AI Am I Using** also says which engine transcribed your last recording,
+for example "The last recording was transcribed with Google Gemini,
+gemini-transcribe-1, in Google's cloud."
+
+**Safe Mode** never sends anything to the internet: the window does not open,
+and cloud models are not offered.
+
+**Messages you might hear:**
+
+- **"... did not accept the saved key"** or **"Microsoft Azure did not accept
+  the key, or the Speech resource has used up its allowance"**: check the key,
+  and for Azure the region and the resource's pricing tier.
+- **"OpenAI says the account is out of credit or sending too fast"**, or
+  **"Google Gemini says this key has reached its rate limit or its daily
+  quota"**: wait, or check your account's plan and credit.
+- **"This recording is too large for ..."**: each service's own limit, above.
+  Split the recording, or choose a model on this computer.
+- **"... could not be reached. Check the internet connection"**: no
+  connection, or the company is not answering.
+- **"Microsoft Azure is limiting requests"**: wait a minute and try again.
+
 ## Quill Inkwell and QUILL Transcribe
 
 Quill Inkwell also has Dictate Anywhere. Only one of the two dictates at a time:
