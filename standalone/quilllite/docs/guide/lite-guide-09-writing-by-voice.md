@@ -2648,7 +2648,7 @@ in this list: it is made for a microphone, not a file.
 
 ### Read a transcript by speaker, section or time
 
-Choose **Tools > Dictation > Read Transcript** (Alt+T, D, E)
+Choose **Tools > Dictation > Read Transcript...** (Alt+T, D, E)
 to open a local WebVTT, SRT, podcast or QUILL JSON, or UTF-8 plain
 text file up to 32 MB. This opens a file without starting a new recording.
 
@@ -2747,7 +2747,7 @@ requests.
 
 **Connect a service**
 
-1. Open **Tools > AI > Accounts and Usage > Set Up Cloud Transcription**.
+1. Open **Tools > AI > Accounts and Usage > Set Up Cloud Transcription...**
    You can also press **Alt+V** in Transcribe a Recording, or choose
    **Settings** in Progress and then **Set Up Cloud Transcription**.
 2. Press **Alt+S** for Service and use the arrow keys. Read **About this
