@@ -158,14 +158,25 @@ def test_finders_never_read_the_answer(name: str) -> None:
         assert finders.FINDERS[name](case) == finders.FINDERS[name](_blind(case))
 
 
-def test_with_no_clues_the_boosted_segmenter_is_the_baseline() -> None:
+def test_the_pause_variant_is_the_shipped_finder() -> None:
+    # #4464 promoted ``pause`` into tier 3, so the two must never drift apart.
+    for case in load_corpus(FIXTURES).cases:
+        shipped = segment_transcript(
+            [TimedCue(c.start_ms, c.text, c.end_ms) for c in case.cues],
+            total_ms=case.duration_ms,
+        )
+        pause = finders.FINDERS["pause"](case) or []
+        assert [(m.start_ms, m.title) for m in pause] == [(c.start_ms, c.title) for c in shipped]
+        assert finders.FINDERS["transcript"](case) == pause
+
+
+def test_with_no_clues_and_earliest_wins_the_old_finder_is_kept() -> None:
     for case in load_corpus(FIXTURES).cases:
         rows = list(case.cues)
-        baseline = segment_transcript(
-            [TimedCue(c.start_ms, c.text) for c in rows], total_ms=case.duration_ms
-        )
-        boosted = finders.segment_with_clues(rows, [0.0] * len(rows), total_ms=case.duration_ms)
-        assert [(m.start_ms, m.title) for m in boosted] == [(c.start_ms, c.title) for c in baseline]
+        old = finders.FINDERS["transcript-old"](case)
+        plain = finders.segment_with_clues(rows, [0.0] * len(rows), total_ms=case.duration_ms)
+        assert old == plain
+        assert old
 
 
 def test_pause_clues_fire_at_a_gap_of_two_seconds() -> None:
