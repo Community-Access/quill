@@ -14,6 +14,15 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Transcription notices open in Quill Radio (2026-12-15)
+
+- A transcription notice from QUILL, QUILL Lite or QUILL Transcribe in
+  **Help > Notifications...** (Ctrl+Alt+Shift+F3) now opens. A finished one
+  opens the transcript in the transcript reader, read-only, with Find, Copy,
+  Save As and Open in QUILL. A failed one says what went wrong and that
+  Transcriptions on This Computer in QUILL, QUILL Lite or QUILL Transcribe can
+  try it again. A speech model download notice opens Activity.
+
 ### One speed scale for every Quill app (2026-12-15)
 
 - **Speed now goes up to 5 times, a quarter step at a time.** Play Faster,

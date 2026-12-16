@@ -6531,6 +6531,16 @@ podcast episodes and reminders, and you can read it whenever you like.
 QUILL Cast shares the same list, so whichever app you have open can show you
 what the other one found.
 
+Transcription notices from QUILL, QUILL Lite and QUILL Transcribe are in the
+list too, and Quill Radio can open them:
+
+- **A finished transcription.** Enter, or **Open**, opens the transcript in
+  the transcript reader: read-only, with Find, Copy, Save As and Open in QUILL.
+- **A failed transcription.** Quill Radio says what went wrong, and that
+  **Transcriptions on This Computer** in QUILL, QUILL Lite or QUILL Transcribe
+  can try it again.
+- **A speech model download.** It opens Activity.
+
 #### What's New, in one key
 
 **Community > What's New** (Alt+Shift+N) tells you, in one sentence, what

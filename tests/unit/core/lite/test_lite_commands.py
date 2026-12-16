@@ -190,6 +190,10 @@ KEYLESS_WITH_REASON: dict[str, str] = {
     "cmd_copy_log": "As in QUILL (rule 2), where it has no key either: no chord was free "
     "in both editors (measured 2026-11-06), and it is pressed when writing to support, "
     "not in the editing loop (rule 9). Alt+H, L.",
+    "cmd_notifications": "As in QUILL (rule 2), where Tools > Customize and Support > Show "
+    "Notifications has no key either: no chord was free in both editors (measured "
+    "2026-12-15; Ctrl+Shift+N is Normal Text and Ctrl+Alt+Shift+F3 Count Occurrences), and "
+    "it is opened to catch up, not in the editing loop (rule 9). Alt+H, N.",
     **{
         handler: "As in QUILL (rule 2), and as in Word, which has no keys for these either: "
         "the table's own submenu reaches them (Alt+N, T), and Tab in a table's last cell "

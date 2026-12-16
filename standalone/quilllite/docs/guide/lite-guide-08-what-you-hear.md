@@ -247,6 +247,16 @@ That is the last thing QUILL Lite itself told you, not the last thing your
 screen reader read. It also tells you what Activity can do about it. If nothing
 has happened yet, it says so.
 
+### Notifications (Alt+H, N)
+
+**Help > Notifications...** (Alt+H, N) opens the notification centre, the same
+list the status bar's **Notifications** cell opens. It keeps the results of
+background work, such as a finished or failed transcription and a speech model
+download. Press **Enter** on a notice to open its result: a finished
+transcript opens in a new document, a failed transcription opens
+Transcriptions on This Computer, and a model download opens Activity. It has no
+shortcut key, as in QUILL, where Show Notifications has none either.
+
 ### When a settings file cannot be saved
 
 QUILL Lite tells you once, and keeps your changes for the rest of the session.

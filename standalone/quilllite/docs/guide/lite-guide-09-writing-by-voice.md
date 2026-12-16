@@ -2453,7 +2453,34 @@ last transcription finishes, which gives its memory back.
 - **If you missed the result sentence.** **Shift+F9** opens Activity, which
   keeps the transcription outcome and any failure reason for this session.
   To open the saved transcript, activate its completion notice in
-  **Notifications**.
+  **Notifications**. **Help > Notifications...** (Alt+H, N) opens them.
+
+### When it finishes while you are in another program
+
+- **A desktop toast.** If QUILL Lite is not in front when a transcription
+  finishes or fails, Windows shows a toast, for example "Transcript ready:
+  Episode 212, 58 minutes, 3 speakers" (any part QUILL Lite does not know is
+  left out) or "Transcription failed: meeting.mp3", followed by the reason.
+  Only the app that ran the transcription shows it.
+- **Choosing the toast** brings QUILL Lite forward and opens the result: a
+  finished transcript opens in a new document, and a failed one opens
+  **Transcriptions on This Computer**, where you can try it again.
+- **Quiet hours.** During the Quiet Hours you set in Quill Radio or QUILL
+  Cast, a success toast is held back. A failure always gets through.
+- **Notifications keeps it either way.** A finished transcription's notice
+  names the transcript and the job; a failed one names the job.
+- **What you hear.** QUILL Lite speaks the result, unless **When a command does
+  something, give me** in Preferences is set to **Neither**. A failure, a stop, or
+  a recording that produced no text is always spoken.
+- **Speech model downloads** work the same way. When a model you started
+  downloading in Speech Models finishes or fails while QUILL Lite is not in
+  front, a toast says "Download finished: Parakeet Ultra is ready to use" or
+  "Download failed", with the reason. Choosing it opens **Activity**
+  (**Shift+F9**), which keeps the download's outcome, and a notice is kept in
+  Notifications.
+- **Turning them off.** **Notify when a transcription finishes** and **Show
+  desktop toasts** in Preferences (**Ctrl+,**) govern the toasts. Chapter 11
+  explains both.
 
 Only QUILL Lite's own queue runs in this app's separate data folder. A current
 job is requeued when QUILL Lite exits, then local work resumes after the next

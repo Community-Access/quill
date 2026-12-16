@@ -76,6 +76,24 @@ Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
 
+### A toast when a transcription finishes (2026-12-15)
+
+When a transcription from **Transcribe a Recording** (Shift+F5) finishes or
+fails, or a speech model download in Speech Models finishes or fails, while
+QUILL is not in front, Windows shows a desktop toast, such as "Transcript
+ready: Episode 212, 58 minutes, 3 speakers". Choosing it brings QUILL forward
+and opens the result: the transcript in the editor, Transcriptions on This
+Computer for a failed transcription, or Activity for a download. Quiet Hours
+hold back a success toast, never a failure. The notice is kept in
+Notifications either way, and now names the transcript and the job; a model
+download now writes a notice and keeps its outcome in Activity too. What you
+hear on success follows **When a command does something, give me**: the Task
+finished tone, speech, both or neither. Failures, stops and recordings that
+produced no text are always spoken. Two new settings on the Transcription page
+of Settings, both on: **Notify when a transcription finishes** and **Desktop
+toasts**. QUILL Lite, QUILL Transcribe and QUILL Cast have the same switches,
+and QUILL Cast and Quill Radio can now open a transcription notice QUILL wrote.
+
 ### One speed scale for every Quill app (2026-12-15)
 
 Podcasts and every player in QUILL now play from 0.25 to 5 times, the same as

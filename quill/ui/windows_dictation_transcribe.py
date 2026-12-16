@@ -212,16 +212,27 @@ class DictationTranscribeMixin:
         open_transcriptions(self)
 
     def open_notification_target(self, target: str) -> None:
-        """Open a saved dictation transcript only after its notice is activated."""
-        prefix = "dictation-transcript:"
+        """Open a saved dictation transcript only after its notice is activated.
+
+        A failed transcription's notice names its job and opens Transcriptions
+        on This Computer; a speech model download's opens Activity, where its
+        outcome was kept (complete.md section 7).
+        """
+        from quill.core import notification_targets
+
         target = str(target)
         opener = getattr(self, "open_github_accounts_notice", None)  # github_token_expiry
         if target == "github-accounts" and callable(opener):
             return opener()
-        identifier = target[len(prefix) :].lower() if target.startswith(prefix) else ""
-        if len(identifier) != 32 or any(
-            char not in "0123456789abcdef" for char in identifier.lower()
-        ):
+        kind, _value = notification_targets.parse(target)
+        if kind == notification_targets.KIND_TRANSCRIPTION_JOB:
+            return self.cmd_open_transcriptions()
+        if kind == notification_targets.KIND_MODEL_DOWNLOAD:
+            activity = getattr(self, "open_activity", None) or getattr(self, "cmd_activity", None)
+            if callable(activity):
+                return activity()
+        identifier, _job = notification_targets.transcript_parts(target)
+        if not identifier:
             self._dictation_say("This notification has no transcript to open.")  # type: ignore[attr-defined]
             return
         path = self._dictation_data_dir() / "dictation" / "transcripts" / f"{identifier}.txt"

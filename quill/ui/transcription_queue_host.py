@@ -106,20 +106,39 @@ class LiteTranscriptionHost:
         if callable(cue):
             cue(event)
 
+    def _dictation_has_cue(self, event: str) -> bool:
+        """Whether the window in front can play *event*; no window, no tone."""
+        ask = getattr(self._current(), "_dictation_has_cue", None)
+        return bool(ask(event)) if callable(ask) else False
+
+    def open_notification_target(self, target: str) -> None:
+        """A toast was chosen: open its target in the document window in front."""
+        opener = getattr(self._current(), "open_notification_target", None)
+        if callable(opener):
+            opener(target)
+
 
 def durable_host(host: Any) -> Any:
-    """Use QUILL Lite's app as the owner; other apps already outlive their jobs."""
+    """Use QUILL Lite's app as the owner; other apps already outlive their jobs.
+
+    Whatever it answers is this process's runner, so a toast for work that
+    ends later comes from the app that ran it (quill.ui.transcription_notify).
+    """
+    from quill.ui.transcription_notify import remember_runner
+
     app = host
     if not (hasattr(app, "frames") and hasattr(app, "data_dir") and hasattr(app, "voice")):
         app = getattr(host, "app", None)
     if app is None or not (
         hasattr(app, "frames") and hasattr(app, "data_dir") and hasattr(app, "voice")
     ):
+        remember_runner(host)
         return host
     found = getattr(app, "_transcription_host", None)
     if found is None:
         found = LiteTranscriptionHost(app)
         app._transcription_host = found
+    remember_runner(found)
     return found
 
 

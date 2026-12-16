@@ -20,6 +20,21 @@ file is the itemized list.
 - Choose Model suggests by language: Parakeet Unified first for English,
   Parakeet Ultra for Spanish.
 
+### A toast when a transcription finishes (2026-12-15)
+
+- When a transcription or a speech model download finishes or fails while
+  QUILL Transcribe is not in front, Windows shows a desktop toast, such as
+  "Transcript ready: Episode 212, 58 minutes, 3 speakers". Choosing it opens
+  the result: the transcript in Review Transcript, Transcriptions on This
+  Computer for a failed transcription, or Activity for a download.
+- Quiet Hours hold back a success toast, never a failure. The notice is kept
+  in Notifications either way, and now names the transcript and the job.
+- A finished transcription plays the Task finished tone and is spoken.
+  Failures, stops and recordings that produced no text are always spoken.
+- Two new check items on the Options menu, both on: **Notify When a
+  Transcription Finishes** (Alt+O, N) and **Desktop Toasts** (Alt+O, D), the
+  same settings QUILL and QUILL Lite have.
+
 ### The Command Palette key (2026-12-14)
 
 - **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that

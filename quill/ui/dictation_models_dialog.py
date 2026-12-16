@@ -468,6 +468,11 @@ class SpeechModelsDialog(wx.Dialog):
         else:
             self.models.SetFocus()
         self._announce(said)
+        if not isinstance(error, DownloadCancelled):
+            # A notice, and a toast when the app is not in front (complete.md 7).
+            from quill.ui.transcription_notify import model_download_ended
+
+            model_download_ended(model.id, model.name, said if error is not None else "")
 
     # -- remove and use ----------------------------------------------------- #
 

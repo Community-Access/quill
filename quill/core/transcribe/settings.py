@@ -94,6 +94,11 @@ class TranscribeSettings:
     close_to_tray: bool = True
     #: Inkwell's Dictate Anywhere settings have been looked at (copied or not).
     inkwell_checked: bool = False
+    #: A desktop toast when a transcription or speech model download finishes
+    #: while QUILL Transcribe is not in front, and the switch for every toast:
+    #: the editors' names and defaults (quill.core.transcription_notify).
+    notify_transcription_finished: bool = True
+    toasts_enabled: bool = True
     #: The shared dictation settings, under their shared names.
     dictation: dict[str, Any] = field(default_factory=dict)
     #: Choose Your AI (codex.md 10A.6): "" is "not yet decided", migrated once.
@@ -133,6 +138,8 @@ def load_settings(data_dir: Path) -> TranscribeSettings:
     settings.start_in_tray = bool(raw.get("start_in_tray", False))
     settings.close_to_tray = bool(raw.get("close_to_tray", True))
     settings.inkwell_checked = bool(raw.get("inkwell_checked", False))
+    for name in _NOTIFY_FIELDS:
+        setattr(settings, name, bool(raw.get(name, True)))
     dictation = raw.get("dictation", {})
     if isinstance(dictation, dict):
         settings.dictation = {
@@ -176,12 +183,16 @@ def save_settings(data_dir: Path, settings: TranscribeSettings) -> None:
                 "start_in_tray": settings.start_in_tray,
                 "close_to_tray": settings.close_to_tray,
                 "inkwell_checked": settings.inkwell_checked,
+                **{name: getattr(settings, name) for name in _NOTIFY_FIELDS},
                 "dictation": dict(settings.dictation),
                 **{name: getattr(settings, name) for name in _AI_FIELDS},
             },
         ),
     )
 
+
+#: The two notification switches, each on unless the listener turned it off.
+_NOTIFY_FIELDS = ("notify_transcription_finished", "toasts_enabled")
 
 #: Choose Your AI's fields, saved as they are.
 _AI_FIELDS = (

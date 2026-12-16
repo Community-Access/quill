@@ -719,6 +719,10 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
     # the resolution rule lives there because it has to be identical in both
     # editors, and it deliberately never silences a moment that has only words.
     action_feedback: str = "sound"
+    # A desktop toast when a transcription or speech model download finishes while
+    # QUILL is not in front, and the switch for every toast (core/transcription_notify).
+    notify_transcription_finished: bool = True
+    toasts_enabled: bool = True
     # Say "Heading 2" when the caret arrives on a heading (and the shape of a
     # table when it arrives in one). On, because nothing else can say it: no
     # Windows edit control exposes a paragraph style to a screen reader, so with
@@ -1968,6 +1972,8 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
             sound_volume=sound_volume,
             sound_events_disabled=sound_events_disabled,
             action_feedback=action_feedback,
+            notify_transcription_finished=bool(data.get("notify_transcription_finished", True)),
+            toasts_enabled=bool(data.get("toasts_enabled", True)),
             find_not_found_feedback=find_not_found_feedback,
             heading_announce_position=heading_announce_position,
             voice_preview_announce_generating=voice_preview_announce_generating,

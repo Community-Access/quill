@@ -34,6 +34,23 @@ Nemotron's description now names the 28 languages NVIDIA rates ready to use,
 and Whisper large-v3 names both its licences (MIT from OpenAI, Apache-2.0 on
 its Hugging Face card).
 
+### A toast when a transcription finishes, and Help > Notifications (2026-12-15)
+
+When a transcription from **Transcribe a Recording** (Shift+F5) finishes or
+fails, or a speech model download finishes or fails, while QUILL Lite is not in
+front, Windows shows a desktop toast, such as "Transcript ready: Episode 212, 58
+minutes". Choosing it brings QUILL Lite forward and opens the result: the
+transcript in a new document, Transcriptions on This Computer for a failed
+transcription, or Activity for a download. Quiet Hours hold back a success
+toast, never a failure. The notice is kept in Notifications either way, and now
+names the transcript and the job. QUILL Lite speaks a finished transcription
+unless **When a command does something, give me** is set to Neither; failures
+and stops are always spoken. Two new check boxes in Preferences, both on:
+**Notify when a transcription finishes** and **Show desktop toasts**, the same
+settings QUILL has. And **Help > Notifications...** (Alt+H, N) now opens the
+notification centre, which only the status bar's Notifications cell reached
+before.
+
 ### Describe the screen, a window, the focused item or the clipboard picture (2026-12-09)
 
 **Tools > AI > Describe** has your AI describe the whole screen, the window in

@@ -2839,6 +2839,35 @@ last transcription finishes, which gives its memory back.
   transcription this session, finished or failed, with the reason when
   something went wrong.
 
+#### When it finishes while you are in another program
+
+- **A desktop toast.** If QUILL is not in front when a transcription finishes
+  or fails, Windows shows a toast, for example "Transcript ready: Episode 212,
+  58 minutes, 3 speakers" (any part QUILL does not know is left out) or
+  "Transcription failed: meeting.mp3", followed by the reason. Only the app
+  that ran the transcription shows it. When QUILL is in front, there is no
+  toast; you hear the result instead.
+- **Choosing the toast** brings QUILL forward and opens the result: a finished
+  transcript opens in the editor, and a failed one opens **Transcriptions on
+  This Computer**, where you can try it again.
+- **Quiet hours.** During the Quiet Hours you set in Quill Radio or QUILL
+  Cast, a success toast is held back. A failure always gets through.
+- **Notifications keeps it either way.** A finished transcription's notice
+  names the transcript and the job; a failed one names the job.
+- **What you hear** when a transcription finishes follows **When a command
+  does something, give me** (Chapter 11): the Task finished tone, speech,
+  both, or neither. If your sound pack has no Task finished tone, QUILL
+  speaks instead. A failure, a stop, or a recording that produced no text is
+  always spoken.
+- **Speech model downloads** work the same way. When a model you started
+  downloading in Speech Models finishes or fails while QUILL is not in front,
+  a toast says "Download finished: Parakeet Ultra is ready to use" or
+  "Download failed", with the reason. Choosing it opens **Activity**
+  (**Shift+F9**), which keeps the download's outcome, and a notice is kept in
+  Notifications.
+- **Turning them off.** Two settings on the Transcription page in Settings
+  govern the toasts; see "The Transcription page in Settings" below.
+
 #### Which files it can read
 
 MP3, M4A, AAC, WAV, Ogg, Opus, FLAC and WMA, and also the sound in an MP4 file
@@ -3271,6 +3300,14 @@ Developers can read more in the Quillin guide, "Transcription providers".
 
 ### The Transcription page in Settings
 
+- **Notify when a transcription finishes** (`notify_transcription_finished`)
+  shows a desktop toast when a transcription or a speech model download
+  finishes while QUILL is not in front. On to begin with. Off, there is no
+  toast for a success, but the notice is still kept in Notifications, and a
+  failure is still told.
+- **Desktop toasts** (`toasts_enabled`) is the switch for every toast. On to
+  begin with. Off, QUILL shows no desktop toast at all, failures included;
+  Notifications still keeps every record, and what you hear does not change.
 - **Transcription provider preference** is **Local first** (the default) or
   **Cloud first**, for when you have both kinds of provider.
 - **Show cloud transcription providers** lists cloud providers beside the

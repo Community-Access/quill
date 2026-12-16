@@ -43,6 +43,7 @@ def show_toast(
     action_label: str = "",
     on_action: Callable[[], None] | None = None,
     keep: bool = False,
+    on_click: Callable[[], None] | None = None,
 ) -> Any:
     """Show an OS notification. Returns the message, or ``None`` if not shown.
 
@@ -57,6 +58,11 @@ def show_toast(
     owns it. Not every platform draws one; where it is not drawn the toast is
     still shown and still says what happened, which is why the action is an
     addition to the words rather than a replacement for them.
+
+    ``on_click`` runs when the toast itself is chosen -- clicked, or activated
+    from the Windows notification centre -- which is how "Transcript ready"
+    opens the transcript (complete.md section 7). Like an action it must
+    outlive this call, so it implies ``keep``.
 
     ``keep`` is the caller promising to hold a reference. A toast with an
     action must outlive this call or its handler is collected before anybody
@@ -81,6 +87,9 @@ def show_toast(
                 pass
         if action_label and on_action is not None:
             _add_action(note, wx, action_label, on_action)
+        if on_click is not None:
+            _bind_click(note, wx, on_click)
+            keep = True
         note.Show(timeout=wx.adv.NotificationMessage.Timeout_Auto)
     except Exception:  # noqa: BLE001 - news that cannot be shown is not a crash
         return _macos_notify(title, body)
@@ -96,6 +105,21 @@ def show_toast(
 #: least likely to still be waiting for a press.
 _LIVE: list[Any] = []
 _KEEP_AT_MOST = 8
+
+
+def _bind_click(note: Any, wx: Any, handler: Callable[[], None]) -> None:
+    """Run *handler* when the toast is chosen, where the platform reports it."""
+
+    def _fire(_event: Any) -> None:
+        try:
+            handler()
+        except Exception:  # noqa: BLE001 - nothing left to report it to
+            return
+
+    try:
+        note.Bind(wx.adv.EVT_NOTIFICATION_MESSAGE_CLICK, _fire)
+    except Exception:  # noqa: BLE001 - a toast that cannot be chosen is still news
+        return
 
 
 def _add_action(note: Any, wx: Any, label: str, handler: Callable[[], None]) -> None:

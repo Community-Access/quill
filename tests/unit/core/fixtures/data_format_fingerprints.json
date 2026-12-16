@@ -75,6 +75,7 @@
             "notify_download_finished": "bool",
             "notify_sleep_last_minute": "bool",
             "notify_import_finished": "bool",
+            "notify_transcription_finished": "bool",
             "launch_digest": "bool",
             "toasts_enabled": "bool",
             "announce_up_next": "bool",
@@ -104,7 +105,7 @@
         "function:quill.core.podcasts.history:save_history": "sha256:11569cd7e59cd52f"
       },
       "classification": "additive, compatible",
-      "note": "adds refresh_after_import (default on); older builds ignore the key"
+      "note": ""
     },
     "cast.library": {
       "current": 3,
@@ -637,6 +638,8 @@
             "spelling_alert_speech": "bool",
             "spelling_alert_repeat_ms": "int",
             "action_feedback": "str",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "find_not_found_feedback": "str",
             "wrap_find": "bool",
             "check_updates_on_launch": "bool",
@@ -646,7 +649,7 @@
         "constant:quill.core.lite.settings:SCHEMA": "1"
       },
       "classification": "additive, compatible",
-      "note": "adds session_active_file (which reopened document to land in); older builds ignore it"
+      "note": ""
     },
     "quill.keymap": {
       "current": 1,
@@ -1013,6 +1016,8 @@
             "sound_volume": "int",
             "sound_events_disabled": "str",
             "action_feedback": "str",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "announce_headings": "bool",
             "announce_lists": "bool",
             "heading_announce_position": "str",
@@ -1431,6 +1436,8 @@
           "sound_volume": "accessibility",
           "sound_events_disabled": "accessibility",
           "action_feedback": "accessibility",
+          "notify_transcription_finished": "transcription",
+          "toasts_enabled": "transcription",
           "announce_headings": "_ungrouped",
           "announce_lists": "accessibility",
           "heading_announce_position": "accessibility",
@@ -1859,6 +1866,8 @@
             "start_in_tray": "bool",
             "close_to_tray": "bool",
             "inkwell_checked": "bool",
+            "notify_transcription_finished": "bool",
+            "toasts_enabled": "bool",
             "dictation": "dict[str, Any]",
             "ai_connection": "str",
             "ai_own_key_provider": "str",
@@ -1871,7 +1880,7 @@
             "read_only": "bool"
           }
         },
-        "function:quill.core.transcribe.settings:save_settings": "sha256:a56ec0b467983505",
+        "function:quill.core.transcribe.settings:save_settings": "sha256:23eadbff98cd3ec3",
         "constant:quill.core.transcribe.settings:SCHEMA_VERSION": "1"
       },
       "classification": "additive, compatible",

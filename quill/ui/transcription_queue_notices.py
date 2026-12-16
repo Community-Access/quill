@@ -71,6 +71,58 @@ def queue_notice(
     return future
 
 
+def retarget_notice(entry: Any, target: str) -> Future[bool]:
+    """Point the job's notice at *target*, after whatever is already queued for it.
+
+    The finished notice names its transcript and its job; a failed one names
+    the job, so Enter (or the toast) opens Transcriptions on This Computer on
+    it. Serialized behind the job's other notice writes, so the id exists.
+    """
+
+    def write() -> bool:
+        if not entry.notice_id or not target:
+            return False
+        try:
+            from quill.core.notifications import update_notice
+
+            return update_notice(
+                entry.notice_id, target=target, path=entry.host._dictation_notification_path()
+            )
+        except Exception:  # noqa: BLE001 - the notice is still there, only not openable
+            return False
+
+    return _submit(write)
+
+
+def write_notice(
+    path: Any, *, app: str, title: str, body: str, target: str, category: str
+) -> Future[bool]:
+    """One new notice in the store at *path*, written off the interface thread."""
+
+    def write() -> bool:
+        try:
+            from quill.core.notifications import add_notice
+
+            return bool(
+                add_notice(
+                    app=app, title=title, body=body, target=target, category=category, path=path
+                )
+            )
+        except Exception:  # noqa: BLE001 - news that cannot be kept is not a crash
+            return False
+
+    return _submit(write)
+
+
+def _submit(write: Any) -> Future[bool]:
+    try:
+        return _NOTICE_WRITER.submit(write)
+    except RuntimeError:
+        future: Future[bool] = Future()
+        future.set_result(False)
+        return future
+
+
 def cancel_notice(entry: Any) -> None:
     future = queue_notice(
         entry,
@@ -99,4 +151,10 @@ def report_notice_failure(entry: Any, future: Future[bool], message: str) -> Non
     future.add_done_callback(completed)
 
 
-__all__ = ["cancel_notice", "queue_notice", "report_notice_failure"]
+__all__ = [
+    "cancel_notice",
+    "queue_notice",
+    "report_notice_failure",
+    "retarget_notice",
+    "write_notice",
+]

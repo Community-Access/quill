@@ -20,7 +20,6 @@ from quill.ui.transcription_queue_host import durable_host, safe_mode
 from quill.ui.transcription_queue_notices import (
     cancel_notice,
     queue_notice,
-    report_notice_failure,
 )
 from quill.ui.transcription_queue_poll import after_lock
 from quill.ui.transcription_queue_poll import cancel as cancel_poll
@@ -37,7 +36,6 @@ from quill.ui.transcription_queue_state import (
 )
 
 _ids = itertools.count(1)
-_ACTION = "Transcribe"
 _TASK = "dictation-transcribe-file"
 
 
@@ -485,24 +483,17 @@ def _transcription_cancelled_type() -> type[BaseException]:
 def _finish(entry: Entry, transcript: Any, error: BaseException | None) -> None:
     """Report one recording without opening or changing an editor."""
     from quill.core import activity
-    from quill.core.sound_events import SoundEvent
-    from quill.core.windows_dictation.file_transcribe import (
-        TranscriptionCancelled,
-        done_sentence,
-        plain,
-    )
-    from quill.ui.outcome_report import keep_outcome
+    from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled
+    from quill.ui.transcription_queue_outcome import report_outcome
 
     activity.LOG.end(entry.operation)
     runtime = _runtime_queue()
     if runtime.current is entry:
         runtime.current = None
     host = entry.host
-    name = entry.job.path.name
     host._dictation_status("")
     has_worker_result = isinstance(transcript, Result)
     result = transcript if has_worker_result else Result(transcript, error)
-    transcript = result.transcript
     error = result.error
     if entry.suspended and isinstance(error, TranscriptionCancelled):
         _start_next()
@@ -511,67 +502,7 @@ def _finish(entry: Entry, transcript: Any, error: BaseException | None) -> None:
     if entry.suspended:
         _start_next()
         return
-    if isinstance(error, TranscriptionCancelled):
-        if not has_worker_result:
-            report_notice_failure(
-                entry,
-                queue_notice(
-                    entry,
-                    title=f"Transcription canceled: {name}",
-                    body="Transcription stopped.",
-                    category="warning",
-                ),
-                f"The canceled transcription of {name} could not be kept in Notifications.",
-            )
-        sentence = (
-            f"Stopped transcribing {name}. No transcript was kept; "
-            "transcribe it again to start over."
-        )
-        keep_outcome(_ACTION, sentence, object_name=name)
-        if result.notice_error:
-            sentence += f" It could not be kept in Notifications. {result.notice_error}"
-        host._dictation_say(sentence)
-    elif error is not None:
-        reason = plain(error)
-        if isinstance(error, TranscriptPersistenceError):
-            summary = f"Transcribed {name}, but could not save the transcript."
-            reason = (
-                f"The recording was transcribed, but the transcript could not be saved: {reason}"
-            )
-        else:
-            summary = f"Could not transcribe {name}."
-        if not has_worker_result:
-            report_notice_failure(
-                entry,
-                queue_notice(
-                    entry,
-                    title=f"Transcription failed: {name}",
-                    body=reason,
-                    category="error",
-                ),
-                f"The outcome for {name} could not be kept in Notifications.",
-            )
-        if result.notice_error:
-            reason += f" The outcome could not be kept in Notifications. {result.notice_error}"
-        keep_outcome(_ACTION, summary, object_name=name, failed=True, reason=reason)
-        host._dictation_cue(SoundEvent.WINDOWS_DICTATION_ERROR)
-        host._dictation_say(f"{summary} {reason}")
-    else:
-        sentence = done_sentence(name, transcript)
-        text = transcript.text(entry.job.timestamps)
-        if transcript.notice:
-            sentence += " " + transcript.notice
-        if result.notice_error:
-            sentence += (
-                " The transcript was saved privately, but its completion could not "
-                f"be recorded in Notifications. {result.notice_error}"
-            )
-        elif text.strip():
-            sentence += " Open Notifications to read the transcript."
-        else:
-            sentence += " No transcript text was produced."
-        keep_outcome(_ACTION, sentence, object_name=name)
-        host._dictation_say(sentence)
+    report_outcome(entry, result, has_worker_result=has_worker_result)
     if runtime.current is None:
         _start_next()
         if runtime.current is None:

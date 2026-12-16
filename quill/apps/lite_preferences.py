@@ -40,6 +40,7 @@ from quill.apps.lite_preferences_ai import add_ai_consent_row
 from quill.apps.lite_preferences_collector import CollectorSavePrefs
 from quill.apps.lite_preferences_files import FileChangePrefs
 from quill.apps.lite_preferences_note_cue import NoteLineCuePrefs
+from quill.apps.lite_preferences_notify import NotifyPrefs
 from quill.apps.lite_preferences_portable import set_shared
 from quill.apps.lite_preferences_problems import ProblemsPanePrefs
 from quill.apps.lite_preferences_profile import ProfileRow
@@ -261,6 +262,7 @@ def edit_preferences(
     )
     updates.SetValue(bool(getattr(settings, "check_updates_on_launch", True)))
     root.Add(updates, 0, wx.LEFT | wx.RIGHT, _PAD)
+    notify_prefs = NotifyPrefs(dialog, root, settings, pad=_PAD)  # no letter free
 
     # Release channels (plan 7.1): shown here, changed only in the shared
     # Release Channel window, never by a selection. The button has no access
@@ -491,7 +493,7 @@ def edit_preferences(
         features_changed = profile_row.apply()
         folder_changed = document_folder.apply()
         files_changed = file_prefs.apply() | collector_prefs.apply() | typing_prefs.apply()
-        files_changed |= note_cue_prefs.apply() | problems_prefs.apply()
+        files_changed |= note_cue_prefs.apply() | problems_prefs.apply() | notify_prefs.apply()
         before = (
             settings.default_mode,
             settings.theme,

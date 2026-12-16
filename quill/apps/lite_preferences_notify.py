@@ -1,0 +1,64 @@
+"""Preferences: the two notification switches (complete.md section 7, R-NOTIFY).
+
+QUILL's settings ``notify_transcription_finished`` and ``toasts_enabled``
+(Settings, Transcription), under QUILL's names and defaults: a desktop toast
+when a transcription or a speech model download finishes while QUILL Lite is
+not in front, and the switch for every toast. The decision itself is the
+family's (:mod:`quill.core.transcription_notify`).
+
+Its own module because ``lite_preferences.py`` sits near the line cap (GATE-11).
+Neither box has an access key: every letter in either label is already claimed
+in Preferences, and a duplicate would make Windows cycle between two controls
+instead of pressing either (GATE-14). Tab reaches both.
+"""
+
+from __future__ import annotations
+
+from typing import Any
+
+import wx
+
+__all__ = ["NotifyPrefs"]
+
+NOTIFY_LABEL = "Notify when a transcription finishes"
+NOTIFY_HELP = (
+    "On: a desktop toast, Transcript ready, when a transcription or a speech model "
+    "download finishes while QUILL Lite is not in front. Choosing it opens the "
+    "result. Off: the notice is still kept in Notifications. A transcription or "
+    "download that fails is always told, even in Quiet Hours. QUILL has the same "
+    "setting."
+)
+TOASTS_LABEL = "Show desktop toasts"
+TOASTS_HELP = (
+    "Off: QUILL Lite shows no desktop toast at all, failures included. "
+    "Notifications still keeps every record, and what is said aloud does not "
+    "change. QUILL has the same setting."
+)
+
+
+class NotifyPrefs:
+    """The two check boxes, built into QUILL Lite's Preferences; :meth:`apply` on OK."""
+
+    def __init__(self, dialog: Any, sizer: Any, settings: Any, *, pad: int = 8) -> None:
+        self._settings = settings
+        self.notify = wx.CheckBox(dialog, label=NOTIFY_LABEL)
+        self.notify.SetHelpText(NOTIFY_HELP)
+        self.notify.SetValue(bool(getattr(settings, "notify_transcription_finished", True)))
+        sizer.Add(self.notify, 0, wx.LEFT | wx.RIGHT, pad)
+        self.toasts = wx.CheckBox(dialog, label=TOASTS_LABEL)
+        self.toasts.SetHelpText(TOASTS_HELP)
+        self.toasts.SetValue(bool(getattr(settings, "toasts_enabled", True)))
+        sizer.Add(self.toasts, 0, wx.LEFT | wx.RIGHT, pad)
+
+    def apply(self) -> bool:
+        """Write both boxes back; ``True`` when either changed."""
+        before = (
+            bool(getattr(self._settings, "notify_transcription_finished", True)),
+            bool(getattr(self._settings, "toasts_enabled", True)),
+        )
+        self._settings.notify_transcription_finished = bool(self.notify.GetValue())
+        self._settings.toasts_enabled = bool(self.toasts.GetValue())
+        return before != (
+            self._settings.notify_transcription_finished,
+            self._settings.toasts_enabled,
+        )

@@ -17,7 +17,7 @@ from typing import Any
 import pytest
 import wx
 
-from quill.core import activity, notifications
+from quill.core import activity, notification_targets, notifications
 from quill.core.sound_events import SoundEvent
 from quill.core.windows_dictation import file_transcribe
 from quill.core.windows_dictation.file_models import FileModel
@@ -172,7 +172,9 @@ def test_transcript_is_private_and_opens_only_from_its_notification(transcribe):
     assert notice.category == "success"
     assert notice.title == "Transcription complete: meeting.mp3"
     assert notice.target.startswith("dictation-transcript:")
-    identifier = notice.target.removeprefix("dictation-transcript:")
+    # The target names the transcript and its job (complete.md section 7).
+    identifier, job_id = notification_targets.transcript_parts(notice.target)
+    assert job_id
     saved = Path(win.app.data_dir) / "dictation" / "transcripts" / f"{identifier}.txt"
     assert saved.read_text(encoding="utf-8") == "Can you send me the report?\n\nThe meeting moved."
     win.open_notification_target(notice.target)
@@ -284,7 +286,9 @@ def test_timestamp_option_is_saved_without_changing_the_editor(transcribe):
     assert opened == []
     assert win.control.GetValue() == original
     notice = _stored_notices(win)[0]
-    identifier = notice.target.removeprefix("dictation-transcript:")
+    # The target names the transcript and its job (complete.md section 7).
+    identifier, job_id = notification_targets.transcript_parts(notice.target)
+    assert job_id
     saved = Path(win.app.data_dir) / "dictation" / "transcripts" / f"{identifier}.txt"
     assert saved.read_text(encoding="utf-8") == (
         "[00:00:00] Can you send me the report?\n\n[00:01:23] The meeting moved."

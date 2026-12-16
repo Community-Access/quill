@@ -410,6 +410,9 @@ class Settings(DictationSettings):
     #: The rule itself is deliberately *not* duplicated -- both editors call the
     #: shared resolver, which is what stops the two answering differently.
     action_feedback: str = "sound"
+    #: QUILL's two notification switches, same names and defaults (core/transcription_notify).
+    notify_transcription_finished: bool = True
+    toasts_enabled: bool = True
     #: And the same choice for a search that found nothing. Separate, because
     #: wanting every success spoken and every miss kept to a tone is a coherent
     #: preference and F3 is pressed in runs.

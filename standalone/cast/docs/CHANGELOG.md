@@ -39,6 +39,23 @@ episodes, notes, bookmarks and settings all carry over.
   reading, search, clips, chapters and the AI features can use it without
   making it again.
 
+#### A toast when a transcription finishes
+
+- **Notify when a transcription finishes** is a seventh switch in
+  Preferences > Telling you (Alt+H on that page), beside the six "Tell me
+  about" switches, and on to begin with. When a transcription or a speech
+  model download Cast ran finishes while Cast is not in front, Windows shows a
+  desktop toast, such as "Transcript ready: Episode 212, 58 minutes", and
+  choosing it opens the result. Off, the notice is still kept in
+  Notifications. A failure is always told, even in Quiet Hours, and **Desktop
+  toasts for new episodes and finished downloads** governs these toasts too.
+- **Notifications opens every transcription notice**, including ones QUILL,
+  QUILL Lite or QUILL Transcribe wrote. A finished transcript opens in the
+  transcript reader, read-only, with Find, Copy, Save As and Open in QUILL. A
+  failed one says what went wrong and that Transcriptions on This Computer in
+  QUILL, QUILL Lite or QUILL Transcribe can try it again. A speech model
+  download notice opens Activity.
+
 #### One speed scale for every Quill app
 
 - **Speeds above 4 times really play now.** Cast has always let you choose up

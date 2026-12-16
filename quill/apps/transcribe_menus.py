@@ -174,6 +174,23 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         host._settings.close_to_tray,
         lambda on: host.set_option("close_to_tray", on),
     )
+    # The family's two notification switches (complete.md section 7). No chord:
+    # set once, like the rows above them, so the Alt path shows (rule 9).
+    options.AppendSeparator()
+    _check(
+        host,
+        options,
+        "&Notify When a Transcription Finishes (Alt+O, N)",
+        host._settings.notify_transcription_finished,
+        lambda on: host.set_option("notify_transcription_finished", on),
+    )
+    _check(
+        host,
+        options,
+        "&Desktop Toasts (Alt+O, D)",
+        host._settings.toasts_enabled,
+        lambda on: host.set_option("toasts_enabled", on),
+    )
     # Alt+Shift+M and where the sounds play, as in every QUILL app (ui/app_sounds).
     from quill.ui import app_sounds
 
