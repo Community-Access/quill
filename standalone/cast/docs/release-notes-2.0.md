@@ -57,6 +57,10 @@ focus on a control you can use.
 
 ## Follow one voice in a transcript
 
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
 Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),
 **Rename Speakers** (Alt+Shift+N) and **Timestamps** (Ctrl+Shift+1 through
 Ctrl+Shift+5). In the reader, use **Ctrl+.** to go to the part playing.

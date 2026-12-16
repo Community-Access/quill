@@ -328,6 +328,10 @@ the AI review.
 
 ## Follow one voice in a transcript
 
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
 In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.
 Press **Alt+A** for **Read Transcript**. Opening the reader leaves your
 current document alone. **Open Result** still opens the result in its

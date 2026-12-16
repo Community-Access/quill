@@ -43,8 +43,13 @@ def read_file(host: Any, path: Path, *, parent: Any, session: Any = None) -> Non
             from quill.ui.recording_delivery import read_result
 
             session = read_result(host, path, from_file(path))
-    except (TranscriptFormatError, OSError, ValueError) as exc:
-        announce(str(exc))
+    except TranscriptFormatError as exc:
+        from quill.ui.recording_delivery import transcript_problem
+
+        announce(transcript_problem(exc))
+        return
+    except (OSError, ValueError):
+        announce("Could not open this transcript. Check that you can read the file.")
         return
 
     def send(document: str, **kwargs: Any) -> None:

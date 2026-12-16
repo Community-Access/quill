@@ -2942,8 +2942,8 @@ To try this, type a heading in a draft, put the cursor on the next line,
 then open **Progress** (**Ctrl+Shift+PageUp**). Choose the finished
 recording and **Open Result**. Activating its notification does the same.
 The words go into the current writable document in the app where you made
-the choice. If you selected text, the transcript follows it. The selection
-is preserved. To listen first without inserting anything, use **Read
+the choice. If you selected text, the highlight clears and the transcript
+follows those words. To listen first without inserting anything, use **Read
 Transcript** in Progress. Opening a result in a different editor creates a
 new document there.
 
@@ -3079,6 +3079,16 @@ In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.
 Press **Alt+A** for **Read Transcript**. Opening the reader leaves your
 current document alone. **Open Result** still opens the result in its
 usual place.
+
+For an older job without a destination, **Open Result** gives you a new
+untitled copy. Your private file stays as it was.
+
+**If a saved transcript will not open.** You hear the problem once.
+Choose **Open Folder** in Progress and keep the original. If another
+program changed the file, open it in that program and save a separate
+copy as UTF-8 text. Choose **Read Transcript...** from the menu to open
+that copy. Use a file of at most 32 MB with at least one line of text.
+If the file is empty or missing, use a backup. These steps send no audio.
 
 In the read-only transcript, **Alt+N** opens **Navigate**. Press **D**
 to explore the reader keys without running them. Try **S**, then press

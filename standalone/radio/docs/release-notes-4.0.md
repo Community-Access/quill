@@ -21,6 +21,10 @@ further down. If you are deciding whether to install an update, read
 
 ### Follow one voice in a transcript
 
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
 Open the captions of a playing YouTube video with **Ctrl+Shift+T**.
 
 Press **Alt+N** in a read-only transcript to explore the commands.

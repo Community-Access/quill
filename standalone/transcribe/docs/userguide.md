@@ -1639,6 +1639,13 @@ Press **Alt+A** for **Read Transcript**. Opening the reader leaves your
 current document alone. **Open Result** still opens the result in its
 usual place.
 
+**If a saved transcript will not open.** You hear the problem once.
+Choose **Open Folder** in Progress and keep the original. If another
+program changed the file, open it in that program and save a separate
+copy as UTF-8 text. Choose **Read Transcript...** from the menu to open
+that copy. Use a file of at most 32 MB with at least one line of text.
+If the file is empty or missing, use a backup. These steps send no audio.
+
 In the read-only transcript, **Alt+N** opens **Navigate**. Press **D**
 to explore the reader keys without running them. Try **S**, then press
 **Escape** to stop describing keys. In a document or a text entry box,

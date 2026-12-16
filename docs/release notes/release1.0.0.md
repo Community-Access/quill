@@ -4399,6 +4399,11 @@ write, and I look forward to hearing what you make with it.
 
 ## Finding a finished job
 
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
 Open **Tools > Customize and Support > Show Notifications** to review earlier
 results.
 

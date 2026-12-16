@@ -50,6 +50,11 @@ and times you want to read.
 
 ### Read by speaker or section (2026-12-16)
 
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. **Open Result** opens a
+copy of older jobs that have no saved destination.
+
 Press **Alt+N** in a read-only transcript to explore the commands.
 Use **S** to skip to a change of speaker or **Alt+S** to stay with one
 person. Press **W** to ask where you are. **F2** renames a speaker.

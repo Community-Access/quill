@@ -162,7 +162,8 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
         self.open_button = self._button(
             files,
             "&Open Result",
-            "Opens the finished transcript, without changing any document first.",
+            "Opens the finished transcript. If you chose At the cursor, it inserts the words "
+            "in the current writable document in that editor. Use Read Transcript to read first.",
             self._open,
         )
         self.read_button = self._button(

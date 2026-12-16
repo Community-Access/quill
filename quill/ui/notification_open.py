@@ -159,17 +159,13 @@ def _open_reader(host: Any, path: Any, title: str, source_app: str) -> None:
     """The transcript in the shared reader: one line a paragraph, no player."""
     from quill.core.podcasts.transcripts import TranscriptCue
     from quill.core.transcription.reader_source import from_text
+    from quill.ui.recording_delivery import read_saved_text
     from quill.ui.transcript_reader import TranscriptReader
 
-    try:
-        text = path.read_text(encoding="utf-8")
-    except OSError:
-        _say(host)(_TRANSCRIPT_GONE)
+    text = read_saved_text(path, _say(host))
+    if text is None:
         return
     cues = [TranscriptCue(0, 0, line.strip()) for line in text.splitlines() if line.strip()]
-    if not cues:
-        _say(host)("That transcript is empty.")
-        return
     reader = TranscriptReader(
         getattr(host, "frame", None),
         title=title,

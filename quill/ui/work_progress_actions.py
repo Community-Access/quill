@@ -8,6 +8,7 @@ from typing import Any
 from quill.core.work_progress import (
     DONE,
     FAILED,
+    KIND_TRANSCRIPTION,
     QUEUED,
     RUNNING,
     WorkItem,
@@ -15,6 +16,12 @@ from quill.core.work_progress import (
     duration_words,
 )
 from quill.ui.work_progress_sources import WorkSource, say
+
+
+def _missing_transcript(item: WorkItem) -> str:
+    if item.progress.output_path:
+        return "That transcript is no longer available."
+    return "This recording has no saved transcript. Check Details."
 
 
 def _ordinal(number: int) -> str:
@@ -193,6 +200,8 @@ class ProgressActions:
             say(self._host, f"{item.title} is still {doing}; nothing to open yet.")
         elif item.state == FAILED:
             say(self._host, f"{item.title} did not finish, so there is nothing to open.")
+        elif item.state == DONE and item.kind == KIND_TRANSCRIPTION:
+            say(self._host, _missing_transcript(item))
 
     def _read(self) -> None:
         from quill.ui.transcript_reader_open import read_file
@@ -200,7 +209,10 @@ class ProgressActions:
         item = self.selected()
         path = WorkSource.result_path(item) if item is not None else None
         if path is None:
-            say(self._host, "Choose a finished transcript to read.")
+            if item is not None and item.state == DONE and item.kind == KIND_TRANSCRIPTION:
+                say(self._host, _missing_transcript(item))
+            else:
+                say(self._host, "Choose a finished transcript to read.")
             return
         read_file(self._host, path, parent=self)
 

@@ -249,12 +249,11 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
 
     def _dictation_open_file(self, path: Path) -> None:
         """A saved transcript was opened from Progress."""
-        try:
-            text = Path(path).read_text(encoding="utf-8")
-        except OSError as error:
-            self._dictation_say(f"The transcript could not be opened: {error.strerror or error}")
-            return
-        self._review_transcript(text, Path(path))
+        from quill.ui.recording_delivery import read_saved_text
+
+        text = read_saved_text(Path(path), self._dictation_say)
+        if text is not None:
+            self._review_transcript(text, Path(path))
 
     def _dictation_new_document(self, text: str, name: str) -> None:
         """Review privately first. Opening a notice must not export or replace a file."""

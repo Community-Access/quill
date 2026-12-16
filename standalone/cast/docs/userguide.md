@@ -3844,6 +3844,11 @@ Choose a completed transcript to open the read-only transcript reader. Use
 copy under Documents. Transcripts from the shared profile are available here.
 Lite keeps its own profile.
 
+If a shared notice says the file is unreadable, keep the original. In
+the app that last saved it, save a separate copy as UTF-8 text, up to
+32 MB. You can open the copy with **Read Transcript...** in QUILL or
+QUILL Transcribe. For a missing or empty file, use a backup.
+
 Choose the notification or press Enter on its entry in **Notifications**. A
 failed transcription or a model download opens **Progress** on that attempt.
 Read **Details** and choose **Retry** if offered. If a dialog is in front,

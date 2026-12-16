@@ -103,20 +103,32 @@ def save_result(
     keep_recording(path, text, transcript, title, job)
 
 
-def from_file(path: Path) -> ReaderSession:
-    """Load the user's chosen source, keeping edits separate from that source."""
+def read_source_text(path: Path) -> str:
+    """Bound and decode all transcript inputs, including saved recording results."""
     try:
         with path.open("rb") as stream:
             data = stream.read(MAX_FILE_BYTES + 1)
         if len(data) > MAX_FILE_BYTES:
             raise TranscriptFormatError("Choose a transcript no larger than 32 MB.")
         text = data.decode("utf-8-sig").replace("\r\n", "\n").replace("\r", "\n")
-    except (OSError, UnicodeError) as error:
+    except FileNotFoundError as error:
+        raise TranscriptFormatError("That transcript is no longer available.") from error
+    except OSError as error:
+        raise TranscriptFormatError(
+            "Could not open this transcript. Check that you can read the file."
+        ) from error
+    except UnicodeError as error:
         raise TranscriptFormatError(
             "Could not read this transcript. Choose a UTF-8 file."
         ) from error
     if not text.strip() or "\x00" in text:
         raise TranscriptFormatError("Choose a transcript containing readable text.")
+    return text
+
+
+def from_file(path: Path) -> ReaderSession:
+    """Load the user's chosen source, keeping edits separate from that source."""
+    text = read_source_text(path)
     if path.suffix.lower() == ".txt":
         return from_text(text, path.stem, path)
     store = reader_store.for_file(path, text)

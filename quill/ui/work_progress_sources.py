@@ -178,7 +178,10 @@ class WorkSource:
         if item.kind != KIND_TRANSCRIPTION or item.state != DONE:
             return None
         found = item.progress.output_path
-        return Path(found) if found and Path(found).is_file() else None
+        try:
+            return Path(found) if found and Path(found).is_file() else None
+        except (OSError, TypeError, ValueError):
+            return None
 
     @staticmethod
     def folder(item: WorkItem) -> Path | None:
@@ -268,7 +271,12 @@ class WorkSource:
             opener(path)
             return ""
         from quill.ui import scribe_app_host
+        from quill.ui.recording_delivery import read_saved_text
 
+        # A host without a recording editor delegates to another app. Give the
+        # reason here before launching it if the transcript cannot be read.
+        if read_saved_text(path, lambda message: say(self.host, message)) is None:
+            return ""
         where = scribe_app_host.open_in_editor(path)
         if where:
             return f"Opening the transcript in {where}."

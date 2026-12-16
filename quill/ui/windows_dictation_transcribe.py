@@ -355,14 +355,12 @@ class DictationTranscribeMixin:
             self._dictation_say("This notification has no transcript to open.")  # type: ignore[attr-defined]
             return
         path = self._dictation_data_dir() / "dictation" / "transcripts" / f"{identifier}.txt"
-        from quill.ui.recording_delivery import open_result
+        from quill.ui.recording_delivery import open_result, read_saved_text
 
         if open_result(self, path, job_id=job_id):
             return
-        try:
-            text = path.read_text(encoding="utf-8")
-        except OSError:
-            self._dictation_say("That transcript is no longer available.")  # type: ignore[attr-defined]
+        text = read_saved_text(path, self._dictation_say)  # type: ignore[attr-defined]
+        if text is None:
             return
         # The text, in a new untitled document named for the recording -- never
         # the private store's own file, whose name is 32 hex digits.

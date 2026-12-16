@@ -6,10 +6,12 @@ A cursor destination is local to the app where it was requested.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
 from quill.core.transcription import reader_store
+from quill.core.transcription.document import TranscriptFormatError
 from quill.core.transcription.reader_session import ReaderSession
 from quill.core.transcription.recording_output import RecordingOutput
 from quill.core.windows_dictation.file_queue import DONE, TranscriptionJob
@@ -29,7 +31,6 @@ def _matching(host: Any, path: Path, job_id: str) -> TranscriptionJob | None:
                 and job.state == DONE
                 and job.output_id == path.stem
                 and Path(job.output_path) == path
-                and (job.output or job.destination == "cursor")
             ),
             None,
         )
@@ -189,7 +190,7 @@ def read_result(host: Any, path: Path, session: ReaderSession) -> ReaderSession:
     if not callable(getattr(host, "_dictation_data_dir", None)):
         return session
     job = _matching(host, path, "")
-    if job is not None:
+    if job is not None and job.output:
         try:
             output = job.file_job().output
             if output:
@@ -199,17 +200,42 @@ def read_result(host: Any, path: Path, session: ReaderSession) -> ReaderSession:
     return session
 
 
+def transcript_problem(error: TranscriptFormatError) -> str:
+    """The reader already gives a next step. Keep the support code out of speech."""
+    return str(error.args[0]) if error.args else "Choose a readable UTF-8 transcript."
+
+
+def read_saved_text(path: Path, say: Callable[[str], None]) -> str | None:
+    """Give one safe explanation before opening a window or changing an editor."""
+    from quill.core.transcription.reader_source import read_source_text
+
+    try:
+        return read_source_text(path)
+    except TranscriptFormatError as error:
+        say(transcript_problem(error))
+        return None
+
+
 def open_result(host: Any, path: Path, *, job_id: str = "") -> bool:
-    """Return False for an older job or an unrelated file so its existing route wins."""
+    """Keep each host's fallback for jobs without recording options."""
     job = _matching(host, path, job_id)
     if job is None:
         return False
-    from quill.core.transcription.document import TranscriptFormatError
     from quill.core.transcription.reader_source import from_text
 
+    plain = not job.output and job.destination != "cursor"
+    if plain and not callable(getattr(host, "_dictation_open_transcript_document", None)):
+        # Cast and Transcribe already have their own read-only routes for older results.
+        return False
+    text = read_saved_text(path, host._dictation_say)
+    if text is None:
+        return True
+    if plain:
+        # Never open the private file for editing. Match the notification's untitled copy.
+        host._dictation_new_document(text, job.name)
+        return True
     try:
         output = job.file_job().output or RecordingOutput()
-        text = path.read_text(encoding="utf-8")
         session = from_text(
             text,
             job.name,

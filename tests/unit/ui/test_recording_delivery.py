@@ -287,3 +287,27 @@ def test_progress_opens_the_chosen_format_and_saved_file_round_trips(tmp_path, m
         assert "Trees." in text and "Grass." in text
         if fmt == "html":
             assert "<h1" in text and 'lang="en' in text
+
+
+@pytest.mark.parametrize("route", ["progress", "notification"])
+@pytest.mark.parametrize(
+    ("data", "hint"),
+    [(b"unreadable\xff", "UTF-8"), (b"\x00", "readable text"), (b"x" * 65, "32 MB")],
+)
+def test_damaged_result_cannot_insert_stale_speech_into_the_editor(
+    tmp_path, monkeypatch, route, data, hint
+):
+    from pathlib import Path
+
+    host = Host(tmp_path)
+    row = _finished(host, "cursor")
+    path = Path(row.output_path)
+    path.write_bytes(data)
+    before = {p.name: p.read_bytes() for p in path.parent.iterdir()}
+    monkeypatch.setattr(reader_source, "MAX_FILE_BYTES", 64)
+    _activate(host, row, route)
+    assert host.control.value == "keep this. keep that." and not host.new
+    assert host.control.selection == (0, 10)
+    [message] = host.said
+    assert hint in message and row.output_id not in message
+    assert {p.name: p.read_bytes() for p in path.parent.iterdir()} == before

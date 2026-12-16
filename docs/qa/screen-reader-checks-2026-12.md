@@ -83,6 +83,13 @@ at normal and 200 percent scaling. Keep real announcement text out of logs.
   download and Lite has its own history. Clear the session, then use Forget
   in Progress. Check the voice files remain installed.
 
+- [ ] With an isolated test profile and a synthetic saved transcript,
+  try an empty file and a copy saved in a legacy encoding. Open each
+  from Notifications and Progress. Listen for one reason and check it
+  on braille. The original and any selected text must stay unchanged.
+  Try a UTF-8 copy with an accented word and an emoji. Check it opens
+  without a stray character before the first word. Never log its words.
+
 ## Find speakers
 
 - [ ] Check Shift+F5 in QUILL, Lite and Transcribe with a clean profile. Tab
