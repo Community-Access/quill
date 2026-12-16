@@ -749,6 +749,12 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "emoticon table, run by hand by a maintainer regenerating the catalog for a new "
         "Unicode emoji version (roughly annual). HTTPS-only (enforced by the function itself)."
     ),
+    "tools/chapter_eval_corpus.py::_download_audio": (
+        "Developer measurement tool, never run by the app: a person typing chapter_eval_corpus "
+        "build --with-audio downloads each corpus episode's enclosure for the silence tier. "
+        "http(s) only, never a private host, size-capped; the feed, chapters and transcript "
+        "go through Cast's reviewed fetchers. Corpus stays outside the repo (chapter-eval.md)."
+    ),
     "tools/generate_emoji_catalog.py::_openai_batch_descriptions": (
         "Same dev-only tool as above, same never-shipped-at-runtime boundary. Sends batches "
         "of emoji names/categories/keywords (no user data, no document content) to the "

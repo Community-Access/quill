@@ -1,0 +1,14 @@
+{
+  "about": "Public podcast feeds that publish both <podcast:chapters> and a timed <podcast:transcript>, for python -m quill.tools.chapter_eval_corpus build. Show names and feed addresses only: the corpus itself is copyrighted and lives outside the repository. Checked 2026-12-15.",
+  "feeds": [
+    {"show": "Podcasting 2.0", "feed_url": "https://mp3s.nashownotes.com/pc20rss.xml"},
+    {"show": "No Agenda", "feed_url": "https://feed.nashownotes.com/rss.xml"},
+    {"show": "Practical AI", "feed_url": "https://changelog.com/practicalai/feed"},
+    {"show": "LINUX Unplugged", "feed_url": "https://feeds.jupiterbroadcasting.com/lup"},
+    {"show": "This Week in Bitcoin", "feed_url": "https://feeds.jupiterbroadcasting.com/twib"},
+    {"show": "Build Your SaaS", "feed_url": "https://feeds.transistor.fm/build-your-saas"},
+    {"show": "Podcast Insider", "feed_url": "https://feeds.blubrry.com/feeds/podcastinsider.xml"},
+    {"show": "School of Podcasting", "feed_url": "https://schoolofpodcasting.com/feed/podcast/"},
+    {"show": "The Audacity to Podcast", "feed_url": "https://theaudacitytopodcast.com/feed/podcast/"}
+  ]
+}
