@@ -1,0 +1,510 @@
+"""QUILL Player's Up Next: the queue in the main window, and what plays next.
+
+player.md section 10. The queue is :class:`quill.core.media.up_next.UpNext`,
+which decides every change and its words; this mixin shows it (the list after
+the Playlist, :class:`~quill.ui.media.up_next_view.UpNextView`), keeps it
+(``player_up_next.json``, saved on every change), and plays from it:
+
+* **Up Next plays first** when a track ends, top to bottom, each item leaving
+  as it starts; then the Playlist carries on from where it was. Shuffle and
+  repeat are the Playlist's only. Stop after current stops before Up Next too.
+* **B** plays the next queued item first; **Z** goes back through what was
+  actually heard, Up Next's items included; **X** with nothing open starts Up
+  Next.
+* **A book** in Up Next starts from its saved place and stays queued, "In
+  progress", until it is finished or removed.
+* **Q** queues the selected Playlist items (or takes one already queued off
+  again, as in Winamp) and **Shift+Q** plays them next; in Up Next, Q takes the
+  item off and Shift+Q moves it to the top.
+
+Files reach Up Next from the command line (``--queue`` and ``--play-next``),
+from a second launch's hand-over (:mod:`quill.apps.player_address`), from a
+drop on the list, from the Book Library (Q and Shift+Q), from Load Playlist into
+Up Next, and by voice ("queue this", "play this next", "what's next").
+
+What is moved and undone in both lists is :mod:`quill.apps.player_list_edit`.
+Split from :mod:`quill.apps.player` under GATE-11; the frame is ``self``.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+from typing import Any
+
+from quill.core.media.up_next import UpNext, UpNextEntry, UpNextResult
+
+__all__ = ["PlayerUpNextMixin"]
+
+#: How many items the tray's Up Next submenu lists (player.md 10.3).
+_TRAY_ROWS = 10
+#: How much of what was heard Z can go back through.
+_HEARD_LIMIT = 200
+
+
+class PlayerUpNextMixin:
+    """Up Next in QUILL Player: the list, its file, and the play order around it."""
+
+    frame: Any
+    _player: Any
+    _playlist: list
+    _playlist_index: int
+    _up_next: UpNext
+    _up_next_view: Any = None
+    #: The Up Next entry playing now, or None when the Playlist is playing.
+    _up_next_playing: UpNextEntry | None = None
+    _starting_from_up_next: bool = False
+
+    # -- building and keeping it --------------------------------------------
+
+    def _build_up_next(self, parent: Any, sizer: Any) -> None:
+        import wx
+
+        from quill.core.media.up_next import load_up_next
+        from quill.core.paths import app_data_dir
+        from quill.ui.dpi import dip_size
+        from quill.ui.media.up_next_view import UpNextView
+
+        entries, problem = load_up_next(app_data_dir())
+        self._up_next = UpNext(entries, history_limit=0)  # one history over both lists
+        self._heard: list[tuple[str, tuple, bool]] = []
+        view = UpNextView(parent, on_drop_files=self._on_up_next_drop)
+        view.SetMinSize(dip_size(parent, -1, 80))
+        view.Bind(wx.EVT_LIST_ITEM_ACTIVATED, lambda e: self._play_up_next_row(e.GetIndex()))
+        view.Bind(wx.EVT_CONTEXT_MENU, self._on_list_context_menu)
+        view.Bind(wx.EVT_SET_FOCUS, self._on_list_focus)
+        view.Bind(wx.EVT_KILL_FOCUS, self._on_list_blur)
+        self._up_next_view = view
+        sizer.Add(view, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        self._refresh_up_next()
+        if problem:
+            wx.CallAfter(self._announce, problem)
+
+    def _up_next_has_focus(self) -> bool:
+        import wx
+
+        view = self._up_next_view
+        try:
+            return view is not None and wx.Window.FindFocus() is view
+        except Exception:  # noqa: BLE001 - no focus is not Up Next
+            return False
+
+    def _save_up_next(self) -> None:
+        from quill.core.media.up_next import save_up_next
+        from quill.core.paths import app_data_dir
+
+        try:
+            save_up_next(app_data_dir(), self._up_next.entries)
+        except OSError:
+            pass  # Activity has said so, with a Retry (persistence_outcome)
+
+    def _refresh_up_next(self) -> None:
+        view = self._up_next_view
+        if view is None:
+            return
+        from quill.core.media.player_info import format_duration
+
+        playing = self._up_next_playing.path if self._up_next_playing is not None else ""
+        lengths = getattr(self, "_lengths", {})
+        # The entry focus is on, so a change above it (the top item starting)
+        # does not slide the listener onto a different item.
+        focused = view.GetFocusedItem() if not view.is_empty else -1
+        entries = self._up_next.entries
+        was = getattr(self, "_up_next_shown", ())
+        focused_entry = was[focused] if 0 <= focused < len(was) else None
+        rows = []
+        for entry in self._up_next.entries:
+            length = lengths.get(entry.path, 0)
+            status = []
+            if self._is_cut("up_next", entry):
+                status.append("Cut")
+            if entry.path == playing and self._player.has_media():
+                status.append("Playing" if self._player.is_playing() else "Paused")
+            elif entry.in_progress:
+                status.append("In progress")
+            rows.append((entry.title, format_duration(length) if length else "", ", ".join(status)))
+        view.show_queue(self._up_next.count_words(), rows)
+        self._up_next_shown = entries
+        if focused_entry is not None and focused_entry in entries:
+            row = entries.index(focused_entry)
+            if row != focused:
+                view.select_rows([row])
+
+    def _up_next_changed(self, select: tuple[int, ...] | list[int] = ()) -> None:
+        """After any change: keep it, show it, and put the selection where it went."""
+        self._save_up_next()
+        self._refresh_up_next()
+        self._refresh_playlist()  # its Status column says each item's queue place
+        if select and self._up_next_view is not None and not self._up_next_view.is_empty:
+            self._up_next_view.select_rows(list(select))
+
+    def _up_next_result(self, before: Any, result: UpNextResult, say: Any = None) -> None:
+        """Record a change for Ctrl+Z, show it, and say what the model said."""
+        if result.changed:
+            self._history.record(before, result.what)
+            self._up_next_changed(result.rows)
+        if result.said:
+            (say or self._announce)(result.said)
+
+    # -- adding: Q and Shift+Q ----------------------------------------------
+
+    def _queue_selection(self, *, play_next: bool) -> None:
+        """Q / Shift+Q in a list; in Up Next, Q takes off and Shift+Q goes to the top."""
+        side = self._list_side()
+        rows = self._rows_of(side)
+        if not rows:
+            self._announce(self._nothing_selected(side))
+            return
+        before = self._lists_state()
+        if side == "up_next":
+            entries = [self._up_next.entries[row] for row in rows]
+            if play_next:
+                result = self._up_next.play_next(entries)
+            else:
+                result = self._up_next.remove(rows)
+        else:
+            from quill.core.media.player_playlist import up_next_entry
+
+            entries = [up_next_entry(self._playlist[row]) for row in rows]
+            if play_next:
+                result = self._up_next.play_next(entries)
+            elif len(entries) == 1:
+                result = self._up_next.toggle(entries[0])
+            else:
+                result = self._up_next.add(entries)
+            result = UpNextResult(result.said, (), result.changed, result.what)
+        self._up_next_result(before, result)
+
+    def _queue_paths(self, paths: list[str], *, play_next: bool) -> str:
+        """Queue files, folders and addresses (a hand-over, the command line, a
+        drop, Load Playlist into Up Next); answers what to say, said by the caller."""
+        entries = _entries_for(paths)
+        if not entries:
+            return "Nothing there that this player can play."
+        before = self._lists_state()
+        result = self._up_next.play_next(entries) if play_next else self._up_next.add(entries)
+        if result.changed:
+            self._history.record(before, result.what)
+            self._up_next_changed()
+        return result.said
+
+    def _on_up_next_drop(self, filenames: list[str]) -> None:
+        self._announce(self._queue_paths(filenames, play_next=False))
+
+    def _queue_book(self, book: Any, play_next: bool) -> None:
+        """Q or Shift+Q on a Book Library result: its sections, in order."""
+        entries = [
+            UpNextEntry(path=section.url, title=f"{book.title}, {section.title}")
+            for section in getattr(book, "sections", [])
+            if getattr(section, "url", "")
+        ]
+        if not entries:
+            self._announce("That book has no playable audio.")
+            return
+        before = self._lists_state()
+        add = self._up_next.play_next if play_next else self._up_next.add
+        self._up_next_result(before, add(entries))
+
+    def _on_load_into_up_next(self, _event: Any = None) -> None:
+        """File > Load Playlist into Up Next...: its items queued, the Playlist untouched."""
+        import wx
+
+        from quill.core.media.player_playlist import item_path
+        from quill.core.media.playlist_files import OPEN_WILDCARD, read_playlist_text
+
+        with wx.FileDialog(
+            self.frame,
+            "Load a playlist into Up Next",
+            wildcard=OPEN_WILDCARD,
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        ) as picker:
+            if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
+                return
+            path = Path(picker.GetPath())
+        try:
+            text = path.read_text(encoding="utf-8-sig", errors="replace")
+        except OSError as error:
+            self._show_message_box(f"Could not read {path.name}.\n\n{error}", "QUILL Player")
+            return
+        read = read_playlist_text(text, path)
+        entries = [UpNextEntry(path=item_path(item), title=item[0]) for item in read.items]
+        if not entries:
+            self._announce(f"{path.name} has nothing this player can play.")
+            return
+        before = self._lists_state()
+        result = self._up_next.add(entries)
+        skipped = f" Left out {read.skipped}." if read.skipped else ""
+        self._up_next_result(
+            before, UpNextResult(result.said + skipped, (), result.changed, result.what)
+        )
+
+    def _on_save_up_next(self, _event: Any = None) -> None:
+        """File > Save Up Next as Playlist...: M3U8 or XSPF."""
+        import wx
+
+        from quill.core.media.player_playlist import up_next_item
+        from quill.core.media.playlist_files import SAVE_WILDCARD, playlist_file_text
+        from quill.core.storage import write_text_atomic
+
+        if not len(self._up_next):
+            self._announce("Up Next is empty.")
+            return
+        with wx.FileDialog(
+            self.frame,
+            "Save Up Next as a playlist",
+            wildcard=SAVE_WILDCARD,
+            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+        ) as picker:
+            if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
+                return
+            chosen = Path(picker.GetPath())
+        items = [up_next_item(entry) for entry in self._up_next.entries]
+        path, text = playlist_file_text(items, chosen)
+        try:
+            write_text_atomic(path, text)
+        except OSError as error:
+            self._show_message_box(f"Could not save {path.name}.\n\n{error}", "QUILL Player")
+            return
+        self._announce(f"Up Next saved as {path.name}")
+
+    def _on_clear_up_next(self, _event: Any = None) -> None:
+        """Playlist > Clear Up Next: asks nothing, because Ctrl+Z brings it back."""
+        self._up_next_result(self._lists_state(), self._up_next.clear())
+
+    def _on_go_to_up_next(self, _event: Any = None) -> None:
+        """Ctrl+Shift+Q, the family's key for the queue: straight to Up Next."""
+        view = self._up_next_view
+        if view is None:
+            return
+        if view.GetItemCount() and view.GetFocusedItem() < 0:
+            view.Focus(0)
+        view.SetFocus()
+
+    # -- playing from it (player.md 10.2) -----------------------------------
+
+    def _up_next_is_book(self, entry: UpNextEntry) -> bool:
+        from quill.core.media.player_playlist import BOOK_SUFFIXES
+
+        if entry.in_progress or entry.position_ms > 0:
+            return True
+        if Path(entry.path).suffix.lower() in BOOK_SUFFIXES:
+            return True
+        length = getattr(self, "_lengths", {}).get(entry.path, 0)
+        return bool(length) and length > self._book_minutes() * 60_000
+
+    def _start_up_next_entry(self, entry: UpNextEntry) -> bool:
+        """Play *entry* now: a book from its saved place, anything else from the start."""
+        from quill.core.media.player_playlist import up_next_item
+
+        title, payload = up_next_item(entry)
+        if entry.in_progress and not entry.position_ms and "://" not in entry.path:
+            from quill.core.paths import app_data_dir
+            from quill.core.speech.listening_positions import load_position_ms
+
+            payload = ("track", (entry.path, load_position_ms(app_data_dir(), Path(entry.path))))
+        self._starting_from_up_next = True
+        try:
+            ok = self._play_payload(payload, title, autoplay=True)
+        finally:
+            self._starting_from_up_next = False
+        if ok:
+            self._up_next_playing = entry
+            self._now_playing.SetValue(title)
+        self._up_next_changed()
+        return bool(ok)
+
+    def _play_from_up_next(self) -> UpNextEntry | None:
+        """The next queued item, started; None when Up Next has nothing to play."""
+        playing = self._up_next_playing
+        skip = playing.path if playing is not None and playing.in_progress else ""
+        entry = self._up_next.start_next(is_book=self._up_next_is_book, skip_path=skip)
+        if entry is None:
+            return None
+        return entry if self._start_up_next_entry(entry) else None
+
+    def _play_up_next_row(self, row: int) -> None:
+        """Enter on an Up Next row, or its tray row: play it now; the rest stay queued."""
+        entries = self._up_next.entries
+        if not entries:
+            self._announce("Up Next is empty.")
+            return
+        if not 0 <= row < len(entries):
+            return
+        entry = entries[row]
+        if not self._up_next_is_book(entry):
+            self._up_next.restore([e for i, e in enumerate(entries) if i != row])
+        else:
+            from dataclasses import replace
+
+            self._up_next.restore([
+                replace(e, in_progress=True) if i == row else e for i, e in enumerate(entries)
+            ])
+            entry = self._up_next.entries[row]
+        self._start_up_next_entry(entry)
+
+    def _play_up_next_entry(self, entry: UpNextEntry) -> None:
+        entries = self._up_next.entries
+        if entry in entries:
+            self._play_up_next_row(entries.index(entry))
+        else:
+            self._announce(f"{entry.title} is no longer in Up Next.")
+
+    def _after_track_finished(self) -> None:
+        """A track ended: Up Next first, then the Playlist from where it was."""
+        from quill.core.radio.play_queue import NO_ROW
+
+        finished = self._up_next_playing
+        self._up_next_playing = None
+        if finished is not None and self._up_next.finish(finished.path):
+            self._up_next_changed()
+        queue = self._play_queue()
+        if queue.stop_after_current:  # it stops before Up Next too, and clears itself
+            queue.stop_after_current = False
+            self._sync_order_menu()
+            self._announce("Stopped after this track.")
+            return
+        entry = self._play_from_up_next()
+        if entry is not None:
+            self._announce(f"Next: {entry.title}.")
+            return
+        if finished is None:
+            super()._after_track_finished()  # type: ignore[misc]
+            return
+        # Up Next is done: the Playlist carries on after the row it was on.
+        row = queue.next_row(self._playlist_index) if self._playlist else NO_ROW
+        if row == NO_ROW:
+            self._announce("End of Up Next.")
+            return
+        self._play_row(row)
+        self._announce(f"Next: {self._playlist[row][0]}.")
+
+    def _winamp_step(self, direction: int) -> None:
+        """B plays Up Next's next item first; Z goes back through what was heard."""
+        if direction == 1:
+            entry = self._play_from_up_next()
+            if entry is not None:
+                self._announce(entry.title)
+                return
+            if self._up_next_playing is not None and self._playlist:
+                self._up_next_playing = None
+        elif direction == -1 and self._step_back_through_heard():
+            return
+        super()._winamp_step(direction)  # type: ignore[misc]
+
+    def _step_back_through_heard(self) -> bool:
+        heard = self._heard
+        if len(heard) < 2 or not (heard[-1][2] or heard[-2][2]):
+            return False
+        heard.pop()  # what is playing now
+        title, payload, _from_up_next = heard.pop()  # played again, so heard again
+        for row, (_title, row_payload) in enumerate(self._playlist):
+            if row_payload == payload:
+                self._playlist_index = row
+                break
+        self._up_next_playing = None
+        if self._play_payload(payload, title, autoplay=True):
+            self._now_playing.SetValue(title)
+        self._announce(title)
+        self._refresh_playlist()
+        self._refresh_up_next()
+        return True
+
+    def _note_heard(self, title: str, payload: tuple) -> None:
+        """Every start is kept, so Z can go back across both lists (10.2)."""
+        if not self._starting_from_up_next:
+            self._up_next_playing = None
+        self._heard.append((title, payload, self._starting_from_up_next))
+        del self._heard[:-_HEARD_LIMIT]
+
+    def _winamp_play(self) -> None:
+        """X: with nothing open and something queued, Up Next starts."""
+        if not self._player.has_media() and len(self._up_next):
+            entry = self._play_from_up_next()
+            if entry is not None:
+                self._announce(f"Playing {entry.title}")
+                return
+        super()._winamp_play()  # type: ignore[misc]
+
+    def _keep_up_next_place(self) -> None:
+        """The resume clock: an in-progress book in Up Next keeps its place too."""
+        playing = self._up_next_playing
+        if playing is None or not playing.in_progress or not self._player.has_media():
+            return
+        if self._up_next.keep_position(playing.path, self._player.playhead_ms()):
+            self._save_up_next()
+
+    def _up_next_tail(self) -> str:
+        """Where Am I?'s last words: "Then: The Storm, and 3 more queued"."""
+        playing = self._up_next_playing
+        return self._up_next.tail_words(skip_path=playing.path if playing is not None else "")
+
+    # -- the tray (player.md 10.3) -------------------------------------------
+
+    def _append_tray_up_next(self, menu: Any) -> None:
+        """Up Next's next ten in the tray; choosing one plays it now."""
+        import wx
+
+        submenu = wx.Menu()
+        entries = self._up_next.entries[:_TRAY_ROWS]
+        if not entries:
+            submenu.Append(wx.ID_ANY, "Nothing queued").Enable(False)
+        for row, entry in enumerate(entries):
+            key = (row + 1) % 10
+            item = submenu.Append(wx.ID_ANY, f"&{key} {entry.title.replace('&', '&&')}")
+            # A tray command runs after the menu has gone (app_shell, #1465), so
+            # it finds its entry then: a track may have ended meanwhile.
+            submenu.Bind(
+                wx.EVT_MENU, lambda _e, en=entry: wx.CallAfter(self._play_up_next_entry, en), item
+            )
+        menu.AppendSubMenu(submenu, "&Up Next")
+
+    # -- a second launch, and the command line --------------------------------
+
+    def _take_queue_handover(self, paths: list[str], *, play_next: bool) -> None:
+        """Queued from Explorer or the command line: queued, said once, and the
+        window left where it is (10.4)."""
+        self._announce(self._queue_paths(paths, play_next=play_next))
+
+    # -- voice (player.md 10.4) -----------------------------------------------
+
+    def voice_queue(self) -> None:
+        self._voice_queue(play_next=False)
+
+    def voice_play_next(self) -> None:
+        self._voice_queue(play_next=True)
+
+    def _voice_queue(self, *, play_next: bool) -> None:
+        """ "Queue this" and "play this next": the Playlist's highlighted item, as Q does."""
+        view = self._playlist_view
+        rows = view.selected_rows() if view is not None else []
+        if not rows:
+            self._announce("Highlight an item in the Playlist first.")
+            return
+        from quill.core.media.player_playlist import up_next_entry
+
+        entry = up_next_entry(self._playlist[rows[0]])
+        before = self._lists_state()
+        result = self._up_next.play_next([entry]) if play_next else self._up_next.add([entry])
+        self._up_next_result(before, UpNextResult(result.said, (), result.changed, result.what))
+
+    def voice_whats_next(self) -> None:
+        tail = self._up_next_tail()
+        self._announce(tail.removeprefix("Then: ") if tail else "Nothing is queued.")
+
+
+def _entries_for(paths: list[str]) -> list[UpNextEntry]:
+    """Files, folders (their playable files, in reading order) and https addresses."""
+    from quill.apps.player_address import is_web_address, title_for_address
+    from quill.apps.player_playlist import PLAYABLE_SUFFIXES, folder_files
+
+    entries: list[UpNextEntry] = []
+    for raw in paths:
+        if is_web_address(raw):
+            if raw.lower().startswith("https://"):
+                entries.append(UpNextEntry(path=raw, title=title_for_address(raw)))
+            continue
+        path = Path(raw)
+        if path.is_dir():
+            entries.extend(UpNextEntry(path=str(f), title=f.stem) for f in folder_files(path))
+        elif path.is_file() and path.suffix.lower() in PLAYABLE_SUFFIXES:
+            entries.append(UpNextEntry(path=str(path), title=path.stem))
+    return entries

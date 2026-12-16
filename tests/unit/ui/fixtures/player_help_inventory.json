@@ -27,6 +27,8 @@
   "quill/ui/media/lyrics_window.py::LyricsWindow.__init__::wx.TextCtrl": "helped",
   "quill/ui/media/lyrics_window.py::LyricsWindow.__init__::wx.TextCtrl#2": "helped",
   "quill/ui/media/mini_player.py::MiniPlayerFrame.__init__::wx.Button": "helped",
+  "quill/ui/media/move_to_dialog.py::MoveToDialog.__init__::wx.ListBox": "helped",
+  "quill/ui/media/move_to_dialog.py::MoveToDialog.__init__::wx.TextCtrl": "helped",
   "quill/ui/media/player_info_dialog.py::PlayerInfoDialog.__init__::wx.Button": "helped",
   "quill/ui/media/player_info_dialog.py::PlayerInfoDialog.__init__::wx.Button#2": "helped",
   "quill/ui/media/player_info_dialog.py::PlayerInfoDialog.__init__::wx.TextCtrl": "named-help",

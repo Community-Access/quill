@@ -5,6 +5,9 @@ injected callable (``search_fn``) returning
 :class:`~quill.core.media.librivox.LibriVoxBook` records, so this dialog carries
 no network code of its own and is easy to drive from either the standalone app or
 the in-QUILL player. Shown through the host's ``_show_modal_dialog`` (GATE-16).
+
+Given *on_queue*, Q on a result queues the book in Up Next and Shift+Q plays it
+next (player.md 10.4), without closing the dialog: the host says what it did.
 """
 
 from __future__ import annotations
@@ -25,14 +28,19 @@ def _announce(message: str) -> None:
 
 
 SearchFn = Callable[[str], list[LibriVoxBook]]
+#: (book, play_next): Q queues the highlighted book, Shift+Q plays it next.
+QueueFn = Callable[[LibriVoxBook, bool], None]
 
 
 class LibraryDialog(wx.Dialog):
     """Search the free LibriVox audiobook catalog and choose a book."""
 
-    def __init__(self, parent: wx.Window, *, search_fn: SearchFn) -> None:
+    def __init__(
+        self, parent: wx.Window, *, search_fn: SearchFn, on_queue: QueueFn | None = None
+    ) -> None:
         super().__init__(parent, title="Book Library")
         self._search_fn = search_fn
+        self._on_queue = on_queue
         self._books: list[LibriVoxBook] = []
         self._latest = LatestOnly()
 
@@ -69,7 +77,15 @@ class LibraryDialog(wx.Dialog):
             "the Play button opens the highlighted book in the player, "
             "streamed section by section."
         )
+        if on_queue is not None:
+            self._results.SetHelpText(
+                "The books the search found, each as title and author. Enter or "
+                "the Play button opens the highlighted book in the player, "
+                "streamed section by section. Q queues it in Up Next and Shift+Q "
+                "plays it next, and the dialog stays open."
+            )
         apply_listbox_activation(self._results, lambda _c: self.EndModal(wx.ID_OK))
+        self._results.Bind(wx.EVT_KEY_DOWN, self._on_results_key)
         outer.Add(self._results, 1, wx.EXPAND | wx.ALL, 8)
 
         self._status = wx.StaticText(self, label="Type a title and press Search.")
@@ -136,6 +152,22 @@ class LibraryDialog(wx.Dialog):
             self._results.SetFocus()
         else:
             self._status.SetLabel("No results. Try a different title.")
+
+    def _on_results_key(self, event: wx.KeyEvent) -> None:
+        """Q queues the highlighted book, Shift+Q plays it next (player.md 10.4)."""
+        if (
+            self._on_queue is None
+            or event.GetKeyCode() != ord("Q")
+            or event.ControlDown()
+            or event.AltDown()
+        ):
+            event.Skip()
+            return
+        book = self.selected_book()
+        if book is None:
+            _announce("Highlight a book first.")
+            return
+        self._on_queue(book, event.ShiftDown())
 
     def selected_book(self) -> LibriVoxBook | None:
         """The chosen book, or None when nothing is selected."""

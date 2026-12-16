@@ -83,6 +83,10 @@ def apply_voice_intent(host: Any, intent: VoiceIntent | None) -> str:
         "where_am_i": ("voice_where_am_i", ""),
         "summarize": ("voice_summarize", ""),
         "recap": ("voice_recap", ""),
+        # Up Next (player.md 10.4): each hook says its own result.
+        "queue": ("voice_queue", ""),
+        "play_next": ("voice_play_next", ""),
+        "whats_next": ("voice_whats_next", ""),
     }
     if action in hook_map:
         name, announcement = hook_map[action]

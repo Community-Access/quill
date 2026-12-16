@@ -113,7 +113,7 @@ def test_a_shuffled_order_follows_its_items_through_a_move() -> None:
 
 
 def test_undo_and_redo_walk_the_history_and_say_what_they_did() -> None:
-    from quill.core.media.up_next import ChangeHistory
+    from quill.core.media.list_moves import ChangeHistory
 
     history: ChangeHistory[tuple[str, ...]] = ChangeHistory(limit=2)
     history.record(("a", "b"), "remove")

@@ -188,6 +188,9 @@ class PlayerDeckMixin:
         rate = getattr(self._player, "_rate", None)
         if rate is not None and rate.GetStringSelection():
             parts.append(f"Speed {rate.GetStringSelection()}")
+        tail = getattr(self, "_up_next_tail", lambda: "")()
+        if tail:  # "Then: The Storm, and 3 more queued" (player.md 10.3)
+            parts.append(tail)
         self._announce(". ".join(parts))
 
     # -- File: Open Location (Ctrl+L) and File Info (Alt+3) ----------------

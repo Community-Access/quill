@@ -133,6 +133,12 @@ PURPOSES: dict[str, str] = {
         "streams the book's sections here in order. No account is involved "
         "and nothing is saved to disk."
     ),
+    "Move To": (
+        "Move the selected Playlist or Up Next item to another place. Type a "
+        "number, top, last, or part of a title -- after storm, before storm -- "
+        "and the matching places are listed below. Enter moves it to the first; "
+        "Down goes into the list to choose another. Ctrl+Z puts it back."
+    ),
     "Player Information": (
         "What is playing, as one read-only report: title, position, chapter "
         "and the engine behind it. Arrow through it as many times as you "

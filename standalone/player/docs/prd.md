@@ -363,9 +363,9 @@ hotkeys work even when the player window isn't focused.
 **Shipped in 2.0.0 (section 9.0):** the Playlist, with add, remove, move, sort,
 randomise and multi-step undo; open M3U/M3U8/PLS/XSPF and save M3U8; Shuffle,
 Repeat and Stop After Current on Quill Radio's `PlayQueue` order rules; a folder
-is a sequential playlist. **Still to come:** Up Next (a queue that plays before the
-Playlist carries on), a Playlist kept across restarts, and `.zip` expanded to a
-playlist.
+is a sequential playlist. **Up Next** (section 9.0a) is the queue that plays
+before the Playlist carries on. **Still to come:** a Playlist kept across restarts,
+and `.zip` expanded to a playlist.
 
 ### 7.14a Winamp classic-skin transport keys (shipped)
 The classic main-window letters — `Z X C V B` for previous/play/pause/stop/next,
@@ -461,7 +461,7 @@ Home/End start and the last 10 seconds, Page Up/Page Down track, the top-row dig
 
 **The Playlist** (`quill/ui/media/playlist_view.py`, rules in
 `quill/core/media/player_playlist.py`) follows the Deck in the Tab order; Up Next
-will follow it. Columns: number, title, length, status. Every edit says one short
+(9.0a) follows it. Columns: number, title, length, status. Every edit says one short
 thing and leaves an undo step; a move says only the new place and the neighbour
 above, because the reader already reads the focused row (GATE-13).
 
@@ -477,10 +477,76 @@ and period/comma anywhere, Shift+Up/Down and Backspace on the Deck, and Set Spee
 (Ctrl+Alt+Shift+Up) through `quill.ui.speed_prefs.ask_speed`. A speed between the quarter
 steps is kept exactly and added to the Speed choice (`PlayerSpeedMixin.play_at`).
 
-**Deferred from 2.0:** Up Next and Q/Shift+Q; Shift+V fade (the engine has no fade);
+**Deferred from 2.0:** Shift+V fade (the engine has no fade);
 the clip keys and skip-amount keys; Ctrl+Shift+T (it is Always on Top); per-item
 effects and speed; a Recent submenu; a Plugins menu; global keys; the resume half
 of the book threshold; keeping the Playlist across restarts; tag editing.
+
+### 9.0a Up Next and moving things in both lists (shipped)
+
+**The model** is one wx-free `UpNext` (`quill/core/media/up_next.py`): an ordered
+list of `UpNextEntry` (path or address, title, saved position, speed, effects, in
+progress). Every operation (`add`, `toggle`, `play_next`, `move`, `move_to`,
+`paste`, `remove`, `clear`, `undo`, `redo`, `start_next`) answers an `UpNextResult`
+carrying the words to say, so the wording lives in one tested place. The block
+moves QUILL Cast's queue already had (`nudge`, `place_relative`, `block_to_end`,
+`block_next_to`) moved into that module, and Cast's queue now calls them there.
+`quill/core/media/list_moves.py` holds what both of the Player's lists share: one
+`ChangeHistory` (so a move between the lists is one Ctrl+Z), grab mode (`Grab`)
+and Move To's place finder (`find_places`). It is saved to
+`player_up_next.json` through `write_json_atomic` on every change; a damaged file
+starts an empty queue and says so once.
+
+**Play order.** When a track ends: Stop After Current first (it stops before Up
+Next too), then Up Next top to bottom, each item leaving as it starts, then the
+Playlist from the row after the one it was on. Shuffle and Repeat are the
+Playlist's only. B plays Up Next first; Z walks a history of what was heard
+across both lists. A book (M4B, an item already in progress or with a saved
+place, or longer than the book threshold) resumes from its place and stays
+queued, "In progress", until it finishes.
+
+**The list** (`quill/ui/media/up_next_view.py`) follows the Playlist in the Tab
+order and is always present. Its accessible name carries the count; empty, it
+holds one row saying what to do, which is never reported as selected. Ctrl+Shift+Q
+goes there: the queue's chord in Cast and Studio (rule 2). Alt+U, the first idea,
+is the Deck's Mute button's access key.
+
+**Keys, in both lists** (`quill/apps/player_list_keys.py`): Q and Shift+Q;
+Alt+Up/Down, Alt+Page Up/Down, Alt+Home/End; M (Move To...); Shift+M (grab mode);
+Ctrl+X, Ctrl+V and Ctrl+Shift+V (cut, paste after, paste before; Microsoft's keys
+win in a list, rule 1, and they sit on the row menus because the menu bar gives
+Ctrl+V and Ctrl+Shift+V to Stop After Current and Type a Voice Command);
+Ctrl+Shift+Right and Left between the lists (Ctrl+Shift+Up and Down are speed,
+R3, and Alt+Shift+Up/Down already mean move-within-a-list in Radio, Cast and
+Lite); Delete; Ctrl+Z and Ctrl+Y. Outside the lists these say where they work and
+do nothing (rule 4). A move says the new place and neighbour, never the title
+(GATE-13); focus follows the moved item; a held move key speaks its first place
+and then only its last once the key rests. A move between the lists names the
+item, because focus stays behind in the list it left.
+
+**After the accessibility review (2026-12-15):** a list grows and shrinks at its
+end instead of being rebuilt, so the focused row survives a track change, and Up
+Next keeps focus on the same entry when the one above it starts playing; the
+name is set only when it changes ("Up Next, empty" beside its one row, whose
+sentence is the first column). Grab mode puts the item back, and says so, when
+focus leaves the list; refuses the Alt and Ctrl move keys while held, with a
+one-time reminder; lets F-keys and the Applications key through; and restores
+only the held list, so a track ending meanwhile is not undone. Move To says how
+many places match once typing rests, Enter takes the first, and Down goes into
+the list, where the screen reader reads each place (one speaker). The Move
+button with no match says so rather than closing.
+
+**Adding from outside:** `--queue` and `--play-next`, sent to a running Player
+under their own hand-over actions and queued without raising the window; drops
+on the list; Q and Shift+Q in the Book Library; Load Playlist into Up Next
+(Ctrl+Alt+Shift+O); voice ("queue this", "play this next", "what's next"). Save
+Up Next as Playlist (Ctrl+Alt+Shift+S) writes M3U8 or XSPF. Where Am I? ends with
+"Then: <next>, and N more queued"; the tray has an Up Next submenu of ten.
+
+**Not yet:** the Explorer "Queue in QUILL Player" verb (it needs the Player's
+installer to register it; the command line it would run is done); Q in Recently
+Played (the list does not exist yet); mouse drag-reordering with an insertion
+line; "Send to QUILL Player's Up Next" from Cast and Radio.
 
 ### 9.1 The full Player Window
 

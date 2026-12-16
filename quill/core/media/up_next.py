@@ -295,12 +295,14 @@ class UpNextEntry:
 
 @dataclass(frozen=True, slots=True)
 class UpNextResult:
-    """What a change did: the words to say, the rows to select, and whether
-    anything changed (a refusal changes nothing and still says why)."""
+    """What a change did: the words to say, the rows to select, whether
+    anything changed (a refusal changes nothing and still says why), and what
+    Ctrl+Z will call it ("move of The Storm"), for a host keeping its own undo."""
 
     said: str
     rows: tuple[int, ...] = ()
     changed: bool = False
+    what: str = ""
 
 
 class UpNext:
@@ -342,6 +344,8 @@ class UpNext:
     def count_words(self) -> str:
         """Up Next's own name, which says how many it holds (10.3)."""
         count = len(self._entries)
+        if not count:  # beside its one "Nothing queued" row, never "0 items"
+            return "Up Next, empty"
         return f"Up Next, {count} {'item' if count == 1 else 'items'}"
 
     def tail_words(self, *, skip_path: str = "") -> str:
@@ -365,7 +369,7 @@ class UpNext:
     ) -> UpNextResult:
         self.history.record(tuple(self._entries), what)
         self._entries = new
-        return UpNextResult(said, tuple(rows), True)
+        return UpNextResult(said, tuple(rows), True, what)
 
     def add(self, new: Sequence[UpNextEntry]) -> UpNextResult:
         """Q: to the end of Up Next, in order; what is already queued stays put."""

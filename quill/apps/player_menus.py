@@ -52,6 +52,14 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         file_menu.Append(library_id, "Boo&k Library...\tAlt+L")
         file_menu.Append(open_list_id, "Open Pla&ylist...\tCtrl+Alt+O")
         file_menu.Append(save_list_id, "&Save Playlist...\tCtrl+S")
+        # Up Next as a file both ways (player.md 10.7): the Playlist's own
+        # Ctrl+Alt+O with Shift added, and its partner on S, both free here.
+        load_up_next_id, save_up_next_id = wx.NewIdRef(), wx.NewIdRef()
+        file_menu.Append(load_up_next_id, "Lo&ad Playlist into Up Next...\tCtrl+Alt+Shift+O")
+        file_menu.Append(save_up_next_id, "Save Up &Next as Playlist...\tCtrl+Alt+Shift+S")
+        self.frame.Bind(wx.EVT_MENU, self._on_load_into_up_next, id=load_up_next_id)
+        self.frame.Bind(wx.EVT_MENU, self._on_save_up_next, id=save_up_next_id)
+        self._keep_menu_ids(load_up_next_id, save_up_next_id)
         file_menu.Append(info_id, "File &Info...\tAlt+3")
         # Scribe for Documents (PRD 8.3): a document as a book to listen to,
         # and the family's shared rows, on the keys they have in every app.
@@ -184,15 +192,42 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         menu_bar.Append(sound_menu, "&Sound")
         self._keep_menu_ids(louder_id, quieter_id, mute_id, effects_id, device_id)
 
-        # -- Playlist (player.md 4.3) ---------------------------------------
+        # -- Playlist (player.md 4.3 and 10) ----------------------------------
+        # Every row acts on whichever list was last used, the Playlist or Up
+        # Next (player_list_edit.py). Cut and the two Pastes are on each list's
+        # row menu instead: Ctrl+V and Ctrl+Shift+V are already on this bar.
         list_menu = wx.Menu()
         add_files_id, add_folder_id, remove_id = (wx.NewIdRef() for _ in range(3))
         up_id, down_id, shuffle_list_id, undo_id, clear_id = (wx.NewIdRef() for _ in range(5))
+        queue_id, next_id, redo_id, clear_next_id = (wx.NewIdRef() for _ in range(4))
         list_menu.Append(add_files_id, "&Add Files...\tInsert")
         list_menu.Append(add_folder_id, "Add &Folder...\tShift+Insert")
-        list_menu.Append(remove_id, "&Remove from Playlist\tDelete")
+        list_menu.Append(remove_id, "&Remove\tDelete")
+        list_menu.AppendSeparator()
+        list_menu.Append(queue_id, "&Queue\tQ")
+        list_menu.Append(next_id, "&Play Next\tShift+Q")
+        list_menu.AppendSeparator()
         list_menu.Append(up_id, "Move &Up\tAlt+Up")
         list_menu.Append(down_id, "Move &Down\tAlt+Down")
+        move_menu = wx.Menu()
+        move_rows = (
+            ("&Up 10 Places\tAlt+PgUp", lambda: self._move_by(-10)),
+            ("&Down 10 Places\tAlt+PgDn", lambda: self._move_by(10)),
+            ("To the &Top\tAlt+Home", lambda: self._move_to_end(top=True)),
+            ("To the &Bottom\tAlt+End", lambda: self._move_to_end(top=False)),
+            ("&Move To...\tM", self._on_move_to),
+            ("&Pick Up to Move\tShift+M", self._on_grab),
+            # Ctrl+Shift+Up and Down are speed (R3); see player_list_edit.py.
+            ("To Up &Next\tCtrl+Shift+Right", self._on_move_to_up_next),
+            ("To the Pl&aylist\tCtrl+Shift+Left", self._on_move_to_playlist),
+        )
+        move_ids = []
+        for label, handler in move_rows:
+            move_id = wx.NewIdRef()
+            move_menu.Append(move_id, label)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=move_id)
+            move_ids.append(move_id)
+        list_menu.AppendSubMenu(move_menu, "Mo&ve")
         sort_menu = wx.Menu()
         sort_ids = []
         for number, (key, label) in enumerate(
@@ -209,11 +244,20 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             sort_ids.append(sort_id)
         list_menu.AppendSubMenu(sort_menu, "&Sort")
         list_menu.Append(shuffle_list_id, "Randomise &Order\tCtrl+Shift+R")
+        list_menu.AppendSeparator()
         list_menu.Append(undo_id, "U&ndo\tCtrl+Z")
+        list_menu.Append(redo_id, "R&edo\tCtrl+Y")
+        list_menu.AppendSeparator()
         list_menu.Append(clear_id, "&Clear Playlist\tCtrl+Shift+Delete")
+        list_menu.Append(clear_next_id, "Clear Up Ne&xt\tAlt+Shift+Delete")
         menu_bar.Append(list_menu, "Pla&ylist")
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._queue_selection(play_next=False), id=queue_id)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self._queue_selection(play_next=True), id=next_id)
+        self.frame.Bind(wx.EVT_MENU, self._on_list_redo, id=redo_id)
+        self.frame.Bind(wx.EVT_MENU, self._on_clear_up_next, id=clear_next_id)
         self._keep_menu_ids(add_files_id, add_folder_id, remove_id, up_id, down_id, *sort_ids)
-        self._keep_menu_ids(shuffle_list_id, undo_id, clear_id)
+        self._keep_menu_ids(shuffle_list_id, undo_id, clear_id, *move_ids)
+        self._keep_menu_ids(queue_id, next_id, redo_id, clear_next_id)
 
         # -- Navigation -----------------------------------------------------
         nav_menu = wx.Menu()
@@ -250,6 +294,12 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
         # The Deck is the player now, so the key that went to the player
         # controls goes to it; the transport buttons follow it in Tab order.
         nav_menu.Append(focus_deck_id, "Go to the &Deck\tCtrl+Alt+P")
+        # Ctrl+Shift+Q, the queue's key in QUILL Cast and Quill Studio (rule 2).
+        # Not Alt+U, the plan's first idea: the Deck's Mute button holds U.
+        up_next_id = wx.NewIdRef()
+        nav_menu.Append(up_next_id, "Go to &Up Next\tCtrl+Shift+Q")
+        self.frame.Bind(wx.EVT_MENU, self._on_go_to_up_next, id=up_next_id)
+        self._keep_menu_ids(up_next_id)
         nav_menu.Append(review_field_id, "Review Status &Field\tF6")
         nav_menu.Append(read_status_id, "&Read Status Bar\tShift+F6")
         menu_bar.Append(nav_menu, "&Navigation")
@@ -316,7 +366,7 @@ class MediaPlayerMenuMixin(PlayerScribeMixin):
             (device_id, lambda _e: self._choose_output_device()),
             (add_files_id, self._on_playlist_add_files),
             (add_folder_id, self._on_playlist_add_folder),
-            (remove_id, self._on_playlist_remove),
+            (remove_id, self._on_list_remove),
             (up_id, self._on_playlist_move_up),
             (down_id, self._on_playlist_move_down),
             (shuffle_list_id, self._on_playlist_randomise),

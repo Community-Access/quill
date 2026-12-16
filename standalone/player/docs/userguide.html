@@ -452,14 +452,18 @@ and leaves the list as it is.)</li>
 <li><strong>Ctrl+A</strong> selects every row, and you hear how
 many.</li>
 <li><strong>Ctrl+Z</strong> undoes the last change, again and again, and
-says what it undid.</li>
+says what it undid. <strong>Ctrl+Y</strong> does it again.</li>
 <li><strong>Ctrl+Shift+Delete</strong> clears the whole Playlist. Ctrl+Z
 brings it back.</li>
-<li><strong>Ctrl+S</strong> saves the Playlist as an M3U8 file, which
-other players read too.</li>
+<li><strong>Ctrl+S</strong> saves the Playlist as an M3U8 or XSPF file,
+which other players read too.</li>
 </ul>
-<p>The Applications key (or Shift+F10) on a row opens a short menu:
-Play, File Info, Show in Folder and Remove.</p>
+<p>Moving rows further, cutting and pasting, and queueing them in Up
+Next are in the next chapter, because the same keys work in both
+lists.</p>
+<p>The Applications key (or Shift+F10) on a row opens its menu: Play,
+Queue, Play Next, File Info, Show in Folder, Remove, Move to Up Next,
+Cut, the two Pastes, Move To and Pick Up to Move.</p>
 <h3 id="the-play-order-shuffle-repeat-and-stop-after-current">The play
 order: Shuffle, Repeat and Stop After Current</h3>
 <ul>
@@ -476,6 +480,192 @@ itself off.</li>
 </ul>
 <p>Shuffle and Repeat are kept for next time; Stop After Current is
 not.</p>
+<hr />
+<h2 id="3b-up-next">3b. Up Next</h2>
+<p>Up Next is the queue: the things you want to hear
+<strong>next</strong>, before the Playlist carries on. It is Winamp’s
+queue under a plainer name. Press <strong>Q</strong> on a Playlist row
+and that track jumps the line; when the one playing now ends, it plays,
+and then the Playlist picks up where it was.</p>
+<h3 id="where-it-is">Where it is</h3>
+<p>Up Next is the list straight after the Playlist. Tab from the
+Playlist reaches it, and <strong>Ctrl+Shift+Q</strong> goes straight
+there from anywhere in the window (the same key QUILL Cast and Quill
+Studio use for their queues). <strong>Escape</strong> takes you back to
+the Deck, as it does from the Playlist.</p>
+<p>Its name tells you how much is queued, so arriving on it answers that
+before you press a key: “Up Next, 3 items”. When it is empty it holds
+one row that says what to do: “Nothing queued. Press Q on a playlist
+item, or Shift+Q to play it next.”</p>
+<p>Up Next is always there, even when it is empty, so the order you Tab
+through never changes under you.</p>
+<h3 id="putting-things-in-it">Putting things in it</h3>
+<ul>
+<li><strong>Q</strong> on a Playlist row adds it to the end of Up Next:
+“Queued, 3rd”. Press Q again on a row that is already queued and it
+comes off: “Taken off Up Next”. Select several rows first and Q queues
+them all, in order: “4 queued, 3rd to 6th”.</li>
+<li><strong>Shift+Q</strong> puts it at the top instead, to play next:
+“Plays next”.</li>
+<li><strong>Ctrl+Shift+Right</strong> moves the selected Playlist rows
+out of the Playlist and onto the end of Up Next.
+<strong>Ctrl+Shift+Left</strong> in Up Next does the opposite: the item
+goes back into the Playlist, just after what is playing.</li>
+<li><strong>Insert</strong> and <strong>Shift+Insert</strong>, pressed
+in Up Next, queue files or a whole folder rather than adding them to the
+Playlist.</li>
+<li><strong>Drop files</strong> from File Explorer onto the Up Next list
+to queue them.</li>
+<li><strong>Ctrl+V</strong> in Up Next queues files you copied in File
+Explorer.</li>
+<li>In the <strong>Book Library</strong> (Alt+L), <strong>Q</strong> on
+a result queues that book and <strong>Shift+Q</strong> plays it next.
+The dialog stays open, so you can queue several.</li>
+<li><strong>File &gt; Load Playlist into Up Next…</strong>
+(<strong>Ctrl+Alt+Shift+O</strong>) queues everything in a playlist file
+and leaves your Playlist alone.</li>
+<li>By voice: “queue this”, “play this next”, and “what’s next”.</li>
+<li>From a command prompt or a shortcut: <code>--queue</code> followed
+by files, folders or https addresses queues them, and
+<code>--play-next</code> puts them at the top. If QUILL Player is
+already running, it queues them without jumping in front of what you are
+doing, and tells you once what it queued.</li>
+</ul>
+<p>On the Playlist, the Status column says where a queued row is
+waiting: “Up next, 2nd”.</p>
+<h3 id="what-plays-when">What plays when</h3>
+<ul>
+<li>When a track ends, <strong>Up Next plays first</strong>, top to
+bottom. Each item leaves Up Next as it starts. When Up Next is empty,
+the Playlist carries on from the row after the one it was on, and you
+hear “Next:” and the title.</li>
+<li><strong>Shuffle and Repeat are the Playlist’s only.</strong> What
+you queued by hand plays in your order, every time.</li>
+<li><strong>Stop After Current</strong> (Ctrl+V on the Deck) stops
+before Up Next too.</li>
+<li><strong>B</strong> plays the next thing in Up Next first.
+<strong>Z</strong> goes back through what you actually heard, Up Next’s
+items included.</li>
+<li><strong>X</strong> with nothing open starts Up Next.</li>
+<li><strong>A book</strong> in Up Next starts from the place you left
+it, and stays in Up Next, marked “In progress”, until it is finished or
+you take it off. Its place is kept as it plays.</li>
+<li><strong>Enter</strong> on an Up Next row plays it now; the rest stay
+queued.</li>
+<li><strong>Enter on the Deck</strong> (Where Am I?) ends with what
+comes next: “Then: The Storm, and 3 more queued”.</li>
+<li>The tray icon’s menu has an <strong>Up Next</strong> submenu with
+the next ten items. Choosing one plays it now.</li>
+</ul>
+<h3 id="moving-things-in-either-list">Moving things, in either list</h3>
+<p>These keys work the same in the Playlist and in Up Next. Every move
+says one line, the new place and the row it now follows, such as “2 of
+9, after Arrival”. It does not say the title, because your screen reader
+already reads the row you are on, and you stay on the item you moved, so
+pressing Alt+Down five times moves the same song five places.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+Up / Alt+Down</td>
+<td>Move one place. Held down, you hear the first place at once and the
+last one when you let go, not every step</td>
+</tr>
+<tr>
+<td>Alt+Page Up / Alt+Page Down</td>
+<td>Move ten places</td>
+</tr>
+<tr>
+<td>Alt+Home / Alt+End</td>
+<td>Move to the top or the bottom</td>
+</tr>
+<tr>
+<td>M</td>
+<td><strong>Move To…</strong>: type where it should go</td>
+</tr>
+<tr>
+<td>Shift+M</td>
+<td><strong>Pick up</strong> the item and walk it through the list by
+ear</td>
+</tr>
+<tr>
+<td>Ctrl+X, then Ctrl+V</td>
+<td>Cut, then paste <strong>after</strong> the row you are on.
+<strong>Ctrl+Shift+V</strong> pastes <strong>before</strong> it</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+Right / Ctrl+Shift+Left</td>
+<td>Move to Up Next / move to the Playlist</td>
+</tr>
+<tr>
+<td>Delete</td>
+<td>Take it off the list. The file itself is never touched; in Up Next,
+the Playlist keeps it</td>
+</tr>
+<tr>
+<td>Ctrl+Z / Ctrl+Y</td>
+<td>Undo / redo any change to either list, and hear what it was: “Undid
+move of The Storm”</td>
+</tr>
+</tbody>
+</table>
+<p>Several selected rows move together as one block, in their own order:
+“3 items, now 4 to 6 of 9”. The track that is playing can be moved and
+keeps playing. At the top or bottom you hear “Already at the top” or
+“Already at the bottom”, and nothing wraps round.</p>
+<p><strong>Move To…</strong> (<strong>M</strong>) opens a small window
+with one field. Type a place, such as 1 for the top, last for the
+bottom, or any number, or type part of a title: “after storm” or “before
+storm” (just “storm” means after it). The places that match are listed
+under the field; <strong>Up</strong> and <strong>Down</strong> in the
+field go through them and say each one, and <strong>Enter</strong> moves
+the item there. It is the quickest way across a long list.</p>
+<p><strong>Picking up</strong> (<strong>Shift+M</strong>) is for when
+you would rather hear the list go by. You hear “Picked up The Storm. Up
+and Down to move it, Enter to drop, Escape to put it back.” Then
+<strong>Up</strong> and <strong>Down</strong> move the item itself one
+place at a time, saying the row it now follows; <strong>Page
+Up</strong>, <strong>Page Down</strong>, <strong>Home</strong> and
+<strong>End</strong> jump. <strong>Enter</strong> drops it (“Dropped, 7
+of 12”), <strong>Escape</strong> puts it back where it was (“Put back, 2
+of 12”), and <strong>Tab</strong> puts it back and moves on. While you
+hold an item, letters do nothing, so nothing plays or stops by
+accident.</p>
+<p><strong>Cut and paste.</strong> <strong>Ctrl+X</strong> marks the
+selected rows “Cut” in the Status column. They stay where they are until
+you paste, so nothing disappears if you change your mind;
+<strong>Escape</strong> cancels the cut. Move to any row, in either
+list, and press <strong>Ctrl+V</strong> to paste after it or
+<strong>Ctrl+Shift+V</strong> to paste before it. In the two lists,
+Ctrl+V always means Paste; on the Deck it is still Stop After Current,
+as in Winamp.</p>
+<p>The letter keys and the move keys only act while you are in one of
+the two lists. Pressed anywhere else they tell you where they work, and
+do nothing.</p>
+<p>The Applications key (or Shift+F10) on a row opens its menu, with
+Cut, Paste After, Paste Before, Move To and Pick Up to Move, and the
+row’s own commands. The <strong>Playlist</strong> menu has Queue, Play
+Next, a <strong>Move</strong> submenu, Undo, Redo and <strong>Clear Up
+Next</strong> (<strong>Alt+Shift+Delete</strong>); each acts on the list
+you were last in.</p>
+<h3 id="keeping-it">Keeping it</h3>
+<p>Up Next is saved as you change it, so it is exactly as you left it
+after you close the player, after an update, or if the computer stops
+unexpectedly. If the saved queue cannot be read, Up Next starts empty
+and says so once.</p>
+<ul>
+<li><strong>Clear Up Next</strong> (<strong>Alt+Shift+Delete</strong>)
+asks nothing, because <strong>Ctrl+Z</strong> brings it back: “Up Next
+cleared. Ctrl+Z brings it back.”</li>
+<li><strong>File &gt; Save Up Next as Playlist…</strong>
+(<strong>Ctrl+Alt+Shift+S</strong>) saves it as M3U8 or XSPF.
+<strong>Ctrl+S</strong> saves the Playlist the same two ways.</li>
+</ul>
 <hr />
 <h2 id="4-playback-and-the-keyboard">4. Playback and the keyboard</h2>
 <p>The Winamp letters work from anywhere in the window: the Deck, the
@@ -1395,7 +1585,7 @@ Player is Powered by Scribe for Documents.</p>
 <p>Nothing leaves your computer until you say so. Before each upload the
 Player shows you what will be sent, and where, and waits for you to
 press <strong>Send and Convert</strong>.</p>
-<h3 id="where-it-is">Where it is</h3>
+<h3 id="where-it-is-1">Where it is</h3>
 <table>
 <thead>
 <tr>
