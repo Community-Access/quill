@@ -91,8 +91,7 @@ def ask_go_to(
     kind_box = GroupedRadioBox(dialog, label="Go to", choices=names, majorDimension=1)
     kind_box.SetHelpText(
         "What to go to. Line asks for a number; the others offer a list of the "
-        "places in this document. Arrow between them and the window below "
-        "follows."
+        "places in this document. Arrow between kinds, then press Tab for details."
     )
     root.Add(kind_box, 0, wx.EXPAND | wx.ALL, _PAD)
 
@@ -137,14 +136,11 @@ def ask_go_to(
         places.Enable(not on_line)
         if on_line:
             places.Set([])
-            line_field.SetFocus()
-            line_field.SelectAll()
             return
         targets = kinds.get(kind, [])
         places.Set([target.label for target in targets])
         if targets:
             places.SetSelection(0)
-            places.SetFocus()
 
     def _on_kind(_event: wx.CommandEvent) -> None:
         _sync()
@@ -161,10 +157,13 @@ def ask_go_to(
     if initial_kind in names:
         kind_box.SetSelection(names.index(initial_kind))
     kind_box.SetFocus()
-    _sync()  # focuses the number field, or the list when it has rows
+    # Only opening the dialog moves focus. Keep subsequent arrows in the group.
+    _sync()
     if _chosen_kind() == "Line":
         line_field.SetFocus()
         line_field.SelectAll()
+    elif kinds.get(_chosen_kind()):
+        places.SetFocus()
     try:
         if show_modal_dialog(dialog, "Go To") != wx.ID_OK:
             return None
