@@ -27,4 +27,11 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # Activity: the family's keys in every app (rule 2), free here.
     "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",
     "app.say_progress": "Ctrl+Shift+PageDown",
+    # The Transcript menu (R-MENUS, 2026-12-15). Its three rows were on the
+    # episode context menu only, with no key; a menu-bar row must show one.
+    # The letters are the verbs': R for Read, S for Save, O for Open. T is
+    # left for Make a Transcript, which the transcription plan adds next.
+    "podcasts.read_transcript": "Alt+Shift+R",
+    "podcasts.save_transcript": "Alt+Shift+S",
+    "podcasts.open_transcript": "Alt+Shift+O",
 }

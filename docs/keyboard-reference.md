@@ -931,6 +931,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+E | Podcasts: Mark All Episodes as Played... | `podcasts.mark_all_played` |
 | Alt+Shift+F | Copy Files | `podcasts.copy_files` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Alt+Shift+O | Open transcript | `podcasts.open_transcript` |
+| Alt+Shift+R | Read transcript | `podcasts.read_transcript` |
+| Alt+Shift+S | Save transcript | `podcasts.save_transcript` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |

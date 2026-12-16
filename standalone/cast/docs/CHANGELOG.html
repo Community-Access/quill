@@ -288,6 +288,46 @@ family’s Progress window, and the cell’s menu (Shift+F10) has
 Activity: the family’s keys, as in QUILL, QUILL Lite, QUILL Transcribe
 and Quill Radio.</p></li>
 </ul>
+<h4 id="the-menus-rearranged-so-none-is-a-long-walk">The menus,
+rearranged so none is a long walk</h4>
+<p>Your menu shortcuts still work. Episode had grown to 49 rows and Help
+to 46, so they were split up, and four menus are new.</p>
+<ul>
+<li><strong>Playback</strong> (Alt+B) holds everything you press while
+listening, which used to be on Episode: play, stop, mute, volume, skip,
+Go to Position, Back to Where I Was, Skip Silence, the chapters, Play
+Queue Run and Stop After This Episode, with <strong>Speed</strong>,
+<strong>Sleep</strong> and <strong>Sound</strong> submenus.</li>
+<li><strong>Transcript</strong> (Alt+T) has Read Transcript…
+(Alt+Shift+R), Save Transcript As… (Alt+Shift+S) and Open Transcript in
+Editor (Alt+Shift+O). They act on the selected episode, or the one
+playing, and say so plainly when it has no transcript. They are still on
+the episode’s own menu too.</li>
+<li><strong>Tools</strong> (Alt+O) gathers what you set up now and then:
+Scribe for Documents, Watched Folders, Carry My Place Between Machines
+and Resume Last Episode on Launch (from Podcasts), Listening Statistics
+(from Episode), and Global Hotkeys, Quiet Hours, Export My Setup and
+Import My Setup (from Help).</li>
+<li><strong>AI</strong> (Alt+A) is what AI Features on the Help menu
+was, now a menu of its own.</li>
+<li><strong>Episode</strong> keeps what is about the episode itself, and
+gains Bookmarks… from Help.</li>
+<li><strong>View</strong> gains Sort Podcasts (from Podcasts), Lineups
+(from Episode) and a <strong>Library and Inbox</strong> submenu for Hide
+Caught-Up Podcasts, Inbox Folder Mode, Inbox Folder and Rearrange
+Library and Inbox.</li>
+<li><strong>Podcasts</strong> gains a <strong>Spotify</strong> submenu
+for the two Spotify rows that were on Help.</li>
+<li>In the main window, Stop and Add Podcast gave up Alt+T and Alt+A to
+the new menus; Ctrl+. stops and Ctrl+N adds a podcast from anywhere.
+Show notes moved from Alt+O to Alt+N, which Find gave up because Ctrl+F
+reaches it from anywhere.</li>
+<li>Press Alt+V, then F for Find or N for Library and Inbox. Restore
+from a Backup, Follow ACB Media Podcasts, Preferences, Get FFmpeg and
+Product Requirements have access letters, and the Advanced rows of the
+Podcasts menu sit in groups, with Clear All Podcast Data last.</li>
+<li>The user guide’s chapter 2 has a “Where did it go?” table.</li>
+</ul>
 <h4 id="transcripts-keep-their-speakers">Transcripts keep their
 speakers</h4>
 <ul>
@@ -340,11 +380,11 @@ from 0.01 to 1, or a percentage of the current speed. If you used Cast
 before this change you start on fine steps, so the keys move exactly as
 they always have; new listeners start on quarter steps. The choice is
 shared: change it in any Quill app and every other app follows.</li>
-<li><strong>Set Speed…</strong> (Ctrl+Alt+Shift+Up, on the Episode menu
-and in the Command Palette) takes a speed or a formula. Type 2.5, or x2,
-/2, +0.5, +20% or 150%, and Cast says what it set, such as “Speed 3.6x
-for this podcast”. The Custom… row of the Now Playing speed choice takes
-the same formulas.</li>
+<li><strong>Set Speed…</strong> (Ctrl+Alt+Shift+Up, in Playback &gt;
+Speed and in the Command Palette) takes a speed or a formula. Type 2.5,
+or x2, /2, +0.5, +20% or 150%, and Cast says what it set, such as “Speed
+3.6x for this podcast”. The Custom… row of the Now Playing speed choice
+takes the same formulas.</li>
 <li><strong>Faster than 5 times, if you want it.</strong> Preferences
 &gt; <strong>Fastest Speed…</strong> raises the top to any speed up to
 100 times, with the pitch kept all the way up; the speed lists then go
@@ -863,7 +903,7 @@ the copy you have; a copy you edited is never written over. Without
 QUILL or QUILL Lite, the document stays saved and Cast says so.</p>
 <h3 id="back-to-where-you-were-before-a-jump-2026-11-24">Back to where
 you were before a jump (2026-11-24)</h3>
-<p><strong>Episode &gt; Back to Where I Was</strong> (Alt+Left) returns
+<p><strong>Playback &gt; Back to Where I Was</strong> (Alt+Left) returns
 to where you were before Go to Position, Next or Previous Chapter, or a
 chapter chosen in the Now Playing window, and says the time. Press it
 again to return. Before, a jump was one-way, and the place you jumped
@@ -1174,17 +1214,17 @@ licence. Choose in the Sound Scheme window of QUILL or QUILL Lite, or in
 QUILL’s setup wizard, and QUILL Cast plays it from the next time it
 starts. Anything it has no sound for stays quiet, or is spoken
 instead.</p></li>
-<li><p><strong>Find and Follow</strong> [2026-11-01]. Help &gt; AI
-Features &gt; Find and Follow (Ctrl+F3) takes a request in plain words,
-such as “find a podcast about birds, follow it and put it in a Nature
-folder”, and carries it out with Cast’s own directory search, follow,
-folder and Play Queue code. Reading what you follow never asks;
-following, making a folder, moving a podcast and queueing an episode
-each ask first, and the first three show the change as text before
-anything happens. It never unfollows, deletes or downloads. It needs My
-GitHub Copilot or Codex; with another AI the row says “(needs Copilot or
-Codex)” and nothing is sent. Build Me a Listening Run’s access key is
-now B, to make room.</p></li>
+<li><p><strong>Find and Follow</strong> [2026-11-01]. AI &gt; Find and
+Follow (Ctrl+F3) takes a request in plain words, such as “find a podcast
+about birds, follow it and put it in a Nature folder”, and carries it
+out with Cast’s own directory search, follow, folder and Play Queue
+code. Reading what you follow never asks; following, making a folder,
+moving a podcast and queueing an episode each ask first, and the first
+three show the change as text before anything happens. It never
+unfollows, deletes or downloads. It needs My GitHub Copilot or Codex;
+with another AI the row says “(needs Copilot or Codex)” and nothing is
+sent. Build Me a Listening Run’s access key is now B, to make
+room.</p></li>
 <li><p><strong>Choose Your AI and Ask</strong> [2026-11-01]. Cast keeps
 its own AI choice, with the five rows the editors have; <strong>Choose
 Your AI</strong> is Ctrl+Shift+F8, <strong>Which AI Am I Using</strong>
@@ -1353,7 +1393,7 @@ Manager, a forced restart. You came back to your last pause, which after
 an uninterrupted hour is an hour ago. It now saves every fifteen seconds
 while an episode plays, so the worst an unclean exit can cost is a
 sentence.</li>
-<li><strong>Episode &gt; Play Queue Run &gt; Mark as Played and Next is
+<li><strong>Playback &gt; Play Queue Run &gt; Mark as Played and Next is
 Ctrl+Alt+Shift+Down</strong>, Next in Queue’s key with Shift added. Its
 old key, Ctrl+Alt+Shift+Q, is QUILL’s show-and-hide key for the whole of
 Windows, so while QUILL ran the key went to QUILL and the row never
@@ -1471,11 +1511,11 @@ After a change one sound plays on the new card, so you hear where it
 went. If that card is unplugged the sounds play on the system default
 until it is back, and QUILL Cast says so once.
 <strong>Alt+Shift+M</strong> turns QUILL Cast’s sounds off and back on
-where they were, and <strong>Episode &gt; App Sounds</strong> shows a
-check mark while they are on. Each QUILL app keeps its own choice;
-“Share these choices with my other Quill apps” keeps them in step. Your
-screen reader is never moved. Asked for on QUILLVille by Rick
-Lewis.</li>
+where they were, and <strong>Playback &gt; Sound &gt; App
+Sounds</strong> shows a check mark while they are on. Each QUILL app
+keeps its own choice; “Share these choices with my other Quill apps”
+keeps them in step. Your screen reader is never moved. Asked for on
+QUILLVille by Rick Lewis.</li>
 </ul>
 <h4
 id="volume-boost-per-podcast-the-right-transcript-and-f1-in-settings">Volume
@@ -1513,13 +1553,13 @@ say when asked – 42 controls now answer with the same sentence they
 announce.</p>
 <h3 id="your-library">Your library</h3>
 <ul>
-<li><strong>View &gt; Rearrange Library and Inbox…
-(Ctrl+Shift+R).</strong> Folders first, folders only, podcasts only, or
-all together by name; five ways to sort podcasts and folders each;
-folders open or closed; what the counts say; and whether empty folders
-are listed. Each choice takes effect as you make it. The Inbox can list
-your folders first, or only your folders. The same choices are in a new
-Preferences section, <strong>The library</strong>.</li>
+<li><strong>View &gt; Library and Inbox &gt; Rearrange Library and
+Inbox… (Ctrl+Shift+R).</strong> Folders first, folders only, podcasts
+only, or all together by name; five ways to sort podcasts and folders
+each; folders open or closed; what the counts say; and whether empty
+folders are listed. Each choice takes effect as you make it. The Inbox
+can list your folders first, or only your folders. The same choices are
+in a new Preferences section, <strong>The library</strong>.</li>
 <li><strong>Copy a podcast to another folder without following it
 twice.</strong> Folder copies share one subscription, episode list,
 listening history and downloads. Move changes the selected placement.
@@ -1541,11 +1581,11 @@ followed on one device is followed on the others, in the same folder;
 unfollowing elsewhere removes only the follow, never your downloads or
 history. Private feeds are never shared, and every podcast added or
 removed is named.</li>
-<li><strong>Podcasts &gt; Carry My Place Between Machines…</strong> has
-a menu row of its own, and <strong>Bookmark This Moment</strong>
+<li><strong>Tools &gt; Carry My Place Between Machines…</strong> has a
+menu row of its own, and <strong>Bookmark This Moment</strong>
 (Ctrl+Alt+A) and <strong>Skip Silence</strong> (Ctrl+Shift+9) gained
 Episode rows so their keys work.</li>
-<li><strong>Podcasts &gt; Watched Folders… (Ctrl+Alt+W).</strong> Point
+<li><strong>Tools &gt; Watched Folders… (Ctrl+Alt+W).</strong> Point
 Cast at a folder and what lands there turns up in Personal Audio,
 announced once, with your original left where it was.</li>
 <li><strong>Settings for This Podcast…</strong> collects everything that
@@ -1662,7 +1702,7 @@ number of days, Until finished or a number of days, Always, and Max
 kept), and your own hands outrank them: Keep This Item, Remove from
 Lineup into Removed Items, Recently Left with reasons, Bring Back, Why
 Is This Here and Undo. Lineups are shared, so the same ones appear in
-both apps and both can edit them at once. Open it with Episode &gt;
+both apps and both can edit them at once. Open it with View &gt;
 Lineups… (Ctrl+U, the same key as in Quill Radio), Go To or the Command
 Palette; Add to Lineup… is on every episode and podcast menu and is a
 Quick Action. Playing an episode puts it and the Lineup’s later episodes
@@ -2139,8 +2179,8 @@ its limits: Ctrl+F11 starts dictation but does not stop it. The chapters
 section now says which engine listens for <strong>As long as it
 takes</strong>: the small Vosk English engine that comes with Cast, used
 for chapters only.</li>
-<li><strong>Help &gt; AI Features</strong>, the AI QUILL and QUILL Lite
-share, on the show notes of the episode you are on: Free AI Assistant
+<li><strong>The AI menu</strong>, the AI QUILL and QUILL Lite share, on
+the show notes of the episode you are on: Free AI Assistant
 (Ctrl+Alt+G), Ask About These Show Notes (Ctrl+Alt+Z), Ask About an
 Image (Ctrl+F5), Use My Own AI Key (Alt+F2) and Use My ChatGPT
 Subscription (Alt+F5), among others. Off until <strong>AI help</strong>
@@ -2154,11 +2194,10 @@ signed in.</li>
 <li><strong>Tidy the Podcasts I Follow</strong> (renamed from Tidy My
 Subscriptions) finds podcasts that stopped, ones you follow twice, and
 feeds that keep failing, without sending anything anywhere. It sits on
-Help &gt; AI Features beside Cast’s own AI verbs: Organise My Podcasts,
-What Is This Podcast About, Is This Episode for Me, Summarise This
-Episode, Build Me a Listening Run, Smart Playlist from a Sentence and
-Name These Chapters. Every suggestion is reviewed before anything
-changes.</li>
+the AI menu beside Cast’s own AI verbs: Organise My Podcasts, What Is
+This Podcast About, Is This Episode for Me, Summarise This Episode,
+Build Me a Listening Run, Smart Playlist from a Sentence and Name These
+Chapters. Every suggestion is reviewed before anything changes.</li>
 </ul>
 <h3 id="help-notifications-and-undo">Help, notifications and undo</h3>
 <ul>
@@ -2647,16 +2686,16 @@ had.</li>
 </ul>
 <h2 id="102">1.0.2</h2>
 <ul>
-<li>Sound Enhancements (Episode &gt; Sound Enhancements…): an equalizer
-preset (Flat/Bass Boost/Voice Clarity/Podcast), a compressor (“Even Out
-Volume”), and Smart Speed (trims silence between words/sentences during
-playback) – applied live via ffmpeg, no new audio engine, no new install
-step. Off by default; needs FFmpeg (Help &gt; Get FFmpeg…, now an
-Advanced row). Full seek/scrub-bar support while enhanced, not a
-degraded mode. Distinct from the existing download-time silence trim
-(which permanently shortens the saved file’s leading/trailing silence
-once); Smart Speed is a live, reversible, mid-episode filter you can
-toggle on any episode at any time.</li>
+<li>Sound Enhancements (Playback &gt; Sound &gt; Sound Enhancements…):
+an equalizer preset (Flat/Bass Boost/Voice Clarity/Podcast), a
+compressor (“Even Out Volume”), and Smart Speed (trims silence between
+words/sentences during playback) – applied live via ffmpeg, no new audio
+engine, no new install step. Off by default; needs FFmpeg (Help &gt; Get
+FFmpeg…, now an Advanced row). Full seek/scrub-bar support while
+enhanced, not a degraded mode. Distinct from the existing download-time
+silence trim (which permanently shortens the saved file’s
+leading/trailing silence once); Smart Speed is a live, reversible,
+mid-episode filter you can toggle on any episode at any time.</li>
 <li>Download All Episodes and Remove All Episodes, on every show’s
 context menu (Podcast Manager and the main library tree alike): Download
 All queues everything not already downloaded or in progress; Remove All

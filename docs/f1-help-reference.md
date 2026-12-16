@@ -969,10 +969,10 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 - `self._find_box`: Type part of a podcast name, an episode title or one of your notes. The content pane becomes the matches, each row saying what it is and where it lives; Down Arrow moves into them, Enter goes to one, and Escape brings the place back. Ctrl+F comes here from anywhere.
 - `self._shows_tree`: Your podcasts and folders. Arrow through them; Enter on a podcast plays its next episode; expand a podcast to reach its episodes. Left Arrow collapses an expanded folder or podcast; it does not leave the tree. Tab and Shift+Tab move between Places and this tree. Shift+F10 offers the row's actions. Needs Review, at the top while anything waits there, lists podcasts whose feeds stopped working; Enter on it, or on a podcast under it, opens Review Feed Repairs.
 - `self._play_pause_btn`: Starts the selected podcast or episode when stopped, pauses current playback, or resumes it from the saved position when paused. The label names what it would play, pause or resume.
-- `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again.
+- `self._stop_btn`: Stops the current episode. Enabled only while something is playing or paused; Play starts playback again. Ctrl+. stops from anywhere.
 - `self._favorite_toggle_btn`: Adds the playing podcast to Favorites, or removes it if already there. Disabled when there is no playing podcast.
 - `self._unfollow_btn`: Stops following the podcast named on the button, the one selected in the library. Asks first, says what happens to anything downloaded, and Ctrl+Z puts it back.
-- `add_button`: Opens Add Podcast, to find a podcast by name in a directory or follow one by its feed address.
+- `add_button`: Opens Add Podcast, to find a podcast by name in a directory or follow one by its feed address. Ctrl+N opens it from anywhere.
 #### MainQueueControls (`quill/ui/podcasts/main_queue_controls.py`)
 
 - `self.filter`: Filter the Play Queue by episode or podcast name.

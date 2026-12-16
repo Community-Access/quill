@@ -170,7 +170,7 @@ class PodcastsAppFrame(
             "previous": self.podcast_previous_chapter,
         })
         self._register_cast_tray_hotkey()  # podcasts_routes.py, qc.md C2-01
-        # Per-command system-wide hotkeys (Help > Global Hotkeys...). Register
+        # Per-command system-wide hotkeys (Tools > Global Hotkeys...). Register
         # the show/hide command so a key assigned there dispatches; the
         # transport commands (podcasts.play_pause/stop) are registered above. We do NOT call
         # _register_global_hotkey_commands -- that also adds the sticky-note /

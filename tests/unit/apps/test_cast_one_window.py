@@ -1080,8 +1080,9 @@ def test_player_information_and_carry_my_place_have_menu_rows(cast_frame) -> Non
     bar = cast_frame.frame.GetMenuBar()
     for index in range(bar.GetMenuCount()):
         labels += [item.GetItemLabel() for item in bar.GetMenu(index).GetMenuItems()]
-    assert any(label.startswith("Player Information...\tCtrl+I") for label in labels)
-    assert any("Carry My P&lace Between Machines..." in label for label in labels)
+    # Episode and Tools since R-MENUS, each with a letter of its own there.
+    assert any(label.startswith("Player In&formation...\tCtrl+I") for label in labels)
+    assert any("&Carry My Place Between Machines..." in label for label in labels)
 
 
 def test_delete_lands_on_the_row_that_moved_into_its_place(cast_frame) -> None:
