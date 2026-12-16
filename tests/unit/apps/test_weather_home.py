@@ -646,3 +646,65 @@ def test_tab_reaches_show_weather_between_location_and_the_report(home) -> None:
     controls = home._weather_app_tab_controls()
     assert controls.index(home._home_view) < controls.index(home._home_alert_button)
     assert controls.index(home._home_alert_button) < controls.index(home._home_report)
+
+
+def test_native_refresh_and_tray_keep_the_window_tree_and_ids_bounded(home, monkeypatch) -> None:
+    """Use actual wx menus, controls and reservations without a blocking tray popup."""
+    import gc
+    import weakref
+
+    from quill.ui.weather import home_context
+
+    def tree(window):
+        return (int(window.GetId()), tuple(tree(child) for child in window.GetChildren()))
+
+    def windows():
+        return sorted(int(top.GetId()) for top in wx.GetTopLevelWindows()), tree(home.frame)
+
+    # Reuse the fixture's inert task manager and return synthetic results directly.
+    # No OS icon or provider call. Navigate the live menu before it is destroyed.
+    monkeypatch.setattr(home_context, "probe", lambda *_: None)
+    monkeypatch.setattr(home, "_weather_monitoring_active", lambda: False)
+    monkeypatch.setattr(
+        home, "weather_place_label_states", lambda: [("Tucson", True), ("Denver", False)]
+    )
+    seen = []
+
+    def inspect_menu(menu):
+        labels = [row.GetItemLabelText() for row in menu.GetMenuItems() if not row.IsSeparator()]
+        assert "Quick Weather" in labels and "Watched Places" in labels
+        seen.append(len(labels))
+
+    previous = home._tray_icon
+    home._tray_icon = SimpleNamespace(PopupMenu=inspect_menu)
+    report = _report(home._home_location())
+
+    def run_cycle():
+        home.home_refresh(automatic=True)
+        _land(home, report)
+        home.jobs.jobs.clear()
+        home._home_rebuild_place_rows()
+        home._on_tray_right_click(home._build_weather_tray_menu)
+
+    try:
+        run_cycle()
+        expected = windows()
+        pinned = len(home._menu_id_refs)
+        native = wx.NewIdRef
+        refs = []
+
+        def tracked():
+            ref = native()
+            refs.append(weakref.ref(ref))
+            return ref
+
+        monkeypatch.setattr(wx, "NewIdRef", tracked)
+        for _ in range(1000):
+            run_cycle()
+        gc.collect()
+        assert len(seen) == 1001
+        assert len(refs) >= 8000 and not any(ref() is not None for ref in refs)
+        assert len(home._menu_id_refs) == pinned
+        assert windows() == expected
+    finally:
+        home._tray_icon = previous

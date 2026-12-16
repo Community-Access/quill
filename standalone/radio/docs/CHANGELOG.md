@@ -14,6 +14,14 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Menus in long listening sessions (2026-12-16)
+
+- You can open **Recently Played**, your favorites and the tray menu
+  repeatedly. Radio releases the old rows and keeps the station list in
+  the Station menu separate from the tray.
+- Changing a shortcut rebuilds the menus. The new choices replace the old
+  ones. Old shortcuts no longer build up as you make changes.
+
 ### Progress in the status bar (2026-12-15)
 
 - **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)

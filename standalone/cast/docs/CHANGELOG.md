@@ -15,6 +15,13 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Switch menus during a long session (2026-12-16)
+
+When you switch between Simple and Advanced or customize features, Cast
+releases the old menu commands. Earlier builds could run out of window IDs
+or send a choice to an old command. Temporary tray and status bar commands
+stay available until their menu closes.
+
 ### Read by speaker or section (2026-12-16)
 
 Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),

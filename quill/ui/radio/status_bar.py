@@ -46,6 +46,7 @@ from quill.core.radio.recording_progress import (
     recording_cell_help,
     recording_cell_text,
 )
+from quill.ui.menu_lifetime import popup_id
 from quill.ui.radio.status_cells import CellSpec, clamp_index
 from quill.ui.work_progress_commands import progress_cell_spec
 
@@ -357,10 +358,10 @@ class RadioStatusBar:
         wx = self._wx
         host = self._host
         up_id, down_id, mute_id, boost_id = (
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-            wx.NewIdRef(),
-            wx.NewIdRef(),
+            popup_id(menu, wx),
+            popup_id(menu, wx),
+            popup_id(menu, wx),
+            popup_id(menu, wx),
         )
         menu.Append(up_id, "Volume Up")
         menu.Append(down_id, "Volume Down")
@@ -373,7 +374,7 @@ class RadioStatusBar:
         menu.Bind(wx.EVT_MENU, lambda _e: _call(host, "radio_mute_toggle"), id=mute_id)
         menu.Bind(wx.EVT_MENU, lambda _e: _call(host, "radio_toggle_volume_boost"), id=boost_id)
         menu.AppendSeparator()
-        device_id, enhance_id = wx.NewIdRef(), wx.NewIdRef()
+        device_id, enhance_id = popup_id(menu, wx), popup_id(menu, wx)
         menu.Append(device_id, "Output Device...")
         menu.Append(enhance_id, "Sound Enhancements...")
         menu.Bind(wx.EVT_MENU, lambda _e: self._open_output_device(), id=device_id)
@@ -387,7 +388,7 @@ class RadioStatusBar:
     def _menu_recording(self, menu: Any) -> None:
         wx = self._wx
         host = self._host
-        record_id, stop_all_id = wx.NewIdRef(), wx.NewIdRef()
+        record_id, stop_all_id = popup_id(menu, wx), popup_id(menu, wx)
         recorder = getattr(host, "_radio_recorder", None)
         active = int(getattr(recorder, "active_count", 0) or 0)
         menu.Append(record_id, "Stop Recording" if active else "Record Now")
@@ -400,7 +401,11 @@ class RadioStatusBar:
                 id=stop_all_id,
             )
         menu.AppendSeparator()
-        schedule_id, list_id, settings_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
+        schedule_id, list_id, settings_id = (
+            popup_id(menu, wx),
+            popup_id(menu, wx),
+            popup_id(menu, wx),
+        )
         menu.Append(schedule_id, "Schedule Recording...")
         menu.Append(list_id, "Recordings...")
         menu.Append(settings_id, "Recording Settings...")
@@ -415,7 +420,7 @@ class RadioStatusBar:
     def _menu_sleep_timer(self, menu: Any) -> None:
         wx = self._wx
         host = self._host
-        sleep_id, wake_id = wx.NewIdRef(), wx.NewIdRef()
+        sleep_id, wake_id = popup_id(menu, wx), popup_id(menu, wx)
         timer = getattr(host, "_sleep_timer_controller", None)
         active = bool(getattr(timer, "is_active", False))
         menu.Append(sleep_id, "Change Sleep Timer..." if active else "Sleep Timer...")
@@ -608,25 +613,9 @@ class RadioStatusBar:
         _call(self._host, "_announce", stamp)
 
     def _on_context_menu(self, event: Any, spec: CellSpec) -> None:
-        wx = self._wx
-        menu = wx.Menu()
-        activate_id = wx.NewIdRef()
-        menu.Append(activate_id, "Activate")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._activate(spec), id=activate_id)
-        if spec.build_menu is not None:
-            menu.AppendSeparator()
-            spec.build_menu(menu)
-        menu.AppendSeparator()
-        hide_id = wx.NewIdRef()
-        menu.Append(hide_id, "Hide Status Bar")
-        menu.Bind(wx.EVT_MENU, lambda _e: _call(self._host, "_toggle_show_status_bar"), id=hide_id)
-        target = None
-        for cell in self._cells:
-            if cell.spec.key == spec.key:
-                target = cell.button
-                break
-        (target or self._panel).PopupMenu(menu)
-        menu.Destroy()
+        from quill.ui.menu_lifetime import show_status_actions
+
+        show_status_actions(self, spec, lambda: _call(self._host, "_toggle_show_status_bar"))
 
 
 def _ai_text(host: object) -> str:

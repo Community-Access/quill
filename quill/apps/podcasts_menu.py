@@ -26,6 +26,7 @@ from quill.apps.podcasts_menu_tools import (
 from quill.apps.podcasts_menu_transcript import CastTranscriptMenuMixin
 from quill.apps.podcasts_scribe import CastScribeMixin
 from quill.core import http_client
+from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.whats_new import append_whats_new_item
 
 #: QUILL Cast's identity. It lives beside the menu bar because that is where
@@ -62,6 +63,7 @@ class CastMenuBarMixin(
     of Episode, Playback, Transcript and Tools is built by its own module.
     """
 
+    @rebuilt_menu_bar
     def _build_menu_bar(self) -> None:
         menu_bar = wx.MenuBar()
 
@@ -362,7 +364,7 @@ class CastMenuBarMixin(
         help_menu.Append(updates_id, "&Check for Updates...\tCtrl+Alt+U")
         from quill.ui.updates.shell import append_release_channel_item
 
-        append_release_channel_item(self, help_menu, "cast", updates_id)  # Alt+H, L
+        channel_id = append_release_channel_item(self, help_menu, "cast", updates_id)  # Alt+H, L
         help_menu.AppendSeparator()
         help_menu.Append(about_id, "&About QUILL Cast\tCtrl+Alt+O")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_redeem_unlock_code_dialog(), id=redeem_id)
@@ -375,8 +377,9 @@ class CastMenuBarMixin(
         menu_bar.Append(help_menu, "&Help")
 
         self.frame.SetMenuBar(menu_bar)
-        # Pin every menu id for the frame's lifetime (see _keep_menu_ids).
+        # Keep IDs until this bar and its frame bindings have been retired.
         self._keep_menu_ids(
+            directory_id,
             quick_actions_id,
             columns_id,
             export_data_id,
@@ -407,6 +410,7 @@ class CastMenuBarMixin(
             prd_id,
             redeem_id,
             updates_id,
+            channel_id,
             about_id,
             shortcuts_id,
             sheet_id,

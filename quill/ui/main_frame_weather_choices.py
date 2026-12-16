@@ -320,6 +320,6 @@ class WeatherChoicesMixin:
                 wx.EVT_MENU, lambda _e, i=i: self.toggle_weather_place_by_index(i), id=item_id
             )
         menu.AppendSubMenu(sub, "Watched Places")
-        keep = getattr(self, "_keep_menu_ids", None)
-        if keep is not None:
-            keep(*ids)
+        from quill.ui.menu_lifetime import pin_menu
+
+        pin_menu(menu, *ids)

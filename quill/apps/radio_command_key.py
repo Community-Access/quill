@@ -38,6 +38,7 @@ def append_command_key_rows(host: Any, help_menu: Any, wx: Any) -> None:
         ("What Can &I Say Here?", WHAT_CAN_I_SAY),
     ):
         item_id = wx.NewIdRef()
+        host._keep_menu_ids(item_id)
         help_menu.Append(item_id, host._menu_label(label, command_id))
         host.frame.Bind(
             wx.EVT_MENU, lambda _event, cid=command_id: host.commands.run(cid), id=item_id

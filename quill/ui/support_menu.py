@@ -139,9 +139,15 @@ def append_support_items(
     # The label carries the unread count, read again each time the Help menu
     # opens, so news waiting is visible from the menu without opening the list.
     host._notices_menu_id = notices_id
-    host.frame.Bind(wx.EVT_MENU_OPEN, lambda event: _on_menu_open(host, help_menu, event))
+    # A persistent frame has one open handler even when its bar is replaced.
+    host._notices_menu = help_menu
+    if not getattr(host, "_notices_open_bound", False):
+        host.frame.Bind(
+            wx.EVT_MENU_OPEN, lambda event: _on_menu_open(host, host._notices_menu, event)
+        )
+        host._notices_open_bound = True
 
-    ids = [problems_id, activity_id, repeat_id, notices_id]
+    ids = [problems_id, activity_id, repeat_id, notices_id, *host._progress_menu_ids]
     if setup:
         ids += append_setup_items(host, help_menu, wx, quiet=True)
     if bookmarks:

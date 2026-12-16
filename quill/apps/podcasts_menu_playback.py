@@ -159,5 +159,5 @@ class CastPlaybackMenuMixin:
             ("Audio Output &Device...\tCtrl+Shift+K", lambda: app.podcast_choose_output_device()),
         ):
             row(sub, "sound", text, handler)
-        app_sounds.append_menu_item(app, sub, label="App &Sounds")
+        app._keep_menu_ids(app_sounds.append_menu_item(app, sub, label="App &Sounds"))
         menu.AppendSubMenu(sub, "S&ound")

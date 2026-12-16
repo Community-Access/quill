@@ -262,6 +262,8 @@ def build_cell_menu(host: Any, wx: Any, menu: Any) -> None:
     rows are quicker to arrow than to remember. Each shows its key, so the
     menu teaches the way round it.
     """
+    from quill.ui.menu_lifetime import popup_id
+
     label_for = getattr(host, "_menu_label", None)
     for label, command, action in (
         (
@@ -271,7 +273,7 @@ def build_cell_menu(host: Any, wx: Any, menu: Any) -> None:
         ),
         ("Say Progress", "app.say_progress", lambda: say_progress(host)),
     ):
-        item_id = wx.NewIdRef()
+        item_id = popup_id(menu, wx)
         menu.Append(item_id, label_for(label, command) if callable(label_for) else label)
         menu.Bind(wx.EVT_MENU, lambda _e, run=action: run(), id=item_id)
 

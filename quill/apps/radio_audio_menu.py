@@ -57,7 +57,7 @@ def build_preferences(app: Any, audio_menu: Any, wx: Any) -> Any:
     # item and key in every QUILL app.
     from quill.ui import app_sounds
 
-    app_sounds.append_menu_item(app, audio_menu)
+    sounds_id = app_sounds.append_menu_item(app, audio_menu)
     # A second device: a background station, or a mirror (xradio2 4.6, 4.7).
     from quill.ui.radio import second_output_ui
 
@@ -72,4 +72,5 @@ def build_preferences(app: Any, audio_menu: Any, wx: Any) -> Any:
         app._where_is_sound_item_id, app._menu_label(COMMAND_LABEL, "radio.where_is_sound")
     )
     app.frame.Bind(wx.EVT_MENU, lambda _e: where_is_sound.say(app), id=app._where_is_sound_item_id)
+    app._keep_menu_ids(sounds_id, app._where_is_sound_item_id)
     return forget_volumes_id

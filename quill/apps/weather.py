@@ -29,6 +29,7 @@ from quill.core.settings_recovery import announce_later
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
 from quill.ui.main_frame_weather import WeatherMixin
+from quill.ui.menu_lifetime import pin_menu
 from quill.ui.startup_launch import append_windows_startup_items, starts_in_tray
 from quill.ui.weather.status_bar import WeatherStatusMixin
 from quill.ui.whats_new import append_whats_new_item
@@ -334,7 +335,7 @@ class WeatherAppFrame(
         if self._app_area_enabled("monitoring"):
             menu.Append(toggle_id, "Stop Monitoring" if active else "Start Monitoring")
             menu.Bind(wx.EVT_MENU, lambda _e: self._toggle_and_refresh(), id=toggle_id)
-        self._keep_menu_ids(status_id, center_id, quick_id, toggle_id)
+        pin_menu(menu, status_id, center_id, quick_id, toggle_id)
         self._append_weather_tray_places(menu)  # a check mark on each watched place
 
     def _open_center_from_tray(self) -> None:

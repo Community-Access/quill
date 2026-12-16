@@ -471,6 +471,7 @@ class CastDomainAiMixin(CastAskMixin):
         ids = getattr(self, "_cast_ai_feature_ids", None)
         if ids is None:
             ids = {cid: wx.NewIdRef() for cid, _label, _h in AI_FEATURE_ROWS}
+            # Bound once on the frame. Keep these outside a replaceable menu bar.
             self._cast_ai_feature_ids = ids
         sub.AppendSeparator()
         for command_id, label, _handler in AI_FEATURE_ROWS:
@@ -484,6 +485,3 @@ class CastDomainAiMixin(CastAskMixin):
             self.commands.try_register(  # type: ignore[attr-defined]
                 command_id, label.replace("&", "").rstrip("."), handler
             )
-        keep = getattr(self, "_keep_menu_ids", None)
-        if callable(keep):
-            keep(*ids.values())

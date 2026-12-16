@@ -20,6 +20,7 @@ from quill.ui.main_frame_podcast_dialogs import PodcastDialogsMixin
 from quill.ui.main_frame_podcast_save import PodcastLibrarySaveMixin
 from quill.ui.main_frame_podcast_session import PodcastSessionMixin
 from quill.ui.main_frame_podcast_transfers import PodcastTransfersMixin
+from quill.ui.menu_lifetime import pin_menu
 from quill.ui.podcasts.folder_watch import FolderWatchMixin
 from quill.ui.podcasts.queue_commands import QueueRunCommandsMixin
 
@@ -387,17 +388,6 @@ class PodcastsMixin(
                 text += f" ({active} downloading)"
         return text
 
-    def _retain_podcast_menu_ids(self, *refs: object) -> None:
-        """Keep popup/submenu wx.NewIdRef objects alive while their menu can
-        still fire -- same rationale as ``_retain_radio_menu_ids``: a dropped
-        ref unreserves the id and the next NewIdRef anywhere can receive the
-        same id, cross-wiring EVT_MENU bindings."""
-        refs_list = getattr(self, "_podcast_menu_id_refs", None)
-        if refs_list is None:
-            refs_list = []
-            self._podcast_menu_id_refs = refs_list
-        refs_list.extend(refs)
-
     def _append_podcast_recent_submenu(self, menu: object) -> None:
         """A Recently Played submenu: the last episodes, newest first."""
         wx = self._wx
@@ -414,7 +404,7 @@ class PodcastsMixin(
                 lambda _e, e=entry: self._play_recent_podcast_entry(e),
                 id=item_id,
             )
-            self._retain_podcast_menu_ids(item_id)
+            pin_menu(menu, item_id)
         menu.AppendSubMenu(sub, "Recently Played")
 
     def _play_recent_podcast_entry(self, entry: podcast_history.PlayedEpisode) -> None:
@@ -488,6 +478,7 @@ class PodcastsMixin(
         menu.AppendSeparator()
         menu.Append(open_id, "Open Podcasts...")
         menu.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_manager(), id=open_id)
+        pin_menu(menu, play_id, stop_id, pause_all_id, resume_all_id, open_id)
 
     # -- system tray ------------------------------------------------------
 
@@ -499,6 +490,7 @@ class PodcastsMixin(
             now_playing_id, controller.state.status_text if controller else "Podcasts: stopped"
         )
         menu.Enable(now_playing_id, False)
+        pin_menu(menu, now_playing_id)
         self._build_podcast_status_bar_menu(menu)
 
     # -- commands -----------------------------------------------------------

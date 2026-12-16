@@ -530,8 +530,10 @@ def _append(host: Any, wx: Any, menu: Any, rows: tuple[tuple[str, str], ...]) ->
     nothing announces the loss (GATE-14). Lists this short are quicker to arrow
     than to remember a letter for.
     """
+    from quill.ui.menu_lifetime import popup_id
+
     for label, method in rows:
-        item_id = wx.NewIdRef()
+        item_id = popup_id(menu, wx)
         menu.Append(item_id, label)
         menu.Bind(wx.EVT_MENU, lambda _e, m=method: call_host(host, m), id=item_id)
 
