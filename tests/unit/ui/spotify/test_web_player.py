@@ -114,3 +114,57 @@ def test_close_is_idempotent_and_stops_scripts() -> None:
 def test_parse_snapshot_none() -> None:
     assert parse_snapshot(None) is None
     assert parse_snapshot({"is_playing": True}) == PlaybackSnapshot(is_playing=True)
+
+
+def test_both_players_release_failed_start_and_can_retry(monkeypatch):
+    import sys
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    import pytest
+
+    from quill.ui.podcasts.player_spotify import PodcastSpotifyEngineMixin
+    from quill.ui.radio.player_controller import RadioPlayerController
+    from quill.ui.spotify import web_player
+
+    for player in (PodcastSpotifyEngineMixin, RadioPlayerController):
+        for stage in ("new", "position", "handler", "bind", "load", "refused"):
+            host, next_host, view, good = Mock(), Mock(), Mock(), Mock()
+            factory = Mock()
+            factory.New.side_effect = [view, good]
+            error = RuntimeError(stage)
+            if stage == "new":
+                factory.New.side_effect = [error, good]
+            elif stage == "refused":
+                view.AddScriptMessageHandler.return_value = False
+            else:
+                getattr(
+                    view,
+                    {
+                        "position": "SetPosition",
+                        "handler": "AddScriptMessageHandler",
+                        "bind": "Bind",
+                        "load": "LoadURL",
+                    }[stage],
+                ).side_effect = error
+            fake = SimpleNamespace(Platform="__WXMSW__", html2=Mock(WebView=factory))
+            monkeypatch.setitem(sys.modules, "wx", fake)
+            monkeypatch.setitem(sys.modules, "wx.html2", fake.html2)
+            monkeypatch.setattr(web_player, "_PageHost", Mock(side_effect=[host, next_host]))
+            owner = Mock(_spotify_engine=None)
+            with pytest.raises(RuntimeError) as caught:
+                player._ensure_spotify_engine(owner)
+            if stage != "refused":
+                assert caught.value is error
+            assert owner._spotify_engine is None
+            host.start.assert_called_once()
+            host.close.assert_called_once()
+            assert view.Destroy.call_count == int(stage != "new")
+            engine = player._ensure_spotify_engine(owner)
+            assert player._ensure_spotify_engine(owner) is engine
+            good.LoadURL.assert_called_once_with(next_host.url)
+            next_host.close.assert_not_called()
+            engine.close()
+            engine.close()
+            good.Destroy.assert_called_once()
+            next_host.close.assert_called_once()

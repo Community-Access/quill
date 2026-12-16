@@ -303,16 +303,15 @@ class SpotifyWebEngine:
         """Tear down the WebView and page host (idempotent)."""
         self._closed = True
         self._pending_uri = ""
-        view = self._view
+        view, self._view = self._view, None
+        host, self._page_host = self._page_host, None
         if view is not None and hasattr(view, "Destroy"):
             try:
                 view.Destroy()
             except Exception:  # noqa: BLE001 - teardown must never raise
                 _log.exception("Spotify WebView destroy failed")
-        self._view = None
-        if self._page_host is not None:
-            self._page_host.close()
-            self._page_host = None
+        if host is not None:
+            host.close()
 
     # -- inbound messages -------------------------------------------------------
 
@@ -373,13 +372,18 @@ class SpotifyWebEngine:
         if not wx.html2.WebView.IsBackendAvailable(backend):
             raise RuntimeError("A WebView2 runtime is required to play Spotify.")
         self._page_host = _PageHost()
-        self._page_host.start()
-        webview = wx.html2.WebView.New(parent, size=(0, 0), backend=backend)
-        webview.SetPosition((-10000, -10000))
-        webview.AddScriptMessageHandler(HANDLER_NAME)
-        webview.Bind(wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, self._on_script_message)
-        webview.LoadURL(self._page_host.url)
-        self._view = webview
+        try:
+            self._page_host.start()
+            webview = wx.html2.WebView.New(parent, size=(0, 0), backend=backend)
+            self._view = webview
+            webview.SetPosition((-10000, -10000))
+            if webview.AddScriptMessageHandler(HANDLER_NAME) is False:
+                raise RuntimeError("Could not connect the Spotify player to QUILL.")
+            webview.Bind(wx.html2.EVT_WEBVIEW_SCRIPT_MESSAGE_RECEIVED, self._on_script_message)
+            webview.LoadURL(self._page_host.url)
+        except Exception:
+            self.close()
+            raise
 
     def _on_script_message(self, event: object) -> None:
         try:
@@ -434,7 +438,9 @@ class _PageHost:
 
     def close(self) -> None:
         try:
-            self._server.shutdown()
+            # shutdown blocks forever if serve_forever never started.
+            if self._thread.is_alive():
+                self._server.shutdown()
             self._server.server_close()
         except Exception:  # noqa: BLE001 - teardown must never raise
             _log.exception("Spotify page host shutdown failed")
