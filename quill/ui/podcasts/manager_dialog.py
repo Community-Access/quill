@@ -286,9 +286,9 @@ class PodcastManagerDialog(
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         add_podcast_btn = wx.Button(self.dialog, label="&Add Podcast...")
         add_podcast_btn.SetName("Find, add by feed URL, or import OPML")
-        new_folder_btn = wx.Button(self.dialog, label="&New Folder...")
+        new_folder_btn = wx.Button(self.dialog, label="New Folder...")
         new_folder_btn.SetName("Create a new folder, nested under the selected folder if any")
-        import_opml_btn = wx.Button(self.dialog, label="&Import OPML...")
+        import_opml_btn = wx.Button(self.dialog, label="I&mport OPML...")
         export_opml_btn = wx.Button(self.dialog, label="E&xport OPML...")
         settings_btn = wx.Button(self.dialog, label="P&odcast Settings...")
         settings_btn.SetName("Global defaults for playback mode, retention, speed, and downloads")
@@ -300,14 +300,14 @@ class PodcastManagerDialog(
         self._pause_btn.Enable(False)
         self._remove_download_btn = wx.Button(self.dialog, label="&Remove Download")
         self._remove_download_btn.Enable(False)
-        self._chapters_btn = wx.Button(self.dialog, label="C&hapters...")
+        self._chapters_btn = wx.Button(self.dialog, label="&Chapters...")
         self._chapters_btn.SetName("Browse and jump to this episode's chapter markers")
         self._chapters_btn.Enable(False)
         # Follow framing (Jeff, 2026-09-30). The identifier keeps the old word --
         # renaming it would touch the bindings, the tests and nothing a listener
         # ever reads.
         # U, not F and not N: F belongs to the "Folders and Podcasts" heading --
-        # which is also the tree's accessible name -- and N to New Folder. A
+        # which is also the tree's accessible name -- and N to Find. A
         # duplicated mnemonic cycles focus instead of pressing and nothing
         # announces the loss (GATE-14). U is free, and it is the letter the old
         # "&Unsubscribe" had, so the habit survives the rewording.
@@ -783,6 +783,10 @@ class PodcastManagerDialog(
             menu.Bind(wx.EVT_MENU, self._on_new_folder, new_folder_item)
             check_item = menu.Append(wx.ID_ANY, "Chec&k All Feeds Now")
             menu.Bind(wx.EVT_MENU, lambda _e: self._on_check_all_feeds(), check_item)
+        if show is not None:
+            from quill.ui.podcasts.context_rows import unique_menu_keys
+
+            unique_menu_keys(menu)
         self._tree.PopupMenu(menu)
         menu.Destroy()
 
@@ -854,9 +858,9 @@ class PodcastManagerDialog(
         self._download_btn.Enable(not already_downloaded and not in_flight)
         self._pause_btn.Enable(in_flight)
         if item is not None and item.status == "paused":
-            self._pause_btn.SetLabel("&Resume Download")
+            self._pause_btn.SetLabel("Resume Download")
         else:
-            self._pause_btn.SetLabel("&Pause Download")
+            self._pause_btn.SetLabel("Pause Download")
         self._remove_download_btn.Enable(already_downloaded)
         # Chapters are no longer only a published-feed feature: the free
         # cascade can also read them from the file's tags or the show notes.
@@ -978,6 +982,9 @@ class PodcastManagerDialog(
         menu.AppendSeparator()
         build_menu(self, menu, self._resolved_episode_actions())
 
+        from quill.ui.podcasts.context_rows import unique_menu_keys
+
+        unique_menu_keys(menu)
         self._episodes.PopupMenu(menu)
         menu.Destroy()
 

@@ -126,7 +126,7 @@ class ManagerPhase4Mixin(ManagerExpiredMixin, EpisodeSearchMixin, SearchEverywhe
             "-- and it narrows whatever the filter and sort above already "
             "chose rather than replacing them. Enter says how many matched."
         )
-        search_btn = wx.Button(self.dialog, label="Search &Everywhere...")
+        search_btn = wx.Button(self.dialog, label="Search Ever&ywhere...")
         queue_btn = wx.Button(self.dialog, label="Play &Queue...")
         row.Add(episodes_label, 0, wx.ALIGN_CENTER_VERTICAL)
         row.Add(self._episode_filter_choice, 0, wx.LEFT | wx.RIGHT, 4)
