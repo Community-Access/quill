@@ -2820,8 +2820,8 @@ background. This table shows what each action sends, and where:
 | Rewrite / Summarize / Expand / TOC | Selected text or full document | Your configured AI provider | Do not invoke the action |
 | Document Q&A | Document text (up to 80 000 chars) + question | Your configured AI provider | Do not invoke the action |
 | Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | Google Gemini (`generativelanguage.googleapis.com`) or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
-| Transcribe Audio | Audio file bytes (up to 25 MB) | OpenAI gpt-transcribe (`api.openai.com`) | Transcribe locally with a Quillin extension |
-| Speaker Diarization | Audio file bytes (up to 2 GB) | Deepgram (`api.deepgram.com`) | Disable diarization in the transcription dialog |
+| Transcribe Audio | The recording you explicitly agree to send | Your selected transcription service (Google Gemini, OpenAI or Microsoft Azure) | Choose a local model in Transcribe a Recording |
+| Find speakers for a recording | Nothing for local speaker finding | Runs on this computer with downloaded models | Choose a local speech model to keep audio here |
 
 ### What QUILL never does
 

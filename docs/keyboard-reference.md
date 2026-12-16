@@ -933,7 +933,9 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+E | Podcasts: Mark All Episodes as Played... | `podcasts.mark_all_played` |
 | Alt+Shift+F | Copy Files | `podcasts.copy_files` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
+| Alt+Shift+H | Make a Transcript of This Chapter... | `podcasts.make_chapter_transcript` |
 | Alt+Shift+K | Show Speakers | `podcasts.transcript_speakers` |
+| Alt+Shift+M | Make a Transcript of This Episode... | `podcasts.make_transcript` |
 | Alt+Shift+N | Rename Speakers... | `podcasts.rename_speakers` |
 | Alt+Shift+O | Open Transcript in Editor | `podcasts.open_transcript` |
 | Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
@@ -976,6 +978,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Ctrl+Shift+9 | Skip silence | `podcasts.skip_silence` |
 | Ctrl+Shift+D | Bookmark note | `podcasts.bookmark_note` |
 | Ctrl+Shift+E | New folder | `podcasts.new_folder` |
+| Ctrl+Shift+F3 | Preview Speakers, Sections and Summary... | `podcasts.recording_outline` |
 | Ctrl+Shift+F8 | Choose Your AI... | `tools.hosted_ai_choose` |
 | Ctrl+Shift+J | Episode bookmarks | `podcasts.episode_bookmarks` |
 | Ctrl+Shift+PageDown | Say Progress | `app.say_progress` |

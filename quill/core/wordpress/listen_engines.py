@@ -3,8 +3,8 @@
 QUILL already has each of these, and this module only reaches them, so there is
 no second implementation of any (wordpress.md 9.6):
 
-* **transcription**: :func:`quill.core.speech.transcribe.transcribe_audio_file`,
-  the offline whisper engines the Listening Companion uses. Nothing is uploaded
+* **transcription**: :func:`quill.core.windows_dictation.file_transcribe.FileTranscriber`,
+  the selected offline recording engine. Nothing is uploaded
   to transcribe;
 * **speech**: the Read Aloud engine and voice the person chose
   (:mod:`quill.core.speech.document_speech`), rendered to an MP3 with ffmpeg;
@@ -21,11 +21,14 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+
+if TYPE_CHECKING:
+    from quill.core.windows_dictation.file_transcribe import FileJob
 
 
 @dataclass(frozen=True)
@@ -39,8 +42,8 @@ class Converted:
 
 @dataclass
 class ListenEngines:
-    #: A file in, a :class:`~quill.core.speech.provider.TranscriptionResult` with timed segments.
-    transcribe: Callable[[Path], Any]
+    #: An offline recording job in, a transcript with timed segments out.
+    transcribe: Callable[[FileJob], Any]
     #: A title and HTML in, an MP3 written to the path; returns its length in milliseconds.
     speak: Callable[[str, str, Path], int]
     #: A PDF or Word file in, its text out.
@@ -78,10 +81,25 @@ def speak_problem() -> str:
     return ""
 
 
-def _transcribe(path: Path) -> Any:
-    from quill.core.speech.transcribe import transcribe_audio_file
+def _transcribe(job: FileJob) -> Any:
+    from quill.core.speech.provider import TranscriptionResult, TranscriptionSegment
+    from quill.core.windows_dictation.cloud_files import is_cloud_model
+    from quill.core.windows_dictation.file_transcribe import FileTranscriber
 
-    return transcribe_audio_file(path, output_timestamps=True)
+    if is_cloud_model(job.model):
+        raise ValueError("Select an offline model for a WordPress recording.")
+    transcript = FileTranscriber(job).run()
+    return TranscriptionResult(
+        full_text=transcript.text(),
+        segments=tuple(
+            TranscriptionSegment(c.start_ms / 1000, c.end_ms / 1000, c.text, c.speaker)
+            for c in transcript.cues()
+        ),
+        model_id=job.model,
+        language=job.language,
+        duration_seconds=transcript.audio_seconds,
+        warnings=(transcript.notice,) if transcript.notice else (),
+    )
 
 
 def _speak(title: str, html_text: str, out_mp3: Path) -> int:

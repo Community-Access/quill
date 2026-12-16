@@ -1454,6 +1454,36 @@ built-in Whisper, or a multilingual Whisper you downloaded (not the ones marked
 English). With any other model, or for an English recording, the box is
 unavailable.
 
+#### Choose the sections, voices and times to show
+
+Open a result to read it in **Review Transcript**. **Save As** starts with
+Word. To change the first format offered for this job, choose it before
+starting the recording. You can still change it when you save.
+
+Press **Alt+U** in **Transcribe a Recording** to open **Output and
+Sections**. Press **Tab** to move, use arrow keys in lists and **Space** on
+a checkbox. Press **F1** for help. **Enter** keeps the choices for the
+recordings in this job. **Escape** goes back without changing them.
+
+- **Output format** (**Alt+F**) chooses what to offer first when you save.
+  Word, Markdown, plain text and HTML are for reading. WebVTT, SubRip
+  and JSON need a timed transcript. Captions keep their timing even if you
+  hide the times in the reader. Each app remembers its last format.
+- **Sections** (**Alt+S**) starts at **Use existing chapters**. If the
+  recording has no chapters, this leaves the text together. For a long
+  meeting, choose **Find chapters from the words and pauses** to use
+  Cast's chapter finder on this computer. Check its guesses by reading a
+  little on either side of each heading. Choose **No sections** to omit
+  headings.
+- **Show speakers** (**Alt+H**) changes the display. To tell voices
+  apart in the first place, go back to the recording window and use
+  **Find speakers** (**Alt+F**) and **How many speakers** (**Alt+H**).
+- **Timestamps** (**Alt+T**) starts with section headings. Choose none,
+  section headings, each turn, each paragraph, or every few minutes.
+  For the last choice press **Alt+M** and enter 1 to 1,440 minutes.
+  The reader remembers your display choices. **Add timestamps** on the
+  first screen is a separate switch for the private text copy.
+
 #### Finding who is speaking
 
 Press **Shift+F5** to open **Transcribe a Recording**. Choose a recording
@@ -1521,7 +1551,7 @@ Transcript** window shows it read-only, with:
   you want. The phrase is typed there.", and types it once you are there, with
   the same checks as dictation;
 - **Copy All** - puts the whole transcript on the clipboard;
-- **Save As** offers Word first. Choose the format and folder. You hear the file
+- **Save As** offers Word initially, then your last format. Choose a folder. You hear the file
   and its folder, for example "Saved meeting.txt in Documents.", and the same
   sentence stays in **Activity** (Shift+F9), where **Open Folder** shows you
   the file. **Repeat Last Result** (F9) says it again;
@@ -1597,7 +1627,11 @@ available. See **Options** above for the two notification settings.
 
 Open a completed notice for **Review Transcript**. **Type into a Field**
 uses your selection if you made one. **Copy All** takes every turn.
-**Save As** starts on Word.
+**Save As** starts on Word and remembers the format you choose.
+
+To read a file you already have, choose **File > Read Transcript...**
+(**Alt+F, S**). Choose a WebVTT, SubRip, JSON or UTF-8 text file.
+The reader opens locally without queuing a new transcription.
 
 In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.
 Press **Alt+A** for **Read Transcript**. Opening the reader leaves your
@@ -1965,38 +1999,31 @@ editors' Ctrl+6, Ctrl+8 and Ctrl+4.
 
 ### Speakers, sections and summary
 
-A long transcript is hard to listen back to: one block of words, no idea who
-is talking or where the subject changes. **Speakers, Sections and
-Summary...** on the AI menu (Ctrl+F3) hands it to an AI that works through it in steps. It
-names the speakers where what they say makes the name clear (if Bo says
-"thanks, Ann", Speaker 1 is probably Ann), adds a heading wherever the subject
-changes, and ends with a short summary and a list of who is doing what by
-when. It never makes up a name it cannot tell, and it keeps every word that
-was said.
+In the **AI** menu, choose **Speakers, Sections and Summary...**
+(**Ctrl+F3**). Close **Review Dictation** first if you want to work on the
+last timed recording opened in **Review Transcript**.
 
-It works on the words in Review Dictation when that is open; otherwise on the
-transcript you last opened in Review Transcript; otherwise on what you
-dictated this session. If the transcript came from speaker detection, with
-lines like "Speaker 1 [00:01:05]:", the AI is told which labels are in it.
+For a timed recording, this optional task works on the transcript.
+When you start it, your chosen AI gets the words, numbered turns and
+speaker labels. The task does not send the audio. Review the transcript
+for private information before starting.
 
-This needs GitHub Copilot or Codex. With another AI in use the menu row says
-"(needs Copilot or Codex)", and pressing it offers to switch. The window that
-opens is the same one as Do a Document Task in QUILL. The instruction is
-already filled in, so Enter starts it; you can type something else first, like
-"the speakers are Ann and Bo, and leave out the small talk".
+Read the proposed summary, section headings and speaker names before
+accepting them. Each proposed name must come from an introduction in
+that speaker's own turn. Check it against what you hear. You can
+decline the whole suggestion. Approval saves the summary at the top
+and preserves the words, timing and existing authored chapters. Reopen
+the transcript to read the changes. If another window saved an edit,
+reopen the latest copy before asking again.
 
-Before anything changes, you are asked whether the AI may write into Review
-Dictation (Allow once, Allow for this task, or Don't allow), and then the
-whole new text is shown to you to read with the arrow keys. Enter applies it;
-Escape leaves everything as it was. Applied, it goes into Review Dictation as
-one change, so Undo Change (Ctrl+Z there) puts the words back. If Review
-Dictation was closed it opens on the transcript first, so Undo Change gets you
-back to the transcript as it was. If Review Dictation is holding words kept
-from last time, nothing is written: insert or discard those first.
+If **Review Dictation** is open, the command works on that text instead.
+For dictation or untimed text it offers the existing document task. Review
+the proposed text before allowing changes. In Review Dictation, **Undo
+Change** (**Ctrl+Z**) restores the previous words. If you have words kept
+from another session, insert or discard them first.
 
-Only text goes to the AI. Turning speech into text still happens on this
-computer, or with the speech service you chose, and your voice never goes
-anywhere. The task ends with a sentence saying what was done.
+The task requires GitHub Copilot or Codex. With a different AI selected,
+you can switch before starting.
 
 ## Safe Mode
 

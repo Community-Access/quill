@@ -1272,10 +1272,10 @@ Cast adds a number such as (2). Files already in the folder stay intact.
 A failed conversion leaves no partial audio file. Completed files stay saved.
 
 Open **Transcript** to get a chapter's words. **Copy This Chapter's Transcript**
-takes them from the episode's own transcript when it has one. When it has none,
-**Make a Transcript of This Chapter** turns just that chapter into words on this
-computer, which can take a few minutes. Cast says when it is ready, and keeps
-the result so you never wait twice.
+uses the chapter copy if present, then the corresponding part of the
+episode transcript. **Make a Transcript of This Chapter** opens the recording
+dialog for just that chapter. For model, privacy and output choices see
+*Make a transcript of an episode or chapter* below.
 
 #### Asking the AI about a chapter
 
@@ -1855,7 +1855,7 @@ has no transcript, Cast tells you and leaves the playing episode alone.
 - **Open Transcript in Editor** (Alt+Shift+O) saves it in Documents\QUILL Cast
   and opens it in QUILL if you have it.
 
-On an episode with a published transcript you can also press **Shift+F10**
+On an episode with a transcript you can also press **Shift+F10**
 and choose the same commands. If you turned off the Transcript menu, press
 **Ctrl+Alt+C** for **Customize Features...** and turn **Transcripts and
 chapters** back on.
@@ -1870,6 +1870,86 @@ open the transcript in QUILL. Sending the same transcript again reopens the
 copy you already have; a copy you have edited is never written over, and a
 new one gets "(2)" on its name. The Transcript window stays open where you
 left it.
+
+#### Make a transcript of an episode or chapter
+
+Select a downloaded episode. Press **Alt+Shift+M** for **Make a
+Transcript of This Episode...**, or open **Transcript** (**Alt+T**)
+and choose that command. It is also on the episode's **Shift+F10**
+menu. If Cast asks for a download, save the episode locally first.
+
+For a shorter job, press **Alt+Shift+H** for **Make a Transcript of This
+Chapter...** and choose a chapter. In **Chapter List** you can also open
+a chapter's menu and choose the command directly. Cast needs the downloaded
+episode and FFmpeg to prepare that section. Check the start and end
+before using a cloud service. Chapter times stay relative to the episode.
+A chapter transcript leaves the full episode's transcript alone.
+
+1. Check the recording name, **Language** (**Alt+L**) and **Speech model**
+   (**Alt+M**). The recording is fixed to your selection. Choose a local
+   model to keep the sound on this computer. **Add a Cloud Service**
+   (**Alt+V**) lets you set up Google Gemini, OpenAI or Microsoft Azure.
+   Read the consent prompt for each recording before sending it.
+2. **Find speakers** starts on when the local speaker models are ready.
+   Cast remembers your choice. Check **How many speakers**. A feed can
+   name guests, the host and a producer. These are hints. Choose **Not
+   sure** or the number of voices you actually hear, from 2 to 8.
+3. Press **Alt+U** for the format and sections. The initial format is
+   Markdown. Press **Enter** to go back, then **Enter** to queue the job.
+4. In **Transcript**, choose **Progress...** (**Ctrl+Shift+PageUp**) to
+   check, stop, retry or open a job. **Say Progress** (**Ctrl+Shift+PageDown**)
+   reports progress without moving focus. You can also open the completed
+   result from **Notifications**.
+5. For a whole episode, press **Alt+Shift+R** to read the local result.
+   Cast keeps text for search and a timed copy for following along and
+   clips. If Cast could not save its library copy, use the private result
+   in Progress. For a single chapter use **Copy This Chapter's Transcript**
+   in Chapter List or open that job in Progress. The copy command prefers
+   the chapter's own transcript.
+
+#### Output and Sections for a recording
+
+Press **Alt+U** in **Transcribe a Recording** to open **Output and
+Sections**. Press **Tab** to move, use arrow keys in lists and **Space** on
+a checkbox. Press **F1** for help. **Enter** keeps the choices for the
+recordings in this job. **Escape** goes back without changing them.
+
+- **Output format** (**Alt+F**) chooses what to offer first when you save.
+  Word, Markdown, plain text and HTML are for reading. WebVTT, SubRip
+  and JSON need a timed transcript. Captions keep their timing even if you
+  hide the times in the reader. Each app remembers its last format.
+- **Sections** (**Alt+S**) starts at **Use existing chapters**. If the
+  recording has no chapters, this leaves the text together. For a long
+  meeting, choose **Find chapters from the words and pauses** to use
+  Cast's chapter finder on this computer. Check its guesses by reading a
+  little on either side of each heading. Choose **No sections** to omit
+  headings.
+- **Show speakers** (**Alt+H**) changes the display. To tell voices
+  apart in the first place, go back to the recording window and use
+  **Find speakers** (**Alt+F**) and **How many speakers** (**Alt+H**).
+- **Timestamps** (**Alt+T**) starts with section headings. Choose none,
+  section headings, each turn, each paragraph, or every few minutes.
+  For the last choice press **Alt+M** and enter 1 to 1,440 minutes.
+  The reader remembers your display choices. **Add timestamps** on the
+  first screen is a separate switch for the private text copy.
+
+#### Preview names, sections and a summary
+
+Select the episode, then choose **AI > Preview Speakers, Sections and
+Summary...** (**Ctrl+Shift+F3**). **Ctrl+F3** still opens **Find and Follow**.
+
+For a timed recording, this optional task works on the transcript.
+When you start it, your chosen AI gets the words, numbered turns and
+speaker labels. The task does not send the audio. Review the transcript
+for private information before starting.
+
+Read the proposed summary, section headings and speaker names before
+accepting them. Each proposed name must come from an introduction in
+that speaker's own turn. Check it against what you hear. You can
+decline the whole suggestion. Approval saves the summary at the top
+and preserves the words, timing and existing authored chapters. Reopen
+the transcript to read the changes. If another window saved an edit,
+reopen the latest copy before asking again.
 
 #### Speaker and time controls in Cast
 
@@ -5477,7 +5557,9 @@ you. Download the episode first, select it, then choose
 
 Cast uploads the audio to your site's Media Library. If the same file is
 already there, it asks whether to use that one. If the episode has no
-transcript, Cast offers to make one on this computer first. Then it writes a
+transcript, Cast offers to make one first. Choose your language, local model
+and speaker options in **Transcribe a Recording**. This step runs locally.
+Review the WordPress upload separately. Cast writes a
 post with a player, the show notes, the chapters with their times, and the
 transcript folded away under the player. A transcript made this way is also
 kept for the episode in Cast, so you can read it, search it, make clips by
@@ -6926,6 +7008,9 @@ list, and arrows navigate its rows or tree.
 | Convert Linked Document with Scribe for Documents | Alt+Shift+F6 |
 | Bookmarks | Ctrl+Alt+Shift+J |
 | Listening Statistics | Ctrl+Alt+Shift+S |
+| Make a Transcript of This Episode | Alt+Shift+M |
+| Make a Transcript of This Chapter | Alt+Shift+H |
+| Preview Speakers, Sections and Summary | Ctrl+Shift+F3 |
 | Read Transcript | Alt+Shift+R |
 | Save Transcript As | Alt+Shift+S |
 | Show Speakers | Alt+Shift+K |

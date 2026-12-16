@@ -677,6 +677,8 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 **Organise My Podcasts.** Folders AI help suggests for your podcasts. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
+**Output and Sections.** Choose where the transcript opens, how it looks and the first format offered when saving. Use existing chapters, find them locally from speech and pauses or omit them. Escape keeps your previous choices. Nothing changes in an editor until you open the result.
+
 **Places.** The order of the places in the main window, and which of them it shows. Up and Down move a place, Hide and Show take it out of the list or put it back, Rename gives it your own name, and Reset restores the shipped order. Hiding a place never removes what is in it.
 
 **Play Queue.** What plays next, in order. Move a row up or down to change the order, remove one you have changed your mind about, and Enter plays the highlighted episode now without losing the rest of the queue.
@@ -686,6 +688,10 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 **Podcast Settings.** Every podcast setting in one place: how often feeds are checked, how many episodes are kept, where downloads land, what happens when an episode finishes, and how rows are spoken. Each setting applies the moment you save.
 
 **Podcasts.** The Podcast Manager: every show you follow, the episodes in each, and every verb that acts on them -- play, download, mark played, file into a folder, unsubscribe. One list chooses the show, the other holds its episodes, and Shift+F10 on any row offers everything that can be done to it.
+
+**Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
+
+**Progress Settings.** Choose this app's settings or set up your own cloud transcription account.
 
 **QUILL Cast.** One window: Find at the top, the Places list -- Inbox, New Episodes, Continue Listening, Favorites, Personal Audio, the Play Queue, Downloads, Notifications, Podcasts -- and beside it the place you chose, with its show notes and the buttons below. The buttons name what they act on, the View menu reaches each place in one key, and F6 reaches the status bar. Nothing here needs an account, and nothing you listen to leaves this computer.
 
@@ -727,6 +733,8 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 **Search Everywhere.** One search across everything Cast knows: your shows, their episodes, show notes and transcripts. Each result says which show and which episode it came from, and Enter opens the row it names.
 
+**Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
+
 **Sign In to Scribe for Documents.** Your browser is open at Scribe's own sign-in page; sign in there and come back. QUILL never sees what you type. Copy Sign-in Link copies the address for another browser, and Continue closes this once you are signed in.
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
@@ -740,6 +748,8 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 **Test.** One test of a rule: a field, a comparison and a value. A number test never matches an item that does not say, so a podcast with no length is never 'at most 10 minutes'.
 
 **Tidy the Podcasts I Follow.** Podcasts that look finished, doubled up or broken, each with its reason and an action. Nothing is sent anywhere for this. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
+
+**Transcribe a Recording.** Choose your recording, language and model. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. For queued jobs, use Progress or Notifications to open the result when you are ready.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -1992,7 +2002,7 @@ Control coverage: 5 audited sites (5 helped).
 
 ## QUILL Transcribe
 
-Control coverage: 44 audited sites (44 helped).
+Control coverage: 47 audited sites (47 helped).
 
 ### Every window, and what it is for
 
@@ -2034,6 +2044,8 @@ Control coverage: 44 audited sites (44 helped).
 
 **Notifications.** Press Enter to review a finished transcript. A failure or a speech model download opens the job in Progress, where you can check the details and retry.
 
+**Output and Sections.** Choose where the transcript opens, how it looks and the first format offered when saving. Use existing chapters, find them locally from speech and pauses or omit them. Escape keeps your previous choices. Nothing changes in an editor until you open the result.
+
 **Practice Dictation.** A field of QUILL Transcribe's own that dictation types into, so you can learn and test dictation without writing into another program. Start Dictation Here starts it in the field; Read This Sentence reads a sentence aloud and says how many words were heard as you said them.
 
 **Progress.** Every long job in the background, in every QuillVille app: recordings being transcribed and speech models downloading, running first, then waiting in turn, then the last fifty finished. Pause at the next safe break and resume without starting over. Stop, retry or reorder a job, open its result or folder, or hide this window and follow the work with Say Progress, Ctrl+Shift+PageDown.
@@ -2070,7 +2082,7 @@ Control coverage: 44 audited sites (44 helped).
 
 **Start and Stop Key.** Choose the key that starts and stops dictation from any program. It is Alt+Shift+Backslash unless you change it. Type another, press Record Key to press it instead, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
 
-**Transcribe a Recording.** Choose a recording and model; transcription runs in the background and the finished text stays in Notifications.
+**Transcribe a Recording.** Choose your recording, language and model. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. For queued jobs, use Progress or Notifications to open the result when you are ready.
 
 **Update History: QUILL Transcribe.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
@@ -5422,6 +5434,8 @@ Control coverage: 301 audited sites (301 helped).
 
 **Open Project Folder.** Choose a folder to work on as a project. Your recent projects are listed first; Browse for a Folder picks any other.
 
+**Output and Sections.** Choose where the transcript opens, how it looks and the first format offered when saving. Use existing chapters, find them locally from speech and pauses or omit them. Escape keeps your previous choices. Nothing changes in an editor until you open the result.
+
 **Paste Copied Files.** Choose what goes in for the files you copied in File Explorer: each file's text, read the way the editor opens it, or each file's full path. Files that are too large or are not text are left out and named.
 
 **Plain Language.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
@@ -5490,7 +5504,7 @@ Control coverage: 301 audited sites (301 helped).
 
 **Tidied Dictation.** The dictated text with the recogniser's mistakes corrected -- misheard words, punctuation, fillers -- and nothing else changed. Replace My Selection puts it where the dictated text was; Control Z takes it back.
 
-**Transcribe a Recording.** Choose a recording and model; transcription runs in the background and the finished text stays in Notifications.
+**Transcribe a Recording.** Choose your recording, language and model. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. For queued jobs, use Progress or Notifications to open the result when you are ready.
 
 **Translation.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
@@ -5855,7 +5869,7 @@ Control coverage: 301 audited sites (301 helped).
 - `self.model`: Every speech model on this computer, most accurate first, with the most accurate one chosen for you: the two built into QUILL, any you downloaded in Dictation Settings, Speech Models, and OpenAI's models when your own OpenAI key is saved. A slower model is fine for a recording: nobody is waiting for each phrase, and you can keep working.
 - `self.about`: What the chosen model is good for, how long the recording is, and about how long transcribing it should take on this computer.
 - `self.output`: The editor stays where it is while transcription runs. Open Notifications and activate the completed result when you are ready to read it.
-- `self.timestamps`: Off unless you check it. A new paragraph starts wherever the recording pauses for two seconds or more; with timestamps checked, each paragraph begins with the hours, minutes and seconds into the recording where it was said, like [00:01:23], so you can find it again.
+- `self.timestamps`: Off unless you check it. Start paragraphs in the private text copy with times. For times in the document or reader, use Output and Sections.
 - `self.obey`: Off by default: in a recording, somebody who says new paragraph or comma usually means the words. Turn it on for a recording you dictated on purpose, and comma, period, new line, new paragraph and scratch that work as they do in dictation. Commands that move the cursor are ignored.
 - `self.translate`: Off unless you check it. Writes the recording in English instead of the language spoken. It needs a recording in a language other than English and a model that translates: the built-in Whisper, or a multilingual Whisper you downloaded. With any other model this box is unavailable.
 - `self.running`: What is being transcribed at the moment, how far it has got, and how many recordings are waiting after it.

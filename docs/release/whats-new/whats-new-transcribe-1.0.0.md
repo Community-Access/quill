@@ -40,6 +40,15 @@ recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
 Progress, or **Shift+F9** to review recent speech model downloads after a
 restart.
 
+## Choose the sections and format for a recording
+
+In **Transcribe a Recording** (**Shift+F5**), press **Alt+U**
+to choose a format, find sections on this computer and control speaker
+labels and timestamps. Word is the initial save format. With a timed
+recording and Review Dictation closed, **Ctrl+F3** lets you review an AI
+summary, headings and names before applying them. Audio stays out of
+the AI review.
+
 ## Follow one voice in a transcript
 
 In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.

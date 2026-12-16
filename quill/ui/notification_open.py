@@ -95,6 +95,11 @@ def open_transcription_notice(host: Any, target: str, *, source_app: str) -> boo
         if path is None:
             say(_TRANSCRIPT_GONE)
             return True
+        if source_app == "QUILL Cast" and callable(getattr(host, "_dictation_data_dir", None)):
+            from quill.ui.recording_delivery import open_result
+
+            if open_result(host, path, job_id=job_id):
+                return True
         _open_reader(host, path, _job_name(job_id) or "Transcript", source_app)
         return True
     if kind == targets.KIND_TRANSCRIPTION_JOB:

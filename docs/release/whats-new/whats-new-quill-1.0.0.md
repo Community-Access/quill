@@ -61,6 +61,19 @@ recording or download in **Progress**. Press **Ctrl+Shift+PageUp** to open
 Progress, or **Shift+F9** to review recent speech model downloads after a
 restart.
 
+## Choose the sections and format for a recording
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
+**Transcribe a Recording** is directly under **Tools > Speech**.
+The offline audio or video row and the AI menu's Transcribe Audio File
+open the same recording window. WordPress captions and audio transcripts
+use the same local models and return to the WordPress review.
+
 ## Follow one voice in a transcript
 
 In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.

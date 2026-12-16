@@ -69,6 +69,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     file_menu = wx.Menu()
     _shared(file_menu, "Transcribe a &Recording...", "tools.windows_dictation_transcribe_file")
+    _shared(file_menu, "Read Tran&script... (Alt+F, S)", "tools.read_transcript")
     _shared(
         file_menu,
         "Pro&gress...",

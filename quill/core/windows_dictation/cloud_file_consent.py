@@ -64,7 +64,7 @@ def approval_scope(job: Any) -> str:
         info = path.stat()
     except (OSError, ValueError, RuntimeError):
         return ""
-    fields = (
+    fields: tuple[object, ...] = (
         found.id,
         found.consent_version,
         job.model,
@@ -77,6 +77,11 @@ def approval_scope(job: Any) -> str:
         job.find_speakers,
         tuple(job.keywords),
     )
+    # Old whole-recording receipts stay valid. A chapter receipt cannot
+    # authorise an altered range or the complete file, even on recovery.
+    episode = getattr(getattr(job, "output", None), "episode", None)
+    if episode is not None and episode.start_ms is not None:
+        fields = (*fields, "chapter", episode.start_ms, episode.end_ms)
     return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
 
 
@@ -99,6 +104,13 @@ def question(job: Any) -> tuple[str, str]:
     where = _destination(job.model)
     target = cloud.engine_name(job.model) + (f" in {where}" if where else "")
     lines = [f"{Path(job.path).name} will go to {target}."]
+    episode = getattr(getattr(job, "output", None), "episode", None)
+    if episode is not None and episode.start_ms is not None:
+        end = f"{episode.end_ms / 1000:g} seconds" if episode.end_ms else "the end"
+        lines = [
+            f"Only the chapter from {episode.start_ms / 1000:g} seconds to {end} "
+            f"of {Path(job.path).name} will go to {target}."
+        ]
     if job.keywords:
         lines.append(
             f"Up to {len(job.keywords)} entries from My Words and Phrases will go with it."

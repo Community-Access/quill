@@ -2239,6 +2239,43 @@ instead. It needs a model that translates: the built-in Whisper, or a
 multilingual Whisper you downloaded (not the ones marked English). With
 any other model, or for an English recording, the box is
 unavailable.</p>
+<h4 id="choose-the-sections-voices-and-times-to-show">Choose the
+sections, voices and times to show</h4>
+<p>Open a result to read it in <strong>Review Transcript</strong>.
+<strong>Save As</strong> starts with Word. To change the first format
+offered for this job, choose it before starting the recording. You can
+still change it when you save.</p>
+<p>Press <strong>Alt+U</strong> in <strong>Transcribe a
+Recording</strong> to open <strong>Output and Sections</strong>. Press
+<strong>Tab</strong> to move, use arrow keys in lists and
+<strong>Space</strong> on a checkbox. Press <strong>F1</strong> for
+help. <strong>Enter</strong> keeps the choices for the recordings in
+this job. <strong>Escape</strong> goes back without changing them.</p>
+<ul>
+<li><strong>Output format</strong> (<strong>Alt+F</strong>) chooses what
+to offer first when you save. Word, Markdown, plain text and HTML are
+for reading. WebVTT, SubRip and JSON need a timed transcript. Captions
+keep their timing even if you hide the times in the reader. Each app
+remembers its last format.</li>
+<li><strong>Sections</strong> (<strong>Alt+S</strong>) starts at
+<strong>Use existing chapters</strong>. If the recording has no
+chapters, this leaves the text together. For a long meeting, choose
+<strong>Find chapters from the words and pauses</strong> to use Cast’s
+chapter finder on this computer. Check its guesses by reading a little
+on either side of each heading. Choose <strong>No sections</strong> to
+omit headings.</li>
+<li><strong>Show speakers</strong> (<strong>Alt+H</strong>) changes the
+display. To tell voices apart in the first place, go back to the
+recording window and use <strong>Find speakers</strong>
+(<strong>Alt+F</strong>) and <strong>How many speakers</strong>
+(<strong>Alt+H</strong>).</li>
+<li><strong>Timestamps</strong> (<strong>Alt+T</strong>) starts with
+section headings. Choose none, section headings, each turn, each
+paragraph, or every few minutes. For the last choice press
+<strong>Alt+M</strong> and enter 1 to 1,440 minutes. The reader
+remembers your display choices. <strong>Add timestamps</strong> on the
+first screen is a separate switch for the private text copy.</li>
+</ul>
 <h4 id="finding-who-is-speaking">Finding who is speaking</h4>
 <p>Press <strong>Shift+F5</strong> to open <strong>Transcribe a
 Recording</strong>. Choose a recording and check <strong>Find
@@ -2317,11 +2354,12 @@ the part you selected, into another program. QUILL Transcribe says
 once you are there, with the same checks as dictation;</li>
 <li><strong>Copy All</strong> - puts the whole transcript on the
 clipboard;</li>
-<li><strong>Save As</strong> offers Word first. Choose the format and
-folder. You hear the file and its folder, for example “Saved meeting.txt
-in Documents.”, and the same sentence stays in <strong>Activity</strong>
-(Shift+F9), where <strong>Open Folder</strong> shows you the file.
-<strong>Repeat Last Result</strong> (F9) says it again;</li>
+<li><strong>Save As</strong> offers Word initially, then your last
+format. Choose a folder. You hear the file and its folder, for example
+“Saved meeting.txt in Documents.”, and the same sentence stays in
+<strong>Activity</strong> (Shift+F9), where <strong>Open Folder</strong>
+shows you the file. <strong>Repeat Last Result</strong> (F9) says it
+again;</li>
 <li><strong>Open in QUILL</strong> - opens it in QUILL to edit, or in
 QUILL Lite when QUILL is not installed. You hear “Opening the transcript
 in QUILL.” With neither editor installed, Transcribe says so, and Save
@@ -2402,7 +2440,11 @@ by speaker, section or time</h3>
 <p>Open a completed notice for <strong>Review Transcript</strong>.
 <strong>Type into a Field</strong> uses your selection if you made one.
 <strong>Copy All</strong> takes every turn. <strong>Save As</strong>
-starts on Word.</p>
+starts on Word and remembers the format you choose.</p>
+<p>To read a file you already have, choose <strong>File &gt; Read
+Transcript…</strong> (<strong>Alt+F, S</strong>). Choose a WebVTT,
+SubRip, JSON or UTF-8 text file. The reader opens locally without
+queuing a new transcription.</p>
 <p>In <strong>Progress</strong> (<strong>Ctrl+Shift+PageUp</strong>),
 select a finished recording. Press <strong>Alt+A</strong> for
 <strong>Read Transcript</strong>. Opening the reader leaves your current
@@ -2933,39 +2975,29 @@ and Choose Your AI use the same keys as in Quill Radio and QUILL Cast
 rather than the editors’ Ctrl+6, Ctrl+8 and Ctrl+4.</p>
 <h3 id="speakers-sections-and-summary">Speakers, sections and
 summary</h3>
-<p>A long transcript is hard to listen back to: one block of words, no
-idea who is talking or where the subject changes. <strong>Speakers,
-Sections and Summary…</strong> on the AI menu (Ctrl+F3) hands it to an
-AI that works through it in steps. It names the speakers where what they
-say makes the name clear (if Bo says “thanks, Ann”, Speaker 1 is
-probably Ann), adds a heading wherever the subject changes, and ends
-with a short summary and a list of who is doing what by when. It never
-makes up a name it cannot tell, and it keeps every word that was
-said.</p>
-<p>It works on the words in Review Dictation when that is open;
-otherwise on the transcript you last opened in Review Transcript;
-otherwise on what you dictated this session. If the transcript came from
-speaker detection, with lines like “Speaker 1 [00:01:05]:”, the AI is
-told which labels are in it.</p>
-<p>This needs GitHub Copilot or Codex. With another AI in use the menu
-row says “(needs Copilot or Codex)”, and pressing it offers to switch.
-The window that opens is the same one as Do a Document Task in QUILL.
-The instruction is already filled in, so Enter starts it; you can type
-something else first, like “the speakers are Ann and Bo, and leave out
-the small talk”.</p>
-<p>Before anything changes, you are asked whether the AI may write into
-Review Dictation (Allow once, Allow for this task, or Don’t allow), and
-then the whole new text is shown to you to read with the arrow keys.
-Enter applies it; Escape leaves everything as it was. Applied, it goes
-into Review Dictation as one change, so Undo Change (Ctrl+Z there) puts
-the words back. If Review Dictation was closed it opens on the
-transcript first, so Undo Change gets you back to the transcript as it
-was. If Review Dictation is holding words kept from last time, nothing
-is written: insert or discard those first.</p>
-<p>Only text goes to the AI. Turning speech into text still happens on
-this computer, or with the speech service you chose, and your voice
-never goes anywhere. The task ends with a sentence saying what was
-done.</p>
+<p>In the <strong>AI</strong> menu, choose <strong>Speakers, Sections
+and Summary…</strong> (<strong>Ctrl+F3</strong>). Close <strong>Review
+Dictation</strong> first if you want to work on the last timed recording
+opened in <strong>Review Transcript</strong>.</p>
+<p>For a timed recording, this optional task works on the transcript.
+When you start it, your chosen AI gets the words, numbered turns and
+speaker labels. The task does not send the audio. Review the transcript
+for private information before starting.</p>
+<p>Read the proposed summary, section headings and speaker names before
+accepting them. Each proposed name must come from an introduction in
+that speaker’s own turn. Check it against what you hear. You can decline
+the whole suggestion. Approval saves the summary at the top and
+preserves the words, timing and existing authored chapters. Reopen the
+transcript to read the changes. If another window saved an edit, reopen
+the latest copy before asking again.</p>
+<p>If <strong>Review Dictation</strong> is open, the command works on
+that text instead. For dictation or untimed text it offers the existing
+document task. Review the proposed text before allowing changes. In
+Review Dictation, <strong>Undo Change</strong> (<strong>Ctrl+Z</strong>)
+restores the previous words. If you have words kept from another
+session, insert or discard them first.</p>
+<p>The task requires GitHub Copilot or Codex. With a different AI
+selected, you can switch before starting.</p>
 <h2 id="safe-mode">Safe Mode</h2>
 <p>In Safe Mode, QUILL Transcribe does not listen, registers no keys,
 downloads no models, uses no AI and sends nothing over the internet. The

@@ -57,6 +57,11 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_image", "As&k About an Image...", "cmd_ai_image"),
     ("", "", ""),
     ("tools.hosted_ai_task", "Find and Fo&llow...", "cmd_ai_task"),
+    (
+        "podcasts.recording_outline",
+        "Pre&view Speakers, Sections and Summary...",
+        "podcast_recording_outline",
+    ),
     ("tools.hosted_ai_which", "Which AI A&m I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "Choose You&r AI...", "cmd_ai_choose"),
     ("tools.hosted_ai_usage", "AI Usa&ge...", "cmd_ai_usage"),
@@ -175,6 +180,13 @@ class CastAiMixin(HostedAiMixin):
         )  # type: ignore[attr-defined]
 
     # -- the menu -------------------------------------------------------------- #
+
+    def podcast_recording_outline(self) -> None:
+        from quill.ui.podcasts.transcript_actions import read_transcript
+
+        pair = self._transcript_episode()  # type: ignore[attr-defined]
+        if pair is not None:
+            read_transcript(self, *pair, action="summary")
 
     def _cast_ai_menu_ids(self) -> dict[str, Any]:
         ids = getattr(self, "_cast_ai_ids", None)

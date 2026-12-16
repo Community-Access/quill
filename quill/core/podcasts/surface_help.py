@@ -39,7 +39,10 @@ from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
 
 # Re-exported so Cast's help code and tests need one import, matching Radio.
-from quill.core.windows_dictation.surface_help import PROGRESS_PREFIX_PURPOSES
+from quill.core.windows_dictation.surface_help import (
+    PROGRESS_PREFIX_PURPOSES,
+    TRANSCRIPTION_PURPOSES,
+)
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -563,6 +566,7 @@ GENERIC_PURPOSE = (
 
 # The Scribe for Documents windows, the same in every app (PRD 12).
 PURPOSES.update(SCRIBE_PURPOSES)
+PURPOSES.update(TRANSCRIPTION_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 
 # The Progress window, titled "Progress - <app>" (transcription plan 6).

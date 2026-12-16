@@ -676,10 +676,10 @@ the real test: use a model for a day, and keep the one that needs fewer
 fixes (see “How to tell which is more accurate for you”).</p>
 <h3 id="what-is-not-available-yet">What is not available yet</h3>
 <ul>
-<li><strong>Speech providers are for Live Dictation only.</strong> They
-are not offered in Transcribe a Recording, Transcribe Audio or Video
-(Offline), captions or watch folders. OpenAI, with your own key, is
-offered in Transcribe a Recording.</li>
+<li><strong>Live dictation and recordings have separate setup.</strong>
+For <strong>Shift+F5</strong> use <strong>Add a Cloud Service</strong>
+for Google Gemini, OpenAI or Microsoft Azure. Transcribe Audio or Video
+(Offline) uses only models on this computer.</li>
 <li><strong>Google, Groq and Mistral show no words while you
 speak.</strong> Each phrase is written when you pause.</li>
 <li><strong>Spanish commands.</strong> You can dictate Spanish text now,
@@ -3044,11 +3044,10 @@ dictation and says so. QUILL never switches to another engine by
 itself.</p>
 <p><strong>Where they work.</strong> Speech providers are for Live
 Dictation, here and in QUILL Lite, QUILL Transcribe and Quill Inkwell,
-which have the same Speech Providers page. They are not offered in
-Transcribe a Recording (<code>Shift+F5</code>), Transcribe Audio or
-Video (Offline), captions or watch folders, and they are never
-recommended; the recommendation only ever names a model on your
-computer.</p>
+which have the same Speech Providers page. To choose a service for a
+recording, press <strong>Shift+F5</strong>, then <strong>Add a Cloud
+Service</strong> (<strong>Alt+V</strong>). The recommendation always
+names a model on your computer.</p>
 <p>In settings files, each company’s other details are kept in
 <code>windows_dictation_speech_providers</code> and your answers to the
 consent questions in
@@ -3703,37 +3702,19 @@ the built-in Moonshine and Whisper are its models, so nothing needs
 downloading. To change the engine or the model, see “The offline speech
 tools’ engines”.</p>
 <h2 id="transcribing-a-recording">Transcribing a recording</h2>
-<p>When you have a recording rather than a live voice, QUILL can turn it
-into text in three ways: with Live Dictation’s speech engines
-(<strong>Shift+F5</strong>), with the offline engine from <strong>Tools
-&gt; Speech</strong>, or with a cloud service from the
-<strong>AI</strong> menu. Whichever you use, you get a draft to read and
-correct, because automatic transcription is never perfect.</p>
 <h3 id="transcribing-an-audio-file">Transcribing an audio file</h3>
-<p>Sometimes the words you want are already in a recording: a voice note
-from your phone, an interview, a lecture, a meeting somebody recorded
-for you. <strong>Transcribe a Recording</strong> listens to it and
-writes down what was said, using the same speech engines as Live
-Dictation: the two built in, any you downloaded, or OpenAI with your own
-key. It works in the background, so you can keep writing while it
-listens, and it tells you when it is done. It is the same command, with
-the same window and the same key, in QUILL Lite and QUILL
-Transcribe.</p>
-<p>How it differs from the other two ways in this section: it needs
-nothing downloaded and no ffmpeg, because it uses the models dictation
-already has and reads recordings with parts of Windows; it can use any
-speech model you downloaded for dictation; and it writes paragraphs,
-with times if you want them, straight into a document. Transcribe Audio
-or Video (Offline) is the one for video files, captions and speaker
-labels, and AI &gt; Transcribe Audio &gt; Transcribe Audio File is the
-one for Transcript Actions such as meeting minutes.</p>
+<p>Use <strong>Shift+F5</strong> for a voice note, an interview, a
+lecture or a meeting. The recording window also opens from the older
+Speech and AI commands. Each offers the same choices for the words and
+where to put them. A local model works on this computer. A cloud service
+needs your account and your agreement for each recording. Check the
+draft against the recording before sharing it.</p>
 <h4 id="your-first-transcription-step-by-step">Your first transcription,
 step by step</h4>
 <ol type="1">
 <li><p>Press <strong>Shift+F5</strong>, or choose <strong>Tools &gt;
-Speech &gt; Live Dictation &gt; Transcribe a Recording…</strong>. The
-Transcribe a Recording window opens with the cursor in
-<strong>Recording</strong>.</p></li>
+Speech &gt; Transcribe a Recording…</strong>. The Transcribe a Recording
+window opens with the cursor in <strong>Recording</strong>.</p></li>
 <li><p>Type the full path of the file, or press <strong>Browse…</strong>
 (Alt+B) and choose it. You can also drag a file from File Explorer and
 drop it on the window.</p></li>
@@ -3755,10 +3736,10 @@ Press it again to stop. If you change the recording, the model or an
 option afterwards, the box says the result is out of date. It is
 unavailable for OpenAI’s models, which charge for every minute
 sent.</p></li>
-<li><p>The transcript is not inserted into the document you are editing.
-When it is ready, its completion notice appears in
-<strong>Notifications</strong>; activate that notice when you are ready
-to open the privately saved transcript.</p></li>
+<li><p>Press <strong>Alt+U</strong> to choose <strong>Output and
+Sections</strong>. For a first try, keep <strong>In a new
+document</strong> and <strong>Document</strong>. Press
+<strong>Enter</strong> to return.</p></li>
 <li><p>Press <strong>Enter</strong>. You hear “Transcribing meeting.mp3
 in the background.”</p></li>
 <li><p>Carry on with whatever you were doing. The Progress window opens
@@ -4069,15 +4050,55 @@ dictation, so your screen reader stays quick. The model is put away a
 few minutes after the last transcription finishes, which gives its
 memory back.</p>
 <h4 id="where-the-text-goes">Where the text goes</h4>
+<p><strong>Put the transcript</strong> (<strong>Alt+P</strong>) starts
+at <strong>In a new document</strong> each time. Choose <strong>At the
+cursor</strong> if you want to add the words to an open document.
+Nothing is inserted while transcription runs.</p>
+<p>To try this, type a heading in a draft, put the cursor on the next
+line, then open <strong>Progress</strong>
+(<strong>Ctrl+Shift+PageUp</strong>). Choose the finished recording and
+<strong>Open Result</strong>. Activating its notification does the same.
+The words go into the current writable document in the app where you
+made the choice. If you selected text, the transcript follows it. The
+selection is preserved. To listen first without inserting anything, use
+<strong>Read Transcript</strong> in Progress. Opening a result in a
+different editor creates a new document there.</p>
+<p><strong>Document</strong> is the initial format. Each turn has its
+own paragraph. A rich document uses heading levels. In plain text,
+Markdown marks the headings. Save normally with <strong>Ctrl+S</strong>.
+If you chose a file format, <strong>Save Transcript As</strong> opens
+after the text arrives. Cancelling the save keeps the text in the
+editor.</p>
+<p>Press <strong>Alt+U</strong> in <strong>Transcribe a
+Recording</strong> to open <strong>Output and Sections</strong>. Press
+<strong>Tab</strong> to move, use arrow keys in lists and
+<strong>Space</strong> on a checkbox. Press <strong>F1</strong> for
+help. <strong>Enter</strong> keeps the choices for the recordings in
+this job. <strong>Escape</strong> goes back without changing them.</p>
 <ul>
-<li><strong>The document in front stays untouched.</strong> There is no
-destination picker, and the transcript is not inserted into the text you
-were editing.</li>
-<li><strong>Open it when you are ready.</strong> QUILL saves the
-transcript privately and adds a completion notice to
-<strong>Notifications</strong>. Activate that notice to open the
-transcript in the editor. Save the document with <strong>Ctrl+S</strong>
-if you want a separate file in a location you choose.</li>
+<li><strong>Output format</strong> (<strong>Alt+F</strong>) chooses what
+to offer first when you save. Word, Markdown, plain text and HTML are
+for reading. WebVTT, SubRip and JSON need a timed transcript. Captions
+keep their timing even if you hide the times in the reader. Each app
+remembers its last format.</li>
+<li><strong>Sections</strong> (<strong>Alt+S</strong>) starts at
+<strong>Use existing chapters</strong>. If the recording has no
+chapters, this leaves the text together. For a long meeting, choose
+<strong>Find chapters from the words and pauses</strong> to use Cast’s
+chapter finder on this computer. Check its guesses by reading a little
+on either side of each heading. Choose <strong>No sections</strong> to
+omit headings.</li>
+<li><strong>Show speakers</strong> (<strong>Alt+H</strong>) changes the
+display. To tell voices apart in the first place, go back to the
+recording window and use <strong>Find speakers</strong>
+(<strong>Alt+F</strong>) and <strong>How many speakers</strong>
+(<strong>Alt+H</strong>).</li>
+<li><strong>Timestamps</strong> (<strong>Alt+T</strong>) starts with
+section headings. Choose none, section headings, each turn, each
+paragraph, or every few minutes. For the last choice press
+<strong>Alt+M</strong> and enter 1 to 1,440 minutes. The reader
+remembers your display choices. <strong>Add timestamps</strong> on the
+first screen is a separate switch for the private text copy.</li>
 </ul>
 <h4 id="several-recordings-checking-on-it-and-stopping">Several
 recordings, checking on it, and stopping</h4>
@@ -4117,9 +4138,10 @@ work reports the result. Other apps can read the same history without
 announcing it again.</p>
 <p>Open <strong>Tools &gt; Customize and Support &gt; Show
 Notifications</strong> to check an earlier result.</p>
-<p>A completed transcript opens in a new, unsaved document named for the
-recording. Save it where you want it. A job that found no words says
-so.</p>
+<p>Open the finished result when you are ready. The default is a new
+document. Use <strong>At the cursor</strong> in <strong>Output and
+Sections</strong> before you start if you want to insert it instead. A
+job that found no words says so.</p>
 <p>Choose the notification or press Enter on its entry in
 <strong>Notifications</strong>. A failed transcription or a model
 download opens <strong>Progress</strong> on that attempt. Read
@@ -4507,115 +4529,45 @@ reason, for anything else. You hear the error tone, and the reason stays
 in Activity.</li>
 </ul>
 <h3 id="transcribe-on-your-computer">Transcribe on your computer</h3>
-<p>QUILL can transcribe <strong>entirely on your computer</strong>, with
-no cloud account and without uploading your audio. <strong>No AI account
-or key is required</strong>, and you do not need to turn on Artificial
-Intelligence to use it.</p>
-<ol type="1">
-<li>Choose <strong>Tools &gt; Speech &gt; Transcribe Audio or Video
-(Offline)…</strong>.</li>
-<li>Pick an audio or video file.</li>
-<li>Choose a transcript format: <strong>plain text, Markdown, or
-HTML</strong>.</li>
-<li>Keep working while it runs in the background. QUILL tells you when
-it is done and how many words it produced, and opens the result as a
-draft document you can edit.</li>
-</ol>
-<p>This uses the offline speech tools’ engine: Whisper.cpp, the QUILL
-speech models or Faster Whisper, whichever you chose in Manage Speech
-Models, and the built-in Moonshine tiny when none of them is ready. The
-first time, QUILL may offer to fetch the Whisper.cpp engine and a model
-for you; nothing downloads unless you agree. “The offline speech tools’
-engines”, at the start of this chapter, says which to choose, and the
-Speech section later in this chapter explains models and engines in
-full.</p>
+<p>Choose <strong>Tools &gt; Speech &gt; Transcribe Audio or Video
+(Offline)…</strong>. The recording window offers local models only.
+<strong>Browse</strong> also lists video files, including MOV, MKV and
+WebM. Windows must be able to decode the sound. If the file does not
+open, try an audio copy such as WAV. Choose the language, model and
+options. Press <strong>Enter</strong> to queue it. Keep working until
+you want to open it from <strong>Progress</strong> or
+<strong>Notifications</strong>.</p>
 <h4 id="supported-formats-and-ffmpeg">Supported formats and FFmpeg</h4>
-<p><strong>Supported formats.</strong> You can pick MP3, M4A, AAC, FLAC,
-OGG, Opus, WMA, WAV, MP4, M4V, MOV, MKV, WebM, or AVI.</p>
-<p>If <strong>ffmpeg</strong> is installed, QUILL converts the file for
-you before transcribing, so you never have to make a WAV yourself. QUILL
-does not ship ffmpeg, but it can fetch it:</p>
-<ul>
-<li>The <strong>Download FFmpeg…</strong> button, on the Dictation
-(Offline) tab of <strong>Tools &gt; Speech &gt; Speech and
-Dictation…</strong>, downloads the official build (about 110 MB, with a
-progress bar you can cancel) and sets it up. It is also “Download
-FFmpeg” in the Command Palette (<code>Ctrl+Shift+P</code>).</li>
-<li>Or install it yourself once (for example,
-<code>winget install Gyan.FFmpeg</code>) and QUILL finds it on your
-PATH.</li>
-</ul>
-<p>ffmpeg is open source (GPL/LGPL) and comes straight from the official
-builder. QUILL never bundles or redistributes it. Without ffmpeg, the
-whisper.cpp engine needs a 16 kHz mono WAV, while the Faster Whisper
-engine can handle the other formats by itself.</p>
+<p>For recordings try MP3, M4A, AAC, WAV, Ogg, Opus, FLAC, WMA or the
+audio in an MP4. This command uses the recording reader and the codecs
+available on your computer. Separate media tools, such as cutting a
+chapter out of a downloaded episode, can still need FFmpeg.</p>
 <h4 id="captions-and-speaker-labels">Captions and speaker labels</h4>
-<ul>
-<li><strong>Generate Captions (Offline)…</strong> on <strong>Tools &gt;
-Speech</strong> transcribes a file with timestamps and saves the result
-as <strong>SRT</strong> or <strong>VTT</strong> caption files.</li>
-<li><strong>Speaker attribution.</strong> If you download the “Small
-English with speaker detection” model (in Manage Speech Models), QUILL
-marks <strong>who is speaking when</strong>. Each turn is labelled
-“Speaker 1”, “Speaker 2”, and so on in the transcript, in bold in
-Markdown and HTML. It tells the turns apart; it does not name the
-people.</li>
-</ul>
+<p>To get captions with your transcript, press <strong>Alt+U</strong>,
+then <strong>Alt+F</strong> and choose <strong>WebVTT</strong> or
+<strong>SubRip</strong>. To tell voices apart use <strong>Find
+speakers</strong> in the recording window. <strong>Generate Captions
+(Offline)…</strong> is also available on <strong>Tools &gt;
+Speech</strong>.</p>
 <h3 id="transcribe-audio-file">Transcribe Audio File</h3>
-<p>If you have AI set up, <strong>AI &gt; Transcribe Audio &gt;
-Transcribe Audio File…</strong> sends a recording to OpenAI’s
-gpt-transcribe in the cloud. The Transcribe Audio submenu is one of the
-longer AI commands: it appears once <strong>AI &gt; Use Artificial
-Intelligence</strong> is on and <strong>AI &gt; Show advanced AI
-features</strong> is checked (Chapter 10 explains both).</p>
-<ol type="1">
-<li>Choose <strong>AI &gt; Transcribe Audio &gt; Transcribe Audio
-File…</strong>. A file picker opens.</li>
-<li>Pick the audio file. Supported formats: MP3, MP4, M4A, WAV, WEBM,
-OGG, FLAC (maximum 25 MB).</li>
-<li>Choose your options:
-<ul>
-<li><strong>Language</strong>: detect it automatically, or pick a
-language for better accuracy.</li>
-<li><strong>Speaker diarization</strong> (uses Deepgram): works out who
-is speaking when. Each turn is labelled Speaker 1, Speaker 2, and so on,
-with timestamps. This needs a Deepgram API key set up in AI Hub.</li>
-<li><strong>Translate to English</strong>: transcribes audio in any
-language and gives you an English translation. QUILL transcribes the
-recording with gpt-transcribe, then translates the words into English
-with the same OpenAI key, so it takes two requests to OpenAI.</li>
-</ul></li>
-</ol>
-<p>The transcript comes back as plain text, without timestamps: OpenAI’s
-gpt-transcribe does not give word times. OpenAI’s older transcription
-models (whisper-1, gpt-4o-transcribe and gpt-4o-mini-transcribe) shut
-down on 26 February 2027, and QUILL no longer uses them.</p>
-<p>When the transcript is ready, QUILL asks <strong>“What would you like
-me to make of this?”</strong> and offers a short list of
-<strong>Transcript Actions</strong>, chosen to suit the recording. Pick
-one and QUILL turns the transcript into a finished document, such as
-meeting minutes, action items, study notes or a clean draft, and opens
-it for you to review and edit. Or choose <strong>“Just keep the
-transcript”</strong> to go to the viewer, where you can copy it, insert
-it at the cursor, or open it as a new document. If AI is turned off, you
-go straight to the viewer.</p>
-<p>To get an English translation of a recording, use the
-<strong>Translate to English</strong> option in the step above. Earlier
-versions also had a separate Translate Audio File to English command; it
-is no longer on any menu.</p>
+<p><strong>AI &gt; Transcribe Audio &gt; Transcribe Audio File…</strong>
+opens the same recording window. This row is available with AI and
+advanced AI features on. Opening it does not send a recording. Choose a
+model on your computer or configure a cloud service. Check the provider,
+file and terms before agreeing to send anything. For a translation,
+choose Spanish and a model that supports <strong>Translate into
+English</strong>.</p>
+<p>In WordPress, <strong>Tools &gt; WordPress &gt; More Media &gt;
+Transcript for Audio…</strong> and <strong>Captions for Video…</strong>
+use the same local models. The media is already chosen. Review the words
+in WordPress before adding them to your page. See <em>Captions,
+transcripts and listening versions</em> in the WordPress and Forms
+manual.</p>
 <h3 id="transcript-actions">Transcript Actions</h3>
-<p>A transcript is rarely what you actually need. You want the minutes,
-the action items, or a clean draft. <strong>Transcript Actions</strong>
-make that last step one choice away. You can reach them in two
-places:</p>
-<ul>
-<li><strong>Right after transcription</strong>, in the “What would you
-like me to make of this?” chooser described above.</li>
-<li><strong>Any time</strong>, on text you already have, with <strong>AI
-&gt; Transcribe Audio &gt; Transcript Actions…</strong>. Paste in a
-transcript or notes (or select part of your document) and pick an
-action.</li>
-</ul>
+<p>To turn the words into minutes or notes, open the transcript, select
+the passage you want or copy it, then choose <strong>AI &gt; Transcribe
+Audio &gt; Transcript Actions…</strong>. Check that you want to share
+those words with your AI provider before starting.</p>
 <p>The built-in actions are:</p>
 <ul>
 <li><strong>Meeting Minutes</strong>: attendees, decisions, action items

@@ -4006,7 +4006,7 @@
   {
     "id": "tools.windows_dictation_transcribe_file",
     "title": "Transcribe a Recording",
-    "body": "Turns a recording into text in the background while you keep working: MP3, M4A, AAC, WAV, Ogg, Opus, FLAC or WMA. Choose the file, the speech model (the most accurate one on this computer is chosen for you, with an estimate of how long it will take), the language, and whether the text goes into a new document or at the cursor. Paragraphs start where the recording pauses. Timestamps, like [00:01:23], are off unless you check Add timestamps. You hear the percentage at each quarter and one sentence when it is done. Press Shift+F5 again to see how far it has got, or to stop it. OpenAI is offered only with your own key, and asks before the recording is sent.",
+    "body": "Choose a recording, language and model. Local models keep the audio on this computer. A cloud service asks before each recording. Find speakers can separate voices. If you know how many people speak, choose 2 to 8. Press Alt+U for Output and Sections. Choose a new document or the current cursor, a format, chapters, speaker labels and timestamps. Add timestamps affects the private text copy. Transcription runs in the background. Open Progress with Ctrl+Shift+PageUp. Read Transcript opens a reader. Open Result or the finished notification uses the chosen destination. At the cursor inserts after any selection, preserving your words.",
     "keystrokes": [
       "Shift+F5"
     ],

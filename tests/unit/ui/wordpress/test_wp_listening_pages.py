@@ -28,6 +28,9 @@ def media(item_id: int, url: str, mime: str, title: str, size: int = 0) -> dict:
     }
 
 
+pytestmark = pytest.mark.usefixtures("wp_recording")
+
+
 class Engines:
     def __init__(self) -> None:
         self.spoken: list[tuple[str, str]] = []
@@ -50,7 +53,9 @@ class Engines:
             self.converted.append("ocr")
             return self.ocr_answer
 
-        def transcribe(path: Path) -> TranscriptionResult:
+        def transcribe(job) -> TranscriptionResult:
+            assert job.model == "selected"
+            path = job.path
             self.transcribed.append(path)
             return TranscriptionResult(
                 full_text="Hello.", segments=(TranscriptionSegment(0, 1, "Hello."),)
@@ -560,3 +565,17 @@ def test_a_document_asks_before_it_is_uploaded(
     assert f"Upload {report_pdf.name}" in wp_dialogs.asked("confirm")[-1]["message"]
     assert wp_site.sent("POST", f"{API}/media") == []
     assert wp.host.announced[-1] == "Nothing was uploaded."
+
+
+def test_cancel_at_the_shared_picker_never_uploads_or_creates_a_draft(
+    wp, wp_site, wp_dialogs, engines, episode_audio, wp_recording
+):
+    import wx
+
+    picker, paths = wp_recording
+    picker.answer = wx.ID_CANCEL
+    wp_dialogs.answer("confirm", True)
+    wp.post_episode(Episode(title="Episode", audio_path=episode_audio))
+    assert paths == [episode_audio] and episode_audio.is_file()
+    assert not engines.transcribed and not wp.host.text
+    assert not wp_site.sent("POST", f"{API}/media")

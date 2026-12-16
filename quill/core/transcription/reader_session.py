@@ -227,8 +227,20 @@ class ReaderSession:
         visible = self.view.speaker_filter
         if visible == speaker and merge:
             visible = merge
+        self._keep_document(changed, visible)
+
+    def apply_outline(self, changed: TranscriptDocument) -> None:
+        """Preserve timings, original text and the current filter after approval."""
+        if changed.turns != self.doc.turns or changed.meta != self.doc.meta:
+            raise ValueError("An outline cannot change the recording or its words.")
+        self._keep_document(changed, self.view.speaker_filter)
+
+    def _keep_document(self, changed: TranscriptDocument, visible: str | None) -> None:
         updated = build_view(changed, options=self.shown_options, speaker_filter=visible)
         if self.store is not None:
+            saved = self.store.load()
+            if saved is not None and saved != self.doc:
+                raise OSError("This transcript changed. Reopen it before making another edit.")
             self.store.save(changed, cues=self.cues)
         self.view = updated
         self.__dict__.pop("_groups", None)

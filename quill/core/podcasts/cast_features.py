@@ -443,6 +443,9 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.find_chapters": "transcripts",
     "podcasts.analyze_chapters": "transcripts",
     # The Transcript menu (R-MENUS, apps/podcasts_menu_transcript.py).
+    "podcasts.make_transcript": "transcripts",
+    "podcasts.make_chapter_transcript": "transcripts",
+    "podcasts.recording_outline": "ai_features",
     "podcasts.read_transcript": "transcripts",
     "podcasts.save_transcript": "transcripts",
     "podcasts.open_transcript": "transcripts",

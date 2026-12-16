@@ -27,6 +27,7 @@ from typing import Any
 
 import wx
 
+from quill.core.transcription.recording_output import RecordingOutput
 from quill.core.windows_dictation.file_models import (
     FileModel,
     default_model,
@@ -34,10 +35,11 @@ from quill.core.windows_dictation.file_models import (
     file_models,
 )
 from quill.core.windows_dictation.speech_language import SPEECH_LANGUAGES
-from quill.ui.dialog_contract import apply_modal_ids
+from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dictation_transcribe_cloud import TranscribeCloudRows
 from quill.ui.dpi import dip_size
 from quill.ui.transcribe_find_speakers import FindSpeakersOption
+from quill.ui.transcribe_options import OutputChoice, configure
 
 __all__ = ["STOP_TRANSCRIBING", "TranscribeChoice", "TranscribeFileDialog", "job_for"]
 
@@ -61,6 +63,8 @@ class TranscribeChoice:
     #: Find who spoke when, after the words (transcribe_find_speakers.py).
     find_speakers: bool = False
     speaker_count: int = 0
+    destination: str = "new"
+    output: RecordingOutput | None = None
 
 
 def job_for(
@@ -72,6 +76,8 @@ def job_for(
     return FileJob(
         path=path,
         model=choice.model.id,
+        output=getattr(choice, "output", None),
+        destination=getattr(choice, "destination", "new"),
         language=choice.language,
         timestamps=choice.timestamps,
         obey_commands=choice.obey_commands,
@@ -112,9 +118,15 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         sample_job: Callable[[TranscribeChoice, Path], Any] | None = None,
         announce: Callable[[str], None] | None = None,
         find_speakers: bool = False,
+        speaker_count: int = 0,
+        result: OutputChoice | None = None,
+        purpose: str = "",
         setup_cloud: Callable[[Any], None] | None = None,
     ) -> None:
         super().__init__(parent, title="Transcribe a Recording")
+        self.purpose = purpose
+        self.result = result or OutputChoice.defaults("QUILL")
+        self._fixed = self.result.output.episode is not None or purpose == "wordpress"
         self._paths: list[Path] = [Path(path) for path in paths]
         self._openai: list[str] = []
         self._init_cloud(setup_cloud, load_openai)  # dictation_transcribe_cloud.py
@@ -168,6 +180,7 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
             "transcribed one after another with the same choices."
         )
         browse.Bind(wx.EVT_BUTTON, self._on_browse)
+        browse.Show(not self._fixed)
         row = wx.BoxSizer(wx.HORIZONTAL)
         row.Add(self.file, 1, wx.EXPAND | wx.RIGHT, _PAD)
         row.Add(browse, 0)
@@ -234,10 +247,8 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         self.timestamps = wx.CheckBox(self, label="Add &timestamps")
         self.timestamps.SetValue(False)  # off unless the person checks it (owner, 2026-10-05)
         self.timestamps.SetHelpText(
-            "Off unless you check it. A new paragraph starts wherever the recording "
-            "pauses for two seconds or more; with timestamps checked, each paragraph "
-            "begins with the hours, minutes and seconds into the recording where it was "
-            "said, like [00:01:23], so you can find it again."
+            "Off unless you check it. Start paragraphs in the private text copy with times. "
+            "For times in the document or reader, use Output and Sections."
         )
         self.obey = wx.CheckBox(self, label="&Obey spoken punctuation and commands")
         self.obey.SetHelpText(
@@ -259,18 +270,25 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         for box in (self.timestamps, self.obey, self.translate):
             box.Bind(wx.EVT_CHECKBOX, lambda _e: self._describe())
         self.speakers = FindSpeakersOption(
-            self, root, value=find_speakers, announce=announce, on_change=self._describe
+            self,
+            root,
+            value=find_speakers,
+            count=speaker_count,
+            announce=announce,
+            on_change=self._describe,
         )
 
+        configure(self, root, self.result)
         buttons = self.CreateStdDialogButtonSizer(wx.OK | wx.CANCEL)
         ok = self.FindWindowById(wx.ID_OK, self)
         if ok is not None:
             ok.SetLabel("Transcribe")
         root.Add(buttons, 0, wx.EXPAND | wx.ALL, _PAD)
         self.Bind(wx.EVT_BUTTON, self._on_ok, id=wx.ID_OK)
-        self.file.Bind(wx.EVT_TEXT, self._on_typed)
-        self.SetDropTarget(_Drop(self))
-        self.file.SetDropTarget(_Drop(self))
+        if not self._fixed:
+            self.file.Bind(wx.EVT_TEXT, self._on_typed)
+            self.SetDropTarget(_Drop(self))
+            self.file.SetDropTarget(_Drop(self))
         self._show_paths()
         self._fill_models()
         self.SetSizerAndFit(root)
@@ -283,6 +301,8 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
     # -- the recording ---------------------------------------------------------- #
 
     def set_paths(self, paths: Sequence[Path]) -> None:
+        if self._fixed:
+            return
         self._paths = [Path(path) for path in paths if str(path).strip()]
         self._show_paths()
         self._describe()
@@ -388,10 +408,10 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
         with wx.FileDialog(
             self,
             "Choose recordings to transcribe",
-            wildcard=file_filter(),
+            wildcard=file_filter(video=self.purpose == "offline"),
             style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST | wx.FD_MULTIPLE,
         ) as picker:
-            if picker.ShowModal() != wx.ID_OK:
+            if show_modal_dialog(picker, "Choose recordings to transcribe") != wx.ID_OK:
                 return
             self.set_paths([Path(name) for name in picker.GetPaths()])
         self.file.SetFocus()
@@ -455,7 +475,7 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
             return
         if getattr(self, "speakers", None) is not None:
             self.speakers.for_model(model.id)
-        lines = [model.description]
+        lines = [model.description, *self.result.details(self.purpose)]
         if self._model_scan_pending:
             lines.append(
                 "Checking for downloaded speech models; built-in models are available now."
@@ -470,15 +490,12 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
             self._measure(unknown)
             lines.append("Working out how long this takes...")
         elif len(self._paths) == 1 and self._durations[self._paths[0]][0]:
-            lines.append(
-                estimate_sentence(model, self._durations[self._paths[0]][1], weak=self._weak)
-            )
+            lines.append(estimate_sentence(model, self.total_seconds(), weak=self._weak))
         elif len(self._paths) > 1:
             total = sum(self._durations[path][1] for path in self._paths)
             lines.append(estimate_sentence(model, total, weak=self._weak))
         if not unknown and getattr(self, "speakers", None) is not None:
-            seconds = sum(self._durations[path][1] for path in self._paths)
-            lines.extend(self.speakers.estimate_lines(seconds))
+            lines.extend(self.speakers.estimate_lines(self.total_seconds()))
         if getattr(self, "first_minute", None) is not None:
             lines.extend(self.first_minute.lines())
         self._set_about("\n".join(lines))
@@ -536,6 +553,8 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
             translate=self._can_translate() and self.translate.GetValue(),
             find_speakers=self.speakers.value,
             speaker_count=self.speakers.speaker_count,
+            destination=self.result.destination,
+            output=self.result.output,
         )
 
     def sample_problem(self) -> str:
@@ -562,7 +581,7 @@ class TranscribeFileDialog(TranscribeCloudRows, wx.Dialog):
                 total += known[1]
             elif path.is_file():  # asked for by a button press, not by typing
                 total += duration_of(path)
-        return total
+        return self.result.duration(total)
 
 
 def _weak_computer() -> bool:

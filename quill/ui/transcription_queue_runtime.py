@@ -135,10 +135,17 @@ def retry(job_id: str, host: Any) -> bool:
     repository = repository_for(host)
     stored = repository.get(job_id)
     scope = ""
-    if stored is not None and is_cloud_model(stored.model):
+    if stored is None:
+        return False
+    try:
+        request = stored.file_job()
+    except ValueError as error:
+        host._dictation_say(str(error))
+        return False
+    if is_cloud_model(stored.model):
         if stored.state not in (FAILED, STOPPED):
             return False
-        scope = ask_to_send(host, stored.file_job())
+        scope = ask_to_send(host, request)
         if not scope:
             return False
     if not repository.retry(job_id, cloud_scope=scope):
@@ -418,11 +425,23 @@ def _start_next() -> None:
             from quill.core.transcription.reader_source import save_result
 
             try:
-                save_result(Path(transcript_path), text, transcript, name)
+                save_result(Path(transcript_path), text, transcript, name, entry.job)
             except (OSError, ValueError, OverflowError):
-                sentence += (
-                    " The transcript is saved as text only. Reader timings could not be saved."
+                from dataclasses import replace
+
+                from quill.core.windows_dictation.file_transcript import FileTranscript
+
+                warning = (
+                    "The private transcript is saved. The Cast copy could not be confirmed."
+                    if getattr(entry.job, "destination", "") in ("episode", "chapter")
+                    else "The transcript is saved as text only. Reader timings could not be saved."
                 )
+                if isinstance(transcript, FileTranscript):
+                    transcript = replace(
+                        transcript, notice=f"{transcript.notice} {warning}".strip()
+                    )
+                else:
+                    sentence += " " + warning
         if transcript.notice:
             sentence += " " + transcript.notice
         if storage_error is not None:

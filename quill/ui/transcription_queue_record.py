@@ -16,7 +16,10 @@ def stored_job(
     cloud_approved: bool,
     cloud_scope: str = "",
 ) -> TranscriptionJob:
+    output = getattr(job, "output", None)
     return TranscriptionJob(
+        destination=getattr(job, "destination", "new"),
+        output=output.to_mapping() if output else {},
         app=host._dictation_app_name(),  # type: ignore[attr-defined]
         source_path=str(Path(job.path).resolve()),
         model=str(job.model),

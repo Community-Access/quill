@@ -43,6 +43,10 @@ from quill.core.transcription.options import (
 __all__ = [
     "load_options",
     "save_options",
+    "recording_format",
+    "remember_format",
+    "cast_find_speakers",
+    "remember_cast_speakers",
     "visible_timestamps",
     "EDITS_FOLDER",
     "PREFERENCES_FILE",
@@ -191,3 +195,49 @@ def load_repeat_speaker() -> bool:
 
 def save_repeat_speaker(on: bool) -> None:
     save_options(replace(load_options(), repeat_speaker_on_continuation=bool(on)))
+
+
+def recording_format(app: str, default: str) -> str:
+    """Remember only the last chosen format, separately in each host."""
+    from quill.core.transcription.recording_output import FORMATS
+
+    formats = _read_options().get("recording_formats")
+    fmt = formats.get(app) if isinstance(formats, dict) else None
+    if fmt in FORMATS and (default == "document" or fmt != "document"):
+        return str(fmt)
+    return default
+
+
+def remember_format(app: str, fmt: str) -> bool:
+    """Never remember the cursor destination, a source path, speaker count or media."""
+    from quill.core.transcription.recording_output import FORMATS
+
+    if not app or fmt not in FORMATS:
+        return False
+    data = _read_options()
+    formats = data.get("recording_formats")
+    chosen = dict(formats) if isinstance(formats, dict) else {}
+    if chosen.get(app) == fmt:
+        return True
+    chosen[app] = fmt
+    data["recording_formats"] = chosen
+    path = _preferences_path()
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        write_json_atomic(path, data)
+    except OSError:
+        return False
+    return True
+
+
+def cast_find_speakers() -> bool:
+    """Cast has no editor dictation profile. Its switch is local to Cast."""
+    return _read_options().get("cast_find_speakers") is not False
+
+
+def remember_cast_speakers(value: bool) -> None:
+    data = _read_options()
+    data["cast_find_speakers"] = bool(value)
+    path = _preferences_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    write_json_atomic(path, data)

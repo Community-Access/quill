@@ -264,7 +264,14 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
         self._review_transcript(text, Path(name), from_notice=True, source=path)
 
     def _review_transcript(
-        self, text: str, path: Path, *, from_notice: bool = False, source: Path | None = None
+        self,
+        text: str,
+        path: Path,
+        *,
+        from_notice: bool = False,
+        source: Path | None = None,
+        session: Any = None,
+        default: str = "",
     ) -> None:
         # Ask's facts (codex.md 10C.3): the transcript last reviewed, by file name.
         self._last_transcript = (Path(path).stem, text)
@@ -273,7 +280,10 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
         if not text.strip():
             self._dictation_say("That transcript is empty.")
             return
-        session = from_text(text, path.stem, source if from_notice else path, automatic=True)
+        session = session or from_text(
+            text, path.stem, source if from_notice else path, automatic=True
+        )
+        self._last_recording_session = session
         dialog = TranscriptReviewDialog(
             self.frame,
             text,
@@ -292,7 +302,7 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
             copied = self._copy_to_clipboard(chosen)  # type: ignore[attr-defined]
             self._dictation_say("Transcript copied." if copied else "Could not copy.")
         elif action == "save":
-            self._save_transcript_as(text, session=session)
+            self._save_transcript_as(text, session=session, default=default)
         elif action == "quill":
             if from_notice or (session.timed and chosen != text):
                 # Only an explicit Open in QUILL may make an editable copy.
@@ -332,8 +342,9 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
             "opened. Save As keeps a copy where you choose."
         )
 
-    def _save_transcript_as(self, text: str, *, session: Any = None) -> None:
+    def _save_transcript_as(self, text: str, *, session: Any = None, default: str = "") -> None:
         from quill.core.transcription.reader_source import from_text
+        from quill.core.transcription.reader_store import recording_format
         from quill.ui.transcript_reader_save import save_as
 
         save_as(
@@ -341,5 +352,6 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
             session or from_text(text),
             self._dictation_say,
             modal=self._dictation_run_modal,
-            default="docx",
+            default=default or recording_format("QUILL Transcribe", "docx"),
+            app="QUILL Transcribe",
         )

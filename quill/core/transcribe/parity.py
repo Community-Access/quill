@@ -61,6 +61,8 @@ SHARED_COMMANDS: dict[str, str] = {
     "tools.windows_dictation_switch_language": "switch_dictation_language",
     # Shift+F5: a recording into text, with dictation's models.
     "tools.windows_dictation_transcribe_file": "transcribe_a_recording",
+    # Like the editors, this file picker has an access path and no default chord.
+    "tools.read_transcript": "cmd_read_transcript",
     # Ctrl+Shift+PageUp: the Progress window, every long job in the background.
     "tools.windows_dictation_transcriptions": "cmd_open_transcriptions",
     # Next Phrase Is a Dictation Command (D-1), with no key since F11 became the

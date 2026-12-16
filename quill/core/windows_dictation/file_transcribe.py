@@ -21,7 +21,8 @@ from pathlib import Path
 from typing import Any, Protocol
 
 from quill.core.error_codes import CodedError
-from quill.core.windows_dictation.audio_file import RATE, AudioSource, open_audio
+from quill.core.transcription.recording_output import RecordingOutput
+from quill.core.windows_dictation.audio_file import RATE, AudioSource, first_seconds, open_audio
 from quill.core.windows_dictation.composer import compose
 from quill.core.windows_dictation.editing import _CONTINUATIONS
 from quill.core.windows_dictation.file_speakers import SPEAKERS_FROM
@@ -92,7 +93,7 @@ class FileJob:
     obey_commands: bool = False
     remove_fillers: bool = False
     dash: str = "em"
-    #: ``new`` (a new document) or ``cursor``.
+    #: New document, cursor, review, episode or chapter.
     destination: str = "new"
     #: My Words and Phrases, for OpenAI's ``keywords``.
     keywords: tuple[str, ...] = ()
@@ -102,6 +103,7 @@ class FileJob:
     find_speakers: bool = False
     #: How many people speak, when known; 0 lets the clustering decide.
     speaker_count: int = 0
+    output: RecordingOutput | None = None
 
     @property
     def task(self) -> str:
@@ -401,6 +403,29 @@ class FileTranscriber:
         and :class:`FileTranscribeError` (or ``AudioFileError``) with a sentence
         when something cannot be done.
         """
+        episode = self.job.output.episode if self.job.output else None
+        if self.job.destination == "chapter" or (episode and episode.start_ms is not None):
+            from quill.core.podcasts.chapter_audio import chapter_recording
+
+            if episode is None or episode.start_ms is None or episode.end_ms is None:
+                raise FileTranscribeError("Choose the chapter again.")
+            if cancelled():
+                raise TranscriptionCancelled("Transcription stopped.")
+            if stage:
+                stage("Preparing chapter audio")
+            with chapter_recording(self.job.path, episode.start_ms, episode.end_ms) as wav:
+                if cancelled():
+                    raise TranscriptionCancelled("Transcription stopped.")
+                clip = replace(self, job=replace(self.job, path=wav))
+                return clip._recording(progress, cancelled, stage)
+        return self._recording(progress, cancelled, stage)
+
+    def _recording(
+        self,
+        progress: Callable[[float | None, float], None] | None,
+        cancelled: Callable[[], bool],
+        stage: Callable[[str], None] | None,
+    ) -> FileTranscript:
         from quill.core.windows_dictation.cloud_files import (
             is_cloud_model,
             is_whole_file,
@@ -546,39 +571,6 @@ def _joined(unit: list[Segment]) -> Any:
         parts.append(np.asarray(segment.samples, dtype=np.float32))
         previous = segment
     return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
-
-
-def first_seconds(
-    seconds: float, opener: Callable[[Path], AudioSource] = open_audio
-) -> Callable[[Path], AudioSource]:
-    """An opener that reads only the first *seconds* of a recording (FUX-11).
-
-    Everything else -- the decoder, the voice detector, the engine, the
-    writer -- is the job's own, so a sample of the first minute is made exactly
-    as the whole recording would be. Its duration is the clip's, so progress
-    and the measured pace describe the clip.
-    """
-    limit = max(0, int(seconds * RATE))
-
-    def open_clip(path: Path) -> AudioSource:
-        source = opener(path)
-
-        def blocks() -> Iterator[Any]:
-            left = limit
-            for block in source.blocks():
-                if left <= 0:
-                    return
-                if len(block) > left:
-                    block = block[:left]
-                left -= len(block)
-                yield block
-
-        duration = min(source.duration, seconds) if source.duration > 0 else 0.0
-        return AudioSource(
-            path=source.path, duration=duration, decoder=source.decoder, _blocks=blocks
-        )
-
-    return open_clip
 
 
 def _real_engine(job: FileJob) -> tuple[Recognize, str]:

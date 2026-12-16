@@ -22,6 +22,7 @@ from typing import Any
 
 from quill.core import file_lock, work_pause
 from quill.core.storage import read_json, write_json_atomic
+from quill.core.transcription.recording_output import output_for
 
 QUEUED = "queued"
 TRANSCRIBING = "transcribing"
@@ -78,6 +79,8 @@ class TranscriptionJob:
     created_at: float = field(default_factory=time.time)
     started_at: float = 0.0
     finished_at: float = 0.0
+    destination: str = "new"
+    output: dict[str, Any] = field(default_factory=dict)
     _extra: dict[str, Any] = field(default_factory=dict, repr=False, compare=False)
 
     @property
@@ -97,6 +100,13 @@ class TranscriptionJob:
         values["_extra"] = {key: item for key, item in value.items() if key not in known_fields}
         state = str(values.get("state", QUEUED))
         values["state"] = state
+        try:
+            output = output_for(values.get("destination", "new"), values.get("output", {}))
+            if output is not None:
+                values["output"] = output.to_mapping()
+        except ValueError as error:
+            # Keep the row visible but never resume it as an unrestricted recording.
+            values.update(state=FAILED, message=str(error), cloud_scope="")
         values["cloud_approved"] = values.get("cloud_approved") is True
         if not isinstance(values.get("cloud_scope"), str):
             values["cloud_scope"] = ""
@@ -126,6 +136,8 @@ class TranscriptionJob:
 
         return FileJob(
             path=Path(self.source_path),
+            destination=self.destination,
+            output=output_for(self.destination, self.output),
             model=self.model,
             language=self.language,
             timestamps=self.timestamps,

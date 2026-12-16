@@ -167,6 +167,7 @@ class TranscriptReader(ReaderCommands):
         source_url: str = "",
         transcript_detail: str = "",
         source_app: str = "",
+        speaker_names: Sequence[str] = (),
         bookmarks: Sequence[tuple[int, str]] = (),
         session: ReaderSession | None = None,
         sections: Sequence[Section] = (),
@@ -202,6 +203,7 @@ class TranscriptReader(ReaderCommands):
         # FUX-02: which app this is ("Quill Radio"), for the document's origin
         # line and folder; and this episode's bookmarks, which travel with it.
         self._source_app = source_app
+        self._speaker_names = tuple(speaker_names)
         self._bookmarks = tuple(bookmarks)
 
         # A peer window hands over a panel to build into instead (Cast,
@@ -489,9 +491,18 @@ class TranscriptReader(ReaderCommands):
         return transcript_export.safe_filename(self._show_title, self._title, extension=extension)
 
     def save_as(self) -> str:
+        from quill.core.transcription.reader_store import recording_format
         from quill.ui.transcript_reader_save import save_as
 
-        return save_as(self._dialog, self._session, self._announce, modal=self._show_modal_dialog)
+        app = self._source_app if self._source_app == "QUILL Cast" else ""
+        return save_as(
+            self._dialog,
+            self._session,
+            self._announce,
+            modal=self._show_modal_dialog,
+            app=app,
+            default=recording_format(app, "md") if app else "md",
+        )
 
     def _quill_help(self) -> str:
         """Open in QUILL's F1 help: what it does here, in this app."""

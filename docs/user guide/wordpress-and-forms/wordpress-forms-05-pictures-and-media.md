@@ -366,9 +366,11 @@ this computer, and nothing reaches your site until you have reviewed it.
 **Captions for Video...**
 
 1. Choose a video from the site's Media Library.
-2. QUILL makes captions on this computer, with the same transcription it
-   uses everywhere else, so the video is never sent anywhere to be
-   transcribed.
+2. **Transcribe a Recording** opens with that media selected. Choose the
+   language and a local speech model. Press **Enter** to make captions
+   on this computer, or **Escape** to go back. The recording is not
+   forwarded to a speech service. The WordPress review is the destination,
+   so there is no output picker here.
 3. Review Captions opens. Each caption is one line: its time, then its
    words. Correct anything misheard, change "Speaker 1" to a name, and add
    sounds such as [applause].

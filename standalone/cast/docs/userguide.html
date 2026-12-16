@@ -1728,11 +1728,11 @@ that name is already in the folder, Cast adds a number such as (2).
 Files already in the folder stay intact. A failed conversion leaves no
 partial audio file. Completed files stay saved.</p>
 <p>Open <strong>Transcript</strong> to get a chapter’s words.
-<strong>Copy This Chapter’s Transcript</strong> takes them from the
-episode’s own transcript when it has one. When it has none, <strong>Make
-a Transcript of This Chapter</strong> turns just that chapter into words
-on this computer, which can take a few minutes. Cast says when it is
-ready, and keeps the result so you never wait twice.</p>
+<strong>Copy This Chapter’s Transcript</strong> uses the chapter copy if
+present, then the corresponding part of the episode transcript.
+<strong>Make a Transcript of This Chapter</strong> opens the recording
+dialog for just that chapter. For model, privacy and output choices see
+<em>Make a transcript of an episode or chapter</em> below.</p>
 <h4 id="asking-the-ai-about-a-chapter">Asking the AI about a
 chapter</h4>
 <p>When AI help is switched on (the AI menu), the Chapter List’s menu
@@ -2363,7 +2363,7 @@ where to save it.</li>
 <li><strong>Open Transcript in Editor</strong> (Alt+Shift+O) saves it in
 Documents\QUILL Cast and opens it in QUILL if you have it.</li>
 </ul>
-<p>On an episode with a published transcript you can also press
+<p>On an episode with a transcript you can also press
 <strong>Shift+F10</strong> and choose the same commands. If you turned
 off the Transcript menu, press <strong>Ctrl+Alt+C</strong> for
 <strong>Customize Features…</strong> and turn <strong>Transcripts and
@@ -2379,6 +2379,99 @@ while it plays, then open the transcript in QUILL. Sending the same
 transcript again reopens the copy you already have; a copy you have
 edited is never written over, and a new one gets “(2)” on its name. The
 Transcript window stays open where you left it.</p>
+<h4 id="make-a-transcript-of-an-episode-or-chapter">Make a transcript of
+an episode or chapter</h4>
+<p>Select a downloaded episode. Press <strong>Alt+Shift+M</strong> for
+<strong>Make a Transcript of This Episode…</strong>, or open
+<strong>Transcript</strong> (<strong>Alt+T</strong>) and choose that
+command. It is also on the episode’s <strong>Shift+F10</strong> menu. If
+Cast asks for a download, save the episode locally first.</p>
+<p>For a shorter job, press <strong>Alt+Shift+H</strong> for
+<strong>Make a Transcript of This Chapter…</strong> and choose a
+chapter. In <strong>Chapter List</strong> you can also open a chapter’s
+menu and choose the command directly. Cast needs the downloaded episode
+and FFmpeg to prepare that section. Check the start and end before using
+a cloud service. Chapter times stay relative to the episode. A chapter
+transcript leaves the full episode’s transcript alone.</p>
+<ol type="1">
+<li>Check the recording name, <strong>Language</strong>
+(<strong>Alt+L</strong>) and <strong>Speech model</strong>
+(<strong>Alt+M</strong>). The recording is fixed to your selection.
+Choose a local model to keep the sound on this computer. <strong>Add a
+Cloud Service</strong> (<strong>Alt+V</strong>) lets you set up Google
+Gemini, OpenAI or Microsoft Azure. Read the consent prompt for each
+recording before sending it.</li>
+<li><strong>Find speakers</strong> starts on when the local speaker
+models are ready. Cast remembers your choice. Check <strong>How many
+speakers</strong>. A feed can name guests, the host and a producer.
+These are hints. Choose <strong>Not sure</strong> or the number of
+voices you actually hear, from 2 to 8.</li>
+<li>Press <strong>Alt+U</strong> for the format and sections. The
+initial format is Markdown. Press <strong>Enter</strong> to go back,
+then <strong>Enter</strong> to queue the job.</li>
+<li>In <strong>Transcript</strong>, choose <strong>Progress…</strong>
+(<strong>Ctrl+Shift+PageUp</strong>) to check, stop, retry or open a
+job. <strong>Say Progress</strong>
+(<strong>Ctrl+Shift+PageDown</strong>) reports progress without moving
+focus. You can also open the completed result from
+<strong>Notifications</strong>.</li>
+<li>For a whole episode, press <strong>Alt+Shift+R</strong> to read the
+local result. Cast keeps text for search and a timed copy for following
+along and clips. If Cast could not save its library copy, use the
+private result in Progress. For a single chapter use <strong>Copy This
+Chapter’s Transcript</strong> in Chapter List or open that job in
+Progress. The copy command prefers the chapter’s own transcript.</li>
+</ol>
+<h4 id="output-and-sections-for-a-recording">Output and Sections for a
+recording</h4>
+<p>Press <strong>Alt+U</strong> in <strong>Transcribe a
+Recording</strong> to open <strong>Output and Sections</strong>. Press
+<strong>Tab</strong> to move, use arrow keys in lists and
+<strong>Space</strong> on a checkbox. Press <strong>F1</strong> for
+help. <strong>Enter</strong> keeps the choices for the recordings in
+this job. <strong>Escape</strong> goes back without changing them.</p>
+<ul>
+<li><strong>Output format</strong> (<strong>Alt+F</strong>) chooses what
+to offer first when you save. Word, Markdown, plain text and HTML are
+for reading. WebVTT, SubRip and JSON need a timed transcript. Captions
+keep their timing even if you hide the times in the reader. Each app
+remembers its last format.</li>
+<li><strong>Sections</strong> (<strong>Alt+S</strong>) starts at
+<strong>Use existing chapters</strong>. If the recording has no
+chapters, this leaves the text together. For a long meeting, choose
+<strong>Find chapters from the words and pauses</strong> to use Cast’s
+chapter finder on this computer. Check its guesses by reading a little
+on either side of each heading. Choose <strong>No sections</strong> to
+omit headings.</li>
+<li><strong>Show speakers</strong> (<strong>Alt+H</strong>) changes the
+display. To tell voices apart in the first place, go back to the
+recording window and use <strong>Find speakers</strong>
+(<strong>Alt+F</strong>) and <strong>How many speakers</strong>
+(<strong>Alt+H</strong>).</li>
+<li><strong>Timestamps</strong> (<strong>Alt+T</strong>) starts with
+section headings. Choose none, section headings, each turn, each
+paragraph, or every few minutes. For the last choice press
+<strong>Alt+M</strong> and enter 1 to 1,440 minutes. The reader
+remembers your display choices. <strong>Add timestamps</strong> on the
+first screen is a separate switch for the private text copy.</li>
+</ul>
+<h4 id="preview-names-sections-and-a-summary">Preview names, sections
+and a summary</h4>
+<p>Select the episode, then choose <strong>AI &gt; Preview Speakers,
+Sections and Summary…</strong> (<strong>Ctrl+Shift+F3</strong>).
+<strong>Ctrl+F3</strong> still opens <strong>Find and
+Follow</strong>.</p>
+<p>For a timed recording, this optional task works on the transcript.
+When you start it, your chosen AI gets the words, numbered turns and
+speaker labels. The task does not send the audio. Review the transcript
+for private information before starting.</p>
+<p>Read the proposed summary, section headings and speaker names before
+accepting them. Each proposed name must come from an introduction in
+that speaker’s own turn. Check it against what you hear. You can decline
+the whole suggestion. Approval saves the summary at the top and
+preserves the words, timing and existing authored chapters. Reopen the
+transcript to read the changes. If another window saved an edit, reopen
+the latest copy before asking again.</p>
 <h4 id="speaker-and-time-controls-in-cast">Speaker and time controls in
 Cast</h4>
 <p>In the Transcript menu, <strong>Show Speakers</strong>
@@ -6319,7 +6412,9 @@ for you. Download the episode first, select it, then choose
 (<strong>Ctrl+Alt+P</strong>).</p>
 <p>Cast uploads the audio to your site’s Media Library. If the same file
 is already there, it asks whether to use that one. If the episode has no
-transcript, Cast offers to make one on this computer first. Then it
+transcript, Cast offers to make one first. Choose your language, local
+model and speaker options in <strong>Transcribe a Recording</strong>.
+This step runs locally. Review the WordPress upload separately. Cast
 writes a post with a player, the show notes, the chapters with their
 times, and the transcript folded away under the player. A transcript
 made this way is also kept for the episode in Cast, so you can read it,
@@ -8610,6 +8705,18 @@ through the focused list, and arrows navigate its rows or tree.</p>
 <tr>
 <td>Listening Statistics</td>
 <td>Ctrl+Alt+Shift+S</td>
+</tr>
+<tr>
+<td>Make a Transcript of This Episode</td>
+<td>Alt+Shift+M</td>
+</tr>
+<tr>
+<td>Make a Transcript of This Chapter</td>
+<td>Alt+Shift+H</td>
+</tr>
+<tr>
+<td>Preview Speakers, Sections and Summary</td>
+<td>Ctrl+Shift+F3</td>
 </tr>
 <tr>
 <td>Read Transcript</td>

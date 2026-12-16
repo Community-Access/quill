@@ -71,10 +71,13 @@ def save_as(
     *,
     modal: Any = show_modal_dialog,
     default: str = "md",
+    app: str = "",
 ) -> str:
     import wx
 
     extensions = [ext for ext in FORMATS if session.timed or ext not in CAPTIONS]
+    if default not in extensions:
+        default = "docx" if app == "QUILL Transcribe" else "md"
     wildcard = "|".join(f"{FORMATS[ext]} (*.{ext})|*.{ext}" for ext in extensions)
     meta = session.doc.meta
     title = "Save Transcript As"
@@ -121,6 +124,11 @@ def save_as(
     from quill.ui.outcome_report import keep_outcome
 
     said = saved_result(path)
+    if app:
+        from quill.core.transcription.reader_store import remember_format
+
+        if not remember_format(app, ext):
+            said += " The format could not be remembered."
     announce(said)
     keep_outcome("Save Transcript As", said, object_name=path.name, path=path)
     return str(path)

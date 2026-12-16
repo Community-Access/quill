@@ -327,6 +327,9 @@ class WindowsDictationCommandsMixin(WindowsDictationMixin):
         menu = wx.Menu()
         for index, (command_id, label, _title, _handler) in enumerate(_ROWS):
             item_id = self._windows_dictation_ids()[index]
+            if command_id == _TRANSCRIBE:
+                speech_menu.Append(item_id, self._menu_label(_(label), command_id))
+                continue
             # The first is a check item, as in QUILL Lite: "am I heard?"
             append = menu.AppendCheckItem if index == 0 else menu.Append
             append(item_id, self._menu_label(_(label), command_id))

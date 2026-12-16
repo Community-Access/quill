@@ -22,6 +22,14 @@ releases the old menu commands. Earlier builds could run out of window IDs
 or send a choice to an old command. Temporary tray and status bar commands
 stay available until their menu closes.
 
+### Make a transcript of an episode or chapter (2026-12-16)
+
+Select a downloaded episode. Press **Alt+Shift+M** to transcribe it
+or **Alt+Shift+H** to choose one chapter. Pick the model and **Alt+U**
+for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
+Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
+optional AI preview of speaker names, sections and a summary.
+
 ### Read by speaker or section (2026-12-16)
 
 Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),

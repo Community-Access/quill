@@ -374,12 +374,27 @@ class ReaderCommands:
                 return
             speaker = people[selected].id
         person = s.doc.speakers[speaker]
+        initial = person.name
+        hints = getattr(self, "_speaker_names", ())
+        if hints:
+            hint = choose(
+                self._dialog,
+                "Rename Speaker",
+                f"Use an episode credit for {person.display_name}, or type a name.",
+                ["Type a name or restore the label", *hints],
+                0,
+                modal=self._show_modal_dialog,
+            )
+            if hint is None:
+                return
+            if hint:
+                initial = hints[hint - 1]
         name = prompt_for_text(
             self._dialog,
             "Rename Speaker",
             f"Rename {person.display_name} everywhere in this transcript. "
             f"Clear the name to restore {person.label}.",
-            person.name,
+            initial,
             modal=self._show_modal_dialog,
         )
         if name is None or name == person.name:

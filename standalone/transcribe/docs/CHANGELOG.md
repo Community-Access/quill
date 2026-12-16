@@ -33,6 +33,15 @@ The Progress window reports the speaker step after transcription. Labels
 follow the phrases into timed cues. The words survive a failed speaker step.
 Review the labels, especially with three or more voices.
 
+### Choose the sections and format for a recording (2026-12-16)
+
+In **Transcribe a Recording** (**Shift+F5**), press **Alt+U**
+to choose a format, find sections on this computer and control speaker
+labels and timestamps. Word is the initial save format. With a timed
+recording and Review Dictation closed, **Ctrl+F3** lets you review an AI
+summary, headings and names before applying them. Audio stays out of
+the AI review.
+
 ### Read by speaker or section (2026-12-16)
 
 Press **Alt+N** in a read-only transcript to explore the commands.

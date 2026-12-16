@@ -30,6 +30,14 @@ same.
 
 Jeff
 
+## Make a transcript of an episode or chapter
+
+Select a downloaded episode. Press **Alt+Shift+M** to transcribe it
+or **Alt+Shift+H** to choose one chapter. Pick the model and **Alt+U**
+for output and sections. Check **Progress** (**Ctrl+Shift+PageUp**).
+Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
+optional AI preview of speaker names, sections and a summary.
+
 ## Follow one voice in a transcript
 
 Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),

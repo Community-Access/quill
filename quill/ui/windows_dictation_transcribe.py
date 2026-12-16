@@ -45,6 +45,7 @@ from typing import Any
 
 import wx
 
+from quill.core.transcription.recording_output import Episode
 from quill.ui import transcription_queue_runtime as queue_runtime
 from quill.ui.transcribe_find_speakers import should_remember
 
@@ -80,19 +81,33 @@ class DictationTranscribeMixin:
 
     # -- the command ----------------------------------------------------------- #
 
-    def cmd_transcribe_audio_file(self, paths: list[Path] | None = None) -> None:
+    def cmd_transcribe_audio_file(
+        self,
+        paths: list[Path] | None = None,
+        *,
+        episode: Episode | None = None,
+        speaker_count: int = 0,
+        purpose: str = "",
+    ) -> None:
         """Choose a recording and a model; the text arrives when it is ready."""
+        from quill.core.transcription import reader_store
         from quill.ui.dictation_transcribe_dialog import (
             STOP_TRANSCRIBING,
             TranscribeFileDialog,
             job_for,
         )
+        from quill.ui.transcribe_options import OutputChoice
 
         preferences = self._dictation_preferences()  # type: ignore[attr-defined]
+        initial = OutputChoice.defaults(self._dictation_app_name(), episode)
         dialog = TranscribeFileDialog(
             self._dictation_parent(),  # type: ignore[attr-defined]
             language=preferences.speech_language,
             paths=paths or (),
+            result=initial,
+            speaker_count=speaker_count,
+            purpose=purpose,
+            load_openai=purpose != "offline",
             running=queue_text(self),
             sample_job=lambda choice, path: (
                 job_for(choice, path, preferences),
@@ -100,7 +115,9 @@ class DictationTranscribeMixin:
             ),
             announce=self._dictation_say,  # type: ignore[attr-defined]
             find_speakers=bool(getattr(preferences, "find_speakers", False)),
-            setup_cloud=lambda parent: self.cmd_cloud_transcription_setup(parent=parent),
+            setup_cloud=None
+            if purpose == "offline"
+            else lambda parent: self.cmd_cloud_transcription_setup(parent=parent),
         )
         try:
             answer = self._dictation_run_modal(dialog, "Transcribe a Recording")  # type: ignore[attr-defined]
@@ -132,6 +149,20 @@ class DictationTranscribeMixin:
             scopes.append(scope)
         if not jobs:
             return
+        if getattr(choice, "output", None) is not None and not reader_store.remember_format(
+            self._dictation_app_name(), choice.output.format
+        ):
+            self._dictation_say("The output format could not be remembered.")  # type: ignore[attr-defined]
+        if getattr(choice, "output", None) is not None:
+            # The Cast library reopens the shared reader from the episode.
+            # Persist only display changes the user made in this dialog.
+            current = reader_store.load_options()
+            chosen = choice.output.render_options(current)
+            if chosen != initial.output.render_options(current) and chosen != current:
+                try:
+                    reader_store.save_options(chosen)
+                except OSError:
+                    self._dictation_say("The display options could not be remembered.")  # type: ignore[attr-defined]
         queue_runtime.enqueue_many(
             jobs,
             self,
@@ -229,7 +260,10 @@ class DictationTranscribeMixin:
         return "QUILL"
 
     def _dictation_open_transcript(self, path: Path) -> None:
-        self._dictation_open_file(path)  # type: ignore[attr-defined]
+        from quill.ui.recording_delivery import open_result
+
+        if not open_result(self, path):
+            self._dictation_open_file(path)  # type: ignore[attr-defined]
 
     # -- how a result is told (quill.ui.transcription_notify) ------------------ #
 
@@ -321,6 +355,10 @@ class DictationTranscribeMixin:
             self._dictation_say("This notification has no transcript to open.")  # type: ignore[attr-defined]
             return
         path = self._dictation_data_dir() / "dictation" / "transcripts" / f"{identifier}.txt"
+        from quill.ui.recording_delivery import open_result
+
+        if open_result(self, path, job_id=job_id):
+            return
         try:
             text = path.read_text(encoding="utf-8")
         except OSError:

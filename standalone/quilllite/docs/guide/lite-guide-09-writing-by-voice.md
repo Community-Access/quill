@@ -2311,9 +2311,8 @@ writing while it listens, and it tells you when it is done.
    about how long it should take on your computer, for example "The recording
    is 12 minutes long. With Parakeet Ultra 0.6B, transcribing it should
    take about 6 minutes on this computer."
-5. There is no output-location choice. QUILL Lite saves the finished transcript
-   privately. Activate its completion notice in **Notifications** to open it in
-   a new document; it does not insert text into the document you were editing.
+5. Press **Alt+U** to choose **Output and Sections**. For a first try,
+   keep **In a new document** and **Document**. Press **Enter** to return.
 6. Press **Enter**. You hear "Transcribing meeting.mp3 in the background."
 7. Carry on with whatever you were doing. The status bar shows how far it has
    got, and every quarter of the way you hear it quietly: "meeting.mp3: 25
@@ -2481,10 +2480,48 @@ last transcription finishes, which gives its memory back.
 
 ### Where the text goes
 
-- **Saved privately until you open it.** When transcription finishes, the
-  transcript is saved without changing the document you were editing. Activate
-  the completion notice in **Notifications** to open it in a new document; the
-  Transcribe a Recording window has no destination picker.
+**Put the transcript** (**Alt+P**) starts at **In a new document** each
+time. Choose **At the cursor** if you want to add the words to an open
+document. Nothing is inserted while transcription runs.
+
+To try this, type a heading in a draft, put the cursor on the next line,
+then open **Progress** (**Ctrl+Shift+PageUp**). Choose the finished
+recording and **Open Result**. Activating its notification does the same.
+The words go into the current writable document in the app where you made
+the choice. If you selected text, the transcript follows it. The selection
+is preserved. To listen first without inserting anything, use **Read
+Transcript** in Progress. Opening a result in a different editor creates a
+new document there.
+
+**Document** is the initial format. Each turn has its own paragraph.
+A rich document uses heading levels. In plain text, Markdown marks the
+headings. Save normally with **Ctrl+S**. If you chose a file format,
+**Save Transcript As** opens after the text arrives. Cancelling the save
+keeps the text in the editor.
+
+Press **Alt+U** in **Transcribe a Recording** to open **Output and
+Sections**. Press **Tab** to move, use arrow keys in lists and **Space** on
+a checkbox. Press **F1** for help. **Enter** keeps the choices for the
+recordings in this job. **Escape** goes back without changing them.
+
+- **Output format** (**Alt+F**) chooses what to offer first when you save.
+  Word, Markdown, plain text and HTML are for reading. WebVTT, SubRip
+  and JSON need a timed transcript. Captions keep their timing even if you
+  hide the times in the reader. Each app remembers its last format.
+- **Sections** (**Alt+S**) starts at **Use existing chapters**. If the
+  recording has no chapters, this leaves the text together. For a long
+  meeting, choose **Find chapters from the words and pauses** to use
+  Cast's chapter finder on this computer. Check its guesses by reading a
+  little on either side of each heading. Choose **No sections** to omit
+  headings.
+- **Show speakers** (**Alt+H**) changes the display. To tell voices
+  apart in the first place, go back to the recording window and use
+  **Find speakers** (**Alt+F**) and **How many speakers** (**Alt+H**).
+- **Timestamps** (**Alt+T**) starts with section headings. Choose none,
+  section headings, each turn, each paragraph, or every few minutes.
+  For the last choice press **Alt+M** and enter 1 to 1,440 minutes.
+  The reader remembers your display choices. **Add timestamps** on the
+  first screen is a separate switch for the private text copy.
 
 ### Several recordings, checking on it, and stopping
 
@@ -2543,8 +2580,9 @@ speakers.” A missing count is left out. The speaker count appears only when at
 least two speakers were found. The app that did the work reports the result.
 Other apps can read the same history without announcing it again.
 
-A completed transcript opens in a new, unsaved document named for the
-recording. Save it where you want it. A job that found no words says so.
+Open the finished result when you are ready. The default is a new
+document. Use **At the cursor** in **Output and Sections** before you
+start if you want to insert it instead. A job that found no words says so.
 
 Choose the notification or press Enter on its entry in **Notifications**. A
 failed transcription or a model download opens **Progress** on that attempt.

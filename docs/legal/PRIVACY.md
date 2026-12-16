@@ -129,6 +129,14 @@ beside that file. For fetched captions a local edited copy stays under
 transcript-edits, identified by a hash. It is readable text. Deleting a
 record from Progress leaves the saved files in place. Delete both the
 original and any companion if you intend to remove the transcript.
+For downloaded episodes, Cast also keeps a searchable transcript, a timed
+copy and local edits. A chapter has a separate copy. If you start the
+optional speaker and summary task, the selected AI receives transcript
+words and speaker labels. This task does not include the recording. Read
+the proposal before applying it. A WordPress audio or video transcript uses
+a temporary local copy of the selected media. Publishing media or text to
+your site is a separate step.
+
 The cloud setup file holds the Azure region or
 approved endpoint and disabled services. It contains no API keys.
 An interrupted job can resume after restart. Retry asks again. Safe Mode

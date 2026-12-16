@@ -329,6 +329,9 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
         shortcuts.extend(key.casefold() for key in menu.chords)
     assert len(shortcuts) == len(set(shortcuts)), shortcuts
     assert {
+        "alt+shift+m",
+        "alt+shift+h",
+        "ctrl+shift+f3",
         "ctrl+shift+pageup",
         "ctrl+shift+pagedown",
         "alt+shift+r",

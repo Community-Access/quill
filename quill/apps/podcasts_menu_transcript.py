@@ -7,13 +7,8 @@ could read a transcript at all. They stay on the context menu too; this menu
 is the place a listener scanning the bar finds them.
 
 **What they act on.** The selected episode, exactly as the context menu's rows
-do; with no episode selected, the one playing. **When there is no
-transcript**, the row says so rather than being dimmed: the context menu
-decides by the episode's ``transcript_url``, and so does this, but a dimmed
-row tells a screen-reader user nothing about why.
-
-**Later phases add rows here** (making a transcript, speakers, timestamps,
-progress: the transcription plan's section 8), so the menu is a table:
+do; with no episode selected, the one playing. Both saved and published transcripts are available.
+The menu is a table:
 append a row to :data:`TRANSCRIPT_ROWS` and it gets its menu row, its
 binding, its key from ``APP_KEYMAPS["cast"]`` and its Command Palette entry.
 """
@@ -33,6 +28,16 @@ __all__ = ["TRANSCRIPT_ROWS", "CastTranscriptMenuMixin"]
 #: ``(command id, label, handler name)``, in menu order. The handler is a
 #: method of the frame that takes no arguments.
 TRANSCRIPT_ROWS: tuple[tuple[str, str, str], ...] = (
+    (
+        "podcasts.make_transcript",
+        "&Make a Transcript of This Episode...",
+        "podcast_make_transcript",
+    ),
+    (
+        "podcasts.make_chapter_transcript",
+        "Make a Transcript of This &Chapter...",
+        "podcast_make_chapter_transcript",
+    ),
     ("podcasts.read_transcript", "&Read Transcript...", "podcast_read_transcript"),
     ("podcasts.save_transcript", "&Save Transcript As...", "podcast_save_transcript"),
     ("podcasts.open_transcript", "Open Transcript in &Editor", "podcast_open_transcript"),
@@ -84,6 +89,19 @@ class CastTranscriptMenuMixin:
             app.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self.podcast_timestamps(m), id=item_id)
             app._keep_menu_ids(item_id)
         menu.AppendSubMenu(times, "&Timestamps")
+        # Help already owns the key bindings and palette entries. A second
+        # accelerator for either command would steal it from the first menu.
+        from quill.ui.work_progress_commands import open_progress_window, say_progress
+
+        menu.AppendSeparator()
+        for label, action in (
+            ("&Progress...", open_progress_window),
+            ("Say Pro&gress", say_progress),
+        ):
+            item_id = wx.NewIdRef()
+            menu.Append(item_id, label)
+            app.frame.Bind(wx.EVT_MENU, lambda _event, run=action: run(app), id=item_id)
+            app._keep_menu_ids(item_id)
         self._cast_display_menus = (menu, times)
         self._sync_transcript_menu()
         menu.Bind(wx.EVT_MENU_OPEN, self._on_transcript_menu)
@@ -174,7 +192,21 @@ class CastTranscriptMenuMixin:
 
     # -- what the rows act on ---------------------------------------------- #
 
-    def _transcript_episode(self) -> tuple[Any, Any] | None:
+    def podcast_make_transcript(self) -> None:
+        from quill.ui.podcasts.recording import make_transcript
+
+        pair = self._transcript_episode(require_result=False)
+        if pair is not None:
+            make_transcript(self, *pair)
+
+    def podcast_make_chapter_transcript(self) -> None:
+        from quill.ui.podcasts.recording import choose_chapter
+
+        pair = self._transcript_episode(require_result=False)
+        if pair is not None:
+            choose_chapter(self, *pair)
+
+    def _transcript_episode(self, *, require_result: bool = True) -> tuple[Any, Any] | None:
         """The selected episode, else the playing one; None after saying why."""
         app: Any = self
         pair = app._selected_episode()
@@ -189,8 +221,9 @@ class CastTranscriptMenuMixin:
         if pair is None:
             app._announce("Choose an episode, or play one, first.")
             return None
-        if not getattr(pair[1], "transcript_url", ""):
-            # The context menu's own test: no published transcript, no row.
+        from quill.ui.podcasts.transcript_actions import has_transcript
+
+        if require_result and not has_transcript(*pair):
             app._announce(
                 "The playing episode has no transcript."
                 if playing

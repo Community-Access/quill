@@ -1725,6 +1725,11 @@ your podcasts. Suggestions from AI help, for you to decide. Each row
 starts accepted; Space switches it between Accept and Skip, and Accept
 All and Skip All change every row. Apply Selected does only the accepted
 rows; Cancel or Escape changes nothing.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Places.</strong> The order of the places in the main window,
 and which of them it shows. Up and Down move a place, Hide and Show take
 it out of the list or put it back, Rename gives it your own name, and
@@ -1747,6 +1752,14 @@ follow, the episodes in each, and every verb that acts on them – play,
 download, mark played, file into a folder, unsubscribe. One list chooses
 the show, the other holds its episodes, and Shift+F10 on any row offers
 everything that can be done to it.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>QUILL Cast.</strong> One window: Find at the top, the Places
 list – Inbox, New Episodes, Continue Listening, Favorites, Personal
 Audio, the Play Queue, Downloads, Notifications, Podcasts – and beside
@@ -1838,6 +1851,10 @@ Cancel leaves things as they were.</p>
 knows: your shows, their episodes, show notes and transcripts. Each
 result says which show and which episode it came from, and Enter opens
 the row it names.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Sign In to Scribe for Documents.</strong> Your browser is
 open at Scribe’s own sign-in page; sign in there and come back. QUILL
 never sees what you type. Copy Sign-in Link copies the address for
@@ -1866,6 +1883,10 @@ Nothing is sent anywhere for this. Suggestions from AI help, for you to
 decide. Each row starts accepted; Space switches it between Accept and
 Skip, and Accept All and Skip All change every row. Apply Selected does
 only the accepted rows; Cancel or Escape changes nothing.</p>
+<p><strong>Transcribe a Recording.</strong> Choose your recording,
+language and model. Find speakers can separate the voices. Press Alt+U
+for Output and Sections where available. For queued jobs, use Progress
+or Notifications to open the result when you are ready.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -4909,7 +4930,7 @@ added unless you check it. You can change or delete it later in Manage
 Abbreviations.</li>
 </ul>
 <h2 id="quill-transcribe">QUILL Transcribe</h2>
-<p>Control coverage: 44 audited sites (44 helped).</p>
+<p>Control coverage: 47 audited sites (47 helped).</p>
 <h3 id="every-window-and-what-it-is-for-5">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4982,6 +5003,11 @@ list to one.</p>
 <p><strong>Notifications.</strong> Press Enter to review a finished
 transcript. A failure or a speech model download opens the job in
 Progress, where you can check the details and retry.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Practice Dictation.</strong> A field of QUILL Transcribe’s
 own that dictation types into, so you can learn and test dictation
 without writing into another program. Start Dictation Here starts it in
@@ -5054,9 +5080,10 @@ stops dictation from any program. It is Alt+Shift+Backslash unless you
 change it. Type another, press Record Key to press it instead, or leave
 the box empty for no key; a key another QuillVille app already uses is
 refused, and you are told whose it is.</p>
-<p><strong>Transcribe a Recording.</strong> Choose a recording and
-model; transcription runs in the background and the finished text stays
-in Notifications.</p>
+<p><strong>Transcribe a Recording.</strong> Choose your recording,
+language and model. Find speakers can separate the voices. Press Alt+U
+for Output and Sections where available. For queued jobs, use Progress
+or Notifications to open the result when you are ready.</p>
 <p><strong>Update History: QUILL Transcribe.</strong> A plain record of
 what the updater did for this app: checks, downloads, channel changes
 and the copies of your settings it saved. Read-only; nothing here
@@ -10642,6 +10669,11 @@ edit that Control Z takes back.</p>
 <p><strong>Open Project Folder.</strong> Choose a folder to work on as a
 project. Your recent projects are listed first; Browse for a Folder
 picks any other.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Paste Copied Files.</strong> Choose what goes in for the
 files you copied in File Explorer: each file’s text, read the way the
 editor opens it, or each file’s full path. Files that are too large or
@@ -10796,9 +10828,10 @@ Control Z takes back.</p>
 recogniser’s mistakes corrected – misheard words, punctuation, fillers –
 and nothing else changed. Replace My Selection puts it where the
 dictated text was; Control Z takes it back.</p>
-<p><strong>Transcribe a Recording.</strong> Choose a recording and
-model; transcription runs in the background and the finished text stays
-in Notifications.</p>
+<p><strong>Transcribe a Recording.</strong> Choose your recording,
+language and model. Find speakers can separate the voices. Press Alt+U
+for Output and Sections where available. For queued jobs, use Progress
+or Notifications to open the result when you are ready.</p>
 <p><strong>Translation.</strong> What the AI sent back. It is read-only
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
@@ -11870,11 +11903,9 @@ computer.</li>
 <li><code>self.output</code>: The editor stays where it is while
 transcription runs. Open Notifications and activate the completed result
 when you are ready to read it.</li>
-<li><code>self.timestamps</code>: Off unless you check it. A new
-paragraph starts wherever the recording pauses for two seconds or more;
-with timestamps checked, each paragraph begins with the hours, minutes
-and seconds into the recording where it was said, like [00:01:23], so
-you can find it again.</li>
+<li><code>self.timestamps</code>: Off unless you check it. Start
+paragraphs in the private text copy with times. For times in the
+document or reader, use Output and Sections.</li>
 <li><code>self.obey</code>: Off by default: in a recording, somebody who
 says new paragraph or comma usually means the words. Turn it on for a
 recording you dictated on purpose, and comma, period, new line, new

@@ -31,7 +31,7 @@ def choose_file(host: Any) -> None:
     read_file(host, path, parent=parent)
 
 
-def read_file(host: Any, path: Path, *, parent: Any) -> None:
+def read_file(host: Any, path: Path, *, parent: Any, session: Any = None) -> None:
     """Selecting a file never silently opens an editable copy."""
     from quill.ui.work_progress_sources import app_name, say
 
@@ -39,7 +39,10 @@ def read_file(host: Any, path: Path, *, parent: Any) -> None:
         say(host, message)
 
     try:
-        session = from_file(path)
+        if session is None:
+            from quill.ui.recording_delivery import read_result
+
+            session = read_result(host, path, from_file(path))
     except (TranscriptFormatError, OSError, ValueError) as exc:
         announce(str(exc))
         return

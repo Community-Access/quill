@@ -252,7 +252,14 @@ class ManagerVerbsMixin:
                 lambda _e: open_episode_extras(self, show, episode),
                 about_item,
             )
-        if not episode.transcript_url:
+        from quill.ui.podcasts.transcript_actions import has_transcript
+
+        if callable(getattr(self, "cmd_transcribe_audio_file", None)):
+            from quill.ui.podcasts.recording import make_transcript
+
+            make = menu.Append(wx.ID_ANY, "Make a Transcript of This Episode...")
+            menu.Bind(wx.EVT_MENU, lambda _e: make_transcript(self, show, episode), make)
+        if not has_transcript(show, episode):
             return
         # In the Transcript menu's order, with its keys (R-MENUS).
         read_tr_item = menu.Append(wx.ID_ANY, "&Read Transcript...\tAlt+Shift+R")

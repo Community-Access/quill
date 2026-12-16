@@ -40,6 +40,14 @@ The Progress window reports the speaker step after transcription. Labels
 follow the phrases into timed cues. The words survive a failed speaker step.
 Review the labels, especially with three or more voices.
 
+### Choose the sections and format for a recording (2026-12-16)
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
 ### Read by speaker or section (2026-12-16)
 
 Press **Alt+N** in a read-only transcript to explore the commands.

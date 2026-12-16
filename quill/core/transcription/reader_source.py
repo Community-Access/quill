@@ -6,6 +6,7 @@ import json
 from collections.abc import Sequence
 from dataclasses import replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from quill.core.podcasts.transcripts import TranscriptCue, parse_json_cues, parse_vtt_or_srt_cues
 from quill.core.transcription import build, reader_store
@@ -19,11 +20,20 @@ from quill.core.transcription.document import (
 )
 from quill.core.transcription.reader_session import ReaderSession
 
+if TYPE_CHECKING:
+    from quill.core.transcription.options import TranscriptRenderOptions
+    from quill.core.windows_dictation.file_transcribe import FileJob
+
 MAX_FILE_BYTES = 32 * 1024 * 1024
 
 
 def from_text(
-    text: str, title: str = "", path: Path | None = None, *, automatic: bool = False
+    text: str,
+    title: str = "",
+    path: Path | None = None,
+    *,
+    automatic: bool = False,
+    options: TranscriptRenderOptions | None = None,
 ) -> ReaderSession:
     """An untimed text file (or the readable copy of a structured result)."""
     turns = tuple(
@@ -33,7 +43,7 @@ def from_text(
         raise TranscriptFormatError("The transcript is empty.")
     doc = TranscriptDocument(meta=TranscriptMeta(title=title, automatic=automatic), turns=turns)
     store = reader_store.for_file(path, text) if path is not None else None
-    return ReaderSession.open(doc, store=store)
+    return ReaderSession.open(doc, store=store, options=options)
 
 
 def from_recording(
@@ -76,7 +86,9 @@ def from_recording(
     return ReaderSession.open(doc, cues=rows, store=store, legacy=legacy)
 
 
-def save_result(path: Path, text: str, transcript: object, title: str) -> None:
+def save_result(
+    path: Path, text: str, transcript: object, title: str, job: FileJob | None = None
+) -> None:
     """Keep the queue's readable .txt intact. Reuse its ID and private directory.
 
     Older transcribers may only have text. A sidecar adds timings for readers
@@ -86,15 +98,9 @@ def save_result(path: Path, text: str, transcript: object, title: str) -> None:
 
     if not isinstance(transcript, FileTranscript):
         return
-    cues = transcript.cues()
-    if not cues:
-        return
-    meta = TranscriptMeta(
-        title=title, automatic=True, duration_ms=round(transcript.audio_seconds * 1000)
-    )
-    doc = build.from_cues(cues, meta=meta, options=build.BuildOptions(back_channels="keep"))
-    if doc.turns:
-        reader_store.for_file(path, text).save(doc, cues=cues)
+    from quill.core.transcription.recording_result import keep_recording
+
+    keep_recording(path, text, transcript, title, job)
 
 
 def from_file(path: Path) -> ReaderSession:

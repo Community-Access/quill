@@ -100,10 +100,9 @@ def cancel_job(window: Any) -> bool:
 
 def copy_transcript(window: Any, row: cl.ChapterRow) -> None:
     """Copy a chapter's transcript from the episode's own, when there is one."""
-    cues = ca.cues_between(window._source.cues(), row.start_ms, row.end_ms)
+    cues = _chapter_cues(window, row)
     if not cues:
-        cached = _chapter_cues(window, row)
-        cues = cached
+        cues = ca.cues_between(window._source.cues(), row.start_ms, row.end_ms)
     if not cues:
         window._say("There is no transcript for this chapter yet. Make one from this menu.")
         return
@@ -114,6 +113,8 @@ def _chapter_cues(window: Any, row: cl.ChapterRow) -> list[Any]:
     from quill.core.podcasts.transcripts import load_cached_transcript_vtt, parse_transcript_cues
 
     source = window._source
+    if not source.show_id or not source.episode_guid:
+        return []
     vtt = load_cached_transcript_vtt(
         source.show_id, ca.chapter_cache_key(source.episode_guid, row.start_ms)
     )
@@ -122,40 +123,12 @@ def _chapter_cues(window: Any, row: cl.ChapterRow) -> list[Any]:
 
 def make_transcript(window: Any, row: cl.ChapterRow) -> None:
     """Transcribe just this chapter, cancellable, with progress in words."""
-    existing = ca.cues_between(window._source.cues(), row.start_ms, row.end_ms)
-    if existing:
-        window._say(f"The episode's transcript already covers {row.title}. Copy it from this menu.")
+    start = getattr(window._source, "transcribe", None)
+    if not callable(start):
+        if _audio_path(window) is not None:
+            window._say("Open this episode in QUILL Cast to make a transcript.")
         return
-    audio = _audio_path(window)
-    if audio is None:
-        return
-    source = window._source
-
-    def work(job: Job) -> list[Any]:
-        return ca.transcribe_chapter(
-            audio,
-            row.start_ms,
-            row.end_ms,
-            show_id=source.show_id,
-            episode_guid=source.episode_guid,
-            progress=lambda text: _say_later(window, text),
-            cancelled=job.cancel.is_set,
-        )
-
-    window._say(f"Making a transcript of {row.title}. Press Escape to cancel.")
-    _spawn(
-        window,
-        "chapter-transcript",
-        work,
-        lambda cues: window._say(
-            f"Transcript of {row.title} is ready; copy it from the Transcript menu."
-            if cues
-            else f"No speech was found in {row.title}."
-        ),
-    )
-
-
-# -- audio -----------------------------------------------------------------------
+    start(row)
 
 
 def _ask_folder(window: Any) -> Path | None:

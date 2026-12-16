@@ -44,6 +44,7 @@ from quill.ui.podcasts.manager_verbs import ManagerVerbsMixin
 from quill.ui.podcasts.places import CastPlacesMixin
 from quill.ui.podcasts.places_host import CastPlacesHostMixin
 from quill.ui.podcasts.quick_play_commands import CastQuickPlayMixin
+from quill.ui.podcasts.recording import CastRecordingMixin
 from quill.ui.podcasts.startup_load import CastStartupLoadMixin
 from quill.ui.podcasts.view_preparation import CastViewPreparationMixin
 from quill.ui.podcasts.winamp_mixin import CastWinampKeysMixin
@@ -74,6 +75,7 @@ class PodcastsAppFrame(
     CastHelpSurfacesMixin,
     CastMenuBarMixin,
     CastMainPanelMixin,
+    CastRecordingMixin,
     CastAiMixin,  # the shared hosted AI, through an adapter (ear.md A1)
     CastPlacesMixin,
     CastStartupLoadMixin,
@@ -197,6 +199,7 @@ class PodcastsAppFrame(
         self.frame.Bind(wx.EVT_CLOSE, self._on_cast_app_close)
         # Main-window navigation is handled by _on_main_char_hook. The Winamp
         # playback letters are bound only on the separate Now Playing window.
+        self._when_cast_library_ready(self._resume_cast_recordings)
         if resume_last_on_launch:
             self._when_cast_library_ready(self._maybe_resume_last_episode)
         # Deferred (CallAfter), not inline: this touches the network, and a

@@ -512,6 +512,17 @@ def cache_transcription(show_id: str, episode_guid: str, result: object) -> bool
     return True
 
 
+def has_cached_transcript(show_id: str, episode_guid: str) -> bool:
+    """A menu availability check. Leave reading and parsing to the worker."""
+    if not show_id or not episode_guid:
+        return False
+    directory = _cache_dir()
+    return any(
+        (directory / name(show_id, episode_guid)).is_file()
+        for name in (_timed_cache_name, _safe_cache_name)
+    )
+
+
 def load_cached_transcript_vtt(show_id: str, episode_guid: str) -> str:
     """The cached WebVTT for an episode, or ""."""
     try:

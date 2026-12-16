@@ -6,11 +6,11 @@ on this host's data root -- and act on a job the same few ways: Stop, Retry,
 Forget, Move Up and Down, Open Result, Open Folder. This module answers for
 every app:
 
-* **QUILL, QUILL Transcribe and QUILL Lite** run transcriptions, so their
+* **QUILL, QUILL Cast, QUILL Transcribe and QUILL Lite** run transcriptions, so their
   actions go through the queue runtime (:mod:`quill.ui.transcription_queue_runtime`),
   which also stops or reorders the job in this process. QUILL Lite's queue is
   its own private one (its own data root), found the same way.
-* **QUILL Cast and Quill Radio** only watch. They read the family data root
+* **Quill Radio** only watches. It reads the family data root
   QUILL and Transcribe share, and act on the durable queue directly: a Stop is
   seen by the app running the job within a second, and a Retry is picked up by
   the next app that runs the queue.

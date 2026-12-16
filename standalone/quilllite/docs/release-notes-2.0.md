@@ -1901,6 +1901,14 @@ You can decline the optional spelling dictionary. The Word language still
 applies. Spelling may fall back to English until the dictionary is available.
 For **Reload automatically**, use **Alt+A** and then **Tab**.
 
+## Choose the sections and format for a recording
+
+Press **Shift+F5**, then **Alt+U** for **Output and Sections**.
+Open your transcript in a new document or insert it at the cursor when
+you open the result. A selection stays intact. Pick a format, use existing
+chapters or find them on this computer, then choose the speaker labels
+and times you want to read.
+
 ## Follow one voice in a transcript
 
 In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.
