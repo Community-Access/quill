@@ -1809,6 +1809,10 @@ and the speakers.
 Transcripts are also how Cast works out chapters: when **How long to spend
 looking** is **A while** or longer in Preferences > Chapters, Cast reads the
 published transcript to find where the sections start.
+Chapters found from a transcript favour natural pauses: where nobody speaks
+for two seconds or more, a new section is more likely to start. A podcast's
+own chapters always come first, and Cast only works out chapters for an
+episode that has none.
 
 **Who is speaking.** When a transcript names its speakers, Cast keeps the
 names: each line in the reader starts with the speaker, such as "Dana Lee:

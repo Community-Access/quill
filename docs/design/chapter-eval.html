@@ -261,6 +261,8 @@ is dropped, however sensible it sounds.</p>
 is pure and strict-typed.</li>
 <li><code>quill/core/podcasts/chapter_eval_cases.py</code> holds the
 case format and the corpus loader.</li>
+<li><code>quill/core/podcasts/chapter_segment.py</code> is the shipped
+tier 3 segmenter. <code>chapter_inference.py</code> re-exports it.</li>
 <li><code>quill/core/podcasts/chapter_finders_experimental.py</code>
 holds the finder registry and the variants under test. <strong>Nothing
 in the app imports it.</strong></li>
@@ -323,6 +325,8 @@ python -m quill.tools.chapter_eval list</code></pre>
 the folder above.</li>
 <li><code>--tier transcript|silence|cascade</code> picks the baseline.
 The default, <code>transcript</code>, is the shipped tier 3.</li>
+<li><code>--candidate transcript-old</code> scores tier 3 as it was
+before 15 December 2026, for comparison.</li>
 <li><code>--candidate NAME</code>, which may be repeated, adds a finder
 from the registry. Each one is printed beside the baseline with the
 differences.</li>
@@ -565,6 +569,73 @@ not record which publishers wrote theirs by hand.</li>
 <li>Only Practical AI and Build Your SaaS mark speakers, so a
 speaker-change clue cannot be measured here yet.</li>
 <li>No audio was downloaded, so the silence tier was not scored.</li>
+</ul>
+<h2
+id="promoted-depth-thinning-and-the-pause-clue-15-december-2026-4464">Promoted:
+depth thinning and the pause clue, 15 December 2026 (#4464)</h2>
+<p>The <code>pause</code> variant is now the shipped tier 3, in
+<code>chapter_segment.py</code>:</p>
+<ul>
+<li>Close candidate breaks are settled by depth, deepest first, not by
+time order.</li>
+<li>A gap of 2 s or more between one line’s end and the next line’s
+start lowers the cohesion score there by one spread.</li>
+<li>The parser now keeps each cue’s end time (WebVTT, SRT and Podcasting
+2.0 JSON). A transcript without end times gets no pause clue, and the
+finder then behaves like <code>depth</code>.</li>
+</ul>
+<p>The old finder stays in the registry as <code>transcript-old</code>.
+<code>test_the_pause_variant_is_the_shipped_finder</code> holds
+<code>pause</code> and <code>transcript</code> together. Nothing changes
+for an episode with chapters of its own: the feed’s chapters, ID3
+chapters and show-note times are still asked first, and an inferred list
+never replaces them.</p>
+<p><strong>Before and after, micro, on the same 27
+episodes.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Finder</th>
+<th>F1 at 15 s</th>
+<th>F1 at 30 s</th>
+<th>F1 at 60 s</th>
+<th>Pk</th>
+<th>WindowDiff</th>
+<th>Breaks proposed</th>
+<th>Title overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before (<code>transcript-old</code>)</td>
+<td>12.6</td>
+<td>20.1</td>
+<td>35.0</td>
+<td>0.475</td>
+<td>0.519</td>
+<td>396</td>
+<td>4.6%</td>
+</tr>
+<tr>
+<td>After (<code>transcript</code>)</td>
+<td>18.0 (+5.4)</td>
+<td>26.5 (+6.4)</td>
+<td>37.2 (+2.1)</td>
+<td>0.445</td>
+<td>0.480</td>
+<td>363</td>
+<td>5.8%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Precision at 30 s rose from 21.7 to 30.0, and recall from 18.7 to
+23.7. Macro F1 at 30 s rose from 19.2 to 25.6.</li>
+<li>At 30 s it is still just below the <code>even</code> floor (27.9),
+but 1.4 points from it rather than 7.8.</li>
+<li>Title overlap rose only because different breaks were matched. The
+titles are made the same way.</li>
+<li>The three synthetic fixtures score 100 before and after.</li>
 </ul>
 </main>
 </body>

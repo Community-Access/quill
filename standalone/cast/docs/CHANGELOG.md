@@ -15,6 +15,16 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Chapters from a transcript (2026-12-15)
+
+- **Chapters found from a transcript now favour natural pauses.** Where nobody
+  speaks for two seconds or more, Cast is more likely to start a section, and
+  when two possible breaks are too close together it keeps the clearer one
+  rather than the earlier one. Measured against chapters podcasts wrote
+  themselves, about a quarter more breaks land within 30 seconds of the real
+  one, and fewer land where there is none. A podcast's own chapters still
+  always win.
+
 ### SubRip transcripts (2026-12-15)
 
 - A SubRip transcript with one named speaker keeps that name when saved and reopened.
