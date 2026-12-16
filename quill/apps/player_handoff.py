@@ -43,6 +43,9 @@ def _offer(
     from quill.core.app_launcher import launch_app
     from quill.ui.outcome_announce import write_clipboard_text
 
+    if getattr(host, "_safe_mode", False):
+        host._announce("Opening another app is off in Safe Mode.")
+        return False
     name = "QUILL Cast" if app == "cast" else "Quill Radio"
     title = "Open in Cast" if app == "cast" else "Open in Radio"
     if file is not None:

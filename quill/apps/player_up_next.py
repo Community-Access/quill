@@ -351,10 +351,8 @@ class PlayerUpNextMixin:
                 return False
         finally:
             self._starting_from_up_next = False
-        self._up_next_playing = self._up_next.started(entry, book=book)
-        self._remember_playback(entry.path, self._up_next_playing if book else None)
+        self._wait_or_consume(entry, book=book)
         self._now_playing.SetValue(title)
-        self._up_next_changed()
         return True
 
     def _play_from_up_next(self) -> UpNextEntry | None:
@@ -459,8 +457,15 @@ class PlayerUpNextMixin:
             self._up_next_playing = None
         row = self._playlist_index
         anchor = self._playlist[row] if 0 <= row < len(self._playlist) else None
+        record = (title, payload, self._starting_from_up_next, anchor)
+        if getattr(self._player, "awaiting_audio", False) is True:
+            self._pending_heard = record
+            return
         self._library_heard(title, payload)
-        self._heard.append((title, payload, self._starting_from_up_next, anchor))
+        self._commit_heard(record)
+
+    def _commit_heard(self, record: tuple) -> None:
+        self._heard.append(record)
         del self._heard[:-_HEARD_LIMIT]
 
     def _winamp_play(self) -> None:

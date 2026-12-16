@@ -60,6 +60,7 @@ class PlayerLibraryMixin:
             queue.shuffle,
             queue.repeat,
             tuple(queue.order),
+            self._whole_book,
         )
 
     def _save_library_playlist(self, *, detached: bool = False) -> None:
@@ -74,7 +75,7 @@ class PlayerLibraryMixin:
         self._switching_playlist = True
         try:
             self._replace_playlist(
-                [up_next_item(e) for e in record.entries], whole_book=False, current=-1
+                [up_next_item(e) for e in record.entries], whole_book=record.whole_book, current=-1
             )
             queue = self._play_queue()
             queue.shuffle, queue.repeat = record.shuffle, record.repeat
@@ -92,7 +93,7 @@ class PlayerLibraryMixin:
             self._announce("This playlist is empty. Insert adds files.")
 
     def _library_heard(self, title: str, payload: tuple) -> None:
-        if self._list_library is None:
+        if self._list_library is None or getattr(self._player, "awaiting_audio", False) is True:
             return
         entry = up_next_entry((title, payload))
         if entry.path:

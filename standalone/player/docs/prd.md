@@ -478,6 +478,14 @@ and period/comma anywhere, Shift+Up/Down and Backspace on the Deck, and Set Spee
 (Ctrl+Alt+Shift+Up) through `quill.ui.speed_prefs.ask_speed`. A speed between the quarter
 steps is kept exactly and added to the Speed choice (`PlayerSpeedMixin.play_at`).
 
+**Resume in 2.0 review.** The standalone transport waits for the
+engine's length and uses the same classification as X. Only local books
+read and write automatic positions. Keep explicit chapter offsets, including
+zero, separate from resume. Confirm a queued start when audio is ready.
+Decode failures leave the row and the listener's history intact. File,
+folder, DAISY, queue and library paths share these rules. A saved Playlist
+can keep its book flag. Older lists with no flag are ordinary playlists.
+
 **Navigation in 2.0 review.** Music and books each remember a skip
 distance. Ctrl+Left and Ctrl+Right and the transport buttons use that
 distance. Shift with a bracket changes it. The five and thirty second

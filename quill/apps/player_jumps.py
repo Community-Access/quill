@@ -25,6 +25,7 @@ from typing import Any
 
 import wx
 
+from quill.apps.player_playback import PlayerPlaybackMixin
 from quill.core.media import format_spoken
 from quill.core.media.jump_back import MIN_JUMP_MS, NOTHING_TO_GO_BACK_TO, JumpBack, back_sentence
 from quill.ui.media.go_to_position_dialog import GoToPositionDialog
@@ -32,7 +33,7 @@ from quill.ui.media.go_to_position_dialog import GoToPositionDialog
 __all__ = ["PlayerJumpsMixin"]
 
 
-class PlayerJumpsMixin:
+class PlayerJumpsMixin(PlayerPlaybackMixin):
     """Go to Position, chapter jumps, Back to Where I Was, and the saved place."""
 
     _book_key: str | None
@@ -78,7 +79,10 @@ class PlayerJumpsMixin:
             # The place was in another file of the book: load it there, paused
             # or playing as the player is now.
             self._save_resume()
-            self._player.load(str(there_file), [], resume_ms=target, autoplay=True)
+            self._prepare_item(str(there_file), there_file.stem, whole_book=True, point=target)
+            if not self._player.load(str(there_file), [], resume_ms=target, autoplay=True):
+                self._announce(f"Could not return to {there_file.name}.")
+                return
             self._book_path = there_file
         else:
             self._player.seek_to(target, announce=False)

@@ -166,8 +166,9 @@ class QuillMediaPlayerFrame(
 
     def _save_resume(self) -> None:
         """Save both listening positions on a timer, track change or exit."""
-        self._keep_up_next_place()
-        super()._save_resume()
+        if self._player.has_media() and self._playing_a_book():
+            self._keep_up_next_place()
+            super()._save_resume()
 
     def _on_resume_tick(self) -> None:
         self._save_resume()
@@ -189,13 +190,13 @@ class QuillMediaPlayerFrame(
     # -- main panel ------------------------------------------------------------
 
     def _build_main_panel(self) -> None:
-        from quill.ui.audio_studio.player_panel import PlayerPanel
         from quill.ui.media.output_device_apps import (
             MEDIA_PLAYER_DEVICE_KEY,
             MEDIA_PLAYER_PREFS,
             read_device_pref,
         )
         from quill.ui.media.player_access_keys import PLAYER_PANEL_LABELS
+        from quill.ui.media.player_transport import ListeningPanel
 
         panel = wx.Panel(self.frame, style=wx.TAB_TRAVERSAL)
         root = wx.BoxSizer(wx.VERTICAL)
@@ -205,8 +206,9 @@ class QuillMediaPlayerFrame(
         self._build_deck(panel, root)
         self._build_playlist(panel, root)
         self._build_up_next(panel, root)  # always there, so Tab order never changes
-        self._player = PlayerPanel(
+        self._player = ListeningPanel(
             panel,
+            owner=self,
             announce=self._announce,
             on_finished=self._on_finished,
             output_device=read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY),
@@ -442,13 +444,17 @@ class QuillMediaPlayerFrame(
         if audio_path is None or not audio_path.is_file():
             self._show_message_box("No playable audio was found for this DAISY book.", _TITLE)
             return
+        self._save_resume()
         from quill.core.paths import app_data_dir
         from quill.core.speech.listening_positions import load_position_ms
 
-        resume = load_position_ms(app_data_dir(), audio_path)  # it never resumed (FUX-01)
+        # DAISY is always a book. The jump path can pass its place straight away.
+        resume = load_position_ms(app_data_dir(), audio_path)
+        self._prepare_item(str(audio_path), ncx.stem, whole_book=True)
         if not self._player.load(str(audio_path), chapters, resume_ms=resume):
             self._show_message_box(f"Could not play {audio_path.name}.", _TITLE)
             return
+        self._up_next_playing = None
         self._book_path = audio_path
         self._book_key = str(ncx)
         self._chapters = chapters
@@ -508,25 +514,23 @@ class QuillMediaPlayerFrame(
         return chapters, nodes, root_dir / first_file
 
     def _load_book(self, path: Path) -> None:
-        from quill.core.paths import app_data_dir
-        from quill.core.speech.listening_positions import load_position_ms
-
-        resume = load_position_ms(app_data_dir(), path)
+        self._save_resume()
+        folder = getattr(self, "_autoplay_folder", False)
+        self._prepare_item(str(path), path.stem, whole_book=folder, scanned=True)
         chapters = self._read_chapters(path)
-        if not self._player.load(
-            str(path), chapters, resume_ms=resume, autoplay=getattr(self, "_autoplay_folder", False)
-        ):
+        if not self._player.load(str(path), chapters, autoplay=folder):
             self._show_message_box(
                 unavailable_message(path.name, native=self._player.supports_dsp()), _TITLE
             )
             return
+        self._up_next_playing = None
         self._book_path = path
         self._book_key = str(path)
         self._chapters = chapters
         self._chapter_nodes = [(c.title, ("seek", int(c.start_ms)), 1) for c in chapters]
         self._set_playlist_from_nodes()
         if not self._playlist:  # one file is a Playlist of one; a folder book adds more
-            self._replace_playlist([track_item(path)], whole_book=False)
+            self._replace_playlist([track_item(path)], whole_book=folder)
         self._now_playing.SetValue(path.stem)
         # Windows' own now-playing card; silent by design (GATE-13).
         refresh_player_card(self, title=path.stem)
@@ -534,8 +538,6 @@ class QuillMediaPlayerFrame(
         self._refresh_bookmarks()
         self._library_heard(path.stem, ("track", (str(path), 0)))
         self._set_status(f"Loaded {path.name}")
-        if self._magical and resume > 0:
-            self._announce(self._welcome_back(resume))
 
     def _welcome_back(self, resume_ms: int) -> str:
         """A spoken welcome-back recap: chapter (if known) + where you left off."""
@@ -570,13 +572,17 @@ class QuillMediaPlayerFrame(
         self._after_track_finished()
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
+        path = payload_path(payload)
+        if "://" in path and getattr(self, "_safe_mode", False):
+            self._announce("Web playback is off in Safe Mode.")
+            return False
         self._save_resume()  # the file being left keeps its own place (FUX-01)
+        self._prepare_item(path, title, whole_book=self._part_of_book(path))
         ok, said = play_payload(self._player, payload, title, autoplay=autoplay)
         self._set_status(said)
         if not ok:
             self._announce(said)
             return False
-        path = payload_path(payload)
         self._book_path = Path(path) if path and "://" not in path else None
         if getattr(self, "_cue_chapters", None):
             self._show_cue_chapters(path)
@@ -588,7 +594,11 @@ class QuillMediaPlayerFrame(
             if node_payload == payload:
                 self._playlist_index = index
                 break
-        self._play_payload(payload, title, autoplay=True)
+        self._requested_point = int(payload[1][1]) if payload[0] == "track" else 0
+        try:
+            self._play_payload(payload, title, autoplay=True)
+        finally:
+            self._requested_point = None
 
     # -- sleep timer & view toggles -------------------------------------------
 

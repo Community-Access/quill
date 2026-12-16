@@ -228,15 +228,21 @@ class PlayerAddressMixin(PlayerOpenMixin):
             return False
         from quill.apps.player_handoff import offer_link
 
+        if getattr(self, "_safe_mode", False):
+            self._announce("Web playback is off in Safe Mode.")
+            return False
         answer = offer_link(self, url)
         if answer is not None:
             return answer
         title = title_for_address(url)
+        self._save_resume()
+        self._prepare_item(url, title)
         if not self._player.load(url, [], resume_ms=0, autoplay=True):
             self._show_message_box(f"Could not play {title}.\n\n{url}", _TITLE)
             return False
         from quill.ui.media.now_playing_apps import refresh_player_card
 
+        self._up_next_playing = None
         self._book_path = None  # nothing on disk, so no resume position is kept
         self._book_key = url  # bookmarks still work while it plays
         self._chapters = []

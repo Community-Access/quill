@@ -10,6 +10,15 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Resume books and restart songs (2026-12-16)
+
+- The book length in Preferences now controls resume and the X key.
+  Chapters, M4B files, DAISY and folder books still count as books.
+- Up Next waits for the audio to load before removing a song or saving a
+  book's position. A failed load stays queued and out of listening history.
+- Safe Mode blocks web playback through the queue, the online Book Library
+  and links passed to Player.
+
 ### Move and check time by ear (2026-12-16)
 
 - Set a separate skip for music and books with Shift and either bracket.

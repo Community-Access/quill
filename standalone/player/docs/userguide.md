@@ -728,11 +728,23 @@ a jump. Opening another book forgets the place.
 
 ## 6a. Picking up where you left off
 
-Open a book you have listened to before and QUILL Player takes you back
-to where you stopped, announcing it as a "welcome back" rather than silently
-jumping. Your position is saved every fifteen seconds while you listen, and
-again when you close the player, so an unexpected shutdown costs you seconds
-rather than the session.
+Open a local book again and Player resumes where you stopped. Magical
+Mode adds a welcome-back message. Player keeps your place every fifteen
+seconds, when you change items and when you close Player.
+
+**Songs and short clips start at the beginning.** The same setting
+controls both resume and the **X** key. In **File > Preferences**,
+choose **Treat items longer than this as books**. The default is ten
+minutes. A track exactly ten minutes long starts at the beginning with
+that setting. A longer one resumes. Items with chapters, M4B files,
+DAISY books and folders opened as books always count as books.
+
+This also works in a Playlist and Up Next. Player waits for the audio to
+load before deciding what to do with a queued item. A song then leaves
+the queue. An unfinished book keeps its place. A track that fails to
+load stays in the queue so you can try it again. Choosing a heading in
+the Chapters tree takes you to that heading, even if you left the book
+somewhere else.
 
 Your place is tied to the **audio itself**, not to where the file happens to
 sit. Move the book to another drive, rename it, or reorganise your whole
@@ -1258,7 +1270,8 @@ on:
 the Chapters tree, sliders and page tabs"), and, in a box labelled **This session only**, Compact mode, Magical
 mode, Always on top and the Sleep timer, which reset when the player closes. Each
 does exactly what its menu row does. **Treat items longer than this as books**
-(10 minutes unless you change it) decides what X leaves alone; see Section 4. Its **Find a setting** box searches these and
+(ten minutes unless you change it) controls the X key and which files
+resume. See sections 4 and 6a. **Find a setting** searches these and
 the settings that stay in the main window: type "skip silence", press Down to
 the match and press Enter, and Preferences closes, the Audio page comes forward and the focus lands on Skip
 silence.

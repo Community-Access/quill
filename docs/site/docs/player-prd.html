@@ -941,6 +941,14 @@ Shift+Up/Down and Backspace on the Deck, and Set Speed…
 (Ctrl+Alt+Shift+Up) through <code>quill.ui.speed_prefs.ask_speed</code>.
 A speed between the quarter steps is kept exactly and added to the Speed
 choice (<code>PlayerSpeedMixin.play_at</code>).</p>
+<p><strong>Resume in 2.0 review.</strong> The standalone transport waits
+for the engine’s length and uses the same classification as X. Only
+local books read and write automatic positions. Keep explicit chapter
+offsets, including zero, separate from resume. Confirm a queued start
+when audio is ready. Decode failures leave the row and the listener’s
+history intact. File, folder, DAISY, queue and library paths share these
+rules. A saved Playlist can keep its book flag. Older lists with no flag
+are ordinary playlists.</p>
 <p><strong>Navigation in 2.0 review.</strong> Music and books each
 remember a skip distance. Ctrl+Left and Ctrl+Right and the transport
 buttons use that distance. Shift with a bracket changes it. The five and

@@ -361,6 +361,9 @@ class PlayerPlaylistMixin:
         from quill.core.media import librivox
         from quill.ui.media.library_dialog import LibraryDialog
 
+        if getattr(self, "_safe_mode", False):
+            self._announce("The online Book Library is off in Safe Mode.")
+            return
         dialog = LibraryDialog(
             self.frame, search_fn=lambda q: librivox.search(q), on_queue=self._queue_book
         )

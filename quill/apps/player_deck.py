@@ -115,6 +115,15 @@ class PlayerDeckMixin(PlayerNavigationMixin):
         self._announce(f"Items longer than {int(minutes)} minutes are books.")
 
     def _playing_a_book(self) -> bool:
+        from quill.core.media.listening_item import ListeningItem
+
+        item = getattr(self._player, "item", None)
+        if isinstance(item, ListeningItem):
+            return item.is_book(
+                self._player.length_ms(),
+                self._book_minutes(),
+                chapters=bool(self._player._chapters),
+            )
         book_path = getattr(self, "_book_path", None)
         return counts_as_book(
             length_ms=self._player.length_ms(),

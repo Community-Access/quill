@@ -40,6 +40,7 @@ class SavedPlaylist:
     shuffle: bool = False
     repeat: str = "off"
     order: tuple[int, ...] = ()
+    whole_book: bool = False
 
     @property
     def mode(self) -> str:
@@ -53,6 +54,7 @@ class SavedPlaylist:
         return {
             "items": entries,
             "shuffle": self.shuffle,
+            "book": self.whole_book,
             "repeat": self.repeat,
             "order": list(self.order) if len(entries) == len(self.entries) else [],
         }
@@ -74,6 +76,7 @@ class SavedPlaylist:
             raw.get("shuffle") is True,
             normalize_repeat_mode(raw.get("repeat")),
             tuple(order),
+            raw.get("book") is True,
         )
 
 

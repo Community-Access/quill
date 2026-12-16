@@ -131,9 +131,8 @@ def open_preferences(host: Any) -> None:
             ),
             PreferenceChoice(
                 "Treat items longer than this as &books:",
-                "Treat items longer than this as books: while a book plays, X "
-                "says Already playing instead of starting it again; a shorter "
-                "song starts again from the top, as in Winamp. Anything with "
+                "Books resume where you stopped. X leaves a playing book alone. "
+                "Short songs start at the beginning. X restarts a playing song. Anything with "
                 "chapters, an M4B, a DAISY book or a folder opened as a book is "
                 "always a book. Saved for next time.",
                 [f"{value} minutes" for value in book_values],

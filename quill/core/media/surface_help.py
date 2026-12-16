@@ -60,8 +60,9 @@ PURPOSES: dict[str, str] = {
         "track, Left and Right to seek, Up and Down for the volume. Tab goes to "
         "the Playlist, Up Next, the transport buttons, then three pages -- Chapters, "
         "Bookmarks, and the Audio equalizer. Open a file, a folder, a web "
-        "address, a DAISY book, or a free LibriVox title; your place is saved "
-        "as you listen, so a book resumes where you left it. Nothing here "
+        "address, a DAISY book, or a free LibriVox title. Books resume where "
+        "you stopped. Short songs start at the beginning. File > Preferences "
+        "lets you set the length that counts as a book. Nothing here "
         "needs an account, and playback stays on this computer. Press F1 again "
         "for the keyboard reference."
     ),
