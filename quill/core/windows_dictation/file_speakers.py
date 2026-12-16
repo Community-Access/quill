@@ -21,6 +21,7 @@ by :func:`real_diarizer`, so the tests run with a fake.
 
 from __future__ import annotations
 
+import logging
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import Any
@@ -33,6 +34,7 @@ __all__ = [
     "FINDING_SPEAKERS",
     "ONE_VOICE",
     "SPEAKERS_FROM",
+    "STOPPED_WITH_ERROR",
     "Diarize",
     "SpeakerFindingError",
     "find_speakers",
@@ -48,11 +50,17 @@ FINDING_SPEAKERS = "Finding speakers"
 #: finding takes the rest.
 SPEAKERS_FROM = 0.5
 #: Said (as the transcript's notice) when only one voice was heard.
-ONE_VOICE = "Only one voice was heard, so the transcript has no speaker labels."
+ONE_VOICE = "Find speakers found only one voice, so the transcript has no speaker labels."
 
 #: ``(samples, step) -> voices``: *step(done, total)* reports progress and
 #: returns True to stop.
 Diarize = Callable[[Any, Callable[[int, int], bool]], list[VoiceSpan]]
+#: Said when the diarizer fails; the error itself goes to the log, never the notice.
+STOPPED_WITH_ERROR = (
+    "Speakers were not found: speaker finding stopped with an error. The words are kept."
+)
+
+_log = logging.getLogger(__name__)
 
 
 class SpeakerFindingError(CodedError):
@@ -69,7 +77,7 @@ def speakers_missing_sentence() -> str:
     size = megabytes(SPEAKER_FINDING.download_bytes)
     return (
         "Speakers were not found: speaker finding needs its two models "
-        f"({size} together), which are not on this computer. Tick "
+        f"({size} together), which are not on this computer. Check "
         "Find speakers in Transcribe a Recording to download them, or download them in "
         "Dictation Settings, Speech Models."
     )
@@ -97,10 +105,10 @@ def real_diarizer(speakers: int = 0) -> Diarize:
             _import_sherpa(), paths[0], paths[1], speakers=speakers if speakers > 1 else -1
         )
     except Exception as error:  # noqa: BLE001 - said as a sentence; the words are kept
+        _log.warning("speaker finding models did not load", exc_info=True)
         raise SpeakerFindingError(
-            f"Speakers were not found: the speaker finding models could not be loaded "
-            f"({error}). Remove them in Dictation Settings, Speech Models, and download "
-            "them again."
+            "Speakers were not found: the speaker finding models could not be loaded. "
+            "Remove them in Dictation Settings, Speech Models, and download them again."
         ) from error
 
     def run(samples: Any, step: Callable[[int, int], bool]) -> list[VoiceSpan]:
@@ -153,7 +161,8 @@ def find_speakers(
         voices = diarize(samples, step)
     except Exception as error:  # noqa: BLE001 - the words are kept; the reason is said
         check()
-        return _with_notice(transcript, f"Speakers were not found: {error}")
+        _log.warning("speaker finding failed: %s", type(error).__name__, exc_info=True)
+        return _with_notice(transcript, STOPPED_WITH_ERROR)
     check()
     labelled = label_transcript(transcript, voices)
     return labelled if labelled.speakers else _with_notice(transcript, ONE_VOICE)

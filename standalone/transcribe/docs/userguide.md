@@ -1455,15 +1455,16 @@ changes, beginning "Speaker 1:", "Speaker 2:" and so on, numbered in the order
 they first speak. If only one voice is heard there are no labels, and the
 completion notice says so. It is off unless you check it, and remembered.
 
-- **How long it takes.** About 6 to 7 minutes for an hour of recording on a
-  typical processor, after the words are written (measured 15 December 2026).
-  Progress continues through a "Finding speakers" step; Stop Transcribing stops
-  it too.
-- **How accurate it is.** In our test, on conversations built from recordings
-  of ten different readers with turns of about three seconds, 89 percent of
-  turns went to the right speaker with two voices and 74 percent with three.
-  Overlapping talk, noise and similar voices are harder.
-- **Privacy.** It runs on your computer only; nothing is sent anywhere.
+- **How accurate it is.** It usually tells two voices apart. With three or
+  more it makes more mistakes, and it can get the number of speakers wrong (it
+  found three speakers in about 6 of 10 three-voice tests), so check the
+  labels. In our test, on conversations built from recordings of ten different
+  readers with turns of about three seconds, 89 percent of turns went to the
+  right speaker with two voices and 74 percent with three.
+- **How long it takes.** Measured on our test computer, it adds about 7
+  minutes for an hour of recording, after the words are written; a slower
+  computer takes longer. Progress continues through a "Finding speakers" step;
+  Stop Transcribing stops it too.- **Privacy.** It runs on your computer only; nothing is sent anywhere.
 - **Getting the models.** Two small models, one 42 MB download from Hugging
   Face (pyannote segmentation 3.0, MIT; NVIDIA TitaNet small, CC BY 4.0). The
   first time you check the box without them, QUILL Transcribe offers to open

@@ -14,10 +14,13 @@ changes and labels it "Speaker 1:", "Speaker 2:" and so on, in the order people
 first speak. One voice gives no labels, and the notice says so. It is off
 unless you check it, and the window remembers your choice.
 
-It runs on your computer after the words are written: about 6 to 7 minutes for
-an hour of recording on a typical processor. In our test on conversations of
+It usually tells two voices apart. With three or more it makes more mistakes,
+and it can get the number of speakers wrong (it found three speakers in about 6
+of 10 three-voice tests), so check the labels. In our test on conversations of
 ten different readers, 89 percent of turns went to the right speaker with two
-voices and 74 percent with three. Nothing is sent anywhere.
+voices and 74 percent with three. It runs on your computer after the words are
+written: measured on our test computer, it adds about 7 minutes for an hour of
+recording; a slower computer takes longer. Nothing is sent anywhere.
 
 It needs two small models, one 42 MB download from Hugging Face: pyannote
 segmentation 3.0 (MIT) and NVIDIA TitaNet small (CC BY 4.0). The first time you

@@ -40,6 +40,7 @@ from typing import Any
 import wx
 
 from quill.ui import transcription_queue_runtime as queue_runtime
+from quill.ui.transcribe_find_speakers import should_remember
 
 __all__ = ["DictationTranscribeMixin", "queue_text"]
 
@@ -104,7 +105,9 @@ class DictationTranscribeMixin:
             return
         if choice is None:
             return
-        if choice.find_speakers != bool(getattr(preferences, "find_speakers", False)):
+        if should_remember(
+            choice.find_speakers, bool(getattr(preferences, "find_speakers", False))
+        ):
             self._transcribe_remember_speakers(choice.find_speakers)
         if choice.model.cloud:
             from quill.core.windows_dictation.openai_models import cloud_problem

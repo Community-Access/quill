@@ -45,13 +45,17 @@ from quill.core.windows_dictation.model_types import (
 
 __all__ = [
     "EMBEDDING_FILE",
+    "MEASURED_THREE_COUNT_RIGHT",
     "MEASURED_THREE_VOICES",
     "MEASURED_TWO_VOICES",
+    "MINUTES_PER_HOUR",
+    "SECONDS_PER_AUDIO_SECOND",
     "SEGMENTATION_FILE",
     "SPEAKER_FINDING",
     "SPEAKER_KIND",
     "is_speaker_model",
     "speaker_details",
+    "speaker_minutes",
     "speaker_model",
 ]
 
@@ -98,6 +102,19 @@ EMBEDDING_FILE = DownloadFile(
 #: measured on 2026-12-15 (see ``tests/unit/core/test_speaker_models_real.py``).
 MEASURED_TWO_VOICES = 89
 MEASURED_THREE_VOICES = 74
+#: Three-voice tests (of 10) where it found three speakers: 71 of 120 measured.
+MEASURED_THREE_COUNT_RIGHT = 6
+#: Minutes it adds for an hour of recording on the test computer (7.1 measured:
+#: 22.8 minutes of audio in 162 seconds), and the same as a rate per second.
+MINUTES_PER_HOUR = 7
+SECONDS_PER_AUDIO_SECOND = 0.12
+
+
+def speaker_minutes(audio_seconds: float) -> int:
+    """About how many minutes Find speakers adds for *audio_seconds* of recording
+    (at least 1, so a short recording is never promised "0 minutes")."""
+    return max(1, round(audio_seconds * SECONDS_PER_AUDIO_SECOND / 60))
+
 
 SPEAKER_FINDING = DownloadableModel(
     id="speaker_finding",
@@ -114,10 +131,13 @@ SPEAKER_FINDING = DownloadableModel(
     languages=(),
     works_best_on="Any computer that runs dictation; a slow one takes longer.",
     accuracy=(
-        "Measured by QUILL on 2026-12-15 on conversations built from recordings of "
-        f"six different readers: {MEASURED_TWO_VOICES} percent of turns given to the "
-        f"right speaker with two voices and {MEASURED_THREE_VOICES} percent with "
-        "three. Real meetings, with people talking over each other, are harder."
+        "It usually tells two voices apart. With three or more it makes more mistakes, "
+        "and it can get the number of speakers wrong (it found three speakers in about "
+        f"{MEASURED_THREE_COUNT_RIGHT} of 10 three-voice tests), so check the labels. "
+        "Measured by QUILL on 2026-12-15 on conversations built from recordings of ten "
+        f"different readers: {MEASURED_TWO_VOICES} percent of turns given to the right "
+        f"speaker with two voices and {MEASURED_THREE_VOICES} percent with three. Real "
+        "meetings, with people talking over each other, are harder."
     ),
     repo=_SEGMENTATION_REPO,
     commit=_SEGMENTATION_COMMIT,
@@ -150,8 +170,9 @@ def speaker_details(model: DownloadableModel, folder: object, status: str) -> st
         f"Good for: {model.good_for}",
         f"Download: {megabytes(model.download_bytes)}. On disk: {megabytes(model.disk_bytes)}.",
         f"Works best on: {model.works_best_on}",
-        "Time: about 6 to 7 minutes for an hour of recording on a typical processor, "
-        "after the words are written (measured 2026-12-15).",
+        f"Time: measured on our test computer, it adds about {MINUTES_PER_HOUR} minutes "
+        "for an hour of recording, after the words are written; a slower computer takes "
+        "longer (measured 2026-12-15).",
         f"Accuracy: {model.accuracy}",
         f"Licence: {model.licence}.",
         f"Saved in: {folder}",

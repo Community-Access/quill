@@ -186,6 +186,7 @@ def test_one_voice_gives_no_labels_and_says_so() -> None:
     assert transcript.speakers == ()
     assert "Speaker" not in transcript.text()
     assert transcript.notice == ONE_VOICE
+    assert ONE_VOICE.startswith("Find speakers found only one voice")
     assert all(p.speaker == "" for p in transcript.phrases)
 
 
@@ -217,11 +218,30 @@ def test_the_real_diarizer_says_when_its_models_are_not_here(monkeypatch) -> Non
         file_speakers.real_diarizer()
 
 
-def test_a_failing_diarizer_keeps_the_words() -> None:
-    transcript, _seen = _run(RuntimeError("out of memory"))
+def test_a_failing_diarizer_keeps_the_words_and_logs_the_error(caplog) -> None:
+    with caplog.at_level("WARNING", logger=file_speakers.__name__):
+        transcript, _seen = _run(RuntimeError("bad_alloc at 0x7ff3 in onnxruntime"))
     assert transcript.speakers == ()
-    assert "Speakers were not found: out of memory" in transcript.notice
+    assert transcript.notice == file_speakers.STOPPED_WITH_ERROR
+    assert "bad_alloc" not in transcript.notice  # raw error text is never said
+    assert "bad_alloc" in caplog.text  # it goes to the log instead
     assert transcript.text().startswith("Welcome to the show.")
+
+
+def test_models_that_will_not_load_are_said_without_the_raw_error(monkeypatch) -> None:
+    from quill.core.windows_dictation import local_recognizer, post_passes
+
+    monkeypatch.setattr(post_passes, "speaker_model_paths", lambda find=None: ("s", "e"))
+    monkeypatch.setattr(local_recognizer, "_import_sherpa", lambda: object())
+
+    def broken(*_a: Any, **_k: Any) -> Any:
+        raise RuntimeError("Protobuf parsing failed at C:\\models\\x.onnx")
+
+    monkeypatch.setattr(post_passes, "build_diarizer", broken)
+    with pytest.raises(SpeakerFindingError) as caught:
+        file_speakers.real_diarizer()
+    message = str(caught.value.args[0])
+    assert "Protobuf" not in message and "Speech Models" in message
 
 
 def test_stopping_while_speakers_are_found_cancels() -> None:

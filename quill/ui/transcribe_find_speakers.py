@@ -1,17 +1,23 @@
 """Transcribe a Recording's Find speakers check box (transcription plan, section 4).
 
 One check box in the shared window (QUILL, QUILL Lite and QUILL Transcribe all
-open it with Shift+F5), off unless the person ticks it and remembered after
-that. Ticked, the transcript says who speaks -- "Speaker 1", "Speaker 2" -- at
+open it with Shift+F5), off unless the person checks it and remembered after
+that. Checked, the transcript says who speaks -- "Speaker 1", "Speaker 2" -- at
 each change of speaker, found on this computer after the words are written
 (:mod:`quill.core.windows_dictation.file_speakers`).
 
-**Its two models are a download.** Ticking it when they are not on this
+**Its two models are a download.** Checking it when they are not on this
 computer asks whether to get them, and Yes opens the same Speech Models window
 every other model is downloaded in, on their row, so the source, size,
 licence, consent, progress and Cancel Download are the ones people already
-know. If they are still missing when that window closes, the box is cleared
-again and says why, so the window never promises speakers it cannot find.
+know. Declined, the box quietly goes back to unchecked (the reader already
+says "not checked"); if the models are still missing after Speech Models
+closes, one sentence says so. Remembered on but the models gone, the box opens
+unchecked without changing the stored choice (:func:`should_remember`), so
+checking it makes the offer.
+
+Checked, the window's estimate adds what speaker finding costs
+(:meth:`FindSpeakersOption.estimate_lines`).
 
 A later phase redesigns this window (the number of speakers, and Find
 speakers on by default in Cast and Transcribe); this is the minimal switch.
@@ -20,13 +26,22 @@ speakers on by default in Cast and Transcribe); this is the minimal switch.
 from __future__ import annotations
 
 from collections.abc import Callable
-from typing import Any
+from typing import Any, Literal
 
 import wx
 
-__all__ = ["FindSpeakersOption", "offer_speaker_models"]
+__all__ = ["FindSpeakersOption", "Offer", "offer_speaker_models", "should_remember"]
 
 _PAD = 8
+#: How the offer ended: declined, Yes but the models are still missing, or ready.
+Offer = Literal["declined", "missing", "ready"]
+#: Said, a moment after Speech Models closes, when Yes did not end in a download.
+NOT_DOWNLOADED = (
+    "The speaker finding models were not downloaded; download them in Dictation "
+    "Settings, Speech Models."
+)
+#: Long enough for the reader to finish the focus move back to the box.
+_SAY_AFTER_MS = 300
 
 
 def _ready() -> bool:
@@ -35,15 +50,24 @@ def _ready() -> bool:
     return speakers_ready()
 
 
+def should_remember(chosen: bool, stored: bool, ready: Callable[[], bool] = _ready) -> bool:
+    """Whether to save *chosen* over *stored*. A remembered "on" whose models
+    are gone opens unchecked; that is not the person changing their mind, so it
+    is kept until they check the box and get the models, or uncheck it with the
+    models here."""
+    if chosen == stored:
+        return False
+    return chosen or ready()
+
+
 def offer_speaker_models(
     parent: Any,
     announce: Callable[[str], None] | None = None,
     *,
     ready: Callable[[], bool] = _ready,
     open_models: Callable[..., Any] | None = None,
-) -> bool:
-    """Ask to download speaker finding's models, through Speech Models; return
-    whether they are on this computer afterwards."""
+) -> Offer:
+    """Ask to download speaker finding's models, through Speech Models."""
     from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
     from quill.core.windows_dictation.model_types import megabytes
     from quill.ui.dialog_contract import show_message_box
@@ -52,23 +76,25 @@ def offer_speaker_models(
     answer = show_message_box(
         "Finding speakers needs two models that are not on this computer yet "
         f"({size} together, from Hugging Face). They run on this computer, and your "
-        "recording is never sent anywhere. Open Speech Models to download them?",
+        "recording is never sent anywhere. Open Speech Models to download them? Keep "
+        "Speech Models open until the download finishes.",
         "Find Speakers",
         wx.YES_NO | wx.ICON_QUESTION,
         parent,
     )
     if answer != wx.YES:
-        return False
+        return "declined"
     if open_models is None:
         from quill.ui.dictation_models_dialog import open_speech_models
 
         open_models = open_speech_models
     open_models(parent, announce, select=SPEAKER_FINDING.id)
-    return ready()
+    return "ready" if ready() else "missing"
 
 
 class FindSpeakersOption:
-    """The check box, added to *root* in *dialog*; read :attr:`value` after OK."""
+    """The check box, added to *root* in *dialog*; read :attr:`value` after OK.
+    *on_change* runs whenever the box changes (the window's estimate)."""
 
     def __init__(
         self,
@@ -78,20 +104,27 @@ class FindSpeakersOption:
         value: bool = False,
         announce: Callable[[str], None] | None = None,
         ready: Callable[[], bool] = _ready,
-        offer: Callable[[Any, Callable[[str], None] | None], bool] | None = None,
+        offer: Callable[[Any, Callable[[str], None] | None], Offer] | None = None,
+        on_change: Callable[[], None] | None = None,
+        say_later: Callable[[int, Callable[[], None]], Any] | None = None,
     ) -> None:
         self._dialog = dialog
         self._announce = announce
         self._ready = ready
         self._offer = offer or offer_speaker_models
+        self._on_change = on_change
+        self._say_later = say_later or wx.CallLater
         self.box = wx.CheckBox(dialog, label="&Find speakers")
-        self.box.SetValue(bool(value))
+        # Remembered on, models gone: open unchecked, so checking makes the offer.
+        self.box.SetValue(bool(value) and ready())
         self.box.SetHelpText(
-            "Off unless you check it, and remembered. Works out who is speaking and starts "
-            "the text with Speaker 1, Speaker 2 and so on wherever the speaker changes. It "
-            "runs on this computer after the words are written and adds about 6 to 7 minutes "
-            "for an hour of recording; nothing is sent anywhere. It needs two small models "
-            "(about 42 MB): if they are not here yet, checking this offers to download them."
+            "Off unless you check it, and remembered. Works out who is speaking: wherever "
+            "the speaker changes, a new paragraph starts with Speaker 1:, Speaker 2: and so "
+            "on. It usually tells two voices apart; with three or more it makes more "
+            "mistakes, so check the labels. It runs on this computer after the words, adding "
+            "about 7 minutes for an hour of recording (longer on a slower computer); nothing "
+            "is sent anywhere. It needs two models (about 42 MB); if they are not here yet, "
+            "checking this offers to download them."
         )
         self.box.Bind(wx.EVT_CHECKBOX, self._on_tick)
         root.Add(self.box, 0, wx.ALL, _PAD)
@@ -100,16 +133,32 @@ class FindSpeakersOption:
     def value(self) -> bool:
         return bool(self.box.GetValue())
 
+    def estimate_lines(self, audio_seconds: float) -> list[str]:
+        """The estimate's extra sentence while checked, for *audio_seconds*."""
+        if not self.value or audio_seconds <= 0:
+            return []
+        from quill.core.windows_dictation.model_catalog_speakers import speaker_minutes
+
+        minutes = speaker_minutes(audio_seconds)
+        unit = "minute" if minutes == 1 else "minutes"
+        return [f"Finding speakers adds about {minutes} {unit}."]
+
+    def _changed(self) -> None:
+        if self._on_change is not None:
+            self._on_change()
+
     def _on_tick(self, event: Any) -> None:
         event.Skip()
         if not self.box.GetValue() or self._ready():
+            self._changed()
             return
-        if self._offer(self._dialog, self._announce):
+        outcome = self._offer(self._dialog, self._announce)
+        if outcome == "ready":
+            self._changed()
             return
         self.box.SetValue(False)
-        if self._announce is not None:  # the box changed under the person's focus
-            self._announce(
-                "Find speakers is off: its models are not on this computer. Download them "
-                "in Dictation Settings, Speech Models."
-            )
         self.box.SetFocus()
+        self._changed()
+        if outcome == "missing" and self._announce is not None:
+            say = self._announce
+            self._say_later(_SAY_AFTER_MS, lambda: say(NOT_DOWNLOADED))

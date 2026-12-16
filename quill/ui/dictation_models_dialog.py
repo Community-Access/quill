@@ -26,8 +26,7 @@ files are offered for deletion (No by default, naming the space freed), never wh
 dictation may hold it; the question leads with what changed (review, 2026-10-23).
 The list is our suggested order: VS Code's models first, then the rest of Whisper.
 
-Speech here is only what the screen reader cannot know (GATE-13): when a
-download starts, every quarter, and how it ended.
+Speech here is only what the reader cannot know (GATE-13): a download's start, quarters, end.
 """
 
 from __future__ import annotations
@@ -165,10 +164,11 @@ class SpeechModelsDialog(wx.Dialog):
         label = wx.StaticText(self, label="Speech &models:")
         self.models = wx.ListBox(self, choices=[self._row_text(row) for row in self._rows])
         self.models.SetHelpText(
-            "The optional speech models, the ones VS Code offers first and then the rest "
-            "of the Whisper family. Each row says its tier (Lightweight, Balanced or High "
+            "The optional speech models, the ones VS Code offers first and then the rest of "
+            "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
             "accuracy), what the model is good for, its size and whether it is on this "
-            "computer. Details below say more."
+            "computer. Details below say more. The last row, Speaker finding models, is used "
+            "only by Find speakers in Transcribe a Recording, never for dictation."
         )
         self.models.Bind(wx.EVT_LISTBOX, lambda _e: self._show_details())
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)

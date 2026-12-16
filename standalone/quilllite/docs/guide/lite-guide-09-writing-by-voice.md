@@ -2376,16 +2376,18 @@ transcript has no labels at all, and the completion notice says so.
   recording again with two small speaker models: one finds where each voice
   starts and stops, the other tells voices apart. Each phrase goes to the voice
   that covers most of it.
-- **How long it takes.** About 6 to 7 minutes for an hour of recording on a
-  typical processor, on top of the transcription itself (measured on
-  15 December 2026). The progress moves on through a "Finding speakers" step
-  after the words, and Stop Transcribing stops it like any other part.
-- **How accurate it is.** In QUILL's own test, on conversations built from
-  recordings of ten different readers, 89 percent of turns went to the right
-  speaker with two voices and 74 percent with three, with turns of only about
-  three seconds each. Longer turns are easier; people talking over each other,
-  a noisy room or voices that sound alike are harder. Read the labels as a
-  first draft, like the words.
+- **How accurate it is.** It usually tells two voices apart. With three or
+  more it makes more mistakes, and it can get the number of speakers wrong (it
+  found three speakers in about 6 of 10 three-voice tests), so check the
+  labels. In QUILL's own test, on conversations built from recordings of ten
+  different readers with turns of about three seconds, 89 percent of turns went
+  to the right speaker with two voices and 74 percent with three. People
+  talking over each other, a noisy room or voices that sound alike are harder.
+- **How long it takes.** Measured on our test computer, it adds about 7
+  minutes for an hour of recording, on top of the transcription itself; a
+  slower computer takes longer. The progress moves on through a "Finding
+  speakers" step after the words, and Stop Transcribing stops it like any
+  other part.
 - **Privacy.** It runs entirely on your computer. Nothing is sent anywhere,
   with any model, and no account is needed.
 - **Getting the models.** The two models are a single download of 42 MB, from
