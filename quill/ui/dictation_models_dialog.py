@@ -90,6 +90,7 @@ class SpeechModelsDialog(wx.Dialog):
 
         label = wx.StaticText(self, label="Speech &models:")
         self.models = wx.ListBox(self, choices=[self._row_text(row) for row in self._rows])
+        self.models.SetName("Speech models")
         self.models.SetHelpText(
             "The optional speech models, the ones VS Code offers first and then the rest of "
             "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
@@ -107,6 +108,7 @@ class SpeechModelsDialog(wx.Dialog):
 
         details_label = wx.StaticText(self, label="De&tails:")
         self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.details.SetName("Details")
         self.details.SetHelpText(
             "About the chosen model: what it is better at, its languages, download and "
             "disk size, what computer suits it and whether this one should keep up, its "
@@ -216,10 +218,7 @@ class SpeechModelsDialog(wx.Dialog):
         elsewhere = model is not None and idle and downloading(str(model.id))  # Retry, or elsewhere
         allowed = idle and model is not None and not here and not elsewhere
         if self._recording:
-            retry = model is not None and model.id == self._recording.failed
-            self.download.SetLabel("Retry &Download..." if retry else "&Download...")
-            allowed = allowed and not self._recording.safe_mode()
-            self._recording.start_button.Enable(allowed and self._recording.can_start(model))
+            allowed = self._recording.update_actions(self, model, allowed)
         self.download.Enable(allowed)
         self.cancel_download.Enable(not idle)
         self.remove.Enable(
@@ -433,7 +432,11 @@ class SpeechModelsDialog(wx.Dialog):
                 "the Speech engine list."
             )
         elif isinstance(error, DownloadCancelled):
-            said = f"Download of {model.name} stopped. What arrived is kept; Download carries on."
+            said = (
+                self._recording.stopped(model, model_store.installed(model))
+                if self._recording
+                else f"Download of {model.name} stopped. What arrived is kept; Download carries on."
+            )
         else:
             reason = download_failure(error, model.name).rstrip(".")
             said = (
@@ -452,10 +455,10 @@ class SpeechModelsDialog(wx.Dialog):
             self.use.SetFocus()
         if isinstance(error, DownloadCancelled):
             self._announce(said)
-            return
-        from quill.ui.transcription_notify import finish_dialog_download
+        else:
+            from quill.ui.transcription_notify import finish_dialog_download
 
-        finish_dialog_download(model, error, item_id, said, self._announce)
+            finish_dialog_download(model, error, item_id, said, self._announce)
         if self._recording and on_cancel and self.download.IsEnabled():
             self.download.SetFocus()
 

@@ -94,6 +94,18 @@ class RecordingOffer:
         self.failed = model.id
         return f"{reason.rstrip('.')}. {self.kept()} Choose Retry Download or Use Another Model."
 
+    def stopped(self, model: DownloadableModel, installed: bool) -> str:
+        if installed:
+            return f"Model ready. {self.kept()} Transcription was cancelled."
+        return self.failure(model, f"Download of {model.name} stopped. Partial files are kept")
+
+    def update_actions(self, dialog: Any, model: DownloadableModel | None, allowed: bool) -> bool:
+        retry = model is not None and model.id == self.failed
+        dialog.download.SetLabel("Retry &Download..." if retry else "&Download...")
+        allowed = allowed and not self.safe_mode()
+        self.start_button.Enable(allowed and self.can_start(model))
+        return allowed
+
     def blocked(self, dialog: Any, model: DownloadableModel, reason: str) -> None:
         message = self.failure(model, reason)
         dialog._show_details()
@@ -118,6 +130,7 @@ def add_advice(dialog: Any, root: Any, pad: int) -> None:
     # to read, never a switch.
     priority_label = wx.StaticText(dialog, label="&What matters most:")
     dialog.priority = wx.Choice(dialog, choices=[label for _v, label in model_advice.PRIORITIES])
+    dialog.priority.SetName("What matters most")
     dialog.priority.SetHelpText(
         "What the recommendation below aims for: a balance of speed and accuracy, "
         "the quickest response after you pause, or the fewest mistakes this "
@@ -127,6 +140,7 @@ def add_advice(dialog: Any, root: Any, pad: int) -> None:
     dialog.priority.Bind(wx.EVT_CHOICE, dialog._on_priority)
     advice_label = wx.StaticText(dialog, label="Re&commendation:")
     dialog.advice = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
+    dialog.advice.SetName("Recommendation")
     dialog.advice.SetHelpText(
         "The model that suits this computer and why: whether it keeps up, about "
         "how soon your words appear after you pause, its tier and its download "

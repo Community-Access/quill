@@ -170,6 +170,9 @@ def test_retry_without_implicit_start_and_without_percent_speech(
         else:
             transfer.assert_not_called()
             assert len(speech) == 1 and "stopped" in speech[0]
+            assert "Your episode is still selected." in speech[0]
+            assert "Retry Download or Use Another Model" in speech[0]
+            assert picker.download.GetLabel().startswith("Retry")
         _press(picker.download)
         assert picker._busy == model and not offer.start
         assert "Transcription will not start" in prompts[-1]
