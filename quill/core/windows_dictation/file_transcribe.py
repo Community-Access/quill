@@ -202,11 +202,7 @@ Recognize = Callable[[Any], str]
 
 
 def local_engine(engine_id: str, language: str, task: str = "transcribe") -> tuple[Recognize, str]:
-    """``(recognise, notice)`` for a model on this computer.
-
-    A downloaded model that will not load gives way to the built-in engine,
-    with the same one sentence dictation says (never a silent switch).
-    """
+    """Return a local recognizer and disclose any fallback to the built-in engine."""
     from quill.core.windows_dictation.engines import DEFAULT_ENGINE
     from quill.core.windows_dictation.local_recognizer import _load, transcribe
     from quill.core.windows_dictation.model_catalog import downloadable
@@ -589,12 +585,15 @@ def _joined(unit: list[Segment]) -> Any:
     return np.concatenate(parts) if parts else np.zeros(0, dtype=np.float32)
 
 
-def _real_engine(job: FileJob) -> tuple[Recognize, str]:
+def _real_engine(
+    job: FileJob, *, permitted: Callable[[], bool] | None = None
+) -> tuple[Recognize, str]:
     if job.model.startswith("openai:"):
         if job.translate:
             raise FileTranscribeError(
                 "OpenAI writes the words said here; to translate into English, choose a "
                 "multilingual Whisper model."
             )
-        return openai_engine(job.model.split(":", 1)[1], job.language, job.keywords), ""
+        model = job.model.split(":", 1)[1]
+        return openai_engine(model, job.language, job.keywords, permitted=permitted), ""
     return local_engine(job.model, job.language, job.task)

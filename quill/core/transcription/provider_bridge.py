@@ -56,7 +56,7 @@ def _installed(provider: SpeechToTextProvider, language: str | None) -> list[str
 
     # Restrict by language before ranking. Unknown adapters may supply their own models.
     additional = [m for name in found if (m := downloadable(name)) is not None]
-    ranked = file_models(language or "en", installed=additional)
+    ranked = file_models(language or "en", installed=additional, built_in=found)
     choices = [item.id for item in sorted(ranked, key=lambda m: m.rank) if item.id in found]
     choices.extend(
         name

@@ -9,6 +9,7 @@ shared model cannot select the provider that called it.
 from __future__ import annotations
 
 from collections.abc import Callable
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from quill.core.transcription.provider_bridge import chapter_pass as chapter_pass
@@ -75,6 +76,15 @@ def recognize(
         worker.opener = opener
     if engine is not None:
         worker.engine = engine
+    elif approval is not None and is_cloud_model(job.model):
+        # Preparing a chapter can take time. Verify the original source and
+        # account again at send time, never the temporary chapter WAV.
+        from quill.core.windows_dictation.cloud_files_run import transcribe_whole
+        from quill.core.windows_dictation.file_transcribe import _real_engine
+
+        permitted = partial(approval, job)
+        worker.whole_file = partial(transcribe_whole, permitted=permitted)
+        worker.engine = partial(_real_engine, permitted=permitted)
     if progress is None and cancelled is None and stage is None:
         return worker.run()
     result: FileTranscript = run_transcriber(worker, progress, stop, stage)

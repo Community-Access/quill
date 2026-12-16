@@ -452,6 +452,7 @@ def model_download_ended(
     item_id: str = "",
     said: str = "",
     say: Any = None,
+    quiet: bool = False,
 ) -> str:
     """Record a completed transfer and tell it exactly once on the UI thread.
 
@@ -485,15 +486,23 @@ def model_download_ended(
         words = words.rstrip(".") + ". Open Progress and choose Retry."
     owner = durable_host(host) if host is not None else runner()
     if owner is None:
-        if callable(say):
+        if callable(say) and not quiet:
             say(words)
             return "spoken"
         return "held"
     _keep_download_notice(owner, notice)
-    return tell(owner, notice, words, foreground=say)
+    return "held" if quiet else tell(owner, notice, words, foreground=say)
 
 
-def finish_dialog_download(model: Any, error: Any, item_id: str, said: str, say: Any) -> str:
+def finish_dialog_download(
+    model: Any,
+    error: Any,
+    item_id: str,
+    said: str,
+    say: Any,
+    *,
+    quiet: bool = False,
+) -> str:
     """Speech Models uses the foreground host's voice and the exact transfer id."""
     owner = getattr(say, "__self__", None)
     return model_download_ended(
@@ -503,6 +512,7 @@ def finish_dialog_download(model: Any, error: Any, item_id: str, said: str, say:
         item_id=item_id,
         said=said,
         say=say,
+        quiet=quiet,
         host=owner if hasattr(owner, "_announce") else None,
     )
 
