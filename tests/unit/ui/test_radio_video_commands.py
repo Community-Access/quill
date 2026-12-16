@@ -397,6 +397,48 @@ def test_resizing_scales_the_reported_picture() -> None:
     assert any("Video at 50%, 640 by 360" in m for m in host.said)
 
 
+def test_fit_menu_uses_work_area_and_percent_restores_normal_window(monkeypatch):
+    from types import SimpleNamespace
+    from unittest.mock import Mock
+
+    from quill.apps.radio_video_menu import build_video_playback_items
+    from quill.ui.radio.video_window import VideoWindow
+
+    monkeypatch.setattr(
+        "quill.apps.radio_youtube_video_menu.add_youtube_video_items", lambda *_: ()
+    )
+    monkeypatch.setattr("quill.ui.radio.video_window.dip", lambda _frame, value: value)
+    items = {}
+    callbacks = {}
+    menu = Mock()
+    menu.Append.side_effect = lambda key, label: items.update({label: key})
+    wx = SimpleNamespace(Menu=lambda: menu, NewIdRef=iter(range(100)).__next__, EVT_MENU="menu")
+    host = _Host(_Engine(size=(1280, 720)), _Stream())
+    host.frame = Mock()
+    host.frame.Bind.side_effect = lambda _, fn, **kw: callbacks.update({kw["id"]: fn})
+    host._ai_gated_label = lambda _, label: label
+    host._menu_label = lambda label, _: label
+    window = VideoWindow.__new__(VideoWindow)
+    window._frame = Mock()
+    window._frame.IsFullScreen.return_value = False
+    host._video_window = window
+
+    pinned = build_video_playback_items(host, menu, wx)
+    fit = items["&Fit\tCtrl+Alt+4"]
+    actual = items["&100%\tCtrl+Alt+6"]
+    assert fit != actual and fit in pinned and actual in pinned
+    callbacks[fit](None)
+    window._frame.Maximize.assert_called_once_with(True)
+    window._frame.SetClientSize.assert_not_called()
+    window._frame.ShowFullScreen.assert_not_called()
+    assert "fit" in host.said[-1].lower() and "100%" not in host.said[-1]
+    window._frame.IsMaximized.return_value = True
+    callbacks[actual](None)
+    window._frame.Maximize.assert_called_with(False)
+    window._frame.SetClientSize.assert_called_once_with((1280, 776))
+    assert "100%" in host.said[-1]
+
+
 def test_full_screen_without_a_window_says_so() -> None:
     host = _Host(_Engine(), _Stream())
     video_commands.toggle_full_screen(host)
