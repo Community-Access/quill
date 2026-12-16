@@ -1028,7 +1028,7 @@ Python itself and libraries shipped in the shared runtime or an app's own depend
 ### sherpa-onnx (with ONNX Runtime)
 
 - **What it is:** Runs the offline dictation and speech models on the processor, without a graphics card.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** 1.13.8
 - **Licence:** Apache-2.0; the bundled ONNX Runtime is MIT
 - **Copyright:** Copyright (c) Xiaomi Corporation and the sherpa-onnx development team; ONNX Runtime: Copyright (c) Microsoft Corporation
@@ -1489,7 +1489,7 @@ Speech engines, voices and recognition models.
 ### Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD
 
 - **What it is:** Offline dictation. A NOTICE file beside the models names each one and its licence.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** sherpa-onnx conversions, SHA-256 pinned in quill/core/windows_dictation/engines.py
 - **Licence:** MIT (each model); converted and distributed by the sherpa-onnx project (Apache-2.0)
 - **Copyright:** Moonshine: Copyright (c) 2024 Useful Sensors; Whisper: Copyright (c) 2022 OpenAI; Silero VAD: Copyright (c) 2020-present Silero Team
@@ -1500,7 +1500,7 @@ Speech engines, voices and recognition models.
 ### Find speakers for local recording transcripts
 
 - **What it is:** Labels the voices in a recording locally after the words are recognized. The optional pair is a separate download from Hugging Face.
-- **Included in:** QUILL for All, QUILL Lite, QUILL Transcribe.
+- **Included in:** QUILL for All, QUILL Lite, QUILL Cast, QUILL Transcribe.
 - **Version:** pyannote segmentation 3.0 and NVIDIA TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx
 - **Licence:** MIT (pyannote segmentation 3.0) and Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)
 - **Copyright:** Segmentation model copyright (c) 2022 CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx project.
