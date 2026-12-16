@@ -4341,8 +4341,9 @@ see "What each row says" in Chapter 14.
 
 #### Transcribe a saved recording
 
-1. In **Radio Recordings** (**Ctrl+Shift+R**), select one finished local file.
-   Clear other marks. Press **Shift+F10**, then **T** for **Transcribe Recording**.
+1. Press **Ctrl+Shift+R** (**Record > Recordings...**). Select one finished
+   local recording and clear any other marks. Press **Shift+F10**, then **T**
+   for **Transcribe Recording**.
    This command appears only when Radio finds QUILL Transcribe. For portable
    copies keep the `QuillRadio` and `QuillTranscribe` folders side by side.
 2. **Transcribe a Recording** opens in QUILL Transcribe with that file selected.
