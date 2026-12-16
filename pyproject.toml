@@ -599,6 +599,9 @@ dev = [
   "mcp==1.30.0",
   # quill/mcp_server imports Scan's searchable PDF (pypdf) at import time.
   "pypdf>=6.21.4",
+  # The transcript HTML export tests parse the page they check
+  # (tests/unit/core/transcription/test_transcription_render.py).
+  "beautifulsoup4>=4.12",
 ]
 
 [project.scripts]

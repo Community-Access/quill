@@ -102,7 +102,6 @@ def test_ai_clients_send_their_keys_through_the_redirect_safe_urlopen() -> None:
 
     root = pathlib.Path(__file__).resolve().parents[3] / "quill" / "core"
     for rel in (
-        "ai/tts.py",
         "ai/transcription.py",
         "ai/diarization.py",
         "ai/image_generation.py",

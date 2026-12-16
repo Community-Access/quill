@@ -60,6 +60,8 @@ _CLASSIFICATIONS: dict[str, str] = {
 _REVIEWED_PERSISTENCE: dict[str, str] = {
     # --- versioned (the contract) ---
     "core/settings.py::save_settings": "versioned",
+    "core/podcasts/chapter_eval_cases.py::save_case": "cache",  # chapter-eval corpus, rebuilt
+    "tools/chapter_eval_corpus.py::main": "cache",  # dev tool; docs/design/chapter-eval.md
     # Dictation's own stores: persistence_entries_dictation.
     **DICTATION_ENTRIES,
     "core/transcribe/settings.py::save_settings": "versioned",  # QUILL Transcribe
