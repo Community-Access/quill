@@ -10,6 +10,14 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Read by speaker or section (2026-12-16)
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ### Open a transcription notice
 
 Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a

@@ -66,6 +66,7 @@ DICTATION_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
         "cmd_transcribe_audio_file",
         "",
     ),
+    ("&Tools|&Dictation", "R&ead Transcript...", "", "cmd_read_transcript", ""),
     (
         "&Tools|&Dictation",
         "Pro&gress...",

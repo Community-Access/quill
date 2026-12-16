@@ -6,7 +6,7 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ## QUILL
 
-66 commands can be asked for in a sentence here.
+67 commands can be asked for in a sentence here.
 
 ### QUILL: AI
 
@@ -137,6 +137,8 @@ Each command has a name, its key when it has one, what it does, and some of the 
   Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
 - **Read Aloud (Ctrl+Shift+Grave, R).** Read the document aloud, or pause reading.
   Say: "read this to me"; "read the document out loud"; "pause the reading".
+- **Read Transcript.** Choose a local transcript to read by speaker, section or time.
+  Say: "read transcript"; "open a transcript"; "read a caption file".
 - **Sounds On or Off (Alt+Shift+M).** Turn QUILL's sounds on or off.
   Say: "turn the sounds off"; "stop the beeps"; "sounds back on".
 - **Spelling (F7).** Check the spelling of the document.
@@ -213,7 +215,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## QUILL Lite
 
-46 commands can be asked for in a sentence here.
+47 commands can be asked for in a sentence here.
 
 ### QUILL Lite: AI
 
@@ -307,6 +309,8 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "go to the next spelling mistake"; "find the next typo"; "next misspelled word".
 - **Progress (Ctrl+Shift+PageUp).** Open the Progress window: transcriptions and model downloads in the background.
   Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
+- **Read Transcript.** Choose a local transcript to read by speaker, section or time.
+  Say: "read transcript"; "open a transcript"; "read a caption file".
 - **Sounds On or Off (Alt+Shift+M).** Turn QUILL's sounds on or off.
   Say: "turn the sounds off"; "stop the beeps"; "sounds back on".
 - **Spelling (F7).** Check the spelling of the document.

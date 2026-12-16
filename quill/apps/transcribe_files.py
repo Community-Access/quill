@@ -38,7 +38,15 @@ _PAD = 8
 class TranscriptReviewDialog(wx.Dialog):
     """A finished transcript, read-only, with what can be done with it."""
 
-    def __init__(self, parent: Any, text: str) -> None:
+    def __init__(
+        self,
+        parent: Any,
+        text: str,
+        *,
+        session: Any = None,
+        announce: Any = None,
+        modal: Any = None,
+    ) -> None:
         super().__init__(
             parent, title="Review Transcript", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
@@ -47,12 +55,30 @@ class TranscriptReviewDialog(wx.Dialog):
         self.chosen_text = text
         root = wx.BoxSizer(wx.VERTICAL)
         label = wx.StaticText(self, label="&Transcript:")
-        self.text = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.text = wx.TextCtrl(
+            self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP
+        )
+        self.text.SetName("Transcript")
         self.text.SetHelpText(
             "The transcript, read-only. Read it with the arrow keys; select part of "
             "it and press Ctrl+C to copy just that part."
         )
-        buttons = wx.BoxSizer(wx.HORIZONTAL)
+        from quill.core.transcription.reader_source import from_text
+        from quill.ui.transcript_reader import TranscriptReader
+
+        self.reader = TranscriptReader.attach(
+            self,
+            self.text,
+            session or from_text(text),
+            announce=announce or (lambda _text: None),
+            modal=modal,
+        )
+        buttons = wx.WrapSizer(wx.HORIZONTAL)
+        navigate = wx.Button(self, label="&Navigate...")
+        navigate.SetHelpText(
+            "Find, go to a speaker, rename speakers, show timestamps or learn the keys."
+        )
+        navigate.Bind(wx.EVT_BUTTON, lambda _e: self.reader.navigate_menu())
         type_in = wx.Button(self, label="Type into a &Field")
         type_in.SetHelpText(
             "Type the transcript, or only the part you selected, into another program. "
@@ -61,19 +87,19 @@ class TranscriptReviewDialog(wx.Dialog):
         )
         copy = wx.Button(self, label="&Copy All")
         copy.SetHelpText("Put the whole transcript on the clipboard.")
-        save = wx.Button(self, label="&Save As...")
-        save.SetHelpText("Save the transcript as a text file where you choose.")
+        save = wx.Button(self, label="Save &As...")
+        save.SetHelpText("Choose a format. Word is first. Include all turns, even when filtered.")
         quill = wx.Button(self, label="Open in &QUILL")
         quill.SetHelpText("Open the transcript in QUILL to edit it.")
         close = wx.Button(self, wx.ID_CANCEL, "Close")
         close.SetHelpText("Close the transcript. It stays in Notifications.")
-        for button in (type_in, copy, save, quill, close):
+        for button in (navigate, type_in, copy, save, quill, close):
             buttons.Add(button, 0, wx.RIGHT, _PAD)
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.text, 1, wx.EXPAND | wx.ALL, _PAD)
-        root.Add(buttons, 0, wx.ALL, _PAD)
+        root.Add(buttons, 0, wx.EXPAND | wx.ALL, _PAD)
         self.SetSizer(root)
-        self.SetSize(dip_size(self, 680, 520))
+        self.SetSize(dip_size(self, 780, 520))
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
         bind_close_button(self, close, modeless=False)
         type_in.Bind(wx.EVT_BUTTON, lambda _e: self._finish("type"))
@@ -85,6 +111,12 @@ class TranscriptReviewDialog(wx.Dialog):
 
     def _finish(self, action: str) -> None:
         self.action = action
+        from quill.core.transcription.reader_view import build_view
+
+        session = self.reader._session
+        if session.timed:
+            lines = build_view(session.doc, options=session.shown_options).lines
+            self.chosen_text = "\n\n".join(row.text for row in lines if row.position is not None)
         part = str(self.text.GetStringSelection())
         if action == "type" and part.strip():
             self.chosen_text = part
@@ -228,10 +260,27 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
         """Review privately first. Opening a notice must not export or replace a file."""
         self._review_transcript(text, Path(name or "Transcript"), from_notice=True)
 
-    def _review_transcript(self, text: str, path: Path, *, from_notice: bool = False) -> None:
+    def _review_saved_transcript(self, text: str, name: str, path: Path) -> None:
+        self._review_transcript(text, Path(name), from_notice=True, source=path)
+
+    def _review_transcript(
+        self, text: str, path: Path, *, from_notice: bool = False, source: Path | None = None
+    ) -> None:
         # Ask's facts (codex.md 10C.3): the transcript last reviewed, by file name.
         self._last_transcript = (Path(path).stem, text)
-        dialog = TranscriptReviewDialog(self.frame, text)
+        from quill.core.transcription.reader_source import from_text
+
+        if not text.strip():
+            self._dictation_say("That transcript is empty.")
+            return
+        session = from_text(text, path.stem, source if from_notice else path, automatic=True)
+        dialog = TranscriptReviewDialog(
+            self.frame,
+            text,
+            session=session,
+            announce=getattr(self, "_dictation_say", None),
+            modal=self._dictation_run_modal,
+        )
         try:
             self._dictation_run_modal(dialog, "Review Transcript")
             action, chosen = dialog.action, dialog.chosen_text
@@ -240,12 +289,12 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
         if action == "type":
             self.insert_recent_phrase(chosen)  # type: ignore[attr-defined]
         elif action == "copy":
-            copied = self._copy_to_clipboard(text)  # type: ignore[attr-defined]
+            copied = self._copy_to_clipboard(chosen)  # type: ignore[attr-defined]
             self._dictation_say("Transcript copied." if copied else "Could not copy.")
         elif action == "save":
-            self._save_transcript_as(text)
+            self._save_transcript_as(text, session=session)
         elif action == "quill":
-            if from_notice:
+            if from_notice or (session.timed and chosen != text):
                 # Only an explicit Open in QUILL may make an editable copy.
                 # An unrelated transcript with the same title must survive.
                 try:
@@ -256,7 +305,7 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
                         suffix=".txt",
                         delete=False,
                     ) as target:
-                        target.write(text)
+                        target.write(chosen if session.timed else text)
                         path = Path(target.name)
                 except OSError:
                     self._dictation_say("Could not make an editor copy. Choose Save As instead.")
@@ -283,30 +332,14 @@ class TranscribeFilesMixin(DictationTranscribeMixin):
             "opened. Save As keeps a copy where you choose."
         )
 
-    def _save_transcript_as(self, text: str) -> None:
-        from quill.core.storage import write_text_atomic
+    def _save_transcript_as(self, text: str, *, session: Any = None) -> None:
+        from quill.core.transcription.reader_source import from_text
+        from quill.ui.transcript_reader_save import save_as
 
-        dialog = wx.FileDialog(
+        save_as(
             self.frame,
-            "Save Transcript As",
-            wildcard="Text files (*.txt)|*.txt",
-            style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
+            session or from_text(text),
+            self._dictation_say,
+            modal=self._dictation_run_modal,
+            default="docx",
         )
-        try:
-            if self._dictation_run_modal(dialog, "Save Transcript As") != wx.ID_OK:
-                return
-            target = Path(dialog.GetPath())
-        finally:
-            dialog.Destroy()
-        try:
-            write_text_atomic(target, text, encoding="utf-8")
-        except OSError as error:
-            self._dictation_say(f"Could not save {target.name}: {error.strerror or error}")
-            return
-        from quill.core.action_feedback import saved_result
-        from quill.ui.outcome_report import keep_outcome
-
-        # The file and its folder, and kept with Open Folder for F9 and Activity (FUX-04).
-        said = saved_result(target)
-        self._dictation_say(said)
-        keep_outcome("Save Transcript As", said, object_name=target.name, path=target)

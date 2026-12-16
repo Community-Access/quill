@@ -567,6 +567,8 @@
   "quill.ui.train_style_dialog": "reachable",
   "quill.ui.transcript_actions_ui": "reachable",
   "quill.ui.transcript_reader": "reachable",
+  "quill.ui.transcript_reader_commands": "reachable",
+  "quill.ui.transcript_reader_open": "reachable",
   "quill.ui.translated_speech_export_dialog": "reachable",
   "quill.ui.translated_speech_runner": "reachable",
   "quill.ui.tutorials_window": "reachable",

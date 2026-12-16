@@ -61,6 +61,7 @@ _ROWS: tuple[tuple[str, str, str, str], ...] = (
         "Transcribe a Recording",
         "cmd_transcribe_audio_file",
     ),
+    ("tools.read_transcript", "R&ead Transcript...", "Read Transcript", "cmd_read_transcript"),
     (
         "tools.windows_dictation_transcriptions",
         "Pro&gress...",

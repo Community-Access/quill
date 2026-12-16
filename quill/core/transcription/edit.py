@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from dataclasses import replace
 from typing import NamedTuple
 
@@ -37,11 +38,17 @@ def rename_speaker(doc: TranscriptDocument, speaker_id: str, name: str) -> Trans
     return doc.rename_speaker(speaker_id, name)
 
 
-def _join(turns: list[Turn]) -> tuple[Turn, ...]:
+def _join(turns: list[Turn], doc: TranscriptDocument) -> tuple[Turn, ...]:
     """Keep paragraphs intact, including pauses inside the new turn."""
     joined: list[Turn] = []
+    boundaries = [s.start_ms for s in doc.sections]
     for turn in turns:
-        if joined and joined[-1].speaker_id == turn.speaker_id:
+        if (
+            joined
+            and joined[-1].speaker_id == turn.speaker_id
+            and bisect_right(boundaries, joined[-1].start_ms)
+            == bisect_right(boundaries, turn.start_ms)
+        ):
             first = joined.pop()
             turn = replace(
                 first,
@@ -80,7 +87,7 @@ def merge_speakers(doc: TranscriptDocument, keep_id: str, drop_id: str) -> Trans
                 paragraphs=paragraphs,
             )
         )
-    return replace(doc, speakers=speakers, turns=_join(turns))
+    return replace(doc, speakers=speakers, turns=_join(turns, doc))
 
 
 def reassign_turn(doc: TranscriptDocument, turn_index: int, speaker_id: str) -> TranscriptDocument:
@@ -91,7 +98,7 @@ def reassign_turn(doc: TranscriptDocument, turn_index: int, speaker_id: str) -> 
     if turns[turn_index].speaker_id == speaker_id:
         return replace(doc)
     turns[turn_index] = replace(turns[turn_index], speaker_id=speaker_id)
-    return replace(doc, turns=_join(turns))
+    return replace(doc, turns=_join(turns, doc))
 
 
 def speaker_summary(doc: TranscriptDocument) -> list[SpeakerSummary]:

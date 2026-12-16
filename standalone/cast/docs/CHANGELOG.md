@@ -15,6 +15,19 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Read by speaker or section (2026-12-16)
+
+Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),
+**Rename Speakers** (Alt+Shift+N) and **Timestamps** (Ctrl+Shift+1 through
+Ctrl+Shift+5). In the reader, use **Ctrl+.** to go to the part playing.
+Your cursor stays put while you listen.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ### Chapters from a transcript (2026-12-15)
 
 - **Chapters found from a transcript now favour natural pauses.** A gap of

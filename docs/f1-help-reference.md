@@ -2130,9 +2130,10 @@ Control coverage: 44 audited sites (44 helped).
 #### TranscriptReviewDialog (`quill/apps/transcribe_files.py`)
 
 - `self.text`: The transcript, read-only. Read it with the arrow keys; select part of it and press Ctrl+C to copy just that part.
+- `navigate`: Find, go to a speaker, rename speakers, show timestamps or learn the keys.
 - `type_in`: Type the transcript, or only the part you selected, into another program. Switch to the field you want and it is typed there, with the same checks as dictation: never into a password field or a program on your never-type list.
 - `copy`: Put the whole transcript on the clipboard.
-- `save`: Save the transcript as a text file where you choose.
+- `save`: Choose a format. Word is first. Include all turns, even when filtered.
 - `quill`: Open the transcript in QUILL to edit it.
 - `close`: Close the transcript. It stays in Notifications.
 #### TranscribeFilesMixin (`quill/apps/transcribe_files.py`)

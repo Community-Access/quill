@@ -86,7 +86,11 @@ def _extras(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[s
 
 
 def render_markdown(
-    doc: TranscriptDocument, options: TranscriptRenderOptions = DEFAULT_OPTIONS
+    doc: TranscriptDocument,
+    options: TranscriptRenderOptions = DEFAULT_OPTIONS,
+    *,
+    preface: tuple[str, ...] = (),
+    paragraph_lines: list[int] | None = None,
 ) -> str:
     """*doc* as a Markdown document, ending in one newline."""
     meta = doc.meta
@@ -107,6 +111,7 @@ def render_markdown(
     if options.wants_contents(len(doc.sections)):
         out += ["## Contents", "", TOC_MARKER, ""]
 
+    out.extend(preface)
     out += ["## Transcript", ""]
     if not doc.turns:
         out += [EMPTY_TRANSCRIPT, ""]
@@ -114,6 +119,8 @@ def render_markdown(
         if block.section is not None:
             out += [f"### {_heading(block.section.title, block.section.start_ms, options)}", ""]
         for line in block.lines:
+            if paragraph_lines is not None:
+                paragraph_lines.append(len(out) + 1)
             out += [_line(line, options), ""]
     if at_bottom:
         out += _extras(doc, options)

@@ -34,6 +34,7 @@ from quill.core.keymap_query import (
     duplicate_bindings,
     find_keymap_conflicts,
 )
+from quill.core.keymap_transcription import default_bindings as transcription_bindings
 from quill.core.paths import app_data_dir
 from quill.core.retired_commands import is_retired_command
 from quill.core.scribe.keys import default_bindings as scribe_key_bindings
@@ -611,8 +612,7 @@ DEFAULT_KEYMAP: dict[str, str] = {
     "tools.windows_dictation_settings": "Alt+Shift+F6",
     "tools.windows_dictation_recent": "Shift+F11",
     "tools.windows_dictation_words": "Alt+Shift+F10",
-    "tools.windows_dictation_transcribe_file": "Shift+F5",
-    "tools.windows_dictation_transcriptions": "Ctrl+Shift+PageUp",
+    **transcription_bindings(),
     "tools.windows_dictation_switch_language": "Ctrl+Shift+F11",
     "tools.windows_dictation_live_transcript": "Ctrl+Alt+Shift+PageDown",
     "tools.windows_dictation_context": "Ctrl+Alt+Shift+PageUp",

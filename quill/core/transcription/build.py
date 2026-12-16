@@ -21,6 +21,7 @@ Pure and wx-free.
 from __future__ import annotations
 
 import re
+from bisect import bisect_right
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field, replace
 from typing import Protocol
@@ -82,6 +83,8 @@ class BuildOptions:
     paragraph_pause_ms: int = 1500
     paragraph_min_ms: int = 20_000
     back_channel_words: frozenset[str] = field(default=BACK_CHANNEL_WORDS)
+    # For a reader, a chapter boundary starts a fresh turn even during a monologue.
+    split_at_sections: bool = False
 
     def __post_init__(self) -> None:
         if self.back_channels not in BACK_CHANNEL_CHOICES:
@@ -211,6 +214,7 @@ def from_cues(
             numbering.id_for(cue.speaker)
 
     turns: list[Turn] = []
+    boundaries = sorted(s.start_ms for s in sections or ()) if options.split_at_sections else []
     speaker_id: str | None = None
     drafts: list[_Draft] = []
 
@@ -234,7 +238,10 @@ def from_cues(
         if kind == "aside" and drafts:
             drafts[-1].asides.append(Aside(cue_speaker, cue.start_ms, _end(cue), cue.text))
             continue
-        if cue_speaker != speaker_id:
+        new_section = bool(boundaries and drafts) and (
+            bisect_right(boundaries, cue.start_ms) != bisect_right(boundaries, drafts[0].start_ms)
+        )
+        if cue_speaker != speaker_id or new_section:
             close()
             speaker_id = cue_speaker
             drafts = [_Draft(cue.start_ms, _end(cue), [cue.text])]

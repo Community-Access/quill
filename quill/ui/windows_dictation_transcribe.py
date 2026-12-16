@@ -275,6 +275,12 @@ class DictationTranscribeMixin:
             path=self._dictation_notification_path(),
         )
 
+    def cmd_read_transcript(self) -> None:
+        """Read a local transcript without starting a job or changing a document."""
+        from quill.ui.transcript_reader_open import choose_file
+
+        choose_file(self)
+
     def cmd_open_transcriptions(self) -> None:
         """Progress...: every long background job, in the shared Progress window."""
         from quill.ui.work_progress_commands import open_progress_window
@@ -322,7 +328,12 @@ class DictationTranscribeMixin:
             return
         # The text, in a new untitled document named for the recording -- never
         # the private store's own file, whose name is 32 hex digits.
-        self._dictation_new_document(text, self._dictation_job_name(job_id) or "the recording")
+        name = self._dictation_job_name(job_id) or "the recording"
+        review = getattr(self, "_review_saved_transcript", None)
+        if callable(review):
+            review(text, name, path)
+        else:
+            self._dictation_new_document(text, name)
 
     def _dictation_save_transcript(self, text: str) -> str:
         from quill.ui.transcription_queue_host import save_transcript

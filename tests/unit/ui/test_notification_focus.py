@@ -99,7 +99,7 @@ def test_speech_models_moves_only_from_cancel_before_disabling_it(
         _refresh=refresh,
         _announce=spoken.append,
     )
-    model = SimpleNamespace(id="one", name="Example")
+    model = SimpleNamespace(id="one", name="Example", kind="whisper")
     error = OSError("untrusted server text") if failure else None
     models.SpeechModelsDialog._finished(dialog, model, error, "attempt-1")
     if focused == "cancel":
@@ -162,7 +162,7 @@ def test_open_transcribe_notice_only_exports_on_request_and_never_overwrites(mon
     from quill.apps import transcribe_files
 
     review = SimpleNamespace(action="", chosen_text="", Destroy=lambda: None)
-    monkeypatch.setattr(transcribe_files, "TranscriptReviewDialog", lambda *_: review)
+    monkeypatch.setattr(transcribe_files, "TranscriptReviewDialog", lambda *_, **_reader: review)
     monkeypatch.setattr(transcribe_files.tempfile, "tempdir", str(tmp_path))
     opened = []
     host = SimpleNamespace(

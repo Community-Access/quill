@@ -401,6 +401,7 @@ def fetch_transcript_cues(
     *,
     safe_mode: bool = False,
     auth_header: str = "",
+    include_untimed: bool = False,
 ) -> list[TranscriptCue]:
     """Fetch *url* once and parse it into timed cues.
 
@@ -413,7 +414,11 @@ def fetch_transcript_cues(
     if not url:
         return []
     raw = _fetch_transcript_bytes(url, auth_header=auth_header)
-    return parse_transcript_cues(raw, transcript_type)
+    cues = parse_transcript_cues(raw, transcript_type)
+    if include_untimed and not cues:
+        words = parse_transcript(raw, transcript_type)
+        return [TranscriptCue(0, 0, line.strip()) for line in words.splitlines() if line.strip()]
+    return cues
 
 
 def _cache_dir() -> Path:

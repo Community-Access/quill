@@ -414,6 +414,15 @@ def _start_next() -> None:
                 )
             except Exception as error:  # noqa: BLE001 - transcription succeeded; delivery did not
                 storage_error = error
+        if transcript_path and storage_error is None:
+            from quill.core.transcription.reader_source import save_result
+
+            try:
+                save_result(Path(transcript_path), text, transcript, name)
+            except (OSError, ValueError, OverflowError):
+                sentence += (
+                    " The transcript is saved as text only. Reader timings could not be saved."
+                )
         if transcript.notice:
             sentence += " " + transcript.notice
         if storage_error is not None:

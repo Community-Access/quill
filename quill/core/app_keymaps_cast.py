@@ -34,4 +34,13 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     "podcasts.read_transcript": "Alt+Shift+R",
     "podcasts.save_transcript": "Alt+Shift+S",
     "podcasts.open_transcript": "Alt+Shift+O",
+    # K in Speakers and N in Rename. Ctrl+Shift+1 through 5 are consecutive
+    # choices, in menu order, clear of the dynamic recent-episode shortcuts.
+    "podcasts.transcript_speakers": "Alt+Shift+K",
+    "podcasts.rename_speakers": "Alt+Shift+N",
+    "podcasts.time_none": "Ctrl+Shift+1",
+    "podcasts.time_headings": "Ctrl+Shift+2",
+    "podcasts.time_turn": "Ctrl+Shift+3",
+    "podcasts.time_paragraph": "Ctrl+Shift+4",
+    "podcasts.time_interval": "Ctrl+Shift+5",
 }

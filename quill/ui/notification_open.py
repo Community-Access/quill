@@ -153,6 +153,7 @@ def _job_name(job_id: str) -> str:
 def _open_reader(host: Any, path: Any, title: str, source_app: str) -> None:
     """The transcript in the shared reader: one line a paragraph, no player."""
     from quill.core.podcasts.transcripts import TranscriptCue
+    from quill.core.transcription.reader_source import from_text
     from quill.ui.transcript_reader import TranscriptReader
 
     try:
@@ -168,6 +169,7 @@ def _open_reader(host: Any, path: Any, title: str, source_app: str) -> None:
         getattr(host, "frame", None),
         title=title,
         cues=cues,
+        session=from_text(text, title, path, automatic=True),
         announce=_say(host),
         show_modal_dialog=getattr(host, "_show_modal_dialog", None),
         source_app=source_app,

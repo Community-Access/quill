@@ -203,6 +203,7 @@
   "cmd_project_transcript": "covered",
   "cmd_promote_heading": "covered",
   "cmd_quote_lines": "covered",
+  "cmd_read_transcript": "covered",
   "cmd_recent_documents": "covered",
   "cmd_redo": "covered",
   "cmd_release_channel": "covered",

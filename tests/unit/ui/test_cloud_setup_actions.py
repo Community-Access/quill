@@ -116,14 +116,18 @@ def test_paste_uses_only_the_masked_control(monkeypatch):
 def test_progress_keeps_settings_and_offers_account_setup(monkeypatch, selection):
     picker = MagicMock()
     picker.__enter__.return_value = picker
-    picker.ShowModal.return_value = wx.ID_OK if selection != -1 else wx.ID_CANCEL
+    modal = MagicMock(return_value=wx.ID_OK if selection != -1 else wx.ID_CANCEL)
     picker.GetSelection.return_value = selection
     monkeypatch.setattr(wx, "SingleChoiceDialog", lambda *args: picker)
     host = SimpleNamespace(
-        cmd_cloud_transcription_setup=MagicMock(), cmd_dictation_settings=MagicMock()
+        cmd_cloud_transcription_setup=MagicMock(),
+        cmd_dictation_settings=MagicMock(),
+        _show_modal_dialog=modal,
     )
     frame = SimpleNamespace(_host=host)
     ProgressActions._settings(frame)
+    modal.assert_called_once_with(picker, "Progress Settings")
+    picker.ShowModal.assert_not_called()
     assert host.cmd_dictation_settings.call_count == (selection == 0)
     assert host.cmd_cloud_transcription_setup.call_count == (selection == 1)
     if selection == 1:

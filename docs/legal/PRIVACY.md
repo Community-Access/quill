@@ -122,7 +122,14 @@ product improvement. Choose a local model for private material.
 
 The local queue keeps the source path, job options, vocabulary hints,
 a record of the approval and the result location. QUILL saves completed
-transcripts locally. The cloud setup file holds the Azure region or
+transcripts locally. A companion .quill-transcript.json file in the same
+directory can contain the spoken words, source phrase times and names.
+Changing a speaker in an imported transcript also creates a local companion
+beside that file. For fetched captions a local edited copy stays under
+transcript-edits, identified by a hash. It is readable text. Deleting a
+record from Progress leaves the saved files in place. Delete both the
+original and any companion if you intend to remove the transcript.
+The cloud setup file holds the Azure region or
 approved endpoint and disabled services. It contains no API keys.
 An interrupted job can resume after restart. Retry asks again. Safe Mode
 blocks cloud setup and uploads.

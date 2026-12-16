@@ -2355,9 +2355,9 @@ to open <strong>Transcript</strong>. If you have no episode selected,
 Cast uses the one playing. If the selected episode has no transcript,
 Cast tells you and leaves the playing episode alone.</p>
 <ul>
-<li><strong>Read Transcript…</strong> (Alt+Shift+R) opens a reader that
-follows along as the episode plays. Arrow to a line and press
-<strong>Enter</strong> to hear it.</li>
+<li><strong>Read Transcript…</strong> (Alt+Shift+R) opens the reader.
+Your cursor stays where you put it. Press <strong>Enter</strong> on a
+timed line to hear it while this episode is playing.</li>
 <li><strong>Save Transcript As…</strong> (Alt+Shift+S) lets you choose
 where to save it.</li>
 <li><strong>Open Transcript in Editor</strong> (Alt+Shift+O) saves it in
@@ -2379,10 +2379,184 @@ while it plays, then open the transcript in QUILL. Sending the same
 transcript again reopens the copy you already have; a copy you have
 edited is never written over, and a new one gets “(2)” on its name. The
 Transcript window stays open where you left it.</p>
-<p><strong>Save As…</strong> (Alt+S) in the Transcript window keeps the
-times as well as the words. Choose Markdown, plain text, WebVTT, SubRip,
-or <strong>Podcast transcript JSON</strong>, the podcast world’s own
-transcript format, with the times and the speakers.</p>
+<h4 id="speaker-and-time-controls-in-cast">Speaker and time controls in
+Cast</h4>
+<p>In the Transcript menu, <strong>Show Speakers</strong>
+(<strong>Alt+Shift+K</strong>) changes the current display and the next
+transcript. <strong>Rename Speakers…</strong>
+(<strong>Alt+Shift+N</strong>) opens the selected episode and lets you
+choose the speaker to name. In <strong>Timestamps</strong>, press
+<strong>Ctrl+Shift+1</strong> for none, <strong>Ctrl+Shift+2</strong>
+for headings, <strong>Ctrl+Shift+3</strong> for turns,
+<strong>Ctrl+Shift+4</strong> for paragraphs, or
+<strong>Ctrl+Shift+5</strong> to enter an interval. The same rows are
+available in Simple and Advanced menus.</p>
+<p>Inside the reader, <strong>Ctrl+.</strong> moves your cursor to the
+part playing. Playback never moves your cursor by itself. If the player
+has changed episodes, reopen the transcript for the episode now
+playing.</p>
+<p>In the read-only transcript, <strong>Alt+N</strong> opens
+<strong>Navigate</strong>. Press <strong>D</strong> to explore the
+reader keys without running them. Try <strong>S</strong>, then press
+<strong>Escape</strong> to stop describing keys. In a document or a text
+entry box, these letters still type normally. Press <strong>F1</strong>
+for help on a control.</p>
+<p>Try following one guest. Find a phrase with <strong>Ctrl+F</strong>,
+then press <strong>W</strong> to hear the speaker, time, section and
+turn when available. Press <strong>Alt+S</strong> to move to that
+person’s next turn. Press <strong>F</strong> to read only that person’s
+turns. Press <strong>F</strong> again or <strong>Escape</strong> to show
+everyone. Your place stays on the words you were reading. A section list
+needs chapter headings. A plain text transcript has no audio times.</p>
+<table>
+<thead>
+<tr>
+<th>Reader key</th>
+<th>What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Down</td>
+<td>Moves to the next line: the next turn, or the next paragraph of a
+long one.</td>
+</tr>
+<tr>
+<td>Up</td>
+<td>Moves to the line above.</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Moves to the next time somebody else starts speaking, skipping the
+rest of this speaker’s paragraphs.</td>
+</tr>
+<tr>
+<td>Shift+S</td>
+<td>Moves back to where the previous speaker started.</td>
+</tr>
+<tr>
+<td>Alt+S</td>
+<td>Moves to the next turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>Alt+Shift+S</td>
+<td>Moves to the previous turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Moves to the next section heading, which says when the section
+starts.</td>
+</tr>
+<tr>
+<td>Shift+H</td>
+<td>Moves to the heading of the section you are in, or the one before
+it.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+H</td>
+<td>Lists every section with its time. Enter goes to the one you
+choose.</td>
+</tr>
+<tr>
+<td>Ctrl+G</td>
+<td>Goes to a time you type: minutes (“10”), minutes and seconds
+(“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
+</tr>
+<tr>
+<td>Ctrl+.</td>
+<td>Moves to the line being played now. Playback never moves your place
+by itself.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Plays from the line you are on, when this transcript’s recording is
+playing.</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Says who is speaking, the section, the time and which turn this
+is.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Finds words in the transcript and says when they were said and by
+whom.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Finds the same words again, further on.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Finds the same words again, further back.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+L</td>
+<td>Lists every web address in the transcript, to open or copy.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Names the speaker on this line everywhere in the transcript, and
+keeps the name for next time. A name another speaker has offers to merge
+the two.</td>
+</tr>
+<tr>
+<td>V</td>
+<td>Show or hide speaker names without moving off the current
+words.</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Choose none, section headings, each turn, each paragraph or a
+regular interval.</td>
+</tr>
+<tr>
+<td>Shift+T</td>
+<td>Hide times or restore the last visible timestamp setting.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Shows only the turns of the speaker on this line. F again, or
+Escape, shows everyone.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Describe a reader key without running it. D or Escape exits.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+N</td>
+<td>Starts every paragraph with the speaker’s name, not only the first
+one of each turn. Off unless you turn it on; kept for every
+transcript.</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Names and times</strong></p>
+<p>Press <strong>V</strong> to show or hide speakers. Press
+<strong>T</strong> to choose no timestamps, section headings only, each
+speaker turn, each paragraph, or every 1 to 1,440 minutes.
+<strong>Shift+T</strong> hides times or restores the last visible
+choice. Names and times are independent. Hiding either keeps the data.
+You can still jump to a turn or a time and ask where you are. These
+choices carry over to the next transcript in the family of apps.</p>
+<p>On a speaker’s line press <strong>F2</strong>. Enter the name once to
+change it throughout this transcript. Clear the name to restore its
+number. A name already in use offers to merge the two voices.
+<strong>No</strong> is selected. Check carefully before choosing
+<strong>Yes</strong> because the merge has no Undo command. If there are
+no speaker labels to begin with, a rename cannot add them.</p>
+<p><strong>Save a copy</strong></p>
+<p>Press <strong>Alt+A</strong> for <strong>Save As</strong>. Choose
+Word, Markdown, plain text or HTML. For a timed source, WebVTT, SubRip
+and podcast JSON are available too. You can choose names and times for
+just this file. Captions always keep times. Export always includes all
+turns, even during a speaker filter. The original recording and
+transcript stay as they were unless you deliberately replace a file.</p>
+<p>Local name edits go into a companion file ending in
+.quill-transcript.json beside the original. For an online episode or
+video the edited copy stays in the local transcript-edits folder. A
+changed source can make previous edits inapplicable. Keep the companion
+file private, just as you would the original transcript.</p>
 <p>Transcripts are also how Cast works out chapters: when <strong>How
 long to spend looking</strong> is <strong>A while</strong> or longer in
 Preferences &gt; Chapters, Cast reads the published transcript to find
@@ -2391,17 +2565,6 @@ natural pauses. When the transcript shows a gap of two seconds or more,
 Cast is more likely to start a new section there. A podcast’s own
 chapters always come first. Cast only works out chapters for an episode
 that has none.</p>
-<p><strong>Who is speaking.</strong> When a transcript names its
-speakers, Cast keeps the names: each line in the reader starts with the
-speaker, such as “Dana Lee: Welcome back.” Cast reads the names a WebVTT
-transcript carries in its voice tags, and the names at the start of a
-SubRip line, such as “Dana Lee:”. It is careful with the second kind, so
-an ordinary sentence such as “Note: this was recorded in March” is never
-taken for a person: a name of up to four capitalised words counts when
-the first line starts with it, or when two or more lines start with a
-name. When you save a transcript, the speakers go with it. WebVTT writes
-them as voice tags, SubRip writes a name where the speaker changes, and
-Podcast transcript JSON keeps one for every line.</p>
 <h3 id="keeping-a-moment">Keeping a moment</h3>
 <p>When something in an episode is worth coming back to, you have three
 ways to keep it: a bookmark, a note in your own words, or a sentence you
@@ -8455,6 +8618,34 @@ through the focused list, and arrows navigate its rows or tree.</p>
 <tr>
 <td>Save Transcript As</td>
 <td>Alt+Shift+S</td>
+</tr>
+<tr>
+<td>Show Speakers</td>
+<td>Alt+Shift+K</td>
+</tr>
+<tr>
+<td>Rename Speakers</td>
+<td>Alt+Shift+N</td>
+</tr>
+<tr>
+<td>No timestamps</td>
+<td>Ctrl+Shift+1</td>
+</tr>
+<tr>
+<td>Section heading times</td>
+<td>Ctrl+Shift+2</td>
+</tr>
+<tr>
+<td>Times on each speaker turn</td>
+<td>Ctrl+Shift+3</td>
+</tr>
+<tr>
+<td>Times on each paragraph</td>
+<td>Ctrl+Shift+4</td>
+</tr>
+<tr>
+<td>Time interval</td>
+<td>Ctrl+Shift+5</td>
 </tr>
 <tr>
 <td>Open Transcript in Editor</td>

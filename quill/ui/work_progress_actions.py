@@ -136,7 +136,10 @@ class ProgressActions:
                     "Choose App settings for this app's preferences, or Set Up Cloud "
                     "Transcription to connect your own transcription account."
                 )
-                if picker.ShowModal() != wx.ID_OK:
+                from quill.ui.dialog_contract import show_modal_dialog
+
+                modal = getattr(self._host, "_show_modal_dialog", None) or show_modal_dialog
+                if modal(picker, "Progress Settings") != wx.ID_OK:
                     return
                 choice = picker.GetSelection()
             if choice == 0:
@@ -190,6 +193,16 @@ class ProgressActions:
             say(self._host, f"{item.title} is still {doing}; nothing to open yet.")
         elif item.state == FAILED:
             say(self._host, f"{item.title} did not finish, so there is nothing to open.")
+
+    def _read(self) -> None:
+        from quill.ui.transcript_reader_open import read_file
+
+        item = self.selected()
+        path = WorkSource.result_path(item) if item is not None else None
+        if path is None:
+            say(self._host, "Choose a finished transcript to read.")
+            return
+        read_file(self._host, path, parent=self)
 
     def _open_folder(self) -> None:
         item = self.selected()

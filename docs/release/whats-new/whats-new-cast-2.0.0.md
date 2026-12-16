@@ -2,6 +2,19 @@
 
 Cast brings your podcasts, folders, listening position, notes, and settings into one keyboard-friendly window.
 
+## Follow one voice in a transcript
+
+Cast's Transcript menu adds **Show Speakers** (Alt+Shift+K),
+**Rename Speakers** (Alt+Shift+N) and **Timestamps** (Ctrl+Shift+1 through
+Ctrl+Shift+5). In the reader, use **Ctrl+.** to go to the part playing.
+Your cursor stays put while you listen.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ## Find something to listen to
 
 - **Podcasts > Browse Podcasts**: explore Apple shows, episodes and categories by country, or try Podcast Index Trending. Combined Shows lists each matching feed once. Rows indicate shows you follow; Preview lists recent episodes' extras and publisher recommendations when available.

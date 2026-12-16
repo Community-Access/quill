@@ -40,6 +40,14 @@ The Progress window reports the speaker step after transcription. Labels
 follow the phrases into timed cues. The words survive a failed speaker step.
 Review the labels, especially with three or more voices.
 
+### Read by speaker or section (2026-12-16)
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ### Choose a service for each recording (2026-12-16)
 
 - **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.

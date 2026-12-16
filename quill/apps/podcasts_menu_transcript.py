@@ -20,9 +20,13 @@ binding, its key from ``APP_KEYMAPS["cast"]`` and its Command Palette entry.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from typing import Any
 
 import wx
+
+from quill.core.transcription import reader_store
+from quill.ui.transcript_reader_commands import time_description, with_time
 
 __all__ = ["TRANSCRIPT_ROWS", "CastTranscriptMenuMixin"]
 
@@ -32,6 +36,16 @@ TRANSCRIPT_ROWS: tuple[tuple[str, str, str], ...] = (
     ("podcasts.read_transcript", "&Read Transcript...", "podcast_read_transcript"),
     ("podcasts.save_transcript", "&Save Transcript As...", "podcast_save_transcript"),
     ("podcasts.open_transcript", "Open Transcript in &Editor", "podcast_open_transcript"),
+    ("podcasts.transcript_speakers", "Show Spea&kers", "podcast_show_speakers"),
+    ("podcasts.rename_speakers", "Re&name Speakers...", "podcast_rename_speakers"),
+)
+
+TIME_ROWS = (
+    ("podcasts.time_none", "&None", "none"),
+    ("podcasts.time_headings", "Section &Headings Only", "headings"),
+    ("podcasts.time_turn", "Each Speaker &Turn", "turn"),
+    ("podcasts.time_paragraph", "Each &Paragraph", "paragraph"),
+    ("podcasts.time_interval", "Every N &Minutes...", "interval"),
 )
 
 #: The Customize Features area that owns transcripts (core/podcasts/cast_features).
@@ -52,10 +66,27 @@ class CastTranscriptMenuMixin:
         menu = wx.Menu()
         for command_id, label, handler_name in TRANSCRIPT_ROWS:
             item_id = wx.NewIdRef()
-            menu.Append(item_id, app._menu_label(label, command_id))
+            if command_id == "podcasts.transcript_speakers":
+                menu.AppendSeparator()
+                menu.AppendCheckItem(item_id, app._menu_label(label, command_id))
+                self._cast_speaker_row = item_id
+            else:
+                menu.Append(item_id, app._menu_label(label, command_id))
             handler = getattr(self, handler_name)
             app.frame.Bind(wx.EVT_MENU, lambda _e, run=handler: run(), id=item_id)
             app._keep_menu_ids(item_id)
+        times = wx.Menu()
+        self._cast_time_rows = {}
+        for command_id, label, mode in TIME_ROWS:
+            item_id = wx.NewIdRef()
+            times.AppendRadioItem(item_id, app._menu_label(label, command_id))
+            self._cast_time_rows[mode] = item_id
+            app.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self.podcast_timestamps(m), id=item_id)
+            app._keep_menu_ids(item_id)
+        menu.AppendSubMenu(times, "&Timestamps")
+        self._cast_display_menus = (menu, times)
+        self._sync_transcript_menu()
+        menu.Bind(wx.EVT_MENU_OPEN, self._on_transcript_menu)
         menu_bar.Append(menu, "&Transcript")
         return menu
 
@@ -72,6 +103,74 @@ class CastTranscriptMenuMixin:
                 getattr(self, handler_name),
                 app._binding_for(command_id),
             )
+
+        for command_id, label, mode in TIME_ROWS:
+            app.commands.try_register(
+                command_id,
+                "Timestamps: " + label.replace("&", ""),
+                lambda m=mode: self.podcast_timestamps(m),
+                app._binding_for(command_id),
+            )
+
+    def _open_transcript_reader(self) -> Any:
+        window = getattr(self, "_transcript_window", None)
+        if window is not None and window.frame:
+            return window.reader
+        return None
+
+    def _transcript_options(self) -> Any:
+        from quill.ui.podcasts.transcript_actions import _transcript_detail
+
+        reader = self._open_transcript_reader()
+        return (
+            reader._session.options
+            if reader
+            else reader_store.load_options(_transcript_detail(self))
+        )
+
+    def _sync_transcript_menu(self) -> None:
+        if getattr(self, "_cast_display_menus", None) and self._cast_area_enabled(TRANSCRIPT_AREA):
+            options = self._transcript_options()
+            menu, times = self._cast_display_menus
+            menu.Check(self._cast_speaker_row, options.show_speakers)
+            times.Check(self._cast_time_rows[options.timestamps], True)
+
+    def _on_transcript_menu(self, event: Any) -> None:
+        self._sync_transcript_menu()
+        event.Skip()
+
+    def _apply_transcript_options(self, options: Any, message: str) -> None:
+        reader = self._open_transcript_reader()
+        if reader:
+            reader._update(options, message)
+        else:
+            try:
+                reader_store.save_options(options)
+            except OSError:
+                message = "Could not save this transcript setting."
+            self._announce(message)
+        self._sync_transcript_menu()
+
+    def podcast_show_speakers(self) -> None:
+        settings = self._transcript_options()
+        show = not settings.show_speakers
+        self._apply_transcript_options(
+            replace(settings, show_speakers=show), "Speakers shown." if show else "Speakers hidden."
+        )
+
+    def podcast_timestamps(self, mode: str) -> None:
+        options = with_time(self.frame, self._transcript_options(), mode)
+        if options:
+            self._apply_transcript_options(options, time_description(options))
+        else:
+            self._sync_transcript_menu()
+
+    def podcast_rename_speakers(self) -> None:
+        from quill.ui.podcasts.transcript_actions import read_transcript
+
+        pair = self._transcript_episode()
+        if pair is not None:
+            read_transcript(self, *pair, action="rename")
 
     # -- what the rows act on ---------------------------------------------- #
 

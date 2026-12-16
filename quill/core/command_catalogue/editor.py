@@ -213,6 +213,16 @@ _REVIEWED: tuple[CommandSpec, ...] = (
         group="AI",
     ),
     CommandSpec(
+        "tools.read_transcript",
+        "Read Transcript",
+        "Choose a local transcript to read by speaker, section or time",
+        aliases=("open captions", "read a transcript"),
+        examples=("read transcript", "open a transcript", "read a caption file"),
+        risk=_S,
+        kind=Kind.OPENS_DIALOG,
+        group="Tools",
+    ),
+    CommandSpec(
         "tools.windows_dictation_transcriptions",
         "Progress",
         "Open the Progress window: transcriptions and model downloads in the background",

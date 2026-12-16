@@ -165,6 +165,12 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
             "Opens the finished transcript, without changing any document first.",
             self._open,
         )
+        self.read_button = self._button(
+            files,
+            "Read Tr&anscript",
+            "Read the finished transcript by speaker, section or time, without opening an editor.",
+            self._read,
+        )
         self.folder_button = self._button(
             files,
             "Open &Folder",
@@ -245,6 +251,7 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
             self.up_button,
             self.down_button,
             self.open_button,
+            self.read_button,
             self.folder_button,
             self.copy_button,
             self.forget_button,
@@ -440,6 +447,7 @@ class WorkProgressWindow(ProgressActions, wx.Frame):
             self.up_button: movable and bool(waiting) and waiting[0] is not item,
             self.down_button: movable and bool(waiting) and waiting[-1] is not item,
             self.open_button: item is not None and source.result_path(item) is not None,
+            self.read_button: item is not None and source.result_path(item) is not None,
             self.folder_button: item is not None and source.folder(item) is not None,
             self.copy_button: item is not None,
         }

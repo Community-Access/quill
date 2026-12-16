@@ -19,6 +19,16 @@ Here are the moments we think you'll love most. Each has its own section
 further down. If you are deciding whether to install an update, read
 "Before you update" first.
 
+### Follow one voice in a transcript
+
+Open the captions of a playing YouTube video with **Ctrl+Shift+T**.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
 ### "Who is this?" Just ask
 
 Every radio listener has asked the air a question. Now the radio answers.

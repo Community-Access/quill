@@ -129,6 +129,7 @@ def test_composed_cast_menus_give_each_access_letter_one_target(monkeypatch, adv
     assert any("Recently Played" in s.replace("&", "") for s in menus["&Episode"])
     assert "Pla&y Queue Run" in menus["Play&back"]
     assert "&Read Transcript..." in menus["&Transcript"]
+    assert {"Show Spea&kers", "Re&name Speakers...", "&Timestamps"} <= set(menus["&Transcript"])
     assert "&Global Hotkeys..." in menus["T&ools"]
     assert ("&Back Up My Podcasts..." in menus["&Podcasts"]) == advanced
     groups = dict(menus)
@@ -173,9 +174,15 @@ def test_the_transcript_menu_and_palette_open_the_same_episode(
         key: (name, fn, binding)
     })
     monkeypatch.setattr(wx, "NewIdRef", count(1).__next__)
-    monkeypatch.setattr(
-        wx, "Menu", lambda: SimpleNamespace(Append=lambda id, label: labels.update({id: label}))
-    )
+
+    class CaptureMenu(_Menu):
+        def Append(self, item, label):
+            labels[item] = label
+            return super().Append(item, label)
+
+        AppendCheckItem = AppendRadioItem = Append
+
+    monkeypatch.setattr(wx, "Menu", CaptureMenu)
     bar = Mock()
     host._build_transcript_menu(bar)
     assert bar.Append.call_args.args[1] == "&Transcript"
@@ -327,4 +334,95 @@ def test_cast_composes_help_with_progress_and_no_duplicate_letters(monkeypatch, 
         "alt+shift+r",
         "alt+shift+s",
         "alt+shift+o",
+        "alt+shift+k",
+        "alt+shift+n",
+        *(f"ctrl+shift+{n}" for n in range(1, 6)),
     } <= set(shortcuts)
+
+
+def test_display_items_update_the_same_session_and_persist_with_no_player(monkeypatch, tmp_path):
+    from quill.apps import podcasts_menu_transcript as menu
+    from quill.core.transcription import reader_store
+
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    host = _Host(False)
+    said = []
+    host._announce = said.append
+    host.podcast_show_speakers()
+    assert not reader_store.load_options().show_speakers
+    assert said == ["Speakers hidden."]
+    host.podcast_timestamps("turn")
+    assert reader_store.load_options().timestamps == "turn"
+    monkeypatch.setattr(menu, "with_time", lambda *args: None)
+    host.podcast_timestamps("interval")
+    assert reader_store.load_options().timestamps == "turn"
+
+
+def test_cast_reader_rechecks_current_episode_and_keeps_renames_for_exports(monkeypatch, tmp_path):
+    from quill.core.podcasts import transcripts
+    from quill.core.transcription import reader_store
+    from quill.ui import transcript_reader_save
+    from quill.ui.podcasts import transcript_actions as actions
+    from quill.ui.podcasts import transcript_window
+
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(actions, "_episode_bookmarks", lambda *args: [])
+    controller = SimpleNamespace(
+        state=SimpleNamespace(episode_guid="one"),
+        seek_to=Mock(return_value=True),
+        position_ms=lambda: 1000,
+    )
+    show = SimpleNamespace(title="Synthetic", id="pod")
+    episode = SimpleNamespace(
+        title="Episode",
+        guid="one",
+        description="",
+        tags=SimpleNamespace(
+            psc_chapters=[SimpleNamespace(start_ms=0, title="Overview", image_url="", link_url="")]
+        ),
+    )
+    cues = [
+        transcripts.TranscriptCue(0, 1000, "A", "Ann"),
+        transcripts.TranscriptCue(1200, 4000, "B", "Ben"),
+    ]
+    data = []
+    rename = Mock()
+
+    def window(*args, **kwargs):
+        data.append(kwargs)
+        return SimpleNamespace(reader=SimpleNamespace(rename_speaker=rename))
+
+    export = Mock()
+    monkeypatch.setattr(transcript_window, "open_transcript_window", window)
+    monkeypatch.setattr(transcript_reader_save, "save_as", export)
+    host = SimpleNamespace(
+        dialog=None, _announce=Mock(), _controller=controller, _on_send_show_notes=Mock()
+    )
+    actions._open_reader(host, show, episode, cues, "rename")
+    rename.assert_called_once_with(pick=True)
+    [opened] = data
+    assert "Section: Overview" in opened["session"].view.text
+    opened["session"].rename("s1", "Dana")
+    assert opened["seek_to_ms"](2000)
+    controller.state.episode_guid = "other"
+    assert not opened["seek_to_ms"](3100)
+    assert opened["position_ms"]() == -1
+    controller.seek_to.assert_called_once_with(2000)
+    actions._open_reader(host, show, episode, cues, "save")
+    saved = export.call_args.args[1]
+    assert "Dana" in saved.export("json")
+    actions._open_reader(host, show, episode, cues, "editor")
+    assert "Dana" in host._on_send_show_notes.call_args.args[0]
+
+
+def test_cast_plain_text_uses_the_same_single_fetch_and_no_invented_time(monkeypatch):
+    from quill.core.podcasts import transcripts
+
+    fetch = Mock(return_value=b"First line.\nSecond line.")
+    monkeypatch.setattr(transcripts, "_fetch_transcript_bytes", fetch)
+    rows = transcripts.fetch_transcript_cues(
+        "https://example.invalid/test.txt", "text/plain", include_untimed=True
+    )
+    assert rows and all(not c.start_ms and not c.end_ms for c in rows)
+    assert "First line." in transcripts.cues_to_text(rows)
+    fetch.assert_called_once()

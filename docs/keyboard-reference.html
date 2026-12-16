@@ -250,7 +250,7 @@ cannot drift from the code. Bindings shown as
 release, then the second key. Every binding here is a <em>default</em> –
 the in-app reference (Help &gt; Open Keyboard Reference) always shows
 your own customised keymap.</p>
-<p>Editor commands with default bindings: 622.</p>
+<p>Editor commands with default bindings: 623.</p>
 <h2 id="the-quill-editor">The QUILL editor</h2>
 <h3 id="files">Files</h3>
 <table>
@@ -1731,6 +1731,11 @@ your own customised keymap.</p>
 <td>(unbound by default)</td>
 <td>Language Servers…</td>
 <td><code>tools.language_servers</code></td>
+</tr>
+<tr>
+<td>(unbound by default)</td>
+<td>Read Transcript…</td>
+<td><code>tools.read_transcript</code></td>
 </tr>
 <tr>
 <td>(unbound by default)</td>
@@ -4606,18 +4611,28 @@ never inside the QUILL editor.</p>
 <td><code>tools.hosted_ai_privacy</code></td>
 </tr>
 <tr>
+<td>Alt+Shift+K</td>
+<td>Show Speakers</td>
+<td><code>podcasts.transcript_speakers</code></td>
+</tr>
+<tr>
+<td>Alt+Shift+N</td>
+<td>Rename Speakers…</td>
+<td><code>podcasts.rename_speakers</code></td>
+</tr>
+<tr>
 <td>Alt+Shift+O</td>
-<td>Open transcript</td>
+<td>Open Transcript in Editor</td>
 <td><code>podcasts.open_transcript</code></td>
 </tr>
 <tr>
 <td>Alt+Shift+R</td>
-<td>Read transcript</td>
+<td>Read Transcript…</td>
 <td><code>podcasts.read_transcript</code></td>
 </tr>
 <tr>
 <td>Alt+Shift+S</td>
-<td>Save transcript</td>
+<td>Save Transcript As…</td>
 <td><code>podcasts.save_transcript</code></td>
 </tr>
 <tr>
@@ -4764,6 +4779,31 @@ never inside the QUILL editor.</p>
 <td>Ctrl+I</td>
 <td>Player Information…</td>
 <td><code>podcasts.player_information</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+1</td>
+<td>Timestamps: None</td>
+<td><code>podcasts.time_none</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+2</td>
+<td>Timestamps: Section Headings Only</td>
+<td><code>podcasts.time_headings</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+3</td>
+<td>Timestamps: Each Speaker Turn</td>
+<td><code>podcasts.time_turn</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+4</td>
+<td>Timestamps: Each Paragraph</td>
+<td><code>podcasts.time_paragraph</code></td>
+</tr>
+<tr>
+<td>Ctrl+Shift+5</td>
+<td>Timestamps: Every N Minutes…</td>
+<td><code>podcasts.time_interval</code></td>
 </tr>
 <tr>
 <td>Ctrl+Shift+8</td>
@@ -6566,6 +6606,157 @@ never inside the QUILL editor.</p>
 <td>Shift+F9</td>
 <td>Explain That</td>
 <td><code>wordpress.workbench.explain_result</code></td>
+</tr>
+</tbody>
+</table>
+<h2 id="read-only-transcript-reader">Read-only transcript reader</h2>
+<p>These shortcuts apply while the read-only transcript has focus. Press
+Escape to leave Key Describer, then to clear a speaker filter.</p>
+<table>
+<thead>
+<tr>
+<th>Key</th>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Down</td>
+<td>Next Turn</td>
+<td>Moves to the next line: the next turn, or the next paragraph of a
+long one.</td>
+</tr>
+<tr>
+<td>Up</td>
+<td>Previous Turn</td>
+<td>Moves to the line above.</td>
+</tr>
+<tr>
+<td>S</td>
+<td>Next Speaker Change</td>
+<td>Moves to the next time somebody else starts speaking, skipping the
+rest of this speaker’s paragraphs.</td>
+</tr>
+<tr>
+<td>Shift+S</td>
+<td>Previous Speaker Change</td>
+<td>Moves back to where the previous speaker started.</td>
+</tr>
+<tr>
+<td>Alt+S</td>
+<td>Same Speaker’s Next Turn</td>
+<td>Moves to the next turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>Alt+Shift+S</td>
+<td>Same Speaker’s Previous Turn</td>
+<td>Moves to the previous turn by the person speaking on this line.</td>
+</tr>
+<tr>
+<td>H</td>
+<td>Next Section</td>
+<td>Moves to the next section heading, which says when the section
+starts.</td>
+</tr>
+<tr>
+<td>Shift+H</td>
+<td>Previous Section</td>
+<td>Moves to the heading of the section you are in, or the one before
+it.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+H</td>
+<td>Sections List</td>
+<td>Lists every section with its time. Enter goes to the one you
+choose.</td>
+</tr>
+<tr>
+<td>Ctrl+G</td>
+<td>Go to Time</td>
+<td>Goes to a time you type: minutes (“10”), minutes and seconds
+(“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
+</tr>
+<tr>
+<td>Ctrl+.</td>
+<td>Go to What’s Playing</td>
+<td>Moves to the line being played now. Playback never moves your place
+by itself.</td>
+</tr>
+<tr>
+<td>Enter</td>
+<td>Play from Here</td>
+<td>Plays from the line you are on, when this transcript’s recording is
+playing.</td>
+</tr>
+<tr>
+<td>W</td>
+<td>Where Am I</td>
+<td>Says who is speaking, the section, the time and which turn this
+is.</td>
+</tr>
+<tr>
+<td>Ctrl+F</td>
+<td>Find</td>
+<td>Finds words in the transcript and says when they were said and by
+whom.</td>
+</tr>
+<tr>
+<td>F3</td>
+<td>Find Next</td>
+<td>Finds the same words again, further on.</td>
+</tr>
+<tr>
+<td>Shift+F3</td>
+<td>Find Previous</td>
+<td>Finds the same words again, further back.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+L</td>
+<td>Links</td>
+<td>Lists every web address in the transcript, to open or copy.</td>
+</tr>
+<tr>
+<td>F2</td>
+<td>Rename Speaker</td>
+<td>Names the speaker on this line everywhere in the transcript, and
+keeps the name for next time. A name another speaker has offers to merge
+the two.</td>
+</tr>
+<tr>
+<td>V</td>
+<td>Show Speakers</td>
+<td>Show or hide speaker names without moving off the current
+words.</td>
+</tr>
+<tr>
+<td>T</td>
+<td>Timestamps</td>
+<td>Choose none, section headings, each turn, each paragraph or a
+regular interval.</td>
+</tr>
+<tr>
+<td>Shift+T</td>
+<td>Show Timestamps</td>
+<td>Hide times or restore the last visible timestamp setting.</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Show Only This Speaker</td>
+<td>Shows only the turns of the speaker on this line. F again, or
+Escape, shows everyone.</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Key Describer</td>
+<td>Describe a reader key without running it. D or Escape exits.</td>
+</tr>
+<tr>
+<td>Ctrl+Shift+N</td>
+<td>Say the Speaker’s Name on Every Paragraph</td>
+<td>Starts every paragraph with the speaker’s name, not only the first
+one of each turn. Off unless you turn it on; kept for every
+transcript.</td>
 </tr>
 </tbody>
 </table>
