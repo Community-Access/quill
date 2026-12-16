@@ -20,6 +20,10 @@ from quill.core.transcription.options import TranscriptRenderOptions
 MAX_CUE_MS = 7000
 MAX_LINES = 2
 LINE_WIDTH = 42
+#: For a paragraph with no known end: about 150 words a minute, and never less
+#: than a second on screen.
+MS_PER_WORD = 400
+MIN_UNKNOWN_MS = 1000
 
 
 def _cards(text: str, duration: int, prefix: str) -> list[str]:
@@ -49,6 +53,18 @@ def _cards(text: str, duration: int, prefix: str) -> list[str]:
     return chunks
 
 
+def _unknown_duration(phrase: TranscriptCue, starts: list[int]) -> int:
+    """A paragraph whose end is unknown (``end_ms`` 0) still needs cards a reader can see.
+
+    Without this every card of such a paragraph would start and end at the same
+    moment, and a player shows a zero-length cue for no time at all. Estimate a
+    reading pace, and stop at the next phrase so cards never run into it.
+    """
+    estimate = max(MIN_UNKNOWN_MS, len(phrase.text.split()) * MS_PER_WORD)
+    later = [start for start in starts if start > phrase.start_ms]
+    return min(estimate, later[0] - phrase.start_ms) if later else estimate
+
+
 def render_captions(doc: TranscriptDocument, fmt: str, options: TranscriptRenderOptions) -> str:
     """Keep each timed paragraph or aside. The model doesn't retain subparagraph timings."""
     phrases: list[TranscriptCue] = []
@@ -59,10 +75,11 @@ def render_captions(doc: TranscriptDocument, fmt: str, options: TranscriptRender
                 phrases.extend(
                     TranscriptCue(a.start_ms, a.end_ms, a.text, a.speaker_id) for a in para.asides
                 )
+    starts = sorted({phrase.start_ms for phrase in phrases})
     cues: list[TranscriptCue] = []
     for phrase in phrases:
         speaker = doc.display_name(phrase.speaker) if options.show_speakers else ""
-        duration = max(0, phrase.end_ms - phrase.start_ms)
+        duration = max(0, phrase.end_ms - phrase.start_ms) or _unknown_duration(phrase, starts)
         prefix = (
             f"{speaker}: "
             if fmt == "srt" and speaker and (not cues or cues[-1].speaker != speaker)

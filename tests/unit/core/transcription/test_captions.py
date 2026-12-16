@@ -47,6 +47,25 @@ def test_long_cards(fmt: str) -> None:
             assert len(lines) <= 2 and all(len(line) <= 42 for line in lines)
 
 
+@pytest.mark.parametrize("fmt", ["srt", "vtt", "json"])
+def test_unknown_paragraph_ends_still_show(fmt: str) -> None:
+    """``end_ms`` 0 means unknown: no card may be zero-length or run into the next."""
+    body = "Watch the river. " + "The path turns here. " * 6
+    doc = from_cues([
+        TranscriptCue(1000, 0, body.strip(), "Jo"),
+        TranscriptCue(30000, 0, "Then home.", "Jo"),
+        TranscriptCue(30500, 0, "Quickly.", "Nia"),
+    ])
+    text = render(doc, fmt)
+    cues = parse_transcript_cues(text.encode(), "application/json" if fmt == "json" else "")
+    assert all(c.end_ms > c.start_ms for c in cues)
+    assert all(a.end_ms <= b.start_ms for a, b in zip(cues, cues[1:], strict=False))
+    first = [c for c in cues if c.start_ms < 30000]
+    assert first[-1].end_ms == 1000 + 27 * 400  # 27 words at about 150 a minute
+    home = next(c for c in cues if c.text.startswith("Then") or "Then home" in c.text)
+    assert home.end_ms == 30500  # stops where the next phrase starts
+
+
 def test_long_few_words() -> None:
     doc = from_cues([TranscriptCue(0, 21000, "Three words here.")])
     assert render(doc, "vtt").count("-->") == 3
