@@ -192,7 +192,7 @@ def titles_from_text(text: str) -> list[str]:
         return [title for _ms, title in _parse_pod2_pairs(text)]
     lines = text.splitlines()
     if any("INDEX 01" in line.upper() for line in lines):
-        return [title for _ms, title in _parse_cue_pairs(lines)]
+        return [title for _ms, title in parse_cue_pairs(lines)]
     csv_titles = _titles_from_csv(text)
     if csv_titles:
         return csv_titles
@@ -241,7 +241,7 @@ def _titles_from_csv(text: str) -> list[str]:
     return titles
 
 
-def _parse_cue_pairs(lines: list[str]) -> list[tuple[int, str]]:
+def parse_cue_pairs(lines: list[str]) -> list[tuple[int, str]]:
     pairs: list[tuple[int, str]] = []
     title = ""
     for raw in lines:
@@ -321,7 +321,7 @@ def parse_chapter_text(text: str, total_ms: int) -> list[Chapter]:
         pairs = [(ms, title) for ms, title, _u, _i in entries]
         extras_by_start = {ms: (url, img) for ms, _t, url, img in entries if url or img}
     elif any("INDEX 01" in line.upper() for line in lines):
-        pairs = _parse_cue_pairs(lines)
+        pairs = parse_cue_pairs(lines)
     else:
         for raw in lines:
             s = raw.strip()

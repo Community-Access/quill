@@ -26,6 +26,8 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.media.list_moves import ChangeHistory
+from quill.core.media.playable_formats import OPEN_WILDCARD as _OPEN_WILDCARD
+from quill.core.media.playable_formats import PLAYABLE_SUFFIXES, scan_folder
 from quill.core.media.player_playlist import (
     add_items,
     follow_order,
@@ -34,41 +36,17 @@ from quill.core.media.player_playlist import (
     randomised,
     remove_rows,
     sort_items,
-    track_item,
 )
 
 __all__ = ["PLAYABLE_SUFFIXES", "PlayerPlaylistMixin"]
 
-#: What Add Folder picks up: the kinds Open File offers.
-PLAYABLE_SUFFIXES = frozenset({
-    ".mp3",
-    ".m4b",
-    ".m4a",
-    ".aac",
-    ".ogg",
-    ".oga",
-    ".opus",
-    ".flac",
-    ".wav",
-    ".wma",
-    ".aiff",
-    ".aif",
-})
 _ORDER_SHUFFLE_KEY = "playlist_shuffle"
 _ORDER_REPEAT_KEY = "playlist_repeat"
 
 
 def folder_files(folder: Path) -> list[Path]:
-    """The playable files in *folder*, in the order a person reads them."""
-    from quill.core.radio.natural_order import natural_key
-
-    try:
-        files = [
-            p for p in folder.iterdir() if p.is_file() and p.suffix.lower() in PLAYABLE_SUFFIXES
-        ]
-    except OSError:
-        return []
-    return sorted(files, key=lambda p: natural_key(p.name))
+    """Folder books and queues use one natural order and one list of formats."""
+    return scan_folder(folder).files
 
 
 class PlayerPlaylistMixin:
@@ -254,7 +232,7 @@ class PlayerPlaylistMixin:
     # -- adding -----------------------------------------------------------
 
     def _add_paths(self, paths: list[Path], what: str) -> None:
-        new = [track_item(path) for path in paths]
+        new = self._items_from_files(paths)
         if not new:
             self._announce("Nothing to add.")
             return
@@ -274,7 +252,7 @@ class PlayerPlaylistMixin:
         """Insert: add files after the highlighted row."""
         import wx
 
-        from quill.apps.player import _OPEN_WILDCARD
+        from quill.apps.player_open import queue_held
 
         with wx.FileDialog(
             self.frame,
@@ -285,8 +263,9 @@ class PlayerPlaylistMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             paths = [Path(path) for path in picker.GetPaths()]
-        if self._list_side() == "up_next":  # Insert in Up Next queues them
-            self._announce(self._queue_paths([str(p) for p in paths], play_next=False))
+            queue = queue_held()
+        if queue or self._list_side() == "up_next":
+            self._queue_inputs(paths, play_next=False)
             return
         self._add_paths(paths, "add files")
 
@@ -298,14 +277,7 @@ class PlayerPlaylistMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             folder = Path(picker.GetPath())
-        files = folder_files(folder)
-        if not files:
-            self._announce("No files this player can play were found in that folder.")
-            return
-        if self._list_side() == "up_next":
-            self._announce(self._queue_paths([str(f) for f in files], play_next=False))
-            return
-        self._add_paths(files, "add folder")
+        self._add_folder_contents(folder)
 
     # -- removing, moving, sorting ----------------------------------------
 
@@ -418,7 +390,7 @@ class PlayerPlaylistMixin:
     def _on_open_playlist(self, _event: Any = None) -> None:
         import wx
 
-        from quill.core.media.playlist_files import OPEN_WILDCARD, read_playlist_text
+        from quill.core.media.playlist_files import OPEN_WILDCARD
 
         with wx.FileDialog(
             self.frame,
@@ -429,21 +401,7 @@ class PlayerPlaylistMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             path = Path(picker.GetPath())
-        try:
-            text = path.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError as error:
-            self._show_message_box(f"Could not read {path.name}.\n\n{error}", "QUILL Player")
-            return
-        read = read_playlist_text(text, path)
-        if not read.items:
-            self._announce(f"{path.name} has nothing this player can play.")
-            return
-        self._replace_playlist(read.items, whole_book=False, current=-1)
-        self._play_row(0)
-        skipped = (
-            f" Left out {read.skipped} that could not be found or played." if read.skipped else ""
-        )
-        self._announce(f"{len(read.items)} items from {path.stem}.{skipped}")
+        self._open_playlist_path(path)
 
     def _on_save_playlist(self, _event: Any = None) -> None:
         import wx
@@ -463,7 +421,18 @@ class PlayerPlaylistMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             chosen = Path(picker.GetPath())
-        path, text = playlist_file_text(self._playlist, chosen)
+            selected = getattr(picker, "GetFilterIndex", lambda: 0)()
+        path, text = playlist_file_text(self._playlist, chosen, selected=selected)
+        if path != chosen and path.exists():
+            if (
+                self._show_message_box(
+                    f"Replace the existing playlist {path.name}?",
+                    "Save Playlist",
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
+                != wx.YES
+            ):
+                return
         try:
             write_text_atomic(path, text)
         except OSError as error:

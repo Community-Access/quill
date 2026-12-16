@@ -5,15 +5,14 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from quill.core.radio.natural_order import natural_key
+from quill.core.media.playable_formats import AUDIO, scan_folder
 
-AUDIO_SUFFIXES = frozenset({".mp3", ".m4a", ".m4b", ".flac"})
+AUDIO_SUFFIXES = frozenset(AUDIO)
 
 
 def folder_tracks(folder: Path) -> list[Path]:
-    """The folder's audio files in the order a person reads them (2 before 10)."""
-    files = (p for p in folder.iterdir() if p.suffix.lower() in AUDIO_SUFFIXES)
-    return sorted(files, key=lambda p: natural_key(p.name))
+    """The same files and reading order as Player's Add Folder."""
+    return scan_folder(folder).files
 
 
 def track_nodes(files: list[Path]) -> list[tuple[str, tuple[str, object], int]]:

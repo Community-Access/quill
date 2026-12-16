@@ -483,7 +483,7 @@ the clip keys and skip-amount keys; Ctrl+Shift+T (it is Always on Top); per-item
 effects and speed; a Recent submenu; a Plugins menu; global keys; the resume half
 of the book threshold; keeping the Playlist across restarts; tag editing.
 
-### 9.0a Up Next and moving things in both lists (shipped)
+### 9.0a Up Next and moving things in both lists (2.0 review)
 
 **The model** is one wx-free `UpNext` (`quill/core/media/up_next.py`): an ordered
 list of `UpNextEntry` (path or address, title, saved position, speed, effects, in
@@ -541,13 +541,34 @@ button with no match says so rather than closing.
 under their own hand-over actions and queued without raising the window; drops
 on the list; Q and Shift+Q in the Book Library; Load Playlist into Up Next
 (Ctrl+Alt+Shift+O); voice ("queue this", "play this next", "what's next"). Save
-Up Next as Playlist (Ctrl+Alt+Shift+S) writes M3U8 or XSPF. Where Am I? ends with
+Up Next as Playlist (Ctrl+Alt+Shift+S) writes M3U8, XSPF, M3U or PLS. Where Am I? ends with
 "Then: The Storm, and 3 more queued"; the tray has an Up Next submenu of ten.
 
-**Not yet:** the Explorer "Queue in QUILL Player" verb (it needs the Player's
-installer to register it; the command line it would run is done); Q in Recently
-Played (the list does not exist yet); mouse drag-reordering with an insertion
-line; "Send to QUILL Player's Up Next" from Cast and Radio.
+**Explorer and selection.** The Player installer registers a per-user Queue
+verb on files and folders. It invokes QuillPlayer.exe --queue with a quoted
+path. The generator and the file pickers consume the same list in
+quill/core/media/playable_formats.py. Regenerate the installer include with
+python -m quill.tools.player_explorer --write. A drag uses the same block moves
+and history as a keyboard edit. Space selects a row and slash reports the
+selection. J filters by title or row number. Sending from Cast and Radio
+remains separate future work.
+
+**Format check, 16 December 2026.** The reviewed [pinned pack](https://github.com/Community-Access/quill/releases/download/assets-v1/libmpv-pack.zip)
+has SHA-256 637c9a3db848f0cb156edf2d869bf5f658ce399f98f1e31b57bda8e2f2c0db9f.
+Its libmpv-2.dll (mpv v0.41.0-39-ga58dd8ac4) has SHA-256
+67176a5f00ecc53645b0d3bc6607046fb4225a76d6227a0ed3e7368dda08ea26.
+Static inspection found container or codec identifiers covering all 37
+extensions, including ALAC, WavPack, Musepack, Speex and the AU signature.
+Codec identifiers show what is compiled in. Decoding sample files on
+Windows remains a separate verification step.
+
+**No Open Disc command in this build.** The corresponding
+[mpv build definition](https://github.com/mpv-player/mpv/blob/a58dd8ac4/meson.build)
+requires libcdio and libcdio_paranoia to compile the
+[CD audio input](https://github.com/mpv-player/mpv/blob/a58dd8ac4/stream/stream_cdda.c).
+The DLL contains the generic disc wrapper name, but no libcdio, CD-Text,
+CDDA-device or track-switch strings from that input. The existing package
+does not establish CD support. No additional CD dependency is introduced.
 
 ### 9.1 The full Player Window
 

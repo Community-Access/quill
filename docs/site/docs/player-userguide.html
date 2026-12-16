@@ -384,7 +384,9 @@ then T for Sleep Timer.</p>
 AAC, OGG/Opus, FLAC, WAV, and more). It becomes the Playlist.</li>
 <li><strong>Open Folder as Book</strong> — <strong>Shift+L</strong>
 (Ctrl+Shift+O still works too). Point it at a folder of audio and it
-plays the files in order as one book.</li>
+plays the files in order as one book. To queue the folder instead, hold
+<strong>Shift</strong> as you press <strong>Enter</strong> to confirm
+the folder. You can do the same in Open File.</li>
 <li><strong>Open Location</strong> — <strong>Ctrl+L</strong>, as in
 Winamp. Type or paste the address of a file or stream on the web; it
 must start with https. If you have just copied an https link, it is
@@ -402,8 +404,10 @@ Library was on Ctrl+L; that key is Open Location now, as it is in
 Winamp.</li>
 <li><strong>Open Playlist</strong> — <strong>File &gt; Open
 Playlist…</strong> (Ctrl+Alt+O) reads an M3U, M3U8, PLS or XSPF
-playlist. Files on this computer and https addresses come in; anything
-else is left out, and the player tells you how many.</li>
+playlist, or a CUE sheet. Player keeps local files and https addresses
+and tells you how many entries it skipped. Keep the CUE sheet with its
+audio files. Use the Chapters page to find a track in a single
+recording.</li>
 <li><strong>From inside QUILL</strong> — open the player from
 <strong>Tools &gt; Media &gt; Media Player</strong>; it launches this
 same app and shares your library, bookmarks, and positions.</li>
@@ -416,6 +420,19 @@ Your place is saved every fifteen seconds while you listen and again the
 moment you close the Player, so closing never loses the last few
 seconds.</p>
 <hr />
+<h3 id="which-files-can-i-open">Which files can I open?</h3>
+<ul>
+<li><strong>Audio</strong> includes MP3, MP2, AAC, M4A and M4B
+(including Apple Lossless), Ogg, Opus, FLAC, WAV, WMA, AIFF, APE,
+WavPack, MKA, AC-3, E-AC-3, DTS, AMR, AU, CAF, Musepack, TTA and
+Speex.</li>
+<li><strong>Video soundtracks</strong> include MP4, M4V, MKV, WebM, AVI,
+MOV, WMV, FLV, MPEG, TS and 3GP. Player plays the sound.</li>
+<li>A file must contain readable audio. If the fallback Windows player
+(wx.media) cannot open a format, the message identifies the file and
+suggests the libmpv engine. MIDI needs a sound font. This build also
+leaves out audio CDs.</li>
+</ul>
 <h2 id="3a-the-playlist">3a. The Playlist</h2>
 <p>The Playlist is the list of what plays, in order. Opening a file
 makes a Playlist of one; opening a folder or a book with several files
@@ -431,8 +448,10 @@ press Alt+E again to bring it back.</p>
 <p>Changing it:</p>
 <ul>
 <li><strong>Insert</strong> adds files after the row you are on;
-<strong>Shift+Insert</strong> adds a whole folder. You hear how many
-were added and where: “Added 3 items, now 4 to 6 of 9.”</li>
+<strong>Shift+Insert</strong> adds a whole folder. Choose Yes to include
+subfolders or No for just this folder. You hear how many were added,
+where, and the names Player skipped. Cancel leaves both lists
+unchanged.</li>
 <li><strong>Delete</strong> takes the selected rows off the Playlist. It
 only works in the Playlist: pressed anywhere else, it does nothing but
 tell you so, so it can never remove a track you were not looking at. The
@@ -455,8 +474,8 @@ many.</li>
 says what it undid. <strong>Ctrl+Y</strong> does it again.</li>
 <li><strong>Ctrl+Shift+Delete</strong> clears the whole Playlist. Ctrl+Z
 brings it back.</li>
-<li><strong>Ctrl+S</strong> saves the Playlist as an M3U8 or XSPF file,
-which other players read too.</li>
+<li><strong>Ctrl+S</strong> saves the Playlist as an M3U8, M3U, PLS or
+XSPF file, which other players read too.</li>
 </ul>
 <p>Moving rows further, cutting and pasting, and queueing them in Up
 Next are in the next chapter, because the same keys work in both
@@ -514,6 +533,11 @@ goes back into the Playlist, just after what is playing.</li>
 <li><strong>Insert</strong> and <strong>Shift+Insert</strong>, pressed
 in Up Next, queue files or a whole folder rather than adding them to the
 Playlist.</li>
+<li>In an installed copy, select a file or folder in File Explorer,
+press <strong>Shift+F10</strong>, and choose <strong>Queue in QUILL
+Player</strong>. On Windows 11 check <strong>Show more options</strong>.
+The command leaves your default player alone. A portable copy can use
+the command line or paste instead.</li>
 <li><strong>Drop files</strong> from File Explorer onto the Up Next list
 to queue them.</li>
 <li><strong>Ctrl+V</strong> in Up Next queues files you copied in File
@@ -686,8 +710,8 @@ listening position.</p>
 asks nothing, because <strong>Ctrl+Z</strong> brings it back: “Up Next
 cleared. Ctrl+Z brings it back.”</li>
 <li><strong>File &gt; Save Up Next as Playlist…</strong>
-(<strong>Ctrl+Alt+Shift+S</strong>) saves it as M3U8 or XSPF.
-<strong>Ctrl+S</strong> saves the Playlist the same two ways.</li>
+(<strong>Ctrl+Alt+Shift+S</strong>) saves it as M3U8, XSPF, M3U or PLS.
+<strong>Ctrl+S</strong> saves the Playlist in the same formats.</li>
 </ul>
 <hr />
 <h2 id="4-playback-and-the-keyboard">4. Playback and the keyboard</h2>

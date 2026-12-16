@@ -224,12 +224,15 @@ def resolve_within(root: Path, name: str) -> Path | None:
         return None
     try:
         base = root.resolve()
-        candidate = (root / name).resolve()
+        # Treat backslashes as path separators on every host. Windows-created
+        # DAISY and CUE references must get the same containment check on POSIX.
+        joined = root.joinpath(*parsed.parts)
+        candidate = joined.resolve()
         if not candidate.is_relative_to(base):
             return None
     except (OSError, ValueError):
         return None
-    return root / name
+    return joined
 
 
 def contained_headings(headings: list[DaisyHeading], root: Path) -> list[DaisyHeading]:

@@ -125,12 +125,19 @@ def parse_pls(text: str) -> list[RadioStation]:
     titles are matched to files by *number* rather than by position. An entry
     with no matching ``Title`` falls back to its host, as in M3U import.
     """
+    return _stations(pls_entries(text))
+
+
+def pls_entries(text: str) -> list[tuple[str, str]]:
+    """Ordered title/location pairs, before Radio discards local file paths."""
     titles = {index: value for index, value in _PLS_TITLE_RE.findall(text or "")}
     entries = [
-        (int(index), titles.get(index, ""), url) for index, url in _PLS_FILE_RE.findall(text or "")
+        (int(index), titles.get(index, ""), url)
+        for index, url in _PLS_FILE_RE.findall(text or "")
+        if len(index) <= 12
     ]
     entries.sort(key=lambda row: row[0])  # NumberOfEntries order, not file order
-    return _stations([(name, url) for _index, name, url in entries])
+    return [(name, url) for _index, name, url in entries]
 
 
 # --- XSPF --------------------------------------------------------------------

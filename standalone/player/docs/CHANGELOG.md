@@ -10,6 +10,18 @@ QUILL Player runs the same player code as QUILL from the shared `quill` package,
 
 Not yet released. Everything since 1.0.0 is here, newest first.
 
+### Opening files, folders and CUE sheets (2026-12-16)
+
+- **Open File**, **Open Folder as Book** and **Add Folder** share the audio
+  and video soundtrack list. **Shift+Insert** asks once about subfolders
+  and reports the skipped files.
+- **Shift+Enter** in Open File or Open Folder queues the choice. The Player
+  installer adds **Queue in QUILL Player** for supported files and folders in
+  Explorer. It keeps your existing file associations.
+- Open a CUE sheet to navigate the tracks in one recording as chapters.
+  PLS import keeps local files alongside https entries. Save the Playlist or
+  Up Next in M3U8, XSPF, M3U or PLS format.
+
 ### Choosing and arranging tracks (2026-12-16)
 
 - Press **J** to filter the Playlist as you type. Row numbers distinguish

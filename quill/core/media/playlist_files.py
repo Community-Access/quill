@@ -1,19 +1,14 @@
-"""Playlist files for QUILL Player: read M3U, M3U8, PLS and XSPF; write M3U8 and XSPF.
+"""Playlist files for QUILL Player: read and write M3U, M3U8, PLS and XSPF.
 
-QUILL Player's Playlist holds files on this computer and https addresses
-(:mod:`quill.core.media.player_playlist`). Quill Radio's parsers
-(:mod:`quill.core.radio.playlist_formats`) read PLS and XSPF safely, but they
-are written for stations and skip local files on purpose, so a music playlist
-read through them alone would come back empty. This reads the local lines of
-an M3U itself and hands PLS and XSPF to Radio's parsers for their addresses,
-rather than writing a second XML reader.
+Radio reads M3U, PLS and XSPF into entries. Player keeps local files and
+HTTPS addresses. CUE sheets use the existing chapter marker reader and
+stay inside the sheet's folder.
 
 A relative path is read against the playlist's own folder, which is how every
 other player writes them. Lines that are neither a file nor an https address
 are skipped and counted, so the Player can say how many it left out.
 
-Saving writes extended M3U8 (UTF-8), which every player reads, or XSPF when
-the name asked for one (Save Up Next as Playlist, player.md 10.7). An XSPF's
+Saving defaults to extended M3U8 (UTF-8), with XSPF, M3U and PLS as other choices. An XSPF's
 local files are ``file://`` addresses, so reading one back keeps them: the
 locations come from Quill Radio's own XSPF reader
 (:func:`quill.core.radio.xspf.parse_xspf_entries`), and only the turning of a
@@ -27,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.media.playable_formats import PLAYABLE_SUFFIXES, PLAYLIST_WILDCARD
 from quill.core.media.player_playlist import Item, item_path, track_item
 from quill.core.media.player_sources import valid_web_source
 
@@ -40,10 +36,9 @@ __all__ = [
     "write_xspf",
 ]
 
-OPEN_WILDCARD = (
-    "Playlists (*.m3u;*.m3u8;*.pls;*.xspf)|*.m3u;*.m3u8;*.pls;*.xspf|All files (*.*)|*.*"
-)
-SAVE_WILDCARD = "M3U8 playlist (*.m3u8)|*.m3u8|XSPF playlist (*.xspf)|*.xspf"
+OPEN_WILDCARD = PLAYLIST_WILDCARD + "|All files (*.*)|*.*"
+SAVE_TYPES = (".m3u8", ".xspf", ".m3u", ".pls")
+SAVE_WILDCARD = "|".join(f"{s[1:].upper()} playlist (*{s})|*{s}" for s in SAVE_TYPES)
 
 
 @dataclass(slots=True)
@@ -52,6 +47,7 @@ class PlaylistRead:
 
     items: list[Item] = field(default_factory=list)
     skipped: int = 0
+    chapters: dict[str, list[tuple[int, str]]] = field(default_factory=dict)
 
 
 def _address_item(url: str, title: str = "") -> Item:
@@ -59,83 +55,93 @@ def _address_item(url: str, title: str = "") -> Item:
     return (name, ("load", url))
 
 
-def _m3u(text: str, folder: Path) -> PlaylistRead:
-    result = PlaylistRead()
-    title = ""
-    for raw in text.splitlines():
-        line = raw.strip().lstrip("﻿")
-        if not line:
-            continue
-        if line.startswith("#EXTINF:"):
-            title = line.partition(",")[2].strip()
-            continue
-        if line.startswith("#"):
-            continue
-        if valid_web_source(line):
-            result.items.append(_address_item(line, title))
-        elif "://" in line:
-            result.skipped += 1
-        else:
-            path = Path(line)
-            if not path.is_absolute():
-                path = folder / path
-            if path.is_file():
-                item = track_item(path)
-                result.items.append((title or item[0], item[1]))
-            else:
-                result.skipped += 1
-        title = ""
-    return result
-
-
-def _xspf(text: str, folder: Path) -> PlaylistRead:
+def _playlist_entry(folder: Path, location: str, title: str) -> Item | None:
     from urllib.parse import urlsplit
     from urllib.request import url2pathname
 
-    from quill.core.radio.xspf import parse_xspf_entries
-
-    read = PlaylistRead()
-    for entry in parse_xspf_entries(text):
-        location = entry.location.strip()
-        if valid_web_source(location):
-            read.items.append(_address_item(location, entry.title))
-            continue
+    location = location.strip()
+    if valid_web_source(location):
+        return _address_item(location, title)
+    if not location or any(ord(c) < 32 for c in location):
+        return None
+    try:
         if location.lower().startswith("file:"):
-            path = Path(url2pathname(urlsplit(location).path))
-        elif "://" in location or not location:
-            read.skipped += 1
-            continue
-        else:
-            path = Path(location) if Path(location).is_absolute() else folder / location
-        if path.is_file():
+            parts = urlsplit(location)
+            if parts.netloc not in ("", "localhost"):
+                return None
+            location = url2pathname(parts.path)
+        elif "://" in location:
+            return None
+        if location.startswith(("\\\\", "//")):
+            return None
+        path = Path(location)
+        if not path.is_absolute():
+            path = folder / path
+        if path.suffix.lower() in PLAYABLE_SUFFIXES and path.is_file():
             item = track_item(path)
-            read.items.append((entry.title or item[0], item[1]))
-        else:
-            read.skipped += 1
-    return read
+            return title or item[0], item[1]
+    except (ValueError, OSError):
+        pass
+    return None
+
+
+def _cue(text: str, folder: Path) -> PlaylistRead:
+    """Each FILE is played once. Its INDEX entries are chapter positions."""
+    import re
+
+    from quill.core.media.daisy import resolve_within
+    from quill.core.speech.chapter_io import parse_cue_pairs
+
+    result = PlaylistRead()
+    pieces = re.split(r"(?im)^\s*FILE\s+", text)
+    for piece in pieces[1:]:
+        lines = piece.splitlines()
+        if not lines:
+            continue
+        words = lines[0].rsplit(maxsplit=1)
+        if not words:
+            result.skipped += 1
+            continue
+        name = words[0].strip('"')
+        audio = resolve_within(folder, name)
+        if audio is None or audio.suffix.lower() not in PLAYABLE_SUFFIXES or not audio.is_file():
+            result.skipped += 1
+            continue
+        pairs = parse_cue_pairs(lines[1:])
+        if not pairs:
+            result.skipped += 1
+            continue
+        result.items.append(track_item(audio))
+        result.chapters[str(audio)] = [(ms, title) for ms, title in pairs if ms >= 0]
+    return result
 
 
 def read_playlist_text(text: str, path: Path) -> PlaylistRead:
-    """The items in a playlist file's *text*; *path* names it and its folder."""
-    suffix = path.suffix.lower()
-    if suffix == ".xspf":
-        return _xspf(text, path.parent)
-    if suffix == ".pls":
-        from quill.core.radio.playlist_formats import PlaylistFormatError, parse_playlist
+    """Keep local tracks and HTTPS entries using the family's existing readers."""
+    from quill.core.radio.playlist_formats import classify_m3u, pls_entries
+    from quill.core.radio.playlist_import import m3u_entries
+    from quill.core.radio.xspf import parse_xspf_entries
 
-        try:
-            stations = parse_playlist(text, url=path.name)
-        except PlaylistFormatError:
-            return PlaylistRead(skipped=1)
-        read = PlaylistRead()
-        for station in stations:
-            url = str(getattr(station, "stream_url", "") or "")
-            if valid_web_source(url):
-                read.items.append(_address_item(url, str(getattr(station, "name", "") or "")))
-            else:
-                read.skipped += 1
-        return read
-    return _m3u(text, path.parent)
+    suffix = path.suffix.lower()
+    if suffix == ".cue":
+        return _cue(text.lstrip("\ufeff"), path.parent)
+    if suffix == ".xspf":
+        pairs = [(entry.title, entry.location) for entry in parse_xspf_entries(text)]
+    elif suffix == ".pls":
+        pairs = pls_entries(text)
+    elif classify_m3u(text) == "hls":
+        # Do not turn fragments of one continuous stream into individual tracks.
+        return PlaylistRead(items=[track_item(path)]) if path.is_file() else PlaylistRead(skipped=1)
+    else:
+        pairs = m3u_entries(text)
+    result = PlaylistRead()
+    for title, location in pairs:
+        item = _playlist_entry(path.parent, location, title)
+        if item is None:
+            result.skipped += 1
+        else:
+            result.items.append(item)
+    return result
 
 
 def write_m3u8(items: list[Item]) -> str:
@@ -175,14 +181,28 @@ def write_xspf(items: list[Item]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def playlist_file_text(items: list[Item], path: Path) -> tuple[Path, str]:
-    """The file to write for a Save as Playlist, and its text.
+def write_pls(items: list[Item]) -> str:
+    """PLS version 2. Do not let embedded line breaks create extra records."""
+    rows = ["[playlist]"]
+    number = 0
+    for title, payload in items:
+        location = item_path((title, payload))
+        if not location or "\n" in location or "\r" in location:
+            continue
+        number += 1
+        rows += [
+            f"File{number}={location}",
+            f"Title{number}={' '.join(title.split())}",
+            f"Length{number}=-1",
+        ]
+    return "\n".join([*rows, f"NumberOfEntries={number}", "Version=2", ""])
 
-    XSPF when the name ends in ``.xspf``; otherwise M3U8, with the suffix put
-    right, so a name typed without one still opens in every player.
-    """
-    if path.suffix.lower() == ".xspf":
-        return path, write_xspf(items)
-    if path.suffix.lower() != ".m3u8":
-        path = path.with_suffix(".m3u8")
-    return path, write_m3u8(items)
+
+def playlist_file_text(items: list[Item], path: Path, *, selected: int = 0) -> tuple[Path, str]:
+    """An explicit playlist suffix wins. Otherwise use the file picker's choice."""
+    if path.suffix.lower() not in SAVE_TYPES:
+        path = path.with_suffix(
+            SAVE_TYPES[selected] if 0 <= selected < len(SAVE_TYPES) else ".m3u8"
+        )
+    writers = {".xspf": write_xspf, ".pls": write_pls}
+    return path, writers.get(path.suffix.lower(), write_m3u8)(items)

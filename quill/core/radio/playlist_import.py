@@ -46,9 +46,20 @@ def parse_m3u(text: str) -> list[RadioStation]:
     """
     stations: list[RadioStation] = []
     seen: set[str] = set()
+    for pending_name, line in m3u_entries(text):
+        if not line.lower().startswith(("http://", "https://")) or line in seen:
+            continue
+        seen.add(line)
+        stations.append(RadioStation(name=pending_name or _name_from_url(line), stream_url=line))
+    return stations
+
+
+def m3u_entries(text: str) -> list[tuple[str, str]]:
+    """Read raw title/location pairs for Radio and local Player playlists."""
+    entries = []
     pending_name = ""
     for raw in text.splitlines():
-        line = raw.strip()
+        line = raw.strip().lstrip("\ufeff")
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
@@ -59,16 +70,9 @@ def parse_m3u(text: str) -> list[RadioStation]:
             continue
         if line.startswith("#"):
             continue  # other directives / comments
-        if not line.lower().startswith(("http://", "https://")):
-            pending_name = ""
-            continue
-        if line in seen:
-            pending_name = ""
-            continue
-        seen.add(line)
-        stations.append(RadioStation(name=pending_name or _name_from_url(line), stream_url=line))
+        entries.append((pending_name, line))
         pending_name = ""
-    return stations
+    return entries
 
 
 #: The Import Stations file-dialog filter. Until 2026-09-25 it offered only

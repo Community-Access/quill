@@ -84,12 +84,12 @@ class PlayerTransferMixin:
         at = anchor + int(after) if anchor >= 0 else len(self._items_of(side))
         self._insert_files(side, paths, at)
 
-    def _insert_files(self, side: str, paths: list[str], at: int) -> bool:
+    def _insert_files(self, side: str, paths: list[str], at: int, *, details: str = "") -> bool:
         """Paste or drop before slot at. Never modify the source files."""
         from quill.apps.player_up_next import _entries_for
         from quill.core.media.player_playlist import up_next_item
 
-        incoming = _entries_for(paths)
+        incoming = _entries_for(paths, on_cues=self._register_cues)
         items = self._items_of(side)
         at = min(max(0, at), len(items))
         if side == "up_next":
@@ -115,6 +115,6 @@ class PlayerTransferMixin:
             target,
             rows,
             f"addition of {what}",
-            f"{action} {what}, {place_words(titles, rows)}",
+            f"{action} {what}, {place_words(titles, rows)}" + details,
         )
         return True

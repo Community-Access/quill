@@ -33,6 +33,8 @@ from pathlib import Path
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
+from quill.apps.player_open import PlayerOpenMixin
+from quill.core.media.playable_formats import PLAYLISTS
 from quill.core.media.player_sources import valid_web_source
 
 __all__ = [
@@ -154,7 +156,7 @@ def hand_over(
             enqueue(Path(argument), slot=slot)
 
 
-class PlayerAddressMixin:
+class PlayerAddressMixin(PlayerOpenMixin):
     """Opening an address, and taking a second launch's hand-over, for the Player."""
 
     frame: Any
@@ -188,6 +190,11 @@ class PlayerAddressMixin:
         """A file: a DAISY book by its ``.ncx`` or as a DAISY zip (QUILL's Send to
         Media Player, PRD 8.3), otherwise as File > Open loads it."""
         suffix = path.suffix.lower()
+        if suffix in PLAYLISTS:
+            return self._open_playlist_path(path)
+        if suffix in {".mid", ".midi"}:
+            self._announce("MIDI needs a sound font. QUILL Player cannot play this file.")
+            return False
         if suffix == ".ncx":
             self._load_daisy(path)
             return True

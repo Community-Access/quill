@@ -473,3 +473,70 @@ def test_j_filters_duplicates_live_and_enter_plays_the_chosen_row(host, monkeypa
     assert host._playlist_index == 4
     assert host._playlist_view.focus == 4
     assert host.started == ["B"]
+
+
+def test_command_line_opens_a_cue_once_with_chapter_navigation(host, quill_data_dir):
+    path = quill_data_dir / "Disc.cue"
+    (quill_data_dir / "Album.flac").touch()
+    path.write_text(
+        'FILE "Album.flac" WAVE\nTRACK 01 AUDIO\nTITLE "North"\nINDEX 01 00:00:00\n'
+        'TRACK 02 AUDIO\nTITLE "South"\nINDEX 01 03:00:00\n'
+    )
+    host._player.set_chapters = Mock()
+    host._refresh_chapters = Mock()
+    host.duration = 600000
+    assert host._open_launch_arguments([str(path)])
+    assert host.started == ["Album"]
+    assert host._chapter_nodes == [("North", ("seek", 0), 1), ("South", ("seek", 180000), 1)]
+    assert host._chapters[-1].end_ms == 600000
+    host._player.set_chapters.assert_called_once()
+
+
+@pytest.mark.parametrize("answer", ["yes", "no", "cancel"])
+def test_add_folder_asks_once_and_reports_skips(host, monkeypatch, quill_data_dir, answer):
+    from pathlib import Path
+
+    folder = Path(quill_data_dir) / "folder"
+    folder.mkdir()
+    (folder / "track.wv").touch()
+    (folder / "notes.txt").touch()
+    child = folder / "child"
+    child.mkdir()
+    (child / "part 2.mka").touch()
+    host._show_message_box = Mock(
+        return_value={"yes": wx.YES, "no": wx.NO, "cancel": wx.CANCEL}[answer]
+    )
+    host._task_manager = SimpleNamespace(
+        submit=lambda name, work, **kwargs: kwargs["on_success"](name, work())
+    )
+    host._playlist_view.select_rows([1])
+    host._add_folder_contents(folder)
+    host._show_message_box.assert_called_once()
+    titles = host._titles_of("playlist")
+    if answer == "cancel":
+        assert titles == list("ABCDE")
+        return
+    assert titles[2:-3] == (["part 2", "track"] if answer == "yes" else ["track"])
+    assert "notes.txt" in host.said[-1]
+    press(host, "Z", ctrl=True)
+    assert host._titles_of("playlist") == list("ABCDE")
+
+
+def test_shift_enter_queues_folder_without_stopping_track(host, quill_data_dir, monkeypatch):
+    from unittest.mock import MagicMock
+
+    host._play_row(1)
+    folder = quill_data_dir / "Book"
+    folder.mkdir()
+    for file in ("2.aif", "1.dts"):
+        (folder / file).touch()
+    picker = MagicMock()
+    picker.__enter__.return_value = picker
+    picker.GetPath.return_value = str(folder)
+    picker.ShowModal.return_value = wx.ID_OK
+    host.frame = Mock()
+    monkeypatch.setattr(wx, "DirDialog", lambda *_a, **_k: picker)
+    monkeypatch.setattr("quill.apps.player_open.queue_held", lambda: True)
+    host._on_open_folder()
+    assert host._up_next.titles() == ["1", "2"]
+    assert host.started == ["B"]

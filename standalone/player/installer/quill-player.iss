@@ -88,6 +88,7 @@ DisableDirPage=no
 DisableProgramGroupPage=auto
 AllowNoIcons=yes
 PrivilegesRequired=lowest
+ChangesAssociations=yes
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0
@@ -145,6 +146,9 @@ Source: "..\dist\QuillPlayer\docs\*"; DestDir: "{app}\docs"; Components: docs; F
 ; The shared runtime (install-if-absent) + reference registration + orphan
 ; removal on uninstall, and tools\mpv (ToolMpv) installed in every order.
 #include "..\..\..\installer\shared-runtime.iss"
+
+; Adds Queue without changing the default file player.
+#include "player-queue.iss"
 
 [Icons]
 ; There is no [Tasks] section and no postinstall [Run] entry, on purpose.

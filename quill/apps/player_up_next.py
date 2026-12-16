@@ -184,7 +184,7 @@ class PlayerUpNextMixin:
     def _queue_paths(self, paths: list[str], *, play_next: bool) -> str:
         """Queue files, folders and addresses (a hand-over, the command line, a
         drop, Load Playlist into Up Next); answers what to say, said by the caller."""
-        entries = _entries_for(paths)
+        entries = _entries_for(paths, on_cues=self._register_cues)
         if not entries:
             return "Nothing there that this player can play."
         before = self._lists_state()
@@ -212,8 +212,7 @@ class PlayerUpNextMixin:
         """File > Load Playlist into Up Next...: its items queued, the Playlist untouched."""
         import wx
 
-        from quill.core.media.player_playlist import item_path
-        from quill.core.media.playlist_files import OPEN_WILDCARD, read_playlist_text
+        from quill.core.media.playlist_files import OPEN_WILDCARD
 
         with wx.FileDialog(
             self.frame,
@@ -224,22 +223,7 @@ class PlayerUpNextMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             path = Path(picker.GetPath())
-        try:
-            text = path.read_text(encoding="utf-8-sig", errors="replace")
-        except OSError as error:
-            self._show_message_box(f"Could not read {path.name}.\n\n{error}", "QUILL Player")
-            return
-        read = read_playlist_text(text, path)
-        entries = [UpNextEntry(path=item_path(item), title=item[0]) for item in read.items]
-        if not entries:
-            self._announce(f"{path.name} has nothing this player can play.")
-            return
-        before = self._lists_state()
-        result = self._up_next.add(entries)
-        skipped = f" Left out {read.skipped}." if read.skipped else ""
-        self._up_next_result(
-            before, UpNextResult(result.said + skipped, (), result.changed, result.what)
-        )
+        self._queue_inputs([path], play_next=False)
 
     def _on_save_up_next(self, _event: Any = None) -> None:
         """File > Save Up Next as Playlist...: M3U8 or XSPF."""
@@ -261,8 +245,19 @@ class PlayerUpNextMixin:
             if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
                 return
             chosen = Path(picker.GetPath())
+            selected = getattr(picker, "GetFilterIndex", lambda: 0)()
         items = [up_next_item(entry) for entry in self._up_next.entries]
-        path, text = playlist_file_text(items, chosen)
+        path, text = playlist_file_text(items, chosen, selected=selected)
+        if path != chosen and path.exists():
+            if (
+                self._show_message_box(
+                    f"Replace the existing playlist {path.name}?",
+                    "Save Playlist",
+                    wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                )
+                != wx.YES
+            ):
+                return
         try:
             write_text_atomic(path, text)
         except OSError as error:
@@ -514,10 +509,11 @@ class PlayerUpNextMixin:
         self._announce(tail.removeprefix("Then: ") if tail else "Nothing is queued.")
 
 
-def _entries_for(paths: list[str]) -> list[UpNextEntry]:
+def _entries_for(paths: list[str], *, on_cues: Any = None) -> list[UpNextEntry]:
     """Files, folders (their playable files, in reading order) and https addresses."""
     from quill.apps.player_address import is_web_address, title_for_address
-    from quill.apps.player_playlist import PLAYABLE_SUFFIXES, folder_files
+    from quill.apps.player_playlist import folder_files
+    from quill.core.media.playable_formats import PLAYABLE_SUFFIXES, PLAYLISTS
     from quill.core.media.player_sources import valid_web_source
 
     entries: list[UpNextEntry] = []
@@ -529,6 +525,19 @@ def _entries_for(paths: list[str]) -> list[UpNextEntry]:
         path = Path(raw)
         if path.is_dir():
             entries.extend(UpNextEntry(path=str(f), title=f.stem) for f in folder_files(path))
+        elif path.is_file() and path.suffix.lower() in PLAYLISTS:
+            from quill.core.media.player_playlist import up_next_entry
+            from quill.core.media.playlist_files import read_playlist_text
+
+            try:
+                read = read_playlist_text(
+                    path.read_text(encoding="utf-8-sig", errors="replace"), path
+                )
+            except (OSError, ValueError):
+                continue
+            if on_cues is not None and read.chapters:
+                on_cues(read.chapters)
+            entries.extend(up_next_entry(item) for item in read.items)
         elif path.is_file() and path.suffix.lower() in PLAYABLE_SUFFIXES:
             entries.append(UpNextEntry(path=str(path), title=path.stem))
     return entries

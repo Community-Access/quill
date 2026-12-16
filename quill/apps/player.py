@@ -42,7 +42,7 @@ from quill.apps.player_up_next import PlayerUpNextMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within
-from quill.core.media.folder_book import open_folder_book
+from quill.core.media.playable_formats import unavailable_message
 from quill.core.media.player_playlist import track_item
 from quill.core.media.playlist_availability import payload_path, play_payload
 from quill.core.media.progress_words import percent_phrase
@@ -67,11 +67,6 @@ _IPC_SLOT = "player"
 #: libmpv delivers audio effects (DSP) and wider format reach when present;
 #: playback falls back to wx.media without it. Contract: app-profiles.json.
 OPTIONAL_COMPONENTS: tuple[str, ...] = ("mpv",)
-
-_OPEN_WILDCARD = (
-    "Audio and audiobook files|*.mp3;*.m4b;*.m4a;*.aac;*.ogg;*.oga;*.opus;*.flac;"
-    "*.wav;*.wma;*.aiff;*.aif|All files (*.*)|*.*"
-)
 
 
 class QuillMediaPlayerFrame(
@@ -411,25 +406,6 @@ class QuillMediaPlayerFrame(
 
     # -- book loading ----------------------------------------------------------
 
-    def _on_open_file(self, _event: Any) -> None:
-        with wx.FileDialog(
-            self.frame,
-            "Open an audio file or audiobook",
-            wildcard=_OPEN_WILDCARD,
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as picker:
-            if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-                return
-            self._load_book(Path(picker.GetPath()))
-
-    def _on_open_folder(self, _event: Any) -> None:
-        with wx.DirDialog(self.frame, "Open a folder as a book") as picker:
-            if picker.ShowModal() != wx.ID_OK:  # dialog_button_contract: exempt
-                return
-            folder = Path(picker.GetPath())
-        if not open_folder_book(self, folder):
-            self._show_message_box("No audio files were found in that folder.", _TITLE)
-
     def _on_open_daisy(self, _event: Any) -> None:
         with wx.FileDialog(
             self.frame,
@@ -534,8 +510,12 @@ class QuillMediaPlayerFrame(
 
         resume = load_position_ms(app_data_dir(), path)
         chapters = self._read_chapters(path)
-        if not self._player.load(str(path), chapters, resume_ms=resume):
-            self._show_message_box(f"Could not open {path.name}.", _TITLE)
+        if not self._player.load(
+            str(path), chapters, resume_ms=resume, autoplay=getattr(self, "_autoplay_folder", False)
+        ):
+            self._show_message_box(
+                unavailable_message(path.name, native=self._player.supports_dsp()), _TITLE
+            )
             return
         self._book_path = path
         self._book_key = str(path)
@@ -594,6 +574,8 @@ class QuillMediaPlayerFrame(
             return False
         path = payload_path(payload)
         self._book_path = Path(path) if path and "://" not in path else None
+        if getattr(self, "_cue_chapters", None):
+            self._show_cue_chapters(path)
         self._note_heard(title, payload)  # Z goes back through it (player.md 10.2)
         return True
 

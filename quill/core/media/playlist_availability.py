@@ -64,6 +64,10 @@ def play_payload(
     elif kind == "track":
         loaded = player.load(address, [], resume_ms=int(payload[1][1]), autoplay=autoplay)
     if loaded is False:
+        if getattr(player, "supports_dsp", lambda: True)() is False and not is_remote(address):
+            from quill.core.media.playable_formats import unavailable_message
+
+            return False, unavailable_message(Path(address).name, native=False)
         return False, f"Could not play {title}."
     return True, ("Playing " if autoplay else "Loaded ") + title
 
