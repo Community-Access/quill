@@ -406,8 +406,9 @@ Preferences).</p>
 and <strong>Right</strong> to move between its cells:</p>
 <ul>
 <li><strong>Activity</strong> - what the Studio is doing right now.</li>
-<li><strong>Progress</strong> - a live narration or build run: the
-percentage, how many files are done, and the current step.</li>
+<li><strong>Progress</strong> shows a narration or build and any
+background download. Enter opens the shared Progress window during a
+download. At other times it reads the details of your Studio run.</li>
 <li><strong>Sleep timer</strong> - the timer’s state, when one is
 set.</li>
 <li><strong>Your books</strong> - how many books are in your library
@@ -879,13 +880,10 @@ preview samples.</li>
 download individual voices from a catalog.</li>
 <li><strong>Kokoro</strong> - modern neural voices, entirely on your
 machine, in several languages; a one-time model download.</li>
-<li><strong>Phonon</strong> - 37 English neural voices that come with
-Studio, so there is nothing to download. Quick to start, good with
-numbers and email addresses, and its speed runs from 0.85 to 1.3 times
-normal. It needs a processor from about 2015 or later; on an older one
-the voices are marked “needs a newer computer” and Studio suggests Piper
-instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on
-Pocket TTS and the Mimi codec by Kyutai.</li>
+<li><strong>Phonon</strong> gives you the default voice and 37 more
+English voices. Use a speed from 0.85 to 1.3 times normal. Phonon 31m by
+Gradium uses the Apache 2.0 licence and builds on Pocket TTS and the
+Mimi codec by Kyutai.</li>
 <li><strong>eSpeak-NG</strong> - compact and fast, speaks a very large
 number of languages.</li>
 <li><strong>macOS (system voice)</strong> - on a Mac, the system
@@ -895,6 +893,32 @@ online tab, and Gemini / ElevenLabs multilingual voices as
 translation-target voices. All require your own API key and are never
 used without it.</li>
 </ul>
+<h3 id="get-the-phonon-english-voices">Get the Phonon English
+voices</h3>
+<ol type="1">
+<li>Press <strong>Ctrl+Shift+H</strong> for the Speech Hub. On
+<strong>Speech (Offline)</strong>, choose <strong>Phonon (neural,
+offline)</strong>. A copy that came with an older version of Studio or
+QUILL still works. Both apps use the same voices.</li>
+<li>If the list says <strong>not downloaded</strong>, press
+<strong>Enter</strong> on the voice or choose <strong>Download Phonon
+English</strong> (Alt+D). Check the folder and licence. Choose
+<strong>No</strong> to keep the current voice. <strong>Yes</strong> gets
+all the voices in one download of about 75 MB from Gradium on
+huggingface.co. No account is needed. Studio sends no text or
+audio.</li>
+<li>Press <strong>Ctrl+Shift+PageDown</strong> to hear the download
+status. <strong>Ctrl+Shift+PageUp</strong> opens
+<strong>Progress</strong>. Use <strong>Pause</strong>,
+<strong>Resume</strong> or <strong>Stop</strong> there. If a file fails
+its check, Studio deletes it. Check the connection and free space, then
+choose <strong>Retry</strong> to get a fresh copy.</li>
+<li>When the voices are ready, reopen the Speech Hub. Press
+<strong>Enter</strong> to try a voice. Choose the voice you want for
+narration. It works offline.</li>
+</ol>
+<p>Safe Mode blocks new downloads. If the processor lacks AVX2, or while
+the voices download, you can use the Windows system voice.</p>
 <h3 id="the-speech-hub">The Speech Hub</h3>
 <p><strong>Voices &gt; Speech Hub (Voices and Engines)…</strong>
 (Ctrl+Shift+H) is the one place to see and set everything: offline
@@ -1060,8 +1084,8 @@ engines, and components</h3>
 Cancel:</p>
 <ul>
 <li>The Speech Hub offers <strong>Download Voice</strong> for Piper
-voices and the Kokoro model pack, and engine downloads for Piper and
-eSpeak-NG right where you would use them. DECtalk must be installed
+voices and the Kokoro and Phonon packs, and engine downloads for Piper
+and eSpeak-NG right where you would use them. DECtalk must be installed
 separately.</li>
 <li><strong>Voices &gt; Manage Speech Models…</strong> (Ctrl+Shift+M)
 manages the speech-recognition engines and models used by Generate
@@ -1657,8 +1681,8 @@ closing it. Right-click (or keyboard-invoke) the tray icon for:</p>
 <ul>
 <li><strong>Open Studio Wizard…</strong> - restore the window and open
 the wizard.</li>
-<li><strong>Resume: <your latest book></strong> - restore the window and
-open your most recent book in the Chapter Workbench.</li>
+<li><strong>Resume: &lt;your latest book&gt;</strong> - restore the
+window and open your most recent book in the Chapter Workbench.</li>
 </ul>
 <p>Double-click the tray icon to bring the window back.</p>
 <h2 id="announcements-how-the-studio-tells-you-things">Announcements:
@@ -1835,6 +1859,14 @@ will be off in Safe Mode like everywhere else.</p>
 <tr>
 <td>What’s New (the changelog, in your browser)</td>
 <td>Ctrl+Shift+F1</td>
+</tr>
+<tr>
+<td>Open Progress for background work (Help menu)</td>
+<td>Ctrl+Shift+PageUp</td>
+</tr>
+<tr>
+<td>Say Progress (Help menu)</td>
+<td>Ctrl+Shift+PageDown</td>
 </tr>
 <tr>
 <td>Activity: this session’s results, with Open Folder (Help menu)</td>

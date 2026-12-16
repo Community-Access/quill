@@ -2,6 +2,19 @@
 
 Built, not yet released.
 
+### Phonon English voices when you choose them
+
+**Studio** keeps the local speech engine and offers a one-time download
+of about 75 MB for the default voice and 37 English voices. If an older
+copy is already on the computer, you can use it as before. Open **Voices > Speech Hub (Ctrl+Shift+H)**.
+On **Speech (Offline)** choose **Phonon**, then press **Enter** in Voices.
+**No** keeps your current voice. **Yes** gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.
+
+Press **Ctrl+Shift+PageUp** to stop or retry the download in Progress.
+**Ctrl+Shift+PageDown** reads the status. You can keep using the system
+voice while you wait. Once downloaded, the voices work offline.
+
 ## Since build 2: speech engines, licensing and the chapter sound
 
 QUILL no longer downloads or distributes DECtalk while its redistribution

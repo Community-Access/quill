@@ -184,6 +184,10 @@ class SpeechHubMixin:
             announce=self._announce,
         )
         ra_result, dict_result = hub.show(self._show_modal_dialog)
+        from quill.ui.phonon_download import handle_selection
+
+        if handle_selection(self, ra_result):
+            return
 
         # --- Handle Read Aloud result ---
         if ra_result is not None:

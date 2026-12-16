@@ -3214,7 +3214,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 335 audited sites (11 help-elsewhere, 324
+<p>Control coverage: 348 audited sites (11 help-elsewhere, 337
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3381,6 +3381,10 @@ Versions. Inspect opens the selected picture. Compare measures pixel
 differences from the first version. For source-guided changes, enter
 instructions and choose Revise this copy to review the recipient,
 picture and cost.</p>
+<p><strong>Manage Voices &amp; Reading Aloud.</strong> Choose an engine,
+filter the list and press Enter on a voice. For Phonon, review the
+download before it starts. To stop or retry a download after closing
+this dialog, press Ctrl+Shift+PageUp.</p>
 <p><strong>Picture alternative text.</strong> Choose purpose, optional
 context and length. Short is the default. Type reviewed text locally or
 request an AI draft with a billing-enabled API key. Use Ctrl+A and
@@ -3504,10 +3508,10 @@ closes itself once you are signed in.</p>
 on and give it a delay in minutes, or choose to stop at the end of the
 current chapter instead. It fires once and then turns itself off –
 arming it again is a fresh visit here.</p>
-<p><strong>Speech Settings.</strong> The Speech Hub: every speech engine
-and voice in one place – preview them, download the offline ones, and
-set the defaults. What you choose here is shared with QUILL and the
-other Quill apps, so a voice configured once reads everywhere.</p>
+<p><strong>Speech Settings.</strong> Choose an engine and voice for
+QUILL and Studio. Press Enter on a voice to preview it. If Phonon
+English is missing, review the size and licence first. Choose No to keep
+your current voice.</p>
 <p><strong>Stream a call.</strong> Set up a call (Zoom, ClubDeck) and
 your soundboard for the stream without a virtual cable. Say which
 program is which, read what will happen, and follow the steps. Studio
@@ -4189,6 +4193,42 @@ while it works. In the edit journey this reads Open in Workbench and
 opens the chosen book instead.</li>
 <li><code>self._cancel_btn</code>: Closes the wizard without starting
 anything.</li>
+</ul>
+<h4
+id="voicebrowserdialog-quilluivoice_browser_dialogpy">VoiceBrowserDialog
+(<code>quill/ui/voice_browser_dialog.py</code>)</h4>
+<ul>
+<li><code>self._engine_rb</code>: Use the arrow keys to choose an
+engine, then Tab to filter or browse its voices.</li>
+<li><code>self._filter_ctrl</code>: Type part of a name, accent or
+style. Clear the text to show all voices for this engine.</li>
+<li><code>self._voice_lb</code>: Press Enter to preview a voice. On a
+missing Phonon voice, Enter offers a one-time download. Choosing No
+leaves your voice unchanged.</li>
+<li><code>self._rate_spin</code>: Set the reading rate in words per
+minute. Use Preview to hear this rate.</li>
+<li><code>self._vol_spin</code>: Choose a volume from 0 for silence to
+100 for full volume.</li>
+<li><code>self._pitch_spin</code>: Choose a pitch from 0 to 100. The
+middle setting is 50.</li>
+<li><code>self._kok_spin</code>: Choose a speed multiplier. Use 1 for
+normal speed. Phonon supports 0.85 to 1.3.</li>
+<li><code>self._variant_choice</code>: Choose an eSpeak voice character
+to combine with the selected accent.</li>
+<li><code>self._preview_btn</code>: Hear the selected voice with the
+rate, speed and volume set here, before you keep them. Press it again,
+or Escape, to stop. Nothing is saved until OK.</li>
+<li><code>self._download_btn</code>: Review the download before it
+starts. Phonon offers all 37 English voices in one download of about 75
+MB. No keeps your current voice. Ctrl+Shift+PageUp opens Progress to
+stop or retry the download.</li>
+<li><code>self._export_btn</code>: Choose an audio file for the document
+using this voice.</li>
+<li><code>self._set_default_btn</code>: Use this engine and voice by
+default for Read Aloud.</li>
+<li><code>ok_btn</code>: Save the current voice settings and close.</li>
+<li><code>cancel_btn</code>: Close without applying further
+changes.</li>
 </ul>
 <h4
 id="screenshotchatdialog-quilluistudio_capture_chatpy">ScreenshotChatDialog

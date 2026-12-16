@@ -36,3 +36,26 @@ Lite has a separate queue. Use a shared data folder for the other apps.
 - [ ] In Speech Models, check Download and Cancel with a test double.
   Check success, a failed transfer and Retry, including the metered-network
   refusal. A dialog that needs your answer keeps focus.
+
+## Phonon English in Speech Settings
+
+Review the offer with a clean profile on a supported Windows PC. Use the
+keyboard, a screen reader and braille. Use a mock transport for transfer
+checks. Record the app, scaling, device and result. Do not save speech text.
+
+- [ ] Open Speech and Dictation in QUILL. Repeat in Studio with Ctrl+Shift+H.
+  In Speech (Offline), arrow through the engines. No transfer starts.
+- [ ] Tab to Voices. The first missing Phonon voice offers Enter. Tab to
+  Download, press F1 and review the size and what happens next. Check the
+  name, role, visible label, focus outline and Tab order at 100% and 200%.
+- [ ] Press Alt+D. Check that the question names the source, size, licence,
+  privacy, location and any metered connection. No has focus. Escape
+  cancels. Confirm the current voice did not change and focus returned.
+- [ ] With synthetic responses, accept. In Progress, Pause, Resume and Stop
+  work. Retry asks again. Read Aloud explains an active download once.
+  The Studio Progress cell still reports narration. No model is used early.
+- [ ] Test an interrupted download and a bad hash. Check a useful next step,
+  a single result, and no silent switch to another voice. Check the same
+  notice in and out of the app, including when Windows holds notifications.
+- [ ] Repeat with an older local model, in Safe Mode and on a PC without
+  AVX2. Each explains its own condition. None makes a network request.

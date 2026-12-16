@@ -26,7 +26,7 @@ from quill.tools.network_egress_entries_radio_finding import RADIO_FINDING_EGRES
 from quill.tools.network_egress_entries_radio_listening import RADIO_LISTENING_EGRESS
 from quill.tools.network_egress_entries_scan import SCAN_EGRESS
 from quill.tools.network_egress_entries_scribe import SCRIBE_EGRESS
-from quill.tools.network_egress_entries_speech import SPEECH_EGRESS
+from quill.tools.network_egress_entries_speech import SPEECH_EGRESS, SPEECH_MODEL_EGRESS
 from quill.tools.network_egress_entries_weather import WEATHER_SOURCES_EGRESS
 from quill.tools.network_egress_entries_wordpress import WORDPRESS_EGRESS
 
@@ -518,14 +518,6 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "fetched only after the person chooses Face in View and agrees to a question "
         "naming source, size and licence; no picture or face data is ever sent."
     ),
-    "core/speech/piper_install.py::_download_zip": (
-        "User-initiated optional Piper TTS engine download (#669) from the pinned "
-        "rhasspy/piper GitHub release (piper_windows_amd64.zip). HTTPS enforced "
-        "(refuses non-https), verified TLS context, visible progress, blocked in "
-        "Safe Mode, Windows-only. No SHA-256 pin (relies on HTTPS + official GitHub "
-        "release asset). Triggered only by an explicit 'Download Piper Engine' action "
-        "from the Voice Browser dialog."
-    ),
     "core/datalab_ocr.py::_default_opener": (
         "Consent-gated Tier-3 cloud OCR (Datalab Chandra Convert API; PRD §5.93). "
         "Reached ONLY from the Import/Convert escalation flow after an explicit "
@@ -804,6 +796,7 @@ _REVIEWED_EGRESS: dict[str, str] = {
 # to the AST scan. Entries are keyed "<path>::<function>" at the integration
 # point, and the audit test checks that each key still names a real function.
 _NON_AST_EGRESS: dict[str, str] = {
+    **SPEECH_MODEL_EGRESS,
     # The Copilot SDK native runtime and the commands a person approves for an agent.
     **AGENT_EGRESS,
     **SCAN_EGRESS,  # QUILL Scan's Granite Docling setup (uv) and offline runs

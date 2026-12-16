@@ -1310,7 +1310,7 @@ Control coverage: 39 audited sites (26 helped, 13 named-help).
 
 ## QUILL Studio
 
-Control coverage: 335 audited sites (11 help-elsewhere, 324 helped).
+Control coverage: 348 audited sites (11 help-elsewhere, 337 helped).
 
 ### Every window, and what it is for
 
@@ -1386,6 +1386,8 @@ Control coverage: 335 audited sites (11 help-elsewhere, 324 helped).
 
 **Make a picture with AI.** Choose a shape and approve text-only generation with a billing-enabled API key. Arrow through Versions. Inspect opens the selected picture. Compare measures pixel differences from the first version. For source-guided changes, enter instructions and choose Revise this copy to review the recipient, picture and cost.
 
+**Manage Voices & Reading Aloud.** Choose an engine, filter the list and press Enter on a voice. For Phonon, review the download before it starts. To stop or retry a download after closing this dialog, press Ctrl+Shift+PageUp.
+
 **Picture alternative text.** Choose purpose, optional context and length. Short is the default. Type reviewed text locally or request an AI draft with a billing-enabled API key. Use Ctrl+A and Ctrl+C in a text field to copy. Each length stays with these picture bytes for this session.
 
 **Play Queue.** The books lined up to play in order. Add a book, jump to the next one, remove or clear entries -- Delete on the list removes the highlighted row. The current book is marked in words, and a row whose file has moved says missing rather than failing silently.
@@ -1438,7 +1440,7 @@ Control coverage: 335 audited sites (11 help-elsewhere, 324 helped).
 
 **Sleep Timer.** Stop playback by itself. Turn the timer on and give it a delay in minutes, or choose to stop at the end of the current chapter instead. It fires once and then turns itself off -- arming it again is a fresh visit here.
 
-**Speech Settings.** The Speech Hub: every speech engine and voice in one place -- preview them, download the offline ones, and set the defaults. What you choose here is shared with QUILL and the other Quill apps, so a voice configured once reads everywhere.
+**Speech Settings.** Choose an engine and voice for QUILL and Studio. Press Enter on a voice to preview it. If Phonon English is missing, review the size and licence first. Choose No to keep your current voice.
 
 **Stream a call.** Set up a call (Zoom, ClubDeck) and your soundboard for the stream without a virtual cable. Say which program is which, read what will happen, and follow the steps. Studio takes each program's sound from the program, and every sound is heard once.
 
@@ -1679,6 +1681,22 @@ Control coverage: 335 audited sites (11 help-elsewhere, 324 helped).
 - `self._skip_btn`: Jumps straight to the summary, accepting the remaining steps' current answers -- the fast path when saved defaults already fit. It stops at the first step that still needs something.
 - `self._start_btn`: Begins the run with everything the pages collected; progress is announced and the window can be minimized while it works. In the edit journey this reads Open in Workbench and opens the chosen book instead.
 - `self._cancel_btn`: Closes the wizard without starting anything.
+#### VoiceBrowserDialog (`quill/ui/voice_browser_dialog.py`)
+
+- `self._engine_rb`: Use the arrow keys to choose an engine, then Tab to filter or browse its voices.
+- `self._filter_ctrl`: Type part of a name, accent or style. Clear the text to show all voices for this engine.
+- `self._voice_lb`: Press Enter to preview a voice. On a missing Phonon voice, Enter offers a one-time download. Choosing No leaves your voice unchanged.
+- `self._rate_spin`: Set the reading rate in words per minute. Use Preview to hear this rate.
+- `self._vol_spin`: Choose a volume from 0 for silence to 100 for full volume.
+- `self._pitch_spin`: Choose a pitch from 0 to 100. The middle setting is 50.
+- `self._kok_spin`: Choose a speed multiplier. Use 1 for normal speed. Phonon supports 0.85 to 1.3.
+- `self._variant_choice`: Choose an eSpeak voice character to combine with the selected accent.
+- `self._preview_btn`: Hear the selected voice with the rate, speed and volume set here, before you keep them. Press it again, or Escape, to stop. Nothing is saved until OK.
+- `self._download_btn`: Review the download before it starts. Phonon offers all 37 English voices in one download of about 75 MB. No keeps your current voice. Ctrl+Shift+PageUp opens Progress to stop or retry the download.
+- `self._export_btn`: Choose an audio file for the document using this voice.
+- `self._set_default_btn`: Use this engine and voice by default for Read Aloud.
+- `ok_btn`: Save the current voice settings and close.
+- `cancel_btn`: Close without applying further changes.
 #### ScreenshotChatDialog (`quill/ui/studio_capture_chat.py`)
 
 - `self.transcript`: Read the source, hash, proven file checks and conversation. AI and OCR observations are uncertain. This text can be selected and copied.

@@ -174,6 +174,14 @@ def retry_transfer(host: Any, extra: dict[str, Any]) -> str:
 
     if safe_mode(host):
         return "Downloading speech models is turned off in Safe Mode."
+    if extra.get("source") == "Phonon":
+        from quill.core.speech.phonon_language_packs import PACK_ID
+        from quill.ui.phonon_download import offer
+
+        if extra.get("model_id") == PACK_ID and callable(getattr(host, "open_speech_hub", None)):
+            offer(host)
+            return ""
+        return "Open Progress in QUILL or Studio to retry the Phonon download."
     if connection_cost() == METERED:
         return "This connection is metered. Open Speech Models to review the download."
     model_id = str(extra.get("model_id") or "")

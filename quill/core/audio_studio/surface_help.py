@@ -329,10 +329,14 @@ PURPOSES: dict[str, str] = {
         "QUILL."
     ),
     "Speech Settings": (
-        "The Speech Hub: every speech engine and voice in one place -- "
-        "preview them, download the offline ones, and set the defaults. "
-        "What you choose here is shared with QUILL and the other Quill "
-        "apps, so a voice configured once reads everywhere."
+        "Choose an engine and voice for QUILL and Studio. Press Enter on a "
+        "voice to preview it. If Phonon English is missing, review the size "
+        "and licence first. Choose No to keep your current voice."
+    ),
+    "Manage Voices & Reading Aloud": (
+        "Choose an engine, filter the list and press Enter on a voice. "
+        "For Phonon, review the download before it starts. To stop or retry "
+        "a download after closing this dialog, press Ctrl+Shift+PageUp."
     ),
 }
 

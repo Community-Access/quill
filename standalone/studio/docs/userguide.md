@@ -89,7 +89,7 @@ The status bar reads "Ready - use the menu bar to begin" when idle. During a lon
 You can read the bar rather than wait for it to speak. Press **F6** to move focus into it, then **Left** and **Right** to move between its cells:
 
 - **Activity** - what the Studio is doing right now.
-- **Progress** - a live narration or build run: the percentage, how many files are done, and the current step.
+- **Progress** shows a narration or build and any background download. Enter opens the shared Progress window during a download. At other times it reads the details of your Studio run.
 - **Sleep timer** - the timer's state, when one is set.
 - **Your books** - how many books are in your library (informational; the home window does not show a book list by default).
 - **Time** - the current time.
@@ -291,10 +291,32 @@ Opens the Publish dialog for this book - save your chapter edits first. See "Pub
 - **DECtalk** - the classic formant synthesizer, usable if you have installed it separately. QUILL does not distribute it or its preview samples.
 - **Piper** - neural voices that run entirely offline; download individual voices from a catalog.
 - **Kokoro** - modern neural voices, entirely on your machine, in several languages; a one-time model download.
-- **Phonon** - 37 English neural voices that come with Studio, so there is nothing to download. Quick to start, good with numbers and email addresses, and its speed runs from 0.85 to 1.3 times normal. It needs a processor from about 2015 or later; on an older one the voices are marked "needs a newer computer" and Studio suggests Piper instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on Pocket TTS and the Mimi codec by Kyutai.
+- **Phonon** gives you the default voice and 37 more English voices.
+  Use a speed from 0.85 to 1.3 times normal. Phonon 31m by Gradium uses
+  the Apache 2.0 licence and builds on Pocket TTS and the Mimi codec by Kyutai.
 - **eSpeak-NG** - compact and fast, speaks a very large number of languages.
 - **macOS (system voice)** - on a Mac, the system `say` voices.
 - **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
+
+### Get the Phonon English voices
+
+1. Press **Ctrl+Shift+H** for the Speech Hub. On **Speech (Offline)**,
+   choose **Phonon (neural, offline)**. A copy that came with an older
+   version of Studio or QUILL still works. Both apps use the same voices.
+2. If the list says **not downloaded**, press **Enter** on the voice or
+   choose **Download Phonon English** (Alt+D). Check the folder and licence.
+   Choose **No** to keep the current voice. **Yes** gets all the voices
+   in one download of about 75 MB from Gradium on huggingface.co. No account
+   is needed. Studio sends no text or audio.
+3. Press **Ctrl+Shift+PageDown** to hear the download status.
+   **Ctrl+Shift+PageUp** opens **Progress**. Use **Pause**, **Resume** or
+   **Stop** there. If a file fails its check, Studio deletes it. Check the
+   connection and free space, then choose **Retry** to get a fresh copy.
+4. When the voices are ready, reopen the Speech Hub. Press **Enter** to try
+   a voice. Choose the voice you want for narration. It works offline.
+
+Safe Mode blocks new downloads. If the processor lacks AVX2, or while the
+voices download, you can use the Windows system voice.
 
 ### The Speech Hub
 
@@ -365,7 +387,7 @@ The run happens in the background with several files at once, so the window stay
 
 Everything heavy downloads on demand, with progress and a working Cancel:
 
-- The Speech Hub offers **Download Voice** for Piper voices and the Kokoro model pack, and engine downloads for Piper and eSpeak-NG right where you would use them. DECtalk must be installed separately.
+- The Speech Hub offers **Download Voice** for Piper voices and the Kokoro and Phonon packs, and engine downloads for Piper and eSpeak-NG right where you would use them. DECtalk must be installed separately.
 - **Voices > Manage Speech Models...** (Ctrl+Shift+M) manages the speech-recognition engines and models used by Generate Captions and AI chapter titles: Whisper.cpp, the QUILL speech models and Faster Whisper. See "Speech recognition: the engines that listen" above.
 - **Voices > Download Optional Components...** (Ctrl+Alt+Shift+D) is the hub for everything else: see what is installed versus available, download, **Test** it in place, or **Remove** it. The audio pack here bundles the mpv player engine and ffmpeg in one download.
 - **Voices > Get FFmpeg...** is the safety net for ffmpeg alone - the tool behind compressed formats, audiobook assembly, loudness measurement, and silence detection. Both packaged flavors already bundle it.
@@ -637,6 +659,8 @@ channel at a time.
 | View menu | Alt+V |
 | Help menu | Alt+H |
 | What's New (the changelog, in your browser) | Ctrl+Shift+F1 |
+| Open Progress for background work (Help menu) | Ctrl+Shift+PageUp |
+| Say Progress (Help menu) | Ctrl+Shift+PageDown |
 | Activity: this session's results, with Open Folder (Help menu) | Shift+F9 |
 | Repeat Last Result (Help menu) | F9 |
 | Build From Recordings button (main window) | Alt+R |

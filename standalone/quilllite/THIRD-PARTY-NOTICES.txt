@@ -16,7 +16,7 @@ Summary by licence
 
   MIT License: 66 components
   BSD 3-Clause License: 23 components
-  Apache License, version 2.0: 15 components
+  Apache License, version 2.0: 14 components
   GNU General Public License, version 2: 6 components
   Python Software Foundation License, version 2: 6 components
   GNU Lesser General Public License, version 2.1: 4 components
@@ -1301,17 +1301,6 @@ Upstream: https://github.com/k2-fsa/sherpa-onnx
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
 
-Phonon 31m English model and voices
------------------------------------
-
-What it is: Offline neural English voices for Read Aloud and Studio narration, in the shared runtime at phonon-models\en. Unmodified; the voice catalogue is filtered to the English voices.
-Version: phonon-31m-en 8c64b55; phonon-voices da6c9ec (37 English voices)
-Licence: Apache-2.0
-Copyright: Copyright Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
-Upstream: https://huggingface.co/gradium/phonon-31m-en
-How it reaches you: Bundled: it is inside the installer or the portable zip.
-What the licence asks of us: Keep the Apache-2.0 text and the model card, which ships beside the weights as MODEL-CARD.md because neither repository carries a LICENSE file. Credit: Phonon 31m by Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
-
 DATA AND DICTIONARIES
 =====================
 
@@ -2221,7 +2210,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 Apache License, version 2.0
 ---------------------------
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices, typescript-language-server, TypeScript (tsserver).
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime), typescript-language-server, TypeScript (tsserver).
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 

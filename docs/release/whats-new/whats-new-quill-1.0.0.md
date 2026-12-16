@@ -47,4 +47,9 @@ QUILL 1.0 is the first general release. These are the newest parts; the full rel
 
 ## More
 
+- **Phonon English voices** are a one-time download of about 75 MB.
+  Choose Phonon in **Speech (Offline)** and press Enter in Voices.
+  Older copies work as before. The voices run offline.
+  **Ctrl+Shift+PageUp** opens Progress and **Ctrl+Shift+PageDown** reports it.
+
 **Help > What's New** (Alt+H, W) opens the full changelog. QUILL Lite has all of this too, in the same places. The full release notes: https://www.quillforall.org/docs/release1.0.0.html. The WordPress and Forms guide: https://www.quillforall.org/docs/wordpress-forms-guide.html. Stuck? Help > Get Help from Support (Ctrl+Alt+F2).

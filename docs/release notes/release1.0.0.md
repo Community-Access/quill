@@ -3447,6 +3447,12 @@ You can read with:
   included.
 - **Kokoro**, a higher-quality neural voice that runs on your computer, in
   English, Spanish, French, Hindi, Italian, and Brazilian Portuguese.
+- **Phonon English**, with a default voice and 37 more voices. Choose
+  **Tools > Speech > Speech and Dictation...**, then **Speech (Offline)**.
+  Press Enter on a missing voice to review a one-time download of about
+  75 MB. No keeps the current voice. Older local copies keep working.
+  **Ctrl+Shift+PageUp** opens Progress to stop or retry.
+  **Ctrl+Shift+PageDown** reads the status. Your text stays on the computer.
 - The **macOS system voice**, the same engine VoiceOver uses.
 - **Cloud voices** with your own key: OpenAI, Google Gemini, and ElevenLabs.
   Each shows a cost estimate before anything is spent, and can export MP3.
