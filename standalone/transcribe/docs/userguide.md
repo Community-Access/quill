@@ -1499,9 +1499,11 @@ Nothing is typed, copied or saved unless you choose it.
   Cast, a success toast is held back. A failure always gets through.
 - **Notifications keeps it either way.** A finished transcription's notice
   names the transcript and the job; a failed one names the job.
-- **What you hear.** A finished transcription plays the Task finished tone
-  and is spoken. A failure, a stop, or a recording that produced no text is
-  always spoken.
+- **What you hear.** A finished transcription is always spoken, and
+  brailled, with the Task finished tone when your sound pack has one: the
+  sentence says how long the recording was and where the transcript went,
+  which no tone can. Quiet hours hold back the toast, not the spoken result.
+  A failure, a stop, or a recording that produced no text is always spoken.
 - **Speech model downloads** work the same way. When a model download
   finishes or fails while QUILL Transcribe is not in front, a toast says
   "Download finished: Parakeet Ultra is ready to use" or "Download failed",

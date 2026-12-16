@@ -29,8 +29,10 @@ file is the itemized list.
   Computer for a failed transcription, or Activity for a download.
 - Quiet Hours hold back a success toast, never a failure. The notice is kept
   in Notifications either way, and now names the transcript and the job.
-- A finished transcription plays the Task finished tone and is spoken.
-  Failures, stops and recordings that produced no text are always spoken.
+- A finished transcription is always spoken (and brailled), with the Task
+  finished tone when your sound pack has one. Failures, stops and recordings
+  that produced no text are always spoken. Quiet Hours hold back the toast,
+  not the spoken result.
 - Two new check items on the Options menu, both on: **Notify When a
   Transcription Finishes** (Alt+O, N) and **Desktop Toasts** (Alt+O, D), the
   same settings QUILL and QUILL Lite have.

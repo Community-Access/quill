@@ -1,7 +1,8 @@
 """Transcription and speech-model notices: the toast, the feedback and every door.
 
 complete.md section 7 (R-NOTIFY): a toast only from the app that ran the job and
-only when it is not in front; success follows ``action_feedback``; failures are
+only when it is not in front; a finished result is always spoken and
+``action_feedback`` decides only whether the tone plays too; failures are
 always spoken and get through quiet hours; and QUILL Cast and Quill Radio can
 open a transcription notice QUILL raised, which until now did nothing in Cast.
 """
@@ -133,14 +134,17 @@ def test_cast_reads_its_switches_from_its_history(tmp_path, toasts, monkeypatch)
 @pytest.mark.parametrize(
     ("mode", "has_cue", "cues", "said"),
     [
-        ("sound", True, 1, 0),
-        ("sound", False, 0, 1),  # no clip: the shared fall-through speaks
+        ("sound", True, 1, 1),
+        ("sound", False, 0, 1),  # no clip: no tone, the sentence still spoken
         ("speech", True, 0, 1),
         ("both", True, 1, 1),
-        ("silent", True, 0, 0),
+        ("both", False, 0, 1),
+        ("silent", True, 0, 1),  # silent silences the tone, never the result
     ],
 )
-def test_success_follows_action_feedback(tmp_path, mode, has_cue, cues, said) -> None:
+def test_the_result_is_always_spoken_and_the_setting_chooses_the_tone(
+    tmp_path, mode, has_cue, cues, said
+) -> None:
     host = _Host(tmp_path, action_feedback=mode)
     host.has_cue = has_cue
     notify.announce_success(host, "Transcribed a.mp3.")
@@ -194,7 +198,7 @@ def test_a_failure_is_always_spoken_and_toasted_with_the_job(
     assert host.opened == ["transcription-job:job-7"]
 
 
-def test_success_names_the_transcript_and_job_and_follows_the_setting(
+def test_success_names_the_transcript_and_job_and_is_spoken_under_sound(
     tmp_path, toasts, quiet_store, monkeypatch
 ) -> None:
     from quill.ui.transcription_queue_outcome import report_outcome
@@ -213,10 +217,38 @@ def test_success_names_the_transcript_and_job_and_follows_the_setting(
     report_outcome(
         _entry(host), Result(transcript=transcript, output_id=_TID), has_worker_result=True
     )
-    assert host.said == []  # the tone alone, as "sound" asks
+    # "sound" adds the tone; the sentence carries counts and a place, so it is
+    # spoken whatever the setting says (CLAUDE.md feedback channels, GATE-13).
+    assert len(host.said) == 1
+    assert host.said[0].endswith("Open Notifications to read the transcript.")
     assert host.cues == ["task_complete"]
     assert quiet_store[0][1] == targets.for_transcript(_TID, "job-7")
     assert toasts[0]["body"] == "Transcript ready: Episode 212, 58 minutes, 3 speakers"
+
+
+def test_quiet_hours_hold_back_the_toast_but_not_the_spoken_result(
+    tmp_path, toasts, quiet_store, monkeypatch
+) -> None:
+    from quill.ui.transcription_queue_outcome import report_outcome
+    from quill.ui.transcription_queue_state import Result
+
+    monkeypatch.setattr(notify, "app_in_front", lambda: False)
+    monkeypatch.setattr(notify, "_held_back", lambda kind: True)
+    transcript = SimpleNamespace(
+        words=12,
+        audio_seconds=60,
+        elapsed_seconds=5,
+        notice="",
+        speakers=0,
+        text=lambda _timestamps: "Hello there.",
+    )
+    host = _Host(tmp_path, action_feedback="silent")
+    report_outcome(
+        _entry(host), Result(transcript=transcript, output_id=_TID), has_worker_result=True
+    )
+    assert len(host.said) == 1  # silent and quiet hours: still said, still brailled
+    assert host.cues == []  # silent: no tone
+    assert toasts == []  # quiet hours: no toast
 
 
 # -- speech model downloads -----------------------------------------------------

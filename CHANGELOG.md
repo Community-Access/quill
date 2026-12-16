@@ -86,10 +86,12 @@ and opens the result: the transcript in the editor, Transcriptions on This
 Computer for a failed transcription, or Activity for a download. Quiet Hours
 hold back a success toast, never a failure. The notice is kept in
 Notifications either way, and now names the transcript and the job; a model
-download now writes a notice and keeps its outcome in Activity too. What you
-hear on success follows **When a command does something, give me**: the Task
-finished tone, speech, both or neither. Failures, stops and recordings that
-produced no text are always spoken. Two new settings on the Transcription page
+download now writes a notice and keeps its outcome in Activity too. The result
+is always spoken (and brailled), because it says how long the recording was,
+how many speakers it had and where the transcript went; **When a command does
+something, give me** only decides whether the Task finished tone plays too.
+Neither silences the tone, never the result. Quiet Hours hold back the toast,
+not the spoken result. Two new settings on the Transcription page
 of Settings, both on: **Notify when a transcription finishes** and **Desktop
 toasts**. QUILL Lite, QUILL Transcribe and QUILL Cast have the same switches,
 and QUILL Cast and Quill Radio can now open a transcription notice QUILL wrote.

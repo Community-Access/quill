@@ -43,9 +43,10 @@ minutes". Choosing it brings QUILL Lite forward and opens the result: the
 transcript in a new document, Transcriptions on This Computer for a failed
 transcription, or Activity for a download. Quiet Hours hold back a success
 toast, never a failure. The notice is kept in Notifications either way, and now
-names the transcript and the job. QUILL Lite speaks a finished transcription
-unless **When a command does something, give me** is set to Neither; failures
-and stops are always spoken. Two new check boxes in Preferences, both on:
+names the transcript and the job. QUILL Lite always speaks (and brailles) a
+finished transcription, whatever **When a command does something, give me** is
+set to, because the sentence carries the length and where the transcript went;
+failures and stops are always spoken too. Two new check boxes in Preferences, both on:
 **Notify when a transcription finishes** and **Show desktop toasts**, the same
 settings QUILL has. And **Help > Notifications...** (Alt+H, N) now opens the
 notification centre, which only the status bar's Notifications cell reached

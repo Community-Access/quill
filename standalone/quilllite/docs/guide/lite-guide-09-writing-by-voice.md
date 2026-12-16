@@ -2469,9 +2469,12 @@ last transcription finishes, which gives its memory back.
   Cast, a success toast is held back. A failure always gets through.
 - **Notifications keeps it either way.** A finished transcription's notice
   names the transcript and the job; a failed one names the job.
-- **What you hear.** QUILL Lite speaks the result, unless **When a command does
-  something, give me** in Preferences is set to **Neither**. A failure, a stop, or
-  a recording that produced no text is always spoken.
+- **What you hear.** QUILL Lite always speaks the result, and brailles it,
+  whatever **When a command does something, give me** in Preferences is set
+  to: the sentence says how long the recording was and where the transcript
+  went, which no tone can. Quiet hours hold back the toast, not the spoken
+  result. A failure, a stop, or a recording that produced no text is always
+  spoken too.
 - **Speech model downloads** work the same way. When a model you started
   downloading in Speech Models finishes or fails while QUILL Lite is not in
   front, a toast says "Download finished: Parakeet Ultra is ready to use" or

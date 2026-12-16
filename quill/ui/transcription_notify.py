@@ -110,23 +110,28 @@ def _has_cue(host: Any, event: str) -> bool:
 
 
 def announce_success(host: Any, sentence: str) -> None:
-    """A success, said the way this app's ``action_feedback`` asks.
+    """A finished result: the sentence always, the tone as ``action_feedback`` asks.
 
-    An app with no such setting (QUILL Transcribe) answers ``both``, so the
-    sentence it always spoke is still spoken and the tone is added.
+    The sentence is a background result the person did not watch happen, and it
+    carries counts and a place -- how long, how many speakers, where the
+    transcript went -- which no tone can (CLAUDE.md, feedback channels; GATE-13).
+    So it is always spoken, and brailled through ``_dictation_say``.
+    ``action_feedback`` decides only whether the success tone plays as well:
+    ``sound`` and ``both`` add it when the pack has one; ``speech`` and
+    ``silent`` do not. ``silent`` silences the tone, never the result. Quiet
+    hours hold back the toast, not this.
     """
     from quill.core.action_feedback import resolve
     from quill.core.sound_events import SoundEvent
 
     event = SoundEvent.TASK_COMPLETE.value
     mode = setting(host, "action_feedback", "both")
-    play, speak = resolve(mode, has_sound=_has_cue(host, event))
+    play, _speak = resolve(mode, has_sound=_has_cue(host, event))
     if play:
         cue = getattr(host, "_dictation_cue", None)
         if callable(cue):
             cue(event)
-    if speak:
-        host._dictation_say(sentence)
+    host._dictation_say(sentence)
 
 
 def _held_back(kind: str) -> bool:
