@@ -60,6 +60,7 @@ from quill.core.transcription.options import (
     preset,
     preset_name,
 )
+from quill.core.transcription.read import read_transcript
 from quill.core.transcription.speakers import (
     assign_speakers,
     cues_with_speakers,
@@ -88,6 +89,7 @@ __all__ = [
     "from_paragraphs",
     "preset",
     "preset_name",
+    "read_transcript",
     "render",
     "speaker_numbers",
     "with_sections_from_chapters",
