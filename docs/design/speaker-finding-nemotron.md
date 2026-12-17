@@ -58,7 +58,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### Phase 2b: download, runtime, notices (PRD 5.3, 5.4, 4.5, 4.6)
 
-- [ ] **T3** `quill/core/speech/onnxruntime_pack.py`:
+- [x] **T3** `quill/core/speech/onnxruntime_pack.py`:
   - pinned wheels
   - `onnxruntime_available()`
   - `install_onnxruntime()`, blocked in Safe Mode
@@ -136,3 +136,10 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - `find_speakers` gives it the person's count and, on the real path, `real_voice_printer`: TitaNet small through sherpa-onnx, worked out only for phrases the fold looks at. Stretches shorter than 0.5 s get no print.
   - Checked by hand with TitaNet small on clip A: the same host scored 0.74, the two hosts -0.03.
   - 12 new tests; the 75 existing speaker and transcription tests are unchanged and passing.
+- 2026-12-16, **T3 done.**
+  - `onnxruntime_pack.py` pins the four win_amd64 wheels, cp311 to cp314; the hashes come from PyPI's JSON, and cp314 was downloaded and matched.
+  - It unzips only `onnxruntime/` and its `.dist-info`, reusing `yt_dlp_update._install_wheel`, which has the path-traversal guard and swaps the package in atomically.
+  - The pack folder is registered in `engine_install._known_pack_dirs`.
+  - The egress row `core/release_assets.py::_download_resumable` is extended.
+  - 9 tests.
+  - **Environment note for whoever runs gates here:** under the Bash and PowerShell tools on this machine, tests that start a subprocess, such as `test_gate_entry_points.py` and `test_check_docs_artifacts.py`, sometimes fail with WinError 6 or 50, "handle is invalid". That is the tool's null stdin, not the code. `python -m quill.tools.network_egress_audit` passes when run directly, and CI runs these tests normally.

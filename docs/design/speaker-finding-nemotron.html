@@ -367,7 +367,7 @@ fold below a user-given count. Tests included.</label></li>
 <h3 id="phase-2b-download-runtime-notices-prd-53-54-45-46">Phase 2b:
 download, runtime, notices (PRD 5.3, 5.4, 4.5, 4.6)</h3>
 <ul class="task-list">
-<li><p><label><input type="checkbox" /><strong>T3</strong>
+<li><p><label><input type="checkbox" checked="" /><strong>T3</strong>
 <code>quill/core/speech/onnxruntime_pack.py</code>:</label></p>
 <ul>
 <li>pinned wheels</li>
@@ -495,6 +495,29 @@ shorter than 0.5 s get no print.</li>
 0.74, the two hosts -0.03.</li>
 <li>12 new tests; the 75 existing speaker and transcription tests are
 unchanged and passing.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T3 done.</strong></p>
+<ul>
+<li><code>onnxruntime_pack.py</code> pins the four win_amd64 wheels,
+cp311 to cp314; the hashes come from PyPI’s JSON, and cp314 was
+downloaded and matched.</li>
+<li>It unzips only <code>onnxruntime/</code> and its
+<code>.dist-info</code>, reusing
+<code>yt_dlp_update._install_wheel</code>, which has the path-traversal
+guard and swaps the package in atomically.</li>
+<li>The pack folder is registered in
+<code>engine_install._known_pack_dirs</code>.</li>
+<li>The egress row
+<code>core/release_assets.py::_download_resumable</code> is
+extended.</li>
+<li>9 tests.</li>
+<li><strong>Environment note for whoever runs gates here:</strong> under
+the Bash and PowerShell tools on this machine, tests that start a
+subprocess, such as <code>test_gate_entry_points.py</code> and
+<code>test_check_docs_artifacts.py</code>, sometimes fail with WinError
+6 or 50, “handle is invalid”. That is the tool’s null stdin, not the
+code. <code>python -m quill.tools.network_egress_audit</code> passes
+when run directly, and CI runs these tests normally.</li>
 </ul></li>
 </ul>
 </main>
