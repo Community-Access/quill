@@ -240,3 +240,92 @@ def test_guard_rejects_shelf_injection(card, tmp_path):
     ):
         assert "Unsafe destination" in run(card, [tx.Job(job.source, Path(path), job.size)])
     assert not list(card.root.iterdir())
+
+
+def test_prepare_review_send_and_eject(tmp_path, card, monkeypatch):
+    """Exercise the real Sender handlers without a desktop or a drive."""
+    import wave
+    from threading import Event
+    from unittest.mock import Mock
+
+    pytest.importorskip("wx")
+    if not shutil.which("ffprobe"):
+        pytest.skip("Needs FFprobe")
+    from quill.ui import send_to_vr_stream as ui
+
+    source = tmp_path / "preview.wav"
+    with wave.open(str(source), "wb") as stream:
+        stream.setparams((1, 2, 44100, 0, "NONE", ""))
+        stream.writeframes(bytes(88200))
+
+    class Session:
+        found = ui.Sender.found
+        advance = ui.Sender.advance
+        poll = ui.Sender.poll
+        run = ui.Sender.run
+        review = ui.Sender.review
+        finish = ui.Sender.finish
+        status = ui.Sender.status
+
+    def submit(name, work, *, on_success, on_failure, on_progress):
+        result = work(
+            cancellation_token=SimpleNamespace(is_cancelled=lambda: False),
+            progress_callback=lambda msg: on_progress(name, msg),
+        )
+        on_success(name, result)
+
+    window = Session()
+    window.stop = Event()
+    window.scratch = tmp_path
+    window.jobs = []
+    window.count = 1
+    window.choice = Mock()
+    window.choice.GetSelection.return_value = 0
+    window.action = Mock()
+    window.details = Mock()
+    window.eject = Mock()
+    window.eject.GetValue.return_value = True
+    window.host = Mock()
+    window.host._task_manager.submit = submit
+    window.EndModal = Mock()
+    window.start = Mock()
+    window.ready = lambda _: [vr.SendItem(source, "Example", "Show")]
+    monkeypatch.setattr(ui.drives, "serial", lambda _: card.serial)
+    eject = Mock(return_value="Eject requested.")
+    monkeypatch.setattr(ui.drives, "eject", eject)
+    window.found([card])
+    window.advance(None)
+    window.action.SetLabel.assert_called_once_with("&Send")
+    assert "bookmark" in window.details.ChangeValue.call_args.args[0]
+    assert not list(card.root.iterdir())
+    window.advance(None)
+    assert "Sent 1" in window.result
+    assert (card.root / "$VRPodcasts/podcasts/Show/Example.wav").read_bytes() == source.read_bytes()
+    eject.assert_called_once_with(card)
+    window.EndModal.assert_called_once_with(ui.wx.ID_OK)
+
+
+def test_changed_card_aborts_and_failed_eject_is_not_success(card, tmp_path, monkeypatch):
+    from quill.platform.windows import removable_watch
+
+    batch = jobs(tmp_path, card)
+    monkeypatch.setattr(removable_watch, "serial", lambda _: 999)
+    assert "card changed" in run(card, batch, lambda: removable_watch.verify(card))
+    assert not list(card.root.iterdir())
+
+    def fail():
+        raise OSError("busy")
+
+    assert "Eject failed" in run(card, batch, eject=fail)
+
+
+def test_single_large_file_reports_progress_and_can_stop(card, tmp_path):
+    percentages = []
+
+    def check():
+        if percentages:
+            raise vr.StreamError("Cancelled")
+
+    result = tx.transfer(card, jobs(tmp_path, card), check=check, progress=percentages.append)
+    assert 0 < percentages[0] < 100 and "Cancelled" in result
+    assert not list(card.root.rglob("*.mp3"))

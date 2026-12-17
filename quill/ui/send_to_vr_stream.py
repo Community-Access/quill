@@ -181,12 +181,9 @@ class Sender(wx.Dialog):
                     drives.verify(self.card)
 
                 speaker = MilestoneSpeaker(label="Sending")
-                index = 0
 
-                def update(message: str) -> None:
-                    nonlocal index
-                    phrase = speaker.phrase_for(index * 100 // len(self.jobs))
-                    index += 1
+                def update(percent: int) -> None:
+                    phrase = speaker.phrase_for(percent)
                     if phrase:
                         progress_callback(phrase)
 

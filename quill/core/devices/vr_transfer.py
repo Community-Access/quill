@@ -102,7 +102,7 @@ def _publish(staged: Path, target: Path, check: Callable[[], None]) -> Path:
     raise StreamError("Too many files with the same name.")
 
 
-def _copy(job: Job, stage: Path, check: Callable[[], None]) -> str:
+def _copy(job: Job, stage: Path, check: Callable[[], None], advance: Callable[[int], None]) -> str:
     digest = hashlib.sha256()
     with job.source.open("rb") as source, stage.open("xb") as output:
         before = os.fstat(source.fileno())
@@ -110,6 +110,7 @@ def _copy(job: Job, stage: Path, check: Callable[[], None]) -> str:
             check()
             output.write(chunk)
             digest.update(chunk)
+            advance(len(chunk))
         output.flush()
         os.fsync(output.fileno())
         if output.tell() != job.size or before.st_mtime_ns != os.fstat(source.fileno()).st_mtime_ns:
@@ -124,7 +125,7 @@ def transfer(
     jobs: Sequence[Job],
     *,
     check: Callable[[], None],
-    progress: Callable[[str], None],
+    progress: Callable[[int], None],
     eject: Callable[[], str] | None = None,
     converted: int = 0,
 ) -> str:
@@ -165,14 +166,21 @@ def transfer(
         ):
             raise StreamError("Unknown card transfer record. It was left unchanged.")
         files = record["files"]
-        for i, job in enumerate(jobs, 1):
+        expected = sum(j.size for j in jobs)
+        copied = 0
+
+        def advance(amount: int) -> None:
+            nonlocal copied
+            copied += amount
+            progress(min(100, copied * 100 // expected))
+
+        for job in jobs:
             check()
-            progress(f"Copying file {i} of {len(jobs)}.")
             with tempfile.TemporaryDirectory(
                 dir=staging, prefix="send-", ignore_cleanup_errors=True
             ) as temp:
                 stage = Path(temp) / "audio.part"
-                digest = _copy(job, stage, check)
+                digest = _copy(job, stage, check, advance)
                 check()
                 folder = _folder(root, job.relative.parent)
                 target = folder / job.relative.name
