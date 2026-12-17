@@ -203,7 +203,8 @@ class CaptureSetupDialog(CaptureOptionsMixin, wx.Dialog):
         )
         self.SetSizer(layout)
         available = wx.GetClientDisplayRect()
-        self.SetSize((min(800, available.width), min(780, available.height)))
+        desired = self.FromDIP(wx.Size(800, 780))
+        self.SetSize((min(desired.width, available.width), min(desired.height, available.height)))
         self.target.SetFocus()
 
     def _update_region(self, _event=None):
