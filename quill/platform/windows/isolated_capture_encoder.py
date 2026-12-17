@@ -161,9 +161,8 @@ class IsolatedWindowEncoder(FFmpegProcess):
             self.writer.join(1)
         for reader in self._threads:
             reader.join(1)
-        if self._log is not None:
-            self._log.close()
-            self._log = None
+        # The stderr reader owns the log and closes it when FFmpeg's last
+        # diagnostics are written (#3421); closing it here raced that reader.
         return child.poll()
 
     def kill(self) -> None:
