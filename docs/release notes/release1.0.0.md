@@ -4420,14 +4420,25 @@ restart.
 ## Follow a conversation by speaker
 
 Press **Shift+F5** and use **Alt+F** for **Find speakers**. The first time,
-you can download the local models in **Speech Models** (about 42 MB).
+you can download the speaker model in **Speech Models** (about 121 MB,
+plus about 17 MB of supporting software if the program needs it).
 Find speakers starts off. This editor remembers your choice. Use **Alt+H** to give the number
 of speakers, from 2 to 8, or choose **Not sure**. Review the labels before
 sharing, especially with three or more voices.
 
-The extra step runs locally after the words. On the test computer, it took
-about 7 minutes for an hour of recording. Press **Ctrl+Shift+PageUp** to
-review Progress. You can stop a job, though the engine may take time to
-return. If speaker finding fails, the words are kept. If only one voice is
-heard, you get plain text without speaker labels. The user guide explains
-the test results, both model licences and how to remove the download.
+The speaker step runs locally, before the words. It notices who is talking
+every 10 milliseconds, so a new speaker starts a new paragraph at the right
+word, even in the middle of a sentence. In our tests it gave 94 percent of
+turns to the right speaker with two voices and 93 percent with three or
+four. On the test computer it took about 3 minutes for an hour of
+recording. Press **Ctrl+Shift+PageUp** to review Progress. You can stop a
+job at any point. If speaker finding fails, the words are kept. If only one
+voice is heard, you get plain text without speaker labels.
+
+Then read the transcript by person. In the reader, **S** jumps to the next
+change of speaker and **Alt+S** follows one person. **Ctrl+Shift+F** opens
+the Speakers List: everyone, with how long they talk, their share of the
+talking and their number of turns. Press **Enter** on a name to go to their
+next turn. **W** tells you who is speaking, where you are and how long this
+turn runs. The user guide explains the test results, the licences and how
+to remove the download.

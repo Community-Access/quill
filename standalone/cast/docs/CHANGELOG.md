@@ -15,6 +15,35 @@ heading.
 When 2.0 is available, install it over the version you have. Your podcasts, folders, places in
 episodes, notes, bookmarks and settings all carry over.
 
+### Find speakers: a more accurate model, and who talked how long (2026-12-16)
+
+- **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3
+  speaker model, an optional download of about 121 MB in **Speech Models**.
+  Where QUILL Cast does not already have onnxruntime, the library that runs it,
+  about 17 MB more comes with it; the confirmation names both sources and
+  licences before anything downloads. In QUILL's tests it gave 94 percent of
+  turns to the right speaker with two voices and 93 percent with three or
+  four, up from 88, 70 and 73. On an 80-minute podcast with two hosts it
+  found two speakers; the older models found six.
+- **A change of speaker lands where it was said.** The model works out who
+  is talking every 10 milliseconds, before the words are written, so a new
+  speaker starts a new paragraph at the right word, even in the middle of a
+  sentence. A quick "yes" from the other person is kept as theirs.
+- **Faster.** About 3 minutes for an hour of recording on the test computer,
+  down from about 7. Progress says **Finding speakers**, then
+  **Transcribing**. Stop works in both.
+- **Your count is kept.** Choose 2 to 8 in **How many speakers** and it
+  never finds more voices than that.
+- **The older models still work.** If you have them and not the new one,
+  Find speakers uses them as before. Their Speech Models row appears only
+  where they are installed. You need only one.
+- **Speakers List (Ctrl+Shift+F)** in the transcript reader (**Alt+Shift+R** opens an episode's transcript): every
+  speaker with how long they talk, their share of the talking, their number
+  of turns and when they were first heard. **Enter** goes to their next turn.
+- **Where Am I (W)** now also says how long the turn you are on runs.
+- **Cancel Download** stops the whole download, onnxruntime included. A
+  download that is missing a part says which part, and is never called ready.
+
 ### Switch menus during a long session (2026-12-16)
 
 When you switch between Simple and Advanced or customize features, Cast
@@ -37,8 +66,8 @@ Use **Alt+Shift+R** to read the episode. **Ctrl+Shift+F3** offers an
 optional AI preview of speaker names, sections and a summary.
 
 Both editions include Moonshine and Whisper for local transcripts. The
-two models for speaker labels are optional. Check **Find speakers**
-(**Alt+F**) to get them. In **Output and Sections**, **Alt+F** lets you
+speaker model for speaker labels is optional. Check **Find speakers**
+(**Alt+F**) to get it. In **Output and Sections**, **Alt+F** lets you
 choose Word even on a computer without Microsoft Office.
 
 Press **Alt+D** in **Transcribe a Recording** to get more models for

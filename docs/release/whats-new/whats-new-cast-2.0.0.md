@@ -6,7 +6,7 @@ Select a downloaded episode. Press **Alt+Shift+T** to transcribe it all, or **Al
 
 Press **Ctrl+Shift+PageUp** for Progress. Open a notification to read the finished transcript or go to the job that needs attention. **Shift+F9** lists recent downloads even after you restart.
 
-Press **Alt+Shift+R** to read an episode transcript. **Ctrl+.** takes you to the passage playing; otherwise your cursor stays put. Press **Alt+N** for navigation, **S** for the next speaker change, **Alt+S** to follow one person, or **F2** to rename a speaker. **Alt+A** saves a copy. Timed captions keep their times.
+Press **Alt+Shift+R** to read an episode transcript. **Ctrl+.** takes you to the passage playing; otherwise your cursor stays put. Press **Alt+N** for navigation, **S** for the next speaker change, **Alt+S** to follow one person, **Ctrl+Shift+F** for the Speakers List (everyone, with how long they talk; Enter goes to their next turn), or **F2** to rename a speaker. Find speakers now uses a more accurate model (about 121 MB) that finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. **Alt+A** saves a copy. Timed captions keep their times.
 
 The Transcript menu also lets you show or rename speakers and change the timestamps. **Ctrl+Shift+F3** offers a separate AI review of names, sections and a summary; you choose what to apply.
 
