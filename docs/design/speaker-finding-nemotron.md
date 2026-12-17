@@ -241,6 +241,11 @@ This file is the **progress log**. Every item is checked off in the same commit 
   - **Merge:** typing a name another speaker already has offers to merge the two, behind a No-default confirmation (`edit.merge_speakers`, which joins adjacent turns that now share a speaker).
   - **Tests:** `test_reader_choices_and_merge_require_confirmation`.
   - **Not built:** PRD 5.7's optional name suggestions, now **T10b**.
-- [ ] **T10b** (optional) In Cast, offer the feed's `podcast:person` hosts as suggestions in the Rename Speaker box, never applied silently.
+- [x] **T10b** (optional) In Cast, offer the feed's `podcast:person` hosts as suggestions in the Rename Speaker box, never applied silently.
   - **Where to start:** `rename_speaker` in `transcript_reader_commands.py` uses `prompt_for_text`, and the episode's people would come from Cast's feed parser.
   - **Before building:** the accessibility lead reviews it first, since it changes the box from a text field into a combo box. QUILL must get the same ability (the Lite-never-ahead rule).
+- 2026-12-17, closing out what can be done now:
+  - **T10b was already built.** `quill/ui/podcasts/recording.py` `people()` passes an episode's `podcast:person` names to the transcript reader. Rename Speaker offers them as "Use an episode credit", never applied silently (`transcript_reader_commands.rename_speaker`).
+  - **T11 waits on purpose.** It retires the old pipeline one release *after* this ships; nothing has shipped yet.
+  - **T12 is issue #4595.** File transcription runs the sherpa recognizers, which take no prompt (`PROMPT_UNSUPPORTED`). An engine decision has to come first, and PRD section 9 marks it out of scope.
+  - **T13 cannot be done on this machine.** It needs NVIDIA's torch code, and torch is banned here. Run it on a machine outside QUILL.

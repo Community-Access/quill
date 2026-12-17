@@ -825,9 +825,10 @@ share a speaker).</li>
 </ul></li>
 </ul>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>T10b</strong> (optional) In
-Cast, offer the feed’s <code>podcast:person</code> hosts as suggestions
-in the Rename Speaker box, never applied silently.</label>
+<li><label><input type="checkbox" checked="" /><strong>T10b</strong>
+(optional) In Cast, offer the feed’s <code>podcast:person</code> hosts
+as suggestions in the Rename Speaker box, never applied
+silently.</label>
 <ul>
 <li><strong>Where to start:</strong> <code>rename_speaker</code> in
 <code>transcript_reader_commands.py</code> uses
@@ -836,6 +837,25 @@ Cast’s feed parser.</li>
 <li><strong>Before building:</strong> the accessibility lead reviews it
 first, since it changes the box from a text field into a combo box.
 QUILL must get the same ability (the Lite-never-ahead rule).</li>
+</ul></li>
+</ul>
+<ul>
+<li>2026-12-17, closing out what can be done now:
+<ul>
+<li><strong>T10b was already built.</strong>
+<code>quill/ui/podcasts/recording.py</code> <code>people()</code> passes
+an episode’s <code>podcast:person</code> names to the transcript reader.
+Rename Speaker offers them as “Use an episode credit”, never applied
+silently (<code>transcript_reader_commands.rename_speaker</code>).</li>
+<li><strong>T11 waits on purpose.</strong> It retires the old pipeline
+one release <em>after</em> this ships; nothing has shipped yet.</li>
+<li><strong>T12 is issue #4595.</strong> File transcription runs the
+sherpa recognizers, which take no prompt
+(<code>PROMPT_UNSUPPORTED</code>). An engine decision has to come first,
+and PRD section 9 marks it out of scope.</li>
+<li><strong>T13 cannot be done on this machine.</strong> It needs
+NVIDIA’s torch code, and torch is banned here. Run it on a machine
+outside QUILL.</li>
 </ul></li>
 </ul>
 </main>
