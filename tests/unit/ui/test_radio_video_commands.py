@@ -8,7 +8,10 @@ teaches nothing.
 
 from __future__ import annotations
 
+import sys
 from typing import Any
+
+import pytest
 
 from quill.ui.radio import video_commands
 
@@ -437,6 +440,53 @@ def test_fit_menu_uses_work_area_and_percent_restores_normal_window(monkeypatch)
     window._frame.Maximize.assert_called_with(False)
     window._frame.SetClientSize.assert_called_once_with((1280, 776))
     assert "100%" in host.said[-1]
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows native frame sizing")
+def test_fit_and_actual_size_on_the_native_radio_video_frame(wx_session_app, monkeypatch):
+    import wx
+
+    from quill.apps.radio_video_menu import build_video_playback_items
+    from quill.ui.radio.video_window import VideoWindow
+
+    monkeypatch.setattr(
+        "quill.apps.radio_youtube_video_menu.add_youtube_video_items", lambda *_: ()
+    )
+    host = _Host(_Engine(size=(960, 540)), _Stream())
+    host.frame = wx.Frame(None, title="Radio")
+    host._ai_gated_label = lambda _, label: label
+    host._menu_label = lambda label, _: label
+    try:
+        bar = wx.MenuBar()
+        playback, video = wx.Menu(), wx.Menu()
+        bar.Append(playback, "&Playback")
+        bar.Append(video, "&Video")
+        host.frame.SetMenuBar(bar)
+        pinned = build_video_playback_items(host, playback, wx, video_menu=video)
+        size = next(
+            item.GetSubMenu()
+            for item in video.GetMenuItems()
+            if item.GetItemLabelText() == "Video Size"
+        )
+        host._video_window = window = VideoWindow(host.frame, title="Test picture")
+        window.show()
+
+        def choose(label):
+            item = next(i for i in size.GetMenuItems() if i.GetItemLabelText() == label)
+            assert item.GetId() in {int(ref) for ref in pinned}
+            event = wx.CommandEvent(wx.EVT_MENU.typeId, item.GetId())
+            assert host.frame.GetEventHandler().ProcessEvent(event)
+
+        choose("Fit")
+        assert window.frame.IsMaximized() and not window.is_full_screen()
+        assert "fitted" in host.said[-1]
+        choose("100%")
+        assert not window.frame.IsMaximized() and not window.is_full_screen()
+        assert "100%" in host.said[-1]
+    finally:
+        if host._video_window is not None:
+            host._video_window.frame.Destroy()
+        host.frame.Destroy()
 
 
 def test_full_screen_without_a_window_says_so() -> None:
