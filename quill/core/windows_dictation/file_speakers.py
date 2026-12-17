@@ -295,6 +295,7 @@ def label_transcript(
     *,
     keep_at_least: int = 0,
     voice_print: VoicePrint | None = None,
+    cleanup: bool = True,
 ) -> FileTranscript:
     """*transcript* with each phrase given to a speaker, and paragraphs split
     where the speaker changes. Unchanged when fewer than two voices speak.
@@ -302,7 +303,9 @@ def label_transcript(
     Before numbering, the cleanup runs (PRD 5.6): a voice with under 4 percent
     of the talk time joins the voice closest to it by *voice_print* (by talk
     time without one), never below *keep_at_least* voices, and a phrase under
-    two seconds between two phrases of one other voice takes theirs."""
+    two seconds between two phrases of one other voice takes theirs. The
+    newer model's exact pieces skip it (*cleanup* False): it would undo a
+    quick reply that model hears correctly."""
     units: list[tuple[int, Phrase | None]] = []  # (paragraph index, phrase)
     spans: list[tuple[float, float]] = []
     for index, (paragraph, span) in enumerate(
@@ -326,8 +329,9 @@ def label_transcript(
         def span_print(index: int) -> Sequence[float] | None:
             return printer(*spans[index])
 
-    filled = fold_small_voices(filled, durations, span_print, keep_at_least=keep_at_least)
-    filled = smooth_short_flips(filled, durations)
+    if cleanup:
+        filled = fold_small_voices(filled, durations, span_print, keep_at_least=keep_at_least)
+        filled = smooth_short_flips(filled, durations)
     order: dict[int, str] = {}
     for number in filled:
         order.setdefault(number, f"Speaker {len(order) + 1}")

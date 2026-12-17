@@ -77,7 +77,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### Phase 2c: speakers first (PRD 5.1, 5.5)
 
-- [ ] **T6** `file_speakers.plan_speakers` and `FileTranscriber._run`:
+- [x] **T6** `file_speakers.plan_speakers` and `FileTranscriber._run` (built as `speakers_first.py`):
   - run Nemotron first
   - cut phrases at speaker changes (`pieces`)
   - carry the speaker into each `Phrase`
@@ -162,3 +162,19 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - **The licence:** `OpenMDW-1.1` added to the catalogue's licences, with its text in `quill/data/third_party/licenses/OpenMDW-1.1.txt`.
   - **Regenerated:** the family notices (`.md`, `.txt`, and the `.html` and `.epub` rendered with the house pandoc settings), `THIRD-PARTY-NOTICES-QUILL.txt`, and the Cast, QUILL Lite and Transcribe notices.
   - **Tests:** 56 legal, notices and site-link tests pass.
+- 2026-12-16, **T6 done.** Speakers first lives in `quill/core/windows_dictation/speakers_first.py`, not in a `plan_speakers` in `file_speakers.py`. `begin_speakers_first` is the plan.
+  - **When it runs:** Find speakers is on, no test diarizer is given, and `nemotron_ready()` (files plus onnxruntime). Otherwise it returns `None` and the older pair runs after the words, unchanged.
+  - **What it does:**
+    - decodes once into one array
+    - runs `sortformer.diarize` with Stop between chunks
+    - takes `dominant`, then `merge_to_count` to the person's count
+    - hands the same array to the words in 30 s pieces
+    - wraps the segmenter in `_Cut`, which uses `speaker_pieces`, so every `Segment` carries its slot. `Segment.speaker` is new, default -1.
+  - **Labelling:** at the end, `label_transcript(..., cleanup=False)` labels from the cut pieces' exact spans. The 4 percent fold and flicker smoothing are for the older model only; they would undo a quick reply the newer model hears.
+  - **Cloud:** an OpenAI unit is flushed when the speaker changes, so no request holds two people.
+  - **Progress and stages:** the speakers take the first 20 percent (`FIRST_SHARE`) and the words the rest. The stages are "Finding speakers", then "Transcribing".
+  - **When the model fails:** the words still run and the notice is `NEWER_MODEL_FAILED`. The error's text never reaches the notice; only its type goes to the log. Stop is still a stop.
+  - **`speakers_ready()`:** now true with either model (the T4 deferral), so the shared speech provider also gets speakers first through `FileJob`.
+  - **The voice detector:** moved from `file_transcribe.py` to `file_segments.py`, so the transcriber shrank from 599 to 546 lines instead of crossing the 600-line cap.
+  - **Tests:** 9 in `tests/unit/core/test_speakers_first.py`; the 1,660 dictation, transcription and speech tests pass.
+  - **End to end on the real model:** clip A (10 minutes, two hosts), with the real decoder, Silero and Moonshine, took 29 s in all and found 2 speakers. "Welcome to the talking scripture, I'm Mike" / "And I'm Bryce" split exactly at the handover. The script is `e2e_first.py` in the scratchpad; T8 makes it a test.

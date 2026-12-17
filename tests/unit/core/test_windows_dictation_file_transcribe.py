@@ -258,7 +258,9 @@ def test_silero_segmenter_feeds_whole_windows_and_flushes() -> None:
             self.flushed = True
 
     vad = Vad()
-    segmenter = file_transcribe._SileroSegmenter(vad)
+    from quill.core.windows_dictation.file_segments import _SileroSegmenter
+
+    segmenter = _SileroSegmenter(vad)
     found = segmenter.accept(np.zeros(1600, dtype=np.float32))
     assert set(vad.windows) == {512} and len(vad.windows) == 3
     assert found[0].start == 512 and found[0].end == 1024

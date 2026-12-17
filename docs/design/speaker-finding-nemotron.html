@@ -399,9 +399,10 @@ ship Find speakers.</label></p></li>
 <h3 id="phase-2c-speakers-first-prd-51-55">Phase 2c: speakers first (PRD
 5.1, 5.5)</h3>
 <ul class="task-list">
-<li><p><label><input type="checkbox" /><strong>T6</strong>
+<li><p><label><input type="checkbox" checked="" /><strong>T6</strong>
 <code>file_speakers.plan_speakers</code> and
-<code>FileTranscriber._run</code>:</label></p>
+<code>FileTranscriber._run</code> (built as
+<code>speakers_first.py</code>):</label></p>
 <ul>
 <li>run Nemotron first</li>
 <li>cut phrases at speaker changes (<code>pieces</code>)</li>
@@ -574,6 +575,56 @@ rendered with the house pandoc settings),
 Transcribe notices.</li>
 <li><strong>Tests:</strong> 56 legal, notices and site-link tests
 pass.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T6 done.</strong> Speakers first lives in
+<code>quill/core/windows_dictation/speakers_first.py</code>, not in a
+<code>plan_speakers</code> in <code>file_speakers.py</code>.
+<code>begin_speakers_first</code> is the plan.</p>
+<ul>
+<li><strong>When it runs:</strong> Find speakers is on, no test diarizer
+is given, and <code>nemotron_ready()</code> (files plus onnxruntime).
+Otherwise it returns <code>None</code> and the older pair runs after the
+words, unchanged.</li>
+<li><strong>What it does:</strong>
+<ul>
+<li>decodes once into one array</li>
+<li>runs <code>sortformer.diarize</code> with Stop between chunks</li>
+<li>takes <code>dominant</code>, then <code>merge_to_count</code> to the
+person’s count</li>
+<li>hands the same array to the words in 30 s pieces</li>
+<li>wraps the segmenter in <code>_Cut</code>, which uses
+<code>speaker_pieces</code>, so every <code>Segment</code> carries its
+slot. <code>Segment.speaker</code> is new, default -1.</li>
+</ul></li>
+<li><strong>Labelling:</strong> at the end,
+<code>label_transcript(..., cleanup=False)</code> labels from the cut
+pieces’ exact spans. The 4 percent fold and flicker smoothing are for
+the older model only; they would undo a quick reply the newer model
+hears.</li>
+<li><strong>Cloud:</strong> an OpenAI unit is flushed when the speaker
+changes, so no request holds two people.</li>
+<li><strong>Progress and stages:</strong> the speakers take the first 20
+percent (<code>FIRST_SHARE</code>) and the words the rest. The stages
+are “Finding speakers”, then “Transcribing”.</li>
+<li><strong>When the model fails:</strong> the words still run and the
+notice is <code>NEWER_MODEL_FAILED</code>. The error’s text never
+reaches the notice; only its type goes to the log. Stop is still a
+stop.</li>
+<li><strong><code>speakers_ready()</code>:</strong> now true with either
+model (the T4 deferral), so the shared speech provider also gets
+speakers first through <code>FileJob</code>.</li>
+<li><strong>The voice detector:</strong> moved from
+<code>file_transcribe.py</code> to <code>file_segments.py</code>, so the
+transcriber shrank from 599 to 546 lines instead of crossing the
+600-line cap.</li>
+<li><strong>Tests:</strong> 9 in
+<code>tests/unit/core/test_speakers_first.py</code>; the 1,660
+dictation, transcription and speech tests pass.</li>
+<li><strong>End to end on the real model:</strong> clip A (10 minutes,
+two hosts), with the real decoder, Silero and Moonshine, took 29 s in
+all and found 2 speakers. “Welcome to the talking scripture, I’m Mike” /
+“And I’m Bryce” split exactly at the handover. The script is
+<code>e2e_first.py</code> in the scratchpad; T8 makes it a test.</li>
 </ul></li>
 </ul>
 </main>
