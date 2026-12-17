@@ -24,9 +24,12 @@ PROGRESS_PREFIX_PURPOSES: tuple[tuple[str, str], ...] = ((PROGRESS_TITLE_PREFIX,
 
 TRANSCRIPTION_PURPOSES: dict[str, str] = {
     "Transcribe a Recording": (
-        "Choose your recording, language and model. Find speakers can separate the voices. "
-        "Press Alt+U for Output and Sections where available. For queued jobs, "
-        "use Progress or Notifications to open the result when you are ready."
+        "Choose a language with Alt+L and a speech model with Alt+M. Alt+D opens Get More "
+        "Models. Download keeps your selection. Only Download and Transcribe starts the "
+        "job after downloading. Alt+V opens cloud setup where available. Check the estimate "
+        "and confirm each upload. Safe Mode blocks downloads and cloud use. Find speakers "
+        "can separate the voices. Press Alt+U for Output and Sections where available. "
+        "Use Progress or Notifications to open the result when you are ready."
     ),
     "Output and Sections": (
         "Choose where the transcript opens, how it looks and the first format offered "
