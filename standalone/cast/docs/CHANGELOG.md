@@ -41,6 +41,14 @@ two models for speaker labels are optional. Check **Find speakers**
 (**Alt+F**) to get them. In **Output and Sections**, **Alt+F** lets you
 choose Word even on a computer without Microsoft Office.
 
+Press **Alt+D** in **Transcribe a Recording** to get more models for
+your language. **Download** keeps your episode or chapter selected.
+Only **Download and Transcribe** starts it after verification. You can
+cancel, retry or choose another model. **Alt+V** opens cloud setup.
+Sending audio needs separate approval. Check the provider and estimated
+US dollar cost before you agree. Charges may apply even when no estimate
+is available. Safe Mode blocks downloads and cloud use.
+
 To try the first minute of a recording, choose a local model and press
 **Alt+I**. No preview audio is sent. In cloud setup, Test and Remove keep
 focus on a control you can use.

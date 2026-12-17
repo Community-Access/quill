@@ -3569,13 +3569,11 @@ Recording window opens with the cursor in
 drop it on the window.</p></li>
 <li><p>Check <strong>Language spoken in the recording</strong> (Alt+L):
 English or Spanish.</p></li>
-<li><p>Check <strong>Speech model</strong> (Alt+M). The most accurate
-model on your computer is already chosen for you. Just below it,
-<strong>About this model and this recording</strong> says what the model
-is good for, how long the recording is, and about how long it should
-take on your computer, for example “The recording is 12 minutes long.
-With Parakeet Ultra 0.6B, transcribing it should take about 6 minutes on
-this computer.”</p>
+<li><p>Check <strong>Speech model</strong> (<strong>Alt+M</strong>). The
+list starts with compatible models on this computer. When one is ready,
+it is selected for you. <strong>About this model and this
+recording</strong> describes it and estimates the time. Use <strong>Get
+More Models</strong> (<strong>Alt+D</strong>) to add another.</p>
 <p>To check the language and model, press <strong>Try the First
 Minute</strong> (<strong>Alt+I</strong>). Read the sample and time
 estimate in <strong>About this model and this recording</strong>. Press
@@ -3700,11 +3698,39 @@ saved transcripts intact.</p>
 <code>windows_dictation_find_speakers</code>.</p>
 <h3 id="which-model-for-which-recording">Which model for which
 recording</h3>
-<p>The <strong>Speech model</strong> list shows every model on your
-computer, most accurate first: the two that come with QUILL Lite, and
-any you downloaded in Dictation Settings, Speech Models (see “Better
-accuracy: optional speech models” earlier in this chapter). Here is how
-to choose:</p>
+<p>The list includes ready local models for the selected language and
+configured recording services. A cloud model is never selected for
+you.</p>
+<p>Press <strong>Alt+D</strong> for <strong>Get More Models</strong>,
+even if a local model is already available. Browse with the arrow keys.
+<strong>Details</strong> (<strong>Alt+T</strong>) shows size, source,
+licence and folder. The suggestion is a missing saved model or the
+smallest download for your language. No audio is sent.</p>
+<ul>
+<li><strong>Download</strong> (<strong>Alt+D</strong> in Speech Models)
+keeps your current selection. Use <strong>Alt+M</strong> back in the
+recording window to choose the new model. <strong>Use for
+Recording</strong> (<strong>Alt+U</strong> in Speech Models) selects an
+installed model without starting.</li>
+<li>For one file, set your options first. <strong>Download and
+Transcribe</strong> (<strong>Alt+B</strong>) starts that job once the
+model is ready and verified.</li>
+<li><strong>Alt+L</strong> cancels the download. On failure, choose
+<strong>Retry Download</strong> or <strong>Use Another Model</strong>.
+Your recording and options stay selected. A missing voice detector or
+runtime needs a repair or a fresh portable copy.</li>
+</ul>
+<p>For cloud transcription, <strong>Alt+V</strong> opens setup where
+available. Sign in with the provider to get an API key. Microsoft Azure
+also needs a Speech region or endpoint. Save or press
+<strong>Escape</strong> to return. Choose a service model with
+<strong>Alt+M</strong>. Setup alone sends no recording. Before each
+upload, check the provider and estimated cost in US dollars at list
+price. Actual charges may differ. An unknown duration or rate means
+there is no estimate and you may still be charged. Choose
+<strong>No</strong> to decline. Safe Mode blocks downloads and cloud
+use.</p>
+<p>Choose a local model to suit the recording.</p>
 <ul>
 <li><strong>Voice notes and dictated letters.</strong> One clear voice,
 close to the microphone. <strong>Moonshine tiny</strong> is built in, is

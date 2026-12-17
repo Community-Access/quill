@@ -199,7 +199,7 @@ _BUILT_IN = (
     FileModel(
         "moonshine",
         "Moonshine tiny (built in, fastest; Lightweight)",
-        "Built into every copy. The fastest model, good on clear speech from one "
+        "The fastest bundled model, good on clear speech from one "
         "person close to the microphone: a voice note, a dictated letter. English only.",
         ("en",),
         _BUILT_IN_COST["moonshine"],
@@ -207,7 +207,7 @@ _BUILT_IN = (
     FileModel(
         "whisper",
         "Whisper tiny (built in; Lightweight)",
-        "Built into every copy. A little slower than Moonshine and a little more "
+        "A little slower than Moonshine and a little more "
         "forgiving of accents; for Spanish it is the multilingual Whisper tiny.",
         ("en", "es"),
         _BUILT_IN_COST["whisper"],
@@ -228,6 +228,7 @@ def file_models(
     openai_models: Sequence[str] = (),
     *,
     installed: Sequence[DownloadableModel] | None = None,
+    built_in: Sequence[str] | None = None,
     cloud: Sequence[tuple[str, str, str]] = (),
 ) -> list[FileModel]:
     """Every model that can transcribe *language* here, most accurate first.
@@ -245,7 +246,15 @@ def file_models(
         from quill.core.windows_dictation.model_store import installed_models
 
         installed = installed_models()
-    rows = [replace(model, language=language) for model in _BUILT_IN if language in model.languages]
+    if built_in is None:
+        from quill.core.windows_dictation.recording_models import bundled
+
+        built_in = bundled(language)
+    rows = [
+        replace(model, language=language)
+        for model in _BUILT_IN
+        if model.id in built_in and language in model.languages
+    ]
     for model in installed:
         if language in model.languages:
             rows.append(
@@ -319,15 +328,16 @@ def estimate_sentence(model: FileModel, audio_seconds: float, *, weak: bool) -> 
         return "The recording's length could not be read, so there is no estimate."
     length = f"The recording is {spoken_length(audio_seconds)} long."
     if model.cloud:
-        from quill.core.windows_dictation.cloud_files import cost_clause, service_for_model
+        from quill.core.windows_dictation.cloud_file_consent import estimate
+        from quill.core.windows_dictation.cloud_files import service_for_model
 
         found = service_for_model(model.id)
         company = found.name if found is not None else "The service"
-        cost = cost_clause(model.id, audio_seconds)
-        price = f" It should cost {cost}; check the company's current price." if cost else ""
+        price = estimate(model.id, audio_seconds)
         return (
             f"{length} {company}'s speed depends on your internet connection; it is "
-            f"usually much quicker than the recording itself.{price}"
+            f"usually much quicker than the recording itself. {price} "
+            "Please check the company's current price."
         )
     seconds = estimate_seconds(model, audio_seconds, weak=weak) or 0.0
     wait = "under a minute" if seconds < 60 else f"about {spoken_length(seconds)}"
