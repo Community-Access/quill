@@ -2536,18 +2536,29 @@ cloud transcription.</p>
 speaker</h2>
 <p>Press <strong>Shift+F5</strong> and use <strong>Alt+F</strong> for
 <strong>Find speakers</strong>. The first time, you can download the
-local models in <strong>Speech Models</strong> (about 42 MB). Find
+speaker model in <strong>Speech Models</strong> (about 121 MB, plus
+about 17 MB of supporting software if the program needs it). Find
 speakers starts off. This editor remembers your choice. Use
 <strong>Alt+H</strong> to give the number of speakers, from 2 to 8, or
 choose <strong>Not sure</strong>. Review the labels before sharing,
 especially with three or more voices.</p>
-<p>The extra step runs locally after the words. On the test computer, it
-took about 7 minutes for an hour of recording. Press
-<strong>Ctrl+Shift+PageUp</strong> to review Progress. You can stop a
-job, though the engine may take time to return. If speaker finding
+<p>The speaker step runs locally, before the words. It notices who is
+talking every 10 milliseconds, so a new speaker starts a new paragraph
+at the right word, even in the middle of a sentence. In our tests it
+gave 94 percent of turns to the right speaker with two voices and 93
+percent with three or four. On the test computer it took about 3 minutes
+for an hour of recording. Press <strong>Ctrl+Shift+PageUp</strong> to
+review Progress. You can stop a job at any point. If speaker finding
 fails, the words are kept. If only one voice is heard, you get plain
-text without speaker labels. The user guide explains the test results,
-both model licences and how to remove the download.</p>
+text without speaker labels.</p>
+<p>Then read the transcript by person. In the reader, <strong>S</strong>
+jumps to the next change of speaker and <strong>Alt+S</strong> follows
+one person. <strong>Ctrl+Shift+F</strong> opens the Speakers List:
+everyone, with how long they talk, their share of the talking and their
+number of turns. Press <strong>Enter</strong> on a name to go to their
+next turn. <strong>W</strong> tells you who is speaking, where you are
+and how long this turn runs. The user guide explains the test results,
+the licences and how to remove the download.</p>
 </main>
 </body>
 </html>
