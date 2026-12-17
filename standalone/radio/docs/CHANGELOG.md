@@ -14,6 +14,12 @@ been published.
 
 ## [4.0.0] - not yet released
 
+### Transcribe Recording (2026-12-16)
+
+- Select one finished local recording and press **Shift+F10**, then **T**.
+  Radio opens the file in QUILL Transcribe when available. The dialog
+  waits for your choices and asks before sending audio to a cloud service.
+
 ### Menus in long listening sessions (2026-12-16)
 
 - You can open **Recently Played**, your favorites and the tray menu
