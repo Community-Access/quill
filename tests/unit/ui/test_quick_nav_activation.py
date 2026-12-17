@@ -124,6 +124,8 @@ def test_native_quick_nav_writes_current_result_or_cancels(wx_session_app, confi
     ready = []
 
     def show(dialog, _label):
+        errors = []
+
         def submit():
             try:
                 controls = dialog.GetChildren()
@@ -133,14 +135,23 @@ def test_native_quick_nav_writes_current_result_or_cancels(wx_session_app, confi
                 ready.append((results.GetCount(), results.GetSelection()))
                 button = dialog.GetDefaultItem().GetId() if confirm else dialog.GetEscapeId()
                 event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button)
-                event.SetEventObject(dialog.FindWindowById(button, dialog))
-                dialog.GetEventHandler().ProcessEvent(event)
-            finally:
-                if dialog.IsModal():
-                    dialog.EndModal(wx.ID_ABORT)
+                control = dialog.FindWindowById(button, dialog)
+                event.SetEventObject(control)
+                control.ProcessWindowEvent(event)
+            except Exception as exc:
+                errors.append(exc)
+                dialog.EndModal(wx.ID_ABORT)
 
-        wx.CallAfter(submit)
-        result = dialog.ShowModal()
+        # wxMSW can still report IsModal while the button event unwinds.
+        # Only a real timeout should abort an otherwise successful selection.
+        watchdog = wx.CallLater(15000, lambda: dialog.IsModal() and dialog.EndModal(wx.ID_ABORT))
+        try:
+            wx.CallAfter(submit)
+            result = dialog.ShowModal()
+        finally:
+            watchdog.Stop()
+        if errors:
+            raise errors[0]
         assert result == (wx.ID_OK if confirm else wx.ID_CANCEL)
         return result
 
