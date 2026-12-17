@@ -12,6 +12,9 @@ CI checks preserve this accessibility priority while avoiding unnecessary work:
 required merge checks still run for every pull request and workflow-specific
 checks run only when their inputs change.
 
+The docs-only filter proof confirms that security and installer automation
+remain separate from documentation rendering.
+
 This document covers QUILL and the QuillVille family built from this
 repository (QUILL, QUILL Lite, Quill Radio, QUILL Cast, QUILL Transcribe and
 the other companion apps), their installers, their documentation and the
