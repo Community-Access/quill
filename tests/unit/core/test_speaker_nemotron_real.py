@@ -4,16 +4,16 @@ Skipped unless the model is downloaded and onnxruntime is here (Dictation
 Settings, Speech Models; or ``QUILL_DICTATION_DOWNLOADS`` naming a folder that
 holds ``speaker-finding-nemotron``). Never downloads anything.
 
-The conversations are the ones ``test_speaker_models_real.py`` builds from
+The conversations are the ones ``speaker_conversations.py`` builds from
 ``tests/corpus/dictation`` -- each reader's recording cut in two at its
 quietest point, the halves laid end to end with half a second between turns
 -- and they are labelled the way the product labels them
 (:mod:`quill.core.windows_dictation.speakers_first`): who leads each 10 ms,
-then pieces, then ``label_transcript`` without the older model's cleanup.
+then pieces, then ``label_transcript``.
 
 Measured 2026-12-16 over every pair, triple and quadruple of the ten readers
 (115 conversations, the PRD's section 7.2): 94, 93 and 93 percent of turns
-right, against 88, 70 and 73 for the older pair. Here: every pair of the six
+right, against 88, 70 and 73 for the earlier pair (retired 2026-12-17). Here: every pair of the six
 English readers and a sample of larger sets, in about a minute.
 """
 
@@ -25,7 +25,7 @@ from typing import Any
 import pytest
 
 from quill.core.windows_dictation.speakers_nemotron import nemotron_folder, nemotron_ready
-from tests.unit.core.test_speaker_models_real import _ENGLISH, _RATE, _accuracy, _conversation
+from tests.unit.core.speaker_conversations import _ENGLISH, _RATE, _accuracy, _conversation
 
 pytestmark = pytest.mark.skipif(
     not nemotron_ready(),
@@ -55,7 +55,7 @@ def _labelled(session: Any, names: list[str], count: int = 0) -> tuple[list[str]
         for n, (start, end) in enumerate(spans)
     )
     transcript = FileTranscript(paragraphs, len(audio) / _RATE, 0.0)
-    labelled = label_transcript(transcript, voices, cleanup=False)
+    labelled = label_transcript(transcript, voices)
     by_turn = {p.start: p.speaker for p in labelled.paragraphs}
     return truth, [by_turn.get(start, "") for start, _end in spans]
 

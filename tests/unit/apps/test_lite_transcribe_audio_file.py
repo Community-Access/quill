@@ -555,9 +555,13 @@ def test_speaker_count_and_remembered_choice_reach_the_lite_command(transcribe, 
 def test_lite_command_recognizes_synthetic_turns_and_opens_the_saved_labels(
     count, transcribe, monkeypatch
 ):
-    """Use the actual file pipeline. Only audio, recognition and inference are simulated."""
+    """Use the actual file pipeline, speakers first. Only audio, recognition and
+    the speaker model's inference are simulated."""
+    from types import SimpleNamespace
+
     from quill.core.windows_dictation.audio_file import RATE, AudioSource
     from quill.core.windows_dictation.file_transcribe import Segment
+    from quill.core.windows_dictation.speakers_first import begin_speakers_first
 
     np = pytest.importorskip("numpy")
     win, recording, _ = transcribe
@@ -576,21 +580,26 @@ def test_lite_command_recognizes_synthetic_turns_and_opens_the_saved_labels(
         def decoder(path):
             return AudioSource(path, float(count), "test", lambda: iter([np.zeros(count * RATE)]))
 
-        def diarizer(requested):
-            assert requested == count
+        assert job.speaker_count == count
 
-            def label(samples, step):
-                assert len(samples) == count * RATE and not step(1, 2)
-                return [(i, i + 1, count - i) for i in range(count)]
+        def run(samples, _session, *, should_stop, report):
+            assert len(samples) == count * RATE and not should_stop()
+            report(1.0)
+            probs = np.zeros((count * 100, 8), "float32")
+            for i in range(count):
+                probs[i * 100 : (i + 1) * 100, i] = 0.9
+            prints = np.eye(8, 512, dtype="float32")
+            return SimpleNamespace(probs=probs, voice_prints=prints, voice_frames=np.ones(8))
 
-            return label
+        def first(*args):
+            return begin_speakers_first(*args, ready=lambda: True, opener=lambda: "s", run=run)
 
         return FileTranscriber(
             job,
             opener=decoder,
             segmenter=Detector,
             engine=lambda _: (lambda segment: words[int(segment[0])], ""),
-            diarizer=diarizer,
+            speakers_first=first,
             **kwargs,
         )
 

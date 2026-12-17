@@ -1,88 +1,51 @@
-"""Find speakers: who spoke when in a recording, after its words are written.
+"""Find speakers: labelling a transcript from who spoke when.
 
-Transcribe a Recording's **Find speakers** step (transcription plan, section 4
-and appendix A.3). Once :class:`~quill.core.windows_dictation.file_transcribe.FileTranscriber`
-has written every phrase, the decoded recording goes through sherpa-onnx's
-offline speaker diarization (:func:`~quill.core.windows_dictation.post_passes.build_diarizer`,
-the two models in :mod:`~quill.core.windows_dictation.model_catalog_speakers`)
-and each phrase goes to the voice that covers most of it -- the shared rule in
-:func:`quill.core.transcription.speakers.speaker_numbers`. Speakers are
-"Speaker 1", "Speaker 2"... in the order they are first heard, and a paragraph
-is split where the speaker changes, so the visible text can say who speaks.
+Transcribe a Recording's **Find speakers** (transcription plan, section 4)
+finds the speakers before the words with NVIDIA's Nemotron-3 model
+(:mod:`~quill.core.windows_dictation.speakers_first`); this module turns its
+voices into the transcript's labels. Each phrase goes to the voice that covers
+most of it -- the shared rule in
+:func:`quill.core.transcription.speakers.speaker_numbers` -- and a phrase no
+voice covers takes the voice before it. Speakers are "Speaker 1", "Speaker 2"...
+in the order they are first heard, and a paragraph is split where the speaker
+changes, so the visible text can say who speaks.
 
-The words are never at risk: one voice gives no labels at all, and models that
-are missing or will not load leave the transcript exactly as it was, with one
-sentence saying why and how to get them. A stop request is checked again
-after the native call, even when the engine ignores the callback result.
+The words are never at risk: one voice gives no labels at all, and a missing
+model leaves the transcript as it was, with one sentence saying how to get it
+(:func:`speakers_missing_sentence`).
 
-Local only: nothing is sent anywhere. wx-free; sherpa-onnx is imported only
-by :func:`real_diarizer`, so the tests run with a fake.
+The earlier pair (pyannote segmentation with TitaNet small, run after the
+words) and its cleanup were retired on 2026-12-17 (speaker-finding T11).
+
+Local only: nothing is sent anywhere. wx-free.
 """
 
 from __future__ import annotations
 
-import logging
 from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import Any
 
-from quill.core.error_codes import CodedError
-from quill.core.transcription.speakers import (
-    VoiceSpan,
-    fold_small_voices,
-    smooth_short_flips,
-    speaker_numbers,
-)
+from quill.core.transcription.speakers import VoiceSpan, speaker_numbers
 from quill.core.windows_dictation.file_transcript import FileTranscript, Paragraph, Phrase
 
 __all__ = [
     "FINDING_SPEAKERS",
     "ONE_VOICE",
-    "SPEAKERS_FROM",
-    "STOPPED_WITH_ERROR",
     "Diarize",
-    "SpeakerFindingError",
-    "VoicePrint",
-    "find_speakers",
     "label_transcript",
-    "real_diarizer",
-    "real_voice_printer",
-    "speaker_step",
+    "nemotron_diarizer",
     "speakers_missing_sentence",
 ]
 
 #: The step's name, for a progress line or a status bar.
 FINDING_SPEAKERS = "Finding speakers"
-#: With Find speakers, the share of the progress the words take; speaker
-#: finding takes the rest.
-SPEAKERS_FROM = 0.5
 #: Said (as the transcript's notice) when only one voice was heard.
 ONE_VOICE = "Find speakers found only one voice, so the transcript has no speaker labels."
 
-#: ``(samples, step) -> voices``: *step(done, total)* reports progress and
-#: returns True to stop.
-Diarize = Callable[[Any, Callable[[int, int], bool]], list[VoiceSpan]]
-#: ``(start_s, end_s) -> voice print`` for a stretch of the recording, or None
-#: when that stretch is too short or the print could not be made.
-VoicePrint = Callable[[float, float], "Sequence[float] | None"]
-#: The shortest stretch worth a voice print (a shorter one says too little).
-_SHORTEST_PRINT_SECONDS = 0.5
-#: Said when the diarizer fails; the error itself goes to the log, never the notice.
-STOPPED_WITH_ERROR = (
-    "Speakers were not found: speaker finding stopped with an error. The words are kept."
-)
-
-_log = logging.getLogger(__name__)
-
-
-class SpeakerFindingError(CodedError):
-    """Speakers could not be found. The message is a sentence."""
-
-    code = "QUILL-DICTATION-SPEAKERS-FAILED"
-
 
 def speakers_missing_sentence() -> str:
-    """How to get the newer model, for a person who asked for speakers."""
+    """How to get the speaker model, for a person who asked for speakers."""
     from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING_NEMOTRON
     from quill.core.windows_dictation.model_types import megabytes
 
@@ -94,180 +57,38 @@ def speakers_missing_sentence() -> str:
     )
 
 
-def real_diarizer(speakers: int = 0) -> Diarize:
-    """sherpa-onnx speaker finding with the downloaded models. *speakers* is
-    how many took part, or 0 when not known (the clustering decides).
-
-    Raises :class:`SpeakerFindingError` with a sentence when the models are
-    missing or will not load."""
-    from quill.core.windows_dictation.post_passes import (
-        build_diarizer,
-        speaker_model_paths,
-        speaker_turns,
-    )
-
-    paths = speaker_model_paths()
-    if paths is None:
-        raise SpeakerFindingError(speakers_missing_sentence())
-    try:
-        from quill.core.windows_dictation.local_recognizer import _import_sherpa
-
-        diarizer = build_diarizer(
-            _import_sherpa(), paths[0], paths[1], speakers=speakers if speakers > 1 else -1
-        )
-    except Exception as error:  # noqa: BLE001 - said as a sentence; the words are kept
-        _log.warning("speaker finding models did not load: %s", type(error).__name__)
-        raise SpeakerFindingError(
-            "Speakers were not found: the speaker finding models could not be loaded. "
-            "Remove them in Dictation Settings, Speech Models, and download them again."
-        ) from error
-
-    def run(samples: Any, step: Callable[[int, int], bool]) -> list[VoiceSpan]:
-        return [(t.start, t.end, t.speaker) for t in speaker_turns(diarizer, samples, step)]
-
-    return run
+#: ``(samples, step(done, total) -> stop?) -> voices``: who spoke when in a
+#: 16 kHz mono recording, for a caller that wants spans rather than a transcript
+#: (gemini_speaker_match.py, on the short overlaps between Gemini's pieces).
+Diarize = Callable[[Any, Callable[[int, int], bool]], list[VoiceSpan]]
 
 
-def real_voice_printer(samples: Any) -> VoicePrint | None:
-    """Voice prints for stretches of *samples*, from the downloaded TitaNet
-    small model through sherpa-onnx, for the cleanup's fold
-    (:func:`~quill.core.transcription.speakers.fold_small_voices`). None when
-    the model is not here or will not load: the fold then goes by talk time."""
-    from quill.core.windows_dictation.post_passes import speaker_model_paths
+def nemotron_diarizer() -> Diarize:
+    """The Nemotron-3 speaker model as a :data:`Diarize`, opened once. Raises
+    ``RuntimeError`` when it is not on this computer."""
+    from quill.core.transcription import sortformer
+    from quill.core.windows_dictation.speakers_nemotron import nemotron_folder, nemotron_ready
 
-    paths = speaker_model_paths()
-    if paths is None:
-        return None
-    try:
-        from quill.core.windows_dictation.local_recognizer import _import_sherpa
+    if not nemotron_ready():
+        raise RuntimeError("Speaker finding (Nemotron) is not on this computer.")
+    session = sortformer.open_session(nemotron_folder())
 
-        sherpa = _import_sherpa()
-        extractor = sherpa.SpeakerEmbeddingExtractor(
-            sherpa.SpeakerEmbeddingExtractorConfig(model=str(paths[1]), num_threads=2)
-        )
-    except Exception as error:  # noqa: BLE001 - the fold falls back to talk time
-        _log.warning("voice prints unavailable: %s", type(error).__name__)
-        return None
+    def diarize(samples: Any, step: Callable[[int, int], bool]) -> list[VoiceSpan]:
+        stopped = [False]
 
-    def voice_print(start: float, end: float) -> Sequence[float] | None:
-        if end - start < _SHORTEST_PRINT_SECONDS:
-            return None
-        try:
-            stream = extractor.create_stream()
-            stream.accept_waveform(16000, samples[int(start * 16000) : int(end * 16000)])
-            stream.input_finished()
-            return [float(v) for v in extractor.compute(stream)]
-        except Exception:  # noqa: BLE001 - one missing print only weakens the fold
-            return None
+        def should_stop() -> bool:
+            stopped[0] = stopped[0] or bool(step(0, 1))
+            return stopped[0]
 
-    return voice_print
+        found = sortformer.diarize(samples, session, should_stop=should_stop)
+        return [] if found is None else sortformer.voice_spans(found.probs)
+
+    return diarize
 
 
 def _with_notice(transcript: FileTranscript, sentence: str) -> FileTranscript:
     notice = " ".join(part for part in (transcript.notice, sentence) if part)
     return replace(transcript, notice=notice)
-
-
-def find_speakers(
-    transcript: FileTranscript,
-    blocks: list[Any],
-    *,
-    speakers: int = 0,
-    diarizer: Callable[[int], Diarize] | None = None,
-    cancelled: Callable[[], bool] = lambda: False,
-    check: Callable[[], None] = lambda: None,
-    report: Callable[[float], None] = lambda _fraction: None,
-    printer: Callable[[Any], VoicePrint | None] | None = None,
-) -> FileTranscript:
-    """The step itself: *blocks* (the decoded 16 kHz recording, emptied here
-    to free the memory) through the diarizer, then :func:`label_transcript`.
-
-    *report(fraction)* follows the diarizer through the recording; *check()*
-    raises the caller's own "stopped" once *cancelled()* says so. Missing or
-    broken models, and a single voice, return *transcript* with a sentence in
-    its notice -- never an error that would lose the words."""
-    if not transcript.paragraphs:
-        blocks.clear()
-        return transcript
-
-    stopped = False
-
-    def step(done: int, total: int) -> bool:
-        nonlocal stopped
-        stopped = stopped or cancelled()
-        if total > 0 and not stopped:
-            report(min(1.0, done / total))
-        return stopped
-
-    check()
-    try:
-        diarize = (diarizer or real_diarizer)(speakers)
-        import numpy as np
-
-        samples = np.concatenate(blocks) if blocks else np.zeros(0, dtype=np.float32)
-        blocks.clear()
-        voices = diarize(samples, step)
-        if stopped:
-            # This engine may run to completion after Stop. Do not label
-            # words or pass its result back to the writer.
-            voices = []
-        if voices:
-            make_prints = printer or (real_voice_printer if diarizer is None else None)
-            prints = make_prints(samples) if make_prints is not None else None
-            labelled = label_transcript(
-                transcript, voices, keep_at_least=speakers, voice_print=prints
-            )
-        else:
-            labelled = transcript
-    except SpeakerFindingError as error:
-        check()
-        return _with_notice(transcript, str(error.args[0]) if error.args else str(error))
-    except Exception as error:  # noqa: BLE001 - a failed optional step never loses the words
-        check()
-        # The type identifies the failure without leaking paths or transcribed text.
-        _log.warning("speaker finding failed: %s", type(error).__name__)
-        return _with_notice(transcript, STOPPED_WITH_ERROR)
-    finally:
-        blocks.clear()
-    check()
-    return labelled if labelled.speakers else _with_notice(transcript, ONE_VOICE)
-
-
-def speaker_step(
-    transcript: FileTranscript,
-    kept: list[Any],
-    speakers: int = 0,
-    diarizer: Callable[[int], Diarize] | None = None,
-    *,
-    progress: Callable[[float | None, float], None] | None = None,
-    cancelled: Callable[[], bool] = lambda: False,
-    check: Callable[[], None] = lambda: None,
-    stage: Callable[[str], None] | None = None,
-) -> FileTranscript:
-    """Transcribe a Recording's last step: *stage* hears :data:`FINDING_SPEAKERS`,
-    and *progress(fraction, seconds)* moves on from :data:`SPEAKERS_FROM` to the
-    end as the diarizer works through the recording."""
-    if stage is not None:
-        stage(FINDING_SPEAKERS)
-    heard = transcript.audio_seconds
-    last = [-1]
-
-    def report(fraction: float) -> None:
-        overall = min(0.99, SPEAKERS_FROM + (1.0 - SPEAKERS_FROM) * fraction)
-        if progress is not None and int(overall * 100) != last[0]:
-            last[0] = int(overall * 100)
-            progress(overall, heard)
-
-    report(0.0)
-    return find_speakers(
-        transcript,
-        kept,
-        speakers=speakers,
-        diarizer=diarizer,
-        cancelled=cancelled,
-        check=check,
-        report=report,
-    )
 
 
 def _filled(numbers: Sequence[int | None]) -> list[int] | None:
@@ -288,23 +109,14 @@ def _capitalised(text: str) -> str:
     return text[:1].upper() + text[1:] if text[:1].islower() else text
 
 
-def label_transcript(
-    transcript: FileTranscript,
-    voices: Sequence[VoiceSpan],
-    *,
-    keep_at_least: int = 0,
-    voice_print: VoicePrint | None = None,
-    cleanup: bool = True,
-) -> FileTranscript:
+def label_transcript(transcript: FileTranscript, voices: Sequence[VoiceSpan]) -> FileTranscript:
     """*transcript* with each phrase given to a speaker, and paragraphs split
     where the speaker changes. Unchanged when fewer than two voices speak.
 
-    Before numbering, the cleanup runs (PRD 5.6): a voice with under 4 percent
-    of the talk time joins the voice closest to it by *voice_print* (by talk
-    time without one), never below *keep_at_least* voices, and a phrase under
-    two seconds between two phrases of one other voice takes theirs. The
-    newer model's exact pieces skip it (*cleanup* False): it would undo a
-    quick reply that model hears correctly."""
+    *voices* are the speaker model's exact pieces, so nothing is smoothed: the
+    earlier pair's cleanup (folding small voices, smoothing short flips) would
+    undo a quick reply that Nemotron hears correctly, and it went with that
+    pair on 2026-12-17."""
     units: list[tuple[int, Phrase | None]] = []  # (paragraph index, phrase)
     spans: list[tuple[float, float]] = []
     for index, (paragraph, span) in enumerate(
@@ -320,17 +132,6 @@ def label_transcript(
     filled = _filled(speaker_numbers(spans, voices)) if units else None
     if filled is None:
         return transcript
-    durations = [max(0.0, end - start) for start, end in spans]
-    span_print = None
-    if voice_print is not None:
-        printer = voice_print
-
-        def span_print(index: int) -> Sequence[float] | None:
-            return printer(*spans[index])
-
-    if cleanup:
-        filled = fold_small_voices(filled, durations, span_print, keep_at_least=keep_at_least)
-        filled = smooth_short_flips(filled, durations)
     order: dict[int, str] = {}
     for number in filled:
         order.setdefault(number, f"Speaker {len(order) + 1}")
