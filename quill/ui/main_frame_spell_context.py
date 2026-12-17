@@ -69,12 +69,23 @@ class SpellContextMenuMixin:
         if store is None:
             store = {}
             self._spell_ignores_by_document = store
-        key = id(self.document)
-        found = store.get(key)
-        if found is None:
-            found = IgnoreList()
-            store[key] = found
-        return found
+        document = self.document
+        # Each entry holds its document, so an id is never reused while it is
+        # a key, and is checked by identity, so a new document never inherits
+        # a closed one's list; entries for documents no longer in a tab are
+        # dropped here rather than kept for the life of the window (#3835).
+        open_ids = {id(getattr(tab, "document", None)) for tab in self._spell_tabs()}
+        open_ids.add(id(document))
+        for stale in [key for key in store if key not in open_ids]:
+            del store[stale]
+        entry = store.get(id(document))
+        if entry is None or entry[0] is not document:
+            entry = (document, IgnoreList())
+            store[id(document)] = entry
+        return entry[1]
+
+    def _spell_tabs(self) -> list:
+        return list(getattr(self, "_document_tabs", None) or [])
 
     def _first_unignored(
         self, text: str, cursor: int, dictionary: set[str], *, forward: bool

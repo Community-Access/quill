@@ -831,8 +831,8 @@ class VaultMixin:
         if getattr(result, "conflicts", ()):  # list them for keep-mine/theirs/merge
             self._show_vault_list(
                 "Sync conflicts — resolve, then sync again",
-                [(path, None) for path in result.conflicts],
-                on_activate=lambda payload: None,
+                # Payload (path, 0): the list default opens the note (#3835 row 23).
+                [(path, (path, 0)) for path in result.conflicts],
             )
         self._announce(result.message)
 

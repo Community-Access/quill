@@ -191,6 +191,13 @@ class EpisodeFilterRuleDialog:
         edit_test.Bind(wx.EVT_BUTTON, self._on_edit_test)
         remove_test.Bind(wx.EVT_BUTTON, self._on_remove_test)
         self._tests.Bind(wx.EVT_LISTBOX_DCLICK, self._on_edit_test)
+        # Enter on a test edits it rather than saving the whole rule: Save is
+        # the default button, so the char hook has to see Enter first.
+        from quill.ui.list_enter_hook import bind_enter_on_list
+
+        self._tests_enter_hook = bind_enter_on_list(
+            self.dialog, self._tests, lambda: self._on_edit_test(None)
+        )
         try_btn.Bind(wx.EVT_BUTTON, self._on_try)
         apply_modal_ids(
             self.dialog,

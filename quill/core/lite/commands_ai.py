@@ -120,6 +120,16 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_ACCOUNTS, "&Connect or Sign Out...", "Ctrl+Alt+Shift+F10", "cmd_ai_sign_in", ""),
     (_ACCOUNTS, "&Usage...", "Ctrl+Alt+Shift+F9", "cmd_ai_usage", ""),
     (_ACCOUNTS, "&Web Searches Left", "Ctrl+9", "cmd_ai_web_searches", ""),
+    # Transcription plan 5a: the keys for Google Gemini, OpenAI and Microsoft
+    # Azure transcription. No key (rules 8 and 9): a once-a-year window, also
+    # reached from Transcribe a Recording's Add a Cloud Service button.
+    (
+        _ACCOUNTS,
+        "Set Up Cloud &Transcription...",
+        "",
+        "cmd_cloud_transcription_setup",
+        "",
+    ),
     # Reachable with the feature switched off, deliberately: the agreement is
     # how somebody turns it on. Its chord is the one held back when this family
     # was laid out.

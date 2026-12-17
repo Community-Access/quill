@@ -55,7 +55,16 @@ _ROOT = Path(__file__).resolve().parents[2]
 #: not a pass.
 APPS: dict[str, tuple[tuple[str, ...], tuple[str, ...]]] = {
     "cast": (
-        ("quill/apps/podcasts_menu.py", "quill/apps/podcasts_view_menu.py"),
+        (
+            "quill/apps/podcasts_menu.py",
+            "quill/apps/podcasts_view_menu.py",
+            # The menus R-MENUS split out (2026-12-15), and the AI menu.
+            "quill/apps/podcasts_menu_episode.py",
+            "quill/apps/podcasts_menu_playback.py",
+            "quill/apps/podcasts_menu_transcript.py",
+            "quill/apps/podcasts_menu_tools.py",
+            "quill/ui/podcasts/cast_ai_host.py",
+        ),
         # Now Playing carries a copy of the main bar (qc.md section 5), so its
         # controls answer to the same rule as the main panel's.
         (

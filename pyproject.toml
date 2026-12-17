@@ -237,6 +237,28 @@ elevenlabs = ["elevenlabs>=2.69.0,<3"]
 # Pinned to PyWinRT 4.0: the runtime stays on its 4.0 release line and projections
 # stay on the Windows SDK 10.0.28000.2705 line. PyWinRT 4 unifies overload names;
 # its runtime's PyInstaller hook collects each projection's `_table.pywinrt` data.
+#
+# Two groups (2026-12-15). [ocr-windows] is Windows OCR and nothing else: the
+# projections above, a few MB. [ocr] is that plus QUILL Scan's own engines
+# (RapidOCR, ONNX Runtime, OpenCV, OpenVINO and the barcode and camera pieces),
+# a few hundred MB. QUILL Lite reads scanned pages with Windows OCR (or a
+# Tesseract that is already installed) and nothing more, so its portable takes
+# [ocr-windows] (quill/core/lite/portable_needs.py; Jeff, 2026-12-15: QUILL
+# Lite does not ship the other OCR engines). The winrt lines are repeated in
+# [ocr] rather than written as quill[ocr-windows], because build_portable.py
+# installs a group's specifiers as written and a self-reference there would ask
+# pip for quill itself. tests/unit/scripts/test_lite_portable_needs.py holds
+# the two lists in step.
+ocr-windows = [
+    "winrt-runtime~=4.0.3; sys_platform == 'win32'",
+    "winrt-Windows.Media.Ocr~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Graphics.Imaging~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Globalization~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Storage~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Storage.Streams~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Foundation~=4!10.0.28000.2705; sys_platform == 'win32'",
+    "winrt-Windows.Foundation.Collections~=4!10.0.28000.2705; sys_platform == 'win32'",
+]
 ocr = [
     "winrt-runtime~=4.0.3; sys_platform == 'win32'",
     "winrt-Windows.Media.Ocr~=4!10.0.28000.2705; sys_platform == 'win32'",
@@ -399,9 +421,8 @@ ai-copilot = ["microsoft-copilot-sdk==2.0.1"]  # PyPI package; imports as `copil
 ai-claude = ["claude-agent-sdk>=0.2.160"]
 # Phonon 31m, Gradium's offline neural voice (phononprd.md): a Rust extension,
 # abi3, about 7 MB, with numpy its only dependency. It ships in the shared
-# runtime with its model (scripts/fetch_build_deps.py --only phonon), so Read
-# Aloud and Studio narration never download it. Pinned exactly: the project is
-# young and the model files are pinned against this release's loader.
+# runtime. Speech Hub offers the 31m files on demand using the pinned
+# manifest and the local engine's matching loader.
 tts-phonon = ["ptts==0.6.0"]
 ai-openai = ["openai-agents>=0.22.3"]
 # Build-time only: compile the optional Table Studio native UIA provider
@@ -488,6 +509,10 @@ runtime = [
   # machine happened not to have it -- the drift class the fingerprint tool
   # exists for -- so it is declared rather than left to chance.
   "quill[ocr]",
+  # A subset of [ocr], so it adds nothing to the runtime; named so QUILL Lite's
+  # portable, which takes only this half, is visibly never ahead of the
+  # installer (test_lite_portable_needs.py).
+  "quill[ocr-windows]",
   # The Windows Media engine every family app plays through when libmpv is
   # absent, and the one that routes Windows Media to a chosen sound card.
   "quill[windows-media]",
@@ -568,6 +593,14 @@ dev = [
   # the real app through UIA and asserts accessible names, keyboard reach, and
   # spoken output. Windows-only by nature; harmless to install elsewhere.
   "pywinauto>=0.6.9; sys_platform == 'win32'",
+  # The local MCP server (quill/mcp_server): tests/unit/test_quill_mcp.py drives
+  # the real stdio wire and skips without it. Same pin as its requirements.txt.
+  "mcp==1.30.0",
+  # quill/mcp_server imports Scan's searchable PDF (pypdf) at import time.
+  "pypdf>=6.21.4",
+  # The transcript HTML export tests parse the page they check
+  # (tests/unit/core/transcription/test_transcription_render.py).
+  "beautifulsoup4>=4.12",
 ]
 
 [project.scripts]
@@ -589,6 +622,7 @@ allow-direct-references = true
 packages = ["quill"]
 
 [tool.hatch.build.targets.wheel.force-include]
+"scripts/phonon_model_pins.json" = "quill/data/phonon_model_pins.json"
 "quill/data/words_alpha.txt" = "quill/data/words_alpha.txt"
 "quill/data/words_alpha.LICENSE.txt" = "quill/data/words_alpha.LICENSE.txt"
 "quill/data/th_en_US_v2.dat" = "quill/data/th_en_US_v2.dat"

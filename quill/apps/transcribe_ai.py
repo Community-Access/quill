@@ -75,6 +75,12 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chatgpt", "Use My Chat&GPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_own_key", "Use My &Own AI Key...", "cmd_ai_own_key"),
     ("tools.hosted_ai_usage", "AI U&sage...", "cmd_ai_usage"),
+    # Transcription plan 5a: the keys for cloud transcription (QUILL's own mixin).
+    (
+        "tools.cloud_transcription_setup",
+        "Set Up Cloud &Transcription...",
+        "cmd_cloud_transcription_setup",
+    ),
     ("tools.hosted_ai_privacy", "&Privacy Agreement...", "cmd_ai_privacy"),
 )
 

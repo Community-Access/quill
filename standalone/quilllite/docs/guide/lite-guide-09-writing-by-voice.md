@@ -188,15 +188,16 @@ about the rest.
   reader; on 4 GB, only the built-in engines and Moonshine base fit.
 - **Spanish.** Moonshine only knows English. In Spanish, the built-in Whisper
   is used, and it got about one word in four wrong on real Spanish speech.
-  NVIDIA Parakeet TDT 0.6B v3 got 4.4 percent wrong on the same recordings, so
-  if you dictate a lot of Spanish and have 8 GB of memory, it is well worth
-  the download.
+  NVIDIA Parakeet TDT 0.6B v3 got 4.4 percent wrong on the same recordings.
+  Parakeet Ultra 0.6B, which replaces it, makes fewer mistakes than v3 on its
+  maker's tests, so if you dictate a lot of Spanish and have 8 GB of memory,
+  it is well worth the download.
 
 **What the tiers mean.** Every model is labelled with one of three tiers,
 wherever you choose one:
 
 - **Lightweight**: keeps up comfortably even on a modest computer. The
-  built-in Moonshine and Whisper, Moonshine base, both Parakeet models and
+  built-in Moonshine and Whisper, Moonshine base, the Parakeet models and
   Whisper base.en.
 - **Balanced**: more work than the built-in engines; keeps up on a computer
   with four or more cores. Nemotron and Whisper base.
@@ -227,10 +228,10 @@ engine. Some examples, for a balance and for the quickest response:
 | This computer | A balance | The quickest |
 |---|---|---|
 | 4 GB of memory, 2 cores | Moonshine | Moonshine |
-| 8 GB, 2 cores | Parakeet TDT 0.6B v3 | Moonshine |
+| 8 GB, 2 cores | Parakeet Ultra 0.6B | Moonshine |
 | 8 GB or more, 4 cores | Parakeet Unified 0.6B | Moonshine |
 | 4 GB, dictating in Spanish | Whisper | Whisper |
-| 8 GB, dictating in Spanish | Parakeet TDT 0.6B v3 | Whisper |
+| 8 GB, dictating in Spanish | Parakeet Ultra 0.6B | Whisper |
 
 **A worked example.** Maria has a laptop with 16 GB of memory and 8 cores. She
 dictates long emails, and Moonshine keeps writing "Siobhan" and "Dún
@@ -341,7 +342,7 @@ walking the menu too.
 | **Shift+F11** | Recent Phrases... |
 | **Alt+Shift+F10** | My Words and Phrases... |
 | **Shift+F5** | Transcribe a Recording... |
-| **Ctrl+Shift+PageUp** | Transcriptions on This Computer... |
+| **Ctrl+Shift+PageUp** | Progress... |
 | **Ctrl+Shift+F11** | Switch Dictation Language |
 | **Ctrl+Alt+Shift+PageDown** | Start or Stop Live Transcript |
 | **Ctrl+Alt+Shift+PageUp** | Dictation Context for This Document... |
@@ -1332,12 +1333,12 @@ which language you are in.
   there is nothing to download. Moonshine only knows English, so in Spanish
   you get Whisper whichever of the two you chose.
 - **A better Spanish model, said once.** The built-in Whisper gets about one
-  word in four wrong in Spanish. If your computer can run NVIDIA Parakeet TDT
-  0.6B v3 (in practice, 8 GB of memory and four cores), the first time you
+  word in four wrong in Spanish. If your computer can run Parakeet Ultra
+  0.6B (in practice, 8 GB of memory and four cores), the first time you
   dictate in Spanish you hear one sentence saying so, for example: "For
-  Spanish, NVIDIA Parakeet TDT 0.6B v3 gets about 6 percent of words wrong,
-  against 29 for the built-in model. It is a 670 MB download in the model
-  list." Nothing is downloaded or changed; the choice is yours. You hear it
+  Spanish, Parakeet Ultra 0.6B improves on a model that got about 6 percent
+  of words wrong, against 29 for the built-in model. It is a 671 MB download
+  in the model list." Nothing is downloaded or changed; the choice is yours. You hear it
   once, in whichever QuillVille program you dictate in first. A computer with
   4 GB hears nothing, because the built-in model is the right one there.
 - **Windows speech recognition** needs Spanish installed in Windows: add
@@ -1381,7 +1382,8 @@ download a larger model. In our tests with real recordings, the best English
 download, NVIDIA Parakeet Unified 0.6B, made about half the mistakes of the
 built-in Moonshine (3.2 percent of words wrong against 6.5), and the best
 Spanish one, NVIDIA Parakeet TDT 0.6B v3, got 4.4 percent wrong on Google's
-FLEURS Spanish where the built-in Whisper got 30.5.
+FLEURS Spanish where the built-in Whisper got 30.5. Parakeet Ultra 0.6B, which
+replaces v3 for new downloads, makes fewer mistakes than v3 on its maker's tests.
 
 These are the same local models VS Code offers for its own dictation, plus
 the rest of the Whisper family. They are free, they are optional, and they run
@@ -1443,8 +1445,8 @@ What it names, in short:
 
 - **English, 8 GB of memory and four cores or more:** NVIDIA Parakeet Unified
   0.6B.
-- **English, 8 GB and two cores:** NVIDIA Parakeet TDT 0.6B v3.
-- **Spanish, 8 GB:** NVIDIA Parakeet TDT 0.6B v3.
+- **English, 8 GB and two cores:** Parakeet Ultra 0.6B.
+- **Spanish, 8 GB:** Parakeet Ultra 0.6B.
 - **4 GB, or little memory free:** the built-in Moonshine for English and the
   built-in Whisper for Spanish. A computer with 4 GB has room for only about
   600 MB of dictation beside a screen reader, and the larger models need
@@ -1466,9 +1468,9 @@ What each tier means is in "Which engine should I choose?" above. The tiers
 follow the speeds we measured on real speech. Which models are in which:
 
 - **Lightweight**: the built-in Moonshine and Whisper, Moonshine base, NVIDIA
-  Parakeet TDT 0.6B v3, NVIDIA Parakeet Unified 0.6B and Whisper base.en.
+  Parakeet Ultra 0.6B, NVIDIA Parakeet Unified 0.6B and Whisper base.en.
 - **Balanced**: NVIDIA Nemotron and Whisper base.
-- **High accuracy**: Whisper small, medium, large-v3-turbo and large-v3.
+- **High accuracy**: Whisper small and large-v3-turbo.
 
 **Five models were removed in this release.** Distil-Whisper small.en,
 Whisper small.en, Distil-Whisper medium.en, Whisper medium.en and
@@ -1556,14 +1558,12 @@ measurements, not this order.
 |---|---|---|---|
 | NVIDIA Nemotron 3.5 ASR Streaming 0.6B | Suggested download. Excellent for live dictation; VS Code's default | 682 MB | English, Spanish |
 | NVIDIA Parakeet Unified 0.6B | May give slightly better final text in some conditions | 663 MB | English |
-| NVIDIA Parakeet TDT 0.6B v3 | Excellent recognition of each finished phrase | 670 MB | English, Spanish |
+| Parakeet Ultra 0.6B | Replaces Parakeet TDT v3: fewer mistakes, the same size; for Spanish, and on 8 GB with two cores | 671 MB | English, Spanish |
 | Whisper small | A VS Code alternative: good | 375 MB | English, Spanish |
 | Whisper base | A VS Code alternative: moderate | 161 MB | English, Spanish |
 | Whisper tiny | Built in already. Fastest and lightest, weakest accuracy | (built in) | English, Spanish |
 | Whisper base.en | Light and quick, a little better in English than base | 161 MB | English |
-| Whisper medium | Best for accuracy when you can wait | 946 MB | English, Spanish |
 | Whisper large-v3-turbo | Large-v3 quality, much faster than large-v3 | 1.0 GB | English, Spanish |
-| Whisper large-v3 | The most accurate Whisper; very slow on most computers | 1.8 GB | English, Spanish |
 | Moonshine base | A light step up from the built-in Moonshine | 141 MB | English |
 
 **English only, or many languages?** Whisper base.en only knows English, and
@@ -1571,6 +1571,72 @@ is a little more accurate in English than the many-language base. The many-langu
 dictate Spanish. If you only dictate English, NVIDIA Parakeet Unified 0.6B
 made the fewest mistakes of any model we tested that keeps up; of the Whisper
 models, base.en is the English-only one that stays.
+
+#### Models no longer offered for download
+
+**What changed (December 2026).** Three models are no longer offered as new
+downloads: Whisper medium, Whisper large-v3 and NVIDIA Parakeet TDT 0.6B v3.
+Parakeet Ultra 0.6B takes v3's place in the list.
+
+- **If you already have one, nothing breaks.** It stays in your model list,
+  stays your model if you chose it, and dictates and transcribes as before.
+- **Nothing is deleted.** If you want the space back, open Speech Models (in Dictation Settings, **Better Accuracy: Speech Models...**, **Alt+B**), move to the model, and press **Remove** (**Alt+R**). Whisper
+  medium frees 946 MB, Whisper large-v3 1.8 GB and Parakeet TDT v3 670 MB.
+  Once removed, it leaves the list and cannot be downloaded again.
+
+##### Why, in plain numbers
+
+| Model | Download | An hour of recording, on a capable computer | Languages the model knows |
+|---|---|---|---|
+| Parakeet Unified 0.6B | 663 MB | about 8 minutes | English |
+| Parakeet Ultra 0.6B | 671 MB | about 7 minutes | 25 European languages |
+| Whisper large-v3-turbo | 1.0 GB | about 2 and a half hours | 99 |
+| Whisper medium (no longer offered) | 946 MB | about 1 hour 45 minutes | 99 |
+| Whisper large-v3 (no longer offered) | 1.8 GB | about 4 hours 40 minutes | 99 |
+
+The times are QUILL's own estimates from the speed measured for each model on
+a computer with four or more cores (large-v3's from its size, because it is
+too slow to measure whole). A modest computer takes about two and a half
+times as long.
+
+- **Large-v3: turbo does the same job in half the time.** Whisper
+  large-v3-turbo is OpenAI's own faster version of large-v3: the same model
+  with a much smaller decoder, 4 layers instead of 32. OpenAI says it gives up
+  only a little quality.
+- **English: Parakeet Unified makes fewer mistakes than any Whisper.** It gets
+  5.91 percent of words wrong, averaged over the Hugging Face Open ASR
+  Leaderboard's English recordings (NVIDIA's model card), against about 7.4
+  percent for large-v3 in a published comparison. It is also about twenty
+  times quicker than turbo.
+- **Spanish and 23 other European languages: Parakeet Ultra.** It makes fewer
+  mistakes than Parakeet TDT v3 in every one of its 25 languages, 9.55
+  percent on average on FLEURS against 11.62 (Moondream's model card), with
+  the same design and size.
+- **Medium: a middle step that no longer earns its place.** It is a little
+  quicker than turbo, but in English Parakeet Unified gets 1.63 percent of
+  words wrong on LibriSpeech test-clean (NVIDIA's model card) where medium
+  gets 2.9 (OpenAI's Whisper paper), and Parakeet is about fifteen times
+  quicker.
+- **Every other language: Whisper large-v3-turbo stays.** It knows 99
+  languages. Today the dictation and transcription language list offers
+  English and Spanish.
+
+##### What to choose instead
+
+| If you used medium or large-v3 for | Choose |
+|---|---|
+| English | Parakeet Unified 0.6B |
+| Spanish, or another European language | Parakeet Ultra 0.6B |
+| Any other language | Whisper large-v3-turbo |
+| A slow or older computer | With 8 GB of memory, Parakeet Unified (English) or Parakeet Ultra (Spanish): both are Lightweight. With 4 GB, Moonshine base or Whisper base.en (English), or the built-in Whisper (Spanish) |
+
+To switch, open Speech Models the same way, move to the model, press **Download...** (**Alt+D**), then **Use for Dictation** (**Alt+U**) and **OK**. Transcribe a Recording then suggests it too.
+
+##### What it means for privacy
+
+Nothing changes. Every one of these models runs on your computer. After the
+download it needs no account and no internet, and your voice and your
+recordings stay on your computer.
 
 #### How we chose: tested on real speech
 
@@ -1591,7 +1657,7 @@ reader) and the most memory used.
 |---|---|---|---|---|---|
 | NVIDIA Parakeet Unified 0.6B | 3.2% | 6.3% | 0.21 | 1.2 GB | Recommended on 8 GB with four cores |
 | Whisper medium.en | 3.6% | - | 1.55 | 3.0 GB | Removed |
-| NVIDIA Parakeet TDT 0.6B v3 | 3.8% | 9.0% | 0.11 | 1.1 GB | Kept; recommended on 8 GB with two cores |
+| NVIDIA Parakeet TDT 0.6B v3 | 3.8% | 9.0% | 0.11 | 1.1 GB | Replaced by Parakeet Ultra in December 2026 |
 | Whisper small.en | 4.3% | 6.3% | 0.43 | 1.4 GB | Removed |
 | Distil-Whisper large-v3 | 4.5% | - | 0.82 | 2.0 GB | Removed |
 | Whisper small | 4.7% | - | 0.55 | 1.4 GB | Kept; many languages, needs two threads |
@@ -1610,7 +1676,7 @@ A dash means that model was not run on that set.
 
 | Model | FLEURS Spanish | Held-out Spanish audiobooks | Speed per thread | Peak memory | Decision |
 |---|---|---|---|---|---|
-| NVIDIA Parakeet TDT 0.6B v3 | 4.4% | 7.3% | 0.12 | 1.1 GB | Recommended on 8 GB |
+| NVIDIA Parakeet TDT 0.6B v3 | 4.4% | 7.3% | 0.12 | 1.1 GB | Replaced by Parakeet Ultra in December 2026 |
 | Whisper small | 6.0% | 7.8% | 0.57 | 1.4 GB | Kept; needs two threads |
 | NVIDIA Nemotron 3.5 Streaming 0.6B | 6.4% | 8.0% | 0.50 | 1.5 GB | Kept |
 | Whisper base | 12.6% | 16.1% | 0.18 | 821 MB | Kept; lighter |
@@ -1626,7 +1692,9 @@ two pieces meet is not lost.
 against the built-in Moonshine's, which Speech Models times on your own
 computer in its two-second check. A real 4 GB computer with a screen reader
 running has not been measured yet. Whisper medium and large-v3-turbo were too
-slow to re-run and keep their earlier figures. The full record, with every
+slow to re-run and keep their earlier figures. Parakeet Ultra, added in
+December 2026, has not been through this test yet: until it has, the advice
+uses Parakeet TDT v3's figures for it and says so. The full record, with every
 set and every number, is the page "Dictation speech models tested on real
 speech, 2026-10-22" in QUILL's documentation.
 
@@ -1688,9 +1756,10 @@ computer. The difference is when they listen.
   - **Parakeet Unified 0.6B** is English only, and the model QUILL Lite
     recommends for English on a computer with 8 GB of memory and four cores.
     About 663 MB to download.
-  - **Parakeet TDT 0.6B v3** knows English, Spanish and 23 other European
-    languages. It is the recommendation for Spanish on 8 GB, and for English
-    on 8 GB with two cores. About 670 MB.
+  - **Parakeet Ultra 0.6B** knows English, Spanish and 23 other European
+    languages. It is Parakeet TDT 0.6B v3 trained further by Moondream, and
+    replaces v3 for new downloads. It is the recommendation for Spanish on
+    8 GB, and for English on 8 GB with two cores. About 671 MB.
 - **Nemotron 3.5 ASR Streaming** recognises while you speak, in short slices.
   Its words appear in the status bar and on braille while you talk, and each
   phrase is written when you pause. It writes punctuation and capitals itself,
@@ -2236,15 +2305,18 @@ writing while it listens, and it tells you when it is done.
 2. Type the full path of the file, or press **Browse...** (Alt+B) and choose
    it. You can also drag a file from File Explorer and drop it on the window.
 3. Check **Language spoken in the recording** (Alt+L): English or Spanish.
-4. Check **Speech model** (Alt+M). The most accurate model on your computer is
-   already chosen for you. Just below it, **About this model and this
-   recording** says what the model is good for, how long the recording is, and
-   about how long it should take on your computer, for example "The recording
-   is 12 minutes long. With NVIDIA Parakeet TDT 0.6B v3, transcribing it should
-   take about 6 minutes on this computer."
-5. There is no output-location choice. QUILL Lite saves the finished transcript
-   privately. Activate its completion notice in **Notifications** to open it in
-   a new document; it does not insert text into the document you were editing.
+4. Check **Speech model** (**Alt+M**). The list starts with compatible
+   models on this computer. When one is ready, it is selected for you.
+   **About this model and this recording** describes it and estimates
+   the time. Use **Get More Models** (**Alt+D**) to add another.
+
+   To check the language and model, press **Try the First Minute** (**Alt+I**).
+   Read the sample and time estimate in **About this model and this recording**.
+   Press **Alt+I** again to stop. Nothing is queued or saved. The preview needs
+   a local model. If you selected a cloud model, press **Alt+M** to choose one
+   on this computer. No preview audio is sent.
+5. Press **Alt+U** to choose **Output and Sections**. For a first try,
+   keep **In a new document** and **Document**. Press **Enter** to return.
 6. Press **Enter**. You hear "Transcribing meeting.mp3 in the background."
 7. Carry on with whatever you were doing. The status bar shows how far it has
    got, and every quarter of the way you hear it quietly: "meeting.mp3: 25
@@ -2287,12 +2359,92 @@ between sentences. A few more things happen on the way:
   other model, or for an English recording, the box is unavailable. Off
   unless you check it.
 
+### Finding who is speaking
+
+Press **Shift+F5** to open **Transcribe a Recording**. Choose a recording
+and check **Find speakers** with **Alt+F**. Find speakers starts off. This editor remembers your choice.
+
+1. If the two models are missing, you can open **Speech Models** on the
+   **Speaker finding models** row. Choose **No** to carry on without labels.
+   Nothing downloads when you open either window.
+2. To get the models, choose **Download...**, check the source, size,
+   licence and folder, and confirm. Keep **Speech Models** open until the
+   download finishes. A metered connection needs a separate confirmation.
+   Safe Mode blocks downloads. Close Speech Models to return to the recording.
+3. Press **Alt+H** for **How many speakers**. Use the arrow keys to choose
+   **Not sure** or a number from **2** to **8**. If you know the count, give
+   it. This helps keep two voices apart and avoids splitting one voice in
+   two. The count applies to the selected recordings. It survives a queue
+   restart and resets to **Not sure** when you open a new dialog.
+4. Press **F1** on either control for help. Choose **Transcribe**. After
+   the words, **Progress** shows **Finding speakers**. Press
+   **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
+   while the local engine is busy. A stopped job saves no transcript.
+
+The first person to speak is Speaker 1. A new voice starts a new paragraph.
+A speaker who continues into a second paragraph keeps the same label without
+having it repeated. If you asked for timestamps, the time comes first.
+
+    [00:00:00] Speaker 1: Welcome to the show.
+    [00:00:05] Speaker 2: Thanks for having me.
+
+If only one voice is detected, the text has no labels. If the models are
+missing or the speaker step fails, you still get the words. The completion
+notice explains what happened. For a failed model download, select it in
+Progress and choose **Retry**. On a metered connection, go back to **Speech
+Models** to confirm first.
+
+**Check the labels before sharing.** QUILL's December tests used short turns
+from ten readers. With two voices, about 89 percent of turns went to the
+right speaker. With three, about 74 percent did. The model found the right
+count in about 6 of 10 three-voice tests. Overlapping or similar voices and
+background noise can make results worse. On the test computer this step took
+about 7 minutes per hour of recording. Slower computers can take longer.
+
+**What stays on your computer.** Speaker finding runs locally. If you
+separately choose cloud transcription and approve it, the transcription
+service receives audio. No recording is needed to download the two local
+models, about 42 MB together from Hugging Face. The download uses sherpa-onnx
+conversions of [pyannote segmentation 3.0 (MIT)](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE)
+and [NVIDIA TitaNet-S](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0)
+under the [NeMo Toolkit licence (Apache 2.0)](https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE).
+Remove the pair together in **Dictation Settings**, **Speech Models**.
+The apps sharing this models folder will all lose access to the pair.
+Removing them leaves saved transcripts intact.
+
+The editor saves this choice as `windows_dictation_find_speakers`.
+
 ### Which model for which recording
 
-The **Speech model** list shows every model on your computer, most accurate
-first: the two that come with QUILL Lite, and any you downloaded in Dictation
-Settings, Speech Models (see "Better accuracy: optional speech models"
-earlier in this chapter). Here is how to choose:
+The list includes ready local models for the selected language and
+configured recording services. A cloud model is never selected for you.
+
+Press **Alt+D** for **Get More Models**, even if a local model is
+already available. Browse with the arrow keys. **Details** (**Alt+T**)
+shows size, source, licence and folder. The suggestion is a missing saved
+model or the smallest download for your language. No audio is sent.
+
+- **Download** (**Alt+D** in Speech Models) keeps your current selection.
+  Use **Alt+M** back in the recording window to choose the new model.
+  **Use for Recording** (**Alt+U** in Speech Models) selects an installed
+  model without starting.
+- For one file, set your options first. **Download and Transcribe**
+  (**Alt+B**) starts that job once the model is ready and verified.
+- **Alt+L** cancels the download. On failure, choose **Retry Download**
+  or **Use Another Model**. Your recording and options stay selected.
+  A missing voice detector or runtime needs a repair or a fresh portable
+  copy.
+
+For cloud transcription, **Alt+V** opens setup where available. Sign in
+with the provider to get an API key. Microsoft Azure also needs a Speech
+region or endpoint. Save or press **Escape** to return. Choose a service
+model with **Alt+M**. Setup alone sends no recording. Before each upload,
+check the provider and estimated cost in US dollars at list price.
+Actual charges may differ. An unknown duration or rate means there is no
+estimate and you may still be charged. Choose **No** to decline. Safe
+Mode blocks downloads and cloud use.
+
+Choose a local model to suit the recording.
 
 - **Voice notes and dictated letters.** One clear voice, close to the
   microphone. **Moonshine tiny** is built in, is the fastest by far, and does
@@ -2302,7 +2454,7 @@ earlier in this chapter). Here is how to choose:
   English, **NVIDIA Parakeet Unified 0.6B** is our first choice: in our tests
   on real recordings it made the fewest mistakes of any model that keeps up,
   3.2 percent of words wrong where the built-in Moonshine got 6.5. **Parakeet
-  TDT 0.6B v3** is close behind and quicker still. Whisper small is good too,
+  Ultra 0.6B** is close behind and quicker still. Whisper small is good too,
   just slower.
 - **Lectures and talks.** One voice, a long time, and plenty of special words.
   Parakeet again. Before you start, add the speaker's names and terms to My
@@ -2311,14 +2463,19 @@ earlier in this chapter). Here is how to choose:
   the harder LibriSpeech recordings, Parakeet Unified got 3.2 percent of words
   wrong, Parakeet TDT 0.6B v3 5.2, and the two built-in tiny models over 13.
   OpenAI is very good with noise too, if you use your own key (see below).
-- **Spanish.** Choose Spanish as the language first. **Parakeet TDT 0.6B v3**
-  made the fewest mistakes in Spanish, 4.4 percent of words on FLEURS Spanish
+- **Spanish.** Choose Spanish as the language first. **Parakeet Ultra 0.6B**
+  is our first choice. It replaces Parakeet TDT v3, which made the fewest
+  mistakes in Spanish in our tests, 4.4 percent of words on FLEURS Spanish
   where the built-in Whisper tiny got 30.5. Whisper small and Nemotron were
   next. The list shows only the models that know the language you chose.
 - **Models removed in this release.** Distil-Whisper small.en, Whisper
   small.en, Distil-Whisper medium.en, Whisper medium.en and Distil-Whisper
   large-v3 are no longer in the list. Parakeet Unified did better than each
   of them.
+- **No longer offered for download (December 2026).** Whisper medium, Whisper
+  large-v3 and Parakeet TDT v3. If you have one, it stays in this list and
+  works as before; see "Models no longer offered for download" earlier in this
+  chapter for why, and what to choose instead.
 
 A model that is too slow for live dictation is fine for a recording: nobody is
 waiting at the end of each sentence. The estimate tells you the wait before you
@@ -2335,7 +2492,7 @@ more capable one (four or more cores, 8 GB or more):
 |---|---|---|
 | Moonshine tiny (built in) | 6 minutes | 3 minutes |
 | Whisper tiny (built in) | 12 minutes | 6 minutes |
-| Parakeet TDT 0.6B v3 | 15 minutes | 7 minutes |
+| Parakeet Ultra 0.6B | 15 minutes | 7 minutes |
 | Parakeet Unified 0.6B | 18 minutes | 8 minutes |
 | Nemotron | 27 minutes | 12 minutes |
 | Whisper small | 1 hour 49 minutes | 46 minutes |
@@ -2352,10 +2509,48 @@ last transcription finishes, which gives its memory back.
 
 ### Where the text goes
 
-- **Saved privately until you open it.** When transcription finishes, the
-  transcript is saved without changing the document you were editing. Activate
-  the completion notice in **Notifications** to open it in a new document; the
-  Transcribe a Recording window has no destination picker.
+**Put the transcript** (**Alt+P**) starts at **In a new document** each
+time. Choose **At the cursor** if you want to add the words to an open
+document. Nothing is inserted while transcription runs.
+
+To try this, type a heading in a draft, put the cursor on the next line,
+then open **Progress** (**Ctrl+Shift+PageUp**). Choose the finished
+recording and **Open Result**. Activating its notification does the same.
+The words go into the current writable document in the app where you made
+the choice. If you selected text, the highlight clears and the transcript
+follows those words. To listen first without inserting anything, use **Read
+Transcript** in Progress. Opening a result in a different editor creates a
+new document there.
+
+**Document** is the initial format. Each turn has its own paragraph.
+A rich document uses heading levels. In plain text, Markdown marks the
+headings. Save normally with **Ctrl+S**. If you chose a file format,
+**Save Transcript As** opens after the text arrives. Cancelling the save
+keeps the text in the editor.
+
+Press **Alt+U** in **Transcribe a Recording** to open **Output and
+Sections**. Press **Tab** to move, use arrow keys in lists and **Space** on
+a checkbox. Press **F1** for help. **Enter** keeps the choices for the
+recordings in this job. **Escape** goes back without changing them.
+
+- **Output format** (**Alt+F**) chooses what to offer first when you save.
+  Word, Markdown, plain text and HTML are for reading. WebVTT, SubRip
+  and JSON need a timed transcript. Captions keep their timing even if you
+  hide the times in the reader. Each app remembers its last format.
+- **Sections** (**Alt+S**) starts at **Use existing chapters**. If the
+  recording has no chapters, this leaves the text together. For a long
+  meeting, choose **Find chapters from the words and pauses** to use
+  Cast's chapter finder on this computer. Check its guesses by reading a
+  little on either side of each heading. Choose **No sections** to omit
+  headings.
+- **Show speakers** (**Alt+H**) changes the display. To tell voices
+  apart in the first place, go back to the recording window and use
+  **Find speakers** (**Alt+F**) and **How many speakers** (**Alt+H**).
+- **Timestamps** (**Alt+T**) starts with section headings. Choose none,
+  section headings, each turn, each paragraph, or every few minutes.
+  For the last choice press **Alt+M** and enter 1 to 1,440 minutes.
+  The reader remembers your display choices. **Add timestamps** on the
+  first screen is a separate switch for the private text copy.
 
 ### Several recordings, checking on it, and stopping
 
@@ -2364,22 +2559,77 @@ last transcription finishes, which gives its memory back.
   is saved with its own completion notice in **Notifications** when it
   finishes. If one is already running
   when you start another, you hear "Added to the queue".
-- **The durable queue.** Press **Ctrl+Shift+PageUp**, or choose
-  **Transcriptions on This Computer** in Tools > Dictation. The modeless list
-  shows queued, running, failed, stopped and finished recordings, with a
-  persistent named set for recordings chosen together. It stays on this
-  computer across restarts.
-- **How far has it got?** Arrow through the list for state and progress. Open a
-  finished transcript there, stop the selected active job, retry a failed or
-  stopped job, or forget a finished row. Forgetting a row does not delete its
-  saved transcript. Closing the window leaves the work running.
+- **The Progress window.** It opens by itself when a transcription starts,
+  with the new job selected (turn that off with **Show this window when work
+  starts** at its foot). Press **Ctrl+Shift+PageUp**, or choose **Progress...**
+  in Tools > Dictation, to bring it back. It is the family's window for every
+  long job in the background, speech model downloads too: running work first,
+  then waiting work in the order it will run, then the last fifty finished.
+  It stays on this computer across restarts. Its title is "Progress - QUILL
+  Lite", and F1 in it says what it is for. If a dialog is waiting for an
+  answer when work starts, it does not open; you hear one sentence instead.
+- **How far has it got?** Arrow through **Jobs** for state, percent, time taken
+  ("3 minutes taken"), time left ("about 6 minutes left") and engine;
+  **Selected job's progress** is a bar under it, and **Details** tells the
+  rest, including why a job failed and what to try. **Stop**, **Retry**,
+  **Move Up** and **Move Down** (Alt+W, which changes the order the queue runs
+  in; you hear where the job now waits), **Open Result**, **Open Folder**,
+  **Copy Details** and **Forget** work on the selected job, and focus stays on
+  its row afterwards. Stop on a waiting job takes it out of the queue.
+  Forgetting a row does not delete its saved transcript.
+- **Pause** (Alt+P) waits for the next safe break in a running job. The
+  row changes from **Pausing** to **Paused**. Press **Resume** (Alt+E) to
+  keep your place. Stop and Retry start the recording over. **Settings**
+  (Alt+T) opens Dictation Settings. A download can show only the steps its
+  provider reports. In Speech Models the dialog keeps focus and you can
+  still use its Cancel Download button.
+- **Out of the way.** **Minimize to Status Bar** (Alt+M), or Escape, hides the
+  window, returns you to where you were, and the work carries on; **Close**
+  closes it. While anything runs, the status bar's **Progress** cell says it in
+  one line ("Transcribing meeting, 42%, 6 minutes left"): Enter or a click
+  brings the window back. **Say Progress** (**Ctrl+Shift+PageDown**, Help
+  menu) speaks it in full words.
 - **Stopping everything queued from the command.** Press **Shift+F5** again.
   In Transcribe a Recording, **Stop Transcribing** (Alt+S) stops the current
   recording and cancels the recordings waiting in that run.
 - **If you missed the result sentence.** **Shift+F9** opens Activity, which
   keeps the transcription outcome and any failure reason for this session.
   To open the saved transcript, activate its completion notice in
-  **Notifications**.
+  **Notifications**. Open **Help > Notifications...** (**Alt+H, N**).
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+For example, you might hear “Transcript ready, Episode 212, 58 minutes, 3
+speakers.” A missing count is left out. The speaker count appears only when at
+least two speakers were found. The app that did the work reports the result.
+Other apps can read the same history without announcing it again.
+
+Open the finished result when you are ready. The default is a new
+document. Use **At the cursor** in **Output and Sections** before you
+start if you want to insert it instead. A job that found no words says so.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
+Press **Ctrl+,** for Preferences. Tab past **When a search misses** to reach
+the two check boxes. QUILL uses the same names. Lite keeps a separate profile
+and download history.
+
+Lite gives the result in words even when there is no completion tone. See
+Chapter 11 for the two Windows notification settings.
 
 Only QUILL Lite's own queue runs in this app's separate data folder. A current
 job is requeued when QUILL Lite exits, then local work resumes after the next
@@ -2418,6 +2668,210 @@ If you agree:
 Please only send recordings you have the right to share, and that the people
 speaking in them have agreed to. The live model, gpt-live-transcribe, is not
 in this list: it is made for a microphone, not a file.
+
+### Read a transcript by speaker, section or time
+
+Choose **Tools > Dictation > Read Transcript...** (Alt+T, D, E)
+to open a local WebVTT, SRT, podcast or QUILL JSON, or UTF-8 plain
+text file up to 32 MB. This opens a file without starting a new recording.
+
+In **Progress** (**Ctrl+Shift+PageUp**), select a finished recording.
+Press **Alt+A** for **Read Transcript**. Opening the reader leaves your
+current document alone. **Open Result** still opens the result in its
+usual place.
+
+For an older job without a destination, **Open Result** gives you a new
+untitled copy. Your private file stays as it was.
+
+**If a saved transcript will not open.** You hear the problem once.
+Choose **Open Folder** in Progress and keep the original. If another
+program changed the file, open it in that program and save a separate
+copy as UTF-8 text. Choose **Read Transcript...** from the menu to open
+that copy. Use a file of at most 32 MB with at least one line of text.
+If the file is empty or missing, use a backup. These steps send no audio.
+
+In the read-only transcript, **Alt+N** opens **Navigate**. Press **D**
+to explore the reader keys without running them. Try **S**, then press
+**Escape** to stop describing keys. In a document or a text entry box,
+these letters still type normally. Press **F1** for help on a control.
+
+Try following one guest. Find a phrase with **Ctrl+F**, then press **W**
+to hear the speaker, time, section and turn when available. Press **Alt+S**
+to move to that person's next turn. Press **F** to read only that person's
+turns. Press **F** again or **Escape** to show everyone. Your place stays
+on the words you were reading. A section list needs chapter headings. A
+plain text transcript has no audio times.
+
+| Reader key | What happens |
+|---|---|
+| Down | Moves to the next line: the next turn, or the next paragraph of a long one. |
+| Up | Moves to the line above. |
+| S | Moves to the next time somebody else starts speaking, skipping the rest of this speaker's paragraphs. |
+| Shift+S | Moves back to where the previous speaker started. |
+| Alt+S | Moves to the next turn by the person speaking on this line. |
+| Alt+Shift+S | Moves to the previous turn by the person speaking on this line. |
+| H | Moves to the next section heading, which says when the section starts. |
+| Shift+H | Moves to the heading of the section you are in, or the one before it. |
+| Ctrl+Shift+H | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
+| Ctrl+G | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
+| Ctrl+. | Moves to the line being played now. Playback never moves your place by itself. |
+| Enter | Plays from the line you are on, when this transcript's recording is playing. |
+| W | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
+| Ctrl+F | Finds words in the transcript and says when they were said and by whom. |
+| F3 | Finds the same words again, further on. |
+| Shift+F3 | Finds the same words again, further back. |
+| Ctrl+Shift+L | Lists every web address in the transcript, to open or copy. |
+| F2 | Names the speaker on this line everywhere in the transcript, and keeps the name for next time. A name another speaker has offers to merge the two. |
+| V | Show or hide speaker names without moving off the current words. |
+| T | Choose none, section headings, each turn, each paragraph or a regular interval. |
+| Shift+T | Hide times or restore the last visible timestamp setting. |
+| F | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
+| D | Describe a reader key without running it. D or Escape exits. |
+| Ctrl+Shift+N | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+**Who talked, and for how long.** Press **Ctrl+Shift+F** for the Speakers
+List. Each row says a speaker's name, how long they talk, their share of the
+talking, their number of turns and when they were first heard, in the order
+people first speak. For example: "Mike, 41 minutes, 52 percent, 63 turns,
+first heard at 24 seconds." Press **Enter** to go to that person's next turn
+after where you are reading. After their last turn it goes back to their
+first, and says so. If **F** is showing only someone else, the list shows
+everyone again so you can see the turn. **W** now also says how long the turn
+you are on runs, such as "2 minutes 10 seconds long". A transcript without
+times lists turns only.
+
+**Names and times**
+
+Press **V** to show or hide speakers. Press **T** to choose no timestamps,
+section headings only, each speaker turn, each paragraph, or every 1 to
+1,440 minutes. **Shift+T** hides times or restores the last visible choice.
+Names and times are independent. Hiding either keeps the data. You can
+still jump to a turn or a time and ask where you are. These choices carry
+over to the next transcript in the family of apps.
+
+On a speaker's line press **F2**. Enter the name once to change it throughout
+this transcript. Clear the name to restore its number. A name already in
+use offers to merge the two voices. **No** is selected. Check carefully
+before choosing **Yes** because the merge has no Undo command. If there
+are no speaker labels to begin with, a rename cannot add them.
+
+**Save a copy**
+
+Press **Alt+A** for **Save As**. Choose Word, Markdown, plain text or HTML.
+For a timed source, WebVTT, SubRip and podcast JSON are available too.
+You can choose names and times for just this file. Captions always keep
+times. Export always includes all turns, even during a speaker filter.
+The original recording and transcript stay as they were unless you
+deliberately replace a file.
+
+Local name edits go into a companion file ending in
+.quill-transcript.json beside the original. For an online episode or video
+the edited copy stays in the local transcript-edits folder. A changed
+source can make previous edits inapplicable. Keep the companion file
+private, just as you would the original transcript.
+
+### Cloud transcription with Google Gemini, OpenAI or Microsoft Azure
+
+Press **Shift+F5** for **Transcribe a Recording**. The suggested model
+runs on your computer at no charge. Choose a local model for private
+material. A cloud model sends audio to a company and may cost money.
+
+| Service and model | Approximate US price per hour of audio | Speaker labels | Recording limit |
+|---|---|---|---|
+| Google Gemini Transcribe 1 | 20 cents on a paid account | Up to 8 per request | Up to 8 hours and 2 GB |
+| OpenAI gpt-transcribe | 27 cents | Available through local Find speakers | Speech goes in pieces of about one minute |
+| Microsoft Azure Fast Transcription | 36 cents | Optional | Less than 2 hours and less than 250 MB |
+| Microsoft MAI-Transcribe-2 | 54 cents | Optional for shorter recordings | Less than 2 hours and less than 250 MB |
+
+Estimates use December 2026 list prices. Check your account for current
+prices, availability, taxes and limits. Google bills for both audio and
+returned text. The amount depends on how much people say. Its free tier
+lists 300 requests a day per project. A single recording can take many
+requests.
+
+**Connect a service**
+
+1. Open **Tools > AI > Accounts and Usage > Set Up Cloud Transcription...**
+   You can also press **Alt+V** in Transcribe a Recording, or choose
+   **Settings** in Progress and then **Set Up Cloud Transcription**.
+2. Press **Alt+S** for Service and use the arrow keys. Read **About this
+   service** with **Alt+A** and **Privacy** with **Alt+P**. Press **F1**
+   for help where you are. **Alt+G** opens the company's key page.
+3. Press **Alt+K** and paste with **Ctrl+V**, or choose **Paste Key**
+   with **Alt+Y**. The key stays hidden. Clear your clipboard afterwards.
+   Leave Key empty to use a saved key. Never paste a key into Ask.
+4. For Azure, press **Alt+R**. Enter the Speech resource region such as
+   eastus, or its HTTPS endpoint, from **Keys and Endpoint** in the Azure
+   portal. Paste Key 1 in **Key**, never in the region box.
+5. **Alt+T** tests the connection. Choose Yes to send three seconds of
+   generated silence. This may use credit. Test uses neither your file
+   nor the microphone. It does not save your key or approve a recording.
+   If the control you are using becomes unavailable, focus moves to
+   **About this service** before the test starts. You hear the result
+   and can read it again with **Alt+A**.
+6. Press **Alt+V** to save. Press **Escape** to close. If you came from
+   Transcribe a Recording, focus returns to Speech model. Give the list
+   a moment to refresh. Pick the service yourself.
+
+Gemini shares the key from **Choose Your AI**. OpenAI shares the key from
+**Use My Own AI Key**. When OpenAI is enabled, opening the model list
+checks which models your key can use. No audio goes with that check.
+Keys use Windows Credential Manager or the portable copy's encrypted store.
+**Remove** (**Alt+M**) asks first. If you confirm, focus returns to
+**Service**. Azure forgets the key and region.
+For Gemini or OpenAI this turns off recordings only. To forget a shared
+key, remove it in the AI account settings. Save turns recordings back on.
+
+**Choose who hears each recording**
+
+Check the price estimate in About this model and this recording. Choose
+**Transcribe** and review the file name, company, model and privacy notice.
+Only send a file you have the right to share, with the speakers' agreement.
+The default is **No** for each file. You can decline one and approve the
+next. If you have vocabulary in **My Words and Phrases**, up to 1,000
+entries can go to Gemini, 200 to MAI or 100 to OpenAI. Azure Fast gets
+no vocabulary. Choose a local model if those terms are private.
+
+- Google may use free-tier recordings and transcripts to improve products.
+  People at Google may read them. Keep sensitive, confidential and personal
+  content off that tier. Use a paid account in the EEA, UK and Switzerland.
+  With billing enabled, Google can retain data for abuse checks.
+- OpenAI may keep data for abuse checks for up to 30 days by default. It
+  does not train on API content by default.
+- Microsoft processes the file at your Azure Speech resource. Check the
+  selected region and your organization's terms.
+
+Interrupted jobs may resume after restart. Changed files, settings or
+privacy terms can require new permission. **Retry** in Progress asks
+again and may incur another charge. **Safe Mode** blocks cloud setup
+and cloud transcription.
+
+**Find speakers** (**Alt+F**) asks Microsoft or Google for labels. They
+choose the number of speakers. Use Azure Fast for longer conversations.
+Gemini gets pieces of up to 14 minutes with overlaps. Check the labels
+where pieces join. With OpenAI, Find speakers uses the local speaker
+models after transcription. A single generic speaker label stays out
+of the plain text.
+
+**Which AI Am I Using** names the active transcription engine or the one
+used for the last completed recording. In **Ask**, try "How do I get
+speaker labels from Microsoft?" QUILL recognizes this question locally
+and offers to open Azure setup. You choose whether to open it.
+
+**Messages you might hear:**
+
+- **"... did not accept the saved key"** or **"Microsoft Azure did not accept
+  the key, or the Speech resource has used up its allowance"**: check the key,
+  and for Azure the region and the resource's pricing tier.
+- **"OpenAI says the account is out of credit or sending too fast"**, or
+  **"Google Gemini says this key has reached its rate limit or its daily
+  quota"**: wait, or check your account's plan and credit.
+- **"This recording is too large for ..."**: each service's own limit, above.
+  Split the recording, or choose a model on this computer.
+- **"... could not be reached. Check the internet connection"**: no
+  connection, or the company is not answering.
+- **"Microsoft Azure is limiting requests"**: wait a minute and try again.
 
 ### Messages you might hear
 
@@ -2639,8 +3093,8 @@ voice down while you dictate.
 - In Spanish, the built-in choice is Whisper, and a larger model makes a big
   difference: on real Spanish speech the built-in Whisper got 30.5 percent of
   words wrong and Parakeet TDT 0.6B v3 got 4.4. If you dictate a lot of
-  Spanish and have 8 GB of memory, Parakeet TDT 0.6B v3 is well worth the
-  download.
+  Spanish and have 8 GB of memory, Parakeet Ultra 0.6B, which replaces v3 and
+  improves on it, is well worth the download.
 - Let automatic punctuation do the marks. The Spanish punctuation words only
   work when it is off, or with Windows speech recognition.
 - Switch with **Ctrl+Shift+F11**, or say "switch to Spanish" and "cambiar a

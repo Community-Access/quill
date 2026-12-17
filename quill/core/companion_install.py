@@ -26,7 +26,7 @@ import sys
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 from urllib.request import Request, urlopen
 
 from quill.core import updates
@@ -106,6 +106,8 @@ def resolve_companion_asset(
                 continue
             name = str(asset.get("name") or "")
             url = str(asset.get("browser_download_url") or "")
+            if not name or PureWindowsPath(name).name != name or "/" in name:
+                continue  # a name from the API is a file name, never a path (#2643)
             low = name.lower()
             if any(low.startswith(rival) for rival in rival_prefixes):
                 continue  # belongs to a sibling app whose prefix is more specific

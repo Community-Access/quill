@@ -19,6 +19,7 @@ from quill.core.structure_announce import (
 from quill.core.structure_announce import (
     HEADING_POSITIONS as _HEADING_POSITIONS,
 )
+from quill.core.transcription_settings import notification_specs
 
 #: Bump when the exported document shape changes in a backward-incompatible way.
 SCHEMA_VERSION = 1
@@ -73,12 +74,12 @@ def _ai_tts_voice_choices() -> tuple[tuple[str, str], ...]:
     try:
         from quill.core.ai.cloud_tts import provider_label, voices_for
 
-        for provider in ("openai", "gemini", "elevenlabs"):
+        for provider in ("gemini", "elevenlabs"):
             label = provider_label(provider)
             for voice_id, voice_name in voices_for(provider):
                 choices.append((voice_id, f"{label}: {voice_name}"))
     except Exception:  # noqa: BLE001 - keep settings loadable without the AI modules
-        choices.extend([("nova", "OpenAI: Nova"), ("Kore", "Gemini: Kore")])
+        choices.append(("Kore", "Gemini: Kore"))
     return tuple(choices)
 
 
@@ -301,6 +302,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "megabytes. Older versions thin out first (a full week is kept, then "
         "one per day, then one per week), and the newest five versions are "
         "always kept regardless of this limit.",
+        minimum=10,
+        maximum=5000,
         keywords=("restore", "version", "disk", "space", "limit", "history"),
     ),
     SettingSpec(
@@ -436,6 +439,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "How long a copy of unsaved work is kept before it is deleted. Only "
         "the previous session is ever offered back, so older copies are "
         "unreachable and simply accumulate. 0 keeps everything for ever.",
+        minimum=0,
+        maximum=3650,
         keywords=("recovery", "autosave", "cleanup", "days", "unsaved"),
     ),
     SettingSpec(
@@ -528,7 +533,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "indent_size",
-        "Indent size",
+        "Indent size (spaces)",
         "editing",
         "int",
         "Number of spaces per indent level (1 to 8).",
@@ -1331,7 +1336,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "sound_volume",
-        "Sound notification volume",
+        "Sound notification volume (percent)",
         "accessibility",
         "int",
         "Volume for earcon sounds (0 = silent, 100 = full).",
@@ -1678,7 +1683,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "read_aloud",
         "text",
         "The ElevenLabs model id used for Read Aloud (blank uses the high-quality "
-        "multilingual default; the turbo model is faster and cheaper).",
+        "multilingual default; eleven_flash_v2_5 is faster and cheaper).",
         feature_id="core.read_aloud",
         keywords=("read aloud", "elevenlabs", "model", "cloud"),
     ),
@@ -1688,14 +1693,15 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "read_aloud",
         "choice",
         "Cloud provider for the AI Voice read-aloud and audio export actions. "
-        "ElevenLabs is audio-export only and needs the optional elevenlabs extra.",
+        "ElevenLabs is audio-export only and needs the optional elevenlabs extra. "
+        "OpenAI is no longer offered: it shuts down its read-aloud voices on "
+        "6 January 2027, and a saved OpenAI choice moves to Google Gemini.",
         choices=(
-            ("openai", "OpenAI"),
             ("gemini", "Google Gemini"),
             ("elevenlabs", "ElevenLabs (export only)"),
         ),
         feature_id="core.read_aloud",
-        keywords=("ai voice", "cloud tts", "openai", "gemini", "elevenlabs", "provider"),
+        keywords=("ai voice", "cloud tts", "gemini", "elevenlabs", "provider"),
     ),
     SettingSpec(
         "ai_tts_model",
@@ -1705,12 +1711,10 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "Model used by the selected AI Voice provider (blank uses the provider default).",
         choices=(
             ("", "Provider default"),
-            ("tts-1", "OpenAI: tts-1 (fast)"),
-            ("tts-1-hd", "OpenAI: tts-1-hd (higher quality)"),
-            ("gemini-2.5-flash-preview-tts", "Gemini: 2.5 Flash (fast)"),
-            ("gemini-2.5-pro-preview-tts", "Gemini: 2.5 Pro (higher quality)"),
+            ("gemini-3.8-flash-tts", "Gemini: 3.8 Flash (more languages)"),
+            ("gemini-3.8-flash-lite-tts", "Gemini: 3.8 Flash-Lite (lower cost)"),
             ("eleven_multilingual_v2", "ElevenLabs: Multilingual v2 (high quality)"),
-            ("eleven_turbo_v2_5", "ElevenLabs: Turbo v2.5 (fast)"),
+            ("eleven_flash_v2_5", "ElevenLabs: Flash v2.5 (fast)"),
         ),
         feature_id="core.read_aloud",
         keywords=("ai voice", "cloud tts", "model"),
@@ -1746,7 +1750,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "ai_voice_reply_announce_limit",
-        "Announcement length limit",
+        "Announcement length limit (characters)",
         "ai",
         "int",
         "Characters spoken when the reply mode is an announcement. The full "
@@ -1758,7 +1762,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "read_aloud_rate",
-        "Read Aloud rate",
+        "Read Aloud rate (words per minute)",
         "read_aloud",
         "int",
         "Words per minute for the system engine (80 to 450).",
@@ -1769,7 +1773,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
     ),
     SettingSpec(
         "read_aloud_volume",
-        "Read Aloud volume",
+        "Read Aloud volume (percent)",
         "read_aloud",
         "int",
         "Playback volume percentage (0 to 100).",
@@ -1935,6 +1939,7 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         keywords=("crash", "report", "support", "email", "send", "diagnostics"),
     ),
     # --- Transcription -----------------------------------------------------
+    *notification_specs(SettingSpec),
     SettingSpec(
         "bw_provider_mode",
         "Transcription provider preference",
@@ -2017,6 +2022,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "gives you more time to think; shorter feels snappier. 0 uses the "
         "engine default.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=10000,
         keywords=("voice conversation", "silence", "timing"),
     ),
     SettingSpec(
@@ -2027,6 +2034,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "A brief beat after QUILL recognizes a command during which you can "
         "say 'cancel' before it runs, in milliseconds. 0 acts immediately.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=5000,
         keywords=("voice conversation", "cancel", "review", "timing"),
     ),
     SettingSpec(
@@ -2038,6 +2047,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "in milliseconds, so you can chain commands without re-arming. "
         "0 turns off the follow-up window.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=60000,
         keywords=("voice conversation", "follow-up", "timing"),
     ),
     SettingSpec(
@@ -2048,6 +2059,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "How often a soft tick plays while QUILL is working, in milliseconds, "
         "so a wait is never silent. 0 turns off the tick.",
         feature_id="core.voice_commands",
+        minimum=0,
+        maximum=10000,
         keywords=("voice conversation", "thinking", "tick", "timing"),
     ),
     SettingSpec(
@@ -2287,6 +2300,8 @@ SETTING_SPECS: tuple[SettingSpec, ...] = (
         "the first as a single press. Applies to Copy Tray and Command Palette "
         "multi-press actions, and Document Statistics' second press. 300 ms "
         "suits fast typists; 500 ms helps motor control differences. Default: 400.",
+        minimum=100,
+        maximum=1000,
         keywords=("multi press", "double press", "copy tray", "keyboard", "timer"),
     ),
     # --- Administration: developer tools, security, updates, and settings management ---

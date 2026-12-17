@@ -22,6 +22,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.batch_results import answers_ok
 from quill.core.wordpress.media_tools import SIZE_LABELS
 from quill.core.wordpress.site_media import MediaItem, list_media, media_from_payload
 
@@ -180,13 +181,10 @@ def save_alt_texts(api: WordPressApi, texts: Mapping[int, str], *, can_batch: bo
             {"method": "POST", "path": f"/wp/v2/media/{i}", "body": {"alt_text": texts[i]}}
             for i in ids
         ])
-        saved = [
-            i
-            for i, answer in zip(ids, answers, strict=False)
-            if 200 <= int(answer.get("status", 200) or 200) < 300
-        ]
         if answers:
-            return saved
+            # A null or missing answer is a picture the site did not store, never
+            # a saved one (#3144); the caller reports how many were refused.
+            return [i for i, ok in zip(ids, answers_ok(answers, len(ids)), strict=True) if ok]
     saved = []
     for media_id in ids:
         try:

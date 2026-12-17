@@ -21,6 +21,16 @@ from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.podcasts import feed_refresh
 
 
+@pytest.fixture(autouse=True)
+def _no_episode_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests are about the refresh itself. The daily episode check that
+    follows a good read (podcastfix.md item 5) has its own tests in
+    test_cast_needs_review.py, and would otherwise open episode addresses."""
+    from quill.ui.podcasts import feed_repair_hooks
+
+    monkeypatch.setattr(feed_repair_hooks, "check_episodes", lambda _host, _show: False)
+
+
 def _episodes() -> list[PodcastEpisode]:
     return [
         PodcastEpisode(
@@ -807,7 +817,7 @@ def _feed_check_window(host: _Host) -> Any:
     window._retry = lambda key: feed_refresh.refresh_feed(host, key)
     window._retrying = set()
     window._retry_batch = set()
-    window._find_new_feed = Mock()
+    window._find_new_address = Mock()
     window.frame = Mock()
     window.frame.IsShown.return_value = True
     window._summary = Mock()

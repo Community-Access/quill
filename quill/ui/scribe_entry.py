@@ -302,7 +302,7 @@ def player_available() -> bool:
 
 
 def send_to_player(format_id: str, path: Path) -> bool:
-    """Open an MP3 or a DAISY book (its navigation file) in Quill Media Player."""
+    """Open an MP3 or a DAISY book (its navigation file) in QUILL Player."""
     from quill.core.app_launcher import launch_app
 
     target = player_target(format_id, path)

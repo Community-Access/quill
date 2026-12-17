@@ -57,7 +57,7 @@ if (Test-Path $envCheck) {
     # runtime = what the shared runtime ships; packaging = the build tools that
     # produce it. Checking only [runtime] let a missing PyInstaller through: the
     # gate passed, then PyInstaller failed seconds later with a bare import error.
-    & $Python $envCheck --groups runtime,packaging --python $Python
+    & $Python $envCheck --groups runtime,packaging --python $Python --repo $quillRepo
     if ($LASTEXITCODE -ne 0) {
         throw "Build environment does not match pyproject [runtime, packaging] -- see above."
     }
@@ -81,10 +81,6 @@ try {
     # listener pastes their own in Preferences (tools/generate_lastfm_api_key.py).
     & $Python (Join-Path $quillRepo "tools\generate_lastfm_api_key.py")
     if ($LASTEXITCODE -ne 0) { throw "Could not write the last.fm API module; see tools/generate_lastfm_api_key.py." }
-    # The Phonon voice model rides in the runtime as data (quillville-runtime.spec
-    # reads it from build\deps), so it must be staged before PyInstaller runs.
-    & $Python (Join-Path $quillRepo "scripts\fetch_build_deps.py") --only phonon
-    if ($LASTEXITCODE -ne 0) { throw "Could not stage the Phonon voices (see scripts/fetch_build_deps.py)." }
     & $Python -m PyInstaller quillville-runtime.spec --noconfirm --distpath dist --workpath build
     if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
 } finally {

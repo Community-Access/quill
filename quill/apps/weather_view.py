@@ -31,7 +31,13 @@ class WeatherViewMixin:
     def _home_after_weather_menu(self, menu_bar: Any) -> None:
         """After the Weather menu: drop the "..." from Weather Now and Active
         Alerts (they move focus here), then add the View menu beside it."""
+        from quill.ui.weather import home_brief, home_context, home_hazards, home_weather_radio
+
         self._home_relabel_weather_menu(menu_bar)  # type: ignore[attr-defined]
+        home_brief.append_menu(self, menu_bar)
+        home_hazards.append_menu(self, menu_bar)
+        home_context.append_menu(self, menu_bar)
+        home_weather_radio.append_menu(self, menu_bar)
         self._append_view_menu(menu_bar)
 
     def _append_view_menu(self, menu_bar: Any) -> None:

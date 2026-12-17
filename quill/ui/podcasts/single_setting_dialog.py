@@ -26,6 +26,7 @@ from collections.abc import Callable
 from quill.core.podcasts.single_settings import SingleSetting
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["SingleSettingDialog"]
 
@@ -77,6 +78,7 @@ class SingleSettingDialog:
                 inc=0.05,
             )
             self._ctrl.SetDigits(decimals)
+            set_spoken_name(self._ctrl, setting.field_label)  # no caption reaches its edit
         else:
             label = wx.StaticText(self.dialog, label=setting.field_label)
             self._ctrl = wx.SpinCtrl(

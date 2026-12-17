@@ -17,6 +17,24 @@ The first public release. The app was first built in July 2026 as an audio
 converter (an entry here once dated it 2026-07-31); that build was never
 published, and everything in it is part of 1.0.0.
 
+- **Auphonic (beta).** Auphonic is off unless you check **Auphonic (beta)** in
+  File > Preferences (Ctrl+,); off, its four Convert menu rows and their keys
+  are hidden, and your token, history and waiting work are kept. Anyone who
+  had already used Auphonic here starts with it on.
+
+- **Smaller files for speech.** Bit rate in the Advanced section now goes
+  down to 32 kbps: 32, 48, 64 and 80 kbps sit below 96, so a voice recording
+  or a podcast can be made at 64 kbps (or smaller) in MP3, AAC or Opus. Ogg
+  Vorbis cannot go below 48 kbps, so it is given 48 rather than failing.
+
+- **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S (2026-12-14). **Preview Original** moved from Ctrl+Shift+P to
+  Ctrl+Alt+O, O for original.
+
+- **Inspect Compared Frames in Studio** (Ctrl+Alt+Shift+O, or Alt+I in
+  Compare pictures) hands the source and converted frames to QUILL Studio's
+  picture inspector, only when you ask. Without Studio it offers to save the
+  selected picture as a PNG instead. (#4154)
+
 - **Two downloads**, both with everything bundled and nothing downloaded on
   first use: `Quill-Converter-Setup-Shared-1.0.0.exe` (Inno Setup 7; installs
   the shared QuillVille runtime if it is absent) and
@@ -43,7 +61,7 @@ published, and everything in it is part of 1.0.0.
 - **Effects.** Named effect recipes on the main window, a Custom Effects dialog
   (Ctrl+E) with every switch, loudness targets, gain, speed, fades and keep
   from / keep until. Effects apply to the sound of video conversions too.
-- **Preview** (Ctrl+P) and **Preview Original** (Ctrl+Shift+P): fifteen seconds
+- **Preview** (Ctrl+P) and **Preview Original** (Ctrl+Alt+O): fifteen seconds
   exactly as the result will sound, and the same fifteen seconds untouched.
 - **Chapters through every conversion.** A Chapter marks choice (keep, a
   chapter list beside the file, at pauses, every N minutes, or none); chapters
@@ -84,7 +102,7 @@ published, and everything in it is part of 1.0.0.
   Media Library.
 - **Out of the way.** Minimize to Tray (Ctrl+W); no show and hide key until
   you choose one in File > Show and Hide Key... (Ctrl+Alt+Shift+H); Find a
-  Setting or Command (Ctrl+Alt+Shift+S); App Sounds (Alt+Shift+M) and where
+  Setting or Command (Ctrl+Shift+P); App Sounds (Alt+Shift+M) and where
   they play; two sound schemes; sharp text at any display scaling.
 - **An installer a screen reader can read.** Every choice in it -- the desktop
   icon, the File Explorer entry, launching when done -- is a real Windows

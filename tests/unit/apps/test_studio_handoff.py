@@ -68,3 +68,30 @@ def test_shutdown_stops_handoff_polling():
     host._handoff_timer = Mock()
     host._stop_handoff()
     host._handoff_timer.Stop.assert_called_once_with()
+
+
+def test_a_frame_pair_opens_the_first_now_and_queues_the_second(monkeypatch):
+    """Quill Converter hands a compared frame pair as two --open values (#4154)."""
+    posted = []
+    monkeypatch.setattr(app_handoff, "post", lambda key, path: posted.append((key, path)) or True)
+    argv = ["--open", "C:/converted.png", "--open", "C:/source.png"]
+    assert studio_handoff.route_launch(argv, False) == (Path("C:/converted.png"), False)
+    assert posted == [("studio", Path("C:/source.png"))]  # waits for the first to close
+    posted.clear()
+    assert studio_handoff.route_launch(argv, True) == (Path("C:/converted.png"), True)
+    assert posted == [("studio", Path("C:/converted.png")), ("studio", Path("C:/source.png"))]
+
+
+def test_a_handed_picture_opens_in_the_inspector_not_the_workbench(monkeypatch):
+    opened, inspected = [], []
+    host = _studio(opened)
+    host.inspect_picture_path = lambda path, origin: inspected.append((path, origin))
+    monkeypatch.setattr(
+        app_handoff, "take", lambda key: [Path("C:/frame.PNG"), Path("C:/take.m4a")]
+    )
+    monkeypatch.setattr(
+        studio_handoff.modal_stack, "stack_of", lambda _o: SimpleNamespace(top=lambda: None)
+    )
+    host._poll_handoff()
+    assert inspected == [(Path("C:/frame.PNG"), "Opened picture")]
+    assert opened == [Path("C:/take.m4a")]

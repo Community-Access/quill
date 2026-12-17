@@ -15,6 +15,7 @@ from dataclasses import dataclass, field
 from typing import Any
 
 from quill.apps.beacon import db as dbmod
+from quill.apps.beacon import search_dates
 from quill.apps.beacon.model import Beacon, SavedSearch
 
 # Sort modes (PRD 15.6).
@@ -51,10 +52,42 @@ class ParsedQuery:
     has_note: bool | None = None
     has_transcript: bool | None = None
     not_archived: bool = False
+    archived_only: bool = False
     favorites_only: bool = False
     inbox_only: bool = False
     trashed: bool = False
+    shows: list[str] = field(default_factory=list)
+    dates: list[search_dates.DateFilter] = field(default_factory=list)
     raw_fts: str = ""  # compiled FTS5 MATCH expression
+
+
+#: Short names a person types for a resource type (``type:episode``), beside
+#: the stored names themselves, which are matched without regard to case.
+TYPE_ALIASES: dict[str, str] = {
+    "page": "web",
+    "heading": "webHeading",
+    "passage": "webPassage",
+    "show": "podcastShow",
+    "podcast": "podcastShow",
+    "episode": "podcastEpisode",
+    "chapter": "podcastChapter",
+    "station": "radioStation",
+    "stream": "radioStream",
+    "program": "radioProgram",
+}
+
+
+def resolve_type(name: str) -> str:
+    """The stored resource type *name* means: an alias, or a type in any case."""
+    from quill.apps.beacon.model import ALL_TYPES
+
+    low = name.lower()
+    if low in TYPE_ALIASES:
+        return TYPE_ALIASES[low]
+    for real in ALL_TYPES:
+        if real.lower() == low:
+            return real
+    return name
 
 
 def parse(query: str) -> ParsedQuery:
@@ -63,8 +96,10 @@ def parse(query: str) -> ParsedQuery:
     Recognized tokens (all optional, any order):
       type:episode tag:research show:"Living Blindfully" domain:arizona.edu
       heading:policy collection:"Title II" modified:last30days health:broken
-      has:note not:archived added:today opened:never favorite inbox trash
-    Bare words become FTS terms; quoted phrases become an FTS phrase.
+      has:note has:transcript not:archived added:today opened:never
+      favorite inbox trash archived
+    Bare words become FTS terms; quoted phrases become an FTS phrase. Date
+    values are :mod:`search_dates`'s; one it does not know is searched as a word.
     """
     pq = ParsedQuery()
     if not query or not query.strip():
@@ -74,6 +109,7 @@ def parse(query: str) -> ParsedQuery:
     except ValueError:
         tokens = query.split()
     fts_terms: list[str] = []
+    fts_raw: list[str] = []  # already FTS5 syntax (column filters)
     for tok in tokens:
         # Bare keywords (no colon) that act as filters, not search terms.
         low = tok.lower()
@@ -86,13 +122,16 @@ def parse(query: str) -> ParsedQuery:
         if low == "trash":
             pq.trashed = True
             continue
+        if low == "archived":
+            pq.archived_only = True
+            continue
         if ":" not in tok:
             fts_terms.append(tok)
             continue
         key, _, val = tok.partition(":")
         key = key.lower()
         if key == "type":
-            pq.types.append(val)
+            pq.types.append(resolve_type(val))
         elif key == "tag":
             pq.tags.append(val)
         elif key in ("collection", "col"):
@@ -102,9 +141,11 @@ def parse(query: str) -> ParsedQuery:
         elif key == "health":
             pq.health.append(val)
         elif key == "heading":
-            fts_terms.append(val)  # heading text is in the FTS heading column
+            if val:  # only the FTS heading column: the heading you saved a place under
+                fts_raw.append(f'heading : "{_fts_quote(val)}"*')
         elif key == "show":
-            fts_terms.append(val)
+            if val:
+                pq.shows.append(val)
         elif key == "transcript":
             fts_terms.append(f'"{_fts_quote(val)}"')
             pq.has_transcript = True
@@ -116,9 +157,12 @@ def parse(query: str) -> ParsedQuery:
         elif key == "not":
             if val == "archived":
                 pq.not_archived = True
-        elif key in ("added", "modified", "opened"):
-            # Date filters are applied as SQL; record as a term for now.
-            fts_terms.append(val)
+        elif key in search_dates.COLUMNS:
+            when = search_dates.parse(key, val)
+            if when is None:
+                fts_terms.append(val)  # not a date we know: search for the word
+            else:
+                pq.dates.append(when)
         elif key == "favorite":
             pq.favorites_only = True
         elif key == "inbox":
@@ -127,7 +171,7 @@ def parse(query: str) -> ParsedQuery:
             pq.trashed = True
         else:
             fts_terms.append(tok)
-    pq.raw_fts = _compile_fts(fts_terms)
+    pq.raw_fts = " ".join(p for p in (_compile_fts(fts_terms), *fts_raw) if p)
     return pq
 
 
@@ -155,6 +199,7 @@ def search(
     query: str,
     *,
     scope_collection: str | None = None,
+    destination_sql: str = "",
     sort: str = SORT_RELEVANCE,
     limit: int = 500,
 ) -> list[Beacon]:
@@ -188,10 +233,35 @@ def search(
         sql_parts.append("AND b.in_inbox=1")
     if pq.not_archived:
         sql_parts.append("AND b.archived=0")
+    if pq.archived_only:
+        sql_parts.append("AND b.archived=1")
     if pq.favorites_only:
         sql_parts.append("AND b.favorite=1")
     if pq.has_note is True:
         sql_parts.append("AND b.note != ''")
+    if pq.has_transcript is True:
+        # A transcript saved with a place (FTS) or a feed's transcript link.
+        sql_parts.append(
+            "AND (b.beacon_id IN (SELECT beacon_id FROM beacon_fts WHERE transcript != '') "
+            "OR EXISTS (SELECT 1 FROM resources r WHERE r.resource_id=b.resource_id "
+            "AND COALESCE(json_extract(r.metadata, '$.transcript_url'), '') != ''))"
+        )
+    for when in pq.dates:
+        clause, when_args = when.sql()
+        sql_parts.append(clause)
+        args.extend(when_args)
+    for show in pq.shows:
+        # The show itself, or an episode of it (feeds.py records the show's resource).
+        sql_parts.append(
+            "AND EXISTS (SELECT 1 FROM resources r WHERE r.resource_id=b.resource_id AND ("
+            "(r.type='podcastShow' AND r.title LIKE ?) OR "
+            "json_extract(r.metadata, '$.show_resource_id') IN "
+            "(SELECT s.resource_id FROM resources s WHERE s.type='podcastShow' "
+            "AND s.title LIKE ?)))"
+        )
+        args.extend([f"%{show}%", f"%{show}%"])
+    if destination_sql:
+        sql_parts.append(destination_sql)
 
     # Type and domain filters route through the resources table so they work
     # even when there is no FTS match (the beacon_fts join is optional above).
@@ -256,7 +326,7 @@ def _order_clause(sort: str, has_fts: bool) -> str:
     if sort == SORT_ADDED:
         return "b.date_added DESC"
     if sort == SORT_MODIFIED:
-        return "b.date_added DESC"
+        return "b.updated DESC"
     if sort == SORT_OPENED:
         return "b.last_opened DESC NULLS LAST"
     if sort == SORT_MOST_OPENED:

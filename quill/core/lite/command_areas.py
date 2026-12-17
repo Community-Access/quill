@@ -209,6 +209,9 @@ COMMAND_AREA: dict[str, str] = {
 # Membership with "" rather than absence: absence would fall through to
 # MENU_AREA and be hidden with the rest of the submenu.
 COMMAND_AREA["cmd_ai_privacy"] = ""
+# Set Up Cloud Transcription sits with the AI accounts but serves Transcribe a
+# Recording, so it goes with dictation, not with the AI area.
+COMMAND_AREA["cmd_cloud_transcription_setup"] = "dictation"
 
 # Project tasks, wherever their rows sit: the Developer profile's Coding area.
 COMMAND_AREA.update({

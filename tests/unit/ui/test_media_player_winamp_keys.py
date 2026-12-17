@@ -367,3 +367,151 @@ def test_from_a_button_the_arrows_still_seek(monkeypatch) -> None:
     host, event = _press_with_focus(monkeypatch, "Button", "WXK_RIGHT")
     assert not event.skipped
     assert host._player.position == 105_000
+
+
+# -- QUILL Player 2.0: the book rule, the Deck and the numpad (player.md 3, 4) --
+
+
+class _SongHost(_Host):
+    """A host whose playing item is a song, not a book (player.md 16.4)."""
+
+    def _playing_a_book(self) -> bool:
+        return False
+
+
+def test_x_on_a_playing_song_restarts_it_as_winamp_does() -> None:
+    host = _SongHost(_Player(playing=True))
+    host._player.position = 90_000
+    host._run_winamp_action(wk.ACTION_PLAY)
+    assert host._player.position == 0
+    assert host._player.seek_announced is False  # one sentence, not two
+    assert host.announced == ["Playing from the start"]
+
+
+def test_up_and_down_are_volume_on_the_deck_only() -> None:
+    assert wk.resolve_player_action("UP", on_deck=True) == wk.ACTION_VOLUME_UP
+    assert wk.resolve_player_action("DOWN", on_deck=True) == wk.ACTION_VOLUME_DOWN
+    # In the Playlist, or anywhere else, Up and Down belong to the control.
+    assert wk.resolve_player_action("UP", in_playlist=True) is None
+    assert wk.resolve_player_action("DOWN") is None
+
+
+@pytest.mark.parametrize(
+    ("key", "action"),
+    [
+        ("HOME", wk.ACTION_TO_START),
+        ("END", wk.ACTION_TO_END),
+        ("PAGEUP", wk.ACTION_PREVIOUS),
+        ("PAGEDOWN", wk.ACTION_NEXT),
+        ("SPACE", wk.ACTION_PLAY_PAUSE),
+        ("ENTER", wk.ACTION_WHERE_AM_I),
+        ("5", "percent_50"),
+        ("0", "percent_0"),
+    ],
+)
+def test_the_decks_own_keys_answer_only_on_the_deck(key: str, action: str) -> None:
+    assert wk.resolve_player_action(key, on_deck=True) == action
+    assert wk.resolve_player_action(key, in_playlist=True) is None
+
+
+def test_chapters_are_ctrl_alt_arrows_on_the_deck() -> None:
+    assert (
+        wk.resolve_player_action("LEFT", ctrl=True, alt=True, on_deck=True)
+        == wk.ACTION_PREVIOUS_CHAPTER
+    )
+    assert (
+        wk.resolve_player_action("RIGHT", ctrl=True, alt=True, on_deck=True)
+        == wk.ACTION_NEXT_CHAPTER
+    )
+
+
+@pytest.mark.parametrize(
+    ("key", "action"),
+    [
+        ("NUM0", wk.ACTION_OPEN),
+        ("NUM1", wk.ACTION_BACK_10_TRACKS),
+        ("NUM2", wk.ACTION_VOLUME_DOWN),
+        ("NUM3", wk.ACTION_FORWARD_10_TRACKS),
+        ("NUM4", wk.ACTION_PREVIOUS),
+        ("NUM5", wk.ACTION_PLAY),
+        ("NUM6", wk.ACTION_NEXT),
+        ("NUM7", wk.ACTION_BACK_5),
+        ("NUM8", wk.ACTION_VOLUME_UP),
+        ("NUM9", wk.ACTION_FORWARD_5),
+    ],
+)
+def test_the_numpad_works_from_the_deck_and_the_playlist(key: str, action: str) -> None:
+    assert wk.resolve_player_action(key, on_deck=True) == action
+    assert wk.resolve_player_action(key, in_playlist=True) == action
+    assert wk.resolve_player_action(key) is None  # not in the bookmarks list
+
+
+def test_shift_l_and_shift_t_are_the_players_own_letters() -> None:
+    assert wk.resolve_player_action("L", shift=True) == wk.ACTION_OPEN_FOLDER
+    assert wk.resolve_player_action("T", shift=True) == wk.ACTION_TOTAL_LENGTH
+    # ...and the shared letters still mean what they mean in Radio and Cast.
+    assert wk.resolve_player_action("X") == wk.resolve_winamp_action("X")
+    assert wk.resolve_player_action("J", ctrl=True) == wk.ACTION_JUMP_TO_TIME
+
+
+def test_radio_and_cast_see_no_new_keys() -> None:
+    """The Player layer sits beside the shared map, never in it: Radio's
+    behaviour must not change (player.md 4)."""
+    for token in ("UP", "DOWN", "HOME", "END", "SPACE", "ENTER", "5", "NUM5"):
+        assert wk.resolve_winamp_action(token) is None, token
+    assert wk.resolve_winamp_action("L", shift=True) is None
+    assert wk.resolve_winamp_action("T", shift=True) is None
+    assert wk.ACTION_LABELS[wk.ACTION_NEXT] == "Next recording"
+
+
+def test_every_player_action_has_a_handler_here() -> None:
+    host = _Host(_Player())
+    for action in wk.DECK_ACTION_LABELS:
+        host._run_winamp_action(action)  # must not raise, with no Deck present
+
+
+def test_the_help_list_names_every_deck_action() -> None:
+    rows = wk.player_keymap_rows()
+    said = " ".join(what for _key, what in rows)
+    for label in ("Where am I?", "Total length", "forward 10 tracks", "Open folder"):
+        assert label in said, label
+    assert not any("recording" in what for _key, what in rows)
+
+
+# -- speed (player.md 7): Cast's and Radio's keys, beside the shared map --------
+
+
+@pytest.mark.parametrize(
+    ("key", "kwargs", "action"),
+    [
+        ("UP", {"ctrl": True, "shift": True}, wk.ACTION_SPEED_UP),
+        ("DOWN", {"ctrl": True, "shift": True}, wk.ACTION_SPEED_DOWN),
+        ("PERIOD", {}, wk.ACTION_SPEED_UP),
+        ("COMMA", {}, wk.ACTION_SPEED_DOWN),
+    ],
+)
+def test_the_speed_keys_work_anywhere_but_a_text_field(key: str, kwargs: dict, action: str) -> None:
+    assert wk.resolve_player_action(key, **kwargs) == action
+    assert wk.resolve_player_action(key, in_playlist=True, **kwargs) == action
+
+
+def test_shift_arrows_and_backspace_are_speed_on_the_deck_only() -> None:
+    assert wk.resolve_player_action("UP", shift=True, on_deck=True) == wk.ACTION_SPEED_UP
+    assert wk.resolve_player_action("DOWN", shift=True, on_deck=True) == wk.ACTION_SPEED_DOWN
+    assert wk.resolve_player_action("BACK", on_deck=True) == wk.ACTION_SPEED_NORMAL
+    # In the Playlist Shift+arrows extend the selection.
+    assert wk.resolve_player_action("UP", shift=True, in_playlist=True) is None
+    assert wk.resolve_player_action("BACK", in_playlist=True) is None
+
+
+def test_radio_hears_no_speed_keys_from_the_player_layer() -> None:
+    for token in ("PERIOD", "COMMA", "BACK"):
+        assert wk.resolve_winamp_action(token) is None, token
+    assert wk.resolve_winamp_action("UP", ctrl=True, shift=True) is None
+
+
+def test_comma_period_and_backspace_have_tokens() -> None:
+    wx = pytest.importorskip("wx")
+    assert wk.normalize_player_key_code(ord(","), wx) == "COMMA"
+    assert wk.normalize_player_key_code(ord("."), wx) == "PERIOD"
+    assert wk.normalize_player_key_code(wx.WXK_BACK, wx) == "BACK"

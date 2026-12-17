@@ -420,14 +420,16 @@ class ConverterActionsMixin(ConverterLifecycleMixin, ConverterScribeMixin):
         )
 
     def _show_about(self) -> None:
+        # Auphonic is named only while Auphonic (beta) is on (Preferences).
+        online = " unless you choose Process with Auphonic and confirm"
+        online = online if self._settings.auphonic_beta else ""
         show_app_about(
             self,
             f"{_TITLE} {_version()}\n\n"
             "Convert audio and video between formats -- sound to sound, video to "
             "sound, and video to video -- with presets, effects you can preview, "
             "Join into One File and Split by Chapters. Converting happens on this "
-            "computer; nothing is uploaded unless you choose Process with Auphonic "
-            "and confirm.\n\n"
+            f"computer; nothing is uploaded{online}.\n\n"
             "Includes FFmpeg (GPL-3.0), yt-dlp (Unlicense) and mutagen (GPL-2.0).\n\n"
             "Support: support@community-access.org",
             app="converter",

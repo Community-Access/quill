@@ -221,6 +221,10 @@ type a name with no extension, the type you selected supplies one. There is more
 on each format under What happens when you save in another format, later in this
 chapter.
 
+In rich mode, HTML pages and new Word files use the language declared in the
+document, or your spelling language if none is declared. Saving over an
+existing Word file keeps its language.
+
 When Save As changes the format, QUILL can reload the file so the editor matches
 it. For example, a freshly saved `.rtf` can reopen in the Rich text editor.
 Reloading replaces what is in the editor with the saved file, so by default

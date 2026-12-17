@@ -46,6 +46,13 @@ CONVERTER_SETTINGS: tuple[SettingEntry, ...] = (
         description="Also View > Advanced Options, Ctrl+Alt+V.",
         aliases=("advanced", "encoder", "more options", "hide"),
     ),
+    SettingEntry(
+        "converter.auphonic_beta",
+        "Auphonic (beta)",
+        description="Off unless checked. Shows Process with Auphonic and its other "
+        "rows in the Convert menu; unchecked hides them and keeps your token and history.",
+        aliases=("auphonic", "beta", "post-production", "online processing", "cloud"),
+    ),
     # --- the main window -------------------------------------------------------
     SettingEntry(
         "converter.format",
@@ -176,7 +183,7 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
     SettingEntry(
         "player.sleep",
         "Sleep timer",
-        description="Pause after a while, or at the end of the chapter. Also Playback.",
+        description="Pause after a while, or at the end of the chapter. Also Play.",
         aliases=("sleep", "stop after", "bedtime", "end of chapter"),
     ),
     # --- Preferences itself: saved -----------------------------------------------
@@ -190,8 +197,14 @@ PLAYER_SETTINGS: tuple[SettingEntry, ...] = (
     SettingEntry(
         "player.output_device",
         "Audio Output Device",
-        description="Which sound card the book plays out of. Also Playback, Ctrl+Shift+K.",
+        description="Which sound card the book plays out of. Also Sound, Ctrl+Shift+K.",
         aliases=("speakers", "headphones", "sound card", "device"),
+    ),
+    SettingEntry(
+        "player.book_minutes",
+        "Treat items longer than this as books",
+        description="X leaves a playing book alone and restarts a shorter song.",
+        aliases=("book", "audiobook", "restart", "x key", "minutes", "song"),
     ),
     # --- the main window ---------------------------------------------------------
     SettingEntry(

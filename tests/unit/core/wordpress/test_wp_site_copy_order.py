@@ -127,3 +127,28 @@ def test_term_id_reuses_by_name_and_raises_any_other_refusal() -> None:
         assert exc.status == 403
     else:
         raise AssertionError("a refusal was swallowed")
+
+
+def test_replacing_a_term_matched_by_name_keeps_its_address_on_the_target() -> None:
+    """#3342: the target's slug is the term's public URL; replacing by name
+    used to overwrite it with the source's, breaking every link to it."""
+    source, target = Site("https://a.example"), Site("https://b.example")
+    tag = source.add_tag("News", "news-2")
+    there = target.add_tag("News", "news")
+    plan = plan_copy(
+        target,
+        [("term", "post_tag", tag)],
+        source_site="A",
+        target_site="B",
+        source_url="https://a.example",
+    )
+    [line] = plan.lines
+    assert line.action == "replace" and line.target_id == there["id"]
+    assert "address there is kept" in line.why
+    failed = run_copy(
+        source, target, plan, source_url="https://a.example", target_url="https://b.example"
+    )
+    assert failed == []
+    body = next(body for route, body in target.writes if route == f"wp/v2/tags/{there['id']}")
+    assert "slug" not in body
+    assert body["name"] == "News"

@@ -37,7 +37,11 @@ _APPS: dict[str, tuple[str, tuple[str, ...]]] = {
         "quill.apps.converter",
         ("QuillConverter.exe", "Quill Converter.exe"),
     ),
-    "player": ("quill.apps.player", ("QuillMediaPlayer.exe", "Quill Media Player.exe")),
+    # QuillPlayer.exe since the 2.0 rename; the old names stay as aliases.
+    "player": (
+        "quill.apps.player",
+        ("QuillPlayer.exe", "QuillMediaPlayer.exe", "Quill Media Player.exe"),
+    ),
     "inkwell": ("quill.apps.inkwell", ("QuillInkwell.exe", "Quill Inkwell.exe")),
     "transcribe": ("quill.apps.transcribe", ("QuillTranscribe.exe", "QUILL Transcribe.exe")),
     # The family's own app, which installs and opens all of the above.
@@ -56,7 +60,7 @@ _PORTABLE_DIRNAMES: dict[str, str] = {
     "cast": "QuillCast",
     "studio": "QuillAudioStudio",
     "converter": "QuillConverter",
-    "player": "QuillMediaPlayer",
+    "player": "QuillPlayer",
     "inkwell": "QuillInkwell",
     "transcribe": "QuillTranscribe",
     "quillville": "QuillVille",

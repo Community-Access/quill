@@ -34,7 +34,8 @@ def computer(monkeypatch: pytest.MonkeyPatch):
 
 def test_an_8_gb_computer_dictating_spanish_on_the_built_in_model_hears_it(computer) -> None:
     said = spanish_tip.tip("moonshine", "es")
-    assert said.startswith("For Spanish, NVIDIA Parakeet TDT")
+    # Parakeet Ultra, not measured itself: the sentence names whose figure it is.
+    assert said.startswith("For Spanish, Parakeet Ultra 0.6B improves on a model")
     assert "about 6 percent of words wrong, against 29 for the built-in model" in said
     assert said.endswith("download in the model list.")
     assert len(said) < 200  # it is said as the microphone opens

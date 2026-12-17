@@ -55,6 +55,7 @@ from quill.core.podcasts.settings_types import (
     SettingDef,
 )
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["SettingControl", "build_control"]
 
@@ -177,6 +178,7 @@ def build_control(
             initial=float(answer.value),  # type: ignore[arg-type]
         )
         control.SetDigits(definition.digits or 1)
+        set_spoken_name(control, label_text)  # names the inner edit; no caption does
     elif definition.kind == KIND_OPAQUE:
         # The button carries its own label and needs no help from a static text,
         # but the grid still wants a first column, so it keeps the one it had.

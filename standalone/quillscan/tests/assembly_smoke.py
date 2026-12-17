@@ -12,6 +12,7 @@ from PIL import Image
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.session import read_session, write_session
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class AssemblyWorkflow(unittest.TestCase):
@@ -32,7 +33,7 @@ class AssemblyWorkflow(unittest.TestCase):
             f.select_page(0)
             f.editor.SetSelection(1, 3)
             with (
-                patch("quill.apps.scan_assembly.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_assembly.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.SingleChoiceDialog, "GetSelection", return_value=2),
             ):
                 f.ProcessCommand(f.commands["move_page"].GetId())
@@ -59,7 +60,7 @@ class AssemblyWorkflow(unittest.TestCase):
             source = root / "new.png"
             Image.new("RGB", (9, 3), "pink").save(source)
             with (
-                patch("quill.apps.scan_assembly.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_assembly.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.FileDialog, "GetPath", return_value=str(source)),
             ):
                 f.ProcessCommand(f.commands["insert_page"].GetId())

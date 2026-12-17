@@ -219,6 +219,37 @@ def test_published_store_keeps_links_counts_and_ten_versions(tmp_path: Path):
     assert len(store.versions("s", 3)) == pub.KEEP_VERSIONS
 
 
+def test_published_store_never_rewrites_a_store_it_could_not_read(tmp_path: Path, monkeypatch):
+    """#2764: a locked or damaged store read as empty, then set_link kept one link."""
+    import pytest
+
+    from quill.core.storage import StoreUnreadableError
+
+    store = pub.PublishedStore(tmp_path)
+    store.set_link(tmp_path / "a.bfl", pub.Link("s", 1, "A"))
+    store.mark_seen("s", 1, 4)
+    before = store.path.read_bytes()
+    real = Path.read_text
+
+    def locked(self, *args, **kwargs):
+        if self == store.path:
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", locked)
+    with pytest.raises(StoreUnreadableError):
+        store.set_link(tmp_path / "b.bfl", pub.Link("s", 2, "B"))
+    with pytest.raises(StoreUnreadableError):
+        store.mark_seen("s", 2, 1)
+    monkeypatch.setattr(Path, "read_text", real)
+    assert store.path.read_bytes() == before
+
+    store.path.write_text('{"links": [], "seen": {}}', encoding="utf-8")
+    with pytest.raises(StoreUnreadableError):
+        store.mark_seen("s", 2, 1)
+    assert store.path.read_text(encoding="utf-8") == '{"links": [], "seen": {}}'
+
+
 def test_waiting_sentence_names_every_form():
     found = [("Fair", 1), ("Survey", 3)]
 

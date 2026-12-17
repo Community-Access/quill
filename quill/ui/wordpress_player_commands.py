@@ -82,13 +82,11 @@ class WordPressPlayerCommands:
         from quill.core import app_launcher
 
         if not app_launcher.is_app_released("player"):
-            self.host.announce(
-                "Quill Media Player is not part of this release yet. Use Open in Browser."
-            )
+            self.host.announce("QUILL Player is not part of this release yet. Use Open in Browser.")
             return
         if app_launcher.launch_app("player", extra_args=(playable.url,)):
-            self.host.announce(f"Opening {playable.title} in Quill Media Player.")
+            self.host.announce(f"Opening {playable.title} in QUILL Player.")
             return
         self.host.announce(
-            "Quill Media Player is not installed beside this app. Use Open in Browser instead."
+            "QUILL Player is not installed beside this app. Use Open in Browser instead."
         )

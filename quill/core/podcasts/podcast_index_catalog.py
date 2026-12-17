@@ -369,6 +369,35 @@ def episodes_for_feed(
     return [episode_from_json(row) for row in rows or []]
 
 
+def feed_record(feed_url: str, *, safe_mode: bool = False) -> dict[str, object]:
+    """The index's raw record for one feed address, or ``{}``.
+
+    Feed Repair reads two fields :class:`IndexShow` leaves out, ``itunesId`` and
+    ``podcastGuid``, and the record's *current* ``url``: when the index has seen
+    a show move, the record for the old address points at the new one. Not
+    cached -- a repair is rare, and a stale answer is the one thing it must not
+    trust.
+    """
+    refuse_in_safe_mode(safe_mode)
+    url = (feed_url or "").strip()
+    if not url:
+        return {}
+    payload = _catalog_json("/podcasts/byfeedurl", {"url": url})
+    row = payload.get("feed") if isinstance(payload, dict) else None
+    return dict(row) if isinstance(row, dict) else {}
+
+
+def feed_record_by_guid(guid: str, *, safe_mode: bool = False) -> dict[str, object]:
+    """The index's raw record for a Podcasting 2.0 ``podcastGuid``, or ``{}``.
+    A show keeps its GUID when it changes host, which is the whole point of it."""
+    refuse_in_safe_mode(safe_mode)
+    if not (guid or "").strip():
+        return {}
+    payload = _catalog_json("/podcasts/byguid", {"guid": guid.strip()})
+    row = payload.get("feed") if isinstance(payload, dict) else None
+    return dict(row) if isinstance(row, dict) else {}
+
+
 def trending(
     *,
     limit: int = CATALOG_LIMIT,

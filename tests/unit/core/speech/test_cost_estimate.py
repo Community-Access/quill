@@ -26,16 +26,18 @@ def test_unknown_translation_provider_is_none() -> None:
 
 
 def test_tts_sums_known_and_skips_unknown() -> None:
-    # OpenAI tts-1 has a known per-char rate; an unknown model contributes nothing.
-    known = estimate_tts_usd([("openai", "tts-1")], 1_000_000)
+    # Gemini 3.8 Flash has a known rate; an unknown model contributes nothing.
+    known = estimate_tts_usd([("gemini", "gemini-3.8-flash-tts")], 1_000_000)
     assert known is not None and known > 0
-    assert estimate_tts_usd([("openai", "no-such-model")], 1_000_000) is None
+    assert estimate_tts_usd([("gemini", "no-such-model")], 1_000_000) is None
+    # OpenAI's read-aloud voices are gone (2027-01-06), so they have no price.
+    assert estimate_tts_usd([("openai", "tts-1")], 1_000_000) is None
 
 
 def test_combined_total_and_summary() -> None:
     est = estimate_combined(
         translation_provider="ai_assistant",
-        cloud_tts_targets=[("openai", "tts-1")],
+        cloud_tts_targets=[("gemini", "gemini-3.8-flash-tts")],
         char_count=1_000_000,
         languages=1,
     )

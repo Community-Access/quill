@@ -28,6 +28,9 @@ def media(item_id: int, url: str, mime: str, title: str, size: int = 0) -> dict:
     }
 
 
+pytestmark = pytest.mark.usefixtures("wp_recording")
+
+
 class Engines:
     def __init__(self) -> None:
         self.spoken: list[tuple[str, str]] = []
@@ -50,7 +53,9 @@ class Engines:
             self.converted.append("ocr")
             return self.ocr_answer
 
-        def transcribe(path: Path) -> TranscriptionResult:
+        def transcribe(job) -> TranscriptionResult:
+            assert job.model == "selected"
+            path = job.path
             self.transcribed.append(path)
             return TranscriptionResult(
                 full_text="Hello.", segments=(TranscriptionSegment(0, 1, "Hello."),)
@@ -379,6 +384,39 @@ def test_post_this_episode_offers_a_transcript_when_there_is_none(
     assert "Hello." in wp.host.text
 
 
+def test_a_transcript_made_for_a_cast_episode_is_kept_in_casts_cache(
+    wp, wp_site, wp_dialogs, engines, episode_audio, monkeypatch, tmp_path
+) -> None:
+    """Section 11 item 8: the transcript used to go into the post and nowhere else."""
+    from quill.core.podcasts import transcripts
+
+    monkeypatch.setattr(transcripts, "_cache_dir", lambda: tmp_path / "cache")
+    serve_upload(wp_site, media(60, EPISODE_URL, "audio/mpeg", "Episode 12"))
+    wp_dialogs.answer("confirm", True)
+    wp.post_episode(
+        Episode(title="Episode 12", audio_path=episode_audio, show_id="s1", episode_guid="g1")
+    )
+    assert "Hello." in wp.host.text  # the post still carries it
+    assert transcripts.load_cached_transcript("s1", "g1") == "Hello."
+    timed = transcripts.load_cached_transcript_vtt("s1", "g1")
+    assert transcripts.parse_transcript_cues(timed.encode(), "text/vtt") == [
+        transcripts.TranscriptCue(0, 1000, "Hello.")
+    ]
+
+
+def test_a_transcript_for_an_episode_cast_does_not_know_is_not_cached(
+    wp, wp_site, wp_dialogs, engines, episode_audio, monkeypatch, tmp_path
+) -> None:
+    from quill.core.podcasts import transcripts
+
+    monkeypatch.setattr(transcripts, "_cache_dir", lambda: tmp_path / "cache")
+    serve_upload(wp_site, media(60, EPISODE_URL, "audio/mpeg", "Episode 12"))
+    wp_dialogs.answer("confirm", True)
+    wp.post_episode(Episode(title="Episode 12", audio_path=episode_audio, show_id="s1"))
+    assert "Hello." in wp.host.text
+    assert not (tmp_path / "cache").exists()
+
+
 def test_post_this_episode_without_a_transcript_when_declined(
     wp, wp_site, engines, episode_audio
 ) -> None:
@@ -527,3 +565,17 @@ def test_a_document_asks_before_it_is_uploaded(
     assert f"Upload {report_pdf.name}" in wp_dialogs.asked("confirm")[-1]["message"]
     assert wp_site.sent("POST", f"{API}/media") == []
     assert wp.host.announced[-1] == "Nothing was uploaded."
+
+
+def test_cancel_at_the_shared_picker_never_uploads_or_creates_a_draft(
+    wp, wp_site, wp_dialogs, engines, episode_audio, wp_recording
+):
+    import wx
+
+    picker, paths = wp_recording
+    picker.answer = wx.ID_CANCEL
+    wp_dialogs.answer("confirm", True)
+    wp.post_episode(Episode(title="Episode", audio_path=episode_audio))
+    assert paths == [episode_audio] and episode_audio.is_file()
+    assert not engines.transcribed and not wp.host.text
+    assert not wp_site.sent("POST", f"{API}/media")

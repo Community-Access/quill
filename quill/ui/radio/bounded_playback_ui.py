@@ -576,6 +576,7 @@ def _display_list(
 from quill.ui.radio.bounded_speed_ui import (  # noqa: E402
     SPEED_STEPS,  # noqa: F401
     reset_speed,  # noqa: F401
+    set_speed,  # noqa: F401
     slow_down,  # noqa: F401
     speed_up,  # noqa: F401
     toggle_skip_silence,  # noqa: F401

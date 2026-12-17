@@ -42,6 +42,8 @@ class QuickCaptureRequest:
     microphone_channels: str = "mix"
     #: Gain, high-pass, gate, compressor and limiter (drop.md G1).
     microphone_processing: MicProcessing | None = None
+    #: The microphone's applied-when-saved effects (quill.core.capture_source_effects).
+    microphone_filters: tuple[str, ...] = ()
     #: How loud the microphone is in the recording, in dB (0 is as it comes in).
     microphone_level_db: float = 0.0
     #: "mix", "separate" or "both" (quill.core.demo_tracks); Preferences > File format.
@@ -165,6 +167,7 @@ def build_plan(request: QuickCaptureRequest, *, recorder_pid: int) -> DemoPlan:
                 if request.microphone_channels in ("mix", "1", "2")
                 else "mix",
                 processing=request.microphone_processing,
+                filters=request.microphone_filters,
                 level_db=request.microphone_level_db,
                 track=request.microphone_track,
             )

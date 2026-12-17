@@ -432,6 +432,12 @@ class WritingAssistantDialog:
         )
 
         preset_row = wx.BoxSizer(wx.HORIZONTAL)
+        preset_row.Add(
+            wx.StaticText(self.dialog, label="Prompt presets"),
+            0,
+            wx.ALIGN_CENTER_VERTICAL,
+        )
+        preset_row.AddSpacer(8)
         self.preset_choice = wx.Choice(
             self.dialog,
             choices=[preset.title for preset in self._prompt_presets],
@@ -441,12 +447,6 @@ class WritingAssistantDialog:
         self.load_prompt_button = wx.Button(self.dialog, label="Load Prompt")
         self.use_selection_button = wx.Button(self.dialog, label="Use Selection")
         self.use_document_button = wx.Button(self.dialog, label="Use Document")
-        preset_row.Add(
-            wx.StaticText(self.dialog, label="Prompt presets"),
-            0,
-            wx.ALIGN_CENTER_VERTICAL,
-        )
-        preset_row.AddSpacer(8)
         preset_row.Add(self.preset_choice, 1, wx.RIGHT, 8)
         preset_row.Add(self.load_prompt_button, 0, wx.RIGHT, 8)
         preset_row.Add(self.use_selection_button, 0, wx.RIGHT, 8)
@@ -457,6 +457,7 @@ class WritingAssistantDialog:
         # next control rather than insert a tab character (keyboard-trap fix).
         self.prompt = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE)
         self.prompt.SetName("Prompt")
+        set_spoken_name(self.prompt, "Prompt")  # no caption of its own (GATE-CTLLABEL)
         self.prompt.SetHint("Describe the edit, review, or command you want")
         if initial_prompt.strip():
             self.prompt.SetValue(initial_prompt)
@@ -966,34 +967,34 @@ class AssistantConnectionDialog:
         panel = wx.Panel(self.dialog)
         panel_sizer = wx.BoxSizer(wx.VERTICAL)
 
-        self.provider = wx.Choice(
-            panel,
-            choices=[label for _value, label in self._PROVIDER_CHOICES],
-        )
-        self.provider.SetName("Provider")
-        self.provider.SetSelection(self._provider_choice_index(self._settings.provider))
         panel_sizer.Add(
             wx.StaticText(panel, label="Provider"),
             0,
             wx.LEFT | wx.RIGHT | wx.TOP,
             8,
         )
+        self.provider = wx.Choice(
+            panel,
+            choices=[label for _value, label in self._PROVIDER_CHOICES],
+        )
+        self.provider.SetName("Provider")
+        self.provider.SetSelection(self._provider_choice_index(self._settings.provider))
         panel_sizer.Add(self.provider, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self.provider_hint = wx.StaticText(panel, label="")
         panel_sizer.Add(self.provider_hint, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+        panel_sizer.Add(wx.StaticText(panel, label="Host URL"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.host = wx.TextCtrl(panel)
         self.host.SetValue(
             self._settings.host or default_host_for_provider(self._settings.provider)
         )
         self.host.SetName("Host URL")
-        panel_sizer.Add(wx.StaticText(panel, label="Host URL"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         panel_sizer.Add(self.host, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
 
+        panel_sizer.Add(wx.StaticText(panel, label="Model"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         self.model = wx.ComboBox(panel, style=wx.CB_DROPDOWN)
         self.model.SetValue(self._settings.model)
         self.model.SetName("Model")
-        panel_sizer.Add(wx.StaticText(panel, label="Model"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
         panel_sizer.Add(self.model, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
         self._set_model_choices(
             self._model_choices_for_provider(self._settings.provider),

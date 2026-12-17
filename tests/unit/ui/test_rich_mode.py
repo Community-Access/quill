@@ -12,6 +12,8 @@ from __future__ import annotations
 from pathlib import Path
 from types import SimpleNamespace
 
+import pytest
+
 from quill.core.document import Document
 from quill.ui.main_frame import MainFrame
 from quill.ui.main_frame_rich_mode import DOCUMENT_FORMATS
@@ -323,6 +325,52 @@ def test_plain_text_prompt_answer_is_remembered() -> None:
 # --------------------------------------------------------------------------- #
 # Editable rich Word (Phase 7)
 # --------------------------------------------------------------------------- #
+
+
+@pytest.mark.parametrize(("declared", "expected"), [("fr_CA", "fr-CA"), ("", "de-DE")])
+def test_rich_html_language_in_save_and_format_switch(
+    tmp_path: Path, declared: str, expected: str
+) -> None:
+    wrapper = _FakeWrapper()
+    wrapper.get_rtf = lambda: b"{\\rtf1\\ansi hello}"
+    frame = _frame("rich", wrapper)
+    frame.settings = SimpleNamespace(spellcheck_language="de_DE")
+    frame.document.source_metadata["language"] = declared
+    target = tmp_path / "transcript.html"
+    assert frame._save_rich_document_natively(frame.document, target)
+    assert f'<html lang="{expected}">' in target.read_text()
+    assert f'<html lang="{expected}">' in frame._convert_buffer_format("markdown", "html", "Hello")
+
+
+def test_rich_html_utf8_fallback_keeps_the_language(tmp_path: Path) -> None:
+    # An encoding the page cannot be written in falls back to UTF-8; the
+    # re-rendered page must still carry the document's language.
+    wrapper = _FakeWrapper()
+    wrapper.get_rtf = lambda: b"{\\rtf1\\ansi hello}"
+    frame = _frame("rich", wrapper)
+    frame.settings = SimpleNamespace(spellcheck_language="de_DE")
+    frame.document.source_metadata["language"] = "fr_CA"
+    frame.document.encoding = "no-such-codec"
+    target = tmp_path / "fallback.html"
+    assert frame._save_rich_document_natively(frame.document, target)
+    page = target.read_text(encoding="utf-8")
+    assert '<html lang="fr-CA">' in page and 'charset="utf-8"' in page
+
+
+@pytest.mark.parametrize(("declared", "expected"), [("fr_CA", "fr-CA"), ("", "de-DE")])
+def test_new_rich_word_save_language(tmp_path: Path, declared: str, expected: str) -> None:
+    from tests.docx_checks import assert_accessible_docx
+
+    frame = _frame("rich", _FakeWrapper())
+    frame._active_tab().docx_rich = True
+    frame.settings = SimpleNamespace(spellcheck_language="de_DE")
+    frame.document.source_metadata["language"] = declared
+    target = tmp_path / "new.docx"
+    assert frame._save_rich_document_natively(frame.document, target)
+    assert_accessible_docx(target, language=expected)
+    frame.document.source_metadata["language"] = "it-IT"
+    assert frame._save_rich_document_natively(frame.document, target)
+    assert_accessible_docx(target, language=expected)
 
 
 def test_switcher_offers_word_as_the_fifth_target() -> None:

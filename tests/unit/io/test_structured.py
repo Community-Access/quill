@@ -6,12 +6,17 @@ from quill.io.pdf import PdfExtractionResult
 from quill.io.structured import read_structured_document
 
 
-def test_read_structured_json_formats_document(tmp_path: Path) -> None:
+def test_read_structured_json_keeps_the_original_text(tmp_path: Path) -> None:
+    # #2762: opening a .json validates it and shows it exactly as written. It used
+    # to re-serialize with sort_keys=True, so the next Save reordered every key
+    # (package.json) and rewrote the file's whitespace without saying so.
     target = tmp_path / "sample.json"
-    target.write_text('{"b":2,"a":1}', encoding="utf-8")
+    target.write_text('{"z":1,"a":2}', encoding="utf-8")
     document = read_structured_document(target)
     assert document.path == target
-    assert document.text == '{\n  "a": 1,\n  "b": 2\n}\n'
+    assert document.text == '{"z":1,"a":2}'
+    assert document.source_metadata["source_kind"] == "json"
+    assert "structured_parse_error" not in document.source_metadata
 
 
 def test_read_structured_malformed_json_falls_back_to_raw_text(tmp_path: Path) -> None:
@@ -46,18 +51,19 @@ def test_read_structured_json_with_utf8_bom_parses(tmp_path: Path) -> None:
     target = tmp_path / "bom.json"
     target.write_bytes(b"\xef\xbb\xbf" + b'{"b":2,"a":1}')
     document = read_structured_document(target)
-    assert document.text == '{\n  "a": 1,\n  "b": 2\n}\n'
+    assert document.text == '{"b":2,"a":1}'
     assert document.encoding == "utf-8-sig"
     assert document.source_metadata["source_kind"] == "json"
     assert "structured_parse_error" not in document.source_metadata
 
 
 def test_read_structured_xml_with_utf8_bom_parses(tmp_path: Path) -> None:
-    # #1278 (same class): BOM-prefixed .xml formats instead of falling back to raw.
+    # #1278 (same class): BOM-prefixed .xml parses instead of falling back to raw.
     target = tmp_path / "bom.xml"
     target.write_bytes(b"\xef\xbb\xbf" + b"<root><a>1</a></root>")
     document = read_structured_document(target)
-    assert "  <a>1</a>" in document.text
+    assert document.text == "<root><a>1</a></root>"
+    assert document.encoding == "utf-8-sig"
     assert document.source_metadata["source_kind"] == "xml"
 
 
@@ -77,12 +83,55 @@ def test_read_structured_toml_validates_document(tmp_path: Path) -> None:
     assert document.text == 'name = "quill"\n'
 
 
-def test_read_structured_xml_formats_document(tmp_path: Path) -> None:
+def test_read_structured_xml_keeps_the_original_text(tmp_path: Path) -> None:
+    # #2762: ElementTree re-serialization dropped the declaration, comments and
+    # processing instructions and renamed a default namespace to ns0, so the next
+    # Save destroyed them. A well-formed .xml now opens exactly as written.
     target = tmp_path / "sample.xml"
-    target.write_text("<root><a>1</a></root>", encoding="utf-8")
+    raw = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<?xml-stylesheet type="text/xsl" href="s.xsl"?>\n'
+        '<!-- hi --><root xmlns="urn:a" xmlns:x="urn:x"><b x:k="v">1</b></root>\n'
+    )
+    target.write_text(raw, encoding="utf-8")
     document = read_structured_document(target)
-    assert "<root>" in document.text
-    assert "  <a>1</a>" in document.text
+    assert document.text == raw
+    assert document.source_metadata["source_kind"] == "xml"
+    assert "structured_parse_error" not in document.source_metadata
+
+
+def test_read_structured_xml_still_refuses_unsafe_xml(tmp_path: Path) -> None:
+    # Showing the text verbatim must not skip the safe parse: an entity bomb is
+    # still reported as a parse failure, never expanded.
+    target = tmp_path / "bomb.xml"
+    raw = '<!DOCTYPE r [<!ENTITY a "aaaa"><!ENTITY b "&a;&a;">]><r>&b;</r>'
+    target.write_text(raw, encoding="utf-8")
+    document = read_structured_document(target)
+    assert document.text == raw
+    assert document.source_metadata["source_kind"] == "text"
+    assert "structured_parse_error" in document.source_metadata
+
+
+def test_json_and_xml_survive_open_then_save_byte_for_byte(tmp_path: Path) -> None:
+    # #2762, the end-to-end promise: open, change nothing, Save, and the bytes on
+    # disk are the bytes that were there (BOM, CRLF, key order, comments, prefixes).
+    from quill.io.export import write_document_as
+
+    files = {
+        "package.json": (
+            b'\xef\xbb\xbf{\r\n  "name": "x",\r\n  "dependencies": {"z": "1", "a": "2"}\r\n}\r\n'
+        ),
+        "doc.xml": (
+            b'<?xml version="1.0"?>\n<!-- keep me -->\n'
+            b'<p:root xmlns:p="urn:p"><?pi data?><p:b>1</p:b></p:root>\n'
+        ),
+    }
+    for name, payload in files.items():
+        target = tmp_path / name
+        target.write_bytes(payload)
+        document = read_structured_document(target)
+        write_document_as(document, target)
+        assert target.read_bytes() == payload, name
 
 
 def test_read_structured_csv_roundtrip(tmp_path: Path) -> None:
