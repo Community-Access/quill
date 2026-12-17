@@ -60,8 +60,6 @@ class AbbreviationsMixin:
             text, caret, library, clipboard_text, clipboard_provider=clipboard_provider
         )
 
-    # -- automatic expansion hook (called from _on_text_changed) --
-
     def _expand_abbreviation_if_match(self, text: str | None = None) -> bool:
         """Try to expand an abbreviation at the current cursor position.
 
@@ -116,33 +114,17 @@ class AbbreviationsMixin:
         if not match.has_cursor:
             new_caret += 2 if match.trailing_space else 1  # step past the trigger char
         new_caret = max(0, min(new_caret, len(new_text)))
-        self._abbreviation_expansion_guard = True
-        try:
-            self.editor.ChangeValue(new_text)
-            self.editor.SetInsertionPoint(new_caret)
-            self.editor.SetSelection(new_caret, new_caret)
-        finally:
-            self._abbreviation_expansion_guard = False
-        self.document.set_text(new_text)
         original_abbr = text[match.token_start : match.token_end]
-        self._pending_undo = (new_text, new_caret, match.token_start, original_abbr)
-        # Per-entry sound and speech (v2 settings); an entry that says nothing
-        # about them inherits the global behaviour, which is what it always was.
-        entry = match.abbreviation
-        if entry is None or entry.sound != "off":
-            self._play_abbreviation_sound()
-        preview = match.resolved_text[:40] + ("..." if len(match.resolved_text) > 40 else "")
-        if entry is not None and entry.speak_mode == "name":
-            self._announce(entry.abbreviation)
-        elif entry is not None and entry.speak_mode == "expansion":
-            self._announce(match.resolved_text)
-        else:
-            self._announce(f"Expanded: {preview}")
-        if entry is not None:
-            self._record_abbreviation_use(entry.id)
-        fire = getattr(self, "_fire_quillin_event", None)
-        if callable(fire):
-            fire("abbreviation.expanded", {"trigger": original_abbr})
+        from quill.ui.abbreviation_expansion_apply import apply_abbreviation_expansion
+
+        apply_abbreviation_expansion(
+            self,
+            match,
+            new_text,
+            new_caret,
+            match.token_start,
+            original_abbr,
+        )
         return True
 
     def _resolve_fields_into(self, match: object, clipboard) -> bool:
@@ -283,10 +265,7 @@ class AbbreviationsMixin:
         except Exception:  # noqa: BLE001
             pass
 
-    # -- manual expand command --
-
     def expand_abbreviation_at_cursor(self) -> None:
-        """Expand the word immediately before the cursor without needing a trigger char."""
         if not getattr(self.settings, "abbreviation_expansion", True):
             self._announce("Abbreviation expansion is disabled")
             return
@@ -298,28 +277,47 @@ class AbbreviationsMixin:
         padded = text[:caret] + " " + text[caret:]
         from quill.core.abbreviations import try_expand
 
-        match = try_expand(padded, caret + 1, self._abbreviation_library)
+        clipboard_cache: str | None = None
+
+        def _clipboard() -> str:
+            nonlocal clipboard_cache
+            if clipboard_cache is None:
+                clipboard_cache = self._get_clipboard_text_for_abbreviation()
+            return clipboard_cache
+
+        match = try_expand(
+            padded,
+            caret + 1,
+            self._abbreviation_library,
+            clipboard_provider=_clipboard,
+        )
         if match is None:
-            match = self._try_expand_contributed(padded, caret + 1)
+            match = self._try_expand_contributed(
+                padded,
+                caret + 1,
+                clipboard_provider=_clipboard,
+            )
         if match is None:
             self._announce("No abbreviation match")
+            return
+        if not self._resolve_fields_into(match, _clipboard):
             return
         before = text[: match.token_start]
         after = text[caret:]
         new_text = before + match.resolved_text + after
         new_caret = match.token_start + match.cursor_offset
         new_caret = max(0, min(new_caret, len(new_text)))
-        self._abbreviation_expansion_guard = True
-        try:
-            self.editor.ChangeValue(new_text)
-            self.editor.SetInsertionPoint(new_caret)
-            self.editor.SetSelection(new_caret, new_caret)
-        finally:
-            self._abbreviation_expansion_guard = False
-        self.document.set_text(new_text)
-        self._play_abbreviation_sound()
-        preview = match.resolved_text[:40] + ("..." if len(match.resolved_text) > 40 else "")
-        self._announce(f"Expanded to: {preview}")
+        original_abbr = text[match.token_start : caret]
+        from quill.ui.abbreviation_expansion_apply import apply_abbreviation_expansion
+
+        apply_abbreviation_expansion(
+            self,
+            match,
+            new_text,
+            new_caret,
+            match.token_start,
+            original_abbr,
+        )
 
     # -- manager dialog --
 
