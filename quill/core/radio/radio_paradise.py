@@ -42,6 +42,7 @@ import json
 import ssl
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 from typing import Any
 
 from quill.core import http_client
@@ -300,6 +301,10 @@ def _fetch(url: str) -> str:
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             payload: bytes = resp.read(_MAX_BYTES + 1)
+    except HTTPException:
+        raise RadioParadiseError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise RadioParadiseError(f"Could not reach Radio Paradise: {error}") from error
     if len(payload) > _MAX_BYTES:

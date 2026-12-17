@@ -37,6 +37,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.error_codes import CodedError
@@ -307,9 +308,15 @@ def _fetch(url: str) -> str:
     context = verified_ssl_context()
     try:
         with no_downgrade_urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
-            payload: bytes = resp.read(_MAX_BYTES)
+            payload: bytes = resp.read(_MAX_BYTES + 1)
+    except HTTPException:
+        raise TuneInError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise TuneInError(f"Could not reach the TuneIn directory: {error}") from error
+    if len(payload) > _MAX_BYTES:
+        raise TuneInError("The station service reply was too large to read.")
     return payload.decode("utf-8", errors="replace")
 
 
