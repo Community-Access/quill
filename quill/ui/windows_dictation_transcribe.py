@@ -62,6 +62,18 @@ def queue_text(host: Any | None = None) -> str:
     return queue_runtime.queue_text(host)
 
 
+def _hinted(host: Any, job: Any, hint: str) -> Any:
+    """*job* with its hint (*hint*, then My Words and Phrases), for a model that
+    takes names; any other job as it was."""
+    from dataclasses import replace
+
+    from quill.core.windows_dictation.hinted_engine import job_hint, takes_names
+
+    if not takes_names(job.model):
+        return job
+    return replace(job, hint=job_hint(job.model, hint, host._transcribe_keywords()))
+
+
 class DictationTranscribeMixin:
     """The Transcribe a Recording command and its background runner."""
 
@@ -88,8 +100,12 @@ class DictationTranscribeMixin:
         episode: Episode | None = None,
         speaker_count: int = 0,
         purpose: str = "",
+        hint: str = "",
     ) -> None:
-        """Choose a recording and a model; the text arrives when it is ready."""
+        """Choose a recording and a model; the text arrives when it is ready.
+
+        *hint* is the words the recording is likely to hold (QUILL Cast: the
+        show, the episode and its people); only Whisper with names hears it."""
         from quill.core.transcription import reader_store
         from quill.ui.dictation_transcribe_dialog import (
             STOP_TRANSCRIBING,
@@ -113,7 +129,7 @@ class DictationTranscribeMixin:
             load_openai=purpose != "offline",
             running=queue_text(self),
             sample_job=lambda choice, path: (
-                job_for(choice, path, preferences),
+                _hinted(self, job_for(choice, path, preferences), hint),
                 preferences.rewrite,
             ),
             announce=self._dictation_say,  # type: ignore[attr-defined]
@@ -146,7 +162,7 @@ class DictationTranscribeMixin:
         sources = dict(getattr(choice, "sources", ()))
         lengths = dict(getattr(choice, "lengths", ()))
         for path in choice.paths:
-            job = job_for(choice, path, preferences, keywords)
+            job = _hinted(self, job_for(choice, path, preferences, keywords), hint)
             scope = (
                 ask_to_send(
                     self, job, measured_seconds=lengths.get(path, 0.0), source=sources.get(path, ())

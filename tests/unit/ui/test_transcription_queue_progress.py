@@ -181,24 +181,40 @@ def test_invalid_saved_speaker_count_means_not_sure(count: object) -> None:
     assert job is not None and job.file_job().speaker_count == 0
 
 
-def test_speaker_pass_advances_without_doubling_the_audio_length(tmp_path: Path) -> None:
+def test_speakers_first_then_words_without_doubling_the_audio_length(tmp_path: Path) -> None:
+    """Speakers come first (FIRST_SHARE of the bar over the whole decoded
+    recording), then the words fill the rest; neither doubles the length."""
+    from quill.core.windows_dictation.speakers_first import FIRST_SHARE
+
     clock = _Clock()
     _, queue, job_id = _tracker(tmp_path, clock)
     tracker = QueueProgress(
         queue, job_id, find_speakers=True, clock=clock, throttle=ProgressThrottle(clock=clock)
     )
-    assert tracker.heard(0.25, 30.0)
-    assert tracker.progress.total_seconds == pytest.approx(60.0)
     assert tracker.report(step="finding_speakers")
     clock.now += 3
-    assert tracker.heard(0.75, 60.0)
+    assert tracker.heard(FIRST_SHARE / 2, 60.0)
     stored = queue.get(job_id)
     assert stored is not None
-    assert stored.progress == pytest.approx(0.75)
     assert stored._extra[PROGRESS_KEY]["step"] == "finding_speakers"
     assert stored._extra[PROGRESS_KEY]["total_seconds"] == pytest.approx(60.0)
     clock.now += 3
-    for late in (None, 0.49, 0.7):
-        assert not tracker.heard(late, 56.0)
-    assert tracker.progress.percent == 75
-    assert tracker.progress.heard_seconds == 60
+    for late in (None, FIRST_SHARE / 4):
+        assert not tracker.heard(late, 60.0)  # never backwards
+    assert tracker.report(step="transcribing")
+    clock.now += 3
+    halfway = FIRST_SHARE + (1 - FIRST_SHARE) / 2
+    assert tracker.heard(halfway, 30.0)
+    assert tracker.progress.total_seconds == pytest.approx(60.0)
+    assert tracker.progress.step == "transcribing"
+
+
+def test_without_a_speaker_step_the_words_fill_the_whole_bar(tmp_path: Path) -> None:
+    """Find speakers on but its model missing: no speaker step runs."""
+    clock = _Clock()
+    _, queue, job_id = _tracker(tmp_path, clock)
+    tracker = QueueProgress(
+        queue, job_id, find_speakers=True, clock=clock, throttle=ProgressThrottle(clock=clock)
+    )
+    assert tracker.heard(0.25, 15.0)
+    assert tracker.progress.total_seconds == pytest.approx(60.0)

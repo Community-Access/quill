@@ -15,7 +15,7 @@ file is the itemized list.
   licences before anything downloads. In QUILL's tests it gave 94 percent of
   turns to the right speaker with two voices and 93 percent with three or
   four, up from 88, 70 and 73. On an 80-minute podcast with two hosts it
-  found two speakers; the older models found six.
+  found two speakers; the earlier test-build models found six.
 - **A change of speaker lands where it was said.** The model works out who
   is talking every 10 milliseconds, before the words are written, so a new
   speaker starts a new paragraph at the right word, even in the middle of a
@@ -25,9 +25,10 @@ file is the itemized list.
   **Transcribing**. Stop works in both.
 - **Your count is kept.** Choose 2 to 8 in **How many speakers** and it
   never finds more voices than that.
-- **The older models still work.** If you have them and not the new one,
-  Find speakers uses them as before. Their Speech Models row appears only
-  where they are installed. You need only one.
+- **A copy from a test build can be removed.** The earlier speaker models,
+  which only test builds used, are no longer used. If a test build
+  downloaded them, **Speech Models** lists them as **Earlier speaker finding
+  models**; choose **Remove** to free about 42 MB.
 - **Speakers List (Ctrl+Shift+F)** in the transcript reader: every
   speaker with how long they talk, their share of the talking, their number
   of turns and when they were first heard. **Enter** goes to their next turn.
