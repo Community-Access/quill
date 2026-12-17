@@ -274,6 +274,8 @@ class Sender(wx.Dialog):
             f"{format_capacity(size)}. {self.card.description()}. "
             f"About {(self.card.free - size) / 2**30:.2f} GB left after sending."
         )
+        if getattr(self, "local", None):
+            message = f"{self.jobs[0].relative.name}. {message}"
         if codecs:
             message += f" Converted {len(codecs)} to MP3 ({', '.join(sorted(set(codecs)))})."
         if self.card.filesystem.upper() == "EXFAT":
