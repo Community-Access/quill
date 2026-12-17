@@ -733,7 +733,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 **Search Everywhere.** One search across everything Cast knows: your shows, their episodes, show notes and transcripts. Each result says which show and which episode it came from, and Enter opens the row it names.
 
-**Send to Victor Reader Stream.** Choose a Stream V3 card in a Windows reader. Review the files and space before sending.
+**Send to Victor Reader Stream.** Sending a Cast playlist copies its episodes to Saved Podcasts. Playback stops after each episode, so select or resume episodes individually. Choose a Stream V3 card in a Windows reader. Review the files and space before sending.
 
 **Set Up Cloud Transcription.** Save, test or remove your own key for Google Gemini, OpenAI or Microsoft Azure transcription. Test asks before sending three seconds of generated silence. You must agree separately for every recording.
 

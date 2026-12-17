@@ -4056,6 +4056,11 @@ FFmpeg makes MP3 copies when needed. Review the space and show folders,
 then press Enter to send to Saved Podcasts. Escape stops the transfer.
 Downloads already queued can continue.
 
+Sending a Cast playlist copies its episodes to Saved Podcasts. The Stream
+treats each episode as a separate book with its own listening position and
+bookmarks. Playback stops at the end of each episode. Select the next
+episode yourself, or resume any episode where you left off.
+
 Adding files may reset bookmarks or listening positions. Existing episodes
 keep their names. If interrupted, reconnect the same card and retry.
 Leave Eject when done checked and wait for Windows to confirm safe removal.

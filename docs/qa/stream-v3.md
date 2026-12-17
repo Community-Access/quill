@@ -26,6 +26,13 @@ All physical checks below are pending.
    and check resume and bookmark. In a separate restored test set manually
    rename Part 03 and repeat. Keep the warning pending controlled results.
 
+6. **Playlist playback (unrun).** Record the Stream V3 firmware version and
+   card format. In Cast, send a playlist containing two short, distinct
+   synthetic episodes to the test card. After safe removal, open Saved
+   Podcasts on the Stream. Play the first episode to the end and verify
+   playback stops without starting the second. Select the second episode
+   manually and verify it plays. Record the observed result.
+
 ## Separate gates
 
 - Documents need paired editor and Lite tests with actual generated HTML,

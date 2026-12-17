@@ -47,6 +47,8 @@ from quill.core.windows_dictation.surface_help import (
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
     "Send to Victor Reader Stream": (
+        "Sending a Cast playlist copies its episodes to Saved Podcasts. "
+        "Playback stops after each episode, so select or resume episodes individually. "
         "Choose a Stream V3 card in a Windows reader. Review the files and space before sending."
     ),
     # -- the windows -------------------------------------------------------------
