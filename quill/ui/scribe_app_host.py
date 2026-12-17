@@ -35,7 +35,6 @@ one of them needs the same few things, written here once:
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -94,6 +93,11 @@ def _lite_launcher() -> list[str] | None:
     found = installed_launcher(lite)
     if found is not None:
         return [str(found)]
+    from quill.core.app_launcher import build_launch_argv
+
+    sibling = build_launch_argv("quilllite")
+    if sibling is not None:
+        return sibling
     if not getattr(sys, "frozen", False):
         return [sys.executable, "-m", "quill.apps.lite"]
     return None
@@ -114,7 +118,7 @@ def open_in_editor(path: Path, *, line: int | None = None) -> str:
 
     *line* (1-based) puts QUILL's cursor there (its ``--line``); QUILL Lite
     has no such option and opens at the top."""
-    from quill.core.app_launcher import launch_app
+    from quill.core.app_launcher import launch_app, launch_argv
 
     at_line = ("--line", str(line)) if line else ()
     if launch_app("quill", extra_args=(str(path), *at_line)):
@@ -122,9 +126,7 @@ def open_in_editor(path: Path, *, line: int | None = None) -> str:
     argv = _lite_launcher()
     if argv is None:
         return ""
-    try:
-        subprocess.Popen([*argv, str(path)], close_fds=True)  # noqa: S603 - our own launcher
-    except OSError:
+    if not launch_argv([*argv, str(path)]):
         return ""
     return "QUILL Lite"
 

@@ -59,6 +59,14 @@ def test_frozen_sibling_installed_alongside_launches(monkeypatch, tmp_path) -> N
     assert app_launcher.build_launch_argv("radio") == [str(tmp_path / "QuillRadio.exe")]
 
 
+def test_frozen_standalone_lite_installed_alongside_launches(monkeypatch, tmp_path) -> None:
+    lite = tmp_path / "QuillLite.exe"
+    lite.write_bytes(b"MZ")
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    monkeypatch.setattr(sys, "executable", str(tmp_path / "QuillConverter.exe"), raising=False)
+    assert app_launcher.build_launch_argv("quilllite") == [str(lite)]
+
+
 def test_frozen_portable_sibling_in_adjacent_folder_launches(monkeypatch, tmp_path) -> None:
     # Portable layout: each app in its own folder under a shared parent, e.g.
     #   USB\QuillRadio\QuillRadio.exe   and   USB\QuillWeather\QuillWeather.exe
@@ -146,6 +154,26 @@ def test_launch_app_swallows_spawn_errors(monkeypatch) -> None:
 
     monkeypatch.setattr("subprocess.Popen", _boom)
     assert app_launcher.launch_app("weather") is False  # error -> False, not a crash
+
+
+def test_launch_argv_preserves_literal_arguments_and_reports_failure(monkeypatch) -> None:
+    spawned: dict = {}
+
+    class _FakePopen:
+        def __init__(self, argv, **kwargs):
+            spawned["argv"] = argv
+            spawned.update(kwargs)
+
+    monkeypatch.setattr("subprocess.Popen", _FakePopen)
+    path = r"C:\Users\Test\My Scribe 文档.pdf"
+    assert app_launcher.launch_argv(["C:\\QuillLite.exe", path]) is True
+    assert spawned["argv"] == ["C:\\QuillLite.exe", path]
+
+    def _boom(*_a, **_k):
+        raise OSError("no exec")
+
+    monkeypatch.setattr("subprocess.Popen", _boom)
+    assert app_launcher.launch_argv(["C:\\QuillLite.exe", path]) is False
 
 
 def test_a_sibling_does_not_inherit_the_fault_handler_or_our_identity(monkeypatch) -> None:
