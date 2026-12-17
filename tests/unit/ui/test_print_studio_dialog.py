@@ -29,6 +29,15 @@ def test_preview_summary_shown_in_readonly_field(wx_app) -> None:
     frame.Destroy()
 
 
+def test_preview_summary_is_not_duplicated_as_an_announcement(wx_app) -> None:
+    frame = wx.Frame(None)
+    announcements: list[str] = []
+    dlg = PrintStudioDialog(frame, _preview(), announce_cb=announcements.append)
+    assert announcements == []
+    dlg.dialog.Destroy()
+    frame.Destroy()
+
+
 def test_defaults_are_all_pages_no_reverse_no_skip(wx_app) -> None:
     frame = wx.Frame(None)
     dlg = PrintStudioDialog(frame, _preview())
