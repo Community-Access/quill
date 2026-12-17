@@ -126,6 +126,24 @@ def estimate_page_start_for_number(text: str, page_number: int, words_per_page: 
     return starts[index]
 
 
+def estimate_page_starts(text: str, words_per_page: int, max_pages: int) -> list[int]:
+    """Return estimated starts for a bounded page list with one word scan."""
+    if max_pages < 1:
+        return []
+    starts = _word_starts(text)
+    if not starts:
+        return [0]
+    total = max(1, -(-len(starts) // words_per_page))
+    positions: list[int] = []
+    for number in range(1, min(total, max_pages) + 1):
+        if number == 1:
+            positions.append(0)
+            continue
+        index = (number - 1) * words_per_page
+        positions.append(len(text) if index >= len(starts) else starts[index])
+    return positions
+
+
 def parse_line_column(value: str) -> tuple[int, int | None]:
     raw = value.strip()
     if not raw:
