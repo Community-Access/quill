@@ -431,10 +431,10 @@ reference if any help text changes.</p></li>
 </ul>
 <h3 id="proof">Proof</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>T8</strong> A real-model
-test, skipped unless the model is installed: the corpus benchmark from
-PRD 7.2. Run it here with the model and record the numbers in this
-file.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>T8</strong> A
+real-model test, skipped unless the model is installed: the corpus
+benchmark from PRD 7.2. Run it here with the model and record the
+numbers in this file.</label></li>
 <li><label><input type="checkbox" /><strong>T9</strong> All gates green,
 then push:</label>
 <ul>
@@ -625,6 +625,53 @@ two hosts), with the real decoder, Silero and Moonshine, took 29 s in
 all and found 2 speakers. “Welcome to the talking scripture, I’m Mike” /
 “And I’m Bryce” split exactly at the handover. The script is
 <code>e2e_first.py</code> in the scratchpad; T8 makes it a test.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T8 done.</strong>
+<code>tests/unit/core/test_speaker_nemotron_real.py</code> builds the
+same conversations as <code>test_speaker_models_real.py</code>, labels
+them the way the product does (<code>dominant</code>, then
+<code>merge_to_count</code>, then <code>speaker_pieces</code>, then
+<code>label_transcript(cleanup=False)</code>), and skips unless
+<code>nemotron_ready()</code>.</p>
+<ul>
+<li><p><strong>Recorded here</strong>, with the model staged under
+<code>QUILL_DICTATION_DOWNLOADS</code>, over every set of the six
+English readers:</p>
+<table>
+<thead>
+<tr>
+<th>Voices</th>
+<th>Sets</th>
+<th>Mean</th>
+<th>Worst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>15</td>
+<td>91.7%</td>
+<td>75.0%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20</td>
+<td>91.7%</td>
+<td>83.3%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>15</td>
+<td>91.7%</td>
+<td>87.5%</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Thresholds:</strong> 85 percent for pairs and 80 percent
+for the three- and four-voice sample.</p></li>
+<li><p><strong>The count:</strong> a known count of 2 never yields more
+than two labels.</p></li>
+<li><p><strong>Time:</strong> 3 tests in 11 s.</p></li>
 </ul></li>
 </ul>
 </main>

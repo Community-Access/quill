@@ -101,7 +101,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### Proof
 
-- [ ] **T8** A real-model test, skipped unless the model is installed: the corpus benchmark from PRD 7.2. Run it here with the model and record the numbers in this file.
+- [x] **T8** A real-model test, skipped unless the model is installed: the corpus benchmark from PRD 7.2. Run it here with the model and record the numbers in this file.
 - [ ] **T9** All gates green, then push:
   - `pytest -q`
   - ruff
@@ -178,3 +178,15 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - **The voice detector:** moved from `file_transcribe.py` to `file_segments.py`, so the transcriber shrank from 599 to 546 lines instead of crossing the 600-line cap.
   - **Tests:** 9 in `tests/unit/core/test_speakers_first.py`; the 1,660 dictation, transcription and speech tests pass.
   - **End to end on the real model:** clip A (10 minutes, two hosts), with the real decoder, Silero and Moonshine, took 29 s in all and found 2 speakers. "Welcome to the talking scripture, I'm Mike" / "And I'm Bryce" split exactly at the handover. The script is `e2e_first.py` in the scratchpad; T8 makes it a test.
+- 2026-12-16, **T8 done.** `tests/unit/core/test_speaker_nemotron_real.py` builds the same conversations as `test_speaker_models_real.py`, labels them the way the product does (`dominant`, then `merge_to_count`, then `speaker_pieces`, then `label_transcript(cleanup=False)`), and skips unless `nemotron_ready()`.
+  - **Recorded here**, with the model staged under `QUILL_DICTATION_DOWNLOADS`, over every set of the six English readers:
+
+    | Voices | Sets | Mean | Worst |
+    |---|---|---|---|
+    | 2 | 15 | 91.7% | 75.0% |
+    | 3 | 20 | 91.7% | 83.3% |
+    | 4 | 15 | 91.7% | 87.5% |
+
+  - **Thresholds:** 85 percent for pairs and 80 percent for the three- and four-voice sample.
+  - **The count:** a known count of 2 never yields more than two labels.
+  - **Time:** 3 tests in 11 s.
