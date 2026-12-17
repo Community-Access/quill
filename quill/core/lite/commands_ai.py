@@ -36,6 +36,7 @@ from quill.core.ai.ai_menu_layout import ACCOUNTS_TITLE
 
 _AI = "&Tools|&AI"
 _ACCOUNTS = f"{_AI}|{ACCOUNTS_TITLE}"
+_DESCRIBE = f"{_AI}|Des&cribe"
 _SEP = (_AI, "", "", "", "sep")
 
 #: Project tasks (code.md 6.4): the Developer profile's Coding area, every row
@@ -88,6 +89,13 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_AI, "Ask AI a &Question...", "Ctrl+6", "cmd_ai_chat_key", ""),
     (_AI, "As&k About This Document...", "Ctrl+Alt+Z", "cmd_ai_ask_document", ""),
     (_AI, "Ask About an &Image...", "Ctrl+F5", "cmd_ai_image", ""),
+    # Describe the Screen and its three siblings (#2282): no key in either editor,
+    # QUILL's system-wide key aside (core/describe_screen.py says what was measured).
+    (_AI, "Des&cribe", "", "", "sub"),
+    (_DESCRIBE, "Describe the &Screen", "", "cmd_describe_screen", ""),
+    (_DESCRIBE, "Describe the Active &Window", "", "cmd_describe_window", ""),
+    (_DESCRIBE, "Describe the &Focused Item", "", "cmd_describe_focus", ""),
+    (_DESCRIBE, "Describe the &Clipboard Picture", "", "cmd_describe_clipboard_picture", ""),
     (_AI, "AI &Assistant...", "Ctrl+Alt+G", "cmd_ai_assistant", ""),
     (_AI, "Prompt &Library...", "Ctrl+7", "cmd_ai_prompt_library", ""),
     _SEP,
@@ -112,6 +120,16 @@ AI_MENU_ROWS: tuple[tuple[str, str, str, str, str], ...] = (
     (_ACCOUNTS, "&Connect or Sign Out...", "Ctrl+Alt+Shift+F10", "cmd_ai_sign_in", ""),
     (_ACCOUNTS, "&Usage...", "Ctrl+Alt+Shift+F9", "cmd_ai_usage", ""),
     (_ACCOUNTS, "&Web Searches Left", "Ctrl+9", "cmd_ai_web_searches", ""),
+    # Transcription plan 5a: the keys for Google Gemini, OpenAI and Microsoft
+    # Azure transcription. No key (rules 8 and 9): a once-a-year window, also
+    # reached from Transcribe a Recording's Add a Cloud Service button.
+    (
+        _ACCOUNTS,
+        "Set Up Cloud &Transcription...",
+        "",
+        "cmd_cloud_transcription_setup",
+        "",
+    ),
     # Reachable with the feature switched off, deliberately: the agreement is
     # how somebody turns it on. Its chord is the one held back when this family
     # was laid out.

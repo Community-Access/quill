@@ -50,6 +50,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import IO
 
+from quill.core.file_lock import guarded_write
 from quill.core.ipc import _acquire_os_lock, _release_os_lock
 
 __all__ = [
@@ -73,7 +74,14 @@ __all__ = [
 APPS: frozenset[str] = frozenset({"transcribe", "inkwell"})
 #: The programs that may hold the microphone: the two that type into other
 #: programs, and the two editors' Ctrl+F11 dictation.
-MICROPHONE_APPS: frozenset[str] = frozenset({"transcribe", "inkwell", "quill", "lite", "studio"})
+MICROPHONE_APPS: frozenset[str] = frozenset({
+    "transcribe",
+    "inkwell",
+    "quill",
+    "lite",
+    "studio",
+    "capture",
+})
 #: Each one's name, as a refusal says it.
 APP_NAMES: dict[str, str] = {
     "transcribe": "QUILL Transcribe",
@@ -81,6 +89,7 @@ APP_NAMES: dict[str, str] = {
     "quill": "QUILL",
     "lite": "QUILL Lite",
     "studio": "QUILL Studio",
+    "capture": "QUILL Capture",
 }
 
 #: The programs that may *send* a request: the two owners, and Quill Cast and
@@ -99,6 +108,10 @@ _MICROPHONE_NOTE_NAME = "dictation-microphone.json"
 _REQUESTS_NAME = "dictate-anywhere-requests.jsonl"
 #: A request file bigger than this is somebody else's mischief, not ours.
 _MAX_REQUEST_BYTES = 16_384
+#: How long a sender or the owner waits for the request queue's lock. Short:
+#: it is only ever held for one append or one rename.
+_QUEUE_LOCK_TIMEOUT_S = 1.0
+_O_BINARY = getattr(os, "O_BINARY", 0)
 
 
 def _default_folder() -> Path:
@@ -397,10 +410,18 @@ def send_request(
     if place is not None:
         record["place"] = [int(part) for part in place]
     where = _folder(folder)
+    path = where / _REQUESTS_NAME
+    line = (json.dumps(record) + "\n").encode("utf-8")
     try:
         where.mkdir(parents=True, exist_ok=True)
-        with (where / _REQUESTS_NAME).open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(record) + "\n")
+        # Under the queue's lock, so the owner never renames the file away while
+        # this line is half written, and in one write of the whole line (#2643).
+        with guarded_write(path, timeout_s=_QUEUE_LOCK_TIMEOUT_S):
+            fd = os.open(str(path), os.O_WRONLY | os.O_APPEND | os.O_CREAT | _O_BINARY, 0o600)
+            try:
+                os.write(fd, line)
+            finally:
+                os.close(fd)
     except OSError:
         return False
     return True
@@ -413,8 +434,12 @@ def take_requests(*, folder: Path | None = None) -> list[Request]:
     # then unlinking dropped a request appended between the two. A sender that
     # arrives after the rename starts a fresh file for the next call.
     mine = path.with_name(f"{_REQUESTS_NAME}.{os.getpid()}.{uuid.uuid4().hex}.taking")
+    if not path.exists():
+        return []
     try:
-        os.replace(path, mine)
+        # The senders' lock: a line being appended is never cut in half (#2643).
+        with guarded_write(path, timeout_s=_QUEUE_LOCK_TIMEOUT_S):
+            os.replace(path, mine)
     except OSError:
         return []
     try:
@@ -437,6 +462,10 @@ def take_requests(*, folder: Path | None = None) -> list[Request]:
         if not isinstance(raw, dict):
             continue
         command, sender = raw.get("command"), raw.get("sender")
+        # A hand-edited list or object here is unhashable: skip it, never let
+        # ``in`` raise and stop the owner's poll loop (#2643).
+        if not isinstance(command, str) or not isinstance(sender, str):
+            continue
         if command in COMMANDS and sender in SENDERS:
             from quill.core.windows_dictation.dictate_here import parse_place
 

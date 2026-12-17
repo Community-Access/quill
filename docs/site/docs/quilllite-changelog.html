@@ -243,7 +243,278 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-lite-changelog">QUILL Lite changelog</h1>
+<h2
+id="112--current-published-release-temporary-weather-release-hold">1.1.2
+— current published release (temporary Weather release hold)</h2>
+<p>QUILL Lite remains at its published version while Quill Weather 3.0.0
+is built. The 2.0.0 changes below are in development and are not part of
+this release.</p>
 <h2 id="200">2.0.0</h2>
+<h3
+id="find-speakers-a-more-accurate-model-and-who-talked-how-long-2026-12-16">Find
+speakers: a more accurate model, and who talked how long
+(2026-12-16)</h3>
+<ul>
+<li><strong>A new speaker model.</strong> Find speakers now uses
+NVIDIA’s Nemotron-3 speaker model, an optional download of about 121 MB
+in <strong>Speech Models</strong>. Where QUILL Lite does not already
+have onnxruntime, the library that runs it, about 17 MB more comes with
+it; the confirmation names both sources and licences before anything
+downloads. In QUILL’s tests it gave 94 percent of turns to the right
+speaker with two voices and 93 percent with three or four, up from 88,
+70 and 73. On an 80-minute podcast with two hosts it found two speakers;
+the older models found six.</li>
+<li><strong>A change of speaker lands where it was said.</strong> The
+model works out who is talking every 10 milliseconds, before the words
+are written, so a new speaker starts a new paragraph at the right word,
+even in the middle of a sentence. A quick “yes” from the other person is
+kept as theirs.</li>
+<li><strong>Faster.</strong> About 3 minutes for an hour of recording on
+the test computer, down from about 7. Progress says <strong>Finding
+speakers</strong>, then <strong>Transcribing</strong>. Stop works in
+both.</li>
+<li><strong>Your count is kept.</strong> Choose 2 to 8 in <strong>How
+many speakers</strong> and it never finds more voices than that.</li>
+<li><strong>The older models still work.</strong> If you have them and
+not the new one, Find speakers uses them as before. Their Speech Models
+row appears only where they are installed. You need only one.</li>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader: every speaker with how long they talk, their share of the
+talking, their number of turns and when they were first heard.
+<strong>Enter</strong> goes to their next turn.</li>
+<li><strong>Where Am I (W)</strong> now also says how long the turn you
+are on runs.</li>
+<li><strong>Cancel Download</strong> stops the whole download,
+onnxruntime included. A download that is missing a part says which part,
+and is never called ready.</li>
+</ul>
+<h3
+id="progress-one-window-for-long-work-in-the-background-2026-12-15">Progress:
+one window for long work in the background (2026-12-15)</h3>
+<ul>
+<li><p><strong>Pause</strong> (Alt+P) holds a job at its next safe
+break. <strong>Resume</strong> (Alt+E) continues from that point.
+Details and F1 explain what you can do.</p></li>
+<li><p><strong>Tools &gt; Dictation &gt; Progress…</strong>
+(Ctrl+Shift+PageUp) replaces Transcriptions on This Computer:
+transcriptions and speech model downloads together, running first, then
+waiting in turn, then the last fifty finished, with Stop, Retry, Move
+Up, Move Down, Open Result, Open Folder, Copy Details and Forget. It
+opens by itself when work starts (a check box at its foot turns that
+off); <strong>Minimize to Status Bar</strong> (Alt+M) or Escape hides it
+while the work carries on.</p></li>
+<li><p><strong>A Progress cell</strong> in the status bar says the work
+in one line while it runs; Enter on it brings the window back.</p></li>
+<li><p><strong>After an accessibility review</strong>, focus stays on
+the job’s row after Stop, Retry, Forget or Move; F1 answers in the
+window, titled “Progress - QUILL Lite”; an idle list says “Nothing is
+running in the background.”; a moved job says where it now waits; hiding
+returns you to where you were; and the Progress cell hands focus to its
+neighbour before it leaves the status bar. Times are in whole words (“6
+minutes left”).</p></li>
+<li><p><strong>Help &gt; Say Progress</strong> (Ctrl+Shift+PageDown)
+speaks it in full words. QUILL, QUILL Transcribe and Quill Radio have it
+on the same key.</p></li>
+</ul>
+<h3 id="find-speakers-in-a-recording">Find speakers in a recording</h3>
+<p>Use <strong>Shift+F5</strong>, then <strong>Alt+F</strong> to label a
+conversation by who spoke first. <strong>Alt+H</strong> lets you choose
+<strong>Not sure</strong> or 2 to 8 speakers. Find speakers starts off.
+This editor remembers your choice.</p>
+<p>The speaker model is an optional download of about 121 MB in
+<strong>Speech Models</strong>. The Progress window reports the speaker
+step before transcription. Labels follow the phrases into timed cues.
+The words survive a failed speaker step. Review the labels, especially
+with three or more voices.</p>
+<h3
+id="choose-the-sections-and-format-for-a-recording-2026-12-16">Choose
+the sections and format for a recording (2026-12-16)</h3>
+<p>Press <strong>Shift+F5</strong>, then <strong>Alt+U</strong> for
+<strong>Output and Sections</strong>. Open your transcript in a new
+document or insert it at the cursor when you open the result. A
+selection stays intact. Pick a format, use existing chapters or find
+them on this computer, then choose the speaker labels and times you want
+to read.</p>
+<h3 id="read-by-speaker-or-section-2026-12-16">Read by speaker or
+section (2026-12-16)</h3>
+<p>Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched. <strong>Open
+Result</strong> opens a copy of older jobs that have no saved
+destination.</p>
+<p>Press <strong>Alt+N</strong> in a read-only transcript to explore the
+commands. Use <strong>S</strong> to skip to a change of speaker or
+<strong>Alt+S</strong> to stay with one person. Press <strong>W</strong>
+to ask where you are. <strong>F2</strong> renames a speaker.
+<strong>V</strong> controls names and <strong>T</strong> chooses
+timestamps. <strong>Alt+A</strong> saves every turn in your chosen
+format. Timed captions keep their times.</p>
+<h3 id="choose-a-service-for-each-recording-2026-12-16">Choose a service
+for each recording (2026-12-16)</h3>
+<ul>
+<li><strong>Shift+F5</strong>, then <strong>Alt+V</strong>, opens
+<strong>Set Up Cloud Transcription</strong>. You can also reach it from
+AI &gt; Accounts and Usage or Progress &gt; Settings.</li>
+<li>Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or
+Microsoft Azure Fast Transcription and MAI-Transcribe-2 with your own
+key. Test asks before sending three seconds of generated silence. Safe
+Mode blocks cloud setup and transcription.</li>
+<li><strong>Try the First Minute</strong> uses a local model only. Cloud
+setup keeps focus on an available control during Test and after
+Remove.</li>
+<li>A local model remains the default. Review the cost estimate, company
+and privacy details before sending each recording. No is selected by
+default. Retry asks again. Keys stay in the system’s secure store.</li>
+<li>Google and Microsoft can supply speaker labels. With OpenAI, Find
+speakers runs locally. Which AI Am I Using names the current or last
+recording engine.</li>
+</ul>
+<h3 id="openai-on-your-own-key-uses-gpt-6-luna-2026-12-15">OpenAI on
+your own key uses gpt-6-luna (2026-12-15)</h3>
+<p>OpenAI shuts down gpt-4o, gpt-4o-mini, gpt-4.1 and gpt-4.1-mini on 14
+January 2027 and names <strong>gpt-6-luna</strong> as the replacement
+for all four. With your own OpenAI key and no model chosen, QUILL Lite
+now asks for gpt-6-luna rather than gpt-4o-mini; if you had chosen one
+of the four, it asks for gpt-6-luna in its place, and the retiring
+models are no longer listed. Describing a picture with OpenAI now names
+its length limit the way GPT-6 requires. QUILL has the same change.</p>
+<h3 id="language-in-new-word-files-2026-12-15">Language in new Word
+files (2026-12-15)</h3>
+<p>When you save rich text as a new Word file, QUILL Lite carries over
+the source Word document’s language. Otherwise it uses the spell
+checker’s language, so a screen reader can choose the right voice.</p>
+<h3
+id="spelling-and-document-language-in-preferences-2026-12-16">Spelling
+and document language in Preferences (2026-12-16)</h3>
+<p>Press <strong>Ctrl+,</strong> and then <strong>Alt+L</strong> to
+choose the language for spelling and new Word files. Word files that
+already have a language keep it. You can decline a dictionary download
+and still set the Word language. Safe Mode blocks downloads. Use
+<strong>Alt+A</strong>, then <strong>Tab</strong> for <strong>Reload
+automatically when you have no unsaved edits</strong>, which previously
+used <strong>Alt+L</strong>.</p>
+<h3
+id="speech-models-parakeet-ultra-and-three-no-longer-offered-2026-12-15">Speech
+models: Parakeet Ultra, and three no longer offered (2026-12-15)</h3>
+<p><strong>Parakeet Ultra 0.6B</strong> joins the speech models you can
+download (671 MB). It is NVIDIA’s Parakeet TDT 0.6B v3 trained further
+by Moondream, with fewer mistakes than v3 in each of its 25 European
+languages (9.55 percent on average on FLEURS against 11.62, Moondream’s
+model card). It is now the suggestion for Spanish, and for English on a
+computer with 8 GB and two cores.</p>
+<p><strong>No longer offered for download:</strong> Parakeet TDT 0.6B
+v3, Whisper medium and Whisper large-v3. If you already have one,
+nothing breaks: it stays in your list and works as before, and nothing
+is deleted (Remove in Speech Models gives the space back: 670 MB, 946 MB
+and 1.8 GB). Why: Whisper large-v3-turbo is the same model as large-v3
+with a much smaller decoder and takes about half as long; for English,
+Parakeet Unified makes fewer mistakes than any Whisper and is about
+twenty times quicker than turbo; Parakeet Ultra covers Spanish and 23
+other European languages; and turbo stays for every other language.
+Everything still runs on your computer, with no account and no internet
+after the download. The user guide’s “Models no longer offered for
+download” has the numbers and what to choose instead.</p>
+<p><strong>Transcribe a Recording suggests by language.</strong> For
+English, Parakeet Unified comes first (an Open ASR average of 5.91
+percent of words wrong against 6.34 for v3, and the fewest mistakes in
+our own test); for Spanish, Parakeet Ultra. Nemotron’s description now
+names the 28 languages NVIDIA rates ready to use, and Whisper large-v3
+names both its licences (MIT from OpenAI, Apache-2.0 on its Hugging Face
+card).</p>
+<h3 id="when-your-transcript-or-download-is-ready">When your transcript
+or download is ready</h3>
+<p>While you work in the app, you hear the result once and can read it
+on a braille display. In another program, you get a Windows
+notification. If Windows cannot show it, the app speaks instead. Quiet
+Hours can hold a background success for later. Failures always get
+through.</p>
+<p>Open <strong>Help &gt; Notifications…</strong> (<strong>Alt+H,
+N</strong>). A completed transcript opens in a new document. A failed
+transcription or model download opens the exact Progress row. Press
+<strong>Shift+F9</strong> for recent downloads, including earlier
+sessions.</p>
+<p>Press <strong>Ctrl+,</strong> for Preferences. Tab past <strong>When
+a search misses</strong> to reach the two check boxes. QUILL uses the
+same names. Lite keeps a separate profile and download history.</p>
+<h3
+id="describe-the-screen-a-window-the-focused-item-or-the-clipboard-picture-2026-12-09">Describe
+the screen, a window, the focused item or the clipboard picture
+(2026-12-09)</h3>
+<p><strong>Tools &gt; AI &gt; Describe</strong> has your AI describe the
+whole screen, the window in front, the item that has focus, or the
+picture on the clipboard: a one-sentence summary spoken at once and the
+whole description in a window to read. Text on the picture is read on
+this computer first, so a screen full of text is shown as that text and
+the AI is asked only about the rest. It uses your own AI with the usual
+picture question (No by default), and the captured picture is deleted
+once the answer is back unless you press <strong>Save the
+Picture</strong>. <strong>Say Clipboard</strong> now says when the
+clipboard holds a picture and points you here. QUILL has the same four
+commands, and there they can also be keys that work from any program.
+The idea comes from Kelly Ford’s QuickDescribe.</p>
+<h3 id="no-to-save-changes-means-no-even-with-altf4-2026-12-07">“No” to
+Save changes means no, even with Alt+F4 (2026-12-07)</h3>
+<p>Closing QUILL Lite with Alt+F4 and answering <strong>No</strong> to
+“Save changes?” kept a hidden recovery copy of the text. The next start
+opened <strong>Unsaved Work from Last Time</strong> and offered back the
+very text you had just chosen not to keep, before the editor appeared,
+so the first keys you typed went to that window. Closing a single
+document with Ctrl+W, and File &gt; Exit, already discarded the copy;
+closing the main window did not. Now it does. One case still keeps the
+copy on purpose: when Windows closes QUILL Lite without asking, at
+sign-out or shutdown, nobody answered for that work, so it is offered
+back next time.</p>
+<p>In that same window, the read-only box after <strong>What this would
+do</strong> now has that as its name. Its accessible name used to be its
+whole text, so a screen reader read the description as the name and
+never said what the box was.</p>
+<p>Reported by Kelly Ford.</p>
+<h3 id="the-editor-has-quills-two-braille-settings-2026-12-07">The
+editor has QUILL’s two braille settings (2026-12-07)</h3>
+<p>QUILL’s editor is built with no border and with system-edit
+emulation, the two settings that put text in the first braille cell and
+show the selection with dots 7 and 8. QUILL Lite built the same control
+without either. It now has both. This has not yet been checked on a
+braille display in QUILL Lite, and it does not fix the separate JAWS
+fault on Windows on ARM, which is being reported to Freedom
+Scientific.</p>
+<h3
+id="a-failed-open-or-save-says-why-and-offers-the-next-step-2026-11-24">A
+failed open or save says why, and offers the next step (2026-11-24)</h3>
+<p>A file that does not open and a save that does not work no longer
+show an OK-only box with the error’s raw text. The message says what did
+not happen, why in plain words, and what was kept: “Nothing was opened”,
+or “your text is still open and unsaved”, which a failed save never said
+before. Its first button is the next step: <strong>Retry</strong>,
+<strong>Choose Another File…</strong> or <strong>Save As…</strong>. A
+failed save now uses QUILL’s words for a full disk, a read-only folder
+and a character the encoding cannot hold. The technical text is behind
+<strong>Show Details</strong>, which you can edit, and <strong>Copy
+Details</strong>, which copies it and sends nothing.</p>
+<h3
+id="find-a-person-or-organization-in-the-github-workbench-2026-11-27">Find
+a person or organization in the GitHub Workbench (2026-11-27)</h3>
+<p><strong>Find a Person or Organization…</strong>
+(<code>Ctrl+Alt+E</code>) in the GitHub Workbench searches GitHub as you
+type and says, for each match, whether it is a person or an
+organization, with the username, name, public repositories and
+description. From a match you can list its repositories, keep it in
+<strong>People &gt; Tracked Accounts</strong>, mark a local favorite,
+follow a person, star a repository or add it to a GitHub List. A
+favorite is a shortcut on this computer; a star and a follow are public,
+and QUILL says what GitHub reports afterward. Organizations open on
+GitHub to follow.</p>
+<h3
+id="the-recovery-window-says-how-each-copy-differs-from-its-file-2026-11-24">The
+recovery window says how each copy differs from its file
+(2026-11-24)</h3>
+<p>Each row of the recovery window now says how the copy stands against
+the file it came from: “1,200 words more than the saved file”, “the same
+as the saved file”, or “the saved file is no longer there”. <strong>What
+this would do</strong> says that each document opens under its own name,
+unsaved, and that the file on disk changes only when you save it. A copy
+that cannot be read says so in words, without the error text
+(FUX-05).</p>
 <h3 id="recording-transcriptions-survive-a-restart-2026-11-25">Recording
 transcriptions survive a restart (2026-11-25)</h3>
 <ul>
@@ -310,17 +581,6 @@ if it moved.</li>
 last session’s documents used to leave the last one in front; now it is
 the one you were working in.</li>
 </ul>
-<h3
-id="the-recovery-window-says-how-each-copy-differs-from-its-file-2026-11-24">The
-recovery window says how each copy differs from its file
-(2026-11-24)</h3>
-<p>Each row of the recovery window now says how the copy stands against
-the file it came from: “1,200 words more than the saved file”, “the same
-as the saved file”, or “the saved file is no longer there”. <strong>What
-this would do</strong> says that each document opens under its own name,
-unsaved, and that the file on disk changes only when you save it. A copy
-that cannot be read says so in words, without the error text
-(FUX-05).</p>
 <h3
 id="f8-moves-from-one-change-to-the-next-in-every-read-only-diff-2026-11-24">F8
 moves from one change to the next in every read-only diff
@@ -1660,12 +1920,12 @@ merging, opens GitHub Items on that one item.</li>
 <li><strong>It remembers where you were</strong>: the last node, the
 open branches and the repositories you visited, for each account.</li>
 <li><strong>Workbench Options</strong> (<strong>Tools</strong>,
-<strong>Ctrl+Shift+O</strong>) is where GitHub preferences live now:
-where the window opens, the default list, sort and state, how often
-notifications are checked, whether a check plays a sound or interrupts
-speech, pinned repositories and favorites, and privacy. The three GitHub
-check settings moved out of the main Options, and the choices you had
-made come with them.</li>
+<strong>Ctrl+,</strong>) is where GitHub preferences live now: where the
+window opens, the default list, sort and state, how often notifications
+are checked, whether a check plays a sound or interrupts speech, pinned
+repositories and favorites, and privacy. The three GitHub check settings
+moved out of the main Options, and the choices you had made come with
+them.</li>
 <li>QUILL has the same, from the same shared window.</li>
 </ul>
 <h3 id="the-wordpress-workbench-for-trying-out-2026-11-09">The WordPress

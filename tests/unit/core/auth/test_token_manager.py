@@ -23,7 +23,7 @@ from quill.core.auth import (
     TokenManager,
     TokenUnavailableError,
 )
-from quill.core.secrets import SecretRef, SecretsManager
+from quill.core.secrets import SecretRef, SecretsManager, SecretsWipeIncomplete
 
 
 class FakeBackend:
@@ -207,6 +207,48 @@ def test_sign_out_revokes_wipes_and_emits() -> None:
     assert [e.kind for e in events] == [SIGNED_OUT]
 
 
+class _StuckTokens(FakeBackend):
+    """The vault reports the tokens entry deleted but keeps it (a failed delete)."""
+
+    def delete(self, cred_name: str) -> bool:
+        if cred_name == "quill-bard-tokens":
+            return False
+        return super().delete(cred_name)
+
+
+def _make_stuck(handler: Callable[[str, dict[str, str]], dict[str, Any]]):
+    secrets = SecretsManager(backend=_StuckTokens())
+    registry = ProviderRegistry()
+    registry.register(_provider())
+    return TokenManager(secrets, registry, Poster(handler), now=lambda: 1_000.0), secrets
+
+
+def test_sign_out_that_leaves_a_token_raises_and_emits_nothing() -> None:
+    events = []
+    manager, secrets = _make_stuck(lambda url, f: {})
+    manager.subscribe(events.append)
+    _store(secrets, TokenBundle(access_token="a", refresh_token="r", expires_at=9_999.0))
+
+    with pytest.raises(SecretsWipeIncomplete) as info:
+        manager.sign_out("bard")
+
+    assert info.value.remaining == ("tokens",)
+    assert events == []  # never a signed_out event while a token remains
+    assert manager.is_signed_in("bard") is True
+
+
+def test_rejected_refresh_keeps_its_own_outcome_when_the_wipe_is_partial() -> None:
+    events = []
+    manager, secrets = _make_stuck(lambda url, f: {"error": "invalid_grant"})
+    manager.subscribe(events.append)
+    _store(secrets, TokenBundle(access_token="old", refresh_token="r", expires_at=0.0))
+
+    # The refresh path does not start raising SecretsWipeIncomplete at callers
+    # that never asked to sign out: the rejected grant is still reported as before.
+    assert manager.get_access_token("bard") is None
+    assert [e.kind for e in events] == [REFRESH_FAILED]
+
+
 def test_unsubscribe_stops_events() -> None:
     events = []
     manager, secrets = _make(lambda url, f: {})
@@ -215,3 +257,16 @@ def test_unsubscribe_stops_events() -> None:
     _store(secrets, TokenBundle(access_token="a", refresh_token="r", expires_at=9_999.0))
     manager.sign_out("bard")
     assert events == []
+
+
+def test_refresh_still_returns_the_token_when_keeping_it_fails() -> None:
+    """A store that refuses the refreshed bundle must not break this session (#2353)."""
+    manager, secrets = _make(lambda url, f: {"access_token": "new", "expires_in": 3600})
+    _store(secrets, TokenBundle(access_token="old", refresh_token="r", expires_at=0.0))
+
+    def refuse(cred_name: str, value: str) -> None:
+        raise OSError("store refused")
+
+    secrets._backend.save = refuse  # type: ignore[method-assign]  # noqa: SLF001
+
+    assert manager.get_access_token("bard") == "new"

@@ -136,6 +136,12 @@ class WeatherSettings:
     quick_include_alert_count: bool = True
     quick_include_data_age: bool = True
 
+    # -- Suggest My Location (Weather 3.0.3) --
+    #: Ask before Suggest My Location sends the lookup that reveals this
+    #: connection's internet address to the location service. Cleared by
+    #: "Don't ask me again"; Preferences turns it back on.
+    suggest_location_ask_first: bool = True
+
     def normalized(self) -> WeatherSettings:
         """Clamp every field to a legal value (defensive after load/edit)."""
         self.temperature_unit = (
@@ -266,6 +272,7 @@ def load_settings(data_dir: Path) -> WeatherSettings:
         "quick_include_humidity",
         "quick_include_alert_count",
         "quick_include_data_age",
+        "suggest_location_ask_first",
     ):
         if isinstance(raw.get(f), bool):
             setattr(s, f, raw[f])
@@ -339,6 +346,7 @@ def save_settings(data_dir: Path, settings: WeatherSettings) -> None:
             "quick_include_humidity": settings.quick_include_humidity,
             "quick_include_alert_count": settings.quick_include_alert_count,
             "quick_include_data_age": settings.quick_include_data_age,
+            "suggest_location_ask_first": settings.suggest_location_ask_first,
         },
     )
 

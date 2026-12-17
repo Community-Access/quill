@@ -219,6 +219,12 @@ def _live_chords() -> set[str]:
 
     live.add(_normalise(DEFAULT_SHOW_HIDE_HOTKEY))
     live |= {_normalise(chord) for chord in SHOW_HIDE_DEFAULTS.values() if chord}
+    # And every other key a family app registers with Windows out of the box,
+    # such as QUILL's Describe the Active Window (#2282): the one inventory the
+    # global-hotkey gate holds against every family key.
+    from quill.core.family_chords import default_system_wide_keys
+
+    live |= {_normalise(key.chord) for key in default_system_wide_keys()}
     # Alt+Shift+1 to 9 reopen the first nine recent documents in both editors.
     # They are menu-label accelerators on rows built at run time, worded by the
     # one shared function, so that function is the honest source (2026-10-04).

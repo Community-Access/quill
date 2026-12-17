@@ -175,7 +175,7 @@ class AgentWindow(wx.Frame):
         sizer = wx.BoxSizer(wx.VERTICAL)
         panel.SetSizer(sizer)
         transcript_label = wx.StaticText(panel, label="&Conversation")
-        self.transcript = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.transcript = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY)
         set_accessible_name(self.transcript, "Conversation")
         self.transcript.SetHelpText(
             "Everything said in this task: what you asked, each step taken, and the "

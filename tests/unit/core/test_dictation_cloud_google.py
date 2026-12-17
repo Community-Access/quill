@@ -143,13 +143,25 @@ def test_test_connection_exchanges_the_token_then_lists(monkeypatch: pytest.Monk
     assert list_request.get_header("Authorization") == "Bearer ya29.test-access-token"
 
 
-def test_global_location_uses_the_plain_host(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_saved_global_location_is_sent_to_us(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Google: Chirp 3 "isn't available on the global endpoint" (read 2026-12-15)."""
     wire = install(monkeypatch)
     wire.answer(TOKEN, {})
     GoogleSpeech().test(_values(location="global", project="other-project"))
     assert wire.requests[1].full_url.startswith(
-        "https://speech.googleapis.com/v2/projects/other-project/locations/global/"
+        "https://us-speech.googleapis.com/v2/projects/other-project/locations/us/"
     )
+
+
+def test_global_is_not_offered_and_its_plain_host_is_never_called() -> None:
+    speech = GoogleSpeech()
+    location = next(field for field in speech.fields() if field.key == "location")
+    assert "global" not in [value for value, _label in location.choices]
+    assert "speech.googleapis.com" not in speech.hosts
+    assert google.location_for("global") == "us"
+    assert google.location_for("") == "us"
+    assert google.location_for("eu") == "eu"
+    assert speech.problem(_values(location="global")) is None  # a saved one still works
 
 
 def test_refused_service_account(monkeypatch: pytest.MonkeyPatch) -> None:

@@ -161,6 +161,41 @@ def test_fit_image_rejects_non_pictures_and_blind_connections() -> None:
         pp.fit_image(_png(10, 10), pp.longest_side_for(FREE))
 
 
+def test_a_decompression_bomb_is_a_sentence_not_a_crash(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pillow's DecompressionBombError is not an OSError; it used to escape (#2813)."""
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1_000_000)
+    with pytest.raises(pp.PicturePrepError, match="too large to send") as caught:
+        pp.fit_image(_png(1500, 1500), 2048)  # 2.25 million: over twice the limit
+    assert "1 million pixels" in str(caught.value)
+
+
+def test_a_promoted_decompression_bomb_warning_is_a_sentence_too(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import warnings
+
+    monkeypatch.setattr(Image, "MAX_IMAGE_PIXELS", 1_000_000)
+    with warnings.catch_warnings():
+        warnings.simplefilter("error", Image.DecompressionBombWarning)
+        with pytest.raises(pp.PicturePrepError, match="too large to send"):
+            pp.fit_image(_png(1200, 1000), 2048)  # 1.2 million: only a warning
+
+
+def test_a_big_jpeg_is_decoded_small_before_it_is_shrunk(monkeypatch: pytest.MonkeyPatch) -> None:
+    """draft() lets the JPEG decoder skip the full-size bitmap (#2813)."""
+    decoded: list[tuple[int, int]] = []
+    real_copy = Image.Image.copy
+
+    def spy(self: Image.Image) -> Image.Image:
+        decoded.append(self.size)
+        return real_copy(self)
+
+    monkeypatch.setattr(Image.Image, "copy", spy)
+    fitted = pp.fit_image(_jpeg(4000, 4000), 800)
+    assert (fitted.width, fitted.height) == (800, 800)
+    assert decoded and decoded[0][0] < 4000  # never the full 16 million pixels
+
+
 def test_longest_side_per_connection() -> None:
     assert pp.longest_side_for(FREE) == 0
     assert pp.longest_side_for(CHATGPT) == 2048

@@ -664,6 +664,13 @@ blockers</h2>
 affects, and what we know about its accessibility. Revisit this list
 whenever one of them is added, upgraded or replaced.</p>
 <ul>
+<li><strong>Optional Granite Docling setup and MCP</strong>. The uv
+installer, Python and Docling run without a terminal. The existing Scan
+dialog exposes confirmation, progress, cancellation and errors through
+native controls. Generated math and code need review. The Model Context
+Protocol (MCP) client supplies its own approval interface. If it cannot
+present the form, Quill declines the action. A client set to accept
+forms automatically approves every action unseen.</li>
 <li><strong>wxPython 4.3.2</strong> (wxWidgets 3.3.4): every window and
 control. On Windows it uses native Win32 controls, so names, roles and
 states reach screen readers through Microsoft Active Accessibility and

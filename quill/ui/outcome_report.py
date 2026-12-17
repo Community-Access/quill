@@ -73,6 +73,7 @@ def keep_outcome(
     path: Path | str | None = None,
     failed: bool = False,
     partial: bool = False,
+    operation_id: str = "",
     reason: str = "",
 ) -> None:
     """Record an outcome the caller has already spoken (with its own earcon).
@@ -96,6 +97,10 @@ def keep_outcome(
         reason=reason,
         next_actions=next_actions,
     )
+    if operation_id:
+        from dataclasses import replace
+
+        result = replace(result, operation_id=operation_id)
     activity.LOG.record(result)
     if actions:
         register_actions(result, actions)

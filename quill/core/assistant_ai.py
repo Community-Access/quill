@@ -2,14 +2,16 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import ssl
 import time
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlparse
 
+from quill.core.ai import model_fallback, openai_reasoning
 from quill.core.ai.endpoints import (
     chat_endpoint as chat_endpoint,
 )
@@ -254,6 +256,14 @@ class _FetchError:
     headers: object = None  # the reply's headers, for Retry-After (retry_ladder)
 
 
+#: Words a provider uses when a 429 means the account has no credit or quota
+#: left, rather than that requests came too fast.
+_OUT_OF_CREDIT = re.compile(
+    r"insufficient[_ ]quota|exceeded your current quota|no credits|credit balance|billing",
+    re.IGNORECASE,
+)
+
+
 def _category_for_status(code: int) -> str:
     if code == 401:
         return "auth_invalid"
@@ -282,6 +292,11 @@ def _message_for_category(
             "model or region. Check the provider's model access, billing, or quota."
         )
     if category == "rate_limited":
+        if detail and _OUT_OF_CREDIT.search(detail):
+            # OpenAI answers 429 both for "too many requests" and for an account
+            # with no credit left; waiting fixes only the first (live run,
+            # 2026-12-08). Its own sentence says which, and what to do.
+            return f"The AI provider says the account is out of credit or quota: {detail}"
         return "Rate limited by the AI provider. Wait a moment and try again."
     if category == "warming_up":
         return "The AI provider is warming up. Try again in a moment."
@@ -522,8 +537,8 @@ def _extract_names_from_model_item(item: dict[str, object]) -> list[str]:
     # Gemini's list names every model "models/<id>"; the id is what a person
     # chooses and what every other provider's list already gives.
     primary = [gemini_model_id(v) for v in id_candidates if v]
-    if primary:
-        return primary
+    if primary:  # a model its provider shut down is never offered (model_fallback.RETIRED)
+        return [name for name in primary if not model_fallback.successor("", name)]
     display = str(item.get("display_name", "")).strip()
     return [display] if display else []
 
@@ -837,7 +852,7 @@ def load_keyed_provider_api_key(provider: str) -> str:
 
     Prefers the per-provider stored key; falls back to the active assistant key
     only when *provider* is the active provider. A feature that always calls one
-    specific provider (e.g. OpenAI Whisper transcription or OpenAI TTS) must use
+    specific provider (e.g. OpenAI transcription) must use
     this rather than :func:`load_assistant_api_key`, so it never sends another
     provider's active key to OpenAI and gets a confusing 401.
     """
@@ -856,16 +871,12 @@ def load_keyed_provider_api_key(provider: str) -> str:
 
 def save_provider_api_key(provider: str, api_key: str) -> bool:
     """Store (or clear, when empty) the key for *provider*. Returns True on save."""
-    secret = api_key.strip()
-    target = provider_credential_target(provider)
-    if not secret:
-        _cs_delete(target)
+    if not api_key.strip():
+        _cs_delete(provider_credential_target(provider))
         return False
-    try:
-        _cs_save(target, secret)
-    except Exception:  # noqa: BLE001 - credential store unavailable
-        return False
-    return True
+    from quill.core.ai.provider_key_save import provider_api_key_save_problem
+
+    return not provider_api_key_save_problem(provider, api_key)
 
 
 def clear_provider_api_key(provider: str) -> None:
@@ -1051,16 +1062,14 @@ def build_chat_body(
             messages.append({"role": "system", "content": system_prompt})
         messages.append(user_message)
         return {"model": model, "messages": messages, "stream": stream}
-    # OpenAI-compatible: openai, openrouter, custom, ollama_cloud. A role="system"
-    # message keeps OpenAI's cached prompt prefix stable. OpenAI's newer models
-    # (GPT-6) refuse max_tokens; all of its chat models take max_completion_tokens.
+    # OpenAI-compatible (openai, openrouter, custom, ollama_cloud): a system message
+    # keeps the cached prefix stable; openai_reasoning sets the length and effort.
     messages_oa: list[dict[str, str]] = []
     if system_prompt:
         messages_oa.append({"role": "system", "content": system_prompt})
     messages_oa.append(user_message)
-    limit = "max_completion_tokens" if normalized == "openai" else "max_tokens"
     body_oa: dict[str, object] = {"model": model, "messages": messages_oa}
-    body_oa.update({} if max_tokens is None else {limit: max_tokens})  # None: no ceiling
+    body_oa.update(openai_reasoning.completion_fields(normalized, model, max_tokens))
     body_oa.update({"stream": True} if stream else {})
     return body_oa
 
@@ -1191,6 +1200,8 @@ def _post_chat(
         payload = None
     if check_payload is not None and (reason := check_payload(payload)):
         return None, _FetchError("bad_response", reason)
+    if spent := openai_reasoning.spent_thinking(payload):  # a sentence, never silence
+        return None, _FetchError("bad_response", spent)
     text = parse_chat_response(provider, payload)
     if text is not None:
         return text, None
@@ -1253,6 +1264,7 @@ def generate_assistant_response(
     if policy_error:
         return None, policy_error
     model = (settings.model or "").strip() or default_model_for_provider(provider)
+    model = model_fallback.remembered(provider, model)  # a retired model's successor (#4156)
     endpoint = chat_endpoint(provider, host, model)
     cache_active = bool(system_prompt)
     headers = build_chat_headers(provider, host, api_key, cache_system_prompt=cache_active)
@@ -1281,7 +1293,21 @@ def generate_assistant_response(
 
     if last_error is None:
         return None, "Could not reach AI endpoint."
-    return None, last_error.message
+    swap = model_fallback.replacement_after(
+        provider, host, api_key, model, last_error.status_code, last_error.message
+    )
+    if swap:  # the model was retired: ask its closest successor once (#4156)
+        return generate_assistant_response(
+            replace(settings, model=swap),
+            api_key,
+            prompt,
+            max_tokens=max_tokens,
+            timeout_seconds=timeout_seconds,
+            max_attempts=max_attempts,
+            system_prompt=system_prompt,
+            on_headers=on_headers,
+        )
+    return None, model_fallback.explain(provider, last_error.message)
 
 
 def test_chat(
@@ -1526,6 +1552,7 @@ def generate_assistant_response_stream(
     if policy_error:
         return None, policy_error
     model = (settings.model or "").strip() or default_model_for_provider(provider)
+    model = model_fallback.remembered(provider, model)
     endpoint = stream_chat_endpoint(provider, host, model)
     headers = build_chat_headers(provider, host, api_key)
     body = json.dumps(
@@ -1548,4 +1575,4 @@ def generate_assistant_response_stream(
 
     if last_error is None:
         return None, "Could not reach AI endpoint."
-    return None, last_error.message
+    return None, model_fallback.explain(provider, last_error.message)

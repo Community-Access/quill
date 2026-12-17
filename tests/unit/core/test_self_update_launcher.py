@@ -60,7 +60,8 @@ def _script(**kwargs) -> str:
 def test_install_now_waits_for_the_app_and_its_launcher_then_restarts() -> None:
     script = _script(also_wait_for=(222,))
     assert 'find " 111 "' in script and 'find " 222 "' in script
-    assert "if %WAITED% LSS 60 goto :waitloop" in script
+    # Five minutes since #3964 (60 seconds, then on regardless, before).
+    assert "if %WAITED% LSS 300 goto :waitloop" in script
     assert 'start "" "C:\\Apps\\QuillRadio\\QuillRadio.exe"' in script.replace("/", "\\")
     assert '/XD "C:' in script  # the data folder is never touched
 

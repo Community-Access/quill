@@ -104,5 +104,6 @@ class ScanScribeMixin(AppScribeMixin):
             self._scribe().open_conversions()
         except Exception:
             self.say(
-                "Conversion queued. Open Scribe conversions on this computer from the View menu."
+                "Conversion queued. To follow it, choose File, Export, "
+                "Scribe conversions on this computer."
             )

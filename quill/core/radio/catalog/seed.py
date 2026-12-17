@@ -19,11 +19,12 @@ from __future__ import annotations
 import hashlib
 import json
 import lzma
+import sqlite3
 import time
 from pathlib import Path
 
 from quill.core.radio.catalog import SeedMissingError
-from quill.core.radio.catalog.store import CatalogStore, current_generation
+from quill.core.radio.catalog.store import SCHEMA_VERSION, CatalogStore, current_generation
 
 SEED_NAME = "seed.db.xz"
 MANIFEST_NAME = "seed-manifest.json"
@@ -44,7 +45,7 @@ def seed_version(directory: Path | None = None) -> str:
     return str(manifest.get("built_at", ""))
 
 
-def import_seed(store: CatalogStore, *, directory: Path | None = None) -> bool:
+def import_seed(store: CatalogStore, *, directory: Path | None = None, force: bool = False) -> bool:
     """Install the packaged seed as a new generation, verifying its hash.
 
     Returns True when a generation was imported, False when the profile
@@ -58,21 +59,22 @@ def import_seed(store: CatalogStore, *, directory: Path | None = None) -> bool:
         raise SeedMissingError("No station catalog seed is packaged with this build.")
     try:
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-    except (OSError, ValueError) as error:
-        raise SeedMissingError(f"The seed manifest could not be read: {error}") from error
+    except (FileNotFoundError, ValueError) as error:
+        raise SeedMissingError("The seed manifest could not be read.") from error
+    if not isinstance(manifest, dict):
+        raise SeedMissingError("The seed manifest is invalid.")
     expected = str(manifest.get("sha256", ""))
     built_at = str(manifest.get("built_at", ""))
     if not expected or not built_at:
         raise SeedMissingError("The seed manifest is incomplete.")
 
-    if store.exists():
+    if not force and store.exists():
         try:
             have = store.meta("seed_version")
         except Exception:  # noqa: BLE001 - a corrupt store means import anyway
             have = ""
         if have >= built_at:
             return False
-        store.close()
 
     data = packed.read_bytes()
     digest = hashlib.sha256(data).hexdigest()
@@ -80,20 +82,39 @@ def import_seed(store: CatalogStore, *, directory: Path | None = None) -> bool:
         # A mismatched seed is a truncated or tampered install; importing it
         # would put unverified data in front of the listener.
         raise SeedMissingError("The packaged seed failed its integrity check.")
-    raw = lzma.decompress(data)
+    try:
+        raw = lzma.decompress(data)
+    except lzma.LZMAError as error:
+        raise SeedMissingError("The packaged seed could not be unpacked.") from error
 
     store.root.mkdir(parents=True, exist_ok=True)
     next_gen = (current_generation(store.root) or 0) + 1
     target = store.root / f"catalog.{next_gen}.db"
     tmp = target.with_suffix(".db.importing")
-    tmp.write_bytes(raw)
-    tmp.replace(target)
-
-    # Stamp lineage inside the new generation before publishing it.
-    import sqlite3
-
-    con = sqlite3.connect(target)
     try:
+        tmp.write_bytes(raw)
+        _prepare(tmp, built_at)
+        tmp.replace(target)
+        store._commit_generation(next_gen)
+    finally:
+        tmp.unlink(missing_ok=True)
+    return True
+
+
+def _prepare(path: Path, built_at: str) -> None:
+    """Validate and stamp the candidate before moving CURRENT, even on rebuild."""
+    con = sqlite3.connect(path)
+    try:
+        try:
+            version = con.execute(
+                "SELECT value FROM catalog_meta WHERE key='schema_version'"
+            ).fetchone()
+            if version != (str(SCHEMA_VERSION),) or con.execute(
+                "PRAGMA quick_check"
+            ).fetchone() != ("ok",):
+                raise SeedMissingError("The packaged catalog is incompatible or damaged.")
+        except sqlite3.DatabaseError as error:
+            raise SeedMissingError("The packaged catalog cannot be read.") from error
         con.execute(
             "INSERT OR REPLACE INTO catalog_meta(key, value) VALUES ('seed_version', ?)",
             (built_at,),
@@ -106,18 +127,7 @@ def import_seed(store: CatalogStore, *, directory: Path | None = None) -> bool:
     finally:
         con.close()
 
-    pointer_tmp = store.root / "CURRENT.tmp"
-    pointer_tmp.write_text(target.name, encoding="utf-8")
-    pointer_tmp.replace(store.root / "CURRENT")
-    store.reopen_if_stale()
-    return True
-
 
 def rebuild_from_seed(store: CatalogStore) -> None:
-    """ "Rebuild From Shipped Snapshot": drop everything derived, reimport.
-
-    Deletes only the catalog directory - a byte-identity test elsewhere
-    asserts the user stores are untouched across this call.
-    """
-    store.destroy()
-    import_seed(store)
+    """Replace the catalog only after verifying a fresh copy of the shipped seed."""
+    import_seed(store, force=True)

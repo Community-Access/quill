@@ -214,3 +214,15 @@ def test_clearing_the_cache_is_safe_when_absent(tmp_path: Path, monkeypatch) -> 
 
     monkeypatch.setattr(paths, "app_data_dir", lambda: tmp_path)
     clear_cached_inference("nope", "nope")  # must not raise
+
+
+def test_short_vtt_timestamps_without_hours_still_keep_milliseconds() -> None:
+    text = "WEBVTT\n\n00:12.500 --> 00:15.000\nhello there\n\n01:00.000 --> 01:03.000\nsecond"
+    assert parse_timed_cues(text) == [TimedCue(12_500, "hello there"), TimedCue(60_000, "second")]
+
+
+def test_spoken_numbers_survive_between_cue_indexes() -> None:
+    vtt = "WEBVTT\n\n1\n00:01.000 --> 00:02.000\n42\n\n2\n00:03.000 --> 00:04.000\nYear\n2025"
+    srt = "1\n00:00:01,000 --> 00:00:02,000\n42\n\n2\n00:00:03,000 --> 00:00:04,000\nYear\n2025"
+    for text in (vtt, srt):
+        assert parse_timed_cues(text) == [TimedCue(1000, "42"), TimedCue(3000, "Year 2025")]

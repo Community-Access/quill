@@ -110,7 +110,7 @@ Ctrl+Shift+H: Change History
 Ctrl+Alt+S: Set Your Status
 
 TOOLS
-Ctrl+Shift+O: Workbench Options
+Ctrl+,: Workbench Options
 Ctrl+Alt+Shift+V: List Speech Templates
 Ctrl+Alt+D: Dry Run
 Ctrl+Shift+S: Plain-Language Batch

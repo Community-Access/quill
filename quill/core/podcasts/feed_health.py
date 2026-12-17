@@ -37,6 +37,7 @@ from datetime import UTC, datetime
 
 from quill.core.podcasts import feed_problems, schedule_policy
 from quill.core.podcasts.check_state import (
+    episodes_gone_since,
     failure_kind,
     failure_reason,
     failure_run,
@@ -44,15 +45,20 @@ from quill.core.podcasts.check_state import (
     last_checked,
     last_published,
 )
+from quill.core.podcasts.feed_repair_store import skip_refresh
 from quill.core.podcasts.models import PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
 __all__ = [
     "EMPTY_RANK",
+    "EPISODES_GONE_RANK",
+    "IN_REVIEW_RANK",
     "FeedRow",
     "QUIET_DAYS",
     "failing_rows",
+    "row_for",
     "rows",
+    "sort_key",
     "summary",
 ]
 
@@ -69,6 +75,15 @@ QUIET_DAYS = 42
 #: either -- and it used to read "OK", which is how 29 emptied feeds in one
 #: real library went unnoticed (check.md bug 3).
 EMPTY_RANK = 15
+
+#: A feed that loads while its newest episodes are gone (podcastfix.md item 5):
+#: below a failing feed, above an empty one. It used to read "OK", and Kim
+#: Komando's Tech Refresh, alive and well, sat there with nothing playable.
+EPISODES_GONE_RANK = 12
+
+#: A show waiting in Needs Review (repair.md): its own group, first, because
+#: it is not refreshed while it waits and the skip must never be invisible.
+IN_REVIEW_RANK = 5
 
 
 @dataclass(frozen=True, slots=True)
@@ -105,7 +120,9 @@ class FeedRow:
 
     @property
     def is_failing(self) -> bool:
-        return self.failures > 0
+        # A show in review is not refreshed, so Retry All Failed passes it by
+        # as every other refresh of many shows does.
+        return self.failures > 0 and self.rank != IN_REVIEW_RANK
 
     @property
     def is_empty(self) -> bool:
@@ -113,12 +130,17 @@ class FeedRow:
 
     @property
     def worth_a_search(self) -> bool:
-        """Whether Find This Show's New Feed is the useful next step: the feed is
-        failing in a way that will not come back at this address, or it is
-        empty. Not for a slow host or a bot check -- the show has not moved."""
+        """Whether Find New Address is the useful next step: the feed is
+        failing in a way that will not come back at this address, it is empty,
+        or it loads while its episodes are gone. Not for a slow host or a bot
+        check -- the show has not moved."""
         if self.is_local:
             return False
-        return self.is_empty or (self.is_failing and self.kind in feed_problems.WORTH_A_SEARCH)
+        return (
+            self.is_empty
+            or self.rank == EPISODES_GONE_RANK
+            or (self.is_failing and self.kind in feed_problems.WORTH_A_SEARCH)
+        )
 
     @property
     def is_local(self) -> bool:
@@ -158,7 +180,7 @@ def _ago(moment: datetime | None, *, now: datetime | None = None) -> str:
         return "just now"
     minutes = seconds // 60
     if minutes < 60:
-        return f"{minutes} minutes ago"
+        return f"{minutes} minute{'' if minutes == 1 else 's'} ago"
     hours = minutes // 60
     if hours < 24:
         return f"{hours} hour{'' if hours == 1 else 's'} ago"
@@ -183,6 +205,8 @@ def _status_and_rank(
     now: datetime,
     reason: str = "",
     empty: bool = False,
+    episodes_gone: bool = False,
+    in_review: bool = False,
 ) -> tuple[str, int]:
     """What to say about this feed, and how far up the list it goes.
 
@@ -193,11 +217,18 @@ def _status_and_rank(
     told a listener something was wrong and nothing about what, so the only
     next step was to guess.
     """
+    if in_review:
+        return ("In review, not refreshed: Needs Review has what Cast found", IN_REVIEW_RANK)
     if failures > 0:
         said = f"Failing, {failures} check{'' if failures == 1 else 's'} in a row"
         if reason:
             said += f": {reason.rstrip('.')}"
         return (f"{said} (Cast is still trying)", 10)
+    if episodes_gone and show.feed_url:
+        return (
+            "Episodes gone: the feed loads, but its newest episodes no longer download",
+            EPISODES_GONE_RANK,
+        )
     if empty and show.feed_url:
         return ("Empty: the feed has no episodes", EMPTY_RANK)
     if not show.feed_url:
@@ -212,6 +243,54 @@ def _status_and_rank(
     return ("OK", 50)
 
 
+def row_for(library: PodcastLibrary, show: PodcastShow, *, now: datetime | None = None) -> FeedRow:
+    """Build one current report row without evaluating other shows' schedules."""
+    moment = now or datetime.now(UTC)
+    failures = failure_run(library, show)
+    checked = last_checked(library, show)
+    published = last_published(library, show)
+    reason = failure_reason(library, show) if failures else ""
+    status, rank = _status_and_rank(
+        show,
+        failures=failures,
+        checked=checked,
+        published=published,
+        now=moment,
+        reason=reason,
+        empty=is_empty(library, show),
+        episodes_gone=episodes_gone_since(library, show) is not None,
+        in_review=skip_refresh(library, show),
+    )
+    return FeedRow(
+        show_id=show.id,
+        title=show.title or "an untitled podcast",
+        feed_url=show.feed_url,
+        checked=checked,
+        published=published,
+        failures=failures,
+        status=status,
+        rank=rank,
+        checked_ago=_ago(checked, now=moment),
+        published_ago=_ago(published, now=moment),
+        schedule=schedule_policy.describe_for(library, show),
+        next_check=schedule_policy.next_check_words(
+            schedule_policy.next_check(library, show, now=moment), now=moment
+        ),
+        reason=reason,
+        kind=failure_kind(library, show) if failures else "",
+    )
+
+
+def sort_key(item: FeedRow) -> tuple[int, int, float, str]:
+    """Keep a single answer in the same order as a freshly opened report."""
+    return (
+        item.rank,
+        -item.failures,
+        item.checked.timestamp() if item.checked is not None else 0.0,
+        item.title.lower(),
+    )
+
+
 def rows(library: PodcastLibrary, *, now: datetime | None = None) -> list[FeedRow]:
     """Every subscription's health, worst first.
 
@@ -221,50 +300,7 @@ def rows(library: PodcastLibrary, *, now: datetime | None = None) -> list[FeedRo
     the same number of times is the common case, not the rare one.
     """
     moment = now or datetime.now(UTC)
-    built: list[FeedRow] = []
-    for show in library.shows:
-        failures = failure_run(library, show)
-        checked = last_checked(library, show)
-        published = last_published(library, show)
-        reason = failure_reason(library, show) if failures else ""
-        status, rank = _status_and_rank(
-            show,
-            failures=failures,
-            checked=checked,
-            published=published,
-            now=moment,
-            reason=reason,
-            empty=is_empty(library, show),
-        )
-        built.append(
-            FeedRow(
-                show_id=show.id,
-                title=show.title or "an untitled podcast",
-                feed_url=show.feed_url,
-                checked=checked,
-                published=published,
-                failures=failures,
-                status=status,
-                rank=rank,
-                checked_ago=_ago(checked, now=moment),
-                published_ago=_ago(published, now=moment),
-                schedule=schedule_policy.describe_for(library, show),
-                next_check=schedule_policy.next_check_words(
-                    schedule_policy.next_check(library, show, now=moment), now=moment
-                ),
-                reason=reason,
-                kind=failure_kind(library, show) if failures else "",
-            )
-        )
-    built.sort(
-        key=lambda item: (
-            item.rank,
-            -item.failures,
-            item.checked.timestamp() if item.checked is not None else 0.0,
-            item.title.lower(),
-        )
-    )
-    return built
+    return sorted((row_for(library, show, now=moment) for show in library.shows), key=sort_key)
 
 
 def failing_rows(report: list[FeedRow]) -> list[FeedRow]:
@@ -286,13 +322,19 @@ def summary(report: list[FeedRow]) -> str:
     failing = len(failing_rows(report))
     empty = len([item for item in report if item.is_empty])
     quiet = len([item for item in report if item.rank == 30])
+    gone = len([item for item in report if item.rank == EPISODES_GONE_RANK])
+    review = len([item for item in report if item.rank == IN_REVIEW_RANK])
     total = len(report)
     head = f"{total} podcast{'' if total == 1 else 's'}"
-    if not failing and not quiet and not empty:
+    if not failing and not quiet and not empty and not gone and not review:
         return f"{head}, all checking normally."
     parts = []
+    if review:
+        parts.append(f"{review} in review, not refreshed")
     if failing:
         parts.append(f"{failing} failing")
+    if gone:
+        parts.append(f"{gone} with episodes gone")
     if empty:
         parts.append(f"{empty} empty")
     if quiet:

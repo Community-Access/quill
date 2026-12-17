@@ -300,3 +300,24 @@ def test_announce_is_suppressed_when_speech_disabled() -> None:
     assert result["ok"] is True
     # No "announce" call was forwarded to the host services — the gate dropped it.
     assert ("announce", ("Hello.",)) not in services.calls
+
+
+def test_provider_replies_have_a_shorter_lifetime_than_ordinary_storage() -> None:
+    shared: dict[str, str] = {}
+    first, second = [
+        ApiDispatcher(
+            _manifest("storage"), _RecordingServices(), storage=shared, result_key="reply"
+        )
+        for _ in range(2)
+    ]
+    assert _call(first, "set_storage", "language", "French")["ok"]
+    assert _call(second, "get_storage", "language")["value"] == "French"
+    assert _call(first, "set_storage", "reply", "classical")["ok"]
+    assert _call(second, "get_storage", "reply")["value"] is None
+    assert second.provider_result() == ""
+    assert _call(second, "set_storage", "reply", "jazz")["ok"]
+    assert _call(first, "get_storage", "reply")["value"] == "classical"
+    assert _call(first, "delete_storage", "reply")["ok"]
+    assert first.provider_result() == ""
+    assert second.provider_result() == "jazz"
+    assert shared == {"language": "French"}

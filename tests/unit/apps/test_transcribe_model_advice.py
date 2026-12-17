@@ -47,12 +47,10 @@ def test_choose_model_shows_the_recommendation_and_tiers(wx_app, advised) -> Non
     dialog = ChooseModelDialog(None, current="moonshine", open_library=lambda: None, language="es")
     try:
         text = dialog.advice.GetValue()
-        # Spanish on 8 GB and four cores: Parakeet TDT v3, which got 5.9 percent
-        # of real Spanish speech wrong and is Lightweight at a cost of 3.2.
-        assert text.startswith(
-            "Recommended for this computer: NVIDIA Parakeet TDT 0.6B v3, Lightweight:"
-        )
-        assert "real Spanish speakers" in text
+        # Spanish on 8 GB and four cores: Parakeet Ultra, v3's successor. It is
+        # not measured itself, so the reason names v3's 5.9 percent as v3's.
+        assert text.startswith("Recommended for this computer: Parakeet Ultra 0.6B, Lightweight:")
+        assert "Not tested on its own yet: NVIDIA Parakeet TDT 0.6B v3" in text
         assert advised == ["es"]
         assert dialog.advice.GetHelpText()
         assert "Lightweight" in dialog.list.GetString(0)

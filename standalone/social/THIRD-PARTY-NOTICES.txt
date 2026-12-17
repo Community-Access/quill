@@ -16,7 +16,7 @@ Summary by licence
 
   MIT License: 59 components
   BSD 3-Clause License: 23 components
-  Apache License, version 2.0: 12 components
+  Apache License, version 2.0: 11 components
   Python Software Foundation License, version 2: 6 components
   GNU Lesser General Public License, version 2.1: 4 components
   The Unlicense (public domain dedication): 4 components
@@ -24,12 +24,12 @@ Summary by licence
   GNU General Public License, version 2: 3 components
   Mozilla Public License, version 2.0: 3 components
   Public domain: 3 components
+  Creative Commons Zero 1.0 (public domain dedication): 2 components
   ISC License: 2 components
   GNU Lesser General Public License, version 3: 2 components
   BSD Zero Clause License: 1 component
   GNU Affero General Public License, version 3: 1 component
   BASS licence (Un4seen Developments, proprietary freeware): 1 component
-  Creative Commons Zero 1.0 (public domain dedication): 1 component
   GCC Runtime Library Exception, version 3.1: 1 component
   GNU General Public License, version 3: 1 component
   GitHub Copilot CLI License (proprietary): 1 component
@@ -848,7 +848,7 @@ What the licence asks of us: Keep the copyright notice and the permission notice
 python-sounddevice (with PortAudio)
 -----------------------------------
 
-What it is: Microphone capture for dictation.
+What it is: Microphone capture for dictation, and QUILL Scan's guiding tone for the camera, played as it is made.
 Version: 0.5.6
 Licence: MIT; PortAudio is MIT-style
 Copyright: Copyright (c) 2015-2025 Matthias Geier; PortAudio: Copyright (c) 1999-2011 Ross Bencina and Phil Burk
@@ -1164,22 +1164,6 @@ Upstream: https://github.com/gradium-ai/xn-ptts
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy. Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
-SPEECH AND DICTATION
-====================
-
-Speech engines, voices and recognition models.
-
-Phonon 31m English model and voices
------------------------------------
-
-What it is: Offline neural English voices for Read Aloud and Studio narration, in the shared runtime at phonon-models\en. Unmodified; the voice catalogue is filtered to the English voices.
-Version: phonon-31m-en 8c64b55; phonon-voices da6c9ec (37 English voices)
-Licence: Apache-2.0
-Copyright: Copyright Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
-Upstream: https://huggingface.co/gradium/phonon-31m-en
-How it reaches you: Bundled: it is inside the installer or the portable zip.
-What the licence asks of us: Keep the Apache-2.0 text and the model card, which ships beside the weights as MODEL-CARD.md because neither repository carries a LICENSE file. Credit: Phonon 31m by Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.
-
 DATA AND DICTIONARIES
 =====================
 
@@ -1335,13 +1319,24 @@ What the licence asks of us: Keep the copyright notice and the permission notice
 QUILL sound packs (Ink and the indent-tone packs)
 -------------------------------------------------
 
-What it is: Interface sounds, synthesised by scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. No third-party recordings.
+What it is: Interface sounds, synthesised by scripts/gen_ink_sounds.py and scripts/gen_indent_tones.py. The one recording among them, the camera shutter, is listed on its own.
 Version: generated
 Licence: MIT (QUILL's own work)
 Copyright: Copyright (c) 2026 Jeff Bishop
 Upstream: https://github.com/Community-Access/quill
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
+
+Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav)
+---------------------------------------------------------------------------
+
+What it is: The sound QUILL Scan plays when its camera takes a picture: one shot from a recording of a digital SLR camera's shutter.
+Version: one shot, trimmed and levelled
+Licence: CC0 1.0 (public domain dedication)
+Copyright: Recorded by Smial (Wikimedia Commons), dedicated to the public domain
+Upstream: https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg
+How it reaches you: Bundled: it is inside the installer or the portable zip.
+What the licence asks of us: None.
 
 VS Code accessibility signal sounds (the VS Code Signals sound pack)
 --------------------------------------------------------------------
@@ -2067,7 +2062,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 Apache License, version 2.0
 ---------------------------
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime), Phonon 31m English model and voices.
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), ptts (Phonon text-to-speech runtime).
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
@@ -2372,7 +2367,7 @@ OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 Creative Commons Zero 1.0 (public domain dedication)
 ----------------------------------------------------
 
-Used by: Radio station catalog seed.
+Used by: Radio station catalog seed, Camera shutter sound (quill/assets/sound_packs/ink/scan_camera_shutter.wav).
 
 What it asks of us: None.
 

@@ -33,9 +33,12 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.ui.audio_studio.studio_ai_camera import StudioCameraMixin
 from quill.ui.audio_studio.studio_ai_features import StudioAiFeaturesMixin
 from quill.ui.audio_studio.studio_ai_pictures import StudioPicturesMixin
 from quill.ui.audio_studio.studio_ai_watch import StudioWatchMixin
+from quill.ui.audio_studio.studio_picture_copy import StudioPictureCopyMixin
+from quill.ui.hosted_ai_check_description import CheckDescriptionMixin
 from quill.ui.hosted_ai_commands import HostedAiMixin
 
 __all__ = ["AGENT_NAME", "AI_ROWS", "StudioAiHost", "StudioAiMixin"]
@@ -46,7 +49,7 @@ AGENT_NAME = "QUILL Studio"
 _SAFE_MODE = "AI is off in Safe Mode."
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique within the menu (A W C R N D F L E V H T G O S P, and U for Set Up AI).
+#: unique within the menu (A W C R N D M F L E V K Y H T G O S P, and U for Set Up AI).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
@@ -56,6 +59,8 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_task", "&Recording Pre-flight Check...", "cmd_ai_task"),
     ("studio.ai_narrative", "&Narrate a Recording...", "cmd_studio_ai_narrative"),
     ("studio.describe_picture", "&Describe a Picture...", "cmd_studio_describe_picture"),
+    # Describe from Camera (issue #2285), in studio_ai_features: M.
+    ("studio.describe_camera", "Describe from Ca&mera...", "cmd_studio_describe_camera"),
     # The picture batch, in studio_ai_pictures: F, L, E and V.
     ("studio.describe_folder", "Describe a &Folder...", "cmd_studio_describe_folder"),
     (
@@ -68,6 +73,14 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
         "studio.save_described_copies",
         "Sa&ve Described Copies...",
         "cmd_studio_save_described_copies",
+    ),
+    # Check AI Description (#2284), shared with Scan and Converter: K.
+    ("ai.check_description", "Chec&k AI Description...", "cmd_ai_check_description"),
+    # Copy Picture with Description (#2280), in studio_picture_copy: Y.
+    (
+        "studio.copy_described_picture",
+        "Cop&y Picture with Description...",
+        "cmd_studio_copy_described_picture",
     ),
     # Tell me when this changes (decision 25): studio_ai_watch, H and T.
     ("studio.ai_watch_start", "Start Watching for C&hanges", "cmd_studio_watch_start"),
@@ -151,7 +164,15 @@ class StudioAiHost:
                 pass
 
 
-class StudioAiMixin(StudioAiFeaturesMixin, StudioPicturesMixin, StudioWatchMixin, HostedAiMixin):
+class StudioAiMixin(
+    StudioAiFeaturesMixin,
+    StudioCameraMixin,
+    StudioPicturesMixin,
+    StudioPictureCopyMixin,
+    StudioWatchMixin,
+    CheckDescriptionMixin,
+    HostedAiMixin,
+):
     """The shared hosted-AI commands on Studio's frame: hooks, no commands."""
 
     #: Studio has no document: an answer is copied, never inserted.
@@ -227,9 +248,12 @@ class StudioAiMixin(StudioAiFeaturesMixin, StudioPicturesMixin, StudioWatchMixin
         # Set Up AI joins the account windows in Accounts and Usage.
         accounts = fill(menu, AI_ROWS, append, wx.Menu) or menu
         setup_id = wx.NewIdRef()
+        # Alt+Shift+U, U as in its access letter: Ctrl+Alt+Shift+A is Who is
+        # listening, the broadcast key Capture shares (rule 2), and the two
+        # clashed until 2026-12-14 (tests/unit/apps/test_all_areas_menu_keys.py).
         accounts.Append(
             setup_id,
-            "Set &Up AI...\tCtrl+Alt+Shift+A",
+            "Set &Up AI...\tAlt+Shift+U",
             "Connect an AI provider for cloud voices, chapter titles, and translation",
         )
         bindings.append((setup_id, self.open_ai_setup))  # type: ignore[attr-defined]

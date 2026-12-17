@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Verify QUILL Capture on Windows</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="verify-quill-capture-on-windows">Verify QUILL Capture on
+Windows</h1>
+<p>This is a test checklist, not a record of completed testing. Use a
+spare or disposable Windows x64 profile and synthetic material. For each
+run record the app commit/build, Windows build, active screen reader and
+version, selected sources, output file and pass/fail. Capture has no
+Studio handoff: it saves a file, and Studio, if installed, opens it like
+any other file.</p>
+<h2 id="make-the-test-sources-easy-to-identify">Make the test sources
+easy to identify</h2>
+<p>Open two VS Code windows named “Capture Alpha” and “Capture Beta”,
+each holding a different synthetic text file. Open Notepad with a large,
+distinct redacted-test phrase that must never appear in a VS Code
+recording. Move Notepad partly on top of Alpha. Say “microphone one”
+into the mic. Play a short clip saying “app two” in the selected
+application and a clip saying “unrelated three” in a different app. Have
+the active screen reader speak “reader four.” To test digital routing,
+use headphones so the microphone does not pick up speaker output.</p>
+<h2 id="run-with-jaws-nvda-and-narrator-separately">Run with JAWS, NVDA
+and Narrator separately</h2>
+<ol type="1">
+<li>Launch Capture from Start and use only the keyboard. Verify initial
+focus, source control names, Help &gt; Keyboard Reference, contextual F1
+where provided, and a status you can reread. Check braille as well as
+speech if available.</li>
+<li>Choose Audio only and select only the microphone. Run the
+five-second rehearsal (Alt+O); confirm that its Play and Discard actions
+have clear focus. Confirm Pause is unavailable during the rehearsal, and
+that a second rehearsal is refused until the first is discarded. Start,
+say the mic phrase, stop, and open the saved file. Confirm it contains
+no video track and no other enabled audio.</li>
+<li>Choose Video only and one display. Confirm the monitor name,
+expected privacy warning, recorded video without an audio track, and a
+reliable Stop action even if focus has moved elsewhere.</li>
+<li>Choose Both, a supported target, microphone and selected app audio.
+Check the recording and the spoken inclusion/exclusion summary against
+all four marker phrases. Repeat with intentional screen-reader speech.
+If separation is unavailable, verify a clear refusal or narrower option,
+not an inaccurate privacy claim.</li>
+<li>Choose a single window when available. Put the unrelated Notepad
+window on top, minimize the target, and close it. Verify no frame shows
+Notepad or the rest of the desktop. Confirm the app announces loss and
+preserves existing content.</li>
+<li>Choose an app group when available. Move between Alpha, Beta,
+Notepad, and a newly opened VS Code window. With new windows off only
+Alpha/Beta are eligible. With it on, verify the new verified VS Code
+window can join, while Notepad never appears on playback. Test a VS Code
+modal dialog and a second VS Code process. Confirm the app clearly
+states exclusions or restrictions.</li>
+<li>Exercise Hide Picture when available. While hidden, change the
+selected window to a synthetic private phrase. Validate recorded
+playback frame by frame around the transition; no private pixels may
+appear while hidden, and audio should match the announced microphone
+state. Restore and confirm the next approved picture is present.</li>
+<li>Choose Save choices as preset (Alt+S), close Capture and open it
+again. Verify only the mode, the include-microphone choice and the save
+folder come back, that no display, window, camera or microphone device
+is pre-selected, and that Record still needs a fresh Check.</li>
+<li>Cancel at each prompt; focus returns to its origin. Record two takes
+in a row; the first file must remain untouched and the second must get
+its own name. Try an unwritable folder and an unavailable microphone;
+verify focused errors and recovery. Stop twice; confirm there is one
+finalized file. Confirm <code>&lt;file name&gt;.verification.json</code>
+and <code>.md</code> are saved beside each recording. If you simulate a
+crash, use only synthetic recordings and verify recovery is offered
+without overwriting.</li>
+<li>Turn sounds off and repeat the Start, Stop, and privacy-state
+checks. All information needed to proceed must still be readable.
+Compare keyboard and pointer paths. Use the main-window Pause button
+(Alt+U) as well as the menu: confirm the take resumes as one file and
+that nothing said or shown while paused is in it.</li>
+<li>Choose Help &gt; Check for Updates. In a test build, Capture must
+say no signed release has been published and download nothing.</li>
+</ol>
+<h2 id="two-windows-side-by-side">Two windows side by side</h2>
+<ol type="1">
+<li>In the Windows developer preview, open two synthetic windows from
+different apps and an unrelated third window with obvious marker text or
+color. Pick <strong>Two windows side by side</strong> in <strong>Screen
+source</strong> using the keyboard. Verify the left and right selectors
+are named, focused in order, provide F1 help, and refuse two copies of
+the same window. Check reads the exact window in each slot before Record
+is allowed to start.</li>
+<li>Start and move focus over all three windows. Move the unrelated
+window on top and resize one selected window. In the saved recording,
+left and right stay in fixed slots with legible, letterboxed approved
+pictures and never show the unrelated window.</li>
+<li>Minimize one selected window. Listen for which slot went black.
+Restore it and verify that fresh frames return. Close one window, open a
+different window, and verify the closed slot stays black. The other
+window must not shift or stop because the first closed.</li>
+<li>Use <strong>Hide screen</strong> on the pair and verify both slots
+are black while hidden. With camera off, no video other than the slate
+remains. With the opt-in presenter inset, the inset stays visible and
+the private state must say so. Close one selected window during Hide and
+verify <strong>Show screen</strong> keeps its slot black and resumes
+only the surviving approved source. Pause and resume after losing a slot
+and confirm it is not re-admitted. Check the transitions frame by frame
+around saved boundaries.</li>
+<li>Before starting a new take, make one selected window unavailable.
+Verify Check or Record refuses the take and does not fall back to either
+desktop or one-window mode. Test a blank/no-frame provider and the
+feature disabled in a standard preview. Record operating system, two app
+names, and which screen reader was used.</li>
+</ol>
+<h2 id="camera-and-presenter-inset">Camera and presenter inset</h2>
+<ol type="1">
+<li>Open Capture with a webcam connected. Confirm it stays off until a
+named device is chosen. Choose camera only, test rehearsal, then record
+with microphone off and on separately. Verify the saved file contains
+video from only the named camera.</li>
+<li>Choose a synthetic screen demo and opt in to the presenter inset.
+The full demo should remain readable, and the inset should stay in its
+stated corner. No inset should appear without the explicit choice.</li>
+<li>While the inset is on, activate Hide screen and listen for the exact
+screen, camera and microphone state. In the saved file, confirm the
+screen goes black and only the streams announced as active remain
+visible or audible. If the app provides a camera-specific pause, check
+that separately; otherwise document that Stop is how to end camera
+capture.</li>
+<li>Choose a camera and run Check Camera Framing (Alt+A) by keyboard.
+Confirm the guidance is spoken, nothing is recorded, and Escape closes
+the window with focus back on the button. Check <strong>The camera gives
+a mirror image</strong> (Alt+M), close, and confirm Start recording a
+checked setup is refused until you Check again.</li>
+<li>Test Windows camera permission off, a camera held by another app and
+unplugging the camera mid-take. Verify no silent device substitution.
+The result must clearly say whether the camera was lost and preserve
+authorized recorded material. Repeat essential controls with JAWS, NVDA
+and Narrator.</li>
+</ol>
+<h2 id="system-tray">System tray</h2>
+<ol type="1">
+<li>Leave minimize to tray off. Minimize Capture and confirm the regular
+taskbar behavior. Then enable it and repeat. Always be able to restore
+Capture without a mouse.</li>
+<li>With a synthetic recording running, minimize to the tray, open the
+menu, and confirm that Recording status, Pause/Resume, Hide/Show,
+Mute/Unmute and Stop and Save reflect the current state, and that Check
+sources, Record checked setup, Play last file and Exit are unavailable
+while recording. Confirm opening Capture or inspecting status does not
+alter the recording.</li>
+<li>Use Stop and Save from the tray and wait for the saved-file message.
+Try Exit while busy and confirm the take is retained and finalization is
+not cut off. Check that loss of the tray icon leaves an accessible
+window or taskbar path.</li>
+<li>Test keyboard context-menu navigation and focus after restore with
+JAWS, NVDA and Narrator. Check both single and double activation where
+Windows exposes those gestures.</li>
+</ol>
+<h2 id="menus-command-palette-and-rich-status">Menus, command palette
+and rich status</h2>
+<ol type="1">
+<li>Without a pointer, open File, View, Recording, AI and Help.
+Enumerate the available commands and compare with the command palette.
+For any action on the main screen, document the native keyboard route
+and the disabled/unavailable state when appropriate. Confirm no action
+silently changes its recording scope.</li>
+<li>Press F6 and Shift+F6 from a main-window control. Arrow across each
+status field; read the same field with a screen reader and braille
+display where available. Press Enter on each field and confirm its
+default action. Press the Menu key or Shift+F10 on each field and use an
+appropriate action by keyboard, including Copy and Help for This Cell.
+Escape must restore focus without starting or stopping a take.</li>
+<li>Use Recording &gt; Focus capture sources, Recording &gt; Announce
+recording status, Recording &gt; Refresh capture sources, File &gt; Open
+save folder and Help &gt; Repeat last announcement by keyboard. Each
+must speak or move focus as named. Refresh resets the source choices, so
+the next Start of a checked setup must be refused until you Check again;
+no other command may change the setup. While recording, press Alt+F4:
+Capture must refuse to close and say why.</li>
+<li>While recording, change picture privacy and mute the mic. Verify the
+status contents and context-menu labels follow actual state, with no
+automatic elapsed-time chatter. Recheck focus after a save error and
+after opening or canceling a document or update dialog.</li>
+<li>Check that Ctrl+F1 opens the user guide, the palette shortcut still
+works, and F1 describes the focused control rather than unexpectedly
+opening a browser or starting capture. Repeat under JAWS, NVDA and
+Narrator.</li>
+</ol>
+<h2 id="global-recording-shortcuts-and-sounds">Global recording
+shortcuts and sounds</h2>
+<ol type="1">
+<li>Start from a clean profile: there are no global shortcuts by
+default. In Recording &gt; Global Recording Shortcuts, assign unused
+combinations. Try another app’s active shortcut, a QUILL family
+collision, and cancelling changes. Verify prior working assignments and
+other apps’ shortcuts are preserved.</li>
+<li>From VS Code, press Start before confirming the setup. Confirm
+Capture refuses without moving focus. Run Check, then start again from
+VS Code. Repeat after changing a source or connecting another display.
+No changed or unrelated source may appear. Repeat with Capture minimized
+to tray.</li>
+<li>While recording, hold Hide Picture and verify it cannot reveal the
+image; use the separate Show Picture command to restore it. Ask for
+status without giving Capture focus. Pause; say a test phrase and show a
+unique image while paused. Resume and save. Confirm that neither the
+phrase nor the paused picture is in the result and that privacy remains
+in the prior state. Repeat Stop and Save from paused.</li>
+<li>Rehearse from another app and stop that rehearsal early; immediately
+start another take. The rehearsal’s five-second timer must not stop the
+new take.</li>
+<li>Record a synthetic demo, move focus to VS Code, and stop from there
+without using the mouse. Press Stop twice and verify there is one file.
+Test from the tray and confirm the shortcut never starts a
+recording.</li>
+<li>Listen for distinct start and end cues, then repeat with each muted.
+A rejected start must not sound like a successful one. Simulate a save
+problem and verify spoken and persistent status never say it saved.
+Check recorded audio with headphones; document what the selected audio
+route actually includes.</li>
+</ol>
+<h2 id="check-last-recording-and-ai">Check last recording and AI</h2>
+<p>Use synthetic material only. Before starting, open a window with
+three distinct words in large type, such as “Alpha Lantern Seven”.</p>
+<ol type="1">
+<li>On a fresh start, press Ctrl+Shift+F5 before recording anything:
+Capture says there is nothing to check yet. Start a take and press it
+again: Capture says to finish and save first. Neither opens a
+window.</li>
+<li>Rehearse (Alt+O) with the word window on screen, then press
+Ctrl+Shift+F5. Focus starts in Result; “Reading moments of the picture”
+is spoken, then how many were read, without moving focus. Read Result
+with the arrow keys while it updates: the reading position must not jump
+back to the start.</li>
+<li>In Words to look for, type <code>Lantern, Nowhere</code> and press
+Enter. Capture says “Not found: Nowhere”. Result gives a time for
+Lantern. Tab through the window and confirm the order and access keys:
+Result, Words to look for, Look, Moments, Question, Ask About This
+Moment, Answer, Copy Report, Close.</li>
+<li>Record a take that uses Hide screen for part of it. The moments
+while hidden read “blank picture”, and Result’s check lines match the
+recording.</li>
+<li>Record Audio only and check it: Result reports the sound, Moments is
+empty, and Ask About This Moment says there is no picture to ask
+about.</li>
+<li>On a computer without Windows text recognition for the display
+language, or with it removed, check a take: Result says text recognition
+is not available and each word reads “Not checked”, never “Not
+found”.</li>
+<li>Choose Copy Report (Alt+C) and paste into Notepad: the whole Result
+is there. Note the folder named in the log or under Capture’s data
+folder <code>capture-review</code>; close the window and confirm that
+folder is gone.</li>
+<li>With no AI chosen, press Ctrl+F5: the window opens with focus in
+Question. Choose Ask About This Moment: Capture explains what is needed
+and sends nothing. Repeat in Safe Mode (<code>--safe-mode</code>): it
+refuses.</li>
+<li>With your own key and a model that accepts pictures, select a
+moment, ask “What words are on screen?”, and read the approval: company,
+model, picture fingerprint and question. Choose No: nothing is sent, and
+the AI Usage count does not change. Ask again and choose Yes: focus
+moves to Answer when it arrives. 9a. Sign in with AI &gt; Use My ChatGPT
+Subscription (Alt+F5), choose the ChatGPT plan and a model that accepts
+pictures in Choose Your AI, and ask about a moment again. The approval
+names OpenAI on your ChatGPT plan, your account, the model, the endpoint
+and the picture fingerprint, and says no API key is used. Choose No:
+nothing is sent. Choose Yes: the answer arrives in Answer.</li>
+<li>Ask again and close the window before the answer arrives: Capture
+says the answer is discarded, and nothing appears later.</li>
+<li>With the network turned off, ask about a moment: a clear failure is
+spoken and focus returns to Question.</li>
+<li>Close the window and press Ctrl+6. Ask “Did the check pass?”: the
+answer reflects that check. If you can inspect the request (for example
+with a local proxy on a test machine), confirm it holds the results and
+your words, never a picture, a folder path, a window title or the text
+read from the screen.</li>
+<li>Repeat steps 2, 3 and 9 with JAWS, NVDA and Narrator, and with a
+braille display where available.</li>
+</ol>
+<h2 id="result-labels">Result labels</h2>
+<p>Use “Passed”, “Failed”, “Unavailable” or “Not tested”. An unavailable
+feature is not a pass. An isolated backend validated with mocks is not
+evidence of actual window isolation. A successful app/audio capture run
+with one screen reader does not establish the other two. Use automation
+for file format/output rules; reserve the human checks for behavior,
+intelligible feedback, focus, and real capture privacy.</p>
+<h2 id="installed-and-portable-package-verification">Installed and
+portable package verification</h2>
+<ol type="1">
+<li>Build the two packages according to the source README. Save SHA-256
+hashes of the exact files under test. Confirm the package is Windows x64
+and test unsigned development artifacts only on a disposable test
+system.</li>
+<li>Extract the ZIP to a writable location. Launch twice and save a
+preset. Confirm the preset, temporary files and default recording stay
+in the adjacent <code>data</code> folder. Confirm the installed profile
+and registry are not changed by Capture. Repeat from a writable USB
+drive.</li>
+<li>Without any valued recordings, close the app, remove the adjacent
+<code>data</code> folder, and relaunch; the portable marker keeps the
+run portable. Try a read-only portable folder. The app should explain
+why it cannot start and must not fall back to AppData.</li>
+<li>Run Setup, launch from Start, and confirm the installed profile
+lives in <code>%APPDATA%\QUILL Capture</code> and is separate from
+portable settings. Uninstall and verify the executable and Start entry
+are gone without removing your manually saved media. Test Authenticode
+and signed in-app updates separately when signed artifacts and a Capture
+feed exist.</li>
+</ol>
+<h2 id="searchable-preferences">Searchable Preferences</h2>
+<ol type="1">
+<li>Open File &gt; Preferences with the keyboard. Confirm the first
+focus is Find a setting. Type “stop tone,” press Down and Enter, and
+verify focus reaches the stop cue checkbox without toggling it. Search
+for a nonsense word and confirm there is a zero-match status.</li>
+<li>Press Ctrl+F and Escape from the query. Tab to Preferences
+categories, arrow to System tray and Tab into its checkbox. F1 should
+describe tray behavior. Change one setting in each of two categories and
+Cancel; reopen and check both original values. Repeat with Save and
+verify both settings after reopening and restarting.</li>
+<li>Open Global shortcuts or Devices from its category. Confirm
+Preferences closes before the secondary dialog opens, focus is
+appropriate and externally initiated recording does not begin while a
+settings dialog is open. While actively recording, confirm sensitive
+controls are disabled or clearly refused.</li>
+<li>Run with JAWS, NVDA and Narrator separately, and record what the
+category list, result and focused setting actually announce. Include
+Windows text scaling and a keyboard-only pass.</li>
+</ol>
+<h2 id="app-only-device-visibility">App-only device visibility</h2>
+<ol type="1">
+<li>With two microphones and two cameras where possible, open
+Preferences, Devices, Manage hidden devices. Repeat once from the Camera
+context menu’s Manage device visibility. Read each row by keyboard and
+use Space or Shift+F10 to hide one. Cancel and verify that nothing
+changed. Repeat with OK and verify only that device disappears from
+Capture.</li>
+<li>Unplug and reconnect the hidden device. It should stay hidden when
+Windows reports the same endpoint identity. A different newly attached
+device should appear without taking focus or automatically becoming a
+source. Show the old device again in Preferences, including while it is
+disconnected.</li>
+<li>Select a visible mic and pull its cable before starting. Check and
+Record must refuse to use the Windows default or another device with the
+same label. Then choose <strong>Windows default microphone</strong>: the
+row and the selection summary name the current default; change the
+default in Windows settings and press Check again: the new one is named.
+Start recording, change the default again: the take keeps the device it
+started with. Test two identical camera labels similarly; each must read
+with its own “(device N)” suffix. While recording, verify
+attaching/removing unrelated devices does not interrupt the take or
+broaden the sources. Review device loss with JAWS, NVDA and
+Narrator.</li>
+</ol>
+<h2 id="broadcast-live">Broadcast live</h2>
+<p>Use a test server you control (an Icecast server with two mounts, and
+a SHOUTcast v1 server if you can) and synthetic sound.</p>
+<ol type="1">
+<li>With only the keyboard, open <strong>Broadcast &gt; Go live</strong>
+(Ctrl+Alt+Shift+G). Tab through the window top to bottom; every control
+has a name, F1 help, and no access key is used twice. Escape closes
+without going live.</li>
+<li>In <strong>Other servers</strong>, press Insert, fill in a second
+mount with a name said aloud, and choose Add. The row reads its name,
+where, state and quality. Space turns it off and on; Enter edits; Delete
+removes. Give it Speech quality.</li>
+<li>Press <strong>Check</strong> with no microphone in the stream: a
+Stop is said and focus moves to Check result. Put the microphone in,
+check again; make two rows the same mount and confirm the Stop names
+both.</li>
+<li><strong>Test the connection</strong>: each server is named with its
+own result, and a wrong password names the server it belongs to.</li>
+<li>Turn on the saved copy as FLAC, a new file every 15 minutes, the
+title list, and a now-playing file. Go live. Confirm “On air” is said
+per server only once sound arrives, and the live window opens without
+taking focus.</li>
+<li>Change the now-playing file; listeners’ players show the new title,
+the status bar updates, and nothing is spoken. Type a title in the live
+window and press Enter.</li>
+<li>Stop one server at the server end. Only that server is said to drop,
+with “The other servers continue”, and it reconnects by itself when the
+server returns.</li>
+<li>Mute everything public (Ctrl+Alt+Shift+Z) and check that listeners
+hear silence and the connection stays. Try <strong>Record</strong> while
+live: it is unavailable. Try to close Capture: it asks first, and No
+keeps the show going.</li>
+<li>Stop (Ctrl+Alt+Shift+E). Hear “Broadcast ended” and how many parts
+were saved; Activity (Shift+F9) holds the copy with Open Folder; the
+title list sits beside it with show times.</li>
+<li>Repeat steps 1 to 5 with JAWS, NVDA and Narrator, and with braille,
+and with sounds off.</li>
+<li>Mute everything public, speak, unmute, stop. The saved copy has your
+speech from the muted stretch; listeners heard silence.</li>
+<li>Choose a <strong>Microphone for the stream</strong>, then unplug it
+and press Check: the check stops and names it. Plug it back, check
+again, and go live.</li>
+<li>With NVDA running, go live with system sound in. Start Narrator: you
+hear that system sound is silent for listeners, and a listener hears no
+Narrator speech and no system sound. Close Narrator: system sound comes
+back. Repeat starting from no reader at Go Live, then starting
+NVDA.</li>
+<li>Choose headphones under <strong>Hear the broadcast on</strong> and
+go live: you hear the stream a moment behind. Alt+Shift+H stops and
+starts it. Mute everything public silences it too.</li>
+<li>With two listeners connected, press <strong>Who is
+listening</strong> (Ctrl+Alt+Shift+A): the total and each server are
+said. Confirm on the server’s log that no source password was sent.</li>
+</ol>
+<h2 id="microphone-marks-and-warnings">Microphone, marks and
+warnings</h2>
+<ol type="1">
+<li>With a two-input interface and the microphone on input 1, choose
+<strong>Microphone channels</strong>, Input 1 only. Record ten seconds:
+the voice is in both ears at full level. Check says which input to
+choose when it is set wrong.</li>
+<li>Open <strong>Microphone sound…</strong> while recording. Turn the
+gain up and down and hear it change at once; turn on the gate and hear
+the room drop between phrases but not go silent; shout near the
+microphone with the limiter on and confirm the file does not clip.
+Cancel puts back the old settings, OK keeps them, Reset restores the
+defaults. Repeat while live.</li>
+<li>Switch the microphone’s hardware mute on while recording: about 3
+seconds later you hear that it is silent, once; switch it off: you hear
+that sound is back, once.</li>
+<li>Record a screen demo and press <strong>Mark this moment</strong>
+(Ctrl+Alt+Shift+B) three times, once while paused. Each is said with its
+number and time, such as “Marker 2 at 1 minute 3 seconds”. The saved
+<code>.cue</code> has four tracks; open the recording in QUILL Studio’s
+Chapter Workbench and it offers the marks as chapters.</li>
+<li>Cover the camera, or play a black video full screen, for 5 seconds:
+you hear that the picture is black, once, then that it is back. Leave
+the desktop still for a minute: nothing is said.</li>
+<li>Record a program that plays in one ear only. The verification says
+it is only in that ear and the result is Needs review.</li>
+<li>In Preferences &gt; File format, choose each sound-only format in
+turn and record audio only: the file has the right extension and
+plays.</li>
+<li>Do steps 2 to 4 with JAWS, NVDA and Narrator: a sentence raised from
+a menu is heard whole after the menu closes.</li>
+</ol>
+</main>
+</body>
+</html>

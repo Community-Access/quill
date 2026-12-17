@@ -48,7 +48,8 @@ _TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50, "sixty": 60}
 class VoiceIntent:
     """A recognized command: an ``action`` and an optional integer ``value``.
 
-    ``value`` is milliseconds for ``skip``/``seek`` and whole minutes for ``sleep``.
+    ``value`` is milliseconds for ``skip``/``seek``, whole minutes for ``sleep``
+    and hundredths of normal speed for ``speed`` (250 is 2.5 times).
     """
 
     action: str
@@ -115,6 +116,42 @@ def _parse_spoken_time(text: str) -> int | None:
     return total * 1000
 
 
+_SPEED_PHRASE = re.compile(
+    r"^(?:set (?:the )?speed(?: to)?|speed(?: to)?|play at|playback speed)\s+(.+?)"
+    r"(?:\s*(?:x|times(?: speed)?|times normal|speed))?$"
+)
+
+
+def _spoken_speed(text: str) -> int | None:
+    """ "speed 2.5", "set speed to three", "play at 4 and a half times" -> hundredths.
+
+    On the family's speed scale (:mod:`quill.core.media.speed_scale`): 0.25 up to
+    the scale's absolute limit. The player clamps to the listener's Fastest speed.
+    ``None`` when the phrase is not a speed or holds no number.
+    """
+    from quill.core.media.speed_scale import SPEED_LIMIT, SPEED_MIN, clamp_speed
+
+    match = _SPEED_PHRASE.match(text)
+    if match is None:
+        return None
+    spoken = match.group(1).strip()
+    half = spoken.endswith(" and a half")
+    if half:
+        spoken = spoken[: -len(" and a half")].strip()
+    try:
+        value = float(spoken)
+    except ValueError:
+        whole = _words_to_int(spoken)
+        if whole is None:
+            return None
+        value = float(whole)
+    if half:
+        value += 0.5
+    if value <= 0:
+        return None
+    return int(round(clamp_speed(min(max(value, SPEED_MIN), SPEED_LIMIT)) * 100))
+
+
 def _spoken_seconds(text: str, default_unit: int) -> int | None:
     """Parse a spoken amount ("two minutes", "90 seconds", "5") into seconds.
 
@@ -173,6 +210,9 @@ def parse_voice_command(text: str) -> VoiceIntent | None:
         return VoiceIntent("where_am_i")
     if "mute" in t or "unmute" in t:
         return VoiceIntent("mute")
+    speed = _spoken_speed(t)
+    if speed is not None:
+        return VoiceIntent("speed", speed)
     if "faster" in t or "speed up" in t:
         return VoiceIntent("faster")
     if "slower" in t or "slow down" in t:

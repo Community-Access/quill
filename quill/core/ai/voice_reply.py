@@ -47,8 +47,16 @@ __all__ = [
 
 #: Providers :mod:`quill.core.ai.cloud_tts` can *speak* with. ElevenLabs is in
 #: that module's catalog for audio export only, so choosing it for a spoken
-#: reply has to degrade rather than fail at the moment of speaking.
-_SPEAKABLE_CLOUD_PROVIDERS = frozenset({"openai", "gemini"})
+#: reply has to degrade rather than fail at the moment of speaking. OpenAI left
+#: on 2027-01-06 (cloud_tts.RETIRED_PROVIDERS): a saved choice of it degrades
+#: to QUILL's own voice and says why.
+_SPEAKABLE_CLOUD_PROVIDERS = frozenset({"gemini"})
+_RETIRED_PROVIDERS = {
+    "openai": (
+        "OpenAI shuts down its read-aloud voices on 6 January 2027; choose another "
+        "AI voice in Voice Reply Settings."
+    ),
+}
 
 _MODE_LABELS = {
     "announce": "a short spoken summary",
@@ -141,7 +149,9 @@ def plan_voice_reply(
     reason = ""
     if mode == "ai_voice":
         provider = (settings.ai_tts_provider or "").strip().lower()
-        if provider not in _SPEAKABLE_CLOUD_PROVIDERS:
+        if provider in _RETIRED_PROVIDERS:
+            mode, reason = "local_tts", _RETIRED_PROVIDERS[provider]
+        elif provider not in _SPEAKABLE_CLOUD_PROVIDERS:
             mode, reason = (
                 "local_tts",
                 f"{provider or 'That provider'} cannot speak replies, only export audio.",

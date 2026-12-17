@@ -37,6 +37,8 @@ wx-free. Whether a window *is* maximized is wx's question and is asked in
 
 from __future__ import annotations
 
+import logging
+import math
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -48,6 +50,8 @@ __all__ = [
     "save_geometry",
 ]
 
+logger = logging.getLogger(__name__)
+
 STORE_NAME = "app_window_geometry.json"
 
 #: No window may be remembered smaller than this. A window restored to 40x30 --
@@ -56,6 +60,10 @@ STORE_NAME = "app_window_geometry.json"
 #: "make that window usable again".
 MIN_WIDTH = 320
 MIN_HEIGHT = 240
+
+#: No stored dimension may exceed what a signed 32-bit int holds: past that,
+#: wx cannot even pass the number to Windows, and the store reads it as unset.
+MAX_DIMENSION = 2**31 - 1
 
 
 @dataclass(slots=True)
@@ -117,21 +125,58 @@ def has_geometry(data_dir: Path, app_id: str) -> bool:
 
 
 def _positive_int(value: object) -> int:
-    """*value* as a positive int, or 0 for anything that is not one."""
+    """*value* as a positive int, or 0 for anything that is not one.
+
+    Python's json reads ``Infinity``, ``NaN`` and ``1e999`` without complaint,
+    and ``int()`` of those raises -- which, uncaught, crashed every app's
+    startup over one damaged width (finding #2669). A finite number too large
+    for the C int wx hands to Windows is no more a window size, so it is unset
+    too.
+    """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
+    if isinstance(value, float) and not math.isfinite(value):
+        return 0
     number = int(value)
-    return number if number > 0 else 0
+    return number if 0 < number <= MAX_DIMENSION else 0
 
 
 def save_geometry(data_dir: Path, app_id: str, geometry: WindowGeometry) -> None:
-    """Persist one app's geometry without disturbing the others'."""
-    from quill.core.storage import write_json_atomic
+    """Persist one app's geometry without disturbing the others'. Never raises.
 
-    raw = _read_all(data_dir)
+    Every app in the family shares the store, so the read and the write hold
+    one cross-process lock, and a store that cannot be read is never replaced
+    by this app's one entry (finding #2669): a damaged one is kept aside as
+    ``<name>.bad-<n>`` first, and one that is merely locked is left alone --
+    losing a window size is cheaper than losing every other app's.
+    """
+    from quill.core.file_lock import guarded_write
+    from quill.core.storage import (
+        StoreUnreadableError,
+        quarantine_damaged,
+        read_json_strict,
+        write_json_atomic,
+    )
+
+    path = _store_path(data_dir)
     entry: dict[str, object] = {"maximized": bool(geometry.maximized)}
     if geometry.width > 0 and geometry.height > 0:
         entry["width"] = max(MIN_WIDTH, int(geometry.width))
         entry["height"] = max(MIN_HEIGHT, int(geometry.height))
-    raw[str(app_id)] = entry
-    write_json_atomic(_store_path(data_dir), raw)
+    try:
+        with guarded_write(path):
+            try:
+                raw = read_json_strict(path, default={})
+            except StoreUnreadableError as exc:
+                if not exc.damaged or quarantine_damaged(path) is None:
+                    logger.warning("window geometry: %s Not saved.", exc)
+                    return
+                raw = {}
+            if not isinstance(raw, dict):
+                if quarantine_damaged(path) is None:
+                    return
+                raw = {}
+            raw[str(app_id)] = entry
+            write_json_atomic(path, raw)
+    except OSError as exc:
+        logger.warning("window geometry: could not save %s (%s)", path.name, exc)

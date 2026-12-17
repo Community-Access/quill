@@ -22,8 +22,14 @@ class ContextCommands(unittest.TestCase):
             frame.scanners.SetItems(["Fictional flatbed"])
             frame.scanners.SetSelection(0)
             frame.update()
-            self.assertFalse(frame.commands["check"].IsEnabled())
-            self.assertTrue(frame.commands["scan"].IsEnabled())
+            # Rows stay enabled and say why (scan_why_not); the gate is command_allowed.
+            self.assertTrue(frame.commands["check"].IsEnabled())
+            self.assertFalse(frame.command_allowed("check"))
+            said = []
+            with patch.object(frame, "say", side_effect=said.append):
+                frame.ProcessCommand(frame.commands["check"].GetId())
+            self.assertTrue(said and "page" in said[-1].lower(), said)
+            self.assertTrue(frame.command_allowed("scan"))
             page = ScanPage(Path(frame.storage.name) / "page.png", corrected="Local text")
             frame.pages = [page]
             frame.page_list.Append("Page 1")
@@ -53,14 +59,14 @@ class ContextCommands(unittest.TestCase):
             self.assertIs(frame.current, page)
 
             def turn_right(menu, position):
-                return menu.FindItem("Rotate working copy right")
+                return menu.FindItem("Rotate right")
 
             with patch.object(
                 frame.page_list, "GetPopupMenuSelectionFromUser", side_effect=turn_right
             ):
                 frame.context.popup(frame.page_list, wx.DefaultPosition)
             self.assertEqual(page.turns, 1)
-            frame.ProcessCommand(frame.commands["focus_status"].GetId())
+            frame.context.focus_status()  # F6 is now Next area (10c738b35)
             wx.Yield()
             cells = frame.context.cells
             self.assertTrue(cells.has_focus())
@@ -74,12 +80,12 @@ class ContextCommands(unittest.TestCase):
             self.assertIs(wx.Window.FindFocus(), editor)
             frame.busy = True
             frame.update()
-            self.assertFalse(frame.commands["scan"].IsEnabled())
-            self.assertFalse(frame.commands["retry"].IsEnabled())
-            self.assertFalse(frame.commands["cancel"].IsEnabled())
+            self.assertFalse(frame.command_allowed("scan"))
+            self.assertFalse(frame.command_allowed("retry"))
+            self.assertFalse(frame.command_allowed("cancel"))
             frame.handle = object()
             frame.update()
-            self.assertTrue(frame.commands["cancel"].IsEnabled())
+            self.assertTrue(frame.command_allowed("cancel"))
         finally:
             frame.handle = None
             frame.busy = False

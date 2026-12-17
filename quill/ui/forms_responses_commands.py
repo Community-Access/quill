@@ -19,7 +19,7 @@ from typing import Any
 
 from quill.core.forms import qaf_site as bs
 from quill.core.forms import responses as rs
-from quill.core.storage import write_text_atomic
+from quill.core.storage import StoreUnreadableError, write_text_atomic
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui import wordpress_route_dialogs as rdlg
 
@@ -88,7 +88,10 @@ class FormsResponsesCommands:
     def _show_responses(  # noqa: C901 - one window, one closure per button
         self, profile: Any, api: Any, form: bs.SiteForm, live: list[bs.Response]
     ) -> None:
-        self.published().mark_seen(profile.id, form.id, max(form.entry_count, len(live)))  # type: ignore[attr-defined]
+        try:
+            self.published().mark_seen(profile.id, form.id, max(form.entry_count, len(live)))  # type: ignore[attr-defined]
+        except StoreUnreadableError:
+            pass  # the seen count waits; the store is never rewritten from a failed read (#2764)
         title = form.title or "Untitled form"
         labels = form.question_labels()
         if not live:

@@ -33,6 +33,7 @@ import ctypes
 import logging
 import sys
 from ctypes import wintypes
+from time import monotonic
 from typing import Any
 
 logger = logging.getLogger(__name__)
@@ -47,22 +48,22 @@ _OBJID_CLIENT = 0xFFFFFFFC
 
 _provider_cache: Any | None = None
 _provider_hwnd: int = 0
-_unavailable = False  # latched after a hard setup failure; retried per session
+_retry_after = 0.0
 #: Outcome of the last raise (S_OK, an HRESULT, or why none was made): diagnostics.
 last_result = ""
 
 
 def available() -> bool:
     """True when the UIA notification chain can be attempted on this platform."""
-    return sys.platform == "win32" and not _unavailable
+    return sys.platform == "win32" and monotonic() >= _retry_after
 
 
 def reset_for_tests() -> None:
-    global _provider_cache, _provider_hwnd, _unavailable, last_result
+    global _provider_cache, _provider_hwnd, _retry_after, last_result
     last_result = ""
     _provider_cache = None
     _provider_hwnd = 0
-    _unavailable = False
+    _retry_after = 0.0
 
 
 def announce(message: str, *, important: bool = False) -> bool:
@@ -73,8 +74,8 @@ def announce(message: str, *, important: bool = False) -> bool:
     interrupts the reader's current utterance (internal-state narration);
     routine announcements queue behind it.
     """
-    global _unavailable, last_result
-    if not message or sys.platform != "win32" or _unavailable:
+    global _retry_after, last_result
+    if not message or not available():
         return False
     try:
         provider = _own_window_provider()
@@ -95,7 +96,9 @@ def announce(message: str, *, important: bool = False) -> bool:
     except Exception as exc:  # noqa: BLE001 - the channel is best-effort
         last_result = f"raised {type(exc).__name__}"
         logger.debug("Narrator UIA notification failed: %s", exc)
-        _unavailable = True
+        # Avoid a tight loop on a missing provider. Try the next new
+        # message after the cooldown, without replaying stale speech.
+        _retry_after = monotonic() + 30.0
         return False
 
 
@@ -152,26 +155,54 @@ def _accessible_for_hwnd(hwnd: int) -> Any | None:
         return None
 
 
+# Window-selection constants (winuser.h).
+_GWL_EXSTYLE = -20
+_GW_OWNER = 4
+_WS_EX_TOOLWINDOW = 0x00000080
+
+
 def _own_top_level_hwnd() -> int:
-    """A visible top-level window handle owned by this process, or 0."""
+    """The window to raise the notification on, or 0 (#2433).
+
+    The foreground window when this process owns it (the window the user is
+    in); otherwise the app's main window -- the first visible top-level window
+    that is not a tool window and has no owner. ``EnumWindows`` walks z-order,
+    so its first visible hit alone can be a tooltip or a helper window, which
+    a reader may not voice a notification from.
+    """
     try:
         user32 = ctypes.WinDLL("user32", use_last_error=True)
         kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        user32.GetForegroundWindow.restype = wintypes.HWND
+        user32.GetWindow.restype = wintypes.HWND
         current_pid = kernel32.GetCurrentProcessId()
+
+        def _ours(hwnd: int) -> bool:
+            pid = wintypes.DWORD(0)
+            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
+            return bool(pid.value == current_pid and user32.IsWindowVisible(hwnd))
+
+        foreground = int(user32.GetForegroundWindow() or 0)
+        if foreground and _ours(foreground):
+            return foreground
+
         found = wintypes.HWND(0)
 
         @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
         def _on_window(hwnd: int, _lparam: int) -> bool:
-            pid = wintypes.DWORD(0)
-            user32.GetWindowThreadProcessId(hwnd, ctypes.byref(pid))
-            if pid.value == current_pid and user32.IsWindowVisible(hwnd):
-                found.value = hwnd
-                return False  # stop enumerating
-            return True
+            if not hwnd or not _ours(hwnd):
+                return True
+            if user32.GetWindowLongW(hwnd, _GWL_EXSTYLE) & _WS_EX_TOOLWINDOW:
+                return True
+            if user32.GetWindow(hwnd, _GW_OWNER):
+                return True
+            found.value = hwnd
+            return False  # stop enumerating
 
         user32.EnumWindows(_on_window, 0)
         return int(found.value or 0)
-    except Exception:  # noqa: BLE001
+    except Exception as exc:  # noqa: BLE001
+        logger.debug("Narrator target window lookup failed: %s", exc)
         return 0
 
 

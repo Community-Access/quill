@@ -503,8 +503,8 @@ msgstr ""
 
 #: quill/ui/ai_hub_dialog.py:807
 msgid ""
-"Audio transcription uses OpenAI Whisper (configure your OpenAI API key on"
-" the Provider tab). Speaker diarization (identifying who said what) uses "
+"Audio transcription uses OpenAI's gpt-transcribe (configure your OpenAI "
+"API key on the Provider tab). Speaker diarization (identifying who said what) uses "
 "Deepgram Nova-3 and requires a separate Deepgram API key."
 msgstr ""
 

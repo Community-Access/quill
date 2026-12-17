@@ -31,8 +31,15 @@ def _probe_provider(provider: str, api_key: str) -> tuple[bool, str]:
             # is unavailable to the account — e.g. Gemini returns HTTP 404 "model ... is
             # no longer available to new users" (#1231). Don't reject a good key over one
             # model: fall back to listing the account's models, which only needs the key.
-            # A bad key lists nothing, so this stays a real key check.
+            # A bad key lists nothing, so this stays a real key check. But a refusal
+            # about the account (OpenRouter's BYOK-only workspace, #4156) fails every
+            # model, and a model list would wrongly call the key ready: say what to change.
+            from quill.core.ai.model_fallback import account_problem
             from quill.core.assistant_ai import list_assistant_models
+
+            problem = account_problem(provider, str(chat_exc))
+            if problem:
+                return (False, problem)
 
             models, list_error = list_assistant_models(settings, api_key)
             if models:

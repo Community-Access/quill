@@ -154,6 +154,28 @@ def test_every_installer_build_runs_the_gate_for_its_own_app(gate) -> None:
         assert "[switch]$SkipPublishedCheck" in text, path
 
 
+def test_scan_unsigned_package_checks_every_version_without_claiming_a_release(gate) -> None:
+    script = _build_scripts()["quillscan"].read_text(encoding="utf-8-sig")
+    _, condition, branches = script.partition(
+        'if ($Channel -eq "dev" -and -not $Sign -and $env:QUILL_SIGN -ne "1") {'
+    )
+    assert condition, "The unsigned, non-publishing Scan build needs its own gate invocation"
+    dev, release = branches.split("} else {", 1)
+    assert "Assert-QuillSiblingVersions " in dev and "-Channel $Channel" in dev
+    assert "-Releasing" not in dev and "-Skip" not in dev
+    assert '-Releasing @("quillscan")' in release.split("}", 1)[0]
+
+    current = {"quillscan": "1.0.1+1", "radio": "3.0.4"}
+    assert gate.disagreements(current, current, set(), channel="dev") == []
+    for app, newer in (("quillscan", "1.0.1+2"), ("radio", "3.0.5")):
+        published = {**current, app: newer}
+        errors = gate.disagreements(current, published, set(), channel="dev")
+        assert len(errors) == 1 and errors[0].startswith(f"{app}:")
+    for channel in ("stable", "dev"):
+        errors = gate.disagreements(current, current, {"quillscan"}, channel=channel)
+        assert "already published" in errors[0]
+
+
 def test_tag_prefixes_are_the_ones_releases_are_tagged_with(gate) -> None:
     from quill.core.release_tags import release_tag
 

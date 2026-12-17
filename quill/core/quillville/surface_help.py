@@ -1,0 +1,108 @@
+"""What every QuillVille window is *for* -- the F1 help's opening paragraph.
+
+The same shape as every other family app's catalogue (QUILL Transcribe's is
+the template): wx-free, keyed by **window title** because the title is what a
+window already announces and what a person quotes back, and composed by
+:mod:`quill.ui.app_context_help` -- the purpose of the window first, then the
+focused control's own help.
+
+Gated (GATE-QUILLVILLE-HELP, ``quill/tools/quillville_help_audit.py``): every
+window title constructed in ``quill/apps/quillville*.py`` must resolve here.
+The shared windows QuillVille opens (Release Channel, Find a Setting or
+Command, the update offer) are listed too, so F1 in them says what they are
+for *here*.
+
+Wording: one to three sentences, to the person, no key-by-key tours.
+"""
+
+from __future__ import annotations
+
+__all__ = [
+    "GENERIC_PURPOSE",
+    "PREFIX_PURPOSES",
+    "PURPOSES",
+    "is_known_title",
+    "purpose_for_title",
+]
+
+#: Surface purposes by exact window title.
+PURPOSES: dict[str, str] = {
+    # -- the window --------------------------------------------------------------
+    "QuillVille": (
+        "QuillVille knows every QUILL app: whether it is on this computer, whether it "
+        "is running, and whether a newer version is out. On the Apps page, type what "
+        "you want to do to find an app, then open, install or update it with the "
+        "button or the Apps menu. The What's New page lists the family's recent "
+        "releases, and the News page its announcements."
+    ),
+    # -- its own windows ---------------------------------------------------------
+    "Check the Family": (
+        "A report on every QUILL app installed here: whether its program is where it "
+        "should be, its version, and whether it is registered with the shared runtime. "
+        "Copy puts the whole report on the clipboard, ready to send to support."
+    ),
+    "Back Up Family Settings": (
+        "Choose where to save one zip file with the settings of every QUILL app. "
+        "Caches, logs and recordings are left out, and so are passwords and keys."
+    ),
+    "Restore Family Settings": (
+        "Choose a family settings backup to read back. QuillVille then says which "
+        "apps it will change and asks you to close them first; nothing is written "
+        "until you agree."
+    ),
+    "Find a Setting or Command": (
+        "Every menu command in QuillVille, searchable by name. Type part of a name; "
+        "Down moves into the matches; Enter does the highlighted one."
+    ),
+    "Update downloaded": (
+        "A new QuillVille is on disk and ready. Install and restart applies it and "
+        "relaunches -- your settings are kept -- or Open folder shows the installer."
+    ),
+}
+
+#: Purposes for windows whose titles carry live data, matched by prefix.
+PREFIX_PURPOSES: tuple[tuple[str, str], ...] = (
+    (
+        "What's New in ",
+        "The release notes of this app for every version newer than the one on this "
+        "computer, newest first, to read with the arrow keys. Copy puts them on the "
+        "clipboard.",
+    ),
+    (
+        "Help:",
+        "This is the help window itself: the purpose of the window you were in, "
+        "then the control you were on. Escape returns you to it.",
+    ),
+)
+
+GENERIC_PURPOSE = (
+    "A QuillVille window. Tab moves between its controls, Escape closes it, "
+    "and F1 on any control explains that control."
+)
+
+# Release channels (joined 2026-10-24): the shared windows (quill/ui/updates)
+# take their titles and purposes from one place, so a title can never ship
+# without its F1 paragraph.
+from quill.core.updater.wording import window_titles as _channel_windows  # noqa: E402
+
+PURPOSES.update(_channel_windows("QuillVille"))
+
+
+def purpose_for_title(title: str) -> str:
+    """The purpose paragraph for a window titled *title* (never empty)."""
+    stripped = title.strip()
+    exact = PURPOSES.get(stripped)
+    if exact:
+        return exact
+    for prefix, purpose in PREFIX_PURPOSES:
+        if stripped.startswith(prefix):
+            return purpose
+    return GENERIC_PURPOSE
+
+
+def is_known_title(title: str) -> bool:
+    """True when *title* resolves to an authored purpose (the gate's check)."""
+    stripped = title.strip()
+    if stripped in PURPOSES:
+        return True
+    return any(stripped.startswith(prefix) for prefix, _p in PREFIX_PURPOSES)

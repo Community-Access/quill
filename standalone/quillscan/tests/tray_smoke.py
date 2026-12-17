@@ -57,9 +57,12 @@ class TrayWorkflow(unittest.TestCase):
                 menu = icon.CreatePopupMenu()
                 try:
                     self.assertEqual(menu.GetMenuItems()[0].GetItemLabelText(), "Open QUILL Scan")
-                    self.assertFalse(
-                        menu.FindItemById(menu.FindItem("Quick scan and read")).IsEnabled()
-                    )
+                    # The rows are the main menu's own labels, and every row runs:
+                    # one that cannot says why (run_or_explain), so none is dimmed.
+                    scan_label = frame.commands["scan"].GetItemLabelText()
+                    row = menu.FindItemById(menu.FindItem(scan_label))
+                    self.assertIsNotNone(row)
+                    self.assertTrue(row.IsEnabled())
                 finally:
                     menu.Destroy()
                 frame.busy = True

@@ -14,24 +14,22 @@ from typing import Any
 
 import wx
 
+from quill.core.media.speed_scale import list_speeds
 from quill.ui.dpi import dip, dip_size
 from quill.ui.notes_reader import NotesReader
 from quill.ui.podcasts.now_playing_info import bind_info_field
 from quill.ui.podcasts.now_playing_time import slider_value_words
+from quill.ui.podcasts.peer_window import peer_button as _button
 from quill.ui.slider_keys import bind_up_means_more
 from quill.ui.time_slider_accessible import speak_time_value
 
 __all__ = ["SPEEDS", "TITLE", "build_controls"]
 
 TITLE = "Now Playing"
-#: The nine speeds the chooser offers; Custom... takes any other.
-SPEEDS: tuple[float, ...] = (0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0)
-
-
-def _button(panel: Any, label: str, help_text: str) -> Any:
-    button = wx.Button(panel, label=label)
-    button.SetHelpText(help_text)
-    return button
+#: The speeds the chooser offers at the family's default Fastest speed -- the
+#: twenty quarter steps from 0.25 to 5 -- and Custom... takes any other. A
+#: higher Fastest speed adds whole numbers above 5 (see build_controls).
+SPEEDS: tuple[float, ...] = list_speeds()
 
 
 def build_controls(self: Any, host: Any) -> None:
@@ -104,13 +102,19 @@ def build_controls(self: Any, host: Any) -> None:
     levels = wx.BoxSizer(wx.HORIZONTAL)
     wx.StaticText(panel, label="Speed:")
     speed_caption = panel.GetChildren()[-1]
-    self._speeds: list[float] = list(SPEEDS)
+    from quill.ui.speed_prefs import fastest
+
+    self._speeds: list[float] = list(list_speeds(fastest()))
+    #: How many of the rows are the scale's own; one more is the live exact speed.
+    self._speed_base = len(self._speeds)
     self._speed = wx.Choice(
         panel, choices=[*(f"{value:g}x" for value in self._speeds), "Custom..."]
     )
     self._speed.SetHelpText(
         "Playback speed, for this show or for every podcast, as the Speed keys "
-        "choose it. The status bar and the keys change the same setting."
+        "choose it: quarter steps from 0.25 to 5, then whole numbers up to your "
+        "Fastest speed. Custom... takes a typed speed or a change such as x2 or "
+        "+20%. The status bar and the keys change the same setting."
     )
     wx.StaticText(panel, label="Volume:")
     volume_caption = panel.GetChildren()[-1]

@@ -21,11 +21,15 @@ from quill.apps.beacon import (
     capture,
     capture_bridge,
     db,
+    destinations,
+    edit_keys,
     exporters,
     external_player,
     first_task,
     health_words,
+    help_docs,
     importers,
+    list_keys,
     paths,
     results_follow,
     routing,
@@ -36,12 +40,12 @@ from quill.apps.beacon import publish as publish_mod
 from quill.apps.beacon import startup as _startup
 from quill.apps.beacon.ai import BeaconAiMixin
 from quill.apps.beacon.announce import Announcer
+from quill.apps.beacon.collections_ui import BeaconCollectionsMixin
 from quill.apps.beacon.commands import Command, CommandPalette
 from quill.apps.beacon.dialogs import (
     A11ySettingsDialog,
     AttachmentsDialog,
     BuildSearchDialog,
-    CollectionEditorDialog,
     PreferencesDialog,
     PublishDialog,
     QuickCaptureDialog,
@@ -51,7 +55,6 @@ from quill.apps.beacon.dialogs import (
     StatusCenterDialog,
     SyncHistoryDialog,
     SyncSettingsDialog,
-    TrailEditorDialog,
     TrailStepDialog,
 )
 from quill.apps.beacon.model import SCHEMA_VERSION
@@ -97,7 +100,9 @@ def _name(ctrl: wx.Control, name: str) -> None:
     ctrl.SetName(name)
 
 
-class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin):
+class BeaconFrame(
+    ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin, BeaconCollectionsMixin
+):
     def __init__(self) -> None:
         super().__init__(None, title=_TITLE, size=dip_size(None, 1100, 720))
         # Maximized by default, and remembered after that, like every other app
@@ -137,6 +142,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         app_context_help.install(self)
 
         self._build_menu()
+        edit_keys.install(self)  # a menu choice is told apart from its key
         self._build_ui()
         a11y_mod.apply_to_frame(self, self.a11y)
         self._refresh_sidebar()
@@ -253,33 +259,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
 
     # -- collection / trail / repair editors (PRD 16, 17.4) ------------------
 
-    def _on_collection_editor(self, _e) -> None:
-        from quill.apps.beacon.model import Collection
-
-        names = [c.name for c in self.store.list_collections()]
-        # If a collection is selected in the sidebar, edit it; otherwise create.
-        scope = self.current_scope or ""
-        existing = None
-        if scope.startswith("collection:"):
-            existing = self.store.collection_by_name(scope.split(":", 1)[1])
-        dlg = CollectionEditorDialog(self, collection=existing, existing_names=names)
-        if dlg.ShowModal() == wx.ID_OK and dlg.result():
-            r = dlg.result()
-            col = Collection(
-                collection_id=r["collection_id"],
-                name=r["name"],
-                description=r["description"],
-                parent_id=r["parent_id"],
-                sharing=r["sharing"],
-                color=r["color"],
-            )
-            self.store.put_collection(col)
-            self.store.conn.commit()
-            self._refresh_sidebar()
-            action = "updated" if r["collection_id"] else "saved"
-            self.announcer.say(f"Collection {r['name']} {action}")
-        dlg.Destroy()
-
     # -- publish a collection as a read-only web page (plan section 12) -------
 
     def _bridge_port(self) -> int | None:
@@ -315,21 +294,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             self, publisher=self.publisher, collection_name=name, port=self._bridge_port()
         )
         dlg.ShowModal()
-        dlg.Destroy()
-
-    def _on_trail_editor(self, _e) -> None:
-        from quill.apps.beacon.model import Trail
-
-        dlg = TrailEditorDialog(self, self.store)
-        if dlg.ShowModal() == wx.ID_OK and dlg.result():
-            r = dlg.result()
-            kwargs = dict(title=r["title"], description=r["description"], steps=r["steps"])
-            if r["trail_id"]:
-                kwargs["trail_id"] = r["trail_id"]
-            trail = Trail(**kwargs)
-            self.store.put_trail(trail)
-            self.store.conn.commit()
-            self.announcer.say(f"Trail {r['title']} saved with {len(r['steps'])} step(s)")
         dlg.Destroy()
 
     def _on_smart_collections(self, _e) -> None:
@@ -546,18 +510,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             "Show the capture bridge URL and token for browser extensions",
         )
         m_tools.AppendSeparator()
-        self._add(
-            m_tools,
-            "&Collection Editor...\tCtrl+Shift+C",
-            self._on_collection_editor,
-            "Edit the selected collection, or create a new one",
-        )
-        self._add(
-            m_tools,
-            "&Trail Editor...\tCtrl+Alt+T",
-            self._on_trail_editor,
-            "Create or edit a learning trail",
-        )
+        self._append_collection_items(m_tools)  # collection and trail rows (collections_ui)
         self._add(
             m_tools,
             "S&mart Collections Manager...\tCtrl+Alt+Shift+G",
@@ -633,14 +586,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             self._on_get_help,
             "Write to support about a problem, a question or an idea",
         )
-        # The changelog in the browser, on the key every standalone QuillVille
-        # app gives it (quill.ui.whats_new).
-        self._add(
-            m_help,
-            "&What's New\tCtrl+Shift+F1",
-            self._on_whats_new,
-            "Open QuillBeacon's changelog in your browser",
-        )
+        help_docs.append_items(self, m_help)  # User Guide, What's New
         check_id = self._add(
             m_help,
             "Check for &Updates...\tCtrl+Alt+U",
@@ -679,14 +625,17 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         self.dest_list = wx.ListBox(sidebar, style=wx.LB_SINGLE)
         _name(
             self.dest_list,
-            "Destinations and collections. Enter to open, F2 to rename a collection.",
+            "Destinations, collections and trails. Enter opens; F2 renames, Delete deletes.",
         )
         self.dest_list.SetHelpText(
             "Where you are looking: the built-in destinations (Inbox, All "
             "Bookmarks, Favorites, Trash...), then your collections, [smart] "
             "saved searches, and > trails with their progress counts. "
-            "Selecting a row scopes the bookmark list to it; selecting a "
-            "trail opens its step-through window instead."
+            "Arrowing onto a row scopes the bookmark list to it; Enter moves "
+            "to those bookmarks, or opens a trail's step-through window. F2 "
+            "edits a collection or renames a trail; Delete deletes either "
+            "after asking, keeping every bookmark. The Applications key lists "
+            "the row's commands."
         )
         sb_sizer.Add(self.dest_list, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
         self.new_col_btn = wx.Button(sidebar, label="New &Collection")
@@ -712,9 +661,9 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         set_spoken_name(self.search_box, "Search bookmarks")
         self.search_box.SetHelpText(
             "Search the library with plain words or the query grammar: "
-            'type:episode, tag:research, collection:"News", health:broken, '
-            "domain:example.com, not:word, has:note. Results update as you "
-            "type; Down arrow moves into them and Escape clears the search."
+            'type:episode, tag:research, collection:"News", added:thisweek, '
+            "opened:never, health:broken, domain:example.com, has:note. Results "
+            "update as you type; Down or Enter moves into them, Escape clears."
         )
         search_row.Add(self.search_box, 1, wx.EXPAND | wx.ALL, 6)
         self.sort_combo = wx.ComboBox(
@@ -761,7 +710,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
 
         details_label = wx.StaticText(right, label="D&etails")
         right_sizer.Add(details_label, 0, wx.LEFT | wx.RIGHT, 8)
-        self.details = wx.TextCtrl(right, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+        self.details = wx.TextCtrl(right, style=wx.TE_MULTILINE | wx.TE_READONLY)
         _name(self.details, "Details for the selected bookmark")
         self.details.SetHelpText(
             "Everything stored about the selected bookmark, as read-only "
@@ -787,8 +736,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         )
         self.search_box.Bind(wx.EVT_KEY_DOWN, self._on_search_key)
         self.sort_combo.Bind(wx.EVT_COMBOBOX, lambda _e: self._on_sort_change())
-        self.dest_list.Bind(wx.EVT_LISTBOX, self._on_destination)
-        self.dest_list.Bind(wx.EVT_LISTBOX_DCLICK, self._on_destination)
+        list_keys.bind_sidebar(self)  # arrow scopes, Enter opens, row menus on both lists
         self.new_col_btn.Bind(wx.EVT_BUTTON, self._on_new_collection)
         self.results.Bind(wx.EVT_LIST_ITEM_ACTIVATED, self._on_open)
         self.results.Bind(wx.EVT_LIST_ITEM_SELECTED, self._on_select)
@@ -810,31 +758,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             done = sum(1 for s in tr.steps if s.get("completed"))
             self.dest_list.Append(f"  > {tr.title} ({done}/{len(tr.steps)})")
 
-    def _on_destination(self, _e) -> None:
-        sel = self.dest_list.GetSelection()
-        if sel < 0:
-            return
-        n_dest = len(DESTINATIONS)
-        cols = self.store.list_collections()
-        n_col = len(cols)
-        searches = self.store.list_saved_searches()
-        n_smart = len(searches)
-        if sel < n_dest:
-            self.current_scope = DESTINATIONS[sel][1]
-        elif sel < n_dest + n_col:
-            self.current_scope = f"collection:{cols[sel - n_dest].name}"
-        elif sel < n_dest + n_col + n_smart:
-            idx = sel - n_dest - n_col
-            if 0 <= idx < n_smart:
-                self.current_scope = f"smart:{searches[idx].search_id}"
-        else:
-            trails = self.store.list_trails()
-            idx = sel - n_dest - n_col - n_smart
-            if 0 <= idx < len(trails):
-                self._open_trail(trails[idx])
-                return
-        self._refresh_results(say_count=True)
-
     def _open_trail(self, trail) -> None:
         """Open the step-through view for a trail (PRD 17.4)."""
         dlg = TrailStepDialog(
@@ -853,14 +776,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         if b is None:
             return
         self._open_beacon(b)
-
-    def _on_new_collection(self, _e) -> None:
-        name = wx.GetTextFromUser("Collection name:", "New Collection", "")
-        if name:
-            self.store._ensure_collection(name)
-            self.store.conn.commit()
-            self._refresh_sidebar()
-            self.announcer.say(f"Collection {name} created")
 
     # -- search / results -----------------------------------------------------
 
@@ -882,26 +797,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
     def _on_sort_change(self) -> None:
         self.current_sort = self.sort_combo.GetValue()
         self._refresh_results(say_count=True)
-
-    def _scope_filter(self) -> str:
-        """Fold the destination scope into the query string."""
-        scope = self.current_scope
-        if scope == "all":
-            return self.last_query
-        if scope == "inbox":
-            return (self.last_query + " inbox").strip()
-        if scope == "favorites":
-            return (self.last_query + " favorite").strip()
-        if scope == "trash":
-            return (self.last_query + " trash").strip()
-        if scope == "attention":
-            return (self.last_query + " health:broken").strip()
-        if scope == "archive":
-            return (self.last_query + " not:archived").strip()  # archive view handled below
-        if scope.startswith("collection:"):
-            col = scope.split(":", 1)[1]
-            return (self.last_query + f' collection:"{col}"').strip()
-        return self.last_query
 
     def _refresh_results(self, *, say_count: bool = False) -> str:
         """Refill the results; the reader stays on their beacon (FUX-06).
@@ -928,13 +823,13 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
                 results = []
             return results_follow.show(self, results, say_count=say_count, filtered=True)
 
-        query = self._scope_filter()
+        scope, query = self.current_scope, self.last_query  # destinations.py: each rule
         try:
-            results = search.search(self.store, query, sort=self.current_sort, limit=2000)
+            results = destinations.results(self.store, scope, query, self.current_sort)
         except Exception as ex:  # never let a bad query crash the UI
             self.announcer.say(f"Search error: {ex}")
             results = []
-        filtered = bool(query.strip())
+        filtered = destinations.is_filtered(scope, query)
         return results_follow.show(self, results, say_count=say_count, filtered=filtered)
 
     def OnGetItemText(self, item: int, column: int) -> str:  # noqa: N802 (wx virtual)
@@ -1044,10 +939,8 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
 
     # _open_beacon is in scribe_ui.py (BeaconScribeMixin), with the Scribe part.
 
-    def _on_open(self, _e) -> None:
-        sel = self.results.GetFirstSelected()
-        if 0 <= sel < len(self._results_cache):
-            self._open_beacon(self._results_cache[sel])
+    def _on_open(self, e) -> None:  # Enter belongs to whatever has focus (edit_keys.py)
+        edit_keys.open_selected(self, e)
 
     def _selected_beacon(self):
         sel = self.results.GetFirstSelected()
@@ -1205,23 +1098,15 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         self._refresh_results()
         self.announcer.say(f"Deleted {len(bs)} item(s). Ctrl+Z to undo.")
 
-    def _on_undo(self, _e) -> None:
-        self.undo.undo()
-        self._refresh_results()
+    # Undo, Trash and Restore share their keys with a text field's (edit_keys.py).
+    def _on_undo(self, e) -> None:
+        edit_keys.undo(self, e)
 
-    def _on_trash(self, _e) -> None:
-        b = self._selected_beacon()
-        if b:
-            self.store.trash(b.beacon_id)
-            self._refresh_results()
-            self.announcer.say(f"Moved to trash: {b.title}")
+    def _on_trash(self, e) -> None:
+        edit_keys.trash(self, e)
 
-    def _on_restore(self, _e) -> None:
-        b = self._selected_beacon()
-        if b:
-            self.store.restore(b.beacon_id)
-            self._refresh_results()
-            self.announcer.say(f"Restored: {b.title}")
+    def _on_restore(self, e) -> None:
+        edit_keys.restore(self, e)
 
     def _on_archive(self, _e) -> None:
         b = self._selected_beacon()
@@ -1482,7 +1367,10 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             Command("Add Radio Program", "Ctrl+Alt+G", self._on_add_program),
             Command("Capture Bridge", "Ctrl+Shift+B", self._on_capture_bridge_info),
             Command("Collection Editor", "Ctrl+Shift+C", self._on_collection_editor),
+            Command("Delete Collection", "Alt+Delete", self._on_delete_collection),
             Command("Trail Editor", "Ctrl+Alt+T", self._on_trail_editor),
+            Command("Rename Trail", "Alt+Shift+F2", self._on_rename_trail),
+            Command("Delete Trail", "Alt+Shift+Delete", self._on_delete_trail),
             Command("Review Location Repair", "Ctrl+Alt+Shift+H", self._on_repair_review),
             Command("Sync Settings", "Ctrl+F9", self._on_sync_settings),
             Command("Sync Now", "F9", self._on_sync_now),
@@ -1496,6 +1384,7 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
             Command("Where Am I?", "Ctrl+F1", self._on_where_am_i),
             Command("Accessibility Settings", "Ctrl+Shift+,", self._on_a11y_settings),
             Command("Preferences", "Ctrl+,", self._on_preferences),
+            Command("User Guide", "Shift+F1", lambda _e: help_docs.open_user_guide(self)),
         ]
         dlg = CommandPalette(self, cmds)
         if dlg.ShowModal() == wx.ID_OK and dlg.chosen():
@@ -1532,11 +1421,6 @@ class BeaconFrame(ProductUpdateHost, wx.Frame, BeaconAiMixin, BeaconScribeMixin)
         from quill.ui.support_dialog import open_support_message
 
         open_support_message(self, source_app=_TITLE, app_version=_VERSION)
-
-    def _on_whats_new(self, _e) -> None:
-        from quill.ui.whats_new import open_whats_new
-
-        open_whats_new("beacon", _TITLE, self._announce)
 
     def _on_about(self, _e) -> None:
         from quill.ui.about_notices import show_about_dialog

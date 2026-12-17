@@ -64,6 +64,13 @@ _LAST_MODIFIED = "last_modified"
 _VALIDATED_URL = "validated_url"
 _REBASE = "rebase"
 _TWINS = "twin_guids"
+#: podcastfix.md item 5: a feed that loads while its episodes are gone. When
+#: the newest episodes were last opened (once a day at most), and since when
+#: both have failed to start.
+_EPISODES_CHECKED = "episodes_checked"
+_EPISODES_GONE = "episodes_gone_since"
+#: The episode check runs at most this often per feed.
+EPISODE_CHECK_HOURS = 24
 
 
 def _state(library: PodcastLibrary, show: PodcastShow) -> dict[str, object]:
@@ -342,7 +349,7 @@ def failure_notice(library: PodcastLibrary, show: PodcastShow) -> str:
     # slow host, "the address may have changed" sent people looking for a feed
     # that had not moved (check.md bug 8).
     if failure_kind(library, show) in WORTH_A_SEARCH:
-        said += " Find This Show's New Feed, in Feed Check, can look for where it went."
+        said += " Find New Address, in Feed Check, can look for where it went."
     return said
 
 
@@ -428,13 +435,60 @@ def take_rebase(library: PodcastLibrary, show: PodcastShow) -> bool:
     return True
 
 
+# -- a feed that loads while its episodes are gone (podcastfix.md item 5) ----
+
+
+def episode_check_due(
+    library: PodcastLibrary, show: PodcastShow, *, now: datetime | None = None
+) -> bool:
+    """Whether the newest episodes may be opened again: never more than once a
+    day per feed, so a library refreshed hourly does not knock on every
+    publisher's door every hour."""
+    previous = _stamp(_read(library, show).get(_EPISODES_CHECKED))
+    if previous is None:
+        return True
+    return (now or datetime.now(UTC)) - previous >= timedelta(hours=EPISODE_CHECK_HOURS)
+
+
+def record_episode_check(
+    library: PodcastLibrary,
+    show: PodcastShow,
+    gone: bool | None,
+    *,
+    now: datetime | None = None,
+) -> bool:
+    """Record one check of the newest episodes. *gone* is True when both
+    failed to start, False when one started, None when it could not tell (a
+    timeout, a busy server). Returns whether the feed **newly** counts as one
+    whose episodes are gone."""
+    moment = (now or datetime.now(UTC)).isoformat()
+    state = _state(library, show)
+    state[_EPISODES_CHECKED] = moment
+    if gone is True:
+        if state.get(_EPISODES_GONE):
+            return False
+        state[_EPISODES_GONE] = moment
+        return True
+    if gone is False:
+        state.pop(_EPISODES_GONE, None)
+    return False
+
+
+def episodes_gone_since(library: PodcastLibrary, show: PodcastShow) -> datetime | None:
+    """Since when the feed has loaded while its newest episodes do not, or None."""
+    return _stamp(_read(library, show).get(_EPISODES_GONE))
+
+
 def forget(library: PodcastLibrary, show_id: str) -> None:
     """Drop a podcast's bookkeeping -- on unsubscribe, and nowhere else."""
     library.show_check_state.pop(show_id, None)
 
 
 __all__ = [
+    "EPISODE_CHECK_HOURS",
     "add_twin_guids",
+    "episode_check_due",
+    "episodes_gone_since",
     "failure_kind",
     "failure_notice",
     "failure_reason",
@@ -449,6 +503,7 @@ __all__ = [
     "newest_episode_date",
     "quiet_notice",
     "read_securely",
+    "record_episode_check",
     "record_failure",
     "record_shape",
     "record_success",

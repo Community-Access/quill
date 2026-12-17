@@ -2,6 +2,7 @@
 
 import wx
 
+from quill.apps.scan_context import percent_box
 from quill.io.scanning.card_regions import regions
 from quill.io.scanning.working_page import working_image
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
@@ -82,7 +83,10 @@ class RegionCommands:
                     prior = getattr(self, "share_mask", None)
                     self.remember(lambda: self.restore_mask(prior))
                     self.share_mask = (page.page_id, evidence.version, rect)
-                    self.say(f"{page.side}. Accepted mask at {rect} percent for safe copy only.")
+                    self.say(
+                        f"{page.side}. Mask accepted at {percent_box(rect)}, "
+                        "for the safe copy only."
+                    )
             except (ValueError, OSError) as error:
                 self.say(str(error))
             self.page_list.SetFocus()

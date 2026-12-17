@@ -264,7 +264,7 @@ def audius_trending(
         params["genre"] = genre.strip()
     url = f"{_AUDIUS_HOST}/v1/tracks/trending?{urllib.parse.urlencode(params)}"
     payload = _cached(
-        f"audius:trending:{genre.strip().lower()}",
+        f"audius:trending:{genre.strip().lower()}:{params['limit']}",
         lambda: [_row(s) for s in parse_audius_tracks(_fetch(url))],
         refresh=refresh,
     )
@@ -293,7 +293,7 @@ def audius_search(
     }
     url = f"{_AUDIUS_HOST}/v1/tracks/search?{urllib.parse.urlencode(params)}"
     payload = _cached(
-        f"audius:search:{text.lower()}",
+        f"audius:search:{text.lower()}:{params['limit']}",
         lambda: [_row(s) for s in parse_audius_tracks(_fetch(url))],
         refresh=refresh,
     )
@@ -399,7 +399,8 @@ def mixcloud_shows(
     rows = max(1, min(limit, 100))
     url = f"{_MIXCLOUD_HOST}/discover/{urllib.parse.quote(slug)}/{kind}/?limit={rows}"
     payload = _cached(
-        f"mixcloud:{slug}:{kind}", lambda: [_row(s) for s in parse_mixcloud_shows(_fetch(url))]
+        f"mixcloud:{slug}:{kind}:{rows}",
+        lambda: [_row(s) for s in parse_mixcloud_shows(_fetch(url))],
     )
     return _rows(payload)
 
@@ -421,7 +422,7 @@ def mixcloud_search(query: str, *, limit: int = 40, safe_mode: bool = False) -> 
     params = {"q": text, "type": "cloudcast", "limit": max(1, min(limit, 100))}
     url = f"{_MIXCLOUD_HOST}/search/?{urllib.parse.urlencode(params)}"
     payload = _cached(
-        f"mixcloud:search:{text.lower()}",
+        f"mixcloud:search:{text.lower()}:{params['limit']}",
         lambda: [_row(s) for s in parse_mixcloud_shows(_fetch(url))],
     )
     return _rows(payload)
@@ -485,7 +486,7 @@ def ccmixter_by_tag(
         "tags": tag.strip(),
     })
     payload = _cached(
-        f"ccmixter:{tag.strip().lower()}",
+        f"ccmixter:{tag.strip().lower()}:{max(1, min(limit, CCMIXTER_MAX_LIMIT))}",
         lambda: [_row(s) for s in parse_ccmixter(_fetch(f"{_CCMIXTER_QUERY}?{params}"))],
     )
     return _rows(payload)
@@ -515,7 +516,7 @@ def ccmixter_search(
         "search": text,
     })
     payload = _cached(
-        f"ccmixter:search:{text.lower()}",
+        f"ccmixter:search:{text.lower()}:{max(1, min(limit, CCMIXTER_MAX_LIMIT))}",
         lambda: [_row(s) for s in parse_ccmixter(_fetch(f"{_CCMIXTER_QUERY}?{params}"))],
     )
     return _rows(payload)

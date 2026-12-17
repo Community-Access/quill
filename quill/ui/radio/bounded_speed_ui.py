@@ -1,17 +1,21 @@
 """Speed and Skip Silence for the Radio player (split out of bounded_playback_ui).
 
-Steps by round speakable values, remembers a podcast episode's choice per show,
-and says "Nothing is playing." on a modeless surface that has no player rather
-than raising inside an accelerator handler (#3809).
+Steps by the family's Speed Steps choice (quarter steps by default; see
+:mod:`quill.core.media.speed_prefs`), takes a typed speed or formula with Set
+Speed, remembers a podcast episode's choice per show, and says "Nothing is
+playing." on a modeless surface that has no player rather than raising inside
+an accelerator handler (#3809).
 """
 
 from __future__ import annotations
 
 from typing import Any
 
-#: The speed steps, so stepping up and down lands on round, speakable values
-#: rather than drifting by a multiplier.
-SPEED_STEPS: tuple[float, ...] = (0.25, 0.5, 0.75, 1.0, 1.25, 1.5, 1.75, 2.0, 2.5, 3.0, 4.0)
+from quill.core.media.speed_scale import list_speeds
+
+#: The speeds of the family's list, for anything that offers a choice of them.
+#: The keys no longer walk this list: they move by the family's Speed Steps.
+SPEED_STEPS: tuple[float, ...] = list_speeds()
 
 
 def _player(host: Any) -> Any:
@@ -33,15 +37,26 @@ def _step_speed(host: Any, direction: int) -> None:
     controller = _player_or_say(host)
     if controller is None:
         return
+    from quill.ui import speed_prefs
+
     current = controller.playback_rate()
-    # Land on the neighbouring step rather than multiplying, so the spoken
-    # value stays a round number the listener can predict.
-    candidates = [s for s in SPEED_STEPS if (s > current if direction > 0 else s < current)]
-    if not candidates:
+    # One press of the family's step (quarter steps unless the listener chose
+    # otherwise), landing back on the grid from a speed that is off it, so the
+    # spoken value stays a number the listener can predict.
+    target = speed_prefs.next_speed(current, direction)
+    if abs(target - current) < 1e-9:
         host._announce(f"Already at {current:g} times speed.")
         return
-    target = min(candidates) if direction > 0 else max(candidates)
+    _apply(host, controller, target)
+
+
+def _apply(host: Any, controller: Any, target: float) -> None:
+    """Set *target* and say it -- with the remembered-per-show sentence for an episode."""
+    from quill.ui import speed_prefs
+
     applied = controller.set_playback_rate(target)
+    engine = getattr(controller, "_engine", None)
+    note = speed_prefs.engine_limit_note(engine, applied) if engine is not None else ""
     if controller.is_seekable():
         # A podcast episode's chosen speed is remembered per show (Radio-side
         # store; see episode_profile). "" for everything else, so ordinary
@@ -51,7 +66,7 @@ def _step_speed(host: Any, direction: int) -> None:
         # announce-punctuation: exempt -- the sentence ends before the suffix,
         # and remember_speed_choice returns either "" or its own full sentence.
         host._announce(
-            f"{applied:g} times speed.{episode_profile.remember_speed_choice(controller)}"
+            f"{applied:g} times speed.{note}{episode_profile.remember_speed_choice(controller)}"
         )
     else:
         # Still remembered for the next video -- say so, rather than looking
@@ -60,13 +75,31 @@ def _step_speed(host: Any, direction: int) -> None:
 
 
 def speed_up(host: Any) -> None:
-    """Next speed step up (0.25x-4x)."""
+    """One step faster, by the family's Speed Steps."""
     _step_speed(host, 1)
 
 
 def slow_down(host: Any) -> None:
-    """Next speed step down (0.25x-4x)."""
+    """One step slower, by the family's Speed Steps."""
     _step_speed(host, -1)
+
+
+def set_speed(host: Any) -> None:
+    """Set Speed...: type a speed or a formula (x2, /2, +0.5, +20%, 150%)."""
+    controller = _player_or_say(host)
+    if controller is None:
+        return
+    from quill.ui import speed_prefs
+
+    shower = getattr(host, "_show_modal_dialog", None)
+    chosen = speed_prefs.ask_speed(
+        host,
+        controller.playback_rate(),
+        show=(lambda dialog: shower(dialog, "Set Speed")) if callable(shower) else None,
+    )
+    if chosen is None:
+        return
+    _apply(host, controller, chosen)
 
 
 def reset_speed(host: Any) -> None:

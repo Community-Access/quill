@@ -20,6 +20,7 @@ from quill.core.paths import app_data_dir
 from quill.core.sound_events import SoundEvent
 from quill.ui.main_frame_radio_callbacks import RadioCallbacksMixin
 from quill.ui.main_frame_radio_status import RadioStatusWindowsMixin
+from quill.ui.menu_lifetime import pin_menu
 
 if TYPE_CHECKING:
     from quill.core.audio.exact_optilab import ExactOptilab
@@ -1096,7 +1097,14 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         updated = dialog.show()
         if updated is None:
             return
-        save_wake_setting(app_data_dir(), updated)
+        try:
+            save_wake_setting(app_data_dir(), updated)
+        except OSError:
+            self._announce(
+                "The wake-up timer could not be saved. The previous timer may still play. "
+                "Check that your profile is writable and try again."
+            )
+            return
         self._announce(updated.spoken_summary() if updated.enabled else "Wake-up timer turned off.")
 
     # -- record a different station ---------------------------------------------
@@ -1189,7 +1197,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
             pinned = self.__dict__.setdefault("_radio_menu_id_refs", [])
             pinned.extend(refs)
 
-    def _append_radio_recent_submenu(self, menu: object) -> None:
+    def _append_radio_recent_submenu(self, menu: object, *, popup: bool = False) -> None:
         """A Recently Played submenu: the last stations, newest first.
 
         Replaying a station never adds a second row -- the store moves the
@@ -1203,20 +1211,26 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         shows up without rebuilding the whole menu bar."""
         wx = self._wx
         sub = wx.Menu()
-        self._recent_submenu = sub
         menu.AppendSubMenu(sub, "Recently &Played")
-        self._rebuild_recent_submenu()
+        if popup:
+            # The tray must never replace the Station bar's live submenu.
+            self._rebuild_recent_submenu(sub)
+            pin_menu(menu, sub)
+        else:
+            self._recent_submenu = sub
+            self._rebuild_recent_submenu()
 
-    def _rebuild_recent_submenu(self) -> None:
+    def _rebuild_recent_submenu(self, popup: Any = None) -> None:
         """Repopulate the Recently Played submenu from current history (newest
         first). Safe to call repeatedly -- it clears the old items first, so it
         doubles as the live refresh (see ``_on_station_menu_open``)."""
-        sub = getattr(self, "_recent_submenu", None)
+        sub = popup if popup is not None else getattr(self, "_recent_submenu", None)
         if sub is None:
             return
         wx = self._wx
-        for item in list(sub.GetMenuItems()):
-            sub.Delete(item)
+        from quill.ui.menu_lifetime import clear_recent_rows
+
+        clear_recent_rows(sub, wx)
         stations = list(self._radio_history.stations)
         if not stations:
             placeholder = sub.Append(wx.ID_ANY, "(none yet)")
@@ -1243,7 +1257,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
                 lambda _e, s=station: self._radio_controller.play_station(s),
                 id=item_id,
             )
-            self._retain_radio_menu_ids(item_id)
+            pin_menu(sub, item_id)
 
     def _refresh_radio_tray_tooltip(self) -> None:
         tray_icon = getattr(self, "_tray_icon", None)
@@ -1313,8 +1327,8 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         mute_id = wx.NewIdRef()
         menu.Append(mute_id, "Mute/Unmute")
         menu.Bind(wx.EVT_MENU, lambda _e: self.radio_mute_toggle(), id=mute_id)
-        self._append_radio_favorites_submenu(menu)
-        self._append_radio_recent_submenu(menu)
+        self._append_radio_favorites_submenu(menu, popup=True)
+        self._append_radio_recent_submenu(menu, popup=True)
         menu.AppendSeparator()
         recorder = getattr(self, "_radio_recorder", None)
         record_id, schedule_id, rec_settings_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
@@ -1331,34 +1345,23 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
         # Stop All appears only when two or more recordings are running.
         if int(getattr(recorder, "active_count", 0) or 0) >= 2:
             stop_all_id = wx.NewIdRef()
+            pin_menu(menu, stop_all_id)
             menu.Append(stop_all_id, "Stop All Recordings")
             menu.Bind(wx.EVT_MENU, lambda _e: self.radio_stop_all_recordings(), id=stop_all_id)
         menu.AppendSeparator()
         browse_id = wx.NewIdRef()
         menu.Append(browse_id, "Browse Stations...")
         menu.Bind(wx.EVT_MENU, lambda _e: browse_door.open_browse(self), id=browse_id)
-        self._retain_radio_menu_ids(
-            play_id, pause_id, mute_id, record_id, schedule_id, rec_settings_id, browse_id
+        pin_menu(
+            menu, play_id, pause_id, mute_id, record_id, schedule_id, rec_settings_id, browse_id
         )
-
-    def _retain_radio_menu_ids(self, *refs: object) -> None:
-        """Keep popup/submenu wx.NewIdRef objects alive while their menu can
-        still fire. A dropped ref unreserves the id, and the next NewIdRef
-        anywhere (another popup, an app-shell menu) can receive the same id --
-        cross-wiring EVT_MENU bindings. Refs accumulate per host; rebuilt
-        popups simply extend the list, which is bounded in practice."""
-        refs_list = getattr(self, "_radio_menu_id_refs", None)
-        if refs_list is None:
-            refs_list = []
-            self._radio_menu_id_refs = refs_list
-        refs_list.extend(refs)
 
     # ACB Media and NFB Radio no longer have flat Station-menu builders: both are
     # first-class categories in Browse Stations (see browse_tree_dialog), which
     # reads the same bundled acb_media / nfb_media directories directly. The menu
     # copies only duplicated that and drifted stale, so they were removed.
 
-    def _append_radio_favorites_submenu(self, menu: object) -> None:
+    def _append_radio_favorites_submenu(self, menu: object, *, popup: bool = False) -> None:
         """One row: Play Favorite..., which opens the chooser.
 
         It was ten rows until 2026-09-16, one per quick-play slot, each
@@ -1383,12 +1386,16 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
             item_id,
             self._menu_label("Play Fa&vorite Station...", "radio.play_favorite"),
         )
-        self.frame.Bind(
+        target = menu if popup else self.frame
+        target.Bind(
             self._wx.EVT_MENU,
             lambda _e: self.open_radio_favorite_chooser(),
             id=item_id,
         )
-        self._retain_radio_menu_ids(item_id)
+        if popup:
+            pin_menu(menu, item_id)
+        else:
+            self._keep_menu_ids(item_id)
 
     def open_radio_favorite_chooser(self) -> None:
         """Pick a favorite station from a list and play it.
@@ -1434,7 +1441,7 @@ class RadioMixin(RadioCallbacksMixin, RadioStatusWindowsMixin):
             now_playing_id, controller.state.status_text if controller else "Radio: stopped"
         )
         menu.Enable(now_playing_id, False)
-        self._retain_radio_menu_ids(now_playing_id)
+        pin_menu(menu, now_playing_id)
         # No transport rows of its own any more (2026-08-25). The tray menu used
         # to open with "Play / Pause" and "Stop" and *then* call the status-bar
         # builder, which appends its own Play-or-Stop row -- three transport

@@ -73,3 +73,42 @@ def test_a_markdown_only_changelog_is_rendered_to_html(tmp_path: Path, quill_dat
     )
     assert urls and urls[0].endswith("CHANGELOG.html")
     assert "whats-new" in urls[0]
+
+
+def test_two_apps_markdown_changelogs_do_not_share_one_cache(
+    tmp_path: Path, quill_data_dir
+) -> None:
+    """Tracker #3816 row 59: every app's Markdown changelog sits in a folder
+    named ``docs``, so a folder-named cache made the apps overwrite each other."""
+    from urllib.parse import urlparse
+    from urllib.request import url2pathname
+
+    urls: dict[str, str] = {}
+    for app, body in (("radio", "Radio history"), ("cast", "Cast history")):
+        root = tmp_path / app
+        (root / "docs").mkdir(parents=True)
+        (root / "docs" / "CHANGELOG.md").write_text(f"# {body}\n", encoding="utf-8")
+        whats_new.open_whats_new(
+            app,
+            app.title(),
+            lambda _m: None,
+            folders=[root],
+            open_url=lambda url, app=app: urls.__setitem__(app, url) or True,
+        )
+    assert urls["radio"] != urls["cast"]
+    radio_html = Path(url2pathname(urlparse(urls["radio"]).path)).read_text(encoding="utf-8")
+    assert "Radio history" in radio_html and "Cast history" not in radio_html
+
+
+def test_an_undecodable_markdown_changelog_is_said_not_raised(
+    tmp_path: Path, quill_data_dir
+) -> None:
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "CHANGELOG.md").write_bytes(b"# Changelog\n\n\xff\xfe caf\xe9\n")
+    said: list[str] = []
+    opened = whats_new.open_whats_new(
+        "beacon", "QuillBeacon", said.append, folders=[tmp_path], open_url=lambda _u: True
+    )
+    assert opened is False
+    assert len(said) == 1 and said[0].startswith("Could not open What's New in QuillBeacon")

@@ -124,7 +124,9 @@ def _name_parts(ctrl: Any, name: str) -> None:
     parts: tuple[type, ...] = tuple(
         cls for cls in (getattr(wx, "TextCtrl", None), getattr(wx, "SpinButton", None)) if cls
     )
-    if not parts or not isinstance(ctrl, getattr(wx, "SpinCtrlDouble", ())):
+    spin = getattr(wx, "SpinCtrlDouble", None)
+    # A stand-in wx (tests) may make SpinCtrlDouble a factory rather than a class.
+    if not parts or not isinstance(spin, type) or not isinstance(ctrl, spin):
         return
     anchored: list[Any] = []
     try:

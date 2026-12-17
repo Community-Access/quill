@@ -6,6 +6,7 @@ from uuid import uuid4
 import wx
 
 from quill.apps.scan_pair import PairCommands
+from quill.io.scanning.alt_text import offer_file_alt_text
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.inbox import import_image
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
@@ -44,7 +45,7 @@ class AssemblyCommands(PairCommands):
             ("crop_page", "Crop working side by percentages...", self.crop_side),
             ("rescan_page", "Rescan current working image...", self.rescan_page),
             ("remove_page", "Remove current page...", self.remove_page),
-            ("undo_move", "Undo last page assembly change", self.undo_page_move),
+            ("undo_move", "Undo last arrangement", self.undo_page_move),
         ]
 
     def assembly_states(self):
@@ -113,21 +114,36 @@ class AssemblyCommands(PairCommands):
         self.unsaved = True
         self.update()
 
+    def picture_file_of(self, page):
+        """The person's own picture file behind *page*, if it is still there and
+        no other page in the document came from it; otherwise None."""
+        if not page.source_file:
+            return None
+        path = Path(page.source_file)
+        shared = any(p is not page and p.source_file == page.source_file for p in self.pages)
+        return path if path.is_file() and not shared else None
+
     def remove_page(self):
+        """Remove the current page (Delete in the page list, or the Page menu).
+
+        Scan > Scanning options decides whether to ask, and, when it does not,
+        whether the page's own picture file goes to the Recycle Bin with it.
+        The page comes back with Ctrl+Z (Edit > Undo, which reaches Page >
+        Arrange > Undo last arrangement outside a text box); a file sent to the
+        Recycle Bin comes back from there.
+        """
         page = self.current
         if page is None or self.busy:
             return
         index = self.pages.index(page)
-        if (
-            show_message_box(
-                f"Remove page {index + 1} from this document?",
-                "Remove page",
-                wx.YES_NO | wx.NO_DEFAULT,
-                self,
-            )
-            != wx.YES
-        ):
-            return
+        picture = self.picture_file_of(page)
+        options = self.options
+        delete_file = bool(picture) and options.remove_picture_files
+        if options.ask_before_removing:
+            answer = self.ask_to_remove(index, picture)
+            if answer is None:
+                return
+            delete_file = answer
         self.remove_record(page)
 
         def undo():
@@ -136,7 +152,52 @@ class AssemblyCommands(PairCommands):
             self.say("Removed page restored.")
 
         self.remember(undo)
-        self.say("Page removed. Undo is available.")
+        if not delete_file:
+            self.say("Page removed. Press Ctrl+Z to bring it back.")
+            return
+        from quill.platform.windows.recycle_bin import send_to_recycle_bin
+
+        if send_to_recycle_bin(picture):
+            self.say(
+                f"Page removed, and {picture.name} sent to the Recycle Bin. "
+                "Press Ctrl+Z to bring the page back."
+            )
+        else:
+            self.say(f"Page removed. {picture.name} could not be deleted and is still there.")
+
+    def ask_to_remove(self, index, picture):
+        """True: remove the page and its file; False: the page only; None: neither."""
+        if picture is None:
+            answer = show_message_box(
+                f"Remove page {index + 1} from this document?",
+                "Remove page",
+                wx.YES_NO | wx.NO_DEFAULT,
+                self,
+            )
+            return False if answer == wx.YES else None
+        answer = show_message_box(
+            f"Remove page {index + 1} from this document?\n\n"
+            f"It came from a picture on this computer: {picture.name}, in {picture.parent}. "
+            "Also send that picture to the Recycle Bin?\n\n"
+            "Yes removes the page and the picture. No removes only the page. "
+            "Cancel keeps both.\n\n"
+            "To stop being asked, turn off Ask before removing a page, under Scan, "
+            "Scanning options.",
+            "Remove page",
+            wx.YES_NO | wx.CANCEL | wx.CANCEL_DEFAULT,
+            self,
+        )
+        if answer == wx.CANCEL:
+            return None
+        return answer == wx.YES
+
+    def take_out_inserted(self, page):
+        """Undo an insertion, and say so: a page leaving silently is a page lost."""
+        if page not in self.pages:
+            return
+        number = self.pages.index(page) + 1
+        self.remove_record(page)
+        self.say(f"Inserted page {number} taken out.")
 
     def remove_record(self, page):
         index = self.pages.index(page)
@@ -165,20 +226,29 @@ class AssemblyCommands(PairCommands):
 
         def read():
             used = sum(p.stat().st_size for p in Path(self.storage.name).rglob("*.png"))
-            return import_image(source, record.image, MAX_SESSION - used)
+            evidence = import_image(source, record.image, MAX_SESSION - used)
+            # A replacement keeps the page's own text; only an inserted page is offered
+            # the alternative text its picture file carries.
+            return evidence, (not replace) and offer_file_alt_text(record, source)
 
         def saved(result):
             if result.exception():
                 self.finish(f"Image unchanged. {result.exception()}")
                 return
-            record.import_evidence = result.result()
+            record.import_evidence, offered = result.result()
             if replace:
                 self.complete_rescan(anchor, record, "")
             else:
                 self.pages.insert(self.pages.index(anchor) if anchor else 0, record)
-                self.remember(lambda: self.remove_record(record))
+                self.remember(lambda: self.take_out_inserted(record))
                 self.redraw_pages(record)
-                self.finish("Page inserted. Undo is available.")
+                own = (
+                    " Its picture brought its own alternative text; review it with "
+                    "Alternative text."
+                    if offered
+                    else ""
+                )
+                self.finish(f"Page inserted. Press Ctrl+Z to take it out again.{own}")
 
         self.worker(read, saved)
 
@@ -224,7 +294,7 @@ class AssemblyCommands(PairCommands):
                 self.finish(f"Crop unchanged. {result.exception()}")
             else:
                 self.complete_rescan(page, record, "")
-                self.say("Working side cropped. Undo last page assembly change restores its edges.")
+                self.say("Working side cropped. Press Ctrl+Z to restore its edges.")
 
         self.worker(lambda: crop_side(source, turns, record.image, margins), finished)
 
@@ -272,5 +342,6 @@ class AssemblyCommands(PairCommands):
         page.import_evidence = record.import_evidence
         self.unsaved = True
         self.finish(
-            "Working image replaced. Original and edits retained. Retry OCR to review new text."
+            "Working image replaced. Original and edits retained. To read the new "
+            "picture, choose Read, Read this page again."
         )

@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from dataclasses import dataclass
 
 from quill.core.radio.models import RadioStation
@@ -37,7 +38,8 @@ class WxStation:
 
 def _f(value: object, default: float = 0.0) -> float:
     try:
-        return float(str(value))
+        number = float(str(value))
+        return number if math.isfinite(number) else default
     except (TypeError, ValueError):
         return default
 

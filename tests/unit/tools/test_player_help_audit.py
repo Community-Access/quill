@@ -62,7 +62,7 @@ def test_the_unscanned_window_titles_are_answered_by_the_catalogue() -> None:
     """Windows built via ``super().__init__`` (or ``wx.TextEntryDialog``) are
     outside the title scan; their catalogue entries are pinned here instead."""
     for title in (
-        "Quill Media Player",  # the main frame, titled by _init_app_shell
+        "QUILL Player",  # the main frame, titled by _init_app_shell
         "Go to Position",  # super().__init__ with a _() title
         "Book Library",  # super().__init__
         "Mini Player",  # super().__init__
@@ -70,11 +70,14 @@ def test_the_unscanned_window_titles_are_answered_by_the_catalogue() -> None:
         "Jump to File",  # wx.TextEntryDialog (winamp_mixin)
         "Add Bookmark",  # wx.TextEntryDialog (_prompt_text)
         "Edit Bookmark",  # wx.TextEntryDialog (_prompt_text)
+        "Open Location",  # wx.TextEntryDialog (player_deck)
+        "File Info",  # PlayerInfoDialog, titled by its caller (player_deck)
+        "Winamp Keys",  # PlayerInfoDialog, titled by its caller (player_deck)
     ):
         assert surface_help.is_known_title(title), title
 
 
 def test_the_generic_purpose_is_the_floor_not_a_ceiling() -> None:
     assert surface_help.purpose_for_title("Some Unknown Window") == surface_help.GENERIC_PURPOSE
-    assert surface_help.purpose_for_title("Quill Media Player") != surface_help.GENERIC_PURPOSE
+    assert surface_help.purpose_for_title("QUILL Player") != surface_help.GENERIC_PURPOSE
     assert surface_help.purpose_for_title("Help: Chapters").startswith("This is the help window")

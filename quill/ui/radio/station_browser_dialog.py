@@ -48,7 +48,13 @@ from quill.ui.dialog_contract import (
 )
 from quill.ui.dpi import dip_size
 from quill.ui.media.list_columns_view import build_columns
-from quill.ui.radio import dial_tuning_ui, library_search, lineups_commands, transport_keys
+from quill.ui.radio import (
+    dial_tuning_ui,
+    library_search,
+    lineups_commands,
+    station_browser_requests,
+    transport_keys,
+)
 from quill.ui.radio.results_view import ALL_SOURCES as _ALL_SOURCES
 from quill.ui.radio.results_view import ResultsViewMixin
 from quill.ui.radio.search_fanout import run_search
@@ -606,6 +612,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         self._menu_id_refs.append(close_id)
 
     def _on_close(self, event: object) -> None:
+        self._browser_closed = True
         previous = self._windows.previous_key(self._win)
         self._windows.unregister(self._win)
         announce_surface_exit("Search Stations", self._announce)
@@ -711,42 +718,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         self._announce(message)
 
     def _search_website(self, url: str) -> None:
-        """Scan *url* for streams and show them as ``source="Website"`` results,
-        folding the website finder into the one search box."""
-        self._status.SetLabel(f"Scanning {url} for streams...")
-        self._search_btn.Enable(False)
-        self._more_btn.Enable(False)
-
-        def _do_scan(**_kwargs: Any) -> list[RadioStation]:
-            from quill.core.radio import link_finder
-
-            try:
-                result = link_finder.scan_page_for_streams(
-                    url, safe_mode=self._safe_mode, check_live=True
-                )
-            except link_finder.LinkFinderError:
-                return []
-            return [
-                RadioStation(
-                    name=candidate.stream_name
-                    or candidate.label
-                    or candidate.reason
-                    or "Website stream",
-                    stream_url=candidate.url,
-                    homepage=url,
-                    source="Website",
-                )
-                for candidate in result.candidates
-            ]
-
-        self._task_manager.submit(
-            "radio-website-scan",
-            _do_scan,
-            on_success=lambda _op, stations: self._wx.CallAfter(
-                self._on_website_scan_done, stations, None
-            ),
-            on_failure=lambda _op, exc: self._wx.CallAfter(self._on_website_scan_done, [], exc),
-        )
+        station_browser_requests.scan_website(self, url)
 
     def _on_website_scan_done(
         self, stations: list[RadioStation], error: BaseException | None
@@ -772,7 +744,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
 
     def _show_category(self, category: str) -> None:
         # A late answer for the category the reader left must not fill this one.
-        self._browse_request = getattr(self, "_browse_request", 0) + 1
+        station_browser_requests.begin_browse(self)
         index = _CATEGORIES.index(category)
         if self._category_list.GetSelection() != index:
             self._category_list.SetSelection(index)
@@ -828,7 +800,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             self._status.SetLabel("Browsing sources is disabled in Safe Mode.")
             return
         self._status.SetLabel(loading)
-        self._browse_request = request = getattr(self, "_browse_request", 0) + 1
+        request = station_browser_requests.begin_browse(self)
 
         def _work(**_kwargs: Any) -> list[RadioStation]:
             try:
@@ -837,18 +809,19 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 return []
 
         def _landed(rows: list[RadioStation]) -> None:
-            if request != self._browse_request:
-                return  # the reader has chosen another category since
             status = done(len(rows)) if rows else f"{error}, or nothing to show."
             self._fill_results(rows, status=status)
             self._announce(done(len(rows)) if rows else error)
 
         def _ok(_op: str, stations: object) -> None:
-            self._wx.CallAfter(_landed, stations if isinstance(stations, list) else [])
+            station_browser_requests.post_browse(
+                self, request, _landed, stations if isinstance(stations, list) else []
+            )
 
         def _fail(_op: str, exc: BaseException) -> None:
-            if request == self._browse_request:
-                self._wx.CallAfter(self._status.SetLabel, f"{error}: {exc}")
+            station_browser_requests.post_browse(
+                self, request, self._status.SetLabel, f"{error}: {exc}"
+            )
 
         self._task_manager.submit("radio-browse-source", _work, on_success=_ok, on_failure=_fail)
 
@@ -856,7 +829,11 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         """Populate the genre picker from the current genre source (Community M3U
         or the Xiph directory), then wait for a genre pick. Both sources share
         this one path -- each exposes fetch_genres / genre_display / CATALOG_CREDIT."""
+        request = station_browser_requests.begin_browse(self)
         source = self._genre_source
+        self._genre_slugs = []
+        self._genre_ctrl.Set([])
+        self._genre_ctrl.Enable(False)
         self._fill_results([], status="")
         if self._safe_mode:
             self._status.SetLabel("Browsing this directory is disabled in Safe Mode.")
@@ -870,7 +847,9 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 return []
 
         def _ok(_op: str, genres: object) -> None:
-            self._wx.CallAfter(self._apply_genres, genres if isinstance(genres, list) else [])
+            station_browser_requests.post_browse(
+                self, request, self._apply_genres, genres if isinstance(genres, list) else []
+            )
 
         self._task_manager.submit("radio-genres", _work, on_success=_ok, on_failure=None)
 
@@ -914,6 +893,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
 
     def _populate_tunein_tree(self) -> None:
         """Fill the TuneIn tree's top level (Music, Talk, Sports, Local, ...)."""
+        station_browser_requests.begin_browse(self)
         tree = self._tunein_tree
         tree.DeleteAllItems()
         self._details.SetValue("")
@@ -930,6 +910,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         """Fetch a node's TuneIn children off-thread and add them under it.
 
         *target* is a category's ``browse_url`` (or "" for the top level)."""
+        request = getattr(self, "_browse_request", 0)
 
         def _work(**_kwargs: Any) -> list[Any]:
             try:
@@ -938,8 +919,12 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 return []
 
         def _ok(_op: str, results: object) -> None:
-            self._wx.CallAfter(
-                self._add_tunein_children, node, results if isinstance(results, list) else []
+            station_browser_requests.post_browse(
+                self,
+                request,
+                self._add_tunein_children,
+                node,
+                results if isinstance(results, list) else [],
             )
 
         self._task_manager.submit("radio-tunein-browse", _work, on_success=_ok, on_failure=None)
@@ -1071,6 +1056,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         looking current (see quill/ui/search_reset.py)."""
         if country_query(self._country_ctrl.GetStringSelection()):
             return  # a country facet alone is still a live query
+        station_browser_requests.cancel_scan(self)
         if self._category_list.GetSelection() != _CATEGORIES.index(_SEARCH_RESULTS):
             return  # browsing a category, not looking at search results
         if not (self._search_results or self._current_results):
@@ -1117,7 +1103,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         self._search_offset = 0
         # Only the newest search may fill the list: an older one answering late
         # would replace it under the reader (FUX-06).
-        self._search_request = request = getattr(self, "_search_request", 0) + 1
+        request = station_browser_requests.begin_search(self)
         # ...and remember it for *next time*, but only on a deliberate commit.
         # `_focus_results_after_search` already distinguishes the two: it is
         # False exactly when this search came from arrowing a dropdown, which is

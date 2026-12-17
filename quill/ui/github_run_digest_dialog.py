@@ -68,7 +68,7 @@ class RunFailureDigestDialog:
         root.Add(label, 0, wx.ALL, 8)
         self._text = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2 | wx.HSCROLL,
+            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.HSCROLL,
         )
         self._text.SetName("What failed in this workflow run")
         self._text.SetHelpText(

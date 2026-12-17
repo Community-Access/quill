@@ -444,3 +444,26 @@ class TestStorage:
     def test_format_bytes_reads_naturally(self) -> None:
         assert retention.format_bytes(512) == "512 bytes"
         assert retention.format_bytes(2 * 1024 * 1024) == "2.0 MB"
+
+
+def test_export_keeps_feed_text_in_one_row_and_out_of_formulas():
+    import csv
+    import io
+
+    row = stats.ListeningSession("@show", "+ep", seconds=30, date="-date")
+    text = stats.to_csv([row], show_titles={"@show": "  =Title\rSecond"})
+    header, data = list(csv.reader(io.StringIO(text, newline="")))
+    assert len(header) == len(data)
+    assert data[:4] == ["'-date", "'  =Title\rSecond", "'@show", "'+ep"]
+    assert float(data[4]) == 30
+
+
+def test_append_never_replaces_unreadable_or_partial_history(tmp_path):
+    import pytest
+
+    path = stats._store_path(tmp_path)
+    for damaged in (b"{", b'{"sessions": {}}', b'{"sessions":[null]}'):
+        path.write_bytes(damaged)
+        with pytest.raises(OSError):
+            stats.append_session(tmp_path, stats.ListeningSession("s", "e", seconds=12))
+        assert path.read_bytes() == damaged

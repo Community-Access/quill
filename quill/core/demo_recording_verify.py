@@ -28,6 +28,8 @@ from quill.core.storage import write_json_atomic, write_text_atomic
 from quill.core.video_colour import EXPECTED_PROBE, colour_problems
 
 State = Literal["Verified", "Needs review", "Failed"]
+#: REC-021's line, the same as the spoken check's (``capture_health.ONE_EAR_DB``).
+ONE_EAR_DB = 30.0
 DURATION_TOLERANCE = 1.0
 FRAME_TOLERANCE = 0.02
 DROPPED_WARN = 0.01
@@ -165,6 +167,9 @@ class SourceLevel:
     rms_dbfs: float
     digital_silence: bool
     seconds: float = 0.0
+    #: ``"left"`` or ``"right"`` when the other channel is more than 30 dB
+    #: below it (REC-021, drop.md G7); ``""`` when balanced, centred or mono.
+    one_ear: str = ""
 
     @property
     def present(self) -> bool:
@@ -312,6 +317,15 @@ def classify(
             else f"peak {level.peak_dbfs:.1f} dBFS, average {level.rms_dbfs:.1f} dBFS"
         )
         add(f"{level.label} present", level.present, detail, "review")
+        if level.one_ear in ("left", "right") and level.present:
+            # The name is what the spoken result reads: "Needs review: Microphone
+            # is only in the left ear." A centred or mono source never gets here.
+            add(
+                f"{level.label} is only in the {level.one_ear} ear",
+                False,
+                f"the other channel is more than {ONE_EAR_DB:.0f} dB quieter",
+                "review",
+            )
     for name, reason in (stream_failures or {}).items():
         add(f"{name} stopped early", False, f"{reason} The rest kept recording.", "review")
     if markers.failures:
@@ -441,4 +455,45 @@ def save_reports(
     write_text_atomic(md_path, verification.report_markdown(plan, markers))
     if markers.markers:
         write_text_atomic(sidecar(video, ".markers.txt"), markers.text())
+    cue = cue_sheet(video, markers, verification.duration)
+    if cue:
+        write_text_atomic(video.with_suffix(".cue"), cue)
     return json_path, md_path
+
+
+#: The CUE ``FILE`` type per container; anything else is named WAVE, as
+#: :func:`quill.core.audio.chapter_plan.write_cue_beside` does.
+_CUE_FILE_TYPES = {".mp3": "MP3", ".aiff": "AIFF", ".aif": "AIFF"}
+
+
+def cue_sheet(video: Path, markers: MarkerLog, duration: float = 0.0) -> str:
+    """A ``.cue`` sheet of the marks the person placed (drop.md G5), or ``""``.
+
+    Track 1 is the start; each Mark this moment is the next track, at the
+    recording's own time (pauses excluded), in 75ths of a second. It sits
+    beside the file under the same name, which is where Studio's Chapter
+    Workbench looks for proposed chapters (EDIT-012). Automatic markers stay
+    in ``.markers.txt`` only: a failure is not a chapter.
+    """
+    from quill.core.speech.chapter_io import chapters_to_cue
+    from quill.core.speech.chapters import Chapter
+
+    marks = [mark for mark in markers.user_marks if mark.seconds > 0]
+    if not marks:
+        return ""
+    starts = [0] + [int(round(mark.seconds * 1000)) for mark in marks]
+    titles = ["Start"] + [mark.label for mark in marks]
+    end = max(int(round(duration * 1000)), starts[-1])
+    chapters = [
+        Chapter(
+            index=number + 1,
+            title=title.replace('"', "'"),
+            start_ms=start,
+            end_ms=starts[number + 1] if number + 1 < len(starts) else end,
+        )
+        for number, (start, title) in enumerate(zip(starts, titles, strict=True))
+    ]
+    kind = _CUE_FILE_TYPES.get(video.suffix.lower(), "WAVE")
+    return chapters_to_cue(chapters, video.name).replace(
+        f'FILE "{video.name}" MP3', f'FILE "{video.name}" {kind}'
+    )

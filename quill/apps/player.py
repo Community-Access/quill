@@ -1,4 +1,4 @@
-"""Quill Media Player -- the accessible media/audiobook player as a standalone app.
+"""QUILL Player -- the accessible media/audiobook player as a standalone app.
 
 A tray-resident QuillVille window that plays audiobooks and audio files with
 chapter navigation, resume, bookmarks, and a precise "Go to Position (H:M:S)"
@@ -12,7 +12,9 @@ Bootstrap mirrors the sibling apps (Converter / Radio / Weather): single-instanc
 via ``core.ipc`` and an :class:`~quill.ui.app_shell.AppShellFrame` host that
 supplies ``_announce`` / ``_show_modal_dialog`` / tray / updates.
 
-See ``player.md`` (Section 9.11) for the design.
+QUILL Player 2.0 (``player.md`` at the repository root): the window opens on
+the Deck (:mod:`quill.apps.player_deck`), the Playlist follows it
+(:mod:`quill.apps.player_playlist`), and the Winamp keys run both.
 """
 
 from __future__ import annotations
@@ -28,12 +30,16 @@ from quill.apps import player_close, player_first_task
 from quill.apps.player_address import PlayerAddressMixin, hand_over, launch_arguments
 from quill.apps.player_ai import PlayerAiMixin
 from quill.apps.player_bookmarks import PlayerBookmarksMixin
+from quill.apps.player_deck import PlayerDeckMixin
 from quill.apps.player_jumps import PlayerJumpsMixin
 from quill.apps.player_menus import MediaPlayerMenuMixin
+from quill.apps.player_playlist import PlayerPlaylistMixin
+from quill.apps.player_speed_keys import PlayerSpeedKeysMixin
 from quill.core.media import DspSettings, build_audio_filters, format_spoken
 from quill.core.media.bookmarks import BookmarkStore
 from quill.core.media.daisy import contained_headings, resolve_within
 from quill.core.media.folder_book import open_folder_book
+from quill.core.media.player_playlist import track_item
 from quill.core.media.playlist_availability import payload_path, play_payload
 from quill.core.media.progress_words import percent_phrase
 from quill.core.podcasts.chapter_words import chapter_report_line
@@ -48,9 +54,9 @@ from quill.ui.media.now_playing_apps import refresh_player_card
 from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 from quill.ui.spoken_name import set_spoken_name
 
-_TITLE = "Quill Media Player"
-_VERSION = "1.0.0"
-_BUILD = 2  # this version's build (docs/release/RELEASE.md, "Build numbers")
+_TITLE = "QUILL Player"  # was Quill Media Player; ids, data and AppId keep "player"
+_VERSION = "2.0.0"
+_BUILD = 1  # this version's build (docs/release/RELEASE.md, "Build numbers")
 _REPO = "Community-Access/quill"
 _IPC_SLOT = "player"
 
@@ -69,6 +75,9 @@ class QuillMediaPlayerFrame(
     PlayerAddressMixin,
     PlayerBookmarksMixin,
     PlayerJumpsMixin,
+    PlayerDeckMixin,
+    PlayerSpeedKeysMixin,
+    PlayerPlaylistMixin,  # before the Winamp keys: it owns the order's saved prefs
     MediaListenMixin,
     NoteCuesMixin,
     MediaWinampKeysMixin,
@@ -178,6 +187,17 @@ class QuillMediaPlayerFrame(
         root = wx.BoxSizer(wx.VERTICAL)
 
         player_first_task.build(self, panel, root)  # FUX-09: first in the Tab order
+        # The Deck, then the Playlist (player.md 3.1); Up Next will follow it.
+        self._build_deck(panel, root)
+        self._build_playlist(panel, root)
+        self._player = PlayerPanel(
+            panel,
+            announce=self._announce,
+            on_finished=self._on_finished,
+            output_device=read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY),
+            labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
+        )
+        root.Add(self._player, 0, wx.EXPAND | wx.ALL, 8)
         self._now_playing = wx.TextCtrl(
             panel, style=wx.TE_READONLY | wx.TE_MULTILINE, size=dip_size(panel, -1, 44)
         )
@@ -190,15 +210,6 @@ class QuillMediaPlayerFrame(
         )
         player_first_task.attach(self)  # FUX-09: the first-task line follows it
         root.Add(self._now_playing, 0, wx.EXPAND | wx.ALL, 8)
-
-        self._player = PlayerPanel(
-            panel,
-            announce=self._announce,
-            on_finished=self._on_finished,
-            output_device=read_device_pref(MEDIA_PLAYER_PREFS, MEDIA_PLAYER_DEVICE_KEY),
-            labels=PLAYER_PANEL_LABELS,  # GATE-15: never a menu bar letter (todo 49)
-        )
-        root.Add(self._player, 0, wx.EXPAND | wx.ALL, 8)
 
         notebook = wx.Notebook(panel)
 
@@ -356,6 +367,8 @@ class QuillMediaPlayerFrame(
                 for index, (_label, value) in enumerate(self._status_values()):
                     status.SetStatusText(value, index)
             self._announce_reached_notes()
+            self._refresh_playlist()
+            self._refresh_deck()  # silent: the reader is never told the clock moved
             # End-of-chapter sleep: pause when we cross into the next chapter.
             if self._sleep_eoc and self._chapters:
                 current = self._player.current_chapter_index()
@@ -443,6 +456,8 @@ class QuillMediaPlayerFrame(
         self._chapters = chapters
         self._chapter_nodes = nodes
         self._set_playlist_from_nodes()
+        if not self._playlist:  # a one-file DAISY book is a Playlist of one book
+            self._replace_playlist([(ncx.stem, ("track", (str(audio_path), 0)))], whole_book=True)
         self._now_playing.SetValue(ncx.stem)
         refresh_player_card(self, title=ncx.stem)
         self._refresh_chapters()
@@ -508,6 +523,8 @@ class QuillMediaPlayerFrame(
         self._chapters = chapters
         self._chapter_nodes = [(c.title, ("seek", int(c.start_ms)), 1) for c in chapters]
         self._set_playlist_from_nodes()
+        if not self._playlist:  # one file is a Playlist of one; a folder book adds more
+            self._replace_playlist([track_item(path)], whole_book=False)
         self._now_playing.SetValue(path.stem)
         # Windows' own now-playing card; silent by design (GATE-13).
         refresh_player_card(self, title=path.stem)
@@ -546,14 +563,8 @@ class QuillMediaPlayerFrame(
             return []
 
     def _on_finished(self) -> None:
-        # Continuous play: auto-advance to the next track of a multi-file book.
-        if self._playlist and self._playlist_index + 1 < len(self._playlist):
-            self._playlist_index += 1
-            title, payload = self._playlist[self._playlist_index]
-            if self._play_payload(payload, title, autoplay=True):
-                self._announce(f"Next: {title}.")
-        elif self._playlist:  # the panel has already said the file ended
-            self._announce("End of book.")
+        # Continuous play by the shared order rules: repeat, shuffle, stop after.
+        self._after_track_finished()
 
     def _play_payload(self, payload: tuple, title: str, *, autoplay: bool) -> bool:
         self._save_resume()  # the file being left keeps its own place (FUX-01)
@@ -689,45 +700,14 @@ class QuillMediaPlayerFrame(
 
     # -- library & mini-player -------------------------------------------------
 
-    def _on_open_library(self, _event: Any) -> None:
-        from quill.core.media import librivox
-        from quill.ui.media.library_dialog import LibraryDialog
-
-        dialog = LibraryDialog(self.frame, search_fn=lambda q: librivox.search(q))
-        try:
-            if self._show_modal_dialog(dialog, "Book Library") == wx.ID_OK:
-                book = dialog.selected_book()
-                if book is not None:
-                    self._open_librivox_book(book)
-        finally:
-            dialog.Destroy()
-
-    def _open_librivox_book(self, book: Any) -> None:
-        if not book.has_audio:
-            self._show_message_box("That book has no playable audio.", _TITLE)
-            return
-        self._book_path = None
-        self._book_key = f"librivox:{book.book_id}"
-        self._chapters = []
-        self._chapter_nodes = [(s.title, ("load", s.url), 1) for s in book.sections]
-        self._set_playlist_from_nodes()
-        title = f"{book.title} - {book.authors}" if book.authors else book.title
-        self._now_playing.SetValue(title)
-        self._refresh_chapters()
-        self._refresh_bookmarks()
-        first = book.sections[0]
-        self._playlist_index = 0
-        if self._play_payload(("load", first.url), first.title, autoplay=False):
-            self._announce(f"{book.title}. {len(book.sections)} sections. Press Play.")
-
     def _set_playlist_from_nodes(self) -> None:
-        """Derive the continuous-play track list from the chapter nodes."""
-        self._playlist = [
+        """Derive the continuous-play track list from the chapter nodes: a book."""
+        tracks = [
             (title, payload)
             for title, payload, _depth in self._chapter_nodes
             if payload[0] in ("load", "track")
         ]
-        self._playlist_index = -1
+        self._replace_playlist(tracks, whole_book=bool(tracks), current=-1)
 
     def _on_open_mini_player(self, _event: Any) -> None:
         from quill.ui.media.mini_player import MiniPlayerFrame

@@ -1,8 +1,54 @@
 # Quill Weather 3.0 — Release Notes
 
-*Version 3.0.1 (build 2). Help > About shows the exact build you have.*
+*Version 3.0.3 (build 1), published 10 December 2026; Quill Weather 3.1.0 replaces it (see the Quill Weather 3.1 release notes, `release-notes-3.1.html`, in the same docs folder). Help > About shows the exact build you have.*
+
+## What's new in 3.0.3
+
+**Suggest My Location.** Adding your town no longer means knowing what to type.
+In **Add Weather Location**, press **Suggest My Location** (Alt+M): Quill Weather
+asks a keyless location service, ipapi.co (or ipwho.is if the first does not
+answer), where your internet connection appears to be, and offers that town at
+the top of the results, marked "approximate". Add it like any place, give it a
+friendly name such as Home, or ignore it and search instead.
+
+It is a suggestion, never a decision. Nothing is looked up unless you press the
+button; the first time, a question says what is sent (your internet address,
+which any website sees, and nothing else), with **Don't Look Up** as the
+default. Nothing is kept: not your internet address, and not the place unless
+you add it. The town is usually yours or a nearby one; with a VPN it is wherever
+the VPN is. A place you already saved nearby is named instead of offered again,
+and Safe Mode sends nothing.
+
+Updating works as for 3.0.1 below: **Help > Check for Updates** (Ctrl+Alt+U),
+or by hand with `Quill-Weather-Setup-Shared-3.0.3.exe` or
+`Quill-Weather-Portable-3.0.3.zip`.
+
+## What's new in 3.0.2
+
+*Version 3.0.2, published 10 December 2026 as build 1. 3.0.3 replaces it.*
+
+**A Google Gemini key works again for new accounts.** Google stopped offering
+Gemini 2.5 Flash, the model Weather asked for by default, to new keys, so a
+good key was refused. The default is now Gemini 3.5 Flash, and when a provider
+retires a model, Weather asks your account which models it offers and uses the
+closest one, once, for every QuillVille app on this computer.
+
+**OpenRouter says what to change.** An OpenRouter account set to use only its
+own provider keys ("BYOK") now hears one sentence saying where to turn that
+off, instead of OpenRouter's message cut off mid-sentence.
+
+**Choose Your AI lists only what Weather can use.** GitHub Copilot and Codex are
+for writing and code, so they are no longer listed. Ask is unavailable while no
+AI can receive anything: in Safe Mode, with AI turned off, or when the plan or
+key you chose was signed out or removed.
+
+Updating works as for 3.0.1 below: **Help > Check for Updates** (Ctrl+Alt+U),
+or by hand with `Quill-Weather-Setup-Shared-3.0.2.exe` or
+`Quill-Weather-Portable-3.0.2.zip`.
 
 ## What's new in 3.0.1
+
+*Version 3.0.1, published 7 December 2026 as build 2. 3.0.2 replaces it.*
 
 ### Braille, sources and a compact report
 
@@ -61,7 +107,7 @@ provider's billing page where available.
 ## Updating to 3.0.1
 
 **Help > Check for Updates** (Ctrl+Alt+U) offers 3.0.1 to copies on 3.0.0
-build 2 or 3 once it is published. Your places, settings and alert choices
+build 2 or 3. Your places, settings and alert choices
 carry over, and the update picks the installer or the portable ZIP to match
 your copy. To update by hand, use **File > Exit** first, then run
 `Quill-Weather-Setup-Shared-3.0.1.exe` over an installed copy, or extract
@@ -70,7 +116,7 @@ folder into it. Do not run Setup to update a portable copy.
 
 ## 3.0.0: the first public release
 
-*Version 3.0.0, published 2 December 2026 as build 2 and then build 3. Build 3 is the current Stable build. Help > About shows the exact build you have.*
+*Version 3.0.0, published 2 December 2026 as build 2 and then build 3. Build 3 was its last build; 3.0.1 replaces it. Help > About shows the exact build you have.*
 
 Quill Weather watches the sky for you and speaks up when it matters. It is built for screen-reader use: every report is plain text you can read with the arrow keys, every command has a key and a name in the Command Palette, and everything it says also reaches a braille display.
 

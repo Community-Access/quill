@@ -441,3 +441,19 @@ def test_the_saved_copys_error_pipe_goes_nowhere_so_it_cannot_fill(monkeypatch):
         assert pipes == {"archive": subprocess.DEVNULL, "encoder": subprocess.PIPE}
     finally:
         show.stream.stop()
+
+
+def test_mute_everything_public_never_silences_the_saved_copy():
+    """B1 (drop.md): listeners hear silence; the copy keeps the show, as the help says."""
+    public, private = [], []
+    mixer = mix.StreamMixer({"loop": 0.0}, [public.append], clock=_Clock())
+    mixer.private_outputs.append(private.append)
+    for _ in range(20):
+        mixer.push("loop", _burst(10), 2)
+    mixer.public_muted = True
+    mixer._tick()
+    assert not np.frombuffer(public[-1], dtype=np.int16).any()
+    assert (np.frombuffer(private[-1], dtype=np.int16) == 1000).all()
+    mixer.public_muted = False
+    mixer._tick()
+    assert np.frombuffer(public[-1], dtype=np.int16).any()

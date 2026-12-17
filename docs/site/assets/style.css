@@ -886,6 +886,8 @@ section.band.splash {
   margin: 0 0 0.5rem;
 }
 .splash .req-note { margin-top: 0.9rem; }
+.splash h3 { margin: 1.4rem 0 0.4rem; }
+.splash .splash-news { max-width: var(--measure); margin: 0 0 0.5rem; padding-left: 1.4rem; }
 .splash-tiles {
   list-style: none;
   padding: 0;
@@ -1348,3 +1350,8 @@ code.glyph {
   .qv-callout,
   .qv-callout__label { border-color: CanvasText; }
 }
+
+/* QUILL Scan's page: the Christmas cards, scaled to the column, never wider. */
+.scan-card { margin: 1.25rem 0; max-width: 40rem; }
+.scan-card img { display: block; width: 100%; height: auto; border: 1px solid var(--border-strong); border-radius: 6px; }
+.scan-card figcaption { margin-top: 0.5rem; }

@@ -16,6 +16,7 @@ import ast
 import ctypes
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
@@ -23,6 +24,20 @@ import pytest
 wx = pytest.importorskip("wx")
 
 from quill.ui.weather import reading_box  # noqa: E402
+
+
+@pytest.mark.parametrize(("platform", "expected"), [("__WXMSW__", 18), ("__WXGTK__", 15)])
+def test_plain_reading_box_translates_unicode_offsets(monkeypatch, platform, expected):
+
+    monkeypatch.setattr(wx, "Platform", platform)
+    prefix = "Hill 🌦\nMorning\n"
+    box = SimpleNamespace(
+        GetValue=lambda: prefix + "Alerts",
+        GetWindowStyleFlag=lambda: reading_box.style(wx),
+    )
+    at = reading_box.position(box, box.GetValue(), len(prefix))
+    assert at == expected
+
 
 ROOT = Path(__file__).resolve().parents[4]
 
@@ -114,6 +129,10 @@ def test_a_report_over_64_kb_fills_a_plain_box(wx_session_app: Any) -> None:
         assert len(LONG_REPORT) > 0xFFFF
         assert box.GetValue() == LONG_REPORT
         assert _class_name(box) == "Edit"  # not RICHEDIT50W
+        prefix = "Hill 🌦\nMorning\n"
+        box.ChangeValue(prefix + "Alerts")
+        at = reading_box.position(box, box.GetValue(), len(prefix))
+        assert box.GetRange(at, at + 6) == "Alerts"
     finally:
         frame.Destroy()
 

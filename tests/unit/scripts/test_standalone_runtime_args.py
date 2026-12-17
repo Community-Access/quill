@@ -45,6 +45,7 @@ _DECLARES_MEDIA: dict[str, bool] = {
     "weather": False,
     "inkwell": False,
     "transcribe": False,
+    "quillville": False,
 }
 
 

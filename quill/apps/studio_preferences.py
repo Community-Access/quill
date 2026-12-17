@@ -12,7 +12,7 @@ import os
 from collections.abc import MutableMapping
 from typing import Any
 
-from quill.ui import app_sounds, slider_keys
+from quill.ui import app_sounds, slider_keys, speed_prefs
 
 
 def apply_asio_preference(
@@ -86,7 +86,11 @@ def open_preferences(app: Any) -> None:
                 close_index,
             ),
         ],
-        actions=[app_sounds.preference_action(app), slider_keys.preference_action(app)],
+        actions=[
+            app_sounds.preference_action(app),
+            slider_keys.preference_action(app),
+            *speed_prefs.preference_actions(app),
+        ],
         announce_cb=app._announce,
     )
     result = dialog.show()

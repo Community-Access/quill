@@ -12,7 +12,8 @@ import subprocess
 
 import pytest
 
-from quill.core.streaming import StreamSettings
+from quill.core.streaming import StreamDestination, StreamSettings, credential_name
+from quill.core.streaming_targets import target_for
 from quill.platform.windows import live_stream
 from quill.stability import redaction
 
@@ -38,6 +39,53 @@ def test_going_live_registers_the_password_for_redaction() -> None:
     assert PASSWORD not in scrubbed
     assert "radio.example" in scrubbed  # the line itself survives
     assert PASSWORD not in redaction.redact_text_for_bundle(line)
+
+
+def test_going_live_registers_every_servers_password() -> None:
+    backup = StreamDestination(label="Backup", host="b.example", mount="/b")
+    phone = StreamDestination(label="Phone", host="c.example", mount="/c")
+    settings = StreamSettings(host="a.example", mount="/a", destinations=(backup, phone))
+    mapping = {
+        credential_name(target_for(settings, backup)): "backup-pass-4410-qq",
+        credential_name(target_for(settings, phone)): "phone-pass-9902-rr",
+    }
+    message = (
+        f"ffmpeg -password {PASSWORD} icecast://a.example/a; "
+        "ffmpeg -password backup-pass-4410-qq icecast://b.example/b; "
+        "ffmpeg -password phone-pass-9902-rr icecast://c.example/c"
+    )
+    live_stream.LiveStream(
+        settings,
+        PASSWORD,
+        ffmpeg="ffmpeg",
+        sources=[],
+        on_event=lambda *_a: None,
+        passwords=mapping,
+    )
+    for said in (
+        redaction.redact_known_secrets(message),
+        redaction.redact_text_for_bundle(message),
+    ):
+        assert PASSWORD not in said
+        for secret in mapping.values():
+            assert secret not in said
+
+
+def test_a_backup_servers_connection_test_never_echoes_its_password(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    secret = "backup-pass-4410-qq"
+
+    def _run(command, **_kw):
+        # An FFmpeg that quotes its own output URL back in the failure line.
+        return subprocess.CompletedProcess(
+            command, 1, "", f"icecast://source:{secret}@b.example:8000/b: I/O error"
+        )
+
+    monkeypatch.setattr(live_stream.subprocess, "run", _run)
+    said = live_stream.test_connection(_settings(), secret, "ffmpeg")
+    assert said.startswith("The server did not accept the test")
+    assert secret not in said
 
 
 def test_a_connection_test_registers_the_password_before_anything_runs(

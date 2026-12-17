@@ -125,6 +125,71 @@ def _listen_for(host: _Host, seconds: float, *, start: float = T0) -> None:
         moment += 5
 
 
+@pytest.mark.parametrize("failure", ["before_add", "during_save"])
+def test_a_failed_queue_write_is_reported_and_retried_once(scrobbling_on, monkeypatch, failure):
+    host = scrobbling_on["host"]
+    state = scrobble_commands.state(host)
+    song = Listen("Artist", "Song", int(T0))
+
+    def unavailable(*args, **kwargs):
+        raise PermissionError("private-location")
+
+    with monkeypatch.context() as patch:
+        if failure == "before_add":
+            patch.setattr(state.queue, "add", unavailable)
+        else:
+            patch.setattr(sq, "write_json_atomic", unavailable)
+        scrobble_commands.on_title(host, "Artist - Song", now=T0)
+        _listen_for(host, 80)
+        assert scrobbling_on["batches"] == []
+        assert not state.sending
+        assert state.fresh == [("listenbrainz", song)]
+        assert len(host.said) == 1 and "retry" in host.said[0].lower()
+        assert "private-location" not in host.said[0]
+
+    _listen_for(host, 15, start=T0 + 85)
+    assert scrobbling_on["batches"] == [("listenbrainz", [song])]
+    assert not state.fresh
+    assert state.queue.pending("listenbrainz") == []
+
+
+def test_retrying_a_partially_saved_batch_preserves_order_without_duplicates(
+    scrobbling_on, monkeypatch
+):
+    host = scrobbling_on["host"]
+    state = scrobble_commands.state(host)
+    songs = [Listen("Artist", title, int(T0) + i) for i, title in enumerate(("First", "Second"))]
+    state.fresh = [("listenbrainz", song) for song in songs]
+    original = sq.write_json_atomic
+    calls = 0
+
+    def interrupted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 2:
+            raise PermissionError("busy")
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(sq, "write_json_atomic", interrupted)
+    scrobble_commands.tick(host, now=T0 + 120)
+    assert state.queue.pending("listenbrainz") == songs[:1]
+    assert not scrobbling_on["batches"]
+    scrobble_commands.tick(host, now=T0 + 125)
+    assert scrobbling_on["batches"] == [("listenbrainz", songs)]
+    assert not state.fresh
+
+
+def test_shutdown_reports_what_could_not_be_saved(scrobbling_on, monkeypatch):
+    host = scrobbling_on["host"]
+    state = scrobble_commands.state(host)
+    song = Listen("Artist", "Song", int(T0))
+    state.fresh = [("listenbrainz", song)]
+    monkeypatch.setattr(state.queue, "add", lambda *_args: False)
+    scrobble_commands.shutdown(host)
+    assert state.fresh == [("listenbrainz", song)]
+    assert "could not save" in host.said[-1]
+
+
 def test_a_minute_of_a_song_is_sent_off_the_ui_thread(scrobbling_on: dict[str, Any]) -> None:
     host = scrobbling_on["host"]
     scrobble_commands.on_title(host, "Artist - Song", now=T0)

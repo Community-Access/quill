@@ -59,6 +59,12 @@ logger = logging.getLogger(__name__)
 RATE = 48_000
 GAP_FILL_S = 0.05
 FLUSH_S = 0.5
+#: A peak that counts as sound reaching the recording: about -60 dBFS, above
+#: dither and a quiet room, below anything a listener would call quiet.
+HEARD_PEAK = 33
+#: How recent that sound must be to call a source contributing; brief
+#: pauses between words or tracks do not flip it.
+HEARD_WITHIN_S = 2.0
 RESCAN_S = 3.0
 Event = Callable[[str, bool], None]  # (sentence, is_failure)
 
@@ -97,6 +103,9 @@ class WavStream:
         self._channel_squares = [0.0, 0.0]
         self.nonzero = False
         self.closed = False
+        #: When sound last reached the recording (monotonic), for What's Being
+        #: Recorded?: an actual unmuted signal, not a name on a list (Capture PRD).
+        self.last_heard: float | None = None
 
     def _silence(self, frames: int) -> None:
         chunk = 48_000
@@ -130,6 +139,8 @@ class WavStream:
                     self.nonzero = True
                 peak = int(np.max(np.abs(samples.astype(np.int32))))
                 self.peak = max(self.peak, peak)
+                if peak >= HEARD_PEAK and not self.muted:
+                    self.last_heard = time.monotonic()
                 squares = samples.astype(np.float64) ** 2
                 self._sum_squares += float(np.sum(squares))
                 self._samples += int(samples.size)
@@ -267,6 +278,7 @@ class _Source:
         self.on_event = on_event
         self.stream: Any = None
         self._muted = False
+        self._segment_lock = threading.Lock()
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.failed_once = False
@@ -289,10 +301,22 @@ class _Source:
         """The device went away; silence fills the recording until it is back."""
         return bool(getattr(self, "_lost", False))
 
+    def contributing(self, within: float = HEARD_WITHIN_S) -> bool:
+        """Sound from this source reached the recording in the last *within* seconds."""
+        stream = self.stream
+        heard = getattr(stream, "last_heard", None) if stream is not None else None
+        return not self._muted and heard is not None and time.monotonic() - heard <= within
+
+    @property
+    def muted(self) -> bool:
+        """Silence goes into the recording in this source's place."""
+        return self._muted
+
     def set_muted(self, muted: bool) -> None:
-        self._muted = muted
-        if self.stream is not None:
-            self.stream.muted = muted
+        with self._segment_lock:
+            self._muted = muted
+            if self.stream is not None:
+                self.stream.muted = muted
 
     def _to_wall(self, captured_monotonic: float) -> float:
         wall, mono = self._anchor
@@ -301,15 +325,34 @@ class _Source:
     def _sink(self, payload: bytes, captured_monotonic: float) -> None:
         stream = self.stream
         if stream is not None:
-            stream.write(payload, self._to_wall(captured_monotonic))
+            stream.write(self._effects(payload, stream), self._to_wall(captured_monotonic))
+
+    def _effects(self, payload: bytes, stream: Any) -> bytes:
+        """Capture's live effects for an app or reader (the microphone runs its own
+        on its device thread). Nothing is done without them, as before."""
+        processing = self.source.processing
+        if processing is None or self.source.kind == "microphone":
+            return payload
+        channels = getattr(stream, "channels", 2)
+        chain = getattr(self, "_chain", None)
+        if chain is None or chain.settings != processing or chain.channels != channels:
+            from quill.core.mic_processing import ChannelProcessor
+
+            chain = self._chain = ChannelProcessor(processing, RATE, channels)
+        return bytes(chain.process_pcm(payload))
 
     def begin_segment(self, path: Path, channels: int = 2) -> None:
         self._anchor = (time.time(), time.monotonic())
-        self.stream = WavStream(path, channels=channels, start_hint=self._anchor[0])
-        self.stream.muted = self._muted
+        stream = WavStream(path, channels=channels, start_hint=self._anchor[0])
+        # Device callbacks can arrive immediately on publication, even on
+        # resume. Never expose a stream until it has the current mute state.
+        with self._segment_lock:
+            stream.muted = self._muted
+            self.stream = stream
 
     def end_segment(self, end_time: float) -> WavStream | None:
-        stream, self.stream = self.stream, None
+        with self._segment_lock:
+            stream, self.stream = self.stream, None
         if stream is not None:
             stream.finish(end_time)
         return stream
@@ -363,7 +406,7 @@ class LoopbackSource(_Source):
         """The executable this source follows across restarts (MX-114)."""
         if self.source.kind == "system":
             return self.source.exclude_name if self.source.exclude_process_id else ""
-        return self.source.process_name
+        return self.source.process_name if self.source.follow_restarts else ""
 
     def _retarget(self, pid: int) -> None:
         if self.source.kind == "system":
@@ -379,6 +422,18 @@ class LoopbackSource(_Source):
         if self.source.kind == "device":
             if not self.source.device:
                 return "no sound card was chosen"
+        elif self.source.process_created is not None:
+            import psutil
+
+            try:
+                process = psutil.Process(pid)
+                if (
+                    process.create_time() != self.source.process_created
+                    or process.name().casefold() != self.source.process_name.casefold()
+                ):
+                    return "The selected audio process changed. Choose it again."
+            except psutil.Error:
+                return "The selected audio process is no longer available."
         elif not pid:
             return f"{self.source.process_name or 'the program'} is not running"
         elif pid != self.studio_pid and not alive(pid):
@@ -463,6 +518,10 @@ class LoopbackSource(_Source):
 
 
 def make_source(source: SoundSource, on_event: Event, *, studio_pid: int) -> Any:
+    if source.process_path or source.process_file_id:
+        from quill.platform.windows.capture_waiting import WaitingAppSource
+
+        return WaitingAppSource(source, on_event, studio_pid=studio_pid)
     if source.kind == "microphone":
         from quill.platform.windows.demo_microphone import MicrophoneSource
 
@@ -487,18 +546,26 @@ def _one_ear_sentence(source: SoundSource, capture: Any, stream: WavStream) -> s
             return ""
         return (
             f"{source.label} has sound on input {side} only. It is recorded in both ears; "
-            f"choose input {side} under Microphone channels to record it at full level."
+            f"choose Input {side} only under Microphone channels to record it at full level."
         )
     side = stream.one_ear()
     return f"{source.label} is only in the {side} ear." if side else ""
 
 
 def probe_source(
-    source: SoundSource, *, studio_pid: int, folder: Path, seconds: float = DIGITAL_SILENCE_SECONDS
+    source: SoundSource,
+    *,
+    studio_pid: int,
+    folder: Path,
+    seconds: float = DIGITAL_SILENCE_SECONDS,
+    muted: bool = False,
 ) -> ProbeResult:
     """Open *source* briefly for the spoken check: can it open, is it blocked?"""
     events: list[str] = []
     capture = make_source(source, lambda text, _failure: events.append(text), studio_pid=studio_pid)
+    if muted:
+        # Keep the same device/level checks, but only silence in the scratch WAV.
+        capture.set_muted(True)
     path = folder / f"probe-{source.source_id}.wav"
     capture.begin_segment(path)
     try:

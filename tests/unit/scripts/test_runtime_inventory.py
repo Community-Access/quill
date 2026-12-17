@@ -229,3 +229,77 @@ def test_the_runtime_build_stages_every_declared_tool() -> None:
     build = (_RUNTIME / "build_runtime.ps1").read_text(encoding="utf-8")
     assert "stage_runtime_tools.ps1" in build
     assert "-SkipInventoryCheck" in build
+
+
+@pytest.mark.parametrize(
+    "staged",
+    ["tools/FFmpeg", "tools/mpv", "tools/deno", "quill-optilab.exe", "speech-models-bundled"],
+)
+def test_base_installer_rejects_staged_app_payload_without_removing_it(
+    tmp_path: Path, capsys, staged: str
+) -> None:
+    dist = _make_dist(tmp_path, ["wx"], tools=["shared-tool"])
+    manifest = tmp_path / "manifest.json"
+    args = [str(dist), "--manifest", str(manifest)]
+    assert _run([*args, "--write"]) == 0
+    declared = json.loads(manifest.read_text("utf-8"))
+    declared["optional"] = [Path(staged).name.casefold()]
+    manifest.write_text(json.dumps(declared), encoding="utf-8")
+    assert _run([*args, "--base-installer"]) == 0
+
+    member = dist / staged
+    if not member.suffix:
+        member = member / "fixture.dat"
+    member.parent.mkdir(exist_ok=True, parents=True)
+    member.write_bytes(b"staged for the app")
+    assert _run(args) == 0
+    assert _run([*args, "--base-installer"]) == 1
+    assert Path(staged).name.casefold() in capsys.readouterr().out.casefold()
+    assert member.read_bytes() == b"staged for the app"
+
+
+def test_base_runtime_checks_staged_tools_before_packaging() -> None:
+    root = _SCRIPT.parents[1]
+    script = (root / "standalone/runtime/build_runtime_installer.ps1").read_text("utf-8")
+    gate = script.index('check_runtime_inventory.py") $dist --base-installer')
+    assert script.index("check_runtime_freshness.py") < gate < script.index("Resolve-QuillSigning")
+    assert "if ($LASTEXITCODE -ne 0)" in script[gate : script.index("Resolve-QuillSigning")]
+    assert gate < script.index("& $Iscc ")
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows PowerShell entry point")
+def test_windows_repair_builder_stops_before_compiling_a_staged_runtime(tmp_path: Path) -> None:
+    import shutil
+    import subprocess
+
+    runtime = tmp_path / "standalone" / "runtime"
+    scripts = tmp_path / "scripts"
+    scripts.mkdir()
+    runtime.mkdir(parents=True)
+    dist = _make_dist(runtime / "dist", ["wx"], tools=["ffmpeg"])
+    wrapper = runtime / "build_runtime_installer.ps1"
+    shutil.copyfile(_SCRIPT.parents[1] / "standalone/runtime" / wrapper.name, wrapper)
+    shutil.copyfile(_SCRIPT, scripts / _SCRIPT.name)
+    # Run only the preflight with synthetic input. No compiler, signing or
+    # publication support exists in this disposable checkout.
+    (scripts / "BuildEnv.ps1").write_text(
+        "function Resolve-QuillRepo { param($Preferred) $Preferred }\n"
+        "function Resolve-QuillPython { param($Preferred, $QuillRepo) $Preferred }\n"
+        "function Resolve-QuillIscc { param($Preferred) 'unused.exe' }\n"
+        "function Resolve-QuillSigning { throw 'unexpected signing' }\n",
+        encoding="utf-8",
+    )
+    (scripts / "check_runtime_freshness.py").write_text(
+        "print('synthetic freshness input')", encoding="utf-8"
+    )
+    run = subprocess.run(
+        ["pwsh", "-NoProfile", "-NonInteractive", "-File", str(wrapper), "-Python", sys.executable],
+        cwd=tmp_path,
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    assert run.returncode != 0
+    assert b"Base runtime contains app components: ffmpeg" in run.stdout
+    assert b"unexpected signing" not in run.stderr
+    assert (dist / "tools/ffmpeg").is_dir()

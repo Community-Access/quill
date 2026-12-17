@@ -167,6 +167,11 @@ GATES: tuple[Gate, ...] = (
         (sys.executable, "-m", "quill.tools.transcribe_help_audit"),
     ),
     Gate(
+        "quillville-help",
+        "GATE-QUILLVILLE-HELP: every QuillVille surface and control answers F1",
+        (sys.executable, "-m", "quill.tools.quillville_help_audit"),
+    ),
+    Gate(
         "weather-help",
         "GATE-WEATHER-HELP: every Weather surface and control answers F1",
         (sys.executable, "-m", "quill.tools.weather_help_audit"),

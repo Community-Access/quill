@@ -185,7 +185,7 @@ Their rows have letters, not keys.
 | `Ctrl+Shift+P` | GitHub Permissions |
 | `Ctrl+Shift+H` | Change History |
 | `Ctrl+Alt+S` | Set Your Status |
-| `Ctrl+Shift+O` | Workbench Options |
+| `Ctrl+,` | Workbench Options |
 | `Ctrl+Alt+D` | Dry Run on or off |
 | `Ctrl+Shift+S` | Plain-Language Batch |
 | `Ctrl+Shift+J` | GitHub API Console |

@@ -94,7 +94,8 @@ NO_LOCATIONS = first_task_line(
             "Add Location",
             does=(
                 "finds a place anywhere in the world by ZIP code, city or address, "
-                "over the internet"
+                "over the internet, and its Suggest My Location button offers the town "
+                "your internet connection is in"
             ),
             key="Alt+A",
         ),

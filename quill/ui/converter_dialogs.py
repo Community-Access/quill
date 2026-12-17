@@ -31,6 +31,7 @@ from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.accessible_names import set_accessible_name
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.spoken_name import set_spoken_name
 
 EFFECTS_TITLE = "Custom Effects"
 
@@ -202,6 +203,7 @@ class ConverterEffectsDialog(wx.Dialog):
             ctrl.SetDigits(1 if step < 1 else 0)
             ctrl.SetValue(value)
             set_accessible_name(ctrl, label)
+            set_spoken_name(ctrl, label)  # names the inner edit; no caption does
             ctrl.SetHelpText(help_text)
             root.Add(ctrl, 0, wx.LEFT | wx.RIGHT, 8)
             setattr(self, attr, ctrl)
@@ -266,7 +268,7 @@ class ConverterTextDialog(wx.Dialog):
         self._body = wx.TextCtrl(
             self,
             value=text,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(self, 560, 320),
         )
         set_accessible_name(self._body, "Details")

@@ -120,10 +120,40 @@ def run_subprocess_safely(
         raise OSError(f"Could not run {arg_list[0]!r}: {error}") from error
 
 
-def _kill_tree(process: subprocess.Popen[str]) -> None:
+def _job_for(process: subprocess.Popen[str]) -> Any:
+    """A Windows job holding *process*, so a timeout can end what it orphaned.
+
+    ``taskkill /T`` walks the tree from a live parent; once the direct child has
+    exited, a grandchild it left behind (still holding our pipes) is out of its
+    reach, and the job is the only handle on it (review #2497). The job does not
+    kill on close: a tool that finishes normally may leave a helper running on
+    purpose. ``None`` off Windows or when no job can be made (taskkill remains).
+    """
+    if os.name != "nt":
+        return None
+    try:
+        from quill.stability.process_tree import _make_kill_on_close_job
+
+        return _make_kill_on_close_job(int(process._handle), kill_on_close=False)  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001 - taskkill /T is the fallback
+        return None
+
+
+def _close_job(job: Any) -> None:
+    if job is not None:
+        from quill.stability.process_tree import _kernel32
+
+        _kernel32().CloseHandle(job)
+
+
+def _kill_tree(process: subprocess.Popen[str], job: Any = None) -> None:
     """Kill *process* and everything it started (Pandoc -> pdflatex, a shell, ...)."""
     try:
         if os.name == "nt":
+            if job is not None:
+                from quill.stability.process_tree import _kernel32
+
+                _kernel32().TerminateJobObject(job, 1)
             subprocess.run(  # noqa: S603 - fixed argv, no shell
                 ["taskkill", "/PID", str(process.pid), "/T", "/F"],  # noqa: S607
                 capture_output=True,
@@ -134,13 +164,46 @@ def _kill_tree(process: subprocess.Popen[str]) -> None:
         else:
             import signal
 
-            os.killpg(os.getpgid(process.pid), signal.SIGKILL)
+            # start_new_session made the child its group's leader, so the group id
+            # is its pid even after it exits and leaves its children behind.
+            os.killpg(process.pid, signal.SIGKILL)  # type: ignore[attr-defined,unused-ignore]
     except (OSError, subprocess.SubprocessError):
         pass
     try:
         process.kill()
     except OSError:
         pass
+
+
+def _release(process: subprocess.Popen[str], *, drained: bool) -> None:
+    """Close the pipes and reap the child without ever blocking on a pipe.
+
+    On Windows ``communicate`` reads in helper threads; closing a pipe one of
+    them is still reading waits for that read, i.e. for whoever holds the other
+    end. ``Popen.__exit__`` did exactly that, so an undrained pipe is left to its
+    reader thread, which closes it itself when the read ends.
+    """
+    pipes = [process.stdin]
+    if drained or os.name != "nt":
+        pipes += [process.stdout, process.stderr]
+    for pipe in pipes:
+        try:
+            if pipe is not None:
+                pipe.close()
+        except (OSError, ValueError):
+            pass
+    try:
+        process.wait(timeout=5)
+    except subprocess.TimeoutExpired:
+        pass
+
+
+def _drain_after_kill(process: subprocess.Popen[str]) -> bool:
+    try:
+        process.communicate(timeout=5)
+    except (subprocess.TimeoutExpired, OSError, ValueError):
+        return False
+    return True
 
 
 def _run_killing_tree(
@@ -156,29 +219,34 @@ def _run_killing_tree(
 
     ``subprocess.run`` kills only the direct child, then ``communicate()`` blocks
     until a grandchild that still holds the pipes closes them, so the "timeout"
-    never returned (review #2497).
+    never returned (review #2497). A grandchild orphaned by a child that already
+    exited is ended through the Windows job (or the POSIX process group), and a
+    pipe nobody releases is never waited on.
     """
     del check, capture_output  # always captured, never checked, as the caller asked
-    with subprocess.Popen(  # noqa: S603 - argv list from a trusted caller, no shell
+    process = subprocess.Popen(  # noqa: S603 - argv list from a trusted caller, no shell
         arg_list,
         stdin=subprocess.PIPE if input is not None else None,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         **popen_kwargs,
-    ) as process:
+    )
+    job = _job_for(process)
+    try:
         try:
             stdout, stderr = process.communicate(input, timeout=timeout)
         except subprocess.TimeoutExpired as expired:
-            _kill_tree(process)
-            try:
-                process.communicate(timeout=5)
-            except (subprocess.TimeoutExpired, OSError, ValueError):
-                pass
+            _kill_tree(process, job)
+            _release(process, drained=_drain_after_kill(process))
             raise subprocess.TimeoutExpired(arg_list, timeout) from expired
         except BaseException:
-            _kill_tree(process)
+            _kill_tree(process, job)
+            _release(process, drained=_drain_after_kill(process))
             raise
+        _release(process, drained=True)
         return subprocess.CompletedProcess(arg_list, process.returncode, stdout, stderr)
+    finally:
+        _close_job(job)
 
 
 def spawn_subprocess_safely(

@@ -45,11 +45,18 @@ class OwnKeyRouteMixin:
 
     @property
     def own_key_model(self) -> str:
-        """The model own-key requests use: the chosen one, or the provider's default."""
+        """The model own-key requests use: the chosen one, or the provider's default.
+
+        A chosen model its provider shut down is named as its successor
+        (``model_fallback.RETIRED``), so what is shown is what is sent.
+        """
+        from quill.core.ai.model_fallback import successor
         from quill.core.ai.own_key import default_model
 
-        chosen = getattr(getattr(self._app, "settings", None), "ai_own_key_model", "")
-        return str(chosen or "").strip() or default_model(self.own_key_provider)
+        chosen = str(getattr(getattr(self._app, "settings", None), "ai_own_key_model", "") or "")
+        chosen = chosen.strip()
+        chosen = successor(self.own_key_provider, chosen) or chosen if chosen else ""
+        return chosen or default_model(self.own_key_provider)
 
     @property
     def own_key_can_see(self) -> bool:

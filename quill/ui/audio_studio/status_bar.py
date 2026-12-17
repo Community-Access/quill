@@ -91,7 +91,9 @@ class StudioStatusBar:
         self._cells = []
         context_event = getattr(wx, "EVT_CONTEXT_MENU", None)
         for spec in self._specs:
-            button = wx.Button(panel, label=self._button_label(spec), style=wx.BU_EXACTFIT)
+            button = wx.Button(
+                panel, label=self._button_label(spec), style=wx.BU_EXACTFIT | wx.WANTS_CHARS
+            )
             button.SetName(self._button_name(spec))
             button.SetHelpText(spec.help)
             button.Bind(wx.EVT_BUTTON, lambda _e, s=spec: self._activate(s))
@@ -121,15 +123,11 @@ class StudioStatusBar:
             CellSpec(
                 key="progress",
                 name="Progress",
-                text=lambda: _call_value(host, "studio_progress_text", "Idle"),
-                activate=lambda: _call(
-                    host,
-                    "_announce",
-                    _call_value(host, "studio_progress_details", "No task is running."),
-                ),
+                text=lambda: _progress_text(host),
+                activate=lambda: _progress_action(host),
                 help=(
-                    "Progress of a running narration or build. Press Enter for the "
-                    "full detail -- percent, how many files, and the current step."
+                    "Enter reads the narration or build in detail. During a voice download, "
+                    "Enter opens Progress. Ctrl+Shift+PageUp opens it any time."
                 ),
             ),
             CellSpec(
@@ -357,3 +355,29 @@ def _call_value(host: object, name: str, default: str) -> str:
             return default
         return value if isinstance(value, str) else default
     return default
+
+
+def _progress_text(host: Any) -> str:
+    from quill.ui.work_progress_commands import held_text, keep_current
+
+    native = _call_value(host, "studio_progress_text", "Idle")
+    bar = getattr(host, "_status_bar", None)
+    if bar is None:
+        return native
+    keep_current(host, "_status_bar")
+    focused = any(cell.spec.key == "progress" and cell.button.HasFocus() for cell in bar._cells)
+    shared = held_text(host, focused=focused)
+    if not shared:
+        return native
+    return shared if native == "Idle" else f"{native}. {shared}"
+
+
+def _progress_action(host: Any) -> None:
+    from quill.ui.work_progress_commands import cell_text, open_progress_window
+
+    if getattr(host, "_status_bar", None) is not None and cell_text(host):
+        open_progress_window(host)
+    else:
+        _call(
+            host, "_announce", _call_value(host, "studio_progress_details", "No task is running.")
+        )

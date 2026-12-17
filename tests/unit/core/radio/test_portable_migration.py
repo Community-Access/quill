@@ -93,7 +93,7 @@ def test_copy_never_overwrites_what_the_bundle_has(dirs) -> None:
 
 
 def test_copy_replaces_a_favorites_file_that_has_no_favorites(dirs) -> None:
-    """The offer exists because the bundle has none; a file with none in it is
+    r"""The offer exists because the bundle has none; a file with none in it is
     not "something the bundle has" (C:\qr, 2026-09-28: Yes did nothing)."""
     profile, bundle = dirs
     _favorites(profile, "WQXR")
@@ -192,3 +192,111 @@ def test_an_installed_copy_is_never_asked(monkeypatch, dirs) -> None:
     offer_earlier_favorites()
 
     assert asked == []
+
+
+@pytest.mark.parametrize(
+    "prior",
+    [
+        b"{",
+        b'{"favorites":[null]}',
+        b'{"favorites":[],"folders":["Jazz"]}',
+        b'{"favorites":[],"future":1}',
+    ],
+)
+def test_portable_offer_preserves_unrecognized_or_nonempty_favorites(monkeypatch, portable, prior):
+    from quill.ui.radio.portable_migration_ui import offer_earlier_favorites
+
+    profile, bundle = portable
+    _favorites(profile, "WQXR")
+    target = bundle / "radio_favorites.json"
+    target.write_bytes(prior)
+    asked = _answer(monkeypatch, "YES")
+    offer_earlier_favorites()
+    assert target.read_bytes() == prior
+    assert not asked
+    assert not (bundle / "portable-migration.json").exists()
+
+
+def test_interrupted_offer_can_retry_and_keeps_profile_and_bundle(monkeypatch, portable):
+    from quill.ui.radio.portable_migration_ui import offer_earlier_favorites
+
+    profile, bundle = portable
+    _favorites(profile, "WQXR")
+    (profile / "radio_history.json").write_bytes(b'{"volume":50}')
+    asked = _answer(monkeypatch, "YES")
+    copy = pm.shutil.copyfile
+
+    def interrupted(src, dst):
+        if src.name == "radio_history.json":
+            dst.write_bytes(b"{")
+            raise OSError("disk full")
+        return copy(src, dst)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(pm.shutil, "copyfile", interrupted)
+        offer_earlier_favorites()
+    assert list(bundle.iterdir()) == []
+    assert len(load_favorites(profile).favorites) == 1
+    offer_earlier_favorites()
+    assert len(load_favorites(bundle).favorites) == 1
+    assert (bundle / "radio_history.json").read_bytes() == b'{"volume":50}'
+    assert (bundle / "portable-migration.json").exists()
+    assert asked
+
+
+def test_radio_304_profile_survives_portable_offer_restart_and_backup_restore(
+    monkeypatch, portable
+):
+    """Synthetic subset of the 3.0.4 writers at 73a20cb8, without user data."""
+    import json
+
+    from quill.core.radio import backup, history
+    from quill.ui.radio.portable_migration_ui import offer_earlier_favorites
+
+    profile, bundle = portable
+    profile.mkdir(parents=True)
+    station = {"name": "Station", "stream_url": "https://example.org/play", "station_uuid": "id"}
+    original = {
+        "radio_favorites.json": {
+            "folders": ["Jazz"],
+            "favorites": [
+                {"station": station, "folder": "Jazz", "custom_name": "Mine", "volume_percent": 32}
+            ],
+        },
+        "radio_history.json": {
+            "stations": [station],
+            "volume_percent": 42,
+            "output_device": "headset",
+            "close_action": "minimize",
+            "favorites_sort": "manual",
+        },
+    }
+    for name, payload in original.items():
+        (profile / name).write_text(json.dumps(payload), encoding="utf-8")
+    _answer(monkeypatch, "YES")
+    offer_earlier_favorites()
+    snapshot = bundle.parent / "before.qrbackup"
+    backup.create_backup(bundle, snapshot)
+    save_favorites(bundle, load_favorites(bundle))
+    history.save_history(bundle, history.load_history(bundle))
+    offer_earlier_favorites()
+    restored = bundle.parent / "restored"
+    backup.restore_backup(snapshot, restored)
+    for folder in (bundle, restored):
+        saved = load_favorites(folder)
+        assert saved.folders == ["Jazz"]
+        favorite = saved.favorites[0]
+        assert (favorite.folder, favorite.custom_name, favorite.volume_percent) == (
+            "Jazz",
+            "Mine",
+            32,
+        )
+        prefs = history.load_history(folder)
+        assert (prefs.stations[0].station_uuid, prefs.volume_percent) == ("id", 42)
+        assert (prefs.output_device, prefs.close_action, prefs.favorites_sort) == (
+            "headset",
+            "minimize",
+            "manual",
+        )
+    for name, payload in original.items():
+        assert (profile / name).read_text(encoding="utf-8") == json.dumps(payload)

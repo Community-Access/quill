@@ -103,6 +103,12 @@ def run(
     query = query.strip() or _ask_query(host, title=title, prompt=prompt)
     if not query:
         return
+    request = object()
+    host._active_source_search = request
+
+    def current() -> bool:
+        return host._active_source_search is request and bool(host._tree)
+
     host._announce(f"Searching {what} for {query}...")
     browse_feedback.start_search_notice(host, what, query)
 
@@ -145,6 +151,9 @@ def run(
 
     def _ok(_op: str, found: object) -> None:
         # Already on the UI thread (call_ui_safely marshals and guards this).
+        if not current():
+            return
+        host._active_source_search = None
         browse_feedback.stop_search_notice(host)
         if isinstance(found, federated_browse.FederatedBrowse):
             if targets is None:
@@ -170,10 +179,13 @@ def run(
         ``show_results(..., land_focus=)``). The first one lands the cursor as
         it always did.
         """
-        if isinstance(found, federated_browse.FederatedBrowse) and found.rows:
+        if current() and isinstance(found, federated_browse.FederatedBrowse) and found.rows:
             show_results(host, query, found, partial=True)
 
     def _failed(_op: str, error: BaseException) -> None:
+        if not current():
+            return
+        host._active_source_search = None
         browse_feedback.stop_search_notice(host)
         if host._tree:
             host._announce(f"That search could not be completed. {error}.")
@@ -238,6 +250,14 @@ def clear_results(host: Any) -> bool:
     focus automagically when clearing search, refresh is fine but let the user
     move", 2026-08-18).
     """
+    if getattr(host, "_active_source_search", None) is not None:
+        host._active_source_search = None
+        browse_feedback.stop_search_notice(host)
+    return _remove_branch(host)
+
+
+def _remove_branch(host: Any) -> bool:
+    """Replacing a partial answer must keep the full search alive."""
     node = find_results_node(host)
     if node is None:
         return False
@@ -257,7 +277,7 @@ def _results_node(host: Any, label: str) -> Any:
     query and the count) is always the one for the rows underneath it.
     """
     tree = host._tree
-    clear_results(host)
+    _remove_branch(host)
     root = tree.GetRootItem()
     first, _cookie = tree.GetFirstChild(root)
     # Immediately below Search All Sources..., which is always the first row --

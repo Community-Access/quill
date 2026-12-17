@@ -203,13 +203,13 @@ def export_portable_settings_with_report(
 def import_settings(raw: object) -> Settings:
     """Build a validated :class:`Settings` from an exported document.
 
-    Accepts either the wrapped ``{"schema_version", "settings"}`` shape or a
-    bare settings mapping. Unknown keys are ignored and every value is
-    normalized through :meth:`Settings.from_dict`, so a malformed or partial
-    import never produces an invalid configuration.
+    Accepts the wrapped ``{"schema_version", "settings"}`` shape or a bare
+    mapping. Unknown keys are ignored; a value that does not validate (a
+    hand-edited ``1e999``) falls back to its default alone, never the import.
     """
-    values, _report = portable_import(raw, known=_SETTINGS_FIELD_NAMES)
-    return Settings.from_dict(values)
+    from quill.core.settings_migration import _safe_from_dict  # imports this module
+
+    return _safe_from_dict(portable_import(raw, known=_SETTINGS_FIELD_NAMES)[0])
 
 
 def import_portable_settings_with_report(raw: object) -> tuple[Settings, PortabilityReport]:
@@ -223,9 +223,9 @@ def import_portable_settings_with_report(raw: object) -> tuple[Settings, Portabi
     The report is the honest half of the reporter's "intelligent wizard" ask
     (#1501): rather than interrogating the user about every setting added since
     their file was written, say how many there are and which, and let them go
-    and look. Machine-local settings in an older file are ignored rather than
-    applied, so importing a backup made on another computer cannot point this
-    one at folders that are not there.
+    and look.
     """
+    from quill.core.settings_migration import _safe_from_dict  # one bad value is not the file
+
     values, report = portable_import(raw, known=_SETTINGS_FIELD_NAMES, local_fields=LOCAL_SETTINGS)
-    return Settings.from_dict(values), report
+    return _safe_from_dict(values), report
