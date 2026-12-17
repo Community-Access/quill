@@ -244,12 +244,10 @@ class AbbreviationsMixin:
 
     def save_abbreviation_usage(self) -> None:
         """Flush pending usage counts (also called on shutdown)."""
-        from quill.core.abbreviations import save_abbreviation_library
+        from quill.core.abbreviations_store import save_abbreviation_library_or_reload
 
-        try:
-            save_abbreviation_library(self._abbreviation_library)
-        except Exception:  # noqa: BLE001 - a counter must never break typing
-            pass
+        if not save_abbreviation_library_or_reload(self._abbreviation_library):
+            self._announce("Abbreviation usage counts could not be saved")
 
     def _get_clipboard_text_for_abbreviation(self) -> str:
         try:

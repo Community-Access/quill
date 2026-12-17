@@ -206,3 +206,18 @@ def save_abbreviation_library(library: AbbreviationLibrary, data_dir: Path | Non
     )
     if recovery is not None and recovery[0] == path.resolve():
         library._recovery = None
+
+
+def save_abbreviation_library_or_reload(
+    library: AbbreviationLibrary,
+    data_dir: Path | None = None,
+) -> bool:
+    """Save, or reload disk state and report failure without raising."""
+    try:
+        save_abbreviation_library(library, data_dir)
+    except OSError:
+        reloaded = load_abbreviation_library(data_dir)
+        library.version = reloaded.version
+        library.abbreviations = reloaded.abbreviations
+        return False
+    return True
