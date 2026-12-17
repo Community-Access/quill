@@ -10,6 +10,7 @@ Azure Speech location. Safe Mode blocks the store and all service calls.
 from __future__ import annotations
 
 import json
+import math
 import os
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -471,7 +472,14 @@ def cost_clause(model_id: str, audio_seconds: float) -> str:
     """``about 52 cents with Microsoft Azure`` for a recording, or "" when unknown."""
     rate = _USD_PER_HOUR.get(model_id)
     found = service_for_model(model_id)
-    if rate is None or found is None or audio_seconds <= 0:
+    if (
+        rate is None
+        or found is None
+        or not math.isfinite(rate)
+        or rate <= 0
+        or not math.isfinite(audio_seconds)
+        or audio_seconds <= 0
+    ):
         return ""
     cents = int(round(audio_seconds / 3600.0 * rate * 100))
     if cents < 1:

@@ -56,14 +56,13 @@ def enqueue_many(
     *,
     cloud_approved: bool = False,
     scopes: list[str] | None = None,
+    after_download: str = "",
 ) -> list[Entry]:
     """Persist several files once, then start the first and keep the rest queued."""
     if not jobs:
         return []
     host = durable_host(host)
-    batch = ""
-    if len(jobs) > 1:
-        batch = f"{jobs[0].path.name} plus {len(jobs) - 1} more"
+    batch = f"{jobs[0].path.name} plus {len(jobs) - 1} more" if len(jobs) > 1 else ""
     made = [
         stored_job(job, host, batch=batch, cloud_approved=cloud_approved, cloud_scope=scope)
         for job, scope in zip(jobs, scopes or [""] * len(jobs), strict=True)
@@ -74,7 +73,7 @@ def enqueue_many(
     repository_for(host).add(made)
     runtime = _runtime_queue()
     entries = [
-        Entry(job, host, rewrite=rewrite, queue_job=stored)
+        Entry(job, host, rewrite=rewrite, queue_job=stored, after_download=after_download)
         for job, stored in zip(jobs, made, strict=True)
     ]
     for entry in entries:
@@ -326,7 +325,7 @@ def _start_next() -> None:
     first = activity.Progress(entry.operation, "transcribing", message, 0, 100, can_cancel=True)
     activity.LOG.begin(first)
     announcer.next_sentence(first)
-    host._dictation_say(f"Transcribing {name} in the background.")
+    host._dictation_say(entry.start_sentence())
     host._dictation_status(f"{message}...")
     _schedule_heartbeat(host)
 

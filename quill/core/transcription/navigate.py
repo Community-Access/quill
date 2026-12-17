@@ -164,6 +164,11 @@ def where_am_i(
         (time or "0 seconds") if timed else "",
         f"turn {pos[0] + 1} of {doc.turn_count}",
     ]
+    if timed:
+        from quill.core.transcription.speaker_list import minutes_and_seconds, turn_length
+
+        length = turn_length(doc, pos[0])
+        parts.append(f"{minutes_and_seconds(length)} long" if length >= 1000 else "")
     return ", ".join(filter(None, parts))
 
 

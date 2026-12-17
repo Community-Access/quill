@@ -822,6 +822,11 @@ This Station by name or by their keys for now. The full report is
 
 ## Recording
 
+- **Transcribe a saved recording.** With QUILL Transcribe installed, press
+  **Ctrl+Shift+R** (**Record > Recordings...**). Select one finished recording
+  and press **Shift+F10**, then **T** for **Transcribe Recording**. Choose a
+  model in Transcribe. You decide when to start and confirm any cloud upload
+  separately.
 - **Every recording says how it went.** When a recording is over you hear one
   message, once, with the station, when it started, how long it is and the
   folder it is in. If the station goes away for good before the end, you hear

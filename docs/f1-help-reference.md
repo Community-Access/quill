@@ -142,7 +142,7 @@ Control coverage: 346 audited sites (234 helped, 112 named-help).
 
 **Quill Radio Video.** The picture, when what is playing has one. The audio and every transport key keep working whether or not this window is open; F11 fills the screen and Escape leaves full screen.
 
-**Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on.
+**Radio Recordings.** Everything you have recorded, live: the capture being written right now with its size growing, every finished file newest first, and upcoming scheduled recordings. Enter plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive playback if you have them on. With QUILL Transcribe installed, select one finished local recording, press Shift+F10 and choose Transcribe Recording. Choose a model in Transcribe. Nothing starts or uploads when the dialog opens.
 
 **Recent Problems.** Everything that has failed recently, in one list that outlives the announcement: feeds that could not be read, downloads that died, streams that dropped -- each with its reason and the time it happened. Retry tries the highlighted row again; nothing here is sent anywhere.
 
@@ -749,7 +749,7 @@ Control coverage: 384 audited sites (295 helped, 89 named-help).
 
 **Tidy the Podcasts I Follow.** Podcasts that look finished, doubled up or broken, each with its reason and an action. Nothing is sent anywhere for this. Suggestions from AI help, for you to decide. Each row starts accepted; Space switches it between Accept and Skip, and Accept All and Skip All change every row. Apply Selected does only the accepted rows; Cancel or Escape changes nothing.
 
-**Transcribe a Recording.** Choose your recording, language and model. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. For queued jobs, use Progress or Notifications to open the result when you are ready.
+**Transcribe a Recording.** Choose a language with Alt+L and a speech model with Alt+M. Alt+D opens Get More Models. Download keeps your selection. Only Download and Transcribe starts the job after downloading. Alt+V opens cloud setup where available. Check the estimate and confirm each upload. Safe Mode blocks downloads and cloud use. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. Use Progress or Notifications to open the result when you are ready.
 
 **Turn On Scribe for Documents.** Scribe for Documents is off in QUILL Lite. Yes turns it on and opens the Convert dialog, which still says what will be sent before anything goes. You can turn it off again in Tools, Customize Features.
 
@@ -2076,13 +2076,13 @@ Control coverage: 47 audited sites (47 helped).
 
 **Sign In to Your AI.** Sign in to the AI you chose. Open the Page takes you to its sign-in page; approve there, and this closes itself once you are signed in.
 
-**Speech Models.** The Model Library: download, check or remove the optional speech models. Each download shows its size first, is checked before it is used, and can be cancelled. A model that did not finish is never marked ready.
+**Speech Models.** Check each model's size and licence before downloading. From a recording, Alt+D downloads only, Alt+B downloads and transcribes one recording, and Alt+U selects an installed model. Alt+L stops a download. Retry Download or Use Another Model keeps the recording selected. Use the Model Library to remove models. A model that did not finish is never marked ready.
 
 **Speech Providers.** Use a speech service you already have an account with -- Azure, Google, Amazon, Deepgram and others -- for dictation. Choose one to see what it can do and what it needs, enter that, test it, and save it; keys go to Windows Credential Manager. Then choose it as the speech engine in Dictation Settings.
 
 **Start and Stop Key.** Choose the key that starts and stops dictation from any program. It is Alt+Shift+Backslash unless you change it. Type another, press Record Key to press it instead, or leave the box empty for no key; a key another QuillVille app already uses is refused, and you are told whose it is.
 
-**Transcribe a Recording.** Choose your recording, language and model. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. For queued jobs, use Progress or Notifications to open the result when you are ready.
+**Transcribe a Recording.** Choose a language with Alt+L and a speech model with Alt+M. Alt+D opens Get More Models. Download keeps your selection. Only Download and Transcribe starts the job after downloading. Alt+V opens cloud setup where available. Check the estimate and confirm each upload. Safe Mode blocks downloads and cloud use. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. Use Progress or Notifications to open the result when you are ready.
 
 **Update History: QUILL Transcribe.** A plain record of what the updater did for this app: checks, downloads, channel changes and the copies of your settings it saved. Read-only; nothing here changes anything.
 
@@ -5294,7 +5294,7 @@ Control coverage: 413 audited sites (413 helped).
 
 ## QUILL Lite
 
-Control coverage: 301 audited sites (301 helped).
+Control coverage: 304 audited sites (304 helped).
 
 ### Every window, and what it is for
 
@@ -5504,7 +5504,7 @@ Control coverage: 301 audited sites (301 helped).
 
 **Tidied Dictation.** The dictated text with the recogniser's mistakes corrected -- misheard words, punctuation, fillers -- and nothing else changed. Replace My Selection puts it where the dictated text was; Control Z takes it back.
 
-**Transcribe a Recording.** Choose your recording, language and model. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. For queued jobs, use Progress or Notifications to open the result when you are ready.
+**Transcribe a Recording.** Choose a language with Alt+L and a speech model with Alt+M. Alt+D opens Get More Models. Download keeps your selection. Only Download and Transcribe starts the job after downloading. Alt+V opens cloud setup where available. Check the estimate and confirm each upload. Safe Mode blocks downloads and cloud use. Find speakers can separate the voices. Press Alt+U for Output and Sections where available. Use Progress or Notifications to open the result when you are ready.
 
 **Translation.** What the AI sent back. It is read-only on purpose: nothing goes into your document until you choose Replace My Selection or Insert Below, and either of those is a single edit that Control Z takes back.
 
@@ -5838,11 +5838,7 @@ Control coverage: 301 audited sites (301 helped).
 - `self.polish`: When this is on, saying QUILL polish that, or pressing Polish in Review Dictation, asks the AI to fix punctuation, capital letters and small slips in your words, keeping your words. The words open in Review Dictation first, you are asked once before anything is sent, you hear what changed, and nothing is inserted until you insert it. Off by default; it needs AI. Quill Inkwell has no Review Dictation, so it does not show this box.
 #### SpeechModelsDialog (`quill/ui/dictation_models_dialog.py`)
 
-- `self.priority`: What the recommendation below aims for: a balance of speed and accuracy, the quickest response after you pause, or the fewest mistakes this computer can keep up with. It only changes the advice, never your model.
-- `self.advice`: The model that suits this computer and why: whether it keeps up, about how soon your words appear after you pause, its tier and its download size. The figures are estimates. Nothing changes until you choose a model.
-- `self.show_recommended`: Move to the recommended model in the list below, to read its details and download or use it. It does not download or choose anything.
-- `self.switch_recommended`: Choose the recommended model as the speech engine, changing nothing else. From Dictation Settings, press OK there to keep it. A model not yet on this computer is not downloaded: you are told, and taken to its row.
-- `self.models`: The optional speech models, the ones VS Code offers first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more. The last row, Speaker finding models, is used only by Find speakers in Transcribe a Recording, never for dictation.
+- `self.models`: The optional speech models, the ones VS Code offers first and then the rest of the Whisper family. Each row says its tier (Lightweight, Balanced or High accuracy), what the model is good for, its size and whether it is on this computer. Details below say more. Speaker finding (Nemotron), and on some computers the older Speaker finding models, are used only by Find speakers in Transcribe a Recording, never for dictation. Nemotron is the more accurate one; you need only one.
 - `self.details`: About the chosen model: what it is better at, its languages, download and disk size, what computer suits it and whether this one should keep up, its published accuracy, its licence and where it is saved.
 - `self.progress`: How far the current download has got, or how it ended. Open a download notification to find the job in Progress. If it failed, check the details there and choose Retry.
 - `self.gauge`: How far the current download has got.
@@ -5851,6 +5847,24 @@ Control coverage: 301 audited sites (301 helped).
 - `self.remove`: Delete the chosen model from this computer to free the space.
 - `self.use`: Choose this downloaded model as the speech engine. Dictation Settings shows it chosen; press OK there to keep it.
 - `close`: Close this window. A download in progress is stopped and kept.
+- `self.models`: This model works with the selected language. Read Details, then choose Download.
+#### (module level) (`quill/ui/dictation_model_advice.py`)
+
+- `dialog.priority`: What the recommendation below aims for: a balance of speed and accuracy, the quickest response after you pause, or the fewest mistakes this computer can keep up with. It only changes the advice, never your model.
+- `dialog.advice`: The model that suits this computer and why: whether it keeps up, about how soon your words appear after you pause, its tier and its download size. The figures are estimates. Nothing changes until you choose a model.
+- `dialog.show_recommended`: Move to the recommended model in the list below, to read its details and download or use it. It does not download or choose anything.
+- `dialog.switch_recommended`: Choose the recommended model as the speech engine, changing nothing else. From Dictation Settings, press OK there to keep it. A model not yet on this computer is not downloaded: you are told, and taken to its row.
+#### RecordingOffer (`quill/ui/dictation_model_advice.py`)
+
+- `self.start_button`: Confirm the download, then transcribe just this recording or chapter on this computer. This requires one selected file and compatible settings.
+- `close`: Return to your selection. This stops a download in progress.
+- `dialog.use`: Select this installed model. Choose Transcribe to start.
+#### RecordingModels (`quill/ui/transcribe_local_models.py`)
+
+- `self.button`: Open Speech Models to browse compatible models, sizes, sources and licences. Download keeps your selection. Use for Recording selects a model. Download and Transcribe also starts this job. All three keep your audio on this computer.
+#### TranscribeCloudRows (`quill/ui/dictation_transcribe_cloud.py`)
+
+- `self.add_cloud`: Opens Set Up Cloud Transcription, where you save your own key for Google Gemini, OpenAI or Microsoft Azure. When you close it, the services you set up join the Speech model list. Sign in with the provider to obtain an API key. Azure also needs your Speech region or address. Choose a model yourself. Setup never sends your recording. Approve the cost and upload separately.
 #### SpeechProvidersDialog (`quill/ui/speech_providers_dialog.py`)
 
 - `self.providers`: Speech services you can use for dictation with your own account. Choose one to see what it can do and what it needs. The built-in engines stay the default: they never send anything anywhere. A provider bills you, not QUILL, and is used only after you choose it as the speech engine in Dictation Settings and agree to send your speech there.
@@ -5866,7 +5880,7 @@ Control coverage: 301 audited sites (301 helped).
 - `self.file`: The recording to turn into text: MP3, M4A, AAC, WAV, Ogg, Opus, FLAC or WMA. Type its full path, choose it with Browse, or drop the file on this window. Choosing several with Browse transcribes them one after another.
 - `browse`: Opens the file picker. Hold Ctrl to choose several recordings; they are transcribed one after another with the same choices.
 - `self.language`: English or Spanish. The model list shows only the models that know the language chosen here.
-- `self.model`: Choose a model for the language of the recording. The recommended model runs on this computer. If this window offers Google Gemini, OpenAI or Microsoft Azure, you must select a cloud model and approve each recording before any audio is sent. Try the First Minute uses a local model only.
+- `self.model`: Choose a model for the language of the recording. The recommended model runs on this computer. Use Get More Models to browse local models. Add a Cloud Service opens setup. If this window offers Google Gemini, OpenAI or Microsoft Azure, you must select a cloud model and approve each recording before any audio is sent. Try the First Minute uses a local model only.
 - `self.about`: What the chosen model is good for, how long the recording is, and about how long transcribing it should take on this computer.
 - `self.output`: The editor stays where it is while transcription runs. Open Notifications and activate the completed result when you are ready to read it.
 - `self.timestamps`: Off unless you check it. Start paragraphs in the private text copy with times. For times in the document or reader, use Output and Sections.
@@ -5876,7 +5890,7 @@ Control coverage: 301 audited sites (301 helped).
 - `stop`: Stops the transcription that is running and cancels any recordings waiting after it. The outcomes remain in Notifications; nothing is written into a document.
 #### FindSpeakersOption (`quill/ui/transcribe_find_speakers.py`)
 
-- `self.box`: Remembers your choice in this app. Works out who is speaking. Wherever the speaker changes, a new paragraph starts with Speaker 1:, Speaker 2: and so on. It usually tells two voices apart; with three or more it makes more mistakes, so check the labels. It runs on this computer after the words, adding about 7 minutes for an hour of recording (longer on a slower computer). For this step nothing is sent online. Cloud transcription sends audio separately if you agree. Finding speakers needs two local models (about 42 MB). If they are missing, checking this offers to download them.
+- `self.box`: Remembers your choice in this app. Works out who is speaking. Wherever the speaker changes, a new paragraph starts with Speaker 1:, Speaker 2: and so on, even in the middle of a sentence. Check the labels. It runs on this computer before transcribing, adding a few minutes for each hour of recording; the estimate below says how many. For this step nothing is sent online. Cloud transcription sends audio separately if you agree. Finding speakers needs a model on this computer. If it is missing, checking this offers to download it.
 - `self.count`: Choose Not sure to let Find speakers estimate the number of voices. If you know, choose 2 to 8. The right number helps avoid merging two voices or splitting one into several. This applies to the selected recordings only.
 - `self.box`: Ask this service to label speakers as part of transcription. It chooses the number of voices. Check the labels afterwards.
 #### DictationReviewFrame (`quill/ui/dictation_review_frame.py`)

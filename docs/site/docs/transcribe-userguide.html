@@ -2227,6 +2227,38 @@ in QUILL and QUILL Lite; Ctrl+O still works) turns an audio or video
 file into text with the same models, using the same window as QUILL.
 Choose the file and the model; it is transcribed in the background while
 you carry on.</p>
+<p>Check the language with <strong>Alt+L</strong> and the speech model
+with <strong>Alt+M</strong>. When a compatible local model is ready, it
+is selected for you.</p>
+<p>Press <strong>Alt+D</strong> for <strong>Get More Models</strong>,
+even if a local model is already available. Browse with the arrow keys.
+<strong>Details</strong> (<strong>Alt+T</strong>) shows size, source,
+licence and folder. The suggestion is a missing saved model or the
+smallest download for your language. No audio is sent.</p>
+<ul>
+<li><strong>Download</strong> (<strong>Alt+D</strong> in Speech Models)
+keeps your current selection. Use <strong>Alt+M</strong> back in the
+recording window to choose the new model. <strong>Use for
+Recording</strong> (<strong>Alt+U</strong> in Speech Models) selects an
+installed model without starting.</li>
+<li>For one file, set your options first. <strong>Download and
+Transcribe</strong> (<strong>Alt+B</strong>) starts that job once the
+model is ready and verified.</li>
+<li><strong>Alt+L</strong> cancels the download. On failure, choose
+<strong>Retry Download</strong> or <strong>Use Another Model</strong>.
+Your recording and options stay selected. A missing voice detector or
+runtime needs a repair or a fresh portable copy.</li>
+</ul>
+<p>For cloud transcription, <strong>Alt+V</strong> opens setup where
+available. Sign in with the provider to get an API key. Microsoft Azure
+also needs a Speech region or endpoint. Save or press
+<strong>Escape</strong> to return. Choose a service model with
+<strong>Alt+M</strong>. Setup alone sends no recording. Before each
+upload, check the provider and estimated cost in US dollars at list
+price. Actual charges may differ. An unknown duration or rate means
+there is no estimate and you may still be charged. Choose
+<strong>No</strong> to decline. Safe Mode blocks downloads and cloud
+use.</p>
 <p>Before a long recording, <strong>Try the First Minute</strong>
 (Alt+I) transcribes only its first minute with the model, language and
 options you chose, and shows the words and a measured estimate for the
@@ -2521,6 +2553,12 @@ it.</td>
 choose.</td>
 </tr>
 <tr>
+<td>Ctrl+Shift+F</td>
+<td>Lists each speaker in the order first heard, with how long they
+talk, their share of the talking and their number of turns. Enter goes
+to their next turn.</td>
+</tr>
+<tr>
 <td>Ctrl+G</td>
 <td>Goes to a time you type: minutes (“10”), minutes and seconds
 (“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
@@ -2537,8 +2575,8 @@ playing.</td>
 </tr>
 <tr>
 <td>W</td>
-<td>Says who is speaking, the section, the time and which turn this
-is.</td>
+<td>Says who is speaking, the section, the time, which turn this is and
+how long the turn runs.</td>
 </tr>
 <tr>
 <td>Ctrl+F</td>
@@ -2594,6 +2632,18 @@ transcript.</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Who talked, and for how long.</strong> Press
+<strong>Ctrl+Shift+F</strong> for the Speakers List. Each row says a
+speaker’s name, how long they talk, their share of the talking, their
+number of turns and when they were first heard, in the order people
+first speak. For example: “Mike, 41 minutes, 52 percent, 63 turns, first
+heard at 24 seconds.” Press <strong>Enter</strong> to go to that
+person’s next turn after where you are reading. After their last turn it
+goes back to their first, and says so. If <strong>F</strong> is showing
+only someone else, the list shows everyone again so you can see the
+turn. <strong>W</strong> now also says how long the turn you are on
+runs, such as “2 minutes 10 seconds long”. A transcript without times
+lists turns only.</p>
 <p><strong>Names and times</strong></p>
 <p>Press <strong>V</strong> to show or hide speakers. Press
 <strong>T</strong> to choose no timestamps, section headings only, each

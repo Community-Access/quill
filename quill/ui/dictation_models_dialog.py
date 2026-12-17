@@ -23,12 +23,10 @@ from quill.core.windows_dictation.model_catalog import (
     megabytes,
     offered,
 )
-from quill.core.windows_dictation.model_catalog_speakers import (
-    SPEAKER_FINDING,
-    is_speaker_model,
-)
+from quill.core.windows_dictation.model_catalog_speakers import is_speaker_model, speaker_downloaded
 from quill.ui import dictation_model_text as model_text
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
+from quill.ui.dictation_model_advice import RecordingOffer, add_advice
 from quill.ui.dpi import dip_size
 
 __all__ = ["SpeechModelsDialog", "offer_to_remove_replaced", "open_speech_models", "will_offer"]
@@ -53,10 +51,13 @@ class SpeechModelsDialog(wx.Dialog):
         run_check: Callable[[], speed_check.SpeedCheck] | None = None,
         language: str = "en",
         select: str = "",
+        recording: RecordingOffer | None = None,
     ) -> None:
-        super().__init__(
-            parent, title="Speech Models", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
-        )
+        style = wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+        if recording:
+            style |= wx.MINIMIZE_BOX
+        super().__init__(parent, title="Speech Models", style=style)
+        self._recording = recording
         self._announce = announce or (lambda _text: None)
         self.chosen: str | None = None
         self._check: speed_check.SpeedCheck | None = None
@@ -67,83 +68,45 @@ class SpeechModelsDialog(wx.Dialog):
         self._last_quarter = -1
         #: One entry per list row: a model, or None for the built-in tiny row.
         self._rows: list[DownloadableModel | None] = []
-        for model in CATALOGUE:
-            if not offered(model, installed=model_store.installed(model)):
-                continue  # superseded, and not on this computer
-            self._rows.append(model)
-            if model.id == _TINY_AFTER:
-                self._rows.append(None)
-        self._rows.append(SPEAKER_FINDING)  # Find speakers' two models, never for dictation
+        if recording:
+            self._rows.extend(recording.models)
+        else:
+            for model in CATALOGUE:
+                if not offered(model, installed=model_store.installed(model)):
+                    continue
+                self._rows.append(model)
+                if model.id == _TINY_AFTER:
+                    self._rows.append(None)
+            self._rows.extend(model_text.speaker_rows())
 
         root = wx.BoxSizer(wx.VERTICAL)
-        intro = wx.StaticText(
-            self,
-            label=(
-                "Dictation already works with the built-in engines. These are optional, "
-                "larger models for better accuracy, in our suggested order; your voice "
-                "never leaves this computer."
-            ),
-        )
-        intro.Wrap(620)
-        root.Add(intro, 0, wx.ALL, _PAD)
-
-        # D-22: one model suggested for this computer, with its reasons as text
-        # to read, never a switch.
-        priority_label = wx.StaticText(self, label="&What matters most:")
-        self.priority = wx.Choice(self, choices=[label for _v, label in model_advice.PRIORITIES])
-        self.priority.SetHelpText(
-            "What the recommendation below aims for: a balance of speed and accuracy, "
-            "the quickest response after you pause, or the fewest mistakes this "
-            "computer can keep up with. It only changes the advice, never your model."
-        )
-        self.priority.SetSelection(0)
-        self.priority.Bind(wx.EVT_CHOICE, self._on_priority)
-        advice_label = wx.StaticText(self, label="Re&commendation:")
-        self.advice = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
-        self.advice.SetHelpText(
-            "The model that suits this computer and why: whether it keeps up, about "
-            "how soon your words appear after you pause, its tier and its download "
-            "size. The figures are estimates. Nothing changes until you choose a model."
-        )
-        self.show_recommended = wx.Button(self, label="&Show Recommended Model")
-        self.show_recommended.SetHelpText(
-            "Move to the recommended model in the list below, to read its details and "
-            "download or use it. It does not download or choose anything."
-        )
-        self.show_recommended.Bind(wx.EVT_BUTTON, self._on_show_recommended)
-        priority_row = wx.BoxSizer(wx.HORIZONTAL)
-        priority_row.Add(priority_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, _PAD)
-        priority_row.Add(self.priority, 1)
-        root.Add(priority_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
-        root.Add(advice_label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
-        root.Add(self.advice, 0, wx.EXPAND | wx.ALL, _PAD)
-        self.switch_recommended = wx.Button(self, label="Switc&h to Recommended Model")
-        self.switch_recommended.SetHelpText(
-            "Choose the recommended model as the speech engine, changing nothing else. "
-            "From Dictation Settings, press OK there to keep it. A model not yet on this "
-            "computer is not downloaded: you are told, and taken to its row."
-        )
-        self.switch_recommended.Bind(wx.EVT_BUTTON, self._on_switch_recommended)
-        recommended_row = wx.BoxSizer(wx.HORIZONTAL)
-        recommended_row.Add(self.show_recommended, 0, wx.RIGHT, _PAD)
-        recommended_row.Add(self.switch_recommended, 0)
-        root.Add(recommended_row, 0, wx.LEFT | wx.RIGHT, _PAD)
+        if recording:
+            recording.add_controls(self, root, _PAD)
+        else:
+            add_advice(self, root, _PAD)
 
         label = wx.StaticText(self, label="Speech &models:")
         self.models = wx.ListBox(self, choices=[self._row_text(row) for row in self._rows])
+        self.models.SetName("Speech models")
         self.models.SetHelpText(
             "The optional speech models, the ones VS Code offers first and then the rest of "
             "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
             "accuracy), what the model is good for, its size and whether it is on this "
-            "computer. Details below say more. The last row, Speaker finding models, is used "
-            "only by Find speakers in Transcribe a Recording, never for dictation."
+            "computer. Details below say more. Speaker finding (Nemotron), and on some computers "
+            "the older Speaker finding models, are used only by Find speakers in Transcribe a "
+            "Recording, never for dictation. Nemotron is the more accurate one; you need only one."
         )
+        if recording:
+            self.models.SetHelpText(
+                "This model works with the selected language. Read Details, then choose Download."
+            )
         self.models.Bind(wx.EVT_LISTBOX, lambda _e: self._show_details())
         root.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, _PAD)
         root.Add(self.models, 1, wx.EXPAND | wx.ALL, _PAD)
 
         details_label = wx.StaticText(self, label="De&tails:")
         self.details = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
+        self.details.SetName("Details")
         self.details.SetHelpText(
             "About the chosen model: what it is better at, its languages, download and "
             "disk size, what computer suits it and whether this one should keep up, its "
@@ -167,6 +130,8 @@ class SpeechModelsDialog(wx.Dialog):
         root.Add(self.progress, 0, wx.EXPAND | wx.ALL, _PAD)
         root.Add(self.gauge, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, _PAD)
 
+        if recording:
+            recording.add_start(self, root, _PAD)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.download = wx.Button(self, label="&Download...")
         self.download.SetHelpText(
@@ -190,6 +155,8 @@ class SpeechModelsDialog(wx.Dialog):
         for button in (self.download, self.cancel_download, self.remove, self.use, close):
             buttons.Add(button, 0, wx.RIGHT, _PAD)
         root.Add(buttons, 0, wx.ALL, _PAD)
+        if recording:
+            recording.controls(self, close)
         self.SetSizer(root)
         self.SetSize(dip_size(self, 680, 720))
         apply_modal_ids(self, cancel_id=wx.ID_CANCEL, escape_id=wx.ID_CANCEL)
@@ -201,10 +168,13 @@ class SpeechModelsDialog(wx.Dialog):
         self.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
         ids = [row.id if row is not None else "" for row in self._rows]
         self.models.SetSelection(ids.index(select) if select and select in ids else 0)
+        if recording:
+            self._check = speed_check.latest()
         self._show_details()
-        self._show_advice(speed_check.latest())
+        if not recording:
+            self._show_advice(speed_check.latest())
+            self._start_check(run_check or speed_check.run)
         self.models.SetFocus()
-        self._start_check(run_check or speed_check.run)
 
     # -- the list ----------------------------------------------------------- #
 
@@ -213,7 +183,7 @@ class SpeechModelsDialog(wx.Dialog):
             return _TINY_ROW
         if is_speaker_model(row):
             return (
-                f"{row.name}: {row.good_for} {megabytes(row.download_bytes)}. "
+                f"{row.name}: {row.good_for} {megabytes(model_text.download_bytes(row))}. "
                 f"{model_text.status(row)}."
             )
         return (
@@ -233,7 +203,7 @@ class SpeechModelsDialog(wx.Dialog):
         self._show_details()
 
     def details_text(self, model: DownloadableModel) -> str:
-        return model_text.details_text(model, self._check)
+        return model_text.details_text(model, self._check, checking=not self._recording)
 
     def _show_details(self) -> None:
         model = self.selected()
@@ -241,15 +211,18 @@ class SpeechModelsDialog(wx.Dialog):
             self.details.SetValue(_TINY_ROW + " It is the built-in Whisper engine.")
         else:
             self.details.SetValue(self.details_text(model))
-        here = model is not None and model_store.installed(model)
+        here = model is not None and model_text.complete(model)
         idle = self._busy is None
         elsewhere = model is not None and idle and downloading(str(model.id))  # Retry, or elsewhere
-        self.download.Enable(idle and model is not None and not here and not elsewhere)
+        allowed = idle and model is not None and not here and not elsewhere
+        if self._recording:
+            allowed = self._recording.update_actions(self, model, allowed)
+        self.download.Enable(allowed)
         self.cancel_download.Enable(not idle)
         self.remove.Enable(
             idle and model is not None and (here or model_text.status(model).startswith("Partly"))
         )
-        self.use.Enable(here and not is_speaker_model(model))
+        self.use.Enable(idle and here and not is_speaker_model(model))
 
     # -- the two-second check ----------------------------------------------- #
 
@@ -335,19 +308,24 @@ class SpeechModelsDialog(wx.Dialog):
     def confirmation(self, model: DownloadableModel) -> str:
         return model_text.confirmation(model, self._check)
 
-    def _on_download(self, _event: Any) -> None:
+    def _on_download(self, _event: Any, *, start: bool = False) -> None:
         model = self.selected()
-        if model is None or self._busy is not None or model_store.installed(model):
+        if model is None or self._busy is not None or model_text.complete(model):
+            return
+        if start and (not self._recording or not self._recording.can_start(model)):
             return
         if downloading(str(model.id)):  # Retry in the Progress window, or another app
             return self._tell(f"{model.name} is already downloading.", wx.ICON_INFORMATION)
-        if os.environ.get("QUILL_SAFE_MODE") == "1":
+        if os.environ.get("QUILL_SAFE_MODE") == "1" or (
+            self._recording and self._recording.safe_mode()
+        ):
             self._tell("Downloading speech models is turned off in Safe Mode.", wx.ICON_WARNING)
             return
         problem = model_store.free_space_problem(model)
         if problem:
-            self._tell(problem, wx.ICON_WARNING)
-            return
+            if self._recording:
+                return self._recording.blocked(self, model, problem)
+            return self._tell(problem, wx.ICON_WARNING)
         from quill.core.net_metered import METERED, connection_cost
 
         if connection_cost() == METERED and not self._ask(
@@ -355,8 +333,15 @@ class SpeechModelsDialog(wx.Dialog):
             "Download it anyway?"
         ):
             return
-        if not self._ask(self.confirmation(model)):
+        question = self.confirmation(model)
+        if self._recording:
+            question += "\n\n" + self._recording.action(start)
+        if not self._ask(question):
             return
+        if self._recording:
+            if self._recording.safe_mode():
+                return
+            self._recording.start = start
         self._begin(model)
 
     def _begin(self, model: DownloadableModel) -> None:
@@ -411,7 +396,7 @@ class SpeechModelsDialog(wx.Dialog):
         if not self.progress.HasFocus():
             self.progress.SetValue(f"Downloading {self._busy.name}: {percent} percent.")
         quarter = percent // 25
-        if 0 < quarter < 4 and quarter != self._last_quarter:
+        if not self._recording and 0 < quarter < 4 and quarter != self._last_quarter:
             self._last_quarter = quarter
             from quill.ui.transcription_notify import app_in_front
 
@@ -426,19 +411,37 @@ class SpeechModelsDialog(wx.Dialog):
         from quill.core.release_assets import DownloadCancelled
 
         self._busy = None
+        if self._recording:
+            if self._cancel.is_set():
+                error = DownloadCancelled()
+            if error is None:
+                self._recording.item_id = item_id
+                self.chosen = model.id
+                if self.IsModal():
+                    self.EndModal(wx.ID_OK)
+                return
+            self._recording.start = False
         if error is None:
             self.gauge.SetValue(100)
             said = (
-                f"{model.name} are downloaded. Find speakers can now be used."
+                speaker_downloaded(model)
                 if is_speaker_model(model)
                 else f"{model.name} is downloaded. Press Use for Dictation, or choose it in "
                 "the Speech engine list."
             )
         elif isinstance(error, DownloadCancelled):
-            said = f"Download of {model.name} stopped. What arrived is kept; Download carries on."
+            said = (
+                self._recording.stopped(model, model_store.installed(model))
+                if self._recording
+                else f"Download of {model.name} stopped. What arrived is kept; Download carries on."
+            )
         else:
             reason = download_failure(error, model.name).rstrip(".")
-            said = f"{reason}. Open Progress and choose Retry."
+            said = (
+                self._recording.failure(model, reason) + " Details are in Progress."
+                if self._recording
+                else f"{reason}. Open Progress and choose Retry."
+            )
         # Move only if the focused button will be disabled. Keep a reader's caret.
         on_cancel = self.cancel_download.HasFocus()
         if on_cancel:
@@ -450,10 +453,12 @@ class SpeechModelsDialog(wx.Dialog):
             self.use.SetFocus()
         if isinstance(error, DownloadCancelled):
             self._announce(said)
-            return
-        from quill.ui.transcription_notify import finish_dialog_download
+        else:
+            from quill.ui.transcription_notify import finish_dialog_download
 
-        finish_dialog_download(model, error, item_id, said, self._announce)
+            finish_dialog_download(model, error, item_id, said, self._announce)
+        if self._recording and on_cancel and self.download.IsEnabled():
+            self.download.SetFocus()
 
     # -- remove and use ----------------------------------------------------- #
 
@@ -478,7 +483,14 @@ class SpeechModelsDialog(wx.Dialog):
 
     def _on_use(self, _event: Any) -> None:
         model = self.selected()
-        if model is not None and not is_speaker_model(model) and model_store.installed(model):
+        if (
+            self._busy is None
+            and model is not None
+            and not is_speaker_model(model)
+            and model_store.installed(model)
+        ):
+            if self._recording:
+                self._recording.use = True
             self.chosen = model.id
             self.EndModal(wx.ID_OK)
 

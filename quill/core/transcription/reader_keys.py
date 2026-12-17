@@ -22,6 +22,10 @@ Changes from the C.3 proposals, each for a reason:
   the obvious letter, and it is Save As in the programs people come from.
 * **List Links, Ctrl+Shift+L**, the reader's existing key, listed so the menu
   shows it.
+* **Speakers List, Ctrl+Shift+F** (2026-12-16), beside Sections List: F is this
+  speaker, Ctrl+Shift+F every speaker, as H is the next section and
+  Ctrl+Shift+H every section. The editor's Ctrl+Shift+F (Selection Font) means
+  nothing in a read-only reader (family rule 7).
 * **Save As moves its access key from S to A** (``Save &As...``): Alt+S is Same
   Speaker's Next Turn while the transcript has focus, and an access key that
   works only from the buttons is one GATE-14 would call a duplicate.
@@ -130,6 +134,13 @@ READER_KEYS: tuple[ReaderKey, ...] = (
         "Lists every section with its time. Enter goes to the one you choose.",
     ),
     ReaderKey(
+        "show_speakers",
+        "Speakers L&ist...",
+        "Ctrl+Shift+F",
+        "Lists each speaker in the order first heard, with how long they talk, their share "
+        "of the talking and their number of turns. Enter goes to their next turn.",
+    ),
+    ReaderKey(
         "go_to_time",
         "&Go to Time...",
         "Ctrl+G",
@@ -153,7 +164,8 @@ READER_KEYS: tuple[ReaderKey, ...] = (
         "where_am_i",
         "&Where Am I",
         "W",
-        "Says who is speaking, the section, the time and which turn this is.",
+        "Says who is speaking, the section, the time, which turn this is and how long "
+        "the turn runs.",
     ),
     _SEP,
     ReaderKey(

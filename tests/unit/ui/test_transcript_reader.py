@@ -451,3 +451,39 @@ def test_reader_menu_and_live_shortcuts_have_handlers(interactive):
     for row in READER_KEYS:
         if row.key and not row.native and not row.command.startswith(("next_", "previous_")):
             assert callable(getattr(interactive.obj, row.command))
+
+
+def test_speakers_list_goes_to_their_next_turn_and_says_only_what_is_new(interactive, monkeypatch):
+    from quill.ui import transcript_reader_commands as ui
+
+    a = interactive
+    shown: list[list[str]] = []
+
+    def pick_bea(_parent, title, _prompt, labels, current, **_kw):
+        shown.append(labels)
+        assert title == "Speakers" and labels[current].startswith("Ann")
+        return 1
+
+    monkeypatch.setattr(ui, "choose", pick_bea)
+    before = list(a.says)
+    a.key("F", ctrl=True, shift=True)
+    assert shown[0][0].startswith("Ann, ") and shown[0][1].startswith("Bea, 5 seconds, ")
+    assert "percent" in shown[0][1] and "first heard at 1 minute 3 seconds" in shown[0][1]
+    assert a.obj.caret_cue_index() == 2 and a.says == before  # the line says the name
+
+    monkeypatch.setattr(ui, "choose", lambda *_a, **_k: 1)
+    a.key("F", ctrl=True, shift=True)  # Bea has no later turn
+    assert a.says[-1] == "Back to Bea's first turn." and a.obj.caret_cue_index() == 2
+
+
+def test_speakers_list_clears_a_filter_that_hides_the_choice(interactive, monkeypatch):
+    from quill.ui import transcript_reader_commands as ui
+
+    a = interactive
+    a.field.SetInsertionPoint(a.field.value.index("needle one"))
+    a.key("F")  # only Ann
+    assert "needle two" not in a.field.value
+    monkeypatch.setattr(ui, "choose", lambda *_a, **_k: 1)
+    a.key("F", ctrl=True, shift=True)
+    assert "needle two" in a.field.value and a.obj.caret_cue_index() == 2
+    assert a.says[-1] == "Showing all speakers."

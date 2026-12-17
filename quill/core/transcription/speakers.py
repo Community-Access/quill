@@ -15,7 +15,8 @@ Pure; no wx, no sherpa-onnx.
 
 from __future__ import annotations
 
-from collections.abc import Sequence
+import math
+from collections.abc import Callable, Sequence
 from dataclasses import replace
 from typing import TYPE_CHECKING, Protocol
 
@@ -35,6 +36,8 @@ __all__ = [
     "as_voice_spans",
     "assign_speakers",
     "cues_with_speakers",
+    "fold_small_voices",
+    "smooth_short_flips",
     "speaker_numbers",
 ]
 
@@ -78,6 +81,94 @@ def speaker_numbers(
         best = max(overlap, key=lambda key: (overlap[key], -numbers[key]))
         result.append(numbers[best])
     return result
+
+
+#: A voice with less of the talk time than this is folded into another
+#: (measured 2026-12-16: an 80-minute two-host podcast came back with six
+#: voices, the four extras holding under 2 percent between them; folding at
+#: 4 percent gave the two hosts and changed nothing on the known-answer tests).
+SMALL_VOICE_SHARE = 0.04
+#: A phrase shorter than this between two phrases of one other voice takes theirs.
+SHORT_FLIP_SECONDS = 2.0
+
+
+def _cosine(a: Sequence[float], b: Sequence[float]) -> float:
+    dot = sum(x * y for x, y in zip(a, b, strict=False))
+    na = math.sqrt(sum(x * x for x in a))
+    nb = math.sqrt(sum(y * y for y in b))
+    return dot / (na * nb) if na and nb else -1.0
+
+
+def _centroid(vectors: list[Sequence[float]]) -> list[float]:
+    size = len(vectors[0])
+    return [sum(v[i] for v in vectors) / len(vectors) for i in range(size)]
+
+
+def fold_small_voices(
+    labels: Sequence[int],
+    durations: Sequence[float],
+    voice_print: Callable[[int], Sequence[float] | None] | None = None,
+    *,
+    keep_at_least: int = 0,
+    min_share: float = SMALL_VOICE_SHARE,
+) -> list[int]:
+    """*labels* (one voice per phrase) with each voice holding under
+    *min_share* of the talk time folded into another, smallest first.
+
+    It joins the voice whose mean voice print is closest, when
+    *voice_print(index)* gives the phrase's print (or None when it has none);
+    otherwise the voice with the most talk time. Never folds below
+    *keep_at_least* voices (a count the person gave), nor below one.
+    """
+    out = list(labels)
+    total = sum(durations)
+    if total <= 0:
+        return out
+    prints: dict[int, Sequence[float] | None] = {}
+
+    def print_of(index: int) -> Sequence[float] | None:
+        if voice_print is None:
+            return None
+        if index not in prints:
+            prints[index] = voice_print(index)
+        return prints[index]
+
+    while True:
+        voices = sorted(set(out))
+        if len(voices) <= max(1, keep_at_least):
+            return out
+        share = {
+            v: sum(d for d, who in zip(durations, out, strict=True) if who == v) / total
+            for v in voices
+        }
+        small = min(voices, key=lambda v: (share[v], -v))
+        if share[small] >= min_share:
+            return out
+        others = [v for v in voices if v != small]
+        target = max(others, key=lambda v: share[v])
+        if voice_print is not None:
+            centroids: dict[int, list[float]] = {}
+            for voice in voices:
+                found = [p for i, who in enumerate(out) if who == voice and (p := print_of(i))]
+                if found:
+                    centroids[voice] = _centroid(found)
+            mine = centroids.get(small)
+            near = [v for v in others if v in centroids]
+            if mine is not None and near:
+                target = max(near, key=lambda v: _cosine(mine, centroids[v]))
+        out = [target if who == small else who for who in out]
+
+
+def smooth_short_flips(
+    labels: Sequence[int], durations: Sequence[float], short_seconds: float = SHORT_FLIP_SECONDS
+) -> list[int]:
+    """A phrase shorter than *short_seconds* whose neighbours on both sides
+    share one other voice takes theirs: a flicker, not a turn."""
+    out = list(labels)
+    for i in range(1, len(out) - 1):
+        if out[i - 1] == out[i + 1] != out[i] and durations[i] < short_seconds:
+            out[i] = out[i - 1]
+    return out
 
 
 def cues_with_speakers(

@@ -2305,12 +2305,10 @@ writing while it listens, and it tells you when it is done.
 2. Type the full path of the file, or press **Browse...** (Alt+B) and choose
    it. You can also drag a file from File Explorer and drop it on the window.
 3. Check **Language spoken in the recording** (Alt+L): English or Spanish.
-4. Check **Speech model** (Alt+M). The most accurate model on your computer is
-   already chosen for you. Just below it, **About this model and this
-   recording** says what the model is good for, how long the recording is, and
-   about how long it should take on your computer, for example "The recording
-   is 12 minutes long. With Parakeet Ultra 0.6B, transcribing it should
-   take about 6 minutes on this computer."
+4. Check **Speech model** (**Alt+M**). The list starts with compatible
+   models on this computer. When one is ready, it is selected for you.
+   **About this model and this recording** describes it and estimates
+   the time. Use **Get More Models** (**Alt+D**) to add another.
 
    To check the language and model, press **Try the First Minute** (**Alt+I**).
    Read the sample and time estimate in **About this model and this recording**.
@@ -2418,10 +2416,35 @@ The editor saves this choice as `windows_dictation_find_speakers`.
 
 ### Which model for which recording
 
-The **Speech model** list shows every model on your computer, most accurate
-first: the two that come with QUILL Lite, and any you downloaded in Dictation
-Settings, Speech Models (see "Better accuracy: optional speech models"
-earlier in this chapter). Here is how to choose:
+The list includes ready local models for the selected language and
+configured recording services. A cloud model is never selected for you.
+
+Press **Alt+D** for **Get More Models**, even if a local model is
+already available. Browse with the arrow keys. **Details** (**Alt+T**)
+shows size, source, licence and folder. The suggestion is a missing saved
+model or the smallest download for your language. No audio is sent.
+
+- **Download** (**Alt+D** in Speech Models) keeps your current selection.
+  Use **Alt+M** back in the recording window to choose the new model.
+  **Use for Recording** (**Alt+U** in Speech Models) selects an installed
+  model without starting.
+- For one file, set your options first. **Download and Transcribe**
+  (**Alt+B**) starts that job once the model is ready and verified.
+- **Alt+L** cancels the download. On failure, choose **Retry Download**
+  or **Use Another Model**. Your recording and options stay selected.
+  A missing voice detector or runtime needs a repair or a fresh portable
+  copy.
+
+For cloud transcription, **Alt+V** opens setup where available. Sign in
+with the provider to get an API key. Microsoft Azure also needs a Speech
+region or endpoint. Save or press **Escape** to return. Choose a service
+model with **Alt+M**. Setup alone sends no recording. Before each upload,
+check the provider and estimated cost in US dollars at list price.
+Actual charges may differ. An unknown duration or rate means there is no
+estimate and you may still be charged. Choose **No** to decline. Safe
+Mode blocks downloads and cloud use.
+
+Choose a local model to suit the recording.
 
 - **Voice notes and dictated letters.** One clear voice, close to the
   microphone. **Moonshine tiny** is built in, is the fastest by far, and does
@@ -2690,10 +2713,11 @@ plain text transcript has no audio times.
 | H | Moves to the next section heading, which says when the section starts. |
 | Shift+H | Moves to the heading of the section you are in, or the one before it. |
 | Ctrl+Shift+H | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
 | Ctrl+G | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
 | Ctrl+. | Moves to the line being played now. Playback never moves your place by itself. |
 | Enter | Plays from the line you are on, when this transcript's recording is playing. |
-| W | Says who is speaking, the section, the time and which turn this is. |
+| W | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
 | Ctrl+F | Finds words in the transcript and says when they were said and by whom. |
 | F3 | Finds the same words again, further on. |
 | Shift+F3 | Finds the same words again, further back. |
@@ -2705,6 +2729,17 @@ plain text transcript has no audio times.
 | F | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
 | D | Describe a reader key without running it. D or Escape exits. |
 | Ctrl+Shift+N | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+**Who talked, and for how long.** Press **Ctrl+Shift+F** for the Speakers
+List. Each row says a speaker's name, how long they talk, their share of the
+talking, their number of turns and when they were first heard, in the order
+people first speak. For example: "Mike, 41 minutes, 52 percent, 63 turns,
+first heard at 24 seconds." Press **Enter** to go to that person's next turn
+after where you are reading. After their last turn it goes back to their
+first, and says so. If **F** is showing only someone else, the list shows
+everyone again so you can see the turn. **W** now also says how long the turn
+you are on runs, such as "2 minutes 10 seconds long". A transcript without
+times lists turns only.
 
 **Names and times**
 

@@ -256,6 +256,45 @@ subject, so you can move through it by heading.</p>
 <p>When 2.0 is available, install it over the version you have. Your
 podcasts, folders, places in episodes, notes, bookmarks and settings all
 carry over.</p>
+<h3
+id="find-speakers-a-more-accurate-model-and-who-talked-how-long-2026-12-16">Find
+speakers: a more accurate model, and who talked how long
+(2026-12-16)</h3>
+<ul>
+<li><strong>A new speaker model.</strong> Find speakers now uses
+NVIDIA’s Nemotron-3 speaker model, an optional download of about 121 MB
+in <strong>Speech Models</strong>. Where QUILL Cast does not already
+have onnxruntime, the library that runs it, about 17 MB more comes with
+it; the confirmation names both sources and licences before anything
+downloads. In QUILL’s tests it gave 94 percent of turns to the right
+speaker with two voices and 93 percent with three or four, up from 88,
+70 and 73. On an 80-minute podcast with two hosts it found two speakers;
+the older models found six.</li>
+<li><strong>A change of speaker lands where it was said.</strong> The
+model works out who is talking every 10 milliseconds, before the words
+are written, so a new speaker starts a new paragraph at the right word,
+even in the middle of a sentence. A quick “yes” from the other person is
+kept as theirs.</li>
+<li><strong>Faster.</strong> About 3 minutes for an hour of recording on
+the test computer, down from about 7. Progress says <strong>Finding
+speakers</strong>, then <strong>Transcribing</strong>. Stop works in
+both.</li>
+<li><strong>Your count is kept.</strong> Choose 2 to 8 in <strong>How
+many speakers</strong> and it never finds more voices than that.</li>
+<li><strong>The older models still work.</strong> If you have them and
+not the new one, Find speakers uses them as before. Their Speech Models
+row appears only where they are installed. You need only one.</li>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader (<strong>Alt+Shift+R</strong> opens an episode’s transcript):
+every speaker with how long they talk, their share of the talking, their
+number of turns and when they were first heard. <strong>Enter</strong>
+goes to their next turn.</li>
+<li><strong>Where Am I (W)</strong> now also says how long the turn you
+are on runs.</li>
+<li><strong>Cancel Download</strong> stops the whole download,
+onnxruntime included. A download that is missing a part says which part,
+and is never called ready.</li>
+</ul>
 <h3 id="switch-menus-during-a-long-session-2026-12-16">Switch menus
 during a long session (2026-12-16)</h3>
 <p>When you switch between Simple and Advanced or customize features,
@@ -278,10 +317,19 @@ Pick the model and <strong>Alt+U</strong> for output and sections. Check
 <strong>Ctrl+Shift+F3</strong> offers an optional AI preview of speaker
 names, sections and a summary.</p>
 <p>Both editions include Moonshine and Whisper for local transcripts.
-The two models for speaker labels are optional. Check <strong>Find
-speakers</strong> (<strong>Alt+F</strong>) to get them. In
-<strong>Output and Sections</strong>, <strong>Alt+F</strong> lets you
-choose Word even on a computer without Microsoft Office.</p>
+The speaker model for speaker labels is optional. Check <strong>Find
+speakers</strong> (<strong>Alt+F</strong>) to get it. In <strong>Output
+and Sections</strong>, <strong>Alt+F</strong> lets you choose Word even
+on a computer without Microsoft Office.</p>
+<p>Press <strong>Alt+D</strong> in <strong>Transcribe a
+Recording</strong> to get more models for your language.
+<strong>Download</strong> keeps your episode or chapter selected. Only
+<strong>Download and Transcribe</strong> starts it after verification.
+You can cancel, retry or choose another model. <strong>Alt+V</strong>
+opens cloud setup. Sending audio needs separate approval. Check the
+provider and estimated US dollar cost before you agree. Charges may
+apply even when no estimate is available. Safe Mode blocks downloads and
+cloud use.</p>
 <p>To try the first minute of a recording, choose a local model and
 press <strong>Alt+I</strong>. No preview audio is sent. In cloud setup,
 Test and Remove keep focus on a control you can use.</p>
