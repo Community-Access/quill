@@ -181,6 +181,8 @@ class QueueProgress:
         self._repository = repository
         self._job_id = job_id
         self._find_speakers = find_speakers
+        #: Whether a speaker step ran first, so the words fill only the rest.
+        self._speakers_ran = False
         self._clock = clock
         self._started = clock()
         self._throttle = throttle or ProgressThrottle()
@@ -195,6 +197,7 @@ class QueueProgress:
         """Change what is known; write when due. Returns whether it wrote."""
         if step is not None:
             self.progress.step = step
+            self._speakers_ran = self._speakers_ran or step == "finding_speakers"
         for name, value in facts.items():
             if hasattr(self.progress, name):
                 setattr(self.progress, name, value)
@@ -220,17 +223,18 @@ class QueueProgress:
         return written
 
     def heard(self, fraction: float | None, seconds: float) -> bool:
-        """The recognizer's own report: the share done and the audio heard so far."""
-        from quill.core.windows_dictation.file_speakers import SPEAKERS_FROM
+        """The recognizer's own report: the share done and the audio heard so far.
+
+        With Find speakers the speakers come first (speakers_first.py): their
+        step reports up to ``FIRST_SHARE`` of the bar over the whole decoded
+        recording, and the words then fill the rest. Without a speaker step
+        (Find speakers off, or its model not here) the words fill all of it."""
+        from quill.core.windows_dictation.speakers_first import FIRST_SHARE
 
         elapsed = max(0.0, self._clock() - self._started)
         in_speakers = self.progress.step == "finding_speakers"
-        if in_speakers and (
-            fraction is None
-            or fraction < SPEAKERS_FROM
-            or fraction * 100 < (self.progress.percent or 0.0)
-        ):
-            return False  # a trailing decoder callback, not the speaker pass
+        if in_speakers and (fraction is None or fraction * 100 < (self.progress.percent or 0.0)):
+            return False  # never moves the speaker step's bar backwards
         facts: dict[str, Any] = {"heard_seconds": max(0.0, seconds)}
         if fraction is not None:
             percent = max(0.0, min(100.0, fraction * 100))
@@ -238,9 +242,11 @@ class QueueProgress:
             if in_speakers:
                 # The whole recording has already been decoded.
                 facts["total_seconds"] = seconds
-            elif fraction > 0.01:
-                share = SPEAKERS_FROM if self._find_speakers else 1.0
-                facts["total_seconds"] = seconds * share / fraction
+            else:
+                base = FIRST_SHARE if self._speakers_ran else 0.0
+                words = (fraction - base) / (1.0 - base)
+                if words > 0.01:
+                    facts["total_seconds"] = seconds / words
             facts["remaining_seconds"] = estimate_remaining(percent, elapsed)
         if elapsed > 1 and seconds > 0:
             facts["speed"] = seconds / elapsed

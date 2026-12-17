@@ -14,9 +14,9 @@ This file is generated from quill/data/third_party/components.json by quill/tool
 Summary by licence
 ------------------
 
-  MIT License: 64 components
+  MIT License: 63 components
   BSD 3-Clause License: 23 components
-  Apache License, version 2.0: 14 components
+  Apache License, version 2.0: 13 components
   Python Software Foundation License, version 2: 6 components
   GNU Lesser General Public License, version 2.1: 4 components
   The Unlicense (public domain dedication): 4 components
@@ -1214,17 +1214,6 @@ Upstream: https://github.com/k2-fsa/sherpa-onnx
 How it reaches you: Bundled: it is inside the installer or the portable zip.
 What the licence asks of us: Keep the copyright notice and the permission notice with every copy.
 
-Find speakers for local recording transcripts
----------------------------------------------
-
-What it is: Labels the voices in a recording locally after the words are recognized. The optional pair is a separate download from Hugging Face.
-Version: pyannote segmentation 3.0 and NVIDIA TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx
-Licence: MIT (pyannote segmentation 3.0) and Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)
-Copyright: Segmentation model copyright (c) 2022 CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx project.
-Upstream: https://k2-fsa.github.io/sherpa/onnx/nemo/index.html
-How it reaches you: Downloaded from the publisher only when you ask. QUILL checks the pinned files before use.
-What the licence asks of us: Keep the pyannote MIT licence beside the segmentation model. See https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE and the NVIDIA TitaNet-S card at https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0 which refers to https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE. The converted files, their source revisions and their checksums are listed in model_catalog_speakers.py.
-
 Find speakers: NVIDIA Nemotron-3-Diarization
 --------------------------------------------
 
@@ -2145,7 +2134,7 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 Apache License, version 2.0
 ---------------------------
 
-Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Find speakers for local recording transcripts, Find speakers: speaker cache and audio front end (adapted code), ptts (Phonon text-to-speech runtime).
+Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests, sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex app-server (codex-app-server.exe), Find speakers: speaker cache and audio front end (adapted code), ptts (Phonon text-to-speech runtime).
 
 What it asks of us: Ship the licence text and keep copyright notices. Pass on any NOTICE file the component carries. Say so if we changed the component.
 
@@ -4423,7 +4412,7 @@ Library.
 MIT License
 -----------
 
-Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, ripgrep (rg.exe), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, Find speakers for local recording transcripts, ONNX Runtime (Python package), ptts (Phonon text-to-speech runtime), Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), GitHub REST API description.
+Used by: ACB Large Print, quill-social, wx-accessible-webview, accessible_output2, annotated-types, AnyIO, attrs, autoupdate (vendored), Brotli, charset-normalizer, chat-downloader, colorlog, comtypes, curl_cffi, docstring_parser, et_xmlfile, Microsoft Copilot SDK (copilot), h11, keyring, latex2mathml, libffi, libipld, libloader, MinGW-w64 runtime (libgcc_s_seh, libstdc++, libwinpthread), openpyxl, pdfminer.six, pdfplumber, pip, platform_utils, platformdirs, pydantic, pydantic-core, PyJWT, python-docx, python-pptx, six, python-sounddevice (with PortAudio), typing-inspection, PyWinRT (winrt-runtime and the Windows.* projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm, truststore, urllib3, yt-dlp-ejs, ripgrep (rg.exe), Dictation models: Moonshine tiny (English), Whisper tiny.en and tiny (ONNX), Silero VAD, ONNX Runtime (Python package), ptts (Phonon text-to-speech runtime), Emoji catalog (Unicode emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network table, Image Description Toolkit (ideas and image prompt text), App icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility signal sounds (the VS Code Signals sound pack), Weather alert sound (quill/assets/audio/weather_alert.wav), GitHub REST API description.
 
 What it asks of us: Keep the copyright notice and the permission notice with every copy.
 

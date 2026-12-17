@@ -251,20 +251,15 @@ def test_the_persons_spelling_comes_back_after_upper_case_hotwords() -> None:
 # -- D-29: punctuation and speaker labels ----------------------------------------------
 
 
-def test_punctuation_is_off_and_speakers_are_on_once_downloaded(tmp_path) -> None:
-    # Speakers adopted 2026-12-15 (transcription plan, phase 1); punctuation still off.
-    assert post_passes.PUNCTUATION_ADOPTED is False and post_passes.SPEAKERS_ADOPTED is True
+def test_punctuation_is_off_and_speakers_mean_nemotron(tmp_path) -> None:
+    # Punctuation still off; Find speakers runs only on Nemotron since the
+    # earlier pair was retired on 2026-12-17 (speaker-finding T11).
+    assert post_passes.PUNCTUATION_ADOPTED is False
     assert not post_passes.punctuation_ready(lambda folder, name: tmp_path)
-    assert post_passes.speakers_ready(lambda folder, name: tmp_path / folder / name)
-    assert not post_passes.speakers_ready(lambda folder, name: None)
-    paths = post_passes.speaker_model_paths(lambda folder, name: tmp_path / folder / name)
-    assert paths is not None
-    assert [p.name for p in paths] == ["model.int8.onnx", "nemo_en_titanet_small.onnx"]
-    # a missing licence file means an incomplete download, not a ready one
-    missing = post_passes.speaker_model_paths(
-        lambda folder, name: None if name == "LICENSE" else tmp_path / name
-    )
-    assert missing is None
+    assert post_passes.speakers_ready(lambda: True)
+    assert not post_passes.speakers_ready(lambda: False)
+    for gone in ("SPEAKERS_ADOPTED", "build_diarizer", "speaker_model_paths", "label_spans"):
+        assert not hasattr(post_passes, gone), gone
 
 
 def test_punctuate_never_loses_words() -> None:
@@ -278,7 +273,7 @@ def test_punctuate_never_loses_words() -> None:
     assert post_passes.punctuate(good, "  ") == "  "
 
 
-def test_the_sherpa_objects_are_built_with_cpu_and_threads(tmp_path) -> None:
+def test_the_punctuator_is_built_with_cpu_and_threads(tmp_path) -> None:
     made: dict[str, dict] = {}
 
     def record(name):
@@ -288,34 +283,8 @@ def test_the_sherpa_objects_are_built_with_cpu_and_threads(tmp_path) -> None:
 
         return build
 
-    names = (
-        "OfflinePunctuationConfig OfflinePunctuationModelConfig OfflinePunctuation "
-        "OfflineSpeakerDiarizationConfig OfflineSpeakerSegmentationModelConfig "
-        "OfflineSpeakerSegmentationPyannoteModelConfig SpeakerEmbeddingExtractorConfig "
-        "FastClusteringConfig OfflineSpeakerDiarization"
-    ).split()
+    names = "OfflinePunctuationConfig OfflinePunctuationModelConfig OfflinePunctuation".split()
     sherpa = SimpleNamespace(**{name: record(name) for name in names})
     post_passes.build_punctuator(sherpa, tmp_path / "p.onnx")
-    post_passes.build_diarizer(sherpa, tmp_path / "s.onnx", tmp_path / "e.onnx", speakers=2)
     assert made["OfflinePunctuationModelConfig"]["provider"] == "cpu"
-    assert made["FastClusteringConfig"]["num_clusters"] == 2
-    assert made["SpeakerEmbeddingExtractorConfig"]["num_threads"] == 2
-
-
-def test_speakers_are_numbered_by_first_voice_and_matched_by_overlap() -> None:
-    result = SimpleNamespace(
-        sort_by_start_time=lambda: [
-            SimpleNamespace(start=0.0, end=4.0, speaker=7),
-            SimpleNamespace(start=4.0, end=9.0, speaker=3),
-            SimpleNamespace(start=9.0, end=12.0, speaker=7),
-        ]
-    )
-    turns = post_passes.speaker_turns(SimpleNamespace(process=lambda samples: result), [])
-    stepped = post_passes.speaker_turns(
-        SimpleNamespace(process=lambda samples, callback: callback(1, 2) or result),
-        [],
-        lambda done, total: False,
-    )
-    assert stepped == turns
-    labels = post_passes.label_spans([(0.0, 3.5), (3.8, 8.0), (9.5, 11.0), (20.0, 21.0)], turns)
-    assert labels == ["Speaker 1", "Speaker 2", "Speaker 1", ""]
+    assert made["OfflinePunctuationModelConfig"]["num_threads"] == 2

@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from quill.core.windows_dictation import model_store, speed_check
-from quill.core.windows_dictation.model_catalog_speakers import is_speaker_model, speaker_details
+from quill.core.windows_dictation.model_catalog_speakers import (
+    is_retired,
+    is_speaker_model,
+    speaker_details,
+)
 from quill.core.windows_dictation.model_types import TIER_MEANINGS, DownloadableModel, megabytes
 
 
@@ -36,19 +40,35 @@ def complete(model: DownloadableModel) -> bool:
     return model_store.installed(model) and not needs_runtime(model)
 
 
+def present_bytes(model: DownloadableModel) -> int:
+    """How much of *model* is on this computer, whole or in part."""
+    return max(0, model.download_bytes - model_store.remaining_bytes(model))
+
+
 def speaker_rows() -> list[DownloadableModel]:
-    """Speech Models' speaker rows: the newer model always, the older pair only
-    on a computer that has it (whole or in part), so it can still be removed."""
+    """Speech Models' speaker rows: Nemotron always, and the retired earlier pair
+    only on a computer that has some of it, so it can be removed (and only
+    removed: it is never downloaded or used again)."""
     from quill.core.windows_dictation.model_catalog_speakers import (
-        SPEAKER_FINDING,
+        EARLIER_SPEAKER_FINDING,
         SPEAKER_FINDING_NEMOTRON,
     )
 
-    has_old = model_store.remaining_bytes(SPEAKER_FINDING) < SPEAKER_FINDING.download_bytes
-    return [SPEAKER_FINDING_NEMOTRON, *([SPEAKER_FINDING] if has_old else [])]
+    has_old = present_bytes(EARLIER_SPEAKER_FINDING) > 0
+    return [SPEAKER_FINDING_NEMOTRON, *([EARLIER_SPEAKER_FINDING] if has_old else [])]
+
+
+def row_text(row: DownloadableModel) -> str:
+    """One Speech Models list row: name, what it is for, size and status."""
+    if is_speaker_model(row):
+        size = megabytes(download_bytes(row))
+        return f"{row.name}: {row.good_for} {size}. {status(row)}."
+    return f"{row.name}, {row.tier}: {row.good_for} {megabytes(row.download_bytes)}. {status(row)}."
 
 
 def status(model: DownloadableModel) -> str:
+    if is_retired(model):
+        return "Downloaded, not used" if present_bytes(model) else "Removed"
     if model_store.installed(model):
         if needs_runtime(model):
             return "Partly downloaded; Download adds onnxruntime"
