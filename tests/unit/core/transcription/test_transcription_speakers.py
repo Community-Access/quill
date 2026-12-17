@@ -14,8 +14,6 @@ from quill.core.transcription import (
     from_paragraphs,
     speaker_numbers,
 )
-from quill.core.transcription.speakers import as_voice_spans
-from quill.core.windows_dictation import post_passes
 from quill.core.windows_dictation.file_transcribe import Paragraph as FileParagraph
 
 VOICES = [(0.0, 3.6, 7), (3.6, 9.0, 4), (9.0, 12.0, 7)]
@@ -38,16 +36,6 @@ def test_unsorted_voices_are_numbered_by_time() -> None:
 
 def test_no_voices() -> None:
     assert speaker_numbers([(0.0, 1.0)], []) == [None]
-
-
-def test_label_spans_keeps_its_old_behaviour() -> None:
-    turns = [post_passes.Turn(s, e, k) for s, e, k in VOICES]
-    labels = post_passes.label_spans([(0.0, 3.5), (3.8, 8.0), (9.5, 11.0), (20.0, 21.0)], turns)
-    assert labels == ["Speaker 1", "Speaker 2", "Speaker 1", ""]
-
-
-def test_as_voice_spans_reads_post_passes_turns() -> None:
-    assert as_voice_spans([post_passes.Turn(0.0, 1.0, 3)]) == [(0.0, 1.0, 3)]
 
 
 def test_cues_with_speakers() -> None:

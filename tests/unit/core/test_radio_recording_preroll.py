@@ -330,7 +330,7 @@ class _Stdin:
 
     def write(self, data: bytes) -> None:
         if data == b"q":
-            self._process.alive.clear()
+            self._process.terminate()
 
     def flush(self) -> None:
         pass
@@ -343,34 +343,40 @@ class _Process:
 
     def __init__(self, out_path: Path, *, drops: bool) -> None:
         out_path.write_bytes(b"\xff" * 20_000)
-        self.alive = threading.Event()
+        self.exited = threading.Event()
         self.returncode = 0
         self.stdin = _Stdin(self)
         lines = b"[in#0/mp3 @ 0] Error during demuxing: Error number -10054 occurred\n"
         self.stderr = io.BytesIO(lines if drops else b"")
-        if not drops:
-            self.alive.set()
+        if drops:
+            self.exited.set()
 
     def poll(self) -> int | None:
-        return None if self.alive.is_set() else 0
+        return 0 if self.exited.is_set() else None
 
     def wait(self, timeout: float | None = None) -> int:
-        deadline = time.monotonic() + (timeout if timeout is not None else 30.0)
-        while self.alive.is_set() and time.monotonic() < deadline:
-            time.sleep(0.01)
-        if self.alive.is_set():
+        if not self.exited.wait(timeout if timeout is not None else 30.0):
             raise subprocess.TimeoutExpired(cmd="ffmpeg", timeout=timeout or 0)
         return 0
 
     def terminate(self) -> None:
-        self.alive.clear()
+        self.exited.set()
 
 
+@pytest.mark.parametrize("_attempt", range(3))
 def test_a_reconnect_mid_recording_does_not_splice_a_second_advert(
-    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, _attempt: int
 ) -> None:
     monkeypatch.setattr(recording, "find_ffmpeg", lambda: "ffmpeg")
+    registered = threading.Event()
+    joining = threading.Event()
+    delays: list[int] = []
+    monkeypatch.setattr(recording.recording_job, "reconnect_wait", delays.append)
     launched: list[_Process] = []
+
+    def _changed(active: bool, _destination: Path | None, _job_id: str) -> None:
+        if active and len(launched) == 2:
+            registered.set()
 
     def _popen(args: list[str], **_kw: object) -> _Process:
         process = _Process(Path(args[-1]), drops=not launched)
@@ -382,6 +388,7 @@ def test_a_reconnect_mid_recording_does_not_splice_a_second_advert(
 
     def _join(parts: list[Path]) -> object:
         joined.append(list(parts))
+        joining.set()
         return _NoJoin()
 
     monkeypatch.setattr(recording, "join_recording_parts", _join)
@@ -394,6 +401,7 @@ def test_a_reconnect_mid_recording_does_not_splice_a_second_advert(
     notes: list[str] = []
     reconnects: list[tuple[int, int]] = []
     recorder = RadioRecorder(
+        on_state_changed=_changed,
         on_parts_joined=notes.append,
         on_reconnect=lambda attempt, maximum: reconnects.append((attempt, maximum)),
     )
@@ -408,25 +416,15 @@ def test_a_reconnect_mid_recording_does_not_splice_a_second_advert(
     )
     # The first ffmpeg exits 0 at once with a demux error: that is a drop, and
     # the recorder starts a continuation part on a new connection.
-    deadline = time.monotonic() + 10
-    while len(launched) < 2 and time.monotonic() < deadline:
-        time.sleep(0.02)
+    # Stop only once the recorder has announced the registered continuation.
+    # A second launch alone is too early and can legitimately cancel part 2.
+    assert registered.wait(10), "no active continuation"
+    assert delays == [1]
     assert len(launched) == 2, "a dropped stream (ffmpeg exit 0) must reconnect"
     assert reconnects == [(1, 2)]
-    # Launching the second ffmpeg is not the end of the hand-off: the
-    # continuation only registers as a live job afterwards. A Stop before that
-    # cancels part 2 (correctly), leaving one part and nothing to join, so wait
-    # until part 2 is really recording -- on a slow CI runner this gap is real.
-    deadline = time.monotonic() + 10
-    while time.monotonic() < deadline and not any(
-        job.process is launched[1] for job in list(recorder._jobs.values())
-    ):
-        time.sleep(0.02)
     assert any(job.process is launched[1] for job in list(recorder._jobs.values()))
     recorder.stop()
-    deadline = time.monotonic() + 10
-    while not joined and time.monotonic() < deadline:
-        time.sleep(0.02)
+    assert joining.wait(10), "the recorder never attempted to join its parts"
     assert len(joined) == 1
     names = [path.name for path in joined[0]]
     assert len(names) == 2

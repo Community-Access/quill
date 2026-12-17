@@ -164,7 +164,7 @@ def _known_pack_dirs() -> tuple[Path, ...]:
         nemotron_pack_dir(),
         mp3_pack_dir(),
         yt_dlp_pack_dir(),
-        engine_packs_dir() / "onnxruntime",  # Find speakers (onnxruntime_pack)
+        *(engine_packs_dir() / pack for pack in ("onnxruntime", "ctranslate2")),  # pinned wheels
     )
 
 

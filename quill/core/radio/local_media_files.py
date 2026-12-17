@@ -218,12 +218,18 @@ class PlaylistEntry:
 def _resolve(line: str, base_dir: Path) -> str:
     """A playlist line as an absolute path, or "" when it is not a local file."""
     text = line.strip().strip('"')
-    if not text:
+    # Reject network paths before the host OS can treat them as relative.
+    if not _not_unc(text):
         return ""
     lowered = text.lower()
     if lowered.startswith("file:"):
-        parsed = urlparse(text)
+        try:
+            parsed = urlparse(text)
+        except ValueError:
+            return ""
         local = unquote(parsed.path)
+        if not _not_unc(local):
+            return ""
         if parsed.netloc and parsed.netloc.lower() != "localhost":
             # file://server/share/x.mp3: statting it makes Windows send the
             # user's NTLM hash to that server (review #3609).
@@ -250,7 +256,7 @@ def _extinf(line: str) -> tuple[int, str]:
     length, _, title = rest.partition(",")
     try:
         seconds = int(float(length.strip().split(" ")[0]))
-    except ValueError:
+    except (ValueError, OverflowError):
         seconds = 0
     return max(0, seconds), title.strip()
 
@@ -259,7 +265,12 @@ def _numbered(key: str, prefix: str) -> int:
     """``"File3"`` -> 3 for prefix ``"file"``; 0 when the key is not that field."""
     lowered = key.strip().lower()
     number = lowered[len(prefix) :]
-    return int(number) if lowered.startswith(prefix) and number.isdigit() else 0
+    if not lowered.startswith(prefix) or not number.isdecimal():
+        return 0
+    try:
+        return int(number)
+    except ValueError:
+        return 0
 
 
 def _parse_pls(text: str, base_dir: Path) -> tuple[list[PlaylistEntry], int]:
