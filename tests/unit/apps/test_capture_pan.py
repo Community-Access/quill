@@ -23,6 +23,7 @@ def test_typed_edits_stay_with_their_source_and_track_when_switching():
     dialog.mode = Mock()
     dialog.target = Mock()
     dialog.position = Mock(GetMin=lambda: -100, GetMax=lambda: 100, GetValue=lambda: 0)
+    dialog._keys = Mock()
     dialog._fill()
     dialog.position.GetTextValue.return_value = "-67"
     dialog.target.GetSelection.return_value = 1
@@ -36,6 +37,7 @@ def test_typed_edits_stay_with_their_source_and_track_when_switching():
     for value in (-100, 100, 0):
         dialog._set_position(value)
         dialog.position.SetValue.assert_called_with(value)
+    assert dialog._keys.moved.call_count == 3  # each button says where it put you
     dialog.position.GetTextValue.return_value = "0"
     assert dialog.result() == PanSettings(True, {"app": -67, "mic": 84}, {3: 0})
 
@@ -53,6 +55,6 @@ def test_no_sources_and_cancel_leave_settings_alone(monkeypatch):
     message.assert_called_once()
     factory.assert_not_called()
     assert capture_pan.edit_pan(None, [disabled, mic], settings) is None
-    factory.assert_called_once_with(None, [mic], settings)
+    factory.assert_called_once_with(None, [mic], settings, announce=None)
     factory.return_value.result.assert_not_called()
     factory.return_value.Destroy.assert_called_once()

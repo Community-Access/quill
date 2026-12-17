@@ -76,10 +76,15 @@ _SCAN_GLOBS: tuple[str, ...] = (
     "quill/ui/dictation_lists_dialog.py",
     "quill/ui/dictation_more_dialog.py",
     "quill/ui/dictation_models_dialog.py",
+    # These shared buttons and the existing advice moved with the recording picker.
+    "quill/ui/dictation_model_advice.py",
+    "quill/ui/transcribe_local_models.py",
+    "quill/ui/dictation_transcribe_cloud.py",
     # Speech Providers (D-31), opened from Dictation Settings in every editor.
     "quill/ui/speech_providers_dialog.py",
     # Transcribe a Recording, the same window in both editors (2026-10-05).
     "quill/ui/dictation_transcribe_dialog.py",
+    "quill/ui/transcribe_find_speakers.py",
     # Review Dictation, the same window in both editors and QUILL Transcribe (D-2).
     "quill/ui/dictation_review_frame.py",
     # File > Recent Documents, the same window in both editors (2026-10-04).

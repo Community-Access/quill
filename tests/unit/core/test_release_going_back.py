@@ -549,7 +549,9 @@ def test_radio_cannot_fix_newer_shared_bookmarks_by_restoring_its_own_settings(t
         authorize_downgrade(result, restored=True)
 
 
-@pytest.mark.parametrize("case", ["incomplete", "sibling_changed", "compatible", "write_error"])
+@pytest.mark.parametrize(
+    "case", ["incomplete", "sibling_changed", "compatible", "write_error", "unreadable"]
+)
 def test_stable_flow_checks_the_restored_data_before_handling_the_installer(
     tmp_path, monkeypatch, case
 ):
@@ -587,7 +589,9 @@ def test_stable_flow_checks_the_restored_data_before_handling_the_installer(
         feed_fetch, "offers_from_feed", lambda *a, **k: [SimpleNamespace(version="3.2.0")]
     )
     monkeypatch.setattr(data_format_ledger, "ledger_folder", lambda _key: tmp_path)
-    if case == "compatible":
+    if case == "unreadable":
+        (tmp_path / data_format_ledger.LEDGER_NAME).write_bytes(b"unavailable")
+    elif case == "compatible":
         data_format_ledger.lower(tmp_path, {"radio.favorites": 2}, "old beta")
         saved.with_name(saved.name + ".ledger.json").unlink(missing_ok=True)
     else:
@@ -615,7 +619,9 @@ def test_stable_flow_checks_the_restored_data_before_handling_the_installer(
         assert result.cancelled
         write.assert_not_called()
         install.assert_not_called()
-        if case == "sibling_changed":
+        if case == "unreadable":
+            assert "history" in told.call_args.args[1]
+        if case in ("sibling_changed", "unreadable"):
             assert favorites.read_bytes() == b'["newer"]'
             assert not list((tmp_path / "channel-snapshots").glob("*before-restore*"))
             return
@@ -649,3 +655,131 @@ def test_same_second_retry_keeps_previous_recovery_copy(tmp_path, monkeypatch, a
     assert first.read_bytes() == original
     assert zipfile.is_zipfile(second)
     assert set(first.parent.glob(f"*{first.suffix}")) == {first, second}
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        b"\xff",
+        b'{"formats":',
+        b"[]",
+        b'{"formats":[]}',
+        b'{"version":2,"formats":{}}',
+        b'{"formats":{"radio.favorites":{"high":1},"other":{"high":null}}}',
+    ],
+)
+def test_launch_and_return_preserve_unreadable_history(
+    data: bytes,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core import data_format_ledger as registry
+    from quill.core.storage import StoreUnreadableError
+    from quill.core.updater.snapshots import SnapshotError
+
+    monkeypatch.setattr(registry, "ledger_folder", lambda _: tmp_path)
+    path = tmp_path / registry.LEDGER_NAME
+    path.write_bytes(data)
+    registry.record_running_build("radio", "3.4.0-beta.1")
+    assert path.read_bytes() == data
+    with pytest.raises(StoreUnreadableError):
+        registry.lower(tmp_path, {"radio.favorites": 1}, "restore")
+    with pytest.raises(SnapshotError, match="history"):
+        take_snapshot("radio", "3.4.0-beta.1", "before-update", data=tmp_path)
+    assert path.read_bytes() == data
+    assessment = assess_return(
+        "radio",
+        "3.4.0-beta.1",
+        _feed({"radio.favorites": 1}),
+        ChannelState(channel="beta"),
+        [read_ledger(tmp_path)],
+        {},
+    )
+    with pytest.raises(UnsafeDowngradeError, match="history"):
+        authorize_downgrade(assessment, restored=True)
+
+
+def test_simultaneous_radio_and_cast_launch_keep_both_versions(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from concurrent.futures import ThreadPoolExecutor
+
+    from quill.core import data_format_ledger as registry
+
+    monkeypatch.setattr(registry, "ledger_folder", lambda _: tmp_path)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        list(pool.map(lambda app: registry.record_running_build(app, "1.0"), ("radio", "cast")))
+    result = read_ledger(tmp_path)
+    for app in ("radio", "cast"):
+        assert any(entry.by == app + " 1.0" for entry in result.formats.values())
+
+
+def test_busy_history_is_distinct_from_first_launch(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core import data_format_ledger as registry
+
+    monkeypatch.setattr(registry, "ledger_folder", lambda _: tmp_path)
+    path = tmp_path / registry.LEDGER_NAME
+    target = _release("3.2.0", {"radio.favorites": 1})
+    assert downgrade_verdict(target, [read_ledger(tmp_path)]).safe
+    original = b'{"formats":{"radio.favorites":{"high":2}}}'
+    path.write_bytes(original)
+    read = Path.read_text
+
+    def busy(p: Path, *args, **kwargs):
+        if p == path:
+            raise PermissionError("busy")
+        return read(p, *args, **kwargs)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Path, "read_text", busy)
+        registry.record_running_build("cast", "2.0")
+        assert not downgrade_verdict(target, [read_ledger(tmp_path)]).safe
+    assert path.read_bytes() == original
+    assert read_ledger(tmp_path).high("radio.favorites") == 2
+
+
+@pytest.mark.parametrize(
+    "data", [b'{"formats":', b'{"version":1,"formats":{"radio.favorites":null}}']
+)
+def test_present_but_unreadable_snapshot_history_never_uses_legacy_fallback(
+    tmp_path: Path,
+    data: bytes,
+) -> None:
+    from quill.core.updater.snapshots import SnapshotError
+
+    favorites = tmp_path / "radio_favorites.json"
+    favorites.write_bytes(b'{"original":true}')
+    saved = take_snapshot("radio", "3.2.0", "joined-beta", data=tmp_path)
+    favorites.write_bytes(b'{"newer":true}')
+    saved.with_name(saved.name + ".ledger.json").write_bytes(data)
+    with pytest.raises(SnapshotError, match="history"):
+        restore_snapshot(
+            "radio",
+            saved,
+            version_now="3.4.0-beta.1",
+            data=tmp_path,
+            fallback_formats={"radio.favorites": 1},
+        )
+    assert favorites.read_bytes() == b'{"newer":true}'
+
+
+def test_failed_history_save_keeps_the_previous_recovery_point(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from quill.core.updater import snapshots
+
+    saved = take_snapshot("radio", "3.2.0", "joined-beta", data=tmp_path, now=NOW)
+    files = {p: p.read_bytes() for p in saved.parent.iterdir()}
+
+    def busy(*args):
+        raise OSError("busy")
+
+    monkeypatch.setattr(snapshots, "_write_ledger_sidecar", busy)
+    with pytest.raises(snapshots.SnapshotError, match="busy"):
+        take_snapshot("radio", "3.2.0", "joined-beta", data=tmp_path, now=NOW)
+    assert {p: p.read_bytes() for p in saved.parent.iterdir()} == files

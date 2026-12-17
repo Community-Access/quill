@@ -37,7 +37,7 @@ import feedparser
 from quill.core import http_client
 from quill.core.display_text import clean_display_text
 from quill.core.error_codes import CodedError
-from quill.core.net import verified_ssl_context
+from quill.core.net import http_ssl_context
 from quill.core.net_retry import retry_transient
 from quill.core.podcasts import feed_auth, feed_problems, namespace_tags, transport
 from quill.core.podcasts.models import PodcastEpisode
@@ -304,7 +304,7 @@ def _fetch_feed_bytes(
         # the header up front matches every other client's behavior for
         # feeds that expect it unconditionally.
         headers["Authorization"] = _basic_auth_header(username, password)
-    context = verified_ssl_context()
+    context = http_ssl_context()
 
     #: Where the server said this feed now lives, when it said so permanently.
     #: Collected rather than acted on: rewriting a subscription's address is a

@@ -12,12 +12,14 @@ import wx
 
 from quill.apps import radio_audio_menu, radio_go_to, radio_playback_extras, radio_timeshift_menu
 from quill.apps.radio_command_key import append_command_key_rows
+from quill.ui.menu_lifetime import rebuilt_menu_bar
 from quill.ui.radio.radio_ai_host import RadioAiMixin
 
 
 class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
     """Radio's menu bar; mixed into ``RadioAppFrame``."""
 
+    @rebuilt_menu_bar
     def _build_menu_bar(self) -> None:
         # Module constants stay in radio.py (the app version is GATE-APPVER's).
         from quill.apps.radio import (
@@ -178,21 +180,9 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         from quill.apps.radio_random_menu import build_random_items
 
         self._keep_menu_ids(*build_random_items(self, station_menu, wx))
-        # ACB Media and NFB Radio no longer nest here: both are bundled source
-        # categories in Browse Stations already, so the flat menu copies only
-        # duplicated them -- and drifted out of date. They live in Browse now.
-        # Recently Played and Favorites stay; Recently Played refreshes each
-        # time the Station menu opens (see _on_station_menu_open) so a station
-        # you just played shows without relaunching.
-        self._station_menu = station_menu
-        self._append_radio_recent_submenu(station_menu)
-        self._append_radio_favorites_submenu(station_menu)
-        # Bind the just-in-time Recently-Played refresh once: _build_menu_bar is
-        # re-callable (a keymap edit rebuilds it), and EVT_MENU_OPEN is a
-        # frame-level bind that would otherwise stack a new handler each rebuild.
-        if not getattr(self, "_station_menu_open_bound", False):
-            self.frame.Bind(wx.EVT_MENU_OPEN, self._on_station_menu_open)
-            self._station_menu_open_bound = True
+        from quill.apps.radio_menu_finish import install_station_rows
+
+        install_station_rows(self, station_menu, wx)
         self._resume_menu_item_id = wx.NewIdRef()
         station_menu.AppendCheckItem(
             self._resume_menu_item_id, "Resume Last Station on Lau&nch\tCtrl+Alt+L"
@@ -310,11 +300,6 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self.radio_whats_playing_details(), id=whats_playing_id
         )
-        self.frame.Bind(
-            wx.EVT_MENU,
-            lambda _e: self.radio_toggle_title_announcements(),
-            id=self._announce_titles_item_id,
-        )
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_sleep_timer_dialog(), id=sleep_id)
         playback_menu.AppendSeparator()
         enhance_id = wx.NewIdRef()
@@ -418,7 +403,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             id=bug_id,
         )
         ffmpeg_id = wx.NewIdRef()
-        help_menu.Append(ffmpeg_id, "R&epair FFmpeg...\tCtrl+Alt+F")
+        help_menu.Append(ffmpeg_id, "Repair &FFmpeg...\tCtrl+Alt+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.download_ffmpeg_component(), id=ffmpeg_id)
         # Beside Repair FFmpeg: the two media tools both downloads bundle, so
         # these are emergency repair only (named so in 3.0.1). A copy from the
@@ -440,7 +425,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         help_menu.Append(updates_id, "Check for Up&dates...\tCtrl+Alt+U")
         from quill.ui.updates.shell import append_release_channel_item, installed_app_version
 
-        append_release_channel_item(self, help_menu, "radio", updates_id)  # Alt+H, N
+        channel_id = append_release_channel_item(self, help_menu, "radio", updates_id)  # Alt+H, N
         help_menu.AppendSeparator()
         help_menu.Append(about_id, "&About Quill Radio\tAlt+F1")
         self.frame.Bind(
@@ -538,20 +523,27 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
         # Insert, not Append: View cannot be *built* until here (Text Size needs the
         # font scale later setup resolves). Index 2: &Edit is already at 1.
         menu_bar.Insert(2, view_menu, "&View")
-        # Quillins is held back from the public build for now: the menu appears
-        # only in a developer build (QUILL_DEV_BUILD=1), via the unreleased
-        # future.quillins_menu flag. The Quillin host itself is untouched --
-        # bundled Quillins still load and still contribute -- this hides only the
-        # top-level menu, so nothing a Quillin provides stops working.
+        # Developer-only menu. Bundled Quillins still load on public builds.
         if self.features.is_enabled("future.quillins_menu"):
             menu_bar.Append(self._build_quillins_menu(), "Quilli&ns")  # N, as it has always been
         menu_bar.Append(help_menu, "&Help")
 
         from quill.apps.radio_menu_finish import install_menu_bar
 
-        install_menu_bar(self, menu_bar, _TITLE)  # Window menu, register, first-task line
-        # Pin every menu id for the frame's lifetime (see _keep_menu_ids).
+        # Keep IDs until this bar and its frame bindings have been retired.
         self._keep_menu_ids(
+            local_id,
+            yt_playlist_id,
+            self._fav_toggle_menu_id,
+            quick_id,
+            import_id,
+            export_id,
+            backup_id,
+            restore_id,
+            output_device_id,
+            go_to_player_id,
+            stop_all_id,
+            mpv_id,
             sources_id,
             *video_menu_ids,
             yt_subs_id,
@@ -595,6 +587,7 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             ffmpeg_id,
             *doc_ids,
             updates_id,
+            channel_id,
             about_id,
             show_details_id,
             self._status_bar_item_id,
@@ -606,3 +599,4 @@ class RadioMenuBarMixin(RadioAiMixin):  # Ask and the AI rows (Community)
             hotkeys_id,
             sheet_id,
         )
+        install_menu_bar(self, menu_bar, _TITLE)  # Window menu, register, first-task line

@@ -24,7 +24,13 @@ from typing import Any
 
 from quill.core.forms.menu import FORM_EXTENSION, FORM_EXTENSIONS
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic, write_text_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+    write_text_atomic,
+)
 
 STORE_FILE = "forms-published.json"
 VERSIONS_FOLDER = "forms-versions"
@@ -62,12 +68,30 @@ class PublishedStore:
     def path(self) -> Path:
         return self.base / STORE_FILE
 
-    def _read(self) -> dict[str, Any]:
-        raw = read_json(self.path, default=None)
+    def _read(self, *, for_change: bool = False) -> dict[str, Any]:
+        """The store; for a change, :class:`StoreUnreadableError` when it failed.
+
+        Every change rewrites the whole file, so a change built on a failed
+        read would erase every other link and seen count (#2764, #3843).
+        """
+        if for_change:
+            raw = read_json_strict(self.path, None)
+            if raw is not None and not (
+                isinstance(raw, dict)
+                and isinstance(raw.get("links", {}), dict)
+                and isinstance(raw.get("seen", {}), dict)
+            ):
+                raise StoreUnreadableError(
+                    f"{self.path.name} is damaged; it was left as it is.", damaged=True
+                )
+        else:
+            raw = read_json(self.path, default=None)
         data = raw if isinstance(raw, dict) else {}
         data.setdefault("version", STORE_VERSION)
-        data.setdefault("links", {})
-        data.setdefault("seen", {})
+        if not isinstance(data.setdefault("links", {}), dict):
+            data["links"] = {}
+        if not isinstance(data.setdefault("seen", {}), dict):
+            data["seen"] = {}
         return data
 
     def _write(self, data: dict[str, Any]) -> None:
@@ -89,7 +113,7 @@ class PublishedStore:
         return Link.from_dict(found) if isinstance(found, dict) else None
 
     def set_link(self, path: Path | str, link: Link) -> None:
-        data = self._read()
+        data = self._read(for_change=True)
         data["links"][self.key(path)] = asdict(link)
         self._write(data)
 
@@ -105,8 +129,11 @@ class PublishedStore:
         return int(site.get(str(form_id), 0) or 0)
 
     def mark_seen(self, site_id: str, form_id: int, count: int) -> None:
-        data = self._read()
-        data["seen"].setdefault(site_id, {})[str(form_id)] = int(count)
+        data = self._read(for_change=True)
+        site = data["seen"].get(site_id)
+        if not isinstance(site, dict):
+            site = data["seen"][site_id] = {}
+        site[str(form_id)] = int(count)
         self._write(data)
 
     # -- previous versions --------------------------------------------------- #

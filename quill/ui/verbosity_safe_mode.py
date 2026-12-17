@@ -97,7 +97,7 @@ class VerbositySafeModeDialog:
             wx.YES_NO | wx.ICON_QUESTION | wx.NO_DEFAULT,
             self.dialog,
         )
-        if confirm == wx.ID_YES:
+        if confirm in (wx.YES, wx.ID_YES):
             self._finish(ACTION_RESTORE_BUILTIN)
 
     def _finish(self, action: str) -> None:

@@ -1,20 +1,27 @@
 """FUX-11: Try the First Minute in Transcribe a Recording.
 
 The first minute is transcribed with the very job the queue would run, its
-words and a measured estimate are shown in the details box, nothing is queued,
-OpenAI is never sampled, and a changed choice marks the result out of date.
+words and a measured estimate are shown in the details box and nothing is queued.
+Cloud models are never sampled. A changed choice marks the result out of date.
 """
 
 from __future__ import annotations
 
+import threading
 import time
 import wave
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Any
 
 import pytest
 
+from tests.recording_models import bundled_speech as bundled_speech
+from tests.recording_models import speech_files as speech_files
+
 wx = pytest.importorskip("wx")
+
+pytestmark = pytest.mark.usefixtures("bundled_speech")
 
 from quill.core.windows_dictation import file_transcribe as ft  # noqa: E402
 from quill.core.windows_dictation.audio_file import RATE, AudioSource  # noqa: E402
@@ -68,13 +75,11 @@ def fake_run(monkeypatch: pytest.MonkeyPatch) -> list[Any]:
         )
 
     monkeypatch.setattr(ft.FileTranscriber, "run", run)
-    monkeypatch.setattr(fm.threading, "Thread", _Thread)
+    monkeypatch.setattr(fm, "threading", SimpleNamespace(Thread=_Thread, Event=threading.Event))
     return runs
 
 
 def _dialog(path: Path, said: list[str]) -> Any:
-    from types import SimpleNamespace
-
     from quill.ui.dictation_transcribe_dialog import TranscribeFileDialog, job_for
 
     prefs = SimpleNamespace(remove_fillers=True, dash="en", rewrite=str.upper)
@@ -87,19 +92,20 @@ def _dialog(path: Path, said: list[str]) -> Any:
         announce=said.append,
     )
     deadline = time.monotonic() + 15
-    while dialog._model_scan_pending and time.monotonic() < deadline:
+    while (dialog._model_scan_pending or dialog._measuring) and time.monotonic() < deadline:
         wx.Yield()
         time.sleep(0.005)
+    assert not dialog._model_scan_pending and not dialog._measuring
     return dialog
 
 
 def test_the_first_minute_uses_the_queue_job_and_shows_words_and_estimate(
     wx_session_app: Any, wx_call_after: Any, tmp_path: Path, fake_run: list[Any]
 ) -> None:
-    wx_call_after()
     said: list[str] = []
     dialog = _dialog(_wav(tmp_path / "talk.wav", 1.0), said)
     try:
+        wx_call_after()
         dialog.first_minute.press()
         assert len(fake_run) == 1
         transcriber = fake_run[0]
@@ -146,7 +152,9 @@ def test_stop_drops_a_late_result(
         def start(self) -> None:
             pass
 
-    monkeypatch.setattr(fm.threading, "Thread", _Later)
+    # Delay only the preview. Model discovery and the duration check must
+    # finish on their usual workers before we test a late preview result.
+    monkeypatch.setattr(fm, "threading", SimpleNamespace(Thread=_Later, Event=threading.Event))
     monkeypatch.setattr(
         ft.FileTranscriber,
         "run",
@@ -163,14 +171,24 @@ def test_stop_drops_a_late_result(
         dialog.first_minute.press()  # Stop
         assert not dialog.first_minute.running
         wx_call_after()
+        assert len(started) == 1
         started[0]()
         assert "late words" not in dialog.about.GetValue()
     finally:
         dialog.Destroy()
 
 
+@pytest.fixture
+def preview_help(wx_session_app: Any):
+    previous = wx.HelpProvider.Set(wx.SimpleHelpProvider())
+    try:
+        yield
+    finally:
+        wx.HelpProvider.Set(previous)
+
+
 def test_openai_is_never_sampled(
-    wx_session_app: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_run: list[Any]
+    preview_help: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fake_run: list[Any]
 ) -> None:
     from quill.core.windows_dictation import openai_models
 
@@ -178,14 +196,18 @@ def test_openai_is_never_sampled(
     said: list[str] = []
     dialog = _dialog(_wav(tmp_path / "talk.wav", 1.0), said)
     try:
-        dialog.show_openai(["whisper-1"])
+        dialog.show_openai(["gpt-transcribe"])
         cloud = [i for i, m in enumerate(dialog._models) if m.cloud]
         assert cloud
         dialog.model.SetSelection(cloud[0])
         dialog._describe()
         assert dialog.first_minute.button.IsEnabled()  # reachable, so it can say why
         dialog.first_minute.press()
-        assert "OpenAI charges for every minute" in said[-1]
+        assert "Choose a model on this computer" in said[-1]
+        assert "No audio was sent" in said[-1]
+        assert "never sends audio" in dialog.first_minute.button.GetHelpText()
+        for provider in ("Google Gemini", "OpenAI", "Microsoft Azure"):
+            assert provider in dialog.model.GetHelpText()
         assert not dialog.first_minute.running and fake_run == []
     finally:
         dialog.Destroy()

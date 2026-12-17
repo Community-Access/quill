@@ -50,6 +50,7 @@ SHARED_RUNTIME_INSTALLERS = {
     "standalone/cast/installer/quill-cast-shared.iss",
     "standalone/converter/installer/quill-converter.iss",
     "standalone/inkwell/installer/quill-inkwell.iss",
+    "standalone/player/installer/quill-player.iss",
     "standalone/transcribe/installer/quill-transcribe.iss",
     "standalone/quillville/installer/quill-quillville.iss",
     "standalone/quillgithub/installer/quill-github.iss",
@@ -159,14 +160,18 @@ def test_no_thin_installer_is_left_to_probe_the_runtime_path() -> None:
 # app's own repair advice ("reinstalling restores it") could not come true.
 
 #: app id -> the tool defines its installer must set, mirroring the app module's
-#: ``REQUIRED_COMPONENTS``. The apps that declare no media tools are absent on
-#: purpose: they must set neither define and ship neither tool.
+#: ``REQUIRED_COMPONENTS`` plus any ``OPTIONAL_COMPONENTS`` it bundles. The apps
+#: that declare no media tools are absent on purpose: they must set neither
+#: define and ship neither tool. Quill Media Player's libmpv is optional to the
+#: app (it falls back to wx.media) but bundled by its installer, as its PRD
+#: decides (2026-12-15).
 MEDIA_TOOL_DEFINES = {
     "standalone/radio/installer/quill-radio.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/cast/installer/quill-cast-shared.iss": {"ToolFfmpeg"},
     "standalone/converter/installer/quill-converter.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/studio/installer/quill-audio-studio.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/quilllite/installer/quilllite.iss": set(),
+    "standalone/player/installer/quill-player.iss": {"ToolMpv"},
 }
 
 #: ``quill/apps/<module>.py`` for each of the above, so the two lists cannot
@@ -178,6 +183,7 @@ APP_MODULE_FOR_INSTALLER = {
     "standalone/converter/installer/quill-converter.iss": "converter",
     "standalone/studio/installer/quill-audio-studio.iss": "studio",
     "standalone/quilllite/installer/quilllite.iss": "lite",
+    "standalone/player/installer/quill-player.iss": "player",
 }
 
 _DEFINE_FOR_COMPONENT = {"ffmpeg": "ToolFfmpeg", "mpv": "ToolMpv"}
@@ -306,8 +312,17 @@ def test_each_media_installer_declares_exactly_the_tools_its_app_requires() -> N
 
         module = REPO / "quill" / "apps" / f"{APP_MODULE_FOR_INSTALLER[relative]}.py"
         text = module.read_text(encoding="utf-8")
-        line = next(raw for raw in text.splitlines() if raw.startswith("REQUIRED_COMPONENTS"))
-        required = {component for component in _DEFINE_FOR_COMPONENT if f'"{component}"' in line}
+        lines = [
+            raw
+            for raw in text.splitlines()
+            if raw.startswith(("REQUIRED_COMPONENTS", "OPTIONAL_COMPONENTS"))
+        ]
+        assert lines, f"{module.name} declares no REQUIRED_COMPONENTS or OPTIONAL_COMPONENTS"
+        required = {
+            component
+            for component in _DEFINE_FOR_COMPONENT
+            if any(f'"{component}"' in line for line in lines)
+        }
         assert {_DEFINE_FOR_COMPONENT[c] for c in required} == expected, (
             f"{module.name} requires {sorted(required)} but {relative} stages "
             f"{sorted(expected)} -- the app would launch without a tool it declares"

@@ -75,7 +75,7 @@ def test_ctrl_shift_t_says_time_left(cast) -> None:
         for index in range(cast.frame.GetMenuBar().GetMenuCount())
         for item in cast.frame.GetMenuBar().GetMenu(index).GetMenuItems()
     ]
-    assert "Time Remaining\tCtrl+Shift+T" in labels
+    assert "&Time Remaining\tCtrl+Shift+T" in labels  # on Playback since R-MENUS
     cast.say_time_remaining()
     assert cast.said[-1] == "Nothing is playing."
     real = _playing(cast, "s1", "s1e1", 60_000, 600_000)

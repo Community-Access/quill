@@ -672,7 +672,7 @@ def test_the_privacy_agreement_is_reachable_with_the_feature_switched_off():
     from quill.core.ai.ai_menu_layout import ACCOUNTS_TITLE
 
     rows = [row for row in off if row[0] == f"&Tools|&AI|{ACCOUNTS_TITLE}"]
-    assert [row[3] for row in rows] == ["cmd_ai_privacy"]
+    assert [row[3] for row in rows] == ["cmd_cloud_transcription_setup", "cmd_ai_privacy"]
     # And the submenus that hold it survive with it: Tools > AI keeps only
     # Accounts and Usage, and Tools keeps AI.
     assert [row[1] for row in off if row[0] == "&Tools|&AI"] == [ACCOUNTS_TITLE]

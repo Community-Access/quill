@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Quill Weather 3.1 — Release Notes</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="quill-weather-31--release-notes">Quill Weather 3.1 — Release
+Notes</h1>
+<p><em>Version 3.1.1 (build 1), 14 December 2026. Help &gt; About shows
+the exact build you have.</em></p>
+<h2 id="whats-fixed-in-311">What’s fixed in 3.1.1</h2>
+<p><strong>Ctrl+Comma opens Settings again.</strong> Ctrl+Comma is the
+key that opens the settings in every QUILL app. In 3.1.0 it did nothing
+in Quill Weather. Now it opens <strong>Weather &gt; Settings…</strong>,
+and the menu shows the key beside it.</p>
+<p><strong>Every setting says its own name.</strong> In 3.1.0, moving
+through Settings with a screen reader could give you the name of the box
+before the one you were on: <strong>Forecast periods to show</strong>
+was read as “Report style”, and the hourly forecast, daily outlook,
+refresh and alert sound boxes were off by one in the same way. Each box
+now reads its own label. In <strong>Alert choices</strong>, the alert
+category and alert type lists each read only their own label.</p>
+<p><strong>The Weather menu opens with Alt+A.</strong> In 3.1.0 the
+Weather and Window menus both used W, so Alt+W moved between them rather
+than opening one. Window keeps W, and Weather is now Alt+A. Inside the
+Weather menu, <strong>Find your Local NOAA Weather Radio
+Station</strong> is now L, because it shared R with <strong>Weather
+Around Me</strong>, which keeps R.</p>
+<p>Nothing else changed, and everything you saved carries over. The rest
+of these notes describe 3.1.0, published the same day.</p>
+<p>Quill Weather 3.1 gives the forecast its own front door. Tab from
+<strong>Location</strong> to the new <strong>Show weather</strong>
+chooser and pick current conditions, the hourly or daily forecast, or
+the next hour. Active alerts now wait on a button of their own, easy to
+find, instead of standing between you and the weather.</p>
+<p>There is more to hear, too. Press <strong>Ctrl+Shift+B</strong> for a
+Weather Brief in one window, find your NOAA Weather Radio station by
+call sign and frequency, and try new local reports such as Recent Rain,
+Flood Risk and Storms Nearby. Adding a place now takes one Enter.</p>
+<p>It is a free update from 3.0.x, and everything you saved carries
+over.</p>
+<h2 id="whats-new-in-31">What’s new in 3.1</h2>
+<h3 id="go-straight-to-the-weather-you-want">Go straight to the weather
+you want</h3>
+<p><strong>Show weather.</strong> In the main window, press Tab from
+<strong>Location</strong>, or press <strong>Alt+S</strong> from anywhere
+in the window, to reach <strong>Show weather</strong>. Use Up and Down
+Arrow to choose <strong>Current conditions</strong>, <strong>Forecast
+periods</strong>, <strong>Hourly forecast</strong>, <strong>Daily
+outlook</strong>, <strong>Next hour</strong>, or one of the local
+reports below. The report changes, but focus stays in the chooser and
+nothing is read at you while you choose. Press Tab to reach the
+<strong>Weather report</strong> (Alt+R) and read it line by line with
+the arrow keys.</p>
+<p>The Tab order now follows the screen: <strong>Location</strong>,
+<strong>Show weather</strong>, <strong>Active alerts</strong> (only when
+there are alerts), <strong>Weather report</strong>. Shift+Tab goes back
+the same way.</p>
+<p><strong>Alerts have their own button.</strong> When alerts apply to
+your place, <strong>Active alerts</strong> sits between the chooser and
+the report and says how many there are and which is most urgent. Press
+Enter to read the issuer’s full text, with its instructions. Use
+Previous and Next when several apply. Escape takes you back to the
+button. Or simply Tab past it to the forecast you came for. Urgent
+announcements and Weather Guardian still speak up on their own, as
+before.</p>
+<p><strong>Adding a place takes one Enter.</strong> In <strong>Add
+Weather Location</strong> (Ctrl+Alt+Shift+L), type a ZIP code or a city
+and press Enter. If the search finds exactly one place, it is added at
+once. If it finds several, arrow to the one you mean and press Enter
+again. Want a friendly name such as Home? Type it in <strong>Friendly
+name</strong> (Alt+N) before that Enter.</p>
+<h3 id="everything-you-need-before-you-walk-out-the-door">Everything you
+need before you walk out the door</h3>
+<p><strong>Weather Brief.</strong> Press <strong>Ctrl+Shift+B</strong>,
+or choose <strong>Weather &gt; Weather Brief</strong>, for active
+alerts, current conditions and the next-hour precipitation forecast in
+one read-only window. It uses the report you already have and says
+plainly when part of it is unavailable or out of date; close it and
+press F5 for a fresh check. Escape closes it.</p>
+<p><strong>Next hour.</strong> Choose <strong>Next hour</strong> in Show
+weather for an estimate of when rain or snow may start, how heavy it may
+get, and how much may fall, for example “Rain possible in 25 to 40
+minutes”. It is a model forecast from Open-Meteo, not a countdown or a
+radar observation, and an unavailable forecast is said to be
+unavailable, never dry.</p>
+<p><strong>What changed in a warning.</strong> When the National Weather
+Service updates a linked alert, <strong>Weather &gt; Active
+Alerts</strong> can lead with what is different, such as a new end time,
+before the full warning. When a current tornado or severe thunderstorm
+warning names your selected place and gives a time, that official line
+is shown too. Quill Weather never calculates an arrival time of its
+own.</p>
+<h3 id="local-reports">Local reports</h3>
+<p><strong>Recent Rain</strong> looks backward: NOAA’s radar estimate of
+what fell near your place in the past hour and day. Your own rain gauge
+may differ, and no reading is not the same as no rain.</p>
+<p><strong>Flood Risk</strong> puts any official flood alert for your
+place first, then the Weather Prediction Center’s excessive rainfall
+outlook, kept separate. An outlook is advance notice for a region, not a
+prediction that your street will flood.</p>
+<p><strong>Storms Nearby</strong> checks, when you ask, where NOAA
+recently detected storm cells around a place in the lower 48 states. You
+might hear “Tracked storm cell about 18 miles southwest”, or that a
+storm area overlaps your location. When three recent NOAA observations
+agree, a separate line says how the cell recently moved, such as
+“Recently moved east over about 4 minutes”; when movement is uncertain,
+that line is left out. The report calls itself experimental, and it
+means it: it does not predict a path, speed or arrival time, and “None
+detected nearby” is not an all-clear. Choose it in Show weather or on
+the <strong>Weather</strong> menu.</p>
+<p><strong>Tropical Systems, Coastal Water Levels and Aurora</strong>
+appear in Show weather only when they have something to say about the
+selected place, so the chooser doesn’t tell Tucson the tide every
+morning. To check one yourself, use <strong>Weather &gt; Forecast
+Sources &gt; Tropical Storms</strong> (Ctrl+Alt+Shift+G),
+<strong>Weather &gt; Check Coastal Water Levels</strong> or
+<strong>Weather &gt; Check Aurora</strong>; each explains when a place
+is outside coverage or the source is unavailable. Coverage varies by
+source. A distance to a storm center is not a local wind or rain
+forecast, measured water levels are kept apart from predicted tides, and
+an aurora estimate still depends on darkness and cloud.</p>
+<h3 id="find-your-noaa-weather-radio-station">Find your NOAA Weather
+Radio station</h3>
+<p>Choose <strong>Weather &gt; NOAA Weather Radio</strong> to read the
+transmitters listed for your county, with call sign, frequency and
+county code. Where GWES lists a matching community stream,
+<strong>Listen on GWES</strong> opens it in your browser. If no stream
+is listed, the frequency is still there for your receiver. A listing is
+not a guarantee that you can receive the signal indoors, and it is not a
+substitute for official alerts.</p>
+<h3 id="weather-services-that-wouldnt-connect-now-do">Weather services
+that wouldn’t connect now do</h3>
+<p>A weather service whose address is written with capital letters now
+connects, and when a service’s first address drops the connection, Quill
+Weather tries its next address, the way a web browser does.</p>
+<h3 id="not-in-this-release">Not in this release</h3>
+<p>Satellite <strong>Lightning Nearby</strong> stays experimental and is
+turned off, because reading the satellite files still needs testing in
+the Windows build. Quill Weather also does not estimate when a storm
+might reach you. Either may come later, and if it does, it will say
+plainly what it can and cannot tell you.</p>
+<p>Quill Weather is not an emergency service. Missing, stale or
+out-of-coverage data is never an all-clear; keep official alerts turned
+on.</p>
+<h2 id="updating-to-31">Updating to 3.1</h2>
+<p>Your places, settings, alert choices and AI setup all carry over.</p>
+<ul>
+<li><strong>An installed copy:</strong> choose <strong>Help &gt; Check
+for Updates</strong> (Ctrl+Alt+U) and accept the update. Or update by
+hand: use <strong>File &gt; Exit</strong> first (closing the window may
+only send it to the tray), then run
+<code>Quill-Weather-Setup-Shared-3.1.0.exe</code> over your installed
+3.0.x copy. It installs for your Windows user only, with no
+administrator prompt.</li>
+<li><strong>A portable copy:</strong> <strong>Help &gt; Check for
+Updates</strong> offers the portable ZIP. To update by hand, use
+<strong>File &gt; Exit</strong>, extract
+<code>Quill-Weather-Portable-3.1.0.zip</code> into a new folder, copy
+your old <code>data</code> folder into the new <code>QuillWeather</code>
+folder, and start the new copy. Check your places before you delete the
+old folder. Do not run Setup to update a portable copy.</li>
+</ul>
+<h2 id="system-requirements">System requirements</h2>
+<ul>
+<li>Windows 10 or Windows 11, 64-bit.</li>
+<li>An internet connection for forecasts and alerts.</li>
+<li>Works with NVDA, JAWS and Narrator, and with a braille display
+through your screen reader. Everything Quill Weather says is also sent
+to braille.</li>
+<li>No account, AI or API key is needed for any weather report or alert.
+The AI menu is optional and does nothing until you use it.</li>
+</ul>
+<h2 id="download">Download</h2>
+<ul>
+<li><code>Quill-Weather-Setup-Shared-3.1.0.exe</code>: the installer,
+with a Start Menu entry, an uninstaller and the shared QuillVille
+Runtime.</li>
+<li><code>Quill-Weather-Portable-3.1.0.zip</code>: extract it and run
+<code>QuillWeather\QuillWeather.exe</code> from the extracted folder.
+Settings and places stay in its own <code>data</code> folder.</li>
+</ul>
+<p>For setup and everyday use, open <strong>Help &gt; User
+Guide</strong> (Ctrl+Alt+G). For the complete record, open <strong>Help
+&gt; What’s New</strong>. The notes for every 3.0 release are in the
+Quill Weather 3.0 release notes, <code>release-notes-3.0.html</code>, in
+the same docs folder.</p>
+<p>Thank you to everyone who told us where they got stuck and what they
+wanted to hear instead. You made this a shorter walk to the forecast for
+everyone.</p>
+</main>
+</body>
+</html>

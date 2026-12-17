@@ -175,18 +175,27 @@ def _moved() -> list[OpmlValidationResult]:
 
 
 def test_a_permanent_move_is_applied_only_when_the_setting_allows() -> None:
+    """On by default since 2026-12-14 (podcastfix.md item 7); off still means off."""
     show = PodcastShow(id="s1", title="Show", feed_url="https://old.example/f")
     library = PodcastLibrary(shows=[show])
 
+    definition = settings_catalog.definition("follow_redirects")
+    assert definition is not None
+    set_value(library, definition, False, level=LEVEL_GLOBAL)
     off = opml_import.apply_permanent_moves(library, _moved())
     assert off[0].applied is False
     assert show.feed_url == "https://old.example/f"
 
-    definition = settings_catalog.definition("follow_redirects")
-    assert definition is not None
     set_value(library, definition, True, level=LEVEL_GLOBAL)
     on = opml_import.apply_permanent_moves(library, _moved())
     assert on[0].applied is True
+    assert show.feed_url == "https://new.example/f"
+
+
+def test_a_permanent_move_is_applied_by_default() -> None:
+    show = PodcastShow(id="s1", title="Show", feed_url="https://old.example/f")
+    library = PodcastLibrary(shows=[show])
+    assert opml_import.apply_permanent_moves(library, _moved())[0].applied is True
     assert show.feed_url == "https://new.example/f"
 
 

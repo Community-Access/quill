@@ -287,7 +287,7 @@ and tells it more reliably.
 - **Kokoro** - modern neural voices, entirely on your machine, in several languages; a one-time model download.
 - **eSpeak-NG** - compact and fast, speaks a very large number of languages.
 - **macOS (system voice)** - on a Mac, the system `say` voices.
-- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and OpenAI / Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
+- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
 
 ### The Speech Hub
 
@@ -341,7 +341,7 @@ One configured provider powers three things in this app:
 
 - **AI chapter titles** - the Workbench's "Propose AI titles..." (local transcription first; only text goes to the AI).
 - **Translated editions** - "Translate with: AI provider" on the voices page. LibreTranslate remains the local, no-AI alternative.
-- **Cloud narration voices** - the OpenAI / Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
+- **Cloud narration voices** - the Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
 
 All AI features are unavailable in Safe Mode.
 

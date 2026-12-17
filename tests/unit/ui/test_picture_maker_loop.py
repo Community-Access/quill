@@ -109,7 +109,7 @@ def test_only_openai_changes_a_picture_and_the_original_is_kept(tmp_path):
         Image.new("RGB", (8, 8), "black").save(out)
         return out.read_bytes()
 
-    openai = SimpleNamespace(image_provider="openai", api_key="k", model="gpt-image-2")
+    openai = SimpleNamespace(image_provider="openai", api_key="k", model="gpt-image-2.6-flare")
     changed = pm.revise_picture_file(openai, source, "darker", tmp_path / "out", edit=edit)
     assert changed.name == "card - changed.png" and changed.is_file()
     assert source.read_bytes() == before

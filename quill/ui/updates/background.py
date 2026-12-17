@@ -139,6 +139,11 @@ def shell_found(shell: Any, app_key: str, release: Any, state: Any, current_vers
 
     if app_key not in PROFILES:
         return False
+    from quill.core.updater.preflight import is_setup_asset
+
+    url = str(getattr(release, "download_url", "") or "")
+    if shell._running_portable_build() and is_setup_asset(url):
+        return False  # no quiet Setup download for a portable copy (#3964)
     return silent_found(
         app_key=app_key,
         release=release,
@@ -161,7 +166,9 @@ def shell_found(shell: Any, app_key: str, release: Any, state: Any, current_vers
                 announce=shell._announce,
                 show_message_box=shell._show_message_box,
                 show_modal_dialog=shell._show_modal_dialog,
-                close_app=shell.frame.Close,
+                # The deliberate exit: a plain Close is minimize-to-tray in an
+                # app set up that way, and the update then waited on it (#3964).
+                close_app=shell._exit_application,
             ),
         ),
     )

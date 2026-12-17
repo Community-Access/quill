@@ -66,7 +66,7 @@ def _join(words: Iterable[str]) -> str:
     return unique[0] if len(unique) == 1 else ", ".join(unique[:-1]) + " and " + unique[-1]
 
 
-def _blank_original(image: Image.Image) -> bool:
+def blank_original(image: Image.Image) -> bool:
     """Only skip near-white originals. Prefer extra OCR to losing a small mark.
 
     A thumbnail can erase a digit or a narrow stroke. Grayscale can erase a
@@ -84,7 +84,7 @@ def _sample(path: Path) -> tuple[Image.Image, bool]:
     with Image.open(path) as image:
         if image.width * image.height > 40_000_000:
             raise ValueError("Page exceeds image limit")
-        blank = _blank_original(image)
+        blank = blank_original(image)
         grey = ImageOps.grayscale(image)
     grey.thumbnail((SAMPLE, SAMPLE))
     return grey, blank

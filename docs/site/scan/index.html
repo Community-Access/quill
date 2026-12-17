@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QUILL Scan: paper in, words out, with your screen reader</title>
-  <meta name="description" content="QUILL Scan is a free scanning and reading app for Windows that works with your screen reader. Scan a page, read and correct the words, make and describe pictures, and keep everything on your own computer. Version 1.0 is in final testing.">
+  <meta name="description" content="QUILL Scan is a free scanning and reading app for Windows that works with your screen reader. Scan a page, read and correct the words, make and describe pictures, and keep everything on your own computer. Version 1.2 is out now.">
   <link rel="stylesheet" href="/assets/style.css">
 </head>
 <body>
@@ -48,12 +48,41 @@
 
     <section class="band callout">
       <div class="wrap">
-        <h2 id="when-h">Get QUILL Scan 1.0</h2>
+        <h2 id="when-h">Get QUILL Scan 1.2</h2>
         <p class="cta">
-          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.0.1-build.1/QuillScan-Setup-1.0.1-x64os.exe">QUILL Scan 1.0 installer for Windows</a>
-          <a class="btn secondary" href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.0.1-build.1/QuillScan-Portable-1.0.1-amd64.zip">QUILL Scan 1.0 portable ZIP</a>
+          <a class="btn" href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Setup-1.2.0-x64os.exe">QUILL Scan 1.2 installer for Windows</a>
+          <a class="btn secondary" href="https://github.com/Community-Access/quill/releases/download/quill-quillscan-v1.2.0-build.1/QuillScan-Portable-1.2.0-amd64.zip">QUILL Scan 1.2 portable ZIP</a>
         </p>
-        <p>QUILL Scan 1.0 runs on Windows 10 or later, 64-bit. The installer adds QUILL Scan to your Start menu. The portable ZIP runs from any folder or a USB stick and keeps everything, settings included, in its own data folder. Both are signed, and both include everything QUILL Scan needs to read pages without an internet connection. <a href="https://github.com/Community-Access/quill/releases/tag/quill-quillscan-v1.0.1-build.1">The release page</a> has both files and what is new.</p>
+        <p>QUILL Scan 1.2 runs on Windows 10 or later, 64-bit. The installer adds QUILL Scan to your Start menu. The portable ZIP runs from any folder or a USB stick and keeps everything, settings included, in its own data folder. Both are signed, and both include everything QUILL Scan needs to read pages without an internet connection. <a href="https://github.com/Community-Access/quill/releases/tag/quill-quillscan-v1.2.0-build.1">The QUILL Scan 1.2 release page</a> has both files and what is new.</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2 id="new12-h">New in QUILL Scan 1.2</h2>
+        <p>Version 1.2 lets your ChatGPT plan read the page with you, with no API key.</p>
+        <ul>
+          <li><strong>Your ChatGPT plan for pictures and alternative text.</strong> In AI, sign in to your ChatGPT subscription (<kbd>Alt+F5</kbd>) and choose a model that accepts images. Ask About This Page (<kbd>Ctrl+F5</kbd>) and Suggest alt text show you the page image and the request before anything is sent. It counts toward your plan's allowance, and your own provider key still works.</li>
+          <li><strong>Describe this page</strong> (<kbd>Ctrl+D</kbd>) works on your plan too.</li>
+          <li><strong>More secure sites connect</strong>, the way a web browser connects to them.</li>
+        </ul>
+        <p>If you have 1.1.1, Help &gt; Check for updates (<kbd>Ctrl+Alt+U</kbd>) offers 1.2. <a href="/docs/quillscan-changelog.html">The changelog</a> lists every change.</p>
+      </div>
+    </section>
+
+    <section class="band">
+      <div class="wrap">
+        <h2 id="new-h">New in QUILL Scan 1.1</h2>
+        <p>Version 1.1 is about trust: a page with something on it is read, and a page called blank says why.</p>
+        <ul>
+          <li><strong>Faint pages are read.</strong> A page number, a faint line or a yellow highlight is enough to keep a page for reading. QUILL Scan checks the whole page, every colour and the margins, and skips only a sheet that is white throughout. With Skip blank pages turned off, every page is read.</li>
+          <li><strong>Diagnose blank page</strong> (<kbd>Ctrl+Shift+B</kbd>) says which check called a page blank, gives the facts about the picture, and says what to try, including when a scanner sends only white pages. <strong>Read it anyway</strong> reads the page regardless. Nothing is sent anywhere.</li>
+          <li><strong>TWAIN scanners, as a preview.</strong> <kbd>F4</kbd> also lists 64-bit TWAIN sources after your WIA scanners. This is new and not yet tried on a real scanner, so please tell us how it goes.</li>
+          <li><strong>Add files</strong> has a key: <kbd>Ctrl+Shift+O</kbd>.</li>
+          <li><strong>The status window</strong> (<kbd>F9</kbd>) names the reading model and copies a page's text.</li>
+          <li><strong>Granite Docling</strong> installs in one step.</li>
+        </ul>
+        <p><a href="/docs/quillscan-announcement.html">The QUILL Scan 1.1 announcement</a> tells the story, and <a href="/docs/quillscan-release-notes.html">the QUILL Scan 1.1 release notes</a> list everything.</p>
       </div>
     </section>
 
@@ -114,12 +143,12 @@
           <div class="card">
             <h3><a href="/docs/quillscan-userguide.html">User guide</a></h3>
             <p>Start here. Every task, one step at a time.</p>
-            <p><a href="/docs/quillscan-userguide.epub">Download the user guide as an EPUB (50 KB)</a></p>
+            <p><a href="/docs/quillscan-userguide.epub">Download the user guide as an EPUB (58 KB)</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-announcement.html">Announcement</a></h3>
-            <p>The Twelve Days of QUILLMas: what QUILL Scan 1.0 does, told by the North Pole, with Mrs. Claus's card.</p>
-            <p><a href="/docs/quillscan-announcement.epub">Download the announcement as an EPUB (391 KB)</a></p>
+            <p>The letter that was almost lost: what is new in QUILL Scan 1.1, followed by the Twelve Days of QUILLMas story of 1.0, with Mrs. Claus's card.</p>
+            <p><a href="/docs/quillscan-announcement.epub">Download the announcement as an EPUB (394 KB)</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-keyboard-reference.html">Keyboard reference</a></h3>
@@ -128,12 +157,12 @@
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-release-notes.html">Release notes</a></h3>
-            <p>The tour of version 1.0.</p>
-            <p><a href="/docs/quillscan-release-notes.epub">Download the release notes as an EPUB (11 KB)</a></p>
+            <p>What is new in 1.1, then the tour of version 1.0.</p>
+            <p><a href="/docs/quillscan-release-notes.epub">Download the release notes as an EPUB (14 KB)</a></p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-changelog.html">Changelog</a></h3>
-            <p>The full list of changes in 1.0.</p>
+            <p>The full list of changes in every version.</p>
           </div>
           <div class="card">
             <h3><a href="/docs/quillscan-prd.html">Product requirements</a></h3>

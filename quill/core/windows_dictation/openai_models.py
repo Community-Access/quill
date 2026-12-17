@@ -23,16 +23,23 @@ nothing was chosen before. Two things are decided here and only here:
   meetings, and dictation is one voice.
 * **What OpenAI is retiring.** OpenAI's API does not mark a model as
   deprecated, so :data:`RETIRING` copies OpenAI's deprecations page
-  (developers.openai.com/api/docs/deprecations, read 2026-10-05): whisper-1,
-  gpt-4o-transcribe, gpt-4o-mini-transcribe and gpt-4o-transcribe-diarize shut
-  down on 2027-02-26, replaced by gpt-live-transcribe and gpt-transcribe. A
-  model retiring is left out of the list even while it still answers, so
-  nobody picks something that is about to stop. It is a list of what to leave
-  out, never of what to offer: a model OpenAI adds appears with no change here.
+  (developers.openai.com/api/docs/deprecations, read 2026-10-05 and again
+  2026-12-15): whisper-1, gpt-4o-transcribe, gpt-4o-mini-transcribe (with its
+  dated snapshots) and gpt-4o-transcribe-diarize shut down on 2027-02-26,
+  replaced by gpt-live-transcribe and gpt-transcribe. A model retiring is left
+  out of the list even while it still answers, so nobody picks something that
+  is about to stop. It is a list of what to leave out, never of what to offer:
+  a model OpenAI adds appears with no change here.
 
-**If the chosen model disappears** from the account's list, the settings window
-says so once and asks for another; dictation never moves to a different model
-on its own (:func:`model_problem`).
+**A saved choice of a retiring model moves to** :data:`REPLACEMENT`
+(gpt-transcribe; Jeff, 2026-12-15). :func:`current_model` is applied where a
+request is made (:func:`openai_transcribe.transcribe_phrase`), so dictation and
+a queued file job that name one still run; the settings window says so once
+(:func:`replace_retired`) and saves the new choice on OK.
+
+**If any other chosen model disappears** from the account's list, the settings
+window says so once and asks for another; dictation never moves to a different
+model on its own (:func:`model_problem`).
 
 **Which path a model takes** (:func:`is_live_model`): OpenAI's speech-to-text
 guide (read 2026-10-05) recommends its Realtime transcription for live
@@ -52,28 +59,40 @@ from typing import Any
 __all__ = [
     "API_ROOT",
     "CONSENT_TEXT",
+    "REPLACEMENT",
     "RETIRING",
     "cloud_problem",
+    "current_model",
     "is_live_model",
+    "is_retired",
     "is_transcription_model",
+    "language_fields",
     "list_transcription_models",
     "load_key",
     "model_problem",
     "newest",
+    "replace_retired",
     "transcription_models",
 ]
 
 API_ROOT = "https://api.openai.com/v1"
 
-#: Read from OpenAI's deprecations page on 2026-10-05. Matched as a prefix, so
-#: a dated snapshot of a retiring model ("gpt-4o-mini-transcribe-2025-12-15")
-#: goes with it. Check that page when OpenAI announces a shutdown.
+#: Read from OpenAI's deprecations page on 2026-10-05 and 2026-12-15 (all shut
+#: down 2027-02-26; the 2025-03-20 mini snapshot on 2027-01-20). Matched as a
+#: prefix, so a dated snapshot of a retiring model
+#: ("gpt-4o-mini-transcribe-2025-12-15") goes with it. Check that page when
+#: OpenAI announces a shutdown.
 RETIRING: tuple[str, ...] = (
     "whisper-1",
     "gpt-4o-transcribe",
     "gpt-4o-mini-transcribe",
     "gpt-4o-transcribe-diarize",
 )
+
+#: What a saved choice of a retiring model becomes: OpenAI's named replacement
+#: for recorded audio (the deprecations page names gpt-live-transcribe for live
+#: audio too; a saved choice was a file or phrase model, so it is this one).
+REPLACEMENT = "gpt-transcribe"
 
 #: What the person agrees to before any of their speech leaves the computer.
 CONSENT_TEXT = (
@@ -131,9 +150,44 @@ def is_transcription_model(model_id: str) -> bool:
     return "transcribe" in name or name.startswith("whisper")
 
 
-def _retiring(model_id: str) -> bool:
-    name = model_id.strip().lower()
-    return any(name == old or name.startswith(old + "-") for old in RETIRING)
+def is_retired(model_id: str) -> bool:
+    """Whether *model_id* is one OpenAI is retiring (:data:`RETIRING`)."""
+    name = str(model_id).strip().lower()
+    return bool(name) and any(name == old or name.startswith(old + "-") for old in RETIRING)
+
+
+def current_model(model_id: str) -> str:
+    """*model_id*, or :data:`REPLACEMENT` when OpenAI is retiring it."""
+    return REPLACEMENT if is_retired(model_id) else model_id
+
+
+def replace_retired(chosen: str, available: list[str]) -> tuple[str, str]:
+    """``(model, notice)`` for the settings window.
+
+    A retiring *chosen* becomes :data:`REPLACEMENT` when the key can use it,
+    with the one plain sentence that says so; otherwise ``(chosen, "")``.
+    """
+    if not is_retired(chosen) or REPLACEMENT not in available:
+        return chosen, ""
+    return REPLACEMENT, (
+        f"OpenAI is retiring {chosen}, so OpenAI dictation now uses {REPLACEMENT}. "
+        "Choose OK to keep it."
+    )
+
+
+def language_fields(model_id: str, language: str) -> list[tuple[str, str]]:
+    """The form fields that name the spoken *language* for *model_id*.
+
+    gpt-transcribe takes ``languages[]`` in place of ``language`` and OpenAI's
+    guide says not to send both (read 2026-12-15); other models take
+    ``language``. ``[]`` when there is no language to send.
+    """
+    if not language:
+        return []
+    name = str(model_id).strip().lower()
+    if name == REPLACEMENT or name.startswith(REPLACEMENT + "-"):
+        return [("languages[]", language)]
+    return [("language", language)]
 
 
 def transcription_models(entries: Iterable[Mapping[str, Any] | str]) -> list[str]:
@@ -154,7 +208,7 @@ def transcription_models(entries: Iterable[Mapping[str, Any] | str]) -> list[str
             except (TypeError, ValueError):
                 created = -1
         model_id = model_id.strip()
-        if is_transcription_model(model_id) and not _retiring(model_id):
+        if is_transcription_model(model_id) and not is_retired(model_id):
             seen[model_id] = max(created, seen.get(model_id, -1))
     return sorted(seen, key=lambda name: (-seen[name], name.lower()))
 
