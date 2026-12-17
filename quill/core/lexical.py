@@ -1,16 +1,9 @@
-"""Pluggable dictionary and thesaurus services (DICT-1).
+"""Dictionary and thesaurus services (DICT-1).
 
-A small, UI-agnostic lexical service layer with a common provider interface so
-definitions, synonyms, antonyms, rhymes, and related words can come from
-selectable backends. The offline provider (the bundled MyThes thesaurus data)
-is always available and is the default. Two free, key-less online providers are
-available behind an explicit per-feature consent gate that the caller controls
-by passing ``online=True``: the Free Dictionary API for definitions and Datamuse
-for synonyms, antonyms, rhymes, and related ("means-like") words.
-
-All HTTPS goes through the verified TLS context (SEC-5). Online lookups are
-cached and error-tolerant: when a provider is unavailable the result gracefully
-falls back to the offline answer. No provider requires an API key.
+The bundled MyThes thesaurus is always available. Only online=True allows
+requests to Free Dictionary, Datamuse and Wikipedia. Each uses verified HTTPS,
+no API key, and a bounded response. Keep usable answers during outages, but
+cache only completed lookups, including genuine misses.
 """
 
 from __future__ import annotations
@@ -19,12 +12,16 @@ import json
 import logging
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from urllib.error import HTTPError, URLError
-from urllib.parse import quote, urlencode
-from urllib.request import Request, urlopen
+from http.client import HTTPException, HTTPMessage
+from typing import IO
+from urllib.error import HTTPError
+from urllib.parse import quote, urlencode, urlsplit
+from urllib.request import HTTPRedirectHandler, HTTPSHandler, Request, build_opener
 
 from quill.core import thesaurus
+from quill.core.lexical_cache import LookupCache
 from quill.core.net import verified_ssl_context
+from quill.core.net_read import read_capped
 
 logger = logging.getLogger(__name__)
 
@@ -34,6 +31,7 @@ WIKIPEDIA_HOST = "https://{lang}.wikipedia.org"
 
 _DEFAULT_TIMEOUT = 8.0
 _MAX_ITEMS = 40
+_MAX_REPLY = 1024 * 1024
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,36 +139,59 @@ class OfflineLexicalProvider(LexicalProvider):
         )
 
 
-def _http_get_json(url: str, *, timeout: float = _DEFAULT_TIMEOUT) -> object | None:
-    """GET a URL and return parsed JSON, or None on any network/parse failure.
+class _ProviderRedirect(HTTPRedirectHandler):
+    """Only the selected HTTPS provider may receive a lookup."""
 
-    Shared by the consented online lexical providers (Free Dictionary and
-    Datamuse). Only ever called when the caller has enabled online lookups, and
-    always over HTTPS with a verified TLS context.
-    """
-    request = Request(url, headers={"Accept": "application/json"}, method="GET")
+    def redirect_request(
+        self, req: Request, fp: IO[bytes], code: int, msg: str, headers: HTTPMessage, newurl: str
+    ) -> Request | None:
+        target = urlsplit(newurl)
+        if target.scheme != "https" or target.netloc.lower() != (req.host or "").lower():
+            return None
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def _http_get_json(url: str, *, timeout: float = _DEFAULT_TIMEOUT) -> object | None:
+    """Return an empty answer on 404 and None for a failed or unreadable reply."""
     try:
-        with urlopen(request, timeout=timeout, context=verified_ssl_context()) as response:
-            parsed: object = json.loads(response.read().decode("utf-8", errors="replace"))
+        request = Request(url, headers={"Accept": "application/json"}, method="GET")
+        if request.type != "https":
+            return None
+        opener = build_opener(_ProviderRedirect(), HTTPSHandler(context=verified_ssl_context()))
+        with opener.open(request, timeout=timeout) as response:
+            parsed: object = json.loads(read_capped(response, _MAX_REPLY))
             return parsed
-    except (HTTPError, URLError, TimeoutError, json.JSONDecodeError, ValueError):
+    except HTTPError as exc:
+        exc.close()
+        return [] if exc.code == 404 else None
+    except (OSError, HTTPException, ValueError, RecursionError):
         return None
 
 
-class FreeDictionaryProvider(LexicalProvider):
+class _OnlineProvider(LexicalProvider):
+    online = True
+
+    def lookup(self, word: str) -> LexicalResult | None:
+        return self.lookup_complete(word)[0]
+
+    @abstractmethod
+    def lookup_complete(self, word: str) -> tuple[LexicalResult | None, bool]:
+        """Return usable results and whether all requests completed."""
+
+
+class FreeDictionaryProvider(_OnlineProvider):
     """Definitions (with examples), synonyms, and antonyms from Free Dictionary."""
 
     name = "Free Dictionary"
-    online = True
 
     def __init__(self, host: str = FREE_DICTIONARY_HOST, *, language: str = "en") -> None:
         self._host = host.rstrip("/")
         self._language = language
 
-    def lookup(self, word: str) -> LexicalResult | None:
-        url = f"{self._host}/api/v1/entries/{self._language}/{quote(word)}"
+    def lookup_complete(self, word: str) -> tuple[LexicalResult | None, bool]:
+        url = f"{self._host}/api/v1/entries/{self._language}/{quote(word, safe='')}"
         payload = _http_get_json(url)
-        return normalize_free_dictionary(word, payload)
+        return normalize_free_dictionary(word, payload), payload is not None
 
 
 def normalize_free_dictionary(word: str, payload: object) -> LexicalResult | None:
@@ -226,11 +247,10 @@ def _as_list(value: object) -> list[object]:
     return list(value) if isinstance(value, (list, tuple)) else []
 
 
-class DatamuseProvider(LexicalProvider):
+class DatamuseProvider(_OnlineProvider):
     """Synonyms, antonyms, rhymes, and related words from Datamuse."""
 
     name = "Datamuse"
-    online = True
     # Datamuse relation codes -> LexicalResult field.
     _RELATIONS = (
         ("rel_syn", "synonyms"),
@@ -242,22 +262,25 @@ class DatamuseProvider(LexicalProvider):
     def __init__(self, host: str = DATAMUSE_HOST) -> None:
         self._host = host.rstrip("/")
 
-    def lookup(self, word: str) -> LexicalResult | None:
+    def lookup_complete(self, word: str) -> tuple[LexicalResult | None, bool]:
         fields: dict[str, tuple[str, ...]] = {}
+        complete = True
         for code, field_name in self._RELATIONS:
             query = urlencode({code: word, "max": _MAX_ITEMS})
             payload = _http_get_json(f"{self._host}/words?{query}")
+            complete = complete and payload is not None
             fields[field_name] = normalize_datamuse(payload)
         if not any(fields.values()):
-            return None
-        return LexicalResult(
+            return None, complete
+        result = LexicalResult(
             word=word,
-            synonyms=fields.get("synonyms", ()),
-            antonyms=fields.get("antonyms", ()),
-            rhymes=fields.get("rhymes", ()),
-            related=fields.get("related", ()),
+            synonyms=fields["synonyms"],
+            antonyms=fields["antonyms"],
+            rhymes=fields["rhymes"],
+            related=fields["related"],
             sources=("Datamuse",),
         )
+        return result, complete
 
 
 def normalize_datamuse(payload: object) -> tuple[str, ...]:
@@ -268,20 +291,19 @@ def normalize_datamuse(payload: object) -> tuple[str, ...]:
     return _dedupe(words)
 
 
-class WikipediaProvider(LexicalProvider):
+class WikipediaProvider(_OnlineProvider):
     """A keyless encyclopedia summary from the Wikipedia REST API (#897)."""
 
     name = "Wikipedia"
-    online = True
 
     def __init__(self, host: str = WIKIPEDIA_HOST, *, language: str = "en") -> None:
         self._host = host.format(lang=language)
         self._language = language
 
-    def lookup(self, word: str) -> LexicalResult | None:
-        url = f"{self._host}/api/rest_v1/page/summary/{quote(word)}"
+    def lookup_complete(self, word: str) -> tuple[LexicalResult | None, bool]:
+        url = f"{self._host}/api/rest_v1/page/summary/{quote(word, safe='')}"
         payload = _http_get_json(url)
-        return normalize_wikipedia(word, payload)
+        return normalize_wikipedia(word, payload), payload is not None
 
 
 def normalize_wikipedia(word: str, payload: object) -> LexicalResult | None:
@@ -335,36 +357,42 @@ class LexicalService:
     ) -> None:
         self._offline = offline if offline is not None else OfflineLexicalProvider()
         self._online = list(online) if online is not None else []
-        self._cache: dict[tuple[str, bool], LexicalResult] = {}
+        self._cache = LookupCache()
 
     def clear_cache(self) -> None:
         self._cache.clear()
 
     def lookup(self, word: str, *, online: bool = False) -> LexicalResult:
-        """Look up ``word``. Online providers are only queried when ``online``.
-
-        Always returns a result (possibly empty); never raises for a provider
-        failure. Results are cached per ``(word, online)``.
-        """
+        """Return available answers, caching per word and consent only on success."""
         normalized = (word or "").strip()
         if not normalized:
             return LexicalResult(word="")
         key = (normalized.lower(), online)
-        cached = self._cache.get(key)
+        cached, generation = self._cache.get(key)
         if cached is not None:
             return cached
 
-        result = self._offline.lookup(normalized) or LexicalResult(word=normalized)
+        complete = True
+        try:
+            result = self._offline.lookup(normalized) or LexicalResult(word=normalized)
+        except Exception:  # noqa: BLE001 - a broken local dictionary should not block lookup
+            result = LexicalResult(word=normalized)
+            complete = False
         if online:
             for provider in self._online:
                 try:
-                    online_result = provider.lookup(normalized)
-                except Exception as error:  # noqa: BLE001 - a provider failure must not break lookup
-                    logger.debug("Lexical provider %s failed: %s", provider.name, error)
-                    online_result = None
-                if online_result is not None:
-                    result = _union_results(result, online_result)
-        self._cache[key] = result
+                    if isinstance(provider, _OnlineProvider):
+                        answer, available = provider.lookup_complete(normalized)
+                        complete = complete and available
+                    else:
+                        answer = provider.lookup(normalized)
+                    if answer is not None:
+                        result = _union_results(result, answer)
+                except Exception:  # noqa: BLE001 - keep usable answers from the other providers
+                    logger.debug("Lexical provider %s failed", provider.name)
+                    complete = False
+        if complete:
+            self._cache.store(key, result, generation)
         return result
 
 
