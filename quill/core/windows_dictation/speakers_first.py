@@ -17,10 +17,12 @@ the recording here first (speaker-finding-nemotron-prd.md, section 5):
    middle of a sentence lands where it was said, not at the next pause;
 4. the finished transcript is labelled from those pieces, exactly, by
    :func:`~quill.core.windows_dictation.file_speakers.label_transcript`
-   without the older model's cleanup (it would undo a quick "yes" that this
-   model hears correctly).
+   with no cleanup (it would undo a quick "yes" that this model hears
+   correctly).
 
-The older pair stays as the path when this model is not here. When this model
+When this model is not here the words run alone and the transcript says how
+to get it; the earlier pair that once ran after the words was retired on
+2026-12-17 (speaker-finding T11). When this model
 fails part way, the words still run and the transcript says why it has no
 labels; nothing is ever lost to speaker finding. wx-free; numpy and
 onnxruntime are imported only when the step runs.
@@ -107,7 +109,6 @@ class SpeakersFirst:
     #: The slot leading each 10 ms frame (-1 nobody), after any merge; None
     #: when the model failed (the words run uncut and the notice says why).
     leaders: Any
-    keep_at_least: int = 0
     notice: str = ""
     #: Where the words' progress starts.
     done: float = FIRST_SHARE
@@ -130,9 +131,7 @@ class SpeakersFirst:
             return _with_notice(transcript, self.notice)
         if not transcript.paragraphs:
             return transcript
-        labelled = label_transcript(
-            transcript, self.spans, keep_at_least=self.keep_at_least, cleanup=False
-        )
+        labelled = label_transcript(transcript, self.spans)
         return labelled if labelled.speakers else _with_notice(transcript, ONE_VOICE)
 
 
@@ -157,7 +156,6 @@ def _open_real() -> Any:
 
 def begin_speakers_first(
     job: Any,
-    diarizer: Any,
     source: Any,
     progress: Progress | None = None,
     cancelled: Callable[[], bool] = lambda: False,
@@ -169,12 +167,12 @@ def begin_speakers_first(
     run: Callable[..., Any] | None = None,
 ) -> SpeakersFirst | None:
     """The speakers step, or ``None`` when it does not apply: Find speakers
-    off, a test's own diarizer, or the newer model not ready (the older pair
-    then runs after the words, as before).
+    off, or the model not ready (the words then run alone, and the transcript
+    says how to get the model).
 
     *check()* raises the caller's "stopped"; a failure of the model itself
     is never raised -- it becomes the transcript's notice."""
-    if not job.find_speakers or diarizer is not None:
+    if not job.find_speakers:
         return None
     if ready is None:
         from quill.core.windows_dictation.speakers_nemotron import nemotron_ready
@@ -196,7 +194,7 @@ def begin_speakers_first(
             progress(overall, seconds)
 
     report(0.0)
-    plan = SpeakersFirst(samples, None, keep_at_least=job.speaker_count)
+    plan = SpeakersFirst(samples, None)
     try:
         from quill.core.transcription import sortformer
 
