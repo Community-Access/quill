@@ -156,6 +156,9 @@ class LiveStream:
         self.mixer = StreamMixer(levels, [], reference=reference)
         every = targets(settings)
         keys = dict(passwords or {})
+        for secret in keys.values():
+            if secret:
+                _keep_out_of_reports(str(secret))
         several = len(every) > 1
         self.connections: list[StreamConnection] = []
         for index, target in enumerate(every):
