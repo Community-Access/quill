@@ -1,8 +1,10 @@
-"""Find speakers in Transcribe a Recording: the pipeline, with a fake diarizer.
+"""Find speakers in Transcribe a Recording: labelling, and the words without a model.
 
-The decoder, voice detector, engine and diarizer are all fakes, so nothing here
-loads sherpa-onnx or a model. The real models are exercised in
-``test_speaker_models_real.py`` (skipped where they are not downloaded).
+The speakers-first pipeline itself (Nemotron-3, before the words) is tested in
+``test_speakers_first.py`` with a fake session; here the labelling rule, and
+what happens when Find speakers is on but its model is not here. The earlier
+pair that ran after the words was retired on 2026-12-17 (speaker-finding T11):
+its files on disk are never used, even when present.
 """
 
 from __future__ import annotations
@@ -17,17 +19,10 @@ from quill.core.windows_dictation import file_speakers
 from quill.core.windows_dictation.audio_file import RATE, AudioSource
 from quill.core.windows_dictation.file_speakers import (
     FINDING_SPEAKERS,
-    ONE_VOICE,
-    SPEAKERS_FROM,
-    SpeakerFindingError,
     label_transcript,
+    speakers_missing_sentence,
 )
-from quill.core.windows_dictation.file_transcribe import (
-    FileJob,
-    FileTranscriber,
-    Segment,
-    TranscriptionCancelled,
-)
+from quill.core.windows_dictation.file_transcribe import FileJob, FileTranscriber, Segment
 from quill.core.windows_dictation.file_transcript import FileTranscript, Paragraph, Phrase
 
 
@@ -86,19 +81,9 @@ _TALK = [
 _VOICES = [(0.0, 2.8, 4), (2.8, 5.3, 9), (5.3, 7.8, 4), (7.8, 12.0, 9)]
 
 
-def _run(
-    voices: Any = _VOICES,
-    *,
-    find_speakers: bool = True,
-    cancelled: Any = lambda: False,
-    progress: Any = None,
-    stage: Any = None,
-    seconds: float = 12.0,
-    phrases: list[tuple[float, float, str]] | None = None,
-) -> tuple[FileTranscript, dict[str, Any]]:
+def _plain(*, find_speakers: bool, stage: Any = None, first: Any = None) -> FileTranscript:
     np = _numpy()
-    detector = _Phrases(_TALK if phrases is None else phrases)
-    seen: dict[str, Any] = {}
+    detector = _Phrases(_TALK)
 
     def engine(_job: FileJob) -> tuple[Any, str]:
         def recognise(samples: Any) -> str:
@@ -107,33 +92,22 @@ def _run(
 
         return recognise, ""
 
-    def diarizer(count: int) -> Any:
-        seen["count"] = count
-
-        def diarize(samples: Any, step: Any) -> Any:
-            seen["samples"] = len(samples)
-            for done in (1, 2):
-                if step(done, 2):
-                    return []
-            if isinstance(voices, Exception):
-                raise voices
-            return voices
-
-        return diarize
-
     transcriber = FileTranscriber(
-        FileJob(Path("talk.mp3"), "moonshine", find_speakers=find_speakers, speaker_count=0),
-        opener=lambda path: _source(seconds, path),
+        FileJob(Path("talk.mp3"), "moonshine", find_speakers=find_speakers),
+        opener=lambda path: _source(12.0, path),
         segmenter=lambda: detector,
         engine=engine,
-        diarizer=diarizer,
+        speakers_first=first or (lambda *_a: None),
     )
-    return transcriber.run(progress, cancelled, stage), seen
+    return transcriber.run(None, lambda: False, stage)
+
+
+def _labelled(voices: Any = _VOICES) -> FileTranscript:
+    return label_transcript(_plain(find_speakers=False), voices)
 
 
 def test_two_voices_label_every_phrase_and_the_text_says_who_speaks() -> None:
-    transcript, seen = _run()
-    assert seen["samples"] == 12 * RATE  # the whole decoded recording
+    transcript = _labelled()
     assert transcript.speakers == ("Speaker 1", "Speaker 2")
     assert [p.speaker for p in transcript.phrases] == [
         "Speaker 1",
@@ -152,7 +126,7 @@ def test_two_voices_label_every_phrase_and_the_text_says_who_speaks() -> None:
 
 
 def test_cues_carry_the_speaker_and_the_document_has_real_speakers() -> None:
-    transcript, _seen = _run()
+    transcript = _labelled()
     cues = transcript.cues()
     assert [c.speaker for c in cues] == ["Speaker 1", "Speaker 2", "Speaker 1", "Speaker 2"]
     doc = from_file_transcript(transcript)
@@ -181,154 +155,111 @@ def test_a_paragraph_is_split_where_the_speaker_changes() -> None:
     assert [p.start for p in labelled.paragraphs] == [0.0, 2.5]
 
 
-def test_one_voice_gives_no_labels_and_says_so() -> None:
-    transcript, _seen = _run([(0.0, 12.0, 0)])
+def test_a_quick_reply_is_kept_exactly_with_no_cleanup() -> None:
+    """The earlier pair's cleanup gave a short phrase between two of another
+    voice to that voice; Nemotron hears a quick "yes" correctly, so it stays."""
+    phrases = (
+        Phrase(0.0, 3.0, "Did you finish it?"),
+        Phrase(3.2, 3.6, "yes."),
+        Phrase(4.0, 7.0, "Then send it to me."),
+    )
+    transcript = FileTranscript((Paragraph(0.0, "x", phrases),), 8.0, 1.0)
+    labelled = label_transcript(transcript, [(0.0, 3.1, 0), (3.1, 3.8, 1), (3.8, 8.0, 0)])
+    assert [p.speaker for p in labelled.phrases] == ["Speaker 1", "Speaker 2", "Speaker 1"]
+
+
+def test_one_voice_gives_no_labels() -> None:
+    transcript = _labelled([(0.0, 12.0, 0)])
     assert transcript.speakers == ()
     assert "Speaker" not in transcript.text()
-    assert transcript.notice == ONE_VOICE
-    assert ONE_VOICE.startswith("Find speakers found only one voice")
-    assert all(p.speaker == "" for p in transcript.phrases)
-
-
-def test_without_find_speakers_nothing_changes_and_no_diarizer_runs() -> None:
-    plain, seen = _run(find_speakers=False)
-    assert seen == {} and plain.speakers == () and plain.notice == ""
-    assert plain.text().startswith("Welcome to the show.")
-
-
-def test_missing_models_keep_the_words_and_say_how_to_get_them(monkeypatch) -> None:
-    def missing(_count: int) -> Any:
-        raise SpeakerFindingError(file_speakers.speakers_missing_sentence())
-
-    np = _numpy()
-    transcript = file_speakers.find_speakers(
-        FileTranscript((Paragraph(0.0, "Hello.", (Phrase(0.0, 1.0, "Hello."),)),), 2.0, 1.0),
-        [np.zeros(RATE, dtype=np.float32)],
-        diarizer=missing,
-    )
-    assert transcript.text() == "Hello."
-    assert "Speech Models" in transcript.notice and "Find speakers" in transcript.notice
-
-
-def test_the_real_diarizer_says_when_its_models_are_not_here(monkeypatch) -> None:
-    from quill.core.windows_dictation import post_passes
-
-    monkeypatch.setattr(post_passes, "speaker_model_paths", lambda find=None: None)
-    with pytest.raises(SpeakerFindingError, match="Speech Models"):
-        file_speakers.real_diarizer()
-
-
-def test_a_failing_diarizer_keeps_the_words_and_logs_the_error(caplog) -> None:
-    with caplog.at_level("WARNING", logger=file_speakers.__name__):
-        transcript, _seen = _run(RuntimeError("bad_alloc at 0x7ff3 in onnxruntime"))
-    assert transcript.speakers == ()
-    assert transcript.notice == file_speakers.STOPPED_WITH_ERROR
-    assert "bad_alloc" not in transcript.notice  # raw error text is never said
-    assert "speaker finding failed: RuntimeError" in caplog.text
-    assert "bad_alloc" not in caplog.text  # no raw paths or input on disk
-    assert transcript.text().startswith("Welcome to the show.")
-
-
-def test_models_that_will_not_load_are_said_without_the_raw_error(monkeypatch) -> None:
-    from quill.core.windows_dictation import local_recognizer, post_passes
-
-    monkeypatch.setattr(post_passes, "speaker_model_paths", lambda find=None: ("s", "e"))
-    monkeypatch.setattr(local_recognizer, "_import_sherpa", lambda: object())
-
-    def broken(*_a: Any, **_k: Any) -> Any:
-        raise RuntimeError("Protobuf parsing failed at C:\\models\\x.onnx")
-
-    monkeypatch.setattr(post_passes, "build_diarizer", broken)
-    with pytest.raises(SpeakerFindingError) as caught:
-        file_speakers.real_diarizer()
-    message = str(caught.value.args[0])
-    assert "Protobuf" not in message and "Speech Models" in message
-
-
-def test_stopping_while_speakers_are_found_cancels() -> None:
-    finding = {"on": False}
-
-    def stage(name: str) -> None:
-        finding["on"] = name == FINDING_SPEAKERS
-
-    with pytest.raises(TranscriptionCancelled):
-        _run(cancelled=lambda: finding["on"], stage=stage)
-
-
-def test_progress_has_a_finding_speakers_step_after_the_words() -> None:
-    reported: list[float | None] = []
-    stages: list[str] = []
-    _run(progress=lambda fraction, _seconds: reported.append(fraction), stage=stages.append)
-    assert stages == [FINDING_SPEAKERS]
-    words = [f for f in reported if f is not None and f < SPEAKERS_FROM]
-    speakers = [f for f in reported if f is not None and f >= SPEAKERS_FROM]
-    assert words and speakers and max(words) <= SPEAKERS_FROM
-    assert speakers == sorted(speakers) and max(speakers) <= 0.99
-    assert reported.index(speakers[0]) > reported.index(words[-1])
-
-
-def test_a_known_speaker_count_reaches_the_diarizer() -> None:
-    np = _numpy()
-    seen: dict[str, int] = {}
-
-    def diarizer(count: int) -> Any:
-        seen["count"] = count
-        return lambda samples, step: []
-
-    file_speakers.find_speakers(
-        FileTranscript((Paragraph(0.0, "Hi.", (Phrase(0.0, 1.0, "Hi."),)),), 2.0, 1.0),
-        [np.zeros(10, dtype=np.float32)],
-        speakers=3,
-        diarizer=diarizer,
-    )
-    assert seen["count"] == 3
 
 
 def test_three_voices_return_in_first_appearance_order_and_keep_time() -> None:
-    transcript, _ = _run([(0, 2.8, 9), (2.8, 5.3, 2), (5.3, 7.8, 4), (7.8, 12, 9)])
-    plain, _ = _run(find_speakers=False)
+    transcript = _labelled([(0, 2.8, 9), (2.8, 5.3, 2), (5.3, 7.8, 4), (7.8, 12, 9)])
+    plain = _plain(find_speakers=False)
     assert transcript.speakers == ("Speaker 1", "Speaker 2", "Speaker 3")
     assert [c.speaker for c in transcript.cues()] == [*transcript.speakers, "Speaker 1"]
     times = [(p.start, p.end) for p in transcript.phrases]
     assert times == [(p.start, p.end) for p in plain.phrases]
-    assert [p.text for p in transcript.phrases] == [p.text for p in plain.phrases]
 
 
-def test_stop_is_checked_after_a_native_engine_ignores_the_callback_result() -> None:
-    transcript, _ = _run(find_speakers=False)
-    stopped: list[bool] = []
-    progress: list[float] = []
-
-    def check() -> None:
-        if stopped:
-            raise TranscriptionCancelled("Stopped.")
-
-    def ignored_stop(_samples, step):
-        assert step(1, 3) is False
-        stopped.append(True)
-        assert step(2, 3) is True and step(3, 3) is True
-        return _VOICES
-
-    with pytest.raises(TranscriptionCancelled):
-        file_speakers.find_speakers(
-            transcript,
-            [],
-            diarizer=lambda _: ignored_stop,
-            cancelled=lambda: bool(stopped),
-            check=check,
-            report=progress.append,
-        )
-    assert progress == [pytest.approx(1 / 3)]
+def test_without_find_speakers_nothing_changes() -> None:
+    plain = _plain(find_speakers=False)
+    assert plain.speakers == () and plain.notice == ""
+    assert plain.text().startswith("Welcome to the show.")
 
 
-def test_an_optional_speaker_buffer_failure_never_discards_recognized_words(monkeypatch) -> None:
-    plain, _ = _run(find_speakers=False)
-    blocks = [_numpy().zeros(10)]
+def test_without_its_model_the_words_are_kept_and_the_notice_offers_nemotron() -> None:
+    stages: list[str] = []
+    transcript = _plain(find_speakers=True, stage=stages.append)
+    assert transcript.text().startswith("Welcome to the show.")
+    assert transcript.speakers == ()
+    assert transcript.notice == speakers_missing_sentence()
+    assert "121 MB" in transcript.notice and "Speech Models" in transcript.notice
+    assert FINDING_SPEAKERS not in stages  # no speaker step ran at all
 
-    def no_memory(_blocks):
-        raise MemoryError("example")
 
-    monkeypatch.setattr(_numpy(), "concatenate", no_memory)
-    result = file_speakers.find_speakers(plain, blocks, diarizer=lambda _: None)
-    assert result.text() == plain.text() and not blocks
-    assert result.notice == file_speakers.STOPPED_WITH_ERROR
+def test_the_earlier_pair_is_never_used_even_when_its_files_are_here(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Regression (T11): Find speakers without Nemotron offers Nemotron and
+    never runs the retired pair, even on a computer that still has it."""
+    from quill.core.windows_dictation import model_store
+    from quill.core.windows_dictation.model_catalog_speakers import EARLIER_SPEAKER_FINDING
+    from quill.core.windows_dictation.post_passes import speakers_ready
+    from quill.core.windows_dictation.speakers_first import begin_speakers_first
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    folder = model_store.model_folder(EARLIER_SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in EARLIER_SPEAKER_FINDING.files:
+        (folder / item.name).write_bytes(b"\0" * item.size)
+    assert model_store.installed(EARLIER_SPEAKER_FINDING)  # whole, on disk
+    assert not speakers_ready()
+
+    def never(*_a: Any, **_k: Any) -> Any:
+        pytest.fail("no speaker model may run without Nemotron")
+
+    job = FileJob(Path("talk.mp3"), "moonshine", find_speakers=True)
+    assert begin_speakers_first(job, None, opener=never, run=never) is None
+    transcript = _plain(
+        find_speakers=True,
+        first=lambda *a: begin_speakers_first(*a, opener=never, run=never),
+    )
+    assert transcript.speakers == () and transcript.notice == speakers_missing_sentence()
+
+
+def test_the_missing_sentence_names_nemotrons_size_and_both_ways_to_get_it() -> None:
+    sentence = speakers_missing_sentence()
+    assert sentence.startswith("Speakers were not found:")
+    assert "Find speakers in Transcribe a Recording" in sentence
+    assert "Dictation Settings, Speech Models" in sentence
+
+
+def test_the_nemotron_diarizer_gives_spans_and_says_when_it_is_missing(monkeypatch) -> None:
+    """The Gemini overlap matcher's local check runs on Nemotron, never the earlier pair."""
+    from types import SimpleNamespace
+
+    from quill.core.transcription import sortformer
+    from quill.core.windows_dictation import speakers_nemotron
+
+    monkeypatch.setattr(speakers_nemotron, "nemotron_ready", lambda: False)
+    with pytest.raises(RuntimeError, match="Nemotron"):
+        file_speakers.nemotron_diarizer()
+    np = _numpy()
+    probs = np.zeros((200, 8), np.float32)
+    probs[:100, 2] = probs[100:, 5] = 0.9
+    opened: list[object] = []
+    monkeypatch.setattr(speakers_nemotron, "nemotron_ready", lambda: True)
+    monkeypatch.setattr(sortformer, "open_session", lambda folder: opened.append(folder) or "s")
+    monkeypatch.setattr(
+        sortformer,
+        "diarize",
+        lambda samples, session, *, should_stop: (
+            None if should_stop() else SimpleNamespace(probs=probs)
+        ),
+    )
+    diarize = file_speakers.nemotron_diarizer()
+    voices = diarize(np.zeros(2 * RATE, np.float32), lambda _d, _t: False)
+    assert [slot for _s, _e, slot in voices] == [2, 5] and len(opened) == 1
+    assert diarize(np.zeros(RATE, np.float32), lambda _d, _t: True) == []
