@@ -35,7 +35,11 @@ class AudioDspPanel(wx.Panel):
 
         root = wx.BoxSizer(wx.VERTICAL)
 
-        root.Add(wx.StaticText(self, label="&Equalizer preset:"), 0, wx.ALL, 6)
+        # Q, not E: Alt+E shows and hides the Playlist and Alt+G comes here, as in
+        # Winamp (player.md 5); Alt+S is the Sound menu and Alt+L the Book Library,
+        # so Normalize moves to Z and Skip silence, every letter of it taken,
+        # keeps none (GATE-14: none rather than a duplicate).
+        root.Add(wx.StaticText(self, label="E&qualizer preset:"), 0, wx.ALL, 6)
         self._preset = wx.Choice(self, choices=[key.capitalize() for key in _EQ_KEYS])
         self._preset.SetSelection(0)
         set_accessible_name(self._preset, "Equalizer preset")
@@ -81,8 +85,8 @@ class AudioDspPanel(wx.Panel):
         self._boost.Bind(wx.EVT_CHOICE, self._fire)
         root.Add(self._boost, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 6)
 
-        self._normalize = wx.CheckBox(self, label="Norma&lize loudness")
-        self._skip_silence = wx.CheckBox(self, label="Skip &silence")
+        self._normalize = wx.CheckBox(self, label="Normali&ze loudness")
+        self._skip_silence = wx.CheckBox(self, label="Skip silence")
         for check in (self._normalize, self._skip_silence):
             check.Bind(wx.EVT_CHECKBOX, self._fire)
             root.Add(check, 0, wx.ALL, 6)

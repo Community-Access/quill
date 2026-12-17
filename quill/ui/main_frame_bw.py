@@ -390,7 +390,7 @@ class BwSpeechMixin:
         self._set_status("Opened QUILL Whisperer capability matrix")
 
     def _start_bw_model_download(self, spec: object) -> None:
-        from quill.core.bw_speech import download_model as bw_download_model
+        from quill.ui.model_transfer_progress import whisperer_transfer
 
         if self._bw_safe_mode_locked():
             self._show_message_box(
@@ -426,7 +426,7 @@ class BwSpeechMixin:
                 progress("Downloading model", done, total)
 
             try:
-                return bw_download_model(spec, progress=_progress)
+                return whisperer_transfer(self, spec, _progress)
             except Exception:
                 self._wx.CallAfter(
                     self._set_bw_download_status,
@@ -448,15 +448,17 @@ class BwSpeechMixin:
                 started_at=started_at,
                 finished_at=datetime.now(UTC).isoformat(),
             )
-            self._set_status(f"Downloaded {model_name}. Check Help -> Status Page for details.")
+            self._set_status_quiet(
+                f"Downloaded {model_name}. Check Help > Status Page for details."
+            )
 
         self._run_background_task(
             f"QUILL Whisperer model download: {model_name}",
             work,
             on_success,
-            notify_on_success=True,
-            notify_on_error=True,
-            notification_category="speech",
+            # The shared transfer already delivered and recorded the outcome.
+            notify_on_success=False,
+            notify_on_error=False,
         )
         if bool(
             getattr(
@@ -560,7 +562,7 @@ class BwSpeechMixin:
         from quill.core.bw_speech import list_models as bw_list_models
         from quill.core.bw_speech import machine_guidance as bw_machine_guidance
         from quill.core.bw_speech import recommended_model_id as bw_recommended_model_id
-        from quill.core.bw_speech import remove_model as bw_remove_model
+        from quill.core.bw_speech import remove_model_status as bw_remove_model_status
 
         models = bw_list_models()
         downloaded = bw_downloaded_model_ids()
@@ -689,10 +691,7 @@ class BwSpeechMixin:
             return
 
         if action == "Remove downloaded model":
-            if bw_remove_model(spec):
-                self._set_status(f"Removed downloaded model {spec.name}")
-            else:
-                self._set_status(f"Model was not downloaded: {spec.name}")
+            self._set_status(bw_remove_model_status(spec))
             return
 
         if action == "Show status":

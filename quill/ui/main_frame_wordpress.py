@@ -315,25 +315,29 @@ def start_wx_repeating(
     import wx
 
     timer = wx.Timer(owner)
+    stopped = False
 
     def on_timer(_event: Any) -> None:
-        callback()
+        if not stopped:
+            callback()
 
     def on_destroy(event: Any) -> None:
-        # wx does not stop a timer when its owner goes; one left running fires
-        # into freed memory (tests/conftest.py tells that story).
-        if event.GetEventObject() is owner and timer.IsRunning():
-            timer.Stop()
         event.Skip()
+        if event.GetEventObject() is owner:
+            stop()
+
+    def stop() -> None:
+        nonlocal stopped
+        if stopped:
+            return
+        stopped = True
+        if timer.IsRunning():
+            timer.Stop()
+        if owner:
+            owner.Unbind(wx.EVT_TIMER, handler=on_timer, source=timer)
+            owner.Unbind(wx.EVT_WINDOW_DESTROY, handler=on_destroy)
 
     owner.Bind(wx.EVT_TIMER, on_timer, timer)
     owner.Bind(wx.EVT_WINDOW_DESTROY, on_destroy)
     timer.Start(max(1, int(seconds * 1000)))
-
-    def stop() -> None:
-        if timer.IsRunning():
-            timer.Stop()
-        if owner:  # still alive: drop the binding too
-            owner.Unbind(wx.EVT_TIMER, handler=on_timer, source=timer)
-
     return stop

@@ -684,3 +684,81 @@ def test_a_place_that_could_not_be_saved_is_not_left_half_added(app, tmp_path, m
     assert store.locations == [] and not dlg._added
     assert any("Could not save Springfield" in s for s in said)
     dlg.dialog.Destroy()
+
+
+def _enter_dialog(tmp_path, results):
+    """An Add Location dialog whose search answers ``results`` at once."""
+    from quill.core.weather import geocoding
+    from quill.core.weather.locations import WeatherLocationStore
+
+    class _Tasks:
+        def submit(self, _name, work, *, on_success=None, on_failure=None):
+            on_success("weather-search", work())
+
+    said: list[str] = []
+    dlg = AddLocationDialog(
+        None,
+        store=WeatherLocationStore(),
+        data_dir=tmp_path,
+        task_manager=_Tasks(),
+        safe_mode=False,
+        announce_cb=said.append,
+    )
+    found = [
+        geocoding.GeocodeResult(32.2 + i, -110.9, name, "AZ", "85746", full_name=name)
+        for i, name in enumerate(results)
+    ]
+    dlg._search_task_results = found
+    import quill.ui.weather.add_location_dialog as mod
+
+    return dlg, said, found, mod
+
+
+def test_enter_with_one_match_adds_it_at_once(app, tmp_path, monkeypatch, wx_call_after) -> None:
+    wx_call_after(lambda fn, *a, **k: fn(*a, **k))
+    dlg, said, found, mod = _enter_dialog(tmp_path, ["Tucson, Arizona"])
+    monkeypatch.setattr(mod.geocoding, "search", lambda q, safe_mode=False: found)
+    try:
+        dlg._query.SetValue("85746")
+        dlg._on_query_enter()
+        assert dlg._added is True
+        assert said[-1] == "Added Tucson, Arizona."
+        assert len(dlg._store.locations) == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_enter_with_several_matches_chooses_then_second_enter_adds(
+    app, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    wx_call_after(lambda fn, *a, **k: fn(*a, **k))
+    dlg, said, found, mod = _enter_dialog(tmp_path, ["Tucson, Arizona", "Tucson Estates"])
+    monkeypatch.setattr(mod.geocoding, "search", lambda q, safe_mode=False: found)
+    try:
+        dlg._query.SetValue("85746")
+        dlg._on_query_enter()
+        assert dlg._added is False
+        assert said[-1] == "2 results. Arrow to a place and press Enter to add it."
+        dlg._results_list.SetSelection(1)
+        dlg._on_query_enter()  # same query: Enter adds the chosen match, no new search
+        assert dlg._added is True
+        assert dlg._store.locations[0].display_name == "Tucson Estates"
+        dlg._add_selected()  # the default button's second delivery of the same Enter
+        assert len(dlg._store.locations) == 1
+    finally:
+        dlg.dialog.Destroy()
+
+
+def test_the_search_button_with_one_match_still_lets_you_choose(
+    app, tmp_path, monkeypatch, wx_call_after
+) -> None:
+    wx_call_after(lambda fn, *a, **k: fn(*a, **k))
+    dlg, said, found, mod = _enter_dialog(tmp_path, ["Tucson, Arizona"])
+    monkeypatch.setattr(mod.geocoding, "search", lambda q, safe_mode=False: found)
+    try:
+        dlg._query.SetValue("85746")
+        dlg._search()
+        assert dlg._added is False
+        assert dlg._results_list.GetSelection() == 0
+    finally:
+        dlg.dialog.Destroy()

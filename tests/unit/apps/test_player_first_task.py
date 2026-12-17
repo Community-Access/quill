@@ -1,4 +1,4 @@
-"""Quill Media Player before anything is open (FUX-09).
+"""QUILL Player before anything is open (FUX-09).
 
 The Now Playing line names the two commands that begin, with their keys, and
 focus lands on it while nothing is open -- not on the Volume slider, which is
@@ -35,7 +35,7 @@ def test_a_line_before_now_playing_names_what_begins_and_its_keys(player) -> Non
     assert line.shown
     assert line.text == (
         "Nothing is open yet. Open File (Ctrl+O) plays a file, or Open Folder as Book "
-        "(Ctrl+Shift+O) plays a folder in order."
+        "(Shift+L) plays a folder in order."
     )
     assert player._now_playing.GetValue() == "Nothing open."
     # first in the Tab order: made before Now Playing
@@ -51,11 +51,12 @@ def test_focus_lands_on_the_line_while_nothing_is_open(player, monkeypatch) -> N
     assert focused == ["line"]
 
 
-def test_focus_goes_to_the_transport_once_something_is_open(player, monkeypatch) -> None:
+def test_focus_goes_to_the_deck_once_something_is_open(player, monkeypatch) -> None:
+    """QUILL Player 2.0 opens on the Deck, which is the player (player.md 3.1)."""
     player._now_playing.SetValue("Garden notes")  # what opening a file does
     assert not player._first_task_line.shown
     focused: list[str] = []
     monkeypatch.setattr(player._first_task_line.ctrl, "SetFocus", lambda: focused.append("line"))
-    monkeypatch.setattr(player._player, "SetFocus", lambda: focused.append("transport"))
+    monkeypatch.setattr(player._deck, "SetFocus", lambda: focused.append("deck"))
     player._focus_initial_control()
-    assert focused == ["transport"]
+    assert focused == ["deck"]

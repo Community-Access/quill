@@ -61,9 +61,12 @@ class _Settings:
     @property
     def routes(self) -> dict[str, SoundSource]:
         # The logical ID alone survives process restarts. Check the entire
-        # approved identity, leaving only actual mix controls adjustable.
+        # approved identity, leaving only actual mix controls adjustable --
+        # level, position, track and effects.
         return {
-            s.source_id: replace(s, enabled=True, level_db=0.0, pan=0, track=0)
+            s.source_id: replace(
+                s, enabled=True, level_db=0.0, pan=0, track=0, processing=None, filters=()
+            )
             for s in self.sources
         }
 
@@ -151,7 +154,10 @@ def _open_inputs(sources: Sources, stack: ExitStack, cancel: threading.Event) ->
             break
         if not source.enabled:
             continue
-        capture = make_source(source, lambda *_: None, studio_pid=os.getpid())
+        # Dry: the headphone mix runs each source's effects, so they can change
+        # while it plays (quill.platform.windows.capture_monitor_mix).
+        dry = replace(source, processing=None, filters=())
+        capture = make_source(dry, lambda *_: None, studio_pid=os.getpid())
         stack.callback(capture.close)
         if capture.open(timeout=5.0):
             raise OSError("An approved source did not open.")

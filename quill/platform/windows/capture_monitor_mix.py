@@ -90,6 +90,22 @@ class HeadphoneMix:
         self._ramp = np.linspace(0, 1, _FADE, dtype=np.float32)[:, None]
         self._last: dict[str, Any] = {}
         self._volume: float | None = None
+        #: Each source's live effects (compression, gate, bass cut, limiter),
+        #: run on its dry sound here so a change is heard at once.
+        self._effects: dict[str, Any] = {}
+
+    def _processed(self, source: SoundSource, samples: Any) -> Any:
+        settings = source.processing
+        if settings is None or not settings.does_anything:
+            self._effects.pop(source.source_id, None)
+            return samples
+        chain = self._effects.get(source.source_id)
+        if chain is None or chain.settings != settings or chain.channels != samples.shape[1]:
+            from quill.core.mic_processing import ChannelProcessor
+
+            chain = ChannelProcessor(settings, RATE, samples.shape[1])
+            self._effects[source.source_id] = chain
+        return chain.process(samples).astype("float32")
 
     def render(
         self,
@@ -112,8 +128,11 @@ class HeadphoneMix:
             key = source.source_id
             if not source.enabled or key not in blocks:
                 self._last.pop(key, None)
+                self._effects.pop(key, None)
                 continue
-            samples = np.frombuffer(blocks[key], dtype="<i2").reshape(frames, -1)
+            samples = self._processed(
+                source, np.frombuffer(blocks[key], dtype="<i2").reshape(frames, -1)
+            )
             coeff: tuple[float, ...]
             if samples.shape[1] == 1:
                 coeff = pan_gains(source.pan)

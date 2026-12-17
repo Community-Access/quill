@@ -295,11 +295,14 @@ state and lists any installed Quillins read-only.
 
 - [ ] Announcement Backend: via Tools menu
 - [ ] Dictation Microphone: Tools > Speech > Dictation Microphone...
-- [ ] Transcriptions on This Computer: `Ctrl+Shift+PageUp`; also Tools > Speech >
+- [ ] Progress (was Transcriptions on This Computer): `Ctrl+Shift+PageUp`; also Tools > Speech >
       Live Dictation in QUILL, Tools > Dictation in QUILL Lite, or File in QUILL
-      Transcribe. This is a modeless stock list: queued and running jobs can be
-      stopped, failed and stopped jobs can be retried, and a finished transcript
-      opens without replacing the current editor.
+      Transcribe, and Help > Progress... in Quill Radio and QUILL Cast. Titled
+      "Progress - <app>"; F1 answers. This is a modeless stock list: queued and
+      running jobs can be stopped, failed and stopped jobs can be retried, and a
+      finished transcript opens without replacing the current editor. After
+      Pause, Resume, Stop, Retry, Forget or Move, focus is on the job's row; Escape hides the
+      window and returns to the one you came from.
 - [ ] QUILL Whisperer Model Manager: via Tools menu
 - [ ] QUILL Whisperer Model Status: via Tools menu
 - [ ] QUILL Whisperer Provider Center: via Tools menu

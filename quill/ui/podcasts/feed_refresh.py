@@ -37,6 +37,7 @@ from typing import Any
 from quill import __version__
 from quill.core.net import ssl_trust_configured
 from quill.core.podcasts import feed_auth
+from quill.ui.podcasts import feed_repair_hooks
 from quill.ui.podcasts.feed_refresh_snapshot import (
     SNAPSHOT_EPISODES_PER_TURN,
     _copy_show_for_refresh,
@@ -129,9 +130,10 @@ def shutdown_feed_checks(host: Any) -> None:
 def _follow_redirect(host: Any, show: Any, redirected_to: list[str]) -> None:
     """Update a podcast's stored address when it asked to, and it may.
 
-    Off by default and per podcast, because it is a security-shaped decision
-    dressed as a convenience: a feed that has genuinely moved is saved by it,
-    and a feed that has been taken over is not something to follow silently.
+    On by default since 2026-12-14 (a show whose old host stops redirecting is
+    lost if its address was never updated), still per podcast, and never
+    silent: each move is said once, because the address actually changes and
+    the next read never meets the redirect again.
     **A saved username and password are never carried to a new host** -- a
     private feed that moves is re-authenticated deliberately, not by a
     redirect.
@@ -393,6 +395,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
             from quill.core.podcasts import check_state
 
             _follow_redirect(host, current_show, redirected_to)
+            feed_repair_hooks.after_success(host, current_show)
             quiet = check_state.quiet_notice(host._podcast_library, current_show)
             if quiet and not read.baseline:
                 host._announce(quiet)
@@ -488,6 +491,7 @@ def refresh_feed(host: Any, show_id: str) -> None:
         problem = feed_read.record_failure(
             host._podcast_library, show, exc, had_credentials=bool(username)
         )
+        feed_repair_hooks.after_failure(host, show, problem.kind, problem.sentence)
         host._save_podcast_library()
         feed_answered(host, show)
         logger.info(

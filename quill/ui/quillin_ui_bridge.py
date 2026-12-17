@@ -87,3 +87,18 @@ def call_on_ui_thread(
     if "error" in box:
         raise box["error"]
     return box.get("value")
+
+
+def run_in_background(owner: Any, name: str, work: Callable[[], None]) -> None:
+    """Run a Quillin handler command on ``owner._task_manager`` (#3274).
+
+    The ``background`` both hosts hand to
+    :class:`~quill.core.quillins.command_runs.CommandRuns`: the editor and the
+    companion apps. With no task manager (a headless test double) it runs inline.
+    """
+
+    manager = getattr(owner, "_task_manager", None)
+    if manager is None:
+        work()
+        return
+    manager.submit(name, lambda **_kw: work())

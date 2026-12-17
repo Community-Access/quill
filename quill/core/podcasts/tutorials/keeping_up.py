@@ -42,7 +42,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="How many podcasts it is checking, then what arrived.",
                 note=(
                     "Closing the progress window hides it without stopping the run. "
-                    "Stop remaining checks cancels feeds that have not started; a "
+                    "Stop (Alt+S) cancels feeds that have not started; a "
                     "check already in progress finishes."
                 ),
             ),
@@ -272,7 +272,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "the collection. Each file becomes an episode, and Cast keeps its "
                     "own copy, so moving the originals does no harm."
                 ),
-                note="Choose the command by name. Chapter List shares its shortcut.",
+                keys=("Alt+Shift+P",),
                 hear="The collection added, by name.",
             ),
             Step(

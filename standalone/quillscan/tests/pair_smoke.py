@@ -10,6 +10,7 @@ from PIL import Image
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.session import read_session, write_session
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class PairWorkflow(unittest.TestCase):
@@ -32,7 +33,7 @@ class PairWorkflow(unittest.TestCase):
 
             invoke("front")
             with (
-                patch("quill.apps.scan_pair.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_pair.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.SingleChoiceDialog, "GetSelection", return_value=1),
             ):
                 invoke("back")
@@ -43,7 +44,7 @@ class PairWorkflow(unittest.TestCase):
                 export.assert_called_once_with([back, front])
             with (
                 patch.object(wx.TextEntryDialog, "GetValue", return_value="10 0 0 0 3"),
-                patch("quill.apps.scan_assembly.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_assembly.show_modal_dialog", wx.ID_OK),
             ):
                 # Run the normal worker and completion synchronously for this fixture.
                 from concurrent.futures import Future

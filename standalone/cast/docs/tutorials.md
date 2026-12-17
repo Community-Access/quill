@@ -142,7 +142,7 @@ Find a podcast, an episode or one of your own notes by typing a word or two. The
 *6 steps, about 4 minutes.*
 
 1. **Go to Find from anywhere.** Find looks through podcast names, episode titles and the notes you wrote yourself, all at once. It sits near the top of the window, and this key takes you there from anywhere in Cast.
-   - Keys: Ctrl+F, Alt+N
+   - Keys: Ctrl+F
    - You should hear: Find, edit.
 
 2. **Type a word or two.** Type part of a podcast's name, an episode title, or something from one of your notes. The list beside Places fills with matches, and when you pause typing Cast says how many it found.
@@ -268,7 +268,7 @@ Choose which podcasts send new episodes to the Inbox, then sort through it like 
 1. **Check for anything new.** Refresh All Now asks every podcast you follow whether it has anything new. A separate progress window shows how many it has checked while the feed requests run in the background, so you can return to the editor and keep working. When you ask, Cast always answers, even if nothing is new.
    - Keys: F5
    - You should hear: How many podcasts it is checking, then what arrived.
-   - Worth knowing: Closing the progress window hides it without stopping the run. Stop remaining checks cancels feeds that have not started; a check already in progress finishes.
+   - Worth knowing: Closing the progress window hides it without stopping the run. Stop (Alt+S) cancels feeds that have not started; a check already in progress finishes.
 
 2. **Choose what goes to the Inbox.** Nothing goes to the Inbox until you say so, one podcast at a time. On a podcast, open its menu and choose Route New Episodes to Inbox. The same row then reads Stop Routing to Inbox, to turn it off again.
    - Keys: Shift+F10
@@ -353,8 +353,8 @@ Play your own recordings, audiobooks and lectures with every key you already kno
 *7 steps, about 7 minutes.*
 
 1. **Add some files.** Add Personal Audio, on the Podcasts menu, takes one or more audio files -- MP3, M4B, M4A, WAV, FLAC or OGG -- and a name for the collection. Each file becomes an episode, and Cast keeps its own copy, so moving the originals does no harm.
+   - Keys: Alt+Shift+P
    - You should hear: The collection added, by name.
-   - Worth knowing: Choose the command by name. Chapter List shares its shortcut.
 
 2. **Find them in Personal Audio.** Personal Audio is a place like any other. Your collections work just like a podcast: the same keys, the same bookmarks, and Cast remembers your place in each file.
    - Keys: Ctrl+Shift+U
@@ -463,7 +463,7 @@ Make a QUILL Lineup: a list of episodes, and anything else Quill Radio plays, br
 1. **Open Lineups.** Lineups is a window of its own, so it is on the Window menu and in the Ctrl+Tab order, and Ctrl+1 takes you back to the main window. The first time it is empty, and your cursor is already on the New Lineup button.
    - Keys: Ctrl+U
    - You should hear: Lineups, then New Lineup button.
-   - Worth knowing: It is also on the Episode menu, in Go To and in the Command Palette.
+   - Worth knowing: It is also on the View menu, in Go To and in the Command Palette.
 
 2. **Start from an example.** Start from an Example offers ready-made lineups, each showing a different way rules keep things. Choose New This Week: unplayed episodes from the last seven days, newest first, each one gone once you have heard it or after seven days.
    - Keys: Ctrl+Alt+N
@@ -546,9 +546,9 @@ Next: When Cast looks for new episodes.
 
 ### When Cast looks for new episodes
 
-Check one podcast now, give your podcasts a schedule so you never have to, rest one between seasons, find the podcasts that have gone quiet, and decide who may speak up when something new arrives.
+Check one podcast now, give your podcasts a schedule so you never have to, rest one between seasons, find the podcasts that have gone quiet or moved, and decide who may speak up when something new arrives.
 
-*7 steps, about 6 minutes.*
+*8 steps, about 6 minutes.*
 
 1. **Check one podcast now.** Refresh Feed, on a podcast's menu, asks just that podcast for anything new, and Refresh All Now asks every podcast. Checking only looks at the list of episodes. It downloads nothing unless you turned on automatic downloads.
    - Keys: Shift+F10, F5
@@ -558,7 +558,7 @@ Check one podcast now, give your podcasts a schedule so you never have to, rest 
    - Keys: Ctrl+,
    - You should hear: The schedule read back in a sentence when you save.
 
-3. **Give one podcast its own schedule.** Change Schedule on a podcast's menu gives that one its own. In the preview, choose At set times, enter 06:00 and 18:00 separated by a comma, and select the weekdays. Save, then open Feed Check (Ctrl+Shift+C) and read the Next check column. The times follow your Windows clock.
+3. **Give one podcast its own schedule.** Change Schedule on a podcast's menu gives that one its own. Choose At set times, enter 06:00 and 18:00 separated by a comma, and select the weekdays. Save, then open Feed Check (Ctrl+Shift+C) and read the Next check column. The times follow your Windows clock.
    - Keys: Shift+F10
    - You should hear: Something like The Daily now checks: at 06:00 and 18:00, weekdays.
 
@@ -570,11 +570,15 @@ Check one podcast now, give your podcasts a schedule so you never have to, rest 
    - Keys: Ctrl+Shift+C
    - You should hear: Feed Check, then the podcast in the most trouble.
 
-6. **Hear about a podcast you care about.** Announce New Episodes, on a podcast's menu, has Cast tell you, in speech and braille, about that podcast's new episodes when a scheduled check finds them. For everything else, When new episodes arrive, in Preferences under Telling you, chooses how much Cast says.
+6. **When a podcast moves.** A podcast whose feed stopped working, or whose episodes are all gone, may simply have moved. Find New Address, on its menu, looks for where it went and says what it found. A podcast Cast found a new address for waits in Needs Review, at the top of your podcasts, and is not refreshed while it waits. Enter on Needs Review opens Review Feed Repairs, where Enter updates the podcast and keeps everything you have heard.
+   - Keys: Shift+F10, Ctrl+Alt+Shift+O
+   - You should hear: Looking for where the podcast went, then what Cast found.
+
+7. **Hear about a podcast you care about.** Announce New Episodes, on a podcast's menu, has Cast tell you, in speech and braille, about that podcast's new episodes when a scheduled check finds them. For everything else, When new episodes arrive, in Preferences under Telling you, chooses how much Cast says.
    - Keys: Shift+F10
    - You should hear: Cast confirming it will announce that podcast.
 
-7. **Keep the night quiet.** Quiet Hours sets a time, such as overnight, when Cast does not speak up on its own. Downloads still run and nothing is lost. News waits in Notifications for the morning. Anything you press a key for still answers, and Cast always tells you when something fails.
+8. **Keep the night quiet.** Quiet Hours sets a time, such as overnight, when Cast does not speak up on its own. Downloads still run and nothing is lost. News waits in Notifications for the morning. Anything you press a key for still answers, and Cast always tells you when something fails.
    - Keys: Ctrl+Alt+Shift+Z
    - You should hear: Quiet Hours, then when it starts and ends.
 
@@ -592,8 +596,8 @@ Learn the menus by their letters and the keys that work while something plays. T
 
 *8 steps, about 7 minutes.*
 
-1. **Learn the menus by their letters.** The menus are Podcasts, Edit, View, Episode, Downloads, Window and Help. Every menu row tells you its key, so opening a menu is a gentle way to learn keys as you go. One to watch for: Edit is Alt+I in Cast, because Episode has Alt+E.
-   - Keys: Alt+P, Alt+I, Alt+V, Alt+E, Alt+D, Alt+W, Alt+H
+1. **Learn the menus by their letters.** The menus are Podcasts, Edit, View, Episode, Playback, Transcript, Downloads, Tools, AI, Window and Help. Every menu row tells you its key, so opening a menu is a gentle way to learn keys as you go. Three to watch for: Edit is Alt+I, because Episode has Alt+E; Playback is Alt+B, because Podcasts has Alt+P; and Tools is Alt+O, because Transcript has Alt+T.
+   - Keys: Alt+P, Alt+I, Alt+V, Alt+E, Alt+B, Alt+T, Alt+D, Alt+O, Alt+A, Alt+W, Alt+H
    - You should hear: Each menu, then its first row with its key.
 
 2. **Play, stop, skip and move by chapter.** These work from anywhere in Cast: play or pause, stop, skip forward and back, and next and previous chapter. Each one tells you what it did, so you never have to guess.
@@ -690,7 +694,7 @@ Move by chapter, skip a chapter you never want, and skip the same intro and outr
 4. **Keep a short passage as a clip.** In Now Playing, move out of text boxes. Press the left bracket at the start of a passage and the right bracket at the end. Return to the main window and choose Episode > Make Clip. Review Start and End in the Clip Editor. Press Enter to save.
    - Keys: [, ], Ctrl+1, Enter
    - You should hear: Clip start and the time, then Clip end and the time and length.
-   - Worth knowing: Choose Episode > Clips to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
+   - Worth knowing: Choose Episode > Clips (Alt+Shift+C) to find the result by title, then time. If the clip commands are missing, check Transcripts and chapters under View > Customize Features.
 
 5. **Skip the intro and outro every time.** Tired of the same long intro every week? In Settings for This Podcast, Skip the first jumps over it, and Stop this far before the end leaves off the credits. The intro skip only happens when an episode starts from the beginning.
    - Keys: Ctrl+Alt+,
@@ -783,7 +787,7 @@ Read the show notes like a small document and follow a link or a time in them. Y
 *6 steps, about 6 minutes.*
 
 1. **Read the show notes.** Wondering what an episode is about before you play it? Its notes are one Tab away from the list. Read them with your usual reading keys.
-   - Keys: Tab, Alt+O
+   - Keys: Tab, Alt+N
    - You should hear: The notes, from the top.
 
 2. **Move by heading and by link.** H and Shift+H move between headings. Tab and Shift+Tab move from link to link, and Enter opens one in your browser. A timestamp such as 12:34 is a link too: Enter plays the episode from there.
@@ -802,7 +806,7 @@ Read the show notes like a small document and follow a link or a time in them. Y
    - Keys: Shift+F10
    - You should hear: The transcript, following along as the episode plays.
 
-6. **Ask AI about notes that run long.** AI help stays off until you turn it on in Preferences, under The window, and nothing is sent until you ask. Once it is on, Help, AI Features has Ask About These Show Notes and the Free AI Assistant, which can sum up, explain or shorten them for you.
+6. **Ask AI about notes that run long.** AI help stays off until you turn it on in Preferences, under The window, and nothing is sent until you ask. Once it is on, the AI menu has Ask About These Show Notes and the Free AI Assistant, which can sum up, explain or shorten them for you.
    - Keys: Ctrl+Alt+Z, Ctrl+Alt+G
    - You should hear: The privacy agreement the first time; after that, a box for your question.
 
@@ -816,7 +820,7 @@ See how long you have listened, how much time faster playback saved you, your to
 
 *5 steps, about 4 minutes.*
 
-1. **Open Listening Statistics.** Listening Statistics is on the Episode menu. Cast keeps the count on your computer and nowhere else, and only for as long as you tell it to.
+1. **Open Listening Statistics.** Listening Statistics is on the Tools menu. Cast keeps the count on your computer and nowhere else, and only for as long as you tell it to.
    - Keys: Ctrl+Alt+Shift+S
    - You should hear: Listening Statistics, then the period.
 
@@ -939,7 +943,7 @@ Put your podcasts in folders and in your own order, listen from a whole folder a
    - Keys: Left Arrow, Right Arrow
    - You should hear: The folder closes or opens, with focus still on its row.
 
-3. **File a podcast into it.** Go to a podcast, open its menu and choose Move to Folder. Select the destination in the tree and press Enter. In the preview, Enter in Find folders lets you review matches first. Clear the search to choose Library (top level). If you delete a folder later, its podcasts just move out of it, so you never lose one that way.
+3. **File a podcast into it.** Go to a podcast, open its menu and choose Move to Folder. Select the destination in the tree and press Enter. Enter in Find folders lets you review matches first. Clear the search to choose Library (top level). If you delete a folder later, its podcasts just move out of it, so you never lose one that way.
    - Keys: Shift+F10, Enter
    - You should hear: The podcast in its new folder.
 
@@ -1023,8 +1027,8 @@ Save your whole library in one file and put it back again. Then move everything 
    - Keys: Ctrl+Alt+Shift+E
    - You should hear: Where the file was written.
 
-5. **Carry your place between machines.** Listen on more than one computer? Carry My Place Between Machines, on the Podcasts menu, keeps your place in step through a folder you already sync, such as OneDrive, with no account to make. Choose the folder, choose encrypted or a plain file, name this computer, and press Sync Now.
-   - Keys: Alt+P, H
+5. **Carry your place between machines.** Listen on more than one computer? Carry My Place Between Machines, on the Tools menu, keeps your place in step through a folder you already sync, such as OneDrive, with no account to make. Choose the folder, choose encrypted or a plain file, name this computer, and press Sync Now.
+   - Keys: Alt+O, C
    - You should hear: Cast saying how the sync went.
    - Worth knowing: If you choose encrypted, write the recovery phrase down. Your other computers need it to join.
 

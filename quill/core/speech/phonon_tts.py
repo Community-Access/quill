@@ -1,10 +1,9 @@
 """Phonon 31m: Gradium's offline neural voice for Read Aloud and Studio narration.
 
 The engine is the ``ptts`` wheel (a Rust extension, no PyTorch, no espeak),
-which ships in the shared runtime; the model and its 37 English voices ship
-beside it at ``phonon-models/en`` (``scripts/fetch_build_deps.py --only
-phonon``). Nothing here downloads: the model is always constructed from a
-local folder and the voice catalogue is always the local ``voices.jsonl``, so
+which ships in the shared runtime. One confirmed download supplies the
+English model and its 37 voices. Older bundled copies remain usable. This
+module itself never downloads. The model and catalogue are local, so
 the library's Hugging Face fetch path is never reached (phonon-voices-prd.md R-9,
 R-40).
 
@@ -27,6 +26,7 @@ import importlib.util
 import json
 import os
 import platform
+import re
 import sys
 import threading
 import wave
@@ -61,7 +61,13 @@ MIN_SPEED = 0.85
 MAX_SPEED = 1.3
 
 MODEL_FILE = "model.q8.gguf"
-_REQUIRED = (MODEL_FILE, "config.json", "tokenizer.json", "default-voice.safetensors")
+_REQUIRED = (
+    MODEL_FILE,
+    "config.json",
+    "tokenizer.json",
+    "default-voice.safetensors",
+    "voices.jsonl",
+)
 _MODEL_SUBDIR = Path("phonon-models") / "en"
 _QUANT = "q8_0"
 
@@ -102,7 +108,7 @@ def _candidate_dirs() -> list[Path]:
     bundle = getattr(sys, "_MEIPASS", "")
     if bundle:
         dirs.append(Path(bundle) / _MODEL_SUBDIR)
-    # A source checkout: where scripts/fetch_build_deps.py stages it.
+    # An existing checkout may still have a previously staged copy.
     dirs.append(Path(__file__).resolve().parents[3] / "build" / "deps" / "phonon-31m-en")
     return dirs
 
@@ -150,13 +156,17 @@ def cpu_supported() -> bool:
 
 
 def phonon_status(model_dir: Path | None = None) -> str:
-    """``ready``, or the plain reason it is not: ``cpu``, ``model`` or ``engine``."""
+    """Ready or a reason code for CPU, engine, missing model or active download."""
     if not cpu_supported():
         return "cpu"
-    if not phonon_model_ready(model_dir):
-        return "model"
     if not ptts_importable():
         return "engine"
+    if not phonon_model_ready(model_dir):
+        from quill.core.speech.phonon_language_packs import downloading
+
+        if model_dir is None and downloading():
+            return "downloading"
+        return "model"
     return "ready"
 
 
@@ -167,11 +177,16 @@ def phonon_engine_ready(model_dir: Path | None = None) -> bool:
 def unavailable_message(status: str) -> str:
     if status == "cpu":
         return (
-            "Phonon needs a processor from about 2015 or later, and this computer's "
-            "processor is older. Piper works here and sounds similar for most reading."
+            "Phonon needs AVX2, which this processor does not support. "
+            "Choose Piper or the system voice instead."
         )
     if status == "model":
-        return "The Phonon voice files are missing. Reinstall the app to restore them."
+        return "Phonon needs a one-time download. Choose Download in Speech Settings."
+    if status == "downloading":
+        return (
+            "Phonon is downloading. Open Progress to check it, "
+            "or choose the system voice in Speech Settings to read now."
+        )
     if status == "engine":
         return "The Phonon speech engine is missing. Reinstall the app to restore it."
     return ""
@@ -235,8 +250,13 @@ def list_phonon_voices(model_dir: Path | None = None) -> list[PhononVoice]:
             entry = json.loads(line)
         except ValueError:
             continue
+        if not isinstance(entry, dict):
+            continue
         name = str(entry.get("name", "")).strip()
-        if name and (directory / str(entry.get("filename", ""))).is_file():
+        filename = str(entry.get("filename", ""))
+        if not re.fullmatch(r"voices/[a-zA-Z0-9_-]+\.safetensors", filename):
+            continue
+        if name and (directory / filename).is_file():
             found.append(
                 PhononVoice(
                     name,
@@ -350,7 +370,19 @@ def synthesize_with_phonon(
     if directory is None:
         from quill.core.read_aloud import PhononUnavailableError
 
-        raise PhononUnavailableError(unavailable_message("model"))
+        raise PhononUnavailableError(unavailable_message(phonon_status()))
+    # A saved project can outlive its voice, including a file removed after
+    # the model was cached. Never let ptts resolve a missing voice remotely.
+    if not _has_model(directory) or (
+        voice
+        and voice != DEFAULT_VOICE
+        and not any(row.id == voice for row in list_phonon_voices(directory))
+    ):
+        from quill.core.read_aloud import PhononUnavailableError
+
+        raise PhononUnavailableError(
+            "That Phonon voice is missing. Choose an installed voice in Speech Settings."
+        )
     tts = _get_cached_phonon(directory)
     import numpy as np  # after the readiness checks: ptts brings numpy
 

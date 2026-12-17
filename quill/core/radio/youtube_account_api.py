@@ -40,6 +40,8 @@ from quill.core.radio.youtube_oauth import (
 
 API_ROOT = "https://www.googleapis.com/youtube/v3"
 
+_DAILY_LIMITS = ("quotaExceeded", "dailyLimitExceeded")
+
 #: The one sentence for a spent daily quota.
 QUOTA_SENTENCE = "YouTube's daily limit for QUILL has been reached; try again tomorrow."
 
@@ -86,7 +88,9 @@ def _reason(payload: object) -> tuple[str, str]:
 
 
 def _explain(status: int, reason: str, message: str) -> str:
-    if reason in ("quotaExceeded", "dailyLimitExceeded", "rateLimitExceeded"):
+    if reason in ("rateLimitExceeded", "userRateLimitExceeded"):
+        return "YouTube asked Quill Radio to slow down. Wait a minute and try again."
+    if reason in _DAILY_LIMITS:
         return QUOTA_SENTENCE
     if status == 401:
         return "Your YouTube sign-in has expired. Connect your YouTube account again."
@@ -162,7 +166,7 @@ def call(
     if status >= 400:
         reason, message = _reason(payload)
         sentence = _explain(status, reason, message)
-        if sentence == QUOTA_SENTENCE:
+        if reason in _DAILY_LIMITS:
             raise QuotaExceeded(sentence)
         raise YouTubeOAuthError(sentence)
     return payload if isinstance(payload, dict) else {}

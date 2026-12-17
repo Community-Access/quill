@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
 
+from quill.io.scanning.acquisition import PageSource
 from quill.io.scanning.attempts import ScanRecognition
 
 
@@ -58,6 +59,10 @@ class ScanPage:
     # The picture's fingerprint when it was scanned (page_quality), for noticing
     # the same sheet twice in a row. Not saved: it only compares neighbours.
     fingerprint: int = 0
+    # How the page reached Scan (a scanner and what Scan asked it for, the camera
+    # or a file), for Diagnose blank page. Not saved either: a reopened session
+    # knows only ``source_file``.
+    acquired: PageSource | None = None
 
     def label(self, number: int) -> str:
         return f"Page {number}, sensitive {self.side}" if self.side else f"Page {number}"

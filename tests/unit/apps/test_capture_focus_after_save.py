@@ -31,7 +31,17 @@ def capture(wx_session_app, wx_call_after, quill_data_dir, monkeypatch, closed_m
     monkeypatch.setattr(window, "_focus_if_active", window.focused.append)
     yield window
     window._session = None
+    # A finished take is unsaved, and closing would ask about it first
+    # (capture_save_as); these tests are about focus, so close without asking.
+    window._take_unsaved = False
     window.frame.Close()
+
+
+def test_a_finished_take_is_unsaved_until_saved(capture, tmp_path):
+    saved = tmp_path / "lesson.m4a"
+    saved.write_bytes(b"x")
+    _stop_with(capture, saved)
+    assert capture._unsaved_take()
 
 
 def _stop_with(capture, path):

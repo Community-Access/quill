@@ -137,14 +137,21 @@ def test_installed_models_are_the_built_ins_and_the_family_store_most_accurate_f
 def test_the_supported_list_is_the_one_catalogue_with_tiers_memory_and_capabilities(
     tmp_path,
 ) -> None:
-    rows = {info.id: info for info in _provider(tmp_path).list_supported_models()}
-    assert set(rows) == set(model_catalog.catalogue_ids())
+    superseded = {m.id for m in model_catalog.CATALOGUE if m.superseded_by}
+    assert superseded == {"parakeet", "whisper_medium", "whisper_large_v3"}
+    fresh = {info.id for info in _provider(tmp_path).list_supported_models()}
+    assert fresh == set(model_catalog.catalogue_ids()) - superseded
+    # A superseded model is listed where it is already downloaded.
+    has_v3 = _provider(tmp_path, ("parakeet",))
+    rows = {info.id: info for info in has_v3.list_supported_models()}
+    assert set(rows) == fresh | {"parakeet"}
     assert "silence-safe" in rows["parakeet"].capabilities
+    assert "silence-safe" in rows["parakeet_ultra"].capabilities
     assert "streaming" in rows["nemotron"].capabilities
     assert "translate" in rows["whisper_small"].capabilities
     assert "translate" not in rows["whisper_base_en"].capabilities
     assert "GB of memory or more" in rows["parakeet"].recommended_use
-    labels = {row.id: row.label for row in describe_models(_provider(tmp_path), 16.0, False)}
+    labels = {row.id: row.label for row in describe_models(has_v3, 16.0, False)}
     assert "never invents text from silence" in labels["parakeet"]
     # The catalogue's tier, not a size guess: 670 MB, yet Lightweight because
     # its real-speech cost is 3.2 times Moonshine tiny.
@@ -211,6 +218,26 @@ def test_a_transcription_is_the_file_pipeline_with_paragraph_segments(tmp_path) 
     assert said == [0.5, 1.0]
 
 
+def test_segments_end_where_their_last_phrase_really_ends(tmp_path) -> None:
+    from quill.core.windows_dictation.file_transcribe import Phrase
+
+    timed = FileTranscript(
+        (
+            Paragraph(1.0, "First part.", (Phrase(1.0, 2.5, "First"), Phrase(2.7, 4.0, "part."))),
+            Paragraph(12.0, "Second part.", (Phrase(12.0, 14.5, "Second part."),)),
+        ),
+        25.0,
+        3.0,
+    )
+    result = _provider(tmp_path, run_file=lambda job, p, c: timed).transcribe_file(
+        _request(tmp_path, model_id="parakeet")
+    )
+    assert [(s.start_seconds, s.end_seconds, s.text) for s in result.segments] == [
+        (1.0, 4.0, "First part."),
+        (12.0, 14.5, "Second part."),
+    ]
+
+
 def test_a_recording_with_no_speech_is_an_empty_result_not_a_crash(tmp_path) -> None:
     """#3349: silence-safe models emit no paragraphs; that must not raise."""
     provider = _provider(tmp_path, run_file=lambda job, p, c: _transcript())
@@ -234,11 +261,34 @@ def test_translation_goes_to_multilingual_whisper_and_others_refuse(tmp_path) ->
     assert not can_translate("whisper_base_en", "es")
 
 
-def test_speaker_labels_are_a_warning_until_a_speaker_model_is_adopted(tmp_path) -> None:
-    provider = _provider(tmp_path, run_file=lambda job, p, c: _transcript("Hello."))
+def test_speaker_labels_are_a_warning_while_their_models_are_missing(tmp_path) -> None:
+    jobs: list[FileJob] = []
+    provider = _provider(
+        tmp_path,
+        run_file=lambda job, p, c: jobs.append(job) or _transcript("Hello."),
+        speakers_ready=lambda: False,
+    )
     result = provider.transcribe_file(_request(tmp_path, model_id="moonshine", diarize=True))
-    assert any("Speaker labels" in warning for warning in result.warnings)
-    assert result.segments[0].speaker == ""
+    assert any("Speech Models" in warning for warning in result.warnings)
+    assert result.segments[0].speaker == "" and jobs[0].find_speakers is False
+
+
+def test_speaker_labels_come_from_find_speakers_once_downloaded(tmp_path) -> None:
+    jobs: list[FileJob] = []
+    labelled = FileTranscript(
+        (Paragraph(0.0, "Hello.", speaker="Speaker 1"), Paragraph(5.0, "Hi.", speaker="Speaker 2")),
+        10.0,
+        1.0,
+    )
+    provider = _provider(
+        tmp_path,
+        run_file=lambda job, p, c: jobs.append(job) or labelled,
+        speakers_ready=lambda: True,
+    )
+    result = provider.transcribe_file(_request(tmp_path, model_id="moonshine", diarize=True))
+    assert jobs[0].find_speakers is True and not result.warnings
+    assert [s.speaker for s in result.segments] == ["Speaker 1", "Speaker 2"]
+    assert result.full_text == "Speaker 1: Hello.\n\nSpeaker 2: Hi."
 
 
 def test_failures_and_cancelling_are_speech_errors(tmp_path) -> None:

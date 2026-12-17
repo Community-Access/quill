@@ -435,11 +435,16 @@ SETTINGS: tuple[SettingDef, ...] = (
     define(
         "follow_redirects",
         "Follow permanent feed re&directs",
-        "Lets a feed that has permanently moved update its own address. It "
-        "follows the redirect only when the server calls it permanent, and it "
-        "never carries a saved username and password to a new host.",
+        "Lets a feed that has permanently moved update its own address, so Cast "
+        "reads the new one from then on instead of going through the old one "
+        "every time. It follows the redirect only when the server calls it "
+        "permanent, says so once when it happens, and never carries a saved "
+        "username and password to a new host.",
         category=CATEGORY_ARRIVAL,
-        default=False,
+        # On since 2026-12-14: 74 of 1,307 real feeds had moved permanently,
+        # and a show whose old host later stops redirecting is lost if its
+        # address was never updated (C:\root\podcastfix.md item 7).
+        default=True,
         aliases=("redirect", "moved", "301", "url"),
     ),
     define(

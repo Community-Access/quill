@@ -1,7 +1,7 @@
 """QUILL Transcribe's coaching and profiles: Practice Dictation, the recognition
 test, the tutorials, and the Dictation Profile window (D-25, D-23).
 
-* **Practice Dictation** (Dictation > Practice Dictation..., Ctrl+Shift+P) is
+* **Practice Dictation** (Dictation > Practice Dictation..., Ctrl+Alt+P) is
   :mod:`quill.apps.transcribe_practice`'s window; this mixin starts and stops
   dictation in its field and scores Read This Sentence
   (:func:`quill.core.transcribe.practice.score`).

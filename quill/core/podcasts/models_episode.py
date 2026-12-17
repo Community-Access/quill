@@ -34,8 +34,9 @@ from quill.core.podcasts.namespace_tags import NamespaceTags
 def _episode_speed(value: object) -> float:
     """A stored per-file speed, or 0.0 for "inherit the show's".
 
-    Through the shared scale, so a hand-edited 99 becomes the fastest speed the
-    app has rather than something the engine will refuse.
+    Through the family's shared scale, so a hand-edited 150 becomes the
+    scale's absolute top (100) rather than something the engine will refuse;
+    the player then clamps it to the listener's Fastest speed.
     """
     from quill.core.podcasts.speed_scale import clamp_speed
 
@@ -72,6 +73,10 @@ class PodcastEpisode:
     #: case the flag exists for. Stored, because an intro skipped last night must
     #: not be skipped again this morning.
     intro_skipped: bool = False
+    #: Hide Episode: out of the podcast's list (and the views built from it)
+    #: until Show Hidden Episodes brings it back. A refresh keeps it, like
+    #: ``played``, because the feed still carries the guid.
+    hidden: bool = False
     #: SHA-256 of the imported file's contents, for Personal Audio duplicate
     #: detection (R10). Only ever set on an imported item; "" everywhere else. A
     #: filename is never a duplicate, so the bytes are the test.
@@ -137,6 +142,7 @@ class PodcastEpisode:
             "mode_override": self.mode_override,
             "played": self.played,
             "intro_skipped": self.intro_skipped,
+            **({"hidden": True} if self.hidden else {}),
             "content_hash": self.content_hash,
             "source_filename": self.source_filename,
             "speed_override": self.speed_override,
@@ -187,6 +193,7 @@ class PodcastEpisode:
             mode_override=str(data.get("mode_override", "")),
             played=bool(data.get("played", False)),
             intro_skipped=bool(data.get("intro_skipped", False)),
+            hidden=data.get("hidden") is True,
             content_hash=str(data.get("content_hash", "") or ""),
             source_filename=str(data.get("source_filename", "") or ""),
             speed_override=_episode_speed(data.get("speed_override")),
@@ -198,6 +205,16 @@ class PodcastEpisode:
             episode_type=str(data.get("episode_type", "")).strip().lower(),
             tags=NamespaceTags.from_dict(data.get("tags")),
         )
+
+    # -- what counts as waiting for you ---------------------------------------
+
+    @property
+    def unheard(self) -> bool:
+        """Unplayed and not hidden: what every unplayed count, badge and "new"
+        total means (owner decision, 2026-12-14). A hidden episode stays
+        unplayed -- Show Hidden Episodes brings it back exactly as it was --
+        but nobody is waiting to hear something they took out of the list."""
+        return not self.played and not self.hidden
 
     # -- what the numbering means --------------------------------------------
 

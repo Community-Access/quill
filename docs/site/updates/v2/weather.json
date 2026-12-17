@@ -2,19 +2,144 @@
   "format": "quillville-release-feed/2",
   "app": "weather",
   "app_name": "Quill Weather",
-  "sequence": 12,
-  "generated_at": "2026-12-11T02:15:01Z",
-  "expires_at": "2027-03-11T02:15:01Z",
+  "sequence": 16,
+  "generated_at": "2026-12-15T14:45:25Z",
+  "expires_at": "2027-03-15T14:45:25Z",
   "security_floor": "",
   "channels": {
     "stable": {
-      "current": "3.0.3+1"
+      "current": "3.1.1+1"
     },
     "beta": {
-      "current": "3.0.3+1"
+      "current": "3.1.1+1"
     }
   },
   "releases": [
+    {
+      "version": "3.1.1+1",
+      "tag": "quill-weather-v3.1.1-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-15T14:35:14Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-15T14:45:25Z",
+          "by": "promote_release.py",
+          "reason": "Fix release; owner tested every option on the signed demo build 15 Dec and approved shipping (docs/qa/signoffs/weather-3.1.1.md)"
+        }
+      ],
+      "published_at": "2026-12-15T14:35:14Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.1.1-build.1",
+      "notes_summary": "What's new since 3.1.0\n----------------------\n\nTwo fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.\n\nSettings\n--------\n\n- Ctrl+Comma opens Settings again. Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.\n- Each setting says its own name. In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said \"Report style\" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.\n\nMenus\n-----\n\n- The Weather menu opens with Alt+A. In 3.1.0 the Weather menu and the Window menu both answered to W, so Alt+W moved between the two instead of opening either. Window keeps W, as it has in Windows programs generally, and Weather is now Alt+A.\n- Find your Local NOAA Weather Radio Station is L in the Weather menu. It shared R with Weather Around Me, so pressing R stopped on one of them instead of choosing. Weather Around Me keeps R.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.1.1.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.1-build.1/Quill-Weather-Portable-3.1.1.zip",
+          "size": 127900818,
+          "sha256": "fb5313ed1c2b54f83763abef072db7dabd48e549549f65a7e9b938234f09fabd"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.1.1.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.1-build.1/Quill-Weather-Setup-Shared-3.1.1.exe",
+          "size": 360702504,
+          "sha256": "808051c0d5adb90dbd228332c4f845f8659c3e9b31a5aab2cb881e1b9f03d1a0"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.1.0+1",
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
+    {
+      "version": "3.1.0+1",
+      "tag": "quill-weather-v3.1.0-build.1",
+      "channels": [
+        "stable",
+        "beta"
+      ],
+      "history": [
+        {
+          "channel": "beta",
+          "at": "2026-12-14T21:59:22Z",
+          "by": "publish_release.py"
+        },
+        {
+          "channel": "stable",
+          "at": "2026-12-14T22:04:10Z",
+          "by": "promote_release.py",
+          "reason": "Owner sign-off 2026-12-14: screen reader pass complete (docs/qa/signoffs/weather-3.1.0.md)"
+        }
+      ],
+      "published_at": "2026-12-14T21:59:22Z",
+      "notes_url": "https://github.com/Community-Access/quill/releases/tag/quill-weather-v3.1.0-build.1",
+      "notes_summary": "What's new since 3.0.3\n----------------------\n\nEasier to reach\n---------------\n\n- Show weather (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour and the local reports without moving keyboard focus. Tab reaches it, between Location and the weather report; the Tab order is Location, Show weather, Active alerts (when shown), Weather report.\n- Active alerts is a button of its own that opens the official alert text, with Previous and Next when several apply. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.\n- Enter adds a place. In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it. To give the place a Friendly name (Alt+N), type it before that Enter.\n\nReports\n-------\n\n- Weather Brief (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.\n- Next hour estimates when rain or snow may start in the coming hour, how heavy it may get and how much may fall, from Open-Meteo's forecast. When that forecast is unavailable, Quill Weather says so rather than calling the hour dry.\n- Active Alerts can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.\n- Weather > NOAA Weather Radio lists county transmitters with call sign and frequency, and Listen on GWES opens a matching stream listed by GWES in your browser.\n\nLocal reports\n-------------\n\n- Recent Rain uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.\n- Flood Risk separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.\n- Storms Nearby, marked experimental in its own report, checks fresh NOAA reports when you ask and says roughly where storm cells are, or that a storm area overlaps your place, in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.\n- Tropical Systems, Coastal Water Levels, and Aurora appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.\n\nConnections\n-----------\n\n- Weather services that wouldn't connect now do. A service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next one, the way a web browser does.\n\nNot in this release\n-------------------\n\n- Lightning Nearby stays experimental and is off, because reading the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. Neither would ever be an all-clear or replace official warnings.",
+      "assets": [
+        {
+          "kind": "portable",
+          "name": "Quill-Weather-Portable-3.1.0.zip",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.0-build.1/Quill-Weather-Portable-3.1.0.zip",
+          "size": 119170409,
+          "sha256": "ab927ffce661dfa1c1023b70d2520d6a0f4b05d897842bc093e12d6c324fa3ed"
+        },
+        {
+          "kind": "installer",
+          "name": "Quill-Weather-Setup-Shared-3.1.0.exe",
+          "url": "https://github.com/Community-Access/quill/releases/download/quill-weather-v3.1.0-build.1/Quill-Weather-Setup-Shared-3.1.0.exe",
+          "size": 351999848,
+          "sha256": "da67fd040aa425e26409994c7d604f6ef2581bd4a5a8564e890a0f3c3892dff1"
+        }
+      ],
+      "runtime": {},
+      "carries": {},
+      "data_formats": {
+        "weather.settings": 1
+      },
+      "reads_formats": {
+        "weather.settings": 1
+      },
+      "lossy_formats": {},
+      "can_roll_back_to": [
+        "3.0.3+1",
+        "3.0.2+1",
+        "3.0.1+2",
+        "3.0.0+3",
+        "3.0.0+2"
+      ],
+      "min_safe_downgrade": "3.0.0+2",
+      "min_upgrade_from": "",
+      "revoked": false,
+      "revoked_reason": "",
+      "replacement": "",
+      "advisories": []
+    },
     {
       "version": "3.0.3+1",
       "tag": "quill-weather-v3.0.3-build.1",

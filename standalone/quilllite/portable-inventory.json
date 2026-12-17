@@ -37,7 +37,6 @@
     "readme-quilllite.md",
     "scripts",
     "select.pyd",
-    "share",
     "sqlite3.dll",
     "third-party-notices.txt",
     "unicodedata.pyd",
@@ -75,13 +74,11 @@
     "feedparser",
     "feedparser-sgmllib",
     "feedparser_sgmllib",
-    "github",
     "h11",
     "httpcore",
     "httpx",
     "idna",
     "isapi",
-    "jwt",
     "latex2mathml",
     "libde265-0.dll",
     "libgcc_s_seh-1.dll",
@@ -93,7 +90,6 @@
     "licensing",
     "lxml",
     "microsoft-copilot-sdk",
-    "mutagen",
     "nacl",
     "numpy",
     "numpy.libs",
@@ -117,9 +113,7 @@
     "pydantic-core",
     "pydantic_core",
     "pyenchant",
-    "pygithub",
     "pygments",
-    "pyjwt",
     "pynacl",
     "pypdf",
     "pypdfium2",
@@ -181,6 +175,7 @@
   ],
   "quill-data": [
     "__init__.py",
+    "ai_check",
     "axe",
     "emoji_catalog.json",
     "github_api",
@@ -201,9 +196,7 @@
   "tools": [
     "codex",
     "copilot",
-    "ffmpeg",
     "language-servers",
-    "nodejs",
-    "wp-playground-cli"
+    "nodejs"
   ]
 }

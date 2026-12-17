@@ -1,0 +1,137 @@
+"""Drive Progress from the editor on a clean UIA profile. No speech trace required."""
+
+from __future__ import annotations
+
+import pytest
+
+from tests.uia.a11y_scan import scan_window, summarize, unnamed_focusable
+
+pytestmark = pytest.mark.uia
+
+
+def test_progress_keyboard_round_trip(quill_app) -> None:
+    from pywinauto import Desktop
+    from pywinauto.timings import wait_until
+
+    main = quill_app.main_window
+    main.set_focus()
+    main.type_keys("^+{PGUP}")
+    window = Desktop(backend="uia").window(
+        process=quill_app.process.pid,
+        title_re="Progress - .*",
+        control_type="Window",
+    )
+    window.wait("visible enabled ready", timeout=10)
+    records = scan_window(window)
+    assert records
+    offenders = unnamed_focusable(records)
+    assert not offenders, summarize(offenders)
+    assert all(record.control_type for record in records if record.focusable)
+
+    def focused(parent) -> str:
+        for control in parent.descendants():
+            if control.has_keyboard_focus():
+                return control.element_info.name
+        return ""
+
+    # An empty queue has only one placeholder. Native list controls may put
+    # UIA focus on the item or on the list itself.
+    wait_until(5, 0.1, lambda: focused(window) in {"Jobs", "Nothing is running in the background."})
+    for label in ("Details", "Minimize to Status Bar", "Settings", "Show this window", "Close"):
+        window.type_keys("{TAB}", set_foreground=False)
+        wait_until(4, 0.1, lambda prefix=label: focused(window).startswith(prefix))
+    window.type_keys("{ESC}", set_foreground=False)
+    window.wait_not("visible", timeout=5)
+    wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))
+
+
+@pytest.mark.parametrize("fixture", ["recording_app", "lite_recording_app"])
+def test_progress_settings_go_back_without_changing_accounts(request, fixture):
+    """Open both nested dialogs by keyboard with no access to a real key store."""
+    from pywinauto import Desktop
+    from pywinauto.timings import wait_until
+
+    app = request.getfixturevalue(fixture)
+    main = app.main_window
+    main.set_focus()
+    main.type_keys("^+{PGUP}")
+    window = Desktop(backend="uia").window(
+        process=app.process.pid, title_re="Progress - .*", control_type="Window"
+    )
+    window.wait("visible enabled ready", timeout=10)
+    settings = window.child_window(control_type="Button", title_re="^Settings.*")
+    settings.wait("visible enabled", timeout=5)
+    wait_until(
+        5,
+        0.1,
+        lambda: any(
+            c.has_keyboard_focus()
+            and c.element_info.name in {"Jobs", "Nothing is running in the background."}
+            for c in window.descendants()
+        ),
+    )
+    # Work from the empty list. The unavailable actions should be skipped.
+    for name in ("Details", "Minimize to Status Bar", "Settings"):
+        window.type_keys("{TAB}", set_foreground=False)
+        wait_until(
+            5,
+            0.1,
+            lambda name=name: any(
+                c.has_keyboard_focus() and (c.element_info.name or "").startswith(name)
+                for c in window.descendants()
+            ),
+        )
+
+    def help_on(owner):
+        owner.type_keys("{F1}", set_foreground=False)
+        help_window = owner.child_window(title_re="^Help: .*", control_type="Window")
+        help_window.wait("enabled visible", timeout=5)
+        text = help_window.child_window(title="Help text")
+        text.wait("visible enabled", timeout=5)
+        wait_until(5, 0.1, text.has_keyboard_focus)
+        help_window.type_keys("{ESC}", set_foreground=False)
+        help_window.wait_not("visible", timeout=5)
+
+    picker = window.child_window(title="Progress Settings", control_type="Window")
+    choices = picker.child_window(control_type="List")
+    first = choices.child_window(title="App settings", control_type="ListItem")
+    window.type_keys("{SPACE}", set_foreground=False)
+    picker.wait("visible enabled", timeout=5)
+    records = scan_window(picker)
+    assert records
+    offenders = unnamed_focusable(records)
+    assert not offenders, summarize(offenders)
+    assert all(row.control_type for row in records if row.focusable)
+    choices.wait("visible enabled", timeout=5)
+    wait_until(5, 0.1, lambda: choices.has_keyboard_focus() or first.has_keyboard_focus())
+    wait_until(5, 0.1, first.is_selected)
+    help_on(picker)
+    wait_until(5, 0.1, lambda: choices.has_keyboard_focus() or first.has_keyboard_focus())
+    for button in ("OK", "Cancel"):
+        picker.type_keys("{TAB}", set_foreground=False)
+        control = picker.child_window(title=button, control_type="Button")
+        wait_until(5, 0.1, control.has_keyboard_focus)
+    picker.type_keys("{ESC}", set_foreground=False)
+    picker.wait_not("visible", timeout=5)
+    wait_until(5, 0.1, settings.has_keyboard_focus)
+
+    # Re-open by mnemonic. Use fresh specifications after the first dialog is destroyed.
+    window.type_keys("%t", set_foreground=False)
+    picker.wait("visible enabled", timeout=5)
+    cloud = picker.child_window(title="Set Up Cloud Transcription", control_type="ListItem")
+    picker.type_keys("{END}", set_foreground=False)
+    wait_until(5, 0.1, cloud.is_selected)
+    picker.type_keys("{ENTER}", set_foreground=False)
+    picker.wait_not("visible", timeout=5)
+    setup = window.child_window(title="Set Up Cloud Transcription", control_type="Window")
+    setup.wait("visible enabled", timeout=5)
+    service = setup.child_window(title_re="^Service:?$", control_type="ComboBox")
+    wait_until(5, 0.1, service.has_keyboard_focus)
+    help_on(setup)
+    wait_until(5, 0.1, service.has_keyboard_focus)
+    setup.type_keys("{ESC}", set_foreground=False)
+    setup.wait_not("visible", timeout=5)
+    wait_until(5, 0.1, settings.has_keyboard_focus)
+    window.type_keys("{ESC}", set_foreground=False)
+    window.wait_not("visible", timeout=5)
+    wait_until(5, 0.1, lambda: any(c.has_keyboard_focus() for c in main.descendants()))

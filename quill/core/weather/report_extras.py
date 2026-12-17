@@ -46,6 +46,8 @@ class Extras:
     pollen: str = ""
     marine: str = ""
     problems: list[str] = field(default_factory=list)
+    next_hour_grid: dict[str, object] | None = None
+    next_hour_checked: float = 0.0
 
     def lines(self, *, fresh_observation: bool = False) -> list[str]:
         """The lines in report order; with a *fresh_observation* shown above,
@@ -160,6 +162,9 @@ def gather(
         extras.pollen = extras.pollen or piece.pollen
         extras.marine = extras.marine or piece.marine
         extras.problems.extend(piece.problems)
+        if piece.next_hour_grid is not None:
+            extras.next_hour_grid = piece.next_hour_grid
+            extras.next_hour_checked = piece.next_hour_checked
     return extras
 
 
@@ -213,6 +218,8 @@ def _gather_nowcast(
         record.failed("open_meteo_nowcast", "The next few hours", error)
         return
     record.ok("open_meteo_nowcast")
+    extras.next_hour_grid = cast.precipitation_grid
+    extras.next_hour_checked = record.now
     if want_rain:
         extras.rain_soon = nowcast.rain_soon_text(cast)
     if want_glance:
@@ -316,6 +323,8 @@ def attach(report: Any, settings: WeatherSettings, data_dir: Any) -> Any:
     health = data_feed_health.shared(data_dir) if data_dir is not None else None
     extras = gather(report.location, settings, health=health)
     report.extras = extras.lines(fresh_observation=fresh_observation(report))
+    report.next_hour_grid = extras.next_hour_grid
+    report.next_hour_checked = extras.next_hour_checked
     if health is not None:
         data_feed_health.save(data_dir, health)
     return report
@@ -347,6 +356,8 @@ def fetch_report(
         extras = extras_future.result()
     if isinstance(report, WeatherReport):
         report.extras = extras.lines(fresh_observation=fresh_observation(report))
+        report.next_hour_grid = extras.next_hour_grid
+        report.next_hour_checked = extras.next_hour_checked
     if health is not None:
         data_feed_health.save(data_dir, health)
     from quill.core.weather import area_sources

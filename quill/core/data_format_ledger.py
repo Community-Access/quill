@@ -21,13 +21,13 @@ Recording never raises and never blocks a launch. wx-free and strict-typed.
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
 
-from quill.core.coerce import as_int
 from quill.core.data_formats import DataFormat, formats_for
+from quill.core.file_lock import guarded_write
+from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 
 __all__ = [
     "LEDGER_NAME",
@@ -55,6 +55,14 @@ class LedgerEntry:
 class Ledger:
     formats: dict[str, LedgerEntry] = field(default_factory=dict)
 
+    read_failed: bool = False
+
+    def require_readable(self) -> None:
+        if self.read_failed:
+            raise StoreUnreadableError(
+                "The saved data format history could not be read. Try again."
+            )
+
     def high(self, format_id: str) -> int:
         entry = self.formats.get(format_id)
         return entry.high if entry else 0
@@ -70,25 +78,46 @@ class Ledger:
 
 
 def read_ledger(folder: Path) -> Ledger:
-    """The ledger in *folder*; an absent or unreadable one is empty."""
+    """Keep readable entries for display but flag incomplete history as unsafe."""
     try:
-        raw = json.loads((folder / LEDGER_NAME).read_text(encoding="utf-8"))
-    except (OSError, ValueError):
-        return Ledger()
-    formats_raw = raw.get("formats") if isinstance(raw, dict) else None
+        raw = read_json_strict(folder / LEDGER_NAME, {"formats": {}})
+    except (StoreUnreadableError, RecursionError):
+        return Ledger(read_failed=True)
+    if not isinstance(raw, dict) or raw.get("version", _SCHEMA) != _SCHEMA:
+        return Ledger(read_failed=True)
+    formats_raw = raw.get("formats")
     if not isinstance(formats_raw, dict):
-        return Ledger()
+        return Ledger(read_failed=True)
+    failed = False
     formats: dict[str, LedgerEntry] = {}
     for key, value in formats_raw.items():
         if not isinstance(value, dict):
+            failed = True
             continue
-        high = as_int(value.get("high"), -1, lo=0)
-        if high < 0:
+        high = value.get("high")
+        if not isinstance(high, int) or isinstance(high, bool) or high < 0:
+            failed = True
             continue
-        formats[str(key)] = LedgerEntry(
-            high, str(value.get("by") or ""), str(value.get("at") or "")
-        )
-    return Ledger(formats)
+        formats[key] = LedgerEntry(high, str(value.get("by") or ""), str(value.get("at") or ""))
+    return Ledger(formats, read_failed=failed)
+
+
+def _update(
+    folder: Path, versions: dict[str, int], build: str, now: datetime | None, *, restore: bool
+) -> Ledger:
+    path = folder / LEDGER_NAME
+    with guarded_write(path, require_lock=True):
+        ledger = read_ledger(folder)
+        ledger.require_readable()
+        updated = dict(ledger.formats)
+        stamp = (now or datetime.now(UTC)).isoformat(timespec="seconds")
+        for key, version in versions.items():
+            if restore or version > ledger.high(key):
+                updated[key] = LedgerEntry(version, build, stamp)
+        result = Ledger(updated)
+        if result != ledger:
+            write_json_atomic(path, result.to_json())
+        return result
 
 
 def record(
@@ -102,21 +131,13 @@ def record(
 
     Writes only when something went up, so an ordinary launch touches nothing.
     """
-    ledger = read_ledger(folder)
-    updated = dict(ledger.formats)
-    stamp = (now or datetime.now(UTC)).isoformat(timespec="seconds")
-    changed = False
-    for fmt in formats:
-        if fmt.current > ledger.high(fmt.id):
-            updated[fmt.id] = LedgerEntry(fmt.current, build, stamp)
-            changed = True
-    result = Ledger(updated)
-    if changed:
-        from quill.core.storage import write_json_atomic
-
-        folder.mkdir(parents=True, exist_ok=True)
-        write_json_atomic(folder / LEDGER_NAME, result.to_json())
-    return result
+    versions = {fmt.id: fmt.current for fmt in formats}
+    # Normal startup neither waits on a writer nor touches the lock files.
+    current = read_ledger(folder)
+    current.require_readable()
+    if all(current.high(key) >= version for key, version in versions.items()):
+        return current
+    return _update(folder, versions, build, now, restore=False)
 
 
 def lower(
@@ -132,17 +153,7 @@ def lower(
     copy says they are, so the ledger must say so too, or the next "is it safe
     to go back?" would refuse for formats no longer on disk.
     """
-    ledger = read_ledger(folder)
-    updated = dict(ledger.formats)
-    stamp = (now or datetime.now(UTC)).isoformat(timespec="seconds")
-    for format_id, version in formats.items():
-        updated[format_id] = LedgerEntry(int(version), build, stamp)
-    result = Ledger(updated)
-    from quill.core.storage import write_json_atomic
-
-    folder.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(folder / LEDGER_NAME, result.to_json())
-    return result
+    return _update(folder, formats, build, now, restore=True)
 
 
 def ledger_folder(app_key: str) -> Path:

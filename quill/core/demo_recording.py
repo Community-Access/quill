@@ -120,6 +120,10 @@ class SoundSource:
     track: int = 0
     #: Stereo position after routing, from -100 (left) to 100 (right).
     pan: int = 0
+    #: FFmpeg filters run on this source alone when a take is saved, before the
+    #: mix and its track file: Capture's per-source EQ, de-esser, noise
+    #: reduction and loudness (quill.core.capture_source_effects).
+    filters: tuple[str, ...] = ()
     #: Live identity checks only. These are omitted from saved sessions.
     process_path: str = ""
     process_file_id: str = ""

@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.card_regions import regions
 from quill.io.scanning.document import ScanPage
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class Regions(unittest.TestCase):
@@ -48,7 +49,7 @@ class Regions(unittest.TestCase):
 
             with (
                 patch.object(frame, "worker", side_effect=work),
-                patch("quill.apps.scan_regions.show_modal_dialog", side_effect=review),
+                answer_modal("quill.apps.scan_regions.show_modal_dialog", review),
             ):
                 frame.ProcessCommand(frame.commands["mask"].GetId())
                 self.assertEqual(frame.share_mask[2][0], 10)

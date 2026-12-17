@@ -325,7 +325,21 @@ class _Source:
     def _sink(self, payload: bytes, captured_monotonic: float) -> None:
         stream = self.stream
         if stream is not None:
-            stream.write(payload, self._to_wall(captured_monotonic))
+            stream.write(self._effects(payload, stream), self._to_wall(captured_monotonic))
+
+    def _effects(self, payload: bytes, stream: Any) -> bytes:
+        """Capture's live effects for an app or reader (the microphone runs its own
+        on its device thread). Nothing is done without them, as before."""
+        processing = self.source.processing
+        if processing is None or self.source.kind == "microphone":
+            return payload
+        channels = getattr(stream, "channels", 2)
+        chain = getattr(self, "_chain", None)
+        if chain is None or chain.settings != processing or chain.channels != channels:
+            from quill.core.mic_processing import ChannelProcessor
+
+            chain = self._chain = ChannelProcessor(processing, RATE, channels)
+        return bytes(chain.process_pcm(payload))
 
     def begin_segment(self, path: Path, channels: int = 2) -> None:
         self._anchor = (time.time(), time.monotonic())
