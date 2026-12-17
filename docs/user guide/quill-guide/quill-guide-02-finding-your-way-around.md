@@ -445,7 +445,7 @@ rather just hear "Indented lines", turn off
 
 Two settings decide what an indent is made of, both in Preferences:
 
-- **Indent size** is the number of spaces per indent level, from 1 to 8. The
+- **Indent size (spaces)** is the number of spaces per indent level, from 1 to 8. The
   default is 4.
 - **Indent with tabs** makes QUILL insert tab characters instead of spaces.
 

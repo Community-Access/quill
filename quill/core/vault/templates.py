@@ -30,15 +30,20 @@ _DEFAULT_TIME = "HH:mm"
 
 
 def _to_strftime(fmt: str) -> str:
-    out = fmt
+    # A '%' the user typed is text, not a strftime directive: "%Q" or a trailing
+    # '%' raised ValueError on Windows and broke Open Today's Note (#2669).
+    out = fmt.replace("%", "%%")
     for token, code in _FORMAT_MAP:
         out = out.replace(token, code)
     return out
 
 
 def format_datetime(now: _dt.datetime, fmt: str) -> str:
-    """Format ``now`` with a friendly YYYY/MM/DD/HH/mm/ss token string."""
-    return now.strftime(_to_strftime(fmt))
+    """Format ``now`` with a friendly YYYY/MM/DD/HH/mm/ss token string. Never raises."""
+    try:
+        return now.strftime(_to_strftime(fmt))
+    except ValueError:  # e.g. an embedded NUL from a hand-edited setting
+        return now.strftime(_to_strftime(_DEFAULT_DATE))
 
 
 def template_prompts(text: str) -> list[str]:

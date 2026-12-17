@@ -222,6 +222,7 @@ class SessionsMixin:
         self.open_session(path)
 
     def _clear_document_tabs(self) -> None:
+        self._cancel_side_preview()
         for index in range(len(self._document_tabs) - 1, -1, -1):
             self.notebook.DeletePage(index)
         self._document_tabs.clear()

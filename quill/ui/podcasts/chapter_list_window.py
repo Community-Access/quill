@@ -65,6 +65,7 @@ class ChapterListSource:
     episode_guid: str = ""
     #: The episode's own transcript cues, if it has any.
     cues: Callable[[], list[Any]] = lambda: []
+    transcribe: Callable[[cl.ChapterRow], None] | None = None
     #: Run slow work off the UI thread: ``submit(name, fn)``; None uses a thread.
     submit: Callable[..., Any] | None = None
     #: The file-name pattern for saved chapters.
@@ -394,7 +395,7 @@ class ChapterListWindow:
         transcript = wx.Menu()
         self._item(
             transcript,
-            "&Make a Transcript of This Chapter",
+            "&Make a Transcript of This Chapter...",
             lambda: first and act.make_transcript(self, first),
             enabled=not many,
         )

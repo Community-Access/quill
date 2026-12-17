@@ -8,7 +8,7 @@ questions:
 * ``GET /api/search?track_name=&artist_name=`` -- ranked candidates. Quill
   Radio's path: a broadcast gives an artist and a title and nothing else.
 * ``GET /api/get?track_name=&artist_name=&album_name=&duration=`` -- the one
-  exact match, or 404. Quill Media Player's path: a file has its own album tag
+  exact match, or 404. QUILL Player's path: a file has its own album tag
   and a real length, so it can ask for the right cut, not a live version.
 
 Each answer carries ``plainLyrics`` (newline-separated text), ``syncedLyrics``

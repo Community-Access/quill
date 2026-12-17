@@ -57,6 +57,11 @@ AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_image", "As&k About an Image...", "cmd_ai_image"),
     ("", "", ""),
     ("tools.hosted_ai_task", "Find and Fo&llow...", "cmd_ai_task"),
+    (
+        "podcasts.recording_outline",
+        "Pre&view Speakers, Sections and Summary...",
+        "podcast_recording_outline",
+    ),
     ("tools.hosted_ai_which", "Which AI A&m I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "Choose You&r AI...", "cmd_ai_choose"),
     ("tools.hosted_ai_usage", "AI Usa&ge...", "cmd_ai_usage"),
@@ -176,6 +181,13 @@ class CastAiMixin(HostedAiMixin):
 
     # -- the menu -------------------------------------------------------------- #
 
+    def podcast_recording_outline(self) -> None:
+        from quill.ui.podcasts.transcript_actions import read_transcript
+
+        pair = self._transcript_episode()  # type: ignore[attr-defined]
+        if pair is not None:
+            read_transcript(self, *pair, action="summary")
+
     def _cast_ai_menu_ids(self) -> dict[str, Any]:
         ids = getattr(self, "_cast_ai_ids", None)
         if ids is None:
@@ -185,9 +197,13 @@ class CastAiMixin(HostedAiMixin):
             self._cast_ai_ids = ids
         return ids
 
-    def _append_cast_ai_submenu(self, parent_menu: Any) -> None:
-        """Help > AI Features: the shared rows, on the family's chords where Cast
-        has them free (``APP_KEYMAPS["cast"]``). Bound and registered once."""
+    def _append_cast_ai_menu(self, menu_bar: Any) -> None:
+        """The &AI menu: the shared rows, on the family's chords where Cast has
+        them free (``APP_KEYMAPS["cast"]``). Bound and registered once.
+
+        A top-level menu since 2026-12-15 (R-MENUS), laid out by
+        ``ai_menu_layout`` like every other app's AI menu; until then it was
+        Help > AI Features, where nobody looking for AI would go."""
         import wx
 
         ids = self._cast_ai_menu_ids()
@@ -204,7 +220,7 @@ class CastAiMixin(HostedAiMixin):
         # above Which AI and the accounts (quill/core/ai/ai_menu_layout.py).
         extra = getattr(self, "_append_cast_ai_feature_rows", None)
         fill(sub, AI_ROWS, append, wx.Menu, extra=extra if callable(extra) else None)
-        parent_menu.AppendSubMenu(sub, "AI &Features")
+        menu_bar.Append(sub, "&AI")
         if not getattr(self, "_cast_ai_wired", False):
             self._cast_ai_wired = True
             for command_id, label, handler_name in AI_ROWS:

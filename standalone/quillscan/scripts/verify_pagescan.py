@@ -6,9 +6,9 @@ import struct
 from pathlib import Path
 from zipfile import ZipFile
 
-X64_HASH = "9233cf62e66c81c40c6ce3e79bfccb983d21627c4dbadc43247096e27530f6e9"
+X64_HASH = "e0e09ec909abc379d507f8283d34df822db9093001c71f9cdb4964f103c32367"
 MACHINES = {"amd64": 0x8664}
-DIST_INFO = "pneuma_pagescan-0.1.0.dist-info"
+DIST_INFO = "pneuma_pagescan-0.1.1.dist-info"
 NOTICES = {
     "LICENSE": "68454a35d512bf61ddc4747a371ad8db9a2f8c0afd28aabcaa07f7f5b2900363",
     "THIRD-PARTY-LICENSES.html": "a476f8c1d190b129263f6d01a897ea5ad8686f0a14470c3042ba3bea9e39219e",
@@ -17,7 +17,7 @@ NOTICES = {
 
 def verify(wheel: Path, arch: str) -> str:
     tag = f"cp39-abi3-win_{arch}"
-    if wheel.name != f"pneuma_pagescan-0.1.0-{tag}.whl":
+    if wheel.name != f"pneuma_pagescan-0.1.1-{tag}.whl":
         raise ValueError("Unexpected wheel name or architecture tag")
     digest = hashlib.sha256(wheel.read_bytes()).hexdigest()
     if arch == "amd64" and digest != X64_HASH:

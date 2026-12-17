@@ -68,9 +68,7 @@ PURPOSES: dict[str, str] = {
         "format, a preset and any effects -- Preview lets you hear fifteen "
         "seconds of the result first -- and Convert. Everything runs on this "
         "computer, your originals are never touched, and a file already in "
-        "the output folder is numbered around, never overwritten. The one "
-        "exception is Process with Auphonic, which uploads only after you "
-        "confirm."
+        "the output folder is numbered around, never overwritten."
     ),
     "Process with Auphonic": (
         "Send the queue's sound files to your own Auphonic account to be "
@@ -231,12 +229,23 @@ PURPOSES.update(SCRIBE_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
 
 
-def purpose_for_title(title: str) -> str:
-    """The purpose paragraph for a window titled *title* (never empty)."""
+#: Said after the main window's purpose only while File > Preferences >
+#: Auphonic (beta) is checked: with it off, F1 does not mention Auphonic.
+AUPHONIC_EXCEPTION = (
+    " The one exception is Process with Auphonic, which uploads only after you confirm."
+)
+
+
+def purpose_for_title(title: str, *, auphonic: bool = False) -> str:
+    """The purpose paragraph for a window titled *title* (never empty).
+
+    *auphonic* is whether Auphonic (beta) is on; only the main window's
+    paragraph changes with it.
+    """
     stripped = title.strip()
     exact = PURPOSES.get(stripped)
     if exact:
-        return exact
+        return exact + AUPHONIC_EXCEPTION if auphonic and stripped == "Quill Converter" else exact
     for prefix, purpose in PREFIX_PURPOSES:
         if stripped.startswith(prefix):
             return purpose

@@ -50,7 +50,7 @@ from quill.core.radio.mpv_devices import (  # noqa: F401 - re-exported for calle
     output_device_choices,
     parse_audio_device_list,
 )
-from quill.ui.audio.mpv_engine import _MpvClient, find_libmpv
+from quill.ui.audio.mpv_engine import _MpvClient, find_libmpv, mpv_speed
 from quill.ui.radio.mpv_video_mixin import VideoOutputMixin
 
 _log = logging.getLogger(__name__)
@@ -272,7 +272,7 @@ class MpvRadioEngine(VideoOutputMixin):
         takes effect live on a playing stream without a reconnect. "" clears
         all filtering.
         """
-        self._mpv.set_str("af", f"lavfi=[{graph}]" if graph else "")
+        mpv_speed.set_chain(self, f"lavfi=[{graph}]" if graph else "")
 
     # -- live DVR (pause / rewind within the demuxer cache) ----------------------
 
@@ -531,7 +531,7 @@ class MpvRadioEngine(VideoOutputMixin):
         broadcast speed, so this stays a no-op for a broadcast."""
         if not self._bounded:
             return
-        self._mpv.set_str("speed", f"{max(0.25, min(4.0, float(rate))):.2f}")
+        mpv_speed.set_rate(self, rate)  # up to the Fastest speed, kept audible
 
     # -- polling -----------------------------------------------------------------
 

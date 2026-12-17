@@ -123,9 +123,14 @@ def test_about_finds_the_file_beside_the_program_first(tmp_path: Path) -> None:
 def test_about_falls_back_to_the_checkout_then_the_family_document(tmp_path: Path) -> None:
     found = about_notices.find_notices("radio", folders=[tmp_path])
     assert found == ROOT / "standalone" / "radio" / "THIRD-PARTY-NOTICES.txt"
-    # Quill Media Player has no installer and no file of its own.
+    # QUILL Player has had its own installer, and file, since 36409c1da.
     player = about_notices.find_notices("player", folders=[tmp_path])
-    assert player == ROOT / "docs" / "legal" / "THIRD_PARTY_NOTICES.txt"
+    assert player == ROOT / "standalone" / "player" / "THIRD-PARTY-NOTICES.txt"
+    # An app with no file of its own (the iOS weather shell has no Windows
+    # installer) still answers with the family document.
+    assert not (ROOT / "standalone" / "weather-ios" / "THIRD-PARTY-NOTICES.txt").exists()
+    ios = about_notices.find_notices("weather-ios", folders=[tmp_path])
+    assert ios == ROOT / "docs" / "legal" / "THIRD_PARTY_NOTICES.txt"
 
 
 def test_opening_the_notices_speaks_the_outcome(tmp_path: Path) -> None:

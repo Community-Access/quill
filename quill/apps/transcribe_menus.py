@@ -69,9 +69,10 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
 
     file_menu = wx.Menu()
     _shared(file_menu, "Transcribe a &Recording...", "tools.windows_dictation_transcribe_file")
+    _shared(file_menu, "Read Tran&script... (Alt+F, S)", "tools.read_transcript")
     _shared(
         file_menu,
-        "Transcriptions on This Comp&uter...",
+        "Pro&gress...",
         "tools.windows_dictation_transcriptions",
     )
     _add(host, file_menu, "&Notifications...\tCtrl+Shift+N", host.open_dictation_notifications)
@@ -126,7 +127,9 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         lambda _on: host.toggle_profile_lock(),
     )
     # D-25: a field of QUILL Transcribe's own to dictate into, and the recognition test.
-    _add(host, dictation, "Practice Dictatio&n...\tCtrl+Shift+P", host.open_practice)
+    # Ctrl+Alt+P, P for practice: Ctrl+Shift+P is the family's Command Palette
+    # (Help > Find a Setting or Command), and this row held it until 2026-12-14.
+    _add(host, dictation, "Practice Dictatio&n...\tCtrl+Alt+P", host.open_practice)
     bar.Append(dictation, "&Dictation")
 
     model = wx.Menu()
@@ -172,6 +175,23 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
         host._settings.close_to_tray,
         lambda on: host.set_option("close_to_tray", on),
     )
+    # The family's two notification switches (complete.md section 7). No chord:
+    # set once, like the rows above them, so the Alt path shows (rule 9).
+    options.AppendSeparator()
+    _check(
+        host,
+        options,
+        "&Notify When a Transcription or Model Download Finishes (Alt+O, N)",
+        host._settings.notify_transcription_finished,
+        lambda on: host.set_option("notify_transcription_finished", on),
+    )
+    _check(
+        host,
+        options,
+        "Show Windows Notifications for Transcriptions and &Downloads (Alt+O, D)",
+        host._settings.toasts_enabled,
+        lambda on: host.set_option("toasts_enabled", on),
+    )
     # Alt+Shift+M and where the sounds play, as in every QUILL app (ui/app_sounds).
     from quill.ui import app_sounds
 
@@ -210,6 +230,7 @@ def build_menu_bar(host: Any, *, title: str, version: str) -> None:
     _add(host, help_menu, host._menu_label("Activit&y...", "app.activity"), host.open_activity)
     repeat = host._menu_label("Re&peat Last Result", "app.repeat_last_result")
     _add(host, help_menu, repeat, host.repeat_last_result)
+    _shared(help_menu, "Say Pr&ogress", "app.say_progress")  # transcription plan 6
     append_get_help_item(host, help_menu, wx, source_app=title, app_version=version)
     _add(host, help_menu, f"&About {title}\tCtrl+Alt+I", host._show_about)
     bar.Append(help_menu, "&Help")
@@ -275,7 +296,7 @@ def build_tray_menu(host: Any, menu: Any) -> None:
     add("Dictation Pr&ofile...", host.choose_dictation_profile)
     add("Model &Library...", host.open_model_library)
     add("Transcribe a Re&cording...", host.transcribe_a_recording)
-    add("Transcriptions on This Computer: &Queue...", host.cmd_open_transcriptions)
+    add("Progr&ess...", host.cmd_open_transcriptions)
     menu.AppendSeparator()
     add("&User Guide", host.open_user_guide)
     add("Chec&k for Updates...", host.check_for_updates)

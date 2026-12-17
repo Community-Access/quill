@@ -275,7 +275,7 @@ class ManagerActionsMixin:
 
     def _play_next_unplayed(self, show: PodcastShow) -> None:
         """The show's next unplayed episode, or its most recent if all played."""
-        ordered = sort_episodes(show.episodes, "unplayed_first")
+        ordered = sort_episodes([e for e in show.episodes if not e.hidden], "unplayed_first")
         if not ordered:
             self._announce(f"{show.title} has no episodes yet.")
             return
@@ -301,7 +301,7 @@ class ManagerActionsMixin:
         )
 
     def _on_mark_all_played(self, show: PodcastShow) -> None:
-        unplayed = [e for e in show.episodes if not e.played]
+        unplayed = [e for e in show.episodes if e.unheard]
         if not unplayed:
             self._announce(f"Every episode of {show.title} is already played.")
             return

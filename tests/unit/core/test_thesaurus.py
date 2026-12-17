@@ -235,3 +235,28 @@ class TestSenseRows:
     def test_an_entry_with_no_meanings_yields_nothing(self) -> None:
         empty = thesaurus.ThesaurusEntry(word="x", meanings=())
         assert thesaurus.sense_rows(empty) == ()
+
+
+def test_a_transient_read_error_is_not_cached_for_the_session(tmp_path, monkeypatch) -> None:
+    """#3115: one locked read used to memoise an empty index until restart."""
+    from pathlib import Path
+
+    data = tmp_path / "th.dat"
+    data.write_text("UTF-8\nhappy|1\n(adj)|glad\n", encoding="utf-8")
+    monkeypatch.setattr(thesaurus, "_DATA_PATH", data)
+    monkeypatch.setattr(thesaurus, "_INDEX", None)
+    real = Path.read_text
+    calls = {"n": 0}
+
+    def locked_once(self, *args, **kwargs):
+        if self == data and calls["n"] == 0:
+            calls["n"] += 1
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", locked_once)
+
+    assert thesaurus.lookup("happy") is None
+    assert thesaurus.load_error()
+    assert thesaurus.lookup("happy") is not None
+    assert thesaurus.load_error() is None

@@ -47,6 +47,7 @@ import json
 from collections import Counter
 from collections.abc import Iterable
 
+from quill.tools.control_label_order import MISORDERED, SPIN_UNHEARD
 from quill.tools.control_label_scan import (
     LABELLED,
     NAMED_ONLY,
@@ -200,7 +201,10 @@ def write_snapshot(snapshot: dict[str, object]) -> None:
 
 def counts(sites: Iterable[ControlSite]) -> dict[str, int]:
     tally = Counter(site.status for site in sites)
-    return {s: tally.get(s, 0) for s in (LABELLED, SPOKEN, NAMED_ONLY, UNLABELLED, REVIEWED)}
+    return {s: tally.get(s, 0) for s in _STATUSES}
+
+
+_STATUSES = (LABELLED, SPOKEN, NAMED_ONLY, UNLABELLED, MISORDERED, SPIN_UNHEARD, REVIEWED)
 
 
 def worst_files(sites: Iterable[ControlSite], limit: int = 10) -> list[tuple[str, int]]:
@@ -210,6 +214,23 @@ def worst_files(sites: Iterable[ControlSite], limit: int = 10) -> list[tuple[str
 
 
 def _explain(site: ControlSite) -> str:
+    if site.status == MISORDERED:
+        return (
+            "this control is built before the caption a label helper makes for "
+            "it, so it is named by the caption before it -- another field's. "
+            "Hand the helper a factory (lambda parent: wx.X(parent)) so the "
+            "caption is built first."
+        )
+    if site.status == SPIN_UNHEARD and site.kind == "wx.SpinCtrlDouble":
+        return (
+            "no caption ever names a wx.SpinCtrlDouble's inner edit; pass it to "
+            "quill.ui.spoken_name.set_spoken_name, with its unit in the name."
+        )
+    if site.status == SPIN_UNHEARD:
+        return (
+            "set_spoken_name names a wx.SpinCtrl's arrows, not the edit a reader "
+            "hears; build its own wx.StaticText (with the unit) immediately before it."
+        )
     if site.status == NAMED_ONLY:
         return (
             "a name is written for this control and no screen reader will ever "
@@ -236,6 +257,8 @@ def _print_scorecard(sites: list[ControlSite], snapshot: dict[str, object]) -> N
     print(f"  spoken (set_spoken_name sets accName):     {tally[SPOKEN]}")
     print(f"  named-only (SetName written, never heard): {tally[NAMED_ONLY]}")
     print(f"  unlabelled (announces as a bare role):     {tally[UNLABELLED]}")
+    print(f"  misordered (caption built after it):       {tally[MISORDERED]}")
+    print(f"  spin-unheard (spin edit has no name):      {tally[SPIN_UNHEARD]}")
     print(f"  reviewed (classified with a reason):       {tally[REVIEWED]}")
     print(
         f"  grandfathered backlog: {len(backlog)} of a ceiling of "
@@ -254,7 +277,7 @@ def main() -> int:
     parser.add_argument(
         "--list",
         dest="list_status",
-        choices=sorted({LABELLED, SPOKEN, NAMED_ONLY, UNLABELLED, REVIEWED}),
+        choices=sorted(_STATUSES),
         help="list every site with one classification and exit 0",
     )
     parser.add_argument(

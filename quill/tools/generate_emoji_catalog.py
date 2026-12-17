@@ -58,7 +58,7 @@ _IAMCAL_EMOJI_DATA_URL = "https://raw.githubusercontent.com/iamcal/emoji-data/ma
 
 _LINE_RE = re.compile(r"^([0-9A-Fa-f ]+)\s*;\s*(\S+)\s*#\s*(\S+)\s*E[\d.]+\s*(.+)$")
 
-_OPENAI_MODEL = "gpt-4o-mini"
+_OPENAI_MODEL = "gpt-6-luna"  # OpenAI's replacement for gpt-4o-mini (shut down 2027-01-14)
 _OPENAI_BATCH_SIZE = 40
 _DEFAULT_TIMEOUT = 60.0
 
@@ -181,9 +181,9 @@ class TokenUsage:
         self.batches += 1
 
     def summary(self, *, model: str) -> str:
-        # gpt-4o-mini pricing as of this writing; a rough estimate only -- check
-        # platform.openai.com/usage for the authoritative, billed figure.
-        rate_per_million = {"gpt-4o-mini": (0.15, 0.60)}
+        # gpt-6-luna pricing (its model page, 2026-12-15); a rough estimate only --
+        # check platform.openai.com/usage for the authoritative, billed figure.
+        rate_per_million = {"gpt-6-luna": (0.10, 0.50)}
         in_rate, out_rate = rate_per_million.get(model, (0.0, 0.0))
         cost = (self.prompt_tokens / 1_000_000) * in_rate + (
             self.completion_tokens / 1_000_000
@@ -230,8 +230,7 @@ def _openai_batch_descriptions(
             {"role": "system", "content": system},
             {"role": "user", "content": user},
         ],
-        "response_format": {"type": "json_object"},
-        "temperature": 0.4,
+        "response_format": {"type": "json_object"},  # no temperature: GPT-6 documents none
     }).encode("utf-8")
     request = urllib.request.Request(
         "https://api.openai.com/v1/chat/completions",

@@ -129,6 +129,52 @@ def test_an_expired_token_raises_a_speakable_error() -> None:
     assert raised
 
 
+def _expired_session(monkeypatch) -> None:
+    from quill.core.auth.token_bundle import TokenBundle
+    from quill.core.radio import youtube_oauth as oauth
+
+    monkeypatch.setattr(
+        oauth, "load_tokens", lambda: TokenBundle("old", "refresh-me", expires_at=1.0)
+    )
+    monkeypatch.setattr(oauth, "bundled_client", lambda: ("client-id", "client-secret"))
+    monkeypatch.setattr(
+        oauth, "save_tokens", lambda bundle: (_ for _ in ()).throw(AssertionError("saved"))
+    )
+
+
+def test_an_outage_is_not_reported_as_a_lost_sign_in(monkeypatch) -> None:
+    """#3540: offline at refresh time used to read as "Not signed in to YouTube"."""
+    import urllib.error
+    import urllib.request
+
+    import pytest
+
+    from quill.core.radio import youtube_oauth as oauth
+    from quill.core.radio.youtube_oauth_api import fetch_and_import_subscriptions
+
+    _expired_session(monkeypatch)
+
+    def offline(*_args, **_kwargs):
+        raise urllib.error.URLError("no route to host")
+
+    monkeypatch.setattr(urllib.request, "urlopen", offline)
+
+    with pytest.raises(oauth.YouTubeUnreachableError):
+        oauth.get_access_token(now=1000.0)
+    with pytest.raises(YouTubeOAuthError) as caught:
+        fetch_and_import_subscriptions()
+    assert "Could not reach Google" in str(caught.value)
+    assert "Not signed in" not in str(caught.value)
+
+
+def test_a_rejected_refresh_still_means_sign_in_again(monkeypatch) -> None:
+    from quill.core.radio import youtube_oauth as oauth
+
+    _expired_session(monkeypatch)
+
+    assert oauth.get_access_token(opener=_json_opener(400, {"error": "invalid_grant"})) is None
+
+
 def test_importing_adds_new_channels_and_counts_duplicates(tmp_path: Path) -> None:
     store = ChannelStore(data_dir=tmp_path)
     entries = [
@@ -150,3 +196,25 @@ def test_a_subscription_becomes_a_normal_channel_url(tmp_path: Path) -> None:
     channels = store.all()
     assert channels[0].url == "https://www.youtube.com/channel/UCabc123"
     assert channels[0].name == "A Show"
+
+
+def test_importing_many_subscriptions_writes_the_file_once(tmp_path: Path, monkeypatch) -> None:
+    """#3525: one read-and-rewrite per channel was O(n^2) and n chances to fail."""
+    from quill.core.radio import youtube_channels
+
+    store = ChannelStore(data_dir=tmp_path)
+    store.add("https://www.youtube.com/channel/UCmine", "Already mine")
+    writes: list[int] = []
+    real = youtube_channels.write_json_atomic
+
+    def counting(path, rows, *args, **kwargs):
+        writes.append(len(rows))
+        return real(path, rows, *args, **kwargs)
+
+    monkeypatch.setattr(youtube_channels, "write_json_atomic", counting)
+    entries = [SubscriptionEntry(f"UC{n}", f"Show {n}") for n in range(50)]
+    entries.append(SubscriptionEntry("UCmine", "Already mine"))
+    entries.append(SubscriptionEntry("UC3", "Show 3"))  # listed twice by the API
+    assert import_subscriptions_into_store(entries, store) == (50, 2)
+    assert writes == [51]
+    assert len(store.all()) == 51

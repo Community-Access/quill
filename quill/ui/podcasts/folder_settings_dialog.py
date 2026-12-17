@@ -28,6 +28,7 @@ from typing import Any
 
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 __all__ = ["FolderSettingsDialog"]
 
@@ -101,6 +102,7 @@ class FolderSettingsDialog:
         self._speed.SetName(
             "The speed these podcasts play at. Leave this at zero to change nothing."
         )
+        set_spoken_name(self._speed, "Playback speed, times normal, 0 changes nothing")
         grid.Add(self._speed, 0)
         root.Add(grid, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
 

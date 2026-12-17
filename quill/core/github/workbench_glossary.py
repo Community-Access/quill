@@ -340,7 +340,7 @@ TASKS: tuple[tuple[str, str, str, tuple[str, str]], ...] = (
     (
         "choose_how_notifications_work",
         "Choose how notifications are checked",
-        "Press Ctrl+Shift+O for Workbench Options and go to Notifications and Inbox.",
+        "Press Ctrl+Comma for Workbench Options and go to Notifications and Inbox.",
         ("", "notifications"),
     ),
 )
@@ -449,6 +449,6 @@ WHAT_CHANGED: tuple[tuple[str, str], ...] = (
     (
         "Workbench Options",
         "GitHub's preferences moved out of the main Options into the Workbench's own "
-        "Tools menu, Ctrl+Shift+O, and your choices came with them.",
+        "Tools menu, Ctrl+Comma, and your choices came with them.",
     ),
 )

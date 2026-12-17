@@ -41,6 +41,7 @@ from quill.core.error_codes import CodedError
 __all__ = [
     "AUDIO_EXTENSIONS",
     "RATE",
+    "first_seconds",
     "AudioFileError",
     "AudioSource",
     "Resampler",
@@ -76,9 +77,11 @@ class AudioFileError(CodedError):
     code = "QUILL-DICTATION-FILE-UNREADABLE"
 
 
-def file_filter() -> str:
+def file_filter(*, video: bool = False) -> str:
     """The wildcard for a wx file picker."""
     patterns = ";".join(f"*{extension}" for extension in AUDIO_EXTENSIONS)
+    if video:
+        patterns += ";*.m4v;*.mov;*.mkv;*.webm;*.avi"
     return f"Recordings ({patterns})|{patterns}|All files (*.*)|*.*"
 
 
@@ -312,3 +315,36 @@ def open_audio(path: Path, *, openers: tuple[Opener, ...] | None = None) -> Audi
         "Opus, FLAC and WMA files can be transcribed; if this is one of those, it "
         "may be damaged or protected."
     )
+
+
+def first_seconds(
+    seconds: float, opener: Callable[[Path], AudioSource] = open_audio
+) -> Callable[[Path], AudioSource]:
+    """An opener that reads only the first *seconds* of a recording (FUX-11).
+
+    Everything else -- the decoder, the voice detector, the engine, the
+    writer -- is the job's own, so a sample of the first minute is made exactly
+    as the whole recording would be. Its duration is the clip's, so progress
+    and the measured pace describe the clip.
+    """
+    limit = max(0, int(seconds * RATE))
+
+    def open_clip(path: Path) -> AudioSource:
+        source = opener(path)
+
+        def blocks() -> Iterator[Any]:
+            left = limit
+            for block in source.blocks():
+                if left <= 0:
+                    return
+                if len(block) > left:
+                    block = block[:left]
+                left -= len(block)
+                yield block
+
+        duration = min(source.duration, seconds) if source.duration > 0 else 0.0
+        return AudioSource(
+            path=source.path, duration=duration, decoder=source.decoder, _blocks=blocks
+        )
+
+    return open_clip

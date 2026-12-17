@@ -340,6 +340,13 @@ class DocumentContextMenuMixin:
         URL the shell refuses, must not take the editor down with it -- and the
         address is still on offer through Copy Link Address.
         """
+        from quill.core.safe_url import REFUSED_MESSAGE, is_safe_external_url
+
+        if not is_safe_external_url(url):
+            # The same gate as QUILL's Follow Link (#3835): a local path,
+            # file:// or UNC target would launch a program, not a page.
+            self._announce(REFUSED_MESSAGE)
+            return
         try:
             opened = bool(wx.LaunchDefaultBrowser(url))
         except Exception:  # noqa: BLE001 - opening a link is never worth a crash

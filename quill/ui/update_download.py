@@ -20,7 +20,6 @@ task manager and a single download does not justify one.
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from collections.abc import Callable
 from pathlib import Path
@@ -28,7 +27,6 @@ from typing import Any, Protocol
 
 import wx
 
-from quill.core.file_manager import reveal_command
 from quill.core.net import certificate_problem
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.read_only_text import add_reading_field, reading_field
@@ -121,10 +119,17 @@ def download_and_offer_install(
     falls back to opening its web page, which is the only remaining honest
     answer.
     """
+    from quill.core.updater.preflight import is_setup_asset, no_portable_update_text
     from quill.core.updates import download_release_asset
 
     url = str(getattr(release, "download_url", "") or "")
     version = str(getattr(release, "version", "") or "")
+    if portable and is_setup_asset(url):
+        # Never fetch Setup for a portable copy (#3964): say so, change nothing.
+        show_message_box(
+            no_portable_update_text(version), "Check for Updates", wx.ICON_INFORMATION | wx.OK
+        )
+        return
     if "/releases/download/" not in url:
         import webbrowser
 
@@ -285,7 +290,12 @@ def offer_install(
     result = show_modal_dialog(dialog, "Update downloaded")
     dialog.Destroy()
     if result == wx.ID_OPEN:
-        subprocess.Popen(reveal_command(target))  # noqa: S603 - shared, tested argv
+        # Off the UI thread (#3822): Explorer starts on a worker, a failure is
+        # said once, and success is Explorer's own window (GATE-13), so the
+        # "Opening ..." line the action returns is deliberately not spoken.
+        from quill.ui.persistence_reporting import open_folder_action
+
+        open_folder_action(Path(str(target)), announce=announce)()
         return
     if result in (wx.ID_OK, wx.ID_APPLY) and applyable:
         on_close = result == wx.ID_APPLY

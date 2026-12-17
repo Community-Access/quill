@@ -111,7 +111,10 @@ def synthesize(dll_path: Path, payload: bytes, output_path: Path) -> None:
     process because that cwd change is process-global.
     """
     candidate, dll_dir = _resolve_runtime(dll_path)
-    output_path = output_path.expanduser()
+    # Absolute before the chdir below, or a relative path lands in the runtime
+    # folder; encoded up front so a bad name is a DectalkSayError (#2710).
+    output_path = Path(os.path.abspath(output_path.expanduser()))
+    native_output = _native_path(output_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
 
     # The voice module is loaded by DECtalk via a bare LoadLibrary, which honours
@@ -157,9 +160,7 @@ def synthesize(dll_path: Path, payload: bytes, output_path: Path) -> None:
             detail = " (DECtalk dictionary not found)" if rc == 1 else ""
             raise DectalkSayError(f"TextToSpeechStartup failed (code {rc}){detail}")
         try:
-            rc = dll.TextToSpeechOpenWaveOutFile(
-                handle, str(output_path).encode("mbcs"), _WAVE_FORMAT_NATIVE
-            )
+            rc = dll.TextToSpeechOpenWaveOutFile(handle, native_output, _WAVE_FORMAT_NATIVE)
             if rc != 0:
                 raise DectalkSayError(f"TextToSpeechOpenWaveOutFile failed (code {rc})")
             rc = dll.TextToSpeechSpeak(handle, payload, _TTS_FORCE)
@@ -175,6 +176,22 @@ def synthesize(dll_path: Path, payload: bytes, output_path: Path) -> None:
         os.chdir(previous_cwd)
 
     _validate_wave(output_path)
+
+
+def _native_path(path: Path) -> bytes:
+    """*path* as the ANSI bytes DECtalk's ``char*`` API takes.
+
+    A name with characters outside this computer's code page (Cyrillic on an
+    English system, say) cannot be passed at all; that is said as a
+    :class:`DectalkSayError` instead of escaping as ``UnicodeEncodeError``.
+    """
+    try:
+        return str(path).encode("mbcs")
+    except (UnicodeEncodeError, LookupError) as exc:
+        raise DectalkSayError(
+            "DECtalk cannot write to a file whose name or folder uses characters "
+            "outside this computer's language setting. Choose a plainer name."
+        ) from exc
 
 
 def _validate_wave(path: Path) -> None:

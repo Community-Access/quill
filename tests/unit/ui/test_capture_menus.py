@@ -44,11 +44,12 @@ def test_every_capture_menu_action_has_a_unique_native_access_letter(
         assert total >= 25  # a partially represented dynamic menu is not a pass
         controls = (
             window.refresh_btn,
-            window.folder_btn,
-            window.preset_btn,
+            # Change save folder and Save choices as preset gave their letters
+            # (G, S) to Record again and Edit in Studio, used after every take.
+            window.studio_btn,
+            window.again_btn,
             window.camera_btn,
             window.check_btn,
-            window.trial_btn,
             window.record_btn,
             window.mute_btn,
             window.pause_btn,

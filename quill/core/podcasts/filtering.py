@@ -33,16 +33,22 @@ EPISODE_FILTER_MODES = (
 SHOW_FILTER_MODES = ("all", "favorites_only", "has_unplayed")
 
 
-def filter_episodes(episodes: list[PodcastEpisode], mode: str) -> list[PodcastEpisode]:
+def filter_episodes(
+    episodes: list[PodcastEpisode], mode: str, *, window_seconds: int = 0
+) -> list[PodcastEpisode]:
     """Return only the episodes matching *mode* (unrecognized modes behave
-    like ``"all"``)."""
+    like ``"all"``). *window_seconds* is the podcast's finish window, which
+    decides whether a place in the closing credits is still "in progress"
+    (:func:`finish_window.is_in_progress`)."""
     if mode == "unplayed":
-        return [e for e in episodes if not e.played]
+        return [e for e in episodes if e.unheard]
     if mode == "in_progress":
         # Started but not finished: there is a saved resume position and the
         # episode has not been marked played. This is the list most people
         # actually want -- "what am I in the middle of?"
-        return [e for e in episodes if e.position_ms > 0 and not e.played]
+        from quill.core.podcasts.finish_window import is_in_progress
+
+        return [e for e in episodes if is_in_progress(e, window_seconds)]
     if mode == "played":
         return [e for e in episodes if e.played]
     if mode == "downloaded":
@@ -58,7 +64,7 @@ def filter_shows(shows: list[PodcastShow], mode: str) -> list[PodcastShow]:
     if mode == "favorites_only":
         return [s for s in shows if s.is_favorite]
     if mode == "has_unplayed":
-        return [s for s in shows if any(not e.played for e in s.episodes)]
+        return [s for s in shows if any(e.unheard for e in s.episodes)]
     return list(shows)
 
 

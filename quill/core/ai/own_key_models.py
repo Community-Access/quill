@@ -19,6 +19,8 @@ decided here and nowhere else, per provider:
   it meets the same rows in the same places every time.
 * **Gemini's leftovers** are embeddings, Imagen, Veo, speech, live audio, image
   generation and the attributed-question model -- none can answer a passage.
+  A model Google has shut down but still lists (``model_fallback.RETIRED``) is
+  left out too: a request for it would be quietly answered by another model.
 
 **The prices are estimates, and say so everywhere they appear.** OpenAI does
 not publish prices through its API, so :func:`estimate_for` sorts a model into
@@ -174,6 +176,7 @@ def usable(names: Iterable[str], provider: str = "openai") -> list[str]:
     ``models/gemini-2.5-flash`` and ``gemini-2.5-flash`` are one row.
     """
     from quill.core.ai.endpoints import gemini_model_id
+    from quill.core.ai.model_fallback import successor
 
     gemini = provider == _GEMINI
     # OpenAI's "instruct" models are completion-only; everywhere else (Ollama,
@@ -188,7 +191,7 @@ def usable(names: Iterable[str], provider: str = "openai") -> list[str]:
     seen: dict[str, None] = {}
     for name in names:
         name = gemini_model_id(str(name)) if gemini else str(name).strip()
-        if name and not leave_out.search(name):
+        if name and not leave_out.search(name) and not successor(provider, name):
             seen.setdefault(name, None)
     return list(seen)
 

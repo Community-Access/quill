@@ -14,6 +14,7 @@ from unittest.mock import patch
 import wx
 
 from quill.apps import scan
+from standalone.quillscan.tests.modal_answer import answer_modal, answer_modal_on
 
 
 class EditorWorkflow(unittest.TestCase):
@@ -111,9 +112,9 @@ class EditorWorkflow(unittest.TestCase):
                         return wx.ID_OK
 
                     with (
-                        patch(
+                        answer_modal(
                             "quill.apps.scan_page_actions.show_modal_dialog",
-                            side_effect=accept_share,
+                            accept_share,
                         ),
                         patch.object(wx.FileDialog, "GetPath", return_value=str(target)),
                     ):
@@ -125,7 +126,7 @@ class EditorWorkflow(unittest.TestCase):
                     session = Path(folder) / "session.qscan"
 
                     with (
-                        patch.object(scan, "show_modal_dialog", return_value=wx.ID_OK),
+                        answer_modal_on(scan, wx.ID_OK),
                         patch.object(wx.FileDialog, "GetPath", return_value=str(session)),
                     ):
                         frame.ProcessCommand(frame.commands["session"].GetId())
@@ -157,7 +158,10 @@ class EditorWorkflow(unittest.TestCase):
                     frame.editor.SetFocus()
                     frame.editor.SetSelection(2, 4)
                     with (
-                        patch("quill.apps.scan_ocr_settings.show_modal_dialog", choose_tesseract),
+                        answer_modal(
+                            "quill.apps.scan_ocr_settings.show_modal_dialog",
+                            choose_tesseract,
+                        ),
                         patch(
                             get_module + ".installer.tesseract_install_supported", return_value=True
                         ),
@@ -181,9 +185,9 @@ class EditorWorkflow(unittest.TestCase):
                                 self.assertIs(wx.Window.FindFocus(), frame.editor)
                                 self.assertEqual(frame.editor.GetSelection(), (2, 4))
                     with (
-                        patch(
+                        answer_modal(
                             "quill.apps.scan_ocr_settings.show_modal_dialog",
-                            return_value=wx.ID_CANCEL,
+                            wx.ID_CANCEL,
                         ),
                         patch.object(frame, "check_tesseract") as probe,
                     ):

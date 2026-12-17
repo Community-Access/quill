@@ -18,7 +18,7 @@ VIEW_TURN_BUDGET_SECONDS = 0.003
 WORKER_PAUSE_SECONDS = 0.001
 
 type EpisodeData = tuple[
-    int, str, str, str, str, int, str, str, bool, int, int, int, str, bool, str
+    int, str, str, str, str, int, str, str, bool, int, int, int, str, bool, str, bool
 ]
 
 
@@ -60,6 +60,13 @@ class EpisodeView(NamedTuple):
     episode_type: str
     is_numbered: bool
     people_text: str
+    #: Hide Episode (``PodcastEpisode.hidden``): out of every list and count.
+    hidden: bool = False
+
+    @property
+    def unheard(self) -> bool:
+        """As ``PodcastEpisode.unheard``: unplayed and not hidden."""
+        return not self.played and not self.hidden
 
     @property
     def tags(self) -> EpisodePeople:
@@ -176,6 +183,7 @@ def view_snapshot_chunks(
                 episode.episode_type,
                 episode.is_numbered,
                 "\n".join(person.name for person in episode.tags.people),
+                episode.hidden,
             ))
             if (index + 1) % RECORDS_PER_CHUNK == 0:
                 yield

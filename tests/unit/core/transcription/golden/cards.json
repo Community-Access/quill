@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "segments": [
+    {
+      "speaker": "Nia",
+      "startTime": 0.15,
+      "endTime": 1.95,
+      "body": "What time?"
+    },
+    {
+      "speaker": "Jo",
+      "startTime": 2.0,
+      "endTime": 4.0,
+      "body": "Half past two."
+    }
+  ]
+}

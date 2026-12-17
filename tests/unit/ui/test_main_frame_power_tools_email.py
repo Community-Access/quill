@@ -8,6 +8,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 import pytest
 import wx
 
+from quill.ui.clipboard_retry import read_clipboard_text
 from quill.ui.main_frame_power_tools import PowerToolsActionsMixin
 from tests.wx_session import shared_wx_app
 
@@ -97,8 +98,42 @@ def test_copy_as_email_body_puts_rendered_text_on_the_clipboard(wx_app) -> None:
     host = _Host("**bold** content", selection=(0, 0))
     host.copy_as_email_body()
     assert host.status == ["Copied to the clipboard as an email body."]
-    assert wx.TheClipboard.Open()
-    data = wx.TextDataObject()
-    wx.TheClipboard.GetData(data)
-    wx.TheClipboard.Close()
-    assert data.GetText() == "bold content"
+    # Read back the way the app reads: a moment's contention is retried.
+    assert read_clipboard_text(wx, surface_errors=False) == "bold content"
+
+
+class _HeldClipboard:
+    """Another program holds the clipboard: every Open() is refused."""
+
+    def __init__(self) -> None:
+        self.opens = 0
+        self.written: list[object] = []
+
+    def Open(self) -> bool:
+        self.opens += 1
+        return False
+
+    def SetData(self, data: object) -> bool:
+        self.written.append(data)
+        return True
+
+    def Close(self) -> None:
+        pass
+
+
+def test_copy_as_email_body_never_says_copied_when_the_clipboard_is_held(
+    wx_app, monkeypatch
+) -> None:
+    """CI, 2026-12-13: the status said "Copied" and the clipboard was empty.
+
+    A refused Open() was ignored and success reported anyway, so a listener was
+    told the body was ready to paste when nothing had been copied.
+    """
+    held = _HeldClipboard()
+    monkeypatch.setattr(wx, "TheClipboard", held)
+    monkeypatch.setattr("time.sleep", lambda _seconds: None)
+    host = _Host("**bold** content", selection=(0, 0))
+    host.copy_as_email_body()
+    assert held.opens > 1  # a moment's contention is retried, as reads are
+    assert held.written == []
+    assert host.status == ["Could not copy: another program is using the clipboard."]
