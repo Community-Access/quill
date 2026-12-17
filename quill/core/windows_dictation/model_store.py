@@ -179,6 +179,7 @@ def download(
             done += item.size
             continue
         offset = done
+        final.parent.mkdir(parents=True, exist_ok=True)  # "onnx/model.onnx"
         part = folder / f"{item.name}.part"
         if part.is_file() and part.stat().st_size >= item.size:
             # Arrived whole last time but was never checked (the program
@@ -224,6 +225,9 @@ def download(
                 "try again; files that already arrived whole are kept."
             ) from error
         done += item.size
+    from quill.core.windows_dictation.speakers_nemotron import finish_download
+
+    finish_download(model, folder, progress)
     if progress is not None:
         progress(1.0, f"{model.name} is ready")
     return folder

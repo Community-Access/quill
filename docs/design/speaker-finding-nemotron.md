@@ -65,7 +65,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - the pack folder added to `engine_install._known_pack_dirs`
   
   Tests, plus the network egress row text.
-- [ ] **T4** Catalogue entry `SPEAKER_FINDING_NEMOTRON` in `model_catalog_speakers.py`, plus:
+- [x] **T4** Catalogue entry `SPEAKER_FINDING_NEMOTRON` in `model_catalog_speakers.py`, plus:
   - `quill/assets/licences/OpenMDW-1.1.txt`
   - NVIDIA's pinned model card
   - `model_store.download` fetching onnxruntime when needed
@@ -143,3 +143,14 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - The egress row `core/release_assets.py::_download_resumable` is extended.
   - 9 tests.
   - **Environment note for whoever runs gates here:** under the Bash and PowerShell tools on this machine, tests that start a subprocess, such as `test_gate_entry_points.py` and `test_check_docs_artifacts.py`, sometimes fail with WinError 6 or 50, "handle is invalid". That is the tool's null stdin, not the code. `python -m quill.tools.network_egress_audit` passes when run directly, and CI runs these tests normally.
+- 2026-12-16, **T4 done, with one part moved.**
+  - **The catalogue entry:** `SPEAKER_FINDING_NEMOTRON`, folder `speaker-finding-nemotron`, holds four pinned files:
+    - `onnx/model_quantized.onnx` and its `_data` file, kept in an `onnx/` subfolder as in the repository
+    - `config.json`
+    - NVIDIA's `README.md` at commit `52a43267…`, as the notice of origin
+    
+    It keeps `kind=SPEAKER_KIND`, so Speech Models treats it like the older pair: no Use button, never offered as a speech engine. `SPEAKER_MODELS` lists both, newest first, and `speaker_model()` knows both ids.
+  - **After the download:** `speakers_nemotron.finish_download`, called at the end of `model_store.download`, writes the OpenMDW-1.1 agreement beside the files and fetches onnxruntime where it is missing.
+  - **The agreement:** stored as `quill/data/notices/nemotron-diarization/OpenMDW-1.1.txt`, which the pyproject `quill/data/notices` mapping ships. Its page names the publisher, "Copyright The Linux Foundation", which settles PRD 4.4's open question.
+  - **Moved to T6:** `speakers_ready()` becoming true with either model waits for T6, so this commit never sends the old path a model it cannot run.
+  - 13 tests; all 142 speaker-related tests in the tree pass.

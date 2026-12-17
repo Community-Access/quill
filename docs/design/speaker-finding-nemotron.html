@@ -377,8 +377,8 @@ download, runtime, notices (PRD 5.3, 5.4, 4.5, 4.6)</h3>
 <code>engine_install._known_pack_dirs</code></li>
 </ul>
 <p>Tests, plus the network egress row text.</p></li>
-<li><p><label><input type="checkbox" /><strong>T4</strong> Catalogue
-entry <code>SPEAKER_FINDING_NEMOTRON</code> in
+<li><p><label><input type="checkbox" checked="" /><strong>T4</strong>
+Catalogue entry <code>SPEAKER_FINDING_NEMOTRON</code> in
 <code>model_catalog_speakers.py</code>, plus:</label></p>
 <ul>
 <li><code>quill/assets/licences/OpenMDW-1.1.txt</code></li>
@@ -518,6 +518,37 @@ subprocess, such as <code>test_gate_entry_points.py</code> and
 6 or 50, “handle is invalid”. That is the tool’s null stdin, not the
 code. <code>python -m quill.tools.network_egress_audit</code> passes
 when run directly, and CI runs these tests normally.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T4 done, with one part moved.</strong></p>
+<ul>
+<li><p><strong>The catalogue entry:</strong>
+<code>SPEAKER_FINDING_NEMOTRON</code>, folder
+<code>speaker-finding-nemotron</code>, holds four pinned files:</p>
+<ul>
+<li><code>onnx/model_quantized.onnx</code> and its <code>_data</code>
+file, kept in an <code>onnx/</code> subfolder as in the repository</li>
+<li><code>config.json</code></li>
+<li>NVIDIA’s <code>README.md</code> at commit <code>52a43267…</code>, as
+the notice of origin</li>
+</ul>
+<p>It keeps <code>kind=SPEAKER_KIND</code>, so Speech Models treats it
+like the older pair: no Use button, never offered as a speech engine.
+<code>SPEAKER_MODELS</code> lists both, newest first, and
+<code>speaker_model()</code> knows both ids.</p></li>
+<li><p><strong>After the download:</strong>
+<code>speakers_nemotron.finish_download</code>, called at the end of
+<code>model_store.download</code>, writes the OpenMDW-1.1 agreement
+beside the files and fetches onnxruntime where it is missing.</p></li>
+<li><p><strong>The agreement:</strong> stored as
+<code>quill/data/notices/nemotron-diarization/OpenMDW-1.1.txt</code>,
+which the pyproject <code>quill/data/notices</code> mapping ships. Its
+page names the publisher, “Copyright The Linux Foundation”, which
+settles PRD 4.4’s open question.</p></li>
+<li><p><strong>Moved to T6:</strong> <code>speakers_ready()</code>
+becoming true with either model waits for T6, so this commit never sends
+the old path a model it cannot run.</p></li>
+<li><p>13 tests; all 142 speaker-related tests in the tree
+pass.</p></li>
 </ul></li>
 </ul>
 </main>

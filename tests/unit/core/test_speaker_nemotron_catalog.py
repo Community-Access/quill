@@ -1,0 +1,176 @@
+"""Find speakers' newer model: pinned like every model, its licence kept beside
+it, and onnxruntime fetched with it only where the program has none."""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from quill.core.windows_dictation import model_store, speakers_nemotron
+from quill.core.windows_dictation.model_catalog import CATALOGUE, downloadable
+from quill.core.windows_dictation.model_catalog_speakers import (
+    SPEAKER_FINDING,
+    SPEAKER_FINDING_NEMOTRON,
+    SPEAKER_MODELS,
+    is_speaker_model,
+    speaker_details,
+    speaker_model,
+)
+
+_SHA = re.compile(r"^[0-9a-f]{64}$")
+_COMMIT = re.compile(r"^[0-9a-f]{40}$")
+MODEL = SPEAKER_FINDING_NEMOTRON
+
+
+def test_every_file_is_pinned_to_a_commit_size_and_hash() -> None:
+    for item in MODEL.files:
+        assert _COMMIT.match(item.commit or MODEL.commit), item.name
+        assert item.size > 0 and _SHA.match(item.sha256), item.name
+        assert "/main/" not in MODEL.url(item)
+    names = [item.name for item in MODEL.files]
+    assert names == [
+        "onnx/model_quantized.onnx",
+        "onnx/model_quantized.onnx_data",
+        "config.json",
+        "README.md",
+    ]
+
+
+def test_the_pins_are_the_ones_verified_on_2026_12_16() -> None:
+    assert MODEL.repo == "onnx-community/Nemotron-3-Diarization-ONNX"
+    assert MODEL.commit == "353b6f8ad2cac3580e982d7fbdf0a010786b0406"
+    weights = MODEL.files[1]
+    assert (weights.size, weights.sha256[:12]) == (120_479_872, "002d7483e1c8")
+    card = MODEL.files[3]
+    assert card.repo == "nvidia/Nemotron-3-Diarization"
+    assert MODEL.url(card).startswith("https://huggingface.co/nvidia/Nemotron-3-Diarization/")
+    assert 120_000_000 < MODEL.download_bytes < 122_000_000
+
+
+def test_licence_and_wording() -> None:
+    assert "OpenMDW-1.1" in MODEL.licence
+    assert "openmdw.ai/license/1-1" in MODEL.licence_url
+    assert "121 MB" in MODEL.description
+    details = speaker_details(MODEL, "C:/models", "Not downloaded")
+    assert "before the words are written" in details
+    assert "after the words" in speaker_details(SPEAKER_FINDING, "C:/models", "Not downloaded")
+
+
+def test_both_are_speaker_models_never_speech_engines() -> None:
+    assert SPEAKER_MODELS == (SPEAKER_FINDING_NEMOTRON, SPEAKER_FINDING)
+    for model in SPEAKER_MODELS:
+        assert model not in CATALOGUE
+        assert downloadable(model.id) is None
+        assert speaker_model(model.id) is model
+        assert speaker_model(model.id.upper()) is model
+        assert is_speaker_model(model)
+    assert speaker_model("moonshine") is None
+    assert len({m.folder for m in SPEAKER_MODELS}) == 2
+
+
+def test_the_bundled_licence_is_the_agreement() -> None:
+    text = speakers_nemotron._licence_text()
+    assert "OpenMDW License Agreement, version 1.1" in text
+    assert "Model Materials" in text
+    assert "does not impose any restrictions or obligations" in text
+
+
+@pytest.fixture
+def root(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    return tmp_path
+
+
+def _fake_fetch(fetched: list[str]) -> Any:
+    def fetch(url: str, dest: Path, *, sha256: str, partial: Path, **_kwargs: Any) -> Path:
+        name = url.split("/resolve/", 1)[1].split("/", 1)[1]
+        item = next(i for i in MODEL.files if i.name == name)
+        assert sha256 == item.sha256
+        assert partial.parent.is_dir()
+        dest.write_bytes(b"\0" * item.size if item.size < 1_000_000 else b"")
+        if item.size >= 1_000_000:
+            with dest.open("wb") as handle:
+                handle.truncate(item.size)
+        fetched.append(name)
+        return dest
+
+    return fetch
+
+
+def test_download_makes_the_onnx_folder_and_writes_the_licence(
+    root: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: list[str] = []
+    real_finish = speakers_nemotron.finish_download
+
+    def finish(model: Any, folder: Path, progress: Any = None) -> None:
+        calls.append(model.id)
+        real_finish(model, folder, progress, runtime_available=lambda: True)
+
+    monkeypatch.setattr(speakers_nemotron, "finish_download", finish)
+    fetched: list[str] = []
+    folder = model_store.download(MODEL, fetch=_fake_fetch(fetched))
+    assert fetched == [item.name for item in MODEL.files]
+    assert (folder / "onnx" / "model_quantized.onnx_data").stat().st_size == 120_479_872
+    assert model_store.installed(MODEL)
+    assert calls == [MODEL.id]
+    assert (folder / speakers_nemotron.LICENCE_FILE).is_file()
+
+
+def test_finish_writes_the_licence_and_skips_onnxruntime_when_present(tmp_path: Path) -> None:
+    installs: list[object] = []
+    speakers_nemotron.finish_download(
+        MODEL,
+        tmp_path,
+        runtime_available=lambda: True,
+        install_runtime=installs.append,
+    )
+    assert "OpenMDW" in (tmp_path / speakers_nemotron.LICENCE_FILE).read_text(encoding="utf-8")
+    assert installs == []
+
+
+def test_finish_fetches_onnxruntime_when_missing(tmp_path: Path) -> None:
+    installs: list[object] = []
+    speakers_nemotron.finish_download(
+        MODEL, tmp_path, runtime_available=lambda: False, install_runtime=installs.append
+    )
+    assert len(installs) == 1
+
+
+def test_a_failed_onnxruntime_fetch_is_a_download_error(tmp_path: Path) -> None:
+    from quill.core.speech.onnxruntime_pack import OnnxRuntimeInstallError
+
+    def fail(_progress: object) -> None:
+        raise OnnxRuntimeInstallError("Check the internet connection and try again.")
+
+    with pytest.raises(model_store.ModelDownloadError, match="Download again"):
+        speakers_nemotron.finish_download(
+            MODEL, tmp_path, runtime_available=lambda: False, install_runtime=fail
+        )
+
+
+def test_finish_does_nothing_for_other_models(tmp_path: Path) -> None:
+    speakers_nemotron.finish_download(
+        SPEAKER_FINDING,
+        tmp_path,
+        runtime_available=lambda: False,
+        install_runtime=lambda _p: pytest.fail("not for the older pair"),
+    )
+    assert not any(tmp_path.iterdir())
+
+
+def test_ready_needs_files_and_onnxruntime() -> None:
+    assert speakers_nemotron.nemotron_ready(lambda: True, lambda: True)
+    assert not speakers_nemotron.nemotron_ready(lambda: False, lambda: True)
+    assert not speakers_nemotron.nemotron_ready(lambda: True, lambda: False)
+
+
+def test_remove_knows_the_new_model(root: Path) -> None:
+    folder = model_store.model_folder(MODEL)
+    (folder / "onnx").mkdir(parents=True)
+    (folder / "config.json").write_text("{}", encoding="utf-8")
+    model_store.remove(MODEL.id)
+    assert not folder.exists()
