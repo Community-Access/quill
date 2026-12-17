@@ -255,8 +255,8 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         #: at the end across "More Stations" paging (which pages only
         #: RadioBrowser).
         self._search_extras: list[RadioStation] = []
-        #: The iHeart sitemap station index, fetched once per dialog session on
-        #: the first search that needs it (2 GETs), then filtered in-process.
+        #: A manual Refresh holds the sitemap in this dialog only.
+        #: Name searches use the separate relevance API.
         self._iheart_index_cache: list[Any] | None = None
         self._search_query = ""
         self._search_tag = ""
@@ -460,8 +460,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         link_finder_btn.SetName("Scan a website you type in for stream links")
         self._refresh_btn = wx.Button(self._surface, label="Refresh")
         self._refresh_btn.SetName(
-            "Re-fetch the current source from the internet -- the Music Genres "
-            "list/stations, or the iHeart directory used by search"
+            "Refresh the active genre list or the iHeart directory if enabled in Search Sources"
         )
         btn_row.Add(self._play_btn, 0, wx.RIGHT, 6)
         btn_row.Add(self._favorite_btn, 0, wx.RIGHT, 6)
@@ -689,12 +688,19 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         if self._safe_mode:
             self._status.SetLabel("Refreshing the directory is disabled in Safe Mode.")
             return
+        disabled = "iHeart is off in Search Sources. The directory was not refreshed."
+        if not self._source_on("iheart"):
+            self._status.SetLabel(disabled)
+            self._announce(disabled)
+            return
         self._refresh_btn.Enable(False)
         self._status.SetLabel("Refreshing the iHeart directory...")
 
         def _do_refresh(**_kwargs: Any) -> int:
             from quill.core.radio import iheart
 
+            if not self._source_on("iheart"):  # The task may have waited in the queue.
+                raise iheart.IHeartError(disabled)
             # A failure reaches on_failure and never replaces a good cached index.
             index = iheart.fetch_station_index(safe_mode=self._safe_mode)
             if not index:
@@ -912,11 +918,11 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         *target* is a category's ``browse_url`` (or "" for the top level)."""
         request = getattr(self, "_browse_request", 0)
 
-        def _work(**_kwargs: Any) -> list[Any]:
+        def _work(**_kwargs: Any) -> list[Any] | None:
             try:
                 return tunein.browse(target, safe_mode=self._safe_mode)
             except tunein.TuneInError:
-                return []
+                return None
 
         def _ok(_op: str, results: object) -> None:
             station_browser_requests.post_browse(
@@ -924,16 +930,28 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
                 request,
                 self._add_tunein_children,
                 node,
-                results if isinstance(results, list) else [],
+                results if isinstance(results, list) else None,
             )
 
         self._task_manager.submit("radio-tunein-browse", _work, on_success=_ok, on_failure=None)
 
-    def _add_tunein_children(self, node: Any, results: list[Any]) -> None:
+    def _add_tunein_children(self, node: Any, results: list[Any] | None) -> None:
         tree = self._tunein_tree
         if not node.IsOk():
             return
         tree.DeleteChildren(node)  # clear the "Loading..." placeholder, if any
+        if results is None:
+            data = tree.GetItemData(node)
+            if isinstance(data, dict) and data.get("kind") == "category":
+                data["loaded"] = False
+                message = "Could not load TuneIn. Close and reopen this folder to try again."
+                placeholder = tree.AppendItem(node, message)
+                tree.SetItemData(placeholder, {"kind": "placeholder"})
+            else:
+                message = "Could not load TuneIn. Choose TuneIn again to retry."
+            self._status.SetLabel(message)
+            self._announce(message)
+            return
         for result in results:
             label = result.title if result.is_station else f"{result.title}  [folder]"
             child = tree.AppendItem(node, label)
@@ -980,7 +998,7 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
         data = self._tunein_tree.GetItemData(event.GetItem())
         if not isinstance(data, dict) or data.get("kind") != "category" or data.get("loaded"):
             return
-        data["loaded"] = True  # fetch once; a failed/empty fetch just leaves it empty
+        data["loaded"] = True  # A failed request permits retry on the next expansion.
         self._status.SetLabel(f"Opening {data.get('title', 'folder')}...")
         self._fetch_tunein_children(event.GetItem(), data.get("drill") or data.get("guide_id", ""))
 
@@ -1142,19 +1160,20 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             return
         try:
             self._on_search_prefs_changed(
-                self._enabled_sources, self._source_facet.GetStringSelection() or ""
+                self._current_sources(), self._source_facet.GetStringSelection() or ""
             )
         except Exception:  # noqa: BLE001 - a failed save must never block searching
             pass
 
-    def _source_on(self, source_id: str) -> bool:
-        """Whether this source is switched on for searching.
+    def _current_sources(self) -> tuple[str, ...]:
+        """Search Sources can change while this modeless pane stays open."""
+        history = getattr(self._app_host, "_radio_history", None)
+        current: tuple[str, ...] = getattr(history, "search_sources_enabled", self._enabled_sources)
+        return current
 
-        A source that is off is never *contacted* -- this gates the fan-out
-        itself, not the results afterwards -- so switching sources off makes a
-        search quieter and faster, and stops its network traffic entirely.
-        """
-        return search_sources.is_enabled(self._enabled_sources, source_id)
+    def _source_on(self, source_id: str) -> bool:
+        """Check the current source selection before starting a lookup."""
+        return search_sources.is_enabled(self._current_sources(), source_id)
 
     def _spotify_client(self) -> Any:
         """The signed-in Spotify client, or ``None``.
@@ -1170,22 +1189,6 @@ class StationBrowserDialog(RecentSearchesMixin, ResultsViewMixin):
             return self._spotify_client_provider()
         except Exception:  # noqa: BLE001 -- an optional source, never fatal
             return None
-
-    def _iheart_index(self) -> list[Any]:
-        """The iHeart sitemap station index, fetched once per session (2 GETs).
-
-        Runs inside the off-thread search worker. A fetch failure caches an
-        empty list so a broken/blocked iHeart never re-hammers the network on
-        every keystroke's search.
-        """
-        if self._iheart_index_cache is None:
-            from quill.core.radio import iheart
-
-            try:
-                self._iheart_index_cache = iheart.fetch_station_index(safe_mode=self._safe_mode)
-            except iheart.IHeartError:
-                self._iheart_index_cache = []
-        return self._iheart_index_cache
 
     def _on_search_done(
         self,

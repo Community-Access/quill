@@ -472,6 +472,16 @@ def test_stop_all_cancels_a_reconnect_at_every_step_of_the_hand_off(
     rig: SimpleNamespace, step: str
 ) -> None:
     recorder = rig.recorder()
+    # Observe the state inside the actual completion callback, before the
+    # monitor gets another chance to retire its pending slot.
+    counts = []
+    finished = recorder._on_finished
+
+    def report(outcome):
+        counts.append((recorder.active_count, recorder.waiting_count))
+        finished(outcome)
+
+    recorder._on_finished = report
     raw = step == "probe"  # the codec probe only runs for a raw capture
     recorder.start(
         station_name="KFI",
@@ -499,6 +509,7 @@ def test_stop_all_cancels_a_reconnect_at_every_step_of_the_hand_off(
     assert recorder.active_count == 0
     assert recorder.waiting_count == 0
     assert rig.reports[0].how == "stopped"
+    assert counts == [(0, 0)]
     for process in rig.launched[1:]:
         assert process.terminated, "a continuation spawned after Stop must be killed"
 
