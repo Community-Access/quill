@@ -256,16 +256,21 @@ class PronunciationDictionaryDialog:
         right.Add(wx.StaticText(self.dialog, label="&Words in this dictionary:"), 0, wx.BOTTOM, 4)
         self._entry_list = wx.ListBox(self.dialog, choices=[])
         set_accessible_name(self._entry_list, "Words in this dictionary")
+        self._entry_list.Bind(wx.EVT_LISTBOX, lambda _e: self._update_entry_action_state())
         apply_listbox_activation(self._entry_list, lambda _e: self._on_edit_entry(None))
         right.Add(self._entry_list, 1, wx.EXPAND)
         e_btns = wx.BoxSizer(wx.HORIZONTAL)
         for lbl, handler in (
             ("&Add...", self._on_add_entry),
-            ("&Edit...", self._on_edit_entry),
+            ("Ed&it...", self._on_edit_entry),
             ("&Remove", self._on_remove_entry),
         ):
             b = wx.Button(self.dialog, label=lbl)
             b.Bind(wx.EVT_BUTTON, handler)
+            if lbl == "Ed&it...":
+                self._edit_entry_button = b
+            elif lbl == "&Remove":
+                self._remove_entry_button = b
             e_btns.Add(b, 0, wx.RIGHT, 4)
         right.Add(e_btns, 0, wx.TOP, 4)
         cols.Add(right, 1, wx.EXPAND | wx.ALL, 6)
@@ -311,6 +316,12 @@ class PronunciationDictionaryDialog:
         self._entry_list.Set(
             [f"{e.term} -> {e.replacement or e.term}" for e in d.entries] if d else []
         )
+        self._update_entry_action_state()
+
+    def _update_entry_action_state(self) -> None:
+        has_entry = 0 <= self._selected_entry_index() < self._entry_list.GetCount()
+        self._edit_entry_button.Enable(has_entry)
+        self._remove_entry_button.Enable(has_entry)
 
     def _selected_entry_index(self) -> int:
         return self._entry_list.GetSelection()

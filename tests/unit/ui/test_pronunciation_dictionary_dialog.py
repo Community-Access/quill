@@ -89,3 +89,31 @@ def test_manager_add_and_remove_entry(wx_app):
         dlg.dialog.Destroy()
     finally:
         frame.Destroy()
+
+
+def test_manager_edit_mnemonic_is_distinct_and_actions_follow_selection(wx_app):
+    frame = wx.Frame(None)
+    try:
+        dlg = PronunciationDictionaryDialog(frame, project_dir=None, enabled_ids=set())
+        dlg._dicts = [PronunciationDictionary(id="a", name="A")]
+        dlg._refresh_dict_list()
+        dlg._dict_list.SetSelection(0)
+        dlg._on_select_dict()
+
+        assert dlg._enabled.GetLabel() == "&Enabled for export"
+        assert dlg._edit_entry_button.GetLabel() == "Ed&it..."
+        assert dlg._enabled.GetLabel().upper().find("&E") != -1
+        assert dlg._edit_entry_button.GetLabel().upper().find("&I") != -1
+        assert dlg._edit_entry_button.IsEnabled() is False
+        assert dlg._remove_entry_button.IsEnabled() is False
+
+        dlg._dicts[0].entries.append(PronunciationEntry(term="QUILL", replacement="kwill"))
+        dlg._on_select_dict()
+        dlg._entry_list.SetSelection(0)
+        dlg._update_entry_action_state()
+        assert dlg._edit_entry_button.IsEnabled() is True
+        assert dlg._remove_entry_button.IsEnabled() is True
+
+        dlg.dialog.Destroy()
+    finally:
+        frame.Destroy()
