@@ -117,6 +117,17 @@ def clean_html(html: str) -> str:
     text = re.sub(r"<br\s*/?>\s*", "\n", text, flags=re.IGNORECASE)
     text = re.sub(r"<hr\s*/?>\s*", "\n" + "-" * 80 + "\n", text, flags=re.IGNORECASE)
 
+    # Preserve structural boundaries before stripping tags.  Compact sibling
+    # list items and table cells otherwise become indistinguishable.
+    text = re.sub(r"</li\s*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"<li\b[^>]*>", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"<(?:ul|ol)\b[^>]*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"</(?:ul|ol)\s*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"</(?:td|th)\s*>", "\t", text, flags=re.IGNORECASE)
+    text = re.sub(r"<(?:td|th)\b[^>]*>", "", text, flags=re.IGNORECASE)
+    text = re.sub(r"<tr\b[^>]*>", "\n", text, flags=re.IGNORECASE)
+    text = re.sub(r"</tr\s*>", "\n", text, flags=re.IGNORECASE)
+
     # Strip remaining tags.
     text = re.sub(r"<[^>]+>", "", text)
 
@@ -126,8 +137,11 @@ def clean_html(html: str) -> str:
     # Collapse excess whitespace.
     text = re.sub(r"\n\s*\n+", "\n\n", text)
     text = re.sub(r" +", " ", text)
+    text = re.sub(r" +\n", "\n", text)
+    text = re.sub(r"\n +", "\n", text)
+    text = re.sub(r"\n{3,}", "\n\n", text)
 
-    return text.strip()
+    return text.strip(" \r\n")
 
 
 @dataclass(slots=True)
