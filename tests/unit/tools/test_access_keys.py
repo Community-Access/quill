@@ -59,3 +59,11 @@ def test_distinct_labels_on_one_letter_collide() -> None:
     collisions = check_access_keys._collisions_in_scope("f.py", "D", sites)
     assert len(collisions) == 1
     assert collisions[0].letter == "S"
+
+
+def test_pronunciation_enabled_and_edit_have_distinct_mnemonics() -> None:
+    source = (
+        check_access_keys._REPO_ROOT / "quill/ui/pronunciation_dictionary_dialog.py"
+    ).read_text(encoding="utf-8")
+    assert 'label="Enabled for e&xport"' in source
+    assert '("&Edit...", self._on_edit_entry)' in source

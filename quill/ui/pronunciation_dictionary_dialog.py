@@ -236,7 +236,7 @@ class PronunciationDictionaryDialog:
         set_accessible_name(self._dict_list, "Dictionaries")
         self._dict_list.Bind(wx.EVT_LISTBOX, lambda _e: self._on_select_dict())
         left.Add(self._dict_list, 1, wx.EXPAND)
-        self._enabled = wx.CheckBox(self.dialog, label="&Enabled for export")
+        self._enabled = wx.CheckBox(self.dialog, label="Enabled for e&xport")
         self._enabled.Bind(wx.EVT_CHECKBOX, self._on_toggle_enabled)
         left.Add(self._enabled, 0, wx.TOP, 4)
         d_btns = wx.BoxSizer(wx.HORIZONTAL)
