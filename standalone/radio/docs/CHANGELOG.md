@@ -6,13 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
 
-## [3.0.4] — current published release (temporary Weather release hold)
-
-Radio remains at its published version while Quill Weather 3.0.0 is built.
-The 4.0.0 and 3.2.0 changes below are not part of this release; neither has
-been published.
-
 ## [4.0.0] - not yet released
+
+### Transcribe Recording (2026-12-16)
+
+- Select one finished local recording and press **Shift+F10**, then **T**.
+  Radio opens the file in QUILL Transcribe when available. The dialog
+  waits for your choices and asks before sending audio to a cloud service.
 
 ### Menus in long listening sessions (2026-12-16)
 

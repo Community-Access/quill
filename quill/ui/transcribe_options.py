@@ -74,11 +74,9 @@ class OutputChoice:
         return [self.summary]
 
     def duration(self, seconds: float) -> float:
-        episode = self.output.episode
-        if not episode or episode.start_ms is None:
-            return seconds
-        stop = episode.end_ms / 1000 if episode.end_ms else seconds
-        return max(0, stop - episode.start_ms / 1000)
+        from quill.core.windows_dictation.cloud_file_consent import recording_seconds
+
+        return recording_seconds(self.output.episode, seconds)
 
 
 class OutputDialog(wx.Dialog):
@@ -196,6 +194,13 @@ def configure(dialog: Any, root: Any, choice: OutputChoice) -> None:
         dialog.output.SetLabel("Uses a model on this computer for the WordPress draft.")
         dialog.output.SetHelpText("Cancel returns without making a transcript or uploading audio.")
         return
+    if dialog.purpose in ("radio", "radio-safe"):
+        dialog.file.SetEditable(False)
+        dialog.file.SetName("Saved Radio recording")
+        dialog.file.SetHelpText(
+            "Your selected Radio recording. Cancel to choose another recording in Radio. "
+            "For OpenAI, choose Add a Cloud Service to refresh its model list."
+        )
     if episode is not None:
         # Never let a different dropped file inherit this episode's identity or bounds.
         dialog.file.SetEditable(False)

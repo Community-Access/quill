@@ -2305,12 +2305,10 @@ writing while it listens, and it tells you when it is done.
 2. Type the full path of the file, or press **Browse...** (Alt+B) and choose
    it. You can also drag a file from File Explorer and drop it on the window.
 3. Check **Language spoken in the recording** (Alt+L): English or Spanish.
-4. Check **Speech model** (Alt+M). The most accurate model on your computer is
-   already chosen for you. Just below it, **About this model and this
-   recording** says what the model is good for, how long the recording is, and
-   about how long it should take on your computer, for example "The recording
-   is 12 minutes long. With Parakeet Ultra 0.6B, transcribing it should
-   take about 6 minutes on this computer."
+4. Check **Speech model** (**Alt+M**). The list starts with compatible
+   models on this computer. When one is ready, it is selected for you.
+   **About this model and this recording** describes it and estimates
+   the time. Use **Get More Models** (**Alt+D**) to add another.
 
    To check the language and model, press **Try the First Minute** (**Alt+I**).
    Read the sample and time estimate in **About this model and this recording**.
@@ -2366,8 +2364,9 @@ between sentences. A few more things happen on the way:
 Press **Shift+F5** to open **Transcribe a Recording**. Choose a recording
 and check **Find speakers** with **Alt+F**. Find speakers starts off. This editor remembers your choice.
 
-1. If the two models are missing, you can open **Speech Models** on the
-   **Speaker finding models** row. Choose **No** to carry on without labels.
+1. If no speaker model is on this computer, you can open **Speech Models**
+   on the **Speaker finding (Nemotron)** row. Choose **No** to carry on
+   without labels.
    Nothing downloads when you open either window.
 2. To get the models, choose **Download...**, check the source, size,
    licence and folder, and confirm. Keep **Speech Models** open until the
@@ -2375,53 +2374,91 @@ and check **Find speakers** with **Alt+F**. Find speakers starts off. This edito
    Safe Mode blocks downloads. Close Speech Models to return to the recording.
 3. Press **Alt+H** for **How many speakers**. Use the arrow keys to choose
    **Not sure** or a number from **2** to **8**. If you know the count, give
-   it. This helps keep two voices apart and avoids splitting one voice in
-   two. The count applies to the selected recordings. It survives a queue
+   it. Speaker finding never finds more voices than the number you give.
+   The count applies to the selected recordings. It survives a queue
    restart and resets to **Not sure** when you open a new dialog.
-4. Press **F1** on either control for help. Choose **Transcribe**. After
-   the words, **Progress** shows **Finding speakers**. Press
-   **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
+4. Press **F1** on either control for help. Choose **Transcribe**.
+   **Progress** shows **Finding speakers** first, then **Transcribing**.
+   Press **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
    while the local engine is busy. A stopped job saves no transcript.
 
-The first person to speak is Speaker 1. A new voice starts a new paragraph.
+The first person to speak is Speaker 1. A new voice starts a new paragraph,
+even in the middle of a sentence: the speaker model works out who is talking
+before the words are written, so each piece is written already knowing who
+said it.
 A speaker who continues into a second paragraph keeps the same label without
 having it repeated. If you asked for timestamps, the time comes first.
 
     [00:00:00] Speaker 1: Welcome to the show.
     [00:00:05] Speaker 2: Thanks for having me.
 
-If only one voice is detected, the text has no labels. If the models are
+If only one voice is detected, the text has no labels. If the model is
 missing or the speaker step fails, you still get the words. The completion
 notice explains what happened. For a failed model download, select it in
 Progress and choose **Retry**. On a metered connection, go back to **Speech
 Models** to confirm first.
 
 **Check the labels before sharing.** QUILL's December tests used short turns
-from ten readers. With two voices, about 89 percent of turns went to the
-right speaker. With three, about 74 percent did. The model found the right
-count in about 6 of 10 three-voice tests. Overlapping or similar voices and
-background noise can make results worse. On the test computer this step took
-about 7 minutes per hour of recording. Slower computers can take longer.
+from ten readers. With the Nemotron model, about 94 percent of turns went to
+the right speaker with two voices, and about 93 percent with three or four.
+On an 80-minute podcast with two hosts it found two speakers. Overlapping or
+similar voices and background noise can make results worse. On the test
+computer it took about 3 minutes per hour of recording. Slower computers can
+take longer.
+
+**A copy from a test build.** If a test build downloaded the earlier speaker
+finding models, **Speech Models** lists them as **Earlier speaker finding
+models**, marked not used. Find speakers never uses them. Select the row and
+choose **Remove** to free about 42 MB.
 
 **What stays on your computer.** Speaker finding runs locally. If you
 separately choose cloud transcription and approve it, the transcription
-service receives audio. No recording is needed to download the two local
-models, about 42 MB together from Hugging Face. The download uses sherpa-onnx
-conversions of [pyannote segmentation 3.0 (MIT)](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE)
-and [NVIDIA TitaNet-S](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0)
-under the [NeMo Toolkit licence (Apache 2.0)](https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE).
-Remove the pair together in **Dictation Settings**, **Speech Models**.
-The apps sharing this models folder will all lose access to the pair.
-Removing them leaves saved transcripts intact.
+service receives audio. No recording is sent to download the local model,
+about 121 MB from Hugging Face: NVIDIA's
+[Nemotron-3-Diarization](https://huggingface.co/nvidia/Nemotron-3-Diarization)
+in onnx-community's ONNX conversion, under the
+[OpenMDW-1.1 licence](https://openmdw.ai/license/1-1/), which QUILL saves
+beside the model. Where the program does not already have onnxruntime, the
+library that runs it, about 17 MB more comes from PyPI (pypi.org) with the
+same download, under the MIT licence; the confirmation says so before
+anything downloads.
+Remove it in **Dictation Settings**, **Speech Models**.
+The apps sharing this models folder will all lose access to it.
+Removing a model leaves saved transcripts intact.
 
 The editor saves this choice as `windows_dictation_find_speakers`.
 
 ### Which model for which recording
 
-The **Speech model** list shows every model on your computer, most accurate
-first: the two that come with QUILL Lite, and any you downloaded in Dictation
-Settings, Speech Models (see "Better accuracy: optional speech models"
-earlier in this chapter). Here is how to choose:
+The list includes ready local models for the selected language and
+configured recording services. A cloud model is never selected for you.
+
+Press **Alt+D** for **Get More Models**, even if a local model is
+already available. Browse with the arrow keys. **Details** (**Alt+T**)
+shows size, source, licence and folder. The suggestion is a missing saved
+model or the smallest download for your language. No audio is sent.
+
+- **Download** (**Alt+D** in Speech Models) keeps your current selection.
+  Use **Alt+M** back in the recording window to choose the new model.
+  **Use for Recording** (**Alt+U** in Speech Models) selects an installed
+  model without starting.
+- For one file, set your options first. **Download and Transcribe**
+  (**Alt+B**) starts that job once the model is ready and verified.
+- **Alt+L** cancels the download. On failure, choose **Retry Download**
+  or **Use Another Model**. Your recording and options stay selected.
+  A missing voice detector or runtime needs a repair or a fresh portable
+  copy.
+
+For cloud transcription, **Alt+V** opens setup where available. Sign in
+with the provider to get an API key. Microsoft Azure also needs a Speech
+region or endpoint. Save or press **Escape** to return. Choose a service
+model with **Alt+M**. Setup alone sends no recording. Before each upload,
+check the provider and estimated cost in US dollars at list price.
+Actual charges may differ. An unknown duration or rate means there is no
+estimate and you may still be charged. Choose **No** to decline. Safe
+Mode blocks downloads and cloud use.
+
+Choose a local model to suit the recording.
 
 - **Voice notes and dictated letters.** One clear voice, close to the
   microphone. **Moonshine tiny** is built in, is the fastest by far, and does
@@ -2690,10 +2727,11 @@ plain text transcript has no audio times.
 | H | Moves to the next section heading, which says when the section starts. |
 | Shift+H | Moves to the heading of the section you are in, or the one before it. |
 | Ctrl+Shift+H | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
 | Ctrl+G | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
 | Ctrl+. | Moves to the line being played now. Playback never moves your place by itself. |
 | Enter | Plays from the line you are on, when this transcript's recording is playing. |
-| W | Says who is speaking, the section, the time and which turn this is. |
+| W | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
 | Ctrl+F | Finds words in the transcript and says when they were said and by whom. |
 | F3 | Finds the same words again, further on. |
 | Shift+F3 | Finds the same words again, further back. |
@@ -2705,6 +2743,17 @@ plain text transcript has no audio times.
 | F | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
 | D | Describe a reader key without running it. D or Escape exits. |
 | Ctrl+Shift+N | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+**Who talked, and for how long.** Press **Ctrl+Shift+F** for the Speakers
+List. Each row says a speaker's name, how long they talk, their share of the
+talking, their number of turns and when they were first heard, in the order
+people first speak. For example: "Mike, 41 minutes, 52 percent, 63 turns,
+first heard at 24 seconds." Press **Enter** to go to that person's next turn
+after where you are reading. After their last turn it goes back to their
+first, and says so. If **F** is showing only someone else, the list shows
+everyone again so you can see the turn. **W** now also says how long the turn
+you are on runs, such as "2 minutes 10 seconds long". A transcript without
+times lists turns only.
 
 **Names and times**
 

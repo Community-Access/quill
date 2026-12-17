@@ -30,6 +30,7 @@ def stored_job(
         dash=str(job.dash),
         translate=bool(job.translate),
         keywords=[str(word) for word in job.keywords],
+        hint=str(getattr(job, "hint", "") or ""),
         find_speakers=bool(getattr(job, "find_speakers", False)),
         speaker_count=getattr(job, "speaker_count", 0),
         cloud_approved=cloud_approved is True and bool(cloud_scope),
@@ -38,7 +39,9 @@ def stored_job(
     )
 
 
-def ask_to_send(host: Any, job: Any) -> str:
+def ask_to_send(
+    host: Any, job: Any, *, measured_seconds: float = 0.0, source: tuple[int, ...] = ()
+) -> str:
     """On the UI thread, confirm this exact request. An empty answer cancels."""
     import wx
 
@@ -55,13 +58,19 @@ def ask_to_send(host: Any, job: Any) -> str:
     if not scope:
         host._dictation_say("Choose an available recording in Transcribe a Recording.")
         return ""
-    title, text = consent.question(job)
+    if source and source != consent.source_identity(Path(job.path)):
+        host._dictation_say("The recording changed. Select it again to confirm the new estimate.")
+        return ""
+    title, text = consent.question(job, measured_seconds=measured_seconds)
     parent = getattr(host, "_dictation_parent", lambda: None)()
     if (
         not text
         or show_message_box(text, title, wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, parent)
         != wx.YES
     ):
+        return ""
+    if safe_mode(host) or consent.unavailable(job.model) or scope != consent.approval_scope(job):
+        host._dictation_say("The recording or cloud account changed. Choose it again to confirm.")
         return ""
     return scope
 

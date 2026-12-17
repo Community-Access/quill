@@ -8,6 +8,9 @@ from typing import Any
 
 import pytest
 
+from tests.recording_models import bundled_speech as bundled_speech
+from tests.recording_models import speech_files as speech_files
+from tests.recording_models import wait_for_models
 from tests.wx_session import patch_call_after, shared_wx_app
 
 wx = pytest.importorskip("wx")
@@ -21,7 +24,7 @@ def wx_app():
 
 
 @pytest.fixture
-def quiet(monkeypatch):
+def quiet(monkeypatch, bundled_speech):
     from quill.core.windows_dictation import model_store, openai_models
 
     monkeypatch.setattr(model_store, "installed_models", lambda: [])
@@ -31,7 +34,11 @@ def quiet(monkeypatch):
 def _dialog(**kwargs: Any) -> Any:
     from quill.ui.dictation_transcribe_dialog import TranscribeFileDialog
 
-    return TranscribeFileDialog(None, load_openai=False, weak=True, warn=lambda _s: None, **kwargs)
+    dialog = TranscribeFileDialog(
+        None, load_openai=False, weak=True, warn=lambda _s: None, **kwargs
+    )
+    wait_for_models(dialog)
+    return dialog
 
 
 def _tick(option: Any, value: bool = True) -> None:
@@ -126,7 +133,7 @@ def test_yes_without_a_download_says_one_sentence_a_moment_later(wx_app) -> None
         later[0][1]()
         assert said == [NOT_DOWNLOADED]
         assert NOT_DOWNLOADED == (
-            "The speaker finding models were not downloaded; download them in Dictation "
+            "The speaker finding model was not downloaded; download it in Dictation "
             "Settings, Speech Models."
         )
     finally:
@@ -171,7 +178,7 @@ def test_the_stored_choice_changes_only_when_the_person_changes_it() -> None:
     assert not should_remember(True, True, ready=lambda: True)
 
 
-def test_checking_it_adds_the_cost_to_the_estimate(wx_app, quiet, tmp_path) -> None:
+def test_checking_it_adds_the_cost_to_the_estimate(wx_app, quiet, tmp_path, monkeypatch) -> None:
     recording = tmp_path / "talk.wav"
     recording.write_bytes(b"RIFF")
     dialog = _dialog(paths=[recording])
@@ -181,7 +188,8 @@ def test_checking_it_adds_the_cost_to_the_estimate(wx_app, quiet, tmp_path) -> N
         assert "Finding speakers adds" not in dialog.about.GetValue()
         dialog.speakers._ready = lambda: True
         _tick(dialog.speakers)
-        assert "Finding speakers adds about 7 minutes." in dialog.about.GetValue()
+        # Nemotron's estimate: the only model Find speakers runs.
+        assert "Finding speakers adds about 3 minutes." in dialog.about.GetValue()
         _tick(dialog.speakers, False)
         assert "Finding speakers adds" not in dialog.about.GetValue()
     finally:
@@ -222,8 +230,8 @@ def test_the_offer_opens_speech_models_on_their_row(wx_app, monkeypatch) -> None
         ready=lambda: True,
         open_models=lambda parent, announce, select: opened.append(select),
     )
-    assert ready == "ready" and opened == ["speaker_finding"]
-    assert "42 MB" in asked[0] and "never sent anywhere" in asked[0]
+    assert ready == "ready" and opened == ["speaker_finding_nemotron"]
+    assert "121 MB" in asked[0] and "never sent anywhere" in asked[0]
     assert "Keep Speech Models open until the download finishes." in asked[0]
     assert (
         transcribe_find_speakers.offer_speaker_models(
@@ -251,10 +259,12 @@ class _NowThread:
 def test_speech_models_lists_and_downloads_the_speaker_row(wx_app, monkeypatch, tmp_path) -> None:
     import quill.ui.dictation_models_dialog as module
     from quill.core.windows_dictation import model_store
-    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING
+    from quill.core.windows_dictation.model_catalog_speakers import SPEAKER_FINDING_NEMOTRON
     from quill.core.windows_dictation.speed_check import SpeedCheck
+    from quill.ui import dictation_model_text
 
     monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path / "models"))
+    monkeypatch.setattr(dictation_model_text, "needs_runtime", lambda _model: False)
     monkeypatch.setattr(module.threading, "Thread", _NowThread)
     patch_call_after(monkeypatch, lambda fn, *args: fn(*args))
     monkeypatch.setattr("quill.core.net_metered.connection_cost", lambda: "unmetered")
@@ -265,6 +275,7 @@ def test_speech_models_lists_and_downloads_the_speaker_row(wx_app, monkeypatch, 
         folder = Path(model_store.model_folder(model))
         folder.mkdir(parents=True, exist_ok=True)
         for item in model.files:
+            (folder / item.name).parent.mkdir(parents=True, exist_ok=True)
             (folder / item.name).write_bytes(b"\0" * item.size)
         return folder
 
@@ -272,18 +283,71 @@ def test_speech_models_lists_and_downloads_the_speaker_row(wx_app, monkeypatch, 
     said: list[str] = []
     check = SpeedCheck(tiny=0.01, cores=12, memory_gb=8.0)
     dialog = module.SpeechModelsDialog(
-        None, said.append, run_check=lambda: check, select=SPEAKER_FINDING.id
+        None, said.append, run_check=lambda: check, select=SPEAKER_FINDING_NEMOTRON.id
     )
     try:
-        assert dialog.selected() is SPEAKER_FINDING
+        assert dialog.selected() is SPEAKER_FINDING_NEMOTRON
+        assert dialog.models.GetCount() - 1 == dialog.models.GetSelection()  # older row hidden
         row = dialog.models.GetString(dialog.models.GetSelection())
-        assert row.startswith("Speaker finding models: Needed by Find speakers")
+        assert row.startswith("Speaker finding (Nemotron): Find speakers")
         assert "Tier" not in dialog.details.GetValue()
         assert not dialog.use.IsEnabled() and dialog.download.IsEnabled()
         dialog._on_download(None)
-        assert "Speaker finding models" in asked[-1] and "keep up" not in asked[-1]
-        assert model_store.installed(SPEAKER_FINDING)
-        assert "Find speakers can now be used" in said[-1]
+        assert "Speaker finding (Nemotron)" in asked[-1] and "keep up" not in asked[-1]
+        assert model_store.installed(SPEAKER_FINDING_NEMOTRON)
+        assert (
+            said[-1] == "Speaker finding (Nemotron) is downloaded. Find speakers can now be used."
+        )
         assert not dialog.use.IsEnabled()  # never a dictation engine
     finally:
         dialog.Destroy()
+
+
+def test_the_estimate_is_nemotrons_even_where_the_earlier_pair_is_here(
+    wx_app, monkeypatch, tmp_path
+) -> None:
+    """Regression (T11): the retired pair's slower estimate is gone with it."""
+    from quill.core.windows_dictation import model_store
+    from quill.core.windows_dictation.model_catalog_speakers import EARLIER_SPEAKER_FINDING
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    folder = model_store.model_folder(EARLIER_SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in EARLIER_SPEAKER_FINDING.files:
+        (folder / item.name).write_bytes(b"\0" * item.size)
+    frame, option = _option(ready=lambda: True, value=True)
+    try:
+        assert option.estimate_lines(3600.0) == ["Finding speakers adds about 3 minutes."]
+    finally:
+        frame.Destroy()
+
+
+def test_find_speakers_without_nemotron_offers_nemotron_not_the_earlier_pair(
+    tmp_path, monkeypatch
+) -> None:
+    """Regression (T11): with the earlier pair whole on disk and Nemotron
+    missing, checking Find speakers offers Nemotron's download, opens Speech
+    Models on Nemotron's row, and never counts the earlier pair as ready."""
+    from unittest.mock import Mock
+
+    from quill.core.windows_dictation import model_store
+    from quill.core.windows_dictation.model_catalog_speakers import (
+        EARLIER_SPEAKER_FINDING,
+        SPEAKER_FINDING_NEMOTRON,
+    )
+    from quill.ui import dialog_contract
+    from quill.ui.transcribe_find_speakers import _ready, offer_speaker_models
+
+    monkeypatch.setenv(model_store.DOWNLOADS_VARIABLE, str(tmp_path))
+    monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
+    folder = model_store.model_folder(EARLIER_SPEAKER_FINDING)
+    folder.mkdir(parents=True)
+    for item in EARLIER_SPEAKER_FINDING.files:
+        (folder / item.name).write_bytes(b"\0" * item.size)
+    assert not _ready()
+    prompt = Mock(return_value=wx.YES)
+    monkeypatch.setattr(dialog_contract, "show_message_box", prompt)
+    opened = Mock()
+    assert offer_speaker_models(None, open_models=opened) == "missing"
+    assert "121 MB" in prompt.call_args.args[0]
+    assert opened.call_args.kwargs["select"] == SPEAKER_FINDING_NEMOTRON.id

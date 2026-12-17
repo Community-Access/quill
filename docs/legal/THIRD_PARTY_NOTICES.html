@@ -275,7 +275,7 @@ quill/tools/build_third_party_notices.py. Do not edit it by hand.</p>
 </ul>
 <h2 id="summary-by-licence">Summary by licence</h2>
 <ul>
-<li>MIT License: 78 components</li>
+<li>MIT License: 81 components</li>
 <li>BSD 3-Clause License: 25 components</li>
 <li>Apache License, version 2.0: 22 components</li>
 <li>GNU General Public License, version 2: 10 components</li>
@@ -306,6 +306,7 @@ component</li>
 bundled libraries: 1 component</li>
 <li>Microsoft Visual C++ Redistributable licence terms: 1 component</li>
 <li>NVIDIA Open Model License: 1 component</li>
+<li>OpenMDW License Agreement, version 1.1: 1 component</li>
 <li>SCOWL word-list licence (Kevin Atkinson) and the affix-file licence
 (Geoff Kuenning, BSD-style): 1 component</li>
 <li>Unicode License v3: 1 component</li>
@@ -2181,6 +2182,42 @@ it only when that app’s declared dependencies require it.</li>
 and keep copyright notices. Pass on any NOTICE file the component
 carries. Say so if we changed the component.</li>
 </ul>
+<h3 id="onnx-runtime-python-package">ONNX Runtime (Python package)</h3>
+<ul>
+<li><strong>What it is:</strong> Runs Find speakers’ Nemotron model on
+the processor. QUILL for All carries it already; in QUILL Lite, QUILL
+Cast and QUILL Transcribe the pinned package is downloaded from PyPI
+with that model, only when you ask.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> 1.32.0</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) Microsoft Corporation</li>
+<li><strong>Upstream:</strong> <a
+href="https://onnxruntime.ai/">https://onnxruntime.ai/</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
+<h3 id="ctranslate2-python-package">CTranslate2 (Python package)</h3>
+<ul>
+<li><strong>What it is:</strong> Runs Whisper with names on the
+processor. The pinned package is downloaded from PyPI with the first
+Whisper with names model, only when you ask.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> 4.8.2</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2019-2026 The CTranslate2
+Authors (OpenNMT)</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/OpenNMT/CTranslate2">https://github.com/OpenNMT/CTranslate2</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
 <h3 id="ptts-phonon-text-to-speech-runtime">ptts (Phonon text-to-speech
 runtime)</h3>
 <ul>
@@ -2696,34 +2733,105 @@ installer or the portable zip.</li>
 <li><strong>What the licence asks of us:</strong> Keep the copyright
 notice and the permission notice with every copy.</li>
 </ul>
-<h3 id="find-speakers-for-local-recording-transcripts">Find speakers for
-local recording transcripts</h3>
+<h3 id="find-speakers-nvidia-nemotron-3-diarization">Find speakers:
+NVIDIA Nemotron-3-Diarization</h3>
 <ul>
-<li><strong>What it is:</strong> Labels the voices in a recording
-locally after the words are recognized. The optional pair is a separate
-download from Hugging Face.</li>
+<li><strong>What it is:</strong> Finds who is speaking, up to eight
+people, locally and before the words are recognized, so a transcript
+changes speaker in the right place. An optional download from Hugging
+Face.</li>
 <li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
 QUILL Transcribe.</li>
-<li><strong>Version:</strong> pyannote segmentation 3.0 and NVIDIA
-TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx</li>
-<li><strong>Licence:</strong> MIT (pyannote segmentation 3.0) and
-Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)</li>
-<li><strong>Copyright:</strong> Segmentation model copyright (c) 2022
-CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx
-project.</li>
+<li><strong>Version:</strong> Nemotron 3 Diarization (General Access,
+2026-09-23), ONNX conversion by onnx-community at commit
+353b6f8ad2cac3580e982d7fbdf0a010786b0406</li>
+<li><strong>Licence:</strong> OpenMDW-1.1</li>
+<li><strong>Copyright:</strong> NVIDIA Corporation. ONNX conversion by
+the onnx-community project.</li>
 <li><strong>Upstream:</strong> <a
-href="https://k2-fsa.github.io/sherpa/onnx/nemo/index.html">https://k2-fsa.github.io/sherpa/onnx/nemo/index.html</a></li>
+href="https://huggingface.co/nvidia/Nemotron-3-Diarization">https://huggingface.co/nvidia/Nemotron-3-Diarization</a></li>
 <li><strong>How it reaches you:</strong> Downloaded from the publisher
 only when you ask. QUILL checks the pinned files before use.</li>
-<li><strong>What the licence asks of us:</strong> Keep the pyannote MIT
-licence beside the segmentation model. See <a
-href="https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE">https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE</a>
-and the NVIDIA TitaNet-S card at <a
-href="https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0">https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0</a>
-which refers to <a
-href="https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE">https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE</a>.
-The converted files, their source revisions and their checksums are
-listed in model_catalog_speakers.py.</li>
+<li><strong>What the licence asks of us:</strong> Keep a copy of the
+OpenMDW-1.1 agreement and NVIDIA’s notices of origin with any copy of
+the model. QUILL writes the agreement beside the downloaded files, and
+NVIDIA’s model card (<a
+href="https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md">https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md</a>)
+is one of the pinned files. The files, their source revisions and their
+checksums are listed in model_catalog_speakers.py.</li>
+</ul>
+<h3
+id="find-speakers-speaker-cache-and-audio-front-end-adapted-code">Find
+speakers: speaker cache and audio front end (adapted code)</h3>
+<ul>
+<li><strong>What it is:</strong> About 200 lines in
+quill/core/transcription/sortformer.py: a numpy port of the offline
+speaker cache and log-mel feature extractor that run
+Nemotron-3-Diarization, so it needs no torch.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> Hugging Face Transformers 5.27.1, adapted
+2026-12-16</li>
+<li><strong>Licence:</strong> Apache-2.0</li>
+<li><strong>Copyright:</strong> Copyright 2026 The HuggingFace Inc.
+team. Copyright 2023 The HuggingFace Inc. team and the librosa &amp;
+torchaudio authors.</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/huggingface/transformers">https://github.com/huggingface/transformers</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+lines and the licence text, and say the files were changed. The module’s
+header does: torch replaced by numpy, offline path only.</li>
+</ul>
+<h3
+id="whisper-with-names-whisper-base-small-large-v3-turbo-and-distil-whisper-large-v3-ctranslate2">Whisper
+with names: Whisper base, small, large-v3-turbo and Distil-Whisper
+large-v3 (CTranslate2)</h3>
+<ul>
+<li><strong>What it is:</strong> Optional models for transcribing
+recordings that are told the names to listen for: in QUILL Cast the
+show, the episode and its people, and everywhere My Words and Phrases.
+Downloaded from Hugging Face only when you choose one.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> faster-whisper conversions pinned by
+commit and SHA-256 in
+quill/core/windows_dictation/model_catalog_hinted.py</li>
+<li><strong>Licence:</strong> MIT (each model); converted by SYSTRAN
+(faster-whisper) and, for turbo, deepdml</li>
+<li><strong>Copyright:</strong> Whisper: Copyright (c) 2022 OpenAI;
+Distil-Whisper: Copyright (c) 2023 The HuggingFace Team</li>
+<li><strong>Upstream:</strong> <a
+href="https://huggingface.co/Systran">https://huggingface.co/Systran</a></li>
+<li><strong>How it reaches you:</strong> Downloaded from the publisher
+only when you ask. QUILL checks the pinned files before use.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+notice and the permission notice with every copy.</li>
+</ul>
+<h3
+id="whisper-with-names-feature-extractor-and-decoding-adapted-code">Whisper
+with names: feature extractor and decoding (adapted code)</h3>
+<ul>
+<li><strong>What it is:</strong> About 250 lines in
+quill/core/transcription/whisper_ct2.py and whisper_tokens.py: the
+log-mel features, the byte-level tokenizer, the list of non-speech
+tokens and the temperature fallback, ported to numpy so Whisper with
+names needs neither faster-whisper nor torch.</li>
+<li><strong>Included in:</strong> QUILL for All, QUILL Lite, QUILL Cast,
+QUILL Transcribe.</li>
+<li><strong>Version:</strong> faster-whisper 1.2 and OpenAI Whisper,
+adapted 2026-12-17</li>
+<li><strong>Licence:</strong> MIT</li>
+<li><strong>Copyright:</strong> Copyright (c) 2023 SYSTRAN; Copyright
+(c) 2022 OpenAI</li>
+<li><strong>Upstream:</strong> <a
+href="https://github.com/SYSTRAN/faster-whisper">https://github.com/SYSTRAN/faster-whisper</a></li>
+<li><strong>How it reaches you:</strong> Bundled: it is inside the
+installer or the portable zip.</li>
+<li><strong>What the licence asks of us:</strong> Keep the copyright
+lines and the MIT licence text with the code; the modules’ headers name
+their sources.</li>
 </ul>
 <h3 id="espeak-ng">eSpeak NG</h3>
 <ul>
@@ -4134,12 +4242,12 @@ For more information on this, and how to apply and follow the GNU AGPL, see
 <p>Used by: cryptography, OpenSSL (libssl and libcrypto), PyNaCl (with
 libsodium), pypdfium2 (with PDFium), python-dateutil, regex, Requests,
 sherpa-onnx (with ONNX Runtime), tzdata, websocket-client, OpenAI Codex
-app-server (codex-app-server.exe), Find speakers for local recording
-transcripts, Kokoro-82M voices and kokoro-onnx, ptts (Phonon
-text-to-speech runtime), Phonon 31m English model and voices, Vosk small
-English model (vosk-model-small-en-us-0.15), Vosk speech recognition
-(with Kaldi), typescript-language-server, TypeScript (tsserver), OpenCV
-(opencv-python-headless), OpenVINO, zxing-cpp.</p>
+app-server (codex-app-server.exe), Find speakers: speaker cache and
+audio front end (adapted code), Kokoro-82M voices and kokoro-onnx, ptts
+(Phonon text-to-speech runtime), Phonon 31m English model and voices,
+Vosk small English model (vosk-model-small-en-us-0.15), Vosk speech
+recognition (with Kaldi), typescript-language-server, TypeScript
+(tsserver), OpenCV (opencv-python-headless), OpenVINO, zxing-cpp.</p>
 <p>What it asks of us: Ship the licence text and keep copyright notices.
 Pass on any NOTICE file the component carries. Say so if we changed the
 component.</p>
@@ -6678,15 +6786,18 @@ projections), PyYAML, RapidFuzz, setuptools, sherpa-onnx (with ONNX
 Runtime), sound_lib (with the BASS audio libraries), tomli, tqdm,
 truststore, urllib3, yt-dlp-ejs, Deno (deno.exe), ripgrep (rg.exe), TG
 Drop Deck (adapted code), Dictation models: Moonshine tiny (English),
-Whisper tiny.en and tiny (ONNX), Silero VAD, Find speakers for local
-recording transcripts, Kokoro-82M voices and kokoro-onnx, ptts (Phonon
-text-to-speech runtime), MathCAT, Piper text-to-speech engine, Whisper
-models (GGML format), whisper.cpp, Emoji catalog (Unicode
-emoji-test.txt, CLDR annotations, iamcal/emoji-data), BlindRadio network
-table, Image Description Toolkit (ideas and image prompt text), App
-icons, Page-turn sound (quill/assets/audio/page_turn.wav), Dial tuning
-hiss (quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav),
-QUILL sound packs (Ink and the indent-tone packs), VS Code accessibility
+Whisper tiny.en and tiny (ONNX), Silero VAD, ONNX Runtime (Python
+package), CTranslate2 (Python package), Whisper with names: Whisper
+base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2),
+Whisper with names: feature extractor and decoding (adapted code),
+Kokoro-82M voices and kokoro-onnx, ptts (Phonon text-to-speech runtime),
+MathCAT, Piper text-to-speech engine, Whisper models (GGML format),
+whisper.cpp, Emoji catalog (Unicode emoji-test.txt, CLDR annotations,
+iamcal/emoji-data), BlindRadio network table, Image Description Toolkit
+(ideas and image prompt text), App icons, Page-turn sound
+(quill/assets/audio/page_turn.wav), Dial tuning hiss
+(quill/assets/audio/dial_hiss_low.wav and dial_hiss_medium.wav), QUILL
+sound packs (Ink and the indent-tone packs), VS Code accessibility
 signal sounds (the VS Code Signals sound pack), Weather alert sound
 (quill/assets/audio/weather_alert.wav), Test and lint tools (pytest,
 ruff, mypy and their plugins), Node.js (node.exe), VS Code HTML, CSS,
@@ -7075,8 +7186,7 @@ patent must be licensed for everyone&#39;s free use or not licensed at all.
 
   The precise terms and conditions for copying, distribution and
 modification follow.
-
-
+
             GNU GENERAL PUBLIC LICENSE
    TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
 
@@ -7131,8 +7241,7 @@ above, provided that you also meet all of these conditions:
     License.  (Exception: if the Program itself is interactive but
     does not normally print such an announcement, your work based on
     the Program is not required to print an announcement.)
-
-
+
 These requirements apply to the modified work as a whole.  If
 identifiable sections of that work are not derived from the Program,
 and can be reasonably considered independent and separate works in
@@ -7190,8 +7299,7 @@ access to copy from a designated place, then offering equivalent
 access to copy the source code from the same place counts as
 distribution of the source code, even though third parties are not
 compelled to copy the source along with the object code.
-
-
+
   4. You may not copy, modify, sublicense, or distribute the Program
 except as expressly provided under this License.  Any attempt
 otherwise to copy, modify, sublicense or distribute the Program is
@@ -7248,8 +7356,7 @@ impose that choice.
 
 This section is intended to make thoroughly clear what is believed to
 be a consequence of the rest of this License.
-
-
+
   8. If the distribution and/or use of the Program is restricted in
 certain countries either by patents or by copyrighted interfaces, the
 original copyright holder who places the Program under this License
@@ -7302,8 +7409,7 @@ PROGRAMS), EVEN IF SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE
 POSSIBILITY OF SUCH DAMAGES.
 
              END OF TERMS AND CONDITIONS
-
-
+
         How to Apply These Terms to Your New Programs
 
   If you develop a new program, and you want it to be of the greatest
@@ -8841,6 +8947,32 @@ Governing Law. This Agreement will be governed in all respects by the laws of th
 Trade and Compliance. You agree to comply with all applicable export, import, trade and economic sanctions laws and regulations, as amended, including without limitation U.S. Export Administration Regulations and Office of Foreign Assets Control regulations. These laws include restrictions on destinations, end-users and end-use.
 
 Version Release Date: October 24, 2025</code></pre>
+<h3 id="openmdw-license-agreement-version-11">OpenMDW License Agreement,
+version 1.1</h3>
+<p>Used by: Find speakers: NVIDIA Nemotron-3-Diarization.</p>
+<p>What it asks of us: Keep a copy of this agreement and the model’s
+notices of origin with any copy of the model distributed. No obligations
+on outputs. Rights end for anyone who sues claiming the model infringes
+a patent or copyright.</p>
+<pre class="text"><code>OpenMDW License Agreement, version 1.1 (OpenMDW-1.1)
+
+By exercising rights granted to you under this agreement, you accept and agree to its terms.
+
+As used in this agreement, &quot;Model Materials&quot; means the materials provided to you under this agreement, consisting of: (1) one or more machine learning models (including architecture and parameters); and (2) all related artifacts (including associated data, documentation and software) that are provided to you hereunder.
+
+Subject to your compliance with this agreement, permission is hereby granted, free of charge, to deal in the Model Materials without restriction, including under all copyright, patent, database, and trade secret rights included or embodied therein.
+
+If you distribute any portion of the Model Materials, you shall retain in your distribution (1) a copy of this agreement, and (2) all copyright notices and other notices of origin included in the Model Materials that are applicable to your distribution.
+
+If you file, maintain, or voluntarily participate in a lawsuit against any person or entity asserting that the Model Materials directly or indirectly infringe any patent or copyright, then all rights and grants made to you hereunder are terminated, unless that lawsuit was in response to a corresponding lawsuit first brought against you.
+
+This agreement does not impose any restrictions or obligations with respect to any use, modification, or sharing of any outputs generated by using the Model Materials.
+
+THE MODEL MATERIALS ARE PROVIDED &quot;AS IS&quot;, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, TITLE, NONINFRINGEMENT, ACCURACY, OR THE ABSENCE OF LATENT OR OTHER DEFECTS OR ERRORS, WHETHER OR NOT DISCOVERABLE, ALL TO THE GREATEST EXTENT PERMISSIBLE UNDER APPLICABLE LAW.
+
+YOU ARE SOLELY RESPONSIBLE FOR (1) CLEARING RIGHTS OF OTHER PERSONS THAT MAY APPLY TO THE MODEL MATERIALS OR ANY USE THEREOF, INCLUDING WITHOUT LIMITATION ANY PERSON&#39;S COPYRIGHTS OR OTHER RIGHTS INCLUDED OR EMBODIED IN THE MODEL MATERIALS; (2) OBTAINING ANY NECESSARY CONSENTS, PERMISSIONS OR OTHER RIGHTS REQUIRED FOR ANY USE OF THE MODEL MATERIALS; OR (3) PERFORMING ANY DUE DILIGENCE OR UNDERTAKING ANY OTHER INVESTIGATIONS INTO THE MODEL MATERIALS OR ANYTHING INCORPORATED OR EMBODIED THEREIN.
+
+IN NO EVENT SHALL THE PROVIDERS OF THE MODEL MATERIALS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE MODEL MATERIALS, THE USE THEREOF OR OTHER DEALINGS THEREIN.</code></pre>
 <h3 id="python-software-foundation-license-version-2">Python Software
 Foundation License, version 2</h3>
 <p>Used by: audioop-lts, defusedxml, feedparser-sgmllib, Python
@@ -9711,8 +9843,7 @@ library.  If the library is modified by someone else and passed on, we
 want its recipients to know that what they have is not the original
 version, so that any problems introduced by others will not reflect on
 the original authors&#39; reputations.
-
-
+
   Finally, any free program is threatened constantly by software
 patents.  We wish to avoid the danger that companies distributing free
 software will individually obtain patent licenses, thus in effect
@@ -9759,8 +9890,7 @@ works together with the library.
 
   Note that it is possible for a library to be covered by the ordinary
 General Public License rather than by this special one.
-
-
+
                   GNU LIBRARY GENERAL PUBLIC LICENSE
    TERMS AND CONDITIONS FOR COPYING, DISTRIBUTION AND MODIFICATION
 
@@ -9807,8 +9937,7 @@ Library.
   You may charge a fee for the physical act of transferring a copy,
 and you may at your option offer warranty protection in exchange for a
 fee.
-
-
+
   2. You may modify your copy or copies of the Library or any portion
 of it, thus forming a work based on the Library, and copy and
 distribute such modifications or work under the terms of Section 1
@@ -9866,8 +9995,7 @@ instead of to this License.  (If a newer version than version 2 of the
 ordinary GNU General Public License has appeared, then you can specify
 that version instead if you wish.)  Do not make any other change in
 these notices.
-
-
+
   Once this change is made in a given copy, it is irreversible for
 that copy, so the ordinary GNU General Public License applies to all
 subsequent copies and derivative works made from that copy.
@@ -9918,8 +10046,7 @@ Library will still fall under Section 6.)
 distribute the object code for the work under the terms of Section 6.
 Any executables containing that work also fall under Section 6,
 whether or not they are linked directly with the Library itself.
-
-
+
   6. As an exception to the Sections above, you may also compile or
 link a &quot;work that uses the Library&quot; with the Library to produce a
 work containing portions of the Library, and distribute that work
@@ -9973,8 +10100,7 @@ restrictions of other proprietary libraries that do not normally
 accompany the operating system.  Such a contradiction means you cannot
 use both them and the Library together in an executable that you
 distribute.
-
-
+
   7. You may place library facilities that are a work based on the
 Library side-by-side in a single library together with other library
 facilities not covered by this License, and distribute such a combined
@@ -10015,8 +10141,7 @@ subject to these terms and conditions.  You may not impose any further
 restrictions on the recipients&#39; exercise of the rights granted herein.
 You are not responsible for enforcing compliance by third parties to
 this License.
-
-
+
   11. If, as a consequence of a court judgment or allegation of patent
 infringement or for any other reason (not limited to patent issues),
 conditions are imposed on you (whether by court order, agreement or
@@ -10068,8 +10193,7 @@ conditions either of that version or of any later version published by
 the Free Software Foundation.  If the Library does not specify a
 license version number, you may choose any version ever published by
 the Free Software Foundation.
-
-
+
   14. If you wish to incorporate parts of the Library into other free
 programs whose distribution conditions are incompatible with these,
 write to the author to ask for permission.  For software which is
@@ -10103,8 +10227,7 @@ SUCH HOLDER OR OTHER PARTY HAS BEEN ADVISED OF THE POSSIBILITY OF SUCH
 DAMAGES.
 
                      END OF TERMS AND CONDITIONS
-
-
+
            How to Apply These Terms to Your New Libraries
 
   If you develop a new library, and you want it to be of the greatest

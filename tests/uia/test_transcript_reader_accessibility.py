@@ -48,12 +48,16 @@ def _reader_keys(app, tmp_path, keys):
 
     wait_until(5, 0.1, lambda: focus().startswith("Transcript"))
     # Escape first clears the filter, then closes. No external player or audio needed.
-    reader.type_keys("sf{ESC}", set_foreground=False)
+    # Reader shortcuts use key codes in EVT_CHAR_HOOK. A Unicode text
+    # packet leaves the filter off, so Escape would close the whole window.
+    reader.type_keys("sf{ESC}", set_foreground=False, vk_packet=False)
     assert reader.is_visible()
     wait_until(5, 0.1, lambda: focus().startswith("Transcript"))
     # The first Escape only leaves Key Describer. A cancelled rename
     # should likewise return to the source line, without an edit file.
-    reader.type_keys("ds{ESC}", set_foreground=False)
+    reader.type_keys("ds{ESC}", set_foreground=False, vk_packet=False)
+    assert reader.is_visible()
+    wait_until(5, 0.1, lambda: focus().startswith("Transcript"))
     reader.type_keys("{F2}", set_foreground=False)
     rename = reader.child_window(title="Rename Speaker", control_type="Window")
     rename.wait("enabled visible", timeout=5)

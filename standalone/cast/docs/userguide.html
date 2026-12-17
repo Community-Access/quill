@@ -2402,27 +2402,54 @@ you can turn it into text offline. You do not need a service key. If you
 use a portable copy, keep the <strong>dictation-models</strong> folder
 beside the program.</p>
 <ol type="1">
-<li><p>Check the recording name, <strong>Language</strong>
-(<strong>Alt+L</strong>) and <strong>Speech model</strong>
-(<strong>Alt+M</strong>). The recording is fixed to your selection.
-Choose a local model to keep the sound on this computer. <strong>Add a
-Cloud Service</strong> (<strong>Alt+V</strong>) lets you set up Google
-Gemini, OpenAI or Microsoft Azure. Read the consent prompt for each
-recording before sending it. <strong>Try the First Minute</strong>
-(<strong>Alt+I</strong>) uses a local model only. It samples the start
-of the selected episode or chapter without sending the audio. To switch
-back to a local model, press <strong>Alt+M</strong>. In cloud setup,
-confirming <strong>Remove</strong> returns focus to
-<strong>Service</strong>. <strong>Escape</strong> closes setup and
-returns you to the model list.</p></li>
+<li><p>Check the episode or chapter. Press <strong>Alt+L</strong> for
+English or Spanish, then <strong>Alt+M</strong> for <strong>Speech
+model</strong>. Cast selects a compatible local model when one is
+available. <strong>Try the First Minute</strong>
+(<strong>Alt+I</strong>) previews the selection on this computer without
+sending audio.</p>
+<p><strong>Get More Models</strong> (<strong>Alt+D</strong>) works even
+if you already have a model. The suggestion is your missing saved model
+or the smallest available download for this language. Use the arrow keys
+to browse. Check the size, source, licence and folder in
+<strong>Details</strong> (<strong>Alt+T</strong>). Downloading a model
+sends no recording.</p>
+<ul>
+<li><strong>Download</strong> (<strong>Alt+D</strong>) keeps the current
+choice. When you hear “Model ready. Your episode is still selected,”
+choose a model with <strong>Alt+M</strong>. <strong>Use for
+Recording</strong> (<strong>Alt+U</strong> in Speech Models) selects an
+installed model without starting a job.</li>
+<li>To start this one job as soon as the download is verified, set your
+options first. Choose <strong>Download and Transcribe</strong>
+(<strong>Alt+B</strong>) and confirm. Cast tells you whether the job is
+queued or transcribing.</li>
+<li><strong>Cancel Download</strong> (<strong>Alt+L</strong>) stops the
+transfer. After a failure, choose <strong>Retry Download</strong> or
+<strong>Use Another Model</strong>. The episode or chapter and options
+stay selected. If the voice detector or local runtime is missing, repair
+the installation or extract a fresh portable copy.</li>
+</ul>
+<p><strong>Cloud is optional.</strong> Press <strong>Alt+V</strong> for
+<strong>Add a Cloud Service</strong>. Sign in with Google Gemini, OpenAI
+or Microsoft Azure to get your API key. Azure also needs a Speech region
+or endpoint. Save the key or press <strong>Escape</strong> to return.
+Setup never sends your recording. Select the cloud model yourself with
+<strong>Alt+M</strong>. Before each upload, check the provider,
+recording or chapter range and estimated cost in US dollars. This uses
+list prices. Actual charges may differ. If the rate or duration is
+unknown, the estimate is unavailable and charges may apply.
+<strong>No</strong> sends nothing. Safe Mode blocks downloads and cloud
+use.</p></li>
 <li><p>For a local transcript, press <strong>Alt+F</strong> to change
-<strong>Find speakers</strong>. Cast remembers your choice. If two small
-models are missing, you can get them from Hugging Face (about 42 MB).
-Choose <strong>Yes</strong> to open <strong>Speech Models</strong>.
-Choose <strong>Download</strong> (<strong>Alt+D</strong>) and wait there
-until it finishes. Close Speech Models. Or choose <strong>No</strong>
-and continue without labels. Safe Mode blocks new downloads. Speaker
-finding runs on this computer when you use a local model.</p>
+<strong>Find speakers</strong>. Cast remembers your choice. If the
+speaker model is missing, you can get it from Hugging Face (about 121
+MB, plus about 17 MB of supporting software where Cast needs it). Choose
+<strong>Yes</strong> to open <strong>Speech Models</strong>. Choose
+<strong>Download</strong> (<strong>Alt+D</strong>) and wait there until
+it finishes. Close Speech Models. Or choose <strong>No</strong> and
+continue without labels. Safe Mode blocks new downloads. Speaker finding
+runs on this computer when you use a local model.</p>
 <p>If <strong>How many speakers</strong> is available, choose
 <strong>Not sure</strong> or the number of voices you hear, from 2 to 8.
 The feed may also list a producer who never speaks. Google and Microsoft
@@ -2581,6 +2608,12 @@ it.</td>
 choose.</td>
 </tr>
 <tr>
+<td>Ctrl+Shift+F</td>
+<td>Lists each speaker in the order first heard, with how long they
+talk, their share of the talking and their number of turns. Enter goes
+to their next turn.</td>
+</tr>
+<tr>
 <td>Ctrl+G</td>
 <td>Goes to a time you type: minutes (“10”), minutes and seconds
 (“10:00”), or hours, minutes and seconds (“1:02:30”).</td>
@@ -2597,8 +2630,8 @@ playing.</td>
 </tr>
 <tr>
 <td>W</td>
-<td>Says who is speaking, the section, the time and which turn this
-is.</td>
+<td>Says who is speaking, the section, the time, which turn this is and
+how long the turn runs.</td>
 </tr>
 <tr>
 <td>Ctrl+F</td>
@@ -2654,6 +2687,18 @@ transcript.</td>
 </tr>
 </tbody>
 </table>
+<p><strong>Who talked, and for how long.</strong> Press
+<strong>Ctrl+Shift+F</strong> for the Speakers List. Each row says a
+speaker’s name, how long they talk, their share of the talking, their
+number of turns and when they were first heard, in the order people
+first speak. For example: “Mike, 41 minutes, 52 percent, 63 turns, first
+heard at 24 seconds.” Press <strong>Enter</strong> to go to that
+person’s next turn after where you are reading. After their last turn it
+goes back to their first, and says so. If <strong>F</strong> is showing
+only someone else, the list shows everyone again so you can see the
+turn. <strong>W</strong> now also says how long the turn you are on
+runs, such as “2 minutes 10 seconds long”. A transcript without times
+lists turns only.</p>
 <p><strong>Names and times</strong></p>
 <p>Press <strong>V</strong> to show or hide speakers. Press
 <strong>T</strong> to choose no timestamps, section headings only, each

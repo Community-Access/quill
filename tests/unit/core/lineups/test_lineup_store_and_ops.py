@@ -104,11 +104,15 @@ def test_a_busy_app_writing_in_turn_does_not_starve_the_other_out(
     real_write = storage.write_json_atomic
 
     def slow_disk(*args: object, **kwargs: object) -> None:
-        time.sleep(0.03)  # a loaded runner: fifteen saves take ~0.45 s
+        time.sleep(0.1)  # a slow disk: fifteen saves take over 1.5 s
         real_write(*args, **kwargs)  # type: ignore[arg-type]
 
+    # Shorter than the other app's batch of fifteen, so a waiter that timed the
+    # whole batch still gives up and fails this test; far longer than one save,
+    # because 0.25 s against a 0.03 s save failed on busy Windows runners when
+    # a single save, not the batch, outlasted it (PR CI on main, 2026-12-17).
     monkeypatch.setattr(storage, "write_json_atomic", slow_disk)
-    monkeypatch.setattr(store_module, "LOCK_WAIT_SECONDS", 0.25)  # longer than one save
+    monkeypatch.setattr(store_module, "LOCK_WAIT_SECONDS", 1.0)
     errors = _write_from_two_apps(tmp_path, outcome.lineup_id)
     assert errors == []
     found = set(keys(LineupStore(tmp_path).load(), outcome.lineup_id))

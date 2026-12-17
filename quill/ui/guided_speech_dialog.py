@@ -147,7 +147,37 @@ def show_guided_speech_setup(
     buttons = wx.BoxSizer(wx.HORIZONTAL)
     install_btn = wx.Button(dialog, wx.ID_OK, label="&Install")
     cancel_btn = wx.Button(dialog, wx.ID_CANCEL, label="&Cancel")
-    cancel_btn.SetDefault()
+    install_btn.SetDefault()
+
+    def _selection() -> tuple[str, str] | None:
+        engine = engine_box.GetSelection()
+        if not 0 <= engine < len(options):
+            return None
+        opt = options[engine]
+        models = _models(opt.engine_id)
+        index = model_list.GetSelection()
+        if not (opt.installed or opt.install_supported) or not 0 <= index < len(models):
+            return None
+        return (opt.engine_id, models[index].model_id) if models[index].model_id else None
+
+    def _confirm(_event: Any) -> None:
+        if _selection() is not None:
+            dialog.EndModal(wx.ID_OK)
+            return
+        engine_detail.SetValue(
+            "Select an available model before installing. If none are available, "
+            "choose another speech engine."
+        )
+        engine_detail.SetFocus()
+
+    def _model_key(event: Any) -> None:
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            _confirm(event)
+        else:
+            event.Skip()
+
+    model_list.Bind(wx.EVT_CHAR_HOOK, _model_key)
+    install_btn.Bind(wx.EVT_BUTTON, _confirm)
     buttons.AddStretchSpacer()
     for btn in (install_btn, cancel_btn):
         buttons.Add(btn, 0, wx.LEFT, 6)
@@ -158,12 +188,9 @@ def show_guided_speech_setup(
     apply_modal_ids(dialog, affirmative_id=wx.ID_OK, escape_id=wx.ID_CANCEL)
     engine_box.SetFocus()
 
-    chosen: tuple[str, str] | None = None
-    if show_modal_dialog(dialog, "Set up offline speech") == wx.ID_OK:
-        opt = options[engine_box.GetSelection()]
-        models = _models(opt.engine_id)
-        sel = model_list.GetSelection()
-        if models and 0 <= sel < len(models):
-            chosen = (opt.engine_id, models[sel].model_id)
-    dialog.Destroy()
-    return chosen
+    try:
+        if show_modal_dialog(dialog, "Set up offline speech") == wx.ID_OK:
+            return _selection()
+        return None
+    finally:
+        dialog.Destroy()
