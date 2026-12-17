@@ -669,7 +669,7 @@ def test_setup_skip_changes_nothing_but_is_remembered(
     # FUX-09: where Setup's key is, and where to try dictation safely first
     assert "Help menu (Ctrl+Alt+S)" in host.said[-1]
     assert host.said[-1].endswith(
-        "Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin."
+        "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin."
     )
 
 
@@ -710,7 +710,7 @@ def test_setup_finish_keeps_every_choice(host: Host, monkeypatch: pytest.MonkeyP
     assert host.dictation_key() == "Ctrl+Alt+PageDown" and startup == [True]
     assert host.said[-1] == (
         "Ready. Model: Whisper. To dictate, press Ctrl+Alt+PageDown in the field you want. "
-        "Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin."
+        "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin."
     )
 
 

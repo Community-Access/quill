@@ -40,11 +40,13 @@ from quill.apps.lite_preferences_ai import add_ai_consent_row
 from quill.apps.lite_preferences_collector import CollectorSavePrefs
 from quill.apps.lite_preferences_files import FileChangePrefs
 from quill.apps.lite_preferences_note_cue import NoteLineCuePrefs
+from quill.apps.lite_preferences_notify import NotifyPrefs
 from quill.apps.lite_preferences_portable import set_shared
 from quill.apps.lite_preferences_problems import ProblemsPanePrefs
 from quill.apps.lite_preferences_profile import ProfileRow
 from quill.apps.lite_preferences_save_folder import DocumentFolderPrefs
 from quill.apps.lite_preferences_typing import TypingAssistPrefs
+from quill.apps.lite_spell_language import SpellLanguagePrefs
 from quill.core.action_feedback import ACTION_FEEDBACK_LABELS
 from quill.core.action_feedback import coerce as coerce_feedback
 from quill.core.app_features import AppArea, AppFeatureSettings, AppProfile
@@ -296,6 +298,7 @@ def edit_preferences(
     )
     spell_typing.SetValue(bool(settings.spell_check_while_typing))
     root.Add(spell_typing, 0, wx.LEFT | wx.RIGHT, _PAD)
+    spell_language = SpellLanguagePrefs(dialog, root, settings, pad=_PAD)  # Alt+L
 
     # Two checkboxes rather than one, which is QUILL's granularity and the
     # better of the two: curly quotes and em dashes are different opinions and
@@ -356,6 +359,7 @@ def edit_preferences(
     )
     miss_choice.SetSelection(_feedback_index(getattr(settings, "find_not_found_feedback", "sound")))
     _stack(root, miss_label, miss_choice)
+    notify_prefs = NotifyPrefs(dialog, root, settings, pad=_PAD)  # beside what you hear
 
     heading_words = [HEADING_POSITION_LABELS[key] for key in HEADING_POSITIONS]
     heading_label = wx.StaticText(dialog, label="Say a &heading's level:")
@@ -491,7 +495,8 @@ def edit_preferences(
         features_changed = profile_row.apply()
         folder_changed = document_folder.apply()
         files_changed = file_prefs.apply() | collector_prefs.apply() | typing_prefs.apply()
-        files_changed |= note_cue_prefs.apply() | problems_prefs.apply()
+        files_changed |= note_cue_prefs.apply() | problems_prefs.apply() | notify_prefs.apply()
+        files_changed |= spell_language.apply()
         before = (
             settings.default_mode,
             settings.theme,

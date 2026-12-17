@@ -58,7 +58,7 @@ def test_unknown_engine_raises() -> None:
 def test_cloud_engine_requires_api_key() -> None:
     # A cloud provider with no key fails fast (before any synthesis call).
     with pytest.raises(ds.DocumentSpeechError, match="API key"):
-        ds.make_synthesizer(ds.SynthesisSpec(engine="openai", voice="nova"))
+        ds.make_synthesizer(ds.SynthesisSpec(engine="gemini", voice="Kore"))
 
 
 def test_cloud_engine_requires_ffmpeg(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -68,6 +68,13 @@ def test_cloud_engine_requires_ffmpeg(monkeypatch: pytest.MonkeyPatch) -> None:
 
     monkeypatch.setattr(ffmpeg_mod, "find_ffmpeg", lambda: None)
     with pytest.raises(ds.DocumentSpeechError, match="ffmpeg"):
+        ds.make_synthesizer(ds.SynthesisSpec(engine="gemini", voice="Kore", api_key="g-x"))
+
+
+def test_retired_openai_engine_says_why() -> None:
+    # OpenAI shuts down its read-aloud voices on 6 January 2027: the engine is
+    # refused with a sentence that says so, before any key or ffmpeg check.
+    with pytest.raises(ds.DocumentSpeechError, match="6 January 2027"):
         ds.make_synthesizer(ds.SynthesisSpec(engine="openai", voice="nova", api_key="sk-x"))
 
 

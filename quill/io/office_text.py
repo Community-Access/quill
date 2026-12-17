@@ -57,7 +57,6 @@ wx-free; strict-typed.
 from __future__ import annotations
 
 import subprocess
-import sys
 import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
@@ -338,21 +337,10 @@ def _libreoffice_converter() -> LegacyConverter | None:
         return None
 
     def convert(source: Path, target_suffix: str, out_dir: Path) -> Path:
-        flags = getattr(subprocess, "CREATE_NO_WINDOW", 0) if sys.platform == "win32" else 0
-        subprocess.run(  # noqa: S603 - argv list, resolved soffice, no shell
-            [
-                soffice,
-                "--headless",
-                "--convert-to",
-                target_suffix.lstrip("."),
-                "--outdir",
-                str(out_dir),
-                str(source),
-            ],
-            check=True,
-            capture_output=True,
-            timeout=90,
-            creationflags=flags,
+        from quill.io.libreoffice_runner import convert_in_temporary_directory
+
+        convert_in_temporary_directory(
+            soffice, source, target_suffix.lstrip("."), out_dir, timeout_seconds=90
         )
         converted = out_dir / f"{source.stem}{target_suffix}"
         if not converted.is_file():

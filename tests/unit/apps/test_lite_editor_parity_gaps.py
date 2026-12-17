@@ -202,6 +202,19 @@ def test_manage_replace_jobs_saves_what_was_changed(lite_window, lite_dialogs) -
     assert win.announcements[-1] == "Saved 1 replace job"
 
 
+def test_manage_replace_jobs_refuses_a_file_it_could_not_read(lite_window, lite_dialogs) -> None:
+    """#2998: an unreadable jobs file is not edited (and later overwritten) as the samples."""
+    win = lite_window("")
+    _jobs(win).mkdir(parents=True)  # exists, but reading it fails like a locked file
+    lite_dialogs.answer("manage_replace_jobs", [ReplaceJob("Mine", [ReplaceStep("a", "b")])])
+
+    win.cmd_manage_replace_jobs()
+
+    assert lite_dialogs.names() == []
+    assert _jobs(win).is_dir()
+    assert win.announcements[-1].endswith("Nothing was changed")
+
+
 # -- Fields that ask you something ---------------------------------------- #
 
 

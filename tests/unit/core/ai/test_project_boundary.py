@@ -183,3 +183,82 @@ def test_windows_trailing_dot_and_space_cannot_reach_a_secret(tmp_path):
         except ProjectError:
             continue
         raise AssertionError(f"{spelling!r} was accepted")
+
+
+# -- #2563: credential files by name, in one fixture project ------------------ #
+
+#: One file per pattern #2563 names, each holding a token-shaped line that a
+#: search would otherwise find.
+_CREDENTIAL_FILES = (
+    ".npmrc",
+    ".pypirc",
+    ".netrc",
+    "keys/id_ed25519",
+    "keys/id_ed25519.pub",
+    "certs/client.p12",
+    ".git-credentials",
+    ".docker/config.json",
+    "infra/terraform.tfstate",
+    "infra/terraform.tfstate.backup",
+    "infra/prod.tfvars",
+    "infra/prod.auto.tfvars.json",
+    "web/appsettings.Development.json",
+    "web/appsettings.Production.json",
+)
+
+
+@pytest.fixture
+def credential_project(tmp_path: Path) -> Project:
+    root = tmp_path / "creds"
+    (root / "web").mkdir(parents=True)
+    (root / "web" / "appsettings.json").write_text('{"Logging": {}}\n', encoding="utf-8")
+    (root / "web" / "Program.cs").write_text("class Program {}\n", encoding="utf-8")
+    (root / "infra").mkdir()
+    (root / "infra" / "main.tf").write_text('resource "x" "y" {}\n', encoding="utf-8")
+    for rel in _CREDENTIAL_FILES:
+        path = root / rel
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("password = hunter2-CANARY-2563\n", encoding="utf-8")
+    return Project(root)
+
+
+@pytest.mark.parametrize("rel", _CREDENTIAL_FILES)
+def test_credential_names_are_secret(rel: str) -> None:
+    assert is_secret_path(rel)
+    assert is_secret_path(rel.upper())  # Windows names are not case-sensitive
+
+
+@pytest.mark.parametrize(
+    "rel",
+    ["web/appsettings.json", "infra/main.tf", "docker/config.json", "src/docker_config.json"],
+)
+def test_their_harmless_neighbours_are_not_secret(rel: str) -> None:
+    assert not is_secret_path(rel)
+
+
+def test_credential_files_are_not_listed_read_or_searched(credential_project: Project) -> None:
+    result = credential_project.list_folder()
+    listed = {e.path for e in result.entries}
+    assert listed == {"web/appsettings.json", "web/Program.cs", "infra/main.tf"}
+    assert result.hidden_secrets == len(_CREDENTIAL_FILES)
+    for rel in _CREDENTIAL_FILES:
+        with pytest.raises(ProjectError):
+            credential_project.read(rel)
+    assert credential_project.search("CANARY-2563") == []
+    assert all(rel not in _CREDENTIAL_FILES for rel, _ in credential_project.files())
+
+
+def test_the_hidden_count_is_worded_for_one_and_for_many(
+    credential_project: Project, tmp_path: Path
+) -> None:
+    from quill.core.ai.project_tools import _list
+
+    many = _list(credential_project, {})
+    assert f"{len(_CREDENTIAL_FILES)} files hidden because they look like secrets" in many
+    one_root = tmp_path / "one"
+    one_root.mkdir()
+    (one_root / ".npmrc").write_text("//registry/:_authToken=x\n", encoding="utf-8")
+    (one_root / "a.txt").write_text("a\n", encoding="utf-8")
+    one = _list(Project(one_root), {})
+    assert "1 file hidden because it looks like a secret" in one
+    assert "they look" not in one

@@ -58,18 +58,47 @@ class SrWatchdogMixin:
             CHECK_INTERVAL_SECONDS * 1000, self._on_sr_watchdog_tick
         )
 
+    def _stop_sr_watchdog(self) -> None:
+        """Stop the cadence for good; safe to call twice, and before it started."""
+        self._sr_watchdog_stopped = True
+        call = getattr(self, "_sr_watchdog_call", None)
+        self._sr_watchdog_call = None
+        if call is not None:
+            try:
+                call.Stop()
+            except Exception:  # noqa: BLE001 - a timer already gone is a stopped one
+                pass
+
+    def _sr_watchdog_frame_gone(self) -> bool:
+        """True only when the window itself is destroyed or being destroyed.
+
+        A dead wx object is falsy and raises RuntimeError on any call. Any
+        other RuntimeError (a probe hiccup, an announcement backend failing)
+        is a passing fault, and stopping the watchdog for it would leave the
+        rest of the session unwatched without a word (#3835 row 22).
+        """
+        frame = getattr(self, "frame", None)
+        if frame is None:
+            return False
+        try:
+            return not frame or bool(frame.IsBeingDeleted())
+        except RuntimeError:
+            return True
+
     def _on_sr_watchdog_tick(self) -> None:
+        if getattr(self, "_sr_watchdog_stopped", False) or self._sr_watchdog_frame_gone():
+            return
         try:
             event = self._sr_watchdog.check()
             if event.kind == "died":
                 self._on_screen_reader_died(event.reader_name)
             elif event.kind == "recovered":
                 self._announce(recovered_message(event.reader_name))
-        except RuntimeError:
-            return  # the frame is going away; stop rescheduling
         except Exception:  # noqa: BLE001 - the watchdog must never take QUILL down
-            pass
-        self._schedule_sr_watchdog_check()
+            if self._sr_watchdog_frame_gone():
+                return  # the frame went away mid-check; stop rescheduling
+        if not getattr(self, "_sr_watchdog_stopped", False):
+            self._schedule_sr_watchdog_check()
 
     def _on_screen_reader_died(self, reader_name: str) -> None:
         """The environment collapsed: persist everything, then explain."""

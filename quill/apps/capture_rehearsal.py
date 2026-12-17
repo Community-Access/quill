@@ -24,12 +24,10 @@ class _Mix:
     pan: Any
 
     def routes(self):
-        # A level or position edit is safe to audition. An input identity,
-        # device, processing or track change requires a new review.
+        # A level, position or effect edit is safe to audition. An input
+        # identity, device or track change requires a new review.
         return tuple(
-            replace(
-                source, level_db=0.0, enabled=True, **({"pan": 0} if hasattr(source, "pan") else {})
-            )
+            replace(source, level_db=0.0, enabled=True, pan=0, processing=None, filters=())
             for source in self.sources
         )
 
@@ -77,7 +75,7 @@ class CaptureRehearsal:
         command(
             "back_to_sources",
             "&Back to sources",
-            host.app_audio.SetFocus,
+            lambda: host._reveal(host.app_audio),
             "Return to the selected row in Application audio.",
         )
         command(
@@ -94,8 +92,8 @@ class CaptureRehearsal:
         )
         self.kind = label(
             "Rehearsal audio",
-            wx.Choice(
-                panel,
+            lambda page: wx.Choice(
+                page,
                 choices=[
                     "Live sources",
                     "Music sample",
@@ -115,13 +113,13 @@ class CaptureRehearsal:
         )
         self.volume = label(
             "Rehearsal volume, percent",
-            wx.SpinCtrl(panel, min=0, max=100, initial=50),
+            lambda page: wx.SpinCtrl(page, min=0, max=100, initial=50),
             "Adjust playback within the rehearsal volume cap. Recording levels are unchanged.",
         )
         self._controls.extend((self.kind, self.loop, self.mono, self.volume))
         command(
             "rehearse_mix",
-            "&Rehearse the mix",
+            "&Rehearse the mix\tCtrl+F8",
             self.rehearse,
             "Hear approved inputs live on headphones or play the chosen samples.",
         )
@@ -176,6 +174,33 @@ class CaptureRehearsal:
 
     def menu_rows(self):
         return tuple(self._commands)
+
+    def visibility(self):
+        """Rehearsal-only buttons are hidden unless they apply (owner, 2026-12-14)."""
+        by = {key: control for key, _title, _action, control in self._commands}
+        playing = self.monitor is not None and self.monitor.active
+        adjusted = self._previous is not None and playing
+        return (
+            (by["stop_rehearsal"], playing),
+            (by["play_from_start"], self._mode in ("replay", "samples")),
+            (by["compare_mix"], adjusted),
+            (by["undo_mix"], adjusted),
+            (by["discard_mix"], self._mode == "replay"),
+        )
+
+    def fallback(self, lost):
+        """Where focus goes when a rehearsal-only button it was on is hidden:
+        Rehearse the mix, on the same tab."""
+        by = {key: control for key, _title, _action, control in self._commands}
+        hidden = ("stop_rehearsal", "play_from_start", "compare_mix", "undo_mix", "discard_mix")
+        if lost is not None and any(by[key] is lost for key in hidden):
+            return by["rehearse_mix"]
+        return None
+
+    def _shown(self):
+        follow = getattr(self.host, "_mode_visibility", None)
+        if follow is not None and hasattr(self.host, "pages"):
+            follow()
 
     def enable(self, enabled):
         self._enabled = enabled
@@ -316,6 +341,7 @@ class CaptureRehearsal:
         self._comparing = False
         if self.monitor.active:
             self._update(new)
+        self._shown()
 
     def _deliver(self, generation, event, message):
         if generation != self._generation or self._current is None or not self._idle():
@@ -327,6 +353,7 @@ class CaptureRehearsal:
         if event == "captured" and self._mode == "capture":
             self._mode = "replay"
             self._play(self._current)
+        self._shown()
 
     def _still_approved(self):
         try:
@@ -406,6 +433,7 @@ class CaptureRehearsal:
                     return
             elif self._mode != "replay" and self.monitor is not None and not self.before_take():
                 return
+            getattr(self.host, "_stop_hearing", lambda: False)()  # one monitor at a time
             if not self._confirm(mode, mix) or not self.before_take():
                 return
             self._mode, self._sample, self._sample_id = mode, sample, source_id
@@ -429,6 +457,7 @@ class CaptureRehearsal:
             }[sample]
             self.host._announce(f"{label}, not app audio.")
         self._play(mix)
+        self._shown()
 
     def test_source(self):
         source = self._focused()
@@ -526,6 +555,7 @@ class CaptureRehearsal:
         self._comparing = False
         if not self.monitor.active or self._update(previous):
             host._announce("Last rehearsal adjustment undone.")
+        self._shown()
 
     def stop(self):
         if self.monitor is None:
@@ -541,6 +571,7 @@ class CaptureRehearsal:
             self.host._announce("Rehearsal stopped.")
         else:
             self.host._announce("Stopping rehearsal. Wait before recording.")
+        self._shown()
 
     def discard(self):
         if self.before_take():
@@ -557,6 +588,7 @@ class CaptureRehearsal:
         try:
             if self.monitor is None or self.monitor.discard():
                 self.monitor = None
+                self._shown()
                 return True
         except (OSError, RuntimeError):
             pass

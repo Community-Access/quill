@@ -98,6 +98,7 @@ class PreparedDocument:
     #: its extracted text when the scan flagged anything (the "text" answer),
     #: and ``word_findings`` is what a save would drop.
     word: bool = False
+    word_language: str | None = None
     word_findings: tuple[str, ...] = ()
     #: Said after the commit when the rich read failed and the text opened.
     word_note: str = ""
@@ -205,7 +206,17 @@ def prepare_word(path: Path) -> PreparedDocument:
             word_note=f"Opened {path.name} as extracted text; the rich load failed.",
         )
     text = read_office_for_open(path) if findings else ""
-    return PreparedDocument(mode=RICH, rtf=rtf, text=text, word=True, word_findings=findings)
+    from quill.io.docx_properties import existing_properties
+
+    properties = existing_properties(path)
+    return PreparedDocument(
+        mode=RICH,
+        rtf=rtf,
+        text=text,
+        word=True,
+        word_findings=findings,
+        word_language=properties.language if properties else None,
+    )
 
 
 def prepare_mobi(path: Path) -> PreparedDocument:

@@ -30,6 +30,16 @@ DICTATION_ENTRIES: dict[str, str] = {
     # is a stale-checked process marker, not user data.
     "core/windows_dictation/file_queue.py::_write": "content",
     "core/windows_dictation/file_queue.py::try_acquire": "marker",
+    # Reader sidecars hold edits; display/output choices are preferences, not content.
+    "core/transcription/reader_store.py::save": "content",
+    "core/transcription/reader_store.py::save_options": "needs-versioning",
+    "core/transcription/reader_store.py::remember_format": "needs-versioning",
+    "core/transcription/reader_store.py::remember_cast_speakers": "needs-versioning",
+    # Provider choices and region only; keys live in the credential store.
+    "core/windows_dictation/cloud_files.py::_write_config": "needs-versioning",
+    # The shared job ledger includes pending stop/pause requests, not just history.
+    "core/work_progress_store.py::_write": "marker",
+    "core/work_progress_store.py::remove": "marker",
     # 2026-10-22: which removed models' one-time notice is due or said; an
     # unreadable file reads as none, which costs at most one missed sentence.
     "core/windows_dictation/removed_models.py::_write": "marker",

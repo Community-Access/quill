@@ -41,6 +41,7 @@ from quill.core.studio_capture import CaptureTarget
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 from quill.ui.studio_demo_actions import DemoActionsMixin
 from quill.ui.studio_demo_picture import DemoPictureMixin
 from quill.ui.studio_demo_sources import DemoSourcesMixin, recordable
@@ -166,6 +167,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         self.level = wx.SpinCtrlDouble(panel, min=low, max=high, initial=0.0, inc=1.0)
         self.level.SetDigits(0)
         set_accessible_name(self.level, "Level of the selected source, decibels")
+        set_spoken_name(self.level, "Level of the selected source, decibels")
         self.level.SetHelpText(
             "How loud the selected source is in the recording, from minus 60 to plus 12 "
             "decibels. 0 leaves it as it is. This never changes what you hear."

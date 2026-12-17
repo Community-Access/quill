@@ -5,6 +5,7 @@ from threading import Event
 
 import wx
 
+from quill.io.scanning.acquisition import API, COLOR, DPI, PageSource
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.feeder import discover_feeders, spool_feeder
 from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
@@ -57,11 +58,13 @@ class FeederCommands:
         """Spool every sheet in *feeder*. The caller has already set ``busy``."""
         stop = self.ocr_cancel = Event()
         existing = [p.image for p in self.pages]
+        side = "both sides" if duplex else "one side"
+        acquired = PageSource("feeder", feeder.name, f"{feeder.source}, {side}", DPI, COLOR, API)
 
         def append(path):
             if self.closed:
                 return
-            self.pages.append(ScanPage(path))
+            self.pages.append(ScanPage(path, acquired=acquired))
             self.page_list.Append(f"Page {len(self.pages)}")
             self.unsaved = True
             if self.current is None:

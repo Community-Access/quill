@@ -84,14 +84,28 @@ def test_the_newest_model_is_preselected_from_openais_list(wx_app) -> None:
 
 
 def test_a_chosen_model_that_went_away_is_said_once_and_not_replaced(wx_app) -> None:
-    dialog, said = _dialog(pending={"windows_dictation_openai_model": "gpt-4o-transcribe"})
+    dialog, said = _dialog(pending={"windows_dictation_openai_model": "gpt-old-transcribe"})
     try:
         dialog.show_models(["gpt-live-transcribe", "gpt-transcribe"], "")
-        assert len(said) == 1 and "gpt-4o-transcribe" in said[0]
+        assert len(said) == 1 and "gpt-old-transcribe" in said[0]
         assert dialog.model.GetSelection() == wx.NOT_FOUND
         assert dialog.values()["windows_dictation_openai_model"] == ""  # never a silent switch
         dialog.model.SetSelection(1)
         assert dialog.values()["windows_dictation_openai_model"] == "gpt-transcribe"
+    finally:
+        dialog.Destroy()
+
+
+def test_a_retired_choice_moves_to_gpt_transcribe_and_is_said_once(wx_app) -> None:
+    """Jeff, 2026-12-15: OpenAI's retired transcription models move to gpt-transcribe."""
+    dialog, said = _dialog(pending={"windows_dictation_openai_model": "whisper-1"})
+    try:
+        dialog.show_models(["gpt-live-transcribe", "gpt-transcribe"], "")
+        assert len(said) == 1 and "whisper-1" in said[0] and "gpt-transcribe" in said[0]
+        assert dialog.model.GetStringSelection() == "gpt-transcribe"
+        assert dialog.values()["windows_dictation_openai_model"] == "gpt-transcribe"
+        assert said[0] == dialog.model_status.GetValue()
+        assert "whisper-1" not in dialog.model.GetStrings()
     finally:
         dialog.Destroy()
 

@@ -2,7 +2,8 @@ from __future__ import annotations
 
 import csv
 import io
-from collections.abc import Callable
+import re
+from collections.abc import Callable, Iterator
 
 import wx.grid as wx_grid
 
@@ -25,13 +26,79 @@ def detect_csv_delimiter(text: str, default: str = ",") -> str:
     return dialect.delimiter
 
 
+#: One physical line with its own ending (CRLF, LF or CR), or a last line without one.
+_LINE = re.compile(r"[^\r\n]*(?:\r\n|\n|\r)|[^\r\n]+\Z")
+
+
+def _records(text: str, delimiter: str) -> list[tuple[str, list[str]]]:
+    """Each CSV record as (its exact source text, its fields).
+
+    A quoted field may span lines, so a record is however many lines the
+    reader consumed for it; keeping the source text is what lets one edit
+    rewrite one record and leave the rest of the document as it was (#3680).
+    """
+    lines = _LINE.findall(text)
+    consumed = 0
+
+    def feed() -> Iterator[str]:
+        nonlocal consumed
+        for line in lines:
+            consumed += 1
+            yield line
+
+    records: list[tuple[str, list[str]]] = []
+    start = 0
+    for fields in csv.reader(feed(), delimiter=delimiter):
+        records.append(("".join(lines[start:consumed]), list(fields)))
+        start = consumed
+    return records
+
+
 def parse_csv_rows(text: str, delimiter: str) -> list[list[str]]:
-    reader = csv.reader(io.StringIO(text), delimiter=delimiter)
-    rows = [list(row) for row in reader]
+    rows = [fields for _source, fields in _records(text, delimiter)]
     if not rows:
         return [[""]]
     width = max(len(row) for row in rows)
     return [row + [""] * (width - len(row)) for row in rows]
+
+
+def replace_csv_cell(text: str, delimiter: str, row: int, col: int, value: str) -> str:
+    """*text* with one cell changed, every other record left byte for byte.
+
+    Rewriting the whole grid padded ragged rows, turned blank lines into
+    delimiter rows, re-quoted every field and changed line endings on any
+    one-cell edit (#3680). Only the edited record is re-serialised here, with
+    its own line ending, and only as wide as it was or as the edit needs.
+    """
+    records = _records(text, delimiter)
+    while len(records) <= row:  # a grid row past the text's last record
+        if records and not records[-1][0].endswith(("\n", "\r")):
+            records[-1] = (records[-1][0] + "\n", records[-1][1])
+        records.append(("", []))
+    source, fields = records[row]
+    fields = fields + [""] * (col + 1 - len(fields))
+    if fields[col] == value:
+        return text
+    fields[col] = value
+    ending = source[len(source.rstrip("\r\n")) :]
+    if any(fields):
+        out = io.StringIO()
+        csv.writer(out, delimiter=delimiter, lineterminator="\n").writerow(fields)
+        line = out.getvalue()[:-1]
+    else:  # every field emptied: delimiters only, never a quoted ""
+        line = delimiter * (len(fields) - 1)
+    records[row] = (line + ending, fields)
+    return "".join(source for source, _fields in records)
+
+
+def column_label(index: int) -> str:
+    """A spreadsheet column name: A to Z, then AA, AB and on (#3680)."""
+    label = ""
+    index += 1
+    while index:
+        index, rest = divmod(index - 1, 26)
+        label = chr(65 + rest) + label
+    return label
 
 
 def serialize_csv_rows(rows: list[list[str]], delimiter: str) -> str:
@@ -53,6 +120,8 @@ class CsvGridSurface:
         self._document = document
         self._on_change = on_change
         self._suspend_sync = False
+        # wx.grid.Grid has no IsCreated (wxPython 4.3): track CreateGrid here.
+        self._grid_made = False
         self._delimiter = detect_csv_delimiter(document.text, ",")
 
         wx = self._wx
@@ -201,7 +270,10 @@ class CsvGridSurface:
         self.text_ctrl.Bind(wx.EVT_LEFT_UP, frame._on_editor_caret_activity)
         self.text_ctrl.Bind(wx.EVT_SET_FOCUS, frame._on_editor_caret_activity)
         self.text_ctrl.Bind(wx.EVT_CONTEXT_MENU, frame._on_editor_context_menu)
-        self.grid.Bind(wx_grid.EVT_GRID_CELL_CHANGED, lambda _event: self._on_grid_changed())
+        self.grid.Bind(
+            wx_grid.EVT_GRID_CELL_CHANGED,
+            lambda event: self._on_grid_changed(event.GetRow(), event.GetCol()),
+        )
         self.grid.Bind(wx_grid.EVT_GRID_SELECT_CELL, frame._on_editor_caret_activity)
         self.grid.Bind(wx_grid.EVT_GRID_RANGE_SELECT, frame._on_editor_caret_activity)
         self.grid.Bind(wx_grid.EVT_GRID_LABEL_LEFT_CLICK, frame._on_editor_caret_activity)
@@ -233,12 +305,17 @@ class CsvGridSurface:
             self._suspend_sync = False
         self._on_change()
 
-    def _on_grid_changed(self) -> None:
+    def _on_grid_changed(self, row: int = -1, col: int = -1) -> None:
         if self._suspend_sync:
             return
         self._suspend_sync = True
         try:
-            self.text_ctrl.ChangeValue(self._grid_to_text())
+            if row >= 0 and col >= 0:  # one cell: only its record is rewritten (#3680)
+                value = self.grid.GetCellValue(row, col)
+                text = replace_csv_cell(self.text_ctrl.GetValue(), self._delimiter, row, col, value)
+            else:
+                text = self._grid_to_text()
+            self.text_ctrl.ChangeValue(text)
         finally:
             self._suspend_sync = False
         self._on_change()
@@ -247,8 +324,9 @@ class CsvGridSurface:
         rows = parse_csv_rows(text, self._delimiter)
         row_count = len(rows)
         col_count = max((len(row) for row in rows), default=1)
-        if not self.grid.IsCreated():
+        if not self._grid_made:
             self.grid.CreateGrid(row_count, col_count)
+            self._grid_made = True
         else:
             existing_rows = self.grid.GetNumberRows()
             existing_cols = self.grid.GetNumberCols()
@@ -264,10 +342,10 @@ class CsvGridSurface:
             for col_index, value in enumerate(row):
                 self.grid.SetCellValue(row_index, col_index, value)
         for col_index in range(col_count):
-            self.grid.SetColLabelValue(col_index, f"{chr(65 + col_index)}")
+            self.grid.SetColLabelValue(col_index, column_label(col_index))
 
     def _grid_to_text(self) -> str:
-        if not self.grid.IsCreated():
+        if not self._grid_made:
             return self.text_ctrl.GetValue()
         rows: list[list[str]] = []
         for row_index in range(self.grid.GetNumberRows()):

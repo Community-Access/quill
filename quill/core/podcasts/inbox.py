@@ -77,7 +77,10 @@ def effective_inbox_folder_id(
     remembered = show.inbox_default_folder_id
     if remembered and find_inbox_folder(library, remembered) is not None:
         return remembered
-    return None
+    from quill.core.podcasts.inbox_folder_copy import copied_folder
+
+    copied = copied_folder(library, show, episode)
+    return copied if copied and find_inbox_folder(library, copied) is not None else None
 
 
 def file_episode(
@@ -203,7 +206,7 @@ def iter_inbox_pairs(library: PodcastLibrary) -> Iterator[tuple[PodcastShow, Pod
             continue
         hidden = hide_predicate(library, show, SCOPE_INBOX)
         for episode in show.episodes:
-            if episode.played:
+            if not episode.unheard:  # played, or hidden (Hide Episode)
                 continue
             if library.inbox_assignments.get(inbox_key(show.id, episode.guid)) in (
                 TRIMMED_MARKER,

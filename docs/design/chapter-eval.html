@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Measuring chapter finding</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="measuring-chapter-finding">Measuring chapter finding</h1>
+<p>A developer note for R-CHAPTERS (“measured first”). It covers how to
+build the corpus, how to run the score, how to read the numbers, and how
+to add a finder. Nothing here runs inside the app.</p>
+<h2 id="what-it-measures">What it measures</h2>
+<p>Some podcasts publish their own chapters
+(<code>&lt;podcast:chapters&gt;</code>) <strong>and</strong> a timed
+transcript (<code>&lt;podcast:transcript&gt;</code> as WebVTT, SRT or
+JSON). For those episodes, the published chapters are the answer. The
+harness hides them, lets a finder guess from the transcript, and
+compares the guess with what the publisher wrote.</p>
+<p>A clue is kept only if it moves these numbers. A clue that does not
+is dropped, however sensible it sounds.</p>
+<h2 id="the-pieces">The pieces</h2>
+<ul>
+<li><code>quill/core/podcasts/chapter_eval.py</code> is the scorer. It
+is pure and strict-typed.</li>
+<li><code>quill/core/podcasts/chapter_eval_cases.py</code> holds the
+case format and the corpus loader.</li>
+<li><code>quill/core/podcasts/chapter_segment.py</code> is the shipped
+tier 3 segmenter. <code>chapter_inference.py</code> re-exports it.</li>
+<li><code>quill/core/podcasts/chapter_finders_experimental.py</code>
+holds the finder registry and the variants under test. <strong>Nothing
+in the app imports it.</strong></li>
+<li><code>quill/tools/chapter_eval_corpus.py</code> is the corpus
+builder. It needs the network.</li>
+<li><code>quill/tools/chapter_eval_feeds.json</code> is the committed
+feed list: show names and feed addresses only.</li>
+<li><code>quill/tools/chapter_eval.py</code> is the harness. It works
+offline.</li>
+<li><code>tests/unit/core/podcasts/fixtures/chapter_eval/</code> is a
+three-case synthetic corpus, written for the tests.</li>
+</ul>
+<h2 id="building-the-corpus">Building the corpus</h2>
+<p>The builder is run by a person, never by the app, and it is the only
+part that reaches the network:</p>
+<pre><code>python -m quill.tools.chapter_eval_corpus probe --feeds quill/tools/chapter_eval_feeds.json
+python -m quill.tools.chapter_eval_corpus build --feeds quill/tools/chapter_eval_feeds.json</code></pre>
+<ul>
+<li><code>probe</code> reads each feed and says how many of its newest
+episodes carry both tags. It reads no transcripts.</li>
+<li><code>build</code> keeps up to <code>--per-feed</code> episodes per
+feed (default 3), looking at the newest <code>--scan</code> episodes
+(default 25). It skips episodes with fewer than
+<code>--min-chapters</code> published chapters (default 3), and it skips
+transcripts that carry no timings.</li>
+<li><code>--with-audio</code> also downloads each episode’s audio, for
+the silence tier. It is off by default because of size.</li>
+</ul>
+<p>Feeds, chapters and transcripts are fetched and parsed by Cast’s own
+code: <code>feed_reader.fetch_and_parse_feed</code>,
+<code>chapters.fetch_and_parse_chapters</code> and
+<code>transcripts.fetch_transcript_cues</code>. The audio download is
+the tool’s one fetch of its own, and it has an entry in the network
+egress audit.</p>
+<p><strong>The corpus lives outside the repository</strong>, by default
+in <code>%LOCALAPPDATA%\QuillVille\dev\chapter-eval\</code>. Transcripts
+are other people’s copyrighted work, so only the feed list is committed.
+Everything downloaded is treated as data: it is parsed as JSON, WebVTT
+or SRT, and never executed.</p>
+<h3 id="the-case-format">The case format</h3>
+<p>There is one JSON file per episode, at
+<code>&lt;show&gt;/&lt;episode&gt;-&lt;hash&gt;.json</code>:</p>
+<pre><code>{
+  &quot;format&quot;: &quot;quill-chapter-eval/1&quot;,
+  &quot;episode_id&quot;: &quot;...&quot;, &quot;show_title&quot;: &quot;...&quot;, &quot;episode_title&quot;: &quot;...&quot;, &quot;feed_url&quot;: &quot;...&quot;,
+  &quot;duration_ms&quot;: 3600000,
+  &quot;chapters&quot;: [{&quot;start_ms&quot;: 0, &quot;title&quot;: &quot;Intro&quot;}],
+  &quot;cues&quot;: [{&quot;start_ms&quot;: 0, &quot;end_ms&quot;: 4100, &quot;text&quot;: &quot;...&quot;, &quot;speaker&quot;: &quot;&quot;}],
+  &quot;audio_path&quot;: &quot;optional, relative to the case file&quot;
+}</code></pre>
+<p>Files whose names start with <code>_</code>, such as the builder’s
+<code>_manifest.json</code>, are not cases.</p>
+<h2 id="running-the-score">Running the score</h2>
+<pre><code>python -m quill.tools.chapter_eval run
+python -m quill.tools.chapter_eval run --candidate pause --candidate signposts
+python -m quill.tools.chapter_eval run --tier cascade --json
+python -m quill.tools.chapter_eval list</code></pre>
+<ul>
+<li><code>--corpus DIR</code> points at another corpus. The default is
+the folder above.</li>
+<li><code>--tier transcript|silence|cascade</code> picks the baseline.
+The default, <code>transcript</code>, is the shipped tier 3.</li>
+<li><code>--candidate transcript-old</code> scores tier 3 as it was
+before 15 December 2026, for comparison.</li>
+<li><code>--candidate NAME</code>, which may be repeated, adds a finder
+from the registry. Each one is printed beside the baseline with the
+differences.</li>
+<li><code>--json</code> prints the same numbers, plus one row per
+episode, as JSON.</li>
+</ul>
+<p>The report is plain text, one line per row, with no box drawing, so
+it reads well with a screen reader.</p>
+<h2 id="reading-the-numbers">Reading the numbers</h2>
+<p><strong>Boundaries.</strong> A “break” is the start of every
+published chapter except the opening one. A start within the first
+second counts as the opening.</p>
+<ul>
+<li>Guesses are matched to breaks one-to-one, greedily, nearest pair
+first.</li>
+<li><strong>Precision</strong> is the share of guesses that matched a
+real break.</li>
+<li><strong>Recall</strong> is the share of real breaks that were
+found.</li>
+<li><strong>F1</strong> is their harmonic mean.</li>
+</ul>
+<p>Each is reported at 15, 30 and 60 seconds. 30 seconds is the
+headline: a break within half a minute is one a listener would accept as
+the same break. The gap between the three tolerances tells you whether a
+finder is roughly right or exactly right.</p>
+<p><strong>Micro and macro.</strong> Micro pools every break in the set.
+Macro averages the episodes. Shows with many short chapters dominate
+micro, so read both.</p>
+<p><strong>Mean offset</strong> is the average distance of the matched
+breaks, at each tolerance.</p>
+<p><strong>Pk and WindowDiff</strong> are the standard segmentation
+error rates. Lower is better, and 0.0 is perfect. Both slide a probe
+across the episode in one-second steps. The probe is half the mean
+published section long.</p>
+<ul>
+<li>Pk asks whether the two ends of the probe are in the same section,
+for both answers.</li>
+<li>WindowDiff asks whether the probe holds the same number of breaks.
+That makes it harsher on a finder that cuts one section into
+several.</li>
+</ul>
+<p>Proposing nothing, or proposing everything, scores near 0.5.</p>
+<p><strong>Title overlap</strong> is the Dice overlap of the content
+words in a guessed title and in the matched published title. It is
+case-folded, and function words and numbers are dropped. It is reported
+for later work on naming. It is never the headline, because a good title
+can share no words with the publisher’s.</p>
+<p><strong>The <code>even</code> floor.</strong> <code>even</code> cuts
+the episode into equal slices, as many as the publisher wrote. It knows
+the count and nothing else. A finder that loses to <code>even</code>
+knows less about where the breaks are than the episode’s length
+does.</p>
+<h2 id="adding-a-finder">Adding a finder</h2>
+<p>Write a function in <code>chapter_finders_experimental.py</code>. It
+takes an <code>EvalCase</code> and returns a list of <code>Mark</code>
+(start in milliseconds, plus a title), or <code>None</code> when it
+cannot run on that case. Then add one line to <code>FINDERS</code>.</p>
+<ul>
+<li>A finder may read <code>case.cues</code>,
+<code>case.duration_ms</code> and <code>case.audio_path</code>.</li>
+<li>It must never read <code>case.chapters</code>, because that is the
+answer. <code>test_finders_never_read_the_answer</code> runs every
+finder with the chapters removed and fails if the result changes.
+<code>even</code> is the one documented exception: it reads the
+count.</li>
+</ul>
+<p>Run it with <code>--candidate NAME</code>. Keep it only if it beats
+the baseline at 30 seconds without making Pk and WindowDiff worse, and
+say in the pull request which shows it helped and which it hurt. Wiring
+a finder into the app is a separate change, and it comes after the
+evidence.</p>
+<h2 id="baseline-and-first-variants-15-december-2026">Baseline and first
+variants, 15 December 2026</h2>
+<p>The corpus has 27 episodes from 9 podcasts, 3 each: Podcasting 2.0,
+No Agenda, Practical AI, LINUX Unplugged, This Week in Bitcoin, Build
+Your SaaS, Podcast Insider, School of Podcasting and The Audacity to
+Podcast. There are 460 published breaks. Moe Factz was dropped because
+its chapter files could not be read.</p>
+<p><strong>Baseline: the shipped tier 3 (<code>transcript</code>),
+micro.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Tolerance</th>
+<th>Precision</th>
+<th>Recall</th>
+<th>F1</th>
+<th>Macro F1</th>
+<th>Mean offset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>15 s</td>
+<td>13.6</td>
+<td>11.7</td>
+<td>12.6</td>
+<td>11.3</td>
+<td>6.5 s</td>
+</tr>
+<tr>
+<td>30 s</td>
+<td>21.7</td>
+<td>18.7</td>
+<td>20.1</td>
+<td>19.2</td>
+<td>13.0 s</td>
+</tr>
+<tr>
+<td>60 s</td>
+<td>37.9</td>
+<td>32.6</td>
+<td>35.0</td>
+<td>33.1</td>
+<td>25.5 s</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Pk is 0.475 and WindowDiff is 0.519.</li>
+<li>The finder proposed 396 breaks against 460 published.</li>
+<li>Title overlap is 4.6%.</li>
+<li>The <code>even</code> floor scores F1 27.9 at 30 s, and its Pk is
+0.495.</li>
+<li><code>cascade</code> equals <code>transcript</code>, because the
+corpus has no audio, so the silence tier cannot run.</li>
+</ul>
+<p><strong>The variants (F1 at 30 s, micro, with the change against the
+baseline).</strong></p>
+<table>
+<thead>
+<tr>
+<th>Finder</th>
+<th>F1 at 15 s</th>
+<th>F1 at 30 s</th>
+<th>F1 at 60 s</th>
+<th>Pk</th>
+<th>WindowDiff</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>transcript</code> (baseline)</td>
+<td>12.6</td>
+<td>20.1</td>
+<td>35.0</td>
+<td>0.475</td>
+<td>0.519</td>
+</tr>
+<tr>
+<td><code>depth</code> (control)</td>
+<td>15.3 (+2.7)</td>
+<td>22.9 (+2.8)</td>
+<td>36.2 (+1.2)</td>
+<td>0.457</td>
+<td>0.489</td>
+</tr>
+<tr>
+<td><code>pause</code></td>
+<td>18.0 (+5.4)</td>
+<td>26.5 (+6.4)</td>
+<td>37.2 (+2.1)</td>
+<td>0.445</td>
+<td>0.480</td>
+</tr>
+<tr>
+<td><code>signposts</code></td>
+<td>15.4 (+2.8)</td>
+<td>23.5 (+3.4)</td>
+<td>35.7 (+0.7)</td>
+<td>0.458</td>
+<td>0.492</td>
+</tr>
+<tr>
+<td><code>pause+signposts</code></td>
+<td>17.2 (+4.6)</td>
+<td>25.5 (+5.4)</td>
+<td>35.9 (+0.9)</td>
+<td>0.450</td>
+<td>0.482</td>
+</tr>
+<tr>
+<td><code>pause-order</code></td>
+<td>12.5 (-0.1)</td>
+<td>20.6 (+0.5)</td>
+<td>35.1 (+0.1)</td>
+<td>0.473</td>
+<td>0.520</td>
+</tr>
+<tr>
+<td><code>signposts-order</code></td>
+<td>13.5 (+0.9)</td>
+<td>21.2 (+1.1)</td>
+<td>35.2 (+0.2)</td>
+<td>0.473</td>
+<td>0.518</td>
+</tr>
+<tr>
+<td><code>pause-snap</code></td>
+<td>12.4 (-0.2)</td>
+<td>19.4 (-0.7)</td>
+<td>34.6 (-0.5)</td>
+<td>0.475</td>
+<td>0.520</td>
+</tr>
+<tr>
+<td><code>signposts-snap</code></td>
+<td>13.1 (+0.5)</td>
+<td>20.8 (+0.7)</td>
+<td>34.8 (-0.2)</td>
+<td>0.473</td>
+<td>0.518</td>
+</tr>
+</tbody>
+</table>
+<p>How to read it:</p>
+<ul>
+<li>A clue only helps once candidates that are too close together are
+settled by <strong>depth</strong> rather than by time order. With the
+shipped earliest-wins rule (<code>-order</code>), a shallow dip just
+before a clue shuts the clue out, and both clues come to about
+nothing.</li>
+<li><code>depth</code> on its own is worth about 3 points.</li>
+<li>A pause of 2 s or more, on top of <code>depth</code>, is worth about
+3.6 more. It helped in 6 of the 9 shows, tied in 2, and cost about 3
+points in 1 (School of Podcasting).</li>
+<li>Signposts fire rarely in this corpus, a few times an episode at
+most, and add about 0.6 over <code>depth</code>.</li>
+<li>Adding signposts to pauses made things slightly worse.</li>
+</ul>
+<p>Limits of this measurement:</p>
+<ul>
+<li>27 episodes is small, so a difference of a point or two is within
+noise.</li>
+<li>Some publishers’ chapters are fine-grained. Podcasting 2.0 and No
+Agenda average 36 and 40 chapters an episode, often single songs,
+messages or clips, and these dominate the micro numbers.</li>
+<li>Some hosting platforms offer machine-made chapters. The corpus does
+not record which publishers wrote theirs by hand.</li>
+<li>Only Practical AI and Build Your SaaS mark speakers, so a
+speaker-change clue cannot be measured here yet.</li>
+<li>No audio was downloaded, so the silence tier was not scored.</li>
+</ul>
+<h2
+id="promoted-depth-thinning-and-the-pause-clue-15-december-2026-4464">Promoted:
+depth thinning and the pause clue, 15 December 2026 (#4464)</h2>
+<p>The <code>pause</code> variant is now the shipped tier 3, in
+<code>chapter_segment.py</code>:</p>
+<ul>
+<li>Close candidate breaks are settled by depth, deepest first, not by
+time order.</li>
+<li>A gap of 2 s or more between one line’s end and the next line’s
+start lowers the cohesion score there by one spread.</li>
+<li>The parser now keeps each cue’s end time (WebVTT, SRT and Podcasting
+2.0 JSON). A transcript without end times gets no pause clue, and the
+finder then behaves like <code>depth</code>.</li>
+</ul>
+<p>The old finder stays in the registry as <code>transcript-old</code>.
+<code>test_the_pause_variant_is_the_shipped_finder</code> holds
+<code>pause</code> and <code>transcript</code> together. Nothing changes
+for an episode with chapters of its own: the feed’s chapters, ID3
+chapters and show-note times are still asked first, and an inferred list
+never replaces them.</p>
+<p><strong>Before and after, micro, on the same 27
+episodes.</strong></p>
+<table>
+<thead>
+<tr>
+<th>Finder</th>
+<th>F1 at 15 s</th>
+<th>F1 at 30 s</th>
+<th>F1 at 60 s</th>
+<th>Pk</th>
+<th>WindowDiff</th>
+<th>Breaks proposed</th>
+<th>Title overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before (<code>transcript-old</code>)</td>
+<td>12.6</td>
+<td>20.1</td>
+<td>35.0</td>
+<td>0.475</td>
+<td>0.519</td>
+<td>396</td>
+<td>4.6%</td>
+</tr>
+<tr>
+<td>After (<code>transcript</code>)</td>
+<td>18.0 (+5.4)</td>
+<td>26.5 (+6.4)</td>
+<td>37.2 (+2.1)</td>
+<td>0.445</td>
+<td>0.480</td>
+<td>363</td>
+<td>5.8%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Precision at 30 s rose from 21.7 to 30.0, and recall from 18.7 to
+23.7. Macro F1 at 30 s rose from 19.2 to 25.6.</li>
+<li>At 30 s it is still just below the <code>even</code> floor (27.9),
+but 1.4 points from it rather than 7.8.</li>
+<li>Title overlap rose only because different breaks were matched. The
+titles are made the same way.</li>
+<li>The three synthetic fixtures score 100 before and after.</li>
+</ul>
+<h3 id="rebuild-and-verification-on-16-december-2026">Rebuild and
+verification on 16 December 2026</h3>
+<p>The nine rolling feeds yielded three cases each, with 460 published
+breaks. I saved the timed text and chapter marks once and ran both
+versions against that same local copy. Feed contents can change. Treat
+this as a repeat of the evaluation on current examples, not a new
+independent test set. No audio was fetched.</p>
+<table>
+<thead>
+<tr>
+<th>Finder</th>
+<th>F1 at 15 s</th>
+<th>F1 at 30 s</th>
+<th>F1 at 60 s</th>
+<th>Pk</th>
+<th>WindowDiff</th>
+<th>Breaks proposed</th>
+<th>Title overlap</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Earlier finder (<code>transcript-old</code>)</td>
+<td>13.3</td>
+<td>20.4</td>
+<td>35.1</td>
+<td>0.472</td>
+<td>0.517</td>
+<td>395</td>
+<td>4.6%</td>
+</tr>
+<tr>
+<td>Depth only</td>
+<td>15.3</td>
+<td>23.0</td>
+<td>36.3</td>
+<td>0.454</td>
+<td>0.487</td>
+<td>350</td>
+<td>5.2%</td>
+</tr>
+<tr>
+<td>Depth and pauses (<code>transcript</code> or
+<code>pause</code>)</td>
+<td>18.0</td>
+<td>26.6</td>
+<td>37.1</td>
+<td>0.442</td>
+<td>0.477</td>
+<td>360</td>
+<td>5.8%</td>
+</tr>
+<tr>
+<td>Equal slices given the published count</td>
+<td>13.3</td>
+<td>27.9</td>
+<td>49.1</td>
+<td>0.495</td>
+<td>0.508</td>
+<td>456</td>
+<td>—</td>
+</tr>
+</tbody>
+</table>
+<p>At 30 seconds, 109 of 360 proposed breaks matched a published one, up
+from 87 of 395. Micro F1 rose by 6.2 points. Seven shows improved, while
+School of Podcasting and The Audacity to Podcast lost 1.5 and 3.9 points
+respectively. Equal slices still beat the finder on F1 at 30 and 60
+seconds when given a count that Cast does not know.</p>
+<p>The candidate and the new default returned the same starts and titles
+on all 27 episodes. The old default and <code>transcript-old</code> also
+agreed. The three synthetic episodes kept all ten matches. A missing or
+invalid end time supplies no pause clue. A pause on its own cannot
+create a section in a transcript whose vocabulary stays the same.</p>
+</main>
+</body>
+</html>

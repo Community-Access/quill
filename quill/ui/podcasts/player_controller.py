@@ -561,7 +561,9 @@ class PodcastPlayerController(
             self._on_episode_finished(show_id, episode_guid)
 
     def _on_error(self, message: str) -> None:
-        if self._recover_locally():
+        from quill.ui.podcasts.stream_redirects import retry_resolved
+
+        if self._recover_locally() or retry_resolved(self, message):
             return
         self._set_state(PodcastPlayerState.ERROR, message=message)
 

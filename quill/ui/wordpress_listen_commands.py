@@ -16,7 +16,6 @@ words -- so Up and Down walk them.
 
 from __future__ import annotations
 
-import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -24,7 +23,6 @@ from quill.core.wordpress import listening as ls
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import site_media as wpm
 from quill.core.wordpress.episode import TRANSCRIPT_SUMMARY
-from quill.core.wordpress.listen_engines import download
 from quill.ui import wordpress_dialogs as dlg
 from quill.ui.wordpress_listen_pages import WordPressListenPages
 
@@ -109,18 +107,7 @@ class WordPressListenCommands(WordPressListenPages):
         if index is None:
             return
         media = items[index]
-        name = media.title or media.filename
-        self.host.announce(
-            f"Making {making} for {name} on this computer. This can take a few minutes; "
-            "the review opens when it is done."
-        )
-        engines = self.listen_engines()
-
-        def work() -> Any:
-            with tempfile.TemporaryDirectory(prefix="quill-wp-media-") as folder:
-                local_file = Path(folder) / (media.filename or f"media-{media.id}")
-                download(api, media.source_url, local_file)
-                return engines.transcribe(local_file)
+        from quill.ui.wordpress_recording import review_media
 
         def done(result: Any) -> None:
             if kind == "video":
@@ -128,7 +115,7 @@ class WordPressListenCommands(WordPressListenPages):
             else:
                 self._review_transcript(copy, profile, media, result)
 
-        self.background(f"transcribing {name}", work, done)  # type: ignore[attr-defined]
+        review_media(self, api, media, done, making=making)
 
     # ------------------------------------------------------------------ #
     # captions (9.6)

@@ -17,6 +17,10 @@ HTML is preferred because that is what a browser shows properly. A Markdown
 changelog is the fallback, rendered through the same preview renderer the app
 shells use and cached in the data folder, so a dev run is not empty-handed.
 
+The same lookup opens an app's other bundled documents by file stem
+(:func:`open_app_document`): QuillBeacon's Help > User Guide is the first, as
+its frame is not on the app shell whose ``open_app_document`` the others use.
+
 Callers pass their own ``announce``, so the result -- opened, or why not -- is
 spoken the way each app speaks. Only :func:`append_whats_new_item`, the
 one-line menu row for an app shell, touches wx, and imports it when called.
@@ -34,7 +38,10 @@ __all__ = [
     "APP_MENU_LABEL",
     "append_whats_new_item",
     "changelog_candidates",
+    "doc_candidates",
     "find_changelog",
+    "find_doc",
+    "open_app_document",
     "open_whats_new",
 ]
 
@@ -57,6 +64,11 @@ def changelog_candidates(app: str, *, folders: list[Path] | None = None) -> list
     or ``"quill"`` for QUILL itself. *folders* overrides
     :func:`quill.core.app_folders.app_folders`, for tests.
     """
+    return doc_candidates(app, "CHANGELOG", folders=folders)
+
+
+def doc_candidates(app: str, stem: str, *, folders: list[Path] | None = None) -> list[Path]:
+    """Every place *app*'s document *stem* (``"CHANGELOG"``, ``"userguide"``) may be."""
     if folders is None:
         from quill.core.app_folders import app_folders
 
@@ -67,12 +79,17 @@ def changelog_candidates(app: str, *, folders: list[Path] | None = None) -> list
     else:
         roots.append(_REPO_ROOT / "standalone" / app / "docs")
         roots.append(_REPO_ROOT / "standalone" / app)
-    return [root / f"CHANGELOG{suffix}" for root in roots for suffix in (".html", ".md")]
+    return [root / f"{stem}{suffix}" for root in roots for suffix in (".html", ".md")]
 
 
 def find_changelog(app: str, *, folders: list[Path] | None = None) -> Path | None:
     """The first changelog that exists for *app*, or None."""
-    for candidate in changelog_candidates(app, folders=folders):
+    return find_doc(app, "CHANGELOG", folders=folders)
+
+
+def find_doc(app: str, stem: str, *, folders: list[Path] | None = None) -> Path | None:
+    """The first copy of *app*'s document *stem* that exists, or None."""
+    for candidate in doc_candidates(app, stem, folders=folders):
         try:
             if candidate.is_file():
                 return candidate
@@ -81,8 +98,14 @@ def find_changelog(app: str, *, folders: list[Path] | None = None) -> Path | Non
     return None
 
 
-def _rendered(path: Path, title: str) -> Path:
-    """*path* itself when it is HTML; otherwise a rendered copy in the data folder."""
+def _rendered(path: Path, title: str, app: str, stem: str = "CHANGELOG") -> Path:
+    """*path* itself when it is HTML; otherwise a rendered copy in the data folder.
+
+    The copy is named for *app*, never for the changelog's folder: every
+    standalone app keeps its Markdown changelog in a folder called ``docs``, so
+    a folder-named cache was one file all of them overwrote, and the apps took
+    turns showing each other's history.
+    """
     if path.suffix.lower() == ".html":
         return path
     from quill.core.browser_preview import render_preview_html
@@ -91,7 +114,8 @@ def _rendered(path: Path, title: str) -> Path:
     html = render_preview_html(title, path.read_text(encoding="utf-8"), "markdown")
     target_dir = app_data_dir() / "whats-new"
     target_dir.mkdir(parents=True, exist_ok=True)
-    target = target_dir / f"{path.parent.name}-CHANGELOG.html"
+    safe_app = "".join(ch if ch.isalnum() or ch in "-_" else "_" for ch in app) or "app"
+    target = target_dir / f"{safe_app}-{stem}.html"
     temp = target.with_suffix(".tmp")
     temp.write_text(html, encoding="utf-8")
     os.replace(temp, target)
@@ -113,14 +137,35 @@ def open_whats_new(
     stripped build, a checkout without rendered docs -- must say so rather than
     do nothing.
     """
-    title = f"What's New in {app_name}"
-    found = find_changelog(app, folders=folders)
+    return open_app_document(
+        app,
+        "CHANGELOG",
+        f"What's New in {app_name}",
+        announce,
+        folders=folders,
+        open_url=open_url,
+    )
+
+
+def open_app_document(
+    app: str,
+    stem: str,
+    title: str,
+    announce: Callable[[str], object],
+    *,
+    folders: list[Path] | None = None,
+    open_url: Callable[[str], bool] = webbrowser.open,
+) -> bool:
+    """Open *app*'s bundled document *stem* in the browser as *title*; True when it opened."""
+    found = find_doc(app, stem, folders=folders)
     if found is None:
         announce(f"{title} was not found in this build.")
         return False
     try:
-        target = _rendered(found, title)
-    except OSError as error:
+        target = _rendered(found, title, app, stem)
+    except (OSError, UnicodeDecodeError) as error:
+        # A changelog saved in another encoding is a file that cannot be
+        # shown, said as such -- not a traceback out of a Help menu row.
         announce(f"Could not open {title}: {error}")
         return False
     if open_url(target.as_uri()):

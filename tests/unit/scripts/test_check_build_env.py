@@ -15,7 +15,7 @@ from pathlib import Path
 
 import pytest
 
-from scripts.check_build_env import _expand, check
+from scripts.check_build_env import _expand, check, quill_source_problem
 
 _PYPROJECT = Path("pyproject.toml")
 _BUILD_RUNTIME = Path("standalone/runtime/build_runtime.ps1")
@@ -115,3 +115,43 @@ def test_the_runtime_build_runs_the_check() -> None:
     script = _BUILD_RUNTIME.read_text(encoding="utf-8")
     assert "check_build_env.py" in script, "build_runtime.ps1 does not run the preflight"
     assert "--groups runtime" in script, "the preflight is not checking the runtime group"
+
+
+def _fake_clone(root: Path) -> Path:
+    package = root / "quill"
+    package.mkdir(parents=True)
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    return root
+
+
+def test_a_clone_whose_quill_is_imported_passes(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clone = _fake_clone(tmp_path / "clone")
+    monkeypatch.setenv("PYTHONPATH", str(clone))
+    assert quill_source_problem(clone, None) is None
+
+
+def test_another_clones_quill_fails_the_build(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The 2026-12-14 Cast demo build: the worktree was built, the editable
+    # install's clone was packaged.
+    built = _fake_clone(tmp_path / "built")
+    other = _fake_clone(tmp_path / "other")
+    monkeypatch.setenv("PYTHONPATH", str(other))
+    problem = quill_source_problem(built, None)
+    assert problem is not None
+    assert "not the clone being built" in problem
+
+
+def test_the_check_ignores_the_working_directory(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # `python -c` puts the working directory first on sys.path; a check run from
+    # the clone's root must not pass merely by finding ./quill there.
+    built = _fake_clone(tmp_path / "built")
+    other = _fake_clone(tmp_path / "other")
+    monkeypatch.setenv("PYTHONPATH", str(other))
+    monkeypatch.chdir(built)
+    assert quill_source_problem(built, None) is not None

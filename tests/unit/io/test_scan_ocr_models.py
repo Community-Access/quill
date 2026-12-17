@@ -239,3 +239,35 @@ def test_windows_and_tesseract_need_no_model_store(monkeypatch, tmp_path: Path) 
         assert spec is not None
         assert not spec.is_downloadable
         assert spec.download_bytes == 0
+
+
+def test_docling_reads_private_relative_input(tmp_path, monkeypatch) -> None:
+    import sys
+
+    from quill.io.scanning import docling_engine
+
+    source = tmp_path / "page with spaces.png"
+    source.write_bytes(b"example")
+    spawn = docling_engine.spawn_subprocess_safely
+
+    def convert(args, *, cwd, env):
+        assert args[-1] == "page.png"
+        assert (Path(cwd) / args[-1]).read_bytes() == source.read_bytes()
+        assert env["HF_HUB_OFFLINE"] == env["TRANSFORMERS_OFFLINE"] == "1"
+        return spawn(
+            [
+                sys.executable,
+                "-c",
+                "from pathlib import Path; "
+                "Path('page.md').write_text('![Diagram](data:image/png;base64,YWJj) ok')",
+            ],
+            cwd=cwd,
+            env=env,
+        )
+
+    monkeypatch.setattr(docling_engine, "spawn_subprocess_safely", convert)
+    result = docling_engine.recognize_granite_docling(
+        source, executable=sys.executable, cancel=Event()
+    )
+    assert result.text == "[Diagram] ok"
+    assert source.read_bytes() == b"example"

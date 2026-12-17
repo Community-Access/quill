@@ -71,7 +71,7 @@ quill-social-cli split "a long post..." --limit 300
 | Ctrl+F | Favourite |
 | Alt+B | Bookmark |
 | Ctrl+G | Open conversation |
-| Ctrl+Shift+C | Command center |
+| Ctrl+Shift+P | Command center |
 | Ctrl+Shift+I | Where Am I |
 | F5 | Refresh |
 | F1 | Help |

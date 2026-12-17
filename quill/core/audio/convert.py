@@ -52,6 +52,7 @@ from quill.core.audio.formats import (
     VIDEO_EXTENSIONS,
     VIDEO_OUTPUT_FORMATS,
     VideoQuality,
+    bitrate_arg,
     fit_sample_rate,
     is_video_format,
     output_extension,
@@ -491,7 +492,7 @@ def build_convert_command(
     # Quality: explicit CBR bitrate wins where a bit rate means something;
     # else VBR for mp3; else the format's own default extra args.
     if spec.bitrate_kbps and fmt not in LOSSLESS_FORMATS | FIXED_BITRATE_FORMATS:
-        args += ["-b:a", f"{int(spec.bitrate_kbps)}k"]
+        args += ["-b:a", bitrate_arg(codec, spec.bitrate_kbps)]
     elif fmt == "mp3":
         args += ["-q:a", str(spec.vbr_quality)]
     else:

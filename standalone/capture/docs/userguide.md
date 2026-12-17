@@ -4,92 +4,168 @@
 
 ## Make your first recording
 
-Capture opens on **Recording mode**, set to **Video and audio**. Tab moves through the choices below it. Press Ctrl+Shift+P to find a command by name.
+The first time Capture opens, it offers **Guided Setup**: four short steps that choose what to record, your sources, your microphone, then make a five-second test recording. Choose **Yes** to be walked through it, or **No** to set things up yourself. It is always on the **Help** menu as **Guided Setup…**. Every choice in it applies to the main window as you make it, so **Close** keeps what you chose.
 
-1. In **Recording mode**, use the arrow keys to choose **Audio only**, **Video only**, or **Video and audio**.
-2. In **Screen source**, choose one display unless you deliberately want the whole desktop.
-3. To record your voice, check **Include microphone**, then choose a device in **Microphone device**. Choose a named microphone if you need that specific input. **Windows default microphone** shows the current default, for example “Windows default microphone (now: Logi USB Headset)”. Capture resolves this choice when checking and again when starting. If Windows changes its default between those actions, the input can change. Once the take starts, the chosen device stays fixed. See [Your microphone](#your-microphone) for channel and sound controls.
-4. For sound from a particular program, select its row in **Application audio** and press **Space**. Repeat for each program you want. For a program that hasn't played yet, use **Choose app file…**. See [Choose what you record](#choose-what-you-record) for levels, mute and stereo position. You can record just the microphone by leaving out every other source.
-5. Choose **Check** (Alt+C) and read **Recording details**. Confirm what is included. A display recording can include notifications and any window shown on that display. The microphone can pick up sounds from your speakers; headphones help with that acoustic pickup. They cannot keep speech out of a digital system recording.
-6. To hear your mix without making a file, [try it on headphones](#try-the-mix-on-headphones). To check a file, including the picture when selected, choose **Five-second rehearsal** (Alt+O), then **Play last file** (Alt+P), if you want to hear or see what will be recorded. **Discard last rehearsal** (Alt+L) removes it. You keep one rehearsal at a time, so discard it before you rehearse again. A rehearsal cannot be paused.
-7. Choose **Record** (Alt+D). At the end, choose **Stop and save** (Alt+T). Wait for the saved-file message; focus then moves to **Play last file**, so Enter plays it. Beside it, **Edit in Studio** (Alt+S) opens the recording in QUILL Studio's Chapter Workbench, if Studio is installed, and **Record again** (Alt+G) records another take with the same choices, checking them again first. Both are in the File menu too. A rehearsal can be played but is not sent to Studio. If nothing could be saved, focus moves to **Recording details** instead, which says why. To check the file without watching it, see [Check what was recorded](#check-what-was-recorded).
+Capture's window has four tabs. **Ctrl+Tab** and **Ctrl+Shift+Tab** move between them, and so do **Ctrl+Page Down** and **Ctrl+Page Up**; focus lands on the first control of the new tab. Press Ctrl+Shift+P to find any command by name.
+
+- **What to Record** is where Capture opens: the summary line, **Filter apps**, the **Sources** list, **Screen source**, **Include microphone**, **Microphone device** and **Microphone level**, **Camera**, then **Check** and **Record**.
+- **Mix and Rehearse**: **Sources being recorded**, with the selected source's **Level**, **Stereo position**, **Track** and **Effects**, then **Five-second rehearsal**, **Hear my microphone**, and the rehearsal tools. See [Mix each source](#mix-each-source).
+- **Recordings**: **Recording details** (the last result), **Play last file**, **Save recording as…**, **Open save folder**, **Check last recording**, **Ask about a moment**, **Edit in Studio**, **Record again** and **Discard last rehearsal**.
+- **Options** (**View > Options**, Alt+O): what you set once, such as **Recording mode**, **All system audio**, **Microphone channels** and **Microphone sound**, the save folder, the saved setup and **Refresh sources**.
+
+A button that does not apply right now is not shown at all, so it is never a Tab stop: **Stop and save**, **Pause**, **Mute microphone** and **Hide screen** appear only while recording; **Stop rehearsal** only while a rehearsal plays; **Play last file**, **Save recording as…**, **Edit in Studio** and **Record again** only once there is something to play. Every command stays on the menus.
+
+1. On **What to Record**, the first line, **What will be recorded**, says in one sentence what the next recording holds, for example "Display 1, Zoom and NVDA, with microphone". It changes as you choose.
+2. In **Screen source**, choose one display unless you deliberately want the whole desktop. To record sound only, choose **Audio only** in **Recording mode** on **Options**; the screen and camera choices then disappear.
+3. In **Sources**, arrow to each program or screen reader you want and press **Space**. The row then says **Recorded** and its place in the order, such as "Zoom, Recorded, 2 of 3". See [Choose what you record](#choose-what-you-record).
+4. To record your voice, check **Include microphone**, then choose a device in **Microphone device**, which appears once the box is checked, and set **Microphone level, percent** (Alt+L) just after it if your voice needs to be louder or quieter in the recording. Choose a named microphone if you need that specific input. **Windows default microphone** shows the current default, for example "Windows default microphone (now: Logi USB Headset)". Capture resolves this choice when checking and again when starting. Once the take starts, the chosen device stays fixed. See [Your microphone](#your-microphone).
+5. Choose **Check** (Alt+C). The result is spoken, and **Recording details** on **Recordings** keeps it. A display recording can include notifications and any window shown on that display. The microphone can pick up sounds from your speakers; headphones help with that acoustic pickup. They cannot keep speech out of a digital system recording.
+6. To hear your mix without making a file, [try it on headphones](#try-the-mix-on-headphones). To check a file, including the picture, choose **Five-second rehearsal** on **Mix and Rehearse** (or **Recording > Five-second rehearsal**, Alt+R then V), then **Play last file** on **Recordings**. **Discard last rehearsal** (Alt+L) removes it. You keep one rehearsal at a time.
+7. Choose **Record** (Alt+D). At the end, choose **Stop and save** (Alt+T), which takes Record's place while recording. Record and Stop and save are also on the **Recording** menu, so they work from every tab. Wait for the saved-file message; focus then moves to **Play last file** on **Recordings**, so Enter plays it. Beside it, **Edit in Studio** (Alt+S) opens the recording in QUILL Studio's Chapter Workbench, if Studio is installed, and **Record again** (Alt+G) records another take with the same choices, checking them again first. If nothing could be saved, focus moves to **Recording details** instead, which says why.
+8. To keep the take as a file of your own, with your name, folder and format, choose **File > Save recording as…** (Ctrl+Shift+S or F12). See [Save the recording as your own file](#save-the-recording-as-your-own-file).
 
 ### Choose what you record
 
-**Application audio** and **Screen-reader audio** are separate choices. Leave both out for microphone-only sound. To include a screen reader, choose it under **Screen-reader audio** and review the privacy warning. Check where private speech could come from before recording any shared desktop, call or browser.
+**Sources** is one list of every program that has made sound and every screen reader that is running: NVDA, JAWS and Narrator are listed whether or not they have spoken yet, each as, for example, "JAWS, screen reader". Leave them all out for microphone-only sound. One screen reader can be recorded at a time. Check where private speech could come from before recording any shared desktop, call or browser.
 
-Use **Show apps** to choose **All apps**, **Playing now** or **Included**. Use Up and Down in the list. The **Now** column describes playback at the last refresh. The **Recording** column shows your choice. An app can be playing while excluded or quiet while included. Press **Space** before the take to switch between **Recorded** and **Not recorded**. A quiet source can join later.
+Each row says everything about itself, so arrowing is enough: the name, then **Recorded** with its place ("Recorded, 2 of 3", and ", muted at start" if you chose that) or **Not recorded**, then its level, its track when you record separate tracks, and whether it is **Playing** or **Quiet** at the last refresh. A program can be playing while left out, or quiet while recorded. Press **Space** to switch a row between recorded and not recorded. A quiet source can join later.
 
-If a program is missing, let it play and choose **Refresh sources** (Alt+E), or choose its file as described below. Two running copies can have the same name. Use the process number to distinguish them. A program's built-in web page may appear under that program, for example Microsoft Teams (web content). An app recording may include other windows, tabs and child processes belonging to the same program. Choosing one window for the picture does not narrow its audio.
+**Filter apps**, just before the list, narrows it as you type: "zoom" finds Zoom. When you pause, Capture says how many match. Type **recorded** to see only what will be recorded, or **playing** for what is making sound. **Down Arrow** goes into the list; **Escape** clears the filter. **Show sources** on **Options** offers the same three views as a choice.
 
-#### Choose a program before it plays
+If a program is missing, let it play and choose **Refresh sources** on **Options** (Alt+E). Two running copies can have the same name; the process number tells them apart. A program's built-in web page may appear under that program, for example Microsoft Teams (web content). An app recording may include other windows, tabs and child processes belonging to the same program.
 
-1. Use **Choose app file…** to select the program's local `.exe` file. Capture checks the file without launching it.
-2. Read the path and the warning about child processes and restarts. The default answer is **No**. Choose **Yes** only if you intend to include this program whenever the verified copy runs during the take.
-3. Find the row marked **(when running)**. **Waiting** identifies a file choice. Start the program yourself when ready. Capture waits in silence if the program is closed. When it restarts, Capture checks its identity again.
-4. If more than one independent copy is running, close the extra copies. If the program was replaced or updated, exclude the old row with **Space**, then choose the file again. To remove an excluded file choice from the setup, select it and press **Delete**. Save the setup again if you want to keep that change.
+If Capture cannot verify or isolate an app, review it or leave it out. Capture never turns on **All system audio** to compensate.
 
-If Capture cannot verify or isolate an app, review it or leave it out. Capture never turns on **All system audio** to compensate. Only choose system audio when you want the much broader recording described below.
+#### Put your sources in order
+
+The recorded sources have an order: the order they are listed in the recording, in **Recording details** and in **Stereo position**. On a recorded row:
+
+- **Alt+Up** and **Alt+Down** move it one place; **Alt+Home** and **Alt+End** move it to the top or the bottom. Capture says where it landed and what is around it, for example "Zoom, 2 of 4, after Chrome, before NVDA". The row keeps saying "2 of 4" when you arrow back to it.
+- **Ctrl+I** says the whole order, for example "Recording order: 1 Chrome, 2 Zoom, 3 NVDA. Also recorded: microphone."
+
+A row that is not recorded has no place yet: press Space first.
+
+#### The row's menu
+
+Press the **Applications** key or **Shift+F10** on a row (or right-click it) for its menu: **Include (record)**, **Exclude (do not record)**, **Move up**, **Move down**, **Move to top**, **Move to bottom**, **Say the recording order**, **Start this app muted**, **Level** (25 to 200 percent, or **Other level…**), **Track** (1 to 8, or **Other track…**; a numbered track with one mixed track turns on track files beside it), **Stereo position…** and **Effects…**. During a take it offers **Mute in this recording** instead of Include and Exclude.
 
 #### Set the level and starting mute
 
-Select a row and Tab to **Selected app's level, percent**. **Microphone level, percent** adjusts your voice independently. Type a number from 0 to 200, use the arrows in steps of 5, or use Page Up and Page Down in steps of 10. At 100 percent the input level is unchanged. A setting of 30 percent can put music behind narration. Listen for distortion if you boost a loud source. These settings affect the recording and the headphone rehearsal. They leave Windows volume and the player's own sound unchanged.
+Each source's level is on **Mix and Rehearse**, in [Sources being recorded](#mix-each-source); the row's **Level** menu here sets the common values directly, and **Other level…** goes to that source's Level box. **Microphone level, percent**, on What to Record after **Microphone device**, is your voice's level, and the same value as the microphone row's Level. Type a number from 0 to 200, use the arrows in steps of 5, or use Page Up and Page Down in steps of 10. At 100 percent the input level is unchanged. A setting of 30 percent can put music behind narration. These settings affect the recording and the headphone rehearsal. They leave Windows volume and the player's own sound unchanged.
 
-**Zero percent still passes a signal at −60 dB.** Exclude the source to keep it private. For an included app that should start silently, check **Start selected app muted**. During a take, **Space** on that row toggles mute. The source keeps its place on the timeline. You can check the **Recording** column for **Muted**.
+**Zero percent still passes a signal at −60 dB.** Leave the source out to keep it private. For a recorded app that should start silently, choose **Start this app muted** in its row's menu; the row then says "muted at start". It is per app: each app you want silent at the start gets its own. During a take, **Space** on that row toggles mute. The source keeps its place on the timeline.
 
 #### Set stereo position
 
-Open **Stereo position** with sound sources included. In **Position by**, choose **Source** to move one input or **Track** to move the sources sharing a track together. Choose the **Source or track**, then type a whole number or use the arrows. The range runs from −100 at the left through 0 at the center to 100 at the right. **Left**, **Center** and **Right** set those positions directly.
+Open **Stereo position** (the row's menu, or **Advanced stereo position** on **Mix and Rehearse**) with sound sources recorded. In **Position by**, choose **Source** to move one input or **Track** to move the sources sharing a track together. Choose the **Source or track**, then type a whole number or use the keys. The range runs from −100 at the left through 0 at the center to 100 at the right. **Up** and **Down** move by 1 and **Page Up** and **Page Down** by 10; Up and Page Up move toward the right. **Home** goes to full left and **End** to full right. **Left**, **Center** and **Right** set those positions directly. After a key or one of those buttons moves the position, Capture says where it is in words, such as "30% left" or "Center". Typed numbers are not repeated, because your screen reader already reads them. Closing the window says nothing: your screen reader already tells you where focus lands.
 
-For a tutorial, leave the microphone centered and set music to 20 on the right. Choose **OK** to hear the change in the active rehearsal. Only the selected positioning mode applies. **Cancel** leaves the original settings intact. Use **Check rehearsal in mono** to hear how the balance holds up in both ears.
+For one source at a time, **Stereo position** under [Sources being recorded](#mix-each-source) does the same with the keys above, the microphone included.
+
+For a tutorial, leave the microphone centered and set music to 20 on the right. Choose **OK** to hear the change in the active rehearsal. **Cancel** leaves the original settings intact. Use **Check rehearsal in mono** to hear how the balance holds up in both ears.
 
 ### Record all system audio
 
-**All system audio** starts off. Leave individual apps out and set **Screen-reader audio** to **Do not include screen-reader audio**. Tab to **All system audio**, press Space and listen to the warning. **No** is the default. Choosing **Yes** can record speech from a screen reader, notifications and sound outside a selected window. The setting for a separate reader track cannot remove speech from system audio. If you need private speech, leave this box unchecked and select individual programs.
+**All system audio**, on **Options**, starts off. Leave every app and screen reader out of **Sources** first. Press Space on **All system audio** and listen to the warning. **No** is the default. Choosing **Yes** can record speech from a screen reader, notifications and sound outside a selected window. If you need private speech, leave this box unchecked and select individual programs.
 
-The microphone stays independent. Use **Check** and **What's Being Recorded?** (Alt+Shift+A) before you start. **Mute every app** (Alt+Shift+M) silences the system track without muting the microphone. Press it again to restore playback to the recording. Selecting Video only or loading a setup turns off system recording. Rehearsals have the same privacy limits as recordings. Live broadcasting has its own controls.
+The microphone stays independent. Use **Check** and **What's Being Recorded?** (Alt+Shift+A) before you start. **Mute every app** (Alt+Shift+M) silences the system track without muting the microphone. Press it again to restore playback to the recording. Selecting Video only or loading a setup turns off system recording.
+
+### Hear my microphone
+
+**Hear my microphone**, on **Mix and Rehearse** and in the **Mix** menu, plays your microphone live to your playback device, so you can hear how it sounds while you test or rehearse. It is off until you turn it on, and the first time each session Capture asks whether your headphones are on: **No** is the default. **Use headphones.** Through speakers the microphone picks itself up and howls. It uses the microphone chosen in **Microphone device** on **What to Record**. It turns itself off when a full recording starts (a five-second rehearsal keeps it), when **Rehearse the mix** needs the sound devices, and when Capture closes.
 
 ### Try the mix on headphones
 
-Connect headphones and make them the default Windows playback device. Begin at a comfortable listening volume. An open microphone can pick up speakers and cause feedback. Headphones cannot prevent a digital system recording from including private speech. When Capture asks whether your headphones are connected and selected, **No** is the default. If the wrong device is selected, cancel and correct it before continuing.
+Connect headphones and make them the default Windows playback device. Begin at a comfortable listening volume. An open microphone can pick up speakers and cause feedback. When Capture asks whether your headphones are connected and selected, **No** is the default.
 
-Choose **Audio only** or **Video and audio**. The **Mix** menu and the command palette (Ctrl+Shift+P) offer the rehearsal commands.
+Choose **Audio only** or **Video and audio**. The rehearsal tools are on **Mix and Rehearse**, and the **Mix** menu and the command palette (Ctrl+Shift+P) offer the same commands.
 
-- **Test this source** plays a short two-note chime at the selected row's level and stereo position. You can try a quiet or closed app. The chime cannot tell you whether the program itself is connected or playing. **Back to sources** returns to the list.
-- For live sound, set **Rehearsal audio** to **Live sources**, then choose **Rehearse the mix**. Speak into the chosen microphone or play a selected app. Adjust recording levels, mute or stereo position to hear the result. Changing the approved sources can stop the rehearsal. Review them and start again.
-- To practice without taking sound from a program or microphone, select **Music sample**, **Speech sample** or **Music and speech samples** and choose **Rehearse the mix**. The samples work offline. The combined option uses speech for the microphone and music for another source. A missing part can play as a sample without adding an input to your recording. Leave **Loop samples until stopped** unchecked to play once, or check it before starting to repeat the samples.
-- **Rehearsal volume, percent** controls playback within a digital peak limit. Adjust the headphones themselves for a comfortable listening level. **Check rehearsal in mono** lets you hear the combined sound. Neither changes the recording.
+- **Test this source** plays a short two-note chime at the selected row's level and stereo position. The chime cannot tell you whether the program itself is connected or playing. **Back to sources** returns to the Sources list on What to Record.
+- For live sound, set **Rehearsal audio** to **Live sources**, then choose **Rehearse the mix** (Ctrl+F8). Speak into the chosen microphone or play a selected app. Adjust recording levels, mute or stereo position to hear the result. Changing the approved sources can stop the rehearsal.
+- To practice without taking sound from a program or microphone, select **Music sample**, **Speech sample** or **Music and speech samples** and choose **Rehearse the mix**. The samples work offline. Leave **Loop samples until stopped** unchecked to play once, or check it before starting to repeat the samples.
+- **Rehearsal volume, percent** controls playback within a digital peak limit. **Check rehearsal in mono** lets you hear the combined sound. Neither changes the recording.
 
-Choose **Stop rehearsal** or press **Ctrl+Shift+F8** in Capture. Escape also stops playback when a control is not using that key. Monitoring ends after five minutes without an adjustment or restart. If the headphones disconnect, stop and check your Windows output before starting again. Wait for rehearsal to stop before recording or broadcasting.
+**Stop rehearsal** appears while a rehearsal plays; it, **Ctrl+Shift+F8** and Escape stop it. Monitoring ends after five minutes without an adjustment or restart. Wait for rehearsal to stop before recording or broadcasting.
 
 #### Compare the same five seconds
 
 1. Select the real sources you want to check, then choose **Capture a rehearsal**. After you confirm the headphones, Capture holds five seconds of the selected audio in memory and plays it back. The excerpt can contain private speech. No picture is taken.
-2. Change one recording level or stereo position. Choose **Play from beginning** for the same passage at the new settings. This command can also restart an offline sample. It cannot rewind a live app.
-3. Choose **Compare with previous settings** to hear the previous adjustment. Choose it again to hear the current one. Comparison leaves the controls as you set them. **Undo last adjustment** restores the preceding level or position.
-4. **Stop rehearsal** stops playback. Choose **Discard captured audio** to clear the excerpt. Changing inputs or mute, beginning a new rehearsal, checking sources, starting a take or exiting can also clear it. Capture never adds this excerpt to **Play last file** or saves it as a recording.
+2. Change one recording level or stereo position. **Play from beginning**, which appears once there is something to replay, plays the same passage at the new settings. It cannot rewind a live app.
+3. **Compare with previous settings** and **Undo last adjustment** appear once you have adjusted something during the rehearsal. Compare switches between the previous and current settings; Undo restores the preceding level or position.
+4. **Stop rehearsal** stops playback. **Discard captured audio** clears the excerpt. Capture never adds this excerpt to **Play last file** or saves it as a recording.
 
-To inspect a file with video or check your final file format, use **Recording > Five-second rehearsal** (Alt+O) instead. Play the saved trial with **Play last file** and remove that file with **Discard last rehearsal**.
+To inspect a file with video or check your final file format, use **Five-second rehearsal** instead. Play the saved trial with **Play last file** and remove that file with **Discard last rehearsal**.
 
 ### During a take
 
-While recording, **Mute microphone** (Alt+M), **Pause** (Alt+U) and **Hide screen** (Alt+N) are on the main window too.
+While recording, **Stop and save** (Alt+T), **Pause** (Alt+U), **Mute microphone** (Alt+M, when the microphone is included) and **Hide screen** (Alt+N, when a screen is recorded) take the place of Check and Record on **What to Record**. **Pause** is not offered during a five-second rehearsal.
 
-**Recording > Mute every app** (Alt+Shift+M) silences the app or system sound while the microphone continues. Use the command again to restore the approved sound. You can assign a global shortcut. A mute made during the take ends with that take. The separate **Start selected app muted** choice applies to future takes until changed.
+**Recording > Mute every app** (Alt+Shift+M) silences the app or system sound while the microphone continues. A mute made during the take ends with that take. **Start this app muted** applies to future takes until changed.
 
-Use **Recording > What's Being Recorded?** (Alt+Shift+A) before and during a take. A source that is included can be waiting, quiet, muted or disconnected. Listen for which sources are contributing. Hiding the picture leaves audio recording.
+Use **Recording > What's Being Recorded?** (Alt+Shift+A) before and during a take. A source that is included can be waiting, quiet, muted or disconnected. Hiding the picture leaves audio recording.
 
 ### Where your files go
 
-Recordings go to a `capture-recordings` folder and file-based **Five-second rehearsal** trials to a separate `capture-rehearsals` folder, inside Capture's data folder. That is `%APPDATA%\QUILL Capture` for the installed edition and the `data` folder beside `QuillCapture.exe` for the portable one. **Change save folder** (Alt+G) chooses another folder for recordings. **File > Open save folder** opens the folder in File Explorer, and so does Enter on the **Saved** field of the status bar.
+Recordings go to a `capture-recordings` folder and file-based **Five-second rehearsal** trials to a separate `capture-rehearsals` folder, inside Capture's data folder. That is `%APPDATA%\QUILL Capture` for the installed edition and the `data` folder beside `QuillCapture.exe` for the portable one. **Change save folder** on **Options** (or **File > Choose save folder**) chooses another folder for recordings. **File > Open save folder** opens the folder in File Explorer, and so does Enter on the **Saved** field of the status bar.
 
 Beside each recording, Capture also saves its check, as `<file name>.verification.json` and `.md`. Keep them with the recording: Check last recording reads them. If you marked moments, a `<file name>.cue` is saved beside it too; see [Mark a moment](#mark-a-moment).
 
 A recording with a picture is always MP4. For a recording without one, choose the file type in **Preferences > File format**, **Sound-only file format**: M4A (the default), MP3, WAV, FLAC or Opus. The next recording uses the new choice; run **Check** again before using the global Start shortcut.
 
+### Save the recording as your own file
+
+Every take is first written to the recordings folder under a name Capture makes up, such as "Sound - 2026-12-14 101500.m4a". **File > Save recording as…** (Ctrl+Shift+S, or F12 as in Word; also the **Save recording as…** button on **Recordings**) makes it yours: the standard Save As window opens on the folder you last saved to, with the take's name filled in.
+
+- **File name** and the folder are chosen as in any Windows program.
+- **Save as type** is the format and its quality together: **WAV**, 16-bit or 24-bit, for editing; **FLAC**, lossless and smaller than WAV; **MP3** at 32, 48 or 64 kbps for speech (an hour at 32 kbps is about 14 MB), or 96, 128, 192 or 320 kbps; **M4A (AAC)** at 64, 128 or 256 kbps; **Opus** at 24 or 32 kbps for speech, or 64 or 128 kbps; and **Ogg Vorbis** at 96 or 160 kbps. A take with a picture also offers **MP4 video, as recorded**, which copies picture and sound without changing them; any sound format saves just its sound.
+- If you type an extension that does not match the type, the type wins: "talk.mp3" saved as WAV is "talk.wav".
+- If the take has separate tracks (see [One track, separate tracks, or both](#one-track-separate-tracks-or-both)), one more question follows: **One mixed file**, **One file per track, lined up for a multitrack editor**, or **Both**. Track files are named after your file, such as "interview - Track 2 - Zoom.mp3", and in the format you chose. A take recorded as separate tracks only has no mixed file, so all its tracks are saved without asking.
+
+The file gets a title (its name), the date it was recorded and the note "Recorded with QUILL Capture", wherever the format keeps them. Saving runs in the background: the status bar shows how far it has got, in steps of ten percent, and when it is done Capture says one sentence, such as "Saved interview.mp3, MP3 64 kbps, 12 minutes." **Recording details** adds the folder. Capture uses the same converter as Quill Converter, so a file it cannot write fails with the converter's reason, and nothing half-written is left behind.
+
+Capture remembers the folder, the type and your tracks answer for the next Save As.
+
+**Stop a save.** **File > Cancel save**, or **Escape** in the main window while a save runs, stops it. Capture removes only the unfinished file it was writing; your take, any file you were replacing, and any track file already finished are left as they were. It says "Save cancelled." once, and the take stays unsaved. While a rehearsal plays, Escape stops the rehearsal instead; use File > Cancel save. If you close Capture while it is saving, it asks "Capture is still saving interview.mp3. Stop the save and close, or keep saving?" **Keep saving** is the default, for Enter and Escape alike; **Stop the save and close** stops it as Cancel save does and then closes.
+
+- **File > Save recording** (Ctrl+S) saves the take again where you last saved it, in the same format; when that file is already there, it just says so. The first time, it is Save As.
+- **File > Save a copy…** writes another file, in any format, without changing where Save puts the take.
+
+**A take you have not saved.** Until you save it, closing Capture, or pressing **Record** or **Record again**, first asks "Save this recording before closing QUILL Capture?" (or "before recording another?"), with **Save**, **Don't Save** and **Cancel**. Enter and Escape are Cancel. **Don't Save** deletes nothing: the take stays in the folder Capture recorded it to, and the question names that folder. **Save** opens Save As; after saving before a new take, press Record again when you are ready, so a recording never starts on its own. Rehearsals are never asked about, and neither is a take started by a global shortcut, because a question would appear over whatever program you are in.
+
 ### One track, separate tracks, or both
 
-For editing in a multitrack editor, choose **Preferences > File format**, **Sound tracks**: **One mixed track** (the default: one file to play or share), **Separate tracks**, or **Both: one mixed track and separate tracks**. With separate tracks or both, each source has a track number. Your microphone is on track 1 to begin with; change it in **Microphone track**, after Microphone level. Each program you include goes on the next free track, and the **Track** column in Application audio says which; to change it, select the program and Tab to **Selected app's track**. Sources with the same number share a track, so you can put the microphone on track 1 and music and a browser together on track 2. Recording details names every track before you start. Separate tracks are WAV files beside the recording, named by track number and source, such as "Talk - Track 2 - Music and Browser.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. With **Separate tracks**, a recording with no picture keeps only the tracks, and Play and Edit in Studio use the first track; a video always keeps its mixed sound too, so it still plays anywhere. If a track cannot be made, the mixed recording is kept and Capture says so.
+For editing in a multitrack editor, choose **Preferences > File format**, **Sound tracks**: **One mixed track** (the default: one file to play or share), **Separate tracks**, or **Both: one mixed track and separate tracks**. With separate tracks or both, each source has a track number. Your microphone is on track 1 to begin with. Each program you include goes on the next free track, and the **Track** column in Sources says which; to change any source's track, the microphone's included, use **Track** under [Sources being recorded](#mix-each-source) on **Mix and Rehearse**, or a program's row **Track** menu. Sources with the same number share a track, so you can put the microphone on track 1 and music and a browser together on track 2. Recording details names every track before you start. Separate tracks are WAV files beside the recording, named by track number and source, such as "Talk - Track 2 - Music and Browser.wav". Every track starts at the same moment as the recording and lasts exactly as long, silent where its sources were, so they line up in any multitrack editor, including QUILL Studio. With **Separate tracks**, a recording with no picture keeps only the tracks, and Play and Edit in Studio use the first track; a video always keeps its mixed sound too, so it still plays anywhere. If a track cannot be made, the mixed recording is kept and Capture says so.
+
+## Mix each source
+
+**Sources being recorded** (Alt+S), at the top of **Mix and Rehearse**, lists everything the next recording holds: your microphone when **Include microphone** is checked, then each recorded program and screen reader in the recording order. Each row says all of it, for example "JAWS, screen reader, level 80 percent, center, Track 2, Voice compression", so arrowing is enough; arrowing never changes anything.
+
+Below the list, four controls adjust the selected source. Their names follow the row, so your screen reader says whose they are:
+
+- **Level for JAWS, percent** (Alt+L): 0 to 200; arrows by 5, Page Up and Page Down by 10, or type it. 100 is as it plays.
+- **Stereo position for JAWS, -100 left to 100 right** (Alt+P): Up and Down by 1, Page Up and Page Down by 10, Home full left, End full right; once the keys rest, Capture says the position in words.
+- **Track for JAWS** (Alt+T): with one mixed track, the row says **Mixed track** and everything is in the mix. Choosing a numbered track also saves a WAV file per track beside the recording, and keeps the mixed track: Capture turns on **Both: one mixed track and separate tracks** and says so. Each track says who else is on it ("Track 2, shared with Zoom"); sources on the same number share a file. A track is applied when you settle on it (Enter, closing the list, or Tab away), so arrowing through the tracks changes nothing on the way. To go back to one file, choose **Mixed track only, no track files** here, or **One mixed track** in **Preferences > File format**.
+- **Effects for JAWS…** (Alt+E): see below.
+
+**Enter** on a row goes to its Level. The **Applications** key (or Shift+F10) opens the row's menu: **Level**, **Stereo Position**, **Track**, **Effects…** and **Remove from Recording** (also the Delete key on a row), which leaves the source out (for the microphone, it unchecks Include microphone). Every change is used by **Rehearse the mix** at once and by the next recording; the row is rewritten in place.
+
+### Effects for each source
+
+**Effects…** opens a window for the selected source alone. Every effect is one QUILL already uses elsewhere, and each runs on that source before it is mixed and before its own track file.
+
+The window has two groups, and your screen reader says the group's name as Tab moves into it.
+
+**Heard while you rehearse, and recorded as they sound** (the group **Heard while rehearsing and recording**):
+
+- **Compression**: **Off**, **Gentle**, **Voice** or **Strong**, then **Compression threshold, decibels** and **Compression ratio, to 1**, which show what the preset does; changing either makes a **Custom** setting.
+- **Gate: turn the sound down between phrases**, **Bass cut: take out rumble below 80 hertz** and **Limiter: keep peaks below -1 decibel**.
+
+**Applied when the recording is saved, not heard while rehearsing** (the group of that name):
+
+- **Equalization**: **Off**, **Voice clarity**, **Podcast voice**, **Warmth** or **Brightness**.
+- **De-esser**, **Noise reduction** and **Remove hum**.
+- **Loudness**: evens the source out to **Podcast, -16 LUFS**, **Streaming, -14 LUFS**, **Audiobook, -20 LUFS** or **Broadcast, -23 LUFS**. Its Level still sets its balance against the others. Loudness is measured over the whole take, which is why it cannot be heard in a rehearsal.
+
+The row then names the effects that are on, such as "Voice compression, Voice clarity EQ". Capture remembers each source's effects by what it is: the microphone, a screen reader by name, a program by its program file. For the microphone, the live effects are the same settings as **Microphone sound…** on Options, so the two always agree.
 
 ## Your microphone
 
@@ -143,9 +219,14 @@ The moments are kept in a private folder while the window is open and deleted wh
 
 You can ask an AI what one moment shows. Choose the moment in **Moments**, type your question in **Question about the selected moment**, and choose **Ask About This Moment**. **Ctrl+F5** (or **AI > Ask About a Moment**) opens the same window with focus already in **Question**, so you can type straight away.
 
-Before anything is sent, Capture shows you exactly what will go: the company, the model, the address it is sent to, the picture's fingerprint and your question. Nothing is sent unless you choose Yes, and only that one moment goes, as a new picture with no hidden details. The picture holds whatever was on your screen at that moment, so ask only about a moment you are happy to share. The answer appears in **Answer** and focus moves there. If you close the window before it arrives, the answer is discarded.
+Before anything is sent, Capture shows you exactly what will go: the company (or, on your ChatGPT plan, your account), the model, the address it is sent to, the picture's fingerprint and your question. Nothing is sent unless you choose Yes, and only that one moment goes, as a new picture with no hidden details. The picture holds whatever was on your screen at that moment, so ask only about a moment you are happy to share. The answer appears in **Answer** and focus moves there. If you close the window before it arrives, the answer is discarded.
 
-This needs an AI that can see pictures, which means your own AI key: use **AI > Use My Own AI Key** (Alt+F2) to add one, then **AI > Choose Your AI** (Ctrl+4) to choose it. **AI > Which AI Am I Using** (Ctrl+8) tells you what is chosen now. The answer can be wrong, so treat the moment itself as the better witness.
+This needs an AI that can see pictures. There are two ways:
+
+- **Your ChatGPT plan.** Use **AI > Use My ChatGPT Subscription** (Alt+F5) to sign in with your ChatGPT account in your browser, and choose a model that accepts pictures. The question counts toward your plan's allowance; no API key is used.
+- **Your own AI key.** Use **AI > Use My Own AI Key** (Alt+F2) to add one, with billing turned on at the provider, and choose a model that accepts pictures.
+
+Then use **AI > Choose Your AI** (Ctrl+4) to choose it. **AI > Which AI Am I Using** (Ctrl+8) tells you what is chosen now. The answer can be wrong, so treat the moment itself as the better witness.
 
 **AI > Ask** (Ctrl+6) answers questions about your last check, such as "Is this recording ready to share?". It knows the check once you have closed the Check Last Recording window. It is told the check's results and which of your words were found. It is never told the recording, a picture, a folder path, a window title or the words read from your screen; the recording's file name can appear in a result.
 
@@ -235,7 +316,7 @@ A weekly show to your own Icecast server, with a smaller backup stream:
 
 ## Record a meeting, or share sound into one
 
-**To record a Zoom, Teams or other call,** check **Include microphone** for your own voice and include the meeting program in **Application audio** (Space) for everyone else. Capture takes that program's sound directly; nothing extra needs installing. Tell the people in the call that you are recording.
+**To record a Zoom, Teams or other call,** check **Include microphone** for your own voice and include the meeting program in **Sources** (Space) for everyone else. Capture takes that program's sound directly; nothing extra needs installing. Tell the people in the call that you are recording.
 
 **To share sound into a meeting,** let the meeting program send it. Capture does not pose as a microphone, and you do not need a virtual audio cable:
 
@@ -261,11 +342,11 @@ Use **Hide screen** and wait for confirmation before showing something private. 
 
 ## Reuse a setup
 
-Choose **File > Save choices as preset** (Alt+S) while idle. Capture stores one setup locally and loads it for review on the next launch. Saving again replaces that setup. If you included a running app, Capture asks whether the same verified executable may be included after restarts. Choose **No** to leave the existing preset unchanged.
+Choose **File > Save choices as preset** while idle. Capture stores one setup locally and loads it for review on the next launch. Saving again replaces that setup. If you included a running app, Capture asks whether the same verified executable may be included after restarts. Choose **No** to leave the existing preset unchanged.
 
 The setup can remember the recording mode and folder, microphone selection, channels, level and track, sound track mode, stereo positions and selected app files. It stores the file path and identity, inclusion, level, starting mute and track for each saved app. Excluded file choices can remain in the setup for later use. To forget one, exclude the row, press **Delete** on it and save again. Protect the data folder if those paths are sensitive.
 
-At the next launch, review **Application audio** and **Microphone device**. A saved **Windows default microphone** choice follows the current Windows setting. Missing, changed or ambiguous app choices may be omitted. Select them again only after checking the file. If the saved microphone is unavailable, choose the intended device yourself. Choose the screen, windows or camera again. **Screen-reader audio** and **All system audio** require fresh choices. The setup cannot start a recording or carry over temporary **Mute every app** state. Run **Check** and listen to **What's Being Recorded?** before starting.
+At the next launch, review **Sources** and **Microphone device**. A saved **Windows default microphone** choice follows the current Windows setting. Missing, changed or ambiguous app choices may be omitted. Select them again only after checking the file. If the saved microphone is unavailable, choose the intended device yourself. Choose the screen, windows or camera again. A screen reader in **Sources** and **All system audio** require fresh choices. The setup cannot start a recording or carry over temporary **Mute every app** state. Run **Check** and listen to **What's Being Recorded?** before starting.
 
 ## Single-window, app-window, and two-window recording
 
@@ -329,10 +410,10 @@ Use **Recording > Recording Sounds** to turn the cues on or off. Read **Recordin
 
 Press Alt to reach the menu bar. Several commands match a button on the main window, sometimes under a slightly different name; both are given here.
 
-- **File:** **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
-- **View:** **Interactive status bar** (the same as F6), **Recording details**, which moves focus to the read-only details of the current setup or recording, and the system tray commands.
+- **File:** **Save recording** (Ctrl+S), **Save recording as** (Ctrl+Shift+S or F12; the **Save recording as…** button), **Save a copy**, **Cancel save** (Escape while saving), **Choose save folder** (the **Change save folder** button), **Save choices as preset**, **Play last file**, **Edit last file in Studio**, **Record again**, **Open save folder**, **Preferences** (Ctrl+,) and **Exit**.
+- **View:** **Interactive status bar** (the same as F6), **Recording details**, which turns to **Recordings** and moves focus to the read-only details of the current setup or recording, **Options** (Alt+O), which turns to the **Options** tab, and the system tray commands.
 - **Recording:** everything about a take, in the order you use it:
-  - **Refresh capture sources** and **Focus capture sources**, which moves focus back to the first source choice.
+  - **Refresh capture sources** and **Focus capture sources**, which turns to **What to Record** and moves focus to the Sources list.
   - **Check sources** (the **Check** button), **Check Camera Framing**, **Five-second rehearsal** and **Discard last rehearsal**.
   - **Record**, plus **Start recording a checked setup** and **Rehearse a checked setup**, which start the setup you last checked without bringing Capture forward.
   - **Pause or resume** and **Announce recording status**, which tells you what Capture is doing without moving focus.
@@ -342,8 +423,8 @@ Press Alt to reach the menu bar. Several commands match a button on the main win
   - **Global Recording Shortcuts** and **Recording Sounds**.
 - **Broadcast** (Alt+B): **Go live** (Ctrl+Alt+Shift+G), **Show the live window**, **Mute everything public** (Ctrl+Alt+Shift+Z), **Who is listening** (Ctrl+Alt+Shift+A), **Hear the broadcast** (Alt+Shift+H) and **Stop the live broadcast** (Ctrl+Alt+Shift+E). See [Broadcast live](#broadcast-live-to-icecast-or-shoutcast).
 - **AI** (Alt+I): **Ask** (Ctrl+6), **Ask About a Moment** (Ctrl+F5), **Which AI Am I Using** (Ctrl+8) and **Choose Your AI** (Ctrl+4), then the **Accounts and Usage** submenu: **Use My ChatGPT Subscription** (Alt+F5), **Use My Own AI Key** (Alt+F2), **AI Usage** (Ctrl+Alt+Shift+F2) and **Privacy Agreement** (Ctrl+Alt+Shift+K).
-- **Mix** includes **Test this source**, **Back to sources**, **Play from beginning**, **Stop rehearsal** (Ctrl+Shift+F8), **Rehearse the mix**, **Capture a rehearsal**, **Compare with previous settings**, **Undo last adjustment** and **Discard captured audio**.
-- **Help:** **Command Palette** (Ctrl+Shift+P), this **User Guide** (Ctrl+F1), the **Keyboard Reference**, the **Release Notes**, **Check for Updates** and **Repeat last announcement**.
+- **Mix** includes **Advanced stereo position**, **Test this source**, **Back to sources**, **Play from beginning**, **Stop rehearsal** (Ctrl+Shift+F8), **Rehearse the mix** (Ctrl+F8), **Capture a rehearsal**, **Compare with previous settings**, **Undo last adjustment**, **Discard captured audio** and **Hear my microphone**.
+- **Help:** **Command Palette** (Ctrl+Shift+P), **Guided Setup**, this **User Guide** (Ctrl+F1), the **Keyboard Reference**, the **Release Notes**, **Check for Updates** and **Repeat last announcement**.
 
 ## Keyboard and help
 
@@ -371,7 +452,7 @@ Send it to support@community-access.org, or open an issue on the QUILL project o
 - **A second file trial will not start.** Choose **Discard last rehearsal** (Alt+L) first. For temporary audio, use **Discard captured audio** instead.
 - **Your save needs attention:** read the status and keep any recovery file named there. Select a folder you can write to before trying again.
 - **Check last recording says "Not checked" for every word, or that text recognition is not available:** Windows' own text recognition, or the language it reads, is missing. In Windows Settings, open **Time and language > Language and region**, choose your language and add its optional features. Capture still checks the picture and sound without it.
-- **Ask About This Moment says "Choose a picture-capable model under My own key":** add your own key with **AI > Use My Own AI Key** (Alt+F2), with billing turned on at the provider, and choose a model that accepts pictures. The free AI answers **Ask** about a check but does not look at pictures. Nothing was sent.
+- **Ask About This Moment says "Sign in to My ChatGPT plan ... or choose a picture-capable model under My own key":** sign in with **AI > Use My ChatGPT Subscription** (Alt+F5), or add your own key with **AI > Use My Own AI Key** (Alt+F2) with billing turned on at the provider; either way, choose a model that accepts pictures in **Choose Your AI** (Ctrl+4). The free AI answers **Ask** about a check but does not look at pictures. Nothing was sent.
 - **Capture says "This recording has no picture, so there is no moment to ask about":** the last file is **Audio only**. Check last recording still reports its sound.
 - **Capture says "Questions about a moment are unavailable in Safe Mode or when AI is off":** start Capture normally, or turn AI on with **AI > Choose Your AI**.
 - **Go live says Capture is recording:** stop and save the recording first. Turn on the broadcast's saved copy if you want to keep the show.

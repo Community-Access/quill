@@ -222,6 +222,7 @@ class WeatherAlert:
     #: When the issuer sent this message (ISO 8601, with its UTC offset); "" when
     #: the source does not say. Shown as "Issued" in the alert window.
     sent: str = ""
+    references: tuple[str, ...] = ()  # Explicit NWS CAP predecessor identifiers.
 
     @property
     def tier(self) -> str:
@@ -272,6 +273,10 @@ class WeatherReport:
     #: Rain soon, the glance ahead, daylight, chosen fields, pollen, sea
     #: (report_extras); a failed feed is a sentence here, never a silent gap.
     extras: list[str] = field(default_factory=list)
+    #: Session-only Open-Meteo nowcast reused by the explicit Next hour view.
+    next_hour_grid: dict[str, object] | None = None
+    next_hour_checked: float = 0.0
+    alert_revision_summaries: dict[str, str] = field(default_factory=dict)
 
     @property
     def active_alert_count(self) -> int:

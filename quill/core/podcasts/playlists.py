@@ -52,7 +52,9 @@ def _resolve_manual(
     return result
 
 
-def _predicates(rules: PlaylistRules) -> list[Callable[[PodcastShow, PodcastEpisode], bool]]:
+def _predicates(
+    rules: PlaylistRules, library: PodcastLibrary | None = None
+) -> list[Callable[[PodcastShow, PodcastEpisode], bool]]:
     """One callable per rule the listener actually set.
 
     Built as a list rather than a chain of ``continue`` statements because the
@@ -69,7 +71,12 @@ def _predicates(rules: PlaylistRules) -> list[Callable[[PodcastShow, PodcastEpis
     elif rules.episode_status == "played":
         checks.append(lambda _show, episode: bool(episode.played))
     elif rules.episode_status == "in_progress":
-        checks.append(lambda _show, episode: episode.position_ms > 0 and not episode.played)
+        # The one meaning of "in progress" (finish_window.is_in_progress), so a
+        # smart playlist -- and the AI that writes its rules -- agrees with the
+        # In progress filter and Continue Listening about the closing credits.
+        from quill.core.podcasts.finish_window import is_in_progress, window_for
+
+        checks.append(lambda show, episode: is_in_progress(episode, window_for(library, show)))
 
     if rules.progress == "unstarted":
         checks.append(lambda _show, episode: not episode.position_ms and not episode.played)
@@ -161,7 +168,7 @@ def _smart_matches(
         for name in getattr(rules, "labels", ()) or ()
         if str(name).strip()
     }
-    checks = _predicates(rules)
+    checks = _predicates(rules, library)
     combine = any if rules.match_mode == "any" else all
     for show in library.shows:
         if check_cancelled:
@@ -176,7 +183,7 @@ def _smart_matches(
         for episode in show.episodes:
             if check_cancelled:
                 check_cancelled()
-            if hidden is not None and hidden(episode):
+            if episode.hidden or (hidden is not None and hidden(episode)):
                 continue
             # No rules set at all matches everything, under either mode: an
             # empty ``any()`` is False, which would make a brand-new playlist

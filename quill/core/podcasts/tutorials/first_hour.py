@@ -285,7 +285,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "you wrote yourself, all at once. It sits near the top of the "
                     "window, and this key takes you there from anywhere in Cast."
                 ),
-                keys=("Ctrl+F", "Alt+N"),
+                keys=("Ctrl+F",),
                 hear="Find, edit.",
             ),
             Step(

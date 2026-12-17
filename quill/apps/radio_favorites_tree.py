@@ -342,9 +342,11 @@ class RadioFavoritesTreeMixin:
             id_refs.append(item_id)
             menu.Append(item_id, label)
             menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
-        self._keep_menu_ids(*id_refs)
-        self._favorites_tree.PopupMenu(menu)
-        menu.Destroy()
+        # id_refs lives on this stack until the popup and its bindings are gone.
+        try:
+            self._favorites_tree.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def _on_favorite_system_key(self) -> None:
         from quill.ui.radio import favorite_hotkeys_ui

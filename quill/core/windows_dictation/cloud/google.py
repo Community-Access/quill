@@ -8,10 +8,14 @@ One finished phrase at a time over HTTPS, no Google SDK:
   ``cloud-platform``). The token is kept in memory until a minute before it
   expires. The key itself is never sent; only the signed token is.
 * **Speech**: ``POST https://<location>-speech.googleapis.com/v2/projects/<project>/locations/<location>/recognizers/<recognizer>:recognize``
-  (``speech.googleapis.com`` for ``global``) with the phrase as a base64 WAV,
-  ``autoDecodingConfig``, the language, the model (``chirp_3`` by default)
-  and automatic punctuation. My Words go as an inline phrase set under
-  ``adaptation`` with a boost of 10.
+  with the phrase as a base64 WAV, ``autoDecodingConfig``, the language, the
+  model (``chirp_3`` by default) and automatic punctuation. My Words go as an
+  inline phrase set under ``adaptation`` with a boost of 10.
+* **No ``global`` location.** Google says Chirp 3 "isn't available on the
+  ``global`` endpoint" (docs.cloud.google.com/speech-to-text/docs/models/chirp-3,
+  read 2026-12-15), and Chirp 3 is the default here, so ``global`` is not
+  offered and a saved ``global`` is sent to ``us``, the multi-region that
+  page names as serving Chirp 3 (:func:`location_for`).
 * **Test Connection**: list the project's recognizers (``pageSize=1``), which
   sends no audio.
 
@@ -50,7 +54,13 @@ from quill.core.windows_dictation.cloud.types import (
 )
 from quill.core.windows_dictation.cloud.wire import wav_bytes
 
-__all__ = ["GoogleSpeech", "ServiceAccount", "make_jwt", "streaming_pack_problem"]
+__all__ = [
+    "GoogleSpeech",
+    "ServiceAccount",
+    "location_for",
+    "make_jwt",
+    "streaming_pack_problem",
+]
 
 _NAME = "Google"
 TOKEN_URL = "https://oauth2.googleapis.com/token"
@@ -60,17 +70,25 @@ _FILE = "Service account file"
 _LOCATIONS: tuple[tuple[str, str], ...] = (
     ("us", "United States, multi-region (us)"),
     ("eu", "European Union, multi-region (eu)"),
-    ("global", "Global (global)"),
     ("us-central1", "Iowa (us-central1)"),
     ("europe-west4", "Netherlands (europe-west4)"),
     ("asia-southeast1", "Singapore (asia-southeast1)"),
 )
 _LOCATION_RE = re.compile(r"^[a-z]+[a-z0-9-]*$")
+#: A location that cannot serve Chirp 3, and where a saved one is sent instead.
+_MOVED_LOCATIONS = {"global": "us"}
 _PROJECT_RE = re.compile(r"^[a-z0-9.:-]{4,100}$")
 _RECOGNIZER_RE = re.compile(r"^(_|[a-z][a-z0-9-]{0,61}[a-z0-9])$")
 _MODEL_RE = re.compile(r"^[a-z0-9_.-]{1,64}$")
 #: Renew the access token this long before Google says it expires.
 _EARLY = 60.0
+
+
+def location_for(saved: str) -> str:
+    """The location a request goes to: *saved*, ``us`` when empty, and ``us``
+    for a saved ``global``, which Chirp 3 is not served from."""
+    location = str(saved or "").strip() or "us"
+    return _MOVED_LOCATIONS.get(location, location)
 
 
 def streaming_pack_problem() -> str:
@@ -198,8 +216,7 @@ class GoogleSpeech(CloudProvider):
     privacy_url = "https://cloud.google.com/terms/cloud-privacy-notice"
     hosts = (
         "oauth2.googleapis.com",
-        "speech.googleapis.com",
-        *(f"{value}-speech.googleapis.com" for value, _label in _LOCATIONS if value != "global"),
+        *(f"{value}-speech.googleapis.com" for value, _label in _LOCATIONS),
     )
     description = (
         "Google Cloud Speech-to-Text with Chirp 3: one phrase at a time, in the location "
@@ -243,7 +260,10 @@ class GoogleSpeech(CloudProvider):
                 required=False,
                 default="us",
                 choices=_LOCATIONS,
-                help="Where Google hears your speech. Chirp 3 is offered in us and eu.",
+                help=(
+                    "Where Google hears your speech. Chirp 3 is offered in us and eu, "
+                    "and not in global; a saved global is sent to us."
+                ),
                 validate=lambda value: (
                     ""
                     if _LOCATION_RE.match(value)
@@ -290,12 +310,10 @@ class GoogleSpeech(CloudProvider):
         return self._location(values)
 
     def _location(self, values: Values) -> str:
-        return str(values.get("location") or "us").strip()
+        return location_for(str(values.get("location") or ""))
 
     def _host(self, location: str) -> str:
-        return (
-            "speech.googleapis.com" if location == "global" else f"{location}-speech.googleapis.com"
-        )
+        return f"{location}-speech.googleapis.com"
 
     def problem(self, values: Values) -> CloudFieldError | None:
         found = super().problem(values)

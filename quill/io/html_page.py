@@ -95,13 +95,21 @@ def _plain_body(text: str) -> str:
 
 
 def standalone_html(
-    text: str, kind: str, title: str, *, lang: str = "en", include_notes: bool = False
+    text: str,
+    kind: str,
+    title: str,
+    *,
+    lang: str = "en",
+    include_notes: bool = False,
+    charset: str = "utf-8",
 ) -> str:
     """A whole page for *text*, from QUILL's own renderer.
 
     A document that is already a whole HTML page is kept as it is, with its
     notes either marked or removed; anything else is wrapped in a page with
-    :data:`EXPORT_STYLESHEET`, a title and a language.
+    :data:`EXPORT_STYLESHEET`, a title, a language and a ``main`` landmark.
+    *charset* goes in the meta tag and must be the encoding the page is
+    written in (Save As HTML keeps the document's own, bad.md F4).
     """
     text = text.replace("\r\n", "\n")
     if kind == "html" and re.search(r"<html[\s>]", text, re.IGNORECASE):
@@ -114,7 +122,7 @@ def standalone_html(
         "<!doctype html>\n"
         f'<html lang="{html.escape(normalise_language(lang), quote=True)}">\n'
         "<head>\n"
-        '<meta charset="utf-8">\n'
+        f'<meta charset="{html.escape(charset, quote=True)}">\n'
         '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
         f"<title>{html.escape(title or 'Untitled')}</title>\n"
         f"{style_block()}"

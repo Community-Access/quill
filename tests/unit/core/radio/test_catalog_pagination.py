@@ -2,7 +2,6 @@
 
 import pytest
 
-from quill.core.radio import radio_browser
 from quill.core.radio.catalog import sources
 from quill.core.radio.catalog.refresh import refresh
 from quill.core.radio.catalog.store import CatalogStore
@@ -26,24 +25,31 @@ def catalog(tmp_path, monkeypatch):
         store.close()
 
 
-def _update(store, monkeypatch, fetch):
-    spec = next(s for s in sources.station_specs() if s.id == "radio_browser")
-    monkeypatch.setattr(radio_browser, "fetch_station_page", fetch)
+def _fixture_source(fetch):
+    # Bind only this refresh's loader. Background Radio workers in the same
+    # test process must neither call our fixture nor add offsets to its trace.
+    return sources.SourceSpec(
+        "radio_browser", "Radio Browser", lambda: sources._radio_browser_pages(fetch)
+    )
+
+
+def _update(store, fetch):
+    spec = _fixture_source(fetch)
     outcome = refresh([spec], store).outcomes[0]
     store.reopen_if_stale()
     return outcome
 
 
-def test_short_pages_are_not_the_end_of_a_station_dump(catalog, monkeypatch):
+def test_short_pages_are_not_the_end_of_a_station_dump(catalog):
     stations = [_station(i) for i in range(2103)]
-    _update(catalog, monkeypatch, lambda offset, limit: stations[offset : offset + limit])
+    _update(catalog, lambda offset, limit: stations[offset : offset + limit])
     offsets = []
 
     def capped(offset, limit):
         offsets.append(offset)
         return stations[offset : offset + min(limit, 1000)]
 
-    result = _update(catalog, monkeypatch, capped)
+    result = _update(catalog, capped)
     assert offsets == [0, 1000, 2000, 2103]
     assert result.status == "unchanged"
     assert not result.vanished
@@ -55,7 +61,7 @@ def test_incomplete_source_cannot_replace_prior_rows_or_leave_partial_edits(
     catalog, monkeypatch, failure
 ):
     records = [_station(i) for i in range(31)]
-    _update(catalog, monkeypatch, lambda offset, limit: records[offset : offset + limit])
+    _update(catalog, lambda offset, limit: records[offset : offset + limit])
     monkeypatch.setattr(sources, "PAGE_SIZE", 2)
     monkeypatch.setattr(sources, "MAX_DUMP_PAGES", 3)
     calls = []
@@ -69,7 +75,7 @@ def test_incomplete_source_cannot_replace_prior_rows_or_leave_partial_edits(
         first = offset if failure == "budget" else 0
         return [_station(first, "Partial rename"), _station(first + 100)]
 
-    outcome = _update(catalog, monkeypatch, incomplete)
+    outcome = _update(catalog, incomplete)
     assert len(calls) <= 4
     assert outcome.status == "stale"
     assert {row.name for row in catalog.top_voted(limit=100)} == {r["name"] for r in records}
@@ -77,26 +83,24 @@ def test_incomplete_source_cannot_replace_prior_rows_or_leave_partial_edits(
 
     monkeypatch.setattr(sources, "MAX_DUMP_PAGES", 100)
     recovered = records[1:]
-    result = _update(catalog, monkeypatch, lambda offset, limit: recovered[offset : offset + 2])
+    result = _update(catalog, lambda offset, limit: recovered[offset : offset + 2])
     assert result.vanished == 1
     assert len(catalog.top_voted(limit=100)) == len(recovered)
 
 
-def test_a_failed_page_rolls_back_only_its_source(catalog, monkeypatch):
+def test_a_failed_page_rolls_back_only_its_source(catalog):
     original = [_station(1)]
-    _update(catalog, monkeypatch, lambda offset, limit: original[offset : offset + limit])
+    _update(catalog, lambda offset, limit: original[offset : offset + limit])
     unrelated = sources.row_from_radio_browser(_station(9, "Second directory"))
     assert unrelated is not None
     other = sources.SourceSpec("fixture", "Fixture", lambda: iter([[unrelated]]))
-    primary = next(s for s in sources.station_specs() if s.id == "radio_browser")
 
     def interrupted(offset, limit):
         if offset:
             raise TimeoutError("offline")
         return [_station(1, "Temporary name")]
 
-    monkeypatch.setattr(radio_browser, "fetch_station_page", interrupted)
-    result = refresh([other, primary], catalog)
+    result = refresh([other, _fixture_source(interrupted)], catalog)
     catalog.reopen_if_stale()
     assert [o.status for o in result.outcomes] == ["ok", "stale"]
     assert {row.name for row in catalog.top_voted()} == {"Station 1", "Second directory"}

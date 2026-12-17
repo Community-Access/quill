@@ -11,6 +11,20 @@ since the first 0.3.0 build belongs to 0.3.0. In it QUILL Social became a feed
 reader as well as a social client, and grew an installer of its own. That work
 comes first, grouped by subject; the 0.3.0 build of 2026-07-19 follows it.
 
+### The Command Palette key (2026-12-14)
+
+- **Tools > Command Center** opens on **Ctrl+Shift+P**, the key that opens
+  the Command Palette in every QUILL app. It was Ctrl+Shift+C.
+- **Feeds > Feed settings...**, which had Ctrl+Shift+P, is now
+  **Ctrl+Shift+C**, C for configure.
+
+### The timeline and lists say their names (2026-12-14)
+
+- The timeline, the Command Center's list of commands, the lists in
+  Manage, and the read-only boxes in Help, the text reports and Add Feed's
+  status now give their names to your screen reader. Each had a name written
+  that Windows never spoke, so you heard only "list" or "edit".
+
 ### Next and previous unread (2026-11-23)
 
 - **Item > Next unread** (Alt+.) and **Item > Previous unread** (Alt+,)

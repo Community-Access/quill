@@ -24,6 +24,7 @@ __all__ = [
     "DOWNLOADS_VARIABLE",
     "ModelDownloadError",
     "download",
+    "existing_ancestor",
     "free_space_problem",
     "installed",
     "model_file",
@@ -98,7 +99,7 @@ def remaining_bytes(spec: ModelSpec) -> int:
     return remaining
 
 
-def _existing_ancestor(path: Path) -> Path:
+def existing_ancestor(path: Path) -> Path:
     for candidate in (path, *path.parents):
         if candidate.exists():
             return candidate
@@ -109,7 +110,7 @@ def free_space_problem(spec: ModelSpec, *, usage: Callable[[Path], Any] | None =
     measure = usage or shutil.disk_usage
     root = models_root()
     try:
-        free = int(measure(_existing_ancestor(root)).free)
+        free = int(measure(existing_ancestor(root)).free)
     except OSError:
         return ""
     needed = remaining_bytes(spec) + _SPARE_BYTES

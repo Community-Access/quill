@@ -1,4 +1,8 @@
-# QuillPress system installer -- shared QuillVille Runtime.
+; QuillPress system installer -- shared QuillVille Runtime.
+;
+; Follows standalone\weather\installer\quill-weather.iss: the per-app C
+; launcher, licences and docs, with the program itself in the shared runtime
+; (installer\shared-runtime.iss, which needs the "runtime" component below).
 #define AppName "QuillPress"
 #ifndef AppVersion
   #define AppVersion "1.0.0"
@@ -16,6 +20,12 @@
 #define AppRefId "quillpress"
 
 [Setup]
+#ifdef Sign
+; Code signing (opt-in): only when ISCC gets /DSign and /Squilltrusted=<cmd>.
+; See docs/code-signing.md.
+SignTool=quilltrusted
+SignedUninstaller=yes
+#endif
 AppId={{B6A5DE30-4C63-4B3A-A7CE-2D1C5A63F901}}
 AppName={#AppName}
 AppVersion={#AppVersion}
@@ -47,22 +57,40 @@ CloseApplications=force
 RestartApplications=no
 SetupIconFile=..\assets\quill-press.ico
 LicenseFile=..\LICENSE.txt
+UninstallDisplayName={#AppName} {#AppVersion}
+UninstallDisplayIcon={app}\quill-press.ico
+SetupLogging=yes
 
 [Languages]
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
+[Types]
+Name: "full"; Description: "Full installation (recommended)"
+Name: "compact"; Description: "Compact installation (program only, no bundled documentation)"
+Name: "custom"; Description: "Custom installation"; Flags: iscustom
+
+[Components]
+; The runtime component is fixed: without it the C launcher has no Python.
+Name: "runtime"; Description: "Shared QuillVille runtime (Python) -- installed once, reused by every QuillVille app"; Types: full compact custom; Flags: fixed
+Name: "main"; Description: "{#AppName} (required)"; Types: full compact custom; Flags: fixed
+Name: "docs"; Description: "Documentation (User Guide, Release Notes)"; Types: full custom
+
 [Files]
-Source: "..\assets\quill-press.ico"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\dist\QuillPress-installer\QuillPress.exe"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\LICENSE.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Flags: ignoreversion
-Source: "..\docs\*"; DestDir: "{app}\docs"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\assets\quill-press.ico"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+Source: "..\dist\QuillPress-installer\QuillPress.exe"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+Source: "..\LICENSE.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+Source: "..\THIRD-PARTY-NOTICES.txt"; DestDir: "{app}"; Components: main; Flags: ignoreversion
+Source: "..\docs\*"; DestDir: "{app}\docs"; Components: docs; Flags: ignoreversion recursesubdirs createallsubdirs
 
 #include "..\..\..\installer\shared-runtime.iss"
 
 [Icons]
-Name: "{group}\{#AppName}"; Filename: "{app}\QuillPress.exe"; IconFilename: "{app}\quill-press.ico"; AppUserModelID: "CommunityAccess.QuillPress"
+Name: "{group}\{#AppName}"; Filename: "{app}\QuillPress.exe"; IconFilename: "{app}\quill-press.ico"; AppUserModelID: "CommunityAccess.QuillPress"; Components: main
 Name: "{group}\Uninstall {#AppName}"; Filename: "{uninstallexe}"
+
+[UninstallDelete]
+; Only Press's own payload; the shared runtime is the fragment's to remove.
+Type: filesandordirs; Name: "{app}"
 
 [INI]
 Filename: "{app}\quill-app-version.ini"; Section: "app"; Key: "version"; String: "{#AppVersion}"

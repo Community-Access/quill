@@ -251,7 +251,7 @@ class ScanDescribe:
         from quill.apps.scan_alt_text import ScanAltHost
         from quill.core.ai.reviewed_page_inspection import eligible_picture_route
         from quill.io.scanning.alt_text import is_sensitive
-        from quill.ui.reviewed_picture_alt import NO_ROUTE, UNAVAILABLE
+        from quill.ui.reviewed_picture_alt import NO_ROUTE, UNAVAILABLE, reviewed_plan_route
 
         page = self.current
         if is_sensitive(page):
@@ -262,10 +262,13 @@ class ScanDescribe:
                 message, title = UNAVAILABLE, "Describing is off"
             elif eligible_picture_route(
                 host._ai_service(), safe_mode=host._safe_mode, ai_enabled=True
-            ):
+            ) or reviewed_plan_route(host):
+                # The signed-in ChatGPT plan describes too (Scan 1.2): before this,
+                # a plan-only user was told a key was needed and never reached the
+                # window that would have used the plan.
                 return True
             else:
-                message, title = NO_ROUTE, "Describing needs your own AI key"
+                message, title = NO_ROUTE, "Describing needs an AI that sees pictures"
         except Exception:  # noqa: BLE001 - when unsure, open the window as before
             return True
         show_message_box(message, title, wx.OK | wx.ICON_INFORMATION, self)

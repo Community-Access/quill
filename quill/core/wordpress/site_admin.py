@@ -362,9 +362,23 @@ class User:
         return f"{self.name}, {self.username}, {self.role_name}{email}"
 
 
+def _answer(raw: Any) -> dict[str, Any]:
+    """A site's answer as a dict: anything else reads as empty, because the write
+    it answers has already happened and a retry would hit "already exists" (#2636)."""
+    return raw if isinstance(raw, dict) else {}
+
+
+def _whole(value: Any) -> int:
+    try:
+        return int(value or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 def user_from_payload(raw: Any) -> User:
+    raw = _answer(raw)
     return User(
-        id=int(raw.get("id", 0)),
+        id=_whole(raw.get("id")),
         name=str(raw.get("name", "")),
         username=str(raw.get("username", "") or raw.get("slug", "")),
         email=str(raw.get("email", "") or ""),
@@ -468,6 +482,7 @@ ACCESSIBILITY_PLUGINS = {
 
 
 def plugin_from_payload(raw: Any) -> Plugin:
+    raw = _answer(raw)
     author = rendered(raw.get("author")) if raw.get("author") else ""
     return Plugin(
         plugin=str(raw.get("plugin", "")),
