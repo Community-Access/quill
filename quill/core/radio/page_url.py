@@ -14,7 +14,17 @@ from __future__ import annotations
 import re
 import urllib.parse
 
-__all__ = ["looks_like_url", "normalize_page_url"]
+__all__ = ["looks_like_url", "normalize_page_url", "split_address"]
+
+
+def split_address(url: str) -> urllib.parse.SplitResult | None:
+    """Parse a station address without letting one incomplete host or port escape."""
+    try:
+        parts = urllib.parse.urlsplit(url.strip())
+        _ = parts.port  # urlsplit alone accepts nonnumeric and out-of-range ports.
+    except ValueError:
+        return None
+    return parts if parts.hostname else None
 
 
 def looks_like_url(text: str) -> bool:
@@ -50,7 +60,9 @@ def normalize_page_url(text: str) -> str:
         return ""
     if not re.match(r"^https?://", candidate, re.IGNORECASE):
         candidate = f"https://{candidate}"
-    parsed = urllib.parse.urlsplit(candidate)
+    parsed = split_address(candidate)
+    if parsed is None:
+        return ""
     if parsed.scheme == "http":
         parsed = parsed._replace(scheme="https")
     return urllib.parse.urlunsplit(parsed)
