@@ -1895,16 +1895,40 @@ for English and Spanish. Once the episode is on your computer, you can
 turn it into text offline. You do not need a service key. If you use
 a portable copy, keep the **dictation-models** folder beside the program.
 
-1. Check the recording name, **Language** (**Alt+L**) and **Speech model**
-   (**Alt+M**). The recording is fixed to your selection. Choose a local
-   model to keep the sound on this computer. **Add a Cloud Service**
-   (**Alt+V**) lets you set up Google Gemini, OpenAI or Microsoft Azure.
-   Read the consent prompt for each recording before sending it.
-   **Try the First Minute** (**Alt+I**) uses a local model only. It samples
-   the start of the selected episode or chapter without sending the audio.
-   To switch back to a local model, press **Alt+M**. In cloud setup,
-   confirming **Remove** returns focus to **Service**. **Escape** closes
-   setup and returns you to the model list.
+1. Check the episode or chapter. Press **Alt+L** for English or Spanish,
+   then **Alt+M** for **Speech model**. Cast selects a compatible local
+   model when one is available. **Try the First Minute** (**Alt+I**)
+   previews the selection on this computer without sending audio.
+
+   **Get More Models** (**Alt+D**) works even if you already have a model.
+   The suggestion is your missing saved model or the smallest available
+   download for this language. Use the arrow keys to browse. Check the
+   size, source, licence and folder in **Details** (**Alt+T**).
+   Downloading a model sends no recording.
+
+   - **Download** (**Alt+D**) keeps the current choice. When you hear
+     “Model ready. Your episode is still selected,” choose a model with
+     **Alt+M**. **Use for Recording** (**Alt+U** in Speech Models)
+     selects an installed model without starting a job.
+   - To start this one job as soon as the download is verified, set your
+     options first. Choose **Download and Transcribe** (**Alt+B**) and
+     confirm. Cast tells you whether the job is queued or transcribing.
+   - **Cancel Download** (**Alt+L**) stops the transfer. After a failure,
+     choose **Retry Download** or **Use Another Model**. The episode or
+     chapter and options stay selected. If the voice detector or local
+     runtime is missing, repair the installation or extract a fresh
+     portable copy.
+
+   **Cloud is optional.** Press **Alt+V** for **Add a Cloud Service**.
+   Sign in with Google Gemini, OpenAI or Microsoft Azure to get your API
+   key. Azure also needs a Speech region or endpoint. Save the key or
+   press **Escape** to return. Setup never sends your recording. Select
+   the cloud model yourself with **Alt+M**. Before each upload, check the
+   provider, recording or chapter range and estimated cost in US dollars.
+   This uses list prices. Actual charges may differ. If the rate or
+   duration is unknown, the estimate is unavailable and charges may apply.
+   **No** sends nothing. Safe Mode blocks downloads and cloud use.
+
 2. For a local transcript, press **Alt+F** to change **Find speakers**.
    Cast remembers your choice. If two small models are missing, you can
    get them from Hugging Face (about 42 MB). Choose **Yes** to open

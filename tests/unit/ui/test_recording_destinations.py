@@ -44,6 +44,7 @@ def local(monkeypatch, tmp_path):
     monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
     monkeypatch.setattr(transcripts, "_cache_dir", lambda: tmp_path / "cache")
     monkeypatch.setattr(consent, "_destination", lambda model: "test region")
+    monkeypatch.setattr(consent, "_credential", lambda model: "test-only-account")
 
 
 def _job(tmp_path, destination="chapter", episode=CHAPTER, **options):

@@ -440,11 +440,9 @@ class QuillTranscribeFrame(
         self._ipc_timer = timer
 
     def _on_ipc_timer(self, _event: object) -> None:
-        from quill.core.ipc import drain_open_requests
+        from quill.apps.transcribe_radio import poll
 
-        if drain_open_requests(slot=_IPC_SLOT):
-            self._restore_from_tray()
-            self.take_dictation_handoff()  # an editor's Dictate in Other Programs
+        poll(self, _IPC_SLOT)
         self._answer_owner_requests()
         self.take_family_dictation()  # what another program saved (D-13): one stat a tick
         controller = getattr(self, "_dictation", None)
@@ -542,9 +540,16 @@ def main() -> int:
         release_primary_instance,
         try_claim_primary_instance,
     )
+    from quill.core.radio.recording_handoff import FLAG, from_arguments
 
+    request = from_arguments(sys.argv[1:], safe=safe_mode)
+    if FLAG in sys.argv and request is None:
+        return 2
     if not try_claim_primary_instance(slot=_IPC_SLOT):
-        enqueue_open_request(None, slot=_IPC_SLOT)
+        if request is not None:
+            enqueue_open_request(request.path, slot=_IPC_SLOT, action=request.action)
+        else:
+            enqueue_open_request(None, slot=_IPC_SLOT)
         return 0
 
     from quill.core.paths import app_data_dir
@@ -559,14 +564,19 @@ def main() -> int:
     frame._log_listener = log_listener
     tray = frame._tray_available and frame._settings.setup_done
     force_tray = "--tray" in sys.argv and "--window" not in sys.argv
-    force_window = "--window" in sys.argv
+    force_window = request is not None or "--window" in sys.argv
     if tray and (force_tray or (not force_window and frame._settings.start_in_tray)):
         frame.frame.Hide()
     else:
         frame.frame.Show()
         frame.frame.Raise()
         wx.CallAfter(frame._focus_initial_control)
-        wx.CallAfter(frame.first_run)
+        if request is None:
+            wx.CallAfter(frame.first_run)
+        else:
+            from quill.apps.transcribe_radio import open_recording
+
+            wx.CallAfter(open_recording, frame, request)
     if "--dictate-anywhere" in sys.argv:
         wx.CallAfter(frame.take_dictation_handoff)
     if "--dictate-here" in sys.argv:  # Quill Cast's or Quill Radio's Dictate Here (D-16)
