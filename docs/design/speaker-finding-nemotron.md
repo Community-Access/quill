@@ -73,7 +73,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - `speakers_ready()` true with either model
   
   Tests included.
-- [ ] **T5** Third-party notices: the two entries of PRD 4.5 in `docs/legal/THIRD_PARTY_NOTICES.md` and its renderings, `THIRD-PARTY-NOTICES-QUILL.txt`, and the per-app notices that ship Find speakers.
+- [x] **T5** Third-party notices: the two entries of PRD 4.5 in `docs/legal/THIRD_PARTY_NOTICES.md` and its renderings, `THIRD-PARTY-NOTICES-QUILL.txt`, and the per-app notices that ship Find speakers.
 
 ### Phase 2c: speakers first (PRD 5.1, 5.5)
 
@@ -154,3 +154,11 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - **The agreement:** stored as `quill/data/notices/nemotron-diarization/OpenMDW-1.1.txt`, which the pyproject `quill/data/notices` mapping ships. Its page names the publisher, "Copyright The Linux Foundation", which settles PRD 4.4's open question.
   - **Moved to T6:** `speakers_ready()` becoming true with either model waits for T6, so this commit never sends the old path a model it cannot run.
   - 13 tests; all 142 speaker-related tests in the tree pass.
+- 2026-12-16, **T5 done.** The notices are generated from `quill/data/third_party/components.json`, the single source of truth, by `python -m quill.tools.build_third_party_notices --write`; `--check` is the gate.
+  - **Three entries added:**
+    - `recording-speakers-nemotron`: OpenMDW-1.1, on request from upstream
+    - `sortformer-port`: Apache-2.0, bundled, with the Hugging Face copyright lines
+    - `onnxruntime-python`: MIT, on request from upstream
+  - **The licence:** `OpenMDW-1.1` added to the catalogue's licences, with its text in `quill/data/third_party/licenses/OpenMDW-1.1.txt`.
+  - **Regenerated:** the family notices (`.md`, `.txt`, and the `.html` and `.epub` rendered with the house pandoc settings), `THIRD-PARTY-NOTICES-QUILL.txt`, and the Cast, QUILL Lite and Transcribe notices.
+  - **Tests:** 56 legal, notices and site-link tests pass.

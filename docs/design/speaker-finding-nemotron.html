@@ -390,8 +390,8 @@ knowing the new id</li>
 <li><code>speakers_ready()</code> true with either model</li>
 </ul>
 <p>Tests included.</p></li>
-<li><p><label><input type="checkbox" /><strong>T5</strong> Third-party
-notices: the two entries of PRD 4.5 in
+<li><p><label><input type="checkbox" checked="" /><strong>T5</strong>
+Third-party notices: the two entries of PRD 4.5 in
 <code>docs/legal/THIRD_PARTY_NOTICES.md</code> and its renderings,
 <code>THIRD-PARTY-NOTICES-QUILL.txt</code>, and the per-app notices that
 ship Find speakers.</label></p></li>
@@ -549,6 +549,31 @@ becoming true with either model waits for T6, so this commit never sends
 the old path a model it cannot run.</p></li>
 <li><p>13 tests; all 142 speaker-related tests in the tree
 pass.</p></li>
+</ul></li>
+<li><p>2026-12-16, <strong>T5 done.</strong> The notices are generated
+from <code>quill/data/third_party/components.json</code>, the single
+source of truth, by
+<code>python -m quill.tools.build_third_party_notices --write</code>;
+<code>--check</code> is the gate.</p>
+<ul>
+<li><strong>Three entries added:</strong>
+<ul>
+<li><code>recording-speakers-nemotron</code>: OpenMDW-1.1, on request
+from upstream</li>
+<li><code>sortformer-port</code>: Apache-2.0, bundled, with the Hugging
+Face copyright lines</li>
+<li><code>onnxruntime-python</code>: MIT, on request from upstream</li>
+</ul></li>
+<li><strong>The licence:</strong> <code>OpenMDW-1.1</code> added to the
+catalogue’s licences, with its text in
+<code>quill/data/third_party/licenses/OpenMDW-1.1.txt</code>.</li>
+<li><strong>Regenerated:</strong> the family notices (<code>.md</code>,
+<code>.txt</code>, and the <code>.html</code> and <code>.epub</code>
+rendered with the house pandoc settings),
+<code>THIRD-PARTY-NOTICES-QUILL.txt</code>, and the Cast, QUILL Lite and
+Transcribe notices.</li>
+<li><strong>Tests:</strong> 56 legal, notices and site-link tests
+pass.</li>
 </ul></li>
 </ul>
 </main>
