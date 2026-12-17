@@ -119,7 +119,9 @@ PURPOSES: dict[str, str] = {
         "now with its size growing, every finished file newest first, and "
         "upcoming scheduled recordings. Enter plays a finished recording; "
         "the Winamp letter keys (X, C, V, B, Z) drive playback if you have "
-        "them on."
+        "them on. With QUILL Transcribe installed, select one finished local "
+        "recording, press Shift+F10 and choose Transcribe Recording. Choose a "
+        "model in Transcribe. Nothing starts or uploads when the dialog opens."
     ),
     "Downloads": (
         "The download queue, and everything you can do to it. Finished rows "

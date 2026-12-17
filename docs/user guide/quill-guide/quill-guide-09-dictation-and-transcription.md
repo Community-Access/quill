@@ -2665,12 +2665,10 @@ recording before sharing it.
 2. Type the full path of the file, or press **Browse...** (Alt+B) and choose
    it. You can also drag a file from File Explorer and drop it on the window.
 3. Check **Language spoken in the recording** (Alt+L): English or Spanish.
-4. Check **Speech model** (Alt+M). The most accurate model on your computer is
-   already chosen for you. Just below it, **About this model and this
-   recording** says what the model is good for, how long the recording is, and
-   about how long it should take on your computer, for example "The recording
-   is 12 minutes long. With Parakeet Ultra 0.6B, transcribing it should
-   take about 6 minutes on this computer."
+4. Check **Speech model** (**Alt+M**). The list starts with compatible
+   models on this computer. When one is ready, it is selected for you.
+   **About this model and this recording** describes it and estimates
+   the time. Use **Get More Models** (**Alt+D**) to add another.
 
    Before a long recording, press **Try the First Minute** (Alt+I). It
    transcribes only the first minute, with the model, language and options
@@ -2870,12 +2868,35 @@ The editor saves this choice as `windows_dictation_find_speakers`.
 
 #### Which model for which recording
 
-The **Speech model** list shows every model on your computer, most accurate
-first: the two that come with QUILL, and any you downloaded in Dictation
-Settings, Speech Models (see "Better accuracy: optional speech models"
-earlier in this chapter), each with its tier. With your own OpenAI key,
-OpenAI's file models are at the end (see below). Speech providers are not in
-this list; they are for live dictation only. Here is how to choose:
+The list includes ready local models for the selected language and
+configured recording services. A cloud model is never selected for you.
+
+Press **Alt+D** for **Get More Models**, even if a local model is
+already available. Browse with the arrow keys. **Details** (**Alt+T**)
+shows size, source, licence and folder. The suggestion is a missing saved
+model or the smallest download for your language. No audio is sent.
+
+- **Download** (**Alt+D** in Speech Models) keeps your current selection.
+  Use **Alt+M** back in the recording window to choose the new model.
+  **Use for Recording** (**Alt+U** in Speech Models) selects an installed
+  model without starting.
+- For one file, set your options first. **Download and Transcribe**
+  (**Alt+B**) starts that job once the model is ready and verified.
+- **Alt+L** cancels the download. On failure, choose **Retry Download**
+  or **Use Another Model**. Your recording and options stay selected.
+  A missing voice detector or runtime needs a repair or a fresh portable
+  copy.
+
+For cloud transcription, **Alt+V** opens setup where available. Sign in
+with the provider to get an API key. Microsoft Azure also needs a Speech
+region or endpoint. Save or press **Escape** to return. Choose a service
+model with **Alt+M**. Setup alone sends no recording. Before each upload,
+check the provider and estimated cost in US dollars at list price.
+Actual charges may differ. An unknown duration or rate means there is no
+estimate and you may still be charged. Choose **No** to decline. Safe
+Mode blocks downloads and cloud use.
+
+Choose a local model to suit the recording.
 
 - **Voice notes and dictated letters.** One clear voice, close to the
   microphone. **Moonshine tiny** is built in, is the fastest by far, and does

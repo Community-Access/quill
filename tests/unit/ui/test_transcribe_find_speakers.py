@@ -8,6 +8,9 @@ from typing import Any
 
 import pytest
 
+from tests.recording_models import bundled_speech as bundled_speech
+from tests.recording_models import speech_files as speech_files
+from tests.recording_models import wait_for_models
 from tests.wx_session import patch_call_after, shared_wx_app
 
 wx = pytest.importorskip("wx")
@@ -21,7 +24,7 @@ def wx_app():
 
 
 @pytest.fixture
-def quiet(monkeypatch):
+def quiet(monkeypatch, bundled_speech):
     from quill.core.windows_dictation import model_store, openai_models
 
     monkeypatch.setattr(model_store, "installed_models", lambda: [])
@@ -31,7 +34,11 @@ def quiet(monkeypatch):
 def _dialog(**kwargs: Any) -> Any:
     from quill.ui.dictation_transcribe_dialog import TranscribeFileDialog
 
-    return TranscribeFileDialog(None, load_openai=False, weak=True, warn=lambda _s: None, **kwargs)
+    dialog = TranscribeFileDialog(
+        None, load_openai=False, weak=True, warn=lambda _s: None, **kwargs
+    )
+    wait_for_models(dialog)
+    return dialog
 
 
 def _tick(option: Any, value: bool = True) -> None:
