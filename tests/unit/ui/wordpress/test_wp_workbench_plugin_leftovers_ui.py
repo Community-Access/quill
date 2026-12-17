@@ -597,6 +597,30 @@ def test_bulk_seo_editor_changes_an_item_where_it_stands(bench, monkeypatch) -> 
     assert api.bulk[4]["meta_description"] == "Old"
 
 
+def test_bulk_seo_editor_blocks_a_repeated_enter_for_the_same_inflight_row(bench) -> None:
+    a, api = bench.answers, bench.api
+    bench.provider._bulk_seo_in_flight = {(SITE, "post", 4)}
+    before_texts = len(a.texts)
+    posts = [
+        (
+            "post",
+            {
+                "id": 4,
+                "title": "Hello",
+                "seo_title": "",
+                "meta_description": "Old",
+                "editable": True,
+            },
+        )
+    ]
+
+    bench.provider._bulk_edit_one(SITE, posts, 0, lambda: None)
+
+    assert len(a.texts) == before_texts
+    assert api.sent == []
+    assert "already being changed" in bench.said[-1]
+
+
 def test_new_rows_need_their_capability(bench) -> None:
     bench.api.caps -= {"wpseo_manage_options", "manage_woocommerce"}
     bench.provider.ensure(bench.provider.ctx(SITE))
