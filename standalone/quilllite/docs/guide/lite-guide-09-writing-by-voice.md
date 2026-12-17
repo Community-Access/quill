@@ -2713,10 +2713,11 @@ plain text transcript has no audio times.
 | H | Moves to the next section heading, which says when the section starts. |
 | Shift+H | Moves to the heading of the section you are in, or the one before it. |
 | Ctrl+Shift+H | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
 | Ctrl+G | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
 | Ctrl+. | Moves to the line being played now. Playback never moves your place by itself. |
 | Enter | Plays from the line you are on, when this transcript's recording is playing. |
-| W | Says who is speaking, the section, the time and which turn this is. |
+| W | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
 | Ctrl+F | Finds words in the transcript and says when they were said and by whom. |
 | F3 | Finds the same words again, further on. |
 | Shift+F3 | Finds the same words again, further back. |
@@ -2728,6 +2729,17 @@ plain text transcript has no audio times.
 | F | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
 | D | Describe a reader key without running it. D or Escape exits. |
 | Ctrl+Shift+N | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+**Who talked, and for how long.** Press **Ctrl+Shift+F** for the Speakers
+List. Each row says a speaker's name, how long they talk, their share of the
+talking, their number of turns and when they were first heard, in the order
+people first speak. For example: "Mike, 41 minutes, 52 percent, 63 turns,
+first heard at 24 seconds." Press **Enter** to go to that person's next turn
+after where you are reading. After their last turn it goes back to their
+first, and says so. If **F** is showing only someone else, the list shows
+everyone again so you can see the turn. **W** now also says how long the turn
+you are on runs, such as "2 minutes 10 seconds long". A transcript without
+times lists turns only.
 
 **Names and times**
 
