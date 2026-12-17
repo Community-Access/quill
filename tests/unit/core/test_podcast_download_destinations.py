@@ -14,6 +14,7 @@ import pytest
 
 from quill.core import net_public
 from quill.core.podcasts import download_queue as queue
+from quill.core.podcasts import feed_auth
 
 
 def _save(path: Path, url: str) -> str:
@@ -117,22 +118,46 @@ def test_relative_then_cross_origin_redirect_preserves_resume_but_drops_auth(
     assert path.read_bytes() == b"audio"
 
 
-def test_https_episode_redirect_cannot_downgrade(
+def test_public_https_episode_may_move_to_http(network: tuple[Mock, Mock], tmp_path: Path) -> None:
+    """A public episode is public audio either way: maccast.com and a voxnest
+    show move https episodes to http, and curl and other apps follow."""
+    _, opened = network
+    opened.side_effect = [_move("http://cdn.example/song"), _Episode(b"audio")]
+    assert _save(tmp_path / "episode.mp3", "https://media.example/show") == "completed"
+    assert [c.args[0].full_url for c in opened.call_args_list][-1] == "http://cdn.example/song"
+
+
+def test_private_https_episode_redirect_cannot_downgrade(
     network: tuple[Mock, Mock], tmp_path: Path
 ) -> None:
     _, opened = network
-    opened.side_effect = [_move("http://cdn.example/song"), _Episode(b"audio")]
+    opened.side_effect = [_move("http://media.example/song"), _Episode(b"audio")]
     with pytest.raises(queue.DownloadRefusedError):
-        _save(tmp_path / "episode.mp3", "https://media.example/show")
+        queue._fetch_chunked(
+            "https://media.example/show",
+            tmp_path / "episode.mp3",
+            auth_header="Synthetic",
+            pause_event=threading.Event(),
+            cancel_event=threading.Event(),
+            on_progress=lambda *_: None,
+        )
     assert opened.call_count == 1
+
+
+def test_a_long_measurement_chain_is_followed(network: tuple[Mock, Mock], tmp_path: Path) -> None:
+    """Ten hops of podtrac/pdst.fm/pscrb.fm prefixes, as 130 real feeds have."""
+    _, opened = network
+    opened.side_effect = [*(_move(f"/hop-{i}") for i in range(10)), _Episode(b"audio")]
+    assert _save(tmp_path / "episode.mp3", "https://media.example/show") == "completed"
 
 
 def test_redirect_limit_is_enforced(network: tuple[Mock, Mock], tmp_path: Path) -> None:
     _, opened = network
-    opened.side_effect = [_move(f"/part-{i}") for i in range(7)]
+    limit = feed_auth.EPISODE_MAX_REDIRECTS
+    opened.side_effect = [_move(f"/part-{i}") for i in range(limit + 2)]
     with pytest.raises(queue.DownloadRefusedError):
         _save(tmp_path / "episode.mp3", "https://media.example/show")
-    assert opened.call_count == net_public.MAX_REDIRECTS + 1
+    assert opened.call_count == limit + 1
 
 
 def test_refusal_frees_the_worker_and_does_not_reconnect(
@@ -162,3 +187,42 @@ def test_refusal_frees_the_worker_and_does_not_reconnect(
         opened.assert_called_once()
     finally:
         worker.shutdown()
+
+
+def test_the_listener_chooses_the_episode_redirect_limit() -> None:
+    """Preferences: "Most redirects an episode link may follow" (5 to 50)."""
+    from quill.core.podcasts import feed_auth
+
+    try:
+        assert feed_auth.episode_max_redirects() == feed_auth.EPISODE_MAX_REDIRECTS
+        feed_auth.set_episode_redirect_limit(lambda: 30)
+        assert feed_auth.episode_max_redirects() == 30
+        feed_auth.set_episode_redirect_limit(lambda: 500)
+        assert feed_auth.episode_max_redirects() == 50
+        feed_auth.set_episode_redirect_limit(lambda: 1)
+        assert feed_auth.episode_max_redirects() == 5
+        feed_auth.set_episode_redirect_limit(lambda: "nonsense")
+        assert feed_auth.episode_max_redirects() == feed_auth.EPISODE_MAX_REDIRECTS
+    finally:
+        feed_auth.set_episode_redirect_limit(None)
+
+
+def test_the_setting_reaches_downloads_from_the_library() -> None:
+    from quill.core.podcasts import feed_auth, settings_catalog
+    from quill.core.podcasts.settings_resolver import set_value
+    from quill.core.podcasts.settings_types import LEVEL_GLOBAL
+    from quill.core.podcasts.show_policy import setting
+    from quill.core.podcasts.subscriptions import PodcastLibrary
+
+    library = PodcastLibrary()
+    assert setting(library, None, "episode_max_redirects") == 15
+    definition = settings_catalog.definition("episode_max_redirects")
+    assert definition is not None
+    set_value(library, definition, 25, level=LEVEL_GLOBAL)
+    try:
+        feed_auth.set_episode_redirect_limit(
+            lambda: setting(library, None, "episode_max_redirects")
+        )
+        assert feed_auth.episode_max_redirects() == 25
+    finally:
+        feed_auth.set_episode_redirect_limit(None)

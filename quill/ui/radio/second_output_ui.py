@@ -240,8 +240,8 @@ def append_menu_items(app: Any, menu: Any, wx: Any) -> None:
     """The two rows, on the Audio menu; ids pinned here."""
     ids = []
     for label, command, handler in (
-        ("&Background Station on Another Device...", BACKGROUND_COMMAND, toggle_background),
-        ("Mirror to Another &Device...", MIRROR_COMMAND, toggle_mirror),
+        ("Back&ground Station on Another Device...", BACKGROUND_COMMAND, toggle_background),
+        ("Mi&rror to Another Device...", MIRROR_COMMAND, toggle_mirror),
     ):
         item_id = wx.NewIdRef()
         menu.Append(item_id, app._menu_label(label, command))

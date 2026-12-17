@@ -291,15 +291,18 @@ def dictation_lessons(
                     body=(
                         "Choose English or Spanish and a model that knows that language. "
                         "The most accurate available local model starts selected. Local "
-                        "models keep the recording on this computer; an OpenAI model "
-                        "uses your own key and asks before sending the recording."
+                        "models keep the recording on this computer. A cloud service "
+                        "asks before sending each recording. Choose Find speakers if you "
+                        "want separate labels for each voice."
                     ),
                     hear="The selected language and model, and the estimate for this recording.",
                 ),
                 Step(
                     title="Start it and carry on",
                     body=(
-                        "Press Enter to start. Transcription runs in the background, "
+                        "Press Alt+U for Output and Sections. Keep In a new document for this "
+                        "lesson. Choose your format, sections, labels and times, then press "
+                        "Enter to return. Start with Enter. It runs in the background, "
                         "so the document you were editing stays untouched while you work."
                     ),
                     keys=("Enter",),
@@ -310,8 +313,8 @@ def dictation_lessons(
                     body=(
                         "A completion notice appears in Notifications with a privately "
                         "saved transcript. Activate the notice to open the transcript "
-                        "in a document; it is never inserted into the document you had "
-                        "open. Save the document normally if you want a separate file."
+                        "in its own document. To insert a future result after the current "
+                        "selection instead, choose At the cursor before you start that job."
                     ),
                     hear="The completed transcript in its own document.",
                 ),

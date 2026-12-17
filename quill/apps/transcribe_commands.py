@@ -20,7 +20,7 @@ _DOC_REPO = "quill-transcribe"
 #: Where a first dictation is tried safely, named after Set Up (FUX-09): the
 #: Practice window types into its own box, never into another app.
 PRACTICE_FIRST = (
-    "Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin."
+    "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin."
 )
 
 

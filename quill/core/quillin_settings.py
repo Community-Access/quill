@@ -16,12 +16,14 @@ This module imports no ``wx`` and no platform code so it can be used from
 from __future__ import annotations
 
 import copy
-import json
 import re
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
+from quill.core.file_lock import guarded_write
 from quill.core.paths import app_data_dir
-from quill.core.storage import write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json_strict, write_json_atomic
 
 _ID_PATTERN = re.compile(r"^[a-z0-9]+([._-][a-z0-9]+)*$")
 _SETTINGS_SUBDIR = "quillin_settings"
@@ -37,22 +39,42 @@ def _settings_path(quillin_id: str) -> Path:
     return _settings_dir() / f"{quillin_id}.json"
 
 
+def _read(path: Path) -> tuple[dict[str, object], dict[str, object]]:
+    """Retain envelope metadata and distinguish a missing store from damage."""
+    data = read_json_strict(path, {})
+    if isinstance(data, dict):
+        if "schema_version" not in data:
+            return {"schema_version": 1}, data
+        values = data.get("settings")
+        if isinstance(values, dict):
+            return data, values
+    raise StoreUnreadableError(
+        f"{path.name} has an invalid settings format and was left unchanged.", damaged=True
+    )
+
+
 def load_settings(quillin_id: str) -> dict[str, object]:
-    """Return all stored settings for *quillin_id*, or an empty dict if none exist."""
-    path = _settings_path(quillin_id)
-    if not path.is_file():
-        return {}
+    """A read-only lookup can fall back to defaults even when a save cannot."""
     try:
-        data = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            return {}
-        # Versioned envelope {"schema_version", "settings": {...}}; fall back to
-        # the legacy bare dict (the whole file is the settings) for old files.
-        if "schema_version" in data and isinstance(data.get("settings"), dict):
-            return dict(data["settings"])
-        return dict(data)
-    except (json.JSONDecodeError, OSError):
+        return _read(_settings_path(quillin_id))[1]
+    except StoreUnreadableError:
         return {}
+
+
+@contextmanager
+def _edit(quillin_id: str, *, always_write: bool = True) -> Iterator[dict[str, object]]:
+    path = _settings_path(quillin_id)
+    with guarded_write(path, require_lock=True):
+        envelope, values = _read(path)
+        if envelope["schema_version"] != 1:
+            raise StoreUnreadableError(
+                f"{path.name} uses an unsupported version and was left unchanged."
+            )
+        before = values.copy() if not always_write else None
+        yield values
+        if before != values:
+            envelope["settings"] = values
+            write_json_atomic(path, envelope)
 
 
 def get_setting(quillin_id: str, key: str, default: object = None) -> object:
@@ -62,26 +84,24 @@ def get_setting(quillin_id: str, key: str, default: object = None) -> object:
 
 def save_settings(quillin_id: str, settings: dict[str, object]) -> None:
     """Atomically persist *settings* for *quillin_id*, replacing all prior data."""
-    path = _settings_path(quillin_id)
-    path.parent.mkdir(parents=True, exist_ok=True)
-    write_json_atomic(path, {"schema_version": 1, "settings": copy.deepcopy(settings)})
+    with _edit(quillin_id) as current:
+        current.clear()
+        current.update(copy.deepcopy(settings))
 
 
 def set_setting(quillin_id: str, key: str, value: object) -> None:
     """Update a single *key* in *quillin_id*'s settings store."""
-    current = load_settings(quillin_id)
-    current[key] = value
-    save_settings(quillin_id, current)
+    with _edit(quillin_id) as current:
+        current[key] = value
 
 
 def reset_setting(quillin_id: str, key: str, default: object = None) -> None:
     """Reset *key* to *default* (removes the key if *default* is None)."""
-    current = load_settings(quillin_id)
-    if default is None:
-        current.pop(key, None)
-    else:
-        current[key] = default
-    save_settings(quillin_id, current)
+    with _edit(quillin_id) as current:
+        if default is None:
+            current.pop(key, None)
+        else:
+            current[key] = default
 
 
 def reset_all_settings(quillin_id: str) -> None:
@@ -106,14 +126,11 @@ def apply_defaults(quillin_id: str, manifest_defaults: dict[str, object]) -> Non
     Called once when a Quillin is first loaded so fresh installs start with
     manifest-declared defaults without overwriting values the user has already changed.
     """
-    current = load_settings(quillin_id)
-    updated = False
-    for key, value in manifest_defaults.items():
-        if key not in current:
-            current[key] = copy.deepcopy(value)
-            updated = True
-    if updated:
-        save_settings(quillin_id, current)
+    if manifest_defaults:
+        with _edit(quillin_id, always_write=False) as current:
+            for key, value in manifest_defaults.items():
+                if key not in current:
+                    current[key] = copy.deepcopy(value)
 
 
 def settings_path_for(quillin_id: str) -> Path:

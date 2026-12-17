@@ -146,17 +146,15 @@ def load_options(path: Path | None = None) -> ScribeOptions:
     base = ScribeOptions()
     open_ids = {key for key, _ in OPEN_CHOICES}
     speak_ids = {key for key, _ in SPEAK_CHOICES}
+    open_results = str(data.get("open_results"))
+    speak_stages = str(data.get("speak_stages"))
     return ScribeOptions(
         default_formats=valid_formats(data.get("default_formats")) or base.default_formats,
         last_formats=valid_formats(data.get("last_formats")),
         download_folder=str(data.get("download_folder") or ""),
-        open_results=str(data.get("open_results"))
-        if data.get("open_results") in open_ids
-        else "yes",
+        open_results=open_results if open_results in open_ids else base.open_results,
         offer_low_text_pdf=bool(data.get("offer_low_text_pdf", True)),
-        speak_stages=str(data.get("speak_stages"))
-        if data.get("speak_stages") in speak_ids
-        else "front",
+        speak_stages=speak_stages if speak_stages in speak_ids else base.speak_stages,
         feedback=FeedbackChoices.from_mapping(data["feedback"])
         if isinstance(data.get("feedback"), dict)
         else from_speak_stages(data.get("speak_stages")),

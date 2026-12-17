@@ -28,6 +28,7 @@ class CaptureAfterSave:
         self.play_btn = button(
             "&Play last file", self._play, "Open the most recent saved result in the system player."
         )
+        self._add_save_button(button)  # type: ignore[attr-defined]
         self.studio_btn = button(
             "Edit in &Studio",
             self._edit_in_studio,
@@ -42,7 +43,8 @@ class CaptureAfterSave:
     def _after_save_rows(self) -> tuple[tuple[str, str, Any, Any], ...]:
         return (
             ("edit_in_studio", "&Edit last file in Studio", self._edit_in_studio, self.studio_btn),
-            ("record_again", "Record &again", self._record_again, self.again_btn),
+            # G, as on the button: Save recording as has A in the same menu.
+            ("record_again", "Record a&gain", self._record_again, self.again_btn),
         )
 
     def _saved_recording(self) -> Path | None:
@@ -57,6 +59,7 @@ class CaptureAfterSave:
         self.play_btn.Enable(idle and getattr(self, "_path", None) is not None)
         saved = idle and self._saved_recording() is not None
         self.studio_btn.Enable(saved)
+        self.save_as_btn.Enable(saved)
         self.again_btn.Enable(saved and self.record_btn.IsEnabled())  # type: ignore[attr-defined]
 
     def _edit_in_studio(self) -> None:
@@ -77,7 +80,7 @@ class CaptureAfterSave:
             self._set_message(STUDIO_MISSING)  # type: ignore[attr-defined]
 
     def _record_again(self) -> None:
-        self._start()  # type: ignore[attr-defined]
+        self._record_from_window()  # type: ignore[attr-defined]
 
 
 def _let_studio_come_forward() -> None:

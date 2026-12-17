@@ -44,8 +44,10 @@ _ROWS: tuple[tuple[str, str, tuple[tuple[Any, str], ...], str], ...] = (
         "adv_bitrate",
         "Bit rate (si&ze and quality):",
         _BITRATE_CHOICES,
-        "The bit rate for compressed formats, 96 to 320 kbps. Use preset (the "
-        "default) keeps what the preset says. Lossless formats ignore it.",
+        "The bit rate for compressed formats, 32 to 320 kbps. 32 to 64 kbps "
+        "suit speech such as voice recordings and podcasts; 128 and up suit "
+        "music. Ogg Vorbis never goes below 48 kbps. Use preset (the default) "
+        "keeps what the preset says. Lossless formats ignore it.",
     ),
     (
         "adv_rate",

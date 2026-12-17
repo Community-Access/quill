@@ -628,3 +628,18 @@ def test_the_review_commands_are_one_table() -> None:
     assert REVIEW_COMMANDS[("insert", "it")] is Command.REVIEW_INSERT
     assert REVIEW_COMMANDS[("back", "to", "what", "i", "said")] is Command.REVIEW_RESTORE
     assert ("make", "it", "shorter") not in REVIEW_COMMANDS  # an instruction, for the AI
+
+
+@pytest.mark.parametrize("revisions", [None, 3, "text", {"a": 1}])
+def test_a_damaged_rescue_file_still_brings_the_words_back(tmp_path: Path, revisions) -> None:
+    """#2710 item 1: load_rescue is documented never to raise."""
+    import json
+
+    path = tmp_path / "dictation-review.json"
+    payload = {"schema": 1, "original": "hello", "current": "hello there"}
+    payload["revisions"] = revisions
+    path.write_text(json.dumps(payload), encoding="utf-8")
+    session = load_rescue(path)
+    assert session is not None
+    assert session.current == "hello there"
+    assert session.revisions == []

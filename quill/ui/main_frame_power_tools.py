@@ -33,6 +33,7 @@ from quill.core import format_ops as _fmt
 from quill.core.cursor_address import (
     offset_for_percent,
 )
+from quill.core.datetime_insert import NOTEPAD_DATETIME_FORMAT, format_datetime
 from quill.core.document import Document
 from quill.core.html_to_markdown import extract_cf_html_fragment, html_to_markdown
 from quill.core.indent_infer import (
@@ -323,8 +324,7 @@ class PowerToolsActionsMixin(
         no focus moved, no control was named -- so without it F5 is a keystroke
         after which something has silently appeared.
         """
-        from quill.core.datetime_insert import NOTEPAD_DATETIME_FORMAT, format_datetime
-
+        self._refuse_edit_if_read_only()  # the registry says why (#3835)
         stamp = format_datetime(datetime.now(), NOTEPAD_DATETIME_FORMAT)
         self.editor.WriteText(stamp)
         self.document.set_text(self.editor.GetValue())
@@ -729,16 +729,16 @@ class PowerToolsActionsMixin(
         import wx
 
         from quill.core.fragment import render_fragment
+        from quill.ui.outcome_announce import write_clipboard_text
 
         frag = self._email_fragment()
         if not frag.markup.strip():
             self._set_status("Nothing to copy: the document is empty.")
             return
-        text = render_fragment(frag, self._email_format())
-        if wx.TheClipboard.Open():
-            wx.TheClipboard.SetData(wx.TextDataObject(text))
-            wx.TheClipboard.Close()
-        self._set_status("Copied to the clipboard as an email body.")
+        if write_clipboard_text(wx, render_fragment(frag, self._email_format())):
+            self._set_status("Copied to the clipboard as an email body.")
+        else:  # never "Copied" over an empty clipboard another program holds
+            self._set_status("Could not copy: another program is using the clipboard.")
 
     # ------------------------------------------- AutoOutline (#894)
 

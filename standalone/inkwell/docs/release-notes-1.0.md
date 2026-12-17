@@ -165,7 +165,7 @@ the work to it. Only one of the two dictates at a time.
 - **Options > Preferences...** (**Ctrl+,**) has **App Sounds Play On...**, to
   choose where Inkwell's own sounds play. **Alt+Shift+M** turns those sounds
   off and on.
-- **Help > Find a Setting or Command** (**Ctrl+Alt+Shift+S**) searches every
+- **Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every
   menu at once. Type part of a name and press Enter on the row you want.
 - **Help > What's New** (**Ctrl+Shift+F1**) opens Inkwell's changelog in your
   browser, on the same key as every other QuillVille app.
@@ -223,7 +223,7 @@ two choices:
 | Dictate Anywhere, from Inkwell's window | **Ctrl+D** |
 | Dictation Settings | **Ctrl+Alt+D** |
 | Turn Inkwell's sounds off or on | **Alt+Shift+M** |
-| Find a setting or command | **Ctrl+Alt+Shift+S** |
+| Find a setting or command | **Ctrl+Shift+P** |
 | Get help from support | **Ctrl+Alt+F2** |
 
 Every dialog works the same way: Escape cancels, Enter presses the default

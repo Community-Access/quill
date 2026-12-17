@@ -60,18 +60,22 @@ def test_every_app_that_ships_docs_is_on_the_site() -> None:
         for folder in (_REPO_ROOT / "standalone").glob("*/docs")
         if (folder / "userguide.html").is_file()
     }
-    # radio-mac and social are not shipped products with their own site presence;
-    # beacon ships a PRD only. Named rather than inferred, so adding an app to the
-    # family fails this test until somebody decides whether it belongs on the site.
+    # radio-mac and social are not shipped products with their own site presence.
+    # Named rather than inferred, so adding an app to the family fails this test
+    # until somebody decides whether it belongs on the site.
     # quillville is held (release_catalog wave "held"): no public page for an
     # app nobody can download yet. Take it out of this set when it ships.
     # Capture has repo-local guide editions but no installer or public feed yet.
     from quill.core.release_catalog import BY_KEY
 
     capture = BY_KEY["capture"]
-    exempt = {"radio-mac", "social", "beacon", "quillville"}
+    exempt = {"radio-mac", "social", "quillville"}
     if capture.wave == "held" and not capture.released and not capture.in_quillville:
         exempt.add("capture")
+    # QuillBeacon has a user guide (2026-12-14) but no public release yet, so no
+    # site page either; the day it is released this fails until it gets a row.
+    if not BY_KEY["beacon"].released:
+        exempt.add("beacon")
     absent = sorted(shipping - set(sync.SYNC_MAP) - exempt)
     assert absent == [], "apps that ship a user guide and have no site page: " + ", ".join(absent)
 
@@ -201,3 +205,28 @@ def test_sync_then_check_is_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
     _fake_tree(tmp_path, monkeypatch)
     assert sync.main([]) == 0
     assert sync.main(["--check"]) == 0
+
+
+def test_a_link_to_a_sibling_doc_becomes_its_site_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On the site every page shares one flat /docs/ folder, so Scan's
+    announcement linking ``userguide.html`` sent readers to another app's
+    guide. A link to one of the app's own synced renders is renamed; any
+    other link is left alone."""
+    source = tmp_path / "announcement.html"
+    source.write_text(
+        '<a href="userguide.html">guide</a> <a href="userguide.html#keys">keys</a> '
+        '<a href="CHANGELOG.html">log</a> <a href="https://example.org/userguide.html">x</a> '
+        '<a href="other.html">other</a>',
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(
+        sync.SYNC_MAP, "demo", {"userguide": "userguide.html", "changelog": "CHANGELOG.html"}
+    )
+    out = sync.synced_copy("demo", source).decode("utf-8")
+    assert 'href="demo-userguide.html"' in out
+    assert 'href="demo-userguide.html#keys"' in out
+    assert 'href="demo-changelog.html"' in out
+    assert 'href="https://example.org/userguide.html"' in out
+    assert 'href="other.html"' in out

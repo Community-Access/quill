@@ -5152,13 +5152,11 @@ the handler raises an exception, the host shows the last good value.</p>
 <hr />
 <h2 id="transcription-providers-cloud-speech-to-text">Transcription
 providers (cloud speech-to-text)</h2>
-<p>A Quillin can add a <strong>cloud transcription provider</strong> to
-QUILL’s speech engine — for example OpenAI Whisper — so it appears
-wherever you transcribe an audio or video file (Tools → Speech →
-Whisperer). This is a <strong>host-mediated, declarative</strong>
-contribution: your Quillin <em>declares</em> the provider, and QUILL’s
-host performs the upload using its own network-egress-audited
-transcription path.</p>
+<p>A Quillin can declare a <strong>cloud transcription
+provider</strong>. The host selects the reviewed adapter, endpoint and
+service credential. Only a host request with explicit permission may
+run. An extension cannot add an upload to offline transcription or
+select Azure or Gemini through this mechanism.</p>
 <p>That design is deliberate. The sandbox never hands an extension raw
 audio bytes, an API key, or arbitrary network access, so a
 transcription-provider Quillin:</p>
@@ -5174,30 +5172,36 @@ privilege — it makes no calls itself).</li>
 across enabled Quillins.</li>
 <li><code>display_name</code> — shown in the engine/model picker.</li>
 <li><code>kind</code> — the host adapter that performs the call. Only
-host-vetted kinds are accepted; currently <code>openai_whisper</code>.
-(A manifest can therefore never point the host at an arbitrary
-endpoint.)</li>
+host-vetted kinds are accepted; currently <code>openai_whisper</code>
+(OpenAI’s gpt-transcribe: the kind keeps its old name so existing
+manifests still load, but whisper-1 is no longer sent, because OpenAI
+shuts it down on 26 February 2027), <code>groq</code> and
+<code>elevenlabs</code> (Scribe v2). (A manifest can therefore never
+point the host at an arbitrary endpoint.)</li>
 <li><code>description</code> — optional, ≤400 chars.</li>
-<li><code>credential</code> — optional credential-store label holding
-the API key. Empty uses the adapter’s default (the OpenAI key configured
-in AI Hub).</li>
-<li><code>max_file_mb</code> — optional upload-size ceiling
-override.</li>
+<li><code>credential</code> is optional. Omit it to use the host’s key
+for this service. The Groq and ElevenLabs adapters also accept their
+bundled labels <code>Groq API key</code> and
+<code>ElevenLabs API key</code>. Omit the field for OpenAI. The host
+refuses a different label rather than looking up another service’s
+key.</li>
+<li><code>max_file_mb</code> can lower the size ceiling. It cannot raise
+the service limit.</li>
 </ul>
 <div class="sourceCode" id="cb71"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb71-1"><a href="#cb71-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
 <span id="cb71-2"><a href="#cb71-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;schema&quot;</span><span class="fu">:</span> <span class="st">&quot;quill.extension/1&quot;</span><span class="fu">,</span></span>
 <span id="cb71-3"><a href="#cb71-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;com.example.whisper&quot;</span><span class="fu">,</span></span>
-<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;OpenAI Whisper Transcription&quot;</span><span class="fu">,</span></span>
+<span id="cb71-4"><a href="#cb71-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;OpenAI Transcription&quot;</span><span class="fu">,</span></span>
 <span id="cb71-5"><a href="#cb71-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;version&quot;</span><span class="fu">:</span> <span class="st">&quot;1.0.0&quot;</span><span class="fu">,</span></span>
 <span id="cb71-6"><a href="#cb71-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;categories&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;ai&quot;</span><span class="ot">,</span> <span class="st">&quot;integration&quot;</span><span class="ot">,</span> <span class="st">&quot;accessibility&quot;</span><span class="ot">]</span><span class="fu">,</span></span>
 <span id="cb71-7"><a href="#cb71-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;contributes&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
 <span id="cb71-8"><a href="#cb71-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;transcription_providers&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
 <span id="cb71-9"><a href="#cb71-9" aria-hidden="true" tabindex="-1"></a>      <span class="fu">{</span></span>
 <span id="cb71-10"><a href="#cb71-10" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="st">&quot;ext.example.openai-whisper&quot;</span><span class="fu">,</span></span>
-<span id="cb71-11"><a href="#cb71-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;display_name&quot;</span><span class="fu">:</span> <span class="st">&quot;OpenAI Whisper&quot;</span><span class="fu">,</span></span>
+<span id="cb71-11"><a href="#cb71-11" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;display_name&quot;</span><span class="fu">:</span> <span class="st">&quot;OpenAI (gpt-transcribe)&quot;</span><span class="fu">,</span></span>
 <span id="cb71-12"><a href="#cb71-12" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;kind&quot;</span><span class="fu">:</span> <span class="st">&quot;openai_whisper&quot;</span><span class="fu">,</span></span>
-<span id="cb71-13"><a href="#cb71-13" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Cloud speech-to-text via OpenAI&#39;s Whisper API.&quot;</span><span class="fu">,</span></span>
+<span id="cb71-13"><a href="#cb71-13" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;Cloud speech-to-text via OpenAI&#39;s gpt-transcribe.&quot;</span><span class="fu">,</span></span>
 <span id="cb71-14"><a href="#cb71-14" aria-hidden="true" tabindex="-1"></a>        <span class="dt">&quot;max_file_mb&quot;</span><span class="fu">:</span> <span class="dv">25</span></span>
 <span id="cb71-15"><a href="#cb71-15" aria-hidden="true" tabindex="-1"></a>      <span class="fu">}</span></span>
 <span id="cb71-16"><a href="#cb71-16" aria-hidden="true" tabindex="-1"></a>    <span class="ot">]</span></span>
@@ -5205,15 +5209,21 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb71-1"><a href=
 <span id="cb71-18"><a href="#cb71-18" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p><strong>Safety and behavior:</strong></p>
 <ul>
-<li>Cloud providers are <strong>network-backed</strong> and are
+<li><p>Cloud providers are <strong>network-backed</strong> and are
 <strong>excluded from QUILL’s offline paths</strong> — the offline Watch
 Folder “Transcribe audio (offline)” action only ever uses on-device
 engines, so a cloud provider can never silently upload audio. Cloud
-transcription happens only through explicit, consented UI.</li>
-<li>A cloud provider is <strong>unavailable in Safe Mode</strong> and
-when no API key is configured.</li>
-<li>The bundled <code>openai-whisper-transcription</code> Quillin is the
-reference implementation.</li>
+transcription happens only through explicit, consented UI.</p></li>
+<li><p>A cloud provider is <strong>unavailable in Safe Mode</strong> and
+when no API key is configured.</p></li>
+<li><p>The host sets <code>cloud_approved</code> on the individual
+request after approval. That flag is absent from the manifest. The
+OpenAI adapter accepts up to 25 MB and uses the recording service’s
+phrase recognition. It checks the file, permission and recording opt-out
+before retrying. To translate into English, select a multilingual
+offline Whisper model.</p></li>
+<li><p>The bundled <code>openai-whisper-transcription</code> Quillin is
+the reference implementation.</p></li>
 </ul>
 <h3 id="capability-requirements-1">Capability requirements</h3>
 <p><code>contributes.transcription_providers</code> requires

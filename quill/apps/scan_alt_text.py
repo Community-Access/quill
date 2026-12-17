@@ -3,7 +3,7 @@
 Manual text needs no account. It stays with the page and its saved session, and
 is never published or replaced without the reader copying reviewed words in.
 Optional suggestions reuse the family's reviewed-picture dialog: one approved
-request to the reader's own billing-enabled key, for all four lengths at once.
+request on the reader's ChatGPT plan or own key, for all four lengths at once.
 """
 
 import os
@@ -28,6 +28,11 @@ class ScanAltHost(HostedAiServiceMixin):
     """What the shared reviewed-picture dialog asks of its host, for one Scan page."""
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
+    _reviewed_picture_no_route = (
+        "Sign in to My ChatGPT plan and select a picture-capable model, or choose "
+        "a picture-capable model under My own key. Manual alternative text still "
+        "works offline. Nothing was sent."
+    )
 
     def __init__(self, frame, sensitive):
         self.frame = frame
@@ -57,7 +62,11 @@ class ScanAltHost(HostedAiServiceMixin):
 
     def _ai_switched_on(self):
         # Checked again just before anything is sent: sensitive sides never leave.
-        return not self._safe_mode and not self.sensitive
+        return not (self._safe_mode or getattr(self.frame, "_safe_mode", False) or self.sensitive)
+
+    # The signed-in ChatGPT plan route is the shared approval's default
+    # (quill.ui.reviewed_picture_alt.reviewed_plan_route); _ai_switched_on above
+    # keeps sensitive sides out of it.
 
     def submit(self, _name, work, *, on_success, on_failure):
         def done(result):

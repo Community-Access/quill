@@ -47,6 +47,7 @@ __all__ = [
     "installer_lines",
     "ps_single_quoted",
     "result_json",
+    "still_open_lines",
     "stop_lines",
     "swap_lines",
 ]
@@ -133,6 +134,37 @@ def result_json(path: Path, *, version: str, failed_version: str, kind: str) -> 
         f'echo {{"version": "{version}", "{kind}": true, '
         f'"failed_version": "{failed_version}"}}> "{path}"'
     )
+
+
+#: Where the helper goes once it has finished (or decided not to start).
+APPLY_END = ":applyend"
+
+
+def still_open_lines(
+    wait_limit_seconds: int, *, result_file: Path | None, from_version: str, to_version: str
+) -> list[str]:
+    """Keep waiting up to *wait_limit_seconds*; then give up and change nothing (#3964).
+
+    Until 2026-12 the helper waited 60 seconds and then went ahead anyway, so an
+    app hidden in the tray, or held open by a question, had its files replaced
+    (or Setup run) underneath it. Now an app still open at the limit means no
+    update: the log says so, ``apply-result.json`` records ``still_open`` for
+    the app to say on its next start, and nothing is started again -- the app
+    is still running.
+    """
+    lines = [
+        f"if %WAITED% LSS {wait_limit_seconds} goto :waitloop",
+        f"echo [apply] the app was still open after {wait_limit_seconds}s; the update to "
+        f"{to_version or 'the new version'} was not installed and nothing was changed "
+        '>>"%LOG%" 2>&1',
+    ]
+    if result_file is not None:
+        lines.append(
+            result_json(
+                result_file, version=from_version, failed_version=to_version, kind="still_open"
+            )
+        )
+    return [*lines, f"goto {APPLY_END}"]
 
 
 def install_failed_lines(

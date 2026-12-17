@@ -24,7 +24,7 @@ from quill.ui.podcasts.cast_ai_ask import CastAskMixin
 
 __all__ = ["AI_FEATURE_ROWS", "CastDomainAiMixin"]
 
-#: The Help > AI Features rows these add: command id, label, handler name.
+#: The AI menu rows these add: command id, label, handler name.
 #: Letters avoid the shared rows' A M R E N G C Y O U K L (L is Find and Follow).
 AI_FEATURE_ROWS: tuple[tuple[str, str, str], ...] = (
     ("podcasts.ai_organise", "Organise My &Podcasts...", "ai_organise_podcasts"),
@@ -465,12 +465,13 @@ class CastDomainAiMixin(CastAskMixin):
     # -- the menu -------------------------------------------------------------------------- #
 
     def _append_cast_ai_feature_rows(self, sub: Any) -> None:
-        """Cast's own rows in Help > AI Features, after the shared ones."""
+        """Cast's own rows on the AI menu, after the shared ones."""
         import wx
 
         ids = getattr(self, "_cast_ai_feature_ids", None)
         if ids is None:
             ids = {cid: wx.NewIdRef() for cid, _label, _h in AI_FEATURE_ROWS}
+            # Bound once on the frame. Keep these outside a replaceable menu bar.
             self._cast_ai_feature_ids = ids
         sub.AppendSeparator()
         for command_id, label, _handler in AI_FEATURE_ROWS:
@@ -484,6 +485,3 @@ class CastDomainAiMixin(CastAskMixin):
             self.commands.try_register(  # type: ignore[attr-defined]
                 command_id, label.replace("&", "").rstrip("."), handler
             )
-        keep = getattr(self, "_keep_menu_ids", None)
-        if callable(keep):
-            keep(*ids.values())

@@ -22,11 +22,26 @@ from quill.ui.dpi import dip_size
 
 UNAVAILABLE = "Image suggestions are unavailable in Safe Mode or when AI is off."
 NO_ROUTE = (
-    "Suggestions need your own AI key, with billing turned on, and a model that can "
-    "see pictures. Add one in AI, Choose Your AI, under My own key. QUILL's free AI "
-    "does not describe pictures. You can still write the text yourself; it works "
-    "offline."
+    "Suggestions need an AI that can see pictures: sign in to My ChatGPT plan and "
+    "choose a picture-capable model, or add your own AI key, with billing turned on, "
+    "under My own key. Both are in AI, Choose Your AI. QUILL's free AI does not "
+    "describe pictures. You can still write the text yourself; it works offline."
 )
+
+
+def reviewed_plan_route(host):
+    """The signed-in ChatGPT plan route for this host's next picture, or None.
+
+    The default for every host of :func:`approve_picture_request`, so an app
+    gains the plan by hosting the shared approval rather than by writing its own
+    route (QUILL Capture and Quill Converter did not, until 3.2 and this move).
+    A host may still define ``_reviewed_plan_route`` to narrow it further.
+    """
+    from quill.core.ai.plan_pictures import plan_picture_route
+
+    if host._safe_mode or not host._ai_switched_on():
+        return None
+    return plan_picture_route(host._ai_service())
 
 
 def _explain(host, message, title):
@@ -43,10 +58,11 @@ def approve_picture_request(
 ):
     """Ask once to send these exact picture bytes and this prompt. Nothing is sent here.
 
-    Returns the approval bound to the picture version, the own-key provider,
-    endpoint and model that were named in the question, or None: Safe Mode, AI
-    off, no picture-capable own-key connection, an answer other than Yes, or a
-    connection that changed while the question was open.
+    Returns the approval bound to the picture version, the route (the signed-in
+    ChatGPT plan, or an own-key provider), endpoint and model that were named in
+    the question, or None: Safe Mode, AI off, no picture-capable plan or own-key
+    connection, an answer other than Yes, or a connection that changed while the
+    question was open.
     """
     from quill.core.ai.own_key import provider_name
     from quill.core.ai.reviewed_page_inspection import eligible_picture_route
@@ -62,9 +78,41 @@ def approve_picture_request(
             ai_enabled=host._ai_switched_on(),
         )
 
+    plan_route = getattr(host, "_reviewed_plan_route", None)
+    if not callable(plan_route):
+
+        def plan_route():
+            return reviewed_plan_route(host)
+
+    plan = plan_route()
+    if plan is not None:
+        question = (
+            f"Send the reviewed PNG pixels of {label} to OpenAI on your ChatGPT plan?\n"
+            f"Account: {plan.account_label}\nImage SHA-256: {picture.version}\n"
+            f"Model: {plan.model}\nEndpoint: {plan.endpoint}\n\n"
+            "This counts toward your plan usage. No API key is used.\n\n"
+            "Instructions and context included:\n" + prompt
+        )
+        confirmed = host._show_message_box(
+            question, "Approve one image request", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION
+        )
+        if confirmed not in (wx.YES, wx.ID_YES) or plan_route() != plan:
+            return None
+        return AltRequest(
+            "chatgpt",
+            plan.endpoint,
+            plan.model,
+            picture.version,
+            prompt,
+            plan_send=lambda pixels: plan.send(pixels, prompt, plan_route),
+        )
     route = current_route()
     if route is None:
-        _explain(host, no_route, "Suggestions need your own AI key")
+        _explain(
+            host,
+            getattr(host, "_reviewed_picture_no_route", no_route),
+            "Choose an AI for pictures",
+        )
         return None
     provider, endpoint, model = route.provider, route.host, route.model
     question = (
@@ -195,8 +243,8 @@ class PictureAltDialog(wx.Dialog):
         )
         self.suggest.SetHelpText(
             "Asks once to send this picture, then puts a suggestion for each length in the "
-            "Alternative text box, asking first before replacing words of your own. A "
-            "billing-enabled API key is required; charges are separate from a chat subscription."
+            "Alternative text box, asking first before replacing words of your own. "
+            "The approval names the AI connection that receives the picture."
         )
         self.purpose.SetFocus()  # the top of the job, and of the Tab order
 

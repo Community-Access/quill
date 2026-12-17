@@ -378,13 +378,13 @@ class KeymapEditorMixin:
                 "Keymap Editor",
                 wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
             )
-            if answer != wx.ID_YES:
+            if answer not in (wx.YES, wx.ID_YES):
                 self._set_status("Keymap edit cancelled")
                 return False
             for other in conflicts:
                 self.keymap[other] = ""
         self.keymap[command_id] = canonical
-        save_keymap(self.keymap)
+        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
         self._mark_keyboard_pack_custom()
         self._reload_shortcuts_from_keymap()
         self._set_status(f"Updated keybinding for {command_id}")
@@ -460,7 +460,7 @@ class KeymapEditorMixin:
                 "Change the QUILL Key",
                 wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
             )
-            if answer != wx.ID_YES:
+            if answer not in (wx.YES, wx.ID_YES):
                 self._set_status("QUILL key change cancelled")
                 return None
             for cid in conflicts:
@@ -479,7 +479,7 @@ class KeymapEditorMixin:
         from quill.core.settings import save_settings as _save_settings
 
         _save_settings(self.settings)
-        save_keymap(self.keymap)
+        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
         self._mark_keyboard_pack_custom()
         self._reload_shortcuts_from_keymap()
         self._set_status(
@@ -645,7 +645,7 @@ class KeymapEditorMixin:
             answer = self._show_message_box(
                 summary, "Keymap Diagnostics", wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT
             )
-            if answer == wx.ID_YES:
+            if answer in (wx.YES, wx.ID_YES):
                 self._heal_keymap(report.invalid, report.unknown_commands)
         else:
             self._show_message_box(summary, "Keymap Diagnostics", wx.ICON_WARNING | wx.OK)
@@ -657,7 +657,7 @@ class KeymapEditorMixin:
             if command_id in self.keymap:
                 del self.keymap[command_id]
                 removed += 1
-        save_keymap(self.keymap)
+        save_keymap(self.keymap, app_id=getattr(self, "_app_keymap_id", None))  # #4362
         self._mark_keyboard_pack_custom()
         self._reload_shortcuts_from_keymap()
         self._set_status(

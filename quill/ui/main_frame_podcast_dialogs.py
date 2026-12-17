@@ -98,8 +98,10 @@ class PodcastDialogsMixin:
         )
         self._announce(f"Podcast settings saved. {moved}" if moved else "Podcast settings saved")
 
-    def _podcast_open_add_dialog(self) -> None:
-        """A peer window (qc.md Phase 4): made once, raised when asked again."""
+    def _podcast_open_add_dialog(self, land: str = "") -> None:
+        """A peer window (qc.md Phase 4): made once, raised when asked again.
+        ``land="address"`` puts the cursor in the feed address field instead of
+        the search box (Cast's empty-library "Add a Podcast by URL..." row)."""
         from quill.ui.podcasts.add_podcast_dialog import AddPodcastWindow
         from quill.ui.podcasts.peer_window import open_peer
 
@@ -115,7 +117,7 @@ class PodcastDialogsMixin:
                 on_import_finished=lambda show_ids: host._start_new_podcast_feed_check(
                     show_ids,
                     action="Refresh Imported Feeds",
-                    only_if_automatic_checks_enabled=True,
+                    after_import=True,
                 ),
                 # 11.6: when a feed is already followed, land the cursor on the
                 # row the listener already has rather than only refusing.
@@ -123,18 +125,31 @@ class PodcastDialogsMixin:
             )
 
         window = open_peer(self, "_add_podcast_window", _make)
+        if land == "browse":
+            from quill.ui.podcasts.discovery_dialog import open_discovery
+
+            open_discovery(window)
+            return
         address = getattr(self, "_clipboard_feed_address", lambda: "")()
         if address:
             import wx
 
             window.prefill_address(address)  # qc.md section 18 item 8
             wx.CallAfter(window.land_on_prefill)
+        elif land == "address":
+            import wx
+
+            address_ctrl = window._url_ctrl  # the cursor in the feed address field
+            wx.CallAfter(lambda: (address_ctrl.SetFocus(), address_ctrl.SelectAll()))
 
     def _podcast_library_added_to(self) -> None:
         """Add Podcast followed something. Save, and redraw QUILL's Podcast
         Manager if it is open underneath -- the window stays open now, so the
         Manager no longer waits for it to close before it looks again."""
         self._save_podcast_library()
+        discovery = getattr(self, "_podcast_discovery_window", None)
+        if discovery is not None and discovery.frame:
+            discovery.refresh()
         refresh = getattr(getattr(self, "_podcast_manager_dialog", None), "refresh_tree", None)
         if callable(refresh):
             refresh()
@@ -165,9 +180,25 @@ class PodcastDialogsMixin:
         return False
 
     def _podcast_open_import_opml(self) -> None:
-        # AddPodcastDialog already offers Import OPML...; reuse the same
-        # dialog so there is one place that owns the file picker + parsing.
-        self._podcast_open_add_dialog()
+        """Import OPML (Ctrl+Alt+I, and the empty library's Import row): the file
+        picker first, then the bulk-import window. It once opened Add Podcast,
+        leaving the listener one more window away from the file they asked for."""
+        from pathlib import Path
+
+        import wx
+
+        from quill.ui.podcasts.opml_import_dialog import open_import_window
+
+        with wx.FileDialog(
+            self.frame,
+            "Import OPML",
+            wildcard="OPML files (*.opml;*.xml)|*.opml;*.xml|All files (*.*)|*.*",
+            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
+        ) as dialog:  # dialog_button_contract: exempt
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            path = Path(dialog.GetPath())
+        open_import_window(self, path)
 
     def podcast_import_opml_file(self, path: object) -> None:
         """Open the bulk-import flow on *path*, already chosen.

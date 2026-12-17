@@ -44,7 +44,7 @@ def append_menu_items(host: Any, menu: Any, wx: Any) -> tuple[Any, ...]:
     """Two items: browse the list, and add to it. The caller pins the ids."""
     ids = []
     for label, command, handler in (
-        ("Comm&unity Picks...", "radio.community_picks", lambda: open_picks(host)),
+        ("&Community Picks...", "radio.community_picks", lambda: open_picks(host)),
         ("Su&ggest a Station or Podcast...", "radio.suggest_pick", lambda: open_suggest(host)),
     ):
         item_id = wx.NewIdRef()

@@ -219,9 +219,10 @@ def _ensure_loaded() -> dict[str, list[Meaning]]:
         try:
             text = _DATA_PATH.read_text(encoding="utf-8", errors="replace")
         except OSError as error:
-            _INDEX = {}
+            # Not memoised: a lock (antivirus, backup) is transient, and caching
+            # {} here answered "not found" for every word until restart (#3115).
             _LOAD_ERROR = f"Could not read thesaurus data: {error}"
-            return _INDEX
+            return {}
         try:
             _INDEX = _parse_mythes(text)
             _LOAD_ERROR = None

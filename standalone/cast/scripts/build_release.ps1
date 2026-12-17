@@ -23,7 +23,8 @@
 # used to be literal "S:\QUILL..." defaults, which made this script runnable on
 # exactly one computer.
 #
-# Everything is bundled; the installer and zip perform no downloads. No GitHub
+# Both editions include offline recording models. The installer and zip
+# perform no downloads. Optional speaker models are a separate user choice. No GitHub
 # token is generated or embedded (2026-09-26): all feedback goes by email to
 # support@community-access.org, so there is nothing to bundle.
 
@@ -72,6 +73,12 @@ $build, $fileVersion = Resolve-QuillReleaseBuild -QuillRepo $QuillRepo -Python $
 # scripts\code_signing.py build-decision; see docs\code-signing.md.
 $null = Resolve-QuillSigning -QuillRepo $QuillRepo -Python $Python -Version $version -Dev:([bool]$DevVersion)
 Assert-QuillBuildEnv -Python $Python -QuillRepo $QuillRepo
+
+# Refuse a partial recording bundle before building the runtime. The live-dictation
+# extra supplies the pinned recognition library. Opening Word's default template
+# also checks the XML backend and template data needed for transcript export.
+& $Python -c "import numpy, sherpa_onnx; from docx import Document; Document()"
+if ($LASTEXITCODE -ne 0) { throw "Cast requires QUILL's live-dictation extra and Word dependencies." }
 
 # GATE-SIBVER (2026-10-03, as Radio's script): the runtime this build ships carries
 # every app's version constant, so no sibling may be ahead of its published release.
@@ -158,15 +165,20 @@ foreach ($notice in @("LICENSE.GPLv3.txt", "README-SOURCE.txt")) {
 }
 
 # -- the chapter engine's model ----------------------------------------------
-# Cast infers chapters from a transcript, and most podcasts publish none -- so
-# without a local engine the honest answer is always "no chapters could be
-# found". The model is 40 MB and Apache-2.0, which is exactly why it was chosen
-# over models thirty-five times its size: small enough to ship, so the feature
-# answers the first time somebody asks rather than opening with a download.
+# The portable chapter pass prefers Vosk for its pauses. Both editions
+# can also find chapters on this computer with the recording engines.
 # Verified against the MD5 the publisher pins (scripts/stage_vosk_model.py).
 Write-Host "Staging the Vosk chapter model..."
 & $Python (Join-Path $QuillRepo "scripts\stage_vosk_model.py") $appDir
 if ($LASTEXITCODE -ne 0) { throw "Could not stage the Vosk chapter model." }
+
+# Share one verified tree between the portable and the native launcher. As in
+# Lite, keep sherpa beside the models, outside the shared runtime. This fresh
+# onedir is already covered by the payload signing pass below.
+$recordingModels = Join-Path $appDir "dictation-models"
+& $Python (Join-Path $QuillRepo "scripts\fetch_dictation_models.py") --out $recordingModels --package-out (Join-Path $recordingModels "python")
+if ($LASTEXITCODE -ne 0) { throw "Could not stage the local recording models and recognizer." }
+
 $docsDir = Join-Path $appDir "docs"
 New-Item -ItemType Directory -Force $docsDir | Out-Null
 # The licences (quill/tools/build_third_party_notices.py) sit beside the

@@ -535,6 +535,7 @@ def test_the_chatgpt_rows_join_the_accelerator_map() -> None:
         # Which AI Am I Using and Choose Your AI (2026-10-31).
         "tools.hosted_ai_which",
         "tools.hosted_ai_choose",
+        "tools.cloud_transcription_setup",
         # Do a Document Task (codex.md 6.2, 2026-11-01).
         "tools.hosted_ai_task",
         # Propose Alt Text (codex.md 6.4, 2026-11-01).
@@ -547,7 +548,7 @@ def test_the_chatgpt_rows_join_the_accelerator_map() -> None:
         "tools.describe_window",
         "tools.describe_clipboard_picture",
     }
-    assert len({int(v) for v in mapping.values()}) == 4 + 13 + 3 + 4 + 10 + 4
+    assert len({int(v) for v in mapping.values()}) == len(mapping) == 39
 
 
 # --------------------------------------------------------------------------- #

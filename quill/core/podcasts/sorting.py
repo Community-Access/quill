@@ -81,6 +81,11 @@ def _episode_sort_key(mode: str) -> tuple[Callable[[PodcastEpisode], Any], bool]
     return (lambda e: _parse_published(e.published), True)
 
 
+def listed_episodes(show: PodcastShow) -> list[PodcastEpisode]:
+    """*show*'s episodes less the ones Hide Episode took out of its list."""
+    return [episode for episode in show.episodes if not episode.hidden]
+
+
 def sort_episodes(
     episodes: list[PodcastEpisode], mode: str, *, limit: int | None = None
 ) -> list[PodcastEpisode]:
@@ -180,7 +185,7 @@ def unheard_count(show: PodcastShow, *, exclude_audio: Collection[str] = ()) -> 
     which reads as the listen having been lost. Cast passes nothing and is
     unchanged.
     """
-    return sum(1 for e in show.episodes if not e.played and e.audio_url not in exclude_audio)
+    return sum(1 for e in show.episodes if e.unheard and e.audio_url not in exclude_audio)
 
 
 def unheard_count_for_folder(

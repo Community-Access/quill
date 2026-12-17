@@ -162,18 +162,29 @@ class GitHubNavigationState:
         self.context = self.history[self.history_index]
         return self.context
 
+    def _accounts_on_disk(self) -> dict[str, Any]:
+        """The accounts as the file holds them now; the load snapshot if unreadable."""
+        raw = read_json(self.path, default=None)
+        accounts = raw.get("accounts") if isinstance(raw, dict) else None
+        return dict(accounts) if isinstance(accounts, dict) else dict(self._accounts)
+
     def save(self, context: GitHubItemsContext) -> bool:
         value = _context(asdict(context))
         if not self.history or self.history[self.history_index] != value:
             self.record(value)
             value = self.context
-        accounts = dict(self._accounts)
+        # Merged into what is on disk now, not the snapshot taken at load: the
+        # Workbench (save_workbench_place) and other accounts write this file
+        # while the Items dialog is open, and a stale snapshot written back
+        # lost their newer entries (#2988).
+        accounts = self._accounts_on_disk()
         account_data = asdict(value)
         account_data["history"] = [asdict(location) for location in self.history]
         account_data["history_index"] = self.history_index
-        previous = self._accounts.get(self.account_key)
+        previous = accounts.get(self.account_key)
         if isinstance(previous, dict) and isinstance(previous.get(_WORKBENCH), dict):
             account_data[_WORKBENCH] = previous[_WORKBENCH]  # the Workbench's place survives
+        accounts = {k: v for k, v in accounts.items() if k != self.account_key}
         accounts[self.account_key] = account_data
         if len(accounts) > _MAX_ACCOUNTS:
             accounts = dict(list(accounts.items())[-_MAX_ACCOUNTS:])

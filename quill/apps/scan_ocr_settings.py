@@ -10,7 +10,8 @@ from typing import Any
 import wx
 
 from quill.core.release_assets import DownloadCancelled
-from quill.io.scanning import model_store
+from quill.io.scanning import docling_setup, model_store
+from quill.io.scanning.docling_engine import discover_docling
 from quill.io.scanning.models import (
     CATALOGUE,
     DOCLING_ID,
@@ -42,6 +43,7 @@ class ScanPreferencesDialog(wx.Dialog):
             style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER,
         )
         self._busy: ModelSpec | None = None
+        self._removing = False
         self._cancel = threading.Event()
         self._lifetime = UiLifetimeToken()
         self._last_quarter = -1
@@ -88,8 +90,8 @@ class ScanPreferencesDialog(wx.Dialog):
         download_row = wx.BoxSizer(wx.HORIZONTAL)
         self.setup = wx.Button(self, label="&Set Up Model...")
         self.setup.SetHelpText(
-            "Set up the selected engine after a separate, visible consent. Model downloads "
-            "are size-limited, resumable and SHA-256 verified."
+            "Set up the selected engine after confirmation. Granite includes Python and "
+            "Docling. The model files are verified with SHA-256."
         )
         self.cancel_download = wx.Button(self, label="Cancel Do&wnload")
         self.cancel_download.SetHelpText("Stop the active model download and keep what arrived.")
@@ -200,12 +202,22 @@ class ScanPreferencesDialog(wx.Dialog):
         draft = prefs or self.draft(spec)
         if spec.is_downloadable:
             return "Ready on this computer" if model_store.installed(spec) else "Not downloaded"
+        if spec.id == DOCLING_ID and docling_setup.installed():
+            found = discover_docling(draft.docling_executable)
+            if found == docling_setup.executable():
+                return "Installed by QUILL and tested offline"
         if engine_available(draft, spec.id):
+            if spec.id == DOCLING_ID:
+                return "External Docling found. Check that the model is cached."
             return "Ready on this computer"
         if spec.id == TESSERACT_ID:
             return "Set up Tesseract"
         if spec.id == DOCLING_ID:
-            return "Set up the external Docling CLI"
+            return (
+                "Choose Install Granite Docling"
+                if docling_setup.supported()
+                else "Automatic setup requires Windows x64. Use manual setup or choose RapidOCR"
+            )
         if spec.id == RAPIDOCR_V6_ID:
             return "Included in packaged releases; unavailable in this source environment"
         return "Windows OCR language unavailable"
@@ -223,6 +235,11 @@ class ScanPreferencesDialog(wx.Dialog):
         recommendation = "Recommended for most CPU scans." if spec.recommended else ""
         if spec.experimental:
             recommendation = "Experimental choice: compare before relying on its output."
+        sizes = (
+            "Setup can download several GB. Allow 12 GB of free space."
+            if spec.id == DOCLING_ID
+            else f"Download: {spec.download_size}. On disk: {spec.disk_size}."
+        )
         rows = [
             spec.description,
             f"Good for: {spec.good_for}",
@@ -233,7 +250,7 @@ class ScanPreferencesDialog(wx.Dialog):
             f"Licence: {spec.licence} — {spec.licence_url}",
             f"Source: {spec.source_url}",
             f"Availability: {spec.availability}",
-            f"Download: {spec.download_size}. On disk: {spec.disk_size}.",
+            sizes,
             f"Status: {self._status(spec)}.",
         ]
         rows.append(self._location(spec))
@@ -250,8 +267,6 @@ class ScanPreferencesDialog(wx.Dialog):
         if spec.id == RAPIDOCR_V6_ID:
             return "Found: included with QUILL Scan."
         if spec.id == DOCLING_ID:
-            from quill.io.scanning.docling_engine import discover_docling
-
             found = discover_docling(self.docling.GetValue().strip())
             return f"Found: {found}" if found else "Not found: no Docling command on this computer."
         if spec.is_downloadable:
@@ -292,10 +307,15 @@ class ScanPreferencesDialog(wx.Dialog):
         idle = self._busy is None
         downloadable = spec.is_downloadable
         installed = downloadable and model_store.installed(spec)
-        self.setup.Enable(idle and not (installed and spec.is_downloadable))
-        self.setup.SetLabel("&Download Model..." if downloadable else "&Set Up Model...")
-        self.remove.Enable(idle and installed)
-        self.cancel_download.Enable(not idle)
+        granite = spec.id == DOCLING_ID and docling_setup.supported()
+        label = "&Download Model..." if downloadable else "&Set Up Model..."
+        if granite:
+            installed = docling_setup.installed()
+            label = "In&stall Granite Docling..."
+        self.setup.SetLabel(label)
+        self.setup.Enable(idle and not installed)
+        self.remove.Enable(idle and (installed or (granite and docling_setup.folder().is_dir())))
+        self.cancel_download.Enable(not idle and not self._removing)
 
     def _tell(self, message: str, *, warning: bool = False) -> None:
         style = wx.OK | (wx.ICON_WARNING if warning else wx.ICON_INFORMATION)
@@ -317,7 +337,8 @@ class ScanPreferencesDialog(wx.Dialog):
         spec = self.selected()
         if spec is None or self._busy is not None:
             return
-        if not spec.is_downloadable:
+        granite = spec.id == DOCLING_ID and docling_setup.supported()
+        if not spec.is_downloadable and not granite:
             if spec.id == TESSERACT_ID:
                 callback = getattr(self._host, "check_tesseract", None)
                 if callable(callback):
@@ -325,18 +346,37 @@ class ScanPreferencesDialog(wx.Dialog):
                 return
             self._tell(spec.setup or spec.availability)
             return
-        if model_store.installed(spec):
+        if model_store.installed(spec) or (granite and docling_setup.installed()):
             self._tell(f"{spec.name} is already ready.")
             return
         if should_enable_safe_mode(sys.argv[1:], os.environ):
             self._tell("Downloading OCR models is turned off in Safe Mode.", warning=True)
             return
+        from quill.core.net_metered import METERED, connection_cost
+
+        if granite:
+            problem = docling_setup.space_problem()
+            if problem:
+                self._tell(problem, warning=True)
+                return
+            advice = docling_setup.ram_advice()
+            warning = f"{advice}\n\n" if advice else ""
+            cost = "This connection is metered. " if connection_cost() == METERED else ""
+            if self._ask(
+                f"{warning}{cost}Install Granite Docling 258M for offline OCR?\n\n"
+                "QUILL will download and run uv, Python, Docling and PyTorch from PyPI, "
+                "GitHub and PyTorch, and download IBM's Apache 2.0 model from Hugging Face. "
+                "The download can be several GB. Allow at least 12 GB of free space.\n\n"
+                f"Installation folder: {docling_setup.folder()}\n"
+                "Setup checks a generated test image offline. Your pages stay on this computer. "
+                "External installations are kept. Choose Use Selected Model to save your choice."
+            ):
+                self._begin_download(spec)
+            return
         problem = model_store.free_space_problem(spec)
         if problem:
             self._tell(problem, warning=True)
             return
-        from quill.core.net_metered import METERED, connection_cost
-
         if connection_cost() == METERED and not self._ask(
             f"This connection is metered. {spec.name} downloads {spec.download_size}. "
             "Download it anyway?"
@@ -365,6 +405,11 @@ class ScanPreferencesDialog(wx.Dialog):
         cancelled = self._cancel.is_set
 
         def work(*, progress_callback: Any, **_task: Any) -> None:
+            if spec.id == DOCLING_ID:
+                docling_setup.install(
+                    lambda fraction, message: progress_callback((fraction, message)), cancelled
+                )
+                return
             model_store.download(
                 spec,
                 progress=lambda fraction, message: progress_callback((fraction, message)),
@@ -391,7 +436,10 @@ class ScanPreferencesDialog(wx.Dialog):
         self.progress.SetValue(f"{message} {value}%")
         if quarter != self._last_quarter:
             self._last_quarter = quarter
-            self._host._announce(f"Downloading OCR model, {value} percent.")
+            if self._busy.id == DOCLING_ID:
+                self._host._announce(f"{message} {value} percent.")
+            else:
+                self._host._announce(f"Downloading OCR model, {value} percent.")
 
     def _download_finished(self, spec: ModelSpec, error: BaseException | None) -> None:
         if not self:
@@ -405,14 +453,51 @@ class ScanPreferencesDialog(wx.Dialog):
             self.progress.SetValue(str(error))
             self._host._announce(str(error))
         else:
+            # The person's Docling executable field is theirs: it keeps
+            # priority over the managed install, so setup never blanks it.
             self.gauge.SetValue(100)
             self.progress.SetValue(f"{spec.name} is ready.")
             self._host._announce(f"{spec.name} is ready for OCR.")
         self._refresh_rows()
+        if spec.id == DOCLING_ID:
+            self.models.SetFocus()
 
     def _on_remove(self, _event: Any) -> None:
         spec = self.selected()
-        if spec is None or self._busy is not None or not spec.is_downloadable:
+        if spec is None or self._busy is not None:
+            return
+        if spec.id == DOCLING_ID and docling_setup.folder().is_dir():
+            if self._ask(
+                "Remove QUILL’s private Docling, Python and model files? "
+                "External installations will be kept."
+            ):
+                self._removing = True
+                self._busy = spec
+                self.progress.SetValue("Removing Granite Docling...")
+                self._show_details()
+                self.models.SetFocus()
+
+                def finished(error: BaseException | None) -> None:
+                    self._busy = None
+                    self._removing = False
+                    self._refresh_rows()
+                    message = (
+                        "Close any running Docling tasks and try removal again."
+                        if error
+                        else "QUILL’s Granite Docling installation was removed."
+                    )
+                    self.progress.SetValue(message)
+                    self._host._announce(message)
+
+                shared_task_manager().submit(
+                    "scan-docling-remove",
+                    lambda **_task: docling_setup.remove(),
+                    on_success=lambda _op, _result: finished(None),
+                    on_failure=lambda _op, error: finished(error),
+                    ui_lifetime=self._lifetime,
+                )
+            return
+        if not spec.is_downloadable:
             return
         if not self._ask(f"Remove {spec.name} from this computer and free about {spec.disk_size}?"):
             return
@@ -427,7 +512,9 @@ class ScanPreferencesDialog(wx.Dialog):
     def _on_ok(self, event: wx.CommandEvent) -> None:
         if self._busy is not None:
             self._tell(
-                "A model is downloading. Wait, or choose Cancel Download first.",
+                "Wait for removal to finish."
+                if self._removing
+                else "A model is downloading. Wait, or choose Cancel Download first.",
                 warning=True,
             )
             return

@@ -1,4 +1,4 @@
-"""Quill Media Player opens a web address, and a second launch hands its files over.
+"""QUILL Player opens a web address, and a second launch hands its files over.
 
 Two routes reach the Player with something to play: its command line (Explorer's
 Open With, QUILL's Tools > Media, the WordPress player's "Open in Quill Media
@@ -38,7 +38,7 @@ __all__ = [
     "title_for_address",
 ]
 
-_TITLE = "Quill Media Player"
+_TITLE = "QUILL Player"
 
 #: The IPC action a second launch uses for a web address.
 HANDOVER_ACTION = "play-address"
@@ -73,12 +73,12 @@ def address_problem(url: str) -> str | None:
         return f"That web address has no site name in it, so there is nothing to play.\n\n{url}"
     if scheme == "http":
         return (
-            "Quill Media Player plays web addresses that start with https only. "
+            "QUILL Player plays web addresses that start with https only. "
             "This one starts with http, which is not private. Ask for its https "
             f"address, or download the file and open it.\n\n{url}"
         )
     return (
-        f"Quill Media Player cannot play {scheme} addresses. It plays files on this "
+        f"QUILL Player cannot play {scheme} addresses. It plays files on this "
         f"computer and web addresses that start with https.\n\n{url}"
     )
 
@@ -155,7 +155,7 @@ class PlayerAddressMixin:
             entry = open_daisy_zip(path)
             if entry is None or entry.suffix.lower() != ".ncx":
                 problem = (
-                    f"{path.name} is a DAISY 2 book; Media Player opens DAISY 3 books."
+                    f"{path.name} is a DAISY 2 book; QUILL Player opens DAISY 3 books."
                     if is_daisy2_zip(path)
                     else f"{path.name} is not a DAISY book."
                 )
