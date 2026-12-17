@@ -2,12 +2,6 @@
 
 All notable changes to Quill Radio are documented here. See `docs/release-notes-4.0.md` (Help > Release Notes, Shift+F1) for the fuller narrative version of the latest release.
 
-## 3.0.4 — current published release (temporary Weather release hold)
-
-Radio remains at its published version while Quill Weather 3.0.0 is built.
-The 4.0.0 and 3.2.0 changes below are not part of this release; neither has
-been published.
-
 ## [4.0.0] - not yet released
 
 ### Read by speaker or section (2026-12-16)
