@@ -20,8 +20,13 @@ def export_pdf(
     stop: Event,
     *,
     overwrite: bool = False,
+    title: str = "",
 ) -> None:
-    """Publish a searchable PDF at *target*; *overwrite* replaces an agreed existing file."""
+    """Publish a searchable PDF at *target*; *overwrite* replaces an agreed existing file.
+
+    *title* becomes the PDF's title, which a viewer shows (and a screen reader
+    says) instead of the file name; empty leaves the PDF untitled.
+    """
     if not pages or target.suffix.lower() != ".pdf":
         raise ValueError("Choose pages and a file name ending in .pdf.")
     if target.exists() and not overwrite:
@@ -44,6 +49,8 @@ def export_pdf(
                 raise ValueError(f"Page {index} has no searchable text. Review it and retry.")
             texts.append(text)
             writer.add_page(page)
+        if title:
+            writer.add_metadata({"/Title": title, "/Creator": "QUILL Scan"})
         with NamedTemporaryFile(dir=target.parent, delete=False) as temporary:
             staged = Path(temporary.name)
         try:

@@ -482,6 +482,41 @@ def _details_as_dict(details: ShowDetails) -> dict:
     }
 
 
+def resolve_show_feeds(
+    collection_ids: list[str], *, storefront: str, safe_mode: bool = False
+) -> dict[str, str]:
+    """Look up a bounded group of chart rows in one publisher-feed lookup."""
+    refuse_in_safe_mode(safe_mode)
+    ids = list(dict.fromkeys(i for i in collection_ids if i.isascii() and i.isdigit()))[:25]
+    if not ids:
+        return {}
+    params = urllib.parse.urlencode({
+        "id": ",".join(ids),
+        "entity": "podcast",
+        "country": storefront,
+    })
+    from quill.core.podcasts.itunes_search import results_from_json
+
+    def load() -> dict[str, str]:
+        try:
+            payload = json.loads(_fetch(f"{_LOOKUP_URL}?{params}"))
+        except ValueError as exc:
+            raise ApplePodcastsError("Apple returned unreadable publisher details.") from exc
+        return {
+            result.collection_id: result.feed_url
+            for result in results_from_json(payload)
+            if result.collection_id in ids
+        }
+
+    payload, _age = directory_cache.resolve(
+        f"apple:feed-batch:{storefront}:{','.join(ids)}",
+        load,
+        max_age_seconds=_CHARTS_MAX_AGE,
+        empty={},
+    )
+    return dict(payload or {})
+
+
 # --- cache serialisation ------------------------------------------------------
 # The cache stores JSON, so the dataclasses go through plain dict forms. Kept
 # here rather than as dataclass methods so the models stay dumb.

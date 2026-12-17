@@ -75,6 +75,7 @@ from quill.core.scribe.runner_progress import (
     poll_complete,
     wait_for_any_complete,
 )
+from quill.core.storage import StoreUnreadableError
 
 logger = logging.getLogger(__name__)
 
@@ -545,7 +546,7 @@ class QueueService:
         )
         try:
             self._library.record(job.document_id, title, format_id, saved)
-        except OSError:
+        except (OSError, StoreUnreadableError):
             logger.info("Scribe library record failed id=%s", job.document_id)
 
     def _cancel_requested(self, job: q.Job) -> bool:

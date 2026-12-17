@@ -229,6 +229,41 @@ def test_resolve_conflict_missing(tmp_path):
     assert "error" in res
 
 
+def _kept_after_delete(tmp_path):
+    from quill.core.sync.engine import TOMBSTONE_CONFLICT_FIELD
+
+    s, ctrl = _store_and_ctrl(tmp_path)
+    b = _seed(s, "C")
+    b.note = "my note"
+    s.put_beacon(b)
+    ctrl._persist_conflicts([
+        _FakeConflict(
+            b.beacon_id,
+            TOMBSTONE_CONFLICT_FIELD,
+            "Changed on this device",
+            "Deleted on another device",
+            "Kept this device's version",
+        )
+    ])
+    return s, ctrl, b, ctrl.list_conflicts()[0]["id"]
+
+
+def test_keeping_a_beacon_another_device_deleted_leaves_its_note_alone(tmp_path):
+    # #2489: the delete-versus-edit conflict carries labels, not notes; picking
+    # a side must never write a label into the note.
+    s, ctrl, b, cid = _kept_after_delete(tmp_path)
+    assert ctrl.resolve_conflict(cid, "local")["ok"]
+    kept = s.get_beacon(b.beacon_id)
+    assert kept.note == "my note"
+    assert not kept.trashed
+
+
+def test_choosing_the_other_devices_delete_trashes_the_beacon(tmp_path):
+    s, ctrl, b, cid = _kept_after_delete(tmp_path)
+    assert ctrl.resolve_conflict(cid, "remote")["ok"]
+    assert s.get_beacon(b.beacon_id).trashed
+
+
 # -- cross-device vault pairing (PRD 45.7) -----------------------------------
 
 

@@ -34,7 +34,7 @@ class _Event:
 def _press(key: int) -> tuple[bool, bool]:
     """Return (previewed, skipped) after dispatching *key* to the handler."""
     calls: list[int] = []
-    stub = SimpleNamespace(_wx=_WX, _do_preview=lambda: calls.append(1))
+    stub = SimpleNamespace(_wx=_WX, _do_preview=lambda **_: calls.append(1))
     event = _Event(key)
     VoiceBrowserDialog._on_voice_key_down(stub, event)
     return bool(calls), event.skipped

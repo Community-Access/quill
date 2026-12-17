@@ -2,7 +2,7 @@
 
 The picture, the consent and the request are the ones alternative text
 suggestions use (:mod:`quill.apps.scan_alt_text`): the working page rendered as
-a new metadata-free PNG, the shared approval that names the own-key provider,
+a new metadata-free PNG, the shared approval that names the selected provider,
 model, endpoint and picture version (``approve_picture_request``), and one
 request through the shared reviewed-picture route. Scan adds no transport.
 
@@ -34,16 +34,13 @@ from quill.ui.dialog_contract import (
     show_modal_dialog,
 )
 from quill.ui.dpi import dip_size
-from quill.ui.reviewed_picture_alt import approve_picture_request
+from quill.ui.reviewed_picture_alt import approve_picture_request, reviewed_plan_route
 
 TITLE = "Ask About This Page"
 SENSITIVE = "Questions are off for this sensitive card side. Nothing is sent."
 SAFE_MODE = "Page questions are unavailable in Safe Mode. Nothing is sent."
 UNAVAILABLE = "Page questions are unavailable in Safe Mode or when AI is off."
-NO_ROUTE = (
-    "Choose a picture-capable model under My own key and configure a billing-enabled "
-    "API key. Nothing was sent."
-)
+NO_ROUTE = "Choose a picture-capable model under My ChatGPT plan or My own key. Nothing was sent."
 
 
 def sensitive_page(page) -> bool:
@@ -66,7 +63,7 @@ class PageQuestionDialog(wx.Dialog):
         layout = wx.BoxSizer(wx.VERTICAL)
         intro = wx.StaticText(
             self,
-            label="Your question and the picture of this page go to your own-key provider "
+            label="Your question and the picture of this page go to the provider you approve "
             "only after you approve the request. The page and its text are not changed.",
         )
         intro.Wrap(dip_size(self, 480, 0).GetWidth())
@@ -83,8 +80,8 @@ class PageQuestionDialog(wx.Dialog):
         self.ask = wx.Button(self, label="&Ask...")
         self.ask.SetHelpText(
             "Review one request before it is sent: the provider, model, endpoint, the "
-            "picture's fingerprint and your question. A billing-enabled API key is "
-            "required. Charges are separate from a chat subscription."
+            "picture's fingerprint and your question. My ChatGPT plan uses your plan "
+            "allowance; My own key can incur separate charges."
         )
         self.ask.Bind(wx.EVT_BUTTON, self.send)
         layout.Add(self.ask, 0, wx.ALL, 4)
@@ -221,7 +218,7 @@ class ScanAskPage:
         # Before a question is typed, not after: is there a key that can read a picture?
         host = ScanAltHost(self, False)
         route = eligible_picture_route(host._ai_service(), safe_mode=False, ai_enabled=True)
-        return "" if route is not None else NO_ROUTE
+        return "" if route is not None or reviewed_plan_route(host) is not None else NO_ROUTE
 
     def cmd_scan_ask_page(self):
         """Ask About This Page (Ctrl+F5): every route to the command lands here."""

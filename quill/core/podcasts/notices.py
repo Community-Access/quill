@@ -3,7 +3,7 @@
 Jeff: "don't forget about notifications like Quill Radio has."
 
 The store is the family's (:mod:`quill.core.notifications`); this module is
-what Cast puts in it and what it says about it. Six kinds, each with its own
+what Cast puts in it and what it says about it. Seven kinds, each with its own
 switch in Preferences (the defaults) and, where it is about one podcast, in
 Settings for This Podcast. Nothing else is ever recorded, because a list that
 holds everything is a list nobody reads.
@@ -14,6 +14,10 @@ holds everything is a list nobody reads.
 * **download_finished** -- a download you started by hand finished.
 * **sleep_last_minute** -- the sleep timer's last minute.
 * **import_finished** -- a Personal Audio import finished.
+* **transcription_finished** -- a transcription Cast ran finished
+  (complete.md section 7). Its switch governs the desktop toast; the notice
+  itself is always kept, because it is the way back to the transcript, and a
+  failure always gets through (:mod:`quill.core.transcription_notify`).
 
 :func:`digest` is the one sentence on launch about what arrived while Cast
 was closed: "Since yesterday: 4 new episodes from 3 podcasts. They are in the
@@ -48,6 +52,7 @@ GONE_QUIET = "gone_quiet"
 DOWNLOAD_FINISHED = "download_finished"
 SLEEP_LAST_MINUTE = "sleep_last_minute"
 IMPORT_FINISHED = "import_finished"
+TRANSCRIPTION_FINISHED = "transcription_finished"
 KINDS: tuple[str, ...] = (
     NEW_EPISODE,
     FEED_FAILED,
@@ -55,6 +60,7 @@ KINDS: tuple[str, ...] = (
     DOWNLOAD_FINISHED,
     SLEEP_LAST_MINUTE,
     IMPORT_FINISHED,
+    TRANSCRIPTION_FINISHED,
 )
 KIND_LABELS: dict[str, str] = {
     NEW_EPISODE: "A new episode",
@@ -63,6 +69,7 @@ KIND_LABELS: dict[str, str] = {
     DOWNLOAD_FINISHED: "A download you started finished",
     SLEEP_LAST_MINUTE: "The sleep timer's last minute",
     IMPORT_FINISHED: "A Personal Audio import finished",
+    TRANSCRIPTION_FINISHED: "A transcription finished",
 }
 #: The ``PodcastHistory`` field that switches each kind, all on by default.
 SWITCH_FIELDS: dict[str, str] = {kind: f"notify_{kind}" for kind in KINDS}

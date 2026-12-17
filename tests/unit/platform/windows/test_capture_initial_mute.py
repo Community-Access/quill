@@ -17,6 +17,8 @@ from quill.platform.windows.capture_waiting import WaitingAppSource
 pytest.importorskip("numpy")
 
 PACKET = b"\x55\x11\x22\x44" * 480
+#: 480 stereo 16-bit frames at the capture rate: how much time one PACKET covers.
+PACKET_SECONDS = 480 / demo_audio.RATE
 
 
 def _read(path):
@@ -25,13 +27,24 @@ def _read(path):
 
 
 def _inject_on_publication(monkeypatch):
-    # Deliver a packet synchronously at the first possible moment, including resume.
+    """Deliver a packet synchronously at the first possible moment, including resume.
+
+    Returns the capture time of every packet delivered, so a test can send the
+    next one where a device would: straight after it, not "whenever the test
+    gets there". WavStream fills a real gap in capture times with silence, so a
+    packet stamped with the wall clock after a slow step (a loaded CI runner
+    took more than GAP_FILL_S between the two) lands after that silence.
+    """
+    delivered = []
+
     def publish(self, name, value):
         object.__setattr__(self, name, value)
         if name == "stream" and value is not None:
-            self._sink(PACKET, time.monotonic())
+            delivered.append(time.monotonic())
+            self._sink(PACKET, delivered[-1])
 
     monkeypatch.setattr(demo_audio._Source, "__setattr__", publish)
+    return delivered
 
 
 def test_mute_is_applied_before_publishing_the_new_segment(monkeypatch, tmp_path):
@@ -60,7 +73,7 @@ def test_preflight_does_not_save_muted_audio_even_temporarily(monkeypatch, tmp_p
 
 
 def test_session_mutes_first_packet_and_resume_until_explicit_unmute(monkeypatch, tmp_path):
-    _inject_on_publication(monkeypatch)
+    delivered = _inject_on_publication(monkeypatch)
     path = tmp_path / "player.exe"
     path.write_bytes(b"synthetic application")
     source = waiting_app(str(path))
@@ -100,7 +113,8 @@ def test_session_mutes_first_packet_and_resume_until_explicit_unmute(monkeypatch
         session.pause()
         session.resume()
         assert session.mute_source(source.source_id, False)
-        recorder.sources[0]._sink(PACKET, time.monotonic())
+        # The next packet of the same audio: contiguous with the one resume got.
+        recorder.sources[0]._sink(PACKET, delivered[-1] + PACKET_SECONDS)
     finally:
         recorder.stop_capture()
     first, second = sorted(recorder.work.glob("seg-*/*.wav"))

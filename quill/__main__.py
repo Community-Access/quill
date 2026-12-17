@@ -11,10 +11,7 @@ from typing import Any
 
 from quill import __version__
 from quill.core.ai.key_migration import consolidate_provider_keys_quietly
-from quill.core.data_location import (
-    apply_pending_data_location_migration,
-    apply_pending_legacy_import,
-)
+from quill.core.data_location import apply_pending_at_launch
 from quill.core.features import reset_feature_profile_store
 from quill.core.paths import app_data_dir, ensure_app_directories
 from quill.core.prompt_migration import consolidate_prompts_quietly
@@ -405,11 +402,10 @@ def main() -> int:
 
     # #615: apply a pending data-location move (Preferences > General >
     # Data location) before anything resolves app_data_dir() for real, so
-    # logs/settings/recovery land in the new location from this launch on.
-    apply_pending_data_location_migration()
-    # Import data stranded in a prior install's location (queued on first run),
-    # before settings are read so the imported files are present this launch.
-    apply_pending_legacy_import()
+    # logs/settings/recovery land in the new location from this launch on;
+    # then import data stranded in a prior install's location (queued on first
+    # run). Exits, having said so, while another app is still moving the data.
+    apply_pending_at_launch()
     _propagate_portable_environment()
     ensure_app_directories()
     consolidate_provider_keys_quietly()  # one provider truth (PRD 7): migrate keys

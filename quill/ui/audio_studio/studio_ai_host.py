@@ -248,9 +248,12 @@ class StudioAiMixin(
         # Set Up AI joins the account windows in Accounts and Usage.
         accounts = fill(menu, AI_ROWS, append, wx.Menu) or menu
         setup_id = wx.NewIdRef()
+        # Alt+Shift+U, U as in its access letter: Ctrl+Alt+Shift+A is Who is
+        # listening, the broadcast key Capture shares (rule 2), and the two
+        # clashed until 2026-12-14 (tests/unit/apps/test_all_areas_menu_keys.py).
         accounts.Append(
             setup_id,
-            "Set &Up AI...\tCtrl+Alt+Shift+A",
+            "Set &Up AI...\tAlt+Shift+U",
             "Connect an AI provider for cloud voices, chapter titles, and translation",
         )
         bindings.append((setup_id, self.open_ai_setup))  # type: ignore[attr-defined]

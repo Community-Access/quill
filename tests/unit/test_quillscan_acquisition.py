@@ -10,7 +10,9 @@ from quill.io.scanning import discover_flatbeds, start_flatbed
 from quill.io.scanning.document import ScanPage
 
 
-@pytest.mark.parametrize("code", ["cancelled", "feeder_empty", "feeder_jam", "unknown"])
+@pytest.mark.parametrize(
+    "code", ["cancelled", "feeder_empty", "feeder_jam", "not_found", "unknown"]
+)
 def test_partial_page_retained_once_on_terminal_error(monkeypatch, code):
     page = SimpleNamespace(width=10, height=20)
     handle = Mock()
@@ -37,6 +39,7 @@ def test_discovery_excludes_unverified_sources(monkeypatch):
     sources = [SimpleNamespace(id=s, kind=s) for s in ("flatbed", "feeder", "unknown")]
     device = SimpleNamespace(name="Office scanner", id="device", sources=sources)
     monkeypatch.setitem(sys.modules, "pagescan", SimpleNamespace(list_scanners=lambda: [device]))
+    monkeypatch.setattr("quill.io.scanning.wia_recovery.wia_scanners", lambda: [])
     assert discover_flatbeds() == [("Office scanner", "device", "flatbed")]
 
 

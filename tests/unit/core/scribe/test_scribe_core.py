@@ -34,7 +34,7 @@ from quill.core.scribe.model import (
     visible_groups,
 )
 from quill.core.scribe.runner import QueueService, default_channel_opener
-from quill.core.secrets import SecretsManager
+from quill.core.secrets import SecretsManager, SecretsWipeIncomplete
 from tests.unit.core.scribe.fake_scribe import (
     BASE,
     FakeClock,
@@ -306,6 +306,44 @@ def test_a_refused_refresh_wipes_the_session(server: FakeScribe) -> None:
     assert not session.is_signed_in()
 
 
+class _StuckTokens(MemorySecrets):
+    """The vault keeps the Scribe tokens entry however often it is deleted."""
+
+    def delete(self, cred_name: str) -> bool:
+        return False if cred_name == "quill-scribe-tokens" else super().delete(cred_name)
+
+
+def _stuck_session(server: FakeScribe) -> ScribeSession:
+    session = ScribeSession(
+        secrets=SecretsManager(_StuckTokens()),
+        poster=server.poster,
+        client_id="cid",
+        base_url=BASE,
+    )
+    session.exchange("good-code", "http://127.0.0.1/scribe/callback", "v" * 43)
+    return session
+
+
+def test_a_sign_out_that_leaves_a_token_raises_instead_of_reporting_success(
+    server: FakeScribe,
+) -> None:
+    session = _stuck_session(server)
+    with pytest.raises(SecretsWipeIncomplete) as raised:
+        session.sign_out()
+    assert raised.value.remaining == ("tokens",)
+    assert "refresh-token-1" not in str(raised.value)
+    assert session.is_signed_in()
+
+
+def test_a_refused_refresh_with_a_stuck_wipe_is_still_a_sign_in_error(
+    server: FakeScribe,
+) -> None:
+    session = _stuck_session(server)
+    server.refresh_token = "something else"
+    with pytest.raises(e.ScribeSignInError):  # not SecretsWipeIncomplete
+        session.force_refresh()
+
+
 def test_no_client_id_means_not_available(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(scribe, "CLIENT_ID", "")
     monkeypatch.delenv("QUILL_SCRIBE_CLIENT_ID", raising=False)
@@ -345,6 +383,51 @@ def test_a_job_uploads_converts_each_format_and_downloads(
     kinds = [k for k, _ in events]
     assert kinds[0] == "holder" and "started" in kinds and kinds[-1] == "done"
     assert Library(tmp_path / "scribe" / "library.json").files_for(job.document_id)
+
+
+def test_two_library_instances_do_not_lose_each_others_records(tmp_path: Path) -> None:
+    """#3690: the UI and the worker each hold a Library; the lock must be shared."""
+    path = tmp_path / "library.json"
+    first, second = Library(path), Library(path)
+    for n in range(4):
+        (tmp_path / f"{n}.docx").write_text("x", encoding="utf-8")
+    threads = [
+        threading.Thread(target=lib.record, args=(f"doc{n}", "T", "docx", tmp_path / f"{n}.docx"))
+        for n, lib in enumerate((first, second, first, second))
+    ]
+    assert first._lock is second._lock
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(first.document_ids()) == ["doc0", "doc1", "doc2", "doc3"]
+
+
+def test_a_library_that_could_not_be_read_is_not_recorded_over(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.storage import StoreUnreadableError
+
+    path = tmp_path / "library.json"
+    Library(path).record("keep", "Kept", "docx", tmp_path / "a.docx")
+    before = path.read_bytes()
+    real = Path.read_text
+
+    def locked(self: Path, *args: object, **kwargs: object) -> str:
+        if self == path:
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", locked)
+    with pytest.raises(StoreUnreadableError):
+        Library(path).record("new", "New", "docx", tmp_path / "b.docx")
+    monkeypatch.setattr(Path, "read_text", real)
+    assert path.read_bytes() == before
+
+    path.write_text("[1, 2]", encoding="utf-8")
+    Library(path).record("new", "New", "docx", tmp_path / "b.docx")
+    assert (tmp_path / "library.json.bad-1").read_text(encoding="utf-8") == "[1, 2]"
+    assert Library(path).document_ids() == ["new"]
 
 
 def test_several_files_are_one_batch_sent_one_after_another(tmp_path: Path) -> None:

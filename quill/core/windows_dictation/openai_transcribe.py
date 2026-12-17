@@ -23,7 +23,9 @@ never written anywhere by this module.
 **What comes back when it fails** is a :class:`OpenAIDictationError` with a
 sentence for a person; :class:`ModelGoneError` when the chosen model is no
 longer there, which the controller says once and stops on -- never a silent
-switch to another model.
+switch to another model. The one exception is a model OpenAI is retiring,
+which :func:`transcribe_phrase` sends as its replacement
+(:func:`~quill.core.windows_dictation.openai_models.current_model`).
 
 wx-free. ``websockets`` (already in the shared runtime) is imported lazily, only for
 the live path.
@@ -40,7 +42,7 @@ from collections.abc import Callable, Sequence
 from typing import Any
 
 from quill.core.error_codes import CodedError
-from quill.core.windows_dictation.openai_models import API_ROOT
+from quill.core.windows_dictation.openai_models import API_ROOT, current_model, language_fields
 
 __all__ = [
     "LIVE_URL",
@@ -171,10 +173,10 @@ def transcribe_phrase(
     from urllib.request import Request, urlopen
 
     from quill.core.net import verified_ssl_context
+    from quill.core.safe_redirect import keep_credentials_here
 
-    fields = [("model", model), ("stream", "true")]
-    if language:
-        fields.append(("language", language))
+    model = current_model(model)  # a retiring model's saved choice or queued job
+    fields = [("model", model), ("stream", "true"), *language_fields(model, language)]
     for word in keywords_for(keywords):
         fields.append(("keywords[]", word))
     if prompt.strip():
@@ -186,6 +188,7 @@ def transcribe_phrase(
         headers={"Authorization": f"Bearer {key}", "Content-Type": content_type},
         method="POST",
     )
+    keep_credentials_here(request)
     try:
         with urlopen(request, timeout=timeout, context=verified_ssl_context()) as response:
             return _read_stream(response, on_delta)

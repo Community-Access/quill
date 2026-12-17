@@ -339,8 +339,12 @@ class CastEpisodeListMixin:
         from quill.core.podcasts.show_policy import visible_episodes
 
         episodes = visible_episodes(self._library, show, list(show.episodes))
+        from quill.core.podcasts.finish_window import window_for
+
         return filter_episodes(
-            visible(self._library, show, episodes, SCOPE_LIBRARY), self._episode_show_filter()
+            visible(self._library, show, episodes, SCOPE_LIBRARY),
+            self._episode_show_filter(),
+            window_seconds=window_for(self._library, show),
         )
 
     def _episode_show_filter(self) -> str:
@@ -383,8 +387,13 @@ class CastEpisodeListMixin:
             self._apply_list_columns("episodes")
         mode = self._episode_show_filter()
         if not prepared and mode != "all":
-            wanted = {id(ep) for ep in filter_episodes([ep for _s, ep in pairs], mode)}
-            pairs = [(show, ep) for show, ep in pairs if id(ep) in wanted]
+            from quill.core.podcasts.finish_window import window_for
+
+            pairs = [  # each podcast's own finish window decides "in progress"
+                (show, ep)
+                for show, ep in pairs
+                if filter_episodes([ep], mode, window_seconds=window_for(self._library, show))
+            ]
         if not prepared:
             pairs = sort_pairs(
                 self._library,

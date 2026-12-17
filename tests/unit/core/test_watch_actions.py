@@ -544,7 +544,9 @@ def test_whisperer_transcribe_then_runs_ai_action(tmp_path: Path, monkeypatch) -
     audio = tmp_path / "standup.mp3"
     audio.write_bytes(b"x")
     action = WhispererTranscribeAction(on_transcribe=_transcriber(_result("we decided to ship")))
-    outcome = action.run(_item(audio), {"transcript_action": "meeting-minutes"})
+    outcome = action.run(
+        _item(audio), {"transcript_action": "meeting-minutes", "transcript_consent": True}
+    )
 
     assert outcome.status == OUTCOME_DONE
     # The transcript and the action document are both written next to the audio.
@@ -563,7 +565,9 @@ def test_transcribe_action_skipped_when_ai_off_keeps_transcript(
     audio = tmp_path / "note.mp3"
     audio.write_bytes(b"x")
     action = WhispererTranscribeAction(on_transcribe=_transcriber(_result("hello")))
-    outcome = action.run(_item(audio), {"transcript_action": "meeting-minutes"})
+    outcome = action.run(
+        _item(audio), {"transcript_action": "meeting-minutes", "transcript_consent": True}
+    )
 
     assert outcome.status == OUTCOME_DONE  # the transcript still succeeds
     assert audio.with_suffix(".txt").exists()
@@ -707,3 +711,57 @@ def test_python_transform_suffixed_output_never_replaces_an_existing_file(tmp_pa
     assert (tmp_path / "doc.out.txt").read_text(encoding="utf-8") == "keep me"
     assert outcome.result_path == tmp_path / "doc.out (2).txt"
     assert outcome.result_path.read_text(encoding="utf-8") == "new"
+
+
+@pytest.mark.parametrize("reason", ["unconfirmed", "safe", "malformed"])
+def test_optional_document_needs_its_own_permission_and_an_enabled_host(
+    reason, monkeypatch, tmp_path
+):
+    from quill.core.ai import model_manager, provider_backend
+    from quill.core.windows_dictation import cloud_files
+
+    monkeypatch.setattr(model_manager, "load_ai_enabled", lambda: True)
+    monkeypatch.setattr(cloud_files, "safe_mode_on", lambda: reason == "safe")
+    monkeypatch.setattr(
+        provider_backend, "ProviderChatBackend", lambda: pytest.fail("unexpected upload")
+    )
+    action = WhispererTranscribeAction(on_transcribe=_transcriber(_result("local words")))
+    options = {
+        "transcript_action": "meeting-minutes",
+        "consent": True,
+        "transcript_consent": {"malformed": "yes", "safe": True}.get(reason, False),
+    }
+    path = tmp_path / "sample.mp3"
+    path.write_bytes(b"synthetic")
+    result = action.run(_item(path), options)
+    assert result.ok and result.result_path.read_text(encoding="utf-8") == "local words\n"
+    assert "permission" in result.message and not list(tmp_path.glob("*.md"))
+
+
+def test_watch_requests_timing_for_captions_and_preserves_a_saved_engine(tmp_path, monkeypatch):
+    from quill.core.speech import transcribe
+
+    def local(path, **options):
+        assert options == {
+            "model_id": "small",
+            "language": "es",
+            "provider_id": "whispercpp",
+            "output_timestamps": True,
+        }
+        return TranscriptionResult("A --> B", (TranscriptionSegment(0.125, 1.5, "A --> B"),))
+
+    monkeypatch.setattr(transcribe, "transcribe_audio_file", local)
+    path = tmp_path / "sample.mp3"
+    path.write_bytes(b"synthetic")
+    outcome = WhispererTranscribeAction().run(
+        _item(path),
+        {
+            "model_id": "small",
+            "language": "es",
+            "provider_id": "whispercpp",
+            "output_format": "vtt",
+        },
+    )
+    assert outcome.ok and outcome.result_path == path.with_suffix(".vtt")
+    text = outcome.result_path.read_text(encoding="utf-8")
+    assert "00:00:00.125 --> 00:00:01.500" in text and "A --&gt; B" in text

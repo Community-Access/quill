@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Speaker finding with Nemotron-3: implementation tracker</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1 id="speaker-finding-with-nemotron-3-implementation-tracker">Speaker
+finding with Nemotron-3: implementation tracker</h1>
+<p>The plan of record is <a
+href="speaker-finding-nemotron-prd.md">speaker-finding-nemotron-prd.md</a>,
+written on 2026-12-16 from a day of measurements. Its section numbers
+are cited below as “PRD 5.2” and so on.</p>
+<p>This file is the <strong>progress log</strong>. Every item is checked
+off in the same commit that lands it, so anyone, person or AI, can pick
+the work up from the last item checked. Started 2026-12-16 by Claude
+Code for Jeff.</p>
+<h2 id="how-to-pick-this-up">How to pick this up</h2>
+<ol type="1">
+<li>Run
+<code>git log --oneline -- docs/design/speaker-finding-nemotron.md</code>
+to see the commits of this program. Each commit message names the
+tracker item it lands, for example “T3”.</li>
+<li>Read the first unchecked item below. Each item names its files, its
+tests and its definition of done.</li>
+<li>Before each commit, run the item’s tests and the fast checks:
+<ul>
+<li><code>ruff check &lt;files&gt;</code></li>
+<li><code>ruff format --check &lt;files&gt;</code></li>
+<li><code>mypy quill\core quill\io</code>, scoped, never unscoped</li>
+</ul></li>
+<li>Before pushing a milestone, also run <code>pytest -q</code>
+(authoritative) and
+<code>python -m quill.tools.platform_report</code>.</li>
+<li>Markdown under <code>docs/</code> must be committed with its
+<code>.html</code> and <code>.epub</code> renderings. CI’s
+<code>check_docs_artifacts.py</code> enforces this. Render one file
+exactly as <code>scripts/release_readiness.py</code> does:
+<ul>
+<li>HTML:
+<code>pandoc X.md -f gfm+smart -t html5 -s --template docs/pandoc/quill-accessible.html5 --metadata pagetitle=... -o X.html</code></li>
+<li>EPUB:
+<code>pandoc X.md -f gfm+smart -t epub3 --metadata identifier=... -o X.epub</code>,
+with <code>SOURCE_DATE_EPOCH</code> set</li>
+</ul></li>
+<li>House rules that bite here:
+<ul>
+<li>no torch, ever</li>
+<li>system Python only, no virtual environments</li>
+<li><code>quill/core</code> stays wx-free and mypy-strict</li>
+<li>new exceptions inherit <code>CodedError</code></li>
+<li>each file keeps its existing line-ending style</li>
+</ul></li>
+</ol>
+<h2
+id="reference-material-outside-the-repository-jeffs-machine">Reference
+material outside the repository (Jeff’s machine)</h2>
+<ul>
+<li><code>C:\demo\speaker-test-kit\</code>: the working scripts
+(<code>nemotron3_reference.py</code> is the proven port;
+<code>corpus_bench.py</code> is the benchmark).</li>
+<li><code>C:\demo\paul.txt</code>: the 80-minute episode with speakers
+found by Nemotron-3 and words by Whisper large-v3-turbo.</li>
+<li>The model files used in testing, pinned as in PRD 5.3, were
+downloaded to a scratch folder. Phase 2 downloads them through Speech
+Models like any model.</li>
+</ul>
+<h2 id="decisions-taken-while-implementing-newest-last">Decisions taken
+while implementing (newest last)</h2>
+<ul>
+<li><strong>2026-12-16, onnxruntime arrives as a pinned wheel, not
+through pip.</strong>
+<ul>
+<li><strong>Why:</strong> the shared QuillVille runtime and the portable
+bundle carry no pip (<code>quill/core/speech/yt_dlp_update.py</code>
+explains this), and they exclude onnxruntime
+(<code>standalone/runtime/quillville-runtime.spec</code>). The full
+QUILL installer bundles onnxruntime already, through the
+<code>ocr</code> group.</li>
+<li><strong>What:</strong> where <code>import onnxruntime</code> fails,
+the Nemotron speaker model’s download also fetches the onnxruntime
+1.32.0 wheel for this Python (cp311 to cp314, win_amd64) from
+files.pythonhosted.org. It is pinned by size and SHA-256 and verified by
+<code>download_verified</code>. Only the <code>onnxruntime/</code>
+package and its <code>.dist-info</code> are unzipped into
+<code>engine-packs/onnxruntime</code>, which
+<code>activate_engine_packs</code> adds to <code>sys.path</code>.</li>
+<li><strong>Checked:</strong> on 2026-12-16 the extracted cp314 wheel
+imported and loaded the model with only numpy present (flatbuffers,
+packaging, protobuf and sympy blocked), so the wheel’s other declared
+dependencies are not needed at run time.</li>
+</ul></li>
+<li><strong>2026-12-16, the old speaker models stay, as the
+fallback</strong> (PRD 5.8). New downloads are offered the Nemotron
+model.</li>
+</ul>
+<h2 id="items">Items</h2>
+<h3 id="phase-2a-the-port-prd-52-appendix-a">Phase 2a: the port (PRD
+5.2, Appendix A)</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" checked="" /><strong>T1</strong>
+<code>quill/core/transcription/sortformer.py</code>:</label></p>
+<ul>
+<li><code>log_mel</code> (computed per chunk)</li>
+<li><code>SpeakerCache</code></li>
+<li><code>diarize</code></li>
+<li><code>dominant</code></li>
+<li><code>voice_spans</code></li>
+<li><code>open_session</code>, with a <code>config.json</code> constants
+check</li>
+<li><code>SortformerUnavailable</code> and
+<code>SortformerFailed</code>, both <code>CodedError</code>s</li>
+</ul>
+<p>Tests in
+<code>tests/unit/core/transcription/test_sortformer.py</code>, with
+pinned <code>.npy</code> fixtures generated once from the proven
+reference. Also an AST check that it imports no torch, transformers or
+nemo.</p></li>
+</ul>
+<h3 id="phase-1-cleanup-for-the-old-pipeline-prd-56-appendix-c">Phase 1:
+cleanup for the old pipeline (PRD 5.6, Appendix C)</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T2</strong> Add
+<code>fold_small_voices</code> and <code>smooth_short_flips</code> to
+<code>quill/core/transcription/speakers.py</code>. Wire them into
+<code>file_speakers.find_speakers</code>, using TitaNet voice prints
+when it can and folding by talk time when it cannot. They must never
+fold below a user-given count. Tests included.</label></li>
+</ul>
+<h3 id="phase-2b-download-runtime-notices-prd-53-54-45-46">Phase 2b:
+download, runtime, notices (PRD 5.3, 5.4, 4.5, 4.6)</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" checked="" /><strong>T3</strong>
+<code>quill/core/speech/onnxruntime_pack.py</code>:</label></p>
+<ul>
+<li>pinned wheels</li>
+<li><code>onnxruntime_available()</code></li>
+<li><code>install_onnxruntime()</code>, blocked in Safe Mode</li>
+<li>the pack folder added to
+<code>engine_install._known_pack_dirs</code></li>
+</ul>
+<p>Tests, plus the network egress row text.</p></li>
+<li><p><label><input type="checkbox" checked="" /><strong>T4</strong>
+Catalogue entry <code>SPEAKER_FINDING_NEMOTRON</code> in
+<code>model_catalog_speakers.py</code>, plus:</label></p>
+<ul>
+<li><code>quill/assets/licences/OpenMDW-1.1.txt</code></li>
+<li>NVIDIA’s pinned model card</li>
+<li><code>model_store.download</code> fetching onnxruntime when
+needed</li>
+<li><code>model_store.remove</code> and <code>speaker_model()</code>
+knowing the new id</li>
+<li><code>speakers_ready()</code> true with either model</li>
+</ul>
+<p>Tests included.</p></li>
+<li><p><label><input type="checkbox" checked="" /><strong>T5</strong>
+Third-party notices: the two entries of PRD 4.5 in
+<code>docs/legal/THIRD_PARTY_NOTICES.md</code> and its renderings,
+<code>THIRD-PARTY-NOTICES-QUILL.txt</code>, and the per-app notices that
+ship Find speakers.</label></p></li>
+</ul>
+<h3 id="phase-2c-speakers-first-prd-51-55">Phase 2c: speakers first (PRD
+5.1, 5.5)</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" checked="" /><strong>T6</strong>
+<code>file_speakers.plan_speakers</code> and
+<code>FileTranscriber._run</code> (built as
+<code>speakers_first.py</code>):</label></p>
+<ul>
+<li>run Nemotron first</li>
+<li>cut phrases at speaker changes (<code>pieces</code>)</li>
+<li>carry the speaker into each <code>Phrase</code></li>
+<li>number speakers in order first heard</li>
+<li>follow the fallback order and its sentences</li>
+<li>merge down to a user-given speaker count</li>
+<li>keep cloud units to one speaker</li>
+<li>progress share and stage order</li>
+<li>Stop during the speaker pass</li>
+</ul>
+<p>Tests included.</p></li>
+</ul>
+<h3 id="ui-needs-the-accessibility-leads-review-first">UI (needs the
+accessibility lead’s review first)</h3>
+<ul class="task-list">
+<li><p><label><input type="checkbox" checked="" /><strong>T7</strong>
+Find speakers offer and Speech Models:</label></p>
+<ul>
+<li>offer the Nemotron model</li>
+<li>a new row in Speech Models</li>
+<li>help text, the estimate and the old row’s wording</li>
+</ul>
+<p>The accessibility lead reviews first. Regenerate the F1 help
+reference if any help text changes.</p></li>
+</ul>
+<h3 id="proof">Proof</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T8</strong> A
+real-model test, skipped unless the model is installed: the corpus
+benchmark from PRD 7.2. Run it here with the model and record the
+numbers in this file.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>T9</strong> All
+gates green, then push:</label>
+<ul>
+<li><code>pytest -q</code></li>
+<li>ruff</li>
+<li>scoped mypy</li>
+<li><code>platform_report</code></li>
+<li>check_docs_artifacts</li>
+<li>the house pre-push checks</li>
+</ul></li>
+</ul>
+<h3 id="phase-3-rename-and-merge-speakers-prd-57">Phase 3: rename and
+merge speakers (PRD 5.7)</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T10</strong>
+Design reviewed by the accessibility lead, then built as shared UI in
+the transcript views of QUILL, QUILL Lite, Cast and
+Transcribe.</label></li>
+</ul>
+<h3 id="later-not-in-this-program">Later (not in this program)</h3>
+<ul class="task-list">
+<li><label><input type="checkbox" /><strong>T11</strong> One release
+after T6 ships, retire the old pipeline (PRD 5.8), about 400
+lines.</label></li>
+<li><label><input type="checkbox" /><strong>T12</strong> Words: hint the
+engine with the feed’s title and hosts, and recognise whole speaker
+turns (PRD 9 and 9a).</label></li>
+<li><label><input type="checkbox" /><strong>T13</strong> Port fidelity
+against NVIDIA’s torch code (PRD 7.2), on a machine outside
+QUILL.</label></li>
+</ul>
+<h2 id="progress-log">Progress log</h2>
+<ul>
+<li><p>2026-12-16: tracker and PRD added (T0).</p></li>
+<li><p>2026-12-16, <strong>T1 done.</strong> <code>sortformer.py</code>
+and 38 tests. On real audio (10-minute podcast clip A) the module
+matched the proven reference:</p>
+<ul>
+<li>features identical</li>
+<li>probabilities within 0.0003, the rounding of the stored copy</li>
+<li>the main speaker the same in all but 1 of 60,001 frames</li>
+<li>14 s to run on 4 threads</li>
+</ul>
+<p>Fixtures
+<code>tests/unit/core/transcription/fixtures/sortformer_reference.json</code>
+were generated by the reference script. Two changes from the reference:
+features are computed one chunk at a time, and a voice print is kept per
+speaker for <code>merge_to_count</code>.</p></li>
+<li><p>2026-12-16, <strong>T2 done.</strong></p>
+<ul>
+<li><code>fold_small_voices</code> and <code>smooth_short_flips</code>
+added to <code>speakers.py</code>.</li>
+<li><code>label_transcript(..., keep_at_least=, voice_print=)</code>
+runs them before numbering.</li>
+<li><code>find_speakers</code> gives it the person’s count and, on the
+real path, <code>real_voice_printer</code>: TitaNet small through
+sherpa-onnx, worked out only for phrases the fold looks at. Stretches
+shorter than 0.5 s get no print.</li>
+<li>Checked by hand with TitaNet small on clip A: the same host scored
+0.74, the two hosts -0.03.</li>
+<li>12 new tests; the 75 existing speaker and transcription tests are
+unchanged and passing.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T3 done.</strong></p>
+<ul>
+<li><code>onnxruntime_pack.py</code> pins the four win_amd64 wheels,
+cp311 to cp314; the hashes come from PyPI’s JSON, and cp314 was
+downloaded and matched.</li>
+<li>It unzips only <code>onnxruntime/</code> and its
+<code>.dist-info</code>, reusing
+<code>yt_dlp_update._install_wheel</code>, which has the path-traversal
+guard and swaps the package in atomically.</li>
+<li>The pack folder is registered in
+<code>engine_install._known_pack_dirs</code>.</li>
+<li>The egress row
+<code>core/release_assets.py::_download_resumable</code> is
+extended.</li>
+<li>9 tests.</li>
+<li><strong>Environment note for whoever runs gates here:</strong> under
+the Bash and PowerShell tools on this machine, tests that start a
+subprocess, such as <code>test_gate_entry_points.py</code> and
+<code>test_check_docs_artifacts.py</code>, sometimes fail with WinError
+6 or 50, “handle is invalid”. That is the tool’s null stdin, not the
+code. <code>python -m quill.tools.network_egress_audit</code> passes
+when run directly, and CI runs these tests normally.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T4 done, with one part moved.</strong></p>
+<ul>
+<li><p><strong>The catalogue entry:</strong>
+<code>SPEAKER_FINDING_NEMOTRON</code>, folder
+<code>speaker-finding-nemotron</code>, holds four pinned files:</p>
+<ul>
+<li><code>onnx/model_quantized.onnx</code> and its <code>_data</code>
+file, kept in an <code>onnx/</code> subfolder as in the repository</li>
+<li><code>config.json</code></li>
+<li>NVIDIA’s <code>README.md</code> at commit <code>52a43267…</code>, as
+the notice of origin</li>
+</ul>
+<p>It keeps <code>kind=SPEAKER_KIND</code>, so Speech Models treats it
+like the older pair: no Use button, never offered as a speech engine.
+<code>SPEAKER_MODELS</code> lists both, newest first, and
+<code>speaker_model()</code> knows both ids.</p></li>
+<li><p><strong>After the download:</strong>
+<code>speakers_nemotron.finish_download</code>, called at the end of
+<code>model_store.download</code>, writes the OpenMDW-1.1 agreement
+beside the files and fetches onnxruntime where it is missing.</p></li>
+<li><p><strong>The agreement:</strong> stored as
+<code>quill/data/notices/nemotron-diarization/OpenMDW-1.1.txt</code>,
+which the pyproject <code>quill/data/notices</code> mapping ships. Its
+page names the publisher, “Copyright The Linux Foundation”, which
+settles PRD 4.4’s open question.</p></li>
+<li><p><strong>Moved to T6:</strong> <code>speakers_ready()</code>
+becoming true with either model waits for T6, so this commit never sends
+the old path a model it cannot run.</p></li>
+<li><p>13 tests; all 142 speaker-related tests in the tree
+pass.</p></li>
+</ul></li>
+<li><p>2026-12-16, <strong>T5 done.</strong> The notices are generated
+from <code>quill/data/third_party/components.json</code>, the single
+source of truth, by
+<code>python -m quill.tools.build_third_party_notices --write</code>;
+<code>--check</code> is the gate.</p>
+<ul>
+<li><strong>Three entries added:</strong>
+<ul>
+<li><code>recording-speakers-nemotron</code>: OpenMDW-1.1, on request
+from upstream</li>
+<li><code>sortformer-port</code>: Apache-2.0, bundled, with the Hugging
+Face copyright lines</li>
+<li><code>onnxruntime-python</code>: MIT, on request from upstream</li>
+</ul></li>
+<li><strong>The licence:</strong> <code>OpenMDW-1.1</code> added to the
+catalogue’s licences, with its text in
+<code>quill/data/third_party/licenses/OpenMDW-1.1.txt</code>.</li>
+<li><strong>Regenerated:</strong> the family notices (<code>.md</code>,
+<code>.txt</code>, and the <code>.html</code> and <code>.epub</code>
+rendered with the house pandoc settings),
+<code>THIRD-PARTY-NOTICES-QUILL.txt</code>, and the Cast, QUILL Lite and
+Transcribe notices.</li>
+<li><strong>Tests:</strong> 56 legal, notices and site-link tests
+pass.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T6 done.</strong> Speakers first lives in
+<code>quill/core/windows_dictation/speakers_first.py</code>, not in a
+<code>plan_speakers</code> in <code>file_speakers.py</code>.
+<code>begin_speakers_first</code> is the plan.</p>
+<ul>
+<li><strong>When it runs:</strong> Find speakers is on, no test diarizer
+is given, and <code>nemotron_ready()</code> (files plus onnxruntime).
+Otherwise it returns <code>None</code> and the older pair runs after the
+words, unchanged.</li>
+<li><strong>What it does:</strong>
+<ul>
+<li>decodes once into one array</li>
+<li>runs <code>sortformer.diarize</code> with Stop between chunks</li>
+<li>takes <code>dominant</code>, then <code>merge_to_count</code> to the
+person’s count</li>
+<li>hands the same array to the words in 30 s pieces</li>
+<li>wraps the segmenter in <code>_Cut</code>, which uses
+<code>speaker_pieces</code>, so every <code>Segment</code> carries its
+slot. <code>Segment.speaker</code> is new, default -1.</li>
+</ul></li>
+<li><strong>Labelling:</strong> at the end,
+<code>label_transcript(..., cleanup=False)</code> labels from the cut
+pieces’ exact spans. The 4 percent fold and flicker smoothing are for
+the older model only; they would undo a quick reply the newer model
+hears.</li>
+<li><strong>Cloud:</strong> an OpenAI unit is flushed when the speaker
+changes, so no request holds two people.</li>
+<li><strong>Progress and stages:</strong> the speakers take the first 20
+percent (<code>FIRST_SHARE</code>) and the words the rest. The stages
+are “Finding speakers”, then “Transcribing”.</li>
+<li><strong>When the model fails:</strong> the words still run and the
+notice is <code>NEWER_MODEL_FAILED</code>. The error’s text never
+reaches the notice; only its type goes to the log. Stop is still a
+stop.</li>
+<li><strong><code>speakers_ready()</code>:</strong> now true with either
+model (the T4 deferral), so the shared speech provider also gets
+speakers first through <code>FileJob</code>.</li>
+<li><strong>The voice detector:</strong> moved from
+<code>file_transcribe.py</code> to <code>file_segments.py</code>, so the
+transcriber shrank from 599 to 546 lines instead of crossing the
+600-line cap.</li>
+<li><strong>Tests:</strong> 9 in
+<code>tests/unit/core/test_speakers_first.py</code>; the 1,660
+dictation, transcription and speech tests pass.</li>
+<li><strong>End to end on the real model:</strong> clip A (10 minutes,
+two hosts), with the real decoder, Silero and Moonshine, took 29 s in
+all and found 2 speakers. “Welcome to the talking scripture, I’m Mike” /
+“And I’m Bryce” split exactly at the handover. The script is
+<code>e2e_first.py</code> in the scratchpad; T8 makes it a test.</li>
+</ul></li>
+<li><p>2026-12-16, <strong>T8 done.</strong>
+<code>tests/unit/core/test_speaker_nemotron_real.py</code> builds the
+same conversations as <code>test_speaker_models_real.py</code>, labels
+them the way the product does (<code>dominant</code>, then
+<code>merge_to_count</code>, then <code>speaker_pieces</code>, then
+<code>label_transcript(cleanup=False)</code>), and skips unless
+<code>nemotron_ready()</code>.</p>
+<ul>
+<li><p><strong>Recorded here</strong>, with the model staged under
+<code>QUILL_DICTATION_DOWNLOADS</code>, over every set of the six
+English readers:</p>
+<table>
+<thead>
+<tr>
+<th>Voices</th>
+<th>Sets</th>
+<th>Mean</th>
+<th>Worst</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>2</td>
+<td>15</td>
+<td>91.7%</td>
+<td>75.0%</td>
+</tr>
+<tr>
+<td>3</td>
+<td>20</td>
+<td>91.7%</td>
+<td>83.3%</td>
+</tr>
+<tr>
+<td>4</td>
+<td>15</td>
+<td>91.7%</td>
+<td>87.5%</td>
+</tr>
+</tbody>
+</table></li>
+<li><p><strong>Thresholds:</strong> 85 percent for pairs and 80 percent
+for the three- and four-voice sample.</p></li>
+<li><p><strong>The count:</strong> a known count of 2 never yields more
+than two labels.</p></li>
+<li><p><strong>Time:</strong> 3 tests in 11 s.</p></li>
+</ul></li>
+<li><p>2026-12-16, <strong>T7 done</strong>, after the accessibility
+lead’s review. That review was of the proposal, before any code; every
+point was taken.</p>
+<ul>
+<li><strong>Speech Models:</strong>
+<ul>
+<li>Rows come from <code>dictation_model_text.speaker_rows()</code>. The
+Nemotron row is always there; the older pair’s row appears only where it
+is whole or partly downloaded, so it can still be removed.</li>
+<li>The list’s help names the rows rather than counting them.</li>
+<li>The finished sentence comes from <code>speaker_downloaded()</code>,
+so the verb agrees with the name: “is” for Nemotron, “are” for the older
+pair (<code>PLURAL_SPEAKER_MODELS</code>).</li>
+<li>The dialog is 598 of its 600 lines; the logic lives in
+<code>dictation_model_text.py</code>.</li>
+</ul></li>
+<li><strong>Consent:</strong> where onnxruntime must come too,
+<code>confirmation()</code> names it with its size, source (PyPI,
+pypi.org) and MIT licence, and the size line includes it.</li>
+<li><strong>Partial downloads:</strong>
+<ul>
+<li>Files without onnxruntime are not <code>complete()</code>. The row
+says “Partly downloaded; Download adds onnxruntime”, Download stays
+enabled and Remove works.</li>
+<li>A failed onnxruntime step is a <code>ModelDownloadError</code>
+sentence that names the missing part (“… downloaded, but onnxruntime,
+which it needs, did not.”), so the UI never says “Find speakers can now
+be used”.</li>
+<li><code>speakers_ready()</code> needs both the files and
+onnxruntime.</li>
+</ul></li>
+<li><strong>The offer</strong> gets the Nemotron model. It mentions the
+17 MB only when onnxruntime is actually missing.</li>
+<li><strong>Other wording:</strong>
+<ul>
+<li><code>NOT_DOWNLOADED</code>, <code>SPEAKERS_UNAVAILABLE</code> and
+<code>speakers_missing_sentence</code> are now singular.</li>
+<li>The check box help gives no figures that could go stale; it says
+“the estimate below says how many”.</li>
+<li>The estimate follows the model that will run: the newer one when
+ready or when neither is, else the older one.</li>
+</ul></li>
+<li><strong>Docs:</strong>
+<ul>
+<li>F1 reference regenerated.</li>
+<li>The QUILL guide (chapter 9) and Cast’s guide are updated and
+re-rendered.</li>
+<li>The release notes are history and stay as they are.</li>
+<li>Cast’s <code>userguide.epub</code> had pandoc-version churn in the
+working tree before this; re-rendering it is part of this commit.</li>
+</ul></li>
+<li><strong>Tests:</strong> new ones cover the older row’s visibility,
+consent naming onnxruntime only when needed, “complete” meaning files
+plus onnxruntime, verb agreement, and the per-model estimate. 205 docs,
+menu and help gate tests pass.</li>
+<li><strong>Known gap (small):</strong> Cancel Download is not seen
+during the onnxruntime part (about 17 MB, seconds on most connections),
+because <code>install_onnxruntime</code> takes no
+<code>should_cancel</code>. Logged as <strong>T7b</strong> below.</li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T7b</strong> Pass
+<code>should_cancel</code> from <code>model_store.download</code>
+through <code>finish_download</code> to <code>install_onnxruntime</code>
+and <code>download_verified</code>, so Cancel Download stops the
+onnxruntime part too.</label></li>
+</ul>
+<ul>
+<li>2026-12-16, <strong>T7b done.</strong>
+<code>model_store.download</code> passes <code>should_cancel</code> to
+<code>finish_download</code>, which passes it to
+<code>install_onnxruntime</code>, which passes it to
+<code>download_verified</code>. A cancel comes back as
+<code>DownloadCancelled</code>, never as a failure, so Speech Models
+says “stopped; Download carries on”. 3 new tests.</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T12a</strong>
+(added 2026-12-16, asked for by Jeff) Speaker navigation that uses the
+exact timings, plus release notes, changelogs and what’s new for all
+four products.</label></li>
+</ul>
+<ul>
+<li>2026-12-16, <strong>T12a done</strong>, after the accessibility
+lead’s review of the proposal; every point was taken.
+<ul>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader, beside Sections List (F is this speaker, Ctrl+Shift+F every
+speaker).
+<ul>
+<li>One row per speaker, in the order first heard: name, talk time,
+share of the talking, turns, and when first heard.</li>
+<li>Enter goes to that speaker’s <strong>next</strong> turn after the
+caret. It wraps to their first and says “Back to Mike’s first turn.”; it
+says nothing else, because the line read gives the name.</li>
+<li>A filter hiding the chosen speaker is cleared (“Showing all
+speakers.”).</li>
+<li>One speaker: “Mike is the only speaker.” None: “This transcript has
+no speaker labels.”</li>
+<li>The arithmetic lives in
+<code>quill/core/transcription/speaker_list.py</code>:
+<ul>
+<li>talk time is a speaker’s own paragraphs and asides, so overlapping
+speech counts for both;</li>
+<li>shares are whole percent, with “under 1 percent” and “over 99
+percent” at the edges, never adjusted to add to 100.</li>
+</ul></li>
+</ul></li>
+<li><strong>Where Am I (W)</strong> ends with the turn’s length (“…, 2
+minutes 10 seconds long”) when timed.</li>
+<li><strong>Docs:</strong>
+<ul>
+<li>The keyboard reference is regenerated.</li>
+<li>The reader tables and a “Who talked, and for how long” paragraph are
+in the QUILL, QUILL Lite, Cast and Transcribe guides.</li>
+<li>The changelogs (QUILL, QUILL Lite, Cast, Transcribe) gained a dated
+section; the release notes and the what’s-new pages were corrected from
+the 42 MB pair to the new model. Everything is re-rendered, the combined
+guide books are rebuilt, and the site is synced.</li>
+</ul></li>
+<li><strong>Tests:</strong> 11 in <code>test_speaker_list.py</code>, 2
+in <code>test_transcript_reader.py</code>; 421 reader tests pass.</li>
+<li><strong>T9 gates:</strong>
+<ul>
+<li>ruff: clean on the tracked tree.</li>
+<li>mypy (scoped): clean.</li>
+<li><code>platform_report</code>: 62 of 62.</li>
+<li>Full suite (parallel): 53,397 passed. Every one of its 54 failures
+and errors passed when rerun serially, except
+<code>test_repo_layout</code>’s root-Markdown check, which fails only
+because of Jeff’s untracked notes files at the repository root.</li>
+</ul></li>
+</ul></li>
+<li>2026-12-16, <strong>T10 found already met</strong> by the shared
+transcript reader (<code>quill/ui/transcript_reader_commands.py</code>,
+used by QUILL, QUILL Lite, Cast, Transcribe and Radio):
+<ul>
+<li><strong>F2 Rename Speaker</strong> names the speaker on this line
+everywhere in the transcript and keeps the name for next time.</li>
+<li><strong>Merge:</strong> typing a name another speaker already has
+offers to merge the two, behind a No-default confirmation
+(<code>edit.merge_speakers</code>, which joins adjacent turns that now
+share a speaker).</li>
+<li><strong>Tests:</strong>
+<code>test_reader_choices_and_merge_require_confirmation</code>.</li>
+<li><strong>Not built:</strong> PRD 5.7’s optional name suggestions, now
+<strong>T10b</strong>.</li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T10b</strong>
+(optional) In Cast, offer the feed’s <code>podcast:person</code> hosts
+as suggestions in the Rename Speaker box, never applied
+silently.</label>
+<ul>
+<li><strong>Where to start:</strong> <code>rename_speaker</code> in
+<code>transcript_reader_commands.py</code> uses
+<code>prompt_for_text</code>, and the episode’s people would come from
+Cast’s feed parser.</li>
+<li><strong>Before building:</strong> the accessibility lead reviews it
+first, since it changes the box from a text field into a combo box.
+QUILL must get the same ability (the Lite-never-ahead rule).</li>
+</ul></li>
+</ul>
+<ul>
+<li>2026-12-17, closing out what can be done now:
+<ul>
+<li><strong>T10b was already built.</strong>
+<code>quill/ui/podcasts/recording.py</code> <code>people()</code> passes
+an episode’s <code>podcast:person</code> names to the transcript reader.
+Rename Speaker offers them as “Use an episode credit”, never applied
+silently (<code>transcript_reader_commands.rename_speaker</code>).</li>
+<li><strong>T11 waits on purpose.</strong> It retires the old pipeline
+one release <em>after</em> this ships; nothing has shipped yet.</li>
+<li><strong>T12 is issue #4595.</strong> File transcription runs the
+sherpa recognizers, which take no prompt
+(<code>PROMPT_UNSUPPORTED</code>). An engine decision has to come first,
+and PRD section 9 marks it out of scope.</li>
+<li><strong>T13 cannot be done on this machine.</strong> It needs
+NVIDIA’s torch code, and torch is banned here. Run it on a machine
+outside QUILL.</li>
+</ul></li>
+</ul>
+</main>
+</body>
+</html>

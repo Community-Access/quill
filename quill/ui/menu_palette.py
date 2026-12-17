@@ -170,8 +170,14 @@ def open_menu_palette(host: Any) -> None:
     wx.CallAfter(_run, host, row)
 
 
-#: One key in all three apps, free in each (checked 2026-10-03).
-PALETTE_KEY = "Ctrl+Alt+Shift+S"
+#: The family's Command Palette key: Ctrl+Shift+P opens the palette in every app
+#: that has one (tests/unit/ui/test_family_settings_and_palette_keys.py). It was
+#: Ctrl+Alt+Shift+S until 2026-12-14, a key of these apps' own; the six apps
+#: with this row (Converter, the Media Player, Inkwell, QuillVille, Scan and
+#: QUILL Transcribe) keep no second key for it, because a menu row shows one.
+#: Converter's Preview Original and Transcribe's Practice Dictation, which held
+#: Ctrl+Shift+P, moved to Ctrl+Alt+O and Ctrl+Alt+P.
+PALETTE_KEY = "Ctrl+Shift+P"
 
 
 def append_palette_row(host: Any, menu: Any) -> Any:

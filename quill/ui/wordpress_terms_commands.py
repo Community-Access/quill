@@ -233,29 +233,47 @@ class WordPressTermsCommands(WordPressAdminBase):
             return rows()
 
         def find_unused(_i: int | None) -> object:
-            spare = lib.unused(live, keep=default[0] if noun == "category" else 0)
-            if not spare:
+            # A term's count is published posts only; drafts, scheduled and private
+            # posts are asked about before anything is offered for deletion (#2792).
+            candidates = lib.unused(live, keep=default[0] if noun == "category" else 0)
+            if not candidates:
                 self.host.announce(f"Every {noun} on {profile.name} is used by a post.")
                 return None
-            names = ", ".join(t.name for t in spare)
-            if not dlg.confirm(
-                self.host.parent,
-                self.host.show_modal,
-                title=f"Unused {nouns.title()}",
-                message=(
-                    f"{len(spare)} {nouns} on {profile.name} have no posts: {names}. "
-                    "Delete them all?"
-                ),
-                yes_label=f"Delete {len(spare)}",
-            ):
-                return None
-            self.site_job(
-                f"deleting unused {nouns}",
-                lambda: lib.delete_terms(api, spare),
-                lambda n: f"{n} unused {nouns} deleted from {profile.name}.",
+
+            def checked(spare: list[wp.Term]) -> None:
+                if not spare:
+                    self.host.announce(
+                        f"Every {noun} on {profile.name} is used by a post, counting drafts, "
+                        "scheduled and private posts."
+                    )
+                    return
+                names = ", ".join(t.name for t in spare)
+                if not dlg.confirm(
+                    self.host.parent,
+                    self.host.show_modal,
+                    title=f"Unused {nouns.title()}",
+                    message=(
+                        f"{plural(len(spare), noun, nouns)} on {profile.name} "
+                        f"{'has' if len(spare) == 1 else 'have'} no posts: {names}. "
+                        "Delete them all?"
+                    ),
+                    yes_label=f"Delete {len(spare)}",
+                ):
+                    return
+                self.site_job(
+                    f"deleting unused {nouns}",
+                    lambda: lib.delete_terms(api, spare),
+                    lambda n: f"{n} unused {nouns} deleted from {profile.name}.",
+                )
+                for t in spare:
+                    if t in live:
+                        live.remove(t)
+
+            self.background(  # type: ignore[attr-defined]
+                f"checking for unused {nouns}",
+                lambda: lib.confirm_unused(api, candidates),
+                checked,
             )
-            for t in spare:
-                live.remove(t)
             return rows()
 
         def make_default(index: int | None) -> object:

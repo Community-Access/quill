@@ -307,7 +307,7 @@ def test_add_rename_merge_and_delete_terms(wp, wp_site, wp_dialogs):
 def test_merge_moves_posts_in_one_batch(wp, wp_site, wp_dialogs):
     _terms_site(wp_site, terms=[_term(1, "News", 4), _term(2, "Events", 1)])
     wp_site.on("GET", f"{API}/posts", [{"id": 30, "categories": [2]}])
-    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{}]})
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}]})
     wp_site.on("DELETE", f"{API}/categories/2", {"deleted": True})
     wp_dialogs.answer("ask_choice", 0, 0).answer("confirm", True)
     wp.cmd_manage_terms()
@@ -339,6 +339,7 @@ def test_convert_category_to_tag(wp, wp_site, wp_dialogs):
 
 def test_find_unused_deletes_them_together_but_never_the_default(wp, wp_site, wp_dialogs):
     _terms_site(wp_site, terms=[_term(1, "News", 0), _term(2, "Events", 0), _term(3, "Old", 0)])
+    wp_site.on("GET", f"{API}/posts", [])  # no post of any status uses them
     wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}, {"status": 200}]})
     wp_dialogs.answer("ask_choice", 0).answer("confirm", True)
     wp.cmd_manage_terms()
@@ -351,6 +352,53 @@ def test_find_unused_deletes_them_together_but_never_the_default(wp, wp_site, wp
     ]
     assert paths == ["/wp/v2/categories/2?force=true", "/wp/v2/categories/3?force=true"]
     assert wp.host.announced[-1] == "2 unused categories deleted from Community Radio."
+
+
+def test_merge_keeps_the_source_when_the_site_did_not_move_a_post(wp, wp_site, wp_dialogs):
+    """#2792: a nulled batch answer is not a moved post, so nothing is deleted."""
+    _terms_site(wp_site, terms=[_term(1, "News", 4), _term(2, "Events", 1)])
+    wp_site.on("GET", f"{API}/posts", [{"id": 30, "categories": [2]}])
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [None]})
+    wp_dialogs.answer("ask_choice", 0, 0).answer("confirm", True)
+    wp.cmd_manage_terms()
+    wp_dialogs.press("Merge Into...", 1)
+    assert wp_site.sent("DELETE", f"{API}/categories/2") == []
+    assert "1 of 1 posts could not be moved" in wp.host.announced[-1]
+
+
+def test_find_unused_leaves_terms_a_draft_still_uses(wp, wp_site, wp_dialogs):
+    """#2792: a term's count is published posts only; drafts are asked about first."""
+    _terms_site(wp_site, terms=[_term(1, "News", 0), _term(2, "Events", 0), _term(3, "Old", 0)])
+
+    def posts(_request, query):
+        assert query["status"] == ["any"]
+        return [{"id": 40}] if query.get("categories") == ["2"] else []  # a draft in Events
+
+    wp_site.on("GET", f"{API}/posts", posts)
+    wp_site.on("POST", "/wp-json/batch/v1", {"responses": [{"status": 200}]})
+    wp_dialogs.answer("ask_choice", 0).answer("confirm", True)
+    wp.cmd_manage_terms()
+    rows = wp_dialogs.press("Find Unused...", None)
+    assert rows == ["News, news, 0 posts, the default", "Events, events, 0 posts"]
+    message = wp_dialogs.asked("confirm")[-1]["message"]
+    assert message.startswith("1 category on Community Radio has no posts: Old.")
+    paths = [
+        r["path"] for r in wp_site.body(wp_site.sent("POST", "/wp-json/batch/v1")[0])["requests"]
+    ]
+    assert paths == ["/wp/v2/categories/3?force=true"]
+
+
+def test_find_unused_when_drafts_use_them_all_says_so(wp, wp_site, wp_dialogs):
+    _terms_site(wp_site, terms=[_term(1, "News", 3), _term(2, "Events", 0)])
+    wp_site.on("GET", f"{API}/posts", [{"id": 40}])
+    wp_dialogs.answer("ask_choice", 0)
+    wp.cmd_manage_terms()
+    wp_dialogs.press("Find Unused...", None)
+    assert wp.host.announced[-1] == (
+        "Every category on Community Radio is used by a post, counting drafts, scheduled "
+        "and private posts."
+    )
+    assert wp_dialogs.asked("confirm") == []
 
 
 def test_find_unused_with_none_says_so(wp, wp_site, wp_dialogs):

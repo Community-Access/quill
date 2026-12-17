@@ -432,7 +432,7 @@ _TOOLS = MenuSpec(
         _row(
             "options",
             "Workbench &Options...",
-            "Ctrl+Shift+O",
+            "Ctrl+,",  # the family's settings key; Ctrl+Shift+O until 2026-12-14
             "Where the Workbench opens, how notifications check, lists and privacy.",
         ),
         _row(

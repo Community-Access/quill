@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import logging
 import time
+from collections.abc import Callable
 from typing import Any
 
 from quill.ui.podcasts.say_status import say_status
@@ -151,7 +152,13 @@ def _later(func: Any, *args: Any) -> None:
         func(*args)
 
 
-def preview_search_result(dialog: Any, result: Any, result_index: int) -> None:
+def preview_search_result(
+    dialog: Any,
+    result: Any,
+    result_index: int,
+    *,
+    episode_action: Callable[[Any, bool], bool] | None = None,
+) -> None:
     """Fetch *result*'s feed, show it read-only, and subscribe if asked.
 
     Every path ends in the preview window or a spoken sentence saying why not.
@@ -193,7 +200,10 @@ def preview_search_result(dialog: Any, result: Any, result_index: int) -> None:
         try:
             from quill.ui.podcasts.feed_preview_dialog import FeedPreviewDialog
 
-            wants = FeedPreviewDialog(dialog.frame, feed=feed, announce_cb=dialog._announce).show()
+            options = {"episode_action": episode_action} if episode_action is not None else {}
+            wants = FeedPreviewDialog(
+                dialog.frame, feed=feed, announce_cb=dialog._announce, **options
+            ).show()
         except Exception:  # noqa: BLE001 - reported to the listener below
             logger.exception("Preview of %s could not be shown", feed_url)
             _say(

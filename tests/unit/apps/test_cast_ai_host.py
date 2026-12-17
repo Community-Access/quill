@@ -5,7 +5,7 @@ run (``tests/unit/apps/test_lite_ai.py``). What is Cast-specific and tested
 here: that Cast grows no command of its own, that the switch and the agreement
 live in the history record and round-trip, that the notes pane is what the
 commands read, that an answer never writes into Cast, and that every row in
-the AI Features submenu has a chord Cast actually binds.
+the AI menu has a chord Cast actually binds.
 """
 
 from __future__ import annotations
@@ -45,13 +45,13 @@ def test_the_switch_and_the_agreement_live_in_the_history_and_round_trip(
     history.ai_help_enabled = True
     history.ai_privacy_accepted_version = 3
     history.ai_own_key_provider = "gemini"
-    history.ai_own_key_model = "gemini-2.5-flash"
+    history.ai_own_key_model = "gemini-3.6-flash"
     save_history(tmp_path, history)
 
     back = load_history(tmp_path)
     assert back.ai_help_enabled is True
     assert back.ai_privacy_accepted_version == 3
-    assert (back.ai_own_key_provider, back.ai_own_key_model) == ("gemini", "gemini-2.5-flash")
+    assert (back.ai_own_key_provider, back.ai_own_key_model) == ("gemini", "gemini-3.6-flash")
 
 
 def test_the_host_answers_the_shared_contract_from_the_history() -> None:
@@ -105,10 +105,12 @@ def test_every_ai_row_has_a_cast_chord_and_a_unique_mnemonic() -> None:
         match = re.search(r"&(.)", label)
         assert match is not None, label
         letter = match.group(1).lower()
-        assert letter not in seen, f"mnemonic {letter!r} claimed twice in AI Features"
+        assert letter not in seen, f"mnemonic {letter!r} claimed twice in the AI menu"
         seen.add(letter)
 
 
-def test_the_help_menu_carries_the_submenu() -> None:
+def test_the_menu_bar_carries_the_ai_menu() -> None:
+    """A top-level AI menu since R-MENUS (2026-12-15), not Help > AI Features."""
     source = Path("quill/apps/podcasts_menu.py").read_text(encoding="utf-8")
-    assert "_append_cast_ai_submenu(help_menu)" in source
+    assert "_append_cast_ai_menu(menu_bar)" in source
+    assert "_append_cast_ai_submenu" not in source

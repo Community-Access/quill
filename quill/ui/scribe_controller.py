@@ -225,7 +225,20 @@ class ScribeController(ScribeJobCommands, ScribeSetCommands, ScribeEventsMixin):
             if done is not None:
                 done()
 
-        self._background(self.session.sign_out, signed_out)
+        def not_signed_out(error: BaseException) -> None:
+            # A sign-out the vault could not confirm is never told as success
+            # (#3088): say what is true, and what to do, and keep the rest of the
+            # failure path for anything else.
+            from quill.core.secrets import SecretsWipeIncomplete
+
+            if not isinstance(error, SecretsWipeIncomplete):
+                self._failed(error)
+                return
+            self._say(error.sentence(scribe.PRODUCT_NAME))
+            if done is not None:
+                done()
+
+        self._background(self.session.sign_out, signed_out, not_signed_out)
 
     def open_account_in_browser(self, path: str = "/settings") -> None:
         """Open My Scribe Account, already signed in (``browser_from_oauth``)."""

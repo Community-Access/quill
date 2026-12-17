@@ -132,6 +132,8 @@ class DictationPreferences:
     profile_locked: bool = False
     #: Days of dictation history to keep, text only (D-5, rescue.py); 0 is off.
     history_days: int = 0
+    #: Transcribe a Recording finds who spoke when (file_speakers.py).
+    find_speakers: bool = False
     #: What this document is -- "a formal letter", "notes to a friend" -- for
     #: OpenAI's prompt (contexts.py, dict.md 3.8). Empty for none.
     context: str = field(default="", compare=False)
@@ -320,5 +322,6 @@ class DictationPreferences:
             history_days=coerce_history_days(
                 getattr(settings, "windows_dictation_history_days", 0)
             ),
+            find_speakers=bool(getattr(settings, "windows_dictation_find_speakers", False)),
             rewrite=rewrite,
         )

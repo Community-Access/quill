@@ -199,10 +199,8 @@ def _cloud_credentials(frame: Any, provider: str) -> tuple[str, str]:
     s = frame.settings
     if provider == "gemini":
         api_key = frame._get_gemini_api_key()
-    elif provider == "elevenlabs":
+    else:  # elevenlabs
         api_key = frame._get_elevenlabs_api_key()
-    else:  # openai
-        api_key = frame._get_openai_api_key()
     model = (getattr(s, "ai_tts_model", "") or "").strip()
     # Only honor the saved model when it belongs to this provider; otherwise default.
     if model not in cloud_tts.models_for(provider):
@@ -316,6 +314,7 @@ def _export_translations(
     from quill.core.ai.translation import LANGUAGE_NAMES
     from quill.core.speech.document_speech import (
         CLOUD_ENGINES,
+        RETIRED_CLOUD_ENGINES,
         DocumentSpeechError,
         SynthesisSpec,
         engine_chunk_chars,
@@ -326,6 +325,16 @@ def _export_translations(
     for lang_code, t_engine, t_voice in req.translation_targets:
         lang_name = LANGUAGE_NAMES.get(lang_code, lang_code)
         out = base_final.with_name(f"{base_final.stem} ({lang_name}){suffix}")
+        if t_engine in RETIRED_CLOUD_ENGINES:
+            # OpenAI's read-aloud voices shut down 2027-01-06: the person's own
+            # Read Aloud engine, with its default voice, reads this one instead.
+            t_engine = str(getattr(frame.settings, "read_aloud_engine", "") or "sapi5")
+            t_voice = ""
+            frame._wx.CallAfter(
+                frame._set_status,
+                f"OpenAI shuts down its read-aloud voices on 6 January 2027, so {out.name} "
+                "uses your Read Aloud voice.",
+            )
         t_dicts = _active_pronunciation_dictionaries(
             frame, t_engine, req.source_folder, language=lang_code
         )

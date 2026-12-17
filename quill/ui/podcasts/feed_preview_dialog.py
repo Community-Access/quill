@@ -11,10 +11,8 @@ description as a text field somebody arrows through, and the ten most recent
 episode titles with their dates -- which between them answer "is this the show
 I meant, is it still running, and is it in my language".
 
-**A list, not a preview player.** Playing an episode from here would need the
-audio, the player and a position to not save, and the question being asked is
-"is this the right show", which the titles answer. The subscribe button is right
-there for the other question.
+Browse can also pass explicit Play and Queue commands to the normal Cast
+player; the preview itself never follows a show on those actions.
 """
 
 from __future__ import annotations
@@ -41,12 +39,14 @@ class FeedPreviewDialog:
         *,
         feed: Any,
         announce_cb: Callable[[str], None] | None = None,
+        episode_action: Callable[[Any, bool], bool] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._announce = announce_cb or (lambda _m: None)
         self._subscribe = False
+        self._episode_action = episode_action
         title = str(getattr(feed, "title", "") or "This podcast")
         episodes = list(getattr(feed, "episodes", []) or [])
 
@@ -58,6 +58,9 @@ class FeedPreviewDialog:
         self.dialog.SetMinSize(dip_size(self.dialog, 560, 520))
         root = wx.BoxSizer(wx.VERTICAL)
 
+        from quill.core.podcasts.cast_discovery import feed_feature_summary
+
+        feature_summary = feed_feature_summary(episodes[:PREVIEW_EPISODES])
         publisher = str(getattr(feed, "author", "") or getattr(feed, "publisher", "") or "")
         headline = title if not publisher else f"{title}, by {publisher}"
         count = len(episodes)
@@ -71,7 +74,15 @@ class FeedPreviewDialog:
         )
         self._description = wx.TextCtrl(
             self.dialog,
-            value=_plain_text(str(getattr(feed, "description", "") or "No description.")),
+            value="\n\n".join(
+                filter(
+                    None,
+                    (
+                        _plain_text(str(getattr(feed, "description", "") or "No description.")),
+                        feature_summary,
+                    ),
+                )
+            ),
             style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
         self._description.SetName("The podcast's own description")
@@ -100,12 +111,17 @@ class FeedPreviewDialog:
         )
         root.Add(self._episode_description, 1, wx.EXPAND | wx.ALL, 10)
         self._episodes.Bind(wx.EVT_LISTBOX, lambda _e: self._show_episode_description())
+        if episode_action is not None:
+            self._episodes.Bind(wx.EVT_CHAR_HOOK, self._on_episode_key)
+            self._episodes.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._play_or_queue(False))
         if self._episode_rows:
             self._episodes.SetSelection(0)
             self._show_episode_description()
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         buttons.AddStretchSpacer()
+        if episode_action is not None:
+            self._add_playback_buttons(buttons)
         subscribe_btn = wx.Button(self.dialog, wx.ID_OK, "&Follow")
         close_btn = wx.Button(self.dialog, wx.ID_CANCEL, "&Close")
         buttons.Add(subscribe_btn, 0, wx.RIGHT, 6)
@@ -130,6 +146,32 @@ class FeedPreviewDialog:
         self._episode_description.SetValue(
             text if text != "No description." else "This episode has no description."
         )
+
+    def _add_playback_buttons(self, buttons: Any) -> None:
+        wx = self._wx
+        play = wx.Button(self.dialog, label="&Play Episode")
+        play.SetHelpText("Play the selected episode without following this podcast.")
+        play.Bind(wx.EVT_BUTTON, lambda _event: self._play_or_queue(False))
+        queue = wx.Button(self.dialog, label="Add to Play &Queue")
+        queue.SetHelpText("Queue the selected episode without following this podcast.")
+        queue.Bind(wx.EVT_BUTTON, lambda _event: self._play_or_queue(True))
+        for control in (play, queue):
+            control.Enable(bool(self._episode_rows))
+            buttons.Add(control, 0, wx.RIGHT, 6)
+
+    def _on_episode_key(self, event: Any) -> None:
+        if event.GetKeyCode() in (self._wx.WXK_RETURN, self._wx.WXK_NUMPAD_ENTER):
+            self._play_or_queue(False)
+        else:
+            event.Skip()
+
+    def _play_or_queue(self, enqueue: bool) -> None:
+        index = self._episodes.GetSelection()
+        if not 0 <= index < len(self._episode_rows) or self._episode_action is None:
+            self._announce("Choose a recent episode first.")
+            return
+        if self._episode_action(self._episode_rows[index], enqueue) and not enqueue:
+            self.dialog.EndModal(self._wx.ID_CANCEL)
 
     def _on_subscribe(self, event: Any) -> None:
         self._subscribe = True

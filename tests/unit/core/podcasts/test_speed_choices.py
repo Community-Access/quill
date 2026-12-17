@@ -9,6 +9,7 @@ changed. The control overwrote a value the listener had set with a key.
 
 from __future__ import annotations
 
+from quill.core.media.speed_scale import list_speeds
 from quill.core.podcasts.speed_choices import OFFERED, choices_for, index_for, speed_at
 
 
@@ -52,5 +53,6 @@ def test_labels_are_derived_from_numbers_and_never_parsed_back() -> None:
 
 
 def test_an_out_of_range_speed_is_clamped_before_it_is_offered() -> None:
-    assert index_for(99) == OFFERED.index(3.0) if 5.0 in OFFERED else index_for(99) == len(OFFERED)
-    assert speed_at(index_for(99), 99) <= 5.0
+    assert index_for(150) == len(OFFERED)  # off the list: the custom row
+    assert speed_at(index_for(150), 150) == 100.0  # libmpv's own ceiling
+    assert index_for(99, 100.0) == list_speeds(100.0).index(99.0)

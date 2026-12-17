@@ -38,6 +38,8 @@ _FILENAME = "podcast_episode_notes.json"
 # Local edits can queue directly behind the current writer. Polling the
 # filesystem instead spends the OS retry budget on our own active commit.
 _LOCAL_WRITER = Lock()
+#: How long a second local note waits for the one being saved before saying so.
+LOCAL_WAIT_SECONDS = 0.6
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,7 +111,7 @@ def _edit_notes() -> Iterator[list[EpisodeNote]]:
     """Hold a sibling lock from the strict read through replacement across processes."""
     path = episode_notes_path()
     with ExitStack() as stack:
-        if not _LOCAL_WRITER.acquire(timeout=0.6):
+        if not _LOCAL_WRITER.acquire(timeout=LOCAL_WAIT_SECONDS):
             raise TimeoutError("Another episode note is still saving. Please try again.")
         stack.callback(_LOCAL_WRITER.release)
         retry_on_transient_lock(lambda: stack.enter_context(_exclusive(path)))
