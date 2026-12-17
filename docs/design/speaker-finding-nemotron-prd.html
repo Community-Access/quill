@@ -1,0 +1,2060 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.12.1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>PRD: Speakers first. Nemotron-3 speaker finding for every QUILL
+transcript</title>
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    /* CSS for syntax highlighting */
+    html { -webkit-text-size-adjust: 100%; }
+    pre > code.sourceCode { white-space: pre; position: relative; }
+    pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+    pre > code.sourceCode > span:empty { height: 1.2em; }
+    .sourceCode { overflow: visible; }
+    code.sourceCode > span { color: inherit; text-decoration: inherit; }
+    div.sourceCode { margin: 1em 0; }
+    pre.sourceCode { margin: 0; }
+    @media screen {
+    div.sourceCode { overflow: auto; }
+    }
+    @media print {
+    pre > code.sourceCode { white-space: pre-wrap; }
+    pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+    }
+    pre.numberSource code
+      { counter-reset: source-line 0; }
+    pre.numberSource code > span
+      { position: relative; left: -4em; counter-increment: source-line; }
+    pre.numberSource code > span > a:first-child::before
+      { content: counter(source-line);
+        position: relative; left: -1em; text-align: right; vertical-align: baseline;
+        border: none; display: inline-block;
+        -webkit-touch-callout: none; -webkit-user-select: none;
+        -khtml-user-select: none; -moz-user-select: none;
+        -ms-user-select: none; user-select: none;
+        padding: 0 4px; width: 4em;
+        color: #aaaaaa;
+      }
+    pre.numberSource { margin-left: 3em; border-left: 1px solid #aaaaaa;  padding-left: 4px; }
+    div.sourceCode
+      {   }
+    @media screen {
+    pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+    }
+    code span.al { color: #ff0000; font-weight: bold; } /* Alert */
+    code span.an { color: #60a0b0; font-weight: bold; font-style: italic; } /* Annotation */
+    code span.at { color: #7d9029; } /* Attribute */
+    code span.bn { color: #40a070; } /* BaseN */
+    code span.bu { color: #008000; } /* BuiltIn */
+    code span.cf { color: #007020; font-weight: bold; } /* ControlFlow */
+    code span.ch { color: #4070a0; } /* Char */
+    code span.cn { color: #880000; } /* Constant */
+    code span.co { color: #60a0b0; font-style: italic; } /* Comment */
+    code span.cv { color: #60a0b0; font-weight: bold; font-style: italic; } /* CommentVar */
+    code span.do { color: #ba2121; font-style: italic; } /* Documentation */
+    code span.dt { color: #902000; } /* DataType */
+    code span.dv { color: #40a070; } /* DecVal */
+    code span.er { color: #ff0000; font-weight: bold; } /* Error */
+    code span.ex { } /* Extension */
+    code span.fl { color: #40a070; } /* Float */
+    code span.fu { color: #06287e; } /* Function */
+    code span.im { color: #008000; font-weight: bold; } /* Import */
+    code span.in { color: #60a0b0; font-weight: bold; font-style: italic; } /* Information */
+    code span.kw { color: #007020; font-weight: bold; } /* Keyword */
+    code span.op { color: #666666; } /* Operator */
+    code span.ot { color: #007020; } /* Other */
+    code span.pp { color: #bc7a00; } /* Preprocessor */
+    code span.sc { color: #4070a0; } /* SpecialChar */
+    code span.ss { color: #bb6688; } /* SpecialString */
+    code span.st { color: #4070a0; } /* String */
+    code span.va { color: #19177c; } /* Variable */
+    code span.vs { color: #4070a0; } /* VerbatimString */
+    code span.wa { color: #60a0b0; font-weight: bold; font-style: italic; } /* Warning */
+  </style>
+  <style>
+    /* Accessible skip link: off-screen until it receives keyboard focus. */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      background: #ffffff;
+      color: #1a1a1a;
+      padding: 0.5em 1em;
+      border: 2px solid #1a1a1a;
+      z-index: 1000;
+    }
+    .skip-link:focus { left: 0; }
+    /* The skip link above targets main, and a focusable main needs a ring for
+       the sighted keyboard user. These pages load no external stylesheet, so it
+       has to be inline; the colour is the site theme's --focus, hardcoded
+       because there is no token here. :focus-visible, not :focus -- tabindex="-1"
+       makes main the click-focus target for every paragraph inside it, so
+       :focus would box the whole page on any ordinary click. The offset is inset
+       because main is full-bleed and an outset ring gets clipped into two
+       vertical lines. */
+    main[tabindex="-1"]:focus-visible {
+      outline: 3px solid #b8540a;
+      outline-offset: -3px;
+    }
+    /* WCAG AA overrides (>= 4.5:1 on the light code background) for the
+       low-contrast default syntax-highlight token colors. */
+    code span.al, code span.er { color: #c00000; }
+    code span.an, code span.co, code span.cv { color: #5a5a5a; }
+    code span.ss { color: #8a3a5a; }
+    /* Pandoc's own styles.html partial, injected near the top of this template,
+       ships `table { display: block; overflow-x: auto; }`. display: block takes
+       the table role out of the accessibility tree in Blink and Gecko, and the
+       row and cell roles go with it, so every rendered table reads as a flat run
+       of words -- 62 of them in QUILL Lite's user guide alone, all of them
+       keyboard reference tables, on a site whose readers are overwhelmingly
+       screen-reader users. Restoring display: table is not a preference.
+
+       The scroll affordance it was there for is given up rather than moved,
+       because Pandoc emits a bare table with no wrapper element to hang overflow
+       on -- the wrapper pattern compare.html uses is not available here. So the
+       exchange is a certain and total loss of table semantics against a possible
+       sideways page scroll on the widest tables, and the cells are taught to
+       break so that stays possible rather than likely.
+
+       This override also covers the governance pages built by
+       .github/workflows/github-pages.yml, which installs Pandoc from apt at a
+       version nobody pins -- whatever styles.html that ships, this wins. */
+    table {
+      display: table;
+      overflow-x: visible;
+    }
+    table th,
+    table td {
+      overflow-wrap: break-word;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
+<main id="main-content" tabindex="-1">
+<h1
+id="prd-speakers-first-nemotron-3-speaker-finding-for-every-quill-transcript">PRD:
+Speakers first. Nemotron-3 speaker finding for every QUILL
+transcript</h1>
+<table>
+<tbody>
+<tr>
+<td>For</td>
+<td>Codex, implementing in the QUILL repository (<code>C:\QUILL</code>,
+branch <code>main</code>)</td>
+</tr>
+<tr>
+<td>Owner</td>
+<td>Jeff Bishop</td>
+</tr>
+<tr>
+<td>Written</td>
+<td>2026-12-16, from a full day of measurements on this PC</td>
+</tr>
+<tr>
+<td>Status</td>
+<td>Ready to build. The decision is made, the code is proven, and the
+licence has been read.</td>
+</tr>
+<tr>
+<td>Self-contained</td>
+<td><strong>Yes.</strong> Everything Codex needs is in this file:
+evidence, design, pinned files and checksums, licence obligations,
+drafted notices text, acceptance tests, and the complete working
+reference code in the appendices. No other file needs to be shared.</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2 id="0-one-paragraph-summary">0. One-paragraph summary</h2>
+<p>QUILL’s Find speakers invents people and merges people. On an
+80-minute two-host podcast it reported <strong>6</strong> speakers. On
+recordings with three or four voices it got only about <strong>70
+percent</strong> of turns right. It also gives a whole transcript line
+to one person even when two people speak in it. NVIDIA’s
+<strong>Nemotron-3-Diarization</strong> (released 2026-09-23, licence
+OpenMDW-1.1, no login needed) runs on the CPU through
+<strong>onnxruntime plus about 200 lines of numpy</strong>: no torch, no
+GPU, no account and no upload. With it, the same podcast gives
+<strong>2</strong> speakers with no tuning, the known-answer tests reach
+about <strong>93 percent</strong> of turns right with two to four
+voices, and the speaker pass finishes an 80-minute episode in <strong>87
+to 125 seconds</strong> (more than 35 times faster than real time). The
+design also flips the order: <strong>find the speakers first, then write
+the words</strong>, cutting phrases wherever the speaker changes, so no
+line can hold two people. This PRD specifies that change for the shared
+transcription code used by QUILL, QUILL Lite, QUILL Cast and QUILL
+Transcribe, in three shippable phases.</p>
+<hr />
+<h2 id="1-background-how-find-speakers-works-today">1. Background: how
+Find speakers works today</h2>
+<p>The shared local file transcriber
+(<code>quill/core/windows_dictation/file_transcribe.py</code>,
+<code>FileTranscriber._run</code>) does this:</p>
+<ol type="1">
+<li>It decodes the recording to 16 kHz mono blocks. It splits speech
+into phrases with Silero voice activity detection
+(<code>_SileroSegmenter</code>) and recognises each phrase with the
+chosen engine (Whisper, Moonshine, Parakeet, Nemotron speech and
+others). The words go through <code>_Writer</code> into
+<code>Paragraph</code> and <code>Phrase</code> objects
+(<code>file_transcript.py</code>). When Find speakers is on, it keeps
+every decoded block in <code>kept</code>.</li>
+<li>After all the words are written, <code>speaker_step</code> (in
+<code>file_speakers.py</code>) announces <code>FINDING_SPEAKERS</code>
+and calls <code>find_speakers</code>. That function concatenates the
+blocks and runs <code>real_diarizer</code>, which is built in
+<code>post_passes.build_diarizer</code> as sherpa-onnx’s
+<code>OfflineSpeakerDiarization</code>, configured as:
+<ul>
+<li>pyannote segmentation 3.0 (int8 ONNX, 1.5 MB, MIT)</li>
+<li>NVIDIA TitaNet small voice prints (40 MB, NeMo terms)</li>
+<li><code>FastClustering</code> at threshold 0.8</li>
+</ul></li>
+<li><code>label_transcript</code> gives <strong>each whole
+phrase</strong> the voice that overlaps it most
+(<code>speakers.speaker_numbers</code>). It fills gaps from the
+neighbouring phrase and splits paragraphs where the label changes.
+Speakers are numbered in the order first heard.</li>
+<li>Progress gives the words the first <code>SPEAKERS_FROM</code> share
+and speaker finding the rest. A missing model, an error or a single
+voice keeps the words and adds one sentence to the notice
+(<code>speakers_missing_sentence</code>,
+<code>STOPPED_WITH_ERROR</code>, <code>ONE_VOICE</code>).</li>
+<li>The models are a <code>DownloadableModel</code> named
+<code>SPEAKER_FINDING</code> in <code>model_catalog_speakers.py</code>,
+pinned to a repository, commit, size and SHA-256. They are downloaded on
+request from Speech Models through <code>model_store</code> and
+<code>download_verified</code>, a path covered by the
+<code>core/release_assets.py::_download_resumable</code> row of the
+network egress audit.</li>
+<li><code>speaker_count</code> (2 to 8, or 0 for automatic) reaches the
+clusterer as <code>num_clusters</code>.</li>
+</ol>
+<p>Cloud transcription (Azure, Gemini, OpenAI) has its own speaker
+labels and is <strong>not</strong> touched by this PRD. Published
+caption speaker names
+(<code>quill/core/podcasts/transcript_speakers.py</code>) are a
+different feature and are also not touched.</p>
+<hr />
+<h2
+id="2-evidence-all-measured-on-2026-12-16-on-this-pc-a-16-thread-intel-cpu-no-gpu">2.
+Evidence (all measured on 2026-12-16 on this PC: a 16-thread Intel CPU,
+no GPU)</h2>
+<h3
+id="21-known-answer-conversations-115-conversations-about-42-minutes-of-audio">2.1
+Known-answer conversations (115 conversations, about 42 minutes of
+audio)</h3>
+<p>These were built from QUILL’s own test corpus,
+<code>tests/corpus/dictation</code>: 10 LibriVox readers, 6 English and
+4 Spanish. Each reader’s clip is cut in two at its quietest point, and
+the halves are laid end to end with half a second of silence: A B A B
+for two voices, A B C A B C for three, and so on. All 45 pairs were
+used, every third triple (40) and every seventh four (30). Every turn’s
+true speaker is known. The score is the share of turns right under the
+best one-to-one mapping, which is QUILL’s own measure in
+<code>test_speaker_models_real.py</code>. Appendix D has the code.</p>
+<table>
+<thead>
+<tr>
+<th>Method</th>
+<th>2 voices</th>
+<th>3 voices</th>
+<th>4 voices</th>
+<th>Right count (2 / 3 / 4)</th>
+<th>Typical error</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Cast today</strong> (pyannote + TitaNet small, 0.8)</td>
+<td>88.3%</td>
+<td>70.0%</td>
+<td>72.5%</td>
+<td>38/45, 17/40, 21/30</td>
+<td>merges people (under-counts 37 times)</td>
+</tr>
+<tr>
+<td>Today + cleanup (fold small voices)</td>
+<td>88.3%</td>
+<td>70.0%</td>
+<td>72.5%</td>
+<td>same</td>
+<td>the cleanup cannot un-merge</td>
+</tr>
+<tr>
+<td>Today with WeSpeaker ResNet34 voice prints</td>
+<td>87.8%</td>
+<td>70.4%</td>
+<td>71.7%</td>
+<td>37, 17, 22</td>
+<td>merges</td>
+</tr>
+<tr>
+<td>Today with 3D-Speaker CAM++ voice prints</td>
+<td>90.0%</td>
+<td>71.2%</td>
+<td>73.8%</td>
+<td>39, 19, 18</td>
+<td>merges</td>
+</tr>
+<tr>
+<td><strong>Nemotron-3-Diarization</strong> (8-bit)</td>
+<td><strong>94.4%</strong></td>
+<td><strong>92.9%</strong></td>
+<td><strong>93.3%</strong></td>
+<td>36, 25, 16</td>
+<td>splits one reader into two (over-counts 33 times)</td>
+</tr>
+</tbody>
+</table>
+<p>What this shows:</p>
+<ul>
+<li>Changing the voice-print model moves results by 2 points at most.
+The weakness is the segment-then-cluster design, not the voice
+prints.</li>
+<li>Nemotron-3 errs in the opposite, cheaper direction. When it is
+wrong, it has usually split one person into two, and “Merge speakers”
+(phase 3) fixes that in one action. A merge by today’s pipeline cannot
+be fixed by the user without retyping labels.</li>
+<li>Speed over the whole benchmark: Nemotron-3 113 s for 2,519 s of
+audio; today’s pipeline 161 s.</li>
+<li>The Spanish readers scored as well as the English ones. The speaker
+finder does not depend on the language.</li>
+</ul>
+<h3
+id="22-a-real-podcast-talking-scripture-episode-400-two-hosts-mike-day-and-bryce-dunford-806-minutes-produced-intro">2.2
+A real podcast: Talking Scripture, episode 400 (two hosts, Mike Day and
+Bryce Dunford, 80.6 minutes, produced intro)</h3>
+<table>
+<thead>
+<tr>
+<th></th>
+<th>Cast today</th>
+<th>Today + cleanup</th>
+<th>Nemotron-3</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Speakers found, full episode</td>
+<td><strong>6</strong> (the 4 extras together hold under 2% of talk
+time)</td>
+<td>2</td>
+<td><strong>2</strong></td>
+</tr>
+<tr>
+<td>Speakers found, 10-minute clip at 0:00</td>
+<td>3</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Speakers found, 10-minute clip at 30:00</td>
+<td>4</td>
+<td>2</td>
+<td>2</td>
+</tr>
+<tr>
+<td>Speaker pass time, full episode</td>
+<td>290 s</td>
+<td>290 + 18 s</td>
+<td><strong>125 s</strong> (8-bit), <strong>87 s</strong> (full
+precision)</td>
+</tr>
+<tr>
+<td>Talk-time split</td>
+<td>55.7 / 42.4 / 4 slivers</td>
+<td>57.0 / 43.0</td>
+<td>57.1 / 42.9</td>
+</tr>
+</tbody>
+</table>
+<p>The 20 minutes of clips held <strong>4 phrases containing a hand-over
+between hosts</strong>: at 0:24 in clip A, and at 6:48, 6:55 and 9:31 in
+clip B. Labelling whole phrases puts two people on one line every time.
+Cutting at Nemotron-3’s speaker changes fixed all 4. Over the full
+episode, 17 phrases were cut at a hand-over.</p>
+<p>With speakers first, the share of talk time given to the right person
+was 100.0% on clip A and 99.2% on clip B, with every phrase scored,
+hand-overs included.</p>
+<p>Lesson learned the hard way: an earlier score skipped “uncertain”
+phrases and so hid the two-people-on-one-line problem. Score
+<strong>every</strong> phrase, and read the output, not only the
+numbers.</p>
+<h3 id="23-precision-and-torch">2.3 Precision and torch</h3>
+<ul>
+<li><strong>Precision:</strong> the full-precision file (398 MB) and the
+8-bit file (121 MB) gave identical accuracy on all 115 conversations and
+both clips. The full-precision file ran about twice as fast on this CPU
+(29.5 s against 57.2 s for the 42-minute benchmark).</li>
+<li><strong>Torch:</strong> torch would run the same network at full
+precision, so it would add nothing to accuracy. Torch stays banned for
+local speech, as it always has been.</li>
+</ul>
+<h3 id="24-what-was-tried-and-rejected">2.4 What was tried and
+rejected</h3>
+<ul>
+<li><strong>Other voice-print models with today’s pipeline:</strong>
+TitaNet large, WeSpeaker ResNet34 and CAM++, 3D-Speaker CAM++ and
+ERes2Net. None gained more than 2 points.</li>
+<li><strong>Re-clustering phrases with spectral clustering (NME-SC), or
+agglomerative clustering with a silhouette score:</strong> it fixed the
+count on some clips and broke others.</li>
+<li><strong>The cleanup alone:</strong> it fixes podcast over-counting
+(6 voices became 2) but cannot fix merging, which is the larger
+problem.</li>
+<li><strong>sherpa-onnx 2.0.4:</strong> it has no Sortformer support.
+Pull requests #4032 and #4119 were open and unmerged on 2026-12-16.</li>
+<li><strong>NVIDIA Sortformer v1 and v2.1:</strong> v1 is non-commercial
+(CC-BY-NC), and v2.1 runs only through NeMo and torch.</li>
+</ul>
+<hr />
+<h2 id="3-what-nemotron-3-diarization-is">3. What Nemotron-3-Diarization
+is</h2>
+<ul>
+<li><strong>What it is:</strong> NVIDIA’s Streaming Sortformer diarizer,
+“Nemotron 3 Diarization (General Access)”, released 2026-09-23. It is a
+31-layer Fast-Conformer encoder (hidden size 512) with a speaker head
+(hidden size 192) for <strong>up to 8 speakers</strong>.</li>
+<li><strong>What it outputs:</strong> for every <strong>10 ms
+frame</strong>, eight probabilities, one per speaker slot, meaning “this
+speaker is talking now”. <strong>It produces no words.</strong> It is a
+separate model from the speech engine and works alongside any of
+them.</li>
+<li><strong>Streaming design:</strong> it reads audio in chunks (offline
+settings: 340 encoder frames, which is 27.2 s, plus 40 frames, 3.2 s, of
+look-ahead). It carries a <strong>speaker cache</strong> of 264
+remembered embeddings plus a 40-frame FIFO. The cache is how it keeps
+“slot 2 is still Bryce” across a long recording, and it is what replaces
+clustering. Overlapping speech is allowed, since several slots can be
+active at once. Slots are filled in arrival order.</li>
+<li><strong>The ONNX graph</strong> (from onnx-community, converted from
+NVIDIA’s checkpoint) holds the network only. The audio front end
+(log-mel) and the speaker-cache logic live outside the graph. Those are
+the roughly 200 lines of numpy ported in Appendix A from Hugging Face
+transformers 5.27.1, which is Apache-2.0.</li>
+<li><strong>ONNX inputs:</strong>
+<ul>
+<li><code>input_features</code> [1, mel frames, 128] float32</li>
+<li><code>cached_embeds</code> [1, n, 512] float32 (cache plus FIFO, n
+may be 0)</li>
+<li><code>attention_mask</code> [1, n + chunk encoder frames] int64, all
+ones</li>
+</ul></li>
+<li><strong>ONNX outputs:</strong>
+<ul>
+<li><code>logits</code> [(n + chunk encoder frames) × 8, 8], at the 10
+ms rate</li>
+<li><code>chunk_embeds</code> [1, chunk encoder frames, 512]</li>
+<li><code>silence_embeds</code> [512]</li>
+</ul></li>
+<li><strong>Memory:</strong> modest. One session (about 125 MB of
+weights for 8-bit) plus a cache of at most 304 × 512 floats. Features
+for an 80-minute file are 483,600 × 128 float32 (about 250 MB), computed
+in blocks. Phase 2 should compute them per chunk to keep peak memory
+flat (see 5.2).</li>
+<li><strong>Limits:</strong>
+<ul>
+<li>Above 8 simultaneous-in-the-recording speakers, quality falls; there
+are no ninth slots.</li>
+<li>It occasionally splits one person into two.</li>
+<li>NVIDIA’s card lists Linux and NVIDIA GPUs as “preferred”; this study
+is the evidence that the CPU onnxruntime path on Windows works.</li>
+</ul></li>
+</ul>
+<hr />
+<h2 id="4-licensing-researched-2026-12-16-from-the-primary-texts">4.
+Licensing (researched 2026-12-16 from the primary texts)</h2>
+<p>This is a reading of the texts, not legal advice.</p>
+<h3
+id="41-the-model-openmdw-license-11-httpsopenmdwailicense1-1-last-updated-2026-05-27">4.1
+The model: OpenMDW License 1.1 (<a
+href="https://openmdw.ai/license/1-1/">https://openmdw.ai/license/1-1/</a>,
+last updated 2026-05-27)</h3>
+<ul>
+<li><p><strong>Scope:</strong> it covers “Model Materials”: the model
+(architecture and parameters) <strong>and all related
+artifacts</strong>, including data, documentation and software. Both the
+weights and the ONNX conversion are under it. The onnx-community README
+states the same licence (<code>license: openmdw-1.1</code>) and adds no
+terms of its own.</p></li>
+<li><p><strong>Grant:</strong> permission “free of charge, to deal in
+the Model Materials without restriction”. It covers copyright, patent,
+database and trade-secret rights embodied in them. There is no
+field-of-use restriction, no acceptable-use policy, no commercial or
+non-commercial split, and no login or gate. The Hugging Face
+repositories are not gated, and the downloads worked without a
+token.</p></li>
+<li><p><strong>Our obligations when we distribute any portion,</strong>
+which includes mirroring the files on GitHub Releases or bundling them
+in an offline build:</p>
+<ul>
+<li>retain <strong>a copy of the agreement</strong></li>
+<li>retain <strong>all copyright notices and other notices of
+origin</strong> included in the Model Materials</li>
+</ul>
+<p>There is no requirement to mark changes, and no separate attribution
+clause.</p></li>
+<li><p><strong>Outputs:</strong> the licence “does not impose any
+restrictions or obligations” on outputs. Transcripts and speaker labels
+are free of it.</p></li>
+<li><p><strong>Termination:</strong> filing or voluntarily joining a
+lawsuit claiming the Model Materials infringe a patent <strong>or
+copyright</strong> ends all rights, unless it answers a suit brought
+against you first. QUILL has no such plans.</p></li>
+<li><p><strong>Warranty:</strong> provided “AS IS”. The recipient is
+“solely responsible” for clearing third-party rights and for due
+diligence.</p></li>
+<li><p><strong>NVIDIA’s model card:</strong> it states “Use of this
+model is governed by the OpenMDW License Agreement, version 1.1” and
+“ready for commercial or non-commercial use”. Its ethics, bias, safety,
+privacy and explainability subcards are advisory (“should …”). The only
+binding-sounding line, “Abide by OpenMDW License Agreement, version
+1.1”, restates the licence. No export-control section was
+found.</p></li>
+<li><p><strong>Downloaded on request:</strong> QUILL downloads the files
+on the user’s request straight from Hugging Face, so QUILL does not
+itself distribute them in that path. <strong>We still ship the licence
+and notices with the download</strong>, because the same files may later
+be mirrored to QUILL’s GitHub release assets (the house pattern for
+<code>release_assets</code>) or staged in the Offline Edition. The cost
+is nil, and it keeps all paths compliant.</p></li>
+</ul>
+<h3 id="42-the-ported-code-hugging-face-transformers-apache-20">4.2 The
+ported code: Hugging Face transformers, Apache-2.0</h3>
+<p>The source files of the port are:</p>
+<ul>
+<li><code>models/nemotron3_diarization/modeling_nemotron3_diarization.py</code>:
+“Copyright 2026 The HuggingFace Inc. team”.</li>
+<li><code>models/nemotron_asr_streaming/feature_extraction_nemotron_asr_streaming.py</code>:
+same copyright.</li>
+<li><code>audio_utils.py</code> (<code>mel_filter_bank</code>):
+“Copyright 2023 The HuggingFace Inc. team and the librosa &amp;
+torchaudio authors”.</li>
+</ul>
+<p>The transformers repository has a <code>LICENSE</code> and <strong>no
+<code>NOTICE</code> file</strong>, checked through the GitHub API on
+2026-12-16, so Apache-2.0 §4(d) does not apply. Our obligations under
+§4:</p>
+<ul>
+<li><strong>(a)</strong> Include the Apache-2.0 licence text. QUILL’s
+notices already carry it.</li>
+<li><strong>(b)</strong> Mark the files as changed. The port header
+states it is a numpy port of the named classes, with what changed: torch
+replaced by numpy, offline path only.</li>
+<li><strong>(c)</strong> Keep the copyright and attribution notices. The
+port header carries the copyright lines above.</li>
+</ul>
+<p>The Slaney mel filter bank in Appendix A is an independent
+implementation of the published Slaney formula, but it is checked
+against transformers’ output (largest difference 3.7e-9). Attribute it
+anyway; doing so costs nothing.</p>
+<h3 id="43-the-runtime-onnxruntime-1320-mit-microsoft">4.3 The runtime:
+onnxruntime 1.32.0 (MIT, Microsoft)</h3>
+<p>It is already listed in QUILL’s notices (in the “sherpa-onnx (with
+ONNX Runtime)” entry and the Kokoro entries). The Python wheel is a new
+route for it: confirm that the existing MIT entry names the
+<code>onnxruntime</code> Python package. If it does not, add it.</p>
+<h3 id="44-open-risks-a-lawyer-might-flag-recorded-none-blocking">4.4
+Open risks a lawyer might flag (recorded, none blocking)</h3>
+<ul>
+<li><strong>The publisher of OpenMDW is not named on the licence
+page.</strong> It is understood to be an LF AI &amp; Data project, but
+that was not verified from the page.</li>
+<li><strong>Training data:</strong> the card lists the training sets
+(Fisher, AMI, ICSI, VoxConverse, AISHELL-4, DIHARD III, CALLHOME,
+AliMeeting, DiPCo, NOTSOFAR1, DISPLACE, YODAS-v2, LibriSpeech, MUSAN,
+and “licensed under agreement” David AI data) without per-dataset terms.
+NVIDIA states that “dataset license constraints [were] adhered to”.
+QUILL ships weights, not data, and OpenMDW places third-party clearance
+on the recipient. The industry treats this the same way for every open
+speech model.</li>
+<li><strong>Personal data:</strong> the privacy card says personal data
+was used, with consent, and that removal “is not possible” for
+externally sourced data. This matters to NVIDIA, not to QUILL’s
+use.</li>
+<li><strong>Liability:</strong> the disclaimer protects “the providers”.
+QUILL’s own licence and about box already disclaim warranties.</li>
+</ul>
+<h3 id="45-drafted-entry-for-docslegalthird_party_noticesmd">4.5 Drafted
+entry for <code>docs/legal/THIRD_PARTY_NOTICES.md</code></h3>
+<p>Add this next to the existing “Find speakers for local recording
+transcripts” entry, then re-render the <code>.txt</code>,
+<code>.html</code> and <code>.epub</code> copies. Also add it to
+<code>THIRD-PARTY-NOTICES-QUILL.txt</code> and to each app’s notices
+that ships Find speakers: QUILL, QUILL Lite, Cast and Transcribe.</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">### Find speakers: NVIDIA Nemotron-3-Diarization (optional download)</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**What it is:** a speaker-finding model that marks, every 10 milliseconds, which of up to eight people is talking. Downloaded only when the person chooses it in Speech Models. Runs on this computer; no audio leaves it.</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Version:** Nemotron 3 Diarization (General Access), released 2026-09-23, ONNX conversion by onnx-community at commit 353b6f8ad2cac3580e982d7fbdf0a010786b0406</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Licence:** OpenMDW License Agreement, version 1.1 (https://openmdw.ai/license/1-1/)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Copyright:** NVIDIA Corporation. ONNX conversion by the onnx-community project.</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**What the licence asks of us:** keep a copy of the OpenMDW-1.1 agreement and NVIDIA&#39;s notices of origin with any copy of the model we distribute. The agreement and NVIDIA&#39;s model card are saved beside the model files. Source: https://huggingface.co/nvidia/Nemotron-3-Diarization and https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX. Files, revisions and checksums are listed in model_catalog_speakers.py.</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">### Find speakers: speaker cache and audio front end (adapted code)</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**What it is:** about 200 lines in quill/core/transcription/sortformer.py, a numpy port of the offline speaker cache (Nemotron3DiarizationSpeakerCache) and the log-mel feature extractor (NemotronAsrStreamingFeatureExtractor, mel_filter_bank) from Hugging Face Transformers 5.27.1.</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Licence:** Apache License 2.0</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**Copyright:** Copyright 2026 The HuggingFace Inc. team. Copyright 2023 The HuggingFace Inc. team and the librosa &amp; torchaudio authors.</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="ss">- </span>**What the licence asks of us:** keep the copyright lines and the licence text, and say the files were changed (the module header does: torch replaced by numpy, offline path only).</span></code></pre></div>
+<p>Both entries also need a line in each “Used by:” list, under MIT for
+onnxruntime and under Apache-2.0 for the port.</p>
+<h3 id="46-the-licence-file-that-ships-with-the-download">4.6 The
+licence file that ships with the download</h3>
+<p>There is no OpenMDW text file in either Hugging Face repository;
+their READMEs only name the licence. Phase 2 therefore:</p>
+<ul>
+<li>stores the agreement in the repository as
+<code>quill/assets/licences/OpenMDW-1.1.txt</code>, copied verbatim from
+<a
+href="https://openmdw.ai/license/1-1/">https://openmdw.ai/license/1-1/</a>
+with the retrieval date</li>
+<li>writes it beside the model files after a download</li>
+<li>downloads NVIDIA’s <code>README.md</code> model card from the
+<strong>nvidia/Nemotron-3-Diarization</strong> repository at a pinned
+commit, as the notice of origin; Codex pins the commit and hash at
+implementation time with the method in 5.3</li>
+</ul>
+<hr />
+<h2 id="5-design">5. Design</h2>
+<h3 id="51-flow-speakers-first">5.1 Flow: speakers first</h3>
+<pre><code>decode the recording -&gt; 16 kHz mono blocks          (as today)
+   |
+   +-- [Find speakers on, Nemotron installed]
+   |      1. Nemotron-3 pass over the whole recording   (stage: &quot;Finding speakers&quot;)
+   |         -&gt; probs[frames, 8] at 10 ms -&gt; dominant speaker per frame (or silence)
+   |      2. Silero VAD phrases, as today
+   |      3. cut each phrase where the dominant speaker changes
+   |         (silence frames take the speaker before; pieces &lt; 0.4 s join a neighbour)
+   |      4. recognise each piece with the chosen engine; each Phrase carries its speaker
+   |      5. paragraphs split at speaker changes; numbering in order first heard
+   |
+   +-- [Find speakers on, only the old models installed]  -&gt; today&#39;s path + cleanup (phase 1)
+   +-- [Find speakers on, no speaker models]              -&gt; words only + one sentence (as today)
+   +-- [Find speakers off]                                -&gt; unchanged</code></pre>
+<p><strong>Why the order matters:</strong> labelling after the words can
+only give a whole phrase to one person. Cutting before recognition means
+each recognised piece already belongs to one person. Section 2.2
+measured the difference.</p>
+<p><strong>Order of passes:</strong></p>
+<ul>
+<li><strong>Phase 2 (simple):</strong> decode the whole recording, which
+<code>kept</code> already does, run Nemotron-3, then run the existing
+VAD and recognition loop over <code>kept</code>. Progress: speakers take
+the <strong>first</strong> share (<code>SPEAKERS_UNTIL</code>, about
+0.15, since the speaker pass is roughly 5 to 15 percent of the
+recognition time) and the words the rest.</li>
+<li><strong>Later, optional:</strong> Nemotron-3 is a streaming model,
+so its chunks could feed the recogniser as they finish (a lag of about
+30 s), and words would appear sooner. Not in this PRD.</li>
+</ul>
+<p><strong>Stop:</strong> the speaker pass checks
+<code>cancelled()</code> between chunks, which are about every 27 s of
+audio, a fraction of a second of work each. Stop during the speaker pass
+returns nothing and raises the existing
+<code>TranscriptionCancelled</code>, as Stop does today during
+recognition.</p>
+<h3 id="52-new-module-quillcoretranscriptionsortformerpy">5.2 New
+module: <code>quill/core/transcription/sortformer.py</code></h3>
+<p>Requirements:</p>
+<ul>
+<li>wx-free and mypy strict.</li>
+<li><code>numpy</code> and <code>onnxruntime</code> are imported
+<strong>inside</strong> functions, so <code>quill.core</code> still
+imports on a machine without them.</li>
+<li>No torch, ever.</li>
+<li>A module docstring carries the Apache-2.0 attribution lines from 4.2
+and the “changed: numpy port, offline path only” notice.</li>
+</ul>
+<p>Public surface:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SortformerUnavailable(CodedError):      <span class="co"># code = &quot;QUILL-SPEECH-SPEAKERS-SORTFORMER-UNAVAILABLE&quot;</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SortformerFailed(CodedError):           <span class="co"># code = &quot;QUILL-SPEECH-SPEAKERS-SORTFORMER-FAILED&quot;</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> log_mel(samples: NDArray[np.float32]) <span class="op">-&gt;</span> NDArray[np.float32]: ...          <span class="co"># (frames, 128)</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SpeakerCache: ...                                                          <span class="co"># exact port, Appendix A</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diarize(samples, session, <span class="op">*</span>, should_stop: Callable[[], <span class="bu">bool</span>] <span class="op">=</span> ...,</span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>            report: Callable[[<span class="bu">float</span>], <span class="va">None</span>] <span class="op">=</span> ...) <span class="op">-&gt;</span> NDArray[np.float32]: ...   <span class="co"># (frames, 8) probabilities</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> dominant(probs, threshold: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.5</span>) <span class="op">-&gt;</span> NDArray[np.int8]: ...             <span class="co"># speaker per 10 ms frame, -1 silence</span></span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> voice_spans(probs, threshold: <span class="bu">float</span> <span class="op">=</span> <span class="fl">0.5</span>) <span class="op">-&gt;</span> <span class="bu">list</span>[VoiceSpan]: ...           <span class="co"># for label_transcript/tests</span></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> open_session(model_dir: Path, <span class="op">*</span>, threads: <span class="bu">int</span>) <span class="op">-&gt;</span> Any: ...                   <span class="co"># onnxruntime.InferenceSession, CPU</span></span></code></pre></div>
+<p>Port rules (Appendix A is the proven reference; keep its numbers
+exactly):</p>
+<ul>
+<li><p><strong><code>log_mel</code>:</strong></p>
+<ul>
+<li>preemphasis 0.97, applied with the first sample kept</li>
+<li>frames = 1 + len // 160</li>
+<li>zero-pad 256 samples each side (centre)</li>
+<li>a 400-sample symmetric Hann window (periodic False), centred in
+512</li>
+<li><code>rfft(512)</code>, then the power spectrum, then the 128 Slaney
+mel filters</li>
+<li><code>log(x + 2**-24)</code></li>
+<li>frames at index ≥ len // 160 set to 0</li>
+</ul></li>
+<li><p><strong>Per-chunk features (an improvement on the
+reference):</strong> compute features per chunk, from samples
+<code>[start*8*160 - 256, (stop*8)*160 + 256)</code> with the same
+framing, rather than for the whole file at once. A test must show the
+chunked and whole-file features are identical, which they are when
+framing is aligned. This keeps peak memory flat on a 3-hour
+file.</p></li>
+<li><p><strong><code>SpeakerCache</code> constants
+(offline):</strong></p>
+<ul>
+<li>chunk 340, look-ahead 40, FIFO 40, update period 300</li>
+<li>cache 264, silence frames per speaker 1</li>
+<li>threshold 0.25, latest-frames boost 0.05</li>
+<li>minimum-positive rate 0.5 (giving 16), strong boost rate 0.75
+(giving 24), weak boost rate 1.5 (giving 48)</li>
+</ul>
+<p>Integer budgets come from <code>264 // 8 - 1 = 32</code>.</p></li>
+<li><p><strong>Threads:</strong> use
+<code>quill/core/onnx_threads.py</code>, the existing house helper for
+ONNX thread counts, and never hard-code a number. The benchmark used 4
+threads.</p></li>
+<li><p><strong>Errors:</strong></p>
+<ul>
+<li>a failed session load becomes <code>SortformerUnavailable</code>,
+which falls back</li>
+<li>a run-time failure becomes <code>SortformerFailed</code>, which
+keeps the words and adds <code>STOPPED_WITH_ERROR</code></li>
+<li>log only the exception type, never paths or text, as
+<code>find_speakers</code> does now</li>
+</ul></li>
+</ul>
+<h3
+id="53-model-catalogue-quillcorewindows_dictationmodel_catalog_speakerspy">5.3
+Model catalogue:
+<code>quill/core/windows_dictation/model_catalog_speakers.py</code></h3>
+<p>Add one <code>DownloadableModel</code>,
+<code>SPEAKER_FINDING_NEMOTRON</code>:</p>
+<ul>
+<li><strong>Kind:</strong> <code>nemotron_diarization</code>, so it is
+never offered as a speech engine.</li>
+<li><strong>Folder:</strong> its own, <code>speakers-nemotron</code>, in
+the shared model store. The existing <code>SPEAKER_FINDING</code> entry
+and the people who have it are untouched.</li>
+<li><strong>Name for people:</strong> “Speaker finding (Nemotron)”</li>
+<li><strong>Description:</strong> “Finds who is speaking, up to eight
+people, more accurately than the older speaker models. About 121
+MB.”</li>
+<li><strong>Licence label:</strong> “OpenMDW-1.1 (NVIDIA
+Nemotron-3-Diarization; ONNX by onnx-community)”</li>
+</ul>
+<p>The files below were pinned and verified on 2026-12-16. Each hash is
+the Hugging Face API <code>lfs.oid</code> at the commit, confirmed by
+downloading the whole file and hashing it:</p>
+<table>
+<thead>
+<tr>
+<th>File (repository
+<code>onnx-community/Nemotron-3-Diarization-ONNX</code>, commit
+<code>353b6f8ad2cac3580e982d7fbdf0a010786b0406</code>)</th>
+<th>Bytes</th>
+<th>SHA-256</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>onnx/model_quantized.onnx</code></td>
+<td>364,375</td>
+<td><code>fff7d18c7439c9fdc1c6c4dfec924cb42d3344264ca879780dfaf7ee886e6c1e</code></td>
+</tr>
+<tr>
+<td><code>onnx/model_quantized.onnx_data</code></td>
+<td>120,479,872</td>
+<td><code>002d7483e1c865c35c82220fdb378f185ff213c6d35922b38ae421c8ec72c338</code></td>
+</tr>
+<tr>
+<td><code>config.json</code> (not LFS; downloaded and hashed)</td>
+<td>1,623</td>
+<td><code>a758bf59867e27a7d92cf7a9149cae6dfc212b408b2ba74bfb87994708a803c5</code></td>
+</tr>
+<tr>
+<td><em>Second option, not offered in phase 2:</em>
+<code>onnx/model.onnx</code></td>
+<td>303,466</td>
+<td><code>12a7c98fc1ee6ec98ea728c7ffd9fcf6b245f3c9c1ea9f7c2a7cc47c023e3f9d</code></td>
+</tr>
+<tr>
+<td><em>Second option:</em> <code>onnx/model.onnx_data</code></td>
+<td>398,184,448</td>
+<td><code>c293d9b5930eb9f6172f095ced052c0d1bbdbeb2594a115497583ca209b1dbd6</code></td>
+</tr>
+</tbody>
+</table>
+<p>Two file-handling rules:</p>
+<ul>
+<li><strong>The two parts load together.</strong>
+<code>model_quantized.onnx</code> references
+<code>model_quantized.onnx_data</code> by <strong>that exact file
+name</strong> in the same folder, so keep both names unchanged, and
+verify both before marking the model installed.</li>
+<li><strong><code>config.json</code></strong> is read only to assert the
+constants in 5.2 at load time (<code>chunk_length</code>,
+<code>chunk_right_context</code>, <code>fifo_length</code>,
+<code>speaker_cache_update_period</code>,
+<code>streaming_config.*</code>). A mismatch raises
+<code>SortformerUnavailable</code>, so a future re-conversion with
+different settings fails safe instead of silently mis-running.</li>
+</ul>
+<p>Plus the licence files of 4.6: the agreement from the QUILL assets,
+and the pinned NVIDIA card.</p>
+<p><strong>How to pin a hash (house method):</strong></p>
+<ol type="1">
+<li>Call
+<code>GET https://huggingface.co/api/models/&lt;repo&gt;/tree/&lt;commit&gt;/&lt;dir&gt;</code>.
+For an LFS file, <code>lfs.oid</code> is its SHA-256.</li>
+<li>Download the whole file and confirm that SHA-256 matches.</li>
+<li>Record the date in a comment, as
+<code>model_catalog_speakers.py</code> already does.</li>
+</ol>
+<h3 id="54-onnxruntime-for-the-apps-an-important-packaging-fact">5.4
+onnxruntime for the apps: an important packaging fact</h3>
+<p><code>onnxruntime</code> is <strong>not</strong> in the shared
+QuillVille runtime:
+<code>standalone/runtime/quillville-runtime.spec</code> excludes it.
+Cast, Beacon, Converter, Radio, Social, Studio and Transcribe also
+exclude it from their own specs. sherpa-onnx ships its <strong>own
+native</strong> ONNX Runtime library, but that has no Python API QUILL
+can use for a generic graph. Today onnxruntime reaches users only as a
+dependency of the Kokoro engine pack
+(<code>engine_install.install_kokoro_onnx</code>) and through the
+<code>ocr</code> extra (<code>onnxruntime==1.32.0</code>).</p>
+<p>So phase 2:</p>
+<ul>
+<li><p><strong>Install the runtime with the model:</strong> downloading
+“Speaker finding (Nemotron)” also installs
+<code>onnxruntime==1.32.0</code> (wheel only, CPU, no torch) into the
+engine-packs folder. Use the same mechanism and rules as
+<code>install_nemotron</code> and <code>install_kokoro_onnx</code>:</p>
+<ul>
+<li>blocked in Safe Mode</li>
+<li>prefers the Offline Edition’s bundled wheelhouse</li>
+<li>activated on <code>sys.path</code> immediately</li>
+<li>raises <code>EngineInstallError</code> on failure</li>
+</ul>
+<p>Add an <code>install_onnxruntime()</code> beside the others, with its
+requirement pinned in one tuple and synced with
+<code>pyproject.toml</code>. If Kokoro is already installed, its
+onnxruntime satisfies this and no second copy is installed.</p></li>
+<li><p><strong>Make the frozen apps reach it:</strong> the frozen apps
+must load it from the engine-pack path, as they load
+<code>sherpa_onnx</code>, not from a frozen copy. Do
+<strong>not</strong> remove onnxruntime from any spec’s
+<code>excludes</code>, because freezing a second copy could shadow the
+engine pack.</p></li>
+<li><p><strong>Check the size limits:</strong> run
+<code>check_runtime_inventory.py</code> and the module size and runtime
+size gates. Nothing new should enter any installer.</p></li>
+<li><p><strong>Stage it for the Offline Edition:</strong> add the
+onnxruntime wheel to the Offline Edition wheelhouse list
+(<code>_stage_pip_wheelhouse</code> in
+<code>scripts/build_windows_distribution.py</code>), or confirm it is
+already there through Kokoro.</p></li>
+</ul>
+<h3
+id="55-speakers-first-wiring-file_transcribepy-and-file_speakerspy">5.5
+Speakers-first wiring: <code>file_transcribe.py</code> and
+<code>file_speakers.py</code></h3>
+<ul>
+<li><strong>New entry point:</strong> in <code>file_speakers.py</code>
+add
+<code>plan_speakers(blocks, *, count, should_stop, report) -&gt; SpeakerPlan | None</code>.
+It runs the Nemotron-3 pass and returns the per-frame
+<code>dominant</code> array plus <code>voice_spans</code>, or None when
+the model or runtime is missing.</li>
+<li><strong>Changes to <code>FileTranscriber._run</code>:</strong>
+<ul>
+<li><strong>Speakers first:</strong> when <code>job.find_speakers</code>
+is on and <code>plan_speakers</code> returns a plan, run it
+<strong>first</strong>, over the decoded blocks: decode everything into
+<code>kept</code>, then plan, then feed <code>kept</code> to the
+segmenter loop. Stage order: <code>FINDING_SPEAKERS</code> first, then
+the existing transcribing stage.</li>
+<li><strong>Cutting into pieces:</strong> wrap the segmenter, as
+<code>_SpeakerCuttingSegmenter(inner, dominant)</code>. Each
+<code>Segment</code> it yields is cut at speaker changes by
+<code>pieces()</code> (Appendix B), with the speaker number
+attached.</li>
+<li><strong>Carrying the speaker:</strong> the speaker reaches
+<code>_Writer.add(...)</code> as a new optional <code>speaker</code>
+argument, and the <code>Phrase</code> gets it directly.
+<code>label_transcript</code> is then not needed in this path. A small
+<code>assign_numbers</code> keeps the “numbered in order first heard”
+rule, renumbering Nemotron’s slots by first appearance as
+<code>speaker_numbers</code> does, and paragraphs split where the
+speaker changes.</li>
+<li><strong>Cloud units:</strong> the minute-long batching path
+(<code>cloud</code>, for <code>openai:</code>) must not merge pieces of
+different speakers into one unit. Flush the unit on a speaker
+change.</li>
+</ul></li>
+<li><strong>Fallbacks, in order:</strong>
+<ol type="1">
+<li>Nemotron-3 not installed, or <code>SortformerUnavailable</code>:
+today’s pipeline (words, then <code>speaker_step</code>) plus the phase
+1 cleanup. Add one sentence to the notice: “Speakers were found with the
+older speaker models. The newer Nemotron model finds them more
+accurately: download it in Speech Models.”</li>
+<li>No speaker models at all: words only, with the existing
+<code>speakers_missing_sentence</code>.</li>
+<li><code>SortformerFailed</code> during the pass: words only
+(recognition still runs, without cuts), with
+<code>STOPPED_WITH_ERROR</code>.</li>
+</ol></li>
+<li><strong>A user-given speaker count</strong>
+(<code>speaker_count</code> 2 to 8):
+<ul>
+<li>Nemotron-3 takes no count.</li>
+<li>If it finds <strong>more</strong> speakers than the count, merge the
+pair whose mean frame-probability profiles overlap least in time and
+whose <code>chunk_embeds</code> means are closest by cosine, until the
+count is met. The voice prints come free from the ONNX output: average
+<code>chunk_embeds</code> over each speaker’s dominant frames.</li>
+<li>If it finds <strong>fewer</strong>, keep its answer. Never invent a
+speaker.</li>
+<li>Automatic (0): keep its answer.</li>
+</ul></li>
+<li><strong>One voice:</strong> if only one speaker is found, the
+transcript has no labels and gets <code>ONE_VOICE</code>, as today.</li>
+</ul>
+<h3 id="56-phase-1-cleanup-for-the-fallback-path">5.6 Phase 1 cleanup
+(for the fallback path)</h3>
+<p>Add <code>fold_small_voices</code> and
+<code>smooth_short_flips</code> to
+<code>quill/core/transcription/speakers.py</code>, pure and strict.
+Appendix C is the reference.</p>
+<ul>
+<li><strong>Fold:</strong> a voice with under 4 percent of total phrase
+time joins the voice whose mean TitaNet voice print is closest (cosine).
+If a voice has no usable print, fold into the voice with the most talk
+time. Never fold below a user-given count.</li>
+<li><strong>Smooth:</strong> a phrase under 2.0 s whose neighbours on
+both sides share one other voice takes theirs.</li>
+<li><strong>Where it runs:</strong> wire it into
+<code>find_speakers</code> between <code>diarize</code> and
+<code>label_transcript</code>.</li>
+<li><strong>Voice prints per phrase:</strong> use sherpa-onnx’s
+<code>SpeakerEmbeddingExtractor</code> with the installed TitaNet small,
+costing about 5 s per 10 minutes. If extraction fails, fold by talk
+time.</li>
+<li><strong>Measured effect:</strong> on the 80-minute podcast, 6 voices
+became 2 for 18 s of extra time.</li>
+</ul>
+<h3
+id="57-phase-3-rename-and-merge-speakers-user-facing-accessibility-review-first">5.7
+Phase 3: rename and merge speakers (user-facing; accessibility review
+first)</h3>
+<p>Nemotron-3’s typical error is one extra speaker. The user’s typical
+wish is real names. The model cannot know names; the person can, in two
+seconds.</p>
+<ul>
+<li><p><strong>Rename speaker:</strong> “Speaker 2 is Bryce” renames
+every turn, the text export (<code>FileTranscript.text</code>) and the
+reader view.</p></li>
+<li><p><strong>Merge speakers:</strong> “Speaker 3 is really Speaker 1”
+relabels every turn and joins adjacent paragraphs that now share a
+speaker.</p></li>
+<li><p><strong>Where:</strong> in the transcript reader and editor of
+each app that shows speaker transcripts (QUILL, QUILL Lite, Cast,
+Transcribe), as shared code (<code>quill/ui/...</code>), never per
+app.</p></li>
+<li><p><strong>Optional name suggestions:</strong> suggest names from
+the episode’s own metadata when Cast has it, for example the feed’s
+<code>podcast:person</code> hosts. Offer them in the rename box; never
+apply them silently.</p></li>
+<li><p><strong>Contracts to meet:</strong></p>
+<ul>
+<li><code>docs/design/family-interaction-contracts.md</code></li>
+<li>inline <code>SetHelpText</code> F1 help at construction
+(GATE-<APP>-HELP)</li>
+<li>no duplicate access keys (GATE-14)</li>
+<li>no announcing what the screen reader already says (GATE-13);
+announce only the outcome, such as “Renamed 31 turns to Bryce”</li>
+<li>braille parity (GATE-BRAILLE)</li>
+<li>a keyboard route on every menu item, with <code>_menu_label</code>
+(menu accelerator rule)</li>
+<li>DPI-safe sizes (GATE-DPI)</li>
+<li>modal dialogs through <code>_show_modal_dialog</code></li>
+<li>a key or a written reason for every command (family rule 8)</li>
+<li>QUILL Lite never ahead of QUILL</li>
+</ul>
+<p>The accessibility lead reviews the dialog and menu design
+<strong>before</strong> it is written.</p></li>
+</ul>
+<h3 id="58-code-that-goes-away">5.8 Code that goes away</h3>
+<p><strong>At first, nothing is deleted.</strong> Phase 2 adds about 400
+lines (the port, about 200; the wiring, about 120; the catalogue and
+installer, about 80). The old path stays as the fallback for people who
+already downloaded the old speaker models.</p>
+<p><strong>One release after phase 2,</strong> once telemetry-free field
+reports and Jeff’s own use are happy, open a follow-up issue to retire
+the old pipeline:</p>
+<ul>
+<li>delete <code>build_diarizer</code>, <code>speaker_model_paths</code>
+and <code>SPEAKERS_ADOPTED</code> from <code>post_passes.py</code></li>
+<li>delete <code>SPEAKER_FINDING</code>, its files and its licence pins
+from <code>model_catalog_speakers.py</code> (183 lines, most of it)</li>
+<li>delete <code>label_transcript</code>, <code>_filled</code> and the
+post-hoc <code>speaker_step</code> path from
+<code>file_speakers.py</code></li>
+<li>delete the phase 1 cleanup, which only exists to patch the old
+pipeline</li>
+<li>delete <code>test_speaker_models_real.py</code> and its
+fixtures</li>
+<li>remove the 42 MB download option and its row in the Speech Models
+list</li>
+<li>remove the old notices entry, kept only while the old download can
+exist on disk</li>
+</ul>
+<p><strong>Estimate: 350 to 450 lines removed, and one fewer download to
+explain.</strong></p>
+<p><strong>Migration:</strong> a person who has only the old models sees
+the phase 2 notice sentence until the old path is retired. After that,
+Find speakers asks them to download the Nemotron model, in the same way
+any missing model is offered today.</p>
+<p><strong>Kept for good:</strong></p>
+<ul>
+<li><code>speakers.speaker_numbers</code> and the numbering rules</li>
+<li><code>transcript_speakers.py</code> (publisher caption names)</li>
+<li>all cloud speaker labelling</li>
+</ul>
+<h3 id="59-gates-and-house-rules-this-change-must-pass">5.9 Gates and
+house rules this change must pass</h3>
+<ul>
+<li><code>quill/core</code> stays wx-free and mypy strict. Run
+<code>mypy quill\core quill\io</code>, scoped, never unscoped.</li>
+<li>GATE-EC: both new exceptions inherit <code>CodedError</code> with
+unique codes, as <code>class X(CodedError):</code>.</li>
+<li>Network egress: the download goes through the existing
+<code>model_store</code>/<code>download_verified</code> path. Extend the
+text of the <code>core/release_assets.py::_download_resumable</code> row
+in <code>quill/tools/network_egress_entries.py</code> to name the new
+pinned files: “…and the optional NVIDIA Nemotron-3-Diarization
+(onnx-community ONNX, OpenMDW-1.1) for Find speakers…”. The onnxruntime
+wheel install goes through the engine-install path. Check whether that
+path’s egress row names it, and extend it if not.</li>
+<li>Safe Mode blocks both downloads.</li>
+<li>Settings: phase 2 adds <strong>no setting</strong>. The newer model
+is used when installed. If a setting is ever added, GATE-SETDOC and the
+settings vocabulary audit apply.</li>
+<li>GATE-11 module size budgets: new modules stay small. Run
+<code>quill/tools/module_size_budget.py</code>, and add any rebaseline
+with a dated reason.</li>
+<li>Generated references: if Speech Models help text changes, regenerate
+<code>docs/f1-help-reference.md</code>
+(<code>build_help_reference.py</code>).</li>
+<li>Tests use <code>wx_session_app</code> and never build their own
+<code>wx.App</code>. Mark any test that touches machine-global state
+<code>machine_global</code>.</li>
+<li><code>write_json_atomic</code> for any JSON written
+(<code>installed.json</code> already uses it).</li>
+<li>Mixed line endings: keep each file’s existing line-ending
+style.</li>
+<li>Commits end with the attribution line from the session. Push to
+<code>main</code> per house practice once green.</li>
+<li><strong>No torch, anywhere, ever.</strong> Add a test asserting
+<code>sortformer.py</code> never imports torch, transformers or nemo (an
+AST check).</li>
+</ul>
+<hr />
+<h2 id="6-phases-and-order-of-work">6. Phases and order of work</h2>
+<table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>Ships</th>
+<th>Size (est.)</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>2a</strong> Port and unit tests</td>
+<td><code>sortformer.py</code> + fixtures + tests; no wiring</td>
+<td>about 300 lines with tests</td>
+<td>nothing</td>
+</tr>
+<tr>
+<td><strong>2b</strong> Catalogue + onnxruntime install + notices +
+egress</td>
+<td>downloadable, no behaviour change yet</td>
+<td>about 150 lines + docs</td>
+<td>2a</td>
+</tr>
+<tr>
+<td><strong>2c</strong> Speakers-first wiring + fallbacks + speaker
+count</td>
+<td>the user-visible improvement</td>
+<td>about 200 lines with tests</td>
+<td>2a, 2b</td>
+</tr>
+<tr>
+<td><strong>1</strong> Cleanup for the fallback path</td>
+<td>fixes old-model over-counting</td>
+<td>about 120 lines with tests</td>
+<td>nothing (can go in parallel)</td>
+</tr>
+<tr>
+<td><strong>3</strong> Rename and merge</td>
+<td>the finishing touch</td>
+<td>UI; size after accessibility review</td>
+<td>2c</td>
+</tr>
+<tr>
+<td><strong>Later</strong> Retire the old pipeline</td>
+<td>about 400 lines deleted</td>
+<td></td>
+<td>one release after 2c</td>
+</tr>
+</tbody>
+</table>
+<p>Phases 2a and 1 can run in parallel. Ship 2a to 2c as one release,
+with 1 riding along.</p>
+<hr />
+<h2 id="7-tests-and-acceptance">7. Tests and acceptance</h2>
+<h3 id="71-unit-tests-no-model-needed-run-in-ci-on-every-shard">7.1 Unit
+tests (no model needed; run in CI on every shard)</h3>
+<ul>
+<li><p><strong><code>log_mel</code>:</strong></p>
+<ul>
+<li>shape <code>(1 + n // 160, 128)</code></li>
+<li>zeros at and after <code>n // 160</code></li>
+<li>chunked equals whole-file (5.2)</li>
+<li>the filter bank equals a pinned 257 × 128 <code>.npy</code> fixture
+to 1e-7. Generate the fixture once from Appendix A’s
+<code>slaney_mel_bank()</code>, which was checked against transformers
+to 3.7e-9.</li>
+<li>values on a 2-second synthetic signal (a sine sweep plus silence)
+against a pinned <code>.npy</code> produced by the Appendix A
+reference</li>
+</ul></li>
+<li><p><strong><code>SpeakerCache</code>:</strong></p>
+<ul>
+<li><code>update</code> with no pop, with a pop, and with a pop that
+triggers <code>_compress</code></li>
+<li><code>_frame_scores</code> on hand-built probabilities, covering the
+<code>&gt; 0.5</code> speech gate, the minimum-positive rule and the
+<code>-inf</code> cases</li>
+<li><code>_boost</code> top-k</li>
+<li><code>_compress</code> keeps exactly 264 rows, keeps the order,
+places the silence embedding where a speaker lacks frames, and handles
+the sentinel</li>
+</ul>
+<p>Fixtures are pinned outputs of the Appendix A reference on small
+seeded random inputs.</p></li>
+<li><p><strong><code>diarize</code> with a fake session</strong> (a
+class with <code>run()</code> returning shaped arrays):</p>
+<ul>
+<li>chunk boundaries for lengths of 0, 1 frame, exactly 340 frames, and
+340 × 3 + 7 frames</li>
+<li>look-ahead frames trimmed</li>
+<li><code>cached_embeds</code> grows, then caps at 304</li>
+<li><code>attention_mask</code> length right</li>
+<li><code>should_stop</code> honoured between chunks</li>
+<li><code>report</code> monotonic, ending at 1.0</li>
+</ul></li>
+<li><p><strong><code>pieces()</code></strong> (Appendix B):</p>
+<ul>
+<li>no change, giving one piece</li>
+<li>one clean hand-over, giving two pieces</li>
+<li>a 0.3 s interjection, which joins the previous piece</li>
+<li>a 0.3 s opening, which joins the next piece</li>
+<li>silence frames taking the previous speaker</li>
+<li>an all-silence phrase taking the next speaker found</li>
+</ul></li>
+<li><p><strong>Numbering:</strong> slots renumbered in order first
+heard. One voice gives no labels and <code>ONE_VOICE</code>.</p></li>
+<li><p><strong>Speaker count:</strong> more found than asked merges the
+closest pair; fewer found is kept; 0 means automatic.</p></li>
+<li><p><strong>Cleanup</strong> (Appendix C): the fold rule, never below
+the count, the no-print fallback, and the flicker rule.</p></li>
+<li><p><strong>Fallback order</strong> and the exact notice sentence for
+each fallback.</p></li>
+<li><p><strong>Stop</strong> during the speaker pass raises
+<code>TranscriptionCancelled</code> and labels nothing.</p></li>
+<li><p><strong>Imports:</strong> an AST check that
+<code>sortformer.py</code> never imports torch, transformers or nemo;
+<code>quill.core</code> imports with numpy and onnxruntime absent
+(monkeypatched import).</p></li>
+<li><p><strong>Cloud unit batching</strong> never spans two
+speakers.</p></li>
+</ul>
+<h3
+id="72-real-model-tests-skipped-unless-the-model-is-installed-as-test_speaker_models_realpy-is">7.2
+Real-model tests (skipped unless the model is installed, as
+<code>test_speaker_models_real.py</code> is)</h3>
+<ul>
+<li><strong>Corpus benchmark</strong> (Appendix D construction, the
+corpus already in <code>tests/corpus/dictation</code>). To keep the run
+time sane, use all 45 pairs plus 10 triples and 10 fours. Require:
+<ul>
+<li>mean turns right ≥ 0.90 at 2 voices and ≥ 0.88 at 3 and at 4. The
+measured values were 0.944, 0.929 and 0.933; the floors leave headroom
+for the subset.</li>
+<li>the speaker count within ±1 of the truth in at least 90 percent of
+conversations</li>
+</ul></li>
+<li><strong>Precision parity</strong> (if the full-precision option is
+ever added): identical dominant speaker on at least 99.5 percent of
+frames against 8-bit.</li>
+<li><strong>Port fidelity against upstream</strong> (one-time,
+documented): on one corpus conversation, the probabilities from this
+port and from NVIDIA’s/transformers’ torch implementation agree to a
+maximum absolute difference of 0.02. This needs torch, so it
+<strong>cannot run in QUILL’s environment</strong>. Run it once on a
+throwaway cloud machine or in a separate CI job that installs
+transformers and torch, and commit only the resulting <code>.npy</code>
+reference. Until then, the benchmark numbers above are the evidence that
+the port is right, since a broken port could not score 93 percent.</li>
+</ul>
+<h3
+id="73-acceptance-on-the-real-podcast-jeff-runs-this-by-hand-the-mp3-is-not-in-the-repository">7.3
+Acceptance on the real podcast (Jeff runs this by hand; the MP3 is not
+in the repository)</h3>
+<p>Use Talking Scripture episode 400 (Micah, Nahum, Habakkuk,
+Zephaniah), the full 80.6 minutes, through Transcribe a Recording in
+QUILL Cast, with Find speakers on and automatic count:</p>
+<ul class="task-list">
+<li><label><input type="checkbox" />exactly <strong>2</strong> speakers,
+with no setting changed</label></li>
+<li><label><input type="checkbox" />the four known hand-over phrases
+(0:24, 36:48, 36:55 and 39:31 into the episode) each come out as two
+lines, one per host</label></li>
+<li><label><input type="checkbox" />the intro (0:03 to 0:27), where the
+hosts alternate quickly, is labelled turn by turn</label></li>
+<li><label><input type="checkbox" />the speaker pass finishes in under 4
+minutes on this PC, and the time is reported in the done
+sentence</label></li>
+<li><label><input type="checkbox" />peak memory for the whole job under
+1.5 GB</label></li>
+<li><label><input type="checkbox" />Stop during “Finding speakers” stops
+within 2 seconds</label></li>
+<li><label><input type="checkbox" />with the Nemotron model removed, the
+old path runs with the cleanup and gives 2 speakers, and the notice
+sentence tells you a better model exists</label></li>
+</ul>
+<h3 id="74-repository-gates-all-green-before-merge">7.4 Repository gates
+(all green before merge)</h3>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>pytest <span class="op">-</span>q                                    <span class="co"># authoritative</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a>pytest <span class="op">-</span>q <span class="op">-</span>n <span class="dv">8</span> <span class="op">--</span>dist loadgroup              <span class="co"># fast path; re-run any failure serially</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>ruff check <span class="op">.</span> <span class="op">;</span> ruff format <span class="op">--</span>check <span class="op">.</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>mypy quill\core quill\io</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m quill<span class="op">.</span><span class="fu">tools</span><span class="op">.</span><span class="fu">platform_report</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>python <span class="op">-</span>m quill<span class="op">.</span><span class="fu">tools</span><span class="op">.</span><span class="fu">surface_reachability_audit</span>   <span class="co"># phase 3 only</span></span></code></pre></div>
+<p>Also run the pre-push checks the house uses: parallel grouping, wx
+hygiene, the global hotkeys test, and the site docs sync.</p>
+<hr />
+<h2 id="8-risks-and-mitigations">8. Risks and mitigations</h2>
+<table>
+<thead>
+<tr>
+<th>Risk</th>
+<th>Likelihood</th>
+<th>Mitigation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The port drifts from upstream in a subtle way</td>
+<td>Low (scores 93%)</td>
+<td>Pinned fixtures, the one-off fidelity check in 7.2, and the
+<code>config.json</code> constant assertion</td>
+</tr>
+<tr>
+<td>onnxruntime cannot be reached in a frozen app</td>
+<td>Medium</td>
+<td>Engine-pack install (5.4), plus the fallback to the old path with a
+sentence; test in a built Cast before release</td>
+</tr>
+<tr>
+<td>Slower on older laptops</td>
+<td>Medium</td>
+<td>8-bit default; time both precisions on an older laptop before
+offering full precision</td>
+</tr>
+<tr>
+<td>An extra speaker (split)</td>
+<td>Expected, sometimes</td>
+<td>Merge speakers (phase 3); speaker count merges (5.5)</td>
+</tr>
+<tr>
+<td>More than 8 speakers</td>
+<td>Rare in podcasts and meetings</td>
+<td>Documented limit in the help text; over 8, quality degrades but
+nothing crashes</td>
+</tr>
+<tr>
+<td>sherpa-onnx adds Sortformer later</td>
+<td>Possible</td>
+<td>Swap <code>open_session</code> and <code>diarize</code> for
+sherpa-onnx’s API and delete the port; the rest of the design is
+unchanged</td>
+</tr>
+<tr>
+<td>A future ONNX re-conversion changes the settings</td>
+<td>Low</td>
+<td>Pinned commit; the <code>config.json</code> assertion fails
+safe</td>
+</tr>
+</tbody>
+</table>
+<hr />
+<h2
+id="9-word-quality-a-related-finding-out-of-scope-recorded-for-the-next-prd">9.
+Word quality: a related finding (out of scope, recorded for the next
+PRD)</h2>
+<p>The speaker test used Whisper tiny.en for speed, and it mangled names
+(“Micah” came out as “my car”, “Zenos” as “Venus”). The speaker finder
+is independent of the speech engine, so any better engine gives better
+words with the <strong>same</strong> speaker labels. Two cheap wins for
+a separate change:</p>
+<ul>
+<li><strong>Hint words from the episode:</strong> pass the episode
+title, the show name and the hosts’ names from the feed as the engine’s
+prompt (Whisper’s <code>initial_prompt</code>). Cast already holds
+these.</li>
+<li><strong>Recognise whole speaker turns:</strong> speakers-first gives
+clean single-speaker turns, so engines that benefit from context
+(Whisper) can recognise a whole turn at once instead of phrase by
+phrase, keeping phrase timings from VAD.</li>
+</ul>
+<p>Section 9a records the measured result.</p>
+<h3 id="9a-measured-better-words-with-the-same-speakers-2026-12-16">9a.
+Measured: better words with the same speakers (2026-12-16)</h3>
+<p>The same 65 Nemotron-3 speaker turns of the 80-minute episode were
+transcribed with Whisper large-v3-turbo. Settings:</p>
+<ul>
+<li>faster-whisper 1.2.1, 8-bit, 12 CPU threads,
+<code>deepdml/faster-whisper-large-v3-turbo-ct2</code>; the 1.6 GB
+<code>model.bin</code> has SHA-256 <code>e76620f8…18da</code></li>
+<li>one whole speaker turn at a time</li>
+<li><code>initial_prompt</code> set to “Talking Scripture, with Mike Day
+and Bryce Dunford. Micah, Nahum, Habakkuk, Zephaniah.”, all of it from
+the podcast feed</li>
+</ul>
+<table>
+<thead>
+<tr>
+<th>Name or word</th>
+<th>Whisper tiny.en, phrase by phrase</th>
+<th>large-v3-turbo, turn by turn, feed hint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>“Micah” written as “my car”</td>
+<td>3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>Nahum, spelled right</td>
+<td>2</td>
+<td>28</td>
+</tr>
+<tr>
+<td>Habakkuk</td>
+<td>6</td>
+<td>41</td>
+</tr>
+<tr>
+<td>Zephaniah</td>
+<td>5</td>
+<td>14</td>
+</tr>
+<tr>
+<td>Zenos (tiny wrote “Venus”)</td>
+<td>0</td>
+<td>3</td>
+</tr>
+<tr>
+<td>McConkie</td>
+<td>0</td>
+<td>2</td>
+</tr>
+<tr>
+<td>“profit” for “prophet”</td>
+<td>10</td>
+<td>1</td>
+</tr>
+</tbody>
+</table>
+<p>Time: 19 minutes for 80 minutes of audio on this PC, 4.2 times faster
+than real time. Speaker turns, talk time and every speaker label are
+identical to the tiny.en run, because the speaker finder decides those.
+The result is <code>C:\demo\paul.txt</code>.</p>
+<p><strong>Recommendation for the next PRD:</strong> hint words from the
+feed metadata, and turn-level recognition for Whisper-family
+engines.</p>
+<hr />
+<h2
+id="appendix-a-the-complete-working-reference-nemotron3_referencepy">Appendix
+A: the complete working reference
+(<code>nemotron3_reference.py</code>)</h2>
+<p>This exact file produced every Nemotron-3 number in this PRD. It runs
+as
+<code>python nemotron3_reference.py &lt;16 kHz mono wav&gt; &lt;out.json&gt; [model_quantized|model]</code>,
+with <code>NEMO3_DIR</code> naming the folder that holds the ONNX files.
+It needs only numpy and onnxruntime 1.32.0. Re-run on 2026-12-16 after
+inlining the mel bank, it reproduced the stored probabilities exactly
+(largest difference 0.0005, which is the float16 rounding of the stored
+copy).</p>
+<p>Port it into <code>quill/core/transcription/sortformer.py</code> as
+typed functions (section 5.2). Keep every constant. The only intended
+change is per-chunk features. Add the Apache-2.0 attribution header from
+section 4.2.</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;NVIDIA Nemotron-3-Diarization (Streaming Sortformer, 8 speakers) on the CPU with onnxruntime + numpy.</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co">No torch. A port of transformers 5.27.1&#39;s offline path:</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co">  - NemotronAsrStreamingFeatureExtractor (log-mel, 128 bins, preemphasis 0.97, center=True)</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="co">  - Nemotron3DiarizationForAudioFrameClassification.forward, offline mode (chunks of 340 encoder frames,</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="co">    40 look-ahead, FIFO 40, cache update period 300)</span></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="co">  - Nemotron3DiarizationSpeakerCache (AOSC: update/_compress/_get_frame_scores/_boost_scores)</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a><span class="co">The ONNX graph (onnx-community/Nemotron-3-Diarization-ONNX) holds the network: features of one chunk +</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="co">cached embeds -&gt; logits (cached+chunk, 10 ms rate), the chunk&#39;s embeds, the silence embedding.</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a><span class="co">Usage: python nemo3_run.py &lt;wav&gt; &lt;out.json&gt; [model_quantized|model|model_fp16]</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a><span class="co">&quot;&quot;&quot;</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> json, math, os, sys, time, wave</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> numpy <span class="im">as</span> np</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> onnxruntime <span class="im">as</span> ort</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>HERE <span class="op">=</span> os.path.dirname(os.path.abspath(<span class="va">__file__</span>))</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>SR, N_FFT, HOP, WIN, NMEL, SUB <span class="op">=</span> <span class="dv">16000</span>, <span class="dv">512</span>, <span class="dv">160</span>, <span class="dv">400</span>, <span class="dv">128</span>, <span class="dv">8</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>CHUNK, RIGHT, FIFO_LEN, UPDATE <span class="op">=</span> <span class="dv">340</span>, <span class="dv">40</span>, <span class="dv">40</span>, <span class="dv">300</span>           <span class="co"># offline config.json</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>CACHE_LEN, N_SIL, THR, LATEST_BOOST, NSPK <span class="op">=</span> <span class="dv">264</span>, <span class="dv">1</span>, <span class="fl">0.25</span>, <span class="fl">0.05</span>, <span class="dv">8</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>_budget <span class="op">=</span> CACHE_LEN <span class="op">//</span> NSPK <span class="op">-</span> N_SIL</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>MIN_POS, N_STRONG, N_WEAK <span class="op">=</span> math.floor(_budget <span class="op">*</span> <span class="fl">0.5</span>), math.floor(_budget <span class="op">*</span> <span class="fl">0.75</span>), math.floor(_budget <span class="op">*</span> <span class="fl">1.5</span>)</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a><span class="co"># ------------------------------------------------------------------ features</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> slaney_mel_bank(n_freqs<span class="op">=</span><span class="dv">257</span>, n_mels<span class="op">=</span><span class="dv">128</span>, sr<span class="op">=</span><span class="dv">16000</span>):</span>
+<span id="cb5-25"><a href="#cb5-25" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;128 triangular filters on the Slaney mel scale, Slaney area-normalised: (257, 128).</span></span>
+<span id="cb5-26"><a href="#cb5-26" aria-hidden="true" tabindex="-1"></a><span class="co">    Equals transformers.audio_utils.mel_filter_bank(..., norm=&quot;slaney&quot;, mel_scale=&quot;slaney&quot;)</span></span>
+<span id="cb5-27"><a href="#cb5-27" aria-hidden="true" tabindex="-1"></a><span class="co">    to within 4e-9.&quot;&quot;&quot;</span></span>
+<span id="cb5-28"><a href="#cb5-28" aria-hidden="true" tabindex="-1"></a>    lin_end, logstep <span class="op">=</span> <span class="fl">1000.0</span> <span class="op">/</span> (<span class="fl">200.0</span> <span class="op">/</span> <span class="dv">3</span>), np.log(<span class="fl">6.4</span>) <span class="op">/</span> <span class="fl">27.0</span></span>
+<span id="cb5-29"><a href="#cb5-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-30"><a href="#cb5-30" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> hz_to_mel(f):</span>
+<span id="cb5-31"><a href="#cb5-31" aria-hidden="true" tabindex="-1"></a>        f <span class="op">=</span> np.asarray(f, dtype<span class="op">=</span>np.float64)</span>
+<span id="cb5-32"><a href="#cb5-32" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.where(f <span class="op">&gt;=</span> <span class="fl">1000.0</span>, lin_end <span class="op">+</span> np.log(np.maximum(f, <span class="fl">1e-10</span>) <span class="op">/</span> <span class="fl">1000.0</span>) <span class="op">/</span> logstep, f <span class="op">/</span> (<span class="fl">200.0</span> <span class="op">/</span> <span class="dv">3</span>))</span>
+<span id="cb5-33"><a href="#cb5-33" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-34"><a href="#cb5-34" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> mel_to_hz(m):</span>
+<span id="cb5-35"><a href="#cb5-35" aria-hidden="true" tabindex="-1"></a>        m <span class="op">=</span> np.asarray(m, dtype<span class="op">=</span>np.float64)</span>
+<span id="cb5-36"><a href="#cb5-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.where(m <span class="op">&gt;=</span> lin_end, <span class="fl">1000.0</span> <span class="op">*</span> np.exp(logstep <span class="op">*</span> (m <span class="op">-</span> lin_end)), m <span class="op">*</span> (<span class="fl">200.0</span> <span class="op">/</span> <span class="dv">3</span>))</span>
+<span id="cb5-37"><a href="#cb5-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-38"><a href="#cb5-38" aria-hidden="true" tabindex="-1"></a>    fft_f <span class="op">=</span> np.linspace(<span class="dv">0</span>, sr <span class="op">/</span> <span class="dv">2</span>, n_freqs)</span>
+<span id="cb5-39"><a href="#cb5-39" aria-hidden="true" tabindex="-1"></a>    mel_f <span class="op">=</span> mel_to_hz(np.linspace(hz_to_mel(<span class="fl">0.0</span>), hz_to_mel(sr <span class="op">/</span> <span class="dv">2</span>), n_mels <span class="op">+</span> <span class="dv">2</span>))</span>
+<span id="cb5-40"><a href="#cb5-40" aria-hidden="true" tabindex="-1"></a>    fdiff <span class="op">=</span> np.diff(mel_f)</span>
+<span id="cb5-41"><a href="#cb5-41" aria-hidden="true" tabindex="-1"></a>    slopes <span class="op">=</span> mel_f[<span class="va">None</span>, :] <span class="op">-</span> fft_f[:, <span class="va">None</span>]</span>
+<span id="cb5-42"><a href="#cb5-42" aria-hidden="true" tabindex="-1"></a>    fb <span class="op">=</span> np.maximum(<span class="dv">0</span>, np.minimum(<span class="op">-</span>slopes[:, :<span class="op">-</span><span class="dv">2</span>] <span class="op">/</span> fdiff[:<span class="op">-</span><span class="dv">1</span>], slopes[:, <span class="dv">2</span>:] <span class="op">/</span> fdiff[<span class="dv">1</span>:]))</span>
+<span id="cb5-43"><a href="#cb5-43" aria-hidden="true" tabindex="-1"></a>    fb <span class="op">*=</span> (<span class="fl">2.0</span> <span class="op">/</span> (mel_f[<span class="dv">2</span>:n_mels <span class="op">+</span> <span class="dv">2</span>] <span class="op">-</span> mel_f[:n_mels]))[<span class="va">None</span>, :]</span>
+<span id="cb5-44"><a href="#cb5-44" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> fb.astype(np.float32)</span>
+<span id="cb5-45"><a href="#cb5-45" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-46"><a href="#cb5-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-47"><a href="#cb5-47" aria-hidden="true" tabindex="-1"></a>_MEL <span class="op">=</span> slaney_mel_bank()</span>
+<span id="cb5-48"><a href="#cb5-48" aria-hidden="true" tabindex="-1"></a>_n <span class="op">=</span> np.arange(WIN)</span>
+<span id="cb5-49"><a href="#cb5-49" aria-hidden="true" tabindex="-1"></a>_hann <span class="op">=</span> (<span class="fl">0.5</span> <span class="op">-</span> <span class="fl">0.5</span> <span class="op">*</span> np.cos(<span class="dv">2</span> <span class="op">*</span> np.pi <span class="op">*</span> _n <span class="op">/</span> (WIN <span class="op">-</span> <span class="dv">1</span>))).astype(np.float32)   <span class="co"># periodic=False</span></span>
+<span id="cb5-50"><a href="#cb5-50" aria-hidden="true" tabindex="-1"></a>_WINDOW <span class="op">=</span> np.zeros(N_FFT, np.float32)</span>
+<span id="cb5-51"><a href="#cb5-51" aria-hidden="true" tabindex="-1"></a>_WINDOW[(N_FFT <span class="op">-</span> WIN) <span class="op">//</span> <span class="dv">2</span>:(N_FFT <span class="op">-</span> WIN) <span class="op">//</span> <span class="dv">2</span> <span class="op">+</span> WIN] <span class="op">=</span> _hann                    <span class="co"># torch.stft centres it</span></span>
+<span id="cb5-52"><a href="#cb5-52" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-53"><a href="#cb5-53" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-54"><a href="#cb5-54" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> features(x):</span>
+<span id="cb5-55"><a href="#cb5-55" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;(frames, 128) log-mel, as torch.stft(center=True, pad_mode=&#39;constant&#39;) + slaney mel + log(+2^-24).&quot;&quot;&quot;</span></span>
+<span id="cb5-56"><a href="#cb5-56" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.concatenate([x[:<span class="dv">1</span>], x[<span class="dv">1</span>:] <span class="op">-</span> <span class="fl">0.97</span> <span class="op">*</span> x[:<span class="op">-</span><span class="dv">1</span>]]).astype(np.float32)</span>
+<span id="cb5-57"><a href="#cb5-57" aria-hidden="true" tabindex="-1"></a>    n_frames <span class="op">=</span> <span class="dv">1</span> <span class="op">+</span> <span class="bu">len</span>(y) <span class="op">//</span> HOP</span>
+<span id="cb5-58"><a href="#cb5-58" aria-hidden="true" tabindex="-1"></a>    y <span class="op">=</span> np.pad(y, (N_FFT <span class="op">//</span> <span class="dv">2</span>, N_FFT <span class="op">//</span> <span class="dv">2</span>))</span>
+<span id="cb5-59"><a href="#cb5-59" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> np.empty((n_frames, NMEL), np.float32)</span>
+<span id="cb5-60"><a href="#cb5-60" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> b <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, n_frames, <span class="dv">20000</span>):</span>
+<span id="cb5-61"><a href="#cb5-61" aria-hidden="true" tabindex="-1"></a>        idx <span class="op">=</span> np.arange(b, <span class="bu">min</span>(b <span class="op">+</span> <span class="dv">20000</span>, n_frames))[:, <span class="va">None</span>] <span class="op">*</span> HOP <span class="op">+</span> np.arange(N_FFT)[<span class="va">None</span>]</span>
+<span id="cb5-62"><a href="#cb5-62" aria-hidden="true" tabindex="-1"></a>        spec <span class="op">=</span> np.fft.rfft(y[idx] <span class="op">*</span> _WINDOW, axis<span class="op">=</span><span class="dv">1</span>)</span>
+<span id="cb5-63"><a href="#cb5-63" aria-hidden="true" tabindex="-1"></a>        power <span class="op">=</span> (spec.real <span class="op">**</span> <span class="dv">2</span> <span class="op">+</span> spec.imag <span class="op">**</span> <span class="dv">2</span>).astype(np.float32)</span>
+<span id="cb5-64"><a href="#cb5-64" aria-hidden="true" tabindex="-1"></a>        out[b:b <span class="op">+</span> <span class="bu">len</span>(idx)] <span class="op">=</span> np.log(power <span class="op">@</span> _MEL <span class="op">+</span> <span class="fl">2.0</span> <span class="op">**</span> <span class="op">-</span><span class="dv">24</span>)</span>
+<span id="cb5-65"><a href="#cb5-65" aria-hidden="true" tabindex="-1"></a>    valid <span class="op">=</span> <span class="bu">len</span>(x) <span class="op">//</span> HOP                       <span class="co"># features_lengths for center=True</span></span>
+<span id="cb5-66"><a href="#cb5-66" aria-hidden="true" tabindex="-1"></a>    out[valid:] <span class="op">=</span> <span class="fl">0.0</span></span>
+<span id="cb5-67"><a href="#cb5-67" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> out</span>
+<span id="cb5-68"><a href="#cb5-68" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-69"><a href="#cb5-69" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-70"><a href="#cb5-70" aria-hidden="true" tabindex="-1"></a><span class="co"># ------------------------------------------------------------------ speaker cache (AOSC)</span></span>
+<span id="cb5-71"><a href="#cb5-71" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> _sigmoid(z):</span>
+<span id="cb5-72"><a href="#cb5-72" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="fl">1.0</span> <span class="op">/</span> (<span class="fl">1.0</span> <span class="op">+</span> np.exp(<span class="op">-</span>z))</span>
+<span id="cb5-73"><a href="#cb5-73" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-74"><a href="#cb5-74" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-75"><a href="#cb5-75" aria-hidden="true" tabindex="-1"></a><span class="kw">class</span> SpeakerCache:</span>
+<span id="cb5-76"><a href="#cb5-76" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, fifo_length<span class="op">=</span>FIFO_LEN, update_period<span class="op">=</span>UPDATE):</span>
+<span id="cb5-77"><a href="#cb5-77" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.fifo_length, <span class="va">self</span>.update_period <span class="op">=</span> fifo_length, update_period</span>
+<span id="cb5-78"><a href="#cb5-78" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.embeds <span class="op">=</span> np.zeros((<span class="dv">0</span>, <span class="dv">512</span>), np.float32)</span>
+<span id="cb5-79"><a href="#cb5-79" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.probs <span class="op">=</span> np.zeros((<span class="dv">0</span>, NSPK), np.float32)</span>
+<span id="cb5-80"><a href="#cb5-80" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.fifo <span class="op">=</span> np.zeros((<span class="dv">0</span>, <span class="dv">512</span>), np.float32)</span>
+<span id="cb5-81"><a href="#cb5-81" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.compressed <span class="op">=</span> <span class="va">False</span></span>
+<span id="cb5-82"><a href="#cb5-82" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-83"><a href="#cb5-83" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> get_embeds(<span class="va">self</span>):</span>
+<span id="cb5-84"><a href="#cb5-84" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.concatenate([<span class="va">self</span>.embeds, <span class="va">self</span>.fifo], <span class="dv">0</span>)</span>
+<span id="cb5-85"><a href="#cb5-85" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-86"><a href="#cb5-86" aria-hidden="true" tabindex="-1"></a>    <span class="at">@staticmethod</span></span>
+<span id="cb5-87"><a href="#cb5-87" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _pool(logits):</span>
+<span id="cb5-88"><a href="#cb5-88" aria-hidden="true" tabindex="-1"></a>        p <span class="op">=</span> _sigmoid(logits)</span>
+<span id="cb5-89"><a href="#cb5-89" aria-hidden="true" tabindex="-1"></a>        t <span class="op">=</span> p.shape[<span class="dv">0</span>] <span class="op">//</span> SUB</span>
+<span id="cb5-90"><a href="#cb5-90" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> p[: t <span class="op">*</span> SUB].reshape(t, SUB, NSPK).mean(<span class="dv">1</span>)</span>
+<span id="cb5-91"><a href="#cb5-91" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-92"><a href="#cb5-92" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> update(<span class="va">self</span>, input_embeds, logits, silence, n_chunk):</span>
+<span id="cb5-93"><a href="#cb5-93" aria-hidden="true" tabindex="-1"></a>        n_cache, n_fifo <span class="op">=</span> <span class="bu">len</span>(<span class="va">self</span>.embeds), <span class="bu">len</span>(<span class="va">self</span>.fifo)</span>
+<span id="cb5-94"><a href="#cb5-94" aria-hidden="true" tabindex="-1"></a>        probs <span class="op">=</span> <span class="va">self</span>._pool(logits)</span>
+<span id="cb5-95"><a href="#cb5-95" aria-hidden="true" tabindex="-1"></a>        start <span class="op">=</span> n_cache <span class="op">+</span> n_fifo</span>
+<span id="cb5-96"><a href="#cb5-96" aria-hidden="true" tabindex="-1"></a>        chunk <span class="op">=</span> input_embeds[start:start <span class="op">+</span> n_chunk]</span>
+<span id="cb5-97"><a href="#cb5-97" aria-hidden="true" tabindex="-1"></a>        fifo <span class="op">=</span> np.concatenate([<span class="va">self</span>.fifo, chunk], <span class="dv">0</span>)</span>
+<span id="cb5-98"><a href="#cb5-98" aria-hidden="true" tabindex="-1"></a>        n <span class="op">=</span> <span class="bu">len</span>(fifo)</span>
+<span id="cb5-99"><a href="#cb5-99" aria-hidden="true" tabindex="-1"></a>        popped <span class="op">=</span> <span class="dv">0</span> <span class="cf">if</span> n <span class="op">&lt;=</span> <span class="va">self</span>.fifo_length <span class="cf">else</span> <span class="bu">min</span>(<span class="bu">max</span>(<span class="va">self</span>.update_period, n <span class="op">-</span> <span class="va">self</span>.fifo_length), n)</span>
+<span id="cb5-100"><a href="#cb5-100" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> popped:</span>
+<span id="cb5-101"><a href="#cb5-101" aria-hidden="true" tabindex="-1"></a>            fifo_probs <span class="op">=</span> np.concatenate([probs[n_cache:n_cache <span class="op">+</span> n_fifo], probs[start:start <span class="op">+</span> n_chunk]], <span class="dv">0</span>)</span>
+<span id="cb5-102"><a href="#cb5-102" aria-hidden="true" tabindex="-1"></a>            stored <span class="op">=</span> <span class="va">self</span>.probs <span class="cf">if</span> <span class="va">self</span>.compressed <span class="cf">else</span> probs[:n_cache]</span>
+<span id="cb5-103"><a href="#cb5-103" aria-hidden="true" tabindex="-1"></a>            c_emb <span class="op">=</span> np.concatenate([<span class="va">self</span>.embeds, fifo[:popped]], <span class="dv">0</span>)</span>
+<span id="cb5-104"><a href="#cb5-104" aria-hidden="true" tabindex="-1"></a>            c_prob <span class="op">=</span> np.concatenate([stored, fifo_probs[:popped]], <span class="dv">0</span>)</span>
+<span id="cb5-105"><a href="#cb5-105" aria-hidden="true" tabindex="-1"></a>            fifo <span class="op">=</span> fifo[popped:]</span>
+<span id="cb5-106"><a href="#cb5-106" aria-hidden="true" tabindex="-1"></a>            <span class="cf">if</span> <span class="bu">len</span>(c_emb) <span class="op">&gt;</span> CACHE_LEN:</span>
+<span id="cb5-107"><a href="#cb5-107" aria-hidden="true" tabindex="-1"></a>                c_emb, c_prob <span class="op">=</span> <span class="va">self</span>._compress(c_emb, c_prob, silence)</span>
+<span id="cb5-108"><a href="#cb5-108" aria-hidden="true" tabindex="-1"></a>                <span class="va">self</span>.compressed <span class="op">=</span> <span class="va">True</span></span>
+<span id="cb5-109"><a href="#cb5-109" aria-hidden="true" tabindex="-1"></a>            <span class="va">self</span>.embeds, <span class="va">self</span>.probs <span class="op">=</span> c_emb, c_prob</span>
+<span id="cb5-110"><a href="#cb5-110" aria-hidden="true" tabindex="-1"></a>        <span class="va">self</span>.fifo <span class="op">=</span> fifo</span>
+<span id="cb5-111"><a href="#cb5-111" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-112"><a href="#cb5-112" aria-hidden="true" tabindex="-1"></a>    <span class="at">@staticmethod</span></span>
+<span id="cb5-113"><a href="#cb5-113" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _frame_scores(p):</span>
+<span id="cb5-114"><a href="#cb5-114" aria-hidden="true" tabindex="-1"></a>        lp <span class="op">=</span> np.log(np.maximum(p, THR))</span>
+<span id="cb5-115"><a href="#cb5-115" aria-hidden="true" tabindex="-1"></a>        lc <span class="op">=</span> np.log(np.maximum(<span class="fl">1.0</span> <span class="op">-</span> p, THR))</span>
+<span id="cb5-116"><a href="#cb5-116" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> lp <span class="op">-</span> lc <span class="op">+</span> lc.<span class="bu">sum</span>(<span class="op">-</span><span class="dv">1</span>, keepdims<span class="op">=</span><span class="va">True</span>) <span class="op">-</span> math.log(<span class="fl">0.5</span>)</span>
+<span id="cb5-117"><a href="#cb5-117" aria-hidden="true" tabindex="-1"></a>        speech <span class="op">=</span> p <span class="op">&gt;</span> <span class="fl">0.5</span></span>
+<span id="cb5-118"><a href="#cb5-118" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> np.where(speech, s, <span class="op">-</span>np.inf)</span>
+<span id="cb5-119"><a href="#cb5-119" aria-hidden="true" tabindex="-1"></a>        pos <span class="op">=</span> s <span class="op">&gt;</span> <span class="dv">0</span></span>
+<span id="cb5-120"><a href="#cb5-120" aria-hidden="true" tabindex="-1"></a>        enough <span class="op">=</span> pos.<span class="bu">sum</span>(<span class="dv">0</span>, keepdims<span class="op">=</span><span class="va">True</span>) <span class="op">&gt;=</span> MIN_POS</span>
+<span id="cb5-121"><a href="#cb5-121" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.where(<span class="op">~</span>pos <span class="op">&amp;</span> speech <span class="op">&amp;</span> enough, <span class="op">-</span>np.inf, s)</span>
+<span id="cb5-122"><a href="#cb5-122" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-123"><a href="#cb5-123" aria-hidden="true" tabindex="-1"></a>    <span class="at">@staticmethod</span></span>
+<span id="cb5-124"><a href="#cb5-124" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _boost(s, k, boost):</span>
+<span id="cb5-125"><a href="#cb5-125" aria-hidden="true" tabindex="-1"></a>        k <span class="op">=</span> <span class="bu">min</span>(k, s.shape[<span class="dv">0</span>])</span>
+<span id="cb5-126"><a href="#cb5-126" aria-hidden="true" tabindex="-1"></a>        idx <span class="op">=</span> np.argpartition(<span class="op">-</span>s, k <span class="op">-</span> <span class="dv">1</span>, axis<span class="op">=</span><span class="dv">0</span>)[:k]          <span class="co"># top-k frames per speaker</span></span>
+<span id="cb5-127"><a href="#cb5-127" aria-hidden="true" tabindex="-1"></a>        out <span class="op">=</span> s.copy()</span>
+<span id="cb5-128"><a href="#cb5-128" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> spk <span class="kw">in</span> <span class="bu">range</span>(s.shape[<span class="dv">1</span>]):</span>
+<span id="cb5-129"><a href="#cb5-129" aria-hidden="true" tabindex="-1"></a>            out[idx[:, spk], spk] <span class="op">+=</span> boost</span>
+<span id="cb5-130"><a href="#cb5-130" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> out</span>
+<span id="cb5-131"><a href="#cb5-131" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-132"><a href="#cb5-132" aria-hidden="true" tabindex="-1"></a>    <span class="kw">def</span> _compress(<span class="va">self</span>, emb, prob, silence):</span>
+<span id="cb5-133"><a href="#cb5-133" aria-hidden="true" tabindex="-1"></a>        n, S <span class="op">=</span> prob.shape</span>
+<span id="cb5-134"><a href="#cb5-134" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> <span class="va">self</span>._frame_scores(prob)</span>
+<span id="cb5-135"><a href="#cb5-135" aria-hidden="true" tabindex="-1"></a>        s[CACHE_LEN:] <span class="op">+=</span> LATEST_BOOST</span>
+<span id="cb5-136"><a href="#cb5-136" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> <span class="va">self</span>._boost(s, N_STRONG, <span class="op">-</span><span class="fl">2.0</span> <span class="op">*</span> math.log(<span class="fl">0.5</span>))</span>
+<span id="cb5-137"><a href="#cb5-137" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> <span class="va">self</span>._boost(s, N_WEAK, <span class="op">-</span>math.log(<span class="fl">0.5</span>))</span>
+<span id="cb5-138"><a href="#cb5-138" aria-hidden="true" tabindex="-1"></a>        s <span class="op">=</span> np.concatenate([s, np.full((N_SIL, S), np.inf)], <span class="dv">0</span>)</span>
+<span id="cb5-139"><a href="#cb5-139" aria-hidden="true" tabindex="-1"></a>        emb <span class="op">=</span> np.concatenate([emb, silence[<span class="va">None</span>]], <span class="dv">0</span>)</span>
+<span id="cb5-140"><a href="#cb5-140" aria-hidden="true" tabindex="-1"></a>        prob <span class="op">=</span> np.concatenate([prob, np.zeros((<span class="dv">1</span>, S), prob.dtype)], <span class="dv">0</span>)</span>
+<span id="cb5-141"><a href="#cb5-141" aria-hidden="true" tabindex="-1"></a>        n_scored <span class="op">=</span> n <span class="op">+</span> N_SIL</span>
+<span id="cb5-142"><a href="#cb5-142" aria-hidden="true" tabindex="-1"></a>        sentinel <span class="op">=</span> n_scored <span class="op">*</span> S</span>
+<span id="cb5-143"><a href="#cb5-143" aria-hidden="true" tabindex="-1"></a>        flat <span class="op">=</span> s.T.reshape(<span class="op">-</span><span class="dv">1</span>)</span>
+<span id="cb5-144"><a href="#cb5-144" aria-hidden="true" tabindex="-1"></a>        top <span class="op">=</span> np.argpartition(<span class="op">-</span>flat, CACHE_LEN <span class="op">-</span> <span class="dv">1</span>)[:CACHE_LEN]</span>
+<span id="cb5-145"><a href="#cb5-145" aria-hidden="true" tabindex="-1"></a>        top <span class="op">=</span> np.where(flat[top] <span class="op">==</span> <span class="op">-</span>np.inf, sentinel, top)</span>
+<span id="cb5-146"><a href="#cb5-146" aria-hidden="true" tabindex="-1"></a>        top <span class="op">=</span> np.sort(top)</span>
+<span id="cb5-147"><a href="#cb5-147" aria-hidden="true" tabindex="-1"></a>        frames <span class="op">=</span> np.where(top <span class="op">==</span> sentinel, n, np.minimum(top <span class="op">%</span> n_scored, n))</span>
+<span id="cb5-148"><a href="#cb5-148" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> emb[frames], prob[frames]</span>
+<span id="cb5-149"><a href="#cb5-149" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-150"><a href="#cb5-150" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-151"><a href="#cb5-151" aria-hidden="true" tabindex="-1"></a><span class="co"># ------------------------------------------------------------------ offline forward</span></span>
+<span id="cb5-152"><a href="#cb5-152" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> diarize(x, session):</span>
+<span id="cb5-153"><a href="#cb5-153" aria-hidden="true" tabindex="-1"></a>    F <span class="op">=</span> features(x)</span>
+<span id="cb5-154"><a href="#cb5-154" aria-hidden="true" tabindex="-1"></a>    M <span class="op">=</span> F.shape[<span class="dv">0</span>]</span>
+<span id="cb5-155"><a href="#cb5-155" aria-hidden="true" tabindex="-1"></a>    n_embeds <span class="op">=</span> <span class="op">-</span>(<span class="op">-</span>M <span class="op">//</span> SUB)</span>
+<span id="cb5-156"><a href="#cb5-156" aria-hidden="true" tabindex="-1"></a>    cache <span class="op">=</span> SpeakerCache()</span>
+<span id="cb5-157"><a href="#cb5-157" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> []</span>
+<span id="cb5-158"><a href="#cb5-158" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> start <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">0</span>, n_embeds, CHUNK):</span>
+<span id="cb5-159"><a href="#cb5-159" aria-hidden="true" tabindex="-1"></a>        end <span class="op">=</span> <span class="bu">min</span>(start <span class="op">+</span> CHUNK, n_embeds)</span>
+<span id="cb5-160"><a href="#cb5-160" aria-hidden="true" tabindex="-1"></a>        stop <span class="op">=</span> <span class="bu">min</span>(end <span class="op">+</span> RIGHT, n_embeds)</span>
+<span id="cb5-161"><a href="#cb5-161" aria-hidden="true" tabindex="-1"></a>        chunk_feats <span class="op">=</span> F[start <span class="op">*</span> SUB: stop <span class="op">*</span> SUB][<span class="va">None</span>]</span>
+<span id="cb5-162"><a href="#cb5-162" aria-hidden="true" tabindex="-1"></a>        cached <span class="op">=</span> cache.get_embeds()</span>
+<span id="cb5-163"><a href="#cb5-163" aria-hidden="true" tabindex="-1"></a>        n_in <span class="op">=</span> <span class="bu">len</span>(cached) <span class="op">+</span> (stop <span class="op">-</span> start)</span>
+<span id="cb5-164"><a href="#cb5-164" aria-hidden="true" tabindex="-1"></a>        logits, chunk_embeds, silence <span class="op">=</span> session.run(<span class="va">None</span>, {</span>
+<span id="cb5-165"><a href="#cb5-165" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;input_features&quot;</span>: chunk_feats,</span>
+<span id="cb5-166"><a href="#cb5-166" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;cached_embeds&quot;</span>: cached[<span class="va">None</span>].astype(np.float32),</span>
+<span id="cb5-167"><a href="#cb5-167" aria-hidden="true" tabindex="-1"></a>            <span class="st">&quot;attention_mask&quot;</span>: np.ones((<span class="dv">1</span>, n_in), np.int64)})</span>
+<span id="cb5-168"><a href="#cb5-168" aria-hidden="true" tabindex="-1"></a>        logits, chunk_embeds <span class="op">=</span> logits[<span class="dv">0</span>], chunk_embeds[<span class="dv">0</span>]</span>
+<span id="cb5-169"><a href="#cb5-169" aria-hidden="true" tabindex="-1"></a>        cache.update(np.concatenate([cached, chunk_embeds], <span class="dv">0</span>), logits, silence, end <span class="op">-</span> start)</span>
+<span id="cb5-170"><a href="#cb5-170" aria-hidden="true" tabindex="-1"></a>        a <span class="op">=</span> <span class="bu">len</span>(cached) <span class="op">*</span> SUB</span>
+<span id="cb5-171"><a href="#cb5-171" aria-hidden="true" tabindex="-1"></a>        out.append(logits[a:a <span class="op">+</span> (end <span class="op">-</span> start) <span class="op">*</span> SUB])</span>
+<span id="cb5-172"><a href="#cb5-172" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> _sigmoid(np.concatenate(out, <span class="dv">0</span>)[:M])     <span class="co"># (frames at 10 ms, 8)</span></span>
+<span id="cb5-173"><a href="#cb5-173" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-174"><a href="#cb5-174" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-175"><a href="#cb5-175" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> segments(probs, threshold<span class="op">=</span><span class="fl">0.5</span>):</span>
+<span id="cb5-176"><a href="#cb5-176" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;[[start_s, end_s, speaker]] per speaker run above threshold (speakers in arrival order).&quot;&quot;&quot;</span></span>
+<span id="cb5-177"><a href="#cb5-177" aria-hidden="true" tabindex="-1"></a>    active <span class="op">=</span> (probs <span class="op">&gt;</span> threshold).astype(np.int8)</span>
+<span id="cb5-178"><a href="#cb5-178" aria-hidden="true" tabindex="-1"></a>    pad <span class="op">=</span> np.zeros((<span class="dv">1</span>, NSPK), np.int8)</span>
+<span id="cb5-179"><a href="#cb5-179" aria-hidden="true" tabindex="-1"></a>    d <span class="op">=</span> np.diff(np.concatenate([pad, active, pad], <span class="dv">0</span>), axis<span class="op">=</span><span class="dv">0</span>)</span>
+<span id="cb5-180"><a href="#cb5-180" aria-hidden="true" tabindex="-1"></a>    segs <span class="op">=</span> []</span>
+<span id="cb5-181"><a href="#cb5-181" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> spk <span class="kw">in</span> <span class="bu">range</span>(NSPK):</span>
+<span id="cb5-182"><a href="#cb5-182" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> s, e <span class="kw">in</span> <span class="bu">zip</span>(np.where(d[:, spk] <span class="op">==</span> <span class="dv">1</span>)[<span class="dv">0</span>], np.where(d[:, spk] <span class="op">==</span> <span class="op">-</span><span class="dv">1</span>)[<span class="dv">0</span>]):</span>
+<span id="cb5-183"><a href="#cb5-183" aria-hidden="true" tabindex="-1"></a>            segs.append([<span class="bu">round</span>(s <span class="op">*</span> HOP <span class="op">/</span> SR, <span class="dv">2</span>), <span class="bu">round</span>(e <span class="op">*</span> HOP <span class="op">/</span> SR, <span class="dv">2</span>), spk])</span>
+<span id="cb5-184"><a href="#cb5-184" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="bu">sorted</span>(segs)</span>
+<span id="cb5-185"><a href="#cb5-185" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-186"><a href="#cb5-186" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-187"><a href="#cb5-187" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> <span class="va">__name__</span> <span class="op">==</span> <span class="st">&quot;__main__&quot;</span>:</span>
+<span id="cb5-188"><a href="#cb5-188" aria-hidden="true" tabindex="-1"></a>    wav, out_path <span class="op">=</span> sys.argv[<span class="dv">1</span>], sys.argv[<span class="dv">2</span>]</span>
+<span id="cb5-189"><a href="#cb5-189" aria-hidden="true" tabindex="-1"></a>    variant <span class="op">=</span> sys.argv[<span class="dv">3</span>] <span class="cf">if</span> <span class="bu">len</span>(sys.argv) <span class="op">&gt;</span> <span class="dv">3</span> <span class="cf">else</span> <span class="st">&quot;model_quantized&quot;</span></span>
+<span id="cb5-190"><a href="#cb5-190" aria-hidden="true" tabindex="-1"></a>    threads <span class="op">=</span> <span class="bu">int</span>(os.environ.get(<span class="st">&quot;NEMO3_THREADS&quot;</span>, <span class="st">&quot;4&quot;</span>))</span>
+<span id="cb5-191"><a href="#cb5-191" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> wave.<span class="bu">open</span>(wav) <span class="im">as</span> w:</span>
+<span id="cb5-192"><a href="#cb5-192" aria-hidden="true" tabindex="-1"></a>        x <span class="op">=</span> np.frombuffer(w.readframes(w.getnframes()), dtype<span class="op">=</span>np.int16).astype(np.float32) <span class="op">/</span> <span class="dv">32768</span></span>
+<span id="cb5-193"><a href="#cb5-193" aria-hidden="true" tabindex="-1"></a>    so <span class="op">=</span> ort.SessionOptions()</span>
+<span id="cb5-194"><a href="#cb5-194" aria-hidden="true" tabindex="-1"></a>    so.intra_op_num_threads <span class="op">=</span> threads</span>
+<span id="cb5-195"><a href="#cb5-195" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.time()</span>
+<span id="cb5-196"><a href="#cb5-196" aria-hidden="true" tabindex="-1"></a>    sess <span class="op">=</span> ort.InferenceSession(os.path.join(os.environ.get(<span class="st">&quot;NEMO3_DIR&quot;</span>, os.path.join(HERE, <span class="st">&quot;nemo3&quot;</span>)), <span class="ss">f&quot;</span><span class="sc">{</span>variant<span class="sc">}</span><span class="ss">.onnx&quot;</span>), so, providers<span class="op">=</span>[<span class="st">&quot;CPUExecutionProvider&quot;</span>])</span>
+<span id="cb5-197"><a href="#cb5-197" aria-hidden="true" tabindex="-1"></a>    load_s <span class="op">=</span> time.time() <span class="op">-</span> t0</span>
+<span id="cb5-198"><a href="#cb5-198" aria-hidden="true" tabindex="-1"></a>    t0 <span class="op">=</span> time.time()</span>
+<span id="cb5-199"><a href="#cb5-199" aria-hidden="true" tabindex="-1"></a>    P <span class="op">=</span> diarize(x, sess)</span>
+<span id="cb5-200"><a href="#cb5-200" aria-hidden="true" tabindex="-1"></a>    secs <span class="op">=</span> time.time() <span class="op">-</span> t0</span>
+<span id="cb5-201"><a href="#cb5-201" aria-hidden="true" tabindex="-1"></a>    segs <span class="op">=</span> segments(P)</span>
+<span id="cb5-202"><a href="#cb5-202" aria-hidden="true" tabindex="-1"></a>    np.save(out_path.replace(<span class="st">&quot;.json&quot;</span>, <span class="st">&quot;.npy&quot;</span>), P.astype(np.float16))</span>
+<span id="cb5-203"><a href="#cb5-203" aria-hidden="true" tabindex="-1"></a>    json.dump({<span class="st">&quot;variant&quot;</span>: variant, <span class="st">&quot;seconds&quot;</span>: <span class="bu">round</span>(secs, <span class="dv">1</span>), <span class="st">&quot;load_seconds&quot;</span>: <span class="bu">round</span>(load_s, <span class="dv">1</span>),</span>
+<span id="cb5-204"><a href="#cb5-204" aria-hidden="true" tabindex="-1"></a>               <span class="st">&quot;audio_seconds&quot;</span>: <span class="bu">round</span>(<span class="bu">len</span>(x) <span class="op">/</span> SR, <span class="dv">1</span>), <span class="st">&quot;turns&quot;</span>: segs}, <span class="bu">open</span>(out_path, <span class="st">&quot;w&quot;</span>))</span>
+<span id="cb5-205"><a href="#cb5-205" aria-hidden="true" tabindex="-1"></a>    talk <span class="op">=</span> {s: <span class="fl">0.0</span> <span class="cf">for</span> s <span class="kw">in</span> <span class="bu">range</span>(NSPK)}</span>
+<span id="cb5-206"><a href="#cb5-206" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> a, b, s <span class="kw">in</span> segs:</span>
+<span id="cb5-207"><a href="#cb5-207" aria-hidden="true" tabindex="-1"></a>        talk[s] <span class="op">+=</span> b <span class="op">-</span> a</span>
+<span id="cb5-208"><a href="#cb5-208" aria-hidden="true" tabindex="-1"></a>    <span class="bu">print</span>(variant, os.path.basename(wav), <span class="ss">f&quot;</span><span class="sc">{</span>secs<span class="sc">:.1f}</span><span class="ss">s&quot;</span>, <span class="st">&quot;speakers with talk time:&quot;</span>,</span>
+<span id="cb5-209"><a href="#cb5-209" aria-hidden="true" tabindex="-1"></a>          {s: <span class="bu">round</span>(t) <span class="cf">for</span> s, t <span class="kw">in</span> talk.items() <span class="cf">if</span> t <span class="op">&gt;</span> <span class="dv">0</span>})</span></code></pre></div>
+<h2 id="appendix-b-speakers-first-phrase-cutting-pieces">Appendix B:
+speakers-first phrase cutting (<code>pieces</code>)</h2>
+<p><code>p</code> is one voice-detected phrase (<code>start</code>,
+<code>end</code> in seconds). <code>dom</code> is the dominant speaker
+per 10 ms frame:
+<code>np.where(probs.max(1) &gt; 0.5, probs.argmax(1), -1)</code>. It
+returns <code>[(start_s, end_s, speaker), ...]</code>. Each piece is
+then recognised on its own, and a phrase with one piece keeps its
+original recognition.</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>MIN_PIECE <span class="op">=</span> <span class="fl">0.4</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> pieces(p, dom):</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>    a, b <span class="op">=</span> <span class="bu">int</span>(p[<span class="st">&quot;start&quot;</span>] <span class="op">*</span> <span class="dv">100</span>), <span class="bu">int</span>(p[<span class="st">&quot;end&quot;</span>] <span class="op">*</span> <span class="dv">100</span>)</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    seg <span class="op">=</span> dom[a:b].copy()</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="co"># silence frames take the speaker before them (or after, at the start)</span></span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    last <span class="op">=</span> <span class="op">-</span><span class="dv">1</span></span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">len</span>(seg)):</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> seg[i] <span class="op">&lt;</span> <span class="dv">0</span>:</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>            seg[i] <span class="op">=</span> last</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>            last <span class="op">=</span> seg[i]</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>    nxt <span class="op">=</span> <span class="bu">next</span>((s <span class="cf">for</span> s <span class="kw">in</span> seg <span class="cf">if</span> s <span class="op">&gt;=</span> <span class="dv">0</span>), <span class="dv">0</span>)</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>    seg[seg <span class="op">&lt;</span> <span class="dv">0</span>] <span class="op">=</span> nxt</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>    runs, start <span class="op">=</span> [], <span class="dv">0</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(seg) <span class="op">+</span> <span class="dv">1</span>):</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> i <span class="op">==</span> <span class="bu">len</span>(seg) <span class="kw">or</span> seg[i] <span class="op">!=</span> seg[start]:</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>            runs.append([start, i, <span class="bu">int</span>(seg[start])])</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>            start <span class="op">=</span> i</span>
+<span id="cb6-21"><a href="#cb6-21" aria-hidden="true" tabindex="-1"></a>    merged <span class="op">=</span> []</span>
+<span id="cb6-22"><a href="#cb6-22" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r <span class="kw">in</span> runs:  <span class="co"># short runs join the previous run</span></span>
+<span id="cb6-23"><a href="#cb6-23" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> merged <span class="kw">and</span> (r[<span class="dv">1</span>] <span class="op">-</span> r[<span class="dv">0</span>]) <span class="op">/</span> <span class="dv">100</span> <span class="op">&lt;</span> MIN_PIECE:</span>
+<span id="cb6-24"><a href="#cb6-24" aria-hidden="true" tabindex="-1"></a>            merged[<span class="op">-</span><span class="dv">1</span>][<span class="dv">1</span>] <span class="op">=</span> r[<span class="dv">1</span>]</span>
+<span id="cb6-25"><a href="#cb6-25" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb6-26"><a href="#cb6-26" aria-hidden="true" tabindex="-1"></a>            merged.append(r)</span>
+<span id="cb6-27"><a href="#cb6-27" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> <span class="bu">len</span>(merged) <span class="op">&gt;</span> <span class="dv">1</span> <span class="kw">and</span> (merged[<span class="dv">0</span>][<span class="dv">1</span>] <span class="op">-</span> merged[<span class="dv">0</span>][<span class="dv">0</span>]) <span class="op">/</span> <span class="dv">100</span> <span class="op">&lt;</span> MIN_PIECE:</span>
+<span id="cb6-28"><a href="#cb6-28" aria-hidden="true" tabindex="-1"></a>        merged[<span class="dv">1</span>][<span class="dv">0</span>] <span class="op">=</span> merged[<span class="dv">0</span>][<span class="dv">0</span>]<span class="op">;</span> merged.pop(<span class="dv">0</span>)</span>
+<span id="cb6-29"><a href="#cb6-29" aria-hidden="true" tabindex="-1"></a>    out <span class="op">=</span> []</span>
+<span id="cb6-30"><a href="#cb6-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> r <span class="kw">in</span> merged:</span>
+<span id="cb6-31"><a href="#cb6-31" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> out <span class="kw">and</span> out[<span class="op">-</span><span class="dv">1</span>][<span class="dv">2</span>] <span class="op">==</span> r[<span class="dv">2</span>]:</span>
+<span id="cb6-32"><a href="#cb6-32" aria-hidden="true" tabindex="-1"></a>            out[<span class="op">-</span><span class="dv">1</span>][<span class="dv">1</span>] <span class="op">=</span> r[<span class="dv">1</span>]</span>
+<span id="cb6-33"><a href="#cb6-33" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb6-34"><a href="#cb6-34" aria-hidden="true" tabindex="-1"></a>            out.append(r)</span>
+<span id="cb6-35"><a href="#cb6-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [((a <span class="op">+</span> s) <span class="op">/</span> <span class="dv">100</span>, (a <span class="op">+</span> e) <span class="op">/</span> <span class="dv">100</span>, spk) <span class="cf">for</span> s, e, spk <span class="kw">in</span> out]</span></code></pre></div>
+<h2 id="appendix-c-the-cleanup-for-the-fallback-path-phase-1">Appendix
+C: the cleanup for the fallback path (phase 1)</h2>
+<p><code>labels</code>: one voice per phrase. <code>ph</code>: phrases
+with <code>start</code> and <code>end</code>. <code>E</code>: one
+L2-normalised TitaNet voice print per phrase. <code>ok</code>: whether
+each print is usable (for example, the phrase is at least 0.5 s long).
+The production version must also refuse to fold below a user-given
+count.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> cleanup(labels, ph, E, ok, min_share<span class="op">=</span><span class="fl">0.04</span>, short_s<span class="op">=</span><span class="fl">2.0</span>):</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="co">&quot;&quot;&quot;1) fold a voice with &lt; min_share of the talk time into the nearest other voice (by mean voice</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co">    print); 2) a phrase shorter than short_s between two phrases of one other voice takes theirs.&quot;&quot;&quot;</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>    labels <span class="op">=</span> <span class="bu">list</span>(labels)</span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>    dur <span class="op">=</span> np.array([p[<span class="st">&quot;end&quot;</span>] <span class="op">-</span> p[<span class="st">&quot;start&quot;</span>] <span class="cf">for</span> p <span class="kw">in</span> ph])</span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>    total <span class="op">=</span> dur.<span class="bu">sum</span>()</span>
+<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">while</span> <span class="va">True</span>:</span>
+<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a>        voices <span class="op">=</span> <span class="bu">sorted</span>(<span class="bu">set</span>(labels))</span>
+<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> <span class="bu">len</span>(voices) <span class="op">&lt;=</span> <span class="dv">1</span>:</span>
+<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a>        share <span class="op">=</span> {v: dur[[l <span class="op">==</span> v <span class="cf">for</span> l <span class="kw">in</span> labels]].<span class="bu">sum</span>() <span class="op">/</span> total <span class="cf">for</span> v <span class="kw">in</span> voices}</span>
+<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a>        small <span class="op">=</span> <span class="bu">min</span>(voices, key<span class="op">=</span><span class="kw">lambda</span> v: share[v])</span>
+<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> share[small] <span class="op">&gt;=</span> min_share:</span>
+<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>            <span class="cf">break</span></span>
+<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>        cent <span class="op">=</span> {v: E[[l <span class="op">==</span> v <span class="kw">and</span> o <span class="cf">for</span> l, o <span class="kw">in</span> <span class="bu">zip</span>(labels, ok)]].mean(<span class="dv">0</span>) <span class="cf">for</span> v <span class="kw">in</span> voices</span>
+<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>                <span class="cf">if</span> <span class="bu">any</span>(l <span class="op">==</span> v <span class="kw">and</span> o <span class="cf">for</span> l, o <span class="kw">in</span> <span class="bu">zip</span>(labels, ok))}</span>
+<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>        others <span class="op">=</span> [v <span class="cf">for</span> v <span class="kw">in</span> voices <span class="cf">if</span> v <span class="op">!=</span> small <span class="kw">and</span> v <span class="kw">in</span> cent]</span>
+<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> small <span class="kw">in</span> cent <span class="kw">and</span> others:</span>
+<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>            target <span class="op">=</span> <span class="bu">max</span>(others, key<span class="op">=</span><span class="kw">lambda</span> v: <span class="bu">float</span>(cent[small] <span class="op">@</span> cent[v]) <span class="op">/</span> (np.linalg.norm(cent[v]) <span class="op">*</span> np.linalg.norm(cent[small]) <span class="op">+</span> <span class="fl">1e-9</span>))</span>
+<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>        <span class="cf">else</span>:</span>
+<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>            target <span class="op">=</span> <span class="bu">max</span>((v <span class="cf">for</span> v <span class="kw">in</span> voices <span class="cf">if</span> v <span class="op">!=</span> small), key<span class="op">=</span><span class="kw">lambda</span> v: share[v])</span>
+<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>        labels <span class="op">=</span> [target <span class="cf">if</span> l <span class="op">==</span> small <span class="cf">else</span> l <span class="cf">for</span> l <span class="kw">in</span> labels]</span>
+<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> i <span class="kw">in</span> <span class="bu">range</span>(<span class="dv">1</span>, <span class="bu">len</span>(labels) <span class="op">-</span> <span class="dv">1</span>):</span>
+<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> labels[i <span class="op">-</span> <span class="dv">1</span>] <span class="op">==</span> labels[i <span class="op">+</span> <span class="dv">1</span>] <span class="op">!=</span> labels[i] <span class="kw">and</span> dur[i] <span class="op">&lt;</span> short_s:</span>
+<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a>            labels[i] <span class="op">=</span> labels[i <span class="op">-</span> <span class="dv">1</span>]</span>
+<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> labels</span></code></pre></div>
+<h2
+id="appendix-d-the-known-answer-benchmark-how-section-21-was-built-and-scored">Appendix
+D: the known-answer benchmark (how section 2.1 was built and
+scored)</h2>
+<p>The conversations come from the repository’s own corpus.
+<code>speaker_numbers</code> is QUILL’s
+<code>quill.core.transcription.speakers.speaker_numbers</code>.
+Nemotron-3’s spans come from the reference’s
+<code>segments(probs)</code>.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>CORPUS <span class="op">=</span> <span class="st">&quot;C:/QUILL/tests/corpus/dictation&quot;</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>SR <span class="op">=</span> <span class="dv">16000</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>READERS <span class="op">=</span> <span class="bu">sorted</span>(<span class="ss">f&quot;</span><span class="sc">{</span>lang<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>f<span class="sc">}</span><span class="ss">&quot;</span> <span class="cf">for</span> lang <span class="kw">in</span> (<span class="st">&quot;en&quot;</span>, <span class="st">&quot;es&quot;</span>) <span class="cf">for</span> f <span class="kw">in</span> os.listdir(<span class="ss">f&quot;</span><span class="sc">{</span>CORPUS<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>lang<span class="sc">}</span><span class="ss">&quot;</span>) <span class="cf">if</span> f.endswith(<span class="st">&quot;.wav&quot;</span>))</span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> read(name):</span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="cf">with</span> wave.<span class="bu">open</span>(<span class="ss">f&quot;</span><span class="sc">{</span>CORPUS<span class="sc">}</span><span class="ss">/</span><span class="sc">{</span>name<span class="sc">}</span><span class="ss">&quot;</span>) <span class="im">as</span> w:</span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> np.frombuffer(w.readframes(w.getnframes()), dtype<span class="op">=</span>np.int16).astype(np.float32) <span class="op">/</span> <span class="dv">32768</span></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> halves(clip):</span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a>    window, best, cut <span class="op">=</span> <span class="dv">800</span>, <span class="bu">float</span>(<span class="st">&quot;inf&quot;</span>), <span class="bu">len</span>(clip) <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> at <span class="kw">in</span> <span class="bu">range</span>(<span class="bu">int</span>(<span class="bu">len</span>(clip) <span class="op">*</span> <span class="fl">0.35</span>), <span class="bu">int</span>(<span class="bu">len</span>(clip) <span class="op">*</span> <span class="fl">0.65</span>) <span class="op">-</span> window, <span class="dv">160</span>):</span>
+<span id="cb8-14"><a href="#cb8-14" aria-hidden="true" tabindex="-1"></a>        e <span class="op">=</span> <span class="bu">float</span>(np.mean(clip[at:at <span class="op">+</span> window] <span class="op">**</span> <span class="dv">2</span>))</span>
+<span id="cb8-15"><a href="#cb8-15" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> e <span class="op">&lt;</span> best:</span>
+<span id="cb8-16"><a href="#cb8-16" aria-hidden="true" tabindex="-1"></a>            best, cut <span class="op">=</span> e, at <span class="op">+</span> window <span class="op">//</span> <span class="dv">2</span></span>
+<span id="cb8-17"><a href="#cb8-17" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> [clip[:cut], clip[cut:]]</span>
+<span id="cb8-18"><a href="#cb8-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-19"><a href="#cb8-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-20"><a href="#cb8-20" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> conversation(names):</span>
+<span id="cb8-21"><a href="#cb8-21" aria-hidden="true" tabindex="-1"></a>    clips <span class="op">=</span> {n: halves(read(n)) <span class="cf">for</span> n <span class="kw">in</span> names}</span>
+<span id="cb8-22"><a href="#cb8-22" aria-hidden="true" tabindex="-1"></a>    pieces, spans, truth, at <span class="op">=</span> [], [], [], <span class="fl">0.0</span></span>
+<span id="cb8-23"><a href="#cb8-23" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> half <span class="kw">in</span> (<span class="dv">0</span>, <span class="dv">1</span>):</span>
+<span id="cb8-24"><a href="#cb8-24" aria-hidden="true" tabindex="-1"></a>        <span class="cf">for</span> n <span class="kw">in</span> names:</span>
+<span id="cb8-25"><a href="#cb8-25" aria-hidden="true" tabindex="-1"></a>            c <span class="op">=</span> clips[n][half]</span>
+<span id="cb8-26"><a href="#cb8-26" aria-hidden="true" tabindex="-1"></a>            spans.append((at, at <span class="op">+</span> <span class="bu">len</span>(c) <span class="op">/</span> SR))</span>
+<span id="cb8-27"><a href="#cb8-27" aria-hidden="true" tabindex="-1"></a>            truth.append(n)</span>
+<span id="cb8-28"><a href="#cb8-28" aria-hidden="true" tabindex="-1"></a>            pieces <span class="op">+=</span> [c, np.zeros(SR <span class="op">//</span> <span class="dv">2</span>, np.float32)]</span>
+<span id="cb8-29"><a href="#cb8-29" aria-hidden="true" tabindex="-1"></a>            at <span class="op">+=</span> <span class="bu">len</span>(c) <span class="op">/</span> SR <span class="op">+</span> <span class="fl">0.5</span></span>
+<span id="cb8-30"><a href="#cb8-30" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> np.concatenate(pieces), spans, truth</span>
+<span id="cb8-31"><a href="#cb8-31" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-32"><a href="#cb8-32" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-33"><a href="#cb8-33" aria-hidden="true" tabindex="-1"></a><span class="kw">def</span> accuracy(truth, labels):</span>
+<span id="cb8-34"><a href="#cb8-34" aria-hidden="true" tabindex="-1"></a>    used_t, used_l, right <span class="op">=</span> <span class="bu">set</span>(), <span class="bu">set</span>(), <span class="dv">0</span></span>
+<span id="cb8-35"><a href="#cb8-35" aria-hidden="true" tabindex="-1"></a>    <span class="cf">for</span> (who, lab), n <span class="kw">in</span> Counter(<span class="bu">zip</span>(truth, labels)).most_common():</span>
+<span id="cb8-36"><a href="#cb8-36" aria-hidden="true" tabindex="-1"></a>        <span class="cf">if</span> who <span class="kw">in</span> used_t <span class="kw">or</span> lab <span class="kw">in</span> used_l <span class="kw">or</span> lab <span class="kw">is</span> <span class="va">None</span>:</span>
+<span id="cb8-37"><a href="#cb8-37" aria-hidden="true" tabindex="-1"></a>            <span class="cf">continue</span></span>
+<span id="cb8-38"><a href="#cb8-38" aria-hidden="true" tabindex="-1"></a>        used_t.add(who)<span class="op">;</span> used_l.add(lab)<span class="op">;</span> right <span class="op">+=</span> n</span>
+<span id="cb8-39"><a href="#cb8-39" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> right <span class="op">/</span> <span class="bu">len</span>(truth)</span></code></pre></div>
+<p>Which conversations were used: all pairs, every third triple and
+every seventh four. With the 10 readers, that gives 45, 40 and 30
+conversations.</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>    convs <span class="op">=</span> ([<span class="bu">list</span>(c) <span class="cf">for</span> c <span class="kw">in</span> itertools.combinations(READERS, <span class="dv">2</span>)]</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> [<span class="bu">list</span>(c) <span class="cf">for</span> c <span class="kw">in</span> itertools.combinations(READERS, <span class="dv">3</span>)][::<span class="dv">3</span>]</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>             <span class="op">+</span> [<span class="bu">list</span>(c) <span class="cf">for</span> c <span class="kw">in</span> itertools.combinations(READERS, <span class="dv">4</span>)][::<span class="dv">7</span>])</span></code></pre></div>
+<p>Scoring one conversation with Nemotron-3:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode python"><code class="sourceCode python"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>P <span class="op">=</span> diarize(audio, session)                                 <span class="co"># Appendix A</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>labels <span class="op">=</span> speaker_numbers(spans, segments(P))                <span class="co"># each true turn -&gt; the voice covering most of it</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>acc <span class="op">=</span> accuracy(truth, labels)                               <span class="co"># best one-to-one mapping</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>found <span class="op">=</span> <span class="bu">len</span>({x <span class="cf">for</span> x <span class="kw">in</span> labels <span class="cf">if</span> x <span class="kw">is</span> <span class="kw">not</span> <span class="va">None</span>})          <span class="co"># number of speakers found</span></span></code></pre></div>
+<h2
+id="appendix-e-the-models-own-configuration-pinned-commit-353b6f8">Appendix
+E: the model’s own configuration (pinned commit 353b6f8…)</h2>
+<p><code>config.json</code> (1,623 bytes, SHA-256
+<code>a758bf59…3c5</code>). Assert the offline values at load (section
+5.3): <code>chunk_length</code> 340, <code>chunk_right_context</code>
+40, <code>fifo_length</code> 40,
+<code>speaker_cache_update_period</code> 300. The
+<code>streaming_config</code> block describes NVIDIA’s low-latency
+streaming mode, which is <strong>not</strong> used. In offline mode,
+transformers uses the top-level FIFO and update period and takes the
+cache length (264), the silence frames, the threshold and the boost
+rates from <code>streaming_config</code>.</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;architectures&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>    <span class="st">&quot;Nemotron3DiarizationForAudioFrameClassification&quot;</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span><span class="fu">,</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;audio_config&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;attention_dropout&quot;</span><span class="fu">:</span> <span class="fl">0.0</span><span class="fu">,</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;dtype&quot;</span><span class="fu">:</span> <span class="st">&quot;float32&quot;</span><span class="fu">,</span></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;hidden_act&quot;</span><span class="fu">:</span> <span class="st">&quot;gelu&quot;</span><span class="fu">,</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;hidden_size&quot;</span><span class="fu">:</span> <span class="dv">512</span><span class="fu">,</span></span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;initializer_range&quot;</span><span class="fu">:</span> <span class="fl">0.02</span><span class="fu">,</span></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;intermediate_size&quot;</span><span class="fu">:</span> <span class="dv">2048</span><span class="fu">,</span></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;max_position_embeddings&quot;</span><span class="fu">:</span> <span class="dv">5000</span><span class="fu">,</span></span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;model_type&quot;</span><span class="fu">:</span> <span class="st">&quot;nemotron3_diarization_audio&quot;</span><span class="fu">,</span></span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;num_attention_heads&quot;</span><span class="fu">:</span> <span class="dv">8</span><span class="fu">,</span></span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;num_hidden_layers&quot;</span><span class="fu">:</span> <span class="dv">31</span><span class="fu">,</span></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;num_key_value_heads&quot;</span><span class="fu">:</span> <span class="dv">8</span><span class="fu">,</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;num_mel_bins&quot;</span><span class="fu">:</span> <span class="dv">128</span><span class="fu">,</span></span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;partial_rotary_factor&quot;</span><span class="fu">:</span> <span class="fl">1.0</span><span class="fu">,</span></span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;rope_parameters&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;partial_rotary_factor&quot;</span><span class="fu">:</span> <span class="fl">1.0</span><span class="fu">,</span></span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;rope_theta&quot;</span><span class="fu">:</span> <span class="fl">10000.0</span><span class="fu">,</span></span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>      <span class="dt">&quot;rope_type&quot;</span><span class="fu">:</span> <span class="st">&quot;default&quot;</span></span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a>    <span class="fu">},</span></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;subsampling_factor&quot;</span><span class="fu">:</span> <span class="dv">8</span></span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;chunk_length&quot;</span><span class="fu">:</span> <span class="dv">340</span><span class="fu">,</span></span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;chunk_right_context&quot;</span><span class="fu">:</span> <span class="dv">40</span><span class="fu">,</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;dtype&quot;</span><span class="fu">:</span> <span class="st">&quot;float32&quot;</span><span class="fu">,</span></span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;fifo_length&quot;</span><span class="fu">:</span> <span class="dv">40</span><span class="fu">,</span></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;head_config&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;audio_hidden_size&quot;</span><span class="fu">:</span> <span class="dv">512</span><span class="fu">,</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;dtype&quot;</span><span class="fu">:</span> <span class="st">&quot;float32&quot;</span><span class="fu">,</span></span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;hidden_size&quot;</span><span class="fu">:</span> <span class="dv">192</span><span class="fu">,</span></span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;model_type&quot;</span><span class="fu">:</span> <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;num_speakers&quot;</span><span class="fu">:</span> <span class="dv">8</span><span class="fu">,</span></span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;subsampling_factor&quot;</span><span class="fu">:</span> <span class="dv">8</span></span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;initializer_range&quot;</span><span class="fu">:</span> <span class="fl">0.02</span><span class="fu">,</span></span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;model_type&quot;</span><span class="fu">:</span> <span class="st">&quot;nemotron3_diarization&quot;</span><span class="fu">,</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;speaker_cache_update_period&quot;</span><span class="fu">:</span> <span class="dv">300</span><span class="fu">,</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;streaming_config&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;dtype&quot;</span><span class="fu">:</span> <span class="st">&quot;float32&quot;</span><span class="fu">,</span></span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;fifo_length&quot;</span><span class="fu">:</span> <span class="dv">264</span><span class="fu">,</span></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;latest_frames_score_boost&quot;</span><span class="fu">:</span> <span class="fl">0.05</span><span class="fu">,</span></span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;min_positive_scores_rate&quot;</span><span class="fu">:</span> <span class="fl">0.5</span><span class="fu">,</span></span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;model_type&quot;</span><span class="fu">:</span> <span class="st">&quot;&quot;</span><span class="fu">,</span></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;num_speakers&quot;</span><span class="fu">:</span> <span class="dv">8</span><span class="fu">,</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;prediction_score_threshold&quot;</span><span class="fu">:</span> <span class="fl">0.25</span><span class="fu">,</span></span>
+<span id="cb11-49"><a href="#cb11-49" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;speaker_cache_length&quot;</span><span class="fu">:</span> <span class="dv">264</span><span class="fu">,</span></span>
+<span id="cb11-50"><a href="#cb11-50" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;speaker_cache_silence_frames_per_speaker&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb11-51"><a href="#cb11-51" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;speaker_cache_update_period&quot;</span><span class="fu">:</span> <span class="dv">222</span><span class="fu">,</span></span>
+<span id="cb11-52"><a href="#cb11-52" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;strong_boost_rate&quot;</span><span class="fu">:</span> <span class="fl">0.75</span><span class="fu">,</span></span>
+<span id="cb11-53"><a href="#cb11-53" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;subsampling_factor&quot;</span><span class="fu">:</span> <span class="dv">8</span><span class="fu">,</span></span>
+<span id="cb11-54"><a href="#cb11-54" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;weak_boost_rate&quot;</span><span class="fu">:</span> <span class="fl">1.5</span></span>
+<span id="cb11-55"><a href="#cb11-55" aria-hidden="true" tabindex="-1"></a>  <span class="fu">},</span></span>
+<span id="cb11-56"><a href="#cb11-56" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;transformers_version&quot;</span><span class="fu">:</span> <span class="st">&quot;5.18.0.dev0&quot;</span><span class="fu">,</span></span>
+<span id="cb11-57"><a href="#cb11-57" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;transformers.js_config&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb11-58"><a href="#cb11-58" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;dtype&quot;</span><span class="fu">:</span> <span class="st">&quot;fp32&quot;</span><span class="fu">,</span></span>
+<span id="cb11-59"><a href="#cb11-59" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;use_external_data_format&quot;</span><span class="fu">:</span> <span class="kw">true</span></span>
+<span id="cb11-60"><a href="#cb11-60" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb11-61"><a href="#cb11-61" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>preprocessor_config.json</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;feature_extractor_type&quot;</span><span class="fu">:</span> <span class="st">&quot;NemotronAsrStreamingFeatureExtractor&quot;</span><span class="fu">,</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;feature_size&quot;</span><span class="fu">:</span> <span class="dv">128</span><span class="fu">,</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;hop_length&quot;</span><span class="fu">:</span> <span class="dv">160</span><span class="fu">,</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;n_fft&quot;</span><span class="fu">:</span> <span class="dv">512</span><span class="fu">,</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;padding_side&quot;</span><span class="fu">:</span> <span class="st">&quot;right&quot;</span><span class="fu">,</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;padding_value&quot;</span><span class="fu">:</span> <span class="fl">0.0</span><span class="fu">,</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;preemphasis&quot;</span><span class="fu">:</span> <span class="fl">0.97</span><span class="fu">,</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;return_attention_mask&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sampling_rate&quot;</span><span class="fu">:</span> <span class="dv">16000</span><span class="fu">,</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;win_length&quot;</span><span class="fu">:</span> <span class="dv">400</span><span class="fu">,</span></span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;processor_class&quot;</span><span class="fu">:</span> <span class="st">&quot;Nemotron3DiarizationProcessor&quot;</span></span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<h2 id="appendix-f-sources">Appendix F: sources</h2>
+<ul>
+<li><strong>Model card:</strong> <a
+href="https://huggingface.co/nvidia/Nemotron-3-Diarization">https://huggingface.co/nvidia/Nemotron-3-Diarization</a>
+(OpenMDW-1.1, released 2026-09-23, not gated). Its subcards are
+<code>privacy.md</code>, <code>safety.md</code>, <code>bias.md</code>
+and <code>explainability.md</code> in the same repository.</li>
+<li><strong>ONNX:</strong> <a
+href="https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX">https://huggingface.co/onnx-community/Nemotron-3-Diarization-ONNX</a>,
+commit <code>353b6f8ad2cac3580e982d7fbdf0a010786b0406</code>.</li>
+<li><strong>Licence:</strong> <a
+href="https://openmdw.ai/license/1-1/">https://openmdw.ai/license/1-1/</a>
+(OpenMDW-1.1, last updated 2026-05-27).</li>
+<li><strong>NVIDIA’s announcement:</strong> <a
+href="https://huggingface.co/blog/nvidia/nemotron-diarization">https://huggingface.co/blog/nvidia/nemotron-diarization</a>.</li>
+<li><strong>Upstream logic:</strong> Hugging Face transformers 5.27.1
+(Apache-2.0):
+<ul>
+<li><code>models/nemotron3_diarization/modeling_nemotron3_diarization.py</code>
+(<code>Nemotron3DiarizationSpeakerCache</code>, the offline
+<code>forward</code>)</li>
+<li><code>models/nemotron_asr_streaming/feature_extraction_nemotron_asr_streaming.py</code></li>
+<li><code>audio_utils.py</code> (<code>mel_filter_bank</code>)</li>
+</ul></li>
+<li><strong>sherpa-onnx:</strong> pull requests #4032 and #4119 add
+Sortformer support; they were not merged on 2026-12-16. If they land,
+prefer sherpa-onnx and delete the port.</li>
+</ul>
+</main>
+</body>
+</html>

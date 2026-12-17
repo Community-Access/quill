@@ -23,10 +23,7 @@ from quill.core.windows_dictation.model_catalog import (
     megabytes,
     offered,
 )
-from quill.core.windows_dictation.model_catalog_speakers import (
-    SPEAKER_FINDING,
-    is_speaker_model,
-)
+from quill.core.windows_dictation.model_catalog_speakers import is_speaker_model, speaker_downloaded
 from quill.ui import dictation_model_text as model_text
 from quill.ui.dialog_contract import apply_modal_ids, bind_close_button, show_message_box
 from quill.ui.dictation_model_advice import RecordingOffer, add_advice
@@ -80,7 +77,7 @@ class SpeechModelsDialog(wx.Dialog):
                 self._rows.append(model)
                 if model.id == _TINY_AFTER:
                     self._rows.append(None)
-            self._rows.append(SPEAKER_FINDING)
+            self._rows.extend(model_text.speaker_rows())
 
         root = wx.BoxSizer(wx.VERTICAL)
         if recording:
@@ -95,8 +92,9 @@ class SpeechModelsDialog(wx.Dialog):
             "The optional speech models, the ones VS Code offers first and then the rest of "
             "the Whisper family. Each row says its tier (Lightweight, Balanced or High "
             "accuracy), what the model is good for, its size and whether it is on this "
-            "computer. Details below say more. The last row, Speaker finding models, is used "
-            "only by Find speakers in Transcribe a Recording, never for dictation."
+            "computer. Details below say more. Speaker finding (Nemotron), and on some computers "
+            "the older Speaker finding models, are used only by Find speakers in Transcribe a "
+            "Recording, never for dictation. Nemotron is the more accurate one; you need only one."
         )
         if recording:
             self.models.SetHelpText(
@@ -185,7 +183,7 @@ class SpeechModelsDialog(wx.Dialog):
             return _TINY_ROW
         if is_speaker_model(row):
             return (
-                f"{row.name}: {row.good_for} {megabytes(row.download_bytes)}. "
+                f"{row.name}: {row.good_for} {megabytes(model_text.download_bytes(row))}. "
                 f"{model_text.status(row)}."
             )
         return (
@@ -213,7 +211,7 @@ class SpeechModelsDialog(wx.Dialog):
             self.details.SetValue(_TINY_ROW + " It is the built-in Whisper engine.")
         else:
             self.details.SetValue(self.details_text(model))
-        here = model is not None and model_store.installed(model)
+        here = model is not None and model_text.complete(model)
         idle = self._busy is None
         elsewhere = model is not None and idle and downloading(str(model.id))  # Retry, or elsewhere
         allowed = idle and model is not None and not here and not elsewhere
@@ -312,7 +310,7 @@ class SpeechModelsDialog(wx.Dialog):
 
     def _on_download(self, _event: Any, *, start: bool = False) -> None:
         model = self.selected()
-        if model is None or self._busy is not None or model_store.installed(model):
+        if model is None or self._busy is not None or model_text.complete(model):
             return
         if start and (not self._recording or not self._recording.can_start(model)):
             return
@@ -426,7 +424,7 @@ class SpeechModelsDialog(wx.Dialog):
         if error is None:
             self.gauge.SetValue(100)
             said = (
-                f"{model.name} are downloaded. Find speakers can now be used."
+                speaker_downloaded(model)
                 if is_speaker_model(model)
                 else f"{model.name} is downloaded. Press Use for Dictation, or choose it in "
                 "the Speech engine list."
