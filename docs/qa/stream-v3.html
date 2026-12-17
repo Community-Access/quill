@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="generator" content="pandoc 3.12.1" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
-  <title>Stream V3 card reader acceptance</title>
+  <title>Stream V3 card reader automated checks</title>
   <style>
     /* Default styles provided by pandoc.
     ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -242,60 +242,28 @@
 <body>
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
-<h1 id="stream-v3-card-reader-acceptance">Stream V3 card reader
-acceptance</h1>
-<p>Use a backed-up test card, synthetic audio and an isolated Cast
-library. Do not format media. Record model, firmware, file system and
-test build. All physical checks below are pending.</p>
-<h2 id="cast">Cast</h2>
-<ol type="1">
-<li><p>With NVDA, then JAWS and a braille display, insert the card.
-Expect one arrival with drive, label and free space. Check silence for a
-blank card, correct selection with two cards, removal and drive-letter
-reuse.</p></li>
-<li><p>Select one episode, several rows, a show, a playlist and queue
-rows. Try Edit, the Command Palette and Alt+Shift+V. Check F1 on every
-control, Tab order, Enter to prepare and review, and Escape during each
-stage. Include a missing download, a failed download and a nearly full
-card.</p></li>
-<li><p>Verify the summary, MP3 conversions, progress cadence and Windows
-eject confirmation. Try an open handle and eject disabled. Never assume
-an eject request succeeded. Reinsert and verify files under
-<code>$VRPodcasts\podcasts\Show</code>. Check that
-<code>QUILL Transfer</code> and <code>QUILL</code> are absent from
-shelves. Check rescan before and after a restart.</p></li>
-<li><p>Test date ordering, Unicode fallback, long paths, FAT32 limits
-and previously prepared exFAT media. Play Cast mono 24 kHz VBR, AAC,
-FLAC, Vorbis, PCM and MP3 copies of ALAC, WMA and Opus. Confirm other
-files including firmware, notes and bookmarks keep their names and
-bytes.</p></li>
-<li><p>On a clean card bookmark episode 003 partway through. Add 006,
-reinsert and check resume and bookmark. In a separate restored test set
-manually rename Part 03 and repeat. Keep the warning pending controlled
-results.</p></li>
-<li><p><strong>Playlist playback (unrun).</strong> Record the Stream V3
-firmware version and card format. In Cast, send a playlist containing
-two short, distinct synthetic episodes to the test card. After safe
-removal, open Saved Podcasts on the Stream. Play the first episode to
-the end and verify playback stops without starting the second. Select
-the second episode manually and verify it plays. Record the observed
-result.</p></li>
-</ol>
-<h2 id="separate-gates">Separate gates</h2>
+<h1 id="stream-v3-card-reader-automated-checks">Stream V3 card reader
+automated checks</h1>
+<p>Run <code>python -m pytest tests/unit/core/test_vr_stream.py</code>
+with synthetic audio, temporary directories and mocked Windows volume
+and eject operations. Never write to a physical card or format media in
+these tests.</p>
 <ul>
-<li>Documents need paired editor and Lite tests with actual generated
-HTML, heading levels 1–3 and image descriptions, Scan output, UTF-8,
-UTF-16, Windows-1252 and DAISY navigation. Test card preparation
-separately.</li>
-<li>Books and music need real chapter navigation, track order and full
-UTF-8 M3U playback. Test Radio and Capture outputs before selecting a
-shelf.</li>
-<li>Sync and removal require ownership verification, explicit
-confirmation and independent tests. Listening state is unavailable from
-the card.</li>
-<li>Cable transfers need WPD identity, storage, interruption and rescan
-tests. Stream 2 and Trek each require their own hardware matrix.</li>
+<li>Exercise Cast’s Edit menu command (Alt+Shift+J). Keep Alt+Shift+V
+for Favorites. Test download preparation, review, Send and eject
+handling.</li>
+<li>Check the destination under <code>$VRPodcasts/podcasts/Show</code>,
+date ordering, filename limits, collisions, available space and FAT32
+limits.</li>
+<li>Simulate cancellation, a changed volume, an interrupted copy and a
+failed eject. Keep existing files intact and check retry behavior.</li>
+<li>Check the audio codec and conversion path using synthetic
+inputs.</li>
 </ul>
+<h2 id="scope">Scope</h2>
+<p>The reader path does not enable sync, removal, cable transfers or
+other models. Keep ownership and confirmation checks separate from
+copying.</p>
 </main>
 </body>
 </html>

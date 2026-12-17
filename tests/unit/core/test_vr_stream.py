@@ -156,7 +156,7 @@ def test_cast_menu(tmp_path, card, monkeypatch):
     route = next(
         key
         for key, label in labels.items()
-        if label == "Send to &Victor Reader Stream...\tAlt+Shift+V"
+        if label == "Send to &Victor Reader Stream...\tAlt+Shift+J"
     )
     handlers[route](None)
     assert (
@@ -329,3 +329,13 @@ def test_single_large_file_reports_progress_and_can_stop(card, tmp_path):
     result = tx.transfer(card, jobs(tmp_path, card), check=check, progress=percentages.append)
     assert 0 < percentages[0] < 100 and "Cancelled" in result
     assert not list(card.root.rglob("*.mp3"))
+
+
+def test_cast_send_shortcut_leaves_places_available():
+    pytest.importorskip("wx")
+    from quill.apps.podcasts_view_menu import CastViewMenuMixin
+    from quill.core.app_keymaps_cast import CAST_FILE_KEYMAPS
+
+    places = {row[0]: row[2] for row in CastViewMenuMixin._PLACE_ROWS}
+    assert places["favorites"] == "Alt+Shift+V"
+    assert CAST_FILE_KEYMAPS["podcasts.send_stream"] not in places.values()

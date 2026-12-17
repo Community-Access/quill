@@ -7,8 +7,8 @@ Cast** for the build you are running.
 ## Unreleased
 
 Send selected episodes to a Victor Reader Stream V3 card from Edit
-(Alt+Shift+V). Review space and conversions before copying. This preview
-requires a Windows card reader and awaits device testing.
+(Alt+Shift+J). Review space and conversions before copying. This preview
+requires a Windows card reader.
 
 ## 2.0.0
 

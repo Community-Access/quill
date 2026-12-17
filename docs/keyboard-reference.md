@@ -934,13 +934,13 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+F | Copy Files | `podcasts.copy_files` |
 | Alt+Shift+F2 | Privacy Agreement... | `tools.hosted_ai_privacy` |
 | Alt+Shift+H | Make a Transcript of This Chapter... | `podcasts.make_chapter_transcript` |
+| Alt+Shift+J | Send to Victor Reader Stream... | `podcasts.send_stream` |
 | Alt+Shift+K | Show Speakers | `podcasts.transcript_speakers` |
 | Alt+Shift+N | Rename Speakers... | `podcasts.rename_speakers` |
 | Alt+Shift+O | Open Transcript in Editor | `podcasts.open_transcript` |
 | Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
 | Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
 | Alt+Shift+T | Make a Transcript of This Episode... | `podcasts.make_transcript` |
-| Alt+Shift+V | Send to Victor Reader Stream... | `podcasts.send_stream` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |
