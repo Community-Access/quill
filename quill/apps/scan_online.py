@@ -43,6 +43,7 @@ def review_dialog(
     send_label="Send this page",
     accept_label="",
     cancel_label="",
+    require_consent=False,
 ):
     with wx.Dialog(frame, title=title) as dialog:
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -69,10 +70,12 @@ def review_dialog(
                     style=wx.TE_MULTILINE | wx.TE_READONLY,
                 )
                 field.SetName(name)
+                field.SetHelpText("Read the text here before choosing whether to continue.")
                 layout.Add(field, 0, wx.EXPAND | wx.ALL, 8)
         consent = None
-        if raster is not None:
+        if raster is not None or require_consent:
             consent = wx.CheckBox(dialog, label=consent_label)
+            consent.SetHelpText("Press Space to confirm after reviewing. Escape cancels.")
             layout.Add(consent, 0, wx.ALL, 8)
         buttons = dialog.CreateButtonSizer(wx.OK | wx.CANCEL)
         layout.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)

@@ -160,6 +160,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "image": ("page",),
     "share": ("page",),
     "alt_text": ("page",),
+    "send_stream": ("page",),
     "document_text": ("pages",),
     "pdf": ("pages",),
     "working": ("page",),

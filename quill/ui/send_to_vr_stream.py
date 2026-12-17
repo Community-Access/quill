@@ -6,8 +6,10 @@ import sys
 import tempfile
 import time
 from collections.abc import Callable
+from dataclasses import dataclass
 from pathlib import Path
 from threading import Event
+from types import SimpleNamespace
 from typing import Any
 
 import wx
@@ -22,7 +24,15 @@ from quill.ui.dpi import dip
 from quill.ui.spoken_progress import MilestoneSpeaker
 
 TITLE = "Send to Victor Reader Stream"
-Ready = Callable[[float], list[SendItem] | None]
+
+
+@dataclass(frozen=True)
+class LocalSource:
+    prepare: Callable[[Path], SendItem]
+    eligible: Callable[[], bool]
+
+
+Ready = Callable[[float], list[SendItem] | LocalSource | None]
 
 
 def watch_cards(host: Any) -> None:
@@ -67,6 +77,7 @@ class Sender(wx.Dialog):
         self.scratch = scratch
         self.stop = Event()
         self.busy = False
+        self.local: LocalSource | None = None
         self.jobs: list[vr_transfer.Job] = []
         self.result = ""
         self.count = count
@@ -161,13 +172,17 @@ class Sender(wx.Dialog):
         self.action.Enable()
         self.status(
             f"{self.count} selected. Choose the Stream V3 card. "
-            "Prepare makes local copies and downloads missing episodes. "
+            "Prepare makes a local copy. Cast downloads missing episodes if needed. "
             "Nothing goes on the card until you choose Send."
         )
 
     def advance(self, event: Any) -> None:
         self.action.Disable()
         if self.jobs:
+            local = getattr(self, "local", None)
+            if local and not local.eligible():
+                self.finish("The selection changed. Review it again. Nothing sent.")
+                return
             self.eject.Disable()
             eject = self.eject.GetValue()
 
@@ -220,14 +235,22 @@ class Sender(wx.Dialog):
             self.timer.StartOnce(int(POLL_SECONDS * 1000))
             return
 
+        if isinstance(items, LocalSource):
+            self.local = items
+            if not items.eligible():
+                self.finish("The selection changed. Review it again. Nothing sent.")
+                return
+
         def prepare(cancellation_token: Any, progress_callback: Any, **kw: Any) -> Any:
             stop = vr_audio.Stop(lambda: self.stop.is_set() or cancellation_token.is_cancelled())
             drives.verify(self.card)
             results = []
             speaker = MilestoneSpeaker(label="Preparing")
-            for i, item in enumerate(items):
+            stop.check()
+            sources = [items.prepare(self.scratch)] if isinstance(items, LocalSource) else items
+            for i, item in enumerate(sources):
                 stop.check()
-                phrase = speaker.phrase_for(i * 100 // len(items))
+                phrase = speaker.phrase_for(i * 100 // len(sources))
                 if phrase:
                     progress_callback(phrase)
                 results.append(
@@ -277,3 +300,16 @@ def show_sender(host: Any, count: int, start: Callable[[], None], ready: Ready) 
             dialog.Destroy()
     if result:
         host._announce(result)
+
+
+def send_local(
+    parent: Any,
+    announce: Callable[[str], None],
+    prepare: Callable[[Path], SendItem],
+    eligible: Callable[[], bool],
+) -> None:
+    """Prepare a reviewed selection off thread and recheck it on the Send action."""
+    from quill.ui.off_thread import shared_task_manager
+
+    host = SimpleNamespace(frame=parent, _announce=announce, _task_manager=shared_task_manager())
+    show_sender(host, 1, lambda: None, lambda _: LocalSource(prepare, eligible))

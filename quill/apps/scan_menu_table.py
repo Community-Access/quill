@@ -175,6 +175,11 @@ class ScanMenus:
                     None,
                     ("text", "Save page &text...\tCtrl+S", lambda: self.save(False)),
                     ("pdf", "Export as &PDF...", self.export_pdf),
+                    (
+                        "send_stream",
+                        "Send to &Victor Reader Stream...\tAlt+Shift+V",
+                        self.send_stream,
+                    ),
                     ("document_text", "Save &all text...", self.export_document_text),
                     row("open_quill", open_label(self.editor_found())),
                     Sub(

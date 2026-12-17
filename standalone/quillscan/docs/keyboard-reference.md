@@ -19,6 +19,7 @@ Tab and Shift+Tab move between the scanner selector, page list and text editor. 
 | Ctrl+Alt+Shift+J | Picture Maker: make, change and check pictures. |
 | F6 | Next area: Get pages from, scanners, pages, text, status items. |
 | Shift+F6 | Previous area. |
+| Alt+Shift+V | Review the selected page’s corrected text for a Victor Reader Stream V3 card. |
 | Alt+Enter | Page information. |
 | Ctrl+D | Describe this page. |
 | Ctrl+Shift+D | Copy picture with description: choose the format, such as the picture with its description as alt text for Word. |

@@ -1058,6 +1058,7 @@
   ["a QuillVille app", "apps/scan_menu_table.py Scan and read once", "Shift+F5"],
   ["a QuillVille app", "apps/scan_menu_table.py Scan next book page", "F8"],
   ["a QuillVille app", "apps/scan_menu_table.py Scan without reading", "Shift+F5"],
+  ["a QuillVille app", "apps/scan_menu_table.py Send to Victor Reader Stream...", "Alt+Shift+V"],
   ["a QuillVille app", "apps/scan_menu_table.py Spell the word at the cursor", "Ctrl+F7"],
   ["a QuillVille app", "apps/scan_menu_table.py Stop", "Esc"],
   ["a QuillVille app", "apps/scan_proofread.py Next heading", "F11"],

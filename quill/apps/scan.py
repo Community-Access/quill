@@ -225,6 +225,7 @@ class ScanWindow(
             "refresh": not self.busy,
             "open": not self.busy,
             "new_session": not self.busy,
+            "send_stream": self.current is not None and not self.busy,
             "document_text": bool(self.pages) and not self.busy,
             "pdf": bool(self.pages) and not self.busy,
             "scribe_page": self.current_page_scribe_allowed() and not self.busy,

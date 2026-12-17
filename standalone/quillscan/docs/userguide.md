@@ -883,6 +883,19 @@ When the PDF is saved, Scan says so once, with the page count, the kind and the 
 
 **A searchable PDF needs Tesseract.** It needs an installed local Tesseract engine and language data, whichever model you read with. Without it, the window says "(Tesseract is not installed)" beside Searchable PDF and opens on Images-only PDF; choose **Read > Get Tesseract** to install it. OCR may omit words. After export, search for a distinctive word on each page and check the page order. If a page has no recognized text, export stops and reports its number. Check that page's orientation, language and contrast before retrying. Searchable PDFs from Scan have no accessibility tags or verified reading order, and Scan does not make a text-only or tagged PDF: for the words alone, use **Save all text**.
 
+## Send one page to Victor Reader Stream
+
+Select a page and choose **File > Send to Victor Reader Stream** (Alt+Shift+V).
+Read the corrected text and check for private details. A picture mask does
+not hide words in the text. Only the text you approve goes into the HTML
+copy. Scan leaves the picture, original reading and other pages alone.
+Sensitive pages, card sides and Connect job pages cannot be sent.
+
+Press Space on the approval checkbox and choose **Choose card**. Select your
+Stream V3 SD card in a Windows reader, choose **Prepare**, then review the
+space and choose **Send**. Escape cancels. Wait for Windows to confirm safe
+removal. Find the dated page under **Text > Scans**.
+
 ## Save all text
 
 Choose **File > Save all text**. All pages start selected. Move with the arrow keys and press Space to toggle individual pages. Press Enter and choose a new text filename. If a selected page is empty, Scan identifies its page number. Continue to keep its position or cancel and recognize or edit that page first.

@@ -1,5 +1,9 @@
 # QUILL Scan changelog
 
+## Unreleased
+
+- Send a reviewed copy of one page’s corrected text to a Stream V3 SD card with Alt+Shift+V.
+
 ## 1.3.0
 
 - **Start a new session without closing Scan (File > New session, Ctrl+N).** When one document is done, Ctrl+N clears the pages and their text so you can scan the next. If there is unsaved work, Scan first asks whether to save it: Save, Don't Save, or Cancel, which is the default and changes nothing. After Don't Save, File > Recover interrupted session can still bring the pages back until you close Scan. Pictures you added from your own folders are never touched, and your scanner and settings stay as they are.

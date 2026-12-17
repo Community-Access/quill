@@ -25,6 +25,11 @@ def save_problem(error):
 
 
 class DocumentTextExport:
+    def send_stream(self):
+        from quill.apps.scan_stream import send
+
+        send(self)
+
     def export_document_text(self):
         if self.busy or not self.pages:
             return
