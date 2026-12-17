@@ -200,10 +200,32 @@ def test_failed_wav_write_keeps_the_audio_and_cleans_up(
         recorder.stop()
     assert list(tmp_path.iterdir()) == []  # no zero-byte temp file left behind
     assert recorder.captured_frames() == b"\x01\x00\x02\x00\x03\x00"  # still ours
+    assert recorder.has_unsaved_audio is True
+    with pytest.raises(capture.CaptureWriteError, match="unsaved recording"):
+        recorder.start()
 
     monkeypatch.setattr(capture, "write_wav_pcm16", real_write)  # space freed; try again
     path = recorder.stop()
     assert path.is_file() and path.stat().st_size > 44
+    assert recorder.has_unsaved_audio is False
+
+
+def test_discard_releases_capture_frames_left_by_a_failed_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def full_disk(path: Path, frames: bytes, **kw: Any) -> None:
+        raise OSError(28, "No space left on device")
+
+    monkeypatch.setattr(capture, "write_wav_pcm16", full_disk)
+    recorder = capture.MicRecorder()
+    recorder._chunks = [b"\x01\x00"]
+
+    with pytest.raises(capture.CaptureWriteError):
+        recorder.stop()
+    recorder.discard()
+
+    assert recorder.has_unsaved_audio is False
+    assert recorder.captured_frames() == b""
 
 
 def test_dictation_falls_back_to_the_recovery_store_when_temp_is_full(
