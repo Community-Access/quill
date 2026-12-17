@@ -8,6 +8,9 @@ braille display, magnification, high contrast, voice control, a switch or the
 keyboard alone, should be able to install QUILL and its companion apps, use
 them for real work, read their documentation and contribute to them.
 
+This repository uses focused CI path filters so documentation-only changes do
+not queue unrelated heavy security and installer workflows.
+
 This document covers QUILL and the QuillVille family built from this
 repository (QUILL, QUILL Lite, Quill Radio, QUILL Cast, QUILL Transcribe and
 the other companion apps), their installers, their documentation and the
