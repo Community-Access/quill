@@ -90,10 +90,12 @@ def test_time_and_context():
     assert nav.go_to_time(DOC, "1:02:30") == (3, 0)
     assert nav.position_for_time(DOC, 1200) == (0, 1)
     assert nav.position_for_time(TranscriptDocument(), 100) is None
-    assert nav.where_am_i(DOC, (2, 0)) == "Nia, section Pricing, 12 minutes 30 seconds, turn 3 of 4"
+    assert nav.where_am_i(DOC, (2, 0)) == (
+        "Nia, section Pricing, 12 minutes 30 seconds, turn 3 of 4, 1 second long"
+    )
     assert (
         nav.where_am_i(TranscriptDocument(turns=(turn("", 0, "Hello"),)), (0, 0))
-        == "0 seconds, turn 1 of 1"
+        == "0 seconds, turn 1 of 1, 1 second long"
     )
 
 

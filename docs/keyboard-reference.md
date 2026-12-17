@@ -1389,10 +1389,11 @@ These shortcuts apply while the read-only transcript has focus. Press Escape to 
 | H | Next Section | Moves to the next section heading, which says when the section starts. |
 | Shift+H | Previous Section | Moves to the heading of the section you are in, or the one before it. |
 | Ctrl+Shift+H | Sections List | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+Shift+F | Speakers List | Lists each speaker in the order first heard, with how long they talk, their share of the talking and their number of turns. Enter goes to their next turn. |
 | Ctrl+G | Go to Time | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
 | Ctrl+. | Go to What's Playing | Moves to the line being played now. Playback never moves your place by itself. |
 | Enter | Play from Here | Plays from the line you are on, when this transcript's recording is playing. |
-| W | Where Am I | Says who is speaking, the section, the time and which turn this is. |
+| W | Where Am I | Says who is speaking, the section, the time, which turn this is and how long the turn runs. |
 | Ctrl+F | Find | Finds words in the transcript and says when they were said and by whom. |
 | F3 | Find Next | Finds the same words again, further on. |
 | Shift+F3 | Find Previous | Finds the same words again, further back. |

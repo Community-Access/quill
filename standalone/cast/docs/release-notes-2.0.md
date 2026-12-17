@@ -47,7 +47,11 @@ optional AI preview of speaker names, sections and a summary.
 You can take a downloaded episode offline and still make a transcript.
 Both the installed and portable copies include English and Spanish speech
 models. To label voices, check **Find speakers** (**Alt+F**). The first time,
-Cast offers a separate download. You can say no and still get the words.
+Cast offers a separate download of about 121 MB. You can say no and still
+get the words. Speakers are found before the words, so a new speaker starts
+a new paragraph at the right word, even mid-sentence. In the transcript
+reader, **Ctrl+Shift+F** lists everyone with how long they talk; **Enter**
+goes to that person's next turn.
 To save in Word format, press **Alt+U**, then **Alt+F** and choose **Word
 document**. Once you open the transcript, press **Alt+A** for **Save As**.
 

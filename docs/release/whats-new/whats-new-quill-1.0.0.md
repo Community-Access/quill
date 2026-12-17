@@ -4,7 +4,7 @@
 
 Press **Shift+F5** for Transcribe a Recording. A local model is the default. **Alt+I** tries the first minute on your computer. **Alt+U** chooses the format, sections, speaker labels and timestamps. Open the result in a new document or insert it at the cursor without replacing a selection.
 
-**Find speakers** (Alt+F) starts off. Download the optional local models in Speech Models (about 42 MB); then choose **Not sure** or give a count from 2 to 8. Review the labels before sharing.
+**Find speakers** (Alt+F) starts off. Download the optional speaker model in Speech Models (about 121 MB); it finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. In the reader, **Ctrl+Shift+F** lists everyone with how long they talk, and **Enter** goes to their next turn. When you transcribe, choose **Not sure** or give a count from 2 to 8. Review the labels before sharing.
 
 To use Google Gemini, OpenAI or Microsoft Azure instead, press **Alt+V**. Review the cost and privacy details and decide separately for each file. Test asks before sending generated silence. Safe Mode blocks cloud transcription. Watch Folders have their own consent settings: check what audio or transcript words a watch action would send before saving it.
 
