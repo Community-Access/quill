@@ -27,42 +27,34 @@ _WINRT_MODS = [
 ]
 
 
+def _without_winrt():
+    # An import updates the parent package as well as sys.modules. Restore
+    # both so the next OCR call and its availability probe see the same module.
+    import importlib
+
+    from quill.platform import windows
+
+    mod_name = "quill.platform.windows.windows_ocr"
+    with (
+        patch.object(windows, "windows_ocr", create=True),
+        patch.dict(sys.modules, dict.fromkeys(_WINRT_MODS)),
+    ):
+        sys.modules.pop(mod_name, None)
+        return importlib.import_module(mod_name)
+
+
 def test_module_imports_without_winrt() -> None:
     """H-3-platform: windows_ocr imports cleanly when the winrt packages are absent."""
-    # Remove the module from the cache so the import runs fresh.
-    mod_name = "quill.platform.windows.windows_ocr"
-    cached = sys.modules.pop(mod_name, None)
-    with patch.dict(sys.modules, {m: None for m in _WINRT_MODS}):  # type: ignore[arg-type]
-        try:
-            import importlib
-
-            mod = importlib.import_module(mod_name)
-        finally:
-            # Restore original state whether the test passes or fails.
-            sys.modules.pop(mod_name, None)
-            if cached is not None:
-                sys.modules[mod_name] = cached
-    # If we got here without ImportError the module is importable.
+    mod = _without_winrt()
     assert hasattr(mod, "recognize_with_windows_ocr")
-    assert mod._WINRT_AVAILABLE is False  # type: ignore[attr-defined]
+    assert mod._WINRT_AVAILABLE is False
 
 
 def test_recognize_raises_ocr_unavailable_when_winrt_missing() -> None:
-    """H-3-platform: recognize_with_windows_ocr raises OcrUnavailableError when winrt absent."""
-    from quill.io.ocr import OcrUnavailableError
-
-    mod_name = "quill.platform.windows.windows_ocr"
-    cached = sys.modules.pop(mod_name, None)
     import pytest
 
-    with patch.dict(sys.modules, {m: None for m in _WINRT_MODS}):  # type: ignore[arg-type]
-        try:
-            import importlib
+    from quill.io.ocr import OcrUnavailableError
 
-            mod = importlib.import_module(mod_name)
-            with pytest.raises(OcrUnavailableError, match="winrt"):
-                mod.recognize_with_windows_ocr(Path("dummy.png"), None)
-        finally:
-            sys.modules.pop(mod_name, None)
-            if cached is not None:
-                sys.modules[mod_name] = cached
+    mod = _without_winrt()
+    with pytest.raises(OcrUnavailableError, match="winrt"):
+        mod.recognize_with_windows_ocr(Path("dummy.png"), None)
