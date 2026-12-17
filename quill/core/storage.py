@@ -145,7 +145,7 @@ def read_json_strict(
 
     Unlike :func:`read_json` a file that exists but cannot be read or parsed
     raises :class:`StoreUnreadableError`, so the caller can refuse to write.
-    Unless *expected_type* is supplied, a non-``None`` default also defines
+    Shape checking is opt-in: supply *expected_type* when the caller knows
     the required top-level JSON shape.
     Use this for every read that is followed by a save of the same store.
     """
@@ -168,10 +168,7 @@ def read_json_strict(
         raise StoreUnreadableError(
             f"{path.name} is damaged; it was left as it is.", damaged=True
         ) from exc
-    required_type = expected_type
-    if required_type is None and default is not None:
-        required_type = type(default)
-    if required_type is not None and not isinstance(data, required_type):
+    if expected_type is not None and not isinstance(data, expected_type):
         raise StoreUnreadableError(
             f"{path.name} has the wrong JSON shape; it was left as it is.",
             damaged=True,

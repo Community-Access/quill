@@ -164,7 +164,7 @@ class FamilyPromptStore:
 
     def _object_for_write(self, path: Path) -> dict[str, Any]:
         try:
-            data = read_json_strict(path, {})
+            data = read_json_strict(path, {}, expected_type=dict)
         except StoreUnreadableError as error:
             raise FamilyPromptError(
                 "Your prompts could not be read safely, so nothing was changed."
