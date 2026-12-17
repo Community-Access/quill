@@ -137,7 +137,7 @@ raising, so one bad config file can never crash a load path -- and the critical
 stores (settings, keymap) additionally quarantine the bad file first.
 Read-modify-write stores instead use `read_json_strict`, so an unreadable or
 wrong-shaped file is never overwritten. If a caller deliberately starts fresh,
-`quarantine_damaged` first preserves the bytes as `<name>.bad-<stamp>`.
+`quarantine_damaged` first preserves the bytes as `<name>.bad-<n>`.
 
 ## Installer interaction
 

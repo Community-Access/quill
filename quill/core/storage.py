@@ -177,15 +177,13 @@ def read_json_strict(
 
 
 def quarantine_damaged(path: Path) -> Path | None:
-    """Rename a damaged store to ``<name>.bad-<stamp>`` and return its path.
+    """Rename a damaged store to ``<name>.bad-<n>`` and return the new path.
 
     For a caller that decides to start fresh after :class:`StoreUnreadableError`
     with ``damaged=True``: the user's bytes are kept, never overwritten.
     """
-    stamp = time.time_ns()
     for number in range(1, 1000):
-        suffix = str(stamp) if number == 1 else f"{stamp}-{number}"
-        target = path.with_name(f"{path.name}.bad-{suffix}")
+        target = path.with_name(f"{path.name}.bad-{number}")
         if not target.exists():
             try:
                 path.replace(target)
