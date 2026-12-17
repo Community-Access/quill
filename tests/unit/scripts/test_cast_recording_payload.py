@@ -52,7 +52,7 @@ def test_cast_discloses_both_included_and_optional_recording_models() -> None:
     components = json.loads(
         (ROOT / "quill/data/third_party/components.json").read_text(encoding="utf-8")
     )
-    for key in ("sherpa-onnx", "dictation-models", "recording-speakers"):
+    for key in ("sherpa-onnx", "dictation-models", "recording-speakers-nemotron"):
         row = next(component for component in components["components"] if component["id"] == key)
         assert "cast" in row["products"]
         assert row["name"] in text
