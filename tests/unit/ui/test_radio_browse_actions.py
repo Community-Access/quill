@@ -190,7 +190,12 @@ def test_adding_a_server_probes_first_and_stores_it(monkeypatch: pytest.MonkeyPa
 
     added: list[str] = []
     monkeypatch.setattr(my_servers, "probe", lambda root, safe_mode=False: (root, 4))
-    monkeypatch.setattr(my_servers.ServerStore, "add", lambda self, url, name="": added.append(url))
+
+    def add(self, url: str, name: str = ""):
+        added.append(url)
+        return my_servers.Server(url, name)
+
+    monkeypatch.setattr(my_servers.ServerStore, "add", add)
 
     host = _Host(typed="http://stream.example.org:8000")
     browse_actions.perform(host, "addserver")
@@ -304,6 +309,51 @@ def test_a_channel_address_that_is_not_one_is_refused_before_the_network() -> No
 # --- a saved video is a *video*, not an address --------------------------------
 
 
+@pytest.mark.parametrize(
+    ("verb", "kind", "url"),
+    [
+        ("addvideo", "video", "https://youtu.be/abcdefghijk"),
+        ("addplaylist", "playlist", "https://www.youtube.com/playlist?list=PL123"),
+    ],
+)
+def test_duplicate_saved_link_does_not_refetch_or_rewrite(monkeypatch, tmp_path, verb, kind, url):
+    from quill.core.radio import youtube_saved as saved
+
+    monkeypatch.setattr(saved, "app_data_dir", lambda: tmp_path)
+    store = saved.SavedStore()
+    existing = store.add(kind, url, name="My saved title")
+    assert existing is not None
+    before = store._path().read_bytes()
+    pending = []
+    host = _Host(typed=existing.url)
+    monkeypatch.setattr(host._task_manager, "submit", lambda *a, **kw: pending.append(kw))
+    browse_actions.perform(host, verb)
+    assert not pending and not host.reloaded
+    assert "already" in host.said[-1].lower()
+    assert store._path().read_bytes() == before
+
+
+def test_duplicate_during_fetch_and_replacement_do_not_accept_old_title(monkeypatch, tmp_path):
+    from quill.core.radio import youtube_saved as saved
+
+    monkeypatch.setattr(saved, "app_data_dir", lambda: tmp_path)
+    url = "https://www.youtube.com/watch?v=abcdefghijk"
+    host = _Host(typed=url)
+    store = saved.SavedStore()
+    pending = []
+    monkeypatch.setattr(host._task_manager, "submit", lambda *a, **kw: pending.append(kw))
+    browse_actions.perform(host, "addvideo")
+    browse_actions.perform(host, "addvideo")
+    assert len(pending) == 1
+    store.remove(url)
+    browse_actions.perform(host, "addvideo")
+    assert len(pending) == 2
+    pending[1]["on_success"]("new", saved.SavedItem(kind=saved.VIDEO, url=url, name="Current"))
+    pending[0]["on_success"]("old", saved.SavedItem(kind=saved.VIDEO, url=url, name="Obsolete"))
+    assert store.all()[0].name == "Current"
+    assert not any("Obsolete" in message for message in host.said)
+
+
 def test_adding_a_video_stores_it_then_names_it(monkeypatch: pytest.MonkeyPatch) -> None:
     """The row is saved first and described second, and the title is spoken.
 
@@ -323,7 +373,9 @@ def test_adding_a_video_stores_it_then_names_it(monkeypatch: pytest.MonkeyPatch)
         ),
     )
     monkeypatch.setattr(
-        youtube_saved.SavedStore, "describe", lambda self, details: described.append(details)
+        youtube_saved.SavedStore,
+        "describe",
+        lambda self, details, **_kw: described.append(details) or details,
     )
     monkeypatch.setattr(
         youtube_saved,
@@ -387,7 +439,7 @@ def test_adding_a_playlist_reads_its_name(monkeypatch: pytest.MonkeyPatch) -> No
         "add",
         lambda self, kind, url, name="": youtube_saved.SavedItem(kind=kind, url=url),
     )
-    monkeypatch.setattr(youtube_saved.SavedStore, "describe", lambda self, details: details)
+    monkeypatch.setattr(youtube_saved.SavedStore, "describe", lambda self, details, **_kw: details)
     monkeypatch.setattr(
         youtube_saved,
         "fetch_playlist_details",
@@ -456,3 +508,37 @@ def test_the_podcast_index_search_row_asks_that_one_directory(
     assert runs == [("the Podcast Index", ("Podcast Index",))]
     # Derived from the source table rather than a second list to keep in step.
     assert any(t.seed_id == "podcastindex" for t in federated_browse.TARGETS)
+
+
+def test_add_server_keeps_account_details_out_of_speech_probe_and_profile(
+    monkeypatch: pytest.MonkeyPatch, tmp_path
+) -> None:
+    from quill.core.radio import my_servers
+
+    requests = []
+    monkeypatch.setattr(my_servers, "app_data_dir", lambda: tmp_path)
+
+    def status(url: str) -> str:
+        requests.append(url)
+        return '{"icestats":{"source":{"mount":"/talk"}}}'
+
+    monkeypatch.setattr(my_servers, "_fetch", status)
+    host = _Host(typed="https://listener@ice.example:8000/talk?channel=private")
+    browse_actions.perform(host, "addserver")
+    assert requests == ["https://ice.example:8000/status-json.xsl"]
+    assert host.reloaded == ["myservers"]
+    assert all("listener" not in text and "private" not in text for text in host.said)
+    assert "listener" not in (tmp_path / "radio-my-servers.json").read_text(encoding="utf-8")
+    assert my_servers.ServerStore().all()[0].display_name == "ice.example:8000"
+
+
+def test_add_server_does_not_report_success_when_saving_fails(monkeypatch: pytest.MonkeyPatch):
+    from quill.core.radio import my_servers
+
+    monkeypatch.setattr(my_servers, "probe", lambda root, safe_mode=False: (root, 1))
+    monkeypatch.setattr(my_servers.ServerStore, "add", lambda self, url: None)
+    host = _Host(typed="http://listener@ice.example")
+    browse_actions.perform(host, "addserver")
+    assert host.reloaded == []
+    assert "could not be saved" in host.said[-1]
+    assert all("listener" not in text for text in host.said)

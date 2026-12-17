@@ -93,7 +93,7 @@ class PracticeDictationFrame(wx.Frame):
         root.Add(self.sentence, 0, wx.EXPAND | wx.ALL, _PAD)
 
         field_label = wx.StaticText(panel, label="&Practice field:")
-        self.field = wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_RICH2)
+        self.field = wx.TextCtrl(panel, style=wx.TE_MULTILINE)
         self.field.SetName("Practice field")
         self.field.SetHelpText(
             "QUILL Transcribe's own field. While dictation is on here, what you say "

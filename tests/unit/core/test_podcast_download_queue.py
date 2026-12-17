@@ -70,8 +70,8 @@ def test_cancel_show_cancels_every_item_identity_but_preserves_other_subscriptio
 # -- _fetch_chunked (pure-ish, one mocked egress site) ----------------------
 
 
-def test_fetch_chunked_refuses_non_https(tmp_path: Path) -> None:
-    with pytest.raises(DownloadError):
+def test_fetch_chunked_refuses_single_label_host(tmp_path: Path) -> None:
+    with pytest.raises(download_queue.DownloadRefusedError):
         _fetch_chunked(
             "http://x/e.mp3",
             tmp_path / "e.mp3",
@@ -154,7 +154,8 @@ def test_fetch_chunked_resumes_from_partial_file_with_range_header(
     dest.with_name("e.mp3.part.meta").write_text('"etag-1"', encoding="utf-8")
     captured_headers: dict[str, str] = {}
 
-    def fake_urlopen(request: object, timeout: float, context: object) -> _FakeResponse:
+    def fake_urlopen(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         captured_headers.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"chunk2"], status=206, content_length=6)
 
@@ -552,7 +553,10 @@ def test_a_refusal_is_named_and_never_retried(
         raise download_queue.urllib.error.HTTPError("https://x/e.mp3", 404, "Not Found", {}, None)  # type: ignore[arg-type]
 
     monkeypatch.setattr(feed_auth, "urlopen_auth_safe", not_found)
-    with pytest.raises(download_queue.DownloadRefusedError, match="HTTP 404, not found"):
+    with pytest.raises(
+        download_queue.DownloadRefusedError,
+        match=r"no longer on the publisher's server \(HTTP 404\)",
+    ):
         _fetch_chunked(
             "https://x/e.mp3",
             tmp_path / "ep.mp3",
@@ -678,7 +682,8 @@ def test_a_completed_download_replaces_an_older_episode_atomically(
     dest.write_bytes(b"old complete copy")
     seen: dict[str, str] = {}
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         seen.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"new"], content_length=3)
 
@@ -696,7 +701,8 @@ def test_a_partial_with_no_validator_restarts_instead_of_splicing(
     dest.with_name("e.mp3.part").write_bytes(b"yesterday")
     seen: dict[str, str] = {}
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         seen.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"today"], content_length=5)
 
@@ -714,7 +720,8 @@ def test_a_changed_episode_answers_200_and_the_partial_is_not_appended(
     dest.with_name("e.mp3.part.meta").write_text('"old"', encoding="utf-8")
     seen: dict[str, str] = {}
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         seen.update(dict(request.headers))  # type: ignore[attr-defined]
         return _FakeResponse([b"new-rendition"], status=200, content_length=13)
 
@@ -755,7 +762,8 @@ def test_416_on_a_stale_partial_restarts_the_download(
     dest.with_name("e.mp3.part.meta").write_text('"v"', encoding="utf-8")
     calls: list[bool] = []
 
-    def opener(request: object, timeout: float, context: object) -> _FakeResponse:
+    def opener(request: object, timeout: float, enclosure: bool) -> _FakeResponse:
+        assert enclosure
         ranged = "Range" in request.headers  # type: ignore[attr-defined]
         calls.append(ranged)
         if ranged:
@@ -781,3 +789,43 @@ def test_a_rename_that_fails_at_the_end_is_named_as_a_disk_error(
     dest = tmp_path / "e.mp3"
     with pytest.raises(download_queue.DownloadDiskError):
         _go(dest, monkeypatch, lambda *a, **k: _FakeResponse([b"abc"], content_length=3))
+
+
+def test_download_front_changes_worker_order_without_resuming_paused(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        feed_auth,
+        "urlopen_auth_safe",
+        lambda *args, **kwargs: _FakeResponse([b"test"], content_length=4),
+    )
+    done = threading.Event()
+    finished = []
+
+    def completed(item):
+        finished.append(item.item_id)
+        if len(finished) == 3:
+            done.set()
+
+    queue = PodcastDownloadQueue(max_concurrent=1, on_completed=completed)
+    try:
+        queue.pause_all()
+        for name in ("one", "hold", "two", "three"):
+            queue.enqueue(
+                name,
+                show_id="show",
+                episode_guid=name,
+                url="https://x/audio",
+                destination=tmp_path / f"{name}.mp3",
+            )
+        assert queue.pause_item("hold")
+        assert queue.prioritize_waiting("hold", "front") is None
+        assert queue.prioritize_waiting("one", "down") == (2, 3)
+        assert queue.prioritize_waiting("one", "up") == (1, 3)
+        assert queue.prioritize_waiting("three", "front") == (1, 3)
+        assert [item.item_id for item in queue.waiting_items()] == ["three", "one", "two"]
+        assert queue.all_paused and not finished
+        queue.resume_all()
+        assert done.wait(5)
+        assert finished == ["three", "one", "two"]
+        assert queue.get("hold").status == "paused"
+    finally:
+        queue.shutdown()

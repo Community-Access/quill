@@ -264,6 +264,9 @@ COMMAND_NEEDS: dict[str, str] = {
     "cmd_player_recap": TEXT,
     "cmd_inkwell_suggest": TEXT,
     "cmd_beacon_describe_picture": PICTURES,
+    # Describe from Camera (issue #2285) sends the picture it takes.
+    "cmd_beacon_describe_camera": PICTURES,
+    "cmd_studio_describe_camera": PICTURES,
     "cmd_dictation_tidy": TEXT,
     "cmd_ai_task": AGENT_TOOLS,
     "cmd_ai_alt_text": AGENT_TOOLS,
@@ -277,6 +280,13 @@ COMMAND_NEEDS: dict[str, str] = {
     # send nothing and are never gated.
     "cmd_studio_describe_folder": PICTURES,
     "cmd_studio_describe_again": PICTURES,
+    # Check AI Description (#2284): sends the shipped sample picture.
+    "cmd_ai_check_description": PICTURES,
+    # Describe the Screen and its three siblings (#2282): each sends one picture.
+    "cmd_describe_screen": PICTURES,
+    "cmd_describe_window": PICTURES,
+    "cmd_describe_focus": PICTURES,
+    "cmd_describe_clipboard_picture": PICTURES,
 }
 
 

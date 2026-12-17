@@ -1,0 +1,88 @@
+"""Home forecast view routing without opening a display or contacting a provider."""
+
+from types import SimpleNamespace
+from unittest.mock import Mock
+
+from quill.core.weather.models import CurrentConditions, WeatherLocation, WeatherReport
+from quill.core.weather.settings import WeatherSettings
+from quill.ui.weather import home_views, report_text
+
+
+def test_render_current_keeps_alerts_and_other_forecasts_out_of_the_reading_pane():
+    from quill.core.weather.models import ForecastPeriod, WeatherAlert
+
+    place = WeatherLocation(display_name="Tucson", latitude=32, longitude=-110)
+    report = WeatherReport(
+        location=place,
+        current=CurrentConditions(temperature_f=71, text_description="Sunny"),
+        periods=[
+            ForecastPeriod(
+                name="Tonight",
+                temperature=55,
+                temperature_unit="F",
+                short_forecast="Clear",
+                detailed_forecast="Clear, with a low around 55.",
+            )
+        ],
+        alerts=[WeatherAlert(id="123", event="Flood Warning", instruction="Move to higher ground")],
+    )
+    settings = WeatherSettings()
+    current = report_text.compose_view("Tucson", report, settings, "current")
+    assert "71 degrees" in current
+    assert "Move to higher ground" not in current
+    assert "Tonight" not in current
+    assert "Tonight" in report_text.compose_view("Tucson", report, settings, "forecast")
+
+
+def test_next_hour_uses_fresh_regular_forecast_without_submitting_another_job(monkeypatch):
+    import time
+
+    place = WeatherLocation(display_name="Tucson", latitude=32, longitude=-110)
+    report = WeatherReport(
+        location=place,
+        next_hour_checked=1800.0,
+        next_hour_grid={
+            "minutely_15_units": {"precipitation": "mm"},
+            "minutely_15": {"time": [2700, 3600, 4500, 5400], "precipitation": [0, 1, 2, 0]},
+        },
+    )
+    host = SimpleNamespace(
+        _home_result=report,
+        _safe_mode=False,
+        _home_next_hour_generation=0,
+        _home_next_hour_pending=None,
+        _home_set_text=Mock(),
+        _task_manager=SimpleNamespace(submit=Mock()),
+    )
+    monkeypatch.setattr(time, "time", lambda: 1800)
+    home_views.render_next_hour(host, place, WeatherSettings(temperature_unit="C"))
+    host._task_manager.submit.assert_not_called()
+    rendered = host._home_set_text.call_args.args[0]
+    assert "between 15 and 30" in rendered
+    assert "3.0 millimeters" in rendered
+    assert "not live radar" in rendered
+
+
+def test_late_next_hour_reply_does_not_replace_forecast_pane(wx_call_after):
+    import pytest
+
+    pytest.importorskip("wx")
+    wx_call_after()
+    place = WeatherLocation(display_name="Tucson", latitude=32, longitude=-110)
+    index = [4]
+    host = SimpleNamespace(
+        _home_result=WeatherReport(location=place),
+        _safe_mode=False,
+        _home_next_hour_generation=0,
+        _home_next_hour_pending=None,
+        _home_set_text=Mock(),
+        _home_location=lambda: place,
+        _home_view=SimpleNamespace(GetSelection=lambda: index[0]),
+        _task_manager=SimpleNamespace(submit=Mock()),
+    )
+    home_views.render_next_hour(host, place, WeatherSettings())
+    callback = host._task_manager.submit.call_args.kwargs["on_success"]
+    host._home_set_text.reset_mock()
+    index[0] = 0
+    callback("weather-next-hour", "An old next-hour response")
+    host._home_set_text.assert_not_called()

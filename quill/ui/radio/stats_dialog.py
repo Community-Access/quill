@@ -61,9 +61,7 @@ class RadioStatsDialog:
         period_row.Add(self._period, 1, wx.EXPAND)
         root.Add(period_row, 0, wx.EXPAND | wx.ALL, 10)
 
-        self._report = wx.TextCtrl(
-            self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self._report = wx.TextCtrl(self.dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self._report.SetName("Your listening, by station and by network")
         set_spoken_name(self._report, "Your listening, by station and by network")
         root.Add(self._report, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 10)
@@ -153,6 +151,7 @@ class RadioStatsDialog:
                     item_header="Programme",
                 ),
                 encoding="utf-8",
+                newline="",
             )
         except OSError as error:
             self._announce(f"Could not save that file: {error}.")
@@ -187,7 +186,11 @@ class RadioStatsDialog:
             return
         from quill.core.radio import stats
 
-        removed = stats.clear_sessions(self._data_dir)
+        try:
+            removed = stats.clear_sessions(self._data_dir)
+        except OSError:
+            self._announce("Could not clear listening history. Please try again.")
+            return
         self._refresh()
         self._announce(
             f"Deleted {removed} session{'' if removed == 1 else 's'}."

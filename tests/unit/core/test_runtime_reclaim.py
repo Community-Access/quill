@@ -181,6 +181,85 @@ def test_shortcut_matching_is_by_folder_not_prefix(tmp_path: Path) -> None:
     assert slots_launched_by(root, ["3.13", "3.13-beta"], [beta]) == {"3.13-beta"}
 
 
+@pytest.mark.parametrize("prefix", [b"lnk", b"link"])
+@pytest.mark.parametrize("separator", ["\\", "/"])
+def test_radio_shortcut_preserves_slot_for_unicode_profiles(tmp_path, separator, prefix):
+    root = tmp_path / "Élodie" / "Runtime"
+    data = tmp_path / "data"
+    _slots(root, "3.13", "3.13-beta")
+    data.mkdir()
+    target = str(root / "3.13" / "QuillVilleRuntime.exe").upper()
+    command = '"' + target.replace("\\", "/").replace("/", separator) + '" -m quill.apps.radio'
+    shortcut = prefix + command.encode("utf-16-le") + b"\x00\x00"
+    results = reclaim(data, root, "3.14", InstallScan([], False), [shortcut], remove=_Remover())
+    assert {r.slot: r.action for r in results} == {"3.13": "kept", "3.13-beta": "removed"}
+
+
+@pytest.mark.parametrize("raw", [b"{", b'{"refs":null}', b'{"refs":{"3.13":[null]}}'])
+def test_invalid_registration_never_authorizes_cleanup(tmp_path, monkeypatch, raw):
+    root, data = tmp_path / "Runtime", tmp_path / "data"
+    _slots(root, "3.13")
+    data.mkdir()
+    state = data / "runtime.state.json"
+    state.write_bytes(raw)
+    monkeypatch.setattr(runtime_cli, "_data_dir", lambda: data)
+    monkeypatch.setattr(runtime_reclaim, "runtime_root", lambda: root)
+    monkeypatch.setattr(runtime_reclaim, "scan_installs", lambda: InstallScan([], False))
+    monkeypatch.setattr(runtime_reclaim, "launch_references", lambda: [])
+    assert runtime_cli.main(["unregister", "cast", "3.13"]) != 10
+    assert runtime_cli.main(["register", "radio", "3.14"]) != 0
+    assert runtime_cli.main(["reclaim-old-slots", "3.14"]) == 0
+    assert state.read_bytes() == raw
+    assert (root / "3.13").is_dir()
+
+
+def test_unregister_requires_evidence_that_this_app_used_this_slot(tmp_path, monkeypatch):
+    monkeypatch.setattr(runtime_cli, "_data_dir", lambda: tmp_path)
+    assert runtime_cli.main(["unregister", "radio", "3.13"]) == 0
+    runtime_refs.register(tmp_path, "radio", "3.14-beta")
+    assert runtime_cli.main(["unregister", "radio", "3.13"]) == 0
+    assert runtime_refs.slot_referenced(tmp_path, "3.14-beta")
+
+
+def test_startup_command_with_a_localappdata_variable_keeps_radio(tmp_path, monkeypatch):
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path))
+    monkeypatch.setattr(runtime_cli, "_data_dir", lambda: tmp_path / "data")
+    root = runtime_reclaim.runtime_root()
+    _slots(root, "3.13")
+    cmd = r'"%LOCALAPPDATA%\QuillVille\Runtime\3.13\QuillVilleRuntime.exe" -m quill.apps.radio'
+    monkeypatch.setattr(runtime_reclaim, "scan_installs", lambda: InstallScan([], False))
+    monkeypatch.setattr(runtime_reclaim, "launch_references", lambda: [cmd.encode("utf-16-le")])
+    assert runtime_cli.main(["reclaim-old-slots", "3.14"]) == 0
+    assert (root / "3.13").is_dir()
+
+
+def test_launch_and_install_registrations_wait_for_each_other(tmp_path, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Event
+
+    first_write, release = Event(), Event()
+    writing = runtime_refs._save
+
+    def pause_first_write(data, refs):
+        if not first_write.is_set():
+            first_write.set()
+            assert release.wait(timeout=5)
+        writing(data, refs)
+
+    monkeypatch.setattr(runtime_refs, "_save", pause_first_write)
+    monkeypatch.setattr(runtime_cli, "_data_dir", lambda: tmp_path)
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        cast = pool.submit(runtime_cli.main, ["register", "cast", "3.14"])
+        assert first_write.wait(timeout=5)
+        try:
+            assert (tmp_path / "runtime.state.json.lock").exists()
+            radio = pool.submit(runtime_cli.main, ["register", "radio", "3.13"])
+        finally:
+            release.set()
+        assert cast.result(timeout=5) == radio.result(timeout=5) == 0
+    assert runtime_refs.all_refs(tmp_path) == {"3.13": ["radio"], "3.14": ["cast"]}
+
+
 def test_an_old_install_without_an_ini_keeps_stable_slots(tmp_path: Path) -> None:
     old = tmp_path / "Quill Radio"
     old.mkdir()

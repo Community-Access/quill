@@ -66,7 +66,7 @@ class _Controller:
         return self.rate
 
     def set_playback_rate(self, rate: float) -> float:
-        self.rate = max(0.25, min(4.0, rate))
+        self.rate = max(0.25, min(5.0, rate))  # the family scale, as the real one
         return self.rate
 
     def go_to_adjacent_chapter(self, delta: int) -> int:
@@ -198,9 +198,28 @@ def test_speed_steps_land_on_round_numbers() -> None:
 
 def test_speed_stops_at_the_ends_rather_than_pretending() -> None:
     host, _ = _host()
+    host._radio_controller.rate = 5.0
+    ui.speed_up(host)
+    assert host.said == ["Already at 5 times speed."]
+
+
+def test_speed_steps_follow_the_familys_fine_steps() -> None:
+    """Fine speed steps (0.05) reach Radio too: one setting, every app."""
+    from quill.core.media import speed_prefs
+    from quill.core.paths import app_data_dir
+
+    speed_prefs.save(app_data_dir(), speed_prefs.SpeedPrefs(step_mode=speed_prefs.FINE))
+    host, controller = _host()
+    ui.speed_up(host)
+    assert controller.rate == pytest.approx(1.05)
+    assert host.said == ["1.05 times speed."]
+
+
+def test_speed_goes_past_the_old_four_times_ceiling() -> None:
+    host, controller = _host()
     host._radio_controller.rate = 4.0
     ui.speed_up(host)
-    assert host.said == ["Already at 4 times speed."]
+    assert controller.rate == pytest.approx(4.25)
 
 
 def test_speed_on_live_radio_is_remembered_for_videos() -> None:

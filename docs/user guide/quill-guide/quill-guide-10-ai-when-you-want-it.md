@@ -478,7 +478,7 @@ key and pick a model. It used to be the AI Hub's job; the Hub's Provider page
 now just says which provider is in use and opens Use My Own AI Key.
 
 - **OpenRouter.** Paste your OpenRouter key. One OpenRouter key reaches many
-  models, including Claude, GPT-4o and Gemini.
+  models, including Claude, GPT-6 and Gemini.
 - **OpenAI.** Paste your OpenAI API key.
 - **Ollama on this computer.** No key needed. Install Ollama (`ollama serve`)
   and choose it; QUILL looks for it at `http://localhost:11434`. If Ollama runs
@@ -1551,10 +1551,62 @@ picture-reading model in Ollama on this computer. On any other AI the menu says
 nothing and offers to switch to one that can. Only the picture and your
 question are sent.
 
-Pictures and the editor: this, and **Suggest alt text with AI** in **Insert >
-Image...**, are the only AI features in QUILL that look at a picture, and both
-work only on pictures you choose. QUILL has no AI that looks at your screen or
-makes pictures or charts; every answer is text.
+Pictures and the editor: this, **Suggest alt text with AI** in **Insert >
+Image...**, and the four Describe commands below are the only AI features in
+QUILL that look at a picture, and each one looks only when you ask. QUILL has no
+AI that watches your screen or makes pictures or charts; every answer is text.
+
+### Describe the Screen, a Window, the Focused Item or the Clipboard Picture
+
+"What does this window show?" is one keystroke from anywhere in Windows. Press
+`Ctrl+Alt+Shift+F11` in any program, and QUILL captures the window in front of
+you and has your AI describe it: you hear a one-sentence summary, and the whole
+description opens in a window to read. The key works inside QUILL too. It needs
+QUILL to be running, in the tray or open, and an AI that can see pictures, the
+same ones Ask About an Image needs.
+
+**AI > Describe** has all four:
+
+- **Describe the Screen**: everything on every display.
+- **Describe the Active Window** (`Ctrl+Alt+Shift+F11`, a system-wide key).
+- **Describe the Focused Item**: just the control that has focus, found
+  through UI Automation, with its name and type sent along to help the AI. A
+  password field is never captured.
+- **Describe the Clipboard Picture**: a picture you copied, or a copied
+  picture file. **Say Clipboard** tells you when the clipboard holds a picture
+  and points you here.
+
+Only Describe the Active Window has a key out of the box. Every
+`Ctrl+Alt+Shift` letter is already a key somewhere in QUILL, QUILL Lite or
+another QuillVille app, and a system-wide key would take it away from them
+while QUILL runs. To give the others a key, or to change or clear this one,
+open **Tools > Global Hotkeys...**, choose the row and press **Assign...**. A key
+must include `Ctrl` or `Alt`: `Shift` and a letter would stop that capital
+letter typing anywhere, so it is refused. A `Ctrl+Alt` key with a letter or
+digit is kept, but you are warned that on a keyboard with an AltGr key it may be
+how a character is typed.
+
+What happens, in order:
+
+1. The picture is captured at once, before anything else can come to the front.
+2. Text on it is read on this computer with Windows' own text recognition. When
+   the picture is mostly text, such as a dialog full of paragraphs or a web
+   page, the window shows that text first and the AI is told not to repeat or
+   guess at it; it describes only the layout, controls, pictures and anything
+   highlighted or in an error state. A describer asked to read a screen of text
+   tends to invent text, and this stops it.
+3. The first picture on each AI connection asks the same question every
+   picture feature in QUILL asks, with **No** the default. On an AI that cannot
+   see pictures, nothing is sent and you are offered one that can.
+4. You hear the summary ("Mostly text, 212 words." first, when it is), and the
+   result opens with focus on it. The AI's part is labelled as written by AI.
+   **Copy** puts all of it on the clipboard and **Insert Below** into your
+   document.
+
+The captured picture is never kept. It exists only while the request runs and
+is deleted when the answer comes back, or when you say No. **Save the Picture...**
+in the result window is the only way to keep it. A copied picture file is yours
+and is never touched. Safe Mode turns all four off.
 
 ### Tidy Dictated Text (Ctrl+F3)
 
@@ -2078,8 +2130,10 @@ covers every reply, however you asked:
 - **Read aloud with QUILL's own voice**: the full reply, in whichever offline
   voice you use for Read Aloud (Kokoro, Piper, eSpeak, DECtalk, SAPI).
   Offline and free.
-- **Read aloud with the AI voice**: the full reply, in a voice from **OpenAI**
-  or **Google Gemini**.
+- **Read aloud with the AI voice**: the full reply, in a voice from **Google
+  Gemini**. (OpenAI's voices are no longer offered; OpenAI shuts them down on
+  6 January 2027. If you had chosen one, your replies are read in QUILL's own
+  voice until you choose another in Voice Reply Settings, and QUILL says why.)
 
 A few things to know about these choices:
 
@@ -2091,11 +2145,11 @@ A few things to know about these choices:
   suggestions are always announcements, whichever reply mode you pick, and
   follow the length you chose.
 - Choosing **AI voice** shows the provider, model and voice. The voice list
-  always matches the provider you picked, so you cannot pair an OpenAI
-  provider with a Gemini voice by mistake. **Preview this voice** reads a
+  always matches the provider you picked, so you cannot pair one provider
+  with another provider's voice by mistake. **Preview this voice** reads a
   sample line so you can hear it first.
 - The AI voices cost money and are less private than the others. The reply
-  text goes to OpenAI or Google to be spoken, and you are billed per
+  text goes to Google to be spoken, and you are billed per
   character. The dialog tells you this and estimates the cost of a typical
   reply. QUILL never picks an AI voice for you.
 - If an AI voice cannot be used, for instance because there is no API key for
@@ -2221,8 +2275,13 @@ The AI Hub has eight tabs:
   My Own AI Key** button, where you change it.
 - **On-Device**: what Ollama on this computer is and how to start with it. The
   Ollama address is set in Use My Own AI Key now.
-- **Audio Services**: enter your Deepgram API key for speaker diarization, and
-  set the default maximum number of speakers.
+- **Audio Services** explains where to find speaker labels and a Deepgram
+  key. Press **Shift+F5** for a recording and choose **Find speakers** for
+  local labels. For live Deepgram dictation, open **Dictation Settings**
+  (**Alt+Shift+F6**) and press **Alt+V** for **Speech Providers**. Choose
+  **Deepgram**, leave **Key** empty and press **Alt+S** to move an older
+  AI Hub key. QUILL asks first when there is a key to move. See chapter 9
+  for verification, existing keys and how to decline.
 - **Services**: document conversion and OCR, including which services send
   anything off your computer.
 - **Instructions**: read, change and share the built-in instructions for every
@@ -2342,7 +2401,7 @@ time:
   it cached for five minutes, and each cache hit costs about 10% of the normal
   input price. If you run several AI tasks in one sitting, the instructions
   usually come from the cache on every call after the first.
-- **OpenAI (GPT-4o and later)**: caching is automatic. OpenAI caches prompt
+- **OpenAI**: caching is automatic. OpenAI caches prompt
   beginnings longer than 1024 tokens and reuses them within a session at
   about 50% of the normal input price. Because the system message is always
   the same, it qualifies whenever it reaches that size.
@@ -2429,7 +2488,7 @@ and the everyday choices:
 - **Voice question reply** decides what happens when you ask Ask Quill a
   question by voice: a short spoken summary (the default), text only, QUILL's
   own voice, or the AI voice, which is billed by your provider.
-  **Announcement length limit** says how many characters that summary may run
+  **Announcement length limit (characters)** says how many characters that summary may run
   to; 0 speaks the whole reply.
 - **Enable writing assistant** and **Assistant prompt style** turn on the
   writing assistant and choose its tone: balanced, concise, gentle or
@@ -2594,12 +2653,11 @@ DECtalk.
 
 Choose the provider, model and voice under **Settings > Read Aloud**:
 
-- **OpenAI**: 11 voices (Alloy, Ash, Ballad, Coral, Echo, Fable, Nova, Onyx,
-  Sage, Shimmer, Verse), with `tts-1` (fast) or `tts-1-hd` (higher quality).
-- **Google Gemini**: 30 voices (Kore, Puck, Aoede, Fenrir, Zephyr and more),
-  with Gemini 2.5 Flash (fast) or Pro (higher quality).
+- **Google Gemini** (the default): 30 voices (Kore, Puck, Aoede, Fenrir,
+  Zephyr and more), with Gemini 3.8 Flash (the default; it speaks the most
+  languages) or Gemini 3.8 Flash-Lite (costs less).
 - **ElevenLabs (export only)**: premium, audiobook-grade narration, with
-  Multilingual v2 (high quality) or Turbo v2.5 (fast). ElevenLabs is for
+  Multilingual v2 (high quality) or Flash v2.5 (fast). ElevenLabs is for
   **audio export**, not live reading. It needs the optional `elevenlabs`
   package (`pip install quill[elevenlabs]`) and an **ElevenLabs API key**
   credential, the same key the ElevenLabs transcription provider uses.
@@ -2607,9 +2665,22 @@ Choose the provider, model and voice under **Settings > Read Aloud**:
 Add the API key for your chosen provider in the AI Hub. ElevenLabs uses your
 stored "ElevenLabs API key" credential.
 
+**Why OpenAI and the older Gemini voices are gone.** The companies that run
+them are shutting them down. Google shut down the Gemini 2.5 Flash and Pro
+voices on 18 December 2026 and named Gemini 3.8 Flash and Flash-Lite as their
+replacements, so a saved 2.5 choice now uses 3.8 Flash; the voices keep their
+names. OpenAI shuts down all of its read-aloud voices (`tts-1`, `tts-1-hd` and
+`gpt-4o-mini-tts`) on 6 January 2027. The only replacement it names works over
+a live voice connection that QUILL does not use, so OpenAI is no longer a
+choice: a saved OpenAI choice moves to Google Gemini the next time you use AI
+Voice, and QUILL tells you once. A translated audio export that named an
+OpenAI voice is read with your own Read Aloud voice instead. Ask Quill no
+longer reads its answers in an OpenAI voice either; they come through your
+screen reader.
+
 - **AI > Read Aloud > Stop AI Reading** stops the current reading.
 - **AI > Read Aloud > Export Document as Audio...** saves the whole document as an audio
-  file you choose: MP3 for OpenAI and ElevenLabs, WAV for Gemini. The status
+  file you choose: MP3 for ElevenLabs, WAV for Gemini. The status
   bar shows an estimated cost before the export starts. If you pick ElevenLabs
   for *live* reading, QUILL reminds you it is for export only for now.
 
@@ -2617,8 +2688,8 @@ Long documents are split only between sentences, never in the middle of a
 word, so the audio never stops at an awkward spot. Gemini exports add a short
 pause at the end so the last sentence is not clipped.
 
-Your text goes to the provider you chose (`api.openai.com` or
-`generativelanguage.googleapis.com`) in chunks split at sentences. QUILL
+Your text goes to the provider you chose (`generativelanguage.googleapis.com`
+or `api.elevenlabs.io`) in chunks split at sentences. QUILL
 stores no audio. The AI Privacy Reference below lists the ways to opt out.
 
 ## Document Q&A
@@ -2753,9 +2824,9 @@ background. This table shows what each action sends, and where:
 | AI Thesaurus | Word being looked up + one sentence of context (no full document) | Your configured AI provider | Do not invoke the action |
 | Rewrite / Summarize / Expand / TOC | Selected text or full document | Your configured AI provider | Do not invoke the action |
 | Document Q&A | Document text (up to 80 000 chars) + question | Your configured AI provider | Do not invoke the action |
-| Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | OpenAI (`api.openai.com`), Google Gemini (`generativelanguage.googleapis.com`), or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
-| Transcribe Audio | Audio file bytes (up to 25 MB) | OpenAI Whisper (`api.openai.com`) | Transcribe locally with a Quillin extension |
-| Speaker Diarization | Audio file bytes (up to 2 GB) | Deepgram (`api.deepgram.com`) | Disable diarization in the transcription dialog |
+| Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | Google Gemini (`generativelanguage.googleapis.com`) or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
+| Transcribe Audio | The recording you explicitly agree to send | Your selected transcription service (Google Gemini, OpenAI or Microsoft Azure) | Choose a local model in Transcribe a Recording |
+| Find speakers for a recording | Nothing for local speaker finding | Runs on this computer with downloaded models | Choose a local speech model to keep audio here |
 
 ### What QUILL never does
 

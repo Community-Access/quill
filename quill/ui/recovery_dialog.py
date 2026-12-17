@@ -165,6 +165,13 @@ def ask_recovery(parent: object, result: Triage) -> RecoveryAnswer:
         "into or changed."
     )
     set_accessible_name(summary, "What this would do")
+    # And through the accessibility layer, which the call above does not reach
+    # on Windows: without it this box's accessible name was its whole text
+    # (name equal to value), so a reader announced the description twice and
+    # never said what the box was (Kelly Ford, 2026-12-07).
+    from quill.ui.spoken_name import set_spoken_name
+
+    set_spoken_name(summary, "What this would do")
     root.Add(summary, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, _PAD)
 
     note = wx.StaticText(

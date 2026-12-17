@@ -5,6 +5,11 @@ the source of truth for descriptions, licences, privacy promises, pinned
 optional assets and recommendations, so a model cannot look different in the
 Preferences dialog, diagnostics and the release notes.
 
+Before adding an engine or changing its runtime, verify its platform, CPU,
+GPU, RAM and disk requirements. Check hard limits before downloads, explain
+warnings and alternatives in Preferences, and test that blocked setup does
+no network work. Validate the runtime offline before marking it ready.
+
 wx-free and strict-typed.
 """
 
@@ -75,6 +80,8 @@ class ModelSpec:
     experimental: bool = False
     assets: tuple[ModelAsset, ...] = ()
     setup: str = ""
+    #: What the model is best at, in a few plain words, read before its name.
+    plain_name: str = ""
 
     @property
     def download_size(self) -> str:
@@ -170,6 +177,7 @@ _OPENVINO_ASSETS = (
 CATALOGUE: tuple[ModelSpec, ...] = (
     ModelSpec(
         id=WINDOWS_ID,
+        plain_name="Fast and built into Windows",
         name="Windows OCR",
         short_name="Windows OCR",
         tagline="The familiar zero-setup reader already in Windows",
@@ -193,6 +201,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=TESSERACT_ID,
+        plain_name="Best for many languages",
         name="Tesseract 5",
         short_name="Tesseract",
         tagline="The trusted local workhorse with exceptionally broad languages",
@@ -218,6 +227,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=RAPIDOCR_V6_ID,
+        plain_name="Fast and accurate, included with Scan",
         name="RapidOCR PP-OCRv6 Small",
         short_name="RapidOCR v6 Small",
         tagline="Fast, fully local CPU OCR — recommended",
@@ -244,6 +254,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=PPOCRV5_ONNX_ID,
+        plain_name="A larger model, for comparing",
         name="PP-OCRv5 ONNX",
         short_name="PP-OCRv5 ONNX",
         tagline="A larger compatibility and comparison choice",
@@ -274,6 +285,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=OPENVINO_ID,
+        plain_name="An experimental speed-up for Intel computers",
         name="PP-OCRv5 OpenVINO",
         short_name="PP-OCRv5 OpenVINO",
         tagline="An experimental speed path for Intel computers",
@@ -305,6 +317,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         id=DOCLING_ID,
+        plain_name="Best for tables and page structure",
         name="Granite Docling 258M",
         short_name="Granite Docling 258M",
         tagline="Structure-aware Markdown for pages with tables and formulas",
@@ -325,7 +338,7 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         languages="English-centric document understanding.",
         privacy=(
             "QUILL invokes only a local Docling executable and forces Hugging Face/Transformers "
-            "offline mode during recognition. The model itself must be installed separately."
+            "offline mode during recognition. Setup requires your confirmation."
         ),
         licence="Apache-2.0",
         licence_url="https://huggingface.co/ibm-granite/granite-docling-258M",
@@ -334,7 +347,9 @@ CATALOGUE: tuple[ModelSpec, ...] = (
         disk_bytes=490 * _MIB,
         experimental=True,
         setup=(
-            "Install Docling in an environment of your choice, then run "
+            "On Windows x64 choose Install Granite Docling. Allow 12 GB of free space. "
+            "QUILL recommends 8 GB of RAM. A dedicated GPU is optional. "
+            "For manual setup install Docling in your own environment, then run "
             '"docling models download granite_docling" explicitly. Add the Docling '
             "executable folder to PATH, or set QUILL_DOCLING_PATH."
         ),
@@ -368,6 +383,18 @@ def legacy_engine_id(value: str) -> str:
 
 def model(model_id: str) -> ModelSpec | None:
     return MODEL_BY_ID.get(legacy_engine_id(model_id))
+
+
+def plain_label(engine: str) -> str:
+    """The plain words and the name, for lists: "Best for many languages (Tesseract)"."""
+    selected = model(engine)
+    if selected is None:
+        return str(engine)
+    return (
+        f"{selected.plain_name} ({selected.short_name})"
+        if selected.plain_name
+        else selected.short_name
+    )
 
 
 def engine_label(engine: str) -> str:

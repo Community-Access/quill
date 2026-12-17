@@ -95,15 +95,18 @@ FORMATS: tuple[DataFormat, ...] = (
         "cast",
         ("podcasts_library.json",),
         "quill_data",
-        2,
-        2,
-        readable_with_losses_from=1,
+        # Version 2 readers can drop Browse episode records and their queue slots.
+        3,
+        3,
     ),
     DataFormat("cast.history", "cast", ("podcast_history.json",), "quill_data", 1, 1),
     # QUILL Transcribe's own settings (schema_version 1). A newer file is read
     # but never written back (core/transcribe/settings.py read_only), so an
     # older build reads it without losing anything.
     DataFormat("transcribe.settings", "transcribe", ("transcribe.json",), "quill_data", 1, 1),
+    # QuillVille's own preferences (core/quillville/settings.py, schema_version 1);
+    # a newer file is read and never written back, as Transcribe's is.
+    DataFormat("quillville.settings", "quillville", ("quillville.json",), "quill_data", 1, 1),
     DataFormat("converter.settings", "converter", ("converter.json",), "quill_data", 1, 1),
     DataFormat(
         "converter.queue",

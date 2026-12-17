@@ -139,6 +139,11 @@ class Reminder:
         if due is None or not reminder_id:
             return None
         kind = str(data.get("kind", "") or KIND_OTHER)
+        lead = _int(data.get("lead_seconds"))
+        try:
+            due - timedelta(seconds=lead)
+        except OverflowError:
+            lead = 0
         return cls(
             reminder_id=reminder_id,
             title=str(data.get("title", "") or "Reminder"),
@@ -146,7 +151,7 @@ class Reminder:
             kind=kind if kind in KINDS else KIND_OTHER,
             target=str(data.get("target", "") or ""),
             note=str(data.get("note", "") or ""),
-            lead_seconds=_int(data.get("lead_seconds")),
+            lead_seconds=lead,
             priority=(
                 PRIORITY_HIGH if str(data.get("priority", "")) == PRIORITY_HIGH else PRIORITY_NORMAL
             ),
@@ -437,7 +442,10 @@ def _moment(value: object) -> datetime | None:
 def _int(value: object) -> int:
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         return 0
-    return max(0, int(value))
+    try:
+        return max(0, int(value))
+    except (ValueError, OverflowError):
+        return 0
 
 
 __all__ = [

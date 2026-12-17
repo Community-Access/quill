@@ -177,3 +177,13 @@ def test_shuffling_one_row_or_none_does_nothing() -> None:
     assert shuffle_selection(library, [0]) == [0]
     assert shuffle_selection(library, []) == []
     assert _guids(library) == ["a", "b"]
+
+
+def test_selected_rss_dates_compare_as_instants_without_moving_the_middle():
+    library = _library("a", "b", "c")
+    library.shows[0].episodes[0].published = "Sun, 04 Jan 2026 22:00:00 +0000"
+    library.shows[0].episodes[2].published = "Mon, 05 Jan 2026 00:00:00 +0100"
+    sort_selection_by_date(library, [0, 2], newest_first=True)
+    assert _guids(library) == ["c", "b", "a"]
+    sort_selection_by_date(library, [0, 2], newest_first=False)
+    assert _guids(library) == ["a", "b", "c"]

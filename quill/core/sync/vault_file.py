@@ -162,9 +162,14 @@ def open_existing(remote_dir: Path | str, phrase: str) -> VaultInfo:
         salt = base64.b64decode(str(envelope.get("salt", "")).encode("ascii"))
     except Exception as error:  # noqa: BLE001
         raise VaultError("That folder's sync file is not readable.") from error
-    key = crypto.derive_vault_key(phrase, salt=salt)
+    n, r, p = _stored_cost(envelope)
+    # Derived with the cost the vault was made with, not this build's default:
+    # raising the default must never turn a right phrase into "does not match".
+    key = crypto.derive_vault_key(phrase, salt=salt, n=n, r=r, p=p)
     check = envelope.get("check")
-    if check and not _verify(key, check):
+    # Every vault this module writes has a check; one without it is damaged,
+    # and skipping verification would accept any phrase (#2316).
+    if not _verify(key, check):
         # Checked before anything is read or written, so a mistyped phrase is a
         # sentence rather than a decryption failure part-way through a pull.
         raise VaultError(
@@ -172,6 +177,36 @@ def open_existing(remote_dir: Path | str, phrase: str) -> VaultInfo:
             "and try again -- nothing was changed."
         )
     return VaultInfo(key=key, created=False)
+
+
+def _stored_cost(envelope: dict[str, object]) -> tuple[int, int, int]:
+    """The scrypt n, r and p the vault was made with, refusing unusable values.
+
+    An absent value is this build's default (every vault written so far stores
+    all three). A cost scrypt cannot run, or one past its memory cap, means the
+    file is damaged or hostile, and is said as such rather than tried.
+    """
+    cost: list[int] = []
+    for name, default in (
+        ("n", crypto._SCRYPT_N),
+        ("r", crypto._SCRYPT_R),
+        ("p", crypto._SCRYPT_P),
+    ):
+        value = envelope.get(name, default)
+        if not isinstance(value, int) or isinstance(value, bool):
+            raise VaultError("That folder's sync file is not readable.")
+        cost.append(value)
+    n, r, p = cost
+    power_of_two = n >= 2 and n & (n - 1) == 0
+    if not (
+        power_of_two
+        and n <= 2**20
+        and 1 <= r <= 32
+        and 1 <= p <= 16
+        and 128 * n * r < crypto.SCRYPT_MAXMEM
+    ):
+        raise VaultError("That folder's sync file is not readable.")
+    return n, r, p
 
 
 def load_or_create(remote_dir: Path | str, phrase: str) -> VaultInfo:

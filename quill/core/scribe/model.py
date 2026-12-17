@@ -12,6 +12,7 @@ wx-free, no I/O.
 from __future__ import annotations
 
 import json
+import math
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -356,10 +357,16 @@ def _str_map(value: Any) -> dict[str, str]:
     return {str(k): str(v) for k, v in value.items() if v is not None}
 
 
+def _page_count(value: object) -> int | None:
+    if isinstance(value, float) and not math.isfinite(value):
+        return None
+    return int(value) if isinstance(value, (int, float)) else None
+
+
 def _clamp_int(value: Any, default: int, low: int, high: int) -> int:
     try:
         number = int(value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
     return max(low, min(high, number))
 
@@ -367,7 +374,9 @@ def _clamp_int(value: Any, default: int, low: int, high: int) -> int:
 def _clamp_float(value: Any, default: float, low: float, high: float) -> float:
     try:
         number = float(value)
-    except (TypeError, ValueError):
+        if not math.isfinite(number):
+            return default
+    except (TypeError, ValueError, OverflowError):
         return default
     return max(low, min(high, number))
 
@@ -458,7 +467,7 @@ class DocumentSummary:
         return cls(
             id=str(data["id"]),
             title=str(data.get("title") or ""),
-            page_count=int(pages) if isinstance(pages, (int, float)) else None,
+            page_count=_page_count(pages),
             inserted_at=str(data.get("inserted_at") or ""),
             is_password_needed=bool(data.get("is_password_needed", False)),
             outputs=tuple(parse_outputs(data.get("outputs"))),
@@ -514,7 +523,7 @@ class Account:
             last_name=str(info.get("last_name") or ""),
             email=str(info.get("email") or ""),
             organization_name=str(info.get("organization_name") or ""),
-            pages_remaining=int(pages) if isinstance(pages, (int, float)) else None,
+            pages_remaining=_page_count(pages),
             phone_number=str(info.get("phone_number") or ""),
             has_subscription=plan is not None,
             subscription_store=str((plan or {}).get("store") or ""),

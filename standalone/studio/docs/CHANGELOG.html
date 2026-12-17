@@ -250,7 +250,165 @@ this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
 <h2 id="200---built-not-yet-released">[2.0.0] - built, not yet
 released</h2>
+<h3 id="one-result-for-each-voice-download">One result for each voice
+download</h3>
+<p>When a voice download finishes in Studio, you hear one result. If you
+are using another program, Windows can show it instead. Choose the
+notification to go to that download in <strong>Progress</strong>. Quiet
+Hours can hold a successful result. A failure still reaches you. Studio
+uses the notification switches in QUILL’s Transcription settings.</p>
+<h3 id="caption-a-recording-with-local-speech-models-2026-12-16">Caption
+a recording with local speech models (2026-12-16)</h3>
+<p><strong>Generate Captions (Offline)</strong>
+(<strong>Ctrl+Shift+C</strong>) uses the same local recording models as
+QUILL. It respects an installed model you chose. Review models with
+<strong>Ctrl+Shift+M</strong>. WebVTT keeps supplied times and speaker
+names. When you save beside a recording, existing files stay in place
+and Studio reports each new name.</p>
+<h3 id="phonon-english-voices-when-you-choose-them">Phonon English
+voices when you choose them</h3>
+<p><strong>Studio</strong> keeps the local speech engine and offers a
+one-time download of about 75 MB for the default voice and 37 English
+voices. If an older copy is already on the computer, you can use it as
+before. Open <strong>Voices &gt; Speech Hub (Ctrl+Shift+H)</strong>. On
+<strong>Speech (Offline)</strong> choose <strong>Phonon</strong>, then
+press <strong>Enter</strong> in Voices. <strong>No</strong> keeps your
+current voice. <strong>Yes</strong> gets the files from Gradium on
+huggingface.co. Your text and audio stay on the computer.</p>
+<p>Press <strong>Ctrl+Shift+PageUp</strong> to stop or retry the
+download in Progress. <strong>Ctrl+Shift+PageDown</strong> reads the
+status. You can keep using the system voice while you wait. Once
+downloaded, the voices work offline.</p>
 <ul>
+<li><p><strong>Copy Sections</strong> (Voices &gt; Copy Sections…,
+Ctrl+Shift+S). Play a file, <strong>Mark Start</strong> where a piece
+begins and <strong>Mark End</strong> where it stops, <strong>Preview
+Marked</strong> to hear exactly what you selected, and <strong>Add to
+List</strong>; then find the next piece and add that too. <strong>Save
+as New File…</strong> writes everything collected, in the order the list
+shows, and <strong>Add to an Existing File…</strong> puts it on the end
+of a file you already have. The original is never modified, and a save
+that fails part way leaves the destination as it was.</p></li>
+<li><p><strong>Auphonic never overwrites a file, and handles long
+recordings.</strong> Results that arrive when a file of the same name is
+already in the folder are saved beside it as “name (2).mp3” instead of
+replacing it, a cancelled download leaves no half-written file, and a
+name Auphonic sends can never place a file outside the folder. Uploads
+and downloads now stream a piece at a time instead of holding the whole
+recording in memory. The Auphonic token you store here is also the one
+Quill Converter’s Process with Auphonic uses, so it is entered once for
+both.</p></li>
+<li><p><strong>The player’s Speed goes from 0.25 to 5 times</strong>
+(2026-12-15), a quarter step at a time, with the pitch kept; it went
+from 0.5 to 3. Preferences has <strong>Speed Steps…</strong> and
+<strong>Fastest Speed…</strong>, shared by every Quill app: a fastest
+speed of up to 100 times adds whole numbers above 5 to the Speed
+choice.</p></li>
+<li><p><strong>Who is listening keeps Ctrl+Alt+Shift+A to
+itself</strong> (2026-12-14). AI &gt; Accounts and Usage &gt; Set Up AI…
+also showed Ctrl+Alt+Shift+A, so one of the two never answered the key.
+Set Up AI is now Alt+Shift+U; Who is listening, the key QUILL Capture
+shares, stays on Ctrl+Alt+Shift+A.</p></li>
+<li><p><strong>Library folders can be renamed and deleted</strong>
+(2026-12-14). On a folder in Your Books, Rename Folder (F2) and Delete
+Folder (Delete) join New Folder on the context menu; deleting a folder
+moves its books up a level and removes none.</p></li>
+<li><p><strong>Enter opens and closes a group in Your Books</strong>
+(2026-12-14). Enter on a view or folder expands or collapses it, instead
+of only saying to arrow down to a book.</p></li>
+<li><p><strong>One context menu in Your Books, whichever key
+asks</strong> (2026-12-14). The Applications key, Shift+F10 and
+right-click all open the row’s menu, once.</p></li>
+<li><p><strong>Opens a recording from QUILL Capture</strong>
+(2026-12-11). Capture’s <strong>Edit in Studio</strong> opens its last
+saved recording in the Chapter Workbench. If Studio is already running,
+that copy opens it as soon as no dialog is open in it, rather than
+refusing a second Studio. (Behind it: <code>--open &lt;file&gt;</code>
+on Studio’s command line.)</p></li>
+<li><p><strong>Status bar arrows stay in the bar</strong> (2026-12-11).
+In the interactive status bar (F6), Right on the last cell, or Left on
+the first, used to move focus out of the bar into the window; it now
+stays.</p></li>
+<li><p><strong>Broadcasting and markers, from the QUILL Capture
+review</strong> (2026-12-11). Mute everything public no longer silences
+the saved copy, and with Loudness on the copy gets the same loudness as
+the stream. The Broadcast live window has a microphone choice for the
+stream, remembered by name and never swapped for another, and Hear the
+broadcast on, to hear exactly what listeners hear (Alt+Shift+H). Who is
+listening (Ctrl+Alt+Shift+A) reads each server’s public listener count
+without sending a password. A second screen reader, or one started
+during the show, silences system sound for listeners until it closes,
+and the check says which reader is kept out. Demonstration markers are
+also saved as a CUE sheet, which the Chapter Workbench offers as
+chapters. <strong>Microphone sound…</strong> in Record a demonstration
+(gain, rumble filter, gate, compressor, limiter) is the same window as
+QUILL Capture’s, for recordings and broadcasts alike; the rumble filter
+and limiter are on to begin with. The screen-reader guard now looks ten
+times a second, so a reader that starts is held back before its sound
+leaves the mixer.</p></li>
+<li><p><strong>Broadcast live to several servers at once</strong>
+(2026-12-10). Other servers in the Broadcast live window sends the same
+show to more servers or mounts, each with its own name said aloud,
+password, secure connection, optional sound quality and its own
+connection, so one failing costs only its listeners. The saved copy can
+be FLAC, WAV or MP3 and can start a new file every 15 to 120 minutes;
+titles can come from a now-playing file and are listed with their times
+beside the copy. Opus is always sent at 48 kHz, and a title a server
+refuses is said once. The same Broadcast live is now in QUILL
+Capture.</p></li>
+<li><p><strong>Describe from Camera</strong> (Ctrl+Alt+C, in the AI
+menu, 2026-12-09). Hold a letter, a label or a packet up to the camera
+and hear what it says. You are asked every time before the camera turns
+on, with No as the default; you hear when the camera is on and when the
+picture is taken; a camera that does not start or sends no picture in
+time is turned off and nothing is sent; and the picture is kept nowhere
+unless you choose Save the Picture. Off in Safe Mode. QuillBeacon has
+the same command on the same key.</p></li>
+<li><p><strong>Check AI Description</strong> (Alt+Shift+F3, AI menu;
+#2284, 2026-12-09). Sends one small sample picture that comes with
+Studio – three coloured shapes, nothing of yours – to the AI in use,
+after asking, and checks that the description names each shape and
+colour, by meaning rather than exact words. The result is said once
+(passed, partly, failed, or why it could not finish) and kept in the
+diagnostic bundle with the AI, the model and the answer, so a bug report
+says where a problem lies. The same command is in QUILL Scan and Quill
+Converter.</p></li>
+<li><p><strong>Describe a Folder says what it may cost on your own
+key</strong> (#2283, 2026-12-09). The question before a run adds one
+line: “no charge” for Ollama on this computer, “your plan” for Ollama
+Cloud, “no price known” for your own service or a model the price list
+does not have, or a dated estimate such as “Estimated cost: about $0.42
+for 50 pictures on your OpenAI account with gpt-4.1-mini, from QUILL’s
+price list of 2026-12-09.” Nothing is said for QUILL’s free AI, a
+ChatGPT plan or Copilot, and the line never stops a run.</p></li>
+<li><p><strong>Described pictures carry real alternative text, say who
+wrote it, and keep your corrections</strong> (2026-12-09). Save
+Described Copies now writes the IPTC Alt Text and Extended Description
+(Accessibility) fields that websites and publishing tools read, beside
+the description it wrote before; a description over 250 characters
+becomes whole sentences of alt text with the full text as the extended
+description. TIFF and WebP pictures get descriptions too, without their
+pixels changing; HEIC is left out and named, with what to do instead.
+Each copy says which AI, model and prompt style wrote the words and
+when. Correct a description in the document that opens in QUILL and save
+it: Studio keeps your words as <strong>Edited by you</strong>, saves
+them into copies, and Describe Again asks before a new description takes
+their place. When a picture already carries a description from another
+app, Studio asks before replacing it. A picture the AI declines is now
+counted on its own, never toward the run’s limit, listed with the AI’s
+reason, and can be asked again in the Technical and then the Artistic
+style. These follow Kelly Ford’s Image Description Toolkit and
+MyPhotoLibraryDescribed.</p></li>
+<li><p><strong>Copy Picture with Description</strong> (2026-12-09). AI
+&gt; Copy Picture with Description (Ctrl+Shift+F6) copies a described
+picture, the one described last or one from the folder described last,
+so its description arrives as alt text in Word, Outlook or a web editor.
+One list chooses the format: the picture with its description as alt
+text, a bitmap, PNG, the description as text, the picture as a file, or
+all of them at once. You hear once which was copied. Nothing is sent,
+and the picture is never changed. The same command is in every
+Alternative text window. The idea is from Kelly Ford’s
+QuickDescribe.</p></li>
 <li><p><strong>Stream a call: Zoom and ClubDeck without cables, and
 every sound heard once</strong> (2026-11-28). In Broadcast live,
 <strong>Stream a call…</strong> names each program as a call, your
@@ -434,15 +592,14 @@ OpenAI.</li>
 <h3 id="phonon-voices-2026-11-02">Phonon voices (2026-11-02)</h3>
 <ul>
 <li><strong>Phonon, a new offline voice for narration</strong>
-(2026-11-02). Gradium’s Phonon 31m comes with Studio: 37 English voices
-plus its own default, nothing to download, and nothing sent anywhere.
-Pick <strong>Phonon (neural, offline)</strong> in the Speech Hub or the
-narration wizard. It starts speaking quickly and handles numbers, dates
-and email addresses on its own. Its speed runs from 0.85 to 1.3 times
-normal, because past that the voice breaks up. It needs a processor from
-about 2015 or later; on an older one the voices say “needs a newer
-computer” and Studio suggests Piper. Phonon is free under Apache 2.0 and
-builds on Pocket TTS and the Mimi codec by Kyutai.</li>
+(2026-11-02). This build bundled Gradium’s Phonon 31m, its default voice
+and 37 English voices. New installs now offer the English pack as an
+optional download. Pick <strong>Phonon (neural, offline)</strong> in the
+Speech Hub or the narration wizard. It handles numbers, dates and email
+addresses and supports 0.85 to 1.3 times normal speed. It requires AVX2;
+on older processors, choose Piper or the system voice. Phonon is free
+under Apache 2.0 and builds on Pocket TTS and the Mimi codec by
+Kyutai.</li>
 </ul>
 <h3 id="vs-code-signals-sound-scheme-2026-11-02">VS Code Signals sound
 scheme (2026-11-02)</h3>

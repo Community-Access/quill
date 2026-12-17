@@ -517,7 +517,10 @@ screen.</p>
 live: the capture being written right now with its size growing, every
 finished file newest first, and upcoming scheduled recordings. Enter
 plays a finished recording; the Winamp letter keys (X, C, V, B, Z) drive
-playback if you have them on.</p>
+playback if you have them on. With QUILL Transcribe installed, select
+one finished local recording, press Shift+F10 and choose Transcribe
+Recording. Choose a model in Transcribe. Nothing starts or uploads when
+the dialog opens.</p>
 <p><strong>Recent Problems.</strong> Everything that has failed
 recently, in one list that outlives the announcement: feeds that could
 not be read, downloads that died, streams that dropped – each with its
@@ -684,6 +687,13 @@ words do not follow along. Escape closes it.</p>
 about what is playing, as reviewable, copyable text: the station’s own
 details, the current track, and the live playback status. It is a
 snapshot – open it again for fresh facts.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <p><strong>Windows titled “Rules for …”.</strong> The rules of one
 lineup, each as a sentence: what it brings in, how long its items stay,
 and what it finds now. Anything any rule finds is in the lineup. Below
@@ -1517,7 +1527,7 @@ Read-only.</li>
 <li><code>close</code>: Close Update History.</li>
 </ul>
 <h2 id="quill-cast">QUILL Cast</h2>
-<p>Control coverage: 350 audited sites (259 helped, 91 named-help).</p>
+<p>Control coverage: 384 audited sites (295 helped, 89 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-1">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -1544,6 +1554,10 @@ one to put it in the message box.</p>
 <p><strong>Ask for Human Review.</strong> Tell Scribe’s people what is
 wrong with the document. Human review is Scribe’s paid remediation;
 Scribe tells you the cost.</p>
+<p><strong>Browse Podcasts.</strong> Explore Apple charts and Podcast
+Index without changing your subscriptions. Enter previews a show or
+plays a verified episode with the normal Cast controls. Shift+F10 opens
+the actions for the focused result, including Play Queue.</p>
 <p><strong>Build Me a Listening Run.</strong> Episodes AI help chose to
 fit the time you have, measured by Cast. Suggestions from AI help, for
 you to decide. Each row starts accepted; Space switches it between
@@ -1603,6 +1617,10 @@ them.</p>
 this place points to is not on this computer. Yes opens the Convert
 dialog for the document already in your Scribe account; nothing is
 uploaded and no pages are used.</p>
+<p><strong>Download Queue Order.</strong> Choose which waiting downloads
+start first. You can move an episode one place at a time or jump it to
+the front without interrupting an active download or resuming one you
+paused. Refresh updates the list if downloads have started.</p>
 <p><strong>Downloads.</strong> The download queue, and everything you
 can do to it. Finished rows stay until you clear them so “did that
 actually download?” always has an answer, and Enter on a saved row opens
@@ -1625,11 +1643,13 @@ text.</p>
 <p><strong>Export Rules.</strong> Save this lineup’s rules to a file, to
 share or to use on another computer.</p>
 <p><strong>Feed Check.</strong> Which of the podcasts you follow need
-something, worst first: failing feeds with the reason, empty feeds, then
-quiet ones, then the healthy rest. Opening it checks nothing; Retry
-checks the selected feed and Retry All Failed every failing one. When a
-feed has been removed or now leads nowhere, Find This Show’s New Feed
-looks for where the show went. Cast never stops trying a failing
+something, worst first: failing feeds with the reason, feeds whose
+episodes are gone, empty feeds, then quiet ones, then the healthy rest;
+podcasts in Needs Review come first, as not refreshed. Opening it checks
+nothing; Retry checks the selected feed and Retry All Failed every
+failing one. When a feed has been removed, now leads nowhere or has lost
+its episodes, Find New Address looks for where the show went, and a show
+it finds waits in Needs Review. Cast never stops trying a failing
 feed.</p>
 <p><strong>Feed Credentials.</strong> The user name and password for a
 private feed – a paid subscription, a members-only show. They are kept
@@ -1639,12 +1659,6 @@ completed and total counts, active podcast names, and Stop Checks. Stop
 keeps feeds already updated and ignores late results; requests already
 running may finish their network timeout. Close hides this window; the
 Window menu brings it back.</p>
-<p><strong>Find This Show’s New Feed.</strong> Feeds that might be this
-podcast, found by searching the podcast directories for its title and
-checked to make sure each one answers, with how many episodes it has and
-the newest one’s date. Replace Feed moves the podcast to the one you
-choose and keeps everything you have already heard; Cancel changes
-nothing.</p>
 <p><strong>Folder Settings.</strong> Settings that apply to every show
 in one folder: how it is checked, how much is kept, and what happens
 when an episode finishes. A show with its own answer keeps it; the
@@ -1710,11 +1724,20 @@ to Queue. Clearing the list never touches the episodes it was about.</p>
 how many shows were added, how many were already followed, and every
 feed that could not be read, with its reason. Copy All takes the report
 with you.</p>
+<p><strong>Open Episode Link.</strong> Paste a QUILL Cast or Apple
+Podcasts link to one episode and choose Open to verify it. Then choose
+Play or Add to Play Queue. Nothing starts or follows the show when you
+open the link.</p>
 <p><strong>Organise My Podcasts.</strong> Folders AI help suggests for
 your podcasts. Suggestions from AI help, for you to decide. Each row
 starts accepted; Space switches it between Accept and Skip, and Accept
 All and Skip All change every row. Apply Selected does only the accepted
 rows; Cancel or Escape changes nothing.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Places.</strong> The order of the places in the main window,
 and which of them it shows. Up and Down move a place, Hide and Show take
 it out of the list or put it back, Rename gives it your own name, and
@@ -1737,6 +1760,14 @@ follow, the episodes in each, and every verb that acts on them – play,
 download, mark played, file into a folder, unsubscribe. One list chooses
 the show, the other holds its episodes, and Shift+F10 on any row offers
 everything that can be done to it.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>QUILL Cast.</strong> One window: Find at the top, the Places
 list – Inbox, New Episodes, Continue Listening, Favorites, Personal
 Audio, the Play Queue, Downloads, Notifications, Podcasts – and beside
@@ -1791,6 +1822,14 @@ unique, ignoring capitals, so Go to a Lineup always means one thing.</p>
 <p><strong>Rename Place.</strong> Your own name for a place in the main
 window. Leave it as shipped, or blank, to keep the shipped name; nothing
 in the place changes.</p>
+<p><strong>Review Feed Repairs.</strong> The podcasts whose feeds
+stopped working, and where Cast found each show: the new address and how
+sure Cast is, or that it found nothing. The findings below the list say
+why, under a heading for each question. Enter updates the selected
+podcast, keeping everything you have heard and downloaded; Keep Old
+Address and Remind Me Later leave it alone; More Actions has the rest.
+Nothing changes until you choose, and these podcasts are not refreshed
+while they wait.</p>
 <p><strong>Rules.</strong> The rules of one lineup, each as a sentence:
 what it brings in, how long its items stay, and what it finds now.
 Anything any rule finds is in the lineup. Below them, where new items
@@ -1820,6 +1859,10 @@ Cancel leaves things as they were.</p>
 knows: your shows, their episodes, show notes and transcripts. Each
 result says which show and which episode it came from, and Enter opens
 the row it names.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Sign In to Scribe for Documents.</strong> Your browser is
 open at Scribe’s own sign-in page; sign in there and come back. QUILL
 never sees what you type. Copy Sign-in Link copies the address for
@@ -1848,6 +1891,14 @@ Nothing is sent anywhere for this. Suggestions from AI help, for you to
 decide. Each row starts accepted; Space switches it between Accept and
 Skip, and Accept All and Skip All change every row. Apply Selected does
 only the accepted rows; Cancel or Escape changes nothing.</p>
+<p><strong>Transcribe a Recording.</strong> Choose a language with Alt+L
+and a speech model with Alt+M. Alt+D opens Get More Models. Download
+keeps your selection. Only Download and Transcribe starts the job after
+downloading. Alt+V opens cloud setup where available. Check the estimate
+and confirm each upload. Safe Mode blocks downloads and cloud use. Find
+speakers can separate the voices. Press Alt+U for Output and Sections
+where available. Use Progress or Notifications to open the result when
+you are ready.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -1967,6 +2018,13 @@ slowly stays sped up without setting it each time.</p>
 follow it: what it is about, and its most recent episodes. Nothing joins
 your library until you say so, and you can play an episode from here to
 try it first.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <p><strong>Windows titled “Queue Expiry…”.</strong> How long this one
 podcast’s episodes wait in the Play Queue before they drop out. Zero
 means they wait indefinitely. Dropping out of the queue does not delete
@@ -2129,6 +2187,39 @@ window tucked into the system tray; the tray icon brings it back.</li>
 <li><code>cancel_btn</code>: Returns to QUILL Cast with everything as it
 was.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsdiscovery_dialogpy">(module level)
+(<code>quill/ui/podcasts/discovery_dialog.py</code>)</h4>
+<ul>
+<li><code>browse</code>: Explore podcast charts, categories and trending
+shows.</li>
+</ul>
+<h4
+id="discoverywindow-quilluipodcastsdiscovery_dialogpy">DiscoveryWindow
+(<code>quill/ui/podcasts/discovery_dialog.py</code>)</h4>
+<ul>
+<li><code>self.country</code>: Choose which country supplies the Apple
+charts.</li>
+<li><code>self.tree</code>: Right Arrow expands a branch. Enter previews
+a show or plays an episode. Shift+F10 opens the row menu.</li>
+<li><code>reload_btn</code>: Reload the discovery tree and start again
+at Apple Top Podcasts.</li>
+<li><code>close</code>: Close Browse Podcasts and return to where you
+opened it.</li>
+</ul>
+<h4
+id="downloadorderdialog-quilluipodcastsdownload_orderpy">DownloadOrderDialog
+(<code>quill/ui/podcasts/download_order.py</code>)</h4>
+<ul>
+<li><code>self.rows</code>: Waiting downloads in start order. Alt+F
+moves the selected download to the front. Downloads already in progress
+are not interrupted.</li>
+<li><code>refresh</code>: Update the list to see which downloads are
+still waiting.</li>
+<li><code>close</code>: Return to QUILL Cast. Your changes to the queue
+stay in effect.</li>
+<li><code>button</code>: Move the selected waiting download earlier,
+later, or to the front. An active download keeps running.</li>
+</ul>
 <h4
 id="downloadsdialog-quilluipodcastsdownloads_dialogpy">DownloadsDialog
 (<code>quill/ui/podcasts/downloads_dialog.py</code>)</h4>
@@ -2181,6 +2272,23 @@ touched without asking, and saving asks about it separately.</li>
 were. Anything not saved is left exactly as it was.</li>
 </ul>
 <h4
+id="episodelinkwindow-quilluipodcastsepisode_link_windowpy">EpisodeLinkWindow
+(<code>quill/ui/podcasts/episode_link_window.py</code>)</h4>
+<ul>
+<li><code>self.url</code>: Paste a link with Ctrl+V. Press Enter to
+check which episode it opens.</li>
+<li><code>self.open_button</code>: Verify the episode without following
+the show or playing it.</li>
+<li><code>self.play_button</code>: Start the verified episode in Cast
+without following its show.</li>
+<li><code>self.queue_button</code>: Queue the verified episode without
+following its show.</li>
+<li><code>self.copy_button</code>: Copy a Cast link to the verified
+episode, without its audio.</li>
+<li><code>close</code>: Close without playing or adding anything
+else.</li>
+</ul>
+<h4
 id="castepisodelistmixin-quilluipodcastsepisode_listpy">CastEpisodeListMixin
 (<code>quill/ui/podcasts/episode_list.py</code>)</h4>
 <ul>
@@ -2194,12 +2302,13 @@ move between Places and this content.</li>
 id="feedcheckwindow-quilluipodcastsfeed_check_dialogpy">FeedCheckWindow
 (<code>quill/ui/podcasts/feed_check_dialog.py</code>)</h4>
 <ul>
-<li><code>self._list</code>: Every podcast you follow, worst first: the
-ones failing to check, with the reason, then any whose feed is empty,
-any never checked, any that have gone quiet, and then the healthy ones.
-Nothing here has been unfollowed and nothing has stopped being checked –
-Cast keeps trying a failing feed. Shift+F10 opens what you can do to a
-row.</li>
+<li><code>self._list</code>: Every podcast you follow, worst first: any
+waiting in Needs Review, which are not refreshed; the ones failing to
+check, with the reason; any whose feed loads but whose episodes are
+gone; then any whose feed is empty, any never checked, any that have
+gone quiet, and then the healthy ones. Nothing here has been unfollowed
+and nothing has stopped being checked – Cast keeps trying a failing
+feed. Shift+F10 opens what you can do to a row.</li>
 <li><code>self._retry_btn</code>: Check the selected feed again,
 now.</li>
 <li><code>self._retry_all_btn</code>: Check every failing feed again.
@@ -2210,10 +2319,11 @@ on the clipboard, so you can open it in a browser and see what the
 publisher is actually sending.</li>
 <li><code>self._find_btn</code>: For a feed that is not coming back at
 its address – removed by the host, a web address that no longer exists,
-a web page where the feed was, or an empty feed: look up this show’s
-title in the podcast directories and offer the feeds that answer, with
-their newest episode’s date. Replace Feed keeps everything the podcast
-already has.</li>
+a web page where the feed was, an empty feed, or a feed whose episodes
+are gone: look for where the show went, in the podcast directories’
+records, on the show’s own website and by its name. What Cast finds
+waits in Needs Review, at the top of your podcasts, and nothing changes
+until you choose.</li>
 <li><code>close_btn</code>: Closes Feed Check and returns to where you
 were, without changing which podcasts you follow.</li>
 </ul>
@@ -2224,6 +2334,41 @@ id="feedpreviewdialog-quilluipodcastsfeed_preview_dialogpy">FeedPreviewDialog
 <li><code>self._episode_description</code>: What the episode selected in
 Recent episodes is about, in the publisher’s own words. Choose another
 episode to read its description.</li>
+<li><code>play</code>: Play the selected episode without following this
+podcast.</li>
+<li><code>queue</code>: Queue the selected episode without following
+this podcast.</li>
+</ul>
+<h4
+id="feedrepairwindow-quilluipodcastsfeed_repair_windowpy">FeedRepairWindow
+(<code>quill/ui/podcasts/feed_repair_window.py</code>)</h4>
+<ul>
+<li><code>self._list</code>: Each podcast whose feed stopped working,
+with what Cast found: where the show moved and how sure Cast is, or that
+it found nothing. Enter updates the selected podcast to the suggested
+address. Shift+F10 opens everything else you can do. Nothing here
+changes until you choose, and these podcasts are not refreshed while
+they wait.</li>
+<li><code>self._findings</code>: Everything Cast found about the
+selected podcast, under seven headings: what happened to the old feed,
+what Cast found, the evidence, old and new side by side, your listening
+history, things to know before you update, and other candidates. Read it
+line by line; it never changes anything.</li>
+<li><code>self._update_btn</code>: Switch this podcast to the address
+Cast found. Your played, downloaded and in-progress episodes carry over;
+episodes only the old feed had stay as they are. Ctrl+Z puts it
+back.</li>
+<li><code>self._keep_btn</code>: Leave this podcast’s address alone and
+start refreshing it again. Cast does not suggest a new address for it
+for a month.</li>
+<li><code>self._later_btn</code>: Take this podcast off the list for a
+week. It is not refreshed while it waits, and nothing changes.</li>
+<li><code>self._more_btn</code>: Everything else for this podcast:
+choose another candidate, enter an address you know, open the show’s
+website, copy the findings, look again, undo the last update, or stop
+following the podcast.</li>
+<li><code>close_btn</code>: Close this window. Nothing on the list
+changes.</li>
 </ul>
 <h4 id="firstrundialog-quilluipodcastsfirst_run_dialogpy">FirstRunDialog
 (<code>quill/ui/podcasts/first_run_dialog.py</code>)</h4>
@@ -2250,6 +2395,12 @@ id="folderpickerdialog-quilluipodcastsfolder_picker_dialogpy">FolderPickerDialog
 destination and press Move Here or Copy Here; New Folder creates one
 inside whatever is selected.</li>
 </ul>
+<h4 id="module-level-quilluipodcastsinbox_browse_uipy">(module level)
+(<code>quill/ui/podcasts/inbox_browse_ui.py</code>)</h4>
+<ul>
+<li><code>field</code>: Filter Inbox by episode title or podcast name.
+Clear to show all episodes.</li>
+</ul>
 <h4 id="module-level-quilluipodcastslibrary_view_dialogpy">(module
 level) (<code>quill/ui/podcasts/library_view_dialog.py</code>)</h4>
 <ul>
@@ -2274,13 +2425,17 @@ from anywhere.</li>
 through them; Enter on a podcast plays its next episode; expand a
 podcast to reach its episodes. Left Arrow collapses an expanded folder
 or podcast; it does not leave the tree. Tab and Shift+Tab move between
-Places and this tree. Shift+F10 offers the row’s actions.</li>
+Places and this tree. Shift+F10 offers the row’s actions. Needs Review,
+at the top while anything waits there, lists podcasts whose feeds
+stopped working; Enter on it, or on a podcast under it, opens Review
+Feed Repairs.</li>
 <li><code>self._play_pause_btn</code>: Starts the selected podcast or
 episode when stopped, pauses current playback, or resumes it from the
 saved position when paused. The label names what it would play, pause or
 resume.</li>
 <li><code>self._stop_btn</code>: Stops the current episode. Enabled only
-while something is playing or paused; Play starts playback again.</li>
+while something is playing or paused; Play starts playback again. Ctrl+.
+stops from anywhere.</li>
 <li><code>self._favorite_toggle_btn</code>: Adds the playing podcast to
 Favorites, or removes it if already there. Disabled when there is no
 playing podcast.</li>
@@ -2288,7 +2443,17 @@ playing podcast.</li>
 on the button, the one selected in the library. Asks first, says what
 happens to anything downloaded, and Ctrl+Z puts it back.</li>
 <li><code>add_button</code>: Opens Add Podcast, to find a podcast by
-name in a directory or follow one by its feed address.</li>
+name in a directory or follow one by its feed address. Ctrl+N opens it
+from anywhere.</li>
+</ul>
+<h4
+id="mainqueuecontrols-quilluipodcastsmain_queue_controlspy">MainQueueControls
+(<code>quill/ui/podcasts/main_queue_controls.py</code>)</h4>
+<ul>
+<li><code>self.filter</code>: Filter the Play Queue by episode or
+podcast name.</li>
+<li><code>button</code>: Choose the flat Play Queue or the optional
+podcast folder tree.</li>
 </ul>
 <h4
 id="podcastmanagerdialog-quilluipodcastsmanager_dialogpy">PodcastManagerDialog
@@ -2299,6 +2464,10 @@ them. Select a folder to see its contents, a show to see its
 episodes.</li>
 <li><code>self._episodes</code>: Episodes of the selected podcast. Arrow
 through for details.</li>
+<li><code>self._speed_choice</code>: How fast this podcast plays:
+quarter steps from 0.25 to 5 times, then whole numbers up to your
+Fastest speed. A speed set with the keys, such as 1.35, is listed last
+as the current speed.</li>
 <li><code>unsubscribe_btn</code>: Removes the selected podcast from your
 library, along with your place in its episodes. Asks first, and says
 what happens to anything you have downloaded. The Delete key does the
@@ -2322,24 +2491,6 @@ your whole library – and it narrows whatever the filter and sort above
 already chose rather than replacing them. Enter says how many
 matched.</li>
 </ul>
-<h4 id="newfeeddialog-quilluipodcastsnew_feed_dialogpy">NewFeedDialog
-(<code>quill/ui/podcasts/new_feed_dialog.py</code>)</h4>
-<ul>
-<li><code>self._summary</code>: What Cast found for this podcast, and
-anything a podcast directory could not answer.</li>
-<li><code>self._list</code>: Each feed was found by looking up this
-show’s title in the podcast directories, and was read to check it
-answers with episodes. The newest episode’s date tells a show that
-carried on from an older one with the same name. Replace Feed switches
-this podcast to the selected feed and keeps everything you have already
-heard.</li>
-<li><code>self._replace_btn</code>: Switch this podcast to the selected
-feed. Its episodes, play positions, notes and settings stay as they are;
-only the feed address changes, and the new feed is checked straight
-away.</li>
-<li><code>cancel_btn</code>: Leave this podcast’s feed address as it
-is.</li>
-</ul>
 <h4
 id="notificationswindow-quilluipodcastsnotifications_windowpy">NotificationsWindow
 (<code>quill/ui/podcasts/notifications_window.py</code>)</h4>
@@ -2362,8 +2513,10 @@ arrow keys; it does not change while you are in it.</li>
 Right move five seconds, Page Up and Page Down thirty, Home and End to
 the ends. The time beside it says minutes and seconds of the whole.</li>
 <li><code>self._speed</code>: Playback speed, for this show or for every
-podcast, as the Speed keys choose it. The status bar and the keys change
-the same setting.</li>
+podcast, as the Speed keys choose it: quarter steps from 0.25 to 5, then
+whole numbers up to your Fastest speed. Custom… takes a typed speed or a
+change such as x2 or +20%. The status bar and the keys change the same
+setting.</li>
 <li><code>self._volume</code>: Playback volume, from silent to full.
 Arrow keys change it.</li>
 <li><code>self._chapters</code>: This episode’s chapters. Enter jumps to
@@ -2372,6 +2525,34 @@ the list follows playback without moving your cursor.</li>
 <li><code>self._note</code>: A note of your own about this episode, kept
 with your episode notes. Saved when you leave the field; empty removes
 it.</li>
+</ul>
+<h4
+id="importchooser-quilluipodcastsopml_import_chooserpy">ImportChooser
+(<code>quill/ui/podcasts/opml_import_chooser.py</code>)</h4>
+<ul>
+<li><code>self.summary</code>: What Import will do right now: how many
+podcasts it brings in, of how many, and into how many folders. It always
+counts the whole file, even while the list is filtered.</li>
+<li><code>self.filter</code>: Type words from a title, a folder or an
+address to narrow the list; every word must match. The number of matches
+is spoken when you pause. Down Arrow moves into the list. Include All,
+Leave All Out and Invert then act on exactly the podcasts shown. Escape
+clears the filter.</li>
+<li><code>self.folder</code>: Show only the podcasts in one folder of
+the file, and the folders inside it. Then Leave All Out leaves the whole
+folder out, or Include All brings it back.</li>
+<li><code>self.list</code>: Every podcast in the file. Each row says
+whether it is included or left out. Space switches the focused podcast,
+Ctrl+A includes every podcast shown and Ctrl+Shift+A leaves them all
+out. Typing a letter jumps to a title (the start of a title, up to its
+first space). Enter imports what is included. Shows you already follow
+start left out; including one files it into the file’s folder too.</li>
+<li><code>self.include_btn</code>: Include every podcast shown in the
+list. While the list is filtered, only the podcasts shown.</li>
+<li><code>self.leave_btn</code>: Leave out every podcast shown in the
+list. While the list is filtered, only the podcasts shown.</li>
+<li><code>self.invert_btn</code>: Include what is left out and leave out
+what is included, for the podcasts shown in the list.</li>
 </ul>
 <h4
 id="opmlimportdialog-quilluipodcastsopml_import_dialogpy">OpmlImportDialog
@@ -2386,8 +2567,9 @@ their back catalogues do not start downloading.</li>
 active podcasts.</li>
 <li><code>self._gauge</code>: How many imported feeds have been
 checked.</li>
-<li><code>self._start_btn</code>: Import this feed list in the
-background.</li>
+<li><code>self._start_btn</code>: Import the podcasts included in the
+list, in the background. The button names how many. With nothing
+included it says so instead of importing.</li>
 <li><code>self._cancel_check_btn</code>: Stop checking immediately, keep
 every show already added, and prepare a partial report.</li>
 <li><code>self._close_btn</code>: Hide this window without stopping the
@@ -2438,7 +2620,18 @@ id="playqueuedialog-quilluipodcastsplay_queue_dialogpy">PlayQueueDialog
 <ul>
 <li><code>self._list</code>: The queue in play order; Enter plays the
 selected episode now. Shift and arrow extend the selection, Ctrl and
-Space adds one, and Remove takes everything selected.</li>
+Space adds one, and Remove takes everything selected. Shift+F10 opens
+the row actions.</li>
+</ul>
+<h4 id="queueview-quilluipodcastsplay_queue_viewpy">QueueView
+(<code>quill/ui/podcasts/play_queue_view.py</code>)</h4>
+<ul>
+<li><code>self.filter</code>: Type part of an episode or podcast name.
+Clear it to show all.</li>
+<li><code>view_button</code>: Choose a flat list or folder tree and
+whether to copy podcast folders.</li>
+<li><code>self.tree</code>: Left and Right open folders. Shift+F10 opens
+Play Queue row actions.</li>
 </ul>
 <h4
 id="playlistruleswindow-quilluipodcastsplaylist_rules_dialogpy">PlaylistRulesWindow
@@ -2778,7 +2971,7 @@ Delete puts it in Removed Items, and no rule brings it back. Enter plays
 from here; Alt+Enter says why an item is here; Alt+Shift+Up and Down
 move it.</li>
 </ul>
-<h2 id="quill-media-player">QUILL Media Player</h2>
+<h2 id="quill-player">QUILL Player</h2>
 <p>Control coverage: 39 audited sites (26 helped, 13 named-help).</p>
 <h3 id="every-window-and-what-it-is-for-2">Every window, and what it is
 for</h3>
@@ -2812,11 +3005,11 @@ says, and in what order. A row is read out one column at a time, so
 hiding a column removes it from every spoken row, and the preview line
 reads exactly what one row will say. Cancel leaves every list as it
 was.</p>
-<p><strong>Choose Your AI.</strong> Choose where Quill Media Player’s AI
-comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or
-your own key. The player signs in on its own, as QUILL Media Player. The
-list says which is in use; Enter uses the selected one or signs in to
-it, and Delete signs a signed-in one out.</p>
+<p><strong>Choose Your AI.</strong> Choose where QUILL Player’s AI comes
+from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or your
+own key. The player signs in on its own, as QUILL Media Player. The list
+says which is in use; Enter uses the selected one or signs in to it, and
+Delete signs a signed-in one out.</p>
 <p><strong>Choose a Linked Document.</strong> The links here that point
 straight at a file Scribe for Documents can take. Choose one and press
 OK; the Convert dialog then says what will be sent before anything
@@ -2851,6 +3044,11 @@ dialog for the document already in your Scribe account; nothing is
 uploaded and no pages are used.</p>
 <p><strong>Edit Bookmark.</strong> Change the note on the highlighted
 bookmark. Only the words change – the bookmark keeps its position.</p>
+<p><strong>File Info.</strong> What is playing, as text you can review
+line by line and copy: the title, position and length, the file’s name,
+folder, kind and size, its title, artist and album tags, its chapters
+and the effects in use. Copy puts it all on the clipboard. It changes
+nothing.</p>
 <p><strong>Find a Setting or Command.</strong> Every menu command in
 this app, searchable by name. Type part of a name; Down moves into the
 matches; Enter does the highlighted one, exactly as choosing it from its
@@ -2862,29 +3060,36 @@ as 1:23:45 – a typed timecode wins over the three fields. A position
 beyond the end is moved back to the end and announced, never
 refused.</p>
 <p><strong>Jump to File.</strong> Type any part of a track’s title and
-the first track that matches starts playing. It searches the open book’s
-own track list, nothing on disk.</p>
+the first track that matches starts playing. It searches the Playlist,
+nothing on disk.</p>
 <p><strong>Mini Player.</strong> A small always-on-top window carrying
 just the transport – Play/Pause and the chapter moves – so the book
 stays in reach while you work somewhere else. It drives the same
 playback session as the main window; there is no second audio stream,
 and closing it stops nothing.</p>
+<p><strong>Open Location.</strong> Play a file or a stream from the web.
+Type or paste its address, which must start with https; an https link on
+the clipboard is already in the box, so Enter plays it. Nothing is
+downloaded or saved.</p>
 <p><strong>Player Information.</strong> What is playing, as one
 read-only report: title, position, chapter and the engine behind it.
 Arrow through it as many times as you like at your own pace – reviewing
 it never touches playback – and Copy takes the whole report to the
 clipboard.</p>
+<p><strong>QUILL Player.</strong> The main window. Focus starts on the
+Deck, which is the player: its name is what is playing and its value is
+where you are, and the Winamp keys run it – X play, C pause, V stop, Z
+and B the previous and next track, Left and Right to seek, Up and Down
+for the volume. Tab goes to the Playlist, then the transport buttons,
+then three pages – Chapters, Bookmarks, and the Audio equalizer. Open a
+file, a folder, a web address, a DAISY book, or a free LibriVox title;
+your place is saved as you listen, so a book resumes where you left it.
+Nothing here needs an account, and playback stays on this computer.</p>
 <p><strong>Quick Actions.</strong> Decide what pressing Enter on a row
 does, and the order of the row’s right-click menu. The first action in
 each list is the default and the whole list is rearranged by position –
 Move Up, Move Down, Make Default – never by checkbox. Cancel leaves
 every list as it was.</p>
-<p><strong>Quill Media Player.</strong> The main window: what is
-playing, the transport, and three pages under it – Chapters, Bookmarks,
-and the Audio equalizer. Open a file, a folder, a DAISY book, or a free
-LibriVox title; your place is saved as you listen, so a book resumes
-where you left it. Nothing here needs an account, and playback stays on
-this computer.</p>
 <p><strong>Recap.</strong> The AI’s reminder of what was happening up to
 your place in the book, with nothing from further on. It is made from
 the book’s own text or a transcript of at most five minutes, made on
@@ -2929,6 +3134,9 @@ off again in Tools, Customize Features.</p>
 ‘sleep in twenty’ – and OK carries it out. The same grammar answers the
 hands-free Listen for a Command toggle; this field is the way to use it
 without a microphone.</p>
+<p><strong>Winamp Keys.</strong> Every key QUILL Player answers, one to
+a line, made from the key map itself so it is always current. Review it
+with the arrow keys; Copy puts the list on the clipboard.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the purpose of the window you were in, then the control you were
 on. Escape returns you to it.</p>
@@ -2998,6 +3206,16 @@ plain text, ready to paste into a document or a support message.</li>
 <li><code>close_btn</code>: Close the report. It changes nothing; reopen
 it any time for the current state.</li>
 </ul>
+<h4 id="playlistview-quilluimediaplaylist_viewpy">PlaylistView
+(<code>quill/ui/media/playlist_view.py</code>)</h4>
+<ul>
+<li><code>self</code>: What plays, in order. Up and Down move through it
+and Enter plays the highlighted item. Delete takes it off the playlist
+(the file is never touched) and Ctrl+Z puts it back; Alt+Up and Alt+Down
+move it; Insert adds files and Shift+Insert a folder. The Winamp letters
+work here too, X to play and B for the next track. Escape goes back to
+the Deck, and Alt+E hides or shows the playlist.</li>
+</ul>
 <h4
 id="quickactionsdialog-quilluimediaquick_actions_dialogpy">QuickActionsDialog
 (<code>quill/ui/media/quick_actions_dialog.py</code>)</h4>
@@ -3031,7 +3249,7 @@ with Note (Navigation menu) adds words to it.</li>
 from this book; the audio and your place stay.</li>
 </ul>
 <h2 id="quill-studio">QUILL Studio</h2>
-<p>Control coverage: 327 audited sites (11 help-elsewhere, 316
+<p>Control coverage: 348 audited sites (11 help-elsewhere, 337
 helped).</p>
 <h3 id="every-window-and-what-it-is-for-3">Every window, and what it is
 for</h3>
@@ -3147,6 +3365,11 @@ same folder again carries on where it stopped.</p>
 then the moment in it. Studio takes that one picture on this computer,
 fits it to the AI in use and reads the description aloud. Asking about
 the same picture again sends nothing.</p>
+<p><strong>Describe from Camera.</strong> The AI’s description of the
+one picture the camera took of what you held up. It is labelled with the
+AI that wrote it. Save the Picture saves the picture in a folder you
+choose; until you do, it is kept nowhere on this computer. Copy puts the
+description on the clipboard.</p>
 <p><strong>Discard an unfinished recording.</strong> Confirm deleting an
 unfinished recording’s pieces. They do not go to the Recycle Bin and
 cannot be recovered.</p>
@@ -3193,6 +3416,10 @@ Versions. Inspect opens the selected picture. Compare measures pixel
 differences from the first version. For source-guided changes, enter
 instructions and choose Revise this copy to review the recipient,
 picture and cost.</p>
+<p><strong>Manage Voices &amp; Reading Aloud.</strong> Choose an engine,
+filter the list and press Enter on a voice. For Phonon, review the
+download before it starts. To stop or retry a download after closing
+this dialog, press Ctrl+Shift+PageUp.</p>
 <p><strong>Picture alternative text.</strong> Choose purpose, optional
 context and length. Short is the default. Type reviewed text locally or
 request an AI draft with a billing-enabled API key. Use Ctrl+A and
@@ -3316,10 +3543,11 @@ closes itself once you are signed in.</p>
 on and give it a delay in minutes, or choose to stop at the end of the
 current chapter instead. It fires once and then turns itself off –
 arming it again is a fresh visit here.</p>
-<p><strong>Speech Settings.</strong> The Speech Hub: every speech engine
-and voice in one place – preview them, download the offline ones, and
-set the defaults. What you choose here is shared with QUILL and the
-other Quill apps, so a voice configured once reads everywhere.</p>
+<p><strong>Speech Settings.</strong> Choose an engine and voice for
+QUILL and Studio. Press Enter on a voice to preview it. If Phonon says
+not downloaded, Enter lets you review the size and licence; No keeps
+your current voice. If it says needs AVX2, choose Piper or the system
+voice instead.</p>
 <p><strong>Stream a call.</strong> Set up a call (Zoom, ClubDeck) and
 your soundboard for the stream without a virtual cable. Say which
 program is which, read what will happen, and follow the steps. Studio
@@ -3766,11 +3994,12 @@ files are touched.</li>
 <h4 id="playerpanel-quilluiaudio_studioplayer_panelpy">PlayerPanel
 (<code>quill/ui/audio_studio/player_panel.py</code>)</h4>
 <ul>
-<li><code>self._rate</code>: How fast the book plays, 0.5x to 3x without
-changing pitch; 1x is as recorded. Faster gets you through a long book;
-slower makes a fast reader followable, and 0.75x is the one to use when
-you are listening for exactly where a sentence starts. Listening only –
-the file is not changed.</li>
+<li><code>self._rate</code>: How fast the book plays without changing
+pitch: quarter steps from 0.25x to 5x, then whole numbers up to your
+Fastest speed (Preferences, Fastest Speed…); 1x is as recorded. Faster
+gets you through a long book; slower makes a fast reader followable, and
+0.75x is the one to use when you are listening for exactly where a
+sentence starts. Listening only – the file is not changed.</li>
 <li><code>self._position</code>: The playhead’s position in the whole
 book, in milliseconds; moving it seeks there. The arrow keys nudge it,
 and the status line below speaks the position in human time.</li>
@@ -3887,9 +4116,13 @@ description can say when it was taken.</li>
 <li><code>self.location</code>: Off unless you check it, every time.
 When checked, the picture’s GPS coordinates go to the same AI as the
 picture, and to nobody else. No place name is looked up.</li>
-<li><code>self.ceiling</code>: The run stops after this many pictures.
-Run it again for the rest; pictures already described are never sent
-twice.</li>
+<li><code>self.retry</code>: Off unless you check it. When the AI
+declines to describe a picture, ask it again with a differently worded
+prompt: each try is one more request. Never used with a prompt you wrote
+yourself.</li>
+<li><code>self.ceiling</code>: The run stops after this many pictures
+are described; a picture the AI declines does not count. Run it again
+for the rest; pictures already described are never sent twice.</li>
 </ul>
 <h4
 id="describefolderdialog-quilluiaudio_studiostudio_picture_dialogspy">DescribeFolderDialog
@@ -3996,6 +4229,42 @@ while it works. In the edit journey this reads Open in Workbench and
 opens the chosen book instead.</li>
 <li><code>self._cancel_btn</code>: Closes the wizard without starting
 anything.</li>
+</ul>
+<h4
+id="voicebrowserdialog-quilluivoice_browser_dialogpy">VoiceBrowserDialog
+(<code>quill/ui/voice_browser_dialog.py</code>)</h4>
+<ul>
+<li><code>self._engine_rb</code>: Use the arrow keys to choose an
+engine, then Tab to filter or browse its voices.</li>
+<li><code>self._filter_ctrl</code>: Type part of a name, accent or
+style. Clear the text to show all voices for this engine.</li>
+<li><code>self._voice_lb</code>: Press Enter to preview a voice. On a
+missing Phonon voice, Enter offers a one-time download. Choosing No
+leaves your voice unchanged.</li>
+<li><code>self._rate_spin</code>: Set the reading rate in words per
+minute. Use Preview to hear this rate.</li>
+<li><code>self._vol_spin</code>: Choose a volume from 0 for silence to
+100 for full volume.</li>
+<li><code>self._pitch_spin</code>: Choose a pitch from 0 to 100. The
+middle setting is 50.</li>
+<li><code>self._kok_spin</code>: Choose a speed multiplier. Use 1 for
+normal speed. Phonon supports 0.85 to 1.3.</li>
+<li><code>self._variant_choice</code>: Choose an eSpeak voice character
+to combine with the selected accent.</li>
+<li><code>self._preview_btn</code>: Hear the selected voice with the
+rate, speed and volume set here, before you keep them. Press it again,
+or Escape, to stop. Nothing is saved until OK.</li>
+<li><code>self._download_btn</code>: Review the download before it
+starts. Phonon offers all 37 English voices in one download of about 75
+MB. No keeps your current voice. Ctrl+Shift+PageUp opens Progress to
+stop or retry the download.</li>
+<li><code>self._export_btn</code>: Choose an audio file for the document
+using this voice.</li>
+<li><code>self._set_default_btn</code>: Use this engine and voice by
+default for Read Aloud.</li>
+<li><code>ok_btn</code>: Save the current voice settings and close.</li>
+<li><code>cancel_btn</code>: Close without applying further
+changes.</li>
 </ul>
 <h4
 id="screenshotchatdialog-quilluistudio_capture_chatpy">ScreenshotChatDialog
@@ -4131,8 +4400,8 @@ and saved setups. One shot is the default.</li>
 (<code>quill/ui/studio_demo_camera.py</code>)</h4>
 <ul>
 <li><code>self.advice</code>: The latest framing advice: no face, face
-in view and centred, or which way to move. Studio also says it aloud
-when it changes.</li>
+in view and centred, or which way to move. The framing check also says
+it aloud when it changes.</li>
 <li><code>self.mirror</code>: Turn on if the advice sends you the wrong
 way; some cameras flip left and right.</li>
 <li><code>close</code>: Close the camera check; the camera is
@@ -4207,8 +4476,8 @@ recording begins, so you can move to the program you are demonstrating.
 <li><code>self.folder</code>: An absolute folder for the video and its
 check reports. An existing file is never replaced.</li>
 <li><code>browse</code>: Choose the save folder.</li>
-<li><code>self.stems</code>: Beside the video, keep one WAV per sound
-source for later editing.</li>
+<li><code>self.stems</code>: Separate tracks: a WAV per source, lined up
+with the video.</li>
 <li><code>self.keep_awake</code>: Stop the computer sleeping, the screen
 turning off and the screen saver starting while you record or stream.
 Released as soon as you stop.</li>
@@ -4263,6 +4532,13 @@ save captions (SRT and VTT) and a plain transcript beside the file.
 Nothing is sent anywhere.</li>
 <li><code>video</code>: Turn this sound into a video YouTube accepts,
 with a picture you choose.</li>
+</ul>
+<h4 id="demosourcesmixin-quilluistudio_demo_sourcespy">DemoSourcesMixin
+(<code>quill/ui/studio_demo_sources.py</code>)</h4>
+<ul>
+<li><code>button</code>: Gain, rumble filter, gate, compressor and
+limiter for the microphone, in recordings and broadcasts. Rumble filter
+and limiter are on to begin with.</li>
 </ul>
 <h4
 id="recordingstatusframe-quilluistudio_demo_statuspy">RecordingStatusFrame
@@ -4368,6 +4644,8 @@ after you approve it, then have the picture described to you.</li>
 Choose one to hear its description.</li>
 <li><code>self.description</code>: What the vision model sees in the
 picture, from a separate look, not the generator’s own claim.</li>
+<li><code>self.preview</code>: The chosen version, for anyone who can
+see the screen. Its description is above.</li>
 <li><code>self.inspect</code>: Open this version in Screenshot
 Inspector. Local OCR and editing work offline.</li>
 <li><code>self.compare</code>: Measure pixel differences between the
@@ -4375,6 +4653,21 @@ first and selected versions locally.</li>
 <li><code>self.revise</code>: Preview sending the selected version and
 edit instructions to your supported image-edit provider. A
 billing-enabled API key is required.</li>
+<li><code>self.checker</code>: Ask your picture AI, separately, about
+the chosen version: did it do what was asked, Yes, Partly or No, and
+what does it show now. Every new version is checked by itself; this
+checks the chosen one again.</li>
+<li><code>self.opener</code>: Start from a picture on this computer: it
+becomes a new version, is described, and can then be changed with Revise
+this copy as often as you like.</li>
+<li><code>self.saver</code>: Save a copy of the chosen version wherever
+you like.</li>
+<li><code>self.tagger</code>: The web tag for the chosen version: Short,
+Medium or Long alternative text from your picture AI (Try again for new
+drafts), a width, and Copy Tag.</li>
+<li><code>self.viewer</code>: Open a simple page on this computer with
+the chosen version and its description, for anyone who can see the
+screen. Nothing is sent.</li>
 <li><code>self.video</code>: Use the chosen version as the picture of a
 YouTube video.</li>
 <li><code>self.folder</code>: Open the folder where the pictures are
@@ -4400,17 +4693,18 @@ Decorative pictures can have empty text.</li>
 suggestions to the intended use.</li>
 <li><code>self.length</code>: Choose one of four lengths. Short is the
 default.</li>
-<li><code>self.proposal</code>: Read the selected AI draft. Copy
-reviewed words into the reviewed text field.</li>
-<li><code>save</code>: Save only the selected reviewed text to a new
-local text file.</li>
+<li><code>save</code>: Save the alternative text for the chosen length
+to a new text file.</li>
 <li><code>close</code>: Close review. Local text stays with this picture
 for the session.</li>
-<li><code>self.text</code>: Edit locally. Text stays with these exact
-picture bytes during this session. Copy and paste reviewed words
-explicitly. Decorative images can use empty text.</li>
-<li><code>self.suggest</code>: Preview one request for all four lengths.
-A billing-enabled API key is required.</li>
+<li><code>self.text</code>: The picture’s alternative text, for the
+length chosen above. Write it, or press Suggest alt text and read and
+change what arrives here. A decorative picture keeps empty alternative
+text.</li>
+<li><code>self.suggest</code>: Asks once to send this picture, then puts
+a suggestion for each length in the Alternative text box, asking first
+before replacing words of your own. A billing-enabled API key is
+required.</li>
 </ul>
 <h4 id="golivedialog-quilluistudio_go_livepy">GoLiveDialog
 (<code>quill/ui/studio_go_live.py</code>)</h4>
@@ -4512,6 +4806,11 @@ connection and any saved copy continue. Press again to unmute.</li>
 <li><code>stop_button</code>: End the broadcast and finish the saved
 copy.</li>
 <li><code>close</code>: Hide this window; the broadcast continues.</li>
+<li><code>self.hear</code>: Play exactly what listeners hear on the
+headphones chosen in the Go Live window, a moment behind. Press again to
+stop. Speakers would echo.</li>
+<li><code>ask</code>: Ask every server how many people are listening,
+and hear the count.</li>
 </ul>
 <h2 id="quill-inkwell">Quill Inkwell</h2>
 <p>Control coverage: 5 audited sites (5 helped).</p>
@@ -4644,7 +4943,7 @@ added unless you check it. You can change or delete it later in Manage
 Abbreviations.</li>
 </ul>
 <h2 id="quill-transcribe">QUILL Transcribe</h2>
-<p>Control coverage: 44 audited sites (44 helped).</p>
+<p>Control coverage: 47 audited sites (47 helped).</p>
 <h3 id="every-window-and-what-it-is-for-5">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
@@ -4714,13 +5013,27 @@ Move.</p>
 corrections dictation uses, the same list as QUILL. Import adds the new
 entries from a Markdown or CSV file after showing them; Export saves the
 list to one.</p>
-<p><strong>Notifications.</strong> Finished, failed and cancelled
-transcriptions. Open one to review its transcript.</p>
+<p><strong>Notifications.</strong> Press Enter to review a finished
+transcript. A failure or a speech model download opens the job in
+Progress, where you can check the details and retry.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Practice Dictation.</strong> A field of QUILL Transcribe’s
 own that dictation types into, so you can learn and test dictation
 without writing into another program. Start Dictation Here starts it in
 the field; Read This Sentence reads a sentence aloud and says how many
 words were heard as you said them.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>QUILL Transcribe.</strong> QUILL Transcribe types what you
 say into the program you are using. This window shows whether dictation
 is on, which model and microphone it uses, and what happened last. Start
@@ -4751,6 +5064,10 @@ No is the default and sends nothing.</p>
 transcript as a plain text file.</p>
 <p><strong>Send this recording to OpenAI?.</strong> Before a recording
 goes to OpenAI, this says what is sent. No sends nothing.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Set Up QUILL Transcribe.</strong> Choose your microphone, the
 speech model and, if you want one, the key that starts and stops
 dictation from any program. Finish keeps your choices; Skip changes
@@ -4762,10 +5079,12 @@ and you are told whose it is.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
-<p><strong>Speech Models.</strong> The Model Library: download, check or
-remove the optional speech models. Each download shows its size first,
-is checked before it is used, and can be cancelled. A model that did not
-finish is never marked ready.</p>
+<p><strong>Speech Models.</strong> Check each model’s size and licence
+before downloading. From a recording, Alt+D downloads only, Alt+B
+downloads and transcribes one recording, and Alt+U selects an installed
+model. Alt+L stops a download. Retry Download or Use Another Model keeps
+the recording selected. Use the Model Library to remove models. A model
+that did not finish is never marked ready.</p>
 <p><strong>Speech Providers.</strong> Use a speech service you already
 have an account with – Azure, Google, Amazon, Deepgram and others – for
 dictation. Choose one to see what it can do and what it needs, enter
@@ -4776,12 +5095,14 @@ stops dictation from any program. It is Alt+Shift+Backslash unless you
 change it. Type another, press Record Key to press it instead, or leave
 the box empty for no key; a key another QuillVille app already uses is
 refused, and you are told whose it is.</p>
-<p><strong>Transcribe a Recording.</strong> Choose a recording and
-model; transcription runs in the background and the finished text stays
-in Notifications.</p>
-<p><strong>Transcriptions on This Computer.</strong> Queued, running and
-finished recordings stay here across restarts. Open a transcript, retry
-or stop work, or forget a finished row.</p>
+<p><strong>Transcribe a Recording.</strong> Choose a language with Alt+L
+and a speech model with Alt+M. Alt+D opens Get More Models. Download
+keeps your selection. Only Download and Transcribe starts the job after
+downloading. Alt+V opens cloud setup where available. Check the estimate
+and confirm each upload. Safe Mode blocks downloads and cloud use. Find
+speakers can separate the voices. Press Alt+U for Output and Sections
+where available. Use Progress or Notifications to open the result when
+you are ready.</p>
 <p><strong>Update History: QUILL Transcribe.</strong> A plain record of
 what the updater did for this app: checks, downloads, channel changes
 and the copies of your settings it saved. Read-only; nothing here
@@ -4795,6 +5116,13 @@ unless you agree.</p>
 <p><strong>Windows titled “Help:…”.</strong> This is the help window
 itself: the purpose of the window you were in, then the control you were
 on. Escape returns you to it.</p>
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
 <h3 id="every-authored-control-help-sentence-5">Every authored control
 help sentence</h3>
 <h4 id="quilltranscribeframe-quillappstranscribepy">QuillTranscribeFrame
@@ -4920,16 +5248,29 @@ id="transcriptreviewdialog-quillappstranscribe_filespy">TranscriptReviewDialog
 <li><code>self.text</code>: The transcript, read-only. Read it with the
 arrow keys; select part of it and press Ctrl+C to copy just that
 part.</li>
+<li><code>navigate</code>: Find, go to a speaker, rename speakers, show
+timestamps or learn the keys.</li>
 <li><code>type_in</code>: Type the transcript, or only the part you
 selected, into another program. Switch to the field you want and it is
 typed there, with the same checks as dictation: never into a password
 field or a program on your never-type list.</li>
 <li><code>copy</code>: Put the whole transcript on the clipboard.</li>
-<li><code>save</code>: Save the transcript as a text file where you
-choose.</li>
+<li><code>save</code>: Choose a format. Word is first. Include all
+turns, even when filtered.</li>
 <li><code>quill</code>: Open the transcript in QUILL to edit it.</li>
 <li><code>close</code>: Close the transcript. It stays in
 Notifications.</li>
+</ul>
+<h4
+id="transcribefilesmixin-quillappstranscribe_filespy">TranscribeFilesMixin
+(<code>quill/apps/transcribe_files.py</code>)</h4>
+<ul>
+<li><code>self._background_text</code>: Long work running in the
+background, such as a recording being transcribed or a speech model
+downloading, and how far it has got; shown while work is active. F6
+moves here. Enter or Ctrl+Shift+PageUp opens the Progress window.</li>
+<li><code>self._progress_button</code>: Opens the Progress window on the
+running job. Ctrl+Shift+PageUp does the same.</li>
 </ul>
 <h4
 id="practicedictationframe-quillappstranscribe_practicepy">PracticeDictationFrame
@@ -4948,9 +5289,112 @@ the test finishes.</li>
 <li><code>close</code>: Closes the window. Dictation in the practice
 field stops; nothing is kept.</li>
 </ul>
-<h2 id="quill-weather">Quill Weather</h2>
-<p>Control coverage: 115 audited sites (115 helped).</p>
+<h2 id="quillville">QuillVille</h2>
+<p>Control coverage: 13 audited sites (13 helped).</p>
 <h3 id="every-window-and-what-it-is-for-6">Every window, and what it is
+for</h3>
+<p><strong>Back Up Family Settings.</strong> Choose where to save one
+zip file with the settings of every QUILL app. Caches, logs and
+recordings are left out, and so are passwords and keys.</p>
+<p><strong>Check the Family.</strong> A report on every QUILL app
+installed here: whether its program is where it should be, its version,
+and whether it is registered with the shared runtime. Copy puts the
+whole report on the clipboard, ready to send to support.</p>
+<p><strong>Find a Setting or Command.</strong> Every menu command in
+QuillVille, searchable by name. Type part of a name; Down moves into the
+matches; Enter does the highlighted one.</p>
+<p><strong>Go back to Stable?.</strong> How to come back to Stable from
+a newer version. When Stable can read everything you have saved, you can
+go back now. When it can’t, you can wait for Stable to catch up, or go
+back to the copy saved when you joined. Close changes nothing.</p>
+<p><strong>Going straight back isn’t safe yet.</strong> How to come back
+to Stable from a newer version. When Stable can read everything you have
+saved, you can go back now. When it can’t, you can wait for Stable to
+catch up, or go back to the copy saved when you joined. Close changes
+nothing.</p>
+<p><strong>Move QuillVille to Beta?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>Move QuillVille to Dev?.</strong> Says plainly what could go
+wrong on Beta or Dev, how your settings are protected, and how to come
+back. Nothing changes unless you check the box and choose Move.</p>
+<p><strong>QuillVille.</strong> QuillVille knows every QUILL app:
+whether it is on this computer, whether it is running, and whether a
+newer version is out. On the Apps page, type what you want to do to find
+an app, then open, install or update it with the button or the Apps
+menu. The What’s New page lists the family’s recent releases, and the
+News page its announcements.</p>
+<p><strong>Release Channel: QuillVille.</strong> Choose which versions
+this app offers you: Stable, the one we recommend; Beta, new features a
+few weeks early; or Dev, work in progress for testers. Arrowing through
+the choices only explains them – nothing changes until you choose
+Switch.</p>
+<p><strong>Restore Family Settings.</strong> Choose a family settings
+backup to read back. QuillVille then says which apps it will change and
+asks you to close them first; nothing is written until you agree.</p>
+<p><strong>Update History: QuillVille.</strong> A plain record of what
+the updater did for this app: checks, downloads, channel changes and the
+copies of your settings it saved. Read-only; nothing here changes
+anything.</p>
+<p><strong>Update downloaded.</strong> A new QuillVille is on disk and
+ready. Install and restart applies it and relaunches – your settings are
+kept – or Open folder shows the installer.</p>
+<p><strong>Windows titled “Help:…”.</strong> This is the help window
+itself: the purpose of the window you were in, then the control you were
+on. Escape returns you to it.</p>
+<p><strong>Windows titled “What’s New in …”.</strong> The release notes
+of this app for every version newer than the one on this computer,
+newest first, to read with the arrow keys. Copy puts them on the
+clipboard.</p>
+<h3 id="every-authored-control-help-sentence-6">Every authored control
+help sentence</h3>
+<h4 id="textreportdialog-quillappsquillville_toolspy">TextReportDialog
+(<code>quill/apps/quillville_tools.py</code>)</h4>
+<ul>
+<li><code>self.box</code>: The whole report, to read with the arrow
+keys. Copy puts all of it on the clipboard.</li>
+<li><code>copy_button</code>: Copy the whole report to the
+clipboard.</li>
+<li><code>close_button</code>: Close this window. Escape does the
+same.</li>
+</ul>
+<h4
+id="quillvilleviewmixin-quillappsquillville_viewpy">QuillVilleViewMixin
+(<code>quill/apps/quillville_view.py</code>)</h4>
+<ul>
+<li><code>self._search</code>: Type what you want to do, such as record
+a podcast or read a scanned letter, or part of an app’s name. The list
+keeps the apps that do it, best match first and selected, and QuillVille
+says why once you stop typing. Enter moves to the list; Escape clears
+the box.</li>
+<li><code>self._list</code>: Every QUILL app, with its status, the
+version on this computer and the newest version published. Enter opens
+the selected app, Delete uninstalls it after asking, and the
+Applications key lists everything you can do with it.</li>
+<li><code>self._details</code>: The selected app’s status in one
+sentence, what it is for, and, after a search, why it was chosen. Read
+it with the arrow keys.</li>
+<li><code>self._primary</code>: Does what the selected app needs most,
+and is named for it: Open starts it, Install gets it, Update installs
+the newer version, and Update QuillVille is for an app this QuillVille
+is too old to install.</li>
+<li><code>self._guide_button</code>: Opens the selected app’s user guide
+in your browser.</li>
+<li><code>self._releases_list</code>: Recent releases across the whole
+family, newest first: which app, which version, and when. The notes for
+the selected release are below.</li>
+<li><code>self._release_notes</code>: What changed in the selected
+release, as its authors wrote it. Read it with the arrow keys.</li>
+<li><code>self._news_list</code>: The QUILL family’s announcements,
+newest first, such as a new app or a change that affects every app.</li>
+<li><code>self._news_summary</code>: The selected announcement, to read
+with the arrow keys.</li>
+<li><code>self._news_button</code>: Opens the whole announcement on the
+QUILL website, in your browser.</li>
+</ul>
+<h2 id="quill-weather">Quill Weather</h2>
+<p>Control coverage: 119 audited sites (119 helped).</p>
+<h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
@@ -4991,11 +5435,18 @@ current conditions, the next hours, the forecast and any active alerts
 by their official names go with every message. Type in Your message and
 press Enter; the reply is read aloud and added to the conversation
 above. Quick questions holds Do I need a coat at 5? and a few more.</p>
+<p><strong>Aurora.</strong> Read local NOAA aurora model guidance.
+Darkness and a favorable model signal do not guarantee a sighting.
+Escape closes this report.</p>
 <p><strong>Choose Your AI.</strong> Choose where Quill Weather’s AI
 comes from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex or
 your own key. Quill Weather signs in on its own, as QUILL Weather. The
 list says which is in use; Enter uses the selected one or signs in to
 it, and Delete signs a signed-in one out.</p>
+<p><strong>Coastal Water Levels.</strong> Read the latest measured level
+and any available predictions at a nearby NOAA tide station. The report
+names the station and its reference level. This is not a flood warning.
+Escape closes this report.</p>
 <p><strong>Customize Quill Weather Features.</strong> Turn whole areas
 of Quill Weather on or off – alert monitoring, NOAA Weather Radio.
 Turning one off removes its menu items and Command Palette rows at the
@@ -5004,6 +5455,13 @@ next launch; nothing you have saved is deleted.</p>
 outlook of hazardous weather expected over the coming days, from the
 National Weather Service office for your primary place. Read it with the
 arrow keys; Copy puts it on the clipboard.</p>
+<p><strong>Listen on GWES.</strong> Choose a listed community weather
+radio stream and press Enter to open it in your browser. Escape closes
+without opening a stream.</p>
+<p><strong>NOAA Weather Radio.</strong> Read the county’s listed NOAA
+transmitters and frequencies. If a listed station has a matching stream
+listed, Listen on GWES opens it in your browser. Keep official weather
+warnings separate.</p>
 <p><strong>Quill Weather.</strong> The weather for one of your saved
 places, as text you read line by line: active alerts first, then current
 conditions and the forecasts. The Location box switches places (so do
@@ -5042,11 +5500,19 @@ is.</p>
 <p><strong>Sign In to Your AI.</strong> Sign in to the AI you chose.
 Open the Page takes you to its sign-in page; approve there, and this
 closes itself once you are signed in.</p>
+<p><strong>Tropical Systems.</strong> Read official tropical alerts for
+this place first, followed by nearby storm-center information when
+available. A storm center is not an arrival forecast. Escape closes this
+report.</p>
 <p><strong>Weather Around Me.</strong> Rain and snow within about 50
 miles (80 kilometres) of your primary place, one line for each
 direction, and whether it is moving toward you. It comes from the
 current weather at the eight compass points around you, not from
 radar.</p>
+<p><strong>Weather Brief.</strong> Read current conditions, next-hour
+precipitation, and active alerts for the selected place in one report.
+Close and press F5 to check again. Use Active Alerts for the issuer’s
+complete warning.</p>
 <p><strong>Weather Center.</strong> The full text weather report for one
 location at a time, in reading order: active alerts first, then current
 conditions, the period forecast, the hourly forecast, and the extended
@@ -5086,7 +5552,7 @@ Quill Weather is in the tray, and at startup for an alert issued while
 it was closed. Read the text field with the arrow keys; Previous and
 Next move between alerts when there are several, newest first. Close or
 Escape closes it, and the watch keeps running.</p>
-<h3 id="every-authored-control-help-sentence-6">Every authored control
+<h3 id="every-authored-control-help-sentence-7">Every authored control
 help sentence</h3>
 <h4
 id="addlocationdialog-quilluiweatheradd_location_dialogpy">AddLocationDialog
@@ -5096,12 +5562,20 @@ id="addlocationdialog-quilluiweatheradd_location_dialogpy">AddLocationDialog
 works: a ZIP code (56301), a city (Saint Cloud MN), a county, or a
 street address, or a forecast zone code (MDZ013). A bare
 latitude,longitude pair (45.56,-94.16) is used exactly as typed, with no
-search. Enter searches; clearing the field clears the results.</li>
+search. Enter searches, and a search that finds one place adds it at
+once; with several, Enter again adds the chosen one. Clearing the field
+clears the results.</li>
 <li><code>self._search_btn</code>: Look the typed place up with the free
 OpenStreetMap search, anywhere in the world, and fill the results list
 with the matching places. Five-digit US ZIPs use a second keyless postal
 service when OpenStreetMap is empty, times out or fails. The search runs
 in the background; the status line below reports progress.</li>
+<li><code>self._suggest_btn</code>: Offer the town your internet
+connection appears to come from, as an approximate place at the top of
+the results. Nothing is saved unless you choose Add Selected. It asks a
+location service, which sees your internet address as any website does;
+nothing else is sent and nothing is kept. With a VPN the town is
+wherever the VPN is.</li>
 <li><code>self._results_list</code>: The places that matched your
 search, each with enough of its state and county to tell same-named
 towns apart. Arrow to the one you mean; Enter or Add Selected saves
@@ -5260,6 +5734,16 @@ credits.</li>
 <li><code>close_btn</code>: Close Weather History. Escape does the
 same.</li>
 </ul>
+<h4 id="module-level-quilluiweatherhome_viewspy">(module level)
+(<code>quill/ui/weather/home_views.py</code>)</h4>
+<ul>
+<li><code>host._home_view</code>: Choose which forecast the weather
+details below show. Arrow to a view, then Tab to the weather details.
+Tab past Active alerts if it is present.</li>
+<li><code>host._home_alert_button</code>: Open active alerts in the
+weather service’s own words. Press Escape to return or Tab past this
+button to read the weather forecast.</li>
+</ul>
 <h4 id="pastdatedialog-quilluiweatherpast_date_dialogpy">PastDateDialog
 (<code>quill/ui/weather/past_date_dialog.py</code>)</h4>
 <ul>
@@ -5417,6 +5901,8 @@ id="textreportdialog-quilluiweathertext_report_dialogpy">TextReportDialog
 <li><code>copy_btn</code>: Copy the whole report to the clipboard.</li>
 <li><code>close_btn</code>: Close this window. Escape does the
 same.</li>
+<li><code>action_btn</code>: Open the community audio stream in your
+browser.</li>
 </ul>
 <h4
 id="weathercenterdialog-quilluiweatherweather_center_dialogpy">WeatherCenterDialog
@@ -5481,8 +5967,8 @@ refresh.</li>
 same, and alert monitoring keeps running without it.</li>
 </ul>
 <h2 id="quill-converter">Quill Converter</h2>
-<p>Control coverage: 77 audited sites (77 helped).</p>
-<h3 id="every-window-and-what-it-is-for-7">Every window, and what it is
+<p>Control coverage: 79 audited sites (79 helped).</p>
+<h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
@@ -5612,8 +6098,7 @@ files or folders, choose a format, a preset and any effects – Preview
 lets you hear fifteen seconds of the result first – and Convert.
 Everything runs on this computer, your originals are never touched, and
 a file already in the output folder is numbered around, never
-overwritten. The one exception is Process with Auphonic, which uploads
-only after you confirm.</p>
+overwritten.</p>
 <p><strong>Rename.</strong> The document’s new title in your Scribe
 account.</p>
 <p><strong>Save a Beacon Place.</strong> Where in the document the Quill
@@ -5690,7 +6175,7 @@ the selected pixels and approve optional descriptions.</p>
 <p><strong>Windows titled “Revise this copy with AI…”.</strong> Review
 one non-sensitive frame edit, compare the candidate, or save a new
 PNG.</p>
-<h3 id="every-authored-control-help-sentence-7">Every authored control
+<h3 id="every-authored-control-help-sentence-8">Every authored control
 help sentence</h3>
 <h4 id="quillconverterframe-quillappsconverterpy">QuillConverterFrame
 (<code>quill/apps/converter.py</code>)</h4>
@@ -5779,6 +6264,9 @@ in the output folder. On by default.</li>
 <ul>
 <li><code>safe</code>: Review flattened redactions and optionally embed
 approved text in a new PNG.</li>
+<li><code>studio</code>: Open the selected frame, then the other one, in
+QUILL Studio’s picture inspector. Nothing is sent anywhere. Without
+Studio, offers to save a copy.</li>
 <li><code>choice</code>: Use the arrow keys to select the source or the
 encoded picture.</li>
 <li><code>report</code>: Read the measured properties and track losses
@@ -5832,6 +6320,10 @@ download.</li>
 reviewed text, or approve one paid suggestion.</li>
 <li><code>revise</code>: Approve a source-guided edit of this
 non-sensitive still as a new candidate.</li>
+<li><code>copy</code>: Copy this safe copy, black rectangles and all, so
+its short alternative text arrives as alt text in Word, Outlook or a web
+editor. Choose the format first. A decorative picture copies with empty
+alt text. Nothing is sent or saved.</li>
 <li><code>embed</code>: Off by default. Approve only the text reviewed
 for this exact picture.</li>
 <li><code>field</code>: Edit locally. Select and copy reviewed text with
@@ -5840,24 +6332,34 @@ Ctrl+A and Ctrl+C.</li>
 <h4 id="picturealtdialog-quilluireviewed_picture_altpy">PictureAltDialog
 (<code>quill/ui/reviewed_picture_alt.py</code>)</h4>
 <ul>
-<li><code>self.purpose</code>: Choose how the picture will be used.
-Decorative pictures can have empty text.</li>
+<li><code>self.purpose</code>: Why the picture is there. Informative: it
+shows something. Decorative: it adds nothing, so its alternative text is
+empty and it is never sent to AI; your words are kept in case you change
+your mind. Functional: a link or button, described by what it does.
+Image of text: its words, exactly. Complex: a chart, diagram or map,
+with a long description.</li>
 <li><code>self.context</code>: Optional nearby words help tailor
 suggestions to the intended use.</li>
-<li><code>self.length</code>: Choose one of four lengths. Short is the
-default.</li>
-<li><code>self.proposal</code>: Read the selected AI draft. Copy
-reviewed words into the reviewed text field.</li>
-<li><code>save</code>: Save only the selected reviewed text to a new
-local text file.</li>
+<li><code>self.length</code>: Concise is a phrase; Short, one sentence;
+Medium, two or three sentences; Long, a full description for a complex
+picture. Each length keeps its own words. Short is the default.</li>
+<li><code>save</code>: Save the alternative text for the chosen length
+to a new text file.</li>
+<li><code>copy</code>: Copy this picture so its alternative text arrives
+as its alt text in Word, Outlook or a web editor. Choose the format:
+HTML with alt text, a bitmap, PNG, the text alone, a file, or all of
+them. A decorative picture copies with empty alt text. Nothing is
+sent.</li>
 <li><code>close</code>: Close review. Local text stays with this picture
 for the session.</li>
-<li><code>self.text</code>: Edit locally. Text stays with these exact
-picture bytes during this session. Copy and paste reviewed words
-explicitly. Decorative images can use empty text.</li>
-<li><code>self.suggest</code>: Review one image request for four drafts.
-A billing-enabled API key is required. Charges are separate from a chat
-subscription.</li>
+<li><code>self.text</code>: The picture’s alternative text, for the
+length chosen above. Write it, or press Suggest alt text and read and
+change what arrives here. It stays with this picture. A decorative
+picture keeps empty alternative text.</li>
+<li><code>self.suggest</code>: Asks once to send this picture, then puts
+a suggestion for each length in the Alternative text box, asking first
+before replacing words of your own. The approval names the AI connection
+that receives the picture.</li>
 </ul>
 <h4 id="module-level-quilluireviewed_picture_revisionpy">(module level)
 (<code>quill/ui/reviewed_picture_revision.py</code>)</h4>
@@ -6046,8 +6548,8 @@ touched.</li>
 <li><code>close</code>: Closes this window.</li>
 </ul>
 <h2 id="quill-beacon">Quill Beacon</h2>
-<p>Control coverage: 128 audited sites (128 helped).</p>
-<h3 id="every-window-and-what-it-is-for-8">Every window, and what it is
+<p>Control coverage: 130 audited sites (130 helped).</p>
+<h3 id="every-window-and-what-it-is-for-9">Every window, and what it is
 for</h3>
 <p><strong>AI Usage.</strong> How much each AI you have set up has been
 used, one sentence each, and whose count it is. Manage Usage opens the
@@ -6120,6 +6622,11 @@ the selected beacon’s picture. The words in the picture were read on
 this computer first and sent with it. Copy puts the description on the
 clipboard, and you are asked once whether to add it to the beacon’s
 note.</p>
+<p><strong>Describe from Camera.</strong> The AI’s description of the
+one picture the camera took of what you held up. It is labelled with the
+AI that wrote it. Save the Picture saves the picture in a folder you
+choose; until you do, it is kept nowhere on this computer. Copy puts the
+description on the clipboard.</p>
 <p><strong>Documents in My Scribe Account.</strong> Every document in
 your Scribe account, and the Trash. Download Formats (Enter) downloads a
 format or makes a new one, which uses no pages for a document already
@@ -6212,9 +6719,9 @@ transport (off, a shared folder, or a hosted server), magic-link
 sign-in, and the end-to-end encryption vault. Off is the default –
 nothing touches the network until you configure it here.</p>
 <p><strong>Trail Editor.</strong> Build or edit a learning trail: a
-titled, ordered list of bookmarks, each step with its own note. Steps
-are added from whatever is selected in the main window’s list, and
-reordered with Up and Down – no dragging anywhere.</p>
+titled, ordered list of bookmarks, each step with its own note. Choose
+any bookmark in Bookmark to add and press Add Step; reorder the steps
+with Up and Down – no dragging anywhere.</p>
 <p><strong>Turn On Scribe for Documents.</strong> Scribe for Documents
 is off in QUILL Lite. Yes turns it on and opens the Convert dialog,
 which still says what will be sent before anything goes. You can turn it
@@ -6233,7 +6740,7 @@ what you typed, for braille or typing echo.</p>
 one bookmark at a time. The list shows every step with its completion
 mark, Mark Complete toggles the current one, and Open Current opens its
 bookmark. Your place and progress are saved as you go.</p>
-<h3 id="every-authored-control-help-sentence-8">Every authored control
+<h3 id="every-authored-control-help-sentence-9">Every authored control
 help sentence</h3>
 <h4 id="beaconframe-quillappsbeaconapppy">BeaconFrame
 (<code>quill/apps/beacon/app.py</code>)</h4>
@@ -6241,16 +6748,20 @@ help sentence</h3>
 <li><code>self.dest_list</code>: Where you are looking: the built-in
 destinations (Inbox, All Bookmarks, Favorites, Trash…), then your
 collections, [smart] saved searches, and &gt; trails with their progress
-counts. Selecting a row scopes the bookmark list to it; selecting a
-trail opens its step-through window instead.</li>
+counts. Arrowing onto a row scopes the bookmark list to it; Enter moves
+to those bookmarks, or opens a trail’s step-through window. F2 edits a
+collection or renames a trail; Delete deletes either after asking,
+keeping every bookmark. The Applications key lists the row’s
+commands.</li>
 <li><code>self.new_col_btn</code>: Create a new, empty collection: you
 are asked for its name and it appears in the sidebar at once. Bookmarks
 are filed into it with Add to Collection (Ctrl+L) or a routing
 rule.</li>
 <li><code>self.search_box</code>: Search the library with plain words or
 the query grammar: type:episode, tag:research, collection:“News”,
-health:broken, domain:example.com, not:word, has:note. Results update as
-you type; Down arrow moves into them and Escape clears the search.</li>
+added:thisweek, opened:never, health:broken, domain:example.com,
+has:note. Results update as you type; Down or Enter moves into them,
+Escape clears.</li>
 <li><code>self.sort_combo</code>: The order of the bookmark list: added
 (newest first, the default), title, opened (most recently opened),
 mostOpened, type, health, or relevance. The list re-sorts the moment you
@@ -6319,28 +6830,6 @@ clipboard. Enabled only while the page is published and the capture
 bridge is running.</li>
 <li><code>close_btn</code>: Close this window; the published state stays
 as shown.</li>
-</ul>
-<h4 id="traileditordialog-quillappsbeacondialogspy">TrailEditorDialog
-(<code>quill/apps/beacon/dialogs.py</code>)</h4>
-<ul>
-<li><code>self.step_list</code>: The trail’s steps in order: each row
-shows its number, a [done] mark when completed, and the bookmark it
-points to. Select a row, then use Up, Down, or Remove.</li>
-<li><code>self.step_note</code>: The note for the next step you add:
-fill it in before pressing Add Selected Beacon. It is shown when
-stepping through the trail. Optional.</li>
-<li><code>add_btn</code>: Add the bookmark currently selected in the
-main window’s list as the trail’s next step, carrying the note from the
-note field.</li>
-<li><code>up_btn</code>: Move the selected step one position earlier in
-the trail.</li>
-<li><code>down_btn</code>: Move the selected step one position later in
-the trail.</li>
-<li><code>rm_btn</code>: Remove the selected step from the trail. The
-bookmark itself is not touched.</li>
-<li><code>save</code>: Save the trail with its steps in their shown
-order, and close.</li>
-<li><code>cancel</code>: Close without saving.</li>
 </ul>
 <h4 id="repairreviewdialog-quillappsbeacondialogspy">RepairReviewDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
@@ -6449,8 +6938,8 @@ id="smartcollectionsdialog-quillappsbeacondialogspy">SmartCollectionsDialog
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
 <li><code>self.list</code>: Your saved searches, one per row with the
-query each one runs. Double-click or Edit opens the editor for the
-selected row.</li>
+query each one runs. Enter, double-click or Edit opens the editor for
+the selected row; Delete removes it after asking.</li>
 <li><code>self.edit_btn</code>: Open the selected smart collection in
 the editor to change its name, query, sort, or scope.</li>
 <li><code>self.delete_btn</code>: Delete the selected smart collection
@@ -6480,7 +6969,7 @@ query are both required.</li>
 <ul>
 <li><code>self.list</code>: The trail’s steps in order. The * marks your
 current step and [x] a completed one; selecting a row makes it current,
-and double-clicking opens its bookmark.</li>
+and Enter or double-click opens its bookmark.</li>
 <li><code>self.note</code>: The note saved with the current step,
 read-only here. Notes are written in the Trail Editor.</li>
 <li><code>self.prev_btn</code>: Move to the previous step. Your place in
@@ -6499,8 +6988,8 @@ are already saved.</li>
 (<code>quill/apps/beacon/dialogs.py</code>)</h4>
 <ul>
 <li><code>self.list</code>: The files, URLs, and notes attached to this
-bookmark, one per row with its kind in brackets. Double-click or View
-opens the selected one.</li>
+bookmark, one per row with its kind in brackets. Enter, double-click or
+View opens the selected one; Delete removes it after asking.</li>
 <li><code>self.add_btn</code>: Attach something new to this bookmark: a
 file on disk, a URL, or an inline note.</li>
 <li><code>self.view_btn</code>: Open the selected attachment: a note is
@@ -6624,9 +7113,40 @@ version, the other device’s, each line that differs marked as removed or
 added, and what Use Merged keeps. Read it before choosing Use Local, Use
 Remote or Use Merged.</li>
 </ul>
+<h4
+id="traileditordialog-quillappsbeacontrail_editorpy">TrailEditorDialog
+(<code>quill/apps/beacon/trail_editor.py</code>)</h4>
+<ul>
+<li><code>self.title</code>: The trail’s name, shown in the sidebar with
+its progress count. Required.</li>
+<li><code>self.description</code>: Text shown at the top of the trail
+when you step through it. Optional.</li>
+<li><code>self.picker</code>: Every bookmark in your library, by title.
+Arrow to one, or type part of its title, then press Add Step to put it
+at the end of the trail (Enter does the same). It starts on the bookmark
+selected in the main window.</li>
+<li><code>self.step_note</code>: The note for the step you are about to
+add, shown when you step through the trail. Optional; Enter adds the
+step, and the note clears after.</li>
+<li><code>add_btn</code>: Add the bookmark chosen above as the trail’s
+last step, with the note above.</li>
+<li><code>self.step_list</code>: The trail’s steps in order: each row
+shows its number, a [done] mark when completed, the bookmark and its
+note. Select a row, then use Up, Down or Remove; Delete removes it,
+Enter saves.</li>
+<li><code>up_btn</code>: Move the selected step one position earlier in
+the trail.</li>
+<li><code>down_btn</code>: Move the selected step one position later in
+the trail.</li>
+<li><code>rm_btn</code>: Remove the selected step from the trail. The
+bookmark itself is not touched.</li>
+<li><code>save</code>: Save the trail with its steps in their shown
+order, and close.</li>
+<li><code>cancel</code>: Close without saving.</li>
+</ul>
 <h2 id="github-workbench">GitHub Workbench</h2>
 <p>Control coverage: 413 audited sites (413 helped).</p>
-<h3 id="every-window-and-what-it-is-for-9">Every window, and what it is
+<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
 for</h3>
 <p><strong>Add Entry.</strong> A new Dependabot entry: ecosystem,
 folders, schedule and limits.</p>
@@ -8624,7 +9144,7 @@ repository’s activity. It loads only when this is checked.</p>
 <p><strong>Privacy: Show First time here? help.</strong> The first few
 times you visit a place, its details start with a short paragraph on
 what it is for.</p>
-<h3 id="every-authored-control-help-sentence-9">Every authored control
+<h3 id="every-authored-control-help-sentence-10">Every authored control
 help sentence</h3>
 <h4 id="githubapiconsole-quilluigithub_api_consolepy">GitHubApiConsole
 (<code>quill/ui/github_api_console.py</code>)</h4>
@@ -9887,8 +10407,8 @@ id="workbenchstatusbar-quilluiworkbench_status_barpy">WorkbenchStatusBar
 across its cells.</li>
 </ul>
 <h2 id="quill-lite">QUILL Lite</h2>
-<p>Control coverage: 298 audited sites (298 helped).</p>
-<h3 id="every-window-and-what-it-is-for-10">Every window, and what it is
+<p>Control coverage: 304 audited sites (304 helped).</p>
+<h3 id="every-window-and-what-it-is-for-11">Every window, and what it is
 for</h3>
 <p><strong>AI Assistant.</strong> Ask QUILL’s free AI to summarize,
 rewrite, proofread or explain the passage shown here, or to answer a
@@ -10168,6 +10688,11 @@ edit that Control Z takes back.</p>
 <p><strong>Open Project Folder.</strong> Choose a folder to work on as a
 project. Your recent projects are listed first; Browse for a Folder
 picks any other.</p>
+<p><strong>Output and Sections.</strong> Choose where the transcript
+opens, how it looks and the first format offered when saving. Use
+existing chapters, find them locally from speech and pauses or omit
+them. Escape keeps your previous choices. Nothing changes in an editor
+until you open the result.</p>
 <p><strong>Paste Copied Files.</strong> Choose what goes in for the
 files you copied in File Explorer: each file’s text, read the way the
 editor opens it, or each file’s full path. Files that are too large or
@@ -10181,6 +10706,14 @@ window. Two of them live only here: what Control N creates, and how
 often unsaved work is copied aside. The rest – theme, word wrap, and the
 editor font – are also on the View menu, where you will reach them
 faster.</p>
+<p><strong>Progress.</strong> Every long job in the background, in every
+QuillVille app: recordings being transcribed and speech models
+downloading, running first, then waiting in turn, then the last fifty
+finished. Pause at the next safe break and resume without starting over.
+Stop, retry or reorder a job, open its result or folder, or hide this
+window and follow the work with Say Progress, Ctrl+Shift+PageDown.</p>
+<p><strong>Progress Settings.</strong> Choose this app’s settings or set
+up your own cloud transcription account.</p>
 <p><strong>Prompt Library.</strong> Prompts you keep for the AI: QUILL’s
 own and the ones you write. Choose one and Run with AI to send it with
 your selection filled in where it says {selection}. New, Edit, Disable
@@ -10268,6 +10801,10 @@ command from doing what your account can do.</p>
 newest first. Every conversation with the AI is saved on this computer
 as it goes. Press Enter on one to open it and carry on where it left
 off; Delete removes one after asking.</p>
+<p><strong>Set Up Cloud Transcription.</strong> Save, test or remove
+your own key for Google Gemini, OpenAI or Microsoft Azure transcription.
+Test asks before sending three seconds of generated silence. You must
+agree separately for every recording.</p>
 <p><strong>Shorter.</strong> What the AI sent back. It is read-only on
 purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
@@ -10310,12 +10847,14 @@ Control Z takes back.</p>
 recogniser’s mistakes corrected – misheard words, punctuation, fillers –
 and nothing else changed. Replace My Selection puts it where the
 dictated text was; Control Z takes it back.</p>
-<p><strong>Transcribe a Recording.</strong> Choose a recording and
-model; transcription runs in the background and the finished text stays
-in Notifications.</p>
-<p><strong>Transcriptions on This Computer.</strong> Queued, running and
-finished recordings stay here across restarts. Open a transcript, retry
-or stop work, or forget a finished row.</p>
+<p><strong>Transcribe a Recording.</strong> Choose a language with Alt+L
+and a speech model with Alt+M. Alt+D opens Get More Models. Download
+keeps your selection. Only Download and Transcribe starts the job after
+downloading. Alt+V opens cloud setup where available. Check the estimate
+and confirm each upload. Safe Mode blocks downloads and cloud use. Find
+speakers can separate the voices. Press Alt+U for Output and Sections
+where available. Use Progress or Notifications to open the result when
+you are ready.</p>
 <p><strong>Translation.</strong> What the AI sent back. It is read-only
 on purpose: nothing goes into your document until you choose Replace My
 Selection or Insert Below, and either of those is a single edit that
@@ -10350,7 +10889,14 @@ on. Escape returns you to it.</p>
 <p><strong>Windows titled “Key for …”.</strong> Press the key
 combination you want, and it appears in the box. Pressing another
 replaces it. Escape leaves the command on the key it has now.</p>
-<h3 id="every-authored-control-help-sentence-10">Every authored control
+<p><strong>Windows titled “Progress - …”.</strong> Every long job in the
+background, in every QuillVille app: recordings being transcribed and
+speech models downloading, running first, then waiting in turn, then the
+last fifty finished. Pause at the next safe break and resume without
+starting over. Stop, retry or reorder a job, open its result or folder,
+or hide this window and follow the work with Say Progress,
+Ctrl+Shift+PageDown.</p>
+<h3 id="every-authored-control-help-sentence-11">Every authored control
 help sentence</h3>
 <h4 id="module-level-quillappslite_dialogspy">(module level)
 (<code>quill/apps/lite_dialogs.py</code>)</h4>
@@ -10778,12 +11324,6 @@ opens in its own window.</li>
 <h4 id="ownkeydialog-quilluihosted_ai_own_keypy">OwnKeyDialog
 (<code>quill/ui/hosted_ai_own_key.py</code>)</h4>
 <ul>
-<li><code>self.provider</code>: Which provider answers: OpenAI, Google
-Gemini, Anthropic Claude, OpenRouter, Ollama Cloud, a custom service, or
-Ollama on this computer, which needs no key. Everything below follows
-the choice – where the text goes, which key, which models and whose
-prices. AI help uses the key saved for the provider chosen here, never
-another one.</li>
 <li><code>self.about</code>: Where your text goes with your own key, and
 where to make one. Read with the arrow keys.</li>
 <li><code>self.key</code>: Paste the API key for the provider chosen
@@ -10853,6 +11393,8 @@ change by change and word by word, so you can keep some changes and
 leave the rest. Nothing changes until you apply.</li>
 <li><code>insert</code>: Puts this into your document underneath the
 current paragraph. Control Z takes it back.</li>
+<li><code>save</code>: Saves the picture this describes, in a folder you
+choose. Until you do, it is kept nowhere on this computer.</li>
 <li><code>again</code>: Sends the same text again. This uses one more of
 your free requests.</li>
 <li><code>follow</code>: Carries on from this answer in a conversation:
@@ -11212,8 +11754,9 @@ built-in engines never send anything.</li>
 <li><code>self.model</code>: The OpenAI transcription models your key
 can use, read from OpenAI when this window opens, newest first. Models
 OpenAI is retiring are left out. gpt-live-transcribe writes as you
-speak; gpt-transcribe sends each phrase when you pause. If the one you
-chose goes away, you are told and asked to choose again – dictation
+speak; gpt-transcribe sends each phrase when you pause. A model OpenAI
+retired moves to gpt-transcribe, and you are told once. If any other one
+you chose goes away, you are told and asked to choose again – dictation
 never changes it for you.</li>
 <li><code>self.model_status</code>: Whether OpenAI’s list of models
 could be read.</li>
@@ -11286,32 +11829,21 @@ so it does not show this box.</li>
 id="speechmodelsdialog-quilluidictation_models_dialogpy">SpeechModelsDialog
 (<code>quill/ui/dictation_models_dialog.py</code>)</h4>
 <ul>
-<li><code>self.priority</code>: What the recommendation below aims for:
-a balance of speed and accuracy, the quickest response after you pause,
-or the fewest mistakes this computer can keep up with. It only changes
-the advice, never your model.</li>
-<li><code>self.advice</code>: The model that suits this computer and
-why: whether it keeps up, about how soon your words appear after you
-pause, its tier and its download size. The figures are estimates.
-Nothing changes until you choose a model.</li>
-<li><code>self.show_recommended</code>: Move to the recommended model in
-the list below, to read its details and download or use it. It does not
-download or choose anything.</li>
-<li><code>self.switch_recommended</code>: Choose the recommended model
-as the speech engine, changing nothing else. From Dictation Settings,
-press OK there to keep it. A model not yet on this computer is not
-downloaded: you are told, and taken to its row.</li>
 <li><code>self.models</code>: The optional speech models, the ones VS
 Code offers first and then the rest of the Whisper family. Each row says
 its tier (Lightweight, Balanced or High accuracy), what the model is
 good for, its size and whether it is on this computer. Details below say
-more.</li>
+more. Speaker finding (Nemotron) is used only by Find speakers in
+Transcribe a Recording, never for dictation. A computer that ran a test
+build may also list Earlier speaker finding models: Find speakers no
+longer uses them, and Remove frees their space.</li>
 <li><code>self.details</code>: About the chosen model: what it is better
 at, its languages, download and disk size, what computer suits it and
 whether this one should keep up, its published accuracy, its licence and
 where it is saved.</li>
 <li><code>self.progress</code>: How far the current download has got, or
-how it ended.</li>
+how it ended. Open a download notification to find the job in Progress.
+If it failed, check the details there and choose Retry.</li>
 <li><code>self.gauge</code>: How far the current download has got.</li>
 <li><code>self.download</code>: Download the chosen model, after a
 question that names where it comes from, its size, its licence and where
@@ -11326,6 +11858,58 @@ engine. Dictation Settings shows it chosen; press OK there to keep
 it.</li>
 <li><code>close</code>: Close this window. A download in progress is
 stopped and kept.</li>
+<li><code>self.models</code>: This model works with the selected
+language. Read Details, then choose Download.</li>
+</ul>
+<h4 id="module-level-quilluidictation_model_advicepy">(module level)
+(<code>quill/ui/dictation_model_advice.py</code>)</h4>
+<ul>
+<li><code>dialog.priority</code>: What the recommendation below aims
+for: a balance of speed and accuracy, the quickest response after you
+pause, or the fewest mistakes this computer can keep up with. It only
+changes the advice, never your model.</li>
+<li><code>dialog.advice</code>: The model that suits this computer and
+why: whether it keeps up, about how soon your words appear after you
+pause, its tier and its download size. The figures are estimates.
+Nothing changes until you choose a model.</li>
+<li><code>dialog.show_recommended</code>: Move to the recommended model
+in the list below, to read its details and download or use it. It does
+not download or choose anything.</li>
+<li><code>dialog.switch_recommended</code>: Choose the recommended model
+as the speech engine, changing nothing else. From Dictation Settings,
+press OK there to keep it. A model not yet on this computer is not
+downloaded: you are told, and taken to its row.</li>
+</ul>
+<h4 id="recordingoffer-quilluidictation_model_advicepy">RecordingOffer
+(<code>quill/ui/dictation_model_advice.py</code>)</h4>
+<ul>
+<li><code>self.start_button</code>: Confirm the download, then
+transcribe just this recording or chapter on this computer. This
+requires one selected file and compatible settings.</li>
+<li><code>close</code>: Return to your selection. This stops a download
+in progress.</li>
+<li><code>dialog.use</code>: Select this installed model. Choose
+Transcribe to start.</li>
+</ul>
+<h4
+id="recordingmodels-quilluitranscribe_local_modelspy">RecordingModels
+(<code>quill/ui/transcribe_local_models.py</code>)</h4>
+<ul>
+<li><code>self.button</code>: Open Speech Models to browse compatible
+models, sizes, sources and licences. Download keeps your selection. Use
+for Recording selects a model. Download and Transcribe also starts this
+job. All three keep your audio on this computer.</li>
+</ul>
+<h4
+id="transcribecloudrows-quilluidictation_transcribe_cloudpy">TranscribeCloudRows
+(<code>quill/ui/dictation_transcribe_cloud.py</code>)</h4>
+<ul>
+<li><code>self.add_cloud</code>: Opens Set Up Cloud Transcription, where
+you save your own key for Google Gemini, OpenAI or Microsoft Azure. When
+you close it, the services you set up join the Speech model list. Sign
+in with the provider to obtain an API key. Azure also needs your Speech
+region or address. Choose a model yourself. Setup never sends your
+recording. Approve the cost and upload separately.</li>
 </ul>
 <h4
 id="speechprovidersdialog-quilluispeech_providers_dialogpy">SpeechProvidersDialog
@@ -11369,23 +11953,21 @@ several recordings; they are transcribed one after another with the same
 choices.</li>
 <li><code>self.language</code>: English or Spanish. The model list shows
 only the models that know the language chosen here.</li>
-<li><code>self.model</code>: Every speech model on this computer, most
-accurate first, with the most accurate one chosen for you: the two built
-into QUILL, any you downloaded in Dictation Settings, Speech Models, and
-OpenAI’s models when your own OpenAI key is saved. A slower model is
-fine for a recording: nobody is waiting for each phrase, and you can
-keep working.</li>
+<li><code>self.model</code>: Choose a model for the language of the
+recording. The recommended model runs on this computer. Use Get More
+Models to browse local models. Add a Cloud Service opens setup. If this
+window offers Google Gemini, OpenAI or Microsoft Azure, you must select
+a cloud model and approve each recording before any audio is sent. Try
+the First Minute uses a local model only.</li>
 <li><code>self.about</code>: What the chosen model is good for, how long
 the recording is, and about how long transcribing it should take on this
 computer.</li>
 <li><code>self.output</code>: The editor stays where it is while
 transcription runs. Open Notifications and activate the completed result
 when you are ready to read it.</li>
-<li><code>self.timestamps</code>: Off unless you check it. A new
-paragraph starts wherever the recording pauses for two seconds or more;
-with timestamps checked, each paragraph begins with the hours, minutes
-and seconds into the recording where it was said, like [00:01:23], so
-you can find it again.</li>
+<li><code>self.timestamps</code>: Off unless you check it. Start
+paragraphs in the private text copy with times. For times in the
+document or reader, use Output and Sections.</li>
 <li><code>self.obey</code>: Off by default: in a recording, somebody who
 says new paragraph or comma usually means the words. Turn it on for a
 recording you dictated on purpose, and comma, period, new line, new
@@ -11401,6 +11983,26 @@ how far it has got, and how many recordings are waiting after it.</li>
 <li><code>stop</code>: Stops the transcription that is running and
 cancels any recordings waiting after it. The outcomes remain in
 Notifications; nothing is written into a document.</li>
+</ul>
+<h4
+id="findspeakersoption-quilluitranscribe_find_speakerspy">FindSpeakersOption
+(<code>quill/ui/transcribe_find_speakers.py</code>)</h4>
+<ul>
+<li><code>self.box</code>: Remembers your choice in this app. Works out
+who is speaking. Wherever the speaker changes, a new paragraph starts
+with Speaker 1:, Speaker 2: and so on, even in the middle of a sentence.
+Check the labels. It runs on this computer before transcribing, adding a
+few minutes for each hour of recording; the estimate below says how
+many. For this step nothing is sent online. Cloud transcription sends
+audio separately if you agree. Finding speakers needs a model on this
+computer. If it is missing, checking this offers to download it.</li>
+<li><code>self.count</code>: Choose Not sure to let Find speakers
+estimate the number of voices. If you know, choose 2 to 8. The right
+number helps avoid merging two voices or splitting one into several.
+This applies to the selected recordings only.</li>
+<li><code>self.box</code>: Ask this service to label speakers as part of
+transcription. It chooses the number of voices. Check the labels
+afterwards.</li>
 </ul>
 <h4
 id="dictationreviewframe-quilluidictation_review_framepy">DictationReviewFrame

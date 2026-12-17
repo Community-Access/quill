@@ -38,11 +38,14 @@ ShowModal = Callable[[Any, str], int]
 def labelled_row(sizer: wx.Sizer, parent: wx.Window, label: str, control: wx.Window) -> None:
     """Lay out *label* above *control*, and make *label* the control's spoken name.
 
-    The control is built before its label here, so on its own the label would
-    sit after it in z-order, where Windows would read it as the *next*
-    control's name (GATE-CTLLABEL). Moving the label in front of the control
-    puts the z-order right, and ``set_spoken_name`` names it outright, so the
-    name is right even where a screen reader ignores z-order.
+    The control is built before its label here, so the label sits after it in
+    the Windows z-order, where Windows reads it as the *next* control's name
+    (GATE-CTLLABEL). ``MoveBeforeInTabOrder`` moves the label ahead in wx's
+    tab chain only; it leaves the z-order, and so that naming, as it was
+    (measured, :mod:`quill.tools.control_label_order`). What names *control*
+    is ``set_spoken_name``, which sets its accessible name outright. That
+    does not reach a ``wx.SpinCtrl``'s edit, so never hand this a spin box:
+    build a spin box right after its own caption instead.
     """
     text = wx.StaticText(parent, label=label)
     text.MoveBeforeInTabOrder(control)
@@ -479,9 +482,7 @@ class ReportDialog(wx.Dialog):
         super().__init__(parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
         self.SetHelpText(help_text)
         sizer = wx.BoxSizer(wx.VERTICAL)
-        self.text = wx.TextCtrl(
-            self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-        )
+        self.text = wx.TextCtrl(self, value=text, style=wx.TE_MULTILINE | wx.TE_READONLY)
         self.text.SetHelpText(help_text + " Read it line by line; copy any part with Ctrl+C.")
         self.text.SetMinSize(dip_size(self, 560, 320))
         labelled_row(sizer, self, "&Report:", self.text)

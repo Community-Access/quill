@@ -36,6 +36,7 @@ _HELP_MENU: dict[str, str] = {
     "player": "quill/apps/player_menus.py",  # menu bar + About moved there (GATE-11)
     "inkwell": "quill/apps/inkwell.py",
     "transcribe": "quill/apps/transcribe_menus.py",
+    "quillville": "quill/apps/quillville_menus.py",
 }
 
 #: Where each app's About box is written. The address belongs here too: About is
@@ -51,6 +52,7 @@ _ABOUT: dict[str, str] = {
     "player": "quill/apps/player_menus.py",  # menu bar + About moved there (GATE-11)
     "inkwell": "quill/apps/inkwell.py",
     "transcribe": "quill/apps/transcribe.py",
+    "quillville": "quill/apps/quillville.py",
     "beacon": "quill/apps/beacon/app.py",
     "lite": "quill/apps/lite_window_commands.py",
 }

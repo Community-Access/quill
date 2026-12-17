@@ -287,7 +287,7 @@ and tells it more reliably.
 - **Kokoro** - modern neural voices, entirely on your machine, in several languages; a one-time model download.
 - **eSpeak-NG** - compact and fast, speaks a very large number of languages.
 - **macOS (system voice)** - on a Mac, the system `say` voices.
-- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and OpenAI / Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
+- **Cloud voices** - ElevenLabs on the Speech Hub's online tab, and Gemini / ElevenLabs multilingual voices as translation-target voices. All require your own API key and are never used without it.
 
 ### The Speech Hub
 
@@ -341,7 +341,7 @@ One configured provider powers three things in this app:
 
 - **AI chapter titles** - the Workbench's "Propose AI titles..." (local transcription first; only text goes to the AI).
 - **Translated editions** - "Translate with: AI provider" on the voices page. LibreTranslate remains the local, no-AI alternative.
-- **Cloud narration voices** - the OpenAI / Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
+- **Cloud narration voices** - the Gemini / ElevenLabs voices offered as translation targets, each using its provider's key.
 
 All AI features are unavailable in Safe Mode.
 
@@ -540,7 +540,7 @@ Open **Capture > Open picture in Inspector** from the keyboard or command palett
 
 In Picture Maker, arrow through **Versions**, then Tab to **Inspect selected version** or **Compare with first version**. The comparison measures pixel changes locally. **Make another from text** uses the accumulated instructions. For a source-guided edit, select the original or a version, type the edit instructions, and activate **Revise this copy**. From Inspector, **Revise this copy** opens Picture Maker with the current still selected. Review the provider, model, endpoint, image fingerprints, exact instructions and separate API billing before approving. Cancellation keeps the source local. A supported connection returns a new version, with its source identified in the version description. An unsupported connection explains the limitation.
 
-Choose **Suggest alt text**. Short is selected initially. Choose a purpose, enter optional nearby context, then choose Concise, Short, Medium or Long / extended description. Type in **Reviewed text** or approve one image request for all four draft lengths. Switch the length to read each result. Select and copy the words you want with Ctrl+A and Ctrl+C. Reviewed text stays with this picture during the session. A decorative picture may use empty text. A long description can be kept separately. Use **Save reviewed text as** to create a local text file, or paste into your destination explicitly.
+Choose **Suggest alt text**. Short is selected initially. Choose a purpose, enter optional nearby context, then choose Concise, Short, Medium or Long / extended description. Write in the **Alternative text** box (Alt+T), or approve one image request and the suggestions for all four lengths arrive in that same box, ready to read and change; if it already held words of your own, Studio asks before replacing them. Switch the length to read each one. The words stay with this picture during the session. A decorative picture may use empty text. Use **Save alternative text as** to create a local text file.
 
 Local work needs no key. Optional image questions and suggestions require a supported image-capable provider under **My own key** and a billing-enabled API key. API charges are separate from a chat subscription. Review the named provider, endpoint, picture and instructions before approving. Cancel to keep everything local.
 

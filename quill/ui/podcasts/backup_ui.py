@@ -142,7 +142,7 @@ def restore_cast_data(frame: Any) -> None:
         f"{manifest.describe()}\n\nRestoring replaces your current podcasts, "
         "playlists, positions and notes. Anything playing will stop.",
         "Restore QUILL Cast",
-        wx.ICON_WARNING | wx.YES_NO,
+        wx.ICON_WARNING | wx.YES_NO | wx.NO_DEFAULT,
     )
     if confirm != wx.YES:
         return

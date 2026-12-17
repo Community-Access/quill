@@ -324,25 +324,14 @@ def _read_pages_via_libreoffice(path: Path) -> Document:
         # report.docx); this looked for "converted.docx", which it never writes.
         docx_path = tmpdir_path / f"{path.stem}.docx"
 
+        from quill.io.libreoffice_runner import convert_in_temporary_directory
+
         try:
-            subprocess.run(
-                [
-                    soffice,
-                    "--headless",
-                    "--convert-to",
-                    "docx",
-                    "--outdir",
-                    str(tmpdir_path),
-                    str(path),
-                ],
-                check=True,
-                capture_output=True,
-                timeout=30,
-            )
+            convert_in_temporary_directory(soffice, path, "docx", tmpdir_path, timeout_seconds=30)
         except FileNotFoundError as e:
             raise ImportError("LibreOffice (soffice) not found in PATH") from e
         except subprocess.CalledProcessError as e:
-            stderr = e.stderr.decode("utf-8", errors="ignore")
+            stderr = e.stderr or "No details available."
             raise RuntimeError(f"LibreOffice conversion failed: {stderr}") from e
 
         if not docx_path.exists():

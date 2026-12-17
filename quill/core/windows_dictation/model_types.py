@@ -19,6 +19,7 @@ __all__ = [
     "HOTWORD_MODELS",
     "LIGHTWEIGHT",
     "MEASURED",
+    "MEASURED_AS",
     "MODEST",
     "RAM_TIERS",
     "SHERPA_SOURCE",
@@ -54,6 +55,7 @@ GROUPS: tuple[str, ...] = (
     "The models VS Code offers",
     "Whisper, English only",
     "Whisper, many languages",
+    "Whisper with names",
     "Lighter",
 )
 
@@ -63,10 +65,15 @@ class DownloadFile:
     """One file of a model: its name on disk, the part it plays, and its pin."""
 
     name: str
-    #: ``encoder``, ``decoder``, ``joiner``, ``tokens`` or ``licence``.
+    #: ``encoder``, ``decoder``, ``joiner``, ``tokens`` or ``licence``
+    #: (speaker finding: ``segmentation`` and ``embedding``).
     role: str
     size: int
     sha256: str
+    #: A file pinned in another repository than its model's, at its own commit
+    #: (speaker finding's two models download as one); ``""`` is the model's own.
+    repo: str = ""
+    commit: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -106,6 +113,11 @@ class DownloadableModel:
     folder: str
     #: VS Code's own default, shown as the suggested download.
     suggested: bool = False
+    #: The id of the entry that replaces this one for new downloads, or ``""``.
+    #: A superseded model is listed, recommended and offered for download only
+    #: where it is already downloaded; there it keeps working as before
+    #: (:func:`~quill.core.windows_dictation.model_catalog.offered`).
+    superseded_by: str = ""
 
     @property
     def download_bytes(self) -> int:
@@ -160,7 +172,8 @@ class DownloadableModel:
         return f"{_HF}{self.repo}/tree/{self.commit}"
 
     def url(self, item: DownloadFile) -> str:
-        return f"{_HF}{self.repo}/resolve/{self.commit}/{item.name}"
+        repo, commit = item.repo or self.repo, item.commit or self.commit
+        return f"{_HF}{repo}/resolve/{commit}/{item.name}"
 
 
 def megabytes(size: int) -> str:
@@ -271,6 +284,17 @@ MEASURED: dict[str, Measured] = {
     "whisper_medium": Measured(3.4, 11.2, 2100),
     "whisper_turbo": Measured(3.4, 15.4, 2128),
 }
+#: Parakeet Ultra is not measured by itself yet. It is v3's graph and size,
+#: post-trained (the same encoder, decoder and joiner shapes, within 100 KB), so
+#: its speed and memory are v3's by construction; its published word errors are
+#: lower than v3's on every set its model card reports (FLEURS English 3.55
+#: against 4.25, Spanish 2.72 against 3.12, 25-language average 9.55 against
+#: 11.62), so v3's figures are an upper bound. scripts/dictation_speed_gate.py
+#: measures it against them; replace this with its own dictbench run. What
+#: the advice says about a model measured this way names the model measured.
+MEASURED_AS: dict[str, str] = {"parakeet_ultra": "parakeet"}
+for _stand_in, _measured_id in MEASURED_AS.items():
+    MEASURED[_stand_in] = MEASURED[_measured_id]
 
 
 def tier_for(cost_factor: float, word_errors: float | None = None) -> str:
@@ -356,10 +380,11 @@ def ram_tier_sentence(tier: int) -> str:
 def tasks_for(model_id: str, kind: str, languages: tuple[str, ...]) -> frozenset[str]:
     """Every model transcribes, and every model gives phrase timestamps (the
     voice detector cuts the phrases, so the times are the same for all).
-    Multilingual Whisper translates into English (``task="translate"``);
+    Multilingual Whisper, with names or without, translates into English
+    (``task="translate"``);
     hotwords only for :data:`HOTWORD_MODELS`."""
     found = {TRANSCRIBE, TIMESTAMPS}
-    if kind == "whisper" and set(languages) - {"en"}:
+    if kind in {"whisper", "whisper_ct2"} and set(languages) - {"en"}:
         found.add(TRANSLATE)
     if model_id in HOTWORD_MODELS:
         found.add(HOTWORDS)

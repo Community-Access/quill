@@ -82,35 +82,13 @@ def notifications_label(host: Any, count: int | None = None) -> str:
     """Help > Notifications, with the unread count when there is one."""
     count = unread_notices() if count is None else count
     title = f"&Notifications ({count} new)..." if count else "&Notifications..."
-    return str(host._menu_label(_yielding(host, title), "app.notifications"))
+    return str(host._menu_label(title, "app.notifications"))
 
 
-def _yielding(host: Any, title: str) -> str:
-    """*title*, without its access key when the host's own Help rows need it.
-
-    These rows are shared, and the Help menu they join is not: QUILL Cast's
-    already has Command &Palette and &User Guide when Recent &Problems and
-    Repeat Last Res&ult arrive (#3147). Two rows on one letter means Windows
-    presses neither, so the shared row gives the letter up -- silence rather
-    than a duplicate, GATE-14's third remedy -- and keeps its keystroke.
-    """
-    reserved = str(getattr(host, "_support_reserved_keys", "")).lower()
-    at = title.replace("&&", "  ").find("&")
-    if at == -1 or title[at + 1 : at + 2].lower() not in reserved or at + 1 >= len(title):
-        return title
-    return title[:at] + title[at + 1 :]
-
-
-def _on_menu_open(host: Any, event: Any) -> None:
-    """Refresh the Notifications label when the Help menu opens.
-
-    The Help menu is read from the host each time, not captured: the menu bar
-    is rebuilt while the app runs, and this one handler has to follow the bar
-    to the menu that is on it now (#3151).
-    """
+def _on_menu_open(host: Any, help_menu: Any, event: Any) -> None:
+    """Refresh the Notifications label when the Help menu opens."""
     event.Skip()
-    help_menu = getattr(host, "_support_help_menu", None)
-    if help_menu is None or event.GetMenu() is not help_menu:
+    if event.GetMenu() is not help_menu:
         return
     item_id = getattr(host, "_notices_menu_id", None)
     if item_id is None:
@@ -122,34 +100,35 @@ def _on_menu_open(host: Any, event: Any) -> None:
 
 
 def append_support_items(
-    host: Any, help_menu: Any, wx: Any, *, reserved_keys: str = ""
+    host: Any, help_menu: Any, wx: Any, *, setup: bool = True, bookmarks: bool = True
 ) -> tuple[Any, ...]:
     """Append the shared items to *help_menu*, bound to *host*.
 
-    *reserved_keys* are the access keys the host's own rows of this menu claim
-    and these rows must not: a shared row whose letter is among them is
-    appended without one (see :func:`_yielding`).
+    *setup* and *bookmarks* say whether Quiet Hours, Export / Import My Setup
+    and Bookmarks go here too. Quill Radio keeps all of them on Help; QUILL
+    Cast (since 2026-12-15) puts the first three on its Tools menu and
+    Bookmarks on its Episode menu, through :func:`append_setup_items` and
+    :func:`append_bookmarks_item`, so the rows are still written once.
 
     Returns every id ref it created. The caller must pin them (``_keep_menu_ids``):
     a menu id ref that is garbage-collected can be reissued to a different
     item, and the symptom is a random menu entry firing the wrong command.
     """
-    host._support_reserved_keys = reserved_keys
-
-    def row(title: str, command_id: str) -> str:
-        return str(host._menu_label(_yielding(host, title), command_id))
-
     problems_id = wx.NewIdRef()
-    help_menu.Append(problems_id, row("Recent &Problems...", "app.recent_problems"))
+    help_menu.Append(problems_id, host._menu_label("Recent &Problems...", "app.recent_problems"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_recent_problems(), id=problems_id)
 
     # Activity is this session's results, problems or not, each with its
     # next actions; Recent Problems is failures across restarts (qc.md F-10).
     activity_id, repeat_id = wx.NewIdRef(), wx.NewIdRef()
-    help_menu.Append(activity_id, row("Activit&y...", "app.activity"))
-    help_menu.Append(repeat_id, row("Repeat Last Res&ult", "app.repeat_last_result"))
+    help_menu.Append(activity_id, host._menu_label("Activit&y...", "app.activity"))
+    help_menu.Append(repeat_id, host._menu_label("Repeat Last Res&ult", "app.repeat_last_result"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_activity(), id=activity_id)
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.repeat_last_result(), id=repeat_id)
+    # Background work, the Activity group's last rows (transcription plan 6).
+    from quill.ui.work_progress_commands import append_progress_rows
+
+    host._progress_menu_ids = append_progress_rows(host, help_menu, wx)
 
     # Beside Recent Problems because they answer the same shape of question:
     # that one is what went wrong, this is what you were told. Both are lists
@@ -160,39 +139,53 @@ def append_support_items(
     # The label carries the unread count, read again each time the Help menu
     # opens, so news waiting is visible from the menu without opening the list.
     host._notices_menu_id = notices_id
-    # Bound once for the life of the frame (#3151). A rebuilt menu bar comes
-    # back through here, and Bind adds a handler rather than replacing one, so
-    # binding each time left one more handler per rebuild, each holding a Help
-    # menu that was no longer on the bar.
-    host._support_help_menu = help_menu
-    if getattr(host, "_support_menu_open_frame", None) is not host.frame:
-        host.frame.Bind(wx.EVT_MENU_OPEN, lambda event: _on_menu_open(host, event))
-        host._support_menu_open_frame = host.frame
+    # A persistent frame has one open handler even when its bar is replaced.
+    host._notices_menu = help_menu
+    if not getattr(host, "_notices_open_bound", False):
+        host.frame.Bind(
+            wx.EVT_MENU_OPEN, lambda event: _on_menu_open(host, host._notices_menu, event)
+        )
+        host._notices_open_bound = True
 
-    quiet_id = wx.NewIdRef()
-    help_menu.Append(quiet_id, row("&Quiet Hours...", "app.quiet_hours"))
-    host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_quiet_hours(), id=quiet_id)
+    ids = [problems_id, activity_id, repeat_id, notices_id, *host._progress_menu_ids]
+    if setup:
+        ids += append_setup_items(host, help_menu, wx, quiet=True)
+    if bookmarks:
+        ids.append(append_bookmarks_item(host, help_menu, wx))
+    if setup:
+        ids += append_setup_items(host, help_menu, wx, quiet=False)
+    host._keep_menu_ids(*ids)
+    return tuple(ids)
 
+
+def append_bookmarks_item(host: Any, menu: Any, wx: Any) -> Any:
+    """Append **Bookmarks...** (every app's marks in one list) and bind it."""
     bookmarks_id = wx.NewIdRef()
-    help_menu.Append(bookmarks_id, row("&Bookmarks...", "app.bookmarks"))
+    menu.Append(bookmarks_id, host._menu_label("&Bookmarks...", "app.bookmarks"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_bookmarks(), id=bookmarks_id)
+    host._keep_menu_ids(bookmarks_id)
+    return bookmarks_id
 
-    export_id, import_id = wx.NewIdRef(), wx.NewIdRef()
-    help_menu.Append(export_id, row("E&xport My Setup...", "app.export_setup"))
-    help_menu.Append(import_id, row("&Import My Setup...", "app.import_setup"))
-    host.frame.Bind(wx.EVT_MENU, lambda _e: host.export_my_setup(), id=export_id)
-    host.frame.Bind(wx.EVT_MENU, lambda _e: host.import_my_setup(), id=import_id)
 
-    ids = (
-        problems_id,
-        activity_id,
-        repeat_id,
-        notices_id,
-        quiet_id,
-        bookmarks_id,
-        export_id,
-        import_id,
-    )
+def append_setup_items(host: Any, menu: Any, wx: Any, *, quiet: bool | None = None) -> list[Any]:
+    """Append Quiet Hours and Export / Import My Setup to *menu*, bound to *host*.
+
+    *quiet* True appends only Quiet Hours, False only the two setup rows, and
+    None (the default) all three -- Help needs them split around Bookmarks.
+    """
+    ids: list[Any] = []
+    if quiet is not False:
+        quiet_id = wx.NewIdRef()
+        menu.Append(quiet_id, host._menu_label("&Quiet Hours...", "app.quiet_hours"))
+        host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_quiet_hours(), id=quiet_id)
+        ids.append(quiet_id)
+    if quiet is not True:
+        export_id, import_id = wx.NewIdRef(), wx.NewIdRef()
+        menu.Append(export_id, host._menu_label("E&xport My Setup...", "app.export_setup"))
+        menu.Append(import_id, host._menu_label("&Import My Setup...", "app.import_setup"))
+        host.frame.Bind(wx.EVT_MENU, lambda _e: host.export_my_setup(), id=export_id)
+        host.frame.Bind(wx.EVT_MENU, lambda _e: host.import_my_setup(), id=import_id)
+        ids += [export_id, import_id]
     host._keep_menu_ids(*ids)
     return ids
 
@@ -221,6 +214,12 @@ def insert_edit_menu(host: object, menu_bar: object, wx: object, *, position: in
     host._keep_menu_ids(history_id)
     edit_menu.Append(history_id, host._menu_label("Undo &History...", "app.undo_history"))
     host.frame.Bind(wx.EVT_MENU, lambda _e: host.open_undo_history(), id=history_id)
+    # An app's own Edit rows after Undo, where Windows keeps Copy: QUILL Cast's
+    # Copy Files, Copy All Files and Copy Files to a Drive or Folder
+    # (apps/podcasts_file_commands.py).
+    own_rows = getattr(host, "_append_edit_rows", None)
+    if callable(own_rows):
+        own_rows(edit_menu)
     from quill.ui.dictate_here_ui import COMMAND_ID, dictate_here_available
 
     if dictate_here_available() and callable(getattr(host, "dictate_here", None)):
@@ -247,7 +246,7 @@ def _edit_label(menu_bar: Any) -> str:
                 taken.add(label.split("&", 1)[1][:1].lower())
     except Exception:  # noqa: BLE001 - a bar that cannot be read keeps the usual label
         return "&Edit"
-    # E, then I (T is QUILL Cast's Stop button and D is a Downloads menu).
+    # E, then I (T is QUILL Cast's Transcript menu and D is a Downloads menu).
     for index, letter in ((0, "e"), (2, "i"), (3, "t")):
         if letter not in taken:
             return "Edit"[:index] + "&" + "Edit"[index:]
@@ -255,7 +254,7 @@ def _edit_label(menu_bar: Any) -> str:
 
 
 def wire_support_surfaces(
-    host: Any, menu_bar: Any, help_menu: Any, wx: Any, *, reserved_keys: str = ""
+    host: Any, menu_bar: Any, help_menu: Any, wx: Any, *, setup: bool = True, bookmarks: bool = True
 ) -> None:
     """Both halves at once: the &Edit menu, and the shared Help items.
 
@@ -274,4 +273,4 @@ def wire_support_surfaces(
     Subscriptions in Cast), which is where File/Edit sits everywhere else.
     """
     insert_edit_menu(host, menu_bar, wx)
-    append_support_items(host, help_menu, wx, reserved_keys=reserved_keys)
+    append_support_items(host, help_menu, wx, setup=setup, bookmarks=bookmarks)

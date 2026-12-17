@@ -412,12 +412,27 @@ def menu_copy(
             raise WordPressApiError(
                 f"the winner's menu has an item the site cannot take ({exc}); nothing was changed"
             ) from exc
+        # Best effort past a refusal, then said: one refused delete used to stop
+        # here with a bare error while the menu held both sets (#3302).
+        stuck = 0
         for old in old_ids:
-            api.delete(f"wp/v2/menu-items/{old}", force=True)
+            try:
+                api.delete(f"wp/v2/menu-items/{old}", force=True)
+            except WordPressApiError:
+                stuck += 1
     except WordPressApiError as exc:
         return Outcome(site, name, False, exc.plain or str(exc))
     count = len(winner.get("items") or [])
-    return Outcome(site, name, True, f"now has the winner's {plural(count, 'item')}, as links")
+    done = f"now has the winner's {plural(count, 'item')}, as links"
+    if stuck:
+        return Outcome(
+            site,
+            name,
+            False,
+            f"{done}, but {stuck} of its old links could not be removed, so the menu "
+            "shows both; remove the old ones in the site's menu editor",
+        )
+    return Outcome(site, name, True, done)
 
 
 # -- global styles ------------------------------------------------------------------

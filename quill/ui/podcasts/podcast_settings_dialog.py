@@ -10,7 +10,7 @@ import dataclasses
 from collections.abc import Callable
 
 from quill.core.podcasts import settings_help, volume_boost
-from quill.core.podcasts.models import SPEED_MAX, SPEED_MIN, PodcastSettings
+from quill.core.podcasts.models import SPEED_MIN, PodcastSettings
 from quill.core.podcasts.speed_scale import SPEED_STEP
 from quill.ui.accessible_group import describe_group
 from quill.ui.dialog_contract import apply_modal_ids
@@ -30,6 +30,7 @@ from quill.ui.podcasts.podcast_settings_choices import (
     _RETENTION_MODES,
 )
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 
 
 class PodcastSettingsDialog:
@@ -100,22 +101,29 @@ class PodcastSettingsDialog:
             0,
             wx.ALIGN_CENTER_VERTICAL,
         )
-        # A continuum, not six fixed choices (1.1.0): 0.5x to 5.0x in tenths,
-        # which is the range Earshot offers and the range the engines hold
-        # pitch across. Speed Up / Speed Down on the Episode menu step the
-        # same value, so the dialog and the keys cannot disagree.
-        # 0.05 and two digits, matching SPEED_STEP and the Speed Up / Speed Down
-        # keys (R21): a spinner that steps 0.1 cannot reach half the speeds the
-        # keys can set, so a show set to 1.15x by the keyboard showed as 1.2 here
-        # and was saved as 1.2 the moment anything else on the page changed.
+        # A continuum on the family's speed scale: 0.25x up to the listener's
+        # Fastest speed (5 unless they chose more), the range the engines hold
+        # pitch across. Two digits and a fine step (R21): a spinner that steps
+        # 0.1 cannot reach half the speeds the keys can set, so a show set to
+        # 1.15x by the keyboard showed as 1.2 here and was saved as 1.2 the
+        # moment anything else on the page changed.
+        from quill.ui.speed_prefs import fastest
+
+        top = max(fastest(), float(settings.speed))
         self._speed_ctrl = wx.SpinCtrlDouble(
-            self.dialog, min=SPEED_MIN, max=SPEED_MAX, inc=SPEED_STEP, initial=settings.speed
+            self.dialog, min=SPEED_MIN, max=top, inc=SPEED_STEP, initial=settings.speed
         )
         self._speed_ctrl.SetDigits(2)
         self._speed_ctrl.SetName(
-            f"Default playback speed, {SPEED_MIN} to {SPEED_MAX} times normal, "
+            f"Default playback speed, {SPEED_MIN:g} to {top:g} times normal, "
             "for podcasts without their own override"
         )
+        self._speed_ctrl.SetHelpText(
+            f"How fast podcasts play when they have no speed of their own, from "
+            f"{SPEED_MIN:g} to {top:g} times normal; 1 is normal. Your Fastest "
+            "speed, in Preferences, sets the top."
+        )
+        set_spoken_name(self._speed_ctrl, "Default playback speed, times normal")
         grid.Add(self._speed_ctrl, 0)
 
         grid.Add(
@@ -126,10 +134,18 @@ class PodcastSettingsDialog:
         self._auto_download_choice = wx.Choice(self.dialog, choices=list(_AUTO_DOWNLOAD_LABELS))
         self._auto_download_choice.SetName(settings_help.HELP["auto_download"])
         self._auto_download_choice.SetHelpText(settings_help.HELP["auto_download"])
+        # Preferences also accepts custom limits. Keep one such choice when
+        # this dialog opens, including a legacy limit hidden by Always Sync.
+        self._download_counts: tuple[int, ...] = _AUTO_DOWNLOAD_VALUES
+        self._limited_count = max(0, settings.auto_download_count)
+        if self._limited_count not in self._download_counts:
+            self._auto_download_choice.Append(f"The newest {self._limited_count}")
+            self._download_counts += (self._limited_count,)
         effective = settings.effective_auto_download_count
-        self._auto_download_choice.SetSelection(
-            _AUTO_DOWNLOAD_VALUES.index(effective) if effective in _AUTO_DOWNLOAD_VALUES else 0
-        )
+        if effective not in self._download_counts:
+            effective = 0
+        self._auto_download_choice.SetSelection(self._download_counts.index(effective))
+        self._auto_download_choice.Bind(wx.EVT_CHOICE, self._on_download_choice)
         grid.Add(self._auto_download_choice, 1, wx.EXPAND)
 
         grid.Add(
@@ -389,7 +405,7 @@ class PodcastSettingsDialog:
         )
         self._always_sync_check.SetName(settings_help.HELP["always_sync"])
         self._always_sync_check.SetHelpText(settings_help.HELP["always_sync"])
-        self._always_sync_check.SetValue(settings.always_sync_full_catalog)
+        self._always_sync_check.SetValue(effective == -1)
         self._always_sync_check.Bind(wx.EVT_CHECKBOX, self._on_always_sync_toggle)
         root.Add(self._always_sync_check, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
 
@@ -491,7 +507,19 @@ class PodcastSettingsDialog:
             if dlg.ShowModal() == wx.ID_OK:
                 self._download_root_ctrl.SetValue(dlg.GetPath())
 
+    def _on_download_choice(self, _event: object) -> None:
+        count = self._download_counts[max(0, self._auto_download_choice.GetSelection())]
+        if count != -1:
+            self._limited_count = count
+        self._always_sync_check.SetValue(count == -1)
+        self._check_sync_retention()
+
     def _on_always_sync_toggle(self, _event: object) -> None:
+        count = -1 if self._always_sync_check.GetValue() else self._limited_count
+        self._auto_download_choice.SetSelection(self._download_counts.index(count))
+        self._check_sync_retention()
+
+    def _check_sync_retention(self) -> None:
         # Always Sync fights keep_last_n retention (backfill the catalog while
         # pruning to N undoes itself) -- nudge toward keep_all, never force it.
         if self._always_sync_check.GetValue():
@@ -508,12 +536,8 @@ class PodcastSettingsDialog:
         retention_index = self._retention_choice.GetSelection()
         delete_index = self._delete_choice.GetSelection()
         auto_index = max(0, self._auto_download_choice.GetSelection())
-        auto_count = _AUTO_DOWNLOAD_VALUES[auto_index]
+        auto_count = self._download_counts[auto_index]
         launch_index = max(0, self._launch_view_choice.GetSelection())
-        # Always Sync and "download every episode" are the same instruction;
-        # either control setting one sets the other, so the two can never end
-        # up saying different things about the same library.
-        always_sync = self._always_sync_check.GetValue() or auto_count == -1
         self._result = dataclasses.replace(
             self._settings,
             playback_mode=_PLAYBACK_MODES[playback_index] if playback_index >= 0 else "download",
@@ -522,8 +546,8 @@ class PodcastSettingsDialog:
             speed=float(spin_value(self._speed_ctrl)),
             download_root=self._download_root_ctrl.GetValue().strip(),
             delete_files_on_remove=_DELETE_POLICIES[delete_index] if delete_index >= 0 else "ask",
-            always_sync_full_catalog=always_sync,
-            auto_download_count=-1 if always_sync else auto_count,
+            always_sync_full_catalog=auto_count == -1,
+            auto_download_count=auto_count,
             auto_download_queued=self._auto_download_queued_check.GetValue(),
             auto_download_inbox=self._auto_download_inbox_check.GetValue(),
             inbox_mode="exclude" if self._inbox_mode.GetSelection() == 1 else "include",

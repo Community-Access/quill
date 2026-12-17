@@ -12,14 +12,16 @@ from __future__ import annotations
 
 import shutil
 import tempfile
+from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
+from threading import Event
 from typing import Any
 
 import wx
 
 from quill.core.mastodon import accounts as account_store
-from quill.core.mastodon import media
+from quill.core.mastodon import client, media
 from quill.core.podcasts import chapter_audio as ca
 from quill.core.podcasts import clip_post
 from quill.core.podcasts import clips as cl
@@ -73,28 +75,99 @@ def post_clip(window: Any, clip: cl.Clip) -> None:
     if with_audio and not audio.is_file():
         window._say("Download the episode first; the audio is cut from the saved file.")
         return
-    if with_audio:
-        limits = media.media_limits(account.instance_url)
-        if not limits.accepts_mp3:
-            window._say("This server does not accept MP3 audio. Posting the words and link.")
-            with_audio = False
-        elif not media.fits(clip.length_ms, limits):
+    from quill.ui.dialog_contract import dialog_alive
+    from quill.ui.podcasts import chapter_list_actions as act
+
+    if window.job is not None:
+        window._say("Please wait for the current clip task to finish.")
+        return
+    # Escape hides this peer, which can be reopened before a request returns.
+    # Bind once for the frame lifetime, with a fresh cancellation flag per post.
+    if not hasattr(window, "_clip_post_cancel"):
+
+        def on_show(event: Any) -> None:
+            if not event.IsShown():
+                window._clip_post_cancel.set()
+            event.Skip()
+
+        window.frame.Bind(wx.EVT_SHOW, on_show)
+    dismissed = window._clip_post_cancel = Event()
+    selected = replace(clip)
+    instance = account.instance_url
+
+    def current() -> bool:
+        if (
+            dismissed.is_set()
+            or window._clip_post_cancel is not dismissed
+            or getattr(host, "_cast_closing", False)
+            or getattr(host, "_cast_closed", False)
+            or getattr(host, "_safe_mode", False)
+            or not dialog_alive(window.frame)
+            or not window.frame.IsShown()
+            or not window.frame.IsActive()
+            or window.selected() != [selected]
+        ):
+            return False
+        live = window._resolve(selected)
+        return (
+            live is not None
+            and live[0] is show
+            and live[1] is episode
+            and (not with_audio or Path(episode.downloaded_path or "") == audio)
+            and account_store.get_account(account.id) == account
+        )
+
+    def work(job: act.Job) -> tuple[media.MediaLimits | None, int, Event] | None:
+        if dismissed.is_set() or job.cancel.is_set():
+            return None
+        limits = media.media_limits(instance) if with_audio else None
+        if dismissed.is_set() or job.cancel.is_set():
+            return None
+        try:
+            limit = client.instance_character_limit(instance)
+        except client.MastodonError:
+            limit = client.DEFAULT_CHARACTER_LIMIT
+        return limits, limit, job.cancel
+
+    def done(result: tuple[media.MediaLimits | None, int, Event] | None) -> None:
+        if result is None or result[2].is_set() or not current():
+            return
+        limits, limit, _ = result
+        if limits is None or not limits.accepts_mp3:
+            if limits is not None:
+                window._say("This server does not accept MP3 audio. Posting the words and link.")
+            _compose(window, selected, show, episode, None, account, [account], limit)
+            return
+        chosen = selected
+        if not media.fits(selected.length_ms, limits):
             longest = media.longest_clip_ms(limits)
             question = (
-                f"This clip is {cl.spoken_length(clip.length_ms)}, more than the server takes. "
+                f"This clip is {cl.spoken_length(selected.length_ms)}, more than the server takes. "
                 f"Shorten it to the first {cl.spoken_length(longest)}?"
             )
             if _ask(window, question, "Clip Too Long", wx.YES_NO | wx.YES_DEFAULT) != wx.ID_YES:
                 return
-            clip = replace(clip, end_ms=clip.start_ms + longest)
-    if not with_audio:
-        _compose(window, clip, show, episode, None, account, [account])
-        return
-    _cut_then_compose(window, clip, show, episode, audio, account, accounts)
+            chosen = replace(selected, end_ms=selected.start_ms + longest)
+        if current():
+            window._say("Cutting the clip.")
+            _cut_then_compose(
+                window, chosen, show, episode, audio, account, accounts, limit, current
+            )
+
+    window._say("Checking the Mastodon server. Close Clips to cancel.")
+    act._spawn(window, "clip-post-limits", work, done)
 
 
 def _cut_then_compose(
-    window: Any, clip: cl.Clip, show: Any, episode: Any, audio: Path, account: Any, accounts: Any
+    window: Any,
+    clip: cl.Clip,
+    show: Any,
+    episode: Any,
+    audio: Path,
+    account: Any,
+    accounts: Any,
+    limit: int = client.DEFAULT_CHARACTER_LIMIT,
+    current: Callable[[], bool] | None = None,
 ) -> None:
     from quill.ui.podcasts import chapter_list_actions as act
     from quill.ui.podcasts.clip_host import render_for
@@ -111,10 +184,9 @@ def _cut_then_compose(
     render = render_for(clip, int(float(episode.duration_seconds or 0) * 1000))
     tags = ca.ChapterTags(str(show.title), str(episode.title), clip.title)
 
-    def work(_job: Any) -> Path:
-        act._say_later(window, "Cutting the clip.")
+    def work(job: Any) -> tuple[Path, Event]:
         try:
-            return ca.cut_chapter(
+            path = ca.cut_chapter(
                 audio,
                 target,
                 render.start_ms,
@@ -122,15 +194,18 @@ def _cut_then_compose(
                 tags=tags,
                 audio_filter=render.audio_filter(),
             )
+            return path, job.cancel
         except BaseException:
             # done() never runs for a failed or cancelled cut, so the scratch
             # folder (and any partial MP3) would be left behind for good.
             shutil.rmtree(scratch, ignore_errors=True)
             raise
 
-    def done(path: Path) -> None:
+    def done(result: tuple[Path, Event]) -> None:
+        path, cancelled = result
         try:
-            _compose(window, clip, show, episode, path, account, accounts)
+            if not cancelled.is_set() and (current is None or current()):
+                _compose(window, clip, show, episode, path, account, accounts, limit)
         finally:
             shutil.rmtree(scratch, ignore_errors=True)
 
@@ -145,8 +220,8 @@ def _compose(
     path: Path | None,
     account: Any,
     accounts: Any,
+    limit: int,
 ) -> None:
-    from quill.core.mastodon import client
     from quill.ui.mastodon_dialogs import MastodonComposeDialog
     from quill.ui.podcasts.chapter_list_open import _episode_cues
     from quill.ui.podcasts.clip_host import preview
@@ -154,10 +229,6 @@ def _compose(
     host = window._host
     cues = ca.cues_between(_episode_cues(show.id, episode.guid), clip.start_ms, clip.end_ms)
     words = " ".join(c.text for c in cues)
-    try:
-        limit = client.instance_character_limit(account.instance_url)
-    except client.MastodonError:
-        limit = client.DEFAULT_CHARACTER_LIMIT
     text = clip_post.post_text(
         clip,
         str(show.title),
@@ -167,8 +238,9 @@ def _compose(
         limit,
     )
     dialog = MastodonComposeDialog(
-        host.frame,
+        window.frame,
         initial_text=text,
+        initial_character_limit=limit,
         accounts=accounts,
         default_account_id=account.id,
         announce=host._announce,

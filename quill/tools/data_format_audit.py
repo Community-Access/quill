@@ -101,6 +101,11 @@ PROBES: dict[str, tuple[str, ...]] = {
         "function:quill.core.transcribe.settings:save_settings",
         "constant:quill.core.transcribe.settings:SCHEMA_VERSION",
     ),
+    "quillville.settings": (
+        "dataclass:quill.core.quillville.settings:QuillVilleSettings",
+        "function:quill.core.quillville.settings:save_settings",
+        "constant:quill.core.quillville.settings:SCHEMA_VERSION",
+    ),
     "converter.settings": (
         "dataclass:quill.core.converter_settings:ConverterSettings",
         "function:quill.core.converter_settings:save",

@@ -7,7 +7,9 @@ The original page, its OCR, editor text and descriptions are never changed.
 """
 
 import os
+from pathlib import Path
 from types import SimpleNamespace
+from uuid import uuid4
 
 import wx
 
@@ -19,8 +21,15 @@ from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
 SENSITIVE = "Revision unavailable. Sensitive card sides stay local."
 NO_ROUTE = (
-    "Revision unavailable. Choose OpenAI as your own-key provider in QUILL and save "
-    "a billing-enabled API key. Charges are separate from a chat subscription."
+    "Revision unavailable. It needs your own OpenAI key: open AI, Choose Your AI "
+    "(Ctrl+4), choose My own key with OpenAI, and save a billing-enabled API key. "
+    "Charges are separate from a chat subscription."
+)
+#: The family's one AI switch is QUILL's (``load_ai_enabled``); Scan has no menu
+#: row that turns it on, so the sentence names where it is, not a Scan command.
+AI_OFF = (
+    "Revision unavailable. AI is turned off in QUILL, and Scan follows that switch. "
+    "Nothing is sent."
 )
 
 
@@ -35,13 +44,20 @@ def prepare_page_picture(page_image, turns):
         return prepare_share_picture(source, "PNG")
 
 
-def own_key_route():
-    """The own-key connection QUILL uses: (active, provider), from shared settings."""
-    from quill.core.ai.own_key import chosen_provider, own_key_active
-    from quill.core.settings import load_settings
+def own_key_route(frame):
+    """Scan's own key: (ready, provider), from Scan's own AI settings.
 
-    settings = load_settings()
-    return own_key_active(settings), chosen_provider(settings)
+    Read through the window's AI service, which holds Scan's settings
+    (scan-ai.json), the ones Choose Your AI in Scan saves -- never the QUILL
+    editor's. Gemini chosen and signed in to in Scan once read as the editor's
+    OpenAI default with no key, and Make the picture said no key was saved
+    (2026-12-08). Usable when My own key is chosen, or Auto is and the key is
+    saved: the one rule Studio and QUILLPress use (wordpress_picture_ai).
+    """
+    from quill.ui.wordpress_picture_ai import own_key_provider
+
+    provider = own_key_provider(frame)  # the one rule Studio and QUILLPress use too
+    return bool(provider), provider
 
 
 class ScanRevisionHost:
@@ -64,7 +80,7 @@ class ScanRevisionHost:
         return self._manager
 
     def _ai_service(self):
-        active, provider = own_key_route()
+        active, provider = own_key_route(self._frame)
         return SimpleNamespace(own_key_active=active, own_key_provider=provider)
 
     def _announce(self, message):
@@ -75,6 +91,11 @@ class ScanRevisionHost:
         return show_message_box(message, caption, style, parent)
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
+
+    def _confirm_ai_send(self, message, caption):
+        from quill.apps.scan_send_ask import confirm_ai_send
+
+        return confirm_ai_send(self._frame, message, caption)
 
     def shutdown(self):
         if self._manager is not None:
@@ -99,8 +120,8 @@ class ScanReviseMixin:
         if os.environ.get("QUILL_SAFE_MODE") == "1":
             return "Revision unavailable in Safe Mode. Nothing is sent."
         if not load_ai_enabled():
-            return "Revision unavailable. AI features are turned off in QUILL settings."
-        active, provider = own_key_route()
+            return AI_OFF
+        active, provider = own_key_route(self)
         route = revision_route(provider if active else "", safe_mode=False, ai_enabled=True)
         return "" if route is not None else NO_ROUTE
 
@@ -125,17 +146,26 @@ class ScanReviseMixin:
                     else "Page changed. Choose the page again."
                 )
                 return
-            self.finish(f"Page {number} picture ready for review.")
-            from quill.ui.reviewed_picture_revision import review_revision
-
-            # One host per review: the dialog is modal, so its single request
-            # is finished or cancelled by the time the review returns.
-            host = ScanRevisionHost(self)
+            self.finish(f"Page {number} picture ready.")
+            # The page, as a clean copy, is version 1 of the Picture Maker: it is
+            # checked ("what is in this picture?"), changed and checked again as
+            # often as wanted, and the version kept is added as a new page. The
+            # copy is staged in Scan's own temporary storage, gone when Scan
+            # closes: opening and cancelling leaves no file in the person's
+            # Pictures folder (versions made from it are still saved there).
+            folder = Path(self.storage.name) / f"revise-{uuid4().hex}"
             try:
-                review_revision(self, host, f"page {number} working copy", result.result())
-            finally:
-                host.shutdown()
-            self.page_list.SetFocus()
-            self.say(f"Page {number} unchanged. Any AI candidate was kept separate.")
+                folder.mkdir(parents=True, exist_ok=True)
+                start = folder / f"Page {number}.png"
+                start.write_bytes(result.result().encoded)
+            except OSError as error:
+                self.say(f"Could not prepare the page picture: {error}")
+                return
+            pages = len(self.pages)
+            self.open_picture_maker(start=start)
+            # Add as a page has its own sentence (and is still adding while
+            # Scan is busy); only a visit that added nothing says so.
+            if len(self.pages) == pages and not self.busy:
+                self.say(f"Page {number} unchanged.")
 
         self.worker(lambda: prepare_page_picture(source, turns), prepared)

@@ -213,6 +213,18 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_ai_task": "tools.hosted_ai_task",
     # Propose Alt Text (codex.md 6.4): the same mixin, no key in either editor.
     "cmd_ai_alt_text": "tools.hosted_ai_alt_text",
+    # Describe the Screen and its three siblings (#2282): the shared mixin's
+    # (quill/ui/describe_screen_commands.py), no in-app key in either editor
+    # (core/describe_screen.py says what was measured). QUILL alone also offers each as a
+    # system-wide key, Describe the Active Window on Ctrl+Alt+Shift+F11 by
+    # default: QUILL Lite registers no system-wide key at all, and one key
+    # registered by two family apps is a key one of them silently loses
+    # (family_chords.py) -- so this is not a divergence in the editors' chords,
+    # which are the same (none), but a QUILL-only key outside both (rule 11).
+    "cmd_describe_screen": "tools.describe_screen",
+    "cmd_describe_window": "tools.describe_window",
+    "cmd_describe_focus": "tools.describe_focus",
+    "cmd_describe_clipboard_picture": "tools.describe_clipboard_picture",
     # Project tasks (code.md 6.4): the shared mixin's
     # (quill/ui/project_task_commands.py), in both editors' Developer profiles.
     "cmd_open_project_folder": "project.open_folder",
@@ -258,6 +270,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_word_rhymes": "tools.word_rhymes",
     "cmd_find_word": "tools.find_word",
     "cmd_repeat_last_result": "app.repeat_last_result",
+    "cmd_say_progress": "app.say_progress",
     "cmd_ai_privacy": "tools.hosted_ai_privacy",
     "cmd_ai_sign_in": "tools.hosted_ai_sign_in",
     "cmd_ai_usage": "tools.hosted_ai_usage",
@@ -306,7 +319,9 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_dictation_recent": "tools.windows_dictation_recent",
     "cmd_dictation_words": "tools.windows_dictation_words",
     "cmd_transcribe_audio_file": "tools.windows_dictation_transcribe_file",
+    "cmd_read_transcript": "tools.read_transcript",
     "cmd_open_transcriptions": "tools.windows_dictation_transcriptions",
+    "cmd_cloud_transcription_setup": "tools.cloud_transcription_setup",
     # 2026-10-05, the dictation gap plan: the same shared mixins, the same chords.
     # Dictation Status is QUILL's Locked Dictation status key, which now answers
     # for live dictation whenever Locked Dictation is idle.

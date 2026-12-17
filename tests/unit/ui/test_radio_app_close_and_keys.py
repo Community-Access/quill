@@ -318,6 +318,9 @@ class _FakeSubMenu:
     def Bind(self, _evt: object, handler: Any, id: object = None) -> None:  # noqa: N802, A002
         self.binds.append((id, handler))
 
+    def Unbind(self, _evt: object, *, id: int) -> None:  # noqa: N802, A002
+        self.binds = [pair for pair in self.binds if pair[0] != id]
+
 
 def _recent_frame(sub: _FakeSubMenu) -> tuple[Any, list[str]]:
     played: list[str] = []
@@ -373,7 +376,8 @@ def test_recently_played_rebuild_reflects_history_newest_first_without_duplicati
     RadioMixin._rebuild_recent_submenu(frame)  # type: ignore[arg-type]
     assert _names() == ["News 24", "Jazz FM"]
 
-    # The bound handler plays that station.
+    # The bound handler plays that station. Old handlers left with their IDs.
+    assert len(sub.binds) == 2
     sub.binds[-1][1](None)
     assert played == ["Jazz FM"]
 

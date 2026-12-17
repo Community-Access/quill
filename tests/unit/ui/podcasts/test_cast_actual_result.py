@@ -164,11 +164,38 @@ def test_a_restore_that_reloaded_says_so_once(monkeypatch) -> None:
     assert said == ["Restored 3 podcasts. Your podcasts are back."]
 
 
-def test_a_saved_transcript_says_its_folder(tmp_path: Path) -> None:
-    from quill.ui.podcasts.transcript_actions import _write
+def test_a_saved_transcript_says_its_folder(tmp_path: Path, monkeypatch) -> None:
+    from unittest.mock import MagicMock
+
+    import wx
+
+    from quill.core.podcasts.transcripts import TranscriptCue
+    from quill.core.transcription import reader_store
+    from quill.ui import outcome_report
+    from quill.ui.podcasts.transcript_actions import _open_reader
+    from quill.ui.transcript_reader_save import FORMATS
 
     said: list[str] = []
     target = tmp_path / "episode.txt"
-    _write(SimpleNamespace(_announce=said.append), str(target), "words")
-    assert target.read_text(encoding="utf-8") == "words"
-    assert said == [f"Transcript saved to episode.txt in {tmp_path.name}."]
+    picker = MagicMock()
+    picker.__enter__.return_value = picker
+    picker.GetPath.return_value = str(target)
+    picker.GetFilterIndex.return_value = list(FORMATS).index("txt")
+    monkeypatch.setattr(wx, "FileDialog", lambda *args, **kwargs: picker)
+    monkeypatch.setattr(reader_store, "_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(outcome_report, "keep_outcome", lambda *args, **kwargs: None)
+    host = SimpleNamespace(
+        dialog=None,
+        _announce=said.append,
+        _handoff_source_app="QUILL Cast",
+        _show_modal_dialog=lambda *args: wx.ID_OK,
+    )
+    _open_reader(
+        host,
+        SimpleNamespace(id="show"),
+        SimpleNamespace(title="Episode", guid="episode"),
+        [TranscriptCue(0, 0, "words")],
+        action="save",
+    )
+    assert "words" in target.read_text(encoding="utf-8").splitlines()
+    assert said == [f"Saved episode.txt in {tmp_path.name}."]

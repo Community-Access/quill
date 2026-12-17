@@ -41,6 +41,8 @@ class ReleaseProduct:
     data_location: Literal["quill_data", "lite_data", "beacon_data", "social_data"] = "quill_data"
     asset_match_prefix: str = ""
     release_menu_file: str = ""
+    # Source-only apps may have a build without appearing in QuillVille.
+    in_quillville: bool = True
 
     @property
     def buildable(self) -> bool:
@@ -105,6 +107,29 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         ("settings.json", "lite_keymap.json"),
         "lite_data",
         release_menu_file="quill/apps/lite_updates.py",
+    ),
+    # QuillVille, the family's own app: it installs, opens and updates every
+    # other row here (quillville-hub.md). Not released until the owner says so.
+    # Its tag follows the family convention, ``quill-quillville-v``: the PRD's
+    # ``quillville-v`` is not a tag ``quill.core.release_tags`` can parse, so no
+    # copy of QuillVille could ever see its own updates under it.
+    ReleaseProduct(
+        "quillville",
+        "QuillVille",
+        "quill-quillville-v",
+        "Quill-QuillVille",
+        "quill/apps/quillville.py",
+        "_VERSION",
+        "quill.apps.quillville",
+        "quill/apps/quillville.py",
+        "_BUILD",
+        "standalone/quillville/docs/CHANGELOG.md",
+        "standalone/quillville/scripts/build_release.ps1",
+        "held",  # until it ships: no update feed is published or expected yet
+        True,
+        "standalone/quillville",
+        False,
+        release_menu_file="quill/apps/quillville_menus.py",
     ),
     ReleaseProduct(
         "quillpress",
@@ -240,6 +265,22 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "quill/apps/studio.py",
     ),
     ReleaseProduct(
+        "capture",
+        "QUILL Capture",
+        "quill-capture-v",
+        "QuillCapture",
+        "quill/apps/capture.py",
+        "_VERSION",
+        "quill.apps.capture",
+        "quill/apps/capture.py",
+        "_BUILD",
+        "standalone/capture/CHANGELOG.md",
+        # Like Scan, Capture builds from its own script, outside family publishing.
+        wave="held",
+        shared_runtime=False,
+        in_quillville=False,
+    ),
+    ReleaseProduct(
         "quillscan",
         "QUILL Scan",
         "quill-quillscan-v",
@@ -255,7 +296,7 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
     ),
     ReleaseProduct(
         "player",
-        "Quill Media Player",
+        "QUILL Player",
         "quill-player-v",
         "Quill-Player",
         "quill/apps/player.py",
@@ -264,6 +305,9 @@ PRODUCTS: tuple[ReleaseProduct, ...] = (
         "quill/apps/player.py",
         "_BUILD",
         "standalone/player/docs/CHANGELOG.md",
+        # Its own installer since 2026-12-15 (owner decision); still held, so
+        # no update channel or feed until it is released.
+        "standalone/player/scripts/build_release.ps1",
         wave="held",
         wrapper="standalone/player",
     ),

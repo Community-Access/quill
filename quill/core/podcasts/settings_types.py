@@ -33,6 +33,7 @@ wx-free, strict-typed, pure data.
 
 from __future__ import annotations
 
+import math
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 
@@ -193,7 +194,7 @@ class SettingDef:
         if self.kind == KIND_INT:
             try:
                 whole = int(float(value))  # type: ignore[arg-type]
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 return self.default
             return self._clamp(whole)
         if self.kind == KIND_FLOAT:
@@ -201,11 +202,11 @@ class SettingDef:
             # both an int and a float is a genuine conflict, not a nuisance.
             try:
                 fractional = float(value)  # type: ignore[arg-type]
-            except (TypeError, ValueError):
+            except (TypeError, ValueError, OverflowError):
                 return self.default
-            return self._clamp(fractional)
+            return self._clamp(fractional) if math.isfinite(fractional) else self.default
         if self.kind == KIND_CHOICE:
-            allowed = {choice.value for choice in self.choices}
+            allowed = tuple(choice.value for choice in self.choices)
             return value if value in allowed else self.default
         if self.kind == KIND_TEXT:
             return str(value or "")

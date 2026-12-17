@@ -64,3 +64,13 @@ def test_format_spoken(ms: int, spoken: str) -> None:
 def test_parse_format_roundtrip() -> None:
     for ms in (0, 1_000, 59_000, 60_000, 5_025_000, 40_000_000):
         assert parse_timecode(format_timecode(ms, always_hours=True)) == ms
+
+
+@pytest.mark.parametrize(
+    "bad",
+    ["²", "1_0:00", "1:+2", "２:00", "３m", "9" * 5000, "9" * 5000 + "s"],
+    ids=["superscript", "separator", "sign", "wide", "unit", "long", "long-unit"],
+)
+def test_malformed_numbers_raise_only_the_timecode_error(bad: str) -> None:
+    with pytest.raises(InvalidTimecodeError):
+        parse_timecode(bad)

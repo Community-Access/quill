@@ -410,7 +410,7 @@ def show_whisperer_about_native(
             "2. Use Status Page to check on downloads, speech, and what's turned on.\n"
             "3. Iterate in small, accessible milestones with clear release notes."
         ),
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+        style=wx.TE_MULTILINE | wx.TE_READONLY,
         name="whisperer_about_overview",
     )
     set_spoken_name(ov_text, "Overview")
@@ -523,7 +523,7 @@ def show_bw_capability_matrix_native(
     snap_ctrl = wx.TextCtrl(
         dialog,
         value=snapshot_text,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+        style=wx.TE_MULTILINE | wx.TE_READONLY,
         name="bw_snapshot",
     )
     set_spoken_name(snap_ctrl, "Current configuration")

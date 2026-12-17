@@ -278,15 +278,29 @@ def _sync_subscribed_episodes(feed_url: str, fetched: list[PodcastEpisode]) -> N
     if not fetched:
         return
     from quill.core.paths import app_data_dir
-    from quill.core.podcasts.subscriptions import load_library, merge_episodes, save_library
+    from quill.core.podcasts.subscriptions import (
+        PodcastLibraryReadError,
+        load_library,
+        merge_episodes,
+        save_library,
+    )
 
     data_dir = app_data_dir()
-    library = load_library(data_dir)
+    library = load_library(data_dir, strict=True)
     show = next((s for s in library.shows if s.feed_url == feed_url), None)
-    if show is None:
-        return  # browsing an unfollowed feed (Apple discovery) syncs nothing
-    if merge_episodes(show, fetched) > 0:
+    if show is None or not merge_episodes(show, fetched):
+        return
+    try:
         save_library(data_dir, library)
+    except PodcastLibraryReadError:
+        # A Cast save won the race. Reapply only this feed's new episodes
+        # to the latest version, once. An unfollow or replacement wins.
+        latest = load_library(data_dir, strict=True)
+        current = latest.find_show(show.id)
+        if current is None or current.feed_url != feed_url:
+            return
+        if merge_episodes(current, fetched):
+            save_library(data_dir, latest)
 
 
 def _browse_my_podcast_show(args: list[str], *, safe_mode: bool) -> list[BrowseNode]:

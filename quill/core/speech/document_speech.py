@@ -12,7 +12,7 @@ synthesizer and runs the whole pipeline:
 It is ``wx``-free and strict-typed (it lives in ``quill/core``), so the future
 batch UI and headless callers can share exactly this resolution logic rather than
 re-deriving it. Local engines (SAPI 5, Kokoro, Piper, DECtalk, eSpeak-NG) plus the
-multilingual cloud providers (OpenAI / Gemini / ElevenLabs) for translated export.
+multilingual cloud providers (Gemini / ElevenLabs) for translated export.
 """
 
 from __future__ import annotations
@@ -41,7 +41,12 @@ SUPPORTED_ENGINES = ("sapi5", "kokoro", "phonon", "piper", "dectalk", "espeak", 
 # voice can speak any language, so these are the natural fit for a translated
 # document; they require a configured API key and ffmpeg (to conform the provider's
 # MP3/WAV into the splice-ready PCM WAV the assembler expects).
-CLOUD_ENGINES = ("openai", "gemini", "elevenlabs")
+CLOUD_ENGINES = ("gemini", "elevenlabs")
+# Cloud voices that are gone. OpenAI shuts down every model on its speech
+# endpoint on 2027-01-06 with no replacement there (quill.core.ai.tts); a saved
+# translation target naming it is read with the person's own Read Aloud engine
+# instead (batch_speech_runner), and the run says so.
+RETIRED_CLOUD_ENGINES = ("openai",)
 
 # Per-engine chunk ceiling (chars) for long-document synthesis. Kokoro's neural
 # model has a small context window (~510 phoneme tokens): a dense chunk near that
@@ -179,6 +184,12 @@ def make_synthesizer(spec: SynthesisSpec) -> Synthesizer:
 
     if engine in CLOUD_ENGINES:
         return _make_cloud_synthesizer(engine, spec)
+
+    if engine in RETIRED_CLOUD_ENGINES:
+        raise DocumentSpeechError(
+            "OpenAI shuts down its read-aloud voices on 6 January 2027. "
+            "Choose another voice for this document."
+        )
 
     raise DocumentSpeechError(
         f"Unknown speech engine {spec.engine!r}. Expected one of "

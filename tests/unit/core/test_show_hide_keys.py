@@ -11,7 +11,7 @@ import pytest
 from quill.core import family_chords, show_hide_keys
 from quill.core.expansion.settings import InkwellSettings, load_settings, save_settings
 
-FOUR = ("weather", "converter", "player", "inkwell", "transcribe")
+FOUR = ("weather", "converter", "player", "inkwell", "transcribe", "quillville")
 
 
 def test_radio_quill_and_cast_keep_their_keys_and_the_other_four_have_none() -> None:
@@ -217,6 +217,8 @@ def test_the_inventory_holds_the_show_hide_keys_and_transcribes_key_by_default()
         ("radio", "show and hide key", "Ctrl+Alt+Shift+R"),
         ("cast", "show and hide key", "Ctrl+Alt+Shift+F12"),
         ("transcribe", "start and stop key", "Alt+Shift+\\"),
+        # Describe the Active Window (#2282): QUILL's one default Global Hotkeys row.
+        ("quill", "system-wide key for tools.describe_window", "Ctrl+Alt+Shift+F11"),
     }
 
 
@@ -257,7 +259,7 @@ def test_a_key_another_family_app_was_given_is_refused() -> None:
     said = family_chords.show_hide_key_problem(
         "Ctrl+Alt+Shift+PageUp", app_id="weather", taken={"player": "Ctrl+Alt+Shift+PageUp"}
     )
-    assert said == "Ctrl+Alt+Shift+PageUp is already Quill Media Player's show and hide key."
+    assert said == "Ctrl+Alt+Shift+PageUp is already QUILL Player's show and hide key."
 
 
 def test_no_key_and_a_free_key_are_both_fine() -> None:

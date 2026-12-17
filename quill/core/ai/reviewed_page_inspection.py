@@ -62,7 +62,16 @@ def eligible_picture_route(
     from quill.core.ai.own_key import has_own_key
     from quill.core.ai.own_key_providers import host_for, needs_key
 
-    if safe_mode or not ai_enabled or service.connection_in_use != "own_key":
+    if safe_mode or not ai_enabled:
+        return None
+    active = service.connection_in_use
+    if active == "auto":
+        # Auto is a choice, not a connection: the first ready one that can see
+        # pictures answers. Read as itself it was never "own_key", so with Auto
+        # chosen and a Gemini key saved, Check with AI, Describe and Ask About
+        # This Page all said a picture AI was needed (2026-12-08).
+        active = service.auto_connection(("pictures",))
+    if active != "own_key":
         return None
     provider = service.own_key_provider
     if not service.can_do("pictures") or not provider or not needs_key(provider):

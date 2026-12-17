@@ -88,7 +88,8 @@ from quill.ui.highlight_commands import HighlightCommandsMixin
 from quill.ui.hosted_ai_commands import HostedAiMixin
 from quill.ui.html_export_commands import HtmlExportCommandsMixin
 from quill.ui.inline_notes_commands import InlineNotesCommandsMixin
-from quill.ui.richedit_editing import RICH, create_richedit_document
+from quill.ui.richedit_document_surface import create_braille_ready_document
+from quill.ui.richedit_editing import RICH
 from quill.ui.task_list_commands import TaskListCommandsMixin
 
 __all__ = ["DocumentFrame"]
@@ -248,7 +249,7 @@ class DocumentFrame(
         # is read while the bar is built.
         self._init_overwrite()
 
-        surface = create_richedit_document(
+        surface = create_braille_ready_document(
             wx, self, wx.TE_MULTILINE | wx.TE_PROCESS_TAB, mode or settings.default_mode
         )
         self.control: wx.TextCtrl = surface
@@ -467,7 +468,7 @@ class DocumentFrame(
 
         The control a listener is in for all but a few seconds of a session, and
         the one the shared audit cannot see: it is built by
-        :func:`~quill.ui.richedit_editing.create_richedit_document`, not
+        :func:`~quill.ui.richedit_document_surface.create_richedit_document`, not
         constructed here, so without this call F1 in the document would answer
         with the generic "a QUILL Lite window" sentence and nothing else. The
         answer differs by mode, because what you can do here differs by mode --

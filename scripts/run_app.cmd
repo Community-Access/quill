@@ -19,7 +19,7 @@ rem
 rem An app with its own data-folder variable (QUILL Lite's QUILL_LITE_DATA_DIR)
 rem sets it in its own shim before calling this. Anything already defined is
 rem left alone, so every variable here stays overridable from the caller.
-setlocal EnableExtensions EnableDelayedExpansion
+setlocal EnableExtensions DisableDelayedExpansion
 
 if not defined QUILL_RUN_MODULE (
     echo scripts\run_app.cmd needs QUILL_RUN_MODULE, e.g. quill.apps.lite
@@ -83,6 +83,10 @@ REM Skip with QUILL_NO_AUTO_DEPS=1.
 if exist "%ROOT%scripts\_autodeps.py" "%PYTHON_EXE%" "%ROOT%scripts\_autodeps.py" "%ROOT%"
 
 pushd "%ROOT%"
+if errorlevel 1 (
+    echo [%QUILL_RUN_TAG%] Could not open the QUILL checkout.
+    exit /b 1
+)
 "%PYTHON_EXE%" -m %QUILL_RUN_MODULE% %*
 set "EXIT_CODE=%ERRORLEVEL%"
 popd

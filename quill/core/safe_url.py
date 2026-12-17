@@ -14,6 +14,9 @@ from urllib.parse import urlsplit
 
 SAFE_SCHEMES: frozenset[str] = frozenset({"http", "https", "mailto"})
 
+#: What a listener hears and reads when an address is refused.
+REFUSED_MESSAGE = "That address is not a web address, so it was not opened."
+
 
 def is_safe_external_url(url: str) -> bool:
     """True only for an http, https or mailto address (after parsing)."""
@@ -53,6 +56,6 @@ def open_with_notice(url: str, announce: Callable[[str], object]) -> bool:
     listener, so it is announced; success is left to the caller to announce.
     """
     if url and not is_safe_external_url(url):
-        announce("That address is not a web address, so it was not opened.")
+        announce(REFUSED_MESSAGE)
         return False
     return bool(url) and open_external_url(url)

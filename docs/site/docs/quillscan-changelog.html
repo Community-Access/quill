@@ -243,13 +243,459 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
+<h2 id="130">1.3.0</h2>
+<ul>
+<li><p><strong>Start a new session without closing Scan (File &gt; New
+session, Ctrl+N).</strong> When one document is done, Ctrl+N clears the
+pages and their text so you can scan the next. If there is unsaved work,
+Scan first asks whether to save it: Save, Don’t Save, or Cancel, which
+is the default and changes nothing. After Don’t Save, File &gt; Recover
+interrupted session can still bring the pages back until you close Scan.
+Pictures you added from your own folders are never touched, and your
+scanner and settings stay as they are.</p></li>
+<li><p><strong>Find a Setting or Command is on Ctrl+Shift+P.</strong>
+Help &gt; Find a Setting or Command now opens on Ctrl+Shift+P, the key
+that opens the Command Palette in every QUILL app. It was
+Ctrl+Alt+Shift+S, which is now free for the Scan key for any
+program.</p></li>
+<li><p><strong>Open Kurzweil 1000 documents.</strong> Batch &gt; Add
+files (Ctrl+Shift+O), a drop, a paste and a folder now take Kurzweil
+1000 documents (.kes) as well as pictures and PDFs. Each page comes in,
+in Kurzweil’s reading order, with the picture Kurzweil kept and the text
+Kurzweil read, so nothing is read again, and Read this page again still
+reads any page with your own reading model. A page Kurzweil kept no
+picture of, such as one typed in Kurzweil, keeps its text on a blank
+page, so the page numbers stay in step with Kurzweil’s. The reader comes
+from Dotted Page, where it was worked out from Kurzweil 1000 version 8
+files.</p></li>
+<li><p><strong>Export as PDF, including images only (File &gt; Export as
+PDF).</strong> A listener asked whether Scan exports to PDF. It did, but
+only a searchable PDF, which needs Tesseract. File &gt; Export as PDF
+(Alt+F, then P) now asks which kind, and remembers your choice: a
+<strong>Searchable PDF</strong> (the page pictures with hidden text, as
+before) or an <strong>Images-only PDF</strong>: just the page pictures,
+one per page, exactly as scanned, with no text, for sending a signed
+form or a photo as it is. Each page is the size of its paper (a letter
+scanned at 300 dots per inch is a letter page; a phone photo is fitted
+to a letter page), greyscale stays greyscale and colour stays colour,
+text and forms are stored without loss, and a JPEG goes in without being
+compressed again. Scan says once when it is done, for example “Saved 12
+pages as an images-only PDF, report.pdf.” The PDF is titled with its
+file name, and your own picture files are only read. Without Tesseract
+the window opens on Images-only PDF and says why Searchable PDF cannot
+be made. Page &gt; Card sides &gt; Export pair as PDF asks the same
+question. This replaces File &gt; Save as searchable PDF, and the
+question before it, whose warning (your corrections are not in a
+searchable PDF) is now in the window.</p></li>
+<li><p><strong>“My scanner is listed twice” is answered in the
+list.</strong> Reported by a listener on Scan 1.2.0: one Epson
+Perfection V600 was listed as “EPSON Perfection V600” and “EPSON
+Perfection V600#3”. It is one scanner reached two ways, through Windows
+scanning (WIA) and through Epson’s TWAIN driver, and the “#3” is a
+number Windows adds when it has set the same scanner up more than once.
+Scan labelled the two only when their names matched exactly, and the
+“#3” stopped that. Now, whenever the list has anything to tell apart,
+each row says how it reaches the scanner, the one to use says so, and
+Windows’ number is left off a lone scanner’s name: “EPSON Perfection
+V600 (Windows scanning, WIA, recommended)” and “EPSON Perfection V600
+(TWAIN driver)”. A row listed twice over is listed once; two scanners of
+the same model are still both listed. F1 on Flatbed scanner explains
+which to choose, Scanner details names the interface, and the user guide
+has a new section, “My scanner is listed twice”.</p></li>
+<li><p><strong>A PEARL shows up once, the way that works.</strong> With
+Freedom Scientific’s Document Camera Driver installed, the camera list
+showed both “PEARL Proxy”, which gives pictures, and Freedom
+Scientific’s own “PEARL” device, which only OpenBook and JAWS may open,
+so choosing it gave no picture. Scan now leaves the private device out
+when PEARL Proxy is listed. Without the driver, the PEARL row says what
+to install: “PEARL (install Freedom Scientific’s Document Camera Driver,
+64-bit, to use it)”.</p></li>
+<li><p><strong>Scan &gt; Scanners &gt; Also list TWAIN drivers.</strong>
+On by default, as before. Turn it off to use Windows scanning only: the
+TWAIN rows leave the list at once and Scan never starts a TWAIN driver,
+or its helper, until you turn it back on and press F4.</p></li>
+</ul>
+<h2 id="120">1.2.0</h2>
+<ul>
+<li><strong>Use your ChatGPT plan for image questions and alternative
+text.</strong> In AI, sign in to your ChatGPT subscription and choose a
+model that accepts images. Ask About This Page and Suggest alt text
+review the selected page image and the request with you before sending.
+This counts toward your plan allowance and needs no API key. If you
+prefer a provider key, that option remains available. Local reading and
+sensitive-card safeguards are unchanged.</li>
+<li><strong>Describe this page (Ctrl+D) works on your ChatGPT plan
+too.</strong> With only a ChatGPT plan signed in, Describe said it
+needed your own AI key and never opened; it now opens and describes on
+the plan, after the same review of the page image and request.</li>
+<li><strong>More secure sites connect.</strong> A site address with
+capital letters in its name now connects, and a site whose first address
+drops the connection is tried at its next address, the way a web browser
+does.</li>
+</ul>
+<h2 id="111">1.1.1</h2>
+<p>Updates from inside Scan, a way to reach support from the Help menu,
+and a scanner that was hidden comes back.</p>
+<ul>
+<li><strong>A USB scanner is no longer hidden behind a network printer
+(issue #4423).</strong> On a computer with a USB scanner and a network
+printer that Windows installs twice (through WSD and through its eSCL
+driver), the scanning library Scan uses could mistake the USB scanner
+for the printer’s second entry and leave it out of the Flatbed scanner
+list, while listing the printer twice. Reported with an Epson Perfection
+V39 beside a Brother DCP-L2550DW. Scan now checks the library’s list
+against the scanners Windows itself reports: a scanner that was left out
+comes back, and the printer’s second entry is listed once. Thank you to
+its reporter, whose evidence found the cause.</li>
+<li><strong>Help &gt; Check for updates (Ctrl+Alt+U).</strong> Scan can
+now tell you when a newer version is out. It shows what changed,
+downloads it when you say so, checks it against its published SHA-256,
+and offers to install it and restart. An installed copy gets the
+installer and a portable copy the portable ZIP.</li>
+<li><strong>Help &gt; Report an issue (Ctrl+Alt+F2) and Help &gt; Email
+support.</strong> Report an issue opens the QUILL support form and
+writes the whole report, with your versions, into your own mail program;
+Email support opens a blank message. Both go to <a
+href="mailto:support@community-access.org">support@community-access.org</a>,
+and nothing is sent until you press Send.</li>
+<li><strong>A scanner that is off or asleep says so.</strong> Scan now
+uses PageScan 0.1.1, which reports a scanner that is off, asleep or
+unplugged as not found, and Scan says “Scanner not found. Turn it on,
+then refresh scanners.” instead of a general scanner error.</li>
+</ul>
+<h2 id="110">1.1.0</h2>
+<p>A page called blank now says who judged it and why, files come in on
+one key, the status window copies text, fewer pages are lost to
+blank-page skipping, and a safer searchable PDF.</p>
+<ul>
+<li><strong>Diagnose blank page (Read menu, Ctrl+Shift+B).</strong> When
+Scan says a page looks blank, it now says which check judged it (Scan’s
+own blank check, before your reading model ran) and points here. The
+report gives the facts: the picture’s size, colour mode and resolution;
+each colour channel’s darkest, brightest and average value; how much of
+it is darker than the blank limit (251 of 255) and how much is dark
+enough to be ink; where the page came from (the scanner, flatbed or
+feeder, and the 300 dots per inch greyscale picture Scan asked for, or
+the file’s name); the reading model chosen and that it never ran; and
+your Scan and Windows versions. Then what to try, from those facts: for
+a completely white picture from a scanner, test the scanner’s Windows
+driver in Windows Scan or Windows Fax and Scan, close the maker’s
+scanning program, check the cable and driver, and meanwhile scan with
+the maker’s software and use Add files. Buttons: Copy, Save report, Read
+it anyway (brings a skipped page back and reads it with the blank check
+ignored), Turn off Skip blank pages (so every page is read), and Save
+diagnostic files, which writes the report and its measurements to a
+folder you choose, with the page picture only if you check the box for
+it. Nothing is sent anywhere.</li>
+<li><strong>TWAIN scanners (preview, not yet tested on real
+scanners).</strong> F4 now also asks the 64-bit TWAIN Data Source
+Manager installed on this computer (TWAINDSM) for its sources, in the
+background, and lists them in the same Flatbed scanner list after the
+WIA scanners, marked “(TWAIN)” when a scanner appears both ways. WIA
+scanners are usable straight away, and everything 1.0 did with them is
+unchanged: a lone WIA scanner is still chosen for you, F5 still scans
+once one is found, and with none found F5 still moves to the camera. A
+TWAIN source is never chosen for you; choose it with Alt+C and the
+arrows, or make it your default. A TWAIN scan is one greyscale page at
+300 DPI from the glass, with no driver window. Only 64-bit (x64) TWAIN
+sources work, and Scan bundles no scanner drivers or TWAIN manager:
+without them, no TWAIN rows appear. No scanner model has been confirmed
+with TWAIN on real hardware yet. Diagnose blank page suggests trying a
+scanner’s TWAIN entry when its WIA picture came through white.</li>
+<li><strong>Add files (Batch menu, Ctrl+Shift+O).</strong> The file
+picker for pictures and PDFs, choosing several at once, now has a key
+and a shorter name (it was Add pictures or PDFs from this computer).
+Files chosen there go the same way as a pasted or dropped file.</li>
+<li><strong>The status window (F9) names the reading model and copies
+text.</strong> It was a message box; it is now a window with the status,
+the reading model chosen, and which model read the selected page, or
+that none did because the page was judged blank first. Its <strong>Copy
+Text</strong> button puts the selected page’s recognized text on the
+clipboard. Page information keeps the same blank-page note.</li>
+<li><strong>Faint and sparse pages are read, not skipped as
+blank.</strong> Scan used to decide a page was blank from a small grey
+copy of it, which could lose a page number, a single faint line, a
+narrow stroke or a yellow highlight, and skip a page that had something
+on it. It now checks the whole original, every colour and the margins
+included, and skips only a sheet that is white throughout. When in doubt
+it keeps the page and reads it. A shadow or dust can now keep an empty
+sheet too, so check the page count after a feeder scan; Page &gt;
+Arrange &gt; Undo last arrangement still brings back a skipped page, and
+Scan &gt; Scanning options &gt; Skip blank pages turns skipping
+off.</li>
+<li><strong>Skip blank pages off now means every page is read.</strong>
+With the option off, a page that looked blank used to be kept but still
+not read (“Page 1 looks blank, so it was not read.”). Now it is read by
+your reading model like any other page. Its page information notes that
+it looked blank to Scan’s check and was read anyway, and if the reading
+finds no text, Scan says so and why, and Diagnose blank page can explain
+it.</li>
+<li><strong>Save as searchable PDF never replaces a file it was not told
+to.</strong> If a file of the same name appears in the folder while Scan
+is still reading the pages, Scan now says “PDF not saved” and why,
+instead of writing over it. Replacing a file you chose in the Save
+dialog, and agreed to replace, works as before.</li>
+<li><strong>Granite Docling installs in one step (Windows x64).</strong>
+In Read &gt; Reading models and settings, select Granite Docling 258M
+and choose Install Granite Docling (Alt+S).
+<ul>
+<li>Before asking, Scan checks for 12 GB free and suggests RapidOCR if
+there isn’t room. It warns, without refusing, when the computer has less
+than 8 GB of memory.</li>
+<li>Setup installs a private Python, Docling and CPU-only PyTorch from a
+fixed list, with every package checked against its SHA-256, and
+downloads the model files, each checked against a pinned SHA-256.
+Nothing for a graphics card is downloaded.</li>
+<li>It tests a PyTorch calculation on the processor before fetching the
+model, and it proves recognition offline on a generated image.</li>
+<li>A Docling you installed yourself still comes first: Scan uses the
+program named in Scan’s own Docling setting, then QUILL_DOCLING_PATH,
+then the private install, then PATH. Setup never clears that
+setting.</li>
+<li>Remove Model removes only the private install. Model setup is off in
+Safe Mode.</li>
+</ul></li>
+<li><strong>Granite Docling text is cleaner.</strong> An image inside a
+page comes back as a short marker, its description in square brackets or
+“[Image]”, instead of thousands of characters of encoded picture data. A
+page whose full Windows path Docling used to misread as a web address is
+now read.</li>
+<li><strong>The status bar keeps its arrow keys.</strong> After F6
+reaches the status items, Right Arrow on the last item and Left Arrow on
+the first no longer walk out of the bar; the numeric keypad’s arrows,
+Home and End work there too.</li>
+<li><strong>F1 help names controls properly.</strong> A control with no
+name of its own was sometimes headed with a toolkit word such as
+“searchCtrl” or “gauge” in the F1 window; it now gets a plain
+heading.</li>
+<li><strong>A damaged saved window size no longer stops Scan from
+starting.</strong> A width or height saved as an impossible number is
+ignored, and the window opens at its normal size.</li>
+</ul>
+<h2 id="101">1.0.1</h2>
+<p>A fix for your own AI key, and a note for PEARL owners.</p>
+<ul>
+<li><strong>A Google Gemini key works again for new accounts.</strong>
+Google stopped offering Gemini 2.5 Flash, the model Scan asked for by
+default, to new keys, so a good key was answered with “404 … no longer
+available” and every AI command failed (issue #4156). The default is now
+Gemini 3.5 Flash, and when a provider retires a model, Scan asks your
+account which models it offers and uses the closest one, the same kind
+as before. That choice is remembered for every QuillVille app on this
+computer, so it happens once.</li>
+<li><strong>Freedom Scientific PEARL cameras.</strong> The user guide
+now says how to use one with Scan: a PEARL needs Freedom Scientific’s
+free Document Camera Driver (FSCamDSBridge), 64-bit, before any program
+other than Freedom Scientific’s own can see it (“A Freedom Scientific
+PEARL camera”, under “Capture a page with a camera”).</li>
+</ul>
 <h2 id="100">1.0.0</h2>
 <p>The first release of QUILL Scan, for Windows x64: paper in, words
 out, on your own computer.</p>
 <h3 id="scan-and-read">Scan and read</h3>
 <ul>
+<li><strong>Get pages from: scanner, camera, phone or files.</strong> A
+group at the top of the window that never changes shape; F5 gets the
+next page from the one chosen. With no scanner, the flatbed choice says
+“none found, Scan is watching” and F5 uses the camera; Scan does not
+check over and over: Windows tells it the moment a scanner is connected,
+switched on or removed, and only then does it look, once; a change while
+you are elsewhere is looked at when you come back. When a scanner
+appears it switches back and says so; when one goes, F5 moves to the
+camera. <strong>Scan &gt; Scanners &gt; Windows Printers and
+scanners</strong> shows whether Windows can see it.</li>
+<li><strong>AI in Scan is your own key, or Auto.</strong> Choose Your AI
+offers only those two, and Use My Own AI Key only OpenAI, Google Gemini
+and Anthropic Claude, the keys that read pictures. Auto finds the saved
+key for every AI command (it once said no picture AI was set up). Every
+question before sending has <strong>Send</strong>, <strong>Don’t
+send</strong> and <strong>Don’t ask again before sending to AI</strong>,
+with <strong>Ask before sending to AI</strong> in Scanning options to
+start asking again.</li>
+<li><strong>Nine menus instead of one long Scan menu.</strong> File,
+Edit, View, Scan, Page, Read, Batch, AI and Help. Scan gets paper into
+the computer (with a Scanners submenu); Page acts on the page in front
+of you (Rotate, Arrange and Card sides submenus); Read turns the picture
+into text and holds the reading models and settings; Batch works on many
+pages at once. Saving lives in File, with the rarer exports in File &gt;
+Export. Every row has its own underlined letter.</li>
+<li><strong>Receive over Wi-Fi</strong> (Scan &gt; From your phone, with
+Phone folder beside it): open an address on your phone, or point the
+phone’s camera at the QR code beside it, then take a photo or choose
+files, and Send. No app or account; listens only while the window is
+open, guarded by a code that changes each time.</li>
+<li><strong>Read waiting pages in the background</strong> and
+<strong>say a page’s summary and description when you pause on
+it</strong>, two switches in Scan &gt; Scanning options, both off by
+default.</li>
+<li><strong>A Scan key for any program</strong> (none until you choose
+one), <strong>start quietly at sign-in</strong>, and <strong>results
+that wait</strong> while you are in another program, said when you come
+back.</li>
+<li><strong>Help &gt; Check this PC</strong>: reading models, Tesseract,
+scanners, camera access, the face model, editor, keys and folders in one
+report.</li>
+<li><strong>Describe this page (Ctrl+D)</strong> in four types
+(Accessible, Detailed, Brief, Diagram) with wording you can change;
+describing again keeps the earlier one to compare.</li>
+<li><strong>Copy picture with description (Ctrl+Shift+D)</strong>, and
+the same button in the Alternative text window, asks how to copy: the
+picture with its description as alt text (tried in Word and Outlook), a
+bitmap, PNG, the description as text, the picture as a file, or all of
+them at once. The list opens on your last choice until Scan closes, and
+you hear once which was copied. A decorative picture copies with empty
+alt text, and as a file with no words inside.</li>
+<li><strong>Save described picture</strong> writes the description and
+read text inside a new PNG or JPEG: the IPTC alt-text fields in either,
+and File Explorer’s Title and Comments in a JPEG. With no description,
+the read text is the alt text; a decorative page gets no words at all.
+Your own pictures are never changed.</li>
+<li><strong>AI picture answers arrive as plain words.</strong> Markdown
+markup, such as the stars around a bold word, and invisible characters
+are taken out of a picture description before it is shown, spoken,
+copied or saved.</li>
+<li><strong>The page reads as paragraphs.</strong> The reading models
+find a page in fragments of a line; Scan now joins them into rows and
+then into paragraphs, column by column and block by block, so Down Arrow
+moves a paragraph or a line at a time instead of a few words. A notice
+beside a shipping label, or two columns, never run into each other.</li>
+<li><strong>A reading view to match.</strong> The page’s heading (“Page
+2 of 5”, which model read it, how many lines are worth checking), its
+text in a larger reading size, and the picture beside it on its own
+panel, with a divider you can drag. Only the system’s colours, so High
+Contrast and dark themes are followed.</li>
+<li><strong>Barcodes and QR codes are read</strong>, on your computer
+with zxing-cpp: the sentence after a page is read says how many and what
+each holds (“1 QR code: a web address”), and Page information lists
+their contents to read and copy. A USPS label gives its tracking number
+and destination ZIP code, once; codes that hold computer data are said
+to, not read out; nothing is opened or sent, and sensitive card sides
+are never decoded.</li>
+<li><strong>One Alternative text box.</strong> Suggest alt text puts its
+suggestion straight into the box you write in, ready to read and change,
+and asks before replacing words of your own; there is no second box to
+copy from.</li>
+<li><strong>Paste or drop a whole folder</strong> and its pictures and
+PDFs become one batch, in file-name order (page 2 before page 10). When
+folders inside it hold pictures too, Scan asks whether to add them, with
+Do not ask again; the answer is kept in Scan &gt; Scanning options.
+Files that are not pictures are counted in the closing sentence rather
+than skipped in silence.</li>
+<li><strong>Batch report</strong> of every page, as an accessible web
+page or a CSV.</li>
+<li><strong>Pages from anywhere.</strong> Paste a picture or screenshot
+(Ctrl+V outside the text, or Ctrl+Shift+V), drop files on the window,
+add HEIC, BMP, TIFF, WebP and PDFs (a PDF page with its own text keeps
+it), or point Scan &gt; From your phone &gt; Phone folder at your
+phone’s synced camera roll and new pictures become pages.</li>
+<li><strong>Phone photos become pages</strong>, including the JPEGs
+recent phones save with a second picture inside. Receive from phone
+checks each picture before it answers, so the phone says what was sent
+and what was not, and why.</li>
+<li><strong>Delete in the page list removes a page.</strong> When the
+page came from a picture file (a selfie, a phone photo), Scan asks
+whether to send that file to the Recycle Bin too. Two switches in Scan
+&gt; Scanning options let you stop being asked and choose what happens
+to the file. Undo last arrangement brings the page back.</li>
+<li><strong>Page information (Alt+Enter)</strong> and <strong>View &gt;
+Page labels</strong>, which choose what each page row says and in what
+order.</li>
+<li><strong>F6 and Shift+F6 move between areas</strong>: Get pages from,
+scanners, pages, text and status items.</li>
+<li><strong>A short summary first.</strong> Letters, bills and receipts
+are summarized locally (who from, date, amount due, due date) before the
+rest of the sentence; Save dialogs suggest a name from it, in the folder
+last used for that kind of document.</li>
+<li><strong>Two-column pages in reading order</strong>, and a hint when
+a page may be handwriting.</li>
+<li><strong>Open in QUILL (Ctrl+Shift+Q).</strong> Every page’s text, in
+QUILL, or QUILL Lite when that is what is installed, or your text editor
+when neither is.</li>
+<li><strong>Proofread by the doubtful lines.</strong> F7 and Shift+F7
+move to the next and previous line the model was unsure of and say it;
+Ctrl+F7 spells the word at the cursor. F11 and Shift+F11 move to the
+next and previous line that looks like a heading.</li>
+<li><strong>Read a page again with any ready model, from the context
+menu.</strong> <strong>Read this page again with</strong> lists the
+reading models ready on this computer and reads the page once with the
+one you pick, leaving your chosen model alone; <strong>Rescan this
+page</strong> is on the same menu.</li>
+<li><strong>Take one line at a time in Compare.</strong> Lines that
+differ from your page lists each disagreement; Enter or Use This Line
+takes that model’s line and leaves the rest of your text alone.</li>
+<li><strong>Hear a scan.</strong> Read each page aloud when it is read
+(off by default) and Play sound cues (on), both in Scan &gt; Scanning
+options.</li>
+<li><strong>Scan notices things about a page.</strong> It turns a
+sideways or upside-down page that reads better another way up, skips
+blank pages (with undo), says when a page looks the same as the one
+before it, and says when text runs off an edge (and which way to move
+the paper) or the page is tilted. Each has a switch in <strong>Scan &gt;
+Scanning options</strong>; the original image is never changed.</li>
+<li><strong>A second reading when a page reads poorly, on by
+default.</strong> When the chosen model reads a page unsurely or fails,
+Scan reads it again with the next ready model, keeps the better reading
+and says which it used and how many lines are worth checking.
+<strong>Read &gt; Try a second model when a page reads poorly</strong>
+turns it off.</li>
+<li><strong>The first launch picks a model for you.</strong> With no
+saved choice, Scan uses the best model already on the computer
+(RapidOCR, then Tesseract, then Windows OCR) and says so with the
+scanner count.</li>
+<li><strong>Models in plain words.</strong> The model list and the
+comparison picker lead with what each model is best at, such as “Best
+for many languages (Tesseract)”, and the details end with where the
+model was found on this computer.</li>
+<li><strong>F5 does the right thing.</strong> With no scanner chosen
+yet, F5 looks for one and scans as soon as one is found. After
+<strong>Scan from feeder</strong>, F5 runs the same feeder again, every
+sheet, until you choose a flatbed in Flatbed scanner. With <strong>Scan
+&gt; Book mode: F5 scans the next book page</strong> on, F5 scans the
+next book page and says when it is safe to turn it.</li>
+<li><strong>Reading is a toggle.</strong> <strong>Scan</strong> (F5)
+scans a page, and <strong>Scan &gt; Read pages after scanning</strong>,
+on by default, decides whether Scan then reads it. Turn it off to keep
+pictures only; Shift+F5 always scans one page the other way, and its
+menu label says which. The choice is kept between sessions.</li>
+<li><strong>Commands say why they cannot run, instead of greying
+out.</strong> Every Scan command stays in its menu and answers its key;
+when it cannot run yet it says why and what to do next, such as “There
+is no page yet. Press F5 to scan one.” The Edit menu and the AI menu’s
+own rows still dim, as Windows and the family AI menu do.</li>
+<li><strong>A Tesseract installed “just for me” is found.</strong> Scan
+now looks in <code>AppData\Local\Programs\Tesseract-OCR</code>, where a
+per-user install goes, and Read &gt; Reading models and settings says
+where it found Tesseract, so the optional path boxes being empty no
+longer reads as “not installed”.</li>
 <li>A native workspace with flatbed selection, explicit refresh,
 cancellable acquisition and separate local OCR feedback.</li>
+<li><strong>Scan says how many scanners it found</strong>, at startup
+and each time you press F4: “1 flatbed scanner found and set as your
+default: (its name). Press F5 to scan.”, “3 flatbed scanners found.
+Choose one in Flatbed scanner, then press F5.”, or that none was found
+and what to check.</li>
+<li><strong>A lone scanner is selected for you and becomes your
+default.</strong> With one flatbed there is nothing to choose between,
+so F5 works as soon as the search ends, and Scan says “1 flatbed scanner
+found and set as your default”. It stays the one selected if a second
+scanner appears later. A default you already saved is never replaced
+this way. With several, your default scanner is selected and named after
+the count; if it is missing, Scan says so.</li>
+<li><strong>A search that fails says so and is logged.</strong> Scan
+says it could not look for scanners and what to check, and writes the
+reason to <code>quill.log</code> in the <code>QUILL Scan\logs</code>
+folder under <code>%APPDATA%</code>. A scan that will not start is
+logged the same way.</li>
+<li><strong>Alt+C</strong> reaches the Flatbed scanner list and
+<strong>Alt+G</strong> the Pages list. Their letters had been F, then B
+and P, each of which a menu now needs (Alt+F File, Alt+B Batch, Alt+P
+Page).</li>
+<li><strong>Alt always reaches the menu bar.</strong> The scanner list
+was switched off during a search or a scan; when it held the focus, the
+keyboard was left on nothing and Alt did nothing until you moved. The
+list now stays on (a search or a scan already in progress still cannot
+be started twice), and focus returns to the page list after a session is
+opened or saved from there.</li>
 <li><strong>Set as default scanner</strong> for the selected USB or
 network flatbed. Refreshing and restarting restore it; if it is
 unavailable, Scan says so and lets you choose another.</li>
@@ -261,15 +707,65 @@ keyboard-readable status report on F9.</li>
 <li><strong>View &gt; Repeat last message</strong> (Shift+F12) speaks
 and brailles the last announcement again.</li>
 <li>Native context menus for the scanner selector, scanned pages and
-recognized text. F6 reaches six status items, each with its own actions,
-Copy and help.</li>
+recognized text. The status items are one of the F6 areas, each with its
+own actions, Copy and help.</li>
+</ul>
+<h3 id="camera">Camera</h3>
+<ul>
+<li><strong>Capture from camera (Ctrl+Shift+C)</strong> reads a page you
+hold up to a laptop’s built-in camera, a webcam or a USB document
+camera, or a phone used as a webcam. Scan remembers the camera you last
+used.</li>
+<li><strong>Spoken guidance as you place the page</strong>, said only
+when it changes: “Page found, top edge cut off.” “Move the page left.”
+“Tilted about 10 degrees.” “Glare at the bottom right.” “Too dark.”
+“Hold still.” The same words are in the Guidance box.</li>
+<li><strong>Line up by ear with the guiding tone</strong> (Position
+sound, best with headphones). One smooth tone tells you where the page
+or your face is: it comes from the side it is on and slides to the
+middle as you centre it, is higher when too high and lower when too low,
+and is quiet when too far away and loud when too close, never above your
+sound volume. A two-note chime means hold still, then the shutter. It
+steps back while Scan speaks. <strong>Rising beeps</strong>, ten steps
+from low to high, are the other choice, for one ear or one speaker, and
+<strong>Off</strong> leaves the spoken guidance alone.</li>
+<li><strong>The picture takes itself</strong> when the page has been
+fully in view and still for about a second, with the sound of a real
+camera shutter (one of the sound cues in Scan &gt; Scanning options);
+Space takes it at any time, and a switch turns the automatic picture
+off. Each page is straightened from its four corners, cropped and read
+like a scanned page. Keep the window open to capture page after
+page.</li>
+<li><strong>Face in View</strong> (Scan &gt; Take a selfie with Face in
+View, or F in the Camera window) helps you frame yourself without sight,
+for a selfie or before a video call: “Face near the left of the picture.
+Move the camera to your right.” “Face is small; move closer.” “Too
+close; move back.” “Face centered.” The selfie is saved in
+Pictures\Selfies and added as a page, so Describe this page can say what
+is in it. It finds where a face is, never whose, and keeps nothing about
+it. The small face-finding model (227 KB, OpenCV, MIT licence) downloads
+once, after asking, or ahead of time from <strong>Help &gt; Get the face
+model for Face in View</strong>.</li>
+<li><strong>Opens cameras that the newer Windows camera route will
+not</strong>: Scan tries Media Foundation first, then DirectShow, so a
+laptop webcam that only opens one way still works.</li>
+<li><strong>Cameras by name, at full detail</strong>: the camera list
+says “Integrated Webcam” rather than “Camera 1”; every camera is asked
+for up to 1920 by 1080 (DirectShow otherwise gives 640 by 480, too
+little to read a page well); Scan remembers which way each camera opens
+and tries that first; and Check this PC lists each camera and how it
+last opened.</li>
+<li><strong>Says when Windows blocks the camera</strong>, and where to
+turn it on. The camera’s frames are looked at and dropped; only the
+pictures you take are kept.</li>
 </ul>
 <h3 id="edit-and-find">Edit and find</h3>
 <ul>
-<li>An <strong>Edit</strong> menu between File and Scan: Undo (Ctrl+Z),
-Redo (Ctrl+Y), Cut (Ctrl+X), Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del)
-and Select All (Ctrl+A), acting on the focused text field. Redo runs
-only straight after Undo, so it can never take back fresh typing.</li>
+<li>An <strong>Edit</strong> menu after File, and View after Edit, as in
+QUILL, Word and Notepad: Undo (Ctrl+Z), Redo (Ctrl+Y), Cut (Ctrl+X),
+Copy (Ctrl+C), Paste (Ctrl+V), Delete (Del) and Select All (Ctrl+A),
+acting on the focused text field. Redo runs only straight after Undo, so
+it can never take back fresh typing.</li>
 <li><strong>Find in all pages</strong> (Ctrl+F) across the corrected
 text of every page, with Return from document match.</li>
 <li><strong>Find next</strong> (F3) and <strong>Find previous</strong>
@@ -282,56 +778,78 @@ run, Scan says why.</li>
 <h3 id="many-pages">Many pages</h3>
 <ul>
 <li><strong>Book scanning:</strong> Read, Archive and Book presets,
-<strong>F8</strong> for the next page, and a spoken cue when the page is
-stored and safe to turn.</li>
+<strong>F8</strong> for the next page (or F5 with <strong>Book
+mode</strong> on), and a spoken cue when the page is stored and safe to
+turn.</li>
 <li><strong>Scan from feeder</strong> for the feeder sources a scanner
 reports, one side or both. Completed pages are kept if a run is
-interrupted.</li>
-<li><strong>Batch Inbox:</strong> add PNG or JPEG pictures, recognize
-the selected ones or every waiting one while you keep reading, and
-review each page’s result.</li>
+interrupted, and F5 then scans from the same feeder.</li>
+<li><strong>Batch:</strong> add pictures or PDFs, read the selected
+pages or every waiting one while you keep reading, and review each
+page’s result.</li>
 <li><strong>Page assembly:</strong> move, insert, replace, rescan and
 remove pages, with up to 64 steps of undo.</li>
 </ul>
 <h3 id="recognition">Recognition</h3>
 <ul>
-<li><strong>OCR models</strong> in Scan &gt; OCR settings: Windows OCR,
-the included RapidOCR PP-OCRv6 Small, Tesseract 5, optional PP-OCRv5
-ONNX and OpenVINO downloads, and an external Granite Docling route.
-Optional models download only after a question naming the source, size,
-folder and licence, are checked against a pinned SHA-256, can be
-cancelled and resumed, and can be removed. Every engine runs on your
-computer.</li>
+<li><strong>Reading models</strong> in Read &gt; Reading models and
+settings: Windows OCR, the included RapidOCR PP-OCRv6 Small, Tesseract
+5, optional PP-OCRv5 ONNX and OpenVINO downloads, and an external
+Granite Docling route. Optional models download only after a question
+naming the source, size, folder and licence, are checked against a
+pinned SHA-256, can be cancelled and resumed, and can be removed. Every
+engine runs on your computer.</li>
 <li><strong>Get Tesseract</strong> verifies the installer and opens
 Windows setup after confirmation, with language settings and retry
 without rescanning.</li>
-<li><strong>Compare OCR models on this page:</strong> two or more models
-read the same page, with time, confidence and line differences, and the
-text changes only when you choose Use This Result. The comparison is
-saved with the session.</li>
-<li><strong>Check this page</strong> for dimensions, working rotation
-and OCR status, plus working-copy rotation, undo and reset. Retrying OCR
-keeps the acquired image and original OCR; the editor changes only when
-you choose.</li>
+<li><strong>Read &gt; Compare reading models on this page:</strong> two
+or more models read the same page, with time, confidence and line
+differences, and the text changes only when you choose Use This Result.
+The comparison is saved with the session.</li>
+<li><strong>Page &gt; Check this page</strong> for dimensions, working
+rotation and OCR status, plus working-copy rotation, undo and reset.
+Retrying OCR keeps the acquired image and original OCR; the editor
+changes only when you choose.</li>
 </ul>
 <h3 id="save-export-and-share">Save, export and share</h3>
 <ul>
+<li><strong>Pictures and their alternative text travel together</strong>
+(2026-12-09). Save described picture and Safe copy to share write
+through the same code as QUILL Studio’s Save Described Copies: IPTC Alt
+Text and Extended Description (Accessibility), the description photo
+apps show, and a note of which app saved it. Long words are never cut; a
+JPEG too small for them says so. A picture you add that already carries
+alternative text offers it as the page’s alternative text to review, and
+never replaces text the page already has.</li>
 <li>Atomic save and open for <code>.qscan</code> sessions, with original
 and corrected text, images, page order and selection.</li>
 <li>Page PNG and UTF-8 text exports, original and working image exports,
-<strong>Export corrected document text</strong>, <strong>Export
-searchable PDF</strong> and <strong>Save all pages and text</strong>
-(one ZIP with a manifest).</li>
+<strong>Save all text</strong>, <strong>Save as searchable PDF</strong>
+and <strong>Save all pages and text</strong> (one ZIP with a
+manifest).</li>
 <li><strong>Safe copy to share</strong> for PNG and JPEG: flatten solid
 redactions, review the rendered picture and embed approved accessibility
 text in a new file.</li>
 <li><strong>Alternative text for page image</strong> at Concise, Short,
 Medium and Long lengths, kept per page, saved in the session and flagged
 for review when the picture changes.</li>
+<li><strong>A purpose for every picture:</strong> Informative,
+Decorative, Functional, Image of text or Complex, in the W3C images
+tutorial’s order. Each one steers what the AI writes: a link is
+described by where it goes, a picture of words by its exact words (and
+only the words it can read), a chart by its point with the data in the
+long description. The purpose is kept with the page and saved in the
+session; sessions saved earlier open as Informative.</li>
+<li><strong>Decorative pictures:</strong> their alternative text is
+empty on purpose, so screen readers skip them. Nothing is sent to AI,
+your written words are set aside rather than deleted, the tag is
+<code>alt=""</code> and never a figure, Copy alternative text and Save
+with description say why they have nothing to give, and Describe this
+page keeps no description for a decorative page.</li>
 <li><strong>Recovery of an interrupted session:</strong> one private,
 atomically replaced copy while work is unsaved, offered back at the next
-launch, with File &gt; Recovery checkpoints to turn it off for sensitive
-work.</li>
+launch, with File &gt; Export &gt; Recovery checkpoints to turn it off
+for sensitive work.</li>
 <li>Optional <strong>notification area</strong> preferences, a tray
 command menu and focus restoration. Both options are off by
 default.</li>
@@ -351,6 +869,12 @@ a missing outline, a changed side or Cancel sends nothing.</li>
 </ul>
 <h3 id="optional-online-commands">Optional online commands</h3>
 <ul>
+<li><strong>AI &gt; Check AI Description</strong> (Alt+Shift+F3):
+describes one small sample picture that comes with Scan, nothing of
+yours, after you confirm, and checks the answer names its three shapes
+and colours. The result is said once and kept for the diagnostic bundle,
+so you can tell whether your key and model can describe pictures before
+blaming a page.</li>
 <li><strong>Scribe for Documents</strong> conversion of a selected page
 image or saved file, with transfer confirmation, shared account handling
 and a Safe Mode guard.</li>
@@ -365,19 +889,141 @@ picture.</li>
 <li><strong>AI &gt; Compare OCR Results with AI</strong>, also a button
 in the comparison dialog: only the comparison text is sent, never the
 page image, and your text is not changed.</li>
+<li><strong>Choose Your AI lists only what Scan can use:</strong> your
+own key and Auto. Every AI command in Scan reads or makes a picture with
+your own key, so QUILL’s free AI, a ChatGPT plan, GitHub Copilot and
+Codex have no row here, are never picked by Auto and have no line in AI
+Usage.</li>
+<li><strong>AI commands are unavailable while no AI can receive
+anything:</strong> in Safe Mode, with AI turned off, or when the plan or
+key you chose was signed out or removed. The AI menu’s Ask, Ask About
+This Page, Compare OCR Results with AI, Picture Maker and Check AI
+Description dim together and come back when you sign in or choose
+another AI; Revise this copy with AI and Try online OCR, in the Read
+menu, stay available and say why they cannot run. Which AI Am I Using,
+Choose Your AI and Accounts and Usage never dim, and Which AI Am I Using
+says “No AI is in use. Choose one.”</li>
 <li><strong>Try online OCR</strong> for one reviewed, non-sensitive page
 or PDF page, shown beside your text and applied only if you choose.</li>
 <li><strong>Suggest alt text</strong> drafts all four lengths in one
 confirmed request and never replaces reviewed text.</li>
-<li><strong>Revise this copy with AI</strong> returns a separate
-candidate picture you can compare, save as a new PNG or discard; the
-page itself never changes.</li>
+<li><strong>Picture Maker</strong> (AI menu, Ctrl+Alt+Shift+J): make a
+picture from words with your own OpenAI or Google Gemini key, change it
+with OpenAI’s picture editor as often as you like, and have every
+version checked by your picture AI, which describes what it sees and
+then answers Yes, Partly or No. Start from words, from any picture file
+(<strong>Open a picture</strong>), or from a page: <strong>Revise this
+copy with AI</strong> now opens the Picture Maker with the page as
+Version 1. Keep a version as a new page, with Save As, as a video, or as
+a web tag. The page itself never changes.</li>
+<li><strong>Pictures for anyone who can see the screen:</strong> the
+main window shows the current page beside its text, the camera window
+shows the live view, and the Picture Maker shows the chosen version.
+None is a stop for Tab or F6, and none is spoken: the words beside each
+already say what it shows.</li>
+<li><strong>The camera no longer mistakes a bright wall for a
+page.</strong> Only a solid, straight-edged shape counts, so with
+nothing held up the guiding tone stays quiet instead of pulling to one
+side. After four seconds with nothing to guide towards, Scan says how to
+hold the page (or, for a selfie, the camera), and again every 15
+seconds.</li>
+<li><strong>The Picture Maker uses the key you chose in QUILL
+Scan.</strong> It read the QUILL editor’s AI choice instead, so with
+Google Gemini chosen and signed in to in Scan (Auto included), Make the
+picture said no picture key was saved. It now reads Scan’s own Choose
+Your AI, in the portable copy’s data folder or the installed copy’s
+settings, whether or not QUILL is installed.</li>
+<li><strong>The Picture Maker opens without a picture-making
+key,</strong> so a picture of your own can be checked, tagged, saved
+with its description and made into a video with whichever AI you use.
+Make and Revise still say which key they need.</li>
+<li><strong>Picture tag and alt text:</strong> Short, Medium or Long
+alternative text drafted by your picture AI, <strong>Try again</strong>
+for new drafts, a width with shrink to fit small screens, the tag
+read-only and updated as you choose, and Copy tag. A long description
+becomes a figure caption.</li>
+<li><strong>Picture tag and alt text</strong> has <strong>Purpose of the
+picture</strong> (Alt+P) and <strong>Where it is used</strong> (Alt+U)
+at the top. Complex picks the long length, Functional and Image of text
+the short one, and changing the purpose says when the drafts were
+written for another.</li>
+<li><strong>Save with description:</strong> a copy of the picture with
+its alternative text written inside (IPTC accessibility alt text, and
+the description iPhone Photos shows and VoiceOver reads), so the words
+travel with it to a phone.</li>
+<li><strong>Save As carries the description:</strong> a checked version
+is saved with what the AI saw written inside the file, as alt text and
+description, so it travels with the picture.</li>
+<li><strong>View in browser:</strong> a simple local page with the
+picture, its words and its tag, for anyone who can see the screen.</li>
+<li><strong>Make a video with this picture:</strong> the picture and a
+sound file, such as an MP3 greeting or a podcast episode, become an MP4
+for YouTube, made on your computer. Needs FFmpeg.</li>
+<li><strong>Google Gemini makes pictures again</strong>, on
+<code>gemini-2.5-flash-image</code>, after Google retired the model
+QUILL used. <strong>OpenAI pictures use
+<code>gpt-image-2</code></strong> after OpenAI retired
+<code>gpt-image-1</code>.</li>
+<li><strong>A decorative page’s safe copy embeds nothing.</strong>
+Review safe copy showed the words kept for a Decorative page, so
+checking the approval box would have written them into the picture. Now
+it shows no words, approval is unavailable with a sentence saying why,
+and the kept words are untouched.</li>
+<li><strong>A key that cannot be saved says so.</strong> Use My Own AI
+Key reported success when the key file could not be written; worse, a
+key file that was locked or damaged was read as empty, and the next save
+wrote a file holding only the new key over every other key (#2427,
+#2353). Now a locked file is left alone and the save refused in words, a
+damaged one is kept beside the new file as
+<code>keys.enc.damaged-&lt;time&gt;</code>, and an environment variable
+that overrides the key is named.</li>
+<li><strong>Large PDFs:</strong> pages are drawn one at a time (not
+every page before the first is read), Escape stops between pages and
+keeps those drawn, a PDF over 500 pages is refused up front, and a huge
+page is drawn smaller to stay under 40 million pixels (#3638,
+#2854).</li>
+<li><strong>A very large picture</strong> sent to AI is refused with a
+sentence instead of an error report, and large JPEGs are shrunk as they
+open (#2813).</li>
+</ul>
+<h3 id="beta-features">Beta features</h3>
+<ul>
+<li><strong>Show beta features</strong> (Scan &gt; Scanning options, off
+by default) adds commands that work but may still change. Scan says when
+they are on or off and remembers the choice.</li>
+<li><strong>Perspective Connect jobs (beta)</strong> (Scan menu): sign
+in to Perspective Connect in your browser, see the jobs people and their
+AI agents sent to QUILL Scan, claim one, and its pictures and PDFs are
+added and read as pages. <strong>Send text to Perspective Connect
+(beta)</strong> sends the corrected text of that job’s pages back as one
+text file and completes the job; <strong>Fail job</strong> tells the
+sender in one line why it cannot be done. Nothing is sent until you
+choose Send text, only the job’s own pages are included, your sign-in is
+kept in Windows protected storage, and Safe Mode turns it off.</li>
 </ul>
 <h3 id="packaging">Packaging</h3>
 <ul>
 <li>A Windows x64 installer,
 <code>QuillScan-Setup-1.0.0-x64os.exe</code>, and a portable ZIP, with
 PageScan credits and licence notices for every bundled component.</li>
+<li><strong>The portable ZIP unpacks into one <code>QuillScan</code>
+folder</strong>, like every other QuillVille portable, instead of
+spilling its files into the folder you chose. Its name carries the
+version: <code>QuillScan-Portable-1.0.0-amd64.zip</code>.</li>
+<li><strong>The portable copy keeps everything in its own
+<code>data</code> folder</strong>, like a portable QUILL: settings,
+logs, the recovery copy, downloaded models, saved keys and temporary
+files. It never writes to the computer’s AppData folder and never adds
+itself to Windows sign-in. The installer has no <code>data</code> folder
+and keeps its settings in <code>%APPDATA%\QUILL Scan</code> as
+before.</li>
+<li><strong>Speech and braille are checked into every build.</strong> A
+test build left out Prism, the library that talks to your screen reader,
+so F4, Which AI Am I Using and every other announcement were silent
+while the window looked normal. The build now collects Prism by the name
+it is imported under, and stops with an error naming what is missing if
+speech, braille, the scanner library or the window library is absent
+from the finished folder.</li>
 </ul>
 </main>
 </body>

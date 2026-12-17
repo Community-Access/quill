@@ -3,7 +3,7 @@
 Manual text needs no account. It stays with the page and its saved session, and
 is never published or replaced without the reader copying reviewed words in.
 Optional suggestions reuse the family's reviewed-picture dialog: one approved
-request to the reader's own billing-enabled key, for all four lengths at once.
+request on the reader's ChatGPT plan or own key, for all four lengths at once.
 """
 
 import os
@@ -28,6 +28,11 @@ class ScanAltHost(HostedAiServiceMixin):
     """What the shared reviewed-picture dialog asks of its host, for one Scan page."""
 
     _show_modal_dialog = staticmethod(show_modal_dialog)
+    _reviewed_picture_no_route = (
+        "Sign in to My ChatGPT plan and select a picture-capable model, or choose "
+        "a picture-capable model under My own key. Manual alternative text still "
+        "works offline. Nothing was sent."
+    )
 
     def __init__(self, frame, sensitive):
         self.frame = frame
@@ -50,9 +55,18 @@ class ScanAltHost(HostedAiServiceMixin):
     def _show_message_box(self, message, title, style):
         return show_message_box(message, title, style, self.frame)
 
+    def _confirm_ai_send(self, message, title):
+        from quill.apps.scan_send_ask import confirm_ai_send
+
+        return confirm_ai_send(self.frame, message, title)
+
     def _ai_switched_on(self):
         # Checked again just before anything is sent: sensitive sides never leave.
-        return not self._safe_mode and not self.sensitive
+        return not (self._safe_mode or getattr(self.frame, "_safe_mode", False) or self.sensitive)
+
+    # The signed-in ChatGPT plan route is the shared approval's default
+    # (quill.ui.reviewed_picture_alt.reviewed_plan_route); _ai_switched_on above
+    # keeps sensitive sides out of it.
 
     def submit(self, _name, work, *, on_success, on_failure):
         def done(result):
@@ -72,7 +86,7 @@ class ScanAltText:
     def alt_text_states(self):
         return {"alt_text": self.current is not None and not self.busy}
 
-    def review_alt_text(self):
+    def review_alt_text(self, describe=False):
         page = self.current
         if page is None or self.busy:
             return
@@ -91,11 +105,11 @@ class ScanAltText:
                     else "Page changed. Choose alternative text again."
                 )
                 return
-            self.edit_alt_text(page, number, *result.result())
+            self.edit_alt_text(page, number, *result.result(), describe=describe)
 
         self.worker(lambda: page_picture(source, turns), ready)
 
-    def edit_alt_text(self, page, number, picture, size):
+    def edit_alt_text(self, page, number, picture, size, describe=False):
         from quill.ui.reviewed_picture_alt import PictureAltDialog
 
         sensitive = is_sensitive(page)
@@ -112,16 +126,25 @@ class ScanAltText:
         with PictureAltDialog(self, ScanAltHost(self, sensitive), label, picture, drafts) as dialog:
             try:
                 if sensitive:
-                    dialog.suggest.Disable()
+                    dialog.allow_suggest(False)  # never sent, whatever the purpose
+                if describe:
+                    # Describe this page: the type's wording and the read text
+                    # steer the suggestion; the person can still change it.
+                    dialog.context.SetValue(self.describing_context(page))
                 if notes:
                     dialog.GetSizer().Insert(0, wx.StaticText(dialog, label=notes), 0, wx.ALL, 4)
                     dialog.Fit()
                     self._announce(notes)
-                show_modal_dialog(dialog, "Alternative text")
+                show_modal_dialog(dialog, "Describe this page" if describe else "Alternative text")
             finally:
                 dialog.stop()
-        if keep_drafts(page, drafts, picture.version):
+        kept = keep_drafts(page, drafts, picture.version)
+        if describe and self.keep_description(page, number, drafts):
+            return
+        if kept:
             self.unsaved = True
             self.say(f"Page {number} alternative text kept with the page.")
+        elif describe:
+            self.say("Description unchanged.")
         else:
             self.say("Alternative text unchanged.")

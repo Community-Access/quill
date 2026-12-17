@@ -34,6 +34,14 @@ def stage(output: Path) -> None:
             "truststore",
             "comtypes",
             "websockets",
+            # Bundled as well, and missing from this list until 2026-12-08:
+            # segno (the phone QR code), sounddevice (the guiding tone), and
+            # numpy and cffi, which OCR, the camera and Prism load.
+            "segno",
+            "sounddevice",
+            "numpy",
+            "cffi",
+            "zxing-cpp",  # barcodes and QR codes on a page (2026-12-09)
         } and not (key.startswith("winrt-")):
             continue
         links = []
@@ -67,7 +75,11 @@ def stage(output: Path) -> None:
         '<!doctype html><html lang="en"><meta charset="utf-8">'
         "<title>QUILL Scan open-source notices</title><main><h1>Open-source notices</h1>"
         + "".join(rows)
-        + "</main></html>",
+        + "<h2>Camera shutter sound</h2><p>One shot from a recording of a digital SLR "
+        "camera's shutter by Smial, released under CC0 1.0 (public domain dedication): "
+        '<a href="https://commons.wikimedia.org/wiki/File:Ausl%C3%B6seger%C3%A4usch_SLR_'
+        'Serienaufnahme_mit_AF_Sch%C3%A4rfepriorit%C3%A4t.ogg">the recording on Wikimedia '
+        "Commons</a>. Trimmed and levelled for QUILL.</p>" + "</main></html>",
         encoding="utf-8",
     )
 

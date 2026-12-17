@@ -50,9 +50,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="File a podcast into it",
                 body=(
-                    "Go to a podcast, open its menu and choose Move to Folder, then "
-                    "pick the folder. If you delete a folder later, its podcasts just "
-                    "move out of it, so you never lose one that way."
+                    "Go to a podcast, open its menu and choose Move to Folder. Select the "
+                    "destination in the tree and press Enter. Enter in "
+                    "Find folders lets you review matches first. Clear the search to "
+                    "choose Library (top level). If you delete a folder later, its "
+                    "podcasts just move out of it, so you never lose one that way."
                 ),
                 keys=("Shift+F10", "Enter"),
                 hear="The podcast in its new folder.",
@@ -234,8 +236,9 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 body=(
                     "Restore from a Backup asks for the file. Before it changes "
                     "anything, it tells you when the backup was made and how many "
-                    "podcasts it holds. It replaces the library on this computer, and "
-                    "you do not need to restart Cast."
+                    "podcasts it holds. Leave No selected to cancel. Yes replaces "
+                    "your current library. If an error names a recovery folder, "
+                    "keep it until you have checked your library."
                 ),
                 keys=("Ctrl+Alt+F12",),
                 hear="When the backup was made, and how many podcasts it holds.",
@@ -267,12 +270,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 title="Carry your place between machines",
                 body=(
                     "Listen on more than one computer? Carry My Place Between Machines, "
-                    "on the Podcasts menu, keeps your place in step through a folder "
+                    "on the Tools menu, keeps your place in step through a folder "
                     "you already sync, such as OneDrive, with no account to make. "
                     "Choose the folder, choose encrypted or a plain file, name this "
                     "computer, and press Sync Now."
                 ),
-                keys=("Ctrl+Alt+F10",),
+                keys=("Alt+O", "C"),
                 hear="Cast saying how the sync went.",
                 note=(
                     "If you choose encrypted, write the recovery phrase down. Your "
@@ -311,7 +314,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Open Listening Statistics",
                 body=(
-                    "Listening Statistics is on the Episode menu. Cast keeps the count "
+                    "Listening Statistics is on the Tools menu. Cast keeps the count "
                     "on your computer and nowhere else, and only for as long as you "
                     "tell it to."
                 ),

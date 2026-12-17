@@ -9,7 +9,17 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["install_menu_bar"]
+__all__ = ["install_menu_bar", "install_station_rows"]
+
+
+def install_station_rows(host: Any, menu: Any, wx: Any) -> None:
+    """Retarget the Station menu after each rebuild. Bind its frame listener once."""
+    host._station_menu = menu
+    host._append_radio_recent_submenu(menu)
+    host._append_radio_favorites_submenu(menu)
+    if not getattr(host, "_station_menu_open_bound", False):
+        host.frame.Bind(wx.EVT_MENU_OPEN, host._on_station_menu_open)
+        host._station_menu_open_bound = True
 
 
 def install_menu_bar(host: Any, menu_bar: Any, title: str) -> None:

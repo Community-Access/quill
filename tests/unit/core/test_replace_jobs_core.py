@@ -14,6 +14,7 @@ from quill.core.replace_jobs import (
     describe_run,
     describe_step,
     load_replace_jobs,
+    load_replace_jobs_for_edit,
     run_job,
     save_replace_jobs,
     step_error,
@@ -115,6 +116,60 @@ def test_damaged_entries_are_skipped_not_fatal(tmp_path) -> None:
     )
 
     assert load_replace_jobs(path) == [ReplaceJob("ok", [ReplaceStep("a")])]
+
+
+def test_a_non_list_steps_or_jobs_is_skipped_not_a_crash(tmp_path) -> None:
+    """#2998: ``"steps": 5`` or ``"jobs": 5`` used to raise TypeError out of the loader."""
+    path = tmp_path / "replace_jobs.json"
+    path.write_text(json.dumps({"jobs": [{"name": "ok", "steps": 5}]}), encoding="utf-8")
+    assert load_replace_jobs(path) == [ReplaceJob("ok", [])]
+    path.write_text(json.dumps({"jobs": 5}), encoding="utf-8")
+    assert load_replace_jobs(path) == []
+
+
+def test_editing_refuses_a_file_that_could_not_be_read(tmp_path, monkeypatch) -> None:
+    """#2998: a locked file must not become the samples that Manage then saves over it."""
+    from pathlib import Path
+
+    from quill.core.storage import StoreUnreadableError
+
+    path = tmp_path / "replace_jobs.json"
+    save_replace_jobs(path, [ReplaceJob("mine", [ReplaceStep("a", "b")])])
+    before = path.read_bytes()
+    real = Path.read_text
+
+    def locked(self, *args, **kwargs):
+        if self == path:
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", locked)
+    with pytest.raises(StoreUnreadableError):
+        load_replace_jobs_for_edit(path)
+    monkeypatch.setattr(Path, "read_text", real)
+    assert path.read_bytes() == before
+
+
+def test_editing_a_damaged_file_keeps_its_bytes_aside(tmp_path) -> None:
+    """#2998: damaged jobs are moved to ``.bad-1`` before anything is written."""
+    path = tmp_path / "replace_jobs.json"
+    path.write_text("{not json", encoding="utf-8")
+
+    jobs = load_replace_jobs_for_edit(path)
+
+    assert [job.name for job in jobs] == [job.name for job in SAMPLE_JOBS]
+    assert not path.exists()
+    assert (tmp_path / "replace_jobs.json.bad-1").read_text(encoding="utf-8") == "{not json"
+
+
+def test_editing_reads_a_good_file_and_a_missing_one(tmp_path) -> None:
+    path = tmp_path / "replace_jobs.json"
+    assert [job.name for job in load_replace_jobs_for_edit(path)] == [
+        job.name for job in SAMPLE_JOBS
+    ]
+    mine = [ReplaceJob("mine", [ReplaceStep("a", "b")])]
+    save_replace_jobs(path, mine)
+    assert load_replace_jobs_for_edit(path) == mine
 
 
 def test_unique_names_ignore_case_and_the_job_being_renamed() -> None:

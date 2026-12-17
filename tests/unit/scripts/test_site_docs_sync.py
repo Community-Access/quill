@@ -60,10 +60,22 @@ def test_every_app_that_ships_docs_is_on_the_site() -> None:
         for folder in (_REPO_ROOT / "standalone").glob("*/docs")
         if (folder / "userguide.html").is_file()
     }
-    # radio-mac and social are not shipped products with their own site presence;
-    # beacon ships a PRD only. Named rather than inferred, so adding an app to the
-    # family fails this test until somebody decides whether it belongs on the site.
-    exempt = {"radio-mac", "social", "beacon"}
+    # radio-mac and social are not shipped products with their own site presence.
+    # Named rather than inferred, so adding an app to the family fails this test
+    # until somebody decides whether it belongs on the site.
+    # quillville is held (release_catalog wave "held"): no public page for an
+    # app nobody can download yet. Take it out of this set when it ships.
+    # Capture has repo-local guide editions but no installer or public feed yet.
+    from quill.core.release_catalog import BY_KEY
+
+    capture = BY_KEY["capture"]
+    exempt = {"radio-mac", "social", "quillville"}
+    if capture.wave == "held" and not capture.released and not capture.in_quillville:
+        exempt.add("capture")
+    # QuillBeacon has a user guide (2026-12-14) but no public release yet, so no
+    # site page either; the day it is released this fails until it gets a row.
+    if not BY_KEY["beacon"].released:
+        exempt.add("beacon")
     absent = sorted(shipping - set(sync.SYNC_MAP) - exempt)
     assert absent == [], "apps that ship a user guide and have no site page: " + ", ".join(absent)
 
@@ -115,3 +127,106 @@ def test_every_guide_chapter_is_on_the_site() -> None:
     assert missing == [], "chapter pages not on the site: " + ", ".join(missing)
     for page, source in pairs:
         assert b'href="../userguide.html' not in sync.site_copy(page, source), page.name
+
+
+def _fake_tree(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """A throwaway repo with one app and one guide folder, whose site pages are
+    current, stale and missing -- one of each, for both kinds of page."""
+    repo = tmp_path / "repo"
+    docs = repo / "standalone" / "demo" / "docs"
+    (docs / "guide").mkdir(parents=True)
+    (docs / "userguide.html").write_bytes(b"guide v2")
+    (docs / "prd.html").write_bytes(b"prd v1")
+    (docs / "changelog.html").write_bytes(b"changelog v1")
+    (docs / "guide" / "current.html").write_bytes(b"chapter current")
+    (docs / "guide" / "stale.html").write_bytes(b"chapter v2")
+    (docs / "guide" / "missing.html").write_bytes(b"chapter new")
+
+    site = repo / "docs" / "site" / "docs"
+    (site / "guide").mkdir(parents=True)
+    (site / "demo-prd.html").write_bytes(b"prd v1")  # current
+    (site / "demo-userguide.html").write_bytes(b"guide v1")  # stale
+    # demo-changelog.html is missing
+    (site / "guide" / "current.html").write_bytes(b"chapter current")
+    (site / "guide" / "stale.html").write_bytes(b"chapter v1")
+    # guide/missing.html is missing
+
+    monkeypatch.setattr(sync, "_REPO_ROOT", repo)
+    monkeypatch.setattr(sync, "_SITE_DOCS", site)
+    monkeypatch.setattr(
+        sync,
+        "SYNC_MAP",
+        {"demo": {"userguide": "userguide.html", "prd": "prd.html", "changelog": "changelog.html"}},
+    )
+    monkeypatch.setattr(sync, "GUIDE_FOLDERS", {"demo": ("guide",)})
+    return repo
+
+
+def _snapshot(root: Path) -> dict[str, tuple[int, bytes] | None]:
+    """Every path under *root*: a file's mtime and bytes, a folder as None."""
+    return {
+        str(path.relative_to(root)): (
+            (path.stat().st_mtime_ns, path.read_bytes()) if path.is_file() else None
+        )
+        for path in sorted(root.rglob("*"))
+    }
+
+
+def test_check_names_every_stale_or_missing_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Finding #2891: --check counted out-of-date guide chapters but never named
+    them, so CI said "N site page(s) out of date" with nothing to act on."""
+    _fake_tree(tmp_path, monkeypatch)
+    assert sync.main(["--check"]) == 1
+    captured = capsys.readouterr()
+    lines = {line.strip() for line in (captured.out + captured.err).splitlines()}
+    expected = {
+        str(Path("docs/site/docs/demo-userguide.html")): "stale",
+        str(Path("docs/site/docs/demo-changelog.html")): "missing",
+        str(Path("docs/site/docs/guide/stale.html")): "stale",
+        str(Path("docs/site/docs/guide/missing.html")): "missing",
+    }
+    for path, state in expected.items():
+        assert f"{state}: {path}" in lines, f"{path} not reported as {state}: {sorted(lines)}"
+    reported = [line for line in lines if line.startswith(("stale: ", "missing: "))]
+    assert len(reported) == len(expected), reported
+    assert "4 site page(s) out of date" in captured.err
+
+
+def test_check_writes_nothing(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    repo = _fake_tree(tmp_path, monkeypatch)
+    before = _snapshot(repo)
+    assert sync.main(["--check"]) == 1
+    assert _snapshot(repo) == before
+
+
+def test_sync_then_check_is_clean(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_tree(tmp_path, monkeypatch)
+    assert sync.main([]) == 0
+    assert sync.main(["--check"]) == 0
+
+
+def test_a_link_to_a_sibling_doc_becomes_its_site_page(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """On the site every page shares one flat /docs/ folder, so Scan's
+    announcement linking ``userguide.html`` sent readers to another app's
+    guide. A link to one of the app's own synced renders is renamed; any
+    other link is left alone."""
+    source = tmp_path / "announcement.html"
+    source.write_text(
+        '<a href="userguide.html">guide</a> <a href="userguide.html#keys">keys</a> '
+        '<a href="CHANGELOG.html">log</a> <a href="https://example.org/userguide.html">x</a> '
+        '<a href="other.html">other</a>',
+        encoding="utf-8",
+    )
+    monkeypatch.setitem(
+        sync.SYNC_MAP, "demo", {"userguide": "userguide.html", "changelog": "CHANGELOG.html"}
+    )
+    out = sync.synced_copy("demo", source).decode("utf-8")
+    assert 'href="demo-userguide.html"' in out
+    assert 'href="demo-userguide.html#keys"' in out
+    assert 'href="demo-changelog.html"' in out
+    assert 'href="https://example.org/userguide.html"' in out
+    assert 'href="other.html"' in out

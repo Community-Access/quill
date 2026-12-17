@@ -1289,7 +1289,7 @@ kept aside and the usual wording is used until you save again.
 ## Workbench Options
 
 GitHub's preferences live in the Workbench, not in the editor's Options:
-**Tools > Workbench Options...**, `Ctrl+Shift+O`. It has five pages:
+**Tools > Workbench Options...**, `Ctrl+,`. It has five pages:
 
 - **General:** where the window opens (Inbox, Start Here, or wherever you
   were last time), whether lists show a few columns or every column, and the

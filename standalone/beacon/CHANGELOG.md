@@ -1,7 +1,31 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet released; first built 2026-07-15)
 
+The current build is **0.1.0 (build 2)**, and it has not been published yet.
+Build 2 keeps the first slice of 2026-07-15 (below, under "The first slice")
+and adds everything in the next sections.
+
+### Added after build 2 (2026-11-01 to 2026-12-14)
+
+- **Every sidebar destination shows what its name says** (2026-12-14). Home lists the bookmarks you saved or opened in the last 7 days; Collections, those in any collection; Smart Collections, those any smart collection finds; Listen Later, the Listen Later collection; Podcasts, podcast shows, episodes and chapters; Radio, stations, streams and programs; and Recent, what you opened in the last 30 days. Archive now lists the bookmarks you archived; before, it listed everything else, and the other seven showed the whole library. Choosing a destination says how many bookmarks it holds, once.
+- **The Trail Editor adds any bookmark, and edits the trail you chose** (2026-12-14). A Bookmark to add box lists your whole library (type part of a title to jump to one) beside Add Step, Up, Down and Remove, so a trail can have as many steps as you like; before, it could only add the bookmark that was selected when it opened. Trail Editor on a trail in the sidebar, or with one selected, opens that trail to change it, keeping completed steps; before, it always made a new trail.
+- **Searching by date, heading, show and transcript** (2026-12-14). `added:`, `modified:` and `opened:` take today, yesterday, thisweek, lastweek, thismonth, lastmonth, last30days, a day such as 2026-03-14, a month or a year, or `before:` or `after:` one of those, as in `added:before:2026`; `opened:never` finds what you have not opened. `heading:` searches only the heading a place was saved under, `show:` finds a podcast show and its episodes, `has:transcript` finds bookmarks with a transcript, and `archived` finds archived bookmarks. Types take short names such as `type:episode`, the search box's own example, which used to find nothing. Before, all of these were searched as ordinary words.
+- **A user guide, and Help > User Guide** (Shift+F1, 2026-12-14). QuillBeacon has a guide of its own at last: getting started, saving and finding bookmarks, collections, smart collections, routing rules, trails, listening, import and export, sync, settings, troubleshooting, and every menu command with its key. Help > User Guide opens it in your browser; it is also in the docs folder as HTML and EPUB.
+- **Rename Trail and Delete Trail** (Tools > Rename Trail, Alt+Shift+F2, and Tools > Delete Trail, Alt+Shift+Delete; F2 or Delete on a trail in the sidebar; or its row menu, 2026-12-14). Rename asks for the new name, starting on the old one, and refuses an empty name or one another trail already has. Delete asks first, with Cancel as the default, and says what happens: the trail's steps and progress go, but every bookmark on it stays in your library and its collections, and no file or web page is touched. Afterwards the sidebar moves to the next trail and you hear, for example, "Deleted the trail Basics; the 2 bookmarks on it are kept." Ctrl+Z puts the trail back with its steps, notes and progress, or takes a rename back. Before this, a trail could only be created.
+- **Enter in the search box goes to the results** (2026-12-14). Pressed in the search box, Enter moves to the first result, or says there are none; before, it opened whichever bookmark was selected in the list. Enter on the AI line opens Choose Your AI and Enter on the New Collection button presses it, as they promise. Choosing Edit > Open from the menu or the Command Palette still opens the selected bookmark.
+- **Delete, Shift+Delete and Ctrl+Z edit the search box** (2026-12-14). Pressed in the search box or any other text field, Delete removes the selection or the next letter, Shift+Delete cuts and Ctrl+Z undoes your typing, as in any text field. Before, those keys went to the Edit menu, so Delete trashed the selected bookmark, Shift+Delete restored one and Ctrl+Z undid a library change. Choosing Trash, Restore or Undo from the Edit menu or the Command Palette still acts on the bookmark.
+- **Delete Collection** (Tools > Delete Collection, Alt+Delete; Delete on a collection in the sidebar; or its row menu, 2026-12-14). You are asked first, with Cancel as the default, and told what happens: deleting a collection removes only the grouping, so every bookmark it held stays in your library and in any other collection it is in, and no file or web page is touched. The question also warns when a routing rule would make the collection again or a smart collection is limited to it. Afterwards the sidebar moves to the next collection and you hear, for example, "Deleted the collection Recipes; its 14 bookmarks are kept." Ctrl+Z puts the collection and every membership back. Built-in destinations, smart collections and trails are refused with the reason. Before this, Delete in the sidebar trashed whichever bookmark was selected in the list. Renaming a collection in the Collection Editor (F2 on it) now keeps the sidebar on it.
+- **Command Palette arrows and Enter work** (2026-12-14). Down inside the list moves down instead of jumping back to the first command, and Enter in the filter runs the highlighted command.
+- **Arrowing through the sidebar no longer opens trails** (2026-12-14). Arrowing onto a trail only selects it; Enter or double-click opens it, and Enter on any other destination moves to its bookmarks. F2 on a collection opens the Collection Editor.
+- **Enter and Delete work in three lists** (2026-12-14). Enter edits a smart collection, opens a trail step or opens an attachment, and Delete removes a smart collection or an attachment after asking; before, only double-click did anything.
+- **Context menus on the bookmark list and the sidebar** (2026-12-14). The Applications key, Shift+F10 or right-click lists the row's commands, Open first, each with its key.
+- **Describe from Camera** (Ctrl+Alt+C, in the Assist menu, 2026-12-09). Hold
+  a letter, a label or a packet up to the camera and hear what it says. You are
+  asked every time before the camera turns on, with No as the default; you hear
+  when the camera is on and when the picture is taken; a camera that does not
+  start or sends no picture in time is turned off and nothing is sent; and the
+  picture is kept nowhere unless you choose Save the Picture. Off in Safe Mode.
 - **Places in Scribe for Documents results** (2026-11-21). A Scribe
   Documents destination lists places in what Scribe for Documents made.
   Tools > Scribe for Documents > Add Documents in My Scribe Account as Places
@@ -48,12 +72,6 @@
 - **An AI line at the bottom of the results pane** says which AI is in use.
   Tab to it; Enter opens Choose Your AI. Nothing in QuillBeacon's AI runs on a
   timer, and Safe Mode turns all of it off.
-
-## 0.1.0 - 2026-07-15
-
-The current build is **0.1.0 (build 2)**. Build 2 keeps the first slice of
-2026-07-15 (below, under "The first slice") and adds everything in the next
-sections.
 
 ### Since build 2 (2026-10-27 to 2026-10-31)
 

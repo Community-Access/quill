@@ -17,6 +17,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.apps.podcasts_file_commands import CastFileCommandsMixin
 from quill.core.family_chords import SHOW_HIDE_DEFAULTS
 from quill.ui.podcasts.palette_commands import CAST_PALETTE_TITLES
 
@@ -37,7 +38,7 @@ _CELL_AREAS: dict[str, str] = {
 CAST_TRAY_HOTKEY = SHOW_HIDE_DEFAULTS["cast"]
 
 
-class CastPlaceRoutesMixin:
+class CastPlaceRoutesMixin(CastFileCommandsMixin):
     """On ``PodcastsAppFrame``, first among the podcast mixins."""
 
     #: The command palette in Cast's own words (read by the shared mixin).
@@ -59,57 +60,9 @@ class CastPlaceRoutesMixin:
 
         say_where_am_i(self)
 
-    def _append_episode_extras(self, episode_menu: Any) -> None:
-        """Three Episode rows whose commands existed with nowhere to press them:
-        Bookmark This Moment (Ctrl+Alt+A), Skip Silence (Ctrl+Shift+9) and Say
-        Current Episode (Ctrl+T). Out of ``podcasts_menu.py`` under GATE-11.
-        The first two carry no access letter: the Episode menu has none free.
-        """
-        import wx
-
-        bookmark_id, silence_id, say_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
-        label = self._menu_label  # type: ignore[attr-defined]
-        self._area_row(
-            episode_menu, "notes", bookmark_id, label("Bookmark This Moment", "app.bookmark_moment")
-        )
-        self._area_row(
-            episode_menu, "skipping", silence_id, label("Skip Silence", "podcasts.skip_silence")
-        )
-        episode_menu.Append(say_id, label("Say &Current Episode", "podcasts.say_now_playing"))
-        note_id, marks_id = wx.NewIdRef(), wx.NewIdRef()
-        self._area_row(
-            episode_menu,
-            "notes",
-            note_id,
-            label("Bookmark with a Note...", "podcasts.bookmark_note"),
-        )
-        self._area_row(
-            episode_menu,
-            "notes",
-            marks_id,
-            label("Bookmarks in This Episode...", "podcasts.episode_bookmarks"),
-        )
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.bookmark_with_note(), id=note_id)  # type: ignore[attr-defined]
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_episode_bookmarks(), id=marks_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(note_id, marks_id)  # type: ignore[attr-defined]
-        remaining_id, where_id = wx.NewIdRef(), wx.NewIdRef()
-        episode_menu.Append(remaining_id, label("Time Remaining", "podcasts.time_remaining"))
-        episode_menu.Append(where_id, label("Where Am I?", "podcasts.where_am_i"))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.say_time_remaining(), id=remaining_id)  # type: ignore[attr-defined]
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.say_where_am_i(), id=where_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(remaining_id, where_id)  # type: ignore[attr-defined]
-        info_id = wx.NewIdRef()
-        episode_menu.Append(info_id, label("Player Information...", "podcasts.player_information"))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_player_information(), id=info_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(info_id)  # type: ignore[attr-defined]
-        frame = self.frame  # type: ignore[attr-defined]
-        frame.Bind(wx.EVT_MENU, lambda _e: self.bookmark_this_moment(), id=bookmark_id)  # type: ignore[attr-defined]
-        frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_toggle_skip_silence(), id=silence_id)  # type: ignore[attr-defined]
-        frame.Bind(wx.EVT_MENU, lambda _e: self.say_now_playing(), id=say_id)
-        self._keep_menu_ids(bookmark_id, silence_id, say_id)  # type: ignore[attr-defined]
-
-    def _append_queue_run_submenu(self, episode_menu: Any) -> None:
-        """Keep queue-run actions in their own access-key namespace (GATE-14)."""
+    def _append_queue_run_submenu(self, playback_menu: Any) -> None:
+        """Playback > Play Queue Run: the queue-run actions, in their own
+        access-key namespace (GATE-14)."""
         import wx
 
         queue_run = wx.Menu()
@@ -120,7 +73,7 @@ class CastPlaceRoutesMixin:
             "Mark as Played and Ne&xt", "podcasts.mark_played_and_next"
         )
         queue_run.Append(played_next_id, label)
-        episode_menu.AppendSubMenu(queue_run, "Pla&y Queue Run")
+        playback_menu.AppendSubMenu(queue_run, "Pla&y Queue Run")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_next_in_queue(), id=next_id)  # type: ignore[attr-defined]
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.podcast_previous_in_queue(), id=prev_id)  # type: ignore[attr-defined]
         self.frame.Bind(  # type: ignore[attr-defined]
@@ -139,12 +92,14 @@ class CastPlaceRoutesMixin:
         """
         self._own_tray_hotkey = CAST_TRAY_HOTKEY
         self._register_tray_hotkey(CAST_TRAY_HOTKEY)  # type: ignore[attr-defined]
-        # Help > Global Hotkeys offers only commands Cast has (qc.md 18.11), and
+        # Tools > Global Hotkeys offers only commands Cast has (qc.md 18.11), and
         # Time Remaining is one of them, so it is registered to be bindable.
         self._global_hotkeys_registered_only = True
-        # Every Episode row of Cast's own is a command too, so the Command
-        # Palette and the Tutorials' Try It can reach it, not only the menu.
+        # Every Episode and Playback row of Cast's own is a command too, so the
+        # Command Palette and the Tutorials' Try It can reach it, not only the menu.
         for command_id, title, handler in (
+            ("podcasts.browse", "Browse Podcasts", "open_cast_podcast_discovery"),
+            ("podcasts.open_episode_link", "Open Episode Link", "open_cast_episode_link"),
             ("podcasts.refresh_feed", "Refresh Feed", "_on_library_refresh_feed"),
             ("podcasts.move_to_folder", "Move to Folder", "_on_library_move_to_folder"),
             ("podcasts.copy_to_folder", "Copy to Folder", "_on_library_copy_to_folder"),
@@ -182,26 +137,30 @@ class CastPlaceRoutesMixin:
                 getattr(self, handler),
                 self._binding_for(command_id),  # type: ignore[attr-defined]
             )
-
-    def _append_podcasts_extras(self, subs_menu: Any) -> None:
-        """Carry My Place Between Machines..., beside Back Up and Restore: it was
-        reachable only from the Command Palette (qc.md C2-03)."""
-        import wx
-
-        carry_id = wx.NewIdRef()
-        label = self._menu_label  # type: ignore[attr-defined]
-        subs_menu.Append(carry_id, label("Carry My Place Between Machines...", "media.sync_places"))
-        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_sync_places(), id=carry_id)  # type: ignore[attr-defined]
-        self._keep_menu_ids(carry_id)  # type: ignore[attr-defined]
+        self._register_cast_file_commands()  # Copy Files, Hide (podcasts_file_commands)
 
     # -- the old doors ---------------------------------------------------------- #
+
+    def open_cast_podcast_discovery(self) -> None:
+        self._podcast_open_add_dialog("browse")  # type: ignore[attr-defined]
+
+    def open_cast_episode_link(self) -> None:
+        from quill.ui.podcasts.episode_link_window import open_episode_link
+
+        open_episode_link(self)
 
     def open_podcast_manager(self) -> None:
         """The Manager is gone from Cast; its name leads to the Podcasts place."""
         self.show_place("podcasts")  # type: ignore[attr-defined]
 
     def _open_play_queue(self) -> None:
+        from quill.ui.podcasts.main_queue_controls import open_folder_view, use_folder_view
+
         self.show_place("queue")  # type: ignore[attr-defined]
+        library = getattr(self, "_podcast_library", None)
+        if library is not None and use_folder_view(library):
+            controls = getattr(self, "_queue_controls", None)
+            open_folder_view(self, controls.filter.GetValue() if controls is not None else "")
 
     def open_podcast_downloads(self) -> None:
         self.show_place("downloads")  # type: ignore[attr-defined]
@@ -291,7 +250,10 @@ class CastPlaceRoutesMixin:
         self.refresh_podcast_feed(show.id)  # type: ignore[attr-defined]
 
     def _download_item_id(self, episode: Any) -> str:
-        return str(episode.guid)
+        from quill.ui.podcasts.manager_lookups import download_id
+
+        pair = self._selected_episode()  # type: ignore[attr-defined]
+        return download_id(pair[0], episode) if pair is not None and pair[1] is episode else ""
 
     def _resolved_episode_actions(self) -> list[Any]:
         from quill.ui.podcasts.context_menus import resolved_episode_actions
@@ -311,7 +273,6 @@ class CastPlaceRoutesMixin:
             self._podcast_download_root(),  # type: ignore[attr-defined]
             show,
             episode,
-            item_id=self._download_item_id(episode),
         )
         self._announce(f"Downloading {episode.title}")  # type: ignore[attr-defined]
         self._refresh_selected_episode_row()  # type: ignore[attr-defined]
@@ -423,7 +384,7 @@ class CastPlaceRoutesMixin:
             return 0
         library = self._podcast_library  # type: ignore[attr-defined]
         now = datetime.now(UTC)
-        started = 0
+        wanted_ids: list[str] = []
         for show in list(library.shows):
             if not show.feed_url or getattr(show, "paused", False):
                 continue
@@ -433,9 +394,17 @@ class CastPlaceRoutesMixin:
                     getattr(self._podcast_history, "podcast_check_enabled", False)  # type: ignore[attr-defined]
                 )
             if wanted:
-                self.refresh_podcast_feed(show.id)  # type: ignore[attr-defined]
-                started += 1
-        return started
+                wanted_ids.append(str(show.id))
+        # One quiet run, paced two feeds at a time, and one sentence at the
+        # end -- not a refresh and a sentence per podcast while Cast opens.
+        from quill.ui.podcasts.new_feed_check import start_new_feed_check
+
+        if getattr(self, "_podcast_check_monitor", None) is None:
+            for show_id in wanted_ids:  # no monitor to pace them: one by one, as before
+                self.refresh_podcast_feed(show_id)  # type: ignore[attr-defined]
+        else:
+            start_new_feed_check(self, wanted_ids, action="Check When Cast Opens", quiet=True)
+        return len(wanted_ids)
 
     def _watch_power_resume(self) -> None:
         """Check when the computer wakes (qc.md 5e): once, on resume from sleep."""

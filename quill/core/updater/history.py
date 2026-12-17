@@ -19,6 +19,8 @@ from dataclasses import asdict, dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 
+from quill.core.file_lock import guarded_write
+
 __all__ = [
     "KIND_LABELS",
     "MAX_EVENTS",
@@ -97,35 +99,42 @@ def record(
     )
     target = path or history_path()
     try:
-        target.parent.mkdir(parents=True, exist_ok=True)
-        with target.open("a", encoding="utf-8", newline="\n") as handle:
-            handle.write(json.dumps(asdict(event), ensure_ascii=False) + "\n")
-        _trim(target)
+        line = json.dumps(asdict(event), ensure_ascii=False).encode("utf-8") + b"\n"
+        with guarded_write(target, require_lock=True, timeout_s=0.25, stale_after_s=60):
+            with target.open("a+b") as handle:
+                # Separate the new event from any interrupted final record.
+                if handle.seek(0, 2):
+                    handle.seek(-1, 2)
+                    if handle.read(1) != b"\n":
+                        line = b"\n" + line
+                handle.write(line)
+            _trim(target)
     except OSError:
         pass
     return event
 
 
 def _trim(target: Path) -> None:
-    lines = target.read_text(encoding="utf-8").splitlines()
+    # Trim bytes, so even an unreadable retained event is left intact.
+    lines = target.read_bytes().removesuffix(b"\n").split(b"\n")
     if len(lines) <= MAX_EVENTS:
         return
-    from quill.core.storage import write_text_atomic
+    from quill.core.storage import write_bytes_atomic
 
-    write_text_atomic(target, "\n".join(lines[-MAX_EVENTS:]) + "\n")
+    write_bytes_atomic(target, b"\n".join(lines[-MAX_EVENTS:]) + b"\n")
 
 
 def read_events(app: str | None = None, path: Path | None = None) -> list[UpdateEvent]:
     """Events newest first, optionally for one app. Unreadable lines are skipped."""
     target = path or history_path()
     try:
-        lines = target.read_text(encoding="utf-8").splitlines()
+        lines = target.read_bytes().split(b"\n")
     except OSError:
         return []
     events: list[UpdateEvent] = []
     for line in lines:
         try:
-            raw = json.loads(line)
+            raw = json.loads(line.decode("utf-8"))
         except ValueError:
             continue
         if not isinstance(raw, dict):

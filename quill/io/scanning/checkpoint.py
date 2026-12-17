@@ -68,10 +68,10 @@ class CheckpointTooLargeError(CheckpointError):
 
 
 def checkpoint_root() -> Path:
-    """The signed-in person's own recovery folder; never a shared location."""
-    local = os.environ.get("LOCALAPPDATA", "").strip()
-    base = Path(local) if local else Path.home() / ".quillville"
-    return base / "QuillVille" / "Scan" / "recovery"
+    """The signed-in person's own recovery folder (or a portable copy's); never shared."""
+    from quill.io.scanning.scan_paths import recovery_root
+
+    return recovery_root()
 
 
 def _try_lock(handle: int) -> bool:

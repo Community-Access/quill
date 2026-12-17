@@ -103,10 +103,16 @@ def refreshing_after(host: Any, callback: Any) -> Any:
 
     def wrapped(*args: Any, **kwargs: Any) -> Any:
         result = callback(*args, **kwargs)
-        for name in ("_refresh_radio_wake_task", "_update_sleep_inhibitor"):
-            refresh = getattr(host, name, None)
-            if callable(refresh):
-                refresh()
+        if result is not False:
+            schedule_changed(host)
         return result
 
     return wrapped
+
+
+def schedule_changed(host: Any) -> None:
+    """Refresh wake and standby decisions only after a committed schedule change."""
+    for name in ("_refresh_radio_wake_task", "_update_sleep_inhibitor"):
+        refresh = getattr(host, name, None)
+        if callable(refresh):
+            refresh()

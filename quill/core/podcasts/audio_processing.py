@@ -13,9 +13,27 @@ optional post-process must never break a completed download.
 
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
 from pathlib import Path
+
+
+def _install_processed(path: Path, original: os.stat_result, out: Path) -> bool:
+    """Commit a complete encode only if the downloaded file still matches."""
+    if not out.is_file() or out.stat().st_size == 0:
+        return False
+    shutil.copymode(path, out)
+    current = path.stat()
+    if (
+        path.is_symlink()
+        or not os.path.samestat(original, current)
+        or current.st_size != original.st_size
+        or current.st_mtime_ns != original.st_mtime_ns
+    ):
+        return False
+    out.replace(path)
+    return True
 
 
 def trim_downloaded_episode_silence(path: Path) -> bool:
@@ -26,13 +44,11 @@ def trim_downloaded_episode_silence(path: Path) -> bool:
     if not path.is_file():
         return False
     try:
-        with tempfile.TemporaryDirectory(prefix="quill_podcast_trim_") as tmp:
+        original = path.stat()
+        with tempfile.TemporaryDirectory(dir=path.parent, prefix="quill_podcast_trim_") as tmp:
             out = Path(tmp) / f"trimmed{path.suffix}"
             trim_silence(path, out)
-            if not out.is_file() or out.stat().st_size == 0:
-                return False
-            shutil.copyfile(out, path)
-        return True
+            return _install_processed(path, original, out)
     except (OSError, TranscodeError):
         return False
 
@@ -86,17 +102,15 @@ def normalize_downloaded_episode_loudness(path: Path, *, timeout_seconds: float 
     if ffmpeg is None or not path.is_file():
         return False
     try:
+        original = path.stat()
         measured_run = run_ffmpeg(
             build_loudnorm_measure_command(ffmpeg, path), timeout_seconds=timeout_seconds
         )
         measured = parse_loudnorm_json(measured_run.stderr or "")
-        with tempfile.TemporaryDirectory(prefix="quill_podcast_loudnorm_") as tmp:
+        with tempfile.TemporaryDirectory(dir=path.parent, prefix="quill_podcast_loudnorm_") as tmp:
             out = Path(tmp) / f"normalized{path.suffix}"
             args = _build_apply_command(ffmpeg, path, out, measured)
             completed = run_ffmpeg(args, timeout_seconds=timeout_seconds)
-            if completed.returncode != 0 or not out.is_file() or out.stat().st_size == 0:
-                return False
-            shutil.copyfile(out, path)
-        return True
+            return completed.returncode == 0 and _install_processed(path, original, out)
     except (OSError, FfmpegRunError):
         return False

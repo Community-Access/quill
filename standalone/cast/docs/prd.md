@@ -1,6 +1,8 @@
 # QUILL Cast -- Product Requirements
 
-Version 2.0.0. Status, 2026-11-09: going out as a public beta, not yet a full release. Everything in the changelog's 2.0.0 section is built and documented.
+Version 2.0.0, planned. Use Help > About QUILL Cast to identify the build.
+The candidate includes recording transcripts. The earlier demo predates
+these commands. Section 24 records changes leading to this version.
 
 **Distribution licensing:** Installed Cast editions use the QuillVille
 Runtime, which includes PyMuPDF 1.28.2 under AGPL-3.0 through GLOW, although
@@ -41,7 +43,7 @@ In scope (all reused from upstream):
 - Playback: transport, chapters, volume boost, sleep-timer-safe restore, reliable position saves.
 - Feed-provided transcripts (Podcasting 2.0; VTT/SRT/JSON), cached; episode notes with timestamp jump.
 - **Bulk actions across the Inbox** (§14): File N to Inbox Folder, Add N to Playlist, Remove N Downloaded Copies -- alongside the queue/download/played trio 1.1.0 shipped.
-- **The `.opml` file association** (§14): an opt-in installer task plus a path accepted on the command line, so a subscription list exported from another app opens by double-clicking it.
+- **OPML import** (§14) accepts a subscription list from another player.
 - **Hold-to-scan at 4x** (§14): Shift+Right held scans forward and releases back to the exact speed you were at, announced at both edges.
 - **Continue Listening** (QUILL PRD §5.84i): one list of everything started and unfinished, across every provider the running app has.
 - **The rest of the Podcasting 2.0 namespace** (§13): people, soundbites, live items, podroll, funding, location and alternate enclosures, read from the feed and surfaced through **About This Episode...**. Soundbites additionally feed the chapter cascade as an authored tier.
@@ -53,13 +55,22 @@ In scope (all reused from upstream):
 - **Keyboard Shortcuts...** (the shared Keymap Editor, scoped to this app's commands) and **Global Hotkeys...** (system-wide keys for Play/Pause, Stop, and Show/Hide QUILL Cast to the Tray).
 - **Spotify podcasts (experimental)**, behind `future.spotify`, which has been on by default since the unlock-code gate was withdrawn (2026-08-12): its two Help rows show in both menu modes, and playing needs Spotify Premium, a user-supplied Client ID, and WebView2. Play-only -- Spotify audio is DRM-protected and cannot be downloaded. Off in Safe Mode.
 - Help: Get FFmpeg (recovery download if the bundled copy goes missing), Open in Quill, Redeem Unlock Code (shared unlock store), Check for Updates against this repo's releases, About.
+- Transcript > Make a Transcript of This Episode (Alt+Shift+T) and Make a
+  Transcript of This Chapter (Alt+Shift+H) use the shared recording dialog.
+  The initial format is Markdown. Output and Sections (Alt+U) offers Word,
+  Markdown, text, HTML and, with timing, WebVTT, SubRip and JSON. The local
+  path works offline. A cloud job requires consent for that recording.
+  Progress (Ctrl+Shift+PageUp) keeps the result. Read the episode with
+  Alt+Shift+R. A chapter result preserves the whole episode's copy.
 
 Out of scope, by decision (D-1, "basic level of functionality"):
 
-- Speech transcription engines for transcripts or dictation (whisper.cpp / Faster Whisper / the QUILL speech models). Feed transcripts are plain downloads and remain fully functional; generating a transcript to read from audio is full-QUILL territory. Two deliberate exceptions, neither an engine choice the listener sees: the small bundled Vosk English model, used only to find chapters when **How long to spend looking** is **As long as it takes** (section 16, `Deep transcribes locally`; Vosk does nothing else anywhere in the family since 2026-10-13), and Edit > Dictate Here (Ctrl+F11), which asks QUILL Transcribe to dictate with whatever engine it uses (section 23.28) rather than adding one here.
+- Dictating into an edit control with Cast's own microphone engine. Edit >
+  Dictate Here (Ctrl+F11) sends that request to QUILL Transcribe (section
+  23.28). Reading a feed transcript or making one from a downloaded episode
+  or chapter is part of Cast.
 - QUILL's editor, AI assistants, braille translation stacks (liblouis tables, BRF authoring), neural TTS voice stacks (Kokoro/Piper), Pandoc conversions. The installer excludes their payloads outright. Braille *announcements* are in scope and are not part of those payloads: they are written through the screen reader's own bridge, which requires no translation stack here.
 - "Send Show Notes to Editor" copies to the clipboard instead (documented standalone difference).
-- QUILL's update extras (signed manifest feed, portable zip swaps, version skipping). Check for Updates downloads the installer in-app and offers Install now; the rest stays in QUILL.
 
 ## 4. Accessibility requirements
 
@@ -76,20 +87,33 @@ Out of scope, by decision (D-1, "basic level of functionality"):
 
 ## 5. Packaging requirements
 
-- P-1. PyInstaller onedir build with the app's own icon; Inno Setup installer
-  with its own AppId, installs to its own directory ({autopf}\QUILL Cast), and
-  is fixed to current-user privileges with no all-users override.
-- P-2. Everything bundled, nothing downloaded at install or runtime: the onedir build carries the whole quill package and data (`collect_all("quill")`); ffmpeg installs to {app}\tools\ffmpeg, found via the wrapper exporting QUILL_APP_ROOT. A portable zip ships the same onedir build plus a `data\` folder that switches storage to travel with the app.
-- P-3. Uninstall never deletes `%APPDATA%\Quill` -- QUILL or Quill Radio may still use it. Only the full QUILL uninstaller owns that decision.
-- P-4. Upgrade hygiene: the installer wipes its own `{app}\_internal` tree before re-laying files so module renames upstream never leave stale imports.
+- P-1. Setup-Shared uses Inno Setup to install the Cast launcher and shared
+  QuillVille runtime for the current Windows account.
+- P-2. Full includes the offline books. Compact omits them. Custom offers a
+  Documentation component. Desktop icon and launch checkboxes start clear.
+- P-3. Preserve the listener's subscriptions, downloads, notes and shared
+  runtime dependencies when uninstalling Cast.
+- P-4. The portable ZIP contains the standalone program and its `data`
+  directory. Keep the directory together during backup and recovery.
 - P-5. Windows startup is opt-in and per-user. Only an installed Windows copy may add or remove Cast's entry under the signed-in account's Run key; a portable copy never changes startup settings. This does not require administrator rights.
+- P-6. Both editions include Moonshine, English and multilingual Whisper,
+  the voice detector and the pinned recognition package beside the launcher.
+  The build verifies model file hashes and includes notices. A Compact
+  install keeps this directory when it omits the books. The portable
+  includes the Word template and XML backend. Speaker separation is an
+  optional download through Speech Models, with consent and Safe Mode checks.
 
 ## 6. Update requirements
 
-- U-1. Help > Check for Updates queries the shared repository's GitHub releases for this app's own asset (newest stable vs running version), downloads it in-app with spoken 25/50/75 percent milestones, and offers Install now / Open folder. A manual check that finds nothing newer shows a dialog, not only a spoken announcement.
-- U-2. Release artifacts are named `QUILL-Cast-Setup-<version>.exe` and tagged `v<version>` so the check can compare. Each app carries its own asset prefix so every QuillVille app updates independently from the shared repository.
-- U-3. A throttled silent check runs once a day on launch, quiet unless a real update exists; Preferences (Ctrl+,) turns it off.
-- U-4. **Install and restart now**: QUILL Cast applies an update itself -- extracting portable files over the existing folder, or running the installer silently -- and relaunches, preserving shows, downloads, and settings. Shared with the rest of the family.
+- U-1. Help > Check for Updates should match the running build, channel and
+  edition. Offer a manual result when no update is available.
+- U-2. The release builder names the two packages
+  `QUILL-Cast-Setup-Shared-<version>.exe` and `QUILL-Cast-Portable-<version>.zip`.
+- U-3. A portable update requires the matching ZIP. If Setup appears for
+  a portable copy, cancel the update.
+- U-4. Install and restart now should close Cast fully and reopen the
+  correct launcher. Verify library, downloads, settings and playback
+  positions after restart and recovery.
 
 ## 7. Non-goals
 
@@ -135,7 +159,7 @@ against a real one (1,307 feeds), refreshed to roughly 196,000 episodes.
 
 ## 10. Since 1.0
 
-- **Sound Enhancements** (Episode > Sound Enhancements...): a three-band equalizer (Bass/Mid/Treble sliders, -12 to +12 dB), a compressor, and Smart Speed (live silence trimming between words/sentences), applied via an ffmpeg filter graph relayed to the playback engine over a loopback-only local HTTP server -- shared with Quill Radio's own Sound Enhancements. Off by default. A "Quick preset" shortcut sets all three sliders at once. Full seek/scrub-bar support while enhanced (an ffmpeg `-ss` restart is how scrubbing works, since a running relay can't be seeked within; duration comes from an independent `ffprobe` call). Every setting is per-podcast: a shared default plus a per-show override, resolved at play time -- the same mechanism playback speed already used.
+- **Sound Enhancements** (Playback > Sound > Sound Enhancements...): a three-band equalizer (Bass/Mid/Treble sliders, -12 to +12 dB), a compressor, and Smart Speed (live silence trimming between words/sentences), applied via an ffmpeg filter graph relayed to the playback engine over a loopback-only local HTTP server -- shared with Quill Radio's own Sound Enhancements. Off by default. A "Quick preset" shortcut sets all three sliders at once. Full seek/scrub-bar support while enhanced (an ffmpeg `-ss` restart is how scrubbing works, since a running relay can't be seeked within; duration comes from an independent `ffprobe` call). Every setting is per-podcast: a shared default plus a per-show override, resolved at play time -- the same mechanism playback speed already used.
 - **Quieter dialogs and a real "up to date" answer**: dialog-transition announcements are now off by default (Preferences), and a manual Check for Updates that finds nothing newer shows a dialog instead of only announcing it.
 - **In-app documentation**: Help > User Guide / Release Notes / Product Requirements open the bundled docs in your browser.
 - **Skip Forward/Back and auto-skip intro/outro**: configurable per-podcast skip distances (30s forward/15s back by default) plus per-podcast auto-skip-intro (applies only on a fresh start, never a resume) and auto-skip-outro (ends the episode early through the same code path a natural finish uses, so auto-advance/delete-after-play still fire). New context-aware Skip Settings... dialog, same shape as Sound Enhancements.
@@ -209,8 +233,11 @@ chosen menu order, and Ctrl+1..Ctrl+9 for the top nine.
 
 **Session control.** Stop After This Episode; the continue-after-queue /
 continue-after-group pair (with both off, playback stops at the end of the
-current episode); speed as a real 0.5x-5.0x continuum with Speed Up / Speed
-Down / Reset commands; Mark All as Played; sleep timer "end of this episode"
+current episode); speed on the family's one scale (0.25x to the Fastest
+speed, 5x by default and up to 100x; `quill/core/media/speed_scale.py`) with
+Speed Up / Speed Down / Reset / Set Speed commands, the keys moving by the
+family's Speed Steps choice (fine 0.05 steps for listeners who used Cast
+before, quarter steps otherwise; `quill/core/media/speed_prefs.py`); Mark All as Played; sleep timer "end of this episode"
 and Extend +5.
 
 **Inbox caps and storage management.** Per-podcast Inbox count and age caps
@@ -223,9 +250,16 @@ evicted.
 real subscription list actually reaches -- with a pruning export that writes
 the source file back without the feeds that no longer answer (§9).
 
-**Winamp classic transport keys**, shared with Quill Radio's recordings
-player rather than reimplemented: `Z X C V B`, arrows to seek, `J`, `Ctrl+J`,
-`T`, `L`. On by default, one Preferences checkbox to turn off.
+**Winamp playback keys.** In Now Playing, forward eligible keys to the
+player outside text entry. Keep typeahead in the main lists. Preferences >
+Playing controls the optional letters.
+
+**Chapters and clips.** Episode > Chapter List, Make Clip and Clips belong
+to Transcripts and chapters in Customize Features. Display the title before
+the time. Bind Skip While Playing and Stop Skipping Any to the Chapter List
+row menu. Keep temporary skip marks scoped to the playing episode. Teach
+menu routes because the displayed accelerators also appear on Add Personal
+Audio, Media Tools and Recent Problems respectively.
 
 **Two correctness fixes**:
 finishing a mid-queue episode now continues from the slot after it instead of
@@ -529,17 +563,9 @@ unsubscribing are different things to want. The shared
 `retention.remove_downloaded_copy` is now the one implementation, so the single
 and bulk paths cannot drift.
 
-**The `.opml` association** (`core/podcasts/opml_cli.py`, an opt-in
-`[Tasks]`/`[Registry]` pair in the installer). An OPML file is how one podcast
-app hands its whole subscription list to another, and Cast could only receive
-one through a file picker inside a dialog inside a menu. The task is
-**unchecked** by default -- taking over a file type without being asked is how
-an installer earns a reputation -- and uninstalling gives the extension back
-rather than leaving a dead handler. Only `.opml` is claimed, though the command
-line also accepts `.xml`: that extension belongs to no single application and
-claiming it would break unrelated files. The import is deferred with `CallAfter`
-so the window exists before a modal appears over it, or the app looks like it
-failed to start.
+**OPML import.** `core/podcasts/opml_cli.py` handles subscription lists.
+The Setup-Shared installer registers the `quill-cast` URL scheme. Its
+optional desktop shortcut does not assign the `.opml` file association.
 
 **Hold-to-scan** (`core/podcasts/scan_hold.py`,
 `ui/podcasts/scan_hold_control.py`). Skipping in fixed jumps answers "get me
@@ -768,23 +794,15 @@ do-nothing floor -- worse than dividing the episode by *n*. It remains available
 under Deep, where the listener has accepted a weak answer over none, and for a
 recording (`inference_budget.for_recording`), where there is nothing else.
 
-**Deep transcribes locally, and the engine ships in the box** (~40 MB, CPU-only,
-in `DEFAULT_BUNDLED_DEPENDENCY_GROUPS` with its model staged by
-`_stage_vosk_model`). `speech.service.preferred_chapter_provider_id` is
-deliberately **not** the dictation ladder: dictation wants an engine that never
-invents text from silence; chapters want cue boundaries that fall on pauses.
-The engine that wins the second is a 40 MB model that beat one thirty-five times
-its size on measurement (0.372 against 0.316) at 4.7 times the speed.
+**Deep transcribes locally.** The shared chapter pass first looks for
+Vosk. Its small English model follows pauses well, so the portable stages
+it for chapter finding. In the earlier comparison it scored 0.372 against
+0.316 for a model 35 times its size and ran 4.7 times as fast. These are
+chapter boundary results. They do not measure word accuracy.
 
-That engine is Vosk, and since 2026-10-13 chapters are the only thing it does.
-QUILL stopped offering it for dictation and the voice features (English only,
-last release 2022, models checked by MD5 only; the bundled Moonshine tiny
-replaced it there), and this path did not change: the wheel, the staged model
-and `preferred_chapter_provider_id` are as described above.
-
-Bundling is what makes the feature real: chapters have to answer the first time
-somebody asks, and an engine that must be downloaded first means the first
-answer is always "no chapters could be found".
+When Vosk is unavailable, including in the shared
+runtime, the pass can use a local recording model. A cancelled pass stops
+there. Finding chapters never chooses a cloud provider.
 
 Outside services, the credit each one asks for, and the ffmpeg MP3 decision for chapter and clip audio are recorded in `docs/design/data-sources-and-credits.md`.
 
@@ -1600,8 +1618,8 @@ has gestures, the Command Palette where iOS has Siri.
 ### 23.22 Why it is queued, and choices shared with Quill Radio (qc.md X-04, X-05; 2026-10-03)
 
 - A queue slot carries an optional `reason` (`QueueItem.reason`, written only
-  when set): Auto-Queue, "the lineup <name>", "your listening run", "a watched
-  folder". The Play Queue place adds "; queued by <reason>" to the row's
+  when set): Auto-Queue, "the lineup &lt;name&gt;", "your listening run", "a watched
+  folder". The Play Queue place adds "; queued by &lt;reason&gt;" to the row's
   status. A slot the listener added has no reason and says nothing extra.
 - Preferences > The window: **Share these choices with my other Quill apps**
   (`share_family_prefs`, off). Shared through `quill/core/family_preferences.py`
@@ -1620,7 +1638,7 @@ has gestures, the Command Palette where iOS has Siri.
 Selected, Cancel changes nothing) and `ai_answer_dialog.py` (read-only answer,
 Copy). Every request goes through the shared service's `ask("ask", ...)` behind
 `_ai_ready` (switch and agreement); failures through `report_failure`. Rows are
-appended to Help > AI Features by a hook the adapter calls, so `CastAiMixin`
+appended to the AI menu (Help > AI Features until R-MENUS) by a hook the adapter calls, so `CastAiMixin`
 still has no command of its own. Organise asks in batches of 40; a run is
 measured with Cast's own lengths; playlist rules resolve names to ids;
 chapter titles are saved to the inference cache. Tidy sends nothing and works
@@ -1841,8 +1859,8 @@ frame the Manager-shaped names (`_library`, `_controller`, `_episodes`,
 the frame unchanged. Rows are filled by column id, which fixed the Manager's
 cross-show fill writing by position. The selection contract
 (`_selected_tree_data`, `_selected_show`, `_selected_episode`) reads whichever
-pane is up, so the tree's context menus, the button row, the Winamp letters and
-the notes pane follow both. `manager_dialog.py` stays for QUILL's editor, which
+pane is up, so the tree's context menus, the button row and the notes pane
+follow both. Winamp letters belong to Now Playing. `manager_dialog.py` stays for QUILL's editor, which
 still opens it; Cast has no door to it.
 
 Notifications (5b): `core/podcasts/notices.py` -- six kinds as the notice
@@ -1990,7 +2008,7 @@ surface that is not there is a setting that lies.
 ### 23.10 The object is in the label (2026-10-01)
 
 The same rule renamed the per-setting revert button in Settings for This
-Podcast from "Follow" to "Use shared default for <setting>" (its inert
+Podcast from "Follow" to "Use shared default for &lt;setting&gt;" (its inert
 `SetName` removed), and the bulk button to "Use Shared &Defaults".
 
 The 2026-09-30 "Play what?" fix put the object in the button's accessible name.
@@ -2240,7 +2258,7 @@ week"; a smart playlist that only mirrors its tests cannot say that.
 - L-12. The same peer window, menus and keys as Radio (`quill/ui/lineups/menus.py`
   is the one table), with Cast's Window menu beside them: on the Window menu,
   in the Ctrl+Tab order, and Ctrl+1 returns to the main window.
-- L-13. Reached by Episode > Lineups... (`podcasts.lineups`, Ctrl+U, the same
+- L-13. Reached by View > Lineups... (`podcasts.lineups`, Ctrl+U, the same
   chord as Radio's Lineups, family rule 2), Go To (in the pool, so the default
   ten, Preferences among them, are unchanged), and the Command Palette ("Podcasts: Lineups...", "Podcasts: Add to
   Lineup..."). A Customize Features area, "QUILL Lineups" in Playing: switched
@@ -2284,7 +2302,7 @@ saving to one and looking in the other.
 
 - L-19. Save Lineup... saves the queue's order as a Lineup of hand-added
   episodes. Saving over a name that exists replaces its rows and keeps its
-  rules. It says "Saved lineup <name>: N episodes, in this order." or
+  rules. It says "Saved lineup &lt;name&gt;: N episodes, in this order." or
   "Replaced lineup ...".
 - L-20. Apply Lineup... offers every Lineup with episodes and puts them at the
   front of the queue through the same `apply_lineup`, counting what it applied
@@ -2413,5 +2431,157 @@ Quill Cast is one of the two pilots chosen in
 It is also where journey A starts: hear a passage, save the exact place with a
 note, and come back to it, or open its notes in QUILL, without losing where it
 came from.
+
+## 24. Shipped in 2.0.0: the final additions (2026-12-14)
+
+QUILL Cast 2.0.0 shipped on 14 December 2026 as build 1 (the six preview
+builds were never published, so the release build number restarts at 1).
+These requirements were met in the release; each is covered by unit tests,
+and every listener-facing string is held to the Cast vocabulary audit.
+
+### 24.1 Feed Repair
+
+- R-24.1. **Trigger.** When a podcast's feed has failed a permanent way
+  (gone, removed, now a web page) on three checks in a row spanning at least a
+  week, Cast searches for the show's new address in the background. Gated by
+  the global setting `feed_repair_search` ("Look for a new address when a feed
+  stops working", Preferences > Fetching, default on). Off in Safe Mode. A
+  podcast already searched is not searched again for a month.
+- R-24.2. **Candidate sources, strongest first** (`core/podcasts/feed_repair.py`,
+  network half in `feed_repair_sources.py`): Podcast Index looked up by the old
+  feed address, by its `podcastGuid` and by the iTunes ID that record carries
+  (resolved on Apple); the `rel="alternate"` RSS links on the show's own
+  website; and title searches on both directories. A title match is never
+  sufficient on its own. A private feed's address is never sent to a
+  directory.
+- R-24.3. **Validation.** Every candidate is read through Cast's own feed
+  reader and its newest episodes are opened (first kilobyte only, through the
+  episode connection downloads use), so a candidate that is the same dead show
+  at another address is rejected. Confidence ("suggested" or "a possible
+  match") comes from a pure rule over the evidence.
+- R-24.4. **It suggests; it never switches.** Findings are stored per podcast
+  (`feed_repair_store.py`, `PodcastLibrary.feed_repairs`). A podcast in review
+  is not refreshed by the scheduler; refreshing it by hand still reads it.
+- R-24.5. **Review Feed Repairs** (`ui/podcasts/feed_repair_window.py`,
+  Podcasts menu, Ctrl+Alt+Shift+O, Command Palette `podcasts.feed_repairs`): a
+  modeless peer window with a list (one summary sentence per row, the same
+  sentence that heads the report) and a read-only Findings field with seven
+  headed sections (`feed_repair_report.py`). Enter or Update to New Address
+  switches the address and carries played, downloaded and in-progress episodes
+  across; Ctrl+Z or Undo Last Update restores it. Keep Old Address suppresses
+  suggestions for a month; Remind Me Later hides the row for a week; More
+  Actions holds choose another candidate, enter an address, open the website,
+  copy findings, look again, keep and don't suggest again, and unfollow.
+  Not Ctrl+Alt+Shift+R, which is Quill Radio's system-wide show/hide key.
+- R-24.6. A saved sign-in is never carried to a new host, by a redirect or
+  by Update to New Address. Find New Address -- on every podcast's menu and
+  in Feed Check (Alt+N) -- is the one on-demand search: one command, one
+  name, one result sentence; the earlier title-only finder and its dialog
+  were removed (podcastfix.md item 8).
+- R-24.7. Needs Review is a view at the top of the library tree, shown only
+  while something waits, with Enter, an Applications key menu that leads with
+  Review Feed Repairs, and F1 help. Its shows are skipped by every refresh of
+  many shows, and a finished refresh someone asked for says how many wait.
+- R-24.8. A feed that loads while its newest two episodes no longer start
+  (the 1 KB read, at most once a day per feed, never for a private feed) is
+  "Episodes gone" in Feed Check and starts a search when still so a day
+  later (podcastfix.md item 5).
+
+### 24.2 Choosing what an OPML import brings in
+
+- R-24.7. The Import OPML window lists every podcast in the file as it opens
+  (`core/podcasts/opml_choice.py`, `ui/podcasts/opml_import_chooser.py`), each
+  row carrying its state in its text ("Included: ...", "Left out: ..."); no
+  check boxes. Everything new starts included, so Enter still imports the
+  whole file.
+- R-24.8. Space toggles the focused row; Ctrl+A and Ctrl+Shift+A include or
+  leave out every row shown; Include All, Leave All Out and Invert do the
+  same and relabel to "... These" while filtered. Typing a letter jumps by
+  title. Filter podcasts matches every word against title, folder or address,
+  speaks its count after a 700 ms pause, and Escape clears it before it closes
+  the window. Folder narrows to one folder of the file; a folder left empty is
+  not created.
+- R-24.9. Already-followed podcasts start left out and say so; including one
+  files it into the file's folder without a second subscription. The summary
+  and the Import button count the whole import, not the filtered view, and
+  every change is spoken and brailled through the window's announcer.
+
+### 24.3 Smaller requirements met in the release
+
+- R-24.10. Import OPML (Podcasts menu, Ctrl+Alt+I, Advanced) and the empty
+  library's Import row open the file picker and then the import window, not
+  Add Podcast (`ui/main_frame_podcast_dialogs.py`; QUILL shares the mixin).
+- R-24.11. The empty library's three rows each act for themselves: Add a
+  Podcast by URL focuses the feed-address field, Find a Podcast the search
+  box, Import the file picker, and each row's context menu leads with its own
+  action.
+- R-24.12. `episode_max_redirects` ("Most redirects an episode link may
+  follow", Preferences > Fetching): default 15, range 5 to 50. Every hop is
+  still checked against private and local addresses.
+- R-24.13. An episode download answered 404 or 410 says the episode is no
+  longer on the publisher's server and is not retried.
+- R-24.14. `follow_redirects` defaults on: 74 of the 1,307 feeds in the
+  release test library had moved permanently. Only a chain of 301/308 hops
+  rewrites an address, and never for a podcast with saved credentials.
+- R-24.15. The 1,307-feed check's five download failures are fixed: long
+  measurement-redirect chains, CloudFront hosts resetting one address (next
+  address tried; 8-second connect timeout when another is waiting),
+  mixed-case host names, the WordPress.com browser check, and a public
+  episode moving from https to http (never for a private feed).
+
+### 24.4 Discovery, shared episode links, chapters, queues and the Inbox
+
+- R-24.16. **Browse Podcasts** (`ui/podcasts/discovery_dialog.py`,
+  `core/podcasts/cast_discovery.py`; Podcasts menu and a button in Add
+  Podcast; Ctrl+Alt+Shift+F9, Command Palette `podcasts.browse`): a modeless
+  peer window with an Apple chart country choice and one tree of four lazy
+  branches -- Apple Top Podcasts, Apple Top Episodes, Categories (each with
+  its chart, subcategories and a Combined Shows sample from Apple and
+  Podcast Index, one row per publisher feed) and Podcast Index Trending.
+  Each row names its source and says "Following" for a followed show. Enter
+  previews a show; the row menu offers Preview, Follow and Recommended by
+  This Show (the feed's podroll, at most five, each read before it is
+  listed). Nothing is followed implicitly. Off in Safe Mode.
+- R-24.17. **Play or queue without following**
+  (`core/podcasts/browse_playback.py`, `ui/podcasts/browse_playback.py`). A
+  Browse preview's Play Episode and Add to Play Queue, and a ranked episode's
+  Enter and row menu, send the episode through the normal player or queue.
+  A ranked episode is first resolved to the exact item in the publisher's
+  feed (`apple_episode_discovery.py`); if that fails, Cast says so and never
+  plays another episode. The episode is remembered so a queued one survives a
+  restart, and older readers of the library keep these records intact.
+- R-24.18. **Open Episode Link** (`ui/podcasts/episode_link_window.py`;
+  Podcasts menu, Ctrl+Alt+Shift+F8, `podcasts.open_episode_link`) accepts an
+  Apple Podcasts episode link or a QUILL Cast link, verifies the exact
+  episode, and only then enables Play, Add to Play Queue and Copy QUILL Cast
+  Link. Opening never plays, queues or follows.
+- R-24.19. **QUILL Cast episode links** (`core/podcasts/cast_episode_links.py`):
+  `quillcast://episode/v1/apple/<country>/<show-id>/<episode-id>`, carrying
+  identifiers only, never a fetchable address. The installed editions
+  register the `quillcast` scheme (`installer/cast-episode-link.isi`) and
+  remove it on uninstall only if it is still theirs; a click opens Open
+  Episode Link already verifying, and waits for Play or Add to Play Queue.
+  The portable edition registers nothing.
+- R-24.20. **Chapter controls** (`ui/podcasts/main_chapter_controls.py`):
+  Previous Chapter, Next Chapter and Chapter List buttons below the main
+  transport, enabled only while the current episode is playing or paused
+  with resolved chapters and hidden when Transcripts and chapters is off. An
+  episode's row menu offers Previous and Next Chapter for that same episode
+  only, rechecked when chosen, and Chapter List for any episode.
+- R-24.21. **Play Queue rows** (`ui/podcasts/queue_row_context.py`): Remove
+  from Play Queue on an episode's row menu in every list while it is queued,
+  touching neither playback nor downloads; Move to Top on the row menu in the
+  Play Queue place.
+- R-24.22. **Download Queue Order** (`ui/podcasts/download_order.py`,
+  Downloads menu): the waiting transfers in start order, with Move Up, Move
+  Down and Move to Front, each announcing the new position. Active transfers
+  are not interrupted and individually paused ones are not resumed.
+- R-24.23. **Inbox folders from the library** (`core/podcasts/inbox_folder_copy.py`):
+  the global setting `copy_folders_to_inbox` ("Copy podcast folder structure
+  to Inbox", Preferences > The Inbox, default off) files new Inbox arrivals
+  under copies of their podcast's folder path; existing, manually filed and
+  remembered placements are untouched. **View > Inbox Folder Mode** shows the
+  Inbox as a tree, and **Filter episodes** narrows it by episode title or
+  podcast name, keeping matching branches (`core/podcasts/inbox_browse.py`).
 
 See `CHANGELOG.md` for the full, versioned history.

@@ -530,7 +530,7 @@ def test_safe_mode_blocks_assistant_network_calls(monkeypatch) -> None:
     )
 
     settings = AssistantConnectionSettings(
-        provider="openai", host="https://api.openai.com", model="gpt-4o-mini"
+        provider="openai", host="https://api.openai.com", model="gpt-6-luna"
     )
 
     models, error = assistant_ai.list_assistant_models(settings, api_key="x")

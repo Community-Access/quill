@@ -795,7 +795,9 @@ the Features page once the global budget has room. While on:</p>
 sent empty). <code>ALLOWED_BODY_KEYS</code> is unchanged, so no other
 feature can carry a search. The model is
 <code>GATEWAY_OPENAI_SEARCH_MODEL</code> (default
-<code>gpt-4o-mini-search-preview</code>).</li>
+<code>gpt-5-search-api</code>, which OpenAI names for Chat Completions
+search; <code>gpt-4o-mini-search-preview</code>, the first default, shut
+down on 2026-07-23).</li>
 <li>Each account gets <code>WEB_SEARCH_MONTHLY_CAP</code> (10, a server
 constant in <code>app/limits.py</code>) searches a month: the fail-safe
 and seed of <code>feature_cap.web_search</code>, which the Limits page

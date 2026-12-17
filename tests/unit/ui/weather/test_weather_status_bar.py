@@ -7,6 +7,7 @@ from types import SimpleNamespace
 
 import quill.ui.weather.report_text as report_text
 from quill.apps.weather_home import WeatherHomeMixin
+from quill.ui.weather import home_views
 from quill.ui.weather.status_bar import WeatherStatusBar, WeatherStatusMixin, clamp_index
 
 
@@ -355,20 +356,24 @@ def test_rapid_place_switch_restores_cached_report_before_refresh_status(monkeyp
     place_b = SimpleNamespace(label="Cabin", id="cabin")
     selected = [place_b]
     report = SimpleNamespace(location=place_a)
-    composed = SimpleNamespace(
-        alerts_at=12,
-        alert_ids=("home-alert",),
-        text="Weather for Home.",
+    monkeypatch.setattr(report_text, "compose_view", lambda *_args: "Weather for Home.")
+    monkeypatch.setattr(
+        home_views,
+        "_place_alerts",
+        lambda _host: [
+            SimpleNamespace(id="home-alert"),
+        ],
     )
-    monkeypatch.setattr(report_text, "compose", lambda *_args, **_kwargs: composed)
+    monkeypatch.setattr(home_views, "update_alert_button", lambda *_args: None)
+    monkeypatch.setattr(home_views.home_context, "probe", lambda *_args: None)
     submissions: list[str] = []
     status_text: list[str] = []
     host = SimpleNamespace(
         _safe_mode=False,
         _home_location=lambda: selected[0],
         _home_result=report,
+        _home_view=SimpleNamespace(GetSelection=lambda: 0),
         _home_checked=None,
-        _home_alerts_at=0,
         _home_alert_ids=("home-alert",),
         _home_text_place="home",
         _home_text_is_report=True,
@@ -379,7 +384,9 @@ def test_rapid_place_switch_restores_cached_report_before_refresh_status(monkeyp
         _refresh_weather_status_cells=lambda: None,
     )
 
-    def _set_text(text: str, *, place_id: str = "", is_report: bool = False) -> None:
+    def _set_text(
+        text: str, *, place_id: str = "", is_report: bool = False, reset_caret: bool = False
+    ) -> None:
         host._home_text_place = place_id
         host._home_text_is_report = is_report
         status_text.append(_spec(WeatherStatusBar(host), "alerts").text())
@@ -387,6 +394,7 @@ def test_rapid_place_switch_restores_cached_report_before_refresh_status(monkeyp
             host._rendered_text = text
 
     host._home_set_text = _set_text
+    host._home_redraw = lambda: WeatherHomeMixin._home_redraw(host)
 
     WeatherHomeMixin.home_refresh(host, automatic=True, say_place=False)
     assert host._home_text_place == "cabin"
@@ -405,19 +413,24 @@ def test_rapid_place_switch_restores_cached_report_before_refresh_status(monkeyp
 def test_settings_redraw_updates_filtered_alert_ids_and_status(monkeypatch) -> None:
     place = SimpleNamespace(label="Home", id="home")
     report = SimpleNamespace(location=place)
-    composed = SimpleNamespace(
-        alerts_at=42,
-        alert_ids=("visible-alert",),
-        text="Weather with one visible alert.",
+    alert = SimpleNamespace(id="visible-alert")
+    monkeypatch.setattr(
+        report_text, "compose_view", lambda *_args: "Weather with one visible alert."
     )
-    monkeypatch.setattr(report_text, "compose", lambda *_args, **_kwargs: composed)
+    monkeypatch.setattr(home_views, "_place_alerts", lambda _host: [alert])
+    button_alerts = []
+    monkeypatch.setattr(
+        home_views, "update_alert_button", lambda _host, alerts: button_alerts.extend(alerts)
+    )
+    monkeypatch.setattr(home_views.home_context, "probe", lambda *_args: None)
     calls: list[object] = []
     host = SimpleNamespace(
         _home_location=lambda: place,
         _home_result=report,
+        _home_view=SimpleNamespace(GetSelection=lambda: 0),
+        _safe_mode=False,
         _home_settings=lambda: SimpleNamespace(),
         _home_checked=None,
-        _home_alerts_at=0,
         _home_alert_ids=(),
         _home_set_text=lambda text, **kwargs: calls.append((text, kwargs)),
         _refresh_weather_status_cells=lambda: calls.append("status"),
@@ -425,12 +438,12 @@ def test_settings_redraw_updates_filtered_alert_ids_and_status(monkeypatch) -> N
 
     WeatherHomeMixin._home_redraw(host)
 
-    assert host._home_alerts_at == 42
+    assert button_alerts == [alert]
     assert host._home_alert_ids == ("visible-alert",)
     assert calls == [
         (
             "Weather with one visible alert.",
-            {"place_id": "home", "is_report": True},
+            {"place_id": "home", "is_report": True, "reset_caret": False},
         ),
         "status",
     ]

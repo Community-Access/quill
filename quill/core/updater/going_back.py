@@ -119,6 +119,10 @@ def downgrade_verdict(
         return Verdict("unsafe", reason=f"{target.version} has been withdrawn")
     if security_floor and sort_key(target.version) < sort_key(security_floor):
         return Verdict("unsafe", reason=f"{target.version} has a known security problem")
+    if any(ledger.read_failed for ledger in ledgers):
+        return Verdict(
+            "unsafe", reason="the saved data format history could not be read. Try again"
+        )
     relevant = _relevant(app_key, target) if app_key else None
     allowance = dict(lossy_ok or {})
     blockers: list[str] = []
@@ -209,6 +213,18 @@ def assess_return(
             security_floor=feed.security_floor,
         )
     kept = shared_formats_kept(app_key, channels)
+    if verdict and verdict.blockers:
+        protected = set(kept)
+        if app_key == "radio":
+            protected.update(f.id for f in FORMATS if f.owner == "shared")
+        unchanged = tuple(k for k in verdict.blockers if k in protected)
+        if unchanged:
+            verdict = Verdict(
+                "unsafe",
+                blockers=verdict.blockers,
+                losses=verdict.losses,
+                reason=f"the saved copy cannot replace the newer {format_words(unchanged)}",
+            )
     return ReturnAssessment(
         app_key=app_key,
         installed=installed,
@@ -226,8 +242,8 @@ def authorize_downgrade(
     """The Stable build to install, or :class:`UnsafeDowngradeError` saying why not.
 
     Allowed when the verdict is safe; safe-with-losses once the person has
-    confirmed it; and anything at all right after a saved copy was restored,
-    because the files on disk are then the old ones.
+    confirmed it, or after restoring compatible data. A restore never
+    changes the eligibility of the target release itself.
     """
     stable = assessment.stable
     if stable is None or assessment.verdict is None:
@@ -235,6 +251,8 @@ def authorize_downgrade(
     if stable.revoked:
         raise UnsafeDowngradeError(f"{stable.version} has been withdrawn")
     verdict = assessment.verdict
+    if verdict.reason:
+        raise UnsafeDowngradeError(verdict.reason)
     if (
         restored
         or verdict.kind == "safe"

@@ -106,7 +106,13 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
 
     service.ask, service.converse = ask, converse
     service._chatgpt = Account()
-    made._ai_host().settings.ai_connection = "chatgpt"
+    # Test the separately selected own-key route. The fixture never reads a real key.
+    from quill.core.ai import own_key
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: provider == "gemini")
+    settings = made._ai_host().settings
+    settings.ai_connection = "own_key"
+    settings.ai_own_key_provider = "gemini"
     made.shown = []
     monkeypatch.setattr(made, "_show_ai_window", lambda frame: made.shown.append(frame))
     made.boxes, made.answer = [], wx.NO
@@ -115,7 +121,13 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
         made.boxes.append((title, message))
         return made.answer
 
-    monkeypatch.setattr(scan_ai, "show_message_box", box)
+    # Every send question goes through scan_send_ask (Send / Don't send); answer
+    # it as the tests' message box would.
+    monkeypatch.setattr(
+        scan_ai,
+        "confirm_ai_send",
+        lambda frame, message, title: box(message, title, 0, frame) in (wx.YES, wx.ID_YES),
+    )
     try:
         yield made
     finally:
@@ -143,7 +155,17 @@ def ai_menu(window):
 def test_the_ai_menu_is_in_the_family_shape_before_help(window):
     bar = window.GetMenuBar()
     titles = [bar.GetMenuLabel(i) for i in range(bar.GetMenuCount())]
-    assert titles == ["&File", "&Edit", "&Scan", "&View", "A&I", "&Help"]
+    assert titles == [
+        "&File",
+        "&Edit",
+        "&View",
+        "&Scan",
+        "&Page",
+        "&Read",
+        "&Batch",
+        "A&I",
+        "&Help",
+    ]
     window._app_ai_relabel()
     rows = ["---" if i.IsSeparator() else i.GetItemLabel() for i in ai_menu(window).GetMenuItems()]
     assert rows == [
@@ -151,6 +173,8 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
         "---",
         "Ask About This &Page...\tCtrl+F5",
         "Compare OCR &Results with AI...",
+        "Picture &Maker...\tCtrl+Alt+Shift+J",
+        "Chec&k AI Description...\tAlt+Shift+F3",
         "---",
         "&Which AI Am I Using\tCtrl+8",
         "&Choose Your AI...\tCtrl+4",
@@ -159,9 +183,9 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
     ]
     accounts = next(i for i in ai_menu(window).GetMenuItems() if i.IsSubMenu()).GetSubMenu()
     inner = [i.GetItemLabel() for i in accounts.GetMenuItems()]
-    assert inner == [
-        "Use My &Own AI Key...\tAlt+F2",
-        "Use My C&hatGPT Subscription...\tAlt+F5",
+    assert inner[:1] == ["Use My &Own AI Key...\tAlt+F2"]
+    assert "Use My C&hatGPT Subscription..." in inner[1]
+    assert inner[2:] == [
         "AI U&sage...\tCtrl+Alt+Shift+F2",
         "&Privacy Agreement...\tCtrl+Alt+Shift+K",
     ]
@@ -195,11 +219,121 @@ def test_scans_own_ai_rows_are_commands_and_follow_the_page(window, tmp_path):
     assert window.commands["ask_page"].GetItemLabel() == "Ask About This &Page...\tCtrl+F5"
     # Ask About This Page has a chord, so its row stays enabled and the
     # command says why it cannot run; a disabled row would swallow Ctrl+F5.
-    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+    # Picture Maker needs no page: it starts from words, and only waits while busy.
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False, "picture_maker": True}
     with_page(window, tmp_path)
-    assert window.ai_states() == {"ask_page": True, "compare_ai": True}
+    assert window.ai_states() == {"ask_page": True, "compare_ai": True, "picture_maker": True}
     window.busy = True
-    assert window.ai_states() == {"ask_page": True, "compare_ai": False}
+    assert window.ai_states() == {"ask_page": True, "compare_ai": False, "picture_maker": False}
+
+
+def test_view_follows_edit_as_in_every_other_editor(window):
+    bar = window.GetMenuBar()
+    titles = [bar.GetMenuLabel(i).replace("&", "") for i in range(bar.GetMenuCount())]
+    assert titles.index("View") == titles.index("Edit") + 1
+
+
+def test_choose_your_ai_never_offers_copilot_or_codex_in_scan(window):
+    """Scan offers ChatGPT without adding coding agents or the free AI."""
+    rows = [row.connection for row in window._ai_service().connection_rows()]
+    assert rows == ["chatgpt", "own_key", "auto"]
+    accounts = next(i for i in ai_menu(window).GetMenuItems() if i.IsSubMenu()).GetSubMenu()
+    assert any(
+        "ChatGPT" in item.GetItemLabel().replace("&", "") for item in accounts.GetMenuItems()
+    )
+    assert window._ai_host().ai_own_key_providers == ("openai", "gemini", "claude")
+
+
+def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, monkeypatch):
+    with_page(window, tmp_path, comparison=compared("one", "two"))
+    items = window._app_ai_items
+    menu = ai_menu(window)
+
+    def enabled(handler):
+        return menu.FindItemById(items[handler][0]).IsEnabled()
+
+    window._app_ai_relabel()
+    assert window._app_ai_can_act()
+    assert enabled("cmd_ai_chat_key") and enabled("cmd_scan_ask_page")
+    every = {"ask_page": True, "compare_ai": True, "revise": True, "online_ocr": True, "pdf": True}
+    assert window.ai_action_states(every) == every
+
+    from quill.core.ai import own_key
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: False)  # key removed
+    window._app_ai_relabel()
+    assert not window._app_ai_can_act()
+    # The rows that send something dim; the rows that get you an AI never do.
+    assert not enabled("cmd_ai_chat_key")
+    assert not enabled("cmd_scan_ask_page") and not enabled("cmd_scan_compare_ai")
+    assert enabled("cmd_ai_which") and enabled("cmd_ai_choose")
+    accounts = next(i for i in menu.GetMenuItems() if i.IsSubMenu()).GetSubMenu()
+    assert all(item.IsEnabled() for item in accounts.GetMenuItems())
+    assert window.ai_action_states(every) == {
+        "ask_page": False,
+        "compare_ai": False,
+        "revise": False,
+        "online_ocr": False,
+        "pdf": True,
+    }
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda provider: provider == "gemini")
+    window._app_ai_relabel()
+    assert enabled("cmd_ai_chat_key") and window.ai_action_states(every) == every
+
+
+@pytest.mark.parametrize(("before", "expected"), [("free", "auto"), ("", "chatgpt")])
+def test_legacy_scan_routes_preserve_the_users_available_connections(window, before, expected):
+    """A free choice falls back to Auto; a signed-in plan is a valid migrated choice."""
+    window._ai_host().settings.ai_connection = before
+    window._app_ai_relabel()
+    assert window._ai_service().connection == expected
+    assert window._app_ai_can_act()
+
+
+def test_a_dimmed_rows_key_still_runs_the_command_that_says_why(window, monkeypatch):
+    window._safe_mode = True
+    window._app_ai_relabel()
+    ran = []
+    monkeypatch.setattr(type(window), "cmd_ai_chat_key", lambda self: ran.append("ask"))
+    monkeypatch.setattr(type(window), "cmd_scan_ask_page", lambda self: ran.append("page"))
+
+    class Key:
+        skipped = False
+
+        def __init__(self, modifiers, code):
+            self.modifiers, self.code = modifiers, code
+
+        def GetModifiers(self):
+            return self.modifiers
+
+        def GetKeyCode(self):
+            return self.code
+
+        def Skip(self):
+            self.skipped = True
+
+    for key in (Key(wx.MOD_CONTROL, ord("6")), Key(wx.MOD_CONTROL, wx.WXK_F5)):
+        window._app_ai_dimmed_key(key)
+        assert not key.skipped
+    assert ran == ["ask", "page"]
+    other = Key(wx.MOD_CONTROL, ord("S"))  # not an AI key: left for the menu bar
+    window._app_ai_dimmed_key(other)
+    assert other.skipped and ran == ["ask", "page"]
+
+    window._safe_mode = False
+    window._app_ai_relabel()
+    enabled = Key(wx.MOD_CONTROL, ord("6"))  # the row is live again: the menu owns the key
+    window._app_ai_dimmed_key(enabled)
+    assert enabled.skipped and ran == ["ask", "page"]
+
+
+def test_ai_actions_dim_in_safe_mode(window):
+    window._safe_mode = True
+    window._app_ai_relabel()
+    assert not window._app_ai_can_act()
+    item_id = window._app_ai_items["cmd_ai_chat_key"][0]
+    assert not ai_menu(window).FindItemById(item_id).IsEnabled()
 
 
 def test_the_menu_rows_run_the_commands(window, monkeypatch):
@@ -239,7 +373,7 @@ def test_the_choice_is_kept_in_scans_own_file(window):
 
     window._ai_host().save_settings()
     saved = json.loads((app_data_dir() / "scan-ai.json").read_text(encoding="utf-8"))
-    assert saved["ai_connection"] == "chatgpt"
+    assert saved["ai_connection"] == "own_key"
 
 
 def test_the_adapter_has_no_command_of_its_own():
@@ -277,7 +411,7 @@ def test_ask_sends_the_page_text_and_never_a_path(window, tmp_path):
     window.cmd_ai_chat_key()
     frame = window._ai_windows["ask"]
     assert isinstance(frame, AppAskFrame)
-    assert frame._about.GetValue().startswith("Asking My ChatGPT plan about this page")
+    assert frame._about.GetValue().startswith("Asking My own key about this page")
     frame._message.SetValue("When is it due?")
     frame._send()
     facts = window.sent[0][2][0]
@@ -314,7 +448,7 @@ def test_compare_asks_first_and_no_sends_nothing(window, tmp_path):
     window.cmd_scan_compare_ai()
     [(title, message)] = window.boxes
     assert title == "Compare OCR Results with AI"
-    assert "page 1 to OpenAI, using your ChatGPT subscription?" in message
+    assert "page 1 to Google Gemini, using your own Google Gemini key?" in message
     assert "the text each of the 2 compared OCR models" in message
     assert "The page image is not sent." in message
     assert window.said == ["Nothing was sent."] and window.sent == []
@@ -399,8 +533,9 @@ def test_choosing_the_button_closes_the_dialog_then_asks_about_that_page(
     class Dialog:
         chosen, wants_ai = None, True
 
-        def __init__(self, parent, results, number, ask_ai=False):
+        def __init__(self, parent, results, number, ask_ai=False, page_text=None):
             offered.append(ask_ai)
+            self.page_text = page_text
 
         def Destroy(self):
             offered.append("destroyed")
@@ -471,6 +606,12 @@ def run_question(monkeypatch, asker, act, *, service=SERVICE, consent=None):
         return consent
 
     monkeypatch.setattr(scan_alt_text.ScanAltHost, "_show_message_box", message_box)
+    # Scan's send question (Send / Don't send, scan_send_ask), answered the same way.
+    monkeypatch.setattr(
+        scan_alt_text.ScanAltHost,
+        "_confirm_ai_send",
+        lambda self, message, title: message_box(self, message, title, 0) in (wx.YES, wx.ID_YES),
+    )
 
     def modal(dialog, _label):
         seen["picture"] = dialog.picture
@@ -509,8 +650,8 @@ def test_the_host_refuses_a_sensitive_page_even_if_the_dialog_were_open(asker, e
     monkeypatch.setattr(asker, "ask_page_unavailable", lambda: "")
     monkeypatch.setattr(scan_ask_page, "sensitive_page", lambda page: True)
     boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
-    assert scan_ask_page.UNAVAILABLE in asker.said
-    assert not boxes and not egress and seen["answer"] == ""
+    assert boxes == [scan_ask_page.UNAVAILABLE]  # said in a dialog, not asked
+    assert not egress and seen["answer"] == ""
 
 
 def test_safe_mode_refuses_and_prepares_nothing(asker, egress, monkeypatch):
@@ -582,7 +723,10 @@ def test_the_picture_is_the_working_source_at_its_working_rotation(
 def test_a_failed_request_is_spoken_and_the_question_can_be_asked_again(asker, egress, monkeypatch):
     monkeypatch.setattr(core_alt, "_post_chat", lambda *_a, **_k: ("", "offline"))
     _boxes, seen = run_question(monkeypatch, asker, ask("What is it?"), consent=wx.ID_YES)
-    assert "The provider did not return a complete answer. Nothing was changed." in asker.said
+    assert (
+        "The provider did not return a complete answer. Nothing was changed. OpenAI said: offline"
+        in asker.said
+    )
     assert seen["answer"] == "" and seen["enabled"]
 
 
@@ -632,3 +776,156 @@ def test_a_late_answer_after_close_touches_nothing(asker, egress, monkeypatch):
     assert [m for m in asker.said if m.startswith("Closed before the answer arrived.")] == [
         "Closed before the answer arrived. The request was already sent; its answer is discarded."
     ]
+
+
+# -- Check AI Description (#2284) ------------------------------------------------ #
+
+CHECKED = "A red circle, a blue square and a green triangle on white."
+
+
+def check_ready(window, answer=CHECKED):
+    """The first-picture consent given already, and the service's describe a recorder."""
+    window._ai_host().settings.ai_picture_consent = ["own_key:gemini"]
+    window.described = []
+
+    def describe(path, question, *, on_done, on_error, requires):
+        window.described.append((Path(path), question, requires))
+        on_done(answer)
+
+    window._ai_service().describe_image = describe
+
+
+def test_check_ai_description_asks_first_and_no_sends_nothing(window):
+    check_ready(window)
+    window.cmd_ai_check_description()
+    assert window.described == []
+    title, message = window.boxes[0]
+    assert title == "Check AI Description"
+    assert "sample picture that comes with QUILL" in message and "Google" in message
+    assert window.said[-1] == "Nothing was sent."
+
+
+def test_check_ai_description_sends_only_the_sample_and_says_the_result_once(
+    window, quill_data_dir
+):
+    from quill.core.ai.description_check import CHECK_QUESTION, SAMPLE_PATH
+
+    check_ready(window)
+    window.answer = wx.YES
+    window.cmd_ai_check_description()
+    assert window.described == [(SAMPLE_PATH, CHECK_QUESTION, ("text", "pictures"))]
+    results = [s for s in window.said if s.startswith("Check AI Description")]
+    assert len(results) == 1 and results[0].startswith("Check AI Description passed.")
+    saved = json.loads(
+        (quill_data_dir / "diagnostics" / "ai-description-check.json").read_text("utf-8")
+    )
+    assert saved["verdict"] == "passed" and saved["answer"] == CHECKED
+
+
+def test_check_ai_description_is_refused_in_safe_mode(window):
+    check_ready(window)
+    window._safe_mode = True
+    window.cmd_ai_check_description()
+    assert window.said == ["AI is off in Safe Mode."]
+    assert window.described == [] and window.boxes == []
+
+
+def test_check_ai_description_with_no_ai_chosen_opens_choose_your_ai(window, monkeypatch):
+    """A copy with no AI chosen: the check opens Choose Your AI and says why in
+    one sentence; it asks nothing and sends nothing."""
+    from quill.core.ai.connection_choice import NO_AI_IN_USE
+
+    check_ready(window)
+    service = window._ai_service()
+    monkeypatch.setattr(type(service), "connection_in_use", property(lambda _self: ""))
+    opened = []
+    monkeypatch.setattr(window, "_ai_open_choose", lambda: opened.append("Choose Your AI"))
+    window.cmd_ai_check_description()
+    assert opened == ["Choose Your AI"] and window.said[-1] == NO_AI_IN_USE
+    assert window.described == [] and window.boxes == []
+
+
+def track_focus(monkeypatch, dialog, start=None):
+    """Stand in for the keyboard focus: SetFocus moves it, FindFocus reports it."""
+    focus = {"now": start, "moves": []}
+
+    def mover(control, name):
+        def set_focus():
+            focus["now"] = control
+            focus["moves"].append(name)
+
+        return set_focus
+
+    for name in ("question", "answer", "ask"):
+        control = getattr(dialog, name)
+        control.SetFocus = mover(control, name)
+    monkeypatch.setattr(wx.Window, "FindFocus", staticmethod(lambda: focus["now"]))
+    return focus
+
+
+def test_focus_waits_on_the_question_and_moves_to_the_answer_when_it_arrives(
+    asker, egress, monkeypatch
+):
+    """The answer is read because focus really moves to it.
+
+    Focus used to go to the empty answer box before sending; when the answer
+    came, ChangeValue and SetFocus on a box that already had focus made no
+    focus change, so nothing was read. Nothing is announced when the move works.
+    """
+    seen = {}
+
+    def act(dialog):
+        focus = track_focus(monkeypatch, dialog, start=dialog.ask)
+        dialog.question.SetValue("What is stamped?")
+        dialog.send()
+        seen["moves"], seen["now"] = focus["moves"], focus["now"]
+        seen["dialog"] = dialog
+
+    run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert seen["moves"] == ["question", "answer"]
+    assert seen["now"] is seen["dialog"].answer
+    assert "Answer ready." not in asker.said
+
+
+@pytest.mark.parametrize("already_there", [True, False])
+def test_an_answer_that_cannot_take_focus_says_it_is_ready(
+    asker, egress, monkeypatch, already_there
+):
+    """Tabbed to the answer box while waiting, or the dialog not in front: focus
+    cannot change, so Scan says the answer is there."""
+
+    def act(dialog):
+        focus = track_focus(monkeypatch, dialog)
+        if not already_there:  # the dialog is behind another window: focus stays put
+            dialog.answer.SetFocus = lambda: focus["moves"].append("answer")
+        dialog.question.SetValue("What is stamped?")
+        if already_there:
+            # Ask is pressed, then Tab reaches the answer before it arrives.
+            real = dialog.question.SetFocus
+
+            def then_tab():
+                real()
+                focus["now"] = dialog.answer
+
+            dialog.question.SetFocus = then_tab
+        dialog.send()
+
+    run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert asker.said[-1] == "Answer ready."
+
+
+def test_copy_answer_keeps_the_answer_in_one_press(asker, egress, monkeypatch):
+    copied = []
+    monkeypatch.setattr(scan_ask_page, "copy_text", lambda text: copied.append(text) or True)
+
+    def act(dialog):
+        dialog.copy_answer()  # before any answer
+        dialog.question.SetValue("What is stamped?")
+        dialog.send()
+        dialog.copy_answer()
+        assert "Ctrl+A" not in dialog.answer.GetHelpText()
+
+    run_question(monkeypatch, asker, act, consent=wx.ID_YES)
+    assert copied == ["The stamp says PAID."]
+    assert "There is no answer yet. Type a question and choose Ask." in asker.said
+    assert asker.said[-1] == "Answer copied."

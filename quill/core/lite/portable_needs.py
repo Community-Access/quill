@@ -85,7 +85,7 @@ MENU_NEEDS: dict[str, Need] = {
     "&Edit|Replace &Jobs": _NOTHING,
     "&Edit|Selectio&n": _NOTHING,
     "&File": Need(
-        ("office-text", "ocr", "math"),
+        ("office-text", "ocr-windows", "math"),
         why="Open reads PDF, Excel and scanned pages (pdfplumber, pypdf, pypdfium2, "
         "openpyxl, Windows OCR); Export as HTML writes equations as MathML "
         "(latex2mathml, lite guide chapter 3).",
@@ -113,6 +113,8 @@ MENU_NEEDS: dict[str, Need] = {
     ),
     "&Tools|&AI": _AI,
     "&Tools|&AI|Accounts and &Usage": _AI,
+    # Describe the Screen and its siblings (#2282): the same AI routes.
+    "&Tools|&AI|Des&cribe": _AI,
     "&Tools|&Change Case": _NOTHING,
     "&Tools|&Dictation": Need(
         ("live-dictation", "audio-files"),
@@ -143,7 +145,7 @@ MENU_NEEDS: dict[str, Need] = {
 #: What no single menu owns.
 ALWAYS_NEEDS: dict[str, Need] = {
     "Opening a PDF, a spreadsheet or a scanned page (Ctrl+O, drag and drop)": Need(
-        ("office-text", "ocr"),
+        ("office-text", "ocr-windows"),
         why="quill/core/lite/open_prepare.py reads them on open.",
     ),
     "Check spelling as you type": Need(("spellcheck",), why="As Tools > Spelling."),
@@ -169,6 +171,10 @@ EXCLUDED_GROUPS: dict[str, str] = {
     "kokoro": "Read Aloud and Audio Studio voices; QUILL Lite has no Read Aloud.",
     "github": "PyGithub: the GitHub Workbench left QUILL Lite (#3986).",
     "mp3": "Chapter markers for a listening version, which left with WordPress (#3986).",
+    "ocr": "QUILL Scan's own engines (RapidOCR, ONNX Runtime, OpenCV, OpenVINO, "
+    "barcodes, the camera tone). QUILL Lite reads scanned pages with Windows OCR, "
+    "or a Tesseract already installed (quill/io/docconvert_windows.py), and takes "
+    "only that half, ocr-windows (Jeff, 2026-12-15).",
 }
 
 #: Runtime tools QUILL Lite does not use, and why.
@@ -184,7 +190,7 @@ EXCLUDED_TOOLS: dict[str, str] = {
 GROUP_IMPORTS: dict[str, str] = {
     "live-dictation": "sherpa_onnx",
     "office-text": "pdfplumber",
-    "ocr": "winrt.windows.media.ocr",
+    "ocr-windows": "winrt.windows.media.ocr",
     "docx": "docx",
     "spellcheck": "enchant",
     "audio": "sound_lib.output",

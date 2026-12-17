@@ -139,7 +139,9 @@ class CastStatusBar:
         context_event = getattr(wx, "EVT_CONTEXT_MENU", None)
         right_event = getattr(wx, "EVT_RIGHT_UP", None)
         for spec in self._specs:
-            button = _CellButton(panel, label=self._button_label(spec), style=wx.BU_EXACTFIT)
+            button = _CellButton(
+                panel, label=self._button_label(spec), style=wx.BU_EXACTFIT | wx.WANTS_CHARS
+            )
             button.SetName(self._button_name(spec))
             button.SetHelpText(self._cell_help(spec))
             button.Bind(wx.EVT_BUTTON, lambda _e, s=spec: self._activate(s))
@@ -394,26 +396,6 @@ class CastStatusBar:
         what pressing it would do -- the readout cells in particular, where
         "open the Inbox" is not guessable from a number.
         """
-        wx = self._wx
-        menu = wx.Menu()
-        activate_id = wx.NewIdRef()
-        menu.Append(activate_id, "Activate")
-        menu.Bind(wx.EVT_MENU, lambda _e: self._activate(spec), id=activate_id)
-        if spec.build_menu is not None:
-            menu.AppendSeparator()
-            spec.build_menu(menu)
-        menu.AppendSeparator()
-        hide_id = wx.NewIdRef()
-        menu.Append(hide_id, "Hide Status Bar")
-        menu.Bind(
-            wx.EVT_MENU,
-            lambda _e: call_host(self._host, "_toggle_cast_status_bar"),
-            id=hide_id,
-        )
-        target = None
-        for cell in self._cells:
-            if cell.spec.key == spec.key:
-                target = cell.button
-                break
-        (target or self._panel).PopupMenu(menu)
-        menu.Destroy()
+        from quill.ui.menu_lifetime import show_status_actions
+
+        show_status_actions(self, spec, lambda: call_host(self._host, "_toggle_cast_status_bar"))

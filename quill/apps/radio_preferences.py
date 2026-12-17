@@ -22,7 +22,7 @@ from quill.apps.radio_preferences_find import FindRows
 from quill.apps.radio_preferences_load import PreferencesDataLoad, podcast_schedule_help
 from quill.apps.radio_preferences_scrobble import ScrobbleRows
 from quill.core.radio import main_view, reminders
-from quill.ui import app_sounds, slider_keys
+from quill.ui import app_sounds, slider_keys, speed_prefs
 
 
 def _open_data_folder(app: Any) -> None:
@@ -383,6 +383,9 @@ def open_preferences(app: Any) -> None:
             app_sounds.preference_action(app),
             # Which way the arrow keys move a slider, for the whole family.
             slider_keys.preference_action(app),
+            # How far the speed keys move and how fast playback may go, for
+            # the whole family (ui/speed_prefs).
+            *speed_prefs.preference_actions(app),
             PreferenceAction(
                 "Reset &All Stations' Sound Enhancements...",
                 "Reset all stations' Sound Enhancements to the shared default",
@@ -550,15 +553,12 @@ def open_preferences(app: Any) -> None:
     chosen_sort = _FAVORITES_SORT_VALUES[choice_indices[4]]
     history.catalog_refresh_hours = catalog_interval_values[choice_indices[5]]
     history.subscription_episode_limit = episode_limit_values[choice_indices[6]]
-    # Into the shared library, which is where both apps read it from since
-    # 3.1.0. Radio's own field is kept in step so a downgrade still finds a
-    # cadence rather than silently losing one.
-    schedule_index = choice_indices[podcast_schedule_choice_index]
-    cadence_changed = dialog.choice_was_changed(podcast_schedule_choice_index)
-    if data_load.shared_check_minutes_loaded or cadence_changed:
-        chosen_minutes = refresh_policy.interval_from_index(schedule_index)
-        history.podcast_refresh_minutes = chosen_minutes
-        radio_preferences_load.save_shared_check_minutes(chosen_minutes)
+    outcome = radio_preferences_load.apply_interval(
+        history,
+        choice_indices[podcast_schedule_choice_index],
+        loaded=data_load.shared_check_minutes_loaded,
+        changed=dialog.choice_was_changed(podcast_schedule_choice_index),
+    )
     history.reminder_default_lead_seconds = reminders.LEAD_CHOICES[
         min(max(0, choice_indices[8]), len(reminders.LEAD_CHOICES) - 1)
     ][0]
@@ -597,4 +597,4 @@ def open_preferences(app: Any) -> None:
     if menu_bar is not None:
         menu_bar.Check(int(app._resume_menu_item_id), history.resume_on_launch)
     said = (startup_said, sound_said, schedule_said, youtube_said, listening_said, scrobble_said)
-    app._announce(" ".join(["Preferences saved.", *(part for part in said if part)]))
+    app._announce(" ".join([outcome, *(part for part in said if part)]))

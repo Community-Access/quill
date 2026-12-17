@@ -178,7 +178,7 @@ def show_station_details(host: Any, store: Any) -> None:
     root.Add(results, 1, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
     root.Add(wx.StaticText(dialog, label="Deta&ils:"), 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
-    details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
+    details = wx.TextCtrl(dialog, style=wx.TE_MULTILINE | wx.TE_READONLY)
     set_accessible_name(details, "Details")
     details.SetHelpText(
         "What the station pack knows about the highlighted station, one "

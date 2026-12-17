@@ -27,7 +27,7 @@ TITLE = "QUILL Transcribe Tutorials"
 
 #: Lesson command id -> (the frame method, its key).
 LOCAL_COMMANDS: dict[str, tuple[str, str]] = {
-    "transcribe.practice": ("open_practice", "Ctrl+Shift+P"),
+    "transcribe.practice": ("open_practice", "Ctrl+Alt+P"),
     "transcribe.practice_start": ("practice_start_or_stop", "Ctrl+F11"),
     "transcribe.tutorials": ("open_transcribe_tutorials", "Ctrl+Alt+F1"),
     "transcribe.profile": ("choose_dictation_profile", "Ctrl+Shift+F"),

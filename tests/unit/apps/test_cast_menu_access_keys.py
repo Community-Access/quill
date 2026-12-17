@@ -74,7 +74,6 @@ def test_the_scan_reads_the_rows_the_source_gate_cannot_see(cast_menus) -> None:
     # _advanced_row, and a helper in another module that is handed the menu.
     assert ("&Episode", "Chapter &List...") in labels
     assert ("&Podcasts", "&Import OPML...") in labels
-    assert ("&Podcasts", "Carry My Place Between Machines...") in labels
     # And the shared Help rows, which arrive from ``quill.ui.support_menu``.
     assert ("&Help", "Activit&y...") in labels
 

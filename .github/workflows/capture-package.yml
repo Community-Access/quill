@@ -1,0 +1,50 @@
+name: QUILL Capture package
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - standalone/capture/**
+      - quill/apps/capture*.py
+      - quill/core/capture*.py
+      - quill/core/storage_mode.py
+      - quill/core/quick_capture.py
+      - quill/core/demo_recording*.py
+      - quill/platform/windows/quick_capture.py
+      - quill/platform/windows/isolated_capture*.py
+      - quill/platform/windows/screen_recorder*.py
+      - .github/workflows/capture-package.yml
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    runs-on: windows-2022
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Freeze and compile both editions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup*\ISCC.exe", "$env:ProgramFiles\Inno Setup*\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -First 1
+          if (-not $compiler) { throw "Inno Setup compiler is missing." }
+          ./standalone/capture/scripts/build_release.ps1 -Iscc $compiler.FullName -Channel dev -SkipPublishedCheck
+      - name: Launch portable and installed Windows builds
+        run: ./standalone/capture/scripts/smoke_packages.ps1
+      - name: Upload unsigned Windows test packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: quill-capture-windows-x64-test
+          path: |
+            standalone/capture/dist/QuillCapture-Setup-*.exe
+            standalone/capture/dist/QuillCapture-Portable-*.zip
+          retention-days: 14
+          if-no-files-found: error

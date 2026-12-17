@@ -23,6 +23,10 @@ one check box that sends it is in Describe a Folder and Describe Again, and the
 picture itself is re-encoded before it goes. The same picture asked about again
 is answered from this session's cache and sends nothing.
 
+**Describe from Camera** (Ctrl+Alt+C) takes one picture of what you hold up
+to the camera and describes it through the same request:
+:mod:`~quill.ui.audio_studio.studio_ai_camera`.
+
 **The agent tasks** (codex.md Phase 4c): Recording Pre-flight Check (Ctrl+3,
 :mod:`~quill.ui.audio_studio.studio_ai_task`) and Narrate a Recording
 (Ctrl+Shift+3, :mod:`~quill.ui.audio_studio.studio_ai_narrative`), in the
@@ -404,13 +408,23 @@ class StudioAiFeaturesMixin:
         )
 
     def _studio_describe_bytes(
-        self, data: bytes, scratch: Path, at: float | None, route: Any, *, details: Any = None
+        self,
+        data: bytes,
+        scratch: Path,
+        at: float | None,
+        route: Any,
+        *,
+        details: Any = None,
+        question: str = DESCRIBE_QUESTION,
+        deliver: Any = None,
     ) -> None:
         """Fit *data* to the connection, answer from the cache or ask, then tidy up.
 
         *details* (:class:`~quill.core.ai.photo_details.PhotoDetails`) go in
         front of the question as one line -- date, camera and lens, never the
-        location -- and the answer says they went.
+        location -- and the answer says they went. *question* and *deliver*
+        (which receives the answer) are Describe from Camera's
+        (:mod:`~quill.ui.audio_studio.studio_ai_camera`).
         """
         from quill.core.ai.photo_details import details_line, sent_phrase
         from quill.core.ai.picture_prep import (
@@ -433,16 +447,15 @@ class StudioAiFeaturesMixin:
             self._announce(str(error.args[0]))  # type: ignore[attr-defined]
             return
         line = details_line(details, location=False) if details is not None else ""
-        question = f"{line}\n\n{DESCRIBE_QUESTION}" if line else DESCRIBE_QUESTION
+        question = f"{line}\n\n{question}" if line else question
+        answer_with = deliver or self._studio_picture_answer
         went = f" Its {sent_phrase(details)} went with it." if line else ""
         image = prepared.images[0]
         cache = _picture_cache(self)
         cached = cache.get(image.digest, question, connection)
         if cached is not None:
             shutil.rmtree(scratch, ignore_errors=True)
-            self._studio_picture_answer(
-                f"{cached} Nothing was sent: this picture was asked about already."
-            )
+            answer_with(f"{cached} Nothing was sent: this picture was asked about already.")
             return
         target = scratch / ("picture.png" if image.mime == "image/png" else "picture.jpg")
         target.write_bytes(image.data)
@@ -453,7 +466,7 @@ class StudioAiFeaturesMixin:
                 f"{prepared.inspected} {described_by_sentence(connection)}{went} {text.strip()}"
             )
             cache.put(image.digest, question, answer, connection=connection, prepared=prepared)
-            self._studio_picture_answer(answer)
+            answer_with(answer)
 
         def failed(sentence: str) -> None:
             shutil.rmtree(scratch, ignore_errors=True)

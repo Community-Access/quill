@@ -101,7 +101,12 @@ def _file_names(files: Sequence[str], limit: int = _NAME_LIMIT) -> str:
 
 def _nothing_to_say(contents: ClipboardContents) -> str:
     if contents.other:
-        return "The clipboard holds something that is not text, such as a picture"
+        # Only a bitmap or metafile sets *other*, so it is a picture; saying
+        # where to hear it described is the part the reader cannot (#2282).
+        return (
+            "The clipboard holds a picture, not text. To hear what it shows, choose "
+            "Describe the Clipboard Picture in the AI menu"
+        )
     return "The clipboard is empty"
 
 

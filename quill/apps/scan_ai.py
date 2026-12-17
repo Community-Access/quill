@@ -16,6 +16,9 @@ hooks and Scan's own two features.
 * **Compare OCR Results with AI** sends only the text of the page's OCR
   comparison, after a question that says what is sent and who receives it. The
   page image is never part of it.
+* **Check AI Description** (Alt+Shift+F3) is the family's shared self-test
+  (:mod:`quill.ui.hosted_ai_check_description`): the shipped sample picture,
+  never a page, after Scan's own Send / Don't send question.
 
 **Keys.** Scan has no Window menu, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4
 hold, as in QuillBeacon (``APP_KEYMAPS["scan"]``).
@@ -28,14 +31,14 @@ Revise this copy with AI, alternative text and Try online OCR stay where they
 are, on the page: each has its own review window and is not an AI-menu row.
 """
 
-import wx
-
 from quill.apps.scan_ask_page import ScanAskPage, sensitive_page
+from quill.apps.scan_picture_maker import ScanPictureMaker
+from quill.apps.scan_send_ask import confirm_ai_send
 from quill.core.ai.app_requests import SCAN_COMPARISON_CHARS, scan_comparison_prompt
 from quill.io.scanning.comparison import comparison_report
 from quill.io.scanning.models import engine_label
-from quill.ui.dialog_contract import show_message_box
 from quill.ui.hosted_ai_app_adapter import AppAiHost, AppAiMixin
+from quill.ui.hosted_ai_check_description import CheckDescriptionMixin
 
 __all__ = ["AGENT_NAME", "AI_ROWS", "COMPARE_TITLE", "ScanAiFeaturesMixin", "ScanAiMixin"]
 
@@ -43,7 +46,7 @@ __all__ = ["AGENT_NAME", "AI_ROWS", "COMPARE_TITLE", "ScanAiFeaturesMixin", "Sca
 AGENT_NAME = "QUILL Scan"
 COMPARE_TITLE = "Compare OCR Results with AI"
 NO_COMPARISON = (
-    "This page has no OCR comparison yet. Choose Scan, Compare OCR models on this page, "
+    "This page has no OCR comparison yet. Choose Read, Compare reading models on this page, "
     "then ask again. Nothing was sent."
 )
 SENSITIVE = "Sensitive card sides stay on this computer. Nothing was sent."
@@ -54,31 +57,52 @@ PURPOSE = (
 )
 
 #: The AI menu: command id, label, handler name; "" is a separator. Letters are
-#: unique at each level (A P R W C, then U for the submenu; inside it H O S P).
+#: unique at each level (A P R M K W C, then U for the submenu; inside it H O S P).
 AI_ROWS: tuple[tuple[str, str, str], ...] = (
     ("tools.hosted_ai_chat_key", "&Ask...", "cmd_ai_chat_key"),
     ("", "", ""),
     ("scan.ask_about_this_page", "Ask About This &Page...", "cmd_scan_ask_page"),
     ("scan.compare_ocr_results_with_ai", "Compare OCR &Results with AI...", "cmd_scan_compare_ai"),
+    ("scan.picture_maker", "Picture &Maker...", "cmd_scan_picture_maker"),
+    ("ai.check_description", "Chec&k AI Description...", "cmd_ai_check_description"),
     ("", "", ""),
     ("tools.hosted_ai_which", "&Which AI Am I Using", "cmd_ai_which"),
     ("tools.hosted_ai_choose", "&Choose Your AI...", "cmd_ai_choose"),
-    ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_own_key", "Use My &Own AI Key...", "cmd_ai_own_key"),
+    ("tools.hosted_ai_chatgpt", "Use My C&hatGPT Subscription...", "cmd_ai_chatgpt"),
     ("tools.hosted_ai_usage", "AI U&sage...", "cmd_ai_usage"),
     ("tools.hosted_ai_privacy", "&Privacy Agreement...", "cmd_ai_privacy"),
 )
 
 #: Scan's own rows in ``ScanWindow.commands``, by the handler that runs them.
-COMMAND_KEYS = {"cmd_scan_ask_page": "ask_page", "cmd_scan_compare_ai": "compare_ai"}
+COMMAND_KEYS = {
+    "cmd_scan_ask_page": "ask_page",
+    "cmd_scan_compare_ai": "compare_ai",
+    "cmd_scan_picture_maker": "picture_maker",
+}
 
 
-class ScanAiFeaturesMixin(ScanAskPage):
-    """Compare OCR Results with AI, and Ask About This Page through ``ScanAskPage``."""
+class ScanAiFeaturesMixin(ScanAskPage, ScanPictureMaker):
+    """Compare OCR Results with AI, Ask About This Page and the Picture Maker."""
+
+    #: The rows in ``ScanWindow.commands`` that send something to an AI. They
+    #: dim while no AI can receive it, whatever else would enable them.
+    AI_ACTION_KEYS = ("ask_page", "compare_ai", "revise", "online_ocr", "picture_maker")
 
     def ai_states(self):
         ready = self.current is not None and not self.busy
-        return {**self.ask_page_states(), "compare_ai": ready}
+        return {**self.ask_page_states(), "compare_ai": ready, **self.picture_maker_states()}
+
+    def ai_action_states(self, enabled):
+        """*enabled* with every AI action off while no AI is chosen and signed in."""
+        # Read once per connection change, not once per keystroke: update() runs
+        # on every edit, and reading the connections touches the disk.
+        can_act = getattr(self, "_scan_ai_can_act", None)
+        if can_act is None:
+            can_act = self._scan_ai_can_act = self._app_ai_can_act()
+        if can_act:
+            return enabled
+        return {key: value and key not in self.AI_ACTION_KEYS for key, value in enabled.items()}
 
     def scan_ai_recipient(self):
         """Who receives a text request now, as the consent question names them."""
@@ -117,17 +141,15 @@ class ScanAiFeaturesMixin(ScanAskPage):
             else f"{size:,} characters"
         )
         recipient = self.scan_ai_recipient()
-        answer = show_message_box(
+        if not confirm_ai_send(
+            self,
             f"Send the OCR comparison text for page {number} to {recipient}?\n\n"
             f"What is sent: the text each of the {len(results)} compared OCR models "
             "recognized on this page, with each model's name, time, confidence and line "
             f"differences ({sent}), and a request to explain the differences.\n\n"
             "The page image is not sent. The answer does not change your page or its text.",
             COMPARE_TITLE,
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-            self,
-        )
-        if answer != wx.YES:
+        ):
             self.say("Nothing was sent.")
             return
         self._app_ai_request(
@@ -139,7 +161,7 @@ class ScanAiFeaturesMixin(ScanAskPage):
         )
 
 
-class ScanAiMixin(ScanAiFeaturesMixin, AppAiMixin):
+class ScanAiMixin(ScanAiFeaturesMixin, CheckDescriptionMixin, AppAiMixin):
     """The shared hosted-AI commands on the Scan window: hooks, no commands."""
 
     _AI_APP = "scan"
@@ -158,6 +180,17 @@ class ScanAiMixin(ScanAiFeaturesMixin, AppAiMixin):
         if host is None:
             host = self._scan_ai_host = AppAiHost(self, app="scan", agent_name=AGENT_NAME)
         return host
+
+    def _check_description_confirm(self, question, title):
+        """Check AI Description asks with Scan's own Send / Don't send question."""
+        return confirm_ai_send(self, question, title)
+
+    def _app_ai_refresh_enabled(self):
+        """The shared rows, then Scan's own: its page commands follow the same rule."""
+        self._scan_ai_can_act = None  # the connection may have changed: read it again
+        super()._app_ai_refresh_enabled()
+        if self.GetMenuBar() is not None:  # not while the bar is still being built
+            self.update()
 
     def _register_app_ai_commands(self):
         """Scan's ``commands`` maps a key to its menu item; add Scan's own AI rows."""

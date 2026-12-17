@@ -70,7 +70,6 @@
     "openvino",
     "pdfminer",
     "pdfminer-six",
-    "phonon-models",
     "pil",
     "pptx",
     "psutil",
@@ -114,7 +113,8 @@
     "yt-dlp-ejs",
     "yt_dlp",
     "yt_dlp_ejs",
-    "zstandard"
+    "zstandard",
+    "zxingcpp"
   ],
   "tools": [
     "codex",

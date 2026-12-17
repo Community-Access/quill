@@ -257,3 +257,116 @@ def test_the_built_launcher_without_a_slot_starts_stable(
     assert subprocess.run([str(launcher)], env=env, timeout=120).returncode == 0
     assert len(ch.calls(stable / "QuillVilleRuntime.exe")) == 1
     assert ch.calls(beta / "QuillVilleRuntime.exe") == []
+
+
+def test_radio_setup_upgrade_repair_and_return_to_stable(
+    radio_launcher: Path, harness: dict[str, Path], tmp_path: Path
+) -> None:
+    """Exercise the unsigned Inno fragment and actual launcher with a process recorder.
+
+    Seed the 3.0.4 layout. No production installer, registry, shortcut, real
+    user profile or downloadable payload is needed. Only the runtime root is
+    redirected in the fragment. The recorder replaces Python and logs both
+    the installer's administrative commands and the launcher's app command.
+    """
+    from scripts.build_windows_distribution import find_inno_setup_compiler
+
+    iscc = find_inno_setup_compiler()
+    if iscc is None:
+        pytest.skip("Requires Inno Setup")
+    app = _app(tmp_path, None)
+    local = app / "Local"
+    roaming = tmp_path / "roaming"
+    profile = roaming / "Quill"
+    profile.mkdir(parents=True)
+    originals = {
+        "radio_favorites.json": b'{"stations":[],"nickname":"Caf\\u00e9"}',
+        "radio_history.json": b'{"volume":40}',
+    }
+    for name, contents in originals.items():
+        (profile / name).write_bytes(contents)
+    old = _runtime(local, "3.13", harness["fakeproc"], python="3.13.15")
+    env = dict(os.environ, LOCALAPPDATA=str(local), APPDATA=str(roaming))
+    source = ch.REPO / "installer" / "shared-runtime.iss"
+    fragment = source.read_text(encoding="utf-8").replace(
+        r"{localappdata}\QuillVille\Runtime", r"{app}\Local\QuillVille\Runtime"
+    )
+    assert "{localappdata}" not in fragment.lower()
+    assert r"ExpandConstant('{app}\Local\QuillVille\Runtime')" in fragment
+    include = tmp_path / "runtime.iss"
+    include.write_text(fragment, encoding="utf-8-sig")
+    payload = _runtime(tmp_path / "stage", PYTHON_MAJOR, harness["fakeproc"])
+    for engine, names in {
+        "copilot": ("runtime.node", "COPILOT-CLI-LICENSE.txt"),
+        "codex": ("codex-app-server.exe", "CODEX-LICENSE.txt", "CODEX-NOTICE.txt"),
+    }.items():
+        folder = payload / "tools" / engine
+        folder.mkdir(parents=True)
+        for name in names:
+            (folder / name).write_bytes(b"fixture")
+    script = tmp_path / "radio.iss"
+    script.write_text(
+        f"""#define RuntimeVersion "{PYTHON_MAJOR}.8"
+#define RuntimeSourceDir "{payload}"
+#define AppRefId "radio"
+#define AppVersion "4.0.0-beta.1"
+[Setup]
+AppId=QuillRadioRuntimeTest
+AppName=Quill Radio test
+AppVersion={{#AppVersion}}
+DefaultDirName={app}
+UsePreviousAppDir=no
+PrivilegesRequired=lowest
+Uninstallable=no
+CloseApplications=no
+Compression=none
+OutputDir={tmp_path}
+OutputBaseFilename=setup-test
+[Types]
+Name: "full"; Description: "Full"
+[Components]
+Name: "runtime"; Description: "Runtime"; Types: full; Flags: fixed
+[Files]
+Source: "{radio_launcher}"; DestDir: "{{app}}"; Flags: ignoreversion
+#include "{include}"
+""",
+        encoding="utf-8-sig",
+    )
+    built = subprocess.run([str(iscc), "/Q", str(script)], capture_output=True, timeout=300)
+    assert built.returncode == 0, built.stdout[-4000:] + built.stderr[-4000:]
+
+    def install_and_launch(channel: str, slot: str) -> Path:
+        runtime = local / "QuillVille" / "Runtime" / slot / "QuillVilleRuntime.exe"
+        before = len(ch.calls(runtime))
+        subprocess.run(
+            [
+                str(tmp_path / "setup-test.exe"),
+                "/VERYSILENT",
+                "/SUPPRESSMSGBOXES",
+                "/NORESTART",
+                f"/DIR={app}",
+                f"/CHANNEL={channel}",
+            ],
+            env=env,
+            timeout=120,
+            check=True,
+        )
+        assert runtime.is_file()
+        commands = ch.calls(runtime)[before:]
+        assert any(f"runtime_cli register radio {slot}" in command for command in commands)
+        assert _probe(harness, app, local)["root"] == str(runtime.parent)
+        subprocess.run([str(app / radio_launcher.name)], env=env, timeout=120, check=True)
+        assert "-m quill.apps.radio" in ch.calls(runtime)[-1]
+        for name, contents in originals.items():
+            assert (profile / name).read_bytes() == contents
+        return runtime
+
+    stable = install_and_launch("stable", PYTHON_MAJOR)
+    beta = install_and_launch("beta", f"{PYTHON_MAJOR}-beta")
+    beta.unlink()
+    assert _probe(harness, app, local)["rc"] == "-1"
+    install_and_launch("beta", f"{PYTHON_MAJOR}-beta")
+    beta_calls = ch.calls(beta)
+    assert install_and_launch("stable", PYTHON_MAJOR) == stable
+    assert ch.calls(beta) == beta_calls
+    assert (old / "QuillVilleRuntime.exe").is_file()

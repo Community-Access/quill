@@ -34,6 +34,9 @@ RADIO_LISTENER_ENTRIES: dict[str, str] = {
     "core/radio/recording_song_log.py::save_song_log": "cache",
     # Cast's clips (<data>/podcast-clips.json): the start and end the listener
     # marked in an episode. Version-stamped; an unreadable file is "no clips".
+    # Full snapshots and schedule-only edits write the same shared library.
+    "core/podcasts/library_transaction.py::save": "content",
+    "core/podcasts/library_transaction.py::write": "content",
     "core/podcasts/clips.py::save": "content",
 }
 

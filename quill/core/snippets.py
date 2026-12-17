@@ -1,14 +1,23 @@
 from __future__ import annotations
 
-import json
+import logging
+import math
 import re
 from dataclasses import dataclass, replace
 from datetime import datetime
 from pathlib import Path
 
+from quill.core.error_codes import CodedError
 from quill.core.list_search import SearchTerms
 from quill.core.paths import app_data_dir
-from quill.core.storage import write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json_strict,
+    write_json_atomic,
+)
+
+logger = logging.getLogger(__name__)
 
 
 @dataclass(slots=True)
@@ -237,7 +246,7 @@ def snippet_library_from_dict(payload: object) -> SnippetLibrary:
     """
     if not isinstance(payload, dict):
         return SnippetLibrary(version=_DEFAULT_LIBRARY_VERSION, snippets=[])
-    version = int(payload.get("version", _DEFAULT_LIBRARY_VERSION))
+    version = _library_version(payload.get("version", _DEFAULT_LIBRARY_VERSION))
     snippets: list[Snippet] = []
     raw_snippets = payload.get("snippets", [])
     if not isinstance(raw_snippets, list):
@@ -265,16 +274,73 @@ def snippet_library_from_dict(payload: object) -> SnippetLibrary:
     return SnippetLibrary(version=version, snippets=snippets)
 
 
+class SnippetLibraryUnavailableError(CodedError, OSError):
+    """``save_snippet_library`` refused: the library could not be read when loaded.
+
+    An ``OSError`` so a caller that already absorbs a failed write absorbs
+    this too. Saving then would have replaced the user's snippets with the
+    empty library the failed load produced (finding #2669).
+    """
+
+    code = "QUILL-CORE-SNIPPETS-STORE-UNAVAILABLE"
+
+
+# Library files that could not be read at load time; a save to one is refused
+# until a later load reads it.
+_UNSAVABLE: set[Path] = set()
+
+
+def _library_version(value: object) -> int:
+    """A stored version as an int; anything hand-edited or hostile is the default."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return _DEFAULT_LIBRARY_VERSION
+    if isinstance(value, float) and not math.isfinite(value):
+        return _DEFAULT_LIBRARY_VERSION
+    return int(value)
+
+
 def load_snippet_library(path: Path | None = None) -> SnippetLibrary:
+    """Read a snippet library. Never raises over the file's contents.
+
+    For the user's own library (the default path) a damaged file -- not JSON,
+    not UTF-8, not an object -- is moved aside as ``<name>.bad-<n>`` and the
+    library starts empty; a file that could not be *read* (a sharing
+    violation) is left exactly as it is and a save to it is refused. A
+    damaged file somebody chose to import is read as empty and left alone.
+    """
     target = path or snippet_library_path()
-    if not target.exists():
-        return SnippetLibrary(version=_DEFAULT_LIBRARY_VERSION, snippets=[])
-    payload = json.loads(target.read_text(encoding="utf-8"))
+    own_library = path is None or target == snippet_library_path()
+    empty = SnippetLibrary(version=_DEFAULT_LIBRARY_VERSION, snippets=[])
+    try:
+        payload = read_json_strict(target, default=None)
+    except StoreUnreadableError as exc:
+        if not own_library:
+            logger.warning("snippets: %s", exc)
+            return empty
+        if exc.damaged and quarantine_damaged(target) is not None:
+            logger.warning("snippets: %s Kept it aside and started empty.", exc)
+            _UNSAVABLE.discard(target)
+        else:
+            logger.warning("snippets: %s Not saving over it this session.", exc)
+            _UNSAVABLE.add(target)
+        return empty
+    if payload is not None and not isinstance(payload, dict) and own_library:
+        moved = quarantine_damaged(target)
+        logger.warning("snippets: %s is not a JSON object; kept it as %s.", target.name, moved)
+        if moved is None:
+            _UNSAVABLE.add(target)
+            return empty
+    _UNSAVABLE.discard(target)
     return snippet_library_from_dict(payload)
 
 
 def save_snippet_library(library: SnippetLibrary, path: Path | None = None) -> Path:
     target = path or snippet_library_path()
+    if target in _UNSAVABLE:
+        raise SnippetLibraryUnavailableError(
+            f"{target.name} could not be read when it was loaded, so it was not saved "
+            "over; your snippets in it are unchanged. Restart QUILL to try again."
+        )
     write_json_atomic(target, library.to_dict())
     return target
 

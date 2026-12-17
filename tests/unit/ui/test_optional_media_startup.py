@@ -414,6 +414,31 @@ def test_partial_podcast_failure_rolls_back_and_retries(monkeypatch: Any) -> Non
     assert host._podcast_runtime_failed is False
 
 
+def test_disable_from_wake_timer_dialog_warns_if_profile_is_busy(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    from quill.core.file_lock import guarded_write
+    from quill.core.radio.wake_timer import WakeUpSetting, load_wake_setting, save_wake_setting
+    from quill.ui.radio import wake_timer_dialog
+
+    save_wake_setting(tmp_path, WakeUpSetting(enabled=True, time_of_day="08:00"))
+    spoken: list[str] = []
+    host = SimpleNamespace(frame=None, _radio_favorites=[], _announce=spoken.append)
+    monkeypatch.setattr("quill.ui.main_frame_radio.app_data_dir", lambda: tmp_path)
+    monkeypatch.setattr(
+        wake_timer_dialog,
+        "WakeUpTimerDialog",
+        lambda *_args, **_kwargs: SimpleNamespace(show=WakeUpSetting),
+    )
+    with guarded_write(tmp_path / "radio_wake_timer.json", require_lock=True):
+        RadioMixin.open_wake_timer_dialog(host)
+    assert load_wake_setting(tmp_path).enabled
+    assert len(spoken) == 1 and "previous timer may still play" in spoken[0]
+    RadioMixin.open_wake_timer_dialog(host)
+    assert not load_wake_setting(tmp_path).enabled
+    assert spoken[-1] == "Wake-up timer turned off."
+
+
 def test_queued_wake_is_blocked_after_the_feature_is_disabled(monkeypatch: Any) -> None:
     monkeypatch.setattr("quill.ui.startup_launch.ssl_trust_ready", lambda: True)
     host = _ProfileHost()

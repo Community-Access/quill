@@ -19,6 +19,8 @@ import json
 import time
 from pathlib import Path
 
+from quill.core.ai import model_fallback, openai_reasoning
+from quill.core.ai.description_text import clean_description
 from quill.core.assistant_ai import (
     _DEFAULT_MAX_TOKENS,
     AssistantConnectionSettings,
@@ -144,10 +146,13 @@ def build_image_description_body(
         {"type": "text", "text": prompt},
         {"type": "image_url", "image_url": {"url": data_uri}},
     ]
+    # OpenAI's own models (GPT-6, which replaced gpt-4o) refuse max_tokens and
+    # take max_completion_tokens with the lowest reasoning effort, as
+    # build_chat_body sends; other OpenAI-compatible hosts keep the older name.
     return {
         "model": model,
         "messages": [{"role": "user", "content": content}],
-        "max_tokens": max_tokens,
+        **openai_reasoning.completion_fields(normalized, model, max_tokens),
     }
 
 
@@ -177,12 +182,14 @@ def describe_image(
     from quill.core.ai import chosen_route
 
     if provider == chosen_route.ROUTE_PROVIDER:  # the AI chosen in Choose Your AI
-        return chosen_route.send_picture(Path(image_path), prompt)
+        routed, routed_error = chosen_route.send_picture(Path(image_path), prompt)
+        return (clean_description(routed) if routed else routed), routed_error
     host = (settings.host or "").strip().rstrip("/") or default_host_for_provider(provider)
     policy_error = _validate_endpoint_security(provider, host)
     if policy_error:
         return None, policy_error
     model = (settings.model or "").strip() or default_model_for_provider(provider)
+    model = model_fallback.remembered(provider, model)  # a retired model's successor
     # Pre-flight (dynamic, no hardcoded model list): ask Ollama /api/show for the
     # model's real capabilities. If it confirms the model lacks "vision", fail
     # fast with an actionable message before a doomed request. If capabilities
@@ -236,7 +243,7 @@ def describe_image(
     for attempt in range(1, attempts + 1):
         text, error = _post_chat(endpoint, headers, body, provider, timeout_seconds=timeout_seconds)
         if error is None:
-            return text, None
+            return clean_description(text), None  # plain words (#2276)
         last_error = error
         wait = _chat_retry_wait(error, attempt, attempts)
         if wait is None:

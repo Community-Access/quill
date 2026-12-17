@@ -156,6 +156,22 @@ def _no_real_update_check(monkeypatch) -> list[str]:
     return submitted
 
 
+@pytest.fixture(autouse=True)
+def _no_real_screen_capture(monkeypatch) -> list[str]:
+    """The four Describe commands record their capture and never take one.
+
+    Unfaked, the sweep took a real screenshot of the test machine on a real
+    thread. The command passes on what it says at once ("Capturing the screen.").
+    """
+    from quill.ui import describe_screen_commands
+
+    submitted: list[str] = []
+    monkeypatch.setattr(
+        describe_screen_commands, "_submit", lambda name, *_a, **_k: submitted.append(name)
+    )
+    return submitted
+
+
 @pytest.fixture
 def opened_windows(monkeypatch, wx_session_app, wx_call_after) -> list[str]:
     """Every wx window a command tried to show, by class name."""
@@ -198,6 +214,20 @@ def opened_windows(monkeypatch, wx_session_app, wx_call_after) -> list[str]:
     monkeypatch.setattr(wx.Dialog, "__init__", refuse("Dialog"))
     monkeypatch.setattr(wx.Frame, "__init__", refuse("Frame"))
     return shown
+
+
+@pytest.fixture(autouse=True)
+def _own_clipboard(monkeypatch: pytest.MonkeyPatch) -> None:
+    """An empty clipboard of the sweep's own, never the machine's.
+
+    The clipboard commands (Clear, Open from, Save, Say, Paste File) reach
+    ``wx.TheClipboard`` directly. Run against the real one, Clear Clipboard
+    emptied it under a machine_global test on another worker that was reading
+    back what it had just copied (CI, 2026-12-13).
+    """
+    from tests.real_output_guard import FakeClipboard
+
+    monkeypatch.setattr(wx, "TheClipboard", FakeClipboard())
 
 
 @pytest.mark.parametrize("handler", HANDLERS)

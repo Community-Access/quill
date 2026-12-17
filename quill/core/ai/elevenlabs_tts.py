@@ -25,15 +25,30 @@ from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.ai.tts import TTSAuthError, TTSCancelledError, TTSError, chunk_text
+from quill.core.atomic_io import atomic_output
 
 # Default ElevenLabs model. ``eleven_multilingual_v2`` is the high-quality narration
-# model; ``eleven_turbo_v2_5`` is the faster/cheaper option.
+# model; ``eleven_flash_v2_5`` is the faster/cheaper option.
 DEFAULT_MODEL = "eleven_multilingual_v2"
-TURBO_MODEL = "eleven_turbo_v2_5"
+FLASH_MODEL = "eleven_flash_v2_5"
 MODELS: list[tuple[str, str]] = [
     (DEFAULT_MODEL, "Multilingual v2 (high quality)"),
-    (TURBO_MODEL, "Turbo v2.5 (fast)"),
+    (FLASH_MODEL, "Flash v2.5 (fast)"),
 ]
+
+#: Deprecated ElevenLabs models and their named replacements, from ElevenLabs'
+#: own models page (elevenlabs.io/docs/models, read 2026-12-15). A saved choice
+#: of one is sent as its replacement (:func:`current_model`).
+RETIRED: dict[str, str] = {
+    "eleven_turbo_v2_5": "eleven_flash_v2_5",
+    "eleven_turbo_v2": "eleven_flash_v2",
+}
+
+
+def current_model(model: str) -> str:
+    """*model*, or its replacement when ElevenLabs has deprecated it."""
+    return RETIRED.get(str(model or "").strip(), model)
+
 
 # A small fallback list of ElevenLabs premade voices so the picker is never empty
 # before the user refreshes from their own account. (Account voices are fetched on
@@ -149,7 +164,7 @@ def _synthesize_chunk(client: object, text: str, *, voice: str, model: str) -> b
         response = client.text_to_speech.convert(  # type: ignore[attr-defined]
             voice_id=voice,
             text=text,
-            model_id=model,
+            model_id=current_model(model),
             output_format=_OUTPUT_FORMAT,
         )
     except Exception as exc:  # noqa: BLE001
@@ -177,7 +192,7 @@ def synthesize_wav(
         response = client.text_to_speech.convert(  # type: ignore[attr-defined]
             voice_id=voice,
             text=text,
-            model_id=model,
+            model_id=current_model(model),
             output_format=_PCM_OUTPUT_FORMAT,
         )
     except Exception as exc:  # noqa: BLE001
@@ -224,16 +239,17 @@ def export_audio(
     out = out if out.suffix.lower() == ".mp3" else out.with_suffix(".mp3")
     out.parent.mkdir(parents=True, exist_ok=True)
     total = len(chunks)
-    with out.open("wb") as handle:
+    written = 0
+    # Written beside the target and moved into place only when every chunk
+    # arrived: a cancel or a provider error (401, 429, network) never truncates
+    # an earlier export of the same name or leaves partial audio (#2339).
+    with atomic_output(out) as temp, temp.open("wb") as handle:
         for index, chunk in enumerate(chunks):
             if cancel_event is not None and cancel_event.is_set():
-                handle.close()
-                out.unlink(missing_ok=True)
                 raise TTSCancelledError("Export cancelled by user.")
-            handle.write(_synthesize_chunk(client, chunk, voice=voice, model=model))
+            written += handle.write(_synthesize_chunk(client, chunk, voice=voice, model=model))
             if on_progress is not None:
                 on_progress(index + 1, total)
-    if not out.exists() or out.stat().st_size == 0:
-        out.unlink(missing_ok=True)
-        raise TTSError("ElevenLabs export produced an empty file.")
+        if written == 0:
+            raise TTSError("ElevenLabs export produced an empty file.")
     return out

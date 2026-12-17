@@ -20,6 +20,8 @@ what happened, and Update History records the undo. When the installer itself
 does not finish (it exits with an error, or permission is refused), nothing
 was changed: the helper starts the old version again without waiting, and
 writes ``"install_failed": true`` instead, which the app reports the same way.
+When the app itself is still open five minutes after "Install and restart
+now", the helper changes nothing and writes ``"still_open": true`` (#3964).
 
 **What is kept, and for how long** (owner decisions, 2026-10-03 and
 2026-10-04). The installer of the version you are running is kept in
@@ -312,6 +314,28 @@ def _confirm(
             ),
         )
         _clear(updates)
+    elif result.get("still_open") and _same(result.get("version"), version):
+        # The helper gave up waiting for this app to close (#3964).
+        failed = str(result.get("failed_version") or pending.get("to") or "")
+        history.record(
+            app_key,
+            "failed",
+            from_version=version,
+            to_version=failed,
+            detail=f"{app_name} was still open, so {failed} was not installed.",
+            path=history_path,
+            now=moment,
+        )
+        report = StartReport(
+            install_failed=failed,
+            notice=(
+                f"The update to {_shown(failed)} was not installed, because {app_name} was "
+                f"still open five minutes after you chose to install it. {app_name} is still "
+                f"{_shown(version)} and nothing of yours was changed. Choose Check for "
+                "Updates to try again."
+            ),
+        )
+        _clear(updates)
     elif pending and _same(pending.get("to"), version):
         _promote_kept(updates, pending, moment)
         history.record(
@@ -446,6 +470,12 @@ def _age_out(updates: Path, moment: datetime) -> None:
         setup.unlink(missing_ok=True)
     old_folder = Path(str(previous.get("folder") or ""))
     if previous.get("folder") and old_folder.name.endswith(".previous") and old_folder.is_dir():
-        shutil.rmtree(old_folder, ignore_errors=True)
+        # A recovered or interrupted portable copy may now contain user data.
+        try:
+            (old_folder / "data").lstat()
+        except FileNotFoundError:
+            shutil.rmtree(old_folder, ignore_errors=True)
+        except OSError:
+            pass  # An unreadable backup is not safe to discard.
     state.pop("previous", None)
     _write(folder / _STATE, state)

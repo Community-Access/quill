@@ -16,7 +16,10 @@ from quill.ui.dialog_contract import show_message_box
 def installation_status(prefs):
     exe = installed_engine(prefs.executable)
     if not exe or not exe.is_absolute() or not exe.is_file():
-        return False, "Tesseract executable missing. Check OCR settings or choose Get Tesseract."
+        return False, (
+            "Tesseract was not found. Choose Read, Get Tesseract, or set its place in "
+            "Read, Reading models and settings."
+        )
     try:
         version = run_subprocess_safely([str(exe), "--version"], timeout_seconds=8)
         args = [str(exe), "--list-langs"]
@@ -24,13 +27,22 @@ def installation_status(prefs):
             args += ["--tessdata-dir", prefs.tessdata]
         langs = run_subprocess_safely(args, timeout_seconds=8)
     except (OSError, subprocess.TimeoutExpired):
-        return False, "Could not start Tesseract. Check OCR settings or choose Get Tesseract."
+        return False, (
+            "Could not start Tesseract. Check Read, Reading models and settings, or "
+            "choose Read, Get Tesseract."
+        )
     banner = (version.stdout.strip() or version.stderr.strip()).lower()
     if version.returncode or not banner.startswith("tesseract "):
         return False, "The selected executable did not identify itself as Tesseract."
     if langs.returncode or not set(prefs.language.split("+")) <= set(langs.stdout.splitlines()):
-        return False, "Language data missing. Check OCR settings or choose Get Tesseract."
-    return True, f"Tesseract is ready for {prefs.language}. Choose Recognize current page to retry."
+        return False, (
+            "Language data missing. Check Read, Reading models and settings, or choose "
+            "Read, Get Tesseract."
+        )
+    return True, (
+        f"Tesseract is ready for {prefs.language}. "
+        "Choose Read, Read this page again to read with it."
+    )
 
 
 class GetTesseractMixin:
@@ -42,7 +54,10 @@ class GetTesseractMixin:
             try:
                 ready, message = result.result()
             except Exception:
-                self.finish("Could not check Tesseract. Check OCR settings and try again.")
+                self.finish(
+                    "Could not check Tesseract. Check Read, Reading models and settings, "
+                    "and try again."
+                )
                 return
             self.finish(message)
             if ready or not offer:
@@ -94,7 +109,7 @@ class GetTesseractMixin:
                 self.finish(f"Get Tesseract: {exc}")
                 return
             self.finish(
-                "Complete or cancel Windows setup, then choose Scan > Get Tesseract to check again."
+                "Complete or cancel Windows setup, then choose Read, Get Tesseract to check again."
             )
 
         self.worker(

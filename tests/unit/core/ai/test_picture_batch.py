@@ -93,7 +93,8 @@ def test_the_ceiling_caps_one_run_and_the_question_names_count_and_receiver(tmp_
     assert sentence == (
         "5 pictures will go to OpenAI on your ChatGPT plan, with each picture's date, camera "
         "and lens, one at a time. 1 is described already and not sent again. This run stops "
-        "after 5; 6 are left for the next run. Send them?"
+        "after 5 described; 6 are left for the next run. A picture the AI declines does not "
+        "count, and the next one takes its place. Send them?"
     )
 
 

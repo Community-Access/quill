@@ -1,7 +1,7 @@
 """The device a player is routed to, and switching it live -- once, for all of them.
 
 QUILL Cast's podcast controller and the shared transport panel (Audio Studio,
-Quill Media Player) both gained the same three methods when the family learned
+QUILL Player) both gained the same three methods when the family learned
 to choose a sound card, and two copies of "remember the device, ask the engine
 to take it, keep the old one if it will not" is exactly how the two drift into
 answering differently.

@@ -27,6 +27,16 @@ AI_ENTRIES: dict[str, str] = {
     # two flags, "ended by GitHub" and "not available for your account", so the
     # Choose Your AI row says them after a restart. No token; a sign-in clears it.
     "core/ai/copilot_state.py::_save": "marker",
+    # The last Check AI Description (#2284, <data>/diagnostics/ai-description-
+    # check.json): the verdict, the AI and model, and the answer, read only by
+    # the diagnostic bundle. Overwritten by every check; lost, a bug report
+    # simply has no such section.
+    "core/ai/description_check.py::save_result": "cache",
+    # Which retired AI models were swapped for which (#4156, <data>/ai_model_
+    # replacements.json): provider -> {retired model: its successor}, written
+    # when a provider answers a model 404 and read by every app's request path.
+    # Lost, the next request meets the 404 once more and finds the successor again.
+    "core/ai/model_fallback.py::_record": "cache",
     # Per-app Copilot feature choices. The file carries a schema stamp, but
     # does not yet use the versioned-store migration contract.
     "core/ai/copilot_preferences.py::save_copilot_preferences": "needs-versioning",

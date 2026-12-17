@@ -9,7 +9,11 @@ def test_release_catalog_agrees_with_every_release_consumer() -> None:
 
 
 def test_every_product_has_one_maintained_release_identity() -> None:
-    assert len(PRODUCTS) == 15
+    assert len(PRODUCTS) == 17
+    capture = BY_KEY["capture"]
+    assert not capture.buildable and capture.wave == "held"
+    assert all(product.in_quillville for product in PRODUCTS if product.released)
+    assert not (capture.shared_runtime or capture.released or capture.in_quillville)
     assert BY_KEY["quillpress"].wave == BY_KEY["quillgithub"].wave == "held"
     assert BY_KEY["quillscan"].wave == "held"
     assert not BY_KEY["quillscan"].shared_runtime
@@ -22,9 +26,18 @@ def test_every_product_has_one_maintained_release_identity() -> None:
 
 
 def test_preview_platform_wave_precedes_companions_social_and_beacon() -> None:
-    first = {"quill", "quilllite", "radio", "cast", "transcribe", "converter", "weather"}
+    first = {
+        "quill",
+        "quilllite",
+        "radio",
+        "cast",
+        "transcribe",
+        "converter",
+        "weather",
+    }
     companion = {"studio", "inkwell"}
     assert {key for key, product in BY_KEY.items() if product.wave == "platform"} == first
     assert {key for key, product in BY_KEY.items() if product.wave == "companion"} == companion
     assert BY_KEY["social"].wave == BY_KEY["beacon"].wave == "later"
     assert BY_KEY["player"].wave == "held"
+    assert BY_KEY["quillville"].wave == "held"  # until it ships (2026-12-09)

@@ -291,3 +291,43 @@ def test_escape_can_reach_the_clear_because_the_results_count_as_active() -> Non
     )
 
     assert host._find_active is True
+
+
+def test_previous_search_and_late_partial_cannot_replace_the_final_answer(monkeypatch):
+    host = _Host()
+    jobs = []
+    stops = []
+    feedback = browse_search_all.browse_feedback
+    monkeypatch.setattr(feedback, "start_search_notice", lambda *_args: None)
+    monkeypatch.setattr(feedback, "stop_search_notice", lambda _host: stops.append(True))
+    monkeypatch.setattr(browse_search_all, "_RECENT_RESULTS", {})
+    monkeypatch.setattr(host._task_manager, "submit", lambda *_args, **kw: jobs.append(kw))
+    answer = _found([leaf(_station("Jazz FM"), note="Station")])
+    browse_search_all.run(host, query="first")
+    browse_search_all.run(host, query="second")
+    jobs[0]["on_success"]("", answer)
+    jobs[1]["on_failure"]("", RuntimeError("stale"))
+    jobs[1]["on_success"]("", answer)
+    assert stops == []
+    assert _rows(host) == ["Search All Sources..."]
+    jobs[3]["on_success"]("", answer)
+    before = host.said.copy()
+    jobs[2]["on_success"]("", answer)
+    assert host.said == before
+    assert stops == [True]
+    assert _rows(host)[1] == 'Search Results: "second"  (1)'
+    assert "first" not in browse_search_all._RECENT_RESULTS
+
+
+def test_clearing_partial_results_cancels_the_outstanding_full_answer(monkeypatch):
+    host = _Host()
+    jobs = []
+    monkeypatch.setattr(browse_search_all.browse_feedback, "start_search_notice", lambda *_: None)
+    monkeypatch.setattr(host._task_manager, "submit", lambda *_args, **kw: jobs.append(kw))
+    monkeypatch.setattr(browse_search_all, "_RECENT_RESULTS", {})
+    answer = _found([leaf(_station("Jazz FM"), note="Station")])
+    browse_search_all.run(host, query="cancel me")
+    jobs[0]["on_success"]("", answer)
+    assert browse_search_all.clear_results(host)
+    jobs[1]["on_success"]("", answer)
+    assert _rows(host) == ["Search All Sources..."]

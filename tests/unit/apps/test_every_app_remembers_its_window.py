@@ -35,6 +35,7 @@ _MAIN_WINDOW: dict[str, str] = {
     "player": "quill/apps/player.py",
     "inkwell": "quill/apps/inkwell.py",
     "transcribe": "quill/apps/transcribe.py",
+    "quillville": "quill/apps/quillville.py",
 }
 
 
@@ -60,6 +61,13 @@ def test_beacon_is_wired_too() -> None:
     """Not in APP_NAMES -- it is a browser companion rather than a launchable
     sibling -- but it is a main window and it opened at 1100x720 every time."""
     assert 'apply_window_geometry(self, "beacon"' in _source("quill/apps/beacon/app.py")
+
+
+def test_quill_scan_is_wired_too() -> None:
+    """Not in APP_NAMES either, and missed for that reason: it opened at wx's
+    default size, about 500 by 300, so a page's text wrapped every few words
+    (2026-12-08)."""
+    assert 'apply_window_geometry(self, "scan"' in _source("quill/apps/scan.py")
 
 
 def test_every_launchable_app_is_accounted_for() -> None:

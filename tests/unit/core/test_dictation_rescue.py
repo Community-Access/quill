@@ -14,6 +14,7 @@ Nothing here needs a microphone or touches a real window.
 
 from __future__ import annotations
 
+import json
 import logging
 import sys
 import zipfile
@@ -391,3 +392,15 @@ def test_no_transcript_text_reaches_the_log_or_a_crash_bundle(
     with zipfile.ZipFile(bundle) as archive:
         for name in archive.namelist():
             assert SECRET.lower() not in archive.read(name).decode("utf-8", "replace").lower()
+
+
+def test_a_hand_edited_saved_at_skips_only_that_entry(tmp_path: Path) -> None:
+    """#2710 item 2: one bad timestamp used to raise into the kept-words list."""
+    keep = _keep(tmp_path)
+    good = keep.keep("held", SECRET)
+    bad = keep.keep("held", "other words")
+    path = keep._path(bad)
+    data = json.loads(path.read_text(encoding="utf-8"))
+    data["saved_at"] = "yesterday"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert [k.entry_id for k in _keep(tmp_path).kept()] == [good]
