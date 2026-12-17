@@ -24,9 +24,28 @@ import wx
 
 from quill.core.abbreviations import is_trigger_char, try_expand
 from quill.core.sound_events import SoundEvent
+from quill.core.text_units import native_length
 from quill.ui.atomic_edit import replace_as_one_undo
 
 __all__ = ["DocumentAbbreviationsMixin"]
+
+
+def _abbreviation_context(control: Any, caret: int, library: Any) -> str:
+    """Read only the word ending at the trigger, with room for its left boundary."""
+    start = max(0, caret - 64)
+    text = control.GetRange(start, caret)
+    if start and not any(c.isspace() for c in text[:-1]):
+        # Never match just the tail of a longer word. Widen the range only
+        # for a potentially long shortcut, allowing two UTF-16 units per
+        # character plus the left boundary and the trigger.
+        longest = max((len(a.abbreviation) for a in library.abbreviations if a.enabled), default=0)
+        wider = max(0, caret - (2 * longest + 2))
+        if wider >= start:
+            return ""
+        text = control.GetRange(wider, caret)
+        if wider and not any(c.isspace() for c in text[:-1]):
+            return ""
+    return str(text)
 
 
 class DocumentAbbreviationsMixin:
@@ -52,8 +71,8 @@ class DocumentAbbreviationsMixin:
             # whole document to find that out (bad.md T1).
             if caret < 2 or not is_trigger_char(self.control.GetRange(caret - 1, caret)):
                 return
-            text = self.control.GetValue()
-            match = try_expand(text, caret, library, clipboard_provider=self._clipboard_text)
+            text = _abbreviation_context(self.control, caret, library)
+            match = try_expand(text, len(text), library, clipboard_provider=self._clipboard_text)
         except Exception:  # noqa: BLE001 - expansion must never break typing
             return
         if match is None:
@@ -65,10 +84,16 @@ class DocumentAbbreviationsMixin:
         # a key for it -- and a screen reader says nothing at all, because no
         # focus moved and no control was named.
         self._cue(SoundEvent.ABBREVIATION_EXPANDED)
-        replace_as_one_undo(self.control, match.token_start, match.token_end, match.resolved_text)
-        landing = match.token_start + (
-            match.cursor_offset if match.has_cursor else len(match.resolved_text)
+        # Match offsets are Python indices in the slice. Work back from the
+        # native caret so earlier emoji and normalized line endings do not
+        # change the edit range. The one-character trigger stays in place.
+        end = caret - 1
+        start = end - native_length(text[match.token_start : match.token_end])
+        replace_as_one_undo(self.control, start, end, match.resolved_text)
+        before_cursor = (
+            match.resolved_text[: match.cursor_offset] if match.has_cursor else match.resolved_text
         )
+        landing = start + native_length(before_cursor)
         if match.trailing_space:
             self.control.WriteText(" ")
         self.control.SetInsertionPoint(min(landing, self.control.GetLastPosition()))
