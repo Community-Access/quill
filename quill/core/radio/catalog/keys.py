@@ -40,13 +40,13 @@ def normalize_stream_url(url: str) -> str:
         return ""
     try:
         parts = urlsplit(text)
+        port = parts.port  # The port is validated lazily, not by urlsplit.
     except ValueError:
         return text
     scheme = parts.scheme.lower()
     host = (parts.hostname or "").lower()
     if not scheme or not host:
         return text
-    port = parts.port
     netloc = host if port is None or _DEFAULT_PORTS.get(scheme) == port else f"{host}:{port}"
     query = "&".join(
         pair

@@ -55,6 +55,7 @@ GROUPS: tuple[str, ...] = (
     "The models VS Code offers",
     "Whisper, English only",
     "Whisper, many languages",
+    "Whisper with names",
     "Lighter",
 )
 
@@ -379,10 +380,11 @@ def ram_tier_sentence(tier: int) -> str:
 def tasks_for(model_id: str, kind: str, languages: tuple[str, ...]) -> frozenset[str]:
     """Every model transcribes, and every model gives phrase timestamps (the
     voice detector cuts the phrases, so the times are the same for all).
-    Multilingual Whisper translates into English (``task="translate"``);
+    Multilingual Whisper, with names or without, translates into English
+    (``task="translate"``);
     hotwords only for :data:`HOTWORD_MODELS`."""
     found = {TRANSCRIBE, TIMESTAMPS}
-    if kind == "whisper" and set(languages) - {"en"}:
+    if kind in {"whisper", "whisper_ct2"} and set(languages) - {"en"}:
         found.add(TRANSLATE)
     if model_id in HOTWORD_MODELS:
         found.add(HOTWORDS)

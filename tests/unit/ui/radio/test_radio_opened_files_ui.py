@@ -157,6 +157,24 @@ def test_a_playlist_file_is_imported_once_and_played(app: _App, clock, tmp_path)
     assert app.said[-1] == "Playing Mix. a."
 
 
+@pytest.mark.parametrize(
+    ("name", "body"),
+    [
+        ("Mix.m3u8", "#EXTM3U\n#EXTINF:Infinity,Song\na.mp3\nb.mp3\n"),
+        ("Mix.pls", "[playlist]\nFile1=a.mp3\nTitle²=Other\nFile2=b.mp3\n"),
+    ],
+)
+def test_open_keeps_the_music_when_optional_metadata_is_invalid(app, clock, tmp_path, name, body):
+    _songs(tmp_path, "a.mp3", "b.mp3")
+    source = tmp_path / name
+    source.write_text(body, encoding="utf-8")
+    opened.open_paths(app, [str(source)])
+    assert app._radio_controller.played == ["a.mp3"]
+    items = app._local_media_library.playlists[0].items
+    assert [Path(item.path).name for item in items] == ["a.mp3", "b.mp3"]
+    assert items[0].duration_seconds == 0
+
+
 def test_add_while_the_list_plays_goes_on_the_end(app: _App, clock, tmp_path) -> None:
     files = _songs(tmp_path, "a.mp3", "b.mp3")
     opened.open_paths(app, files[:1])

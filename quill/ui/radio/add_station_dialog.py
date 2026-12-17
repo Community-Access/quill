@@ -26,6 +26,7 @@ from quill.core.net_public import NotPublicAddress, host_is_refused
 from quill.core.radio.address_kind import is_web_page_address
 from quill.core.radio.live365 import normalize_live365
 from quill.core.radio.models import RadioStation
+from quill.core.radio.page_url import split_address
 from quill.core.radio.youtube import canonical_youtube_url, is_youtube_url
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
@@ -177,6 +178,9 @@ class AddStationDialog:
             self._status.SetLabel("Recognized a Live365 link -- using its stream URL.")
         if not (url.startswith("http://") or url.startswith("https://")):
             self._refuse("The stream URL should start with http:// or https://")
+            return None
+        if split_address(url) is None:
+            self._refuse("Check the host name and port in the stream URL.")
             return None
         source = ""
         if is_youtube_url(url):
