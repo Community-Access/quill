@@ -349,3 +349,41 @@ def wp(
     commands = WordPressCommands(wp_host, data_dir=tmp_path, opener=wp_site)
     commands.profile = profile  # for tests: the one site
     return commands
+
+
+@pytest.fixture
+def wp_recording(monkeypatch):
+    """Only replace the native picker. Exercise the actual offline selection and handoff."""
+    import wx
+
+    from quill.core.windows_dictation.file_models import FileModel
+    from quill.ui import dictation_transcribe_dialog as dialogs
+
+    original = FakeHost.show_modal
+    paths = []
+
+    class Picker:
+        answer = wx.ID_OK
+
+        def __init__(self, parent, **options):
+            assert not options["load_openai"] and options["purpose"] == "wordpress"
+            self.path = options["paths"][0]
+            assert self.path.is_file()
+            paths.append(self.path)
+
+        def choice(self):
+            model = FileModel("selected", "Chosen offline model", "", ("en",), 1.0)
+            return dialogs.TranscribeChoice((self.path,), model, "en", False, False)
+
+        def Destroy(self):
+            pass
+
+    def modal(self, dialog, label):
+        if isinstance(dialog, Picker):
+            assert label == "Transcribe a Recording"
+            return Picker.answer
+        return original(self, dialog, label)
+
+    monkeypatch.setattr(dialogs, "TranscribeFileDialog", Picker)
+    monkeypatch.setattr(FakeHost, "show_modal", modal)
+    return Picker, paths

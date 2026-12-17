@@ -7,14 +7,20 @@ import sys
 from pathlib import Path
 
 import wx
-from wx.lib.scrolledpanel import ScrolledPanel
 
 from quill.apps.capture_accessibility import CaptureAccessibility, CaptureSettledSpeech
 from quill.apps.capture_after_save import CaptureAfterSave
 from quill.apps.capture_ai import CaptureAiMixin
 from quill.apps.capture_app_audio import CaptureAppAudio, CaptureWhatsRecorded
+from quill.apps.capture_app_menu import CaptureAppMenu
 from quill.apps.capture_broadcast import CaptureBroadcastMixin
 from quill.apps.capture_group_windows import CaptureGroupWindows
+from quill.apps.capture_guided import CaptureGuidedSetup
+from quill.apps.capture_layout import CaptureLayout
+from quill.apps.capture_mic_monitor import CaptureMicMonitor
+from quill.apps.capture_mix_list import CaptureMixList
+from quill.apps.capture_pages import CapturePages
+from quill.apps.capture_save_as import CaptureSaveAs
 from quill.apps.capture_sources import CaptureSources
 from quill.apps.capture_status import CaptureStatus
 from quill.apps.capture_transport import CaptureTransport
@@ -26,7 +32,6 @@ from quill.core.quick_capture import CAPTURE_MODES
 from quill.core.storage import read_json
 from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip_size
-from quill.ui.spoken_name import set_spoken_name
 
 REQUIRED_COMPONENTS = ("ffmpeg",)
 _TITLE = "QUILL Capture"
@@ -39,10 +44,17 @@ class CaptureFrame(
     CaptureSettledSpeech,
     AppShellFrame,
     CaptureAccessibility,
+    CapturePages,
+    CaptureLayout,
     CaptureSources,
     CaptureGroupWindows,
     CaptureAfterSave,
+    CaptureSaveAs,
     CaptureAppAudio,
+    CaptureMixList,
+    CaptureAppMenu,
+    CaptureMicMonitor,
+    CaptureGuidedSetup,
     CaptureWhatsRecorded,
     CaptureStatus,
     CaptureTransport,
@@ -83,161 +95,7 @@ class CaptureFrame(
         self._folder = app_data_dir() / "capture-recordings"
         home = wx.Panel(self.frame)
         home_layout = wx.BoxSizer(wx.VERTICAL)
-        panel = ScrolledPanel(home)
-        layout = wx.BoxSizer(wx.VERTICAL)
-
-        def place(widget):
-            layout.Add(widget, 0, wx.EXPAND | wx.ALL, 5)
-            return widget
-
-        def label(text, widget, help_text):
-            place(wx.StaticText(panel, label=text))
-            widget.SetName(text)
-            set_spoken_name(widget, text)
-            widget.SetHelpText(help_text)
-            return place(widget)
-
-        def button(text, action, help_text):
-            ctrl = place(wx.Button(panel, label=text))
-            ctrl.SetHelpText(help_text)
-            ctrl.Bind(wx.EVT_BUTTON, lambda _evt: action())
-            return ctrl
-
-        self.mode = label(
-            "Recording mode",
-            wx.Choice(panel, choices=["Audio only", "Video only", "Video and audio"]),
-            "Use the arrow keys to choose whether to record sound, picture, or both.",
-        )
-        self.mode.SetSelection(2)
-        self.target = label(
-            "Screen source",
-            wx.Choice(panel),
-            "Choose a display, the full desktop, or no screen for camera-only video. "
-            "Anything shown on the chosen display can be recorded.",
-        )
-        self.pair_fields = []
-        for side in ("Left", "Right"):
-            title = f"{side} window"
-            caption = place(wx.StaticText(panel, label=title))
-            choice = place(wx.Choice(panel))
-            choice.SetName(title)
-            set_spoken_name(choice, title)
-            choice.SetHelpText(
-                f"Choose the exact window to show on the {side.lower()}. Use a "
-                "different window in each slot."
-            )
-            choice.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
-            self.pair_fields.append((caption, choice))
-        self._source_panel = panel
-        self.camera = label(
-            "Camera",
-            wx.Choice(panel),
-            "Off by default. Choose a camera for full video with no screen, or to "
-            "add a presenter inset to a screen recording.",
-        )
-        self.camera.Set(["No camera"])
-        self.camera.SetSelection(0)
-        self.camera.Bind(wx.EVT_CHOICE, self._choose_camera)
-        self.new_windows = place(wx.CheckBox(panel, label="Include new windows from this app"))
-        self.new_windows.SetHelpText(
-            "Off by default. Only new windows in a reviewed app process can join. "
-            "A new process must be reviewed separately."
-        )
-        self.new_windows.Bind(wx.EVT_CHECKBOX, lambda _evt: self._show_selection())
-        self.group_btn = button(
-            "Choose &windows…", self._choose_group_windows, "Leave out some of this app's windows."
-        )
-        self.mic = place(wx.CheckBox(panel, label="Include microphone"))
-        self.mic.SetHelpText(
-            "Off by default. Select to include sound picked up by your microphone."
-        )
-        self.mic_device = label(
-            "Microphone device",
-            wx.Choice(panel, choices=["Choose a microphone"]),
-            "Choose a microphone, or Windows default microphone for whichever one Windows "
-            "has as its default when you press Check. Capture never switches on its own.",
-        )
-        self.mic_device.SetSelection(0)
-        self.mic_device.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
-        self.camera.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
-        self.mic_device.Bind(wx.EVT_CONTEXT_MENU, self._device_context)
-        self._build_mic_controls(label, button)
-        self._build_app_audio(panel, label)
-        self.reader_audio = label(
-            "Screen-reader audio",
-            wx.Choice(panel),
-            "Optional. Use only when your screen-reader speech should be part of "
-            "the demonstration.",
-        )
-        self.reader_audio.Bind(wx.EVT_CHOICE, lambda _evt: self._show_selection())
-        self.mode.Bind(wx.EVT_CHOICE, lambda _evt: self._set_mode())
-        self.target.Bind(wx.EVT_CHOICE, self._choose_target)
-        self.mic.Bind(wx.EVT_CHECKBOX, lambda _evt: self._show_selection())
-        self.refresh_btn = button(
-            "R&efresh sources",
-            self._refresh_sources,
-            "Refresh displays; you will need to confirm your selection again.",
-        )
-        self.folder_btn = button(
-            "Chan&ge save folder",
-            self._choose_folder,
-            "Choose a local folder. Nothing is uploaded.",
-        )
-        self.preset_btn = button(
-            "Save choices as pre&set",
-            self._save_preset,
-            "Save mode, microphone choice and folder locally. Never save process "
-            "IDs or reuse them.",
-        )
-
-        self.camera_btn = button(
-            "Check C&amera Framing",
-            self._camera_check,
-            "Look or listen for face-in-view directions. Nothing is recorded or sent online.",
-        )
-        self.check_btn = button(
-            "&Check", self._check, "Test the chosen sources and review what will be recorded."
-        )
-        self.trial_btn = button(
-            "Five-sec&ond rehearsal",
-            lambda: self._start(rehearsal=True),
-            "Record locally for five seconds, then use Play last file to review.",
-        )
-        self.record_btn = button("Recor&d", self._start, "Start recording only the chosen sources.")
-        self.mute_btn = button(
-            "&Mute microphone",
-            self._mute,
-            "Mute or unmute the microphone without stopping the recording.",
-        )
-        self.pause_btn = button(
-            "Pa&use",
-            self._toggle_pause,
-            "Pause or resume adding picture and sound to this recording.",
-        )
-        self.hide_btn = button(
-            "Hide scree&n",
-            self._hide,
-            "Replace screen video with black during the recording. The microphone "
-            "has its own control.",
-        )
-        self.stop_btn = button(
-            "S&top and save", self._stop, "Stop capturing and write a playable recording."
-        )
-        self.discard_btn = button(
-            "Discard &last rehearsal",
-            self._discard_rehearsal,
-            "Delete only the last rehearsal and its diagnostic files. This cannot "
-            "delete a full recording.",
-        )
-        self._add_after_save_buttons(button)
-        self.details = label(
-            "Recording details",
-            wx.TextCtrl(panel, style=wx.TE_MULTILINE | wx.TE_READONLY),
-            "Review the selected sources, live status and last result.",
-        )
-        panel.SetSizer(layout)
-        panel.SetupScrolling(scroll_x=False, scroll_y=True)
-        home_layout.Add(panel, 1, wx.EXPAND)
+        self._build_capture_window(home, home_layout)
         self._init_capture_status(home, home_layout)
         home.SetSizer(home_layout)
         from quill.apps.capture_tray import CaptureTray
@@ -245,6 +103,7 @@ class CaptureFrame(
         self._capture_tray = CaptureTray(self)
         self._setup_menu()
         self._init_capture_accessibility()
+        self._init_capture_save()
         from quill.ui import app_context_help
 
         app_context_help.register_guide_route(
@@ -263,14 +122,17 @@ class CaptureFrame(
             self._devices_timer.Start(6000)
         self._reload_global_hotkeys()
         self.mode.SetFocus()
+        wx.CallAfter(self._offer_guided_setup)
 
     def _setup_menu(self):
         menu_bar = wx.MenuBar()
         self._command_items = []
+        items = {}
         for caption, actions in (
             (
                 "&File",
                 (
+                    *self._save_rows(),
                     ("folder", "Choose save &folder", self._choose_folder, self.folder_btn),
                     ("preset", "Save choices as &preset", self._save_preset, self.preset_btn),
                     ("play", "P&lay last file", self._play, self.play_btn),
@@ -289,7 +151,8 @@ class CaptureFrame(
                 "&View",
                 (
                     ("status", "&Interactive status bar", self._focus_status_bar, None),
-                    ("details", "Recording &details", lambda: self.details.SetFocus(), None),
+                    ("details", "Recording &details", lambda: self._reveal(self.details), None),
+                    ("options", "&Options\tAlt+O", self._go_to_options, None),
                     *self._capture_tray.view_commands(),
                 ),
             ),
@@ -322,7 +185,7 @@ class CaptureFrame(
                         self._discard_rehearsal,
                         self.discard_btn,
                     ),
-                    ("record", "Rec&ord", self._start, self.record_btn),
+                    ("record", "Rec&ord", self._record_from_window, self.record_btn),
                     ("global_start", "&Start recording a checked setup", self._global_start, None),
                     (
                         "global_rehearse",
@@ -366,9 +229,17 @@ class CaptureFrame(
                 ),
             ),
             (
+                "Mi&x",
+                (
+                    *self._mix_rehearsal.menu_rows(),
+                    ("hear_mic", self._hear_label(), self._toggle_hear_microphone, None),
+                ),
+            ),
+            (
                 "&Help",
                 (
                     ("palette", "&Command Palette…\tCtrl+Shift+P", self.open_command_palette, None),
+                    ("guided_setup", "&Guided Setup…", self._open_guided_setup, None),
                     *(
                         (
                             stem,
@@ -386,7 +257,7 @@ class CaptureFrame(
         ):
             menu = wx.Menu()
             for key, title, action, control in actions:
-                item = menu.Append(wx.ID_ANY, title)
+                item = items[key] = menu.Append(wx.ID_ANY, title)
 
                 def invoke(action=action, control=control, key=key):
                     if key == "stop" or control is None or control.IsEnabled():
@@ -412,6 +283,7 @@ class CaptureFrame(
         self._insert_capture_broadcast_menu(menu_bar)
         self._insert_capture_ai_menu(menu_bar)
         self.frame.SetMenuBar(menu_bar)
+        self._add_save_alias(items)
         self._post_menu_speech_for().watch(self.frame)
 
     @staticmethod
@@ -466,6 +338,8 @@ class CaptureFrame(
         )
 
     def _set_mode(self):
+        if self.mode.GetSelection() == 1:
+            self.system_audio.SetValue(False)
         self._enable_controls()
         self._show_selection()
 
@@ -517,7 +391,7 @@ class CaptureFrame(
         self.mic_device.Enable(idle and mode != "video")
         self._enable_mic_controls(idle and mode != "video", mode != "video")
         self._enable_app_audio(idle and mode != "video")
-        self.reader_audio.Enable(idle and mode != "video")
+        self._mix_rehearsal.enable(idle and mode != "video")
         paused = self._session is not None and self._session.paused
         self.pause_btn.SetLabel("Res&ume" if paused else "Pa&use")
         self.pause_btn.Enable(
@@ -545,6 +419,8 @@ class CaptureFrame(
         self.discard_btn.Enable(idle and self._last_rehearsal is not None)
         for item, control in self._command_items:
             item.Enable(control.IsEnabled())
+        self._mode_visibility()
+        self._hearing_follows_state()
         self._capture_status.refresh()
 
     def _set_message(self, message, *, announce=True):
@@ -564,6 +440,8 @@ class CaptureFrame(
             dialog.Destroy()
 
     def _close(self, event):
+        self._stop_hearing()
+        self._find_timer.Stop()
         self._capture_close(event)
 
 

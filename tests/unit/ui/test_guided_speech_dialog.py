@@ -68,7 +68,9 @@ def test_guided_install_does_engine_then_model_and_returns_to_hub() -> None:
     src = _src("main_frame_speech.py")
     assert "def _install_offline_speech" in src
     assert "def _ensure_offline_engine" in src
-    assert "provider.download_model(" in src  # install engine (if needed) then model
+    install = src[src.index("def _install_offline_speech") :]
+    assert install.index("self._ensure_offline_engine(") < install.index("provider_transfer(")
+    assert "provider.download_model(model_id, report)" in _src("model_transfer_progress.py")
     # returns to the hub, reselecting the engine row rather than resetting to the top
     assert "on_ok=lambda: self.open_optional_components(preselect=engine_id)" in src
     # the engine + model just installed become the default automatically

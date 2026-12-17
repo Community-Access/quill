@@ -143,7 +143,7 @@ def test_the_ai_menu_has_the_family_rows_on_the_editors_keys(studio) -> None:
         "Use My Chat&GPT Subscription...\tAlt+F5",
         "AI U&sage...\tCtrl+Alt+Shift+F2",
         "&Privacy Agreement...\tAlt+Shift+F2",
-        "Set &Up AI...\tCtrl+Alt+Shift+A",
+        "Set &Up AI...\tAlt+Shift+U",
     ]
     for command_id in (
         "tools.hosted_ai_which",

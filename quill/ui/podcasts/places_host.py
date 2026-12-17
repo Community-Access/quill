@@ -150,7 +150,7 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         # can put the same episode back on the same line.
         listing = keep and episodes is not None and self._content_is_list()  # type: ignore[attr-defined]
         self._list_anchor = capture_report(episodes) if listing else NO_ANCHOR
-        if self._podcast_library_is_large():  # type: ignore[attr-defined]
+        if self._current_place != "queue" and self._podcast_library_is_large():  # type: ignore[attr-defined]
             self._request_cast_view_preparation(self._current_place, keep=key)  # type: ignore[attr-defined]
             return
         if self._place_opened_playlist_id:
@@ -208,9 +208,15 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         self._place_opened_show_id = show.id
         pane.show(pane.LIST)
         self._fill_episodes(show)  # type: ignore[attr-defined]
-        self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
-        count = unheard_count(show)
-        pane.set_heading(f"{show.title} ({count} unplayed)")
+        if self._current_show is show:  # type: ignore[attr-defined]
+            self._select_list_row(self._remembered_episode_row(show))  # type: ignore[attr-defined]
+            from quill.core.podcasts.library_view import show_count_words
+
+            words = show_count_words(self._podcast_library, show, unheard_count(show))  # type: ignore[attr-defined]
+            pane.set_heading(f"{show.title} ({words})")
+        else:
+            # The worker will supply the count without walking the entire show here.
+            pane.set_heading(f"{show.title} (loading...)")
         pane.focus()
         self._refresh_selection_buttons()  # type: ignore[attr-defined]
         self._refresh_notes_pane()  # type: ignore[attr-defined]
@@ -352,6 +358,15 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
         if code == wx.WXK_SPACE and selected is not None and selected[0] == "episode":
             self._queue_selected_episode()
             return
+        control_down = getattr(event, "ControlDown", None)
+        if (
+            code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE)
+            and callable(control_down)
+            and control_down()
+        ):
+            from quill.ui.podcasts.hide_episode import hide_selected  # Hide Episode
+
+            return hide_selected(self) if selected and selected[0] == "episode" else None
         if code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
             self._remove_from_place(selected)
             return
@@ -570,9 +585,16 @@ class CastPlacesHostMixin(CastPlaceContentMixin):
             entries = load_notifications()
             kept = [n for n in entries if n.id != notice_id]
             if len(kept) == len(entries):
+                self._announce(  # type: ignore[attr-defined]
+                    "Cast could not find this notification. Reopen Notifications and try again."
+                )
                 return
             save_notifications(kept)
-        except Exception:  # noqa: BLE001
+        except Exception as error:  # noqa: BLE001 - keep the row selected for retry
+            logger.warning("Could not remove a Cast notification (%s)", type(error).__name__)
+            self._announce(  # type: ignore[attr-defined]
+                "Cast could not remove this notification. Press Delete to try again."
+            )
             return
         self._refresh_place(keep=False)
         self._announce("Notification removed. Nothing it was about was touched.")  # type: ignore[attr-defined]

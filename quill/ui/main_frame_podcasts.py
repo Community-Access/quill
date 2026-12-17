@@ -20,6 +20,7 @@ from quill.ui.main_frame_podcast_dialogs import PodcastDialogsMixin
 from quill.ui.main_frame_podcast_save import PodcastLibrarySaveMixin
 from quill.ui.main_frame_podcast_session import PodcastSessionMixin
 from quill.ui.main_frame_podcast_transfers import PodcastTransfersMixin
+from quill.ui.menu_lifetime import pin_menu
 from quill.ui.podcasts.folder_watch import FolderWatchMixin
 from quill.ui.podcasts.queue_commands import QueueRunCommandsMixin
 
@@ -107,6 +108,9 @@ class PodcastsMixin(
         self._refresh_statusbar()
         self._refresh_podcast_tray_tooltip()
         self._maybe_reload_podcast_chapters(state)
+        from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+        refresh_main_chapter_controls(self)
         # Windows' now-playing card; silent by design (GATE-13).
         from quill.ui.media.now_playing_apps import refresh_cast_card
 
@@ -179,6 +183,9 @@ class PodcastsMixin(
                 self._podcast_current_chapters = list(getattr(result, "chapters", []) or [])
                 self._podcast_chapters_source = str(getattr(result, "label", ""))
                 from quill.ui.podcasts.chapter_retry import retry_when_cached
+                from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+                refresh_main_chapter_controls(self)
 
                 retry_when_cached(self, key, state, episode, result)
 
@@ -329,13 +336,13 @@ class PodcastsMixin(
                 return
             # The slot still went, even at the end of the run, so save it.
             self._save_podcast_library()
-        if choice == "folder" and finished_show is not None:
+        if (
+            choice == "folder"
+            and finished_show is not None
+            and finished_show.id not in getattr(self._podcast_library, "browse_shows", {})
+        ):
             following = next(
-                (
-                    e
-                    for e in sort_episodes(finished_show.episodes, "unplayed_first")
-                    if not e.played
-                ),
+                (e for e in sort_episodes(finished_show.episodes, "unplayed_first") if e.unheard),
                 None,
             )
             if following is not None:
@@ -381,17 +388,6 @@ class PodcastsMixin(
                 text += f" ({active} downloading)"
         return text
 
-    def _retain_podcast_menu_ids(self, *refs: object) -> None:
-        """Keep popup/submenu wx.NewIdRef objects alive while their menu can
-        still fire -- same rationale as ``_retain_radio_menu_ids``: a dropped
-        ref unreserves the id and the next NewIdRef anywhere can receive the
-        same id, cross-wiring EVT_MENU bindings."""
-        refs_list = getattr(self, "_podcast_menu_id_refs", None)
-        if refs_list is None:
-            refs_list = []
-            self._podcast_menu_id_refs = refs_list
-        refs_list.extend(refs)
-
     def _append_podcast_recent_submenu(self, menu: object) -> None:
         """A Recently Played submenu: the last episodes, newest first."""
         wx = self._wx
@@ -408,8 +404,8 @@ class PodcastsMixin(
                 lambda _e, e=entry: self._play_recent_podcast_entry(e),
                 id=item_id,
             )
-            self._retain_podcast_menu_ids(item_id)
-        menu.AppendSubMenu(sub, "Recently &Played")
+            pin_menu(menu, item_id)
+        menu.AppendSubMenu(sub, "Recently Played")
 
     def _play_recent_podcast_entry(self, entry: podcast_history.PlayedEpisode) -> None:
         show = self._podcast_library.find_show(entry.show_id)
@@ -482,6 +478,7 @@ class PodcastsMixin(
         menu.AppendSeparator()
         menu.Append(open_id, "Open Podcasts...")
         menu.Bind(wx.EVT_MENU, lambda _e: self.open_podcast_manager(), id=open_id)
+        pin_menu(menu, play_id, stop_id, pause_all_id, resume_all_id, open_id)
 
     # -- system tray ------------------------------------------------------
 
@@ -493,6 +490,7 @@ class PodcastsMixin(
             now_playing_id, controller.state.status_text if controller else "Podcasts: stopped"
         )
         menu.Enable(now_playing_id, False)
+        pin_menu(menu, now_playing_id)
         self._build_podcast_status_bar_menu(menu)
 
     # -- commands -----------------------------------------------------------
@@ -843,7 +841,7 @@ class PodcastsMixin(
         show_ids: list[str],
         *,
         action: str,
-        only_if_automatic_checks_enabled: bool = False,
+        after_import: bool = False,
     ) -> None:
         """Refresh just the feeds a completed import has newly subscribed."""
         from quill.ui.podcasts.new_feed_check import start_new_feed_check
@@ -852,7 +850,7 @@ class PodcastsMixin(
             self,
             show_ids,
             action=action,
-            only_if_automatic_checks_enabled=only_if_automatic_checks_enabled,
+            after_import=after_import,
         )
 
     def add_podcast_note(self) -> None:
@@ -871,14 +869,19 @@ class PodcastsMixin(
         if not text:
             return
         from quill.core.podcasts.episode_notes import add_episode_note
+        from quill.core.storage import StoreUnreadableError
 
         position = self._podcast_controller.position_ms()
-        add_episode_note(
-            show_id=state.show_id,
-            episode_guid=state.episode_guid,
-            position_ms=position,
-            text=text,
-        )
+        try:
+            add_episode_note(
+                show_id=state.show_id,
+                episode_guid=state.episode_guid,
+                position_ms=position,
+                text=text,
+            )
+        except (OSError, StoreUnreadableError):
+            self._announce("Could not save the note. Your existing notes were left unchanged.")
+            return
         minutes, seconds = divmod(position // 1000, 60)
         self._announce(f"Note saved at {minutes}:{seconds:02d}")
 

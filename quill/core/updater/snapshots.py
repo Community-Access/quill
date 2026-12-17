@@ -40,6 +40,7 @@ from pathlib import Path
 
 from quill.core.error_codes import CodedError
 from quill.core.release_catalog import PRODUCTS, data_dir, product
+from quill.core.storage import write_bytes_atomic
 
 __all__ = [
     "KEEP_PER_APP",
@@ -146,19 +147,45 @@ def take_snapshot(
     if adapter is None:
         raise SnapshotError(f"there is no way to copy settings for {app_key} yet")
     source = data or data_folder(app_key)
+    from quill.core.data_format_ledger import read_ledger
+    from quill.core.data_formats import formats_for
+
+    ledger = read_ledger(source)
+    if ledger.read_failed:
+        raise SnapshotError("The saved data format history could not be read. Try again.")
+    held = {f.id: ledger.high(f.id) for f in formats_for(app_key) if ledger.high(f.id)}
     folder = snapshot_dir(app_key, data=source)
     stamp = (now or datetime.now(UTC)).strftime("%Y%m%d-%H%M%S")
     dest = folder / f"{app_key}-{_safe(version)}-{_safe(reason)}-{stamp}{_EXTENSIONS[app_key]}"
     try:
         folder.mkdir(parents=True, exist_ok=True)
+        # Retries within one second must never truncate or unlink the
+        # previous recovery point, even when this attempt fails.
+        for index in range(100):
+            candidate = dest if not index else dest.with_stem(f"{dest.stem}-{index:02d}")
+            if candidate.with_name(candidate.name + _SIDECAR).exists():
+                continue
+            try:
+                candidate.touch(exist_ok=False)
+            except FileExistsError:
+                continue
+            dest = candidate
+            break
+        else:
+            raise OSError("could not reserve a new recovery copy")
+    except OSError as error:
+        raise SnapshotError(str(error)) from error
+    try:
         written = adapter(source, dest, version)
+        if read_ledger(source) != ledger:
+            raise SnapshotError("The data format history changed during the copy. Try again.")
+        _write_ledger_sidecar(written, held)
     except Exception as error:  # noqa: BLE001 - any failure means "no copy", said plainly
         try:
             dest.unlink(missing_ok=True)
         except OSError:
             pass
         raise SnapshotError(str(error) or error.__class__.__name__) from error
-    _write_ledger_sidecar(app_key, source, written)
     _prune(folder, app_key)
     return written
 
@@ -166,31 +193,31 @@ def take_snapshot(
 _SIDECAR = ".ledger.json"
 
 
-def _write_ledger_sidecar(app_key: str, source: Path, copy: Path) -> None:
+def _write_ledger_sidecar(copy: Path, held: dict[str, int]) -> None:
     """Remember which data-format versions this copy holds (for the restore)."""
-    import json
+    from quill.core.storage import write_json_atomic
 
-    from quill.core.data_format_ledger import read_ledger
-    from quill.core.data_formats import formats_for
-
-    ledger = read_ledger(source)
-    held = {f.id: ledger.high(f.id) for f in formats_for(app_key) if ledger.high(f.id)}
-    try:
-        copy.with_name(copy.name + _SIDECAR).write_text(
-            json.dumps({"version": 1, "formats": held}), encoding="utf-8"
-        )
-    except OSError:
-        return
+    write_json_atomic(copy.with_name(copy.name + _SIDECAR), {"version": 1, "formats": held})
 
 
 def _read_ledger_sidecar(copy: Path) -> dict[str, int] | None:
-    import json
+    """Only absent metadata belongs to the legacy fallback path."""
+    from quill.core.storage import StoreUnreadableError, read_json_strict
 
+    missing = object()
     try:
-        raw = json.loads(copy.with_name(copy.name + _SIDECAR).read_text(encoding="utf-8"))
-        return {str(k): int(v) for k, v in raw.get("formats", {}).items()}
-    except (OSError, ValueError, TypeError, AttributeError):
+        raw = read_json_strict(copy.with_name(copy.name + _SIDECAR), missing)
+    except (StoreUnreadableError, RecursionError) as error:
+        raise SnapshotError("The copy's data format history could not be read.") from error
+    if raw is missing:
         return None
+    if isinstance(raw, dict) and raw.get("version") == 1:
+        formats = raw.get("formats")
+        if isinstance(formats, dict) and all(
+            type(version) is int and version >= 0 for version in formats.values()
+        ):
+            return formats
+    raise SnapshotError("The copy's data format history is incomplete or unsupported.")
 
 
 def _prune(folder: Path, app_key: str) -> None:
@@ -235,9 +262,9 @@ def _restore_zip(copy: Path, target: Path, only: set[str] | None = None) -> list
             name = info.filename
             if info.is_dir() or "/" in name or "\\" in name or not name.endswith(".json"):
                 continue
-            if only is not None and name not in only:
+            if ":" in name or (only is not None and name not in only):
                 continue
-            (target / name).write_bytes(archive.read(info))
+            write_bytes_atomic(target / name, archive.read(info))
             restored.append(name)
     return restored
 
@@ -264,33 +291,44 @@ def restore_snapshot(
     target = data or data_folder(app_key)
     if not copy.is_file():
         raise SnapshotError("the saved copy is no longer there")
+    held = _read_ledger_sidecar(copy)
     before = take_snapshot(app_key, version_now, "before-restore", data=target, now=now)
-    kept_files = {
-        name: (target / name).read_bytes()
-        for fmt in FORMATS
-        if fmt.id in keep_shared
-        for name in fmt.files
-        if (target / name).is_file()
-    }
+    # Never write and then repair a sibling's files. It could save another
+    # bookmark between those two writes, or the restore could stop midway.
+    protected = {name for fmt in FORMATS if fmt.id in keep_shared for name in fmt.files}
+    kept_files = {name for name in protected if (target / name).is_file()}
     try:
         if app_key == "radio":
+            from quill.core.radio.backup import SNAPSHOT_DATA_FILES
             from quill.core.radio.backup import restore_backup as radio_restore
 
-            restored = list(radio_restore(copy, target).data_files)
+            # Earlier full backups may include Cast data that Radio shares.
+            allowed = frozenset(SNAPSHOT_DATA_FILES) - protected
+            restored = list(radio_restore(copy, target, only_data=allowed).data_files)
         elif app_key == "cast":
+            from quill.core.podcasts.backup import CAST_DATA_FILES
             from quill.core.podcasts.backup import restore_backup as cast_restore
 
-            restored = list(cast_restore(copy, target).data_files)
+            allowed = frozenset(CAST_DATA_FILES) - protected
+            restored = list(cast_restore(copy, target, only_data=allowed).data_files)
         else:
             own = {name for fmt in formats_for(app_key) for name in fmt.files}
-            restored = _restore_zip(copy, target, own)
-    except Exception as error:  # noqa: BLE001 - said plainly; the before copy is safe
-        raise SnapshotError(str(error) or error.__class__.__name__) from error
-    for name, payload in kept_files.items():
-        (target / name).write_bytes(payload)
-    held = _read_ledger_sidecar(copy)
-    if held is None:
-        held = dict(fallback_formats or {})
-    mine = {f.id for f in formats_for(app_key)} - set(keep_shared)
-    lower(target, {k: v for k, v in held.items() if k in mine}, f"{app_key} restored copy")
+            restored = _restore_zip(copy, target, own - protected)
+        if held is None:
+            held = dict(fallback_formats or {})
+        # A sidecar describes the whole profile. Lower only formats that
+        # actually came back, never a sibling's or an absent file's version.
+        mine = {
+            f.id
+            for f in formats_for(app_key)
+            if f.files and set(f.files).issubset(restored) and f.id not in keep_shared
+        }
+        versions = {k: v for k, v in held.items() if k in mine}
+        if versions:
+            lower(target, versions, f"{app_key} restored copy")
+    except Exception as error:  # noqa: BLE001 - preserve the recovery path
+        raise SnapshotError(
+            f"Some files may have changed. Your pre-restore copy is {before}. "
+            f"{str(error) or error.__class__.__name__}"
+        ) from error
     return RestoreOutcome(before, tuple(restored), tuple(sorted(kept_files)))

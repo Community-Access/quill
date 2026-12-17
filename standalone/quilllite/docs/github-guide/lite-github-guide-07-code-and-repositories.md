@@ -536,7 +536,7 @@ QUILL says so and still lists the contributors.
 
 **Health Snapshot** is a set of counts that stays on this computer and ranks
 nobody. It loads only when **Load the repository Health Snapshot** is checked
-on the Privacy page of **Workbench Options** (`Ctrl+Shift+O`).
+on the Privacy page of **Workbench Options** (`Ctrl+,`).
 It says how many ready pull requests are waiting for a review and how long
 the oldest has waited, without naming who was asked.
 

@@ -60,7 +60,7 @@ def test_apply_binding_normalises_validates_resolves_conflicts_and_persists() ->
     assert "will become unassigned" in body
     # Stores the normalised (canonical) form and persists.
     assert "self.keymap[command_id] = canonical" in body
-    assert "save_keymap(self.keymap)" in body
+    assert "save_keymap(self.keymap" in body  # app_id= follows in an app (#4362)
     assert "self._reload_shortcuts_from_keymap()" in body
 
 

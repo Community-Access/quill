@@ -31,6 +31,7 @@ def test_the_skip_test_compares_the_payload_build_against_the_installed_one() ->
     assert "InstalledBuild >= PayloadBuild" in source, (
         "an installed build that is older than the payload must trigger a reinstall"
     )
+    assert "FileExists(RuntimeExe(''))" in source
     # The payload marker has to be shipped as a dontcopy file or the extract
     # above fails at install time.
     assert "quillville-runtime.json" in source and "dontcopy" in source
@@ -49,6 +50,7 @@ SHARED_RUNTIME_INSTALLERS = {
     "standalone/cast/installer/quill-cast-shared.iss",
     "standalone/converter/installer/quill-converter.iss",
     "standalone/inkwell/installer/quill-inkwell.iss",
+    "standalone/player/installer/quill-player.iss",
     "standalone/transcribe/installer/quill-transcribe.iss",
     "standalone/quillville/installer/quill-quillville.iss",
     "standalone/quillgithub/installer/quill-github.iss",
@@ -128,6 +130,15 @@ def test_the_installer_lays_the_runtime_where_the_launcher_looks_for_it() -> Non
     )
 
 
+def test_uninstall_uses_only_slots_its_own_installer_can_write() -> None:
+    code = FRAGMENT.read_text(encoding="utf-8").split("if CurUninstallStep = usPostUninstall", 1)[1]
+    checks, access, _ = code.partition("if FileExists(UninstallRuntimeDir()")
+    assert access
+    for suffix in ("", " + '-beta'", " + '-dev'"):
+        assert f"(gUninstallSlot <> RuntimeMajor(){suffix})" in checks
+    assert "exit;" in checks
+
+
 def test_no_thin_installer_is_left_to_probe_the_runtime_path() -> None:
     """The thin installers that probed this path are retired (2026-10-11);
     every app installer now ships the runtime it needs. quilllite.iss is
@@ -149,14 +160,18 @@ def test_no_thin_installer_is_left_to_probe_the_runtime_path() -> None:
 # app's own repair advice ("reinstalling restores it") could not come true.
 
 #: app id -> the tool defines its installer must set, mirroring the app module's
-#: ``REQUIRED_COMPONENTS``. The apps that declare no media tools are absent on
-#: purpose: they must set neither define and ship neither tool.
+#: ``REQUIRED_COMPONENTS`` plus any ``OPTIONAL_COMPONENTS`` it bundles. The apps
+#: that declare no media tools are absent on purpose: they must set neither
+#: define and ship neither tool. Quill Media Player's libmpv is optional to the
+#: app (it falls back to wx.media) but bundled by its installer, as its PRD
+#: decides (2026-12-15).
 MEDIA_TOOL_DEFINES = {
     "standalone/radio/installer/quill-radio.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/cast/installer/quill-cast-shared.iss": {"ToolFfmpeg"},
     "standalone/converter/installer/quill-converter.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/studio/installer/quill-audio-studio.iss": {"ToolFfmpeg", "ToolMpv"},
     "standalone/quilllite/installer/quilllite.iss": set(),
+    "standalone/player/installer/quill-player.iss": {"ToolMpv"},
 }
 
 #: ``quill/apps/<module>.py`` for each of the above, so the two lists cannot
@@ -168,6 +183,7 @@ APP_MODULE_FOR_INSTALLER = {
     "standalone/converter/installer/quill-converter.iss": "converter",
     "standalone/studio/installer/quill-audio-studio.iss": "studio",
     "standalone/quilllite/installer/quilllite.iss": "lite",
+    "standalone/player/installer/quill-player.iss": "player",
 }
 
 _DEFINE_FOR_COMPONENT = {"ffmpeg": "ToolFfmpeg", "mpv": "ToolMpv"}
@@ -296,8 +312,17 @@ def test_each_media_installer_declares_exactly_the_tools_its_app_requires() -> N
 
         module = REPO / "quill" / "apps" / f"{APP_MODULE_FOR_INSTALLER[relative]}.py"
         text = module.read_text(encoding="utf-8")
-        line = next(raw for raw in text.splitlines() if raw.startswith("REQUIRED_COMPONENTS"))
-        required = {component for component in _DEFINE_FOR_COMPONENT if f'"{component}"' in line}
+        lines = [
+            raw
+            for raw in text.splitlines()
+            if raw.startswith(("REQUIRED_COMPONENTS", "OPTIONAL_COMPONENTS"))
+        ]
+        assert lines, f"{module.name} declares no REQUIRED_COMPONENTS or OPTIONAL_COMPONENTS"
+        required = {
+            component
+            for component in _DEFINE_FOR_COMPONENT
+            if any(f'"{component}"' in line for line in lines)
+        }
         assert {_DEFINE_FOR_COMPONENT[c] for c in required} == expected, (
             f"{module.name} requires {sorted(required)} but {relative} stages "
             f"{sorted(expected)} -- the app would launch without a tool it declares"

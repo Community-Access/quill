@@ -76,6 +76,11 @@ def about_provider(provider: CloudProvider) -> str:
     else:
         lines.append("Learns your words: not from QUILL.")
     lines.append(f"Speech goes to {provider.company}. Your provider bills you; see its usage page.")
+    if provider.id == "deepgram":
+        lines.append(
+            "To move your earlier AI Hub key, leave Key empty and press Alt+S. "
+            "If there is no shared key, QUILL asks first. Test Connection never moves a key."
+        )
     if provider.console_url:
         lines.append(f"Usage page: {provider.console_url}")
     missing = provider.available()
@@ -386,21 +391,45 @@ class SpeechProvidersDialog(wx.Dialog):
         self._say(sentence)
         self._focus_field(field)
 
+    def _confirm_move(self) -> bool:
+        return (
+            show_message_box(
+                "Move your earlier Deepgram key from AI Hub to Speech Providers? "
+                "After verifying the saved copy, QUILL will remove the earlier key. "
+                "This does not enable dictation or send speech.",
+                _TITLE,
+                wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
+                self,
+            )
+            == wx.YES
+        )
+
     def _save_now(self) -> bool:
         provider = self._provider()
         if provider is None:
             return False
-        values = self._values_to_use()
-        problem = provider.problem(values)
-        if problem is not None:
-            self._say(f"Not saved. {said(problem)}")
-            self._focus_field(problem.field)
-            return False
+        self._move_notice = ""
         try:
-            plain = save(provider, self._entered())
+            values = self._values_to_use()
+            if provider.id == "deepgram":
+                from quill.core.windows_dictation.cloud.deepgram_key import save_deepgram
+
+                plain, self._move_notice = save_deepgram(
+                    provider, self._entered(), values, self._confirm_move
+                )
+            else:
+                problem = provider.problem(values)
+                if problem is not None:
+                    self._say(f"Not saved. {said(problem)}")
+                    self._focus_field(problem.field)
+                    return False
+                plain = save(provider, self._entered())
         except CloudSpeechError as error:
             self._say(f"Not saved. {said(error)}")
             self._focus_field(error.field)
+            return False
+        except Exception:
+            self._say(f"Could not save {provider.name}. Check the credential store.")
             return False
         self._stored[provider.id] = plain
         self._dirty = False
@@ -423,7 +452,7 @@ class SpeechProvidersDialog(wx.Dialog):
         if provider is not None and self._save_now():
             self._say(
                 f"{provider.name} saved. Choose it as the speech engine in Dictation "
-                "Settings to use it."
+                "Settings to use it." + (f" {self._move_notice}" if self._move_notice else "")
             )
 
     def _on_remove(self, _event: Any) -> None:

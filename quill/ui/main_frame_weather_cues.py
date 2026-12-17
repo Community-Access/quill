@@ -14,6 +14,9 @@ class WeatherCuesMixin:
     #: Whether this host can play the NOAA station it finds; Quill Weather cannot (no radio
     #: engine), so it says "Find" where Radio and QUILL say "Listen".
     _NOAA_CAN_PLAY = True
+    #: The Weather menu's title on the menu bar. Quill Weather, which has a
+    #: Window menu on W, gives it A (GATE-14).
+    _WEATHER_MENU_TITLE = "&Weather"
 
     def _announce(  # provided by host
         self, message: str, *, force: bool = False, sound: str = ""

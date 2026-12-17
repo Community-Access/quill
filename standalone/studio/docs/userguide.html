@@ -406,8 +406,9 @@ Preferences).</p>
 and <strong>Right</strong> to move between its cells:</p>
 <ul>
 <li><strong>Activity</strong> - what the Studio is doing right now.</li>
-<li><strong>Progress</strong> - a live narration or build run: the
-percentage, how many files are done, and the current step.</li>
+<li><strong>Progress</strong> shows a narration or build and any
+background download. Enter opens the shared Progress window during a
+download. At other times it reads the details of your Studio run.</li>
 <li><strong>Sleep timer</strong> - the timer’s state, when one is
 set.</li>
 <li><strong>Your books</strong> - how many books are in your library
@@ -746,7 +747,10 @@ skips, position spoken after each.</li>
 <li><strong>Where am I?</strong> - the full audible glance: “Chapter 4
 of 24: The Long Road. 3:12 into the chapter, 9:28 left in it. 1:02:03 of
 7:41:00 in the book, 6:38:57 remaining.”</li>
-<li><strong>Speed</strong> - 0.75x to 2x, pitch preserved.</li>
+<li><strong>Speed</strong> - 0.25x to 5x in quarter steps, pitch
+preserved. To go faster, set <strong>Fastest Speed…</strong> in
+Preferences (any speed up to 100 times, shared by every Quill app), and
+the Speed choice goes on in whole numbers up to it.</li>
 <li>A <strong>Position</strong> slider that speaks human time, and a
 <strong>Volume</strong> slider.</li>
 <li>A <strong>Mute</strong> button (and <strong>Ctrl+M</strong> from the
@@ -876,22 +880,57 @@ preview samples.</li>
 download individual voices from a catalog.</li>
 <li><strong>Kokoro</strong> - modern neural voices, entirely on your
 machine, in several languages; a one-time model download.</li>
-<li><strong>Phonon</strong> - 37 English neural voices that come with
-Studio, so there is nothing to download. Quick to start, good with
-numbers and email addresses, and its speed runs from 0.85 to 1.3 times
-normal. It needs a processor from about 2015 or later; on an older one
-the voices are marked “needs a newer computer” and Studio suggests Piper
-instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on
-Pocket TTS and the Mimi codec by Kyutai.</li>
+<li><strong>Phonon</strong> gives you the default voice and 37 more
+English voices. Use a speed from 0.85 to 1.3 times normal. Phonon 31m by
+Gradium uses the Apache 2.0 licence and builds on Pocket TTS and the
+Mimi codec by Kyutai.</li>
 <li><strong>eSpeak-NG</strong> - compact and fast, speaks a very large
 number of languages.</li>
 <li><strong>macOS (system voice)</strong> - on a Mac, the system
 <code>say</code> voices.</li>
 <li><strong>Cloud voices</strong> - ElevenLabs on the Speech Hub’s
-online tab, and OpenAI / Gemini / ElevenLabs multilingual voices as
+online tab, and Gemini / ElevenLabs multilingual voices as
 translation-target voices. All require your own API key and are never
 used without it.</li>
 </ul>
+<h3 id="get-the-phonon-english-voices">Get the Phonon English
+voices</h3>
+<ol type="1">
+<li>Press <strong>Ctrl+Shift+H</strong> for the Speech Hub. On
+<strong>Speech (Offline)</strong>, choose <strong>Phonon (neural,
+offline)</strong>. A copy that came with an older version of Studio or
+QUILL still works. Both apps use the same voices.</li>
+<li>If the list says <strong>not downloaded</strong>, press
+<strong>Enter</strong> on the voice or choose <strong>Download Phonon
+English</strong> (Alt+D). Check the folder and licence. Choose
+<strong>No</strong> to keep the current voice. <strong>Yes</strong> gets
+all the voices in one download of about 75 MB from Gradium on
+huggingface.co. No account is needed. Studio sends no text or
+audio.</li>
+<li>Press <strong>Ctrl+Shift+PageDown</strong> to hear the download
+status. <strong>Ctrl+Shift+PageUp</strong> opens
+<strong>Progress</strong>. Use <strong>Pause</strong>,
+<strong>Resume</strong> or <strong>Stop</strong> there. If a file fails
+its check, Studio deletes it. Check the connection and allow 100 MB of
+free space, then choose <strong>Retry</strong> to get a fresh copy.</li>
+<li>When the voices are ready, reopen the Speech Hub. Press
+<strong>Enter</strong> to try a voice. Choose the voice you want for
+narration. It works offline.</li>
+</ol>
+<p>When a voice download finishes in Studio, you hear one result. If you
+are using another program, Windows can show it instead. Choose the
+notification to go to that download in <strong>Progress</strong>. Quiet
+Hours can hold a successful result. A failure still reaches you. Studio
+uses the notification switches in QUILL’s Transcription settings.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
+<p>Safe Mode blocks new downloads. If the list says <strong>engine
+missing</strong>, reinstall Studio to restore the speech engine. If it
+says <strong>needs AVX2</strong>, this processor cannot run Phonon. You
+can use Piper or the Windows system voice instead.</p>
 <h3 id="the-speech-hub">The Speech Hub</h3>
 <p><strong>Voices &gt; Speech Hub (Voices and Engines)…</strong>
 (Ctrl+Shift+H) is the one place to see and set everything: offline
@@ -943,13 +982,13 @@ use QUILL Transcribe.</p>
 which is the file of speech knowledge the engine uses. There are three
 engines to choose from:</p>
 <ul>
-<li><strong>Whisper.cpp</strong> - the recommended default: light and
-fast, and works on any computer. The engine is a small download (about 8
-MB) from QUILL’s own verified release, fetched the first time you need
-it if your copy does not have it yet. Its models then download in Manage
-Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place
-to start), a Small English model that can tell speakers apart, and
-larger ones. Bigger models make fewer mistakes and take longer.</li>
+<li><strong>Whisper.cpp</strong> remains available for older models. The
+engine is a small download (about 8 MB) from QUILL’s own verified
+release, fetched the first time you need it if your copy does not have
+it yet. Its models then download in Manage Speech Models: Tiny (75 MB),
+Base (145 MB), Small (465 MB, a good place to start), a Small English
+model that can tell speakers apart, and larger ones. Bigger models make
+fewer mistakes and take longer.</li>
 <li><strong>QUILL speech models (Parakeet, Nemotron and more)</strong> -
 the same models QUILL Transcribe, QUILL Lite and QUILL’s live dictation
 use. A model you downloaded for any of them is already here, and is
@@ -982,18 +1021,26 @@ called <strong>Dictation (offline speech)</strong>. Choose it and you
 are offered the three engines in the order above, recommended first,
 then a model. <strong>Test</strong> on that row proves the engine works
 once it is installed.</p>
-<p>The Studio shares its speech settings with QUILL, so an engine you
-choose in either one is used by both. If the engine you chose is not
-ready, the Studio uses Whisper.cpp instead, so captions still work.</p>
+<p>QUILL and Studio use the same local caption command. An installed
+whisper.cpp or Faster Whisper model you chose stays available. With no
+saved preference, Studio looks first for a shared local model for your
+speech language. It checks for models in the background. The command
+never asks a cloud service to listen. If the selected engine needs a
+model, press <strong>Ctrl+Shift+M</strong> to review the local
+choices.</p>
+<p>A caption keeps the start and end of the original phrase. WebVTT
+carries speaker names when available, even if a name includes
+<strong>&amp;</strong>. When you make captions beside a recording,
+Studio keeps any existing files and reports the names of the new ones.
+If there was no speech, it tells you and writes no captions.</p>
 <h4 id="example-captions-for-a-finished-chapter">Example: captions for a
 finished chapter</h4>
 <ol type="1">
 <li>Press <strong>Ctrl+Shift+C</strong> (Voices &gt; Generate Captions
 (Offline)…).</li>
-<li>If no model is installed yet, the Studio asks “No offline speech
-model is installed yet. Open Manage Speech Models to download one?”
-Choose Yes, download Whisper.cpp’s Small model, close the window, and
-press Ctrl+Shift+C again.</li>
+<li>If Studio offers to open Manage Speech Models, choose
+<strong>Yes</strong>, pick a local model, then press
+<strong>Ctrl+Shift+C</strong> again.</li>
 <li>Choose the audio or video file, such as chapter 3 of your book.</li>
 <li>Wait while it works. The Studio tells you how it is getting on, and
 says when it has finished. Captions made beside a recording are named
@@ -1056,10 +1103,10 @@ engines, and components</h3>
 <p>Everything heavy downloads on demand, with progress and a working
 Cancel:</p>
 <ul>
-<li>The Speech Hub offers <strong>Download Voice</strong> for Piper
-voices and the Kokoro model pack, and engine downloads for Piper and
-eSpeak-NG right where you would use them. DECtalk must be installed
-separately.</li>
+<li>The Speech Hub offers individual Piper voices, the Kokoro pack and
+<strong>Download Phonon English</strong> where you choose a voice. It
+also offers engine downloads for Piper and eSpeak-NG. DECtalk must be
+installed separately.</li>
 <li><strong>Voices &gt; Manage Speech Models…</strong> (Ctrl+Shift+M)
 manages the speech-recognition engines and models used by Generate
 Captions and AI chapter titles: Whisper.cpp, the QUILL speech models and
@@ -1234,8 +1281,8 @@ cost, because nothing on screen shows the bill going up. Ollama on this
 computer says “no charge”; Ollama Cloud says “your plan”; a service of
 your own, or a model Studio’s price list does not know, says “no price
 known” rather than guessing; and a model it knows gets an estimate, for
-example “Estimated cost: about $0.42 for 50 pictures on your OpenAI
-account with gpt-4.1-mini, from QUILL’s price list of 2026-12-09. It is
+example “Estimated cost: about $0.14 for 50 pictures on your OpenAI
+account with gpt-6.1-terra, from QUILL’s price list of 2026-12-09. It is
 an estimate, not a bill.” The estimate counts each picture, the prompt
 and a paragraph back at the company’s list price on that date; the
 company’s own usage page has the real figure. Nothing about cost is said
@@ -1460,9 +1507,9 @@ titles…” (local transcription first; only text goes to the AI).</li>
 <li><strong>Translated editions</strong> - “Translate with: AI provider”
 on the voices page. LibreTranslate remains the local, no-AI
 alternative.</li>
-<li><strong>Cloud narration voices</strong> - the OpenAI / Gemini /
-ElevenLabs voices offered as translation targets, each using its
-provider’s key.</li>
+<li><strong>Cloud narration voices</strong> - the Gemini / ElevenLabs
+voices offered as translation targets, each using its provider’s
+key.</li>
 </ul>
 <p>All AI features are unavailable in Safe Mode.</p>
 <h2 id="publishing">Publishing</h2>
@@ -1654,8 +1701,8 @@ closing it. Right-click (or keyboard-invoke) the tray icon for:</p>
 <ul>
 <li><strong>Open Studio Wizard…</strong> - restore the window and open
 the wizard.</li>
-<li><strong>Resume: <your latest book></strong> - restore the window and
-open your most recent book in the Chapter Workbench.</li>
+<li><strong>Resume: &lt;your latest book&gt;</strong> - restore the
+window and open your most recent book in the Chapter Workbench.</li>
 </ul>
 <p>Double-click the tray icon to bring the window back.</p>
 <h2 id="announcements-how-the-studio-tells-you-things">Announcements:
@@ -1832,6 +1879,14 @@ will be off in Safe Mode like everywhere else.</p>
 <tr>
 <td>What’s New (the changelog, in your browser)</td>
 <td>Ctrl+Shift+F1</td>
+</tr>
+<tr>
+<td>Open Progress for background work (Help menu)</td>
+<td>Ctrl+Shift+PageUp</td>
+</tr>
+<tr>
+<td>Say Progress (Help menu)</td>
+<td>Ctrl+Shift+PageDown</td>
 </tr>
 <tr>
 <td>Activity: this session’s results, with Open Folder (Help menu)</td>

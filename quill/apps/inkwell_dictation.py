@@ -44,6 +44,7 @@ import wx
 
 from quill.core.sound_events import SoundEvent
 from quill.ui.dictation_field_hold import FieldHoldMixin
+from quill.ui.menu_lifetime import pin_menu
 
 __all__ = ["InkwellDictationMixin"]
 
@@ -385,7 +386,7 @@ class InkwellDictationMixin(FieldHoldMixin):
             item_id = wx.NewIdRef()
             menu.Append(item_id, label)
             menu.Bind(wx.EVT_MENU, lambda _e, run=handler: wx.CallAfter(run), id=item_id)
-            self._keep_menu_ids(item_id)  # type: ignore[attr-defined]
+            pin_menu(menu, item_id)
 
     def _stop_dictate_anywhere(self) -> None:
         # A pending Resume in This Field must not fire on a stopped session.

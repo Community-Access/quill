@@ -28,7 +28,8 @@
 .PARAMETER Apps
     Which apps to build. Any of:
       quill (QUILL for All), lite (or quilllite), inkwell, weather, beacon, social,
-      converter, studio, cast, radio, transcribe, quillpress, quillgithub, quillville
+      converter, player, studio, cast, radio, transcribe, quillpress, quillgithub,
+      quillville
     or "all" for every one of them. Separate several with commas.
 
 .PARAMETER SkipRuntime
@@ -106,6 +107,7 @@ $catalog = [ordered]@{
     beacon     = @{ Name = "Quill Beacon";      Id = "beacon" }
     social     = @{ Name = "Quill Social";      Id = "social" }
     converter  = @{ Name = "Quill Converter";   Id = "converter" }
+    player     = @{ Name = "QUILL Player";      Id = "player" }
     studio     = @{ Name = "Audio Studio";      Id = "studio" }
     cast       = @{ Name = "QUILL Cast";        Id = "cast" }
     radio      = @{ Name = "Quill Radio";       Id = "radio" }

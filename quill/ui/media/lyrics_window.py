@@ -1,6 +1,6 @@
 """The Lyrics window: the words of a song, as text you can read.
 
-Shared by Quill Radio and Quill Media Player, and modelled on Quill Radio's
+Shared by Quill Radio and QUILL Player, and modelled on Quill Radio's
 Captions window, which solved the same problem first: words a screen reader can
 read, a braille display can show, and a person can copy and search -- not
 pixels, and not a voice that talks over the song.

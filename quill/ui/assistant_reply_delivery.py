@@ -161,7 +161,7 @@ class AssistantReplyDeliveryMixin:
 
     def _speak_with_ai_voice(self, text: str, settings: Any) -> None:
         """Synthesise *text* with the configured cloud voice, off the UI thread."""
-        provider = str(getattr(settings, "ai_tts_provider", "openai"))
+        provider = str(getattr(settings, "ai_tts_provider", "gemini"))
 
         def worker() -> None:
             try:

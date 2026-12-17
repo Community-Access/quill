@@ -51,6 +51,7 @@ from quill.ui.app_shell import AppShellFrame
 from quill.ui.dpi import dip, dip_size
 from quill.ui.inkwell_destination import InkwellDestinationMixin
 from quill.ui.inkwell_expansion import InkwellExpansionMixin
+from quill.ui.menu_lifetime import pin_menu
 from quill.ui.menu_palette import append_palette_row
 from quill.ui.spoken_name import set_spoken_name
 from quill.ui.whats_new import append_whats_new_item
@@ -281,10 +282,7 @@ class QuillInkwellFrame(
         # are routed through the menu that TaskBarIcon.PopupMenu was handed --
         # never through the app's frame -- so a handler bound on self.frame is a
         # row that silently does nothing when it is pressed.
-        # Only what is Inkwell's own. The shared tray menu already opens with
-        # "Show Quill Inkwell" and closes with "Exit Quill Inkwell", and this
-        # method carried a second Show and a second Exit of its own -- four rows
-        # for two actions, in a menu that is read out one row at a time.
+        # The shared tray already supplies Show and Exit on either side.
         quick_id, toggle_id = wx.NewIdRef(), wx.NewIdRef()
         menu.Append(quick_id, "&Quick Insert...")
         menu.AppendCheckItem(toggle_id, "Expand in other &applications")
@@ -296,7 +294,7 @@ class QuillInkwellFrame(
             id=toggle_id,
         )
         self._append_held_tray_rows(menu)  # only while dictation is paused (D-15)
-        self._keep_menu_ids(quick_id, toggle_id)
+        pin_menu(menu, quick_id, toggle_id)
 
     # -- main panel --------------------------------------------------------------
 

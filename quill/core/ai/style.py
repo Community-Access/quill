@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Protocol
 
 from quill.core.paths import app_data_dir
 from quill.core.storage import read_json, write_json_atomic
@@ -68,12 +69,16 @@ def add_sample(profile: StyleProfile, text: str) -> StyleProfile:
     return profile
 
 
-def build_guide(assistant: object, profile: StyleProfile) -> str:
+class _StyleAssistant(Protocol):
+    def ask(self, prompt: str, /) -> str: ...
+
+
+def build_guide(assistant: _StyleAssistant, profile: StyleProfile) -> str:
     """Use the on-device model to distill a style guide from the samples."""
     if not profile.samples:
         return ""
     joined = "\n\n---\n\n".join(profile.samples)[:_GUIDE_SAMPLE_BUDGET]
-    guide = assistant.ask(_GUIDE_PROMPT.format(samples=joined))  # type: ignore[attr-defined]
+    guide = assistant.ask(_GUIDE_PROMPT.format(samples=joined))
     profile.guide = guide.strip()
     return profile.guide
 

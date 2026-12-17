@@ -1,7 +1,12 @@
 # Quill Radio User Guide
 
-Version 4.0.0, the beta, November 2026. The last published version is 3.0.4.
+The published Stable version is 3.0.4. This guide includes a 4.0 preview.
 Help > About (Alt+F1) shows the exact build you have.
+
+**Installing Stable?** The [Radio 3.0.4 release page](https://github.com/Community-Access/quill/releases/tag/quill-radio-v3.0.4)
+has the installer, portable ZIP and checksums. The rest of this guide previews
+4.0 features. If you already use 3.0.4 on Stable, keep it until a newer Stable
+release is offered. You do not need to switch channels to use Radio.
 
 **Source change in 4.0.0:** The built-in SomaFM source has been retired in
 the shared Radio code in response to its published third-party-client terms.
@@ -142,9 +147,11 @@ for most people the answer is simply "use the installer".
 
 ### The two downloads
 
-Quill Radio 4.0.0 comes in two downloads. In each file name, `<version>` is the
-release number, such as 4.0.0. Both are on the QUILL Releases page on GitHub,
-under the tag `quill-radio-v4.0.0`.
+For Stable, choose version 3.0.4 on the
+[Radio download page](https://quillforall.org/radio). Both downloads below
+use that version number in place of `<version>`. If you are testing a preview,
+follow the instructions for the exact build you received. A reference to
+4.0.0 in this guide does not mean that version is available for download.
 
 1. **The installer**, `Quill-Radio-Setup-Shared-<version>.exe`. This is the
    right choice for most people. It puts Quill Radio in your Start menu and
@@ -160,7 +167,7 @@ under the tag `quill-radio-v4.0.0`.
 
 ### Installing with the installer, step by step
 
-1. Download `Quill-Radio-Setup-Shared-4.0.0.exe` and open it from your
+1. Download `Quill-Radio-Setup-Shared-3.0.4.exe` and open it from your
    Downloads folder.
 2. If Windows SmartScreen shows a warning, see "If your antivirus or
    SmartScreen speaks up" below.
@@ -183,7 +190,7 @@ Next time, open Quill Radio from the Start menu: press the Windows key, type
 
 ### Using the portable copy, step by step
 
-1. Download `Quill-Radio-Portable-4.0.0.zip`.
+1. Download `Quill-Radio-Portable-3.0.4.zip`.
 2. In File Explorer, select the zip, press the Applications key, and choose
    **Extract All...**. Choose a folder, for example on a USB stick, and choose
    **Extract**.
@@ -200,8 +207,8 @@ notices, tells you, and asks you to extract the whole zip first.
 
 #### What a portable copy keeps to itself
 
-A portable copy writes nothing to the computer it runs on. That is true from
-the very first launch, and there is nothing to switch on.
+A portable copy keeps its Radio profile beside the program. Choose a folder
+you can write to, and back up the whole folder before you move or update it.
 
 - Your settings, favorites, history, logs and caches live in the `data` folder
   beside `QuillRadio.exe`.
@@ -223,7 +230,7 @@ Quill Radio 2.x kept your favorites in this computer's profile, even when it
 ran from the portable zip. A 3.0 or later portable copy keeps its own, so the
 first time it starts, it looks for your old ones.
 
-1. Unzip `Quill-Radio-Portable-4.0.0.zip` and start `QuillRadio.exe`, as
+1. Unzip `Quill-Radio-Portable-3.0.4.zip` and start `QuillRadio.exe`, as
    above.
 2. If an earlier Quill Radio on this computer has favorites, and this copy has
    none yet, a question opens titled "Favorites from an earlier Quill Radio".
@@ -235,9 +242,12 @@ first time it starts, it looks for your old ones.
 
 Good to know:
 
-- Your earlier copy is only read, never changed, and nothing is written to the
-  computer.
-- You are asked once. Your answer is remembered either way.
+- The earlier profile stays where it is. After choosing **Yes**, check the
+  favorites list before you retire the earlier copy.
+- In the 4.0 preview, if you hear "Could not finish copying favorites", keep
+  the earlier profile. Check free space and whether Radio can write to the
+  portable `data` folder. A failed copy does not count as a completed import.
+  Choosing **No** deliberately skips the import.
 - The installed copy needs none of this. It reads the same profile 2.x did, so
   your favorites are simply there.
 
@@ -246,7 +256,7 @@ Good to know:
 Test versions of 3.0 also offered a small "Lite" installer and a Companion zip.
 Both are retired, and nothing is lost.
 
-- If you used the Lite installer, run `Quill-Radio-Setup-Shared-4.0.0.exe`. It
+- If you used the Lite installer, run `Quill-Radio-Setup-Shared-3.0.4.exe`. It
   upgrades you in place and keeps your data.
 - If you used the Companion zip, run the installer, or unpack the portable zip
   instead. Check for Updates on a Companion copy offers you the installer.
@@ -659,6 +669,12 @@ and each one is something you can press:
 6. **Notifications**, with how many you have not read, such as "3 new", or
    "None new".
 7. **Time**, the time of day.
+8. **Progress**, at the end before the AI cell, with long work running in the background on this
+   computer, such as "Transcribing meeting, 42%, 6 minutes left" or a speech
+   model downloading; blank when nothing is running. Enter opens the family's
+   **Progress** window, and its menu has **Progress...** and **Say Progress**,
+   each with its key. While you are on the cell it changes only for a new step
+   or another ten percent, so it is not read again every second.
 
 To use it:
 
@@ -688,6 +704,18 @@ To use it:
 
 To hide or show the whole bar, press **Ctrl+Shift+Alt+B** (**View > Show
 Status Bar**).
+
+**Say Progress** (**Ctrl+Shift+PageDown**, in the Help menu beside Activity)
+speaks what the Progress cell says, in full words, without moving you: "Nothing
+is running in the background", or "Transcribing meeting, 42 percent, about 6
+minutes left." **Progress...** (**Ctrl+Shift+PageUp**, beside it) opens the
+Progress window. They are the same keys in every QuillVille app. Neither has an
+access key: every letter of both is taken in the Help menu.
+
+Choose a running job. **Pause** (Alt+P) waits for the next safe break.
+The row changes from **Pausing** to **Paused**. **Resume** (Alt+E)
+carries on. Some downloads can report only start and finish. Tab to
+**Details** for the next step after a failure. Escape returns you to Radio.
 
 #### What the status line is telling you
 
@@ -1552,6 +1580,12 @@ exactly as the station sent it, with nothing re-encoded. The song still playing
 is saved as far as it has got, and the oldest song starts where the buffer
 does.
 
+If **Save All Songs in the Buffer** stops partway through, listen for the
+number saved and the title it stopped on. The finished files stay in your
+recordings folder. Radio discards the unfinished file and skips the songs
+after it. Check the folder and the free space on the drive before trying
+again. If the song is still in the buffer, you can save just that song.
+
 Good to know:
 
 - Song marks need the mpv playback engine and a station that sends titles.
@@ -1593,8 +1627,14 @@ These work on anything that is not live: a finished YouTube video, a podcast
 episode, a recording or a downloaded file.
 
 - **Play Faster** (Ctrl+Shift+Up), **Play Slower** (Ctrl+Shift+Down) and
-  **Normal Speed** (Ctrl+Shift+0) step through round speeds from a quarter of
-  normal up to four times. Quill Radio remembers the speed for that kind of
+  **Normal Speed** (Ctrl+Shift+0) change the speed from a quarter of normal up
+  to five times, a quarter step at a time. **Set Speed...**
+  (Ctrl+Alt+Shift+Up) lets you type a speed, such as 2.5, or a change such as
+  x2, /2, +0.5 or +20%; it says what it set, and if it cannot read what you
+  typed it says why and changes nothing. How far each press goes, and the
+  fastest speed (up to 100 times, with the pitch kept), are **Speed Steps...**
+  and **Fastest Speed...** in Preferences, shared by every Quill app: choose
+  fine steps of 0.05 there and Play Faster moves 1 to 1.05. Quill Radio remembers the speed for that kind of
   thing: a speed you choose for a recording applies to every recording, and
   one you choose on a YouTube row applies to YouTube rows. While a **podcast
   episode** plays, the speed is remembered for that show, and you hear
@@ -3797,10 +3837,19 @@ Want your favorites in another media player, or to share them with a friend?
    quill-radio-favorites.m3u in Music.", the file and the folder it is in.
 
 Export writes an **M3U** file, which almost every media player can open. Each
-station is written with the name you see and its stream address, so importing
-the file brings the same stations back. M3U has no folders, so your folders
+saved station has its name and stream address. Importing the playlist
+brings those stations back. M3U has no folders, so your folders
 are not carried across. To export one folder, use **Export This Folder...** in
 Manage Favorite Stations.
+
+**In the 4.0 preview**, the count is the number actually saved. A message
+such as "Skipped 2 streams without a usable address" means those entries
+are missing from the playlist. Check the stream addresses in your favorites,
+correct any missing or broken address and export again. You can also hear
+this message when you export a folder or use **Save as Playlist** in
+**Find Streams**. If no entry has a usable address, Radio explains why
+and leaves any existing file alone. Exporting does not remove favorites
+or test whether the stations are on the air.
 
 ### Backing up and restoring
 
@@ -3857,15 +3906,24 @@ keep your backups in the same folder as your recordings.
 1. Press **Ctrl+Alt+Shift+W** (**Station > Restore from Backup...**).
 2. A file window opens: "Restore Quill Radio Backup". Choose the `.qrbackup`
    file and choose **Open**.
-3. A question tells you what the backup holds and when it was made, and warns
-   you: "This replaces your current stations and settings." **No** is already
-   chosen, so pressing Enter does nothing. To restore, press **Y**, or Tab to
-   **Yes** and press Enter.
+3. Check the date and the list of items in the backup. A restore replaces
+   your current stations, podcast subscriptions and settings. **No** is
+   selected first. Press Enter to cancel. To replace the listed data,
+   press **Y**, or Tab to **Yes** and press Enter.
 4. Quill Radio restores the files and reloads, so you have them straight away.
    Recordings go into the folder named in **Record > Recording Settings...**
    (Ctrl+Alt+Shift+I). A recording that is already there is left alone, so
    restoring onto a computer that still has your OneDrive folder does not copy
    everything twice.
+
+**If the preview cannot open the backup**, it tells you before it asks to
+replace your data. Make sure the file has finished downloading or copying.
+If Radio says the manifest is corrupt, the list of contents inside the
+backup is damaged. Keep your current settings and the original file. Use
+**Station > Restore from Backup** again and choose another complete copy.
+If the file came from a newer Radio version, open it with a compatible
+version. An error at this first check leaves your stations and settings
+unchanged.
 
 ### Moving to a new or reset computer
 
@@ -4119,7 +4177,11 @@ schedules are marked it reads **Disable 3 Marked** when they are all on, and
 **Enable 3 Marked** when any of them is off, so one press switches them all
 the same way. Nothing asks first, because nothing is lost. You hear, for
 example, "Disabled 3 schedules", or "Enabled 1 schedule. 2 were already
-enabled." The marks are cleared afterwards. To choose outright, use
+enabled." If a change fails, Radio tells you and leaves just the failed
+rows marked so you can try again. If you were editing one schedule, the
+form keeps what you typed. Check the message before trying to save again.
+
+To choose outright, use
 **Enable N Marked** or **Disable N Marked** on the Shift+F10 menu.
 
 **Edit** and **Duplicate** work on the selected entry only. If schedules are
@@ -4276,6 +4338,26 @@ made it offers **Stop Recording**. Its menus are **Recordings** (Alt+R, with
 **Split into Songs**, Alt+Shift+T, and **Close**, Ctrl+W), **Station** and
 **Window**. To choose what each row says,
 see "What each row says" in Chapter 14.
+
+#### Transcribe a saved recording
+
+1. Press **Ctrl+Shift+R** (**Record > Recordings...**). Select one finished
+   local recording and clear any other marks. Press **Shift+F10**, then **T**
+   for **Transcribe Recording**.
+   This command appears only when Radio finds QUILL Transcribe. For portable
+   copies keep the `QuillRadio` and `QuillTranscribe` folders side by side.
+2. **Transcribe a Recording** opens in QUILL Transcribe with that file selected.
+   Choose the language and a local model, or use **Get More Models**. **Download**
+   keeps the recording selected. **Download and Transcribe** starts that job
+   after verification. **Escape** closes the dialog without starting a job.
+3. To use a cloud service, choose **Add a Cloud Service** to set up your own
+   account or refresh the OpenAI model list. Select a cloud model and choose
+   **Transcribe**. Review the service and estimated cost, or the notice that
+   a price is unavailable. Only **Yes** sends the recording. Safe Mode blocks
+   cloud use and downloads.
+
+Opening the dialog leaves your file in place and sends no audio. It cannot
+transcribe a live stream. If the file changed, select it again in Radio.
 
 #### Winamp keys in Radio Recordings
 
@@ -4848,6 +4930,12 @@ the lines go away.
    For a portable copy, it is the `data` folder beside `QuillRadio.exe`.
 4. In Browse Stations, arrow to a channel the guide covers. The details box,
    after the tree, now has a "Now: ... Next: ..." line.
+
+If the line is missing in the preview, check that the guide covers the
+channel and today's date. Radio skips programmes with unusable times.
+You can still browse and search for channels if the guide cannot be read.
+Replace the damaged file with a complete copy under the same name, then
+check the channel details again.
 
 ### Weather radio
 
@@ -5522,6 +5610,11 @@ open your playlist.
    where to save it and press **Enter**.
 3. You hear "Exported", how many items, and the file's name.
 
+Keep the suggested **.m3u8** extension to preserve all the characters in
+titles and file names. If you choose **.m3u** for an older player and it
+cannot store a name, Radio tells you nothing was saved. The previous file
+is unchanged. Press **Ctrl+Shift+X** again and save as **.m3u8**.
+
 Save it in your music folder and it keeps working when you copy the whole
 folder to another computer, because the files inside that folder are written
 relative to it. An empty playlist has nothing to export, and Quill Radio says
@@ -5980,12 +6073,13 @@ in Chapter 5 walks through each one.
 2. Your cursor is in the transcript, an ordinary box you can read but not
    change. Arrow through it, select text, or use your screen reader's review
    cursor.
-3. Press **Enter** on any line to play from the moment that line was spoken.
+3. Press **Enter** on a timed line to play from the moment it was spoken.
    The **Play from Here** button does the same.
 4. Press **Ctrl+F** (or **Find...**) to search. Each match tells you where it
    is, such as "Found at 12 minutes 8 seconds".
 5. The other buttons are **Copy**, **Links...** (Ctrl+Shift+L, every web
-   address in the transcript), **Save As...** (plain text, WebVTT or SubRip),
+   address in the visible text), **Save As...** (Word, Markdown, HTML,
+   plain text, WebVTT, SubRip or Podcast transcript JSON),
    and **Open in QUILL** (Alt+Q). Open in QUILL saves the transcript in your
    Documents folder, in a folder called Quill Radio, names the video and the
    moment your cursor is on, and opens it in QUILL with the cursor on that
@@ -5997,6 +6091,77 @@ If the captions were made automatically, the heading says so. A live stream
 has no transcript and tells you so, and so does a video with no captions. For
 a podcast episode whose feed publishes a transcript, use **View
 Transcript...** on the episode's menu in Browse Stations.
+
+#### Move through a transcript
+
+In the read-only transcript, **Alt+N** opens **Navigate**. Press **D**
+to explore the reader keys without running them. Try **S**, then press
+**Escape** to stop describing keys. In a document or a text entry box,
+these letters still type normally. Press **F1** for help on a control.
+
+Try following one guest. Find a phrase with **Ctrl+F**, then press **W**
+to hear the speaker, time, section and turn when available. Press **Alt+S**
+to move to that person's next turn. Press **F** to read only that person's
+turns. Press **F** again or **Escape** to show everyone. Your place stays
+on the words you were reading. A section list needs chapter headings. A
+plain text transcript has no audio times.
+
+| Reader key | What happens |
+|---|---|
+| Down | Moves to the next line: the next turn, or the next paragraph of a long one. |
+| Up | Moves to the line above. |
+| S | Moves to the next time somebody else starts speaking, skipping the rest of this speaker's paragraphs. |
+| Shift+S | Moves back to where the previous speaker started. |
+| Alt+S | Moves to the next turn by the person speaking on this line. |
+| Alt+Shift+S | Moves to the previous turn by the person speaking on this line. |
+| H | Moves to the next section heading, which says when the section starts. |
+| Shift+H | Moves to the heading of the section you are in, or the one before it. |
+| Ctrl+Shift+H | Lists every section with its time. Enter goes to the one you choose. |
+| Ctrl+G | Goes to a time you type: minutes ("10"), minutes and seconds ("10:00"), or hours, minutes and seconds ("1:02:30"). |
+| Ctrl+. | Moves to the line being played now. Playback never moves your place by itself. |
+| Enter | Plays from the line you are on, when this transcript's recording is playing. |
+| W | Says who is speaking, the section, the time and which turn this is. |
+| Ctrl+F | Finds words in the transcript and says when they were said and by whom. |
+| F3 | Finds the same words again, further on. |
+| Shift+F3 | Finds the same words again, further back. |
+| Ctrl+Shift+L | Lists every web address in the transcript, to open or copy. |
+| F2 | Names the speaker on this line everywhere in the transcript, and keeps the name for next time. A name another speaker has offers to merge the two. |
+| V | Show or hide speaker names without moving off the current words. |
+| T | Choose none, section headings, each turn, each paragraph or a regular interval. |
+| Shift+T | Hide times or restore the last visible timestamp setting. |
+| F | Shows only the turns of the speaker on this line. F again, or Escape, shows everyone. |
+| D | Describe a reader key without running it. D or Escape exits. |
+| Ctrl+Shift+N | Starts every paragraph with the speaker's name, not only the first one of each turn. Off unless you turn it on; kept for every transcript. |
+
+**Names and times**
+
+Press **V** to show or hide speakers. Press **T** to choose no timestamps,
+section headings only, each speaker turn, each paragraph, or every 1 to
+1,440 minutes. **Shift+T** hides times or restores the last visible choice.
+Names and times are independent. Hiding either keeps the data. You can
+still jump to a turn or a time and ask where you are. These choices carry
+over to the next transcript in the family of apps.
+
+On a speaker's line press **F2**. Enter the name once to change it throughout
+this transcript. Clear the name to restore its number. A name already in
+use offers to merge the two voices. **No** is selected. Check carefully
+before choosing **Yes** because the merge has no Undo command. If there
+are no speaker labels to begin with, a rename cannot add them.
+
+**Save a copy**
+
+Press **Alt+A** for **Save As**. Choose Word, Markdown, plain text or HTML.
+For a timed source, WebVTT, SubRip and podcast JSON are available too.
+You can choose names and times for just this file. Captions always keep
+times. Export always includes all turns, even during a speaker filter.
+The original recording and transcript stay as they were unless you
+deliberately replace a file.
+
+Local name edits go into a companion file ending in
+.quill-transcript.json beside the original. For an online episode or video
+the edited copy stays in the local transcript-edits folder. A changed
+source can make previous edits inapplicable. Keep the companion file
+private, just as you would the original transcript.
 
 #### Read a video's comments, step by step
 
@@ -6111,7 +6276,12 @@ kept one.
 4. Press **Alt+X** for **Full text** to read the selected message whole, with
    when it was sent. Web addresses are written out in full here.
 5. To see only some messages, press **Alt+I** for **Filter messages** and type
-   words. New messages that match keep arriving.
+   words. Pause briefly after typing. The list shows messages that match
+   all your words in the message or the sender's name. New matches keep
+   arriving. Clear the box to show all retained messages.
+   Radio keeps up to 5,000 recent messages, including ones hidden by
+   your filter. As new messages arrive, the oldest leave the list.
+   Clearing the filter cannot bring those back.
 6. Press **Alt+Y** for **Copy Message** to copy the selected message with its
    author.
 7. Press **Escape** to close the window. The chat stops, and you are back
@@ -6321,14 +6491,18 @@ to reach them.
   so Quill Radio tells you whether the programme is on now or when it starts.
 - **Record...** asks you to check the channel, date, time and length, then
   books the recording. **Yes** is already chosen here. It appears in
-  Recordings and Upcoming like any other scheduled recording.
+  Recordings and Upcoming like any other scheduled recording. If a one-time
+  recording for the same channel and start time already exists, Radio says
+  so and leaves it alone. If it is disabled, it stays disabled. Press
+  **Ctrl+Shift+S** to review it before the programme starts.
 - **Remind Me...** asks how much warning you want. See "Reminders" below.
 - **Add to Queue** puts the channel in the play queue. When the queue reaches
   it, you hear whatever is on at that moment.
 - **Copy Details** copies what, when, which channel and the description.
 - **Show Notes...** reads you the programme's description.
 - **Next Programme** moves to the next thing that has not finished.
-- **Refresh** reads the schedule from ACB again.
+- **Refresh** reads the schedule from ACB again. Your search, channel and
+  date stay selected when they are still available.
 - **Export...** writes what you are looking at, with your filters, to a
   Markdown file.
 
@@ -6465,6 +6639,30 @@ podcast episodes and reminders, and you can read it whenever you like.
 
 QUILL Cast shares the same list, so whichever app you have open can show you
 what the other one found.
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Choose a completed transcript to open the read-only transcript reader. Use
+**Find**, **Copy**, **Save As** or **Open in QUILL**. Open in QUILL saves a
+copy under Documents. Transcripts from the shared profile are available here.
+Lite keeps its own profile.
+
+If a shared notice says the file is unreadable, keep the original. In
+the app that last saved it, save a separate copy as UTF-8 text, up to
+32 MB. You can open the copy with **Read Transcript...** in QUILL or
+QUILL Transcribe. For a missing or empty file, use a backup.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
 
 #### What's New, in one key
 
@@ -7567,6 +7765,10 @@ names a station you marked for move, and reads your note.
 
 ### Check for Updates, step by step
 
+These steps describe the 4.0 preview. If you run Stable 3.0.4, check the
+published Stable version first and read the manual update section below if
+the old updater closes without restarting.
+
 Help > About shows your version with a build number, such as 4.0.0 (build 1). The
 build number tells you which build of a version you have: when a fix comes out
 without a new version number, it is a newer build, and Check for Updates offers it.
@@ -7589,14 +7791,11 @@ without a new version number, it is a newer build, and Check for Updates offers 
    - **Open folder**, to find the downloaded file yourself, or **Close**
      (Escape) to leave it.
 
-Quill Radio offers the download that matches your copy: the portable zip for a
-portable copy, and the installer for everyone else. **A portable copy updates
-itself where it is**: the new version takes the old folder's place, and the
-`data` folder, with your favorites, settings, history and recordings, moves
-across untouched. The old version is kept beside it, in a folder ending in
-`.previous`, until the new one has started three times or for a week, so a
-failed update can put it back. The installer updates quietly and doesn't ask
-for administrator permission, because Quill Radio is installed for you alone.
+Check the file name before installing. An installed copy uses
+`Quill-Radio-Setup-Shared-<version>.exe`. A portable copy uses
+`Quill-Radio-Portable-<version>.zip`. If the offered file is for the wrong
+edition, close the offer. Keep your existing copy and its data. After a
+restart, check **Help > About** and confirm the version actually changed.
 
 Quill Radio also checks quietly once a day when it opens. It only speaks when
 it finds something. Turn it off with **Check for updates automatically on
@@ -7604,30 +7803,25 @@ launch** in Preferences.
 
 #### Updating from an older version by hand
 
-A few older versions need a hand to update once. After that, every update
-installs itself.
+If you have **3.0.4 on Stable**, stay on it until a newer Stable release is
+available. Check **Help > About** after a restart. If the version has not
+changed, or you see the same offer again, keep your current copy. Some older
+updaters closed Radio without completing the update.
 
-- **From 3.0.4 or earlier to 4.0.0.** Up to 3.0.4, the small program that
-  installs an update did not get the chance to run, so **Install and restart
-  now** closed Quill Radio and nothing else happened. That is fixed in 4.0.0,
-  but the fix cannot reach you through the old version. So do this one update
-  yourself: download `Quill-Radio-Setup-Shared-4.0.0.exe` from the releases
-  page and run it, or for a portable copy, unpack
-  `Quill-Radio-Portable-4.0.0.zip` over your folder as described next. Your
-  favorites, settings, recordings and history are not touched.
-- **A portable copy of 3.0.0, 3.0.1 or 3.0.2.** These three could not install
-  their own portable update. They said "Could not install the update
-  automatically" and left the zip in `data\updates`. Update them once by hand:
-  close Quill Radio, unzip `Quill-Radio-Portable-4.0.0.zip`, and copy
-  everything in its `QuillRadio` folder over your copy's folder, replacing
-  files when asked. The zip's own `data` folder holds only a short README and
-  the note that marks the copy portable, so copying it over yours replaces
-  those two files and leaves everything of yours alone.
-- **If Check for Updates keeps offering an update you already installed.** Up
-  to 3.0.4, on a computer with several QuillVille apps, Quill Radio could read
-  the wrong version number, and then compared the wrong number. From 4.0.0 it
-  reads its own. Install 4.0.0 by hand as above, and the answer is right from
-  then on.
+When a newer version is published for your channel, use its release notes
+and checksums to confirm the version and edition before updating by hand.
+
+1. Exit Radio completely, including its tray icon. Back up favorites,
+   settings and recordings. Keep a separate copy of the whole portable folder
+   if you use the ZIP edition.
+2. For an installed copy, use that release's Radio installer. For a portable
+   copy, extract the full portable ZIP to a separate folder and follow the
+   release's data migration instructions. If you are offered a different
+   edition, cancel and keep your backup.
+3. Start Radio, check the version again and confirm that your stations,
+   favorites and settings are present. If anything is missing, keep both
+   copies and the backup. Report the old and new versions and which edition
+   you used. Leave private feed addresses and passwords out of the report.
 
 ### Release channels: Stable, Beta and Dev
 
@@ -7652,13 +7846,12 @@ follows. They are called release channels.
    understand** box, and choose **Move to Beta** (or **Move to Dev**). **Stay on
    Stable**, or Escape, changes nothing.
 
-A final-numbered Beta candidate is Authenticode-signed. Dev builds and
-explicitly prerelease versions are not signed, so Windows SmartScreen can warn.
-Use that bypass only when Radio offered the file through its signed update list.
+If Windows warns about an unexpected file, stop. Compare the file and
+version with the instructions for the release you chose before continuing.
 
 Before it moves, Quill Radio saves a copy of your favorites, history and
 settings. If it cannot, it stays where it is and tells you why. Your
-recordings are not copied, and updates do not change them. Then it checks for
+recordings need a separate backup. Then it checks for
 updates on the new channel straight away and offers you the newest version
 there, if there is one. Nothing is installed unless you say so.
 
@@ -7684,20 +7877,17 @@ downloading on a metered connection, during Quiet Hours, and while you are recor
 Update History tells you why it waited. On Stable nothing changes: Quill Radio tells
 you about a new version and downloads it only when you ask.
 
-**If an update doesn't start.** After an update, Quill Radio checks that the new
-version really opens. If it doesn't open within two minutes, the update undoes
-itself and puts back the version you had, and the next time Quill Radio starts it
-tells you so. If the new version is still running but stuck, it is closed
-first. Nothing of yours is changed, and Update History has the details. If the
-installer itself doesn't finish, nothing is changed at all: Quill Radio opens
-again straight away as the version you had and tells you the update could not
-be installed.
-To make this possible, Quill Radio keeps a copy of the installer for the version you
-have: on Beta and Dev for as long as you have that version, and on Stable for a
-week or three starts after each update. That copy takes about 200 MB of disk
-space, which Stable gives back once the week or the three starts are up. After
-an update, the previous installer is kept until the new version has started
-three times, or for a week, and then it is deleted.
+**If an update doesn't start**
+
+1. Reopen Radio from the same shortcut or portable folder. Press **Alt+F1**
+   to hear which version started. If the previous version opens, check
+   **Update History** in the Release Channel window if available.
+2. If Radio cannot start, keep the installer or the entire previous portable
+   folder and your backup. Keep any recovery folder ending in `.previous`.
+   Avoid replacing the `data` folder or deleting the shared runtime.
+3. Record the exact error and whether you used the installer or portable ZIP.
+   Ask support for recovery instructions for that edition before retrying.
+   After recovery check your favorites, podcast subscriptions and recordings.
 
 **Coming back to Stable.** Open Release Channel again and choose **Stable**.
 
@@ -7769,8 +7959,15 @@ Quill Radio says nothing about any of this.
 
 - **User Guide** (Ctrl+F1) opens this guide in your web browser. Use your
   browser's heading keys to move between chapters, and Ctrl+F to find a word.
-- **Release Notes** (Shift+F1) opens what is new in this version: what
-  changed, what was fixed, and what to know when you upgrade.
+- **Release Notes** (Shift+F1) opens the 4.0 preview notes. Check
+  **Help > About** (Alt+F1) before following the instructions. A feature
+  described in the preview may be missing from an earlier copy.
+- **What's New** (Ctrl+Shift+F1) opens the changelog. Entries under
+  **Unreleased** describe preview work. To see what shipped, find the
+  heading for your installed version.
+- If a document is missing from an installed copy, check whether you chose
+  **Documentation** in the installer. For a portable copy, check that you
+  extracted the entire ZIP, including the `docs` folder.
 - **Product Requirements...** (Alt+Shift+F1) opens the design record: what
   Quill Radio promises, and why. You do not need it to use the app.
 - **Get Help from Support...** (Ctrl+Alt+F2): see "Getting help from support"
@@ -7853,9 +8050,9 @@ paste the full text over the shortened one with **Ctrl+V**.
 
 - Included: what you typed, the kind of message, Quill Radio's name and
   version, your Windows version, and the screen reader you chose.
-- Not included: your favorites, recordings, listening history, passwords, or
-  any file. If support needs more, they will ask, and **Copy All** in **Recent
-  Problems** (Ctrl+Alt+Shift+P) gives them the details without any passwords.
+- Radio does not attach your files, favorites, recordings or listening
+  history. If you paste details from **Recent Problems** (Ctrl+Alt+Shift+P),
+  read them first and remove private information, including passwords.
 - It is an ordinary email from your own account to Community Access. Nothing is
   posted publicly, and Quill Radio itself does not send anything.
 
@@ -7866,8 +8063,19 @@ address you sent from. To close the window without writing anything, press
 **Escape** or choose **Cancel**.
 
 **Report Bad Station** (Shift+F10 on a station in Browse Stations or Search
-Stations) opens this same window with the station's name, stream, source and
-country already filled in. It never includes your name, email or file paths.
+Stations) opens this same window. Check **Subject** (Alt+U) and **What
+happened** (Alt+H) before choosing **Send**. Older versions, including
+3.0.4, may fill in an address that gives access to a private feed. Remove
+any private links or personal details. A station's public name and what you
+heard when you tried to play it can help support investigate.
+
+In the **4.0 preview**, Radio leaves stream, homepage and podcast feed
+addresses out of the generated report. On the **Stream URL** line,
+**(withheld for privacy)** means Radio had an address. **(none resolved)**
+means it could not find one. Neither tells you whether playback succeeded.
+Radio also filters the station details and app title. If the name appears
+as **Unknown station**, you can type a public name. Check anything you add
+yourself, because the message may also go to your clipboard.
 
 Writing to support@community-access.org yourself, from any email account,
 works just as well.
@@ -8000,9 +8208,10 @@ site.
   station's own website (see "When a station will not play" in Chapter 6). If
   it still fails, search for it again, or add it again as your own station. If
   a station is simply dead, press **Shift+F10** on it in Browse Stations or
-  Search Stations and choose **Report Bad Station...**. The report is filled
-  in with the station's name, stream, source and country, and never your
-  name, email or file paths.
+  Search Stations and choose **Report Bad Station...**. Review **Subject**
+  and **What happened** and remove private links before choosing **Send**.
+  If the preview says **(withheld for privacy)**, leave the address out.
+  Describe what happened when you tried to play the station.
 - **A station plays for twenty or thirty seconds, then stops.** This was a
   real problem, fixed in 3.0. Some stations, iHeart's especially, arrive in
   short pieces, and one missed piece used to leave the radio silent. Now Quill

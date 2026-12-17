@@ -22,6 +22,9 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.quillins.conflict_report import detail_lines
+from quill.ui.quillin_ui_bridge import run_in_background
+
 _QUILLINS_MANAGER_COMMAND = "tools.quillins_manager"
 
 
@@ -33,6 +36,8 @@ class QuillinsAppMixin:
         """Arrange contribution loading after the product window is ready."""
         self._quillin_app_id = app_id
         self._quillin_menu_items: list[tuple[str, str]] = []
+        # Commands this mixin itself added, so a reload can take them back.
+        self._quillin_command_ids: list[str] = []
         self._app_host = None
         if not self._safe_mode:
             self._defer_startup_tasks((("Quillins", self._finish_app_quillins),))  # type: ignore[attr-defined]
@@ -53,21 +58,49 @@ class QuillinsAppMixin:
             features=self.features,
             keymap=self.keymap,
             safe_mode=self._safe_mode,
+            background=self._run_quillin_in_background,
         )
         self._app_host = host
         return host
 
+    def _run_quillin_in_background(self, name: str, work: Any) -> None:
+        """Run a Quillin handler command on the task manager (#3274).
+
+        A handler spawns a worker interpreter, handshakes, may wait on a
+        consent dialog and waits up to 5 s to close it; on the UI thread that
+        froze the window. Effects come back through ``announce`` and the
+        marshalled host services and consent dialog.
+        """
+        run_in_background(self, name, work)
+
     def _finish_app_quillins(self) -> None:
         """Load contributions and put them on the already-visible menu bar."""
-        self._ensure_app_quillins_host().load()
+        self._load_app_quillins()
         self._reload_quillins_menu()
+
+    def _load_app_quillins(self) -> None:
+        """(Re)load contributions onto a clean slate.
+
+        ``QuillinAppHost.load()`` re-adds every contributed command each time,
+        so the menu list and the commands from the previous load go first:
+        otherwise each Reload repeats every item, and a disabled Quillin's
+        command stays in the menu and the palette running nothing (#3263).
+        """
+        self._quillin_menu_items = []
+        for command_id in getattr(self, "_quillin_command_ids", []):
+            self.commands.unregister(command_id)
+        self._quillin_command_ids = []
+        self._ensure_app_quillins_host().load()
 
     # -- AppFrameAdapter protocol (called by QuillinAppHost) -----------------
     def register_command(
         self, command_id: str, title: str, handler: Any, binding: str | None
     ) -> None:
-        # try_register never raises on a duplicate id, so a reload is safe.
-        self.commands.try_register(command_id, title, handler, binding, feature_id="core.app")
+        # try_register never raises on a duplicate id. Only a command this
+        # mixin actually added is remembered, so a reload never removes an
+        # app command that happens to share the id.
+        if self.commands.try_register(command_id, title, handler, binding, feature_id="core.app"):
+            self._quillin_command_ids.append(command_id)
 
     def add_menu_command(self, command_id: str, title: str) -> None:
         self._quillin_menu_items.append((command_id, title))
@@ -108,6 +141,22 @@ class QuillinsAppMixin:
 
     # -- consent -------------------------------------------------------------
     def _quillin_consent(self, capability: str, detail: str) -> bool:
+        from quill.ui import quillin_ui_bridge as bridge
+
+        if not bridge.is_ui_thread(self._wx):
+            if not callable(getattr(self._wx, "CallAfter", None)):
+                return False
+            return (
+                bridge.call_on_ui_thread(
+                    self._wx,
+                    self._quillin_consent,
+                    capability,
+                    detail,
+                    timeout=bridge.UI_DIALOG_TIMEOUT,
+                    default=False,
+                )
+                is True
+            )
         wx = self._wx
         from quill.ui.dialog_contract import apply_modal_ids
 
@@ -119,12 +168,12 @@ class QuillinsAppMixin:
             self.frame,
             message,
             "Quillin Permission Request",
-            wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION,
-        )
-        apply_modal_ids(  # dialog_button_contract: exempt
-            dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_YES
+            wx.YES_NO | wx.NO_DEFAULT | wx.CANCEL | wx.ICON_QUESTION,
         )
         try:
+            # Native dialogs can return Cancel or Close on dismissal. The wx
+            # escape target must also deny when the platform honors it.
+            apply_modal_ids(dialog, affirmative_id=wx.ID_YES, escape_id=wx.ID_NO)
             return bool(self._show_modal_dialog(dialog, "Quillin Permission Request") == wx.ID_YES)
         finally:
             dialog.Destroy()
@@ -137,7 +186,7 @@ class QuillinsAppMixin:
 
         self._ensure_app_quillins_host()
         launcher = self.frame.FindFocus() if hasattr(self.frame, "FindFocus") else None
-        installed = self._app_host.installed()
+        installed = list(self._app_host.installed())
         third_party_on = self._quillins_third_party_enabled()
 
         dialog = wx.Dialog(
@@ -194,7 +243,7 @@ class QuillinsAppMixin:
         if hasattr(dialog, "CentreOnParent"):
             dialog.CentreOnParent()
 
-        def selected() -> object | None:
+        def selected() -> Any | None:
             index = chooser.GetSelection()
             if not installed or index < 0 or index >= len(installed):
                 return None
@@ -204,13 +253,35 @@ class QuillinsAppMixin:
             item = selected()
             details.SetValue(self._quillin_detail_text(item))
             has_item = item is not None
-            enable_button.Enable(has_item and third_party_on)
-            disable_button.Enable(has_item and third_party_on)
+            # A bundled Quillin can be switched off without the SEC-8
+            # third-party unlock; third-party rows still need it (#2706).
+            switchable = has_item and (bool(getattr(item, "bundled", False)) or third_party_on)
+            enable_button.Enable(switchable)
+            disable_button.Enable(switchable)
             reload_button.Enable(has_item)
             remove_button.Enable(has_item and third_party_on)
 
+        def reread_installed(keep_id: str | None, fallback_index: int) -> None:
+            # The host hands out fresh snapshots on every call; the list held
+            # since the dialog opened goes stale after any action (#3573).
+            installed[:] = list(self._app_host.installed())
+            chooser.Set(
+                [self._quillin_list_label(entry) for entry in installed]
+                or ["(no Quillins installed)"]
+            )
+            if installed:
+                ids = [entry.id for entry in installed]
+                index = ids.index(keep_id) if keep_id in ids else fallback_index
+                chooser.SetSelection(max(0, min(index, len(installed) - 1)))
+            refresh()
+            # A button that just went disabled (the last Quillin removed)
+            # drops focus; land it on the list rather than nowhere.
+            focused = wx.Window.FindFocus()
+            if focused is None or not focused.IsEnabled():
+                chooser.SetFocus()
+
         def reload_contributions() -> None:
-            self._app_host.load()
+            self._load_app_quillins()
             self._reload_quillins_menu()
 
         def on_enable(_e: object) -> None:
@@ -221,8 +292,18 @@ class QuillinsAppMixin:
                 return
             set_enabled(item.id, True)
             reload_contributions()
-            self._announce(f"Enabled {item.id}.")
-            refresh()
+            reread_installed(item.id, chooser.GetSelection())
+            # The outcome of enabling includes a shortcut that lost its chord
+            # (#2738); which one, and to whom, is in the details.
+            lost = len(self._quillin_lost_shortcuts(item.id))
+            if lost:
+                noun = "shortcut is" if lost == 1 else "shortcuts are"
+                self._announce(
+                    f"Enabled {item.id}. {lost} {noun} not active because another "
+                    "command already uses the key; the details say which."
+                )
+            else:
+                self._announce(f"Enabled {item.id}.")
 
         def on_disable(_e: object) -> None:
             from quill.core.quillins.loader import set_enabled
@@ -232,11 +313,13 @@ class QuillinsAppMixin:
                 return
             set_enabled(item.id, False)
             reload_contributions()
+            reread_installed(item.id, chooser.GetSelection())
             self._announce(f"Disabled {item.id}.")
-            refresh()
 
         def on_reload(_e: object) -> None:
+            item = selected()
             reload_contributions()
+            reread_installed(item.id if item is not None else None, chooser.GetSelection())
             self._announce("Reloaded Quillins from disk.")
 
         def on_remove(_e: object) -> None:
@@ -258,10 +341,23 @@ class QuillinsAppMixin:
                 approved = self._show_modal_dialog(confirm, "Remove Quillin") == wx.ID_YES
             finally:
                 confirm.Destroy()
-            if approved:
-                remove_extension(item.id)
+            if not approved:
+                return
+            position = chooser.GetSelection()
+            removed = remove_extension(item.id)
+            if removed:
                 reload_contributions()
+            # Re-read either way: the row must match what is really installed.
+            reread_installed(item.id, position)
+            if removed:
                 self._announce(f"Removed {item.id}.")
+            else:
+                # Bundled Quillins live outside the extensions folder, and
+                # remove_extension refuses them; never claim a deletion.
+                self._announce(
+                    f"{item.id} was not removed. Only Quillins installed in your "
+                    "extensions folder can be removed."
+                )
 
         chooser.Bind(wx.EVT_LISTBOX, lambda _e: refresh())
         enable_button.Bind(wx.EVT_BUTTON, on_enable)
@@ -310,6 +406,17 @@ class QuillinsAppMixin:
             state = "disabled"
         return f"{name} ({state})"
 
+    def _quillin_registry(self) -> Any:
+        """The host's last resolved contributions, or None before a load."""
+
+        return getattr(getattr(self, "_app_host", None), "registry", None)
+
+    def _quillin_lost_shortcuts(self, extension_id: str) -> tuple[Any, ...]:
+        registry = self._quillin_registry()
+        if registry is None:
+            return ()
+        return tuple(registry.hotkey_conflicts_for(extension_id))
+
     def _quillin_detail_text(self, item: Any) -> str:
         if item is None:
             return "No Quillin selected."
@@ -327,6 +434,8 @@ class QuillinsAppMixin:
             lines.append(f"Capabilities: {caps}")
             command_ids = ", ".join(c.id for c in manifest.contributes.commands) or "(none)"
             lines.append(f"Commands: {command_ids}")
+            # The editor's Manager words, from the one source (#2738, #3278).
+            lines.extend(detail_lines(self._quillin_registry(), manifest, {}))
         lines.append(f"Enabled: {'yes' if item.enabled else 'no'}")
         if item.errors:
             lines.append("")

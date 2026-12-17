@@ -61,28 +61,18 @@ def test_the_detector_sees_a_single_bind_too() -> None:
 def test_the_handler_builds_its_menu_from_the_selection_not_the_event(monkeypatch) -> None:
     """A keyboard request carries no item; the menu must not depend on one."""
     from quill.apps import podcasts_library_actions as actions
+    from quill.ui.podcasts import context_rows
 
     popped: list[list[str]] = []
-
-    class _Menu:
-        def __init__(self) -> None:
-            self.labels: list[str] = []
-
-        def Append(self, _id, label):  # noqa: N802 - wx API shape
-            self.labels.append(label)
-
-        def Bind(self, *_a, **_k):  # noqa: N802
-            pass
-
-        def Destroy(self):  # noqa: N802
-            pass
-
-    fake_wx = SimpleNamespace(Menu=_Menu, NewIdRef=object, EVT_MENU="EVT_MENU")
-    monkeypatch.setattr(actions, "wx", fake_wx)
+    # The menu itself is context_rows' (dimmed rows, one access key each); what
+    # matters here is that the handler asks the selection, not the event.
+    monkeypatch.setattr(
+        context_rows,
+        "popup_tree_menu",
+        lambda _host, entries: popped.append([label for label, _run in entries]),
+    )
     host = SimpleNamespace(
         _library_context_entries=lambda: [("&Play Next Episode", lambda: None)],
-        _keep_menu_ids=lambda *_ids: None,
-        _shows_tree=SimpleNamespace(PopupMenu=lambda menu: popped.append(menu.labels)),
     )
     handler = actions.CastLibraryActionsMixin._on_library_context_menu
     handler(host, None)  # what a bare EVT_CONTEXT_MENU amounts to: no item

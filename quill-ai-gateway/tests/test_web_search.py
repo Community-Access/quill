@@ -209,3 +209,22 @@ def test_a_failed_search_is_refunded(client, caller, db, monkeypatch):
     monkeypatch.setattr("app.routes.chat.search", broken)
     assert _search(client).status_code == 502
     assert client.get("/v1/quota", headers=_HEADERS).get_json()["web_searches_used"] == 0
+
+
+def test_the_default_search_model_is_one_openai_still_serves(monkeypatch):
+    """gpt-4o-mini-search-preview shut down on 2026-07-23. OpenAI's web search
+    guide (read 2026-12-15) names gpt-5-search-api for a Chat Completions
+    search, which is the call ``search`` makes."""
+    import importlib
+
+    import app.config as config
+
+    monkeypatch.delenv("GATEWAY_OPENAI_SEARCH_MODEL", raising=False)
+    reloaded = importlib.reload(config)
+    try:
+        assert reloaded.Config.OPENAI_SEARCH_MODEL == "gpt-5-search-api"
+        assert "preview" not in reloaded.Config.OPENAI_SEARCH_MODEL
+        body = build_search_body(reloaded.Config.OPENAI_SEARCH_MODEL, "q", 100)
+        assert "reasoning_effort" not in body and "web_search_options" in body
+    finally:
+        importlib.reload(config)

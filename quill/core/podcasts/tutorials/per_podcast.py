@@ -340,11 +340,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
         title="When Cast looks for new episodes",
         track="keeping-up",
         minutes=6,
-        surfaces=("Feed Check", "Quiet Hours", "QUILL Cast Preferences"),
+        surfaces=("Feed Check", "Review Feed Repairs", "Quiet Hours", "QUILL Cast Preferences"),
         summary=(
             "Check one podcast now, give your podcasts a schedule so you never have "
-            "to, rest one between seasons, find the podcasts that have gone quiet, "
-            "and decide who may speak up when something new arrives."
+            "to, rest one between seasons, find the podcasts that have gone quiet "
+            "or moved, and decide who may speak up when something new arrives."
         ),
         steps=(
             Step(
@@ -373,10 +373,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Give one podcast its own schedule",
                 body=(
-                    "Change Schedule on a podcast's menu gives that one its own. A "
-                    "daily news podcast can check at six in the morning, while an old "
-                    "favorite checks once a week. When you save, Cast reads the "
-                    "schedule back to you."
+                    "Change Schedule on a podcast's menu gives that one its own. "
+                    "Choose At set times, enter 06:00 and 18:00 separated by a "
+                    "comma, and select the weekdays. Save, then open Feed Check "
+                    "(Ctrl+Shift+C) and read the Next check column. The times follow your "
+                    "Windows clock."
                 ),
                 keys=("Shift+F10",),
                 hear="Something like The Daily now checks: at 06:00 and 18:00, weekdays.",
@@ -403,6 +404,21 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 command="podcasts.feed_check",
                 keys=("Ctrl+Shift+C",),
                 hear="Feed Check, then the podcast in the most trouble.",
+            ),
+            Step(
+                title="When a podcast moves",
+                body=(
+                    "A podcast whose feed stopped working, or whose episodes are all "
+                    "gone, may simply have moved. Find New Address, on its menu, looks "
+                    "for where it went and says what it found. A podcast Cast found a "
+                    "new address for waits in Needs Review, at the top of your "
+                    "podcasts, and is not refreshed while it waits. Enter on Needs "
+                    "Review opens Review Feed Repairs, where Enter updates the podcast "
+                    "and keeps everything you have heard."
+                ),
+                command="podcasts.feed_repairs",
+                keys=("Shift+F10", "Ctrl+Alt+Shift+O"),
+                hear="Looking for where the podcast went, then what Cast found.",
             ),
             Step(
                 title="Hear about a podcast you care about",

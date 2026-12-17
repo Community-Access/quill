@@ -28,6 +28,17 @@ def test_a_white_sheet_is_blank(tmp_path):
     assert looked.placement_sentence() == ""
 
 
+def test_skip_only_near_white_pixels_before_thumbnail(tmp_path):
+    for mode, paper in [("1", 255), ("L", 254), ("RGB", (252, 255, 255))]:
+        image = Image.new(mode, (850, 1100), paper)
+        path = tmp_path / f"paper-{mode}.png"
+        image.save(path)
+        assert page_quality.look(path).blank
+        image.putpixel((0, 0), 0)
+        image.save(path)
+        assert not page_quality.look(path).blank
+
+
 def test_a_well_placed_page_says_nothing(tmp_path):
     looked = page_quality.look(page(tmp_path))
     assert not looked.blank

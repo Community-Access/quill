@@ -206,3 +206,23 @@ def test_an_unknown_channel_choice_records_both_inputs_mixed():
         recorder_pid=99,
     )
     assert plan.sources[0].channel_mode == "mix" and plan.sources[0].processing is None
+
+
+def test_system_audio_requires_its_own_opt_in_and_discloses_speech():
+    from quill.core.demo_recording import summary
+
+    request = QuickCaptureRequest("audio", FOLDER, microphone=True, system_audio=True)
+    plan = build_plan(request, recorder_pid=99)
+    assert [s.kind for s in plan.enabled_sources()] == ["microphone", "system"]
+    assert "may be heard" in summary(plan, [])
+    assert plan.source("system").exclude_process_id == 0
+    video = QuickCaptureRequest("video", FOLDER, DISPLAY, system_audio=True)
+    assert not build_plan(video, recorder_pid=99).has_sound_track
+
+
+@pytest.mark.parametrize("extra", [{"reader_audio": READER}, {"application_audio": (READER,)}])
+def test_system_audio_never_silently_overlaps_an_individual_source(extra):
+    with pytest.raises(ValueError, match="either All system audio"):
+        build_plan(
+            QuickCaptureRequest("audio", FOLDER, system_audio=True, **extra), recorder_pid=99
+        )

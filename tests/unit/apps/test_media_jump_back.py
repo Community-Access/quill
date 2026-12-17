@@ -275,6 +275,7 @@ def test_a_daisy_book_resumes(quill_data_dir: Path, tmp_path: Path, monkeypatch)
     player = _Player(None)
     player._daisy_build = lambda _resolved, _root: ([], [], audio)
     player._set_playlist_from_nodes = lambda: None
+    player._replace_playlist = lambda *_a, **_k: None  # the Playlist (2.0)
     player._now_playing = SimpleNamespace(SetValue=lambda _v: None)
     player._refresh_chapters = player._refresh_bookmarks = lambda: None
     player.frame = None

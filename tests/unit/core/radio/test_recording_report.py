@@ -146,3 +146,14 @@ def test_reason_from_stderr_is_empty_when_nothing_matches() -> None:
         recording_outcome.empty_capture_reason([])
         == "the stream stopped before anything could be recorded"
     )
+
+
+def test_a_failed_connection_on_port_8451_does_not_claim_the_stream_is_gone() -> None:
+    report = _report(
+        _Job(),
+        at=START + timedelta(minutes=20),
+        dropped=True,
+        tail=["Connection to tcp://radio.invalid:8451 failed: Connection refused"],
+    )
+    assert report.reason == "the connection failed"
+    assert "the connection failed" in describe(report)

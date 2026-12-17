@@ -302,4 +302,8 @@ class ConverterAiMixin(ConverterAiFeaturesMixin, CheckDescriptionMixin, AppAiMix
     def _app_ai_purpose(self) -> str:
         from quill.core.converter_surface_help import purpose_for_title
 
-        return purpose_for_title("Quill Converter")
+        # The AI hears of Auphonic only while Auphonic (beta) is on, as F1 does.
+        settings = getattr(self, "_settings", None)
+        return purpose_for_title(
+            "Quill Converter", auphonic=bool(getattr(settings, "auphonic_beta", False))
+        )

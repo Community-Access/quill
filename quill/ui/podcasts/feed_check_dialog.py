@@ -32,9 +32,9 @@ Four decisions in the window worth naming:
 
 A failing row says **why**, in a plain sentence, and a feed that is not coming back
 at its address -- removed, a domain gone, a web page where the feed was, an empty
-feed -- offers **Find This Show's New Feed** (check.md bug 8): a search of the
-podcast directories by the show's title, verified candidates, and Replace Feed,
-which keeps everything the podcast already has.
+feed, a feed whose episodes are gone -- offers **Find New Address** (check.md bug
+8, podcastfix.md item 8): Feed Repair's one search, the same command the show's
+own menu has, and a show it finds a home for waits in Needs Review.
 """
 
 from __future__ import annotations
@@ -44,7 +44,7 @@ from typing import Any
 
 from quill.ui.dpi import dip_size
 
-__all__ = ["FeedCheckWindow", "open_feed_check"]
+__all__ = ["FeedCheckWindow", "feed_answered", "open_feed_check"]
 
 _COLUMNS: tuple[tuple[str, int], ...] = (
     # Status second, not last. The row is read out column by column, and a
@@ -78,7 +78,7 @@ class FeedCheckWindow:
         retry: Callable[[str], None],
         safe_mode: bool = False,
         change_schedule: Callable[[str], bool] | None = None,
-        find_new_feed: Callable[[str], None] | None = None,
+        find_new_address: Callable[[str], None] | None = None,
     ) -> None:
         import wx
 
@@ -88,8 +88,10 @@ class FeedCheckWindow:
         self._retry = retry
         self._safe_mode = safe_mode
         self._change_schedule = change_schedule
-        self._find_new_feed = find_new_feed
+        self._find_new_address = find_new_address
         self._rows: list[Any] = []
+        self._retrying: set[str] = set()
+        self._retry_batch: set[str] = set()
 
         self.frame = wx.Frame(parent, title="Feed Check", size=dip_size(parent, 1000, 480))
         self.frame.SetMinSize(dip_size(self.frame, 720, 420))
@@ -107,9 +109,11 @@ class FeedCheckWindow:
         root.Add(list_label, 0, wx.LEFT | wx.RIGHT, 10)
         self._list = wx.ListCtrl(panel, style=wx.LC_REPORT | wx.BORDER_SIMPLE)
         self._list.SetHelpText(
-            "Every podcast you follow, worst first: the ones failing to check, with "
-            "the reason, then any whose feed is empty, any never checked, any that "
-            "have gone quiet, and then the healthy ones. Nothing here has been "
+            "Every podcast you follow, worst first: any waiting in Needs Review, "
+            "which are not refreshed; the ones failing to check, with the reason; "
+            "any whose feed loads but whose episodes are gone; then any whose feed "
+            "is empty, any never checked, any that have gone quiet, and then the "
+            "healthy ones. Nothing here has been "
             "unfollowed and nothing has stopped being checked -- Cast keeps trying a "
             "failing feed. Shift+F10 opens what you can do to a row."
         )
@@ -133,13 +137,14 @@ class FeedCheckWindow:
             "open it in a browser and see what the publisher is actually sending."
         )
         self._copy_btn.Enable(False)
-        self._find_btn = wx.Button(panel, label="Find This Show's &New Feed...")
+        self._find_btn = wx.Button(panel, label="Find &New Address...")
         self._find_btn.SetHelpText(
             "For a feed that is not coming back at its address -- removed by the "
             "host, a web address that no longer exists, a web page where the feed "
-            "was, or an empty feed: look up this show's title in the podcast "
-            "directories and offer the feeds that answer, with their newest episode's "
-            "date. Replace Feed keeps everything the podcast already has."
+            "was, an empty feed, or a feed whose episodes are gone: look for where "
+            "the show went, in the podcast directories' records, on the show's own "
+            "website and by its name. What Cast finds waits in Needs Review, at "
+            "the top of your podcasts, and nothing changes until you choose."
         )
         self._find_btn.Enable(False)
         # No access key on Close: Escape already serves it, and the letter it gives
@@ -169,7 +174,7 @@ class FeedCheckWindow:
         self._retry_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_retry())
         self._retry_all_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_retry_all())
         self._copy_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_copy())
-        self._find_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_find_new_feed())
+        self._find_btn.Bind(wx.EVT_BUTTON, lambda _e: self._on_find_new_address())
 
         self.frame.CentreOnParent()
         self._reload()
@@ -177,31 +182,73 @@ class FeedCheckWindow:
     # -- the report -------------------------------------------------------- #
 
     def _reload(self, *, keep_index: int = -1) -> None:
-        """Rebuild the list from the live bookkeeping.
-
-        *keep_index* restores the cursor after a retry, because a report that
-        reshuffles under a screen-reader cursor is unusable -- and a retry changes
-        a row's rank, so the list genuinely does reorder.
-        """
+        """Rebuild from live bookkeeping when opened or after a settings change."""
         from quill.core.podcasts import feed_health
 
         self._rows = feed_health.rows(self._library)
         self._list.DeleteAllItems()
         for index, row in enumerate(self._rows):
             self._list.InsertItem(index, row.title)
-            self._list.SetItem(index, 1, row.status)
-            self._list.SetItem(index, 2, row.checked_ago)
-            self._list.SetItem(index, 3, row.published_ago)
-            self._list.SetItem(index, 4, row.schedule)
-            self._list.SetItem(index, 5, row.next_check)
-        said = feed_health.summary(self._rows)
-        self._summary.SetLabel(said)
-        self._retry_all_btn.Enable(bool(feed_health.failing_rows(self._rows)))
+            self._set_columns(index, row)
+        self._update_summary()
         if self._rows:
             wanted = keep_index if 0 <= keep_index < len(self._rows) else 0
             self._list.Select(wanted)
             self._list.Focus(wanted)
-        return None
+
+    def _set_columns(self, index: int, row: Any) -> None:
+        self._list.SetItem(index, 1, row.status)
+        self._list.SetItem(index, 2, row.checked_ago)
+        self._list.SetItem(index, 3, row.published_ago)
+        self._list.SetItem(index, 4, row.schedule)
+        self._list.SetItem(index, 5, row.next_check)
+
+    def _update_summary(self) -> str:
+        from quill.core.podcasts import feed_health
+
+        said = feed_health.summary(self._rows)
+        self._summary.SetLabel(said)
+        self._retry_all_btn.Enable(any(row.is_failing for row in self._rows))
+        return said
+
+    def before_hide(self) -> None:
+        self._retrying.clear()
+        self._retry_batch.clear()
+
+    def _answered(self, show: Any) -> None:
+        """Refresh only the answering show, preserving the selected podcast by ID."""
+        from bisect import bisect_right
+
+        from quill.core.podcasts import feed_health
+
+        index = next((i for i, item in enumerate(self._rows) if item.show_id == show.id), None)
+        if index is None:
+            return
+        selected = self._selected_row()
+        row = feed_health.row_for(self._library, show)
+        self._rows.pop(index)
+        target = bisect_right(self._rows, feed_health.sort_key(row), key=feed_health.sort_key)
+        self._rows.insert(target, row)
+        if target == index:
+            self._list.SetItem(index, 0, row.title)
+        else:
+            self._list.DeleteItem(index)
+            self._list.InsertItem(target, row.title)
+        self._set_columns(target, row)
+        if target != index and selected is not None:
+            wanted = target if selected.show_id == show.id else self._rows.index(selected)
+            if self._list.GetFirstSelected() != wanted:
+                self._list.Select(wanted)
+                self._list.Focus(wanted)
+        self._on_selected(None)
+        summary = self._update_summary()
+        if show.id in self._retrying:
+            self._retrying.remove(show.id)
+            self._announce(f"{row.title}. {row.status}")
+        if show.id in self._retry_batch:
+            self._retry_batch.remove(show.id)
+            if not self._retry_batch:
+                self._announce(summary)
 
     def _selected_row(self) -> Any:
         index = self._list.GetFirstSelected()
@@ -226,14 +273,14 @@ class FeedCheckWindow:
         return bool(
             row is not None
             and row.worth_a_search
-            and self._find_new_feed is not None
+            and self._find_new_address is not None
             and not self._safe_mode
         )
 
-    def _on_find_new_feed(self) -> None:
-        """Find This Show's New Feed on the selected row."""
+    def _on_find_new_address(self) -> None:
+        """Find New Address on the selected row."""
         row = self._selected_row()
-        if row is None or self._find_new_feed is None:
+        if row is None or self._find_new_address is None:
             return
         if self._safe_mode:
             self._announce("Finding podcasts is disabled in Safe Mode.")
@@ -244,7 +291,7 @@ class FeedCheckWindow:
                 "Retry checks it again."
             )
             return
-        self._find_new_feed(row.show_id)
+        self._find_new_address(row.show_id)
 
     # -- the actions ------------------------------------------------------- #
 
@@ -255,12 +302,11 @@ class FeedCheckWindow:
         if self._safe_mode:
             self._announce("Checking a feed is disabled in Safe Mode.")
             return
-        index = self._list.GetFirstSelected()
+        self._retrying.add(row.show_id)
         # Said before, not after: the refresh is asynchronous, so an announcement
         # afterwards would arrive before anything had happened and read as a result.
         self._announce(f"Checking {row.title}")
         self._retry(row.show_id)
-        self._reload(keep_index=index)
 
     def _on_retry_all(self) -> None:
         """Retry every failing feed. Quiet feeds are deliberately left alone."""
@@ -273,13 +319,13 @@ class FeedCheckWindow:
         if not failing:
             self._announce("Nothing is failing, so there is nothing to retry.")
             return
-        for row in failing:
-            self._retry(row.show_id)
+        self._retry_batch = {row.show_id for row in failing}
         self._announce(
             f"Checking {len(failing)} failing feed{'' if len(failing) == 1 else 's'}. "
             "The list updates as each one answers."
         )
-        self._reload()
+        for row in failing:
+            self._retry(row.show_id)
 
     def _on_copy(self) -> None:
         """Copy the feed address, and say so.
@@ -325,7 +371,7 @@ class FeedCheckWindow:
         retry_id, copy_id, schedule_id = wx.NewIdRef(), wx.NewIdRef(), wx.NewIdRef()
         find_id = wx.NewIdRef()
         menu.Append(retry_id, "Chec&k Now")
-        menu.Append(find_id, "Find This Show's &New Feed...")
+        menu.Append(find_id, "Find &New Address...")
         menu.Append(schedule_id, "Change Sc&hedule...")
         menu.Append(copy_id, "&Copy Feed Address")
         menu.Enable(retry_id, not row.is_local and not self._safe_mode)
@@ -333,7 +379,7 @@ class FeedCheckWindow:
         menu.Enable(schedule_id, not row.is_local and self._change_schedule is not None)
         menu.Enable(copy_id, bool(row.feed_url))
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_retry(), id=retry_id)
-        menu.Bind(wx.EVT_MENU, lambda _e: self._on_find_new_feed(), id=find_id)
+        menu.Bind(wx.EVT_MENU, lambda _e: self._on_find_new_address(), id=find_id)
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_change_schedule(), id=schedule_id)
         menu.Bind(wx.EVT_MENU, lambda _e: self._on_copy(), id=copy_id)
         try:
@@ -359,6 +405,18 @@ class FeedCheckWindow:
         return str(self._summary.GetLabel())
 
 
+def feed_answered(host: Any, show: Any) -> None:
+    """The refresh has updated live bookkeeping on the UI thread."""
+    window = host.__dict__.get("_feed_check_window")
+    if window is None or window._library is not host._podcast_library:
+        return
+    try:
+        if window.frame.IsShown():
+            window._answered(show)
+    except RuntimeError:  # The peer was destroyed while the check ran.
+        pass
+
+
 def _change_schedule(host: Any, show_id: str) -> bool:
     from quill.ui.podcasts.schedule_dialog import change_schedule
 
@@ -366,18 +424,14 @@ def _change_schedule(host: Any, show_id: str) -> bool:
     return bool(show is not None and change_schedule(host, show))
 
 
-def _find_new_feed(host: Any, show_id: str) -> None:
-    from quill.ui.podcasts.new_feed_dialog import find_new_feed_for
+def _find_new_address(host: Any, show_id: str) -> None:
+    """Find New Address from Feed Check: the show menu's own command
+    (podcastfix.md item 8 -- one search, one name, one sentence)."""
+    from quill.ui.podcasts.feed_repair_hooks import find_new_address
 
-    def _replaced() -> None:
-        window = getattr(host, "_feed_check_window", None)
-        if window is not None:
-            try:
-                window.refresh()
-            except RuntimeError:  # the window was closed while the search ran
-                pass
-
-    find_new_feed_for(host, show_id, on_replaced=_replaced)
+    show = host._podcast_library.find_show(show_id)
+    if show is not None:
+        find_new_address(host, show)
 
 
 def open_feed_check(host: Any, *, focus: bool = True, opener: Any = None) -> FeedCheckWindow:
@@ -393,7 +447,7 @@ def open_feed_check(host: Any, *, focus: bool = True, opener: Any = None) -> Fee
             retry=lambda show_id: refresh_feed(owner, show_id),
             safe_mode=bool(getattr(owner, "_safe_mode", False)),
             change_schedule=lambda show_id: _change_schedule(owner, show_id),
-            find_new_feed=lambda show_id: _find_new_feed(owner, show_id),
+            find_new_address=lambda show_id: _find_new_address(owner, show_id),
         )
 
     window: FeedCheckWindow = open_peer(

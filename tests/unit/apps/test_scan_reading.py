@@ -177,6 +177,34 @@ def test_an_upside_down_page_is_turned_and_said(tmp_path, ready):
     assert window.current.notes == ("The page was upside down, so Scan turned it.",)
 
 
+@pytest.mark.parametrize(
+    ("bounds", "colour"),
+    [
+        ((400, 500, 410, 516), "black"),
+        ((100, 100, 750, 160), (205, 205, 205)),
+        ((0, 250, 6, 500), "black"),
+        ((101, 100, 101, 900), (245, 245, 245)),
+        ((120, 100, 720, 120), (255, 255, 200)),
+    ],
+    ids=["small-number", "faint-line", "margin", "hairline", "yellow"],
+)
+def test_possible_marks_reach_ocr_instead_of_skipping_the_page(tmp_path, ready, bounds, colour):
+    from PIL import Image, ImageDraw
+
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("7", 99)})
+    window.remove_record = window.pages.remove
+    window.remember = lambda undo: None
+    image = Image.new("RGB", (850, 1100), "white")
+    ImageDraw.Draw(image).rectangle(bounds, fill=colour)
+    image.save(window.current.working_source)
+
+    window.recognize_page(window.current)
+
+    assert window.pages == [window.current]
+    assert window.asked == [RAPIDOCR_V6_ID]
+    assert window.current.corrected == "7"
+
+
 def test_a_blank_sheet_is_not_read_and_is_skipped_with_undo(tmp_path, ready):
     window = Window(tmp_path, {})
     window.pages = [
@@ -196,12 +224,70 @@ def test_a_blank_sheet_is_not_read_and_is_skipped_with_undo(tmp_path, ready):
     assert window.pages[1] is blank
 
 
-def test_a_blank_sheet_is_only_flagged_when_skipping_is_off(tmp_path, ready):
-    window = Window(tmp_path, {}, ScanOptions(skip_blank=False))
+def test_read_again_can_override_blank_detection(tmp_path, ready):
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("7", 99)}, ScanOptions(auto_turn=False))
+    window.current = ScanPage(drawn(tmp_path, "white.png", False))
+    window.pages = [window.current]
+    window.recognize_page(window.current)
+    assert not window.asked
+    window.recognize_page(window.current, retry=True)
+    assert window.asked == [RAPIDOCR_V6_ID]
+    assert window.current.corrected == "7"
+
+
+def test_with_skipping_off_a_blank_looking_sheet_is_read(tmp_path, ready):
+    # The user report: Skip blank pages off still said "looks blank, so it was not read".
+    table = {RAPIDOCR_V6_ID: ocr("Very faint print", 95)}
+    window = Window(tmp_path, table, ScanOptions(skip_blank=False, auto_turn=False))
+    window.current = ScanPage(drawn(tmp_path, "white.png", False))
+    window.pages = [window.current]
+    window.recognize_page(window.current)
+    assert window.asked == [RAPIDOCR_V6_ID]
+    assert window.current.corrected == "Very faint print"
+    assert window.current.reading is not None
+    assert window.current.notes == (scan_reading.LOOKED_BLANK_NOTE,)
+    assert window.current.notes == (
+        "Looked blank to Scan's check; read anyway because Skip blank pages is off.",
+    )
+    # Speech is what any reading says: nothing about blankness when text was found.
+    assert window.said[-1] == "Page 1 ready to read."
+    assert getattr(window, "last_blank", None) is None
+
+
+def test_with_skipping_off_a_blank_looking_sheet_that_reads_empty_says_why(tmp_path, ready):
+    window = Window(tmp_path, {RAPIDOCR_V6_ID: ocr("")}, ScanOptions(skip_blank=False))
+    window.current = ScanPage(drawn(tmp_path, "white.png", False))
+    window.pages = [window.current]
+    window.recognize_page(window.current)
+    assert RAPIDOCR_V6_ID in window.asked
+    assert window.pages == [window.current]
+    assert window.said[-1] == (
+        "Page 1. Image retained. No text recognized. It looked blank to Scan's check and "
+        "was read anyway, because Skip blank pages is off. Read, Diagnose blank page "
+        "(Ctrl+Shift+B) says why and what to try."
+    )
+    assert scan_reading.LOOKED_BLANK_NOTE in window.current.notes
+    assert window.last_blank.record is window.current
+    assert window.last_blank.index is None
+
+
+def test_a_blank_sheet_is_only_flagged_where_it_cannot_be_skipped(tmp_path, ready):
+    # Skipping on, but this window has no remove_record: the page stays, unread.
+    window = Window(tmp_path, {}, ScanOptions())
     window.pages = [ScanPage(drawn(tmp_path, "blank.png", False))]
     window.recognize_page(window.pages[0])
-    assert window.said[-1] == "Page 1 looks blank, so it was not read."
-    assert window.pages[0].notes == ("Blank page.",)
+    assert window.said[-1] == (
+        "Page 1 looks blank, so it was not read. Scan's blank check judged it before "
+        "RapidOCR v6 Small could read it. Read, Diagnose blank page (Ctrl+Shift+B) says why "
+        "and what to try."
+    )
+    assert window.pages[0].notes == (
+        "Blank page.",
+        "Judged blank by Scan's own check (every pixel 251 or brighter); "
+        "RapidOCR v6 Small did not run.",
+    )
+    assert window.last_blank.record is window.pages[0]
+    assert window.last_blank.index is None
 
 
 def test_the_same_sheet_twice_is_noticed(tmp_path, ready):

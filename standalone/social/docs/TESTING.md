@@ -22,7 +22,7 @@ in. Press `F1` for the keyboard guide.
 
 ## 2. Add an account
 
-`File > Add Account` (or the command center: `Ctrl+Shift+C`, type "add
+`File > Add Account` (or the command center: `Ctrl+Shift+P`, type "add
 account"). The dialog has:
 
 - **Network** — mastodon, bluesky, or mock.
@@ -73,7 +73,7 @@ local cache. Then:
   post; `Enter` opens details.
 - `Ctrl+N` compose, `Ctrl+R` reply, `Ctrl+F` favourite, `Alt+B` bookmark,
   `Ctrl+Shift+R` boost, `Ctrl+G` open conversation.
-- `Ctrl+Shift+I` Where Am I; `Ctrl+Shift+C` command center.
+- `Ctrl+Shift+I` Where Am I; `Ctrl+Shift+P` command center.
 
 The navigation tree also has GitHub, Library, Publishing, Discover, and per-
 account feeds. The Studio and Tools menus reach drafts, the calendar,

@@ -104,3 +104,26 @@ def test_recent_location_history_supports_back_forward_and_branching(tmp_path, m
     assert restored.forward() == GitHubItemsContext(
         repository="owner/three", selected_key="issue:4"
     )
+
+
+def test_save_keeps_a_newer_workbench_place_and_other_accounts(tmp_path, monkeypatch) -> None:
+    """#2988: an open Items dialog used to write back its stale snapshot."""
+    monkeypatch.setattr(navigation_state, "app_data_dir", lambda: tmp_path)
+    items = GitHubNavigationState.load("token-a")
+    key_a = navigation_state.account_key_for_token("token-a")
+    key_b = navigation_state.account_key_for_token("token-b")
+    # While Items is open, the Workbench keeps a place and another account saves.
+    navigation_state.save_workbench_place(
+        key_a, navigation_state.WorkbenchPlace(size=(900, 700), sash=321)
+    )
+    GitHubNavigationState.load("token-b").save(GitHubItemsContext(repository="o/b"))
+
+    assert items.save(GitHubItemsContext(repository="o/a"))
+
+    data = json.loads((tmp_path / "github_items_context.json").read_text(encoding="utf-8"))
+    assert set(data["accounts"]) == {key_a, key_b}
+    assert data["accounts"][key_a]["repository"] == "o/a"
+    assert data["accounts"][key_a]["workbench"]["sash"] == 321
+    assert data["accounts"][key_b]["repository"] == "o/b"
+    place = navigation_state.load_workbench_place(key_a, tmp_path / "github_items_context.json")
+    assert place.size == (900, 700)

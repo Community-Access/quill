@@ -268,7 +268,21 @@ class ConnectSession:
         self._secrets.set(_TOKENS, bundle.to_json())
 
     def wipe(self) -> None:
+        """Forget every stored token. Raises
+        :class:`~quill.core.secrets.SecretsWipeIncomplete` when the vault cannot
+        be confirmed clear, so sign-out never reports success falsely (#3088)."""
         self._secrets.wipe_namespace(NAMESPACE)
+
+    def _forget_rejected(self) -> None:
+        """Wipe a session the server has just rejected, without raising: the
+        caller raises its own sign-in error next, and a leftover entry is a token
+        the server already refuses, retried on the next refresh."""
+        outcome = self._secrets.try_wipe_namespace(NAMESPACE)
+        if not outcome.complete:
+            logger.warning(
+                "Perspective Connect session rejected; %d stored entries could not be removed yet",
+                len(outcome.remaining),
+            )
 
     # ------------------------------------------------------------- sign in
 
@@ -349,7 +363,7 @@ class ConnectSession:
             if stale is not None and current.access_token and current.access_token != stale:
                 return current.access_token  # another thread refreshed meanwhile
             if not current.refresh_token:
-                self.wipe()
+                self._forget_rejected()
                 raise ConnectSignInError(SIGNED_OUT_MESSAGE)
             response = self._post(
                 TOKEN_PATH,
@@ -368,7 +382,7 @@ class ConnectSession:
                     if latest.refresh_token and latest.refresh_token != current.refresh_token:
                         _remember(latest)
                         return latest.access_token
-                    self.wipe()
+                    self._forget_rejected()
                 raise ConnectSignInError(SIGNED_OUT_MESSAGE, detail=error)
             fresh = TokenBundle.from_mapping(response, now=self._now())
             if not fresh.access_token:

@@ -25,8 +25,9 @@ def regions(source: Path) -> RegionEvidence:
             digest.update(rgb.tobytes())
             small = rgb.convert("L").resize((100, 100))
     runs = []
+    pixels = small.tobytes()  # Mode L stores one unsigned byte per pixel.
     for y in range(100):
-        row = [small.getpixel((x, y)) for x in range(100)]
+        row = pixels[100 * y : 100 * (y + 1)]
         transitions = [x for x in range(1, 100) if abs(row[x] - row[x - 1]) >= 55]
         if len(transitions) >= 12:
             runs.append((y, min(transitions), max(transitions)))

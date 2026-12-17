@@ -1,34 +1,27 @@
 # What's new in QUILL Transcribe 1.0
 
-QUILL Transcribe types what you say into the program you are using, with the same speech models and dictation as QUILL and QUILL Lite. Your speech stays on your computer unless you choose an internet model yourself.
+## Dictate into the field you are using
 
-## Dictating
+Press **Alt+Shift+Backslash** and speak. Each phrase is typed when you pause. Move to a different field and typing stops; you can resume or discard the held words. Transcribe won't type into password fields or programs running as administrator.
 
-- **Press Alt+Shift+Backslash in the field you want, and speak.** Each phrase is typed when you pause. Change the key in File > Start and Stop Key... (Ctrl+Alt+Shift+D), where Record Key writes out the keys you press.
-- Hold the key to talk, or say "Quill dictate", if you turn either on.
-- **Your screen reader stays quiet**: no more "period" after every phrase. A soft tick plays while a slow phrase is worked on, and the words so far appear on a braille display.
-- **Paused, never misplaced.** Move to another field and typing stops; what you say next is held until you resume or discard it.
+Change the key in **File > Start and Stop Key...**. You can also turn on hold-to-talk or the phrase “Quill dictate”. To give a command without typing it, say “QUILL scratch that”, or press **F11** and say the command. **Shift+F4** reviews dictation; **Shift+F11** lists recent phrases that could not be typed.
 
-## Commands and correcting
+Local speech stays on your computer. The built-in Moonshine and Whisper models work offline. **Ctrl+L** opens the Model Library for more choices. If your model cannot run, Transcribe tells you rather than silently switching.
 
-- Say "QUILL" before a command so it is never typed, such as "QUILL scratch that", or press F11 and say it.
-- "Correct that", "replace Tuesday with Wednesday" and "delete last sentence" work on the words QUILL Transcribe typed.
-- Dictation profiles (Ctrl+Shift+F), Review Dictation (Shift+F4) and Dictation Status (Alt+F9).
+## Transcribe a recording
 
-## Models
+Press **Shift+F5** to choose an audio or video file. **Alt+I** tries the first minute using a local model. **Alt+U** chooses the save format (initially Word), finds sections locally, and sets speaker labels and timestamps.
 
-- **Recommended for this computer** names the model that suits your computer, and why, from tests with recordings of real people.
-- The built-in Moonshine and Whisper models need no download and no internet; between them they take English and Spanish. Ten larger models download from the Model Library (Ctrl+L) only when you ask.
-- The model you choose is the one that runs. If it cannot run, you are told; nothing else is used without your say.
-- OpenAI and twelve other speech providers can listen instead, with your own account. Nothing is sent until you say yes.
+**Find speakers** (Alt+F) starts checked if its speaker model is installed. Speech Models offers the optional download (about 121 MB). It finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. Clear the box to turn it off; the app remembers your choice. **Alt+H** lets you give a speaker count from 2 to 8, or choose **Not sure**.
 
-## Also in 1.0
+A local model is the default. To use Google Gemini, OpenAI or Microsoft Azure with your own key, press **Alt+V**. Test asks before sending three seconds of generated silence. Check the estimated cost and privacy details, then decide separately for each recording. Safe Mode blocks cloud transcription.
 
-- **Transcribe a Recording** turns an audio or video file into text in the background.
-- Its windows stay sharp at 150 and 200 percent display scaling.
-- **Dictate Here (Ctrl+F11)** in Quill Cast and Quill Radio dictates into the box you are in.
-- Your dictation settings can be shared with QUILL, QUILL Lite and Quill Inkwell. Recent Phrases (Shift+F11) keeps words that could not be typed.
-- It never types into password fields or into programs running as administrator, and recordings of your voice are never kept.
-- Help > What's New (Ctrl+Shift+F1) opens the full changelog in your browser, and Help > Release Channel... chooses Stable, Beta or Dev.
+## Read by speaker or section
 
-The full release notes: https://www.quillforall.org/docs/transcribe-release-notes.html. Stuck? Help > Get Help from Support, or support@community-access.org.
+Press **Ctrl+Shift+PageUp** for Progress. Select a finished recording and choose **Read Transcript** under Actions (Alt+A). Opening the reader does not change your current document. A notification can take you straight to the transcript or to a job that needs attention.
+
+In the reader, press **Alt+N** for navigation. **S** skips to the next change of speaker, **Alt+S** follows one person, **Ctrl+Shift+F** lists everyone with how long they talk, **W** reports where you are and how long the turn runs, and **F2** renames a speaker. **T** chooses timestamps. **Alt+A** saves a copy; timed captions keep their times.
+
+With a timed recording and Review Dictation closed, **Ctrl+F3** offers an optional AI review of speaker names, sections and a summary. Review changes before applying them. The review uses transcript words, not audio.
+
+For more, open **Help > What's New** (Ctrl+Shift+F1) or read the [QUILL Transcribe release notes](https://www.quillforall.org/docs/transcribe-release-notes.html).

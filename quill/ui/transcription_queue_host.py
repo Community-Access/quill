@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 from typing import Any
 from uuid import uuid4
@@ -86,6 +85,21 @@ class LiteTranscriptionHost:
         if callable(speak):
             speak(text)
 
+    def _dictation_say_background(self, text: str) -> None:
+        """A result from while QUILL Lite was not in front: not cutting in."""
+        say = getattr(self._current(), "_dictation_say_background", None)
+        if callable(say):
+            say(text)
+            return
+        self._dictation_say(text)
+
+    def _notification_settings(self) -> Any:
+        """QUILL Lite's switches and ``action_feedback``: the app's settings."""
+        return getattr(self.app, "settings", None)
+
+    def _dictation_notifications_where(self) -> str:
+        return "Help, Notifications"
+
     def _dictation_say_quietly(self, text: str) -> None:
         current = self._current()
         say = getattr(current, "_dictation_say_quietly", None)
@@ -106,9 +120,24 @@ class LiteTranscriptionHost:
         if callable(cue):
             cue(event)
 
+    def _dictation_has_cue(self, event: str) -> bool:
+        """Whether the window in front can play *event*; no window, no tone."""
+        ask = getattr(self._current(), "_dictation_has_cue", None)
+        return bool(ask(event)) if callable(ask) else False
+
+    def open_notification_target(self, target: str) -> None:
+        """A toast was chosen: open its target in the document window in front."""
+        opener = getattr(self._current(), "open_notification_target", None)
+        if callable(opener):
+            opener(target)
+
 
 def durable_host(host: Any) -> Any:
-    """Use QUILL Lite's app as the owner; other apps already outlive their jobs."""
+    """Use QUILL Lite's app as the owner; other apps already outlive their jobs.
+
+    Reading Progress, Activity or status is never a change of runner.
+    Only a queue claim or an explicit download identifies the owner.
+    """
     app = host
     if not (hasattr(app, "frames") and hasattr(app, "data_dir") and hasattr(app, "voice")):
         app = getattr(host, "app", None)
@@ -124,7 +153,13 @@ def durable_host(host: Any) -> Any:
 
 
 def safe_mode(host: Any) -> bool:
-    return bool(os.environ.get("QUILL_SAFE_MODE") or getattr(host, "_safe_mode", False))
+    from quill.core.windows_dictation.cloud_files import safe_mode_on
+
+    return bool(
+        safe_mode_on()
+        or getattr(host, "_safe_mode", False)
+        or getattr(getattr(host, "app", None), "_safe_mode", False)
+    )
 
 
 __all__ = ["LiteTranscriptionHost", "durable_host", "safe_mode", "save_transcript"]

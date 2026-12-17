@@ -32,9 +32,9 @@ By the end of this guide you will be able to:
   around in;
 - join a folder of files into one audiobook, or split a book into its chapters;
 - download the sound of a video, a playlist or a channel from a link;
-- send recordings to your own Auphonic account for post-production (a work in
-  progress in this version), and get the results back, without opening
-  Auphonic's website;
+- send recordings to your own Auphonic account for post-production (a beta,
+  off until you switch on **Auphonic (beta)** in Preferences), and get the
+  results back, without opening Auphonic's website;
 - ask an AI (artificial intelligence) of your choosing whether your files will play on a phone, a car
   stereo or a smart speaker, and what to convert them to if they will not;
 - check one moment of a video's picture before you convert it, and save a
@@ -56,7 +56,7 @@ you learned and where to go next. You do not have to read them in order.
    Advanced Options.
 6. **Converting from a link** -- one video, a playlist, or a channel.
 7. **Processing online with Auphonic** -- optional post-production through
-   your own Auphonic account (a work in progress in this version).
+   your own Auphonic account, a beta you switch on with **Auphonic (beta)**.
 8. **Asking the AI** -- choosing an AI, asking about your files, and Will This
    Play on My Device?
 9. **Out of the way, and easy to find** -- the tray, a key to show and hide
@@ -413,13 +413,40 @@ and no account.
 5. To inspect a frame in another app, choose **Save selected picture as
    PNG...** (Alt+S) and give a new file name. The saved frame is at most 960
    pixels wide. Press **Escape** to close the comparison.
-6. After a full conversion, select the queue item and press **Alt+Enter** to
+6. To look closer in QUILL Studio, choose **Inspect in QUILL Studio...**
+   (Alt+I). See "Inspect the frames in QUILL Studio" below.
+7. After a full conversion, select the queue item and press **Alt+Enter** to
    read the properties of its finished output from the last batch.
 
 The comparison works for video that is re-encoded. Audio-only output, Change
 the container only and Broadcast polish cannot supply this preview; it says
 "Picture comparison requires a video re-encode with local encoder settings."
 A track is called described audio when its metadata marks it that way.
+
+#### Inspect the frames in QUILL Studio
+
+QUILL Studio's picture inspector can look at a frame more closely than
+Quill Converter does. Quill Converter only hands the frames over, and only
+when you ask; it does not describe them itself and sends nothing anywhere.
+
+- In **Compare pictures**, select **Source** or **Converted** and choose
+  **Inspect in QUILL Studio...** (Alt+I).
+- Or, after closing the comparison, press **Ctrl+Alt+Shift+O** (**Convert >
+  Inspect Compared Frames in Studio...**). It uses the last comparison and
+  starts with the converted frame. If you have not compared a picture yet, it
+  says "Compare a converted picture first, with Ctrl+Alt+P."
+
+QUILL Studio opens your chosen frame in its inspector. When you close the
+inspector, the other frame opens. If Studio is already running, it opens them
+once you close any window open in it. Anything after that, AI included,
+follows Studio's own settings and asks Studio's own questions. Quill Converter
+keeps both frames as PNG files in its data folder, under
+`converter-studio-frames`, for a week.
+
+If QUILL Studio is not installed beside Quill Converter, you are told so and
+asked whether to save the selected picture as a PNG instead. Choose **Yes** to
+pick a file name; you can open that copy in Studio later with its **Open
+picture in Inspector...** command (Ctrl+Alt+Shift+O in Studio).
 
 #### Save a safe copy of a frame
 
@@ -505,12 +532,14 @@ the two boxes stay empty and read only, **Embed** is unavailable, and a
 sentence says why: nothing is written into the copy. The words you kept are
 not lost; choose another purpose to use them again.
 
-Suggestions are optional. They need your own key with billing turned on, and a
-model that can see pictures: in **Choose Your AI**, select **My own key**.
+Suggestions are optional. They need a model that can see pictures, on either
+of two choices in **Choose Your AI**: **My ChatGPT plan**, signed in with
+**AI > Accounts and Usage > Use My ChatGPT Subscription** (Alt+F5), which counts toward your plan's
+allowance and needs no API key; or **My own key**, with billing turned on.
 QUILL's free AI does not describe pictures. The purpose steers what the AI
 writes. **Suggest alt text** first shows the selected picture's fingerprint,
-the service, the endpoint, the model, the instructions and the separate API
-billing, and asks once. Approving sends the reviewed PNG pixels and those
+the service (on the plan, your ChatGPT account), the endpoint, the model, the
+instructions and, for your own key, the separate API billing, and asks once. Approving sends the reviewed PNG pixels and those
 instructions once, for all four lengths. The suggestion arrives in the
 **Alternative text** box as plain words: any Markdown, such as stars for bold
 or hashes for headings, and any invisible characters are removed first. Lengths
@@ -677,7 +706,7 @@ outside is dropped, and the rest are shifted so the first starts at zero.
   or of the first file in the queue, exactly as it will sound after conversion.
   The clip is really encoded through the chosen format and effects and then
   played back, so a low bit rate sounds like a low bit rate.
-- **Hear Original** (Alt+G, or Ctrl+Shift+P) plays the same fifteen seconds
+- **Hear Original** (Alt+G, or Ctrl+Alt+O) plays the same fifteen seconds
   untouched, so you can compare the two back to back.
 - Press either one again to stop.
 
@@ -993,8 +1022,12 @@ is shown. Its settings shape the same Convert as everything else on the page.
 Every setting starts on its neutral choice -- use the preset, or keep the
 file's own -- so showing the section to look around changes nothing.
 
-- **Bit rate (size and quality)** (Alt+Z) -- 96 to 320 kbps for compressed formats.
-  Lossless formats ignore it.
+- **Bit rate (size and quality)** (Alt+Z) -- 32 to 320 kbps for compressed formats.
+  For speech, such as a voice recording or a podcast, 64 kbps is plenty, and
+  32 or 48 kbps keep a spoken file smallest; choose Mono under Channels too,
+  which halves the size again. Use 128 kbps and up for music. Ogg Vorbis cannot
+  go below 48 kbps, so a lower choice gives an Ogg file at 48; for the smallest
+  speech file, choose Opus. Lossless formats ignore the bit rate.
 - **Sample rate** (Alt+M) -- resample every file to this rate. A format that
   cannot take it gets the nearest rate it can.
 - **Channels** (Alt+N) -- mono or stereo. Mono halves the size of speech.
@@ -1093,6 +1126,32 @@ your recordings online, and only when you ask.
 
 ## Chapter 7: Processing online with Auphonic
 
+### Auphonic (beta)
+
+Auphonic is a beta in Quill Converter, so it is **off until you turn it on**.
+While it is off you will not find it anywhere: the four Auphonic rows are not
+in the Convert menu, their keys do nothing, and Find a Setting or Command and
+Keyboard Shortcuts do not list them. Nothing else in Quill Converter needs it.
+
+To turn it on:
+
+1. Press **Ctrl+,** to open **File > Preferences...**.
+2. Check **Auphonic (beta)** (Alt+A), then press Enter.
+
+The Convert menu gains **Process with Auphonic** (Ctrl+Shift+A), **Auphonic
+Work Waiting** (Ctrl+Alt+A), **Auphonic Production History** (Ctrl+Alt+H) and
+**Auphonic Account** (Ctrl+Alt+Shift+A) straight away, with no restart. Uncheck
+it to hide them again. Turning it off only hides Auphonic: your stored token,
+your Production History and any work still waiting are all kept, ready for
+when you turn it back on.
+
+If you had already used Auphonic in Quill Converter before this switch
+arrived -- an Auphonic token stored on this computer, a production in your
+history, or work waiting -- it starts on for you, so nothing you rely on
+disappears. Everyone else starts with it off.
+
+### What Auphonic does
+
 Auphonic (auphonic.com) is an online service that evens out levels, sets a
 standard loudness, filters the sound and can reduce background noise. If you
 have an Auphonic account, Quill Converter can send the files in its queue to
@@ -1105,6 +1164,8 @@ full test with a real Auphonic account, so the menu row reads **Process with
 Auphonic (Work in Progress)...** and the confirmation says so first, before
 anything is sent. Check the results before you rely on them. Everything else in
 Quill Converter works without it.
+
+Everything from here on assumes **Auphonic (beta)** is on.
 
 ### Before you start
 
@@ -1616,11 +1677,13 @@ is in.
 ### Finding a setting or a command
 
 Most of Quill Converter's options are on its menus and its main window, so
-**Help > Find a Setting or Command** (**Ctrl+Alt+Shift+S**) searches every
+**Help > Find a Setting or Command** (**Ctrl+Shift+P**) searches every
 menu at once. **File > Preferences...** (Ctrl+,) holds the few switches that
 are not on a menu of their own, with a **Find a setting** box at its top.
+One of them is **Auphonic (beta)**, off unless you check it, which shows or
+hides everything to do with Auphonic (Chapter 7).
 
-1. Press **Ctrl+Alt+Shift+S**.
+1. Press **Ctrl+Shift+P**.
 2. Type part of what you are looking for, such as "tags". The list
    below narrows as you type, and each row says which menu the command is in.
    An option also says whether it is on or off.
@@ -1673,7 +1736,7 @@ Signals has no sound for stays quiet, or is spoken instead.
 
 Ctrl+W tucks Quill Converter into the tray and brings it back. If you want one
 key that works from any program, choose it in File > Show and Hide Key...
-(Ctrl+Alt+Shift+H). Ctrl+Alt+Shift+S finds any command by name, and Alt+Shift+M
+(Ctrl+Alt+Shift+H). Ctrl+Shift+P finds any command by name, and Alt+Shift+M
 turns Quill Converter's own sounds off and on. Chapter 10 is for when
 something goes wrong.
 
@@ -2014,12 +2077,12 @@ The keys you will use most:
 | Add Files... | Ctrl+O |
 | Convert Now (Stop while running) | Ctrl+Enter |
 | Preview with Your Settings | Ctrl+P |
-| Preview Original | Ctrl+Shift+P |
+| Preview Original | Ctrl+Alt+O |
 | Compare Converted Picture... | Ctrl+Alt+P |
 | File Properties... | Alt+Enter |
 | Conversion Report... | Ctrl+R |
 | Activity... | Shift+F9 |
-| Find a Setting or Command... | Ctrl+Alt+Shift+S |
+| Find a Setting or Command... | Ctrl+Shift+P |
 | Help for This Window | F1 |
 
 ### Turning a recording into text

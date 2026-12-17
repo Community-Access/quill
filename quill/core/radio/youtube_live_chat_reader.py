@@ -15,7 +15,12 @@ import queue
 import threading
 from collections.abc import Callable, Iterable, Iterator
 
-from quill.core.radio.youtube_live_chat import ChatMessage, LiveChatError, parse_message
+from quill.core.radio.youtube_live_chat import (
+    MAX_MESSAGES,
+    ChatMessage,
+    LiveChatError,
+    parse_message,
+)
 
 # -- reading the chat -------------------------------------------------------------
 
@@ -109,7 +114,7 @@ class ChatReader:
         retry_waits: tuple[float, ...] = (5.0, 15.0, 45.0),
     ) -> None:
         self.url = url
-        self.messages: queue.Queue[ChatMessage] = queue.Queue()
+        self.messages: queue.Queue[ChatMessage] = queue.Queue(maxsize=MAX_MESSAGES)
         self._opener = opener or open_chat
         self._on_error = on_error
         self._on_end = on_end
@@ -174,7 +179,16 @@ class ChatReader:
                     attempt = 0  # a message proves the connection is good
                     message = parse_message(raw)
                     if message is not None:
-                        self.messages.put(message)
+                        # A replay can arrive hours ahead. Wait for space on
+                        # the producer only, checking for a closed window.
+                        while not self._stop.is_set():
+                            try:
+                                self.messages.put(message, timeout=0.05)
+                                break
+                            except queue.Full:
+                                continue
+                        else:
+                            return
             except Exception as error:  # noqa: BLE001 - every failure is spoken once
                 if self._stop.is_set():
                     return

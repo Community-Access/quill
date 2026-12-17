@@ -183,3 +183,114 @@ def test_an_error_is_delivered_even_in_quiet_mode() -> None:
     service.announce(error("Could not save note.md"))
 
     assert speech.received[0].text == "Could not save note.md"
+
+
+# -- dedupe records only what was delivered (#2742) -----------------------------
+
+
+class _Clock:
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    def __call__(self) -> float:
+        return self.now
+
+
+class _ToggleSink(_FakeSink):
+    """A sink whose availability and failure can change between announcements."""
+
+    def __init__(self, channel: Channel) -> None:
+        super().__init__(channel)
+        self.connected = True
+        self.broken = ""
+
+    def can_deliver(self) -> bool:
+        return self.connected
+
+    def deliver(self, announcement: Announcement) -> None:
+        if self.broken:
+            raise RuntimeError(self.broken)
+        self.received.append(announcement)
+
+
+def _clocked(*sinks, clock: _Clock) -> AnnouncementService:
+    return AnnouncementService(sinks, policy=AnnouncementPolicy(PolicyModes(), clock=clock))
+
+
+def test_an_unavailable_sink_does_not_stamp_its_message_as_said() -> None:
+    # The display was unplugged when "Saved" went out; plugged back in a moment
+    # later, the same message must reach it rather than being deduped away.
+    clock = _Clock()
+    braille = _ToggleSink(Channel.BRAILLE)
+    braille.connected = False
+    service = _clocked(braille, clock=clock)
+
+    first = service.announce(routine("Saved"))
+    braille.connected = True
+    clock.now += 0.5
+    second = service.announce(routine("Saved"))
+
+    assert Channel.BRAILLE not in first.delivered
+    assert second.brailled
+    assert [a.text for a in braille.received] == ["Saved"]
+
+
+def test_a_failing_sink_does_not_stamp_its_message_as_said() -> None:
+    clock = _Clock()
+    braille = _ToggleSink(Channel.BRAILLE)
+    braille.broken = "display disconnected"
+    service = _clocked(braille, clock=clock)
+
+    first = service.announce(routine("Saved"))
+    braille.broken = ""
+    clock.now += 0.5
+    second = service.announce(routine("Saved"))
+
+    assert Channel.BRAILLE in first.failed
+    assert second.brailled
+
+
+def test_a_channel_the_announcement_excluded_does_not_stamp_it() -> None:
+    clock = _Clock()
+    braille = _FakeSink(Channel.BRAILLE)
+    visual = _FakeSink(Channel.VISUAL)
+    service = _clocked(braille, visual, clock=clock)
+
+    service.announce(Announcement(text="Saved", channels=frozenset({Channel.VISUAL})))
+    clock.now += 0.5
+    report = service.announce(routine("Saved"))
+
+    assert report.brailled
+
+
+def test_a_delivered_duplicate_within_the_window_is_still_suppressed() -> None:
+    clock = _Clock()
+    braille = _FakeSink(Channel.BRAILLE)
+    sound = _FakeSink(Channel.SOUND)
+    service = _clocked(braille, sound, clock=clock)
+    saved = Announcement(text="Saved", sound_event="document_saved")
+
+    service.announce(saved)
+    clock.now += 0.5
+    second = service.announce(saved)
+    clock.now += 2.0
+    third = service.announce(saved)
+
+    assert Channel.BRAILLE not in second.delivered
+    assert Channel.SOUND not in second.delivered
+    assert third.brailled and Channel.SOUND in third.delivered
+    assert len(braille.received) == 2
+
+
+def test_errors_bypass_dedupe_and_leave_no_stamp() -> None:
+    # Unchanged behaviour: an error is never deduped, and it does not stop an
+    # identical routine message that follows it.
+    clock = _Clock()
+    braille = _FakeSink(Channel.BRAILLE)
+    service = _clocked(braille, clock=clock)
+
+    first = service.announce(error("Disk full"))
+    second = service.announce(error("Disk full"))
+    third = service.announce(routine("Disk full"))
+
+    assert first.brailled and second.brailled and third.brailled

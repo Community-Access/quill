@@ -58,17 +58,19 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 command="weather.add_location",
                 keys=("Enter",),
                 hear=(
-                    "Searching for the code. Then: 1 result. Arrow to a place and "
-                    "press Add Selected. The result reads like: the name, the "
-                    "state, forecast zone and the code."
+                    "Searching for the code. With one match, the place is added "
+                    "at once and you hear: Added, then its name. Pressing Enter in "
+                    "the search box adds the only match, so you need not choose it."
                 ),
             ),
             Step(
                 title="Name it and add it",
                 body=(
-                    "Type a friendly name if you want one, then press Add Selected "
-                    "(Alt+A). From then on its alerts are asked for by zone, and "
-                    "it is watched like any other place."
+                    "To give it a friendly name, type the name in Friendly name "
+                    "(Alt+N) before you press Enter in step 3. If the search finds "
+                    "more than one match, choose one and press Enter or Add "
+                    "Selected (Alt+A). From then on its alerts are asked for by "
+                    "zone, and it is watched like any other place."
                 ),
                 keys=("Alt+A",),
                 hear="Added, and the name.",

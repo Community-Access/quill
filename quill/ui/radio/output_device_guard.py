@@ -63,11 +63,12 @@ from __future__ import annotations
 import logging
 from typing import Any
 
-from quill.ui.radio.mpv_radio_engine import list_audio_devices
+from quill.ui.audio.output_routing import cached_output_devices
 from quill.ui.radio.playback_state import RESTARTABLE_STATES, RadioPlayerState
 
 __all__ = [
     "apply_to_windows_engine",
+    "cancel_rescue",
     "change_device",
     "device_label",
     "note_windows_media_fallback",
@@ -81,10 +82,10 @@ _log = logging.getLogger(__name__)
 
 
 def device_label(device: str) -> str:
-    """What the listener calls *device*: its description, or the id itself."""
+    """Use the picker's cached label or the ID. Never open mpv just to log a route."""
     if not device:
         return "System default"
-    for name, description in list_audio_devices():
+    for name, description in cached_output_devices() or ():
         if name == device:
             return description
     return device
@@ -121,9 +122,23 @@ def _routing_engine(host: Any) -> Any | None:
     return None
 
 
+def cancel_rescue(host: Any) -> None:
+    """End an interrupted probe without treating a temporary route as a preference."""
+    requested = getattr(host, "_rescued_device", "")
+    if requested:
+        host._output_device = requested
+        host._rescued_device = ""
+    host._device_rescued = False
+
+
 def change_device(host: Any, device: str) -> None:
     """The listener chose *device* ("" = system default): apply it now."""
     device = device.strip()
+    # An explicit choice supersedes the probe, even when confirming its fallback.
+    # Keep the currently routed device as the previous one if changing again.
+    if getattr(host, "_rescued_device", ""):
+        host._rescued_device = ""
+        host._device_rescued = False
     if device == host._output_device:
         return
     host._previous_output_device = host._output_device

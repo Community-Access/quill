@@ -248,6 +248,8 @@ def return_text(assessment: ReturnAssessment, app_name: str, channel: str) -> st
         f"Wait for Stable. Keep {mine}, stop taking {label} updates, and move to Stable "
         f"when it reaches {mine}. {app_name} will do this by itself and tell you."
     )
+    if verdict.reason:
+        return text
     if assessment.snapshot is not None:
         day = assessment.snapshot_date or "the day you joined"
         text += (

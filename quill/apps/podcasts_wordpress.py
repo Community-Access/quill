@@ -28,6 +28,8 @@ def cast_episode(show: Any, episode: Any) -> Episode:
         transcript=_transcript(show, episode),
         podcast=str(getattr(show, "title", "") or ""),
         audio_url=str(getattr(episode, "audio_url", "") or ""),
+        show_id=str(getattr(show, "id", "") or ""),
+        episode_guid=str(getattr(episode, "guid", "") or ""),
     )
 
 

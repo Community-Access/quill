@@ -45,7 +45,7 @@ def test_register_media_player_command_is_gated(monkeypatch: pytest.MonkeyPatch)
 def test_player_registered_in_launcher() -> None:
     from quill.core.app_launcher import APP_NAMES, build_launch_argv
 
-    assert APP_NAMES["player"] == "Quill Media Player"
+    assert APP_NAMES["player"] == "QUILL Player"
     argv = build_launch_argv("player")
     assert argv is not None
     assert argv[-2:] == ["-m", "quill.apps.player"]

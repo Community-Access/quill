@@ -198,11 +198,11 @@ def test_export_translations_skips_cloud_engine_without_key(tmp_path: Path, monk
     # missing key never aborts the rest of the batch.
     frame = _tr_frame(tmp_path)
     frame.settings.ai_tts_model = ""
-    frame._get_openai_api_key = lambda: ""  # no key configured
+    frame._get_gemini_api_key = lambda: ""  # no key configured
     src = tmp_path / "doc.md"
     src.write_text("x", encoding="utf-8")
     req = SimpleNamespace(
-        translation_targets=(("es", "openai", "nova"),),
+        translation_targets=(("es", "gemini", "Kore"),),
         rate=200,
         speed=1.0,
         combine_headings=False,
@@ -247,7 +247,59 @@ def test_export_translations_cloud_engine_with_key(tmp_path: Path, monkeypatch) 
     monkeypatch.setattr(ds, "synthesize_document_to_chaptered_file", _fake_synth)
     frame = _tr_frame(tmp_path)
     frame.settings.ai_tts_model = ""
-    frame._get_openai_api_key = lambda: "sk-test"
+    frame._get_gemini_api_key = lambda: "g-test"
+    src = tmp_path / "doc.md"
+    src.write_text("# Hi\n\nbody\n", encoding="utf-8")
+    req = SimpleNamespace(
+        translation_targets=(("es", "gemini", "Kore"),),
+        rate=200,
+        speed=1.0,
+        combine_headings=False,
+        source_folder=tmp_path,
+    )
+    chapters = _export_translations(
+        frame,
+        req,
+        src,
+        tmp_path / "doc.mp3",
+        ".mp3",
+        None,
+        lambda _sp=None: ChapterAssembleOptions(output_format="mp3"),
+        for_language=lambda name: lambda t: t,
+    )
+    assert chapters == 1
+    assert seen["engine"] == "gemini" and seen["api_key"] == "g-test"
+    assert seen["model"] == "gemini-3.8-flash-tts"  # defaulted from the provider
+    assert (tmp_path / "doc (Spanish).mp3").is_file()
+
+
+def test_export_translations_openai_target_uses_the_read_aloud_voice(
+    tmp_path: Path, monkeypatch
+) -> None:
+    """OpenAI's read-aloud voices shut down 2027-01-06: a saved target naming
+    one is read with the person's own Read Aloud engine, and the run says so."""
+    import quill.core.speech.document_speech as ds
+
+    seen: dict = {}
+
+    class _Result:
+        with_tones_path = None
+
+        def __init__(self, out: Path) -> None:
+            self.output_path = out
+            self.chapters = [1]
+
+    def _fake_synth(src, out, spec, options, **kw):
+        seen.update(engine=spec.engine, voice=spec.voice, api_key=spec.api_key)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_bytes(b"RIFF")
+        return _Result(out)
+
+    monkeypatch.setattr(ds, "synthesize_document_to_chaptered_file", _fake_synth)
+    said: list[str] = []
+    frame = _tr_frame(tmp_path)
+    frame.settings.read_aloud_engine = "kokoro"
+    frame._set_status = said.append
     src = tmp_path / "doc.md"
     src.write_text("# Hi\n\nbody\n", encoding="utf-8")
     req = SimpleNamespace(
@@ -268,9 +320,8 @@ def test_export_translations_cloud_engine_with_key(tmp_path: Path, monkeypatch) 
         for_language=lambda name: lambda t: t,
     )
     assert chapters == 1
-    assert seen["engine"] == "openai" and seen["api_key"] == "sk-test"
-    assert seen["model"]  # defaulted from the provider
-    assert (tmp_path / "doc (Spanish).mp3").is_file()
+    assert seen["engine"] == "kokoro" and seen["voice"] == "" and not seen["api_key"]
+    assert any("6 January 2027" in line for line in said)
 
 
 def test_confirm_cloud_cost_local_only_no_prompt(monkeypatch) -> None:
@@ -297,7 +348,7 @@ def test_confirm_cloud_cost_cloud_prompts_and_respects_no(monkeypatch) -> None:
     from quill.ui import batch_speech_runner as bsr
 
     monkeypatch.setattr(bsr, "_ai_provider_metered", lambda: True)
-    monkeypatch.setattr(bsr, "_cloud_credentials", lambda _f, _p: ("key", "tts-1"))
+    monkeypatch.setattr(bsr, "_cloud_credentials", lambda _f, _p: ("key", "gemini-3.8-flash-tts"))
     shown: list[str] = []
     frame = SimpleNamespace(
         _wx=SimpleNamespace(ICON_QUESTION=0, YES_NO=0, YES=1),
@@ -306,7 +357,7 @@ def test_confirm_cloud_cost_cloud_prompts_and_respects_no(monkeypatch) -> None:
     ok = bsr.confirm_cloud_cost(
         frame,
         translation_provider="ai_assistant",
-        targets=(("es", "openai", "nova"),),
+        targets=(("es", "gemini", "Kore"),),
         char_count=1_000_000,
     )
     assert ok is False  # declined

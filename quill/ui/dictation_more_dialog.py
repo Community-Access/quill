@@ -272,7 +272,8 @@ class MoreDictationDialog(wx.Dialog):
             "The OpenAI transcription models your key can use, read from OpenAI when "
             "this window opens, newest first. Models OpenAI is retiring are left out. "
             "gpt-live-transcribe writes as you speak; gpt-transcribe sends each phrase "
-            "when you pause. If the one you chose goes away, you are told and asked to "
+            "when you pause. A model OpenAI retired moves to gpt-transcribe, and you are "
+            "told once. If any other one you chose goes away, you are told and asked to "
             "choose again -- dictation never changes it for you."
         )
         status_label = wx.StaticText(cloud, label="OpenAI's list of models:")
@@ -500,43 +501,41 @@ class MoreDictationDialog(wx.Dialog):
 
     def _load_models(self) -> None:
         """Read the models the key can use, on a worker; never on this thread."""
-        from quill.core.windows_dictation.openai_models import cloud_problem, load_key
+        from quill.core.windows_dictation import openai_models as chosen
 
-        problem = cloud_problem()
+        problem = chosen.cloud_problem()
         if problem:
             self.model_status.SetValue(problem)
             self.model.Disable()
             return
-        from quill.core.windows_dictation.openai_models import list_transcription_models
         from quill.ui.update_download import thread_submit
 
         self.model_status.SetValue("Reading the models your key can use from OpenAI...")
-        key = load_key()
+        key = chosen.load_key()
 
         def work(**_kwargs: Any) -> tuple[list[str], str]:
-            return list_transcription_models(key)
+            return chosen.list_transcription_models(key)
 
         def done(_name: str, result: Any) -> None:
             wx.CallAfter(self.show_models, *result)
 
-        def failed(_name: str, _error: BaseException) -> None:
-            wx.CallAfter(self.show_models, [], "OpenAI's list of models could not be read.")
-
+        failed = lambda *_: wx.CallAfter(self.show_models, [], "OpenAI's list could not be read.")  # noqa: E731
         thread_submit("quill-dictation-openai-models", work, on_success=done, on_failure=failed)
 
     def show_models(self, models: list[str], error: str) -> None:
-        """Fill the list; say once if the chosen model is gone."""
-        from quill.core.windows_dictation.openai_models import model_problem, newest
+        """Fill the list; say once if the chosen model is gone or moved."""
+        from quill.core.windows_dictation import openai_models as offered
 
         if not self:
             return
         if error:
             self.model_status.SetValue(error)
             return
-        problem = model_problem(self._chosen_model, models)
+        self._chosen_model, moved = offered.replace_retired(self._chosen_model, models)
+        problem = offered.model_problem(self._chosen_model, models)
         self._models = list(models)
         self.model.Set(self._models)
-        chosen = self._chosen_model if self._chosen_model in models else newest(models)
+        chosen = self._chosen_model if self._chosen_model in models else offered.newest(models)
         self.model.SetSelection(self._models.index(chosen))
         count = len(models)
         sentence = f"OpenAI offers {count} speech model{'s' if count != 1 else ''} for your key."
@@ -544,6 +543,8 @@ class MoreDictationDialog(wx.Dialog):
             sentence = problem
             self.model.SetSelection(wx.NOT_FOUND)
             self._announce(problem)  # said once, here: never a silent switch
+        elif moved:
+            self._announce(sentence := moved)  # OpenAI retired it (Jeff, 2026-12-15)
         self.model_status.SetValue(sentence)
 
     def edit_never_type(self) -> None:

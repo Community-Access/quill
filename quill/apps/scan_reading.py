@@ -35,6 +35,25 @@ from quill.io.scanning.summary import (
 _log = logging.getLogger(__name__)
 
 
+#: Who judges a page blank, in the words a page's notes keep.
+BLANK_JUDGE = f"Scan's own check (every pixel {page_quality.PAPER_WHITE} or brighter)"
+
+#: With Skip blank pages off, a page that looks blank is still read: its note.
+LOOKED_BLANK_NOTE = "Looked blank to Scan's check; read anyway because Skip blank pages is off."
+
+#: Where to go when a page looked blank or was judged blank.
+DIAGNOSE_POINTER = "Read, Diagnose blank page (Ctrl+Shift+B) says why and what to try."
+
+
+class BlankPage(NamedTuple):
+    """The last page judged blank: *index* is where it was, when it was skipped."""
+
+    record: object
+    number: int
+    index: int | None
+    engine: str
+
+
 class Pass(NamedTuple):
     """One reading pass: the reading (None for a blank sheet), the look, a turn."""
 
@@ -76,7 +95,8 @@ class ScanReading:
                     looked = page_quality.look(record.working_source)
                 except Exception:  # noqa: BLE001 - a hint we could not compute is no hint
                     _log.exception("Could not look at a scanned page.")
-                if looked is not None and looked.blank:
+                # Skip blank pages off means read every page, blank-looking or not.
+                if looked is not None and looked.blank and options.skip_blank:
                     return Pass(None, looked, None)
             ready = available_engines(prefs) if second else ()
             outcome = read_best(
@@ -117,7 +137,7 @@ class ScanReading:
             if done.looked is not None:
                 record.fingerprint = done.looked.fingerprint
             if done.outcome is None:
-                self.blank_page(record, number)
+                self.blank_page(record, number, prefs.engine)
                 return
             kept = done.outcome.kept
             if retry:
@@ -153,6 +173,11 @@ class ScanReading:
                 )
                 return
             heard, notes = [], []
+            # Read although it looked blank (Skip blank pages is off): kept in
+            # the notes, and said only if the reading found nothing either.
+            looked_blank = done.looked is not None and done.looked.blank
+            if looked_blank:
+                notes.append(LOOKED_BLANK_NOTE)
             if done.upright is not None:
                 quarter, kept = done.upright
                 record.history = (*record.history[-63:], record.turns)
@@ -196,7 +221,15 @@ class ScanReading:
                 self.editor.SetSelection(*selection)
             said = " ".join(part for part in heard if part)
             if not kept.text:
-                self.finish(f"Page {number}. Image retained. No text recognized. {said}".strip())
+                why = ""
+                if looked_blank:
+                    self.last_blank = BlankPage(record, number, None, kept.model_id)
+                    why = (
+                        "It looked blank to Scan's check and was read anyway, because Skip "
+                        f"blank pages is off. {DIAGNOSE_POINTER}"
+                    )
+                empty = f"Page {number}. Image retained. No text recognized."
+                self.finish(" ".join(part for part in (empty, said, why) if part))
                 return
             doubtful = kept.low_confidence_count
             self.page_cue(SoundEvent.SPELLING_ALERT if doubtful else SoundEvent.TASK_COMPLETE)
@@ -229,25 +262,39 @@ class ScanReading:
             return index
         return 0
 
-    def blank_page(self, record, number):
-        """A blank sheet is not read. Skipped by default, with undo; or only flagged."""
+    def blank_page(self, record, number, engine=""):
+        """A blank sheet, with Skip blank pages on, is not read: skipped, with undo.
+
+        (With Skip blank pages off it never reaches here: recognize_page reads
+        it.) A window that cannot remove a page only flags it. Which check
+        judged it, and that the reading model (*engine*) never ran, is said and
+        kept in the page's notes; Read, Diagnose blank page then measures the
+        picture and says what to try (scan_diagnose).
+        """
+        model = engine_label(engine or self.ocr.engine)
+        judged = f"Scan's blank check judged it before {model} could read it."
         record.attempted = True
-        record.notes = ("Blank page.",)
+        record.notes = ("Blank page.", f"Judged blank by {BLANK_JUDGE}; {model} did not run.")
+        why = DIAGNOSE_POINTER
         if not self.options.skip_blank or not hasattr(self, "remove_record"):
-            self.finish(f"Page {number} looks blank, so it was not read.")
+            self.last_blank = BlankPage(record, number, None, engine or self.ocr.engine)
+            self.finish(f"Page {number} looks blank, so it was not read. {judged} {why}")
             return
         index = self.pages.index(record)
         self.remove_record(record)
+        self.last_blank = BlankPage(record, number, index, engine or self.ocr.engine)
 
         def undo():
-            self.pages.insert(index, record)
+            if any(page is record for page in self.pages):
+                return  # Read it anyway already brought it back
+            self.pages.insert(min(index, len(self.pages)), record)
             self.redraw_pages(record)
             self.say(f"Blank page {number} brought back.")
 
         self.remember(undo)
         self.finish(
-            f"Page {number} looks blank, so Scan skipped it. "
-            "Page, Arrange, Undo last arrangement brings it back."
+            f"Page {number} looks blank, so Scan skipped it. {judged} "
+            f"Page, Arrange, Undo last arrangement brings it back. {why}"
         )
 
     def choose_first_model(self):
