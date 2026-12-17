@@ -45,7 +45,7 @@ def copy_text_and_formatted(wx: Any, text: str, extra: FormattedCopy) -> bool:
                 rtf = wx.CustomDataObject(wx.DataFormat("Rich Text Format"))
                 rtf.SetData(extra.data.encode("ascii", errors="ignore"))
                 composite.Add(rtf)
-            return bool(clipboard.SetData(composite) or True)
+            return bool(clipboard.SetData(composite))
         except Exception:  # noqa: BLE001 - a busy clipboard is not a crash
             return False
         finally:

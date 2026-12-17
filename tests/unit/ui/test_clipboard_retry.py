@@ -14,11 +14,12 @@ the existing (wx-native) error dialog is allowed through.
 from __future__ import annotations
 
 from quill.ui.clipboard_retry import read_clipboard_text, with_clipboard_read_retry
+from quill.ui.markdown_clipboard_copy import copy_text_and_formatted
 
 
 class _FakeTextDataObject:
-    def __init__(self) -> None:
-        self._text = ""
+    def __init__(self, text: str = "") -> None:
+        self._text = text
 
     def GetText(self) -> str:
         return self._text
@@ -168,3 +169,114 @@ def test_no_clipboard_attribute_returns_empty_string() -> None:
         pass
 
     assert read_clipboard_text(_NoClipboardWx()) == ""
+
+
+class _WriteClipboard:
+    def __init__(self, *, open_ok: bool, set_ok: bool) -> None:
+        self.open_ok = open_ok
+        self.set_ok = set_ok
+        self.open_calls = 0
+        self.close_calls = 0
+        self.set_calls = 0
+
+    def Open(self) -> bool:
+        self.open_calls += 1
+        return self.open_ok
+
+    def SetData(self, _data: object) -> bool:
+        self.set_calls += 1
+        return self.set_ok
+
+    def Close(self) -> None:
+        self.close_calls += 1
+
+
+class _WriteWx:
+    def __init__(self, clipboard: _WriteClipboard) -> None:
+        self.TheClipboard = clipboard
+        self.TextDataObject = _FakeTextDataObject
+        self.LogNull = _FakeLogNull
+        self.DataObjectComposite = lambda: _FakeComposite()
+        self.HTMLDataObject = lambda data: ("html", data)
+        self.CustomDataObject = lambda _format: _FakeCustomDataObject()
+
+    def DataFormat(self, name: str) -> str:
+        return name
+
+
+class _FakeComposite:
+    def __init__(self) -> None:
+        self.items = []
+
+    def Add(self, item: object, preferred: bool = False) -> None:
+        self.items.append((item, preferred))
+
+
+class _FakeCustomDataObject:
+    def __init__(self) -> None:
+        self.data = b""
+
+    def SetData(self, data: bytes) -> None:
+        self.data = data
+
+
+def test_plain_copy_reports_open_denial_without_success() -> None:
+    from quill.ui.main_frame import MainFrame
+
+    clipboard = _WriteClipboard(open_ok=False, set_ok=True)
+    host = type("Host", (), {"_wx": _WriteWx(clipboard)})()
+    assert MainFrame._copy_to_clipboard(host, "intended text") is False
+    assert clipboard.open_calls == 10
+    assert clipboard.set_calls == 0
+
+
+def test_plain_copy_reports_setdata_rejection() -> None:
+    from quill.ui.main_frame import MainFrame
+
+    clipboard = _WriteClipboard(open_ok=True, set_ok=False)
+    host = type("Host", (), {"_wx": _WriteWx(clipboard)})()
+    assert MainFrame._copy_to_clipboard(host, "intended text") is False
+    assert clipboard.set_calls == 10
+
+
+def test_plain_copy_accepts_confirmed_write() -> None:
+    from quill.ui.main_frame import MainFrame
+
+    clipboard = _WriteClipboard(open_ok=True, set_ok=True)
+    host = type("Host", (), {"_wx": _WriteWx(clipboard)})()
+    assert MainFrame._copy_to_clipboard(host, "intended text") is True
+    assert clipboard.set_calls == 1
+    assert clipboard.close_calls == 1
+
+
+def test_formatted_copy_reports_setdata_rejection() -> None:
+    from quill.core.markdown_clipboard import FormattedCopy
+
+    clipboard = _WriteClipboard(open_ok=True, set_ok=False)
+    wx = _WriteWx(clipboard)
+    assert (
+        copy_text_and_formatted(
+            wx,
+            "plain text",
+            FormattedCopy(kind="html", data="<b>plain text</b>"),
+        )
+        is False
+    )
+    assert clipboard.set_calls == 10
+
+
+def test_formatted_copy_accepts_confirmed_write() -> None:
+    from quill.core.markdown_clipboard import FormattedCopy
+
+    clipboard = _WriteClipboard(open_ok=True, set_ok=True)
+    wx = _WriteWx(clipboard)
+    assert (
+        copy_text_and_formatted(
+            wx,
+            "plain text",
+            FormattedCopy(kind="html", data="<b>plain text</b>"),
+        )
+        is True
+    )
+    assert clipboard.set_calls == 1
+    assert clipboard.close_calls == 1
