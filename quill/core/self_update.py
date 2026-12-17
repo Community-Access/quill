@@ -36,15 +36,15 @@ from pathlib import Path
 
 from quill.core.app_command import GENERIC_INTERPRETERS
 from quill.core.error_codes import CodedError
-from quill.core.updater.apply_script import staging_cleanup_lines
+from quill.core.updater.apply_script import APPLY_END, staging_cleanup_lines, still_open_lines
+from quill.core.updater.preflight import edition_problem, recovery_problem
 from quill.core.updater.preflight import probe_writable as _probe_writable
-from quill.core.updater.preflight import recovery_problem
 
-#: How many ~1s poll iterations the helper waits for the app to exit before
-#: proceeding anyway. The app is expected to exit within a second or two of
-#: launching the helper; the ceiling only prevents a wedged process from
-#: stranding the helper forever (robocopy then just retries any locked file).
-_PID_WAIT_SECONDS = 60
+#: How many ~1s poll iterations the helper waits for the app to exit. The app
+#: normally exits within seconds, but saving work or a question can hold it, so
+#: five minutes -- and an app still open then is left alone, never updated
+#: underneath (#3964: 60 seconds, then on regardless; see still_open_lines).
+_PID_WAIT_SECONDS = 300
 
 
 class SelfUpdateError(CodedError):
@@ -159,7 +159,8 @@ def build_apply_update_script(
     if wait_limit_seconds is None:
         lines.append("goto :waitloop")
     else:
-        lines.append(f"if %WAITED% LSS {wait_limit_seconds} goto :waitloop")
+        what = {"from_version": from_version, "to_version": to_version}
+        lines += still_open_lines(wait_limit_seconds, result_file=result_file, **what)
     lines += [
         ":exited",
         'echo [apply] app exited (waited %WAITED%s) >>"%LOG%" 2>&1',
@@ -251,6 +252,7 @@ def build_apply_update_script(
     if mode == "portable" and source_dir is not None:
         lines += staging_cleanup_lines(source_dir)
     lines += [
+        APPLY_END,
         'echo [apply] done >>"%LOG%" 2>&1',
         # Delete the running batch on exit (self-cleanup).
         '(goto) 2>nul & del "%~f0"',
@@ -546,6 +548,8 @@ def _begin_self_update(
     if target is None:
         raise SelfUpdateError("This is not a packaged build; nothing to update in place.")
     install_dir, exe_path = target
+    if problem := edition_problem(install_dir, download_path, portable=portable, version=version):
+        raise SelfUpdateError(problem)  # never Setup over a portable copy (#3964)
     # A portable copy is swapped by renaming folders beside it, so both the
     # install folder's parent and the folder itself must be ours to change.
     # Probed before anything is staged or the app is asked to close: otherwise

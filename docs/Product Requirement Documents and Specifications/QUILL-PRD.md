@@ -4235,7 +4235,7 @@ question (Ctrl+F9 → offline transcription → send), but the *answer* had exac
 one delivery path: `_announce_incoming`, a whitespace-collapsed 140-character
 summary handed to the screen reader. Two full speech stacks already existed and
 were wired only to document read-aloud — QUILL's offline voices, and the cloud
-AI voices in `core/ai/cloud_tts.py` (OpenAI 11 voices, Gemini 30, ElevenLabs
+AI voices in `core/ai/cloud_tts.py` (Gemini 30 voices, ElevenLabs
 export-only). The join was missing.
 
 `ai_voice_reply_mode` selects one of four deliveries — `announce` (default,
@@ -7310,7 +7310,7 @@ InstructionSet(task_id, title, default_prompt, user_prompt="", enabled=True)
 | Document Q&A | — | `core/ai/document_qa.py` | `ui/ai_document_qa_dialog.py` |
 | Translate | Ctrl+Shift+T | `core/ai/translation.py` | `ui/ai_translation_dialog.py` |
 | Transcribe Audio | — | `core/ai/transcription.py` | `ui/ai_transcribe_dialog.py` |
-| Read with AI Voice | — | `core/ai/cloud_tts.py` (dispatch), `core/ai/tts.py` (OpenAI), `core/ai/gemini_tts.py` (Gemini), `core/ai/elevenlabs_tts.py` (ElevenLabs SDK gateway, audio export only — roadmap §4.1), `core/ai/tts_chunk.py` (boundary-safe split) | inline in `main_frame.py` |
+| Read with AI Voice | — | `core/ai/cloud_tts.py` (dispatch; OpenAI removed 2026-12-15, its voices shut down 2027-01-06), `core/ai/tts.py` (shared errors and chunking), `core/ai/gemini_tts.py` (Gemini), `core/ai/elevenlabs_tts.py` (ElevenLabs SDK gateway, audio export only — roadmap §4.1), `core/ai/tts_chunk.py` (boundary-safe split) | inline in `main_frame.py` |
 | Ask Quill chat | Alt+Q | `core/ai_chat.py` | `ui/ai_chat_dialog.py` |
 
 **Translate: an unchanged result is not a translation (2026-11-06).** The
@@ -7370,8 +7370,8 @@ Every AI feature that transmits data outside the local machine is disclosed in t
 | Data sent | Destination | Feature |
 |---|---|---|
 | Selected text or document text | Configured AI provider | Spell check, grammar check, rewrite, summarize, expand, TOC, thesaurus, translate, Document Q&A |
-| Audio file (up to 25 MB chunks) | Deepgram or OpenAI Whisper | Transcription |
-| Selected text or document (TTS, sentence-aware chunks) | OpenAI TTS API, Google Gemini TTS API, or ElevenLabs (SDK gateway, audio export only) per Settings > Read Aloud | Read with AI Voice, Export Document as Audio |
+| Audio file (up to 25 MB chunks) | Deepgram or OpenAI gpt-transcribe | Transcription |
+| Selected text or document (TTS, sentence-aware chunks) | Google Gemini TTS API, or ElevenLabs (SDK gateway, audio export only) per Settings > Read Aloud | Read with AI Voice, Export Document as Audio |
 | Document text (up to 80k chars) | Configured AI provider | Document Q&A |
 | Nothing (on-device) | Ollama local | All features when Ollama is the configured provider |
 
@@ -12390,7 +12390,7 @@ Scraping a picker site like Emojipedia was considered and explicitly
 rejected: it is not an open dataset, and scraping it carries real
 licensing/ToS risk that would violate QUILL's own network-egress and
 licensing discipline. Instead, the generator asks an LLM (OpenAI
-`gpt-4o-mini`, in batches of ~40 emoji per request, structured JSON output)
+`gpt-6-luna`, in batches of ~40 emoji per request, structured JSON output)
 to **write an original description** per emoji from its Unicode
 name/category/keywords — "generate, don't scrape," chosen specifically so
 the description text is QUILL's own to redistribute, not lifted from

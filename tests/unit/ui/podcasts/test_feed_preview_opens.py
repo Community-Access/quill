@@ -254,3 +254,37 @@ def test_bind_close_button_is_never_called_with_a_positional_mode() -> None:
             if len(node.args) > 2 or "modeless" not in keywords:
                 bad.append(f"{rel}:{node.lineno}")
     assert bad == []
+
+
+def test_browse_preview_queue_button_uses_selected_episode(wx_session_app: Any) -> None:
+    import wx
+
+    from quill.ui.podcasts.feed_preview_dialog import FeedPreviewDialog
+
+    feed = _feed()
+    other = SimpleNamespace(title="Second", published="2026-10-26", description="")
+    feed.episodes.append(other)
+    called = []
+    frame = wx.Frame(None)
+    try:
+        preview = FeedPreviewDialog(
+            frame,
+            feed=feed,
+            episode_action=lambda episode, queue: not called.append((episode, queue)),
+        )
+        try:
+            preview._episodes.SetSelection(1)
+            queue = next(
+                control
+                for control in preview.dialog.GetChildren()
+                if isinstance(control, wx.Button) and control.GetLabel() == "Add to Play &Queue"
+            )
+            queue.GetEventHandler().ProcessEvent(
+                wx.CommandEvent(wx.EVT_BUTTON.typeId, queue.GetId())
+            )
+            assert called == [(other, True)]
+            assert not preview._subscribe
+        finally:
+            preview.dialog.Destroy()
+    finally:
+        frame.Destroy()

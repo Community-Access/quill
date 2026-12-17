@@ -288,6 +288,9 @@ def _store(
     )
     if getattr(host, "_podcast_chapters_key", None) == (show_id, guid):
         host._podcast_current_chapters = list(chapters)
+        from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+        refresh_main_chapter_controls(host)
         host._podcast_chapters_source = SOURCE_LABELS.get(source, source)
     host._announce(f"Saved. {chapter_edits.summarise(chapters)}")
 

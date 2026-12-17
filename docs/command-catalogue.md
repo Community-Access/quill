@@ -6,7 +6,12 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 ## QUILL
 
-64 commands can be asked for in a sentence here.
+67 commands can be asked for in a sentence here.
+
+### QUILL: AI
+
+- **Set Up Cloud Transcription.** Open the window for adding or removing a transcription service. It asks before it does it.
+  Say: "set up cloud transcription"; "open transcription services"; "show cloud transcription settings".
 
 ### QUILL: Edit
 
@@ -90,6 +95,8 @@ Each command has a name, its key when it has one, what it does, and some of the 
 
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
   Say: "show me every command"; "open the command palette"; "list all the commands".
+- **Say Progress (Ctrl+Shift+PageDown).** Say how far the background work has got: transcriptions and model downloads.
+  Say: "how far has the transcription got"; "is the download finished"; "what is running in the background".
 - **What Can I Say Here (Ctrl+Alt+Shift+F1).** List what you can say or do in this window.
   Say: "what can I do in this window"; "list what I can say here"; "what are my options".
 
@@ -126,16 +133,18 @@ Each command has a name, its key when it has one, what it does, and some of the 
   Say: "go to the next spelling mistake"; "find the next typo"; "next misspelled word".
 - **Open WordPress Workbench (Ctrl+Alt+Shift+Grave, H).** Open the window for your WordPress sites.
   Say: "open the wordpress workbench"; "show me my wordpress sites"; "what needs me on my sites".
+- **Progress (Ctrl+Shift+PageUp).** Open the Progress window: transcriptions and model downloads in the background.
+  Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
 - **Read Aloud (Ctrl+Shift+Grave, R).** Read the document aloud, or pause reading.
   Say: "read this to me"; "read the document out loud"; "pause the reading".
+- **Read Transcript.** Choose a local transcript to read by speaker, section or time.
+  Say: "read transcript"; "open a transcript"; "read a caption file".
 - **Sounds On or Off (Alt+Shift+M).** Turn QUILL's sounds on or off.
   Say: "turn the sounds off"; "stop the beeps"; "sounds back on".
 - **Spelling (F7).** Check the spelling of the document.
   Say: "check my spelling"; "run the spell checker"; "are there any spelling mistakes".
 - **Stop Reading Aloud (Ctrl+Shift+Grave, Shift+R).** Stop reading the document aloud.
   Say: "stop reading to me"; "stop reading aloud"; "that is enough reading".
-- **Transcriptions on This Computer (Ctrl+Shift+PageUp).** Open the durable queue for recording transcriptions.
-  Say: "show the transcription queue"; "what recordings are being transcribed"; "open transcriptions on this computer".
 - **Word Count (Ctrl+Shift+G).** Say how many words the document has.
   Say: "how many words is this"; "how long is this document"; "count the words".
 - **Word Summary (Ctrl+Alt+Shift+[).** The full statistics: words, sentences, paragraphs and more.
@@ -206,7 +215,12 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## QUILL Lite
 
-44 commands can be asked for in a sentence here.
+47 commands can be asked for in a sentence here.
+
+### QUILL Lite: AI
+
+- **Set Up Cloud Transcription.** Open the window for adding or removing a transcription service. It asks before it does it.
+  Say: "set up cloud transcription"; "open transcription services"; "show cloud transcription settings".
 
 ### QUILL Lite: Edit
 
@@ -261,6 +275,8 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 - **Command Palette (Ctrl+Shift+P).** Show every command, to search them.
   Say: "show me every command"; "open the command palette"; "list all the commands".
+- **Say Progress (Ctrl+Shift+PageDown).** Say how far the background work has got: transcriptions and model downloads.
+  Say: "how far has the transcription got"; "is the download finished"; "what is running in the background".
 - **What Can I Say Here (Ctrl+Alt+Shift+F1).** List what you can say or do in this window.
   Say: "what can I do in this window"; "list what I can say here"; "what are my options".
 
@@ -291,12 +307,14 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 - **Next Misspelling (Ctrl+F7).** Move to the next misspelled word.
   Say: "go to the next spelling mistake"; "find the next typo"; "next misspelled word".
+- **Progress (Ctrl+Shift+PageUp).** Open the Progress window: transcriptions and model downloads in the background.
+  Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
+- **Read Transcript.** Choose a local transcript to read by speaker, section or time.
+  Say: "read transcript"; "open a transcript"; "read a caption file".
 - **Sounds On or Off (Alt+Shift+M).** Turn QUILL's sounds on or off.
   Say: "turn the sounds off"; "stop the beeps"; "sounds back on".
 - **Spelling (F7).** Check the spelling of the document.
   Say: "check my spelling"; "run the spell checker"; "are there any spelling mistakes".
-- **Transcriptions on This Computer (Ctrl+Shift+PageUp).** Open the durable queue for recording transcriptions.
-  Say: "show the transcription queue"; "what recordings are being transcribed"; "open transcriptions on this computer".
 - **Word Count (Ctrl+Shift+G).** Say how many words the document has.
   Say: "how many words is this"; "how long is this document"; "count the words".
 - **Word Summary (Ctrl+Alt+Shift+[).** The full statistics: words, sentences, paragraphs and more.
@@ -347,7 +365,7 @@ These are never done from a sentence, because they send, delete, sign in, change
 
 ## Quill Radio
 
-33 commands can be asked for in a sentence here.
+36 commands can be asked for in a sentence here.
 
 ### Quill Radio: Edit
 
@@ -362,6 +380,11 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "play favourite 3"; "play my first favourite"; "put on a favourite station".
 - **Play a Random Favourite (Alt+Shift+R).** Play a random one of your favourite stations.
   Say: "play a random favourite"; "pick one of my favourites for me"; "shuffle my favourites".
+
+### Quill Radio: Help
+
+- **Say Progress (Ctrl+Shift+PageDown).** Say how far the background work has got: transcriptions and model downloads.
+  Say: "how far has the transcription got"; "is the download finished"; "what is running in the background".
 
 ### Quill Radio: Playback
 
@@ -381,6 +404,8 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "play the last station"; "go back to the station I had on"; "play what I was listening to".
 - **Rewind (Ctrl+Shift+Left).** Go back in what is playing.
   Say: "skip back 30 seconds"; "go back a bit"; "rewind".
+- **Set Speed (Ctrl+Alt+Shift+Up).** Type a speed, or a change to the speed.
+  Say: "set the speed to 2.5"; "play at exactly 1.3"; "double the speed".
 - **Slower (Ctrl+Shift+Down).** Play slower.
   Say: "play it slower"; "slow it down a bit"; "a lot slower".
 - **Stop (Ctrl+.).** Stop the radio.
@@ -427,6 +452,11 @@ These are never done from a sentence, because they send, delete, sign in, change
   Say: "sleep in 20 minutes"; "stop playing in an hour"; "set a sleep timer".
 - **Wake Timer (Ctrl+Alt+Z).** Start the radio at a time you choose.
   Say: "wake me at 7"; "set a wake timer"; "start the radio in the morning".
+
+### Quill Radio: Tools
+
+- **Progress (Ctrl+Shift+PageUp).** Open the Progress window: transcriptions and model downloads in the background.
+  Say: "show the transcription queue"; "what recordings are being transcribed"; "open the progress window".
 
 ### Quill Radio: Volume
 

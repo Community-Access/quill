@@ -478,7 +478,7 @@ key and pick a model. It used to be the AI Hub's job; the Hub's Provider page
 now just says which provider is in use and opens Use My Own AI Key.
 
 - **OpenRouter.** Paste your OpenRouter key. One OpenRouter key reaches many
-  models, including Claude, GPT-4o and Gemini.
+  models, including Claude, GPT-6 and Gemini.
 - **OpenAI.** Paste your OpenAI API key.
 - **Ollama on this computer.** No key needed. Install Ollama (`ollama serve`)
   and choose it; QUILL looks for it at `http://localhost:11434`. If Ollama runs
@@ -2130,8 +2130,10 @@ covers every reply, however you asked:
 - **Read aloud with QUILL's own voice**: the full reply, in whichever offline
   voice you use for Read Aloud (Kokoro, Piper, eSpeak, DECtalk, SAPI).
   Offline and free.
-- **Read aloud with the AI voice**: the full reply, in a voice from **OpenAI**
-  or **Google Gemini**.
+- **Read aloud with the AI voice**: the full reply, in a voice from **Google
+  Gemini**. (OpenAI's voices are no longer offered; OpenAI shuts them down on
+  6 January 2027. If you had chosen one, your replies are read in QUILL's own
+  voice until you choose another in Voice Reply Settings, and QUILL says why.)
 
 A few things to know about these choices:
 
@@ -2143,11 +2145,11 @@ A few things to know about these choices:
   suggestions are always announcements, whichever reply mode you pick, and
   follow the length you chose.
 - Choosing **AI voice** shows the provider, model and voice. The voice list
-  always matches the provider you picked, so you cannot pair an OpenAI
-  provider with a Gemini voice by mistake. **Preview this voice** reads a
+  always matches the provider you picked, so you cannot pair one provider
+  with another provider's voice by mistake. **Preview this voice** reads a
   sample line so you can hear it first.
 - The AI voices cost money and are less private than the others. The reply
-  text goes to OpenAI or Google to be spoken, and you are billed per
+  text goes to Google to be spoken, and you are billed per
   character. The dialog tells you this and estimates the cost of a typical
   reply. QUILL never picks an AI voice for you.
 - If an AI voice cannot be used, for instance because there is no API key for
@@ -2273,8 +2275,13 @@ The AI Hub has eight tabs:
   My Own AI Key** button, where you change it.
 - **On-Device**: what Ollama on this computer is and how to start with it. The
   Ollama address is set in Use My Own AI Key now.
-- **Audio Services**: enter your Deepgram API key for speaker diarization, and
-  set the default maximum number of speakers.
+- **Audio Services** explains where to find speaker labels and a Deepgram
+  key. Press **Shift+F5** for a recording and choose **Find speakers** for
+  local labels. For live Deepgram dictation, open **Dictation Settings**
+  (**Alt+Shift+F6**) and press **Alt+V** for **Speech Providers**. Choose
+  **Deepgram**, leave **Key** empty and press **Alt+S** to move an older
+  AI Hub key. QUILL asks first when there is a key to move. See chapter 9
+  for verification, existing keys and how to decline.
 - **Services**: document conversion and OCR, including which services send
   anything off your computer.
 - **Instructions**: read, change and share the built-in instructions for every
@@ -2394,7 +2401,7 @@ time:
   it cached for five minutes, and each cache hit costs about 10% of the normal
   input price. If you run several AI tasks in one sitting, the instructions
   usually come from the cache on every call after the first.
-- **OpenAI (GPT-4o and later)**: caching is automatic. OpenAI caches prompt
+- **OpenAI**: caching is automatic. OpenAI caches prompt
   beginnings longer than 1024 tokens and reuses them within a session at
   about 50% of the normal input price. Because the system message is always
   the same, it qualifies whenever it reaches that size.
@@ -2481,7 +2488,7 @@ and the everyday choices:
 - **Voice question reply** decides what happens when you ask Ask Quill a
   question by voice: a short spoken summary (the default), text only, QUILL's
   own voice, or the AI voice, which is billed by your provider.
-  **Announcement length limit** says how many characters that summary may run
+  **Announcement length limit (characters)** says how many characters that summary may run
   to; 0 speaks the whole reply.
 - **Enable writing assistant** and **Assistant prompt style** turn on the
   writing assistant and choose its tone: balanced, concise, gentle or
@@ -2646,12 +2653,11 @@ DECtalk.
 
 Choose the provider, model and voice under **Settings > Read Aloud**:
 
-- **OpenAI**: 11 voices (Alloy, Ash, Ballad, Coral, Echo, Fable, Nova, Onyx,
-  Sage, Shimmer, Verse), with `tts-1` (fast) or `tts-1-hd` (higher quality).
-- **Google Gemini**: 30 voices (Kore, Puck, Aoede, Fenrir, Zephyr and more),
-  with Gemini 2.5 Flash (fast) or Pro (higher quality).
+- **Google Gemini** (the default): 30 voices (Kore, Puck, Aoede, Fenrir,
+  Zephyr and more), with Gemini 3.8 Flash (the default; it speaks the most
+  languages) or Gemini 3.8 Flash-Lite (costs less).
 - **ElevenLabs (export only)**: premium, audiobook-grade narration, with
-  Multilingual v2 (high quality) or Turbo v2.5 (fast). ElevenLabs is for
+  Multilingual v2 (high quality) or Flash v2.5 (fast). ElevenLabs is for
   **audio export**, not live reading. It needs the optional `elevenlabs`
   package (`pip install quill[elevenlabs]`) and an **ElevenLabs API key**
   credential, the same key the ElevenLabs transcription provider uses.
@@ -2659,9 +2665,22 @@ Choose the provider, model and voice under **Settings > Read Aloud**:
 Add the API key for your chosen provider in the AI Hub. ElevenLabs uses your
 stored "ElevenLabs API key" credential.
 
+**Why OpenAI and the older Gemini voices are gone.** The companies that run
+them are shutting them down. Google shut down the Gemini 2.5 Flash and Pro
+voices on 18 December 2026 and named Gemini 3.8 Flash and Flash-Lite as their
+replacements, so a saved 2.5 choice now uses 3.8 Flash; the voices keep their
+names. OpenAI shuts down all of its read-aloud voices (`tts-1`, `tts-1-hd` and
+`gpt-4o-mini-tts`) on 6 January 2027. The only replacement it names works over
+a live voice connection that QUILL does not use, so OpenAI is no longer a
+choice: a saved OpenAI choice moves to Google Gemini the next time you use AI
+Voice, and QUILL tells you once. A translated audio export that named an
+OpenAI voice is read with your own Read Aloud voice instead. Ask Quill no
+longer reads its answers in an OpenAI voice either; they come through your
+screen reader.
+
 - **AI > Read Aloud > Stop AI Reading** stops the current reading.
 - **AI > Read Aloud > Export Document as Audio...** saves the whole document as an audio
-  file you choose: MP3 for OpenAI and ElevenLabs, WAV for Gemini. The status
+  file you choose: MP3 for ElevenLabs, WAV for Gemini. The status
   bar shows an estimated cost before the export starts. If you pick ElevenLabs
   for *live* reading, QUILL reminds you it is for export only for now.
 
@@ -2669,8 +2688,8 @@ Long documents are split only between sentences, never in the middle of a
 word, so the audio never stops at an awkward spot. Gemini exports add a short
 pause at the end so the last sentence is not clipped.
 
-Your text goes to the provider you chose (`api.openai.com` or
-`generativelanguage.googleapis.com`) in chunks split at sentences. QUILL
+Your text goes to the provider you chose (`generativelanguage.googleapis.com`
+or `api.elevenlabs.io`) in chunks split at sentences. QUILL
 stores no audio. The AI Privacy Reference below lists the ways to opt out.
 
 ## Document Q&A
@@ -2805,9 +2824,9 @@ background. This table shows what each action sends, and where:
 | AI Thesaurus | Word being looked up + one sentence of context (no full document) | Your configured AI provider | Do not invoke the action |
 | Rewrite / Summarize / Expand / TOC | Selected text or full document | Your configured AI provider | Do not invoke the action |
 | Document Q&A | Document text (up to 80 000 chars) + question | Your configured AI provider | Do not invoke the action |
-| Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | OpenAI (`api.openai.com`), Google Gemini (`generativelanguage.googleapis.com`), or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
-| Transcribe Audio | Audio file bytes (up to 25 MB) | OpenAI Whisper (`api.openai.com`) | Transcribe locally with a Quillin extension |
-| Speaker Diarization | Audio file bytes (up to 2 GB) | Deepgram (`api.deepgram.com`) | Disable diarization in the transcription dialog |
+| Read Aloud (AI Voice) | Selected text or document (split on sentence boundaries) | Google Gemini (`generativelanguage.googleapis.com`) or ElevenLabs (`api.elevenlabs.io`, audio export only), per your Settings > Read Aloud choice | Use a local voice (SAPI 5, Piper, Kokoro, eSpeak, DECtalk) |
+| Transcribe Audio | The recording you explicitly agree to send | Your selected transcription service (Google Gemini, OpenAI or Microsoft Azure) | Choose a local model in Transcribe a Recording |
+| Find speakers for a recording | Nothing for local speaker finding | Runs on this computer with downloaded models | Choose a local speech model to keep audio here |
 
 ### What QUILL never does
 

@@ -50,6 +50,7 @@ from quill.apps.lite_services import LiteServicesMixin
 from quill.apps.lite_session import LiteSessionMixin
 from quill.apps.lite_settings_persistence import LiteSettingsPersistenceMixin
 from quill.apps.lite_shell import QuillLiteShell
+from quill.apps.lite_spell_language import apply_spell_language
 from quill.apps.lite_sr_watchdog import LiteSrWatchdogMixin
 from quill.apps.lite_startup import LiteStartupMixin
 from quill.apps.lite_voice import ScreenReaderVoice
@@ -149,6 +150,7 @@ class QuillLiteApp(
         # than the wx.App, and the one thing that does construct it is the live
         # probe, which is run by hand.
         self.voice.throttle_ms = int(getattr(self.settings, "announcement_throttle_ms", 0) or 0)
+        apply_spell_language(self.settings)  # before the first check or Word save (#4467)
         self._startup_phase("settings loaded")
         # F1 help for the whole app, with QUILL Lite's own purpose catalogue.
         # Without activate() every SetHelpText in the app stores nothing, because
@@ -453,6 +455,7 @@ class QuillLiteApp(
         # somebody has just set should apply to the very next thing said rather
         # than from the next launch (bad.md A5).
         self.voice.throttle_ms = int(getattr(self.settings, "announcement_throttle_ms", 0) or 0)
+        apply_spell_language(self.settings)
         for frame in self.frames:
             frame._apply_editor_font()
             frame.apply_theme()

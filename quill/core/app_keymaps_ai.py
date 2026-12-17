@@ -1,7 +1,7 @@
 """The AI keys of the small QuillVille apps (codex.md Phase 3), merged into APP_KEYMAPS.
 
 Split out of :mod:`quill.core.app_keymaps` under GATE-11 when Quill Weather,
-Quill Converter, Quill Media Player, Quill Inkwell and QuillBeacon joined Choose
+Quill Converter, QUILL Player, Quill Inkwell and QuillBeacon joined Choose
 Your AI. :data:`quill.core.app_keymaps.APP_KEYMAPS` merges these rows in at
 import, so everything that reads that table sees them. Every key that differs
 from the editors' has its comment here and a row in
@@ -50,8 +50,12 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
         # Will This Play on My Device? (codex.md 10E.7): D for device, free here.
         "converter.ai_will_play": "Ctrl+Shift+D",
+        # Inspect Compared Frames in Studio (#4154), not an AI row: this is the
+        # app's one keymap table. Studio's Open Picture in Inspector key, for
+        # the same verb (rule 2), and free on Converter's bar.
+        "converter.frames_to_studio": "Ctrl+Alt+Shift+O",
     },
-    # Quill Media Player's AI rows (codex.md Phase 3); its other keys are
+    # QUILL Player's AI rows (codex.md Phase 3); its other keys are
     # literal labels in player_menus.py.
     "player": {
         # The family's AI (codex.md Phase 3). Ctrl+1 to Ctrl+9 are this app's
@@ -168,6 +172,12 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Mute every app (the PRD's Mute All App Audio): M for mute. Free in Capture; the
         # editor's Alt+Shift+M (its own sounds) is an editor key (rule 7).
         "capture.mute_apps": "Alt+Shift+M",
+        # File > Save recording and Save recording as (2026-12-14): the editors'
+        # Save and Save As keys for the same verbs (rules 1 and 2), free here.
+        # F12, Word's own Save As key, is an alias beside Ctrl+Shift+S, as in
+        # the editors (rule 5); capture_save_as.py binds it.
+        "capture.save": "Ctrl+S",
+        "capture.save_as": "Ctrl+Shift+S",
     },
 }
 

@@ -25,6 +25,7 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.quillins.model import CapabilityError
+from quill.ui.quillin_ui_bridge import UI_DIALOG_TIMEOUT, call_on_ui_thread, is_ui_thread
 
 
 class _AppHostServices:
@@ -32,6 +33,28 @@ class _AppHostServices:
 
     def __init__(self, frame: Any) -> None:
         self._frame = frame
+
+    # -- UI-thread marshalling (#3274) ---------------------------------------
+    # Handler commands, events and timers all run off the UI thread, so every
+    # service that touches a widget or the clipboard goes to the UI thread.
+    def _off_ui(self) -> bool:
+        """True on a worker thread that can reach the UI thread."""
+        wx = getattr(self._frame, "_wx", None)
+        return callable(getattr(wx, "CallAfter", None)) and not is_ui_thread(wx)
+
+    def _post(self, func: Any, *args: Any) -> None:
+        """Fire-and-forget on the UI thread (inline when already there)."""
+        if self._off_ui():
+            self._frame._wx.CallAfter(func, *args)
+            return
+        func(*args)
+
+    def _ui(self, func: Any, *args: Any, dialog: bool = False, default: Any = None) -> Any:
+        """Run *func* on the UI thread and wait for its result."""
+        wx = getattr(self._frame, "_wx", None)
+        if dialog:
+            return call_on_ui_thread(wx, func, *args, timeout=UI_DIALOG_TIMEOUT, default=default)
+        return call_on_ui_thread(wx, func, *args)
 
     # -- editor-only surface (absent in a companion app) ---------------------
     def _no_editor(self, capability: str) -> CapabilityError:
@@ -72,7 +95,7 @@ class _AppHostServices:
 
     # -- app-neutral ui surface ----------------------------------------------
     def announce(self, message: str) -> None:
-        self._frame._announce(message)
+        self._post(self._frame._announce, message)
 
     def is_verbosity_speech_enabled(self) -> bool:
         settings = getattr(self._frame, "settings", None)
@@ -81,6 +104,8 @@ class _AppHostServices:
         return bool(getattr(settings, "verbosity_speech_enabled", True))
 
     def prompt(self, title: str, label: str, default: str) -> str | None:
+        if self._off_ui():
+            return self._ui(self.prompt, title, label, default, dialog=True)
         wx = getattr(self._frame, "_wx", None)
         if wx is None:
             return None
@@ -93,9 +118,11 @@ class _AppHostServices:
             dialog.Destroy()
 
     def set_status(self, message: str) -> None:
-        self._frame._set_status(message)
+        self._post(self._frame._set_status, message)
 
     def show_choices(self, title: str, items: list[str]) -> str | None:
+        if self._off_ui():
+            return self._ui(self.show_choices, title, items, dialog=True)
         wx = getattr(self._frame, "_wx", None)
         if wx is None:
             return None
@@ -120,6 +147,9 @@ class _AppHostServices:
 
     # -- clipboard -----------------------------------------------------------
     def get_clipboard(self) -> str:
+        return str(self._ui(self._get_clipboard_now) or "")
+
+    def _get_clipboard_now(self) -> str:
         wx = getattr(self._frame, "_wx", None)
         clipboard = getattr(wx, "TheClipboard", None) if wx is not None else None
         if clipboard is None or not clipboard.Open():
@@ -133,6 +163,9 @@ class _AppHostServices:
             clipboard.Close()
 
     def set_clipboard(self, text: str) -> None:
+        self._ui(self._set_clipboard_now, text)
+
+    def _set_clipboard_now(self, text: str) -> None:
         wx = getattr(self._frame, "_wx", None)
         clipboard = getattr(wx, "TheClipboard", None) if wx is not None else None
         if clipboard is None or not clipboard.Open():

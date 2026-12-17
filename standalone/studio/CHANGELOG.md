@@ -6,6 +6,24 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Phonon English is now optional.** In the Speech Hub (Ctrl+Shift+H), choose
+  **Phonon** on **Speech (Offline)** and press Enter in Voices. If the pack
+  isn't installed, review the one-time download (about 75 MB); No keeps
+  your current voice. Existing copies still work. **Ctrl+Shift+PageUp** opens
+  Progress. After installation, narration runs offline.
+
+- **Copy Sections** (Voices > Copy Sections..., Ctrl+Shift+S). Play a file, **Mark Start** where a piece begins and **Mark End** where it stops, **Preview Marked** to hear exactly what you selected, and **Add to List**; then find the next piece and add that too. **Save as New File...** writes everything collected, in the order the list shows, and **Add to an Existing File...** puts it on the end of a file you already have. The original is never modified, and a save that fails part way leaves the destination as it was.
+
+- **Auphonic never overwrites a file, and handles long recordings.** Results that arrive when a file of the same name is already in the folder are saved beside it as "name (2).mp3" instead of replacing it, a cancelled download leaves no half-written file, and a name Auphonic sends can never place a file outside the folder. Uploads and downloads now stream a piece at a time instead of holding the whole recording in memory. The Auphonic token you store here is also the one Quill Converter's Process with Auphonic uses, so it is entered once for both.
+
+- **Who is listening keeps Ctrl+Alt+Shift+A to itself** (2026-12-14). AI > Accounts and Usage > Set Up AI... also showed Ctrl+Alt+Shift+A, so one of the two never answered the key. Set Up AI is now Alt+Shift+U; Who is listening, the key QUILL Capture shares, stays on Ctrl+Alt+Shift+A.
+
+- **Library folders can be renamed and deleted** (2026-12-14). On a folder in Your Books, Rename Folder (F2) and Delete Folder (Delete) join New Folder on the context menu; deleting a folder moves its books up a level and removes none.
+
+- **Enter opens and closes a group in Your Books** (2026-12-14). Enter on a view or folder expands or collapses it, instead of only saying to arrow down to a book.
+
+- **One context menu in Your Books, whichever key asks** (2026-12-14). The Applications key, Shift+F10 and right-click all open the row's menu, once.
+
 - **Sound tracks: one mixed track, separate tracks, or both** (2026-12-11), shared with QUILL Capture, replaces Also keep each sound source as its own WAV file. Each source's WAV now starts with the video and lasts as long, silent where the source was, so the tracks line up in a multitrack editor; before, each file began when its source did.
 
 - **Opens a recording from QUILL Capture** (2026-12-11). Capture's **Edit in Studio** opens its last saved recording in the Chapter Workbench. If Studio is already running, that copy opens it as soon as no dialog is open in it, rather than refusing a second Studio. (Behind it: `--open <file>` on Studio's command line.)
@@ -45,7 +63,7 @@ Testing build: **2.0.0 (build 2)**. Builds since the first have not been publish
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline voice for narration** (2026-11-02). Gradium's Phonon 31m comes with Studio: 37 English voices plus its own default, nothing to download, and nothing sent anywhere. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It starts speaking quickly and handles numbers, dates and email addresses on its own. Its speed runs from 0.85 to 1.3 times normal, because past that the voice breaks up. It needs a processor from about 2015 or later; on an older one the voices say "needs a newer computer" and Studio suggests Piper. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
+- **Phonon, a new offline voice for narration** (2026-11-02). This build bundled Gradium's Phonon 31m, its default voice and 37 English voices. New installs now offer the English pack as an optional download. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It handles numbers, dates and email addresses and supports 0.85 to 1.3 times normal speed. It requires AVX2; on older processors, choose Piper or the system voice. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
 
 ### VS Code Signals sound scheme (2026-11-02)
 

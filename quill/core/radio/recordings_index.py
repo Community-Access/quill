@@ -16,6 +16,7 @@ Strict-typed, no wx.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -201,6 +202,31 @@ def _schedule_detail(item: object, *, now: datetime) -> str:
     return f"{recurrence} at {time_part}{zone_suffix}".strip()
 
 
+def recording_folders(
+    settings: object,
+    scheduled: Iterable[object] | None,
+    *,
+    default: Path | None = None,
+) -> list[tuple[Path, str]]:
+    """The manager and a recording handed to Transcribe use the same roots."""
+    folder = (
+        default
+        if default and not getattr(settings, "destination_root", "")
+        else recordings_dir(settings)
+    )
+    folders: list[tuple[Path, str]] = [(folder, "")]
+    temp_root = str(getattr(settings, "temp_dir", "") or "")
+    if temp_root and Path(temp_root) != folder:
+        folders.append((Path(temp_root), TEMP_FOLDER_DETAIL))
+    # A schedule may save to its own folder (quill-radio #21); its finished
+    # recordings are recordings too, so those folders are scanned as well.
+    for sched_item in scheduled or []:
+        own = str(getattr(sched_item, "folder", "") or "").strip()
+        if own and all(Path(own) != where for where, _detail in folders):
+            folders.append((Path(own), ""))
+    return folders
+
+
 def list_recordings(
     settings: object,
     *,
@@ -223,7 +249,6 @@ def list_recordings(
     if now is None:
         now = datetime.now()
     entries: list[RecordingEntry] = []
-    folder = recordings_dir(settings)
     if active is None:
         actives: list[ActiveRecording] = []
     elif isinstance(active, ActiveRecording):
@@ -266,16 +291,7 @@ def list_recordings(
         )
 
     files: list[tuple[float, RecordingEntry]] = []
-    folders: list[tuple[Path, str]] = [(folder, "")]
-    temp_root = str(getattr(settings, "temp_dir", "") or "")
-    if temp_root and Path(temp_root) != folder:
-        folders.append((Path(temp_root), TEMP_FOLDER_DETAIL))
-    # A schedule may save to its own folder (quill-radio #21); its finished
-    # recordings are recordings too, so those folders are scanned as well.
-    for sched_item in scheduled or []:
-        own = str(getattr(sched_item, "folder", "") or "").strip()
-        if own and all(Path(own) != where for where, _detail in folders):
-            folders.append((Path(own), ""))
+    folders = recording_folders(settings, scheduled)
     candidates: list[tuple[Path, str]] = []
     for where, where_detail in folders:
         try:

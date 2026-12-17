@@ -119,6 +119,7 @@ class Nowcast:
     #: "" follows the temperature scale, as before the wind unit was asked for.
     wind_unit: str = ""
     native_15_minute: bool = True
+    precipitation_grid: dict[str, Any] | None = None
     #: field id -> (value, unit string Open-Meteo sent)
     extras: dict[str, tuple[Any, str]] = field(default_factory=dict)
 
@@ -200,6 +201,9 @@ def parse(
     cast = Nowcast(metric=unit == "C", wind_unit=wind_unit, native_15_minute=native)
     if not isinstance(data, dict):
         return cast
+    from quill.core.weather.next_hour import normalize_shared_grid
+
+    cast.precipitation_grid = normalize_shared_grid(data)
     current = data.get("current")
     units = data.get("current_units")
     if isinstance(current, dict):

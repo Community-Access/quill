@@ -810,8 +810,9 @@ parts, from top to bottom:
    says where to get a key for each of the others.
 4. **Model.** A list of every model your key can use for text, filled in from
    your account once the key is checked. For OpenAI, **Luna 6 comes first,
-   then the other GPT-6 models**. For Gemini, **2.5 Flash comes first, then 2.5
-   Pro**. The rest follow by name. Each row says roughly what it costs, for
+   then the other GPT-6 models**. For Gemini, **the newest Flash comes first,
+   then the newest Pro**. The rest follow by name. Models their maker has shut
+   down, or set a date to shut down, are left out. Each row says roughly what it costs, for
    example "gpt-6-luna, about $0.57 per 100 requests (estimate)", so you can
    compare them just by arrowing down. Models that cannot answer in text, such
    as speech, transcription, image and embedding models, are left out.

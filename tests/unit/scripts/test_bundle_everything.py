@@ -129,10 +129,11 @@ def test_the_portable_message_says_what_is_wrong() -> None:
 def test_quill_lite_portable_carries_the_pdf_reader_and_windows_ocr() -> None:
     """The installed copy reads PDFs through the shared runtime; the portable must too."""
     product = bp.PRODUCTS["quilllite"]
-    assert "office-text" in product.dep_groups and "ocr" in product.dep_groups
+    # Windows OCR only: "ocr-windows", not Scan's engines in "ocr" (2026-12-15).
+    assert "office-text" in product.dep_groups and "ocr-windows" in product.dep_groups
     project = tomllib.loads((_ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     groups = project["optional-dependencies"]
-    named = " ".join(groups["office-text"] + groups["ocr"])
+    named = " ".join(groups["office-text"] + groups["ocr-windows"])
     for package in ("pdfplumber", "pypdf", "winrt-Windows.Media.Ocr"):
         assert package in named
 

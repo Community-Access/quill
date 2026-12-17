@@ -1,9 +1,9 @@
 """The small player window behind Play and Play Media Here (wordpress.md 6.1a).
 
-It is the shared transport panel QUILL and Quill Media Player already use
+It is the shared transport panel QUILL and QUILL Player already use
 (:class:`~quill.ui.audio_studio.player_panel.PlayerPanel`), so the keys are the
 familiar ones, with four buttons of this window's own: Captions, Go to
-Position, Open in Quill Media Player and Open in Browser. The file streams from
+Position, Open in QUILL Player and Open in Browser. The file streams from
 its address on the site; nothing is saved.
 
 **The picture.** The family's engines are audio engines: libmpv starts with
@@ -101,7 +101,7 @@ class MediaPlayerWindow(wx.Dialog):
         self.SetHelpText(
             f"Plays {playable.title} from {site_name}, streamed from the site over HTTPS; "
             "nothing is saved on this computer. The buttons are the same as in QUILL's "
-            "player and Quill Media Player. Closing the window stops playback."
+            "player and QUILL Player. Closing the window stops playback."
         )
         sizer = wx.BoxSizer(wx.VERTICAL)
 
@@ -146,8 +146,8 @@ class MediaPlayerWindow(wx.Dialog):
         )
         self._button(
             bar,
-            "Open in &Quill Media Player",
-            "Play the file in Quill Media Player instead, for bookmarks and resume. "
+            "Open in &QUILL Player",
+            "Play the file in QUILL Player instead, for bookmarks and resume. "
             "Playback here pauses.",
             self.on_open_in_player,
         )

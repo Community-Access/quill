@@ -73,6 +73,7 @@ __all__ = [
     "AuthorizationRequest",
     "TokenResponse",
     "YouTubeOAuthError",
+    "YouTubeUnreachableError",
     "available",
     "bundled_client",
     "build_authorization",
@@ -118,6 +119,16 @@ class YouTubeOAuthError(CodedError):
     """A YouTube sign-in, token refresh, or API call failed, or was refused."""
 
     code = "QUILL-RADIO-YTOAUTH-FAILED"
+
+
+class YouTubeUnreachableError(YouTubeOAuthError):
+    """Google could not be reached; the stored session is fine (#3540).
+
+    Kept apart from a rejected sign-in so a brief outage is never reported
+    as "not signed in" and never sends somebody through sign-in again.
+    """
+
+    code = "QUILL-RADIO-YTOAUTH-UNREACHABLE"
 
 
 def refuse_in_safe_mode(safe_mode: bool) -> None:
@@ -350,7 +361,7 @@ def _token_request(fields: dict[str, str], *, opener: Opener | None = None) -> T
         except urllib.error.HTTPError as error:
             status, raw = int(error.code), error.read()
         except (urllib.error.URLError, TimeoutError, OSError) as error:
-            raise YouTubeOAuthError(f"Could not reach Google to sign in: {error}") from error
+            raise YouTubeUnreachableError(f"Could not reach Google to sign in: {error}") from error
     return _parse_token_response(status, raw)
 
 
@@ -523,7 +534,8 @@ def get_access_token(*, opener: Opener | None = None, now: float | None = None) 
     """A currently-valid access token, refreshing if needed, or ``None``.
 
     ``None`` means no session is stored, or the refresh token was rejected
-    (the caller must sign in again).
+    (the caller must sign in again). Google being unreachable raises
+    :class:`YouTubeUnreachableError` instead: the session is still good (#3540).
     """
     bundle = load_tokens()
     if bundle.is_empty:
@@ -538,6 +550,8 @@ def get_access_token(*, opener: Opener | None = None, now: float | None = None) 
         return None
     try:
         response = refresh(bundle.refresh_token, client_id, client_secret, opener=opener)
+    except YouTubeUnreachableError:
+        raise
     except YouTubeOAuthError:
         return None
     refreshed = TokenBundle.from_token_response(response, now=clock)

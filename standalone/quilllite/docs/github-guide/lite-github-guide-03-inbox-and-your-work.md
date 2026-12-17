@@ -247,7 +247,7 @@ has changed since the last read. An unchanged inbox comes back in a moment
 and costs nothing from your hourly allowance.
 
 While QUILL is open, it can also check for new notifications in the
-background. **Tools > Workbench Options...** (`Ctrl+Shift+O`), on the
+background. **Tools > Workbench Options...** (`Ctrl+,`), on the
 **Notifications and Inbox** page, sets how often, from 5 minutes to a day,
 whether each check plays a short sound, and whether a new notification may
 interrupt what is being said. GitHub may ask for longer between checks, and

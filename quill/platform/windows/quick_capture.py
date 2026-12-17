@@ -259,7 +259,6 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
     from quill.platform.windows.audio_sessions import list_sessions
     from quill.platform.windows.process_loopback import READER_PROCESSES
 
-    readers: list[SoundSource] = []
     apps: list[SoundSource] = []
     for row in list_sessions():
         pid = row.process_id
@@ -279,21 +278,7 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
             # as an ordinary app it would record speech without one.
             continue
         if name in READER_PROCESSES:
-            label = {"jfw.exe": "JAWS", "nvda.exe": "NVDA", "narrator.exe": "Narrator"}.get(
-                name, name
-            )
-            readers.append(
-                SoundSource(
-                    "screen_reader",
-                    label,
-                    f"reader-{pid}",
-                    True,
-                    process_id=pid,
-                    process_name=name,
-                    process_created=created,
-                    follow_restarts=False,
-                )
-            )
+            continue  # every running reader is listed below, sound session or not
         else:
             # Refuse an app tree that already contains a screen reader. A
             # sibling reader stays out because we start no system-mix source.
@@ -317,7 +302,56 @@ def selectable_audio() -> tuple[list[SoundSource], list[SoundSource]]:
                     follow_restarts=False,
                 )
             )
-    return _number_twins(apps), readers
+    return _number_twins(apps), running_readers()
+
+
+#: What people call each screen reader, by its lower-case executable name.
+_READER_NAMES = {"jfw.exe": "JAWS", "nvda.exe": "NVDA", "narrator.exe": "Narrator"}
+
+
+def running_readers() -> list[SoundSource]:
+    """Every screen reader running now, whether or not it has spoken yet.
+
+    Readers used to be found only among the sound sessions, and a reader is
+    rarely there: JAWS speaks through ``fsSynth32.exe`` (left out above, so
+    jfw.exe never had a row), and NVDA or Narrator have no session until they
+    first speak through it. So the list said only "Do not include
+    screen-reader audio" while all three were running. The recording captures
+    the reader's whole process tree, which includes a helper like fsSynth.
+    """
+    import psutil
+
+    from quill.platform.windows.process_loopback import READER_PROCESSES
+
+    readers: list[SoundSource] = []
+    for process in psutil.process_iter(["pid", "name", "create_time"]):
+        info = process.info
+        name = str(info.get("name") or "").casefold()
+        pid = int(info.get("pid") or 0)
+        if name not in READER_PROCESSES or pid <= 0 or pid == os.getpid():
+            continue
+        readers.append(
+            SoundSource(
+                "screen_reader",
+                _READER_NAMES.get(name, name),
+                f"reader-{pid}",
+                True,
+                process_id=pid,
+                process_name=name,
+                process_created=info.get("create_time"),
+                follow_restarts=False,
+            )
+        )
+    readers.sort(key=lambda source: (source.label.casefold(), source.process_id))
+    counts: dict[str, int] = {}
+    for source in readers:
+        counts[source.label] = counts.get(source.label, 0) + 1
+    from dataclasses import replace
+
+    return [
+        replace(r, label=f"{r.label} (process {r.process_id})") if counts[r.label] > 1 else r
+        for r in readers
+    ]
 
 
 def playing_process_ids() -> frozenset[int]:

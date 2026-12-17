@@ -148,3 +148,52 @@ def test_existing_account_without_field_migrates_to_off(store: dict[str, str]) -
     account = accounts.get_account("abc123")
     assert account is not None
     assert account.spell_check_before_post is False
+
+
+def _lock(monkeypatch: pytest.MonkeyPatch, path: Path) -> None:
+    real = Path.read_text
+
+    def locked(self: Path, *args: object, **kwargs: object) -> str:
+        if self == path:
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", locked)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda first: _add("Second"),
+        lambda first: accounts.remove_account(first.id),
+        lambda first: accounts.set_default_account(first.id),
+        lambda first: accounts.set_spell_check_before_post(first.id, True),
+    ],
+)
+def test_an_unreadable_accounts_file_is_never_rewritten(
+    store: dict[str, str], monkeypatch: pytest.MonkeyPatch, change
+) -> None:
+    """#2764: a locked file used to list as no accounts, then add wrote just one."""
+    first = _add("Main")
+    path = Path(str(accounts.accounts_path()))
+    before = path.read_bytes()
+    kept = dict(store)
+    _lock(monkeypatch, path)
+
+    with pytest.raises(accounts.StoreUnreadableError):
+        change(first)
+
+    assert path.read_bytes() == before
+    assert store == kept
+
+
+def test_a_damaged_accounts_file_is_never_rewritten(store: dict[str, str]) -> None:
+    path = Path(str(accounts.accounts_path()))
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text('{"accounts": 5}', encoding="utf-8")
+
+    with pytest.raises(accounts.StoreUnreadableError):
+        _add("Main")
+
+    assert path.read_text(encoding="utf-8") == '{"accounts": 5}'
+    assert store == {}

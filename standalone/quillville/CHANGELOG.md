@@ -7,6 +7,9 @@ in `docs/CHANGELOG.md` (and its HTML and EPUB twins) and ships with the app.
 
 Build 1, the first release, so everything is new in it:
 
+- Help > Find a Setting or Command on Ctrl+Shift+P, the key that opens the
+  Command Palette in every QUILL app (it was Ctrl+Alt+Shift+S until
+  2026-12-14).
 - One list of every QUILL app, from a signed catalogue the family publishes,
   with each app's status and its installed and available versions.
 - Open, Install, Update, Update All, Repair and Uninstall, What's New and the

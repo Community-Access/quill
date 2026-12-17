@@ -161,7 +161,7 @@ def test_opens_the_shared_window_with_the_page_extras(wp, ai, window, openai) ->
     assert openai == [{"own_key_provider": "openai"}]
     assert window["title"] == "Picture Maker"
     assert window["make_video"] is None
-    # gpt-image-2, the default since gpt-image-1 was retired, cannot make one.
+    # Transparent is not offered until the default model is confirmed to make one.
     assert window["page"].transparent is False
     assert window["page"].insert_label == "I&nsert into Document..."
 
@@ -192,7 +192,7 @@ def test_declining_the_approval_sends_nothing(wp, ai, window, openai, made, wp_d
     assert failed == ["Nothing was sent."]
     assert made == [] and done == []
     message = wp_dialogs.asked("confirm")[0]["message"]
-    assert "OpenAI" in message and "gpt-image-2" in message
+    assert "OpenAI" in message and "gpt-image-2.6-flare" in message
 
 
 def test_making_a_picture_saves_it_and_the_window_checks_it(

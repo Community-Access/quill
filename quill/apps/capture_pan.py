@@ -12,6 +12,7 @@ from quill.core.demo_tracks import assign_tracks
 from quill.ui.app_context_help import ensure_help_provider
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box, show_modal_dialog
 from quill.ui.dpi import dip_size
+from quill.ui.pan_keys import PanPositionKeys
 from quill.ui.spin_value import spin_value
 from quill.ui.spoken_name import set_spoken_name
 
@@ -33,12 +34,14 @@ def edit_pan(
             _TITLE,
             wx.OK | wx.ICON_INFORMATION,
             parent,
-            announce=announce,
         )
         return None
-    dialog = _PanDialog(parent, enabled, settings or PanSettings())
+    dialog = _PanDialog(parent, enabled, settings or PanSettings(), announce=announce)
     try:
-        if show_modal_dialog(dialog, _TITLE, announce=announce) == wx.ID_OK:
+        # No announce here: it would say "Entered/Exited ... dialog", which the
+        # screen reader already says by the title and the focus (GATE-13; owner,
+        # 2026-12-14: "do not announce exiting dialogs in capture").
+        if show_modal_dialog(dialog, _TITLE, search_announce=announce) == wx.ID_OK:
             return dialog.result()
         return None
     finally:
@@ -51,6 +54,8 @@ class _PanDialog(wx.Dialog):
         parent: wx.Window | None,
         sources: Sequence[SoundSource],
         settings: PanSettings,
+        *,
+        announce: Callable[[str], None] | None = None,
     ) -> None:
         ensure_help_provider()
         super().__init__(parent, title=_TITLE)
@@ -82,7 +87,13 @@ class _PanDialog(wx.Dialog):
         outer.Add(wx.StaticText(self, label="&" + label), 0, wx.LEFT | wx.TOP, 8)
         self.position = wx.SpinCtrl(self, min=-100, max=100, initial=0)
         set_spoken_name(self.position, label)
-        self.position.SetHelpText("Type a whole number or use the arrow keys.")
+        self.position.SetHelpText(
+            "Type a whole number, or use Up and Down to move by 1, Page Up and Page Down "
+            "by 10, Home for full left and End for full right. Up and Page Up move right. "
+            "After a key moves it, the position is said in words, such as 30% left."
+        )
+        # Page Up/Down, Home/End, and the position said in words once keys rest.
+        self._keys = PanPositionKeys(self.position, announce)
         outer.Add(self.position, 0, wx.EXPAND | wx.ALL, 8)
 
         shortcuts = wx.BoxSizer(wx.HORIZONTAL)
@@ -140,6 +151,7 @@ class _PanDialog(wx.Dialog):
     def _set_position(self, value: int) -> None:
         self.position.SetValue(value)
         self.position.SetFocus()
+        self._keys.moved()
 
     def _change_mode(self, _event: wx.CommandEvent) -> None:
         self._save()

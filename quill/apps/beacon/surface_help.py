@@ -81,9 +81,9 @@ PURPOSES: dict[str, str] = {
     ),
     "Trail Editor": (
         "Build or edit a learning trail: a titled, ordered list of "
-        "bookmarks, each step with its own note. Steps are added from "
-        "whatever is selected in the main window's list, and reordered with "
-        "Up and Down -- no dragging anywhere."
+        "bookmarks, each step with its own note. Choose any bookmark in "
+        "Bookmark to add and press Add Step; reorder the steps with Up and "
+        "Down -- no dragging anywhere."
     ),
     "Review Location Repair": (
         "A saved location resolved poorly, and this is the decision: read "

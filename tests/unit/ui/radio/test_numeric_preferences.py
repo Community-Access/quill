@@ -12,7 +12,18 @@ from quill.ui.radio.find_streams_last import LastResultsMixin
 
 @pytest.mark.parametrize(
     ("speed", "expected"),
-    [("nan", 1.0), ("-inf", 1.0), (-3, 0.25), (1e100, 4.0), (1.375, 1.375)],
+    # The family scale (quill/core/media/speed_scale.py): a saved speed loads
+    # bounded to 0.25 and libmpv's own limit of 100 -- not the listener's
+    # Fastest speed, which is applied at play time -- and kept to two decimals,
+    # so a key-reached 1.35 comes back exactly and 1.375 is held to 1.38.
+    [
+        ("nan", 1.0),
+        ("-inf", 1.0),
+        (-3, 0.25),
+        (1e100, 100.0),
+        (1.35, 1.35),
+        (1.375, 1.38),
+    ],
 )
 def test_reopen_audio_preferences_and_save_other_changes(tmp_path, speed, expected):
     path = tmp_path / "radio_history.json"

@@ -46,3 +46,73 @@ def test_serialize_roundtrip() -> None:
     rows = [["x", "y"], ["1", "2"]]
     text = serialize_csv_rows(rows, ",")
     assert parse_csv_rows(text, ",") == rows
+
+
+# -- #3680: one cell edit rewrites one record, not the document ------------- #
+
+
+def test_editing_one_cell_leaves_every_other_line_byte_for_byte() -> None:
+    from quill.ui.csv_grid import replace_csv_cell
+
+    text = 'name,age,city\r\n"Ann",30\r\n\r\nBob,41,"Rome, IT",extra\r\nCy,7,Oslo'
+    edited = replace_csv_cell(text, ",", 1, 1, "31")
+    assert edited == 'name,age,city\r\nAnn,31\r\n\r\nBob,41,"Rome, IT",extra\r\nCy,7,Oslo'
+
+
+def test_editing_past_a_short_rows_end_pads_only_that_row() -> None:
+    from quill.ui.csv_grid import replace_csv_cell
+
+    text = "a,b,c\nx\n"
+    assert replace_csv_cell(text, ",", 1, 2, "z") == "a,b,c\nx,,z\n"
+
+
+def test_editing_a_blank_line_and_the_last_line_without_a_newline() -> None:
+    from quill.ui.csv_grid import replace_csv_cell
+
+    text = "a;b\n\nc;d"
+    assert replace_csv_cell(text, ";", 1, 0, "new") == "a;b\nnew\nc;d"
+    assert replace_csv_cell(text, ";", 2, 1, "e f") == "a;b\n\nc;e f"
+
+
+def test_a_quoted_field_spanning_lines_is_one_record() -> None:
+    from quill.ui.csv_grid import replace_csv_cell
+
+    text = 'id,note\n1,"two\nlines"\n2,plain\n'
+    assert replace_csv_cell(text, ",", 2, 1, "changed") == 'id,note\n1,"two\nlines"\n2,changed\n'
+    assert replace_csv_cell(text, ",", 1, 0, "9") == 'id,note\n9,"two\nlines"\n2,plain\n'
+
+
+def test_column_labels_go_on_past_z_like_a_spreadsheet() -> None:
+    from quill.ui.csv_grid import column_label
+
+    assert [column_label(i) for i in (0, 25, 26, 27, 51, 52, 701, 702)] == [
+        "A",
+        "Z",
+        "AA",
+        "AB",
+        "AZ",
+        "BA",
+        "ZZ",
+        "AAA",
+    ]
+
+
+def test_a_grid_edit_changes_only_its_record_in_the_text(wx_session_app) -> None:
+    import wx
+
+    from quill.core.document import Document
+    from quill.ui.csv_grid import CsvGridSurface
+
+    frame = wx.Frame(None)
+    try:
+        changes: list[int] = []
+        text = "name,age\nAnn\n\nBob,41\n"
+        surface = CsvGridSurface(wx, frame, Document(text=text), lambda: changes.append(1))
+        assert surface.grid.GetNumberCols() == 2
+        assert surface.grid.GetColLabelValue(1) == "B"
+        surface.grid.SetCellValue(3, 1, "42")
+        surface._on_grid_changed(3, 1)
+        assert surface.text_ctrl.GetValue() == "name,age\nAnn\n\nBob,42\n"
+        assert changes == [1]
+    finally:
+        frame.Destroy()

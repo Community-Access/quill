@@ -243,6 +243,235 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-scan-changelog">QUILL Scan changelog</h1>
+<h2 id="130">1.3.0</h2>
+<ul>
+<li><p><strong>Start a new session without closing Scan (File &gt; New
+session, Ctrl+N).</strong> When one document is done, Ctrl+N clears the
+pages and their text so you can scan the next. If there is unsaved work,
+Scan first asks whether to save it: Save, Don’t Save, or Cancel, which
+is the default and changes nothing. After Don’t Save, File &gt; Recover
+interrupted session can still bring the pages back until you close Scan.
+Pictures you added from your own folders are never touched, and your
+scanner and settings stay as they are.</p></li>
+<li><p><strong>Find a Setting or Command is on Ctrl+Shift+P.</strong>
+Help &gt; Find a Setting or Command now opens on Ctrl+Shift+P, the key
+that opens the Command Palette in every QUILL app. It was
+Ctrl+Alt+Shift+S, which is now free for the Scan key for any
+program.</p></li>
+<li><p><strong>Open Kurzweil 1000 documents.</strong> Batch &gt; Add
+files (Ctrl+Shift+O), a drop, a paste and a folder now take Kurzweil
+1000 documents (.kes) as well as pictures and PDFs. Each page comes in,
+in Kurzweil’s reading order, with the picture Kurzweil kept and the text
+Kurzweil read, so nothing is read again, and Read this page again still
+reads any page with your own reading model. A page Kurzweil kept no
+picture of, such as one typed in Kurzweil, keeps its text on a blank
+page, so the page numbers stay in step with Kurzweil’s. The reader comes
+from Dotted Page, where it was worked out from Kurzweil 1000 version 8
+files.</p></li>
+<li><p><strong>Export as PDF, including images only (File &gt; Export as
+PDF).</strong> A listener asked whether Scan exports to PDF. It did, but
+only a searchable PDF, which needs Tesseract. File &gt; Export as PDF
+(Alt+F, then P) now asks which kind, and remembers your choice: a
+<strong>Searchable PDF</strong> (the page pictures with hidden text, as
+before) or an <strong>Images-only PDF</strong>: just the page pictures,
+one per page, exactly as scanned, with no text, for sending a signed
+form or a photo as it is. Each page is the size of its paper (a letter
+scanned at 300 dots per inch is a letter page; a phone photo is fitted
+to a letter page), greyscale stays greyscale and colour stays colour,
+text and forms are stored without loss, and a JPEG goes in without being
+compressed again. Scan says once when it is done, for example “Saved 12
+pages as an images-only PDF, report.pdf.” The PDF is titled with its
+file name, and your own picture files are only read. Without Tesseract
+the window opens on Images-only PDF and says why Searchable PDF cannot
+be made. Page &gt; Card sides &gt; Export pair as PDF asks the same
+question. This replaces File &gt; Save as searchable PDF, and the
+question before it, whose warning (your corrections are not in a
+searchable PDF) is now in the window.</p></li>
+<li><p><strong>“My scanner is listed twice” is answered in the
+list.</strong> Reported by a listener on Scan 1.2.0: one Epson
+Perfection V600 was listed as “EPSON Perfection V600” and “EPSON
+Perfection V600#3”. It is one scanner reached two ways, through Windows
+scanning (WIA) and through Epson’s TWAIN driver, and the “#3” is a
+number Windows adds when it has set the same scanner up more than once.
+Scan labelled the two only when their names matched exactly, and the
+“#3” stopped that. Now, whenever the list has anything to tell apart,
+each row says how it reaches the scanner, the one to use says so, and
+Windows’ number is left off a lone scanner’s name: “EPSON Perfection
+V600 (Windows scanning, WIA, recommended)” and “EPSON Perfection V600
+(TWAIN driver)”. A row listed twice over is listed once; two scanners of
+the same model are still both listed. F1 on Flatbed scanner explains
+which to choose, Scanner details names the interface, and the user guide
+has a new section, “My scanner is listed twice”.</p></li>
+<li><p><strong>A PEARL shows up once, the way that works.</strong> With
+Freedom Scientific’s Document Camera Driver installed, the camera list
+showed both “PEARL Proxy”, which gives pictures, and Freedom
+Scientific’s own “PEARL” device, which only OpenBook and JAWS may open,
+so choosing it gave no picture. Scan now leaves the private device out
+when PEARL Proxy is listed. Without the driver, the PEARL row says what
+to install: “PEARL (install Freedom Scientific’s Document Camera Driver,
+64-bit, to use it)”.</p></li>
+<li><p><strong>Scan &gt; Scanners &gt; Also list TWAIN drivers.</strong>
+On by default, as before. Turn it off to use Windows scanning only: the
+TWAIN rows leave the list at once and Scan never starts a TWAIN driver,
+or its helper, until you turn it back on and press F4.</p></li>
+</ul>
+<h2 id="120">1.2.0</h2>
+<ul>
+<li><strong>Use your ChatGPT plan for image questions and alternative
+text.</strong> In AI, sign in to your ChatGPT subscription and choose a
+model that accepts images. Ask About This Page and Suggest alt text
+review the selected page image and the request with you before sending.
+This counts toward your plan allowance and needs no API key. If you
+prefer a provider key, that option remains available. Local reading and
+sensitive-card safeguards are unchanged.</li>
+<li><strong>Describe this page (Ctrl+D) works on your ChatGPT plan
+too.</strong> With only a ChatGPT plan signed in, Describe said it
+needed your own AI key and never opened; it now opens and describes on
+the plan, after the same review of the page image and request.</li>
+<li><strong>More secure sites connect.</strong> A site address with
+capital letters in its name now connects, and a site whose first address
+drops the connection is tried at its next address, the way a web browser
+does.</li>
+</ul>
+<h2 id="111">1.1.1</h2>
+<p>Updates from inside Scan, a way to reach support from the Help menu,
+and a scanner that was hidden comes back.</p>
+<ul>
+<li><strong>A USB scanner is no longer hidden behind a network printer
+(issue #4423).</strong> On a computer with a USB scanner and a network
+printer that Windows installs twice (through WSD and through its eSCL
+driver), the scanning library Scan uses could mistake the USB scanner
+for the printer’s second entry and leave it out of the Flatbed scanner
+list, while listing the printer twice. Reported with an Epson Perfection
+V39 beside a Brother DCP-L2550DW. Scan now checks the library’s list
+against the scanners Windows itself reports: a scanner that was left out
+comes back, and the printer’s second entry is listed once. Thank you to
+its reporter, whose evidence found the cause.</li>
+<li><strong>Help &gt; Check for updates (Ctrl+Alt+U).</strong> Scan can
+now tell you when a newer version is out. It shows what changed,
+downloads it when you say so, checks it against its published SHA-256,
+and offers to install it and restart. An installed copy gets the
+installer and a portable copy the portable ZIP.</li>
+<li><strong>Help &gt; Report an issue (Ctrl+Alt+F2) and Help &gt; Email
+support.</strong> Report an issue opens the QUILL support form and
+writes the whole report, with your versions, into your own mail program;
+Email support opens a blank message. Both go to <a
+href="mailto:support@community-access.org">support@community-access.org</a>,
+and nothing is sent until you press Send.</li>
+<li><strong>A scanner that is off or asleep says so.</strong> Scan now
+uses PageScan 0.1.1, which reports a scanner that is off, asleep or
+unplugged as not found, and Scan says “Scanner not found. Turn it on,
+then refresh scanners.” instead of a general scanner error.</li>
+</ul>
+<h2 id="110">1.1.0</h2>
+<p>A page called blank now says who judged it and why, files come in on
+one key, the status window copies text, fewer pages are lost to
+blank-page skipping, and a safer searchable PDF.</p>
+<ul>
+<li><strong>Diagnose blank page (Read menu, Ctrl+Shift+B).</strong> When
+Scan says a page looks blank, it now says which check judged it (Scan’s
+own blank check, before your reading model ran) and points here. The
+report gives the facts: the picture’s size, colour mode and resolution;
+each colour channel’s darkest, brightest and average value; how much of
+it is darker than the blank limit (251 of 255) and how much is dark
+enough to be ink; where the page came from (the scanner, flatbed or
+feeder, and the 300 dots per inch greyscale picture Scan asked for, or
+the file’s name); the reading model chosen and that it never ran; and
+your Scan and Windows versions. Then what to try, from those facts: for
+a completely white picture from a scanner, test the scanner’s Windows
+driver in Windows Scan or Windows Fax and Scan, close the maker’s
+scanning program, check the cable and driver, and meanwhile scan with
+the maker’s software and use Add files. Buttons: Copy, Save report, Read
+it anyway (brings a skipped page back and reads it with the blank check
+ignored), Turn off Skip blank pages (so every page is read), and Save
+diagnostic files, which writes the report and its measurements to a
+folder you choose, with the page picture only if you check the box for
+it. Nothing is sent anywhere.</li>
+<li><strong>TWAIN scanners (preview, not yet tested on real
+scanners).</strong> F4 now also asks the 64-bit TWAIN Data Source
+Manager installed on this computer (TWAINDSM) for its sources, in the
+background, and lists them in the same Flatbed scanner list after the
+WIA scanners, marked “(TWAIN)” when a scanner appears both ways. WIA
+scanners are usable straight away, and everything 1.0 did with them is
+unchanged: a lone WIA scanner is still chosen for you, F5 still scans
+once one is found, and with none found F5 still moves to the camera. A
+TWAIN source is never chosen for you; choose it with Alt+C and the
+arrows, or make it your default. A TWAIN scan is one greyscale page at
+300 DPI from the glass, with no driver window. Only 64-bit (x64) TWAIN
+sources work, and Scan bundles no scanner drivers or TWAIN manager:
+without them, no TWAIN rows appear. No scanner model has been confirmed
+with TWAIN on real hardware yet. Diagnose blank page suggests trying a
+scanner’s TWAIN entry when its WIA picture came through white.</li>
+<li><strong>Add files (Batch menu, Ctrl+Shift+O).</strong> The file
+picker for pictures and PDFs, choosing several at once, now has a key
+and a shorter name (it was Add pictures or PDFs from this computer).
+Files chosen there go the same way as a pasted or dropped file.</li>
+<li><strong>The status window (F9) names the reading model and copies
+text.</strong> It was a message box; it is now a window with the status,
+the reading model chosen, and which model read the selected page, or
+that none did because the page was judged blank first. Its <strong>Copy
+Text</strong> button puts the selected page’s recognized text on the
+clipboard. Page information keeps the same blank-page note.</li>
+<li><strong>Faint and sparse pages are read, not skipped as
+blank.</strong> Scan used to decide a page was blank from a small grey
+copy of it, which could lose a page number, a single faint line, a
+narrow stroke or a yellow highlight, and skip a page that had something
+on it. It now checks the whole original, every colour and the margins
+included, and skips only a sheet that is white throughout. When in doubt
+it keeps the page and reads it. A shadow or dust can now keep an empty
+sheet too, so check the page count after a feeder scan; Page &gt;
+Arrange &gt; Undo last arrangement still brings back a skipped page, and
+Scan &gt; Scanning options &gt; Skip blank pages turns skipping
+off.</li>
+<li><strong>Skip blank pages off now means every page is read.</strong>
+With the option off, a page that looked blank used to be kept but still
+not read (“Page 1 looks blank, so it was not read.”). Now it is read by
+your reading model like any other page. Its page information notes that
+it looked blank to Scan’s check and was read anyway, and if the reading
+finds no text, Scan says so and why, and Diagnose blank page can explain
+it.</li>
+<li><strong>Save as searchable PDF never replaces a file it was not told
+to.</strong> If a file of the same name appears in the folder while Scan
+is still reading the pages, Scan now says “PDF not saved” and why,
+instead of writing over it. Replacing a file you chose in the Save
+dialog, and agreed to replace, works as before.</li>
+<li><strong>Granite Docling installs in one step (Windows x64).</strong>
+In Read &gt; Reading models and settings, select Granite Docling 258M
+and choose Install Granite Docling (Alt+S).
+<ul>
+<li>Before asking, Scan checks for 12 GB free and suggests RapidOCR if
+there isn’t room. It warns, without refusing, when the computer has less
+than 8 GB of memory.</li>
+<li>Setup installs a private Python, Docling and CPU-only PyTorch from a
+fixed list, with every package checked against its SHA-256, and
+downloads the model files, each checked against a pinned SHA-256.
+Nothing for a graphics card is downloaded.</li>
+<li>It tests a PyTorch calculation on the processor before fetching the
+model, and it proves recognition offline on a generated image.</li>
+<li>A Docling you installed yourself still comes first: Scan uses the
+program named in Scan’s own Docling setting, then QUILL_DOCLING_PATH,
+then the private install, then PATH. Setup never clears that
+setting.</li>
+<li>Remove Model removes only the private install. Model setup is off in
+Safe Mode.</li>
+</ul></li>
+<li><strong>Granite Docling text is cleaner.</strong> An image inside a
+page comes back as a short marker, its description in square brackets or
+“[Image]”, instead of thousands of characters of encoded picture data. A
+page whose full Windows path Docling used to misread as a web address is
+now read.</li>
+<li><strong>The status bar keeps its arrow keys.</strong> After F6
+reaches the status items, Right Arrow on the last item and Left Arrow on
+the first no longer walk out of the bar; the numeric keypad’s arrows,
+Home and End work there too.</li>
+<li><strong>F1 help names controls properly.</strong> A control with no
+name of its own was sometimes headed with a toolkit word such as
+“searchCtrl” or “gauge” in the F1 window; it now gets a plain
+heading.</li>
+<li><strong>A damaged saved window size no longer stops Scan from
+starting.</strong> A width or height saved as an impossible number is
+ignored, and the window opens at its normal size.</li>
+</ul>
 <h2 id="101">1.0.1</h2>
 <p>A fix for your own AI key, and a note for PEARL owners.</p>
 <ul>

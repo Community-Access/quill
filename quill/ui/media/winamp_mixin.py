@@ -1,4 +1,4 @@
-"""Winamp classic-skin playback keys for the Quill Media Player (item 13).
+"""Winamp classic-skin playback keys for the QUILL Player (item 13).
 
 The map itself lives in :mod:`quill.ui.radio.winamp_keys` and is deliberately
 wx-free so a surface can adopt it without a second implementation. Quill Radio's
@@ -26,6 +26,17 @@ what it plays rather than invented for it:
 Shift+V is stop-with-fade in Winamp; this engine has no fade, so it stops
 cleanly rather than pretending, exactly as the other two surfaces do.
 
+**QUILL Player 2.0 (player.md sections 3 and 4).** The Deck answers the
+shared map's Deck layer first (:func:`~quill.ui.radio.winamp_keys.resolve_player_action`):
+Up and Down are volume there and only there, Home, End and the top-row digits
+jump, Space plays and pauses, Enter says where you are. The numpad runs the
+transport from the Deck and the Playlist. **X restarts** a short track, as in
+Winamp, and says "Already playing" for a book, decided by the "Treat items
+longer than N minutes as books" rule (player.md 16.4). **R, S and Ctrl+V**
+are the shared :class:`~quill.core.radio.play_queue.PlayQueue` over the
+Playlist: shuffle is a permutation, so Z goes back to what you just heard.
+Radio and Cast never resolve the Deck layer, so their keys are unchanged.
+
 The letters are only claimed when no text field has focus -- the trap #1263
 hit. The Media Player has no search box today, but the Bookmarks page can grow
 one, and a letter binding that eats what is being typed is not a bug worth
@@ -36,11 +47,30 @@ from __future__ import annotations
 
 from typing import Any
 
-from quill.ui.radio.winamp_keys import normalize_key_code, resolve_winamp_action
+from quill.ui.radio.winamp_keys import normalize_player_key_code, resolve_player_action
 
 #: Arrow-key seek steps, matching the other two surfaces exactly.
 _SEEK_SMALL_MS = 5_000
 _SEEK_LARGE_MS = 30_000
+
+#: CB_SHOWDROPDOWN: a wx.Choice is a Windows combo box underneath.
+_CB_SHOWDROPDOWN = 0x014F
+
+
+def _show_drop_down(control: Any) -> None:
+    """Open *control*'s list, as Alt+Down would have if the menu had not taken it."""
+    popup = getattr(control, "Popup", None)
+    if callable(popup):  # wx.ComboBox
+        popup()
+        return
+    try:
+        import ctypes
+
+        ctypes.windll.user32.SendMessageW(int(control.GetHandle()), _CB_SHOWDROPDOWN, 1, 0)  # type: ignore[attr-defined]
+    except Exception:  # noqa: BLE001 - not Windows, or no handle: F4 still opens it
+        return
+
+
 _VOLUME_STEP = 5
 
 
@@ -96,18 +126,54 @@ class MediaWinampKeysMixin:
                 return True
         return False
 
+    def _winamp_on_deck(self) -> bool:
+        """True when the Deck has focus (the frame says; a host without one never does)."""
+        probe = getattr(self, "_deck_has_focus", None)
+        return bool(probe()) if callable(probe) else False
+
+    def _winamp_in_playlist(self) -> bool:
+        probe = getattr(self, "_playlist_has_focus", None)
+        return bool(probe()) if callable(probe) else False
+
     def _on_winamp_char_hook(self, event: Any) -> None:
         """The classic transport keys. Anything unmapped passes through."""
         import wx
 
-        key = normalize_key_code(event.GetKeyCode(), wx)
+        code = event.GetKeyCode()
         ctrl = bool(event.ControlDown())
         shift = bool(event.ShiftDown())
         alt = bool(event.AltDown())
+        in_playlist = self._winamp_in_playlist()
+        if in_playlist and not (ctrl or shift or alt) and code == getattr(wx, "WXK_ESCAPE", 27):
+            self._focus_deck_from_list()  # Escape in the Playlist: back to the Deck
+            return
+        if in_playlist and ctrl and not (shift or alt) and code in (ord("A"), ord("a")):
+            self._on_playlist_select_all()  # Ctrl+A, Microsoft's key (rule 1)
+            return
+        if (
+            not in_playlist
+            and self._winamp_playlist_key(code, ctrl=ctrl, shift=shift, alt=alt)
+            # A drop-down counts as typing for the letters, but its Alt+Down
+            # still has to reach it, so Alt never defers to the typing rule.
+            and (alt or not self._winamp_focus_is_text_entry())
+        ):
+            # Delete, Insert and Alt+Up/Down are the Playlist's menu keys; this
+            # hook runs before the menu's accelerators, so outside the Playlist
+            # they never edit it behind the listener's back (rule 4).
+            self._winamp_outside_playlist(alt=alt, down=code == getattr(wx, "WXK_DOWN", -1))
+            return
+        key = normalize_player_key_code(code, wx)
         if not key or self._winamp_focus_is_text_entry():
             event.Skip()
             return
-        if key in ("LEFT", "RIGHT") and not ctrl and not alt and self._winamp_focus_takes_arrows():
+        on_deck = self._winamp_on_deck()
+        if (
+            key in ("LEFT", "RIGHT")
+            and not ctrl
+            and not alt
+            and not on_deck
+            and self._winamp_focus_takes_arrows()
+        ):
             event.Skip()  # the tree's collapse and expand, the slider's own step
             return
         # Ctrl+arrow volume predates the letter map and can never collide with
@@ -115,11 +181,45 @@ class MediaWinampKeysMixin:
         if ctrl and not shift and not alt and key in ("UP", "DOWN"):
             self._winamp_volume(up=key == "UP")
             return
-        action = resolve_winamp_action(key, ctrl=ctrl, shift=shift, alt=alt)
+        action = resolve_player_action(
+            key, ctrl=ctrl, shift=shift, alt=alt, on_deck=on_deck, in_playlist=in_playlist
+        )
         if action is None:
             event.Skip()
             return
         self._run_winamp_action(action)
+
+    def _winamp_playlist_key(self, code: int, *, ctrl: bool, shift: bool, alt: bool) -> bool:
+        """Delete, Insert, Shift+Insert, Alt+Up or Alt+Down, in a host with a Playlist."""
+        import wx
+
+        if getattr(self, "_playlist_view", None) is None or ctrl:
+            return False
+        if alt:
+            return not shift and code in (getattr(wx, "WXK_UP", -1), getattr(wx, "WXK_DOWN", -1))
+        if code == getattr(wx, "WXK_DELETE", -1):
+            return not shift
+        return code == getattr(wx, "WXK_INSERT", -1)
+
+    def _winamp_outside_playlist(self, *, alt: bool, down: bool) -> None:
+        """A Playlist key pressed elsewhere: give a drop-down its Alt+arrow back,
+        and otherwise say where the key works rather than doing nothing."""
+        import wx
+
+        focused = wx.Window.FindFocus()
+        if alt and isinstance(focused, (wx.Choice, wx.ComboBox)):
+            if down:
+                _show_drop_down(focused)
+            return
+        self._announce("That key works in the Playlist. Alt+E goes there.")
+
+    def _focus_deck_from_list(self) -> None:
+        focus = getattr(self, "_focus_deck", None)
+        if callable(focus):
+            focus()
+
+    def _on_playlist_select_all(self) -> None:
+        """Overridden by the Player's Playlist; nothing to select without one."""
 
     def _run_winamp_action(self, action: str) -> None:
         from quill.ui.radio import winamp_keys as wk
@@ -127,32 +227,146 @@ class MediaWinampKeysMixin:
         handlers = {
             wk.ACTION_PLAY: self._winamp_play,
             wk.ACTION_PAUSE: self._winamp_pause,
+            wk.ACTION_PLAY_PAUSE: self._winamp_pause,
             wk.ACTION_STOP: self._winamp_stop,
             wk.ACTION_STOP_FADE: self._winamp_stop,
             wk.ACTION_NEXT: lambda: self._winamp_step(1),
             wk.ACTION_PREVIOUS: lambda: self._winamp_step(-1),
+            wk.ACTION_BACK_10_TRACKS: lambda: self._winamp_step(-10),
+            wk.ACTION_FORWARD_10_TRACKS: lambda: self._winamp_step(10),
             wk.ACTION_BACK_5: lambda: self._winamp_seek(-_SEEK_SMALL_MS),
             wk.ACTION_FORWARD_5: lambda: self._winamp_seek(_SEEK_SMALL_MS),
             wk.ACTION_BACK_30: lambda: self._winamp_seek(-_SEEK_LARGE_MS),
             wk.ACTION_FORWARD_30: lambda: self._winamp_seek(_SEEK_LARGE_MS),
+            wk.ACTION_VOLUME_UP: lambda: self._winamp_volume(up=True),
+            wk.ACTION_VOLUME_DOWN: lambda: self._winamp_volume(up=False),
+            wk.ACTION_SHUFFLE: self._winamp_toggle_shuffle,
+            wk.ACTION_REPEAT: self._winamp_cycle_repeat,
+            wk.ACTION_STOP_AFTER_CURRENT: self._winamp_toggle_stop_after_current,
             wk.ACTION_TOGGLE_TIME: self._winamp_toggle_time,
             wk.ACTION_JUMP_TO_TIME: self._winamp_jump_to_time,
             wk.ACTION_JUMP_TO_FILE: self._winamp_jump_to_file,
             wk.ACTION_OPEN: self._winamp_open,
+            wk.ACTION_OPEN_FOLDER: lambda: self._winamp_host_call("_on_open_folder", None),
+            wk.ACTION_TOTAL_LENGTH: lambda: self._winamp_host_call("_deck_total_length"),
+            wk.ACTION_TO_START: lambda: self._winamp_host_call("_deck_to_start"),
+            wk.ACTION_TO_END: lambda: self._winamp_host_call("_deck_to_end"),
+            wk.ACTION_WHERE_AM_I: lambda: self._winamp_host_call("_deck_where_am_i"),
+            wk.ACTION_PREVIOUS_CHAPTER: lambda: self._winamp_host_call("_deck_chapter", -1),
+            wk.ACTION_NEXT_CHAPTER: lambda: self._winamp_host_call("_deck_chapter", 1),
+            wk.ACTION_SPEED_UP: lambda: self._winamp_host_call("_speed_step", 1),
+            wk.ACTION_SPEED_DOWN: lambda: self._winamp_host_call("_speed_step", -1),
+            wk.ACTION_SPEED_NORMAL: lambda: self._winamp_host_call("_speed_normal"),
         }
+        if action.startswith(wk.ACTION_PERCENT_PREFIX):
+            percent = int(action.removeprefix(wk.ACTION_PERCENT_PREFIX))
+            self._winamp_host_call("_deck_percent", percent)
+            return
         handler = handlers.get(action)
         if handler is not None:
             handler()
 
+    def _winamp_host_call(self, name: str, *args: Any) -> None:
+        """Run one of the Deck's commands, when this host has it."""
+        method = getattr(self, name, None)
+        if callable(method):
+            method(*args)
+
+    # -- the play order (R, S, Ctrl+V), over the Playlist ------------------
+
+    #: The shared play order, built on first use (:meth:`_play_queue`).
+    _queue: Any = None
+
+    def _order_prefs(self) -> tuple[bool, str]:
+        """(shuffle, repeat) to start with; the Player reads them from its prefs."""
+        return False, "off"
+
+    def _save_order_prefs(self) -> None:
+        """Remember shuffle and repeat; the Player writes them to its prefs."""
+
+    def _play_queue(self) -> Any:
+        from quill.core.radio.play_queue import PlayQueue
+
+        if self._queue is None:
+            shuffle, repeat = self._order_prefs()
+            self._queue = PlayQueue(shuffle=shuffle, repeat=repeat)
+        rows = range(len(self._playlist))
+        if sorted(self._queue.order) != list(rows):
+            self._queue.follow(rows)
+        return self._queue
+
+    def _winamp_toggle_shuffle(self) -> None:
+        """R: shuffle on or off. Shuffle is a permutation, so Z goes back."""
+        queue = self._play_queue()
+        on = queue.toggle_shuffle(range(len(self._playlist)))
+        self._save_order_prefs()
+        self._winamp_host_call("_sync_order_menu")
+        self._announce("Shuffle on" if on else "Shuffle off")
+
+    def _winamp_cycle_repeat(self) -> None:
+        """S: repeat off, all, then this track."""
+        words = {"off": "Repeat off", "all": "Repeat all", "one": "Repeat this track"}
+        mode = self._play_queue().cycle_repeat()
+        self._save_order_prefs()
+        self._winamp_host_call("_sync_order_menu")
+        self._announce(words.get(mode, "Repeat off"))
+
+    def _winamp_toggle_stop_after_current(self) -> None:
+        """Ctrl+V: a one-shot that stops when this track ends, then clears itself."""
+        on = self._play_queue().toggle_stop_after_current()
+        self._winamp_host_call("_sync_order_menu")
+        self._announce("Stop after this track" if on else "Stop after this track off")
+
+    def _after_track_finished(self) -> None:
+        """A track ended on its own: what plays next, by the shared order rules."""
+        from quill.core.radio.play_queue import NO_ROW
+
+        tracks = list(self._playlist)
+        queue = self._play_queue()
+        stopping = queue.stop_after_current
+        if len(tracks) <= 1 and not stopping and queue.repeat == "off":
+            return  # one file: the panel has already said it ended
+        row = queue.row_after_finishing(self._playlist_index)
+        if stopping:
+            self._winamp_host_call("_sync_order_menu")  # the one-shot cleared itself
+        if row == NO_ROW:
+            if stopping:
+                self._announce("Stopped after this track.")
+            elif len(tracks) > 1:
+                self._announce("End of playlist." if not self._is_whole_book() else "End of book.")
+            return
+        again = row == self._playlist_index
+        self._playlist_index = row
+        title, payload = tracks[row]
+        # Repeat on one track goes round silently; "Next" would be untrue.
+        if self._play_payload(payload, title, autoplay=True) and not again:
+            self._announce(f"Next: {title}.")
+        refresh = getattr(self, "_refresh_playlist", None)
+        if callable(refresh):
+            refresh()
+
+    def _is_whole_book(self) -> bool:
+        return bool(getattr(self, "_whole_book", False))
+
     # -- transport --------------------------------------------------------
 
+    def _playing_a_book(self) -> bool:
+        """Whether X should leave a playing item alone; the Player decides by
+        length and kind (player.md 16.4). Without that rule, nothing restarts."""
+        return True
+
     def _winamp_play(self) -> None:
-        """X: play, or resume what is paused."""
+        """X: play, or resume what is paused; while playing, restart a short
+        track (Winamp) and leave a book alone ("Already playing")."""
         if not self._player.has_media():
             self._announce("Open a file or a folder first.")
             return
         if self._player.is_playing():
-            self._announce("Already playing")
+            if self._playing_a_book():
+                self._announce("Already playing")
+                return
+            self._player.seek_to(0, announce=False)
+            self._announce("Playing from the start")
             return
         self._player.play()
         self._announce("Playing")
@@ -184,22 +398,35 @@ class MediaWinampKeysMixin:
         An audiobook that is one file per chapter has a real track list; one
         that is a single file with chapter marks has none, and stepping by
         chapter is the same intent against the other shape rather than a
-        different feature.
+        different feature. The steps follow the play order, so with shuffle on
+        Z goes back to what was just heard. Numpad 1 and 3 step ten at a time,
+        stopping at the end rather than refusing.
         """
+        from quill.core.radio.play_queue import NO_ROW
+
         tracks = list(self._playlist)
-        if not tracks:
-            self._winamp_step_chapter(direction)
+        if len(tracks) <= 1:
+            self._winamp_step_chapter(1 if direction > 0 else -1)
             return
-        target = self._playlist_index + direction
-        if not (0 <= target < len(tracks)):
+        queue = self._play_queue()
+        row = self._playlist_index
+        for _ in range(abs(direction)):
+            following = queue.next_row(row) if direction > 0 else queue.previous_row(row)
+            if following == NO_ROW:
+                break
+            row = following
+        if row == self._playlist_index or not (0 <= row < len(tracks)):
             self._announce(
                 "Already at the last track." if direction > 0 else "Already at the first track."
             )
             return
-        self._playlist_index = target
-        title, payload = tracks[target]
+        self._playlist_index = row
+        title, payload = tracks[row]
         self._play_payload(payload, title, autoplay=True)
         self._announce(title)
+        refresh = getattr(self, "_refresh_playlist", None)
+        if callable(refresh):
+            refresh()
 
     def _winamp_step_chapter(self, direction: int) -> None:
         if not self._chapters:

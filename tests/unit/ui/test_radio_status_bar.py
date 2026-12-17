@@ -63,8 +63,22 @@ def test_the_bar_leads_with_actions_and_dropped_the_readout_cells() -> None:
         "sleep_timer",
         "notifications",
         "clock",
+        "progress",  # shared work and downloads, immediately before AI (#4469)
         "ai",  # decision 19: the AI cell, last; Enter opens Choose Your AI
     ]
+
+
+def test_progress_is_an_action_and_enter_opens_the_hosts_window(monkeypatch) -> None:
+    from quill.ui import work_progress_commands as progress
+
+    host = _host()
+    cell = _spec(RadioStatusBar(host), "progress")
+    assert cell.name == "Progress"
+    assert "Press Enter" in cell.help
+    opened = []
+    monkeypatch.setattr(progress, "open_progress_window", opened.append)
+    cell.activate()
+    assert opened == [host]
 
 
 def test_the_notifications_cell_counts_what_is_unread(monkeypatch) -> None:

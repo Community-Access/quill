@@ -181,7 +181,7 @@ def test_a_whole_turn(project: Project, tmp_path: Path) -> None:
     session = runner.start("Add a --verbose flag and a test.")
     outcome = runner.finish(session.run())
     results = harness.sessions[0].results
-    assert "hidden by QUILL" in results[1].text
+    assert "hidden because it looks like a secret" in results[1].text
     assert "looks like a secret" in results[3].text
     assert "Nothing is written yet" in results[4].text
     assert ui.plans == [["Read cli.py", "Add the flag", "Add a test"]]

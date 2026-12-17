@@ -10,6 +10,7 @@ from uuid import uuid4
 
 from quill.core.atomic_io import atomic_output
 from quill.io.scanning import CapturedPage, ScanEvent
+from quill.io.scanning.acquisition import COLOR, DPI
 from quill.io.scanning.session import MAX_IMAGE
 
 
@@ -82,8 +83,8 @@ def spool_feeder(
         event,
         source=feeder.source,
         duplex=duplex,
-        dpi=300,
-        color="gray",
+        dpi=DPI,
+        color=COLOR,
         timeout=90.0,
     )
     cancelled = False
