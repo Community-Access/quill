@@ -27,9 +27,9 @@ app** and a fix to the pipeline is made once:
   any sherpa-onnx model takes. It is reported as one warning sentence, never
   silently dropped; My Words still apply afterwards.
 * **Speaker labels** come from Transcribe a Recording's Find speakers step
-  (:mod:`~quill.core.windows_dictation.file_speakers`) when its two models are
-  downloaded; without them a request for labels is one warning sentence that
-  says how to get them.
+  (:mod:`~quill.core.windows_dictation.speakers_first`) when its model,
+  Nemotron-3, is downloaded; without it a request for labels is one warning
+  sentence that says how to get it.
 
 wx-free. Every heavy piece is injectable, so the tests use fakes and download
 nothing.
@@ -338,14 +338,17 @@ class SherpaSharedProvider:
                 "Translating into English needs a recording in another language and a "
                 "multilingual Whisper model."
             )
+        from quill.core.windows_dictation.hinted_engine import takes_names
+
         warnings: list[str] = []
-        if request.initial_prompt:
+        hinted = takes_names(model_id)  # Whisper with names hears the prompt
+        if request.initial_prompt and not hinted:
             warnings.append(PROMPT_UNSUPPORTED)
         speakers = bool(request.diarize) and self._speakers_ready()
         if request.diarize and not speakers:
             from quill.core.windows_dictation.post_passes import SPEAKERS_UNAVAILABLE
 
-            warnings.append(SPEAKERS_UNAVAILABLE)  # how to get the two models
+            warnings.append(SPEAKERS_UNAVAILABLE)  # how to get the model
         job = FileJob(
             request.source_path,
             model_id,
@@ -353,6 +356,7 @@ class SherpaSharedProvider:
             timestamps=request.output_timestamps,
             translate=request.translate_to_english,
             find_speakers=speakers,
+            hint=(request.initial_prompt or "") if hinted else "",
         )
         self._cancel.clear()
 

@@ -243,3 +243,24 @@ def test_cast_preview_binds_the_selected_episode_only(cast):
     with pytest.raises(ToolError, match="declined"):
         propose.handler({"summary": "Water the plants.", "names": [], "sections": []})
     preview.assert_called_once()
+
+
+def test_the_feed_names_reach_the_job_as_its_hint(cast):
+    """Whisper with names (T12): the show, the episode and its people."""
+    host, show, episode, _calls = cast
+    host.cmd_transcribe_audio_file = Mock()
+    recording.make_transcript(host, show, episode)
+    kwargs = host.cmd_transcribe_audio_file.call_args.kwargs
+    assert kwargs["hint"] == "Growing things. Blueberries. With Anne and Dan."
+    assert kwargs["speaker_count"] == 2
+
+
+def test_only_a_names_model_takes_the_hint_and_my_words_follow_it(cast):
+    from quill.core.windows_dictation.file_transcribe import FileJob
+
+    host, *_rest = cast
+    host._transcribe_keywords = lambda: ("Highbush", "Duke")
+    named = runner._hinted(host, FileJob(path="a.mp3", model="whisper_names_small"), "Show.")
+    assert named.hint == "Show. Highbush, Duke."
+    other = runner._hinted(host, FileJob(path="a.mp3", model="parakeet_unified"), "Show.")
+    assert other.hint == ""
