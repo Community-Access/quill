@@ -106,8 +106,8 @@ HINTED_WHISPER: tuple[DownloadableModel, ...] = (
         good_for="The smallest download that listens for the names you give it.",
         accuracy=_SECTION
         + (
-            "with the hint it spelled Nahum 26 times where Parakeet Unified wrote "
-            "23, in 11 minutes on eight threads against Parakeet's 4"
+            "with the hint it spelled Nahum correctly 26 times where Parakeet Unified "
+            "did 23 times, in 11 minutes on eight threads against Parakeet's 4 minutes"
         )
         + _WHERE,
         english=False,
@@ -139,9 +139,8 @@ HINTED_WHISPER: tuple[DownloadableModel, ...] = (
         good_for="Listens for the names you give it, at a size most computers handle.",
         accuracy=_SECTION
         + (
-            "with the hint, Nahum 26 and Habakkuk 39 times against 23 and 34 "
-            "without it; 22 minutes on eight threads, one voice up to 28 seconds at"
-            " a time"
+            "with the hint it spelled Nahum correctly 26 times and Habakkuk 39, "
+            "against 23 and 34 without it, in 22 minutes on eight threads"
         )
         + _WHERE,
         english=False,

@@ -102,8 +102,8 @@ def hinted_recogniser(
         )
     if not ctranslate2_available():
         raise FileTranscribeError(
-            f"{model.name} needs ctranslate2, which has not been downloaded. Choose Download "
-            "for it again in Speech Models to add ctranslate2."
+            f"{model.name} needs ctranslate2, which has not been downloaded. In Speech "
+            f"Models, choose {model.name} and press Download again to add ctranslate2."
         )
     from quill.core.transcription.whisper_ct2 import HintedRun, open_whisper
 
@@ -144,5 +144,6 @@ def finish_download(
         install(progress)
     except ctranslate2_pack.CTranslate2InstallError as error:
         raise ModelDownloadError(
-            f"{model.name} downloaded, but ctranslate2, which it needs, did not. {error}"
+            f"{model.name} downloaded, but ctranslate2, which it needs, did not. {error} "
+            "Choose Download again; only ctranslate2 will be fetched."
         ) from error
