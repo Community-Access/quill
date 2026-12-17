@@ -259,7 +259,7 @@ def test_a_key_another_family_app_was_given_is_refused() -> None:
     said = family_chords.show_hide_key_problem(
         "Ctrl+Alt+Shift+PageUp", app_id="weather", taken={"player": "Ctrl+Alt+Shift+PageUp"}
     )
-    assert said == "Ctrl+Alt+Shift+PageUp is already Quill Media Player's show and hide key."
+    assert said == "Ctrl+Alt+Shift+PageUp is already QUILL Player's show and hide key."
 
 
 def test_no_key_and_a_free_key_are_both_fine() -> None:

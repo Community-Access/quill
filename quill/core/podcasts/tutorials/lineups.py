@@ -41,7 +41,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 ),
                 command="podcasts.lineups",
                 hear="Lineups, then New Lineup button.",
-                note="It is also on the Episode menu, in Go To and in the Command Palette.",
+                note="It is also on the View menu, in Go To and in the Command Palette.",
             ),
             Step(
                 title="Start from an example",

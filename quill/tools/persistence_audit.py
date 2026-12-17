@@ -60,6 +60,8 @@ _CLASSIFICATIONS: dict[str, str] = {
 _REVIEWED_PERSISTENCE: dict[str, str] = {
     # --- versioned (the contract) ---
     "core/settings.py::save_settings": "versioned",
+    "core/podcasts/chapter_eval_cases.py::save_case": "cache",  # chapter-eval corpus, rebuilt
+    "tools/chapter_eval_corpus.py::main": "cache",  # dev tool; docs/design/chapter-eval.md
     # Dictation's own stores: persistence_entries_dictation.
     **DICTATION_ENTRIES,
     "core/transcribe/settings.py::save_settings": "versioned",  # QUILL Transcribe
@@ -368,7 +370,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/diagnostics.py::record_diagnostic_event": "cache",
     "core/sessions.py::add_recent_session": "cache",
     "core/sessions.py::clear_recent_sessions": "cache",
-    "core/watch_queue.py::_save_locked": "cache",
+    "core/watch_queue.py::_save_locked": "versioned",  # #3116 processed record, v1 migrated
     "core/ai/activity_log.py::append": "cache",
     # Resumable batch-run record (#1323): regenerable model results keyed by unit
     # id so an interrupted bulk run resumes instead of restarting. It stamps its

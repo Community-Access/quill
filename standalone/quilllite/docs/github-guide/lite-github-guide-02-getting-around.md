@@ -157,7 +157,7 @@ back to the editor and they are AI keys again.
 ## Reading a list
 
 Each row reads as one line, the way the columns show it: "42, Fix the crash
-on start, open". **Tools > Workbench Options...** (`Ctrl+Shift+O`) chooses
+on start, open". **Tools > Workbench Options...** (`Ctrl+,`) chooses
 between Quick lists, a few columns that are fast to arrow through, and Full
 lists, with every column. On the Lists page, **Say column names before
 values** puts each column's name in front of its value.

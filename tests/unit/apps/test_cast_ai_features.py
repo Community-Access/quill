@@ -73,15 +73,12 @@ def cast(quill_data_dir: Path, wx_app, quiet_cast_startup, close_cast, monkeypat
         close_cast(frame)
 
 
-def test_the_ai_verbs_are_rows_in_help_ai_features(cast) -> None:
+def test_the_ai_verbs_are_rows_on_the_ai_menu(cast) -> None:
     from quill.ui.podcasts.cast_ai_features import AI_FEATURE_ROWS
 
-    labels = []
     bar = cast.frame.GetMenuBar()
-    for index in range(bar.GetMenuCount()):
-        for item in bar.GetMenu(index).GetMenuItems():
-            if item.GetSubMenu():
-                labels += [sub.GetItemLabel() for sub in item.GetSubMenu().GetMenuItems()]
+    ai_menu = bar.GetMenu(bar.FindMenu("AI"))  # a top-level menu since R-MENUS
+    labels = [item.GetItemLabel() for item in ai_menu.GetMenuItems()]
     for _command, label, _handler in AI_FEATURE_ROWS:
         assert label in labels
 

@@ -61,8 +61,11 @@ class FileChangePrefs:
         self.watch.SetValue(bool(getattr(settings, "external_change_watch_enabled", True)))
         sizer.Add(self.watch, 0, flags, pad)
 
+        # No access key: L went to the spelling and document language
+        # (lite_spell_language.py) when the window had no other letter left, and
+        # this box is one Tab from Watch the open file, Alt+A (GATE-14).
         self.auto_reload = wx.CheckBox(
-            dialog, label="Re&load automatically when you have no unsaved edits"
+            dialog, label="Reload automatically when you have no unsaved edits"
         )
         self.auto_reload.SetHelpText(
             "On: if you have not changed the document since it was opened or saved, "

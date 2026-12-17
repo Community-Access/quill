@@ -26,53 +26,10 @@ def generate_captions(host: Any, source: Path | None = None) -> None:
     With *source* (a just-finished recording), no file is asked for and the
     results are saved beside it: SRT and VTT captions and a plain transcript.
     """
-    if bool(getattr(host, "_safe_mode", False)):
-        host._announce("Generating captions is disabled in Safe Mode.")
-        return
-    provider = host._speech_provider()
-    host._check_installed_speech_models(
-        provider,
-        "Generate Captions",
-        lambda selected, installed: _generate_captions_with_models(
-            host, selected, installed, source
-        ),
-    )
+    from quill.ui.recording_captions import generate
 
-
-def _generate_captions_with_models(
-    host: Any, provider: object, installed: list, source: Path | None = None
-) -> None:
-    wx = host._wx
-    model_id = host._default_model_id(installed)
-    beside = source is not None
-    if source is None:
-        with wx.FileDialog(
-            host.frame,
-            "Choose an audio or video file to caption",
-            wildcard=_wildcard(),
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as dialog:
-            if host._show_modal_dialog(dialog, "Generate Captions") != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-
-    from quill.core.speech.provider import TranscriptionRequest
-
-    request = TranscriptionRequest(source_path=source, model_id=model_id, output_timestamps=True)
-
-    def _work(progress):
-        def _on_progress(fraction: float, message: str) -> None:
-            progress(message, int(fraction * 100), 100)
-
-        return provider.transcribe_file(request, _on_progress)  # type: ignore[attr-defined]
-
-    def _done(result: object) -> None:
-        if beside:
-            _save_beside(host, result, source)
-        else:
-            _save_captions(host, result, source)
-
-    host._run_background_task(f"Captioning {source.name}", _work, _done)
+    save = _save_beside if source is not None else _save_captions
+    generate(host, _wildcard, lambda result, path: save(host, result, path), source)
 
 
 def _save_beside(host: Any, result: object, source: Path) -> None:

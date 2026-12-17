@@ -73,6 +73,11 @@ by typing filters such as `tag:research`, `type:episode`, `collection:`,
 `domain:`, `has:note` or `not:archived`. **View > Build Search...**
 (Ctrl+Shift+F) builds the same kind of search from fields instead.
 
+You can search by when, too: `added:thisweek`, `opened:yesterday`,
+`added:before:2026`, or `opened:never` for what you have not opened yet.
+`heading:` looks only at the heading a place was saved under, `show:` finds a
+podcast and its episodes, and `has:transcript` finds what has a transcript.
+
 **View > Save Search as Smart Collection...** (Ctrl+Shift+G) keeps a search
 as a live collection in the sidebar. It always shows your library as it is
 now. **Tools > Smart Collections Manager...** renames or deletes them.
@@ -87,7 +92,11 @@ same place.
 - Trails: ordered paths through saved items, each step with its own note.
   Create one with **Tools > Trail Editor...** (Ctrl+Alt+T). In the sidebar,
   a trail shows its progress, and you can step through it and mark steps
-  done.
+  done. A trail holds as many steps as you like, from anywhere in your
+  library, and **Tools > Rename Trail** (Alt+Shift+F2) and **Tools > Delete
+  Trail** (Alt+Shift+Delete) look after it later.
+- **Tools > Delete Collection** (Alt+Delete) removes only the grouping. Every
+  bookmark in it stays in your library, and Ctrl+Z brings the collection back.
 - Favorites, Archive and Trash, in the sidebar with Inbox, Recent,
   Listen Later, Podcasts, Radio and Needs Attention.
 - **Edit > Attachments...** (Ctrl+Shift+E) pins a file, a link or a note to a
@@ -139,7 +148,20 @@ service and no internet. They only run when you ask, and never change your
 library on their own.
 
 **Help > What's New** (Ctrl+Shift+F1) opens the changelog in your browser, on
-the same key as every other QuillVille app.
+the same key as every other QuillVille app. **Help > User Guide** (Shift+F1)
+opens Quill Beacon's own guide, from your first bookmark to every menu
+command and its key.
+
+### AI, only if you want it
+
+Below those helpers, the Assist menu has AI commands you can use or ignore.
+**Ask...** (Ctrl+6) answers a question about the selected bookmark or your
+search. **Describe a Saved Picture** (Ctrl+F5) reads the words in a picture on
+your computer first, then asks your AI to describe it. **Describe from Camera**
+(Ctrl+Alt+C) reads a letter or a label you hold up, and asks every time before
+the camera turns on. **Organize What I Saved** (Ctrl+3) suggests tags and
+collections, and changes nothing until you press Apply. Nothing runs on its
+own, and Safe Mode turns all of it off.
 
 ### Sync between your own computers
 
@@ -165,6 +187,8 @@ written there.
   contrast, text size and reduced motion.
 - Quill Beacon speaks through your screen reader and writes to a braille
   display.
+- Two sound schemes: Ink, the default, and VS Code Signals. Choose in the
+  Sound Scheme window of QUILL or QUILL Lite.
 - **Tools > App Sounds Play On...** (Ctrl+Alt+S) chooses where its sounds
   play. **Alt+Shift+M** turns them off and on.
 - Minimizing the window sends Quill Beacon to the system tray. The tray icon
@@ -218,7 +242,9 @@ nothing anywhere by default.
   podcast, playing something online, checking web links in Revalidate Health
   after you confirm, or syncing to a server.
 - **Attachments** stay on your computer. They are not synced.
-- **Assist** runs on your computer and calls no AI service.
+- **Assist**'s Suggest Tags, Suggest Relationships and Summarize Note run on
+  your computer and call no AI service. Its AI commands send only what you
+  ask about, only when you choose one, to the AI you chose.
 
 ## Known limitations
 

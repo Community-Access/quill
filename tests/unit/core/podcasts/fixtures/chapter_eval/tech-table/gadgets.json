@@ -1,0 +1,2404 @@
+{
+ "format": "quill-chapter-eval/1",
+ "episode_id": "synthetic-2",
+ "show_title": "Tech Table",
+ "episode_title": "Keyboards, readers and batteries",
+ "feed_url": "",
+ "duration_ms": 1980000,
+ "chapters": [
+  {
+   "start_ms": 0,
+   "title": "Mechanical keyboards"
+  },
+  {
+   "start_ms": 540000,
+   "title": "Screen reader news"
+  },
+  {
+   "start_ms": 1140000,
+   "title": "Battery care"
+  },
+  {
+   "start_ms": 1500000,
+   "title": "Mesh routers"
+  }
+ ],
+ "cues": [
+  {
+   "start_ms": 0,
+   "end_ms": 4630,
+   "text": "the firmware is switches thing keyboard were keycaps linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 5000,
+   "end_ms": 9880,
+   "text": "talking firmware linear typing keycaps so layout know you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 10000,
+   "end_ms": 14815,
+   "text": "mechanical keyboard then you switches it linear keycaps talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 15000,
+   "end_ms": 19764,
+   "text": "linear keycaps is tactile how we typing macro it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 20000,
+   "end_ms": 24750,
+   "text": "we typing firmware mechanical then talking linear the macro",
+   "speaker": ""
+  },
+  {
+   "start_ms": 25000,
+   "end_ms": 29651,
+   "text": "know so tactile switches we the keycaps firmware typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 30000,
+   "end_ms": 34958,
+   "text": "tactile linear so firmware we keycaps know switches you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 35000,
+   "end_ms": 39874,
+   "text": "talking linear so switches typing macro know were keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 40000,
+   "end_ms": 44865,
+   "text": "keyboard you and the firmware keycaps macro is layout",
+   "speaker": ""
+  },
+  {
+   "start_ms": 45000,
+   "end_ms": 49927,
+   "text": "and linear is switches keyboard keycaps know talking tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 50000,
+   "end_ms": 54768,
+   "text": "linear so is mechanical layout the it typing firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 55000,
+   "end_ms": 59858,
+   "text": "mechanical were and the keyboard how tactile switches firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 60000,
+   "end_ms": 64889,
+   "text": "and keycaps mechanical it about then firmware macro keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 65000,
+   "end_ms": 69952,
+   "text": "linear about firmware it keyboard keycaps we is mechanical",
+   "speaker": ""
+  },
+  {
+   "start_ms": 70000,
+   "end_ms": 74899,
+   "text": "keyboard typing were talking layout the linear macro really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 75000,
+   "end_ms": 79888,
+   "text": "really how mechanical typing know we macro keyboard linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 80000,
+   "end_ms": 84672,
+   "text": "then mechanical layout keycaps how switches linear the about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 85000,
+   "end_ms": 89731,
+   "text": "tactile is so how mechanical keyboard switches layout thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 90000,
+   "end_ms": 94910,
+   "text": "macro tactile were about linear firmware then typing we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 95000,
+   "end_ms": 99732,
+   "text": "know you linear is keycaps keyboard thing tactile firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 100000,
+   "end_ms": 104600,
+   "text": "layout keycaps it and macro talking switches mechanical we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 105000,
+   "end_ms": 109637,
+   "text": "so really keycaps about mechanical macro typing thing linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 110000,
+   "end_ms": 114732,
+   "text": "keycaps typing linear tactile know the is and layout",
+   "speaker": ""
+  },
+  {
+   "start_ms": 115000,
+   "end_ms": 119750,
+   "text": "switches thing we keycaps mechanical really linear keyboard the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 120000,
+   "end_ms": 124728,
+   "text": "layout how typing it macro keycaps about were keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 125000,
+   "end_ms": 129745,
+   "text": "how keycaps switches it typing mechanical so know linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 130000,
+   "end_ms": 134745,
+   "text": "layout linear how so it switches keyboard tactile were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 135000,
+   "end_ms": 139742,
+   "text": "layout you keyboard linear were keycaps know talking macro",
+   "speaker": ""
+  },
+  {
+   "start_ms": 140000,
+   "end_ms": 144818,
+   "text": "mechanical know we keyboard macro it were layout switches",
+   "speaker": ""
+  },
+  {
+   "start_ms": 145000,
+   "end_ms": 149879,
+   "text": "know keycaps switches macro you typing how were linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 150000,
+   "end_ms": 154620,
+   "text": "linear mechanical know we typing then switches thing keycaps",
+   "speaker": ""
+  },
+  {
+   "start_ms": 155000,
+   "end_ms": 159986,
+   "text": "how were macro switches layout tactile keycaps then about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 160000,
+   "end_ms": 164760,
+   "text": "thing is know linear typing keycaps keyboard switches the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 165000,
+   "end_ms": 169904,
+   "text": "we then keycaps thing firmware switches typing mechanical and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 170000,
+   "end_ms": 174836,
+   "text": "really is macro tactile keycaps mechanical thing so keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 175000,
+   "end_ms": 179795,
+   "text": "so switches really firmware typing tactile linear we about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 180000,
+   "end_ms": 184766,
+   "text": "mechanical know so linear and layout how keycaps tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 185000,
+   "end_ms": 189967,
+   "text": "you keycaps so keyboard typing we switches layout then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 190000,
+   "end_ms": 194749,
+   "text": "it thing so keycaps keyboard typing know linear switches",
+   "speaker": ""
+  },
+  {
+   "start_ms": 195000,
+   "end_ms": 199923,
+   "text": "how keyboard thing keycaps so macro switches we linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 200000,
+   "end_ms": 204855,
+   "text": "switches talking keycaps firmware mechanical then you about tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 205000,
+   "end_ms": 209704,
+   "text": "layout switches know the it then mechanical firmware linear",
+   "speaker": ""
+  },
+  {
+   "start_ms": 210000,
+   "end_ms": 214945,
+   "text": "the how it macro firmware keycaps know typing keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 215000,
+   "end_ms": 219659,
+   "text": "how know you keycaps is macro firmware tactile keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 220000,
+   "end_ms": 224780,
+   "text": "linear were macro the is layout you typing keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 225000,
+   "end_ms": 229842,
+   "text": "keycaps linear about macro talking how really tactile mechanical",
+   "speaker": ""
+  },
+  {
+   "start_ms": 230000,
+   "end_ms": 234986,
+   "text": "you layout switches really we keycaps how linear typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 235000,
+   "end_ms": 239892,
+   "text": "keyboard layout typing thing is keycaps mechanical the were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 240000,
+   "end_ms": 244684,
+   "text": "keyboard really keycaps tactile is were typing how macro",
+   "speaker": ""
+  },
+  {
+   "start_ms": 245000,
+   "end_ms": 249800,
+   "text": "so tactile typing it were we macro firmware switches",
+   "speaker": ""
+  },
+  {
+   "start_ms": 250000,
+   "end_ms": 254795,
+   "text": "keycaps macro so we tactile know switches linear it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 255000,
+   "end_ms": 259755,
+   "text": "keycaps keyboard mechanical layout how talking it know firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 260000,
+   "end_ms": 264777,
+   "text": "keycaps switches really we so keyboard it linear firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 265000,
+   "end_ms": 269814,
+   "text": "linear keyboard how layout typing keycaps so it were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 270000,
+   "end_ms": 274647,
+   "text": "linear firmware talking you tactile then macro layout so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 275000,
+   "end_ms": 279980,
+   "text": "thing then mechanical macro tactile we linear you firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 280000,
+   "end_ms": 284703,
+   "text": "keycaps macro tactile and know really mechanical we keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 285000,
+   "end_ms": 289917,
+   "text": "know tactile how macro about keyboard switches mechanical then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 290000,
+   "end_ms": 294863,
+   "text": "linear typing then keycaps were thing switches keyboard the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 295000,
+   "end_ms": 299874,
+   "text": "so typing really keyboard you tactile about mechanical macro",
+   "speaker": ""
+  },
+  {
+   "start_ms": 300000,
+   "end_ms": 304618,
+   "text": "macro tactile linear is how we layout typing it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 305000,
+   "end_ms": 309881,
+   "text": "switches layout tactile and macro really mechanical how it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 310000,
+   "end_ms": 314659,
+   "text": "keycaps tactile then thing linear mechanical about the typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 315000,
+   "end_ms": 319795,
+   "text": "know mechanical keyboard macro tactile switches so talking and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 320000,
+   "end_ms": 324756,
+   "text": "keyboard were mechanical layout macro talking so linear know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 325000,
+   "end_ms": 329957,
+   "text": "macro really keyboard layout typing know the linear we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 330000,
+   "end_ms": 334700,
+   "text": "firmware typing you talking thing keycaps mechanical then switches",
+   "speaker": ""
+  },
+  {
+   "start_ms": 335000,
+   "end_ms": 339625,
+   "text": "talking mechanical the firmware macro how thing keyboard keycaps",
+   "speaker": ""
+  },
+  {
+   "start_ms": 340000,
+   "end_ms": 344941,
+   "text": "how mechanical and keycaps layout is thing firmware keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 345000,
+   "end_ms": 349731,
+   "text": "tactile know mechanical keyboard then layout and how typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 350000,
+   "end_ms": 354922,
+   "text": "and about we then layout macro firmware tactile keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 355000,
+   "end_ms": 359742,
+   "text": "firmware then typing is and we layout mechanical tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 360000,
+   "end_ms": 364722,
+   "text": "switches the mechanical keycaps typing we know macro were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 365000,
+   "end_ms": 369820,
+   "text": "how linear mechanical were keyboard is talking keycaps typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 370000,
+   "end_ms": 374829,
+   "text": "macro the switches thing you layout keycaps really keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 375000,
+   "end_ms": 379956,
+   "text": "layout tactile then so linear and switches typing is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 380000,
+   "end_ms": 384767,
+   "text": "firmware the and typing it keycaps layout mechanical is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 385000,
+   "end_ms": 389978,
+   "text": "keyboard switches and about really so mechanical keycaps typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 390000,
+   "end_ms": 394984,
+   "text": "macro firmware is and about keycaps typing then switches",
+   "speaker": ""
+  },
+  {
+   "start_ms": 395000,
+   "end_ms": 399842,
+   "text": "mechanical switches you tactile then keyboard talking thing macro",
+   "speaker": ""
+  },
+  {
+   "start_ms": 400000,
+   "end_ms": 404724,
+   "text": "macro tactile linear thing mechanical about then firmware were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 405000,
+   "end_ms": 409946,
+   "text": "the mechanical switches keyboard layout how linear and it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 410000,
+   "end_ms": 414653,
+   "text": "know layout we mechanical it switches about macro tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 415000,
+   "end_ms": 419744,
+   "text": "about keycaps it layout mechanical were so keyboard firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 420000,
+   "end_ms": 424761,
+   "text": "then really keycaps macro firmware linear is layout so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 425000,
+   "end_ms": 429907,
+   "text": "the keyboard keycaps were linear talking typing how switches",
+   "speaker": ""
+  },
+  {
+   "start_ms": 430000,
+   "end_ms": 434813,
+   "text": "mechanical keycaps were linear typing then is and tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 435000,
+   "end_ms": 439921,
+   "text": "macro linear typing really the mechanical thing firmware know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 440000,
+   "end_ms": 444889,
+   "text": "talking firmware keyboard really so is macro layout tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 445000,
+   "end_ms": 449913,
+   "text": "really you keyboard macro tactile and we layout keycaps",
+   "speaker": ""
+  },
+  {
+   "start_ms": 450000,
+   "end_ms": 454802,
+   "text": "tactile the and mechanical is we switches keycaps firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 455000,
+   "end_ms": 459689,
+   "text": "talking linear keyboard is switches layout were macro know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 460000,
+   "end_ms": 464959,
+   "text": "is linear macro about typing mechanical really layout and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 465000,
+   "end_ms": 469777,
+   "text": "switches we about how macro keycaps keyboard linear talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 470000,
+   "end_ms": 474895,
+   "text": "so macro know firmware you layout the mechanical keycaps",
+   "speaker": ""
+  },
+  {
+   "start_ms": 475000,
+   "end_ms": 479885,
+   "text": "linear keyboard tactile switches know about really mechanical and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 480000,
+   "end_ms": 484761,
+   "text": "keyboard we were macro really switches thing firmware layout",
+   "speaker": ""
+  },
+  {
+   "start_ms": 485000,
+   "end_ms": 489941,
+   "text": "we mechanical talking tactile keyboard is and macro typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 490000,
+   "end_ms": 494781,
+   "text": "switches really how layout typing we mechanical keycaps you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 495000,
+   "end_ms": 499878,
+   "text": "thing typing mechanical so layout linear tactile you is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 500000,
+   "end_ms": 504970,
+   "text": "tactile the switches mechanical keycaps were keyboard then it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 505000,
+   "end_ms": 509875,
+   "text": "linear layout then mechanical is talking switches how keyboard",
+   "speaker": ""
+  },
+  {
+   "start_ms": 510000,
+   "end_ms": 514783,
+   "text": "we switches mechanical layout you keyboard macro is how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 515000,
+   "end_ms": 519688,
+   "text": "then it layout were switches know typing linear firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 520000,
+   "end_ms": 524696,
+   "text": "know is macro really tactile firmware then keycaps layout",
+   "speaker": ""
+  },
+  {
+   "start_ms": 525000,
+   "end_ms": 529729,
+   "text": "about is mechanical how macro thing tactile keyboard typing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 530000,
+   "end_ms": 534617,
+   "text": "how keycaps is firmware switches mechanical talking the tactile",
+   "speaker": ""
+  },
+  {
+   "start_ms": 535000,
+   "end_ms": 539890,
+   "text": "linear mechanical were switches really know tactile macro how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 540000,
+   "end_ms": 544850,
+   "text": "welcome back speech braille and is talking reader so cursor navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 545000,
+   "end_ms": 549795,
+   "text": "navigation know about focus and speech it cursor synth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 550000,
+   "end_ms": 554635,
+   "text": "talking it focus verbosity how synth announce screen you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 555000,
+   "end_ms": 560000,
+   "text": "screen thing verbosity the focus speech about were cursor",
+   "speaker": ""
+  },
+  {
+   "start_ms": 560000,
+   "end_ms": 564989,
+   "text": "braille verbosity talking then focus so we screen reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 565000,
+   "end_ms": 569893,
+   "text": "speech and reader then about screen were synth cursor",
+   "speaker": ""
+  },
+  {
+   "start_ms": 570000,
+   "end_ms": 574808,
+   "text": "navigation we synth focus speech the braille really were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 575000,
+   "end_ms": 579665,
+   "text": "braille really navigation announce we is about verbosity screen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 580000,
+   "end_ms": 584677,
+   "text": "it braille how talking know speech reader verbosity announce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 585000,
+   "end_ms": 589932,
+   "text": "announce how it reader about speech cursor verbosity so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 590000,
+   "end_ms": 594862,
+   "text": "cursor verbosity is navigation then so synth announce talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 595000,
+   "end_ms": 599914,
+   "text": "speech and cursor it verbosity announce so braille is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 600000,
+   "end_ms": 604657,
+   "text": "speech verbosity talking braille focus is then really navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 605000,
+   "end_ms": 609901,
+   "text": "know braille speech synth so and reader were focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 610000,
+   "end_ms": 614817,
+   "text": "navigation focus cursor synth and it then we speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 615000,
+   "end_ms": 619880,
+   "text": "it know navigation synth really were cursor verbosity braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 620000,
+   "end_ms": 624735,
+   "text": "know navigation is focus cursor were announce then speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 625000,
+   "end_ms": 629758,
+   "text": "is braille reader cursor talking really verbosity about focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 630000,
+   "end_ms": 634785,
+   "text": "screen braille speech cursor talking really is announce about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 635000,
+   "end_ms": 639807,
+   "text": "focus announce we cursor is know reader and braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 640000,
+   "end_ms": 644941,
+   "text": "speech you really it screen then braille announce navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 645000,
+   "end_ms": 649719,
+   "text": "screen braille it the announce cursor thing speech is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 650000,
+   "end_ms": 654755,
+   "text": "synth screen it the about verbosity focus speech were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 655000,
+   "end_ms": 659755,
+   "text": "about navigation reader talking focus announce the screen really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 660000,
+   "end_ms": 664837,
+   "text": "were speech cursor really thing synth focus then navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 665000,
+   "end_ms": 669712,
+   "text": "verbosity is reader then announce talking screen focus know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 670000,
+   "end_ms": 674612,
+   "text": "about speech verbosity talking so the synth reader screen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 675000,
+   "end_ms": 679738,
+   "text": "how braille cursor speech you really verbosity navigation then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 680000,
+   "end_ms": 684862,
+   "text": "talking were cursor screen reader is announce synth you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 685000,
+   "end_ms": 689838,
+   "text": "verbosity know then cursor braille you screen focus about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 690000,
+   "end_ms": 694733,
+   "text": "braille know is speech synth and screen verbosity thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 695000,
+   "end_ms": 699674,
+   "text": "then announce so screen navigation cursor know we synth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 700000,
+   "end_ms": 704872,
+   "text": "know verbosity it synth reader announce we how focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 705000,
+   "end_ms": 709972,
+   "text": "it about focus screen were braille announce verbosity how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 710000,
+   "end_ms": 714838,
+   "text": "how navigation is screen verbosity announce we cursor and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 715000,
+   "end_ms": 719663,
+   "text": "you verbosity about braille it the cursor focus reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 720000,
+   "end_ms": 724847,
+   "text": "talking how it braille focus synth about verbosity reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 725000,
+   "end_ms": 729716,
+   "text": "about the is focus announce navigation verbosity thing reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 730000,
+   "end_ms": 734944,
+   "text": "speech verbosity cursor so synth talking thing braille it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 735000,
+   "end_ms": 739970,
+   "text": "really announce braille verbosity speech navigation is about then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 740000,
+   "end_ms": 744887,
+   "text": "know reader cursor focus thing speech so were verbosity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 745000,
+   "end_ms": 749778,
+   "text": "screen synth you braille speech then thing know verbosity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 750000,
+   "end_ms": 754956,
+   "text": "braille focus cursor the it verbosity we navigation is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 755000,
+   "end_ms": 759931,
+   "text": "reader focus it how braille talking navigation cursor about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 760000,
+   "end_ms": 764799,
+   "text": "navigation then announce about focus talking the cursor speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 765000,
+   "end_ms": 769763,
+   "text": "we thing speech the announce verbosity braille cursor it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 770000,
+   "end_ms": 774904,
+   "text": "navigation verbosity talking reader really synth so how screen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 775000,
+   "end_ms": 779915,
+   "text": "focus verbosity navigation about screen so talking were braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 780000,
+   "end_ms": 784657,
+   "text": "about screen speech then cursor synth verbosity the talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 785000,
+   "end_ms": 789792,
+   "text": "then screen braille the it focus navigation we reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 790000,
+   "end_ms": 794912,
+   "text": "verbosity navigation reader we the speech screen were talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 795000,
+   "end_ms": 799676,
+   "text": "speech it and screen about reader how focus navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 800000,
+   "end_ms": 804678,
+   "text": "cursor then focus know we were verbosity braille screen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 805000,
+   "end_ms": 809924,
+   "text": "and screen braille thing synth navigation how reader about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 810000,
+   "end_ms": 814776,
+   "text": "talking thing then focus announce verbosity navigation about reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 815000,
+   "end_ms": 819854,
+   "text": "braille speech we thing synth announce focus then about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 820000,
+   "end_ms": 824694,
+   "text": "know really screen focus cursor were navigation verbosity thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 825000,
+   "end_ms": 829920,
+   "text": "reader and it talking know navigation cursor braille verbosity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 830000,
+   "end_ms": 834878,
+   "text": "synth navigation and verbosity is focus braille know it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 835000,
+   "end_ms": 839976,
+   "text": "navigation focus cursor announce thing is how it synth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 840000,
+   "end_ms": 844773,
+   "text": "braille and how talking screen cursor verbosity speech were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 845000,
+   "end_ms": 849906,
+   "text": "verbosity announce focus so reader then cursor the you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 850000,
+   "end_ms": 854692,
+   "text": "focus the verbosity we speech were braille really announce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 855000,
+   "end_ms": 859642,
+   "text": "announce thing about is talking screen cursor speech verbosity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 860000,
+   "end_ms": 864635,
+   "text": "the thing verbosity how it synth cursor speech braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 865000,
+   "end_ms": 869820,
+   "text": "verbosity synth really know announce thing you reader speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 870000,
+   "end_ms": 874657,
+   "text": "reader cursor thing is it verbosity screen synth really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 875000,
+   "end_ms": 879819,
+   "text": "verbosity speech were focus braille about we synth you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 880000,
+   "end_ms": 884606,
+   "text": "how reader navigation synth about screen know then focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 885000,
+   "end_ms": 889993,
+   "text": "speech how reader synth announce we verbosity really were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 890000,
+   "end_ms": 894642,
+   "text": "you thing cursor navigation how verbosity then screen speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 895000,
+   "end_ms": 899979,
+   "text": "synth the verbosity about speech announce how navigation it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 900000,
+   "end_ms": 904769,
+   "text": "the we focus cursor braille navigation synth talking know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 905000,
+   "end_ms": 909909,
+   "text": "really verbosity screen cursor so braille speech and it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 910000,
+   "end_ms": 914628,
+   "text": "navigation focus about verbosity cursor speech were it know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 915000,
+   "end_ms": 919668,
+   "text": "verbosity cursor the speech and is reader how braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 920000,
+   "end_ms": 924902,
+   "text": "and cursor talking is speech focus synth navigation how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 925000,
+   "end_ms": 929933,
+   "text": "screen and is navigation about synth verbosity speech so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 930000,
+   "end_ms": 934778,
+   "text": "synth the cursor braille verbosity really speech so is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 935000,
+   "end_ms": 939708,
+   "text": "cursor reader speech screen is really braille so were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 940000,
+   "end_ms": 944677,
+   "text": "is about screen speech talking cursor reader announce really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 945000,
+   "end_ms": 949825,
+   "text": "cursor so screen navigation we focus braille and were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 950000,
+   "end_ms": 954885,
+   "text": "navigation speech you and announce how synth so reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 955000,
+   "end_ms": 959993,
+   "text": "talking screen focus were cursor is announce how navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 960000,
+   "end_ms": 964874,
+   "text": "thing the how screen reader cursor is navigation speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 965000,
+   "end_ms": 969693,
+   "text": "so really synth speech it reader thing announce screen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 970000,
+   "end_ms": 974937,
+   "text": "speech announce synth is cursor reader then were we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 975000,
+   "end_ms": 979640,
+   "text": "reader and how focus verbosity so navigation braille then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 980000,
+   "end_ms": 984834,
+   "text": "speech thing talking know navigation reader the announce focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 985000,
+   "end_ms": 989953,
+   "text": "navigation how announce and braille know screen talking synth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 990000,
+   "end_ms": 994826,
+   "text": "were focus we screen know speech navigation cursor so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 995000,
+   "end_ms": 999633,
+   "text": "braille we the announce reader cursor so focus thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1000000,
+   "end_ms": 1004772,
+   "text": "and braille announce know speech how focus about cursor",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1005000,
+   "end_ms": 1009776,
+   "text": "thing and so focus screen braille you cursor reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1010000,
+   "end_ms": 1014960,
+   "text": "how really verbosity is announce focus navigation reader you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1015000,
+   "end_ms": 1019968,
+   "text": "synth talking it announce screen and speech how verbosity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1020000,
+   "end_ms": 1024776,
+   "text": "thing were announce is braille navigation speech screen so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1025000,
+   "end_ms": 1029780,
+   "text": "then screen talking reader verbosity it how cursor braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1030000,
+   "end_ms": 1034631,
+   "text": "so how synth you reader about screen focus announce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1035000,
+   "end_ms": 1039889,
+   "text": "speech then thing about screen cursor focus synth and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1040000,
+   "end_ms": 1044998,
+   "text": "synth announce reader talking verbosity how braille about then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1045000,
+   "end_ms": 1049708,
+   "text": "announce thing navigation were screen the know verbosity cursor",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1050000,
+   "end_ms": 1054764,
+   "text": "it screen about speech verbosity you then navigation focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1055000,
+   "end_ms": 1059727,
+   "text": "screen it so then reader synth about cursor announce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1060000,
+   "end_ms": 1064614,
+   "text": "it cursor verbosity navigation braille know you reader talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1065000,
+   "end_ms": 1070000,
+   "text": "screen about were focus and you reader cursor speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1070000,
+   "end_ms": 1074820,
+   "text": "navigation announce focus it verbosity thing braille then were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1075000,
+   "end_ms": 1079610,
+   "text": "really verbosity then synth reader navigation we screen is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1080000,
+   "end_ms": 1084879,
+   "text": "you synth were braille verbosity and speech it navigation",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1085000,
+   "end_ms": 1089666,
+   "text": "navigation screen really verbosity were the focus braille it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1090000,
+   "end_ms": 1094875,
+   "text": "cursor how and announce verbosity focus braille thing you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1095000,
+   "end_ms": 1099738,
+   "text": "talking announce braille focus the synth really we reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1100000,
+   "end_ms": 1104938,
+   "text": "navigation synth know verbosity we the screen talking braille",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1105000,
+   "end_ms": 1109933,
+   "text": "know braille then speech we really reader cursor screen",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1110000,
+   "end_ms": 1114799,
+   "text": "then braille navigation cursor you the talking focus announce",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1115000,
+   "end_ms": 1119669,
+   "text": "talking how synth screen verbosity speech reader really and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1120000,
+   "end_ms": 1124705,
+   "text": "talking braille we reader know verbosity cursor how focus",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1125000,
+   "end_ms": 1129739,
+   "text": "verbosity synth and reader braille navigation know you the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1130000,
+   "end_ms": 1134843,
+   "text": "screen and verbosity focus know navigation really so reader",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1135000,
+   "end_ms": 1139632,
+   "text": "the announce screen it how navigation were cursor speech",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1140000,
+   "end_ms": 1144994,
+   "text": "welcome back swelling lithium voltage how were thing drain capacity the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1145000,
+   "end_ms": 1149911,
+   "text": "charge so really talking drain thing voltage battery cells",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1150000,
+   "end_ms": 1154693,
+   "text": "how voltage we capacity charger charge the it lithium",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1155000,
+   "end_ms": 1159676,
+   "text": "you cycles charger battery were about charge we cells",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1160000,
+   "end_ms": 1164969,
+   "text": "know cycles drain voltage we cells how so battery",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1165000,
+   "end_ms": 1169967,
+   "text": "how charger cycles cells know capacity battery so the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1170000,
+   "end_ms": 1174832,
+   "text": "battery it cells swelling about we so cycles lithium",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1175000,
+   "end_ms": 1179642,
+   "text": "you talking capacity voltage is lithium the battery swelling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1180000,
+   "end_ms": 1184630,
+   "text": "swelling and charge thing capacity the lithium voltage so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1185000,
+   "end_ms": 1189616,
+   "text": "you charge and battery drain cycles really we charger",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1190000,
+   "end_ms": 1194613,
+   "text": "voltage swelling then lithium capacity so really it battery",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1195000,
+   "end_ms": 1199929,
+   "text": "lithium so battery then cycles charge were thing drain",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1200000,
+   "end_ms": 1204894,
+   "text": "is so then swelling talking drain cycles cells capacity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1205000,
+   "end_ms": 1209804,
+   "text": "really capacity cells lithium charger so voltage how thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1210000,
+   "end_ms": 1214615,
+   "text": "voltage charge the charger swelling so talking battery you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1215000,
+   "end_ms": 1219659,
+   "text": "swelling we then lithium drain charger is battery so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1220000,
+   "end_ms": 1224929,
+   "text": "cycles charger swelling capacity the lithium it is so",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1225000,
+   "end_ms": 1229657,
+   "text": "battery lithium the drain thing about it swelling cycles",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1230000,
+   "end_ms": 1234646,
+   "text": "charger cycles cells then swelling you how it capacity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1235000,
+   "end_ms": 1239755,
+   "text": "battery cells is were lithium voltage cycles and we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1240000,
+   "end_ms": 1244670,
+   "text": "know thing you cycles swelling charge capacity lithium were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1245000,
+   "end_ms": 1249731,
+   "text": "capacity charger so and charge you about cycles swelling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1250000,
+   "end_ms": 1254748,
+   "text": "drain you were really talking charge cycles swelling charger",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1255000,
+   "end_ms": 1259938,
+   "text": "know cells thing the charger capacity and drain cycles",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1260000,
+   "end_ms": 1264649,
+   "text": "cycles cells voltage the battery you we about swelling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1265000,
+   "end_ms": 1269668,
+   "text": "cells charger lithium voltage swelling about really you how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1270000,
+   "end_ms": 1274854,
+   "text": "talking cycles how we charge were drain swelling lithium",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1275000,
+   "end_ms": 1279819,
+   "text": "about swelling cells lithium capacity were really voltage then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1280000,
+   "end_ms": 1284993,
+   "text": "were capacity and the voltage swelling charge about drain",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1285000,
+   "end_ms": 1289684,
+   "text": "we about battery charge voltage swelling cells how know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1290000,
+   "end_ms": 1294899,
+   "text": "charge cells you how capacity charger know battery it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1295000,
+   "end_ms": 1299857,
+   "text": "lithium talking you so were swelling cells charger battery",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1300000,
+   "end_ms": 1304740,
+   "text": "then drain cycles swelling battery and you know charge",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1305000,
+   "end_ms": 1309883,
+   "text": "capacity drain about cells really how then swelling cycles",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1310000,
+   "end_ms": 1314622,
+   "text": "cycles it battery charger is you charge capacity really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1315000,
+   "end_ms": 1319962,
+   "text": "charger drain it how charge is capacity lithium you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1320000,
+   "end_ms": 1324721,
+   "text": "lithium cycles swelling thing charge is you drain how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1325000,
+   "end_ms": 1329750,
+   "text": "battery thing lithium and voltage is cycles so charge",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1330000,
+   "end_ms": 1334780,
+   "text": "is thing really swelling capacity drain cycles lithium about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1335000,
+   "end_ms": 1339684,
+   "text": "talking about charger the swelling charge we lithium capacity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1340000,
+   "end_ms": 1344606,
+   "text": "charge know cells swelling thing were we cycles voltage",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1345000,
+   "end_ms": 1349899,
+   "text": "voltage you swelling capacity battery know then about charge",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1350000,
+   "end_ms": 1354634,
+   "text": "is cells know about voltage drain talking charge battery",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1355000,
+   "end_ms": 1359854,
+   "text": "about swelling battery how were so cycles voltage lithium",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1360000,
+   "end_ms": 1364832,
+   "text": "talking you cycles about swelling capacity charge lithium thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1365000,
+   "end_ms": 1369831,
+   "text": "we drain cells so charger voltage battery were thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1370000,
+   "end_ms": 1374865,
+   "text": "cells so then cycles capacity you battery lithium about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1375000,
+   "end_ms": 1379682,
+   "text": "know cycles were charger really then lithium capacity voltage",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1380000,
+   "end_ms": 1384993,
+   "text": "capacity you were charge voltage thing cycles lithium the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1385000,
+   "end_ms": 1389722,
+   "text": "talking charger capacity battery then how cycles know drain",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1390000,
+   "end_ms": 1394863,
+   "text": "charger drain capacity thing battery then we voltage how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1395000,
+   "end_ms": 1399866,
+   "text": "then voltage you cells swelling how thing charger cycles",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1400000,
+   "end_ms": 1404700,
+   "text": "battery swelling were talking charger so voltage charge and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1405000,
+   "end_ms": 1409871,
+   "text": "drain it about battery charger really the cycles capacity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1410000,
+   "end_ms": 1414987,
+   "text": "cells how cycles swelling and we voltage you charge",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1415000,
+   "end_ms": 1419758,
+   "text": "lithium cycles cells is drain really swelling thing and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1420000,
+   "end_ms": 1424945,
+   "text": "were cycles know lithium swelling it battery you cells",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1425000,
+   "end_ms": 1429747,
+   "text": "battery so charger then swelling were drain cycles really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1430000,
+   "end_ms": 1434696,
+   "text": "and cycles it really capacity we charger charge swelling",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1435000,
+   "end_ms": 1439650,
+   "text": "lithium how cycles and charger it voltage battery talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1440000,
+   "end_ms": 1444996,
+   "text": "capacity charger the cycles then swelling drain how you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1445000,
+   "end_ms": 1449686,
+   "text": "really charger lithium so battery cycles the drain talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1450000,
+   "end_ms": 1454776,
+   "text": "voltage charger battery capacity it thing talking lithium know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1455000,
+   "end_ms": 1459688,
+   "text": "were drain cycles battery then swelling charge and talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1460000,
+   "end_ms": 1464869,
+   "text": "charger know drain swelling cells talking how voltage and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1465000,
+   "end_ms": 1469668,
+   "text": "about drain charge lithium we cycles thing the capacity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1470000,
+   "end_ms": 1474977,
+   "text": "drain thing lithium talking cells we is battery capacity",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1475000,
+   "end_ms": 1479847,
+   "text": "capacity it voltage the drain cycles swelling then know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1480000,
+   "end_ms": 1484914,
+   "text": "you swelling and really it lithium cells voltage drain",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1485000,
+   "end_ms": 1489799,
+   "text": "battery cycles charger swelling how you voltage thing were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1490000,
+   "end_ms": 1494926,
+   "text": "battery so cycles drain and it cells charge really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1495000,
+   "end_ms": 1499878,
+   "text": "cycles the it swelling charge and capacity we battery",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1500000,
+   "end_ms": 1504866,
+   "text": "welcome back wifi antenna the about mesh is firmware how latency",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1505000,
+   "end_ms": 1509702,
+   "text": "mesh talking latency antenna were you really channel ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1510000,
+   "end_ms": 1514845,
+   "text": "bandwidth router mesh we ethernet how you wifi the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1515000,
+   "end_ms": 1519669,
+   "text": "router channel how and thing latency wifi it ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1520000,
+   "end_ms": 1524745,
+   "text": "really is were firmware ethernet signal talking wifi antenna",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1525000,
+   "end_ms": 1529931,
+   "text": "and latency thing ethernet signal firmware about bandwidth the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1530000,
+   "end_ms": 1534721,
+   "text": "bandwidth it thing were is latency ethernet channel antenna",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1535000,
+   "end_ms": 1539630,
+   "text": "bandwidth mesh about firmware really is thing router signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1540000,
+   "end_ms": 1544889,
+   "text": "bandwidth ethernet the really antenna is channel so wifi",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1545000,
+   "end_ms": 1549785,
+   "text": "were latency talking antenna and wifi is signal firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1550000,
+   "end_ms": 1554600,
+   "text": "talking you latency antenna ethernet mesh it then wifi",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1555000,
+   "end_ms": 1559691,
+   "text": "know firmware antenna talking the it wifi bandwidth latency",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1560000,
+   "end_ms": 1564667,
+   "text": "ethernet mesh firmware so were bandwidth then thing router",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1565000,
+   "end_ms": 1569929,
+   "text": "thing about mesh ethernet latency know antenna talking channel",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1570000,
+   "end_ms": 1574985,
+   "text": "firmware mesh router talking then latency ethernet you it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1575000,
+   "end_ms": 1579850,
+   "text": "we router firmware latency channel mesh how were is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1580000,
+   "end_ms": 1584881,
+   "text": "wifi latency so thing signal were router the firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1585000,
+   "end_ms": 1589619,
+   "text": "we then wifi ethernet router antenna how so mesh",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1590000,
+   "end_ms": 1594756,
+   "text": "bandwidth mesh the ethernet and channel how is signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1595000,
+   "end_ms": 1599946,
+   "text": "you is and ethernet channel router the firmware mesh",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1600000,
+   "end_ms": 1604880,
+   "text": "know were firmware signal so channel the antenna bandwidth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1605000,
+   "end_ms": 1609941,
+   "text": "we firmware wifi how really bandwidth signal you latency",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1610000,
+   "end_ms": 1614752,
+   "text": "we thing about ethernet talking latency firmware antenna bandwidth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1615000,
+   "end_ms": 1619880,
+   "text": "were latency mesh how the router antenna we signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1620000,
+   "end_ms": 1624946,
+   "text": "wifi we and router mesh antenna channel thing you",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1625000,
+   "end_ms": 1629776,
+   "text": "bandwidth about and ethernet latency is signal you router",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1630000,
+   "end_ms": 1634964,
+   "text": "wifi signal router you firmware channel the thing really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1635000,
+   "end_ms": 1639737,
+   "text": "talking wifi it bandwidth signal and router thing ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1640000,
+   "end_ms": 1644615,
+   "text": "channel is talking latency router know firmware so ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1645000,
+   "end_ms": 1649945,
+   "text": "latency is we were about channel mesh wifi router",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1650000,
+   "end_ms": 1654696,
+   "text": "mesh signal router you talking the latency it wifi",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1655000,
+   "end_ms": 1659781,
+   "text": "the firmware signal channel is it we latency ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1660000,
+   "end_ms": 1664969,
+   "text": "know latency ethernet so we bandwidth mesh antenna and",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1665000,
+   "end_ms": 1669706,
+   "text": "mesh signal wifi you about is antenna the ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1670000,
+   "end_ms": 1674857,
+   "text": "so you channel is mesh router firmware latency it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1675000,
+   "end_ms": 1679624,
+   "text": "thing wifi bandwidth mesh were you channel router it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1680000,
+   "end_ms": 1684681,
+   "text": "signal router bandwidth thing mesh it antenna so the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1685000,
+   "end_ms": 1689676,
+   "text": "were bandwidth router it latency the so wifi signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1690000,
+   "end_ms": 1694602,
+   "text": "antenna mesh we signal wifi is it bandwidth really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1695000,
+   "end_ms": 1699984,
+   "text": "antenna latency you router signal so ethernet we about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1700000,
+   "end_ms": 1704643,
+   "text": "signal wifi were channel know antenna bandwidth the talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1705000,
+   "end_ms": 1709883,
+   "text": "you antenna mesh and it router wifi about signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1710000,
+   "end_ms": 1714680,
+   "text": "you about thing mesh bandwidth how antenna channel ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1715000,
+   "end_ms": 1719768,
+   "text": "mesh antenna router were bandwidth and ethernet is talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1720000,
+   "end_ms": 1724859,
+   "text": "wifi mesh really the were signal bandwidth talking ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1725000,
+   "end_ms": 1729988,
+   "text": "wifi really bandwidth were signal about antenna channel know",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1730000,
+   "end_ms": 1734667,
+   "text": "latency antenna about and the firmware wifi is bandwidth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1735000,
+   "end_ms": 1739766,
+   "text": "you signal really ethernet were firmware wifi mesh the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1740000,
+   "end_ms": 1744845,
+   "text": "mesh we ethernet channel antenna firmware the and thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1745000,
+   "end_ms": 1749822,
+   "text": "mesh bandwidth ethernet latency we then is antenna about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1750000,
+   "end_ms": 1754991,
+   "text": "ethernet really we antenna know latency router channel thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1755000,
+   "end_ms": 1759865,
+   "text": "wifi then antenna channel latency talking firmware the is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1760000,
+   "end_ms": 1764799,
+   "text": "latency and wifi channel mesh about we bandwidth the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1765000,
+   "end_ms": 1769889,
+   "text": "bandwidth about then were ethernet we router channel firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1770000,
+   "end_ms": 1774890,
+   "text": "were and the router ethernet bandwidth how latency signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1775000,
+   "end_ms": 1779692,
+   "text": "channel is how router firmware wifi bandwidth were about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1780000,
+   "end_ms": 1785000,
+   "text": "router bandwidth then wifi you mesh latency and it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1785000,
+   "end_ms": 1789994,
+   "text": "bandwidth ethernet thing firmware it signal then antenna we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1790000,
+   "end_ms": 1794681,
+   "text": "signal how about we ethernet then wifi antenna latency",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1795000,
+   "end_ms": 1799630,
+   "text": "channel signal bandwidth wifi then you about the ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1800000,
+   "end_ms": 1804677,
+   "text": "channel it antenna really mesh thing router latency we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1805000,
+   "end_ms": 1809616,
+   "text": "know bandwidth talking we and ethernet channel mesh signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1810000,
+   "end_ms": 1814713,
+   "text": "you then signal mesh firmware wifi so how bandwidth",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1815000,
+   "end_ms": 1819787,
+   "text": "firmware signal you how latency channel is ethernet it",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1820000,
+   "end_ms": 1824852,
+   "text": "router the were is channel mesh you antenna signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1825000,
+   "end_ms": 1829840,
+   "text": "mesh so firmware you wifi really then channel ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1830000,
+   "end_ms": 1834898,
+   "text": "latency mesh bandwidth so and is wifi firmware the",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1835000,
+   "end_ms": 1839624,
+   "text": "router how is bandwidth thing signal so firmware latency",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1840000,
+   "end_ms": 1844896,
+   "text": "wifi ethernet we firmware bandwidth talking how latency is",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1845000,
+   "end_ms": 1849778,
+   "text": "bandwidth it were router antenna the thing channel mesh",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1850000,
+   "end_ms": 1854798,
+   "text": "is router really signal latency how bandwidth mesh then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1855000,
+   "end_ms": 1859904,
+   "text": "firmware we how know channel bandwidth signal ethernet then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1860000,
+   "end_ms": 1864989,
+   "text": "ethernet latency talking bandwidth then so wifi mesh really",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1865000,
+   "end_ms": 1869718,
+   "text": "router so about firmware wifi bandwidth we the channel",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1870000,
+   "end_ms": 1874939,
+   "text": "router is the antenna you latency mesh and signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1875000,
+   "end_ms": 1879660,
+   "text": "how thing bandwidth about signal router antenna is channel",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1880000,
+   "end_ms": 1884667,
+   "text": "so about channel signal firmware antenna talking latency then",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1885000,
+   "end_ms": 1889651,
+   "text": "mesh you signal how and router wifi so ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1890000,
+   "end_ms": 1894617,
+   "text": "mesh really bandwidth firmware thing how router we signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1895000,
+   "end_ms": 1899718,
+   "text": "really the channel antenna know wifi talking bandwidth signal",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1900000,
+   "end_ms": 1904651,
+   "text": "how then bandwidth channel talking router were signal ethernet",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1905000,
+   "end_ms": 1909940,
+   "text": "router latency firmware mesh we know signal were how",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1910000,
+   "end_ms": 1914782,
+   "text": "is firmware ethernet you channel were signal wifi talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1915000,
+   "end_ms": 1919959,
+   "text": "firmware router latency so about antenna were wifi we",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1920000,
+   "end_ms": 1924697,
+   "text": "is ethernet were talking antenna know wifi firmware channel",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1925000,
+   "end_ms": 1929769,
+   "text": "thing bandwidth it router the is signal ethernet wifi",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1930000,
+   "end_ms": 1934945,
+   "text": "then it latency really ethernet mesh signal you wifi",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1935000,
+   "end_ms": 1939978,
+   "text": "latency bandwidth wifi channel signal is thing and about",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1940000,
+   "end_ms": 1944741,
+   "text": "bandwidth signal channel ethernet you the it how firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1945000,
+   "end_ms": 1949600,
+   "text": "know signal mesh firmware really bandwidth ethernet is talking",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1950000,
+   "end_ms": 1954980,
+   "text": "wifi router about antenna channel we bandwidth talking thing",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1955000,
+   "end_ms": 1959806,
+   "text": "channel signal thing mesh and then firmware latency were",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1960000,
+   "end_ms": 1964959,
+   "text": "the it bandwidth signal channel is how router mesh",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1965000,
+   "end_ms": 1969664,
+   "text": "about it signal then latency and bandwidth ethernet channel",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1970000,
+   "end_ms": 1974748,
+   "text": "router latency were is really signal it channel firmware",
+   "speaker": ""
+  },
+  {
+   "start_ms": 1975000,
+   "end_ms": 1979921,
+   "text": "antenna channel talking know signal wifi is the firmware",
+   "speaker": ""
+  }
+ ]
+}

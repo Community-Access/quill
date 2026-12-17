@@ -415,3 +415,32 @@ def test_a_changed_word_document_reloads_as_it_is_held(lite_window, tmp_path: Pa
     win._reload_from_disk(FileSnapshot.of(path))
     assert win.editor.mode == RICH
     assert "Added by a colleague." in win.control.GetValue()
+
+
+@pytest.mark.parametrize("worker", [True, False])
+@pytest.mark.parametrize(("declared", "expected"), [("fr-CA", "fr-CA"), ("", "de-DE")])
+def test_new_word_language(
+    lite_window,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    worker: bool,
+    declared: str,
+    expected: str,
+) -> None:
+    from tests.docx_checks import assert_accessible_docx
+
+    win = lite_window("Report")
+    monkeypatch.setattr("quill.core.spellcheck.active_language", lambda: "de_DE")
+    if declared:
+        source = tmp_path / "source.docx"
+        docx_open.write_docx_from_rtf(source, r"{\rtf1\ansi Report}", language=declared)
+        assert _open(win, source)
+    target = tmp_path / "copy.docx"
+    if worker:
+        win.app.task_manager = tasks = _HeldTasks()
+        assert win.begin_word_save(target)
+        monkeypatch.setattr("quill.core.spellcheck.active_language", lambda: "it_IT")
+        tasks.finish()
+    else:
+        win._write_word(target)
+    assert_accessible_docx(target, language=expected)

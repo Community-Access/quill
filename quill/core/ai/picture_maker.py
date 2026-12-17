@@ -95,9 +95,11 @@ class PictureConnection:
     def can_make_transparent(self) -> bool:
         """Whether the default model this connection names can make one.
 
-        OpenAI's gpt-image-1 could; it was retired, and the default that
-        replaced it, gpt-image-2, refuses ("Transparent background is not
-        supported for this model", live run 2026-12-08). Gemini never could:
+        OpenAI's gpt-image-1 could; it was retired, and gpt-image-2 after it
+        refused ("Transparent background is not supported for this model",
+        live run 2026-12-08). Its replacement, gpt-image-2.6-flare, has not
+        been tried live, and OpenAI's guide does not say per model whether
+        it can, so it is not assumed (2026-12-15). Gemini never could:
         not Imagen (wordpress.md 6.9), and not the Gemini image models that
         replaced it, whose request has no background setting. Until a model
         that can is chosen -- and named in the consent question, which names

@@ -7,8 +7,8 @@ the things 1.1.0 added around that core:
 
 - **Session control.** Stop after this episode; the continue-after-queue /
   continue-after-group pair that decides whether anything follows at all;
-  playback speed as a real 0.5x-5.0x continuum with Speed Up / Speed Down /
-  Reset commands instead of a six-item dropdown.
+  playback speed on the family scale (0.25x up to the Fastest speed) with
+  Speed Up / Speed Down / Reset commands instead of a six-item dropdown.
 - **Statistics.** A once-a-second accumulator on the player's existing poll,
   flushed only at the points a position is already being saved, so a
   listening log costs one JSON write per stopping point rather than one per
@@ -263,6 +263,12 @@ class PodcastSessionMixin:
 
         speed.speed_reset(self)
 
+    def podcast_set_speed(self) -> None:
+        """Set Speed...: a typed speed or a formula (x2, /2, +0.5, +20%)."""
+        from quill.ui.podcasts import speed
+
+        speed.set_speed(self)
+
     def podcast_go_to_position(self) -> None:
         """Type a position and land there -- 1:02:03, 62:03, or 3723 (11.8)."""
         from quill.ui.podcasts.go_to_position import go_to_position
@@ -279,7 +285,7 @@ class PodcastSessionMixin:
         """Unplayed count of the playing show; in-memory (EVT_UPDATE_UI-safe)."""
         controller = getattr(self, "_podcast_controller", None)
         show = self._podcast_library.find_show(controller.state.show_id) if controller else None
-        return sum(1 for e in show.episodes if not e.played) if show is not None else 0
+        return sum(1 for e in show.episodes if e.unheard) if show is not None else 0
 
     def podcast_mark_all_played(self, show: object | None = None) -> None:
         """Mark every episode of one show played, confirmed by name and count
@@ -293,7 +299,7 @@ class PodcastSessionMixin:
         if show is None:
             self._announce("Select a podcast first.")
             return
-        unplayed = [e for e in show.episodes if not e.played]
+        unplayed = [e for e in show.episodes if e.unheard]
         if not unplayed:
             self._announce(f"Every episode of {show.title} is already played.")
             return

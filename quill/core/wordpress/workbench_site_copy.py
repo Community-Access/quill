@@ -210,7 +210,7 @@ def _existing(
     name = str(raw.get("name", "") or "")
     if kind in ("term", "menu") and name:
         try:
-            found = _listed(target.get(route, search=name))
+            found = _listed(target.get(route, search=name, per_page=100))
         except WordPressApiError:
             found = []
         match = next(
@@ -323,6 +323,7 @@ def plan_copy(
             lead += {
                 "menu": "; its links there are replaced",
                 "gravity_form": "; its entries there are kept",
+                "term": "; its address there is kept",  # its slug is its URL (#3342)
             }.get(kind, ", whose status is kept")
             why = "; ".join([lead, *notes])
             ident = int(match.get("id", 0) or 0)
@@ -485,12 +486,9 @@ def _copy_one(
             if isinstance(listed, list) and listed:
                 body[base] = _term_ids_by_name(source, target, f"wp/v2/{base}", listed)
     elif line.kind == "term":
-        body = {
-            "name": str(raw.get("name", "")),
-            "slug": str(raw.get("slug", "") or ""),
-            "description": str(raw.get("description", "") or ""),
-        }
+        body = {"name": str(raw.get("name", "")), "description": str(raw.get("description") or "")}
         if line.action == "create":  # an earlier line may have made it: reuse, never fail
+            body["slug"] = str(raw.get("slug", "") or "")  # a replace keeps the target's
             return ALREADY_THERE if term_id(target, route, body)[1] else ""
     elif line.kind == "pattern":
         body = {

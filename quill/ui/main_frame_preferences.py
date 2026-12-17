@@ -804,11 +804,12 @@ class PreferencesMixin:
                         c.SetName(_sl)
                         set_spoken_name(c, _sl)
                         c.SetStringSelection(_lv.get(_cv, _ls[0]))
+                        # Caption first, with the unit: a spin's edit is named only
+                        # by the static text just before it (GATE-CTLLABEL).
+                        ms_label = wx.StaticText(_pp, label="Custom value, milliseconds:")
                         spin = wx.SpinCtrl(_pp, min=_cmin, max=_cmax, value=str(_cur))
                         set_accessible_name(spin, _custom_sl)
                         set_spoken_name(spin, _custom_sl)
-                        ms_label = wx.StaticText(_pp, label="ms")
-                        ms_label.SetName(_custom_sl + " (milliseconds)")
                         # Wire enable/disable of the spin to the chooser.
                         spin.Enable(_lv.get(_cv, _ls[0]) == _custom_label_value)
                         c.Bind(
@@ -831,8 +832,8 @@ class PreferencesMixin:
                     )
                     choice, spin, ms_label = _make_timeout_row()
                     row.Add(choice, 1, wx.EXPAND | wx.RIGHT, 8)
-                    row.Add(spin, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
-                    row.Add(ms_label, 0, wx.ALIGN_CENTER_VERTICAL)
+                    row.Add(ms_label, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 4)
+                    row.Add(spin, 0, wx.ALIGN_CENTER_VERTICAL)
                     sizer.Add(row, 0, wx.EXPAND | wx.ALL, 6)
                     readers[spec.key] = lambda c=choice, m=value_for_label, d=str(current): m.get(
                         c.GetStringSelection(), d

@@ -532,3 +532,26 @@ def test_a_failed_menu_copy_leaves_the_sites_existing_menu_alone() -> None:
     # "title" is missing from the winner's item: nothing may have been deleted.
     assert not outcome.ok
     assert not [w for w in target.writes if w[0] == "DELETE" and "51" in w[1]]
+
+
+def test_a_refused_old_link_is_named_and_the_rest_are_still_removed() -> None:
+    """#3302: one refused delete stopped the loop and said only "refused", leaving
+    the new links beside every old one with no word about the duplicates."""
+    winner = {
+        "home": "https://a.example",
+        "items": [{"id": 1, "title": "Home", "url": "https://a.example/", "order": 1}],
+    }
+
+    class RefusesOne(Api):
+        def delete(self, route: str, **params: Any) -> Any:
+            if route == "wp/v2/menu-items/52":
+                raise WordPressApiError("refused", status=403)
+            return super().delete(route, **params)
+
+    target = RefusesOne()
+    mine = {"id": 5, "items": [{"id": 51}, {"id": 52}, {"id": 53}]}
+    outcome = ops.menu_copy(target, "B", "Footer", winner, mine, "https://b.example")
+    deleted = [w[1] for w in target.writes if w[0] == "DELETE"]
+    assert deleted == ["wp/v2/menu-items/51", "wp/v2/menu-items/53"]
+    assert not outcome.ok
+    assert "1 of its old links could not be removed" in outcome.words

@@ -63,6 +63,9 @@ FAMILY_LOCAL_FIELDS: frozenset[str] = frozenset({
     # Keeping your words on this computer (D-5's opt-in history) is a choice
     # about what each program stores, like a consent: never shared.
     "windows_dictation_history_days",
+    # Find speakers is meant to differ by program (transcription plan,
+    # section 4: on in Cast and Transcribe, off in the editors).
+    "windows_dictation_find_speakers",
 })
 
 
@@ -161,6 +164,9 @@ class DictationSettings:
     # (shares_by_default) -- a text rather than a bool so that QUILL Lite,
     # which saves only what differs from the default, keeps the decision too.
     windows_dictation_share_family: str = ""
+    # 2026-12-15 (transcription plan, section 4): Transcribe a Recording's
+    # Find speakers check box, remembered; off unless the person ticks it.
+    windows_dictation_find_speakers: bool = False
 
 
 def load_fields(data: Mapping[str, Any]) -> dict[str, Any]:
@@ -256,6 +262,7 @@ def load_fields(data: Mapping[str, Any]) -> dict[str, Any]:
         ),
         "windows_dictation_self_repair": bool(data.get("windows_dictation_self_repair", False)),
         "windows_dictation_polish": bool(data.get("windows_dictation_polish", False)),
+        "windows_dictation_find_speakers": bool(data.get("windows_dictation_find_speakers", False)),
         SHARE_FIELD: _loaded_share(data),
     }
 

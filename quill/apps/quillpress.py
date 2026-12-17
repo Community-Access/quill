@@ -206,10 +206,10 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
         file_menu = wx.Menu()
         rows = (
             ("&New Post...\tCtrl+N", self._wordpress_commands.cmd_new_post),
-            ("New &Page...", self._wordpress_commands.cmd_new_page),
+            ("New Pa&ge...", self._wordpress_commands.cmd_new_page),
             ("&Open Page or Post...\tCtrl+O", self._wordpress_commands.cmd_open),
-            ("&Save Local As...\tCtrl+S", self.save_as),
-            ("Save Draft to &Site", self._wordpress_commands.cmd_save_draft),
+            ("Save Local &As...\tCtrl+S", self.save_as),
+            ("Save &Draft to Site", self._wordpress_commands.cmd_save_draft),
             ("&Publish or Update...", self._wordpress_commands.cmd_publish),
             ("&Schedule Publish...", self._wordpress_commands.cmd_schedule),
             ("&WordPress Workbench...", self.open_workbench),
@@ -235,8 +235,8 @@ class QuillPressFrame(AppShellFrame, HostedAiMixin):
 
         forms_menu = wx.Menu()
         for label, handler in (
-            ("New &Form...", self._forms_commands.cmd_new_form),
-            ("Check This &Form...", self._forms_commands.cmd_check),
+            ("&New Form...", self._forms_commands.cmd_new_form),
+            ("&Check This Form...", self._forms_commands.cmd_check),
             ("&Fill It In Yourself...", self._forms_commands.cmd_fill_in),
             ("Form &Properties...", self._forms_commands.cmd_properties),
         ):

@@ -1,13 +1,11 @@
 # Phonon Voices -- Product Requirements
 
-Version 0.2, 2026-11-03. **Status: phases 1 and 2 shipped** in QUILL and QUILL
-Studio (PR #1747, 2026-11-02): Phonon 31m and its 37 English voices ship in the
-shared runtime, in Read Aloud, audio export, voice previews, batch export and
-Studio narration. Where the build differs from this plan, the code and its
-docstrings (`quill/core/speech/phonon_tts.py`) are the record: the CPU check asks
-Windows for AVX2 instead of spawning a probe process, the model ships bundled
-rather than downloaded, and the speed range is 0.85 to 1.3, measured. Phases 3
-and 4 are still to do.
+Version 0.3, 2026-12-16. **English voices on first use** (#4481).
+Phonon 31m already works in Read Aloud, audio export, voice previews, batch
+export and Studio narration. The shared runtime keeps the ptts engine and
+checksum list. Speech Settings offers an optional English pack. Existing
+local and bundled copies remain usable. The speed range is 0.85 to 1.3.
+Streaming and gated 40m models stay separate from this change.
 
 The research behind it, with a link for every outside claim and the prototype
 measurements from this computer, is
@@ -112,15 +110,13 @@ Non-goals:
   `win_amd64`, about 7 MB). One model is loaded and cached, exactly like
   `_get_cached_kokoro_onnx`, registered with `lifecycle_service` as
   `tts:phonon` so low-resource mode can evict it.
-- R-8. **The CPU check runs before the import, in a child process.** A library
-  built for AVX2 that lands on a CPU without it dies with an illegal-instruction
-  exception that Python cannot catch, which would take QUILL down with it. A
-  short child process imports `ptts` and speaks one word from the local model;
-  QUILL records the result per machine (CPU name and Windows build) and only
-  then imports `ptts` in its own process. The check reruns when either changes.
-- R-9. **Always a local path.** QUILL never constructs the model without a local
-  folder and never asks for a voice the folder lacks. The library has a Hugging
-  Face fetch path for both; QUILL must never reach it (R-40).
+- R-8. **Check the processor before any import or download.** On Windows
+  x86, ask the operating system whether AVX2 is available. If it is absent,
+  explain that Phonon needs AVX2. Suggest Piper or the system voice.
+- R-9. **Always use local paths.** Check for the model, tokenizer, default
+  voice, configuration and voice list. Check a named voice is present on
+  disk before synthesis. Pass the folder and local catalogue explicitly to
+  ptts. Never let the library fetch a model or voice (R-40).
 - R-10. **Speech is per sentence span, written to WAV and played through
   QUILL's existing player**, the same shape as Kokoro and Piper, so pause,
   resume, the cursor and the synthesis cache all work unchanged. Streaming
@@ -137,25 +133,27 @@ Non-goals:
 
 | Model | Size | Licence | Delivery in phase 1 |
 |---|---|---|---|
-| Phonon 31m English, q8 | 64.5 MB | Apache 2.0 | mirrored on assets-v1, downloaded on request |
-| 37 English voices + default | 256 KB each, about 9.7 MB | Apache 2.0 | in the same zip |
+| Phonon 31m English, q8 | 64.5 MB | Apache 2.0 | verified first-use download |
+| 37 English voices + default | 256 KB each, about 9.7 MB | Apache 2.0 | in the same download |
 | Phonon 40m English, q8 | 74.6 MB | CC BY-NC 4.0, gated | not offered (phase 4) |
 | Phonon 40m fr, de, es, pt | 74.6 MB each (assumed same as English) | CC BY-NC 4.0, gated | not offered (phase 4) |
 | Phonon 40m multilingual | 74.6 MB | CC BY-NC 4.0, gated | not offered (phase 4) |
 | 65 non-English voices | 256 KB each, about 16.6 MB | Apache 2.0 | with the 40m models |
 
-- R-13. **Phonon 31m ships as one zip on QUILL's `assets-v1` release,**
-  `phonon-31m-en.zip`, pinned by SHA-256 in `release_assets.py` with
-  `expect_member="model.q8.gguf"`, holding `model.q8.gguf`, `config.json`,
-  `tokenizer.json`, `default-voice.safetensors`, the 37 English voice files,
-  `voices.jsonl` and the model card saved from the pinned Hugging Face commit.
-  About 75 MB. The model card goes in because neither Hugging Face repo has a
-  LICENSE file; the card is the licence statement and it must travel with the
-  bytes.
-- R-14. **The Offline Edition may bundle the same zip** as an optional
-  component, as Kokoro is today. Apache 2.0 allows it. Whether it does is D-3.
+- R-13. **Ask once before starting a transfer.** In Speech Settings, explain
+  the source, licence, folder, metered cost when applicable and approximate
+  75 MB size. No is the default; Escape cancels. Enter on a missing voice
+  offers the download even if a preview clip is available. If the engine
+  itself is missing, explain how to restore it instead. The shared downloader checks every file in
+  the English pack against the 43 SHA-256 pins in phonon_model_pins.json.
+  Keep the model card as MODEL-CARD.md and only the 37 English entries in
+  the local catalogue. Stage on the same drive and publish the whole folder
+  only after verification. Stop drops the staged files. Retry asks again.
+- R-14. **No model in new installers.** Use the app data folder under
+  phonon-models/en first, then any complete copy from an older build.
+  Both QUILL and Studio use that search order and the same Progress record.
 - R-15. **40m models: point only, until Gradium answers.** Phase 4 offers them
-  in one of two ways, decided by D-2: mirrored like 31m (with Gradium's written
+  in one of two ways, decided by D-2: mirrored separately (with Gradium's written
   permission on file), or a help page that tells people how to accept the terms
   on Hugging Face and where to put the folder, after which QUILL finds it. QUILL
   itself never signs in to Hugging Face for this.
@@ -244,20 +242,17 @@ Non-goals:
 
 ## 12. Failure and fallback
 
-- R-30. **CPU check fails (no AVX2).** Phonon is still listed, with the words
-  "needs a newer computer (AVX2)". Choosing it says, once: "Phonon needs a
-  processor from about 2015 or later, and this computer's processor is older.
-  Piper works here and sounds similar for most reading." and offers Piper. It
-  never crashes and never silently switches.
+- R-30. **No AVX2.** Identify the unsupported processor. Do not offer a
+  download. Suggest another local voice and leave the saved choice alone.
 - R-31. **Too slow on this machine.** QUILL measures the first few sentences.
   If Phonon cannot keep up -- audio running out before the next sentence is
   ready, twice in one minute -- QUILL says once: "Phonon is too slow on this
   computer to read without pauses. Piper is quicker here. Switch to Piper?"
   Yes switches for this session and offers to make it the default; No keeps
   Phonon and does not ask again until the next start.
-- R-32. **Model missing or damaged.** The SHA-256 check fails or a file is
-  absent: say which, offer the download again, and fall back the way a missing
-  Kokoro model does today.
+- R-32. **Missing or damaged model.** Explain how to get a missing pack.
+  During a transfer, report that the voices are downloading. A failed
+  checksum deletes the bad file. Explain what happened and offer Retry.
 - R-33. **Synthesis error on one passage.** Split the passage and retry, as
   Kokoro does at 400 characters; if a piece still fails, skip it, say "one
   sentence could not be read", and carry on.
@@ -272,7 +267,7 @@ Non-goals:
 - R-36. Three new entries in `quill/data/third_party/components.json`, with the
   notices regenerated:
   - `ptts` runtime: MIT OR Apache-2.0, shared runtime, Copyright Gradium.
-  - `phonon-31m`: Apache-2.0, on request (and bundled if D-3 says so).
+  - `phonon-31m`: Apache-2.0, on request.
     Obligations: keep the Apache text and the model card; credit "Phonon 31m by
     Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by
     Kyutai."
@@ -307,10 +302,13 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 
 ## 15. Privacy and network
 
-- R-40. No network at run time. The only download is the assets-v1 zip through
-  `release_assets`, which the network egress audit already lists. The audit's
-  notes record that `ptts` contains a Hugging Face fetch path that QUILL never
-  reaches, and why (R-9).
+- R-40. **Offline synthesis.** Only the confirmed QUILL download may
+  contact huggingface.co for Gradium's public phonon-31m-en and phonon-voices
+  files. Pin both revisions and every file hash. Use the shared HTTPS
+  downloader, including its size limits and redirect checks. No account,
+  document or recording is involved. Safe Mode refuses a transfer. The
+  network egress audit records the two sources and the call site. The
+  Hugging Face fetch path inside ptts must never run.
 - R-41. A test runs synthesis from a local folder with sockets blocked and fails
   on any connection attempt.
 - R-42. Text read aloud is never logged beyond what Read Aloud logs today.
@@ -320,20 +318,22 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 | Item | Size | Where |
 |---|---|---|
 | `ptts` wheel | about 7 MB compressed; installed size to measure | shared runtime (335.2 MB today) |
-| 31m model zip | about 75 MB | assets-v1, on request |
+| English pack | about 75 MB | on request |
 | English previews | about 4 to 5 MB | repo, every installer that ships previews |
 | 40m model (each) | 74.6 MB plus voices | phase 4 only |
 
 - R-43. The `ptts` wheel is pinned by version and hash in the runtime build and
   appears in the build inventory, so the notices gate sees it.
-- R-44. Portable editions of Studio decide separately whether to carry the 31m
-  zip, as they do for Kokoro.
+- R-44. Studio portable builds also omit the model. The manifest is part
+  of the packaged app and the runtime checks read it without a download.
+  Removing the English pack saves about 75 MB of uncompressed payload per
+  shared runtime. This is not a measured reduction in compressed installer size.
 
 ## 17. Tests and gates
 
 - T-1. Unit tests for `phonon_tts.py`: model folder discovery, voice listing,
-  the CPU check's cache and its invalidation, rate mapping, and the fallback
-  messages -- without importing `ptts`, by faking the child-process answer.
+  the operating system's AVX2 check, rate mapping and fallback messages.
+  Use synthetic files for download and recovery tests; no contact with the host is needed.
 - T-2. Every Read Aloud and Studio handler that gained a `phonon` branch has a
   behavioural test that calls it.
 - T-3. The network-blocked synthesis test (R-41), marked so it runs only where
@@ -346,13 +346,16 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 - T-5. A person with NVDA and a person with JAWS on the low machine, added to
   `docs/qa/screen-reader-checks-2026-10.md`: choose the voice, read a chapter,
   type during reading, fail the CPU check on a second machine.
+- T-6. Follow “Phonon English in Speech Settings” in
+  `docs/qa/screen-reader-checks-2026-12.md` for the offer, Progress, focus
+  return, braille and display scaling in QUILL and Studio.
 
 ## 18. Phases
 
 | Phase | What | Size |
 |---|---|---|
 | 0 | Measure on real machines (the research note, section 5); Jeff decides go or stop | one evening; no repo change |
-| 1 | 31m in Read Aloud: engine, CPU check, download, settings, notices, tests | about 600 to 900 lines plus tests; 7 MB runtime, 75 MB mirror |
+| 1 | 31m in Read Aloud: engine, CPU check, download, settings, notices, tests | about 600 to 900 lines plus tests; 7 MB runtime, 75 MB download |
 | 2 | Studio narration and Voice Previews | about 200 to 300 lines; 4 to 5 MB samples |
 | 3 | Streaming first audio and the slow-machine detector tuned from field reports | about 200 lines |
 | 4 | 40m models, after Gradium answers | about 150 lines; 75 MB per model on the mirror if permitted |
@@ -370,7 +373,7 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 - K-5. **The 40m gate.** Mirroring without asking could sour the relationship
   with a vendor that has shown it is willing to help. Mitigated by D-2.
 - K-6. **In-process native code.** A crash in `ptts` is a crash in QUILL.
-  Mitigated by the child-process check; if crashes appear in the field, move
+  Check AVX2 before importing the engine; if crashes appear in the field, move
   synthesis into a worker process like the one Piper already uses.
 
 ## 20. Open decisions for Jeff
@@ -380,8 +383,8 @@ an email address, and a 2,000-word chapter; five runs, median reported.
 - D-2. **Ask Gradium to mirror the 40m models?** Recommended: yes, now, by
   email, naming QUILL as free and non-commercial for blind readers and citing
   the iOS Phonon app as precedent. Until they answer, point only.
-- D-3. **Bundle 31m in the Offline Edition?** Recommended: yes, as an optional
-  component beside Kokoro, after phase 1 has been used for one release.
+- D-3. **Decided 15 December 2026 (#4481).** Keep the English model and
+  voices out of the installer. Preserve copies bundled by older versions.
 - D-4. **Build a non-AVX2 `ptts` wheel ourselves?** Recommended: not in phase 1.
   The licence allows it, but it means building and signing third-party Rust code
   in QUILL's CI, and it will be slower without the AVX kernels. Revisit if the

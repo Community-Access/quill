@@ -23,6 +23,7 @@ newest first, capped per document so the folder does not grow without end.
 
 from __future__ import annotations
 
+import logging
 import re
 from collections.abc import Mapping
 from dataclasses import asdict, dataclass, field
@@ -32,7 +33,10 @@ from typing import Any
 from uuid import uuid4
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, write_json_atomic
+from quill.core.wordpress.store_guard import CHANGE_LOCK, read_for_change
+
+logger = logging.getLogger(__name__)
 
 MAX_VERSIONS = 50
 
@@ -249,19 +253,24 @@ class LocalStore:
             text_format=copy.text_format,
             properties=dict(copy.properties),
         )
-        versions = self.versions(copy.key)
-        # Two identical versions in a row say nothing new.
-        if versions and versions[0].text == version.text and versions[0].title == version.title:
-            return versions[0]
-        versions.insert(0, version)
-        self._write_versions(copy.key, versions[:MAX_VERSIONS])
+        with CHANGE_LOCK:
+            try:
+                raw = read_for_change(self._dir(copy.key) / "versions.json", list)
+            except StoreUnreadableError as exc:
+                # Never written over: the earlier versions are worth more than this one.
+                logger.warning("wordpress versions: %s Not saving over it.", exc)
+                return version
+            versions = _versions_from(raw)
+            # Two identical versions in a row say nothing new.
+            if versions and versions[0].text == version.text and versions[0].title == version.title:
+                return versions[0]
+            versions.insert(0, version)
+            self._write_versions(copy.key, versions[:MAX_VERSIONS])
         return version
 
     def versions(self, key: str) -> list[Version]:
         raw = read_json(self._dir(key) / "versions.json", default=[])
-        if not isinstance(raw, list):
-            return []
-        return [Version(**v) for v in raw if isinstance(v, dict) and "id" in v]
+        return _versions_from(raw) if isinstance(raw, list) else []
 
     def restore(self, copy: WorkingCopy, version_id: str) -> WorkingCopy:
         """Put a version in the working copy. Keeps what it replaces first. Never sends."""
@@ -340,3 +349,16 @@ def swap_uploads(text: str, swaps: Mapping[str, str]) -> str:
 
 def _safe(part: str) -> str:
     return re.sub(r"[^A-Za-z0-9_.-]", "_", part) or "_"
+
+
+def _versions_from(raw: list[Any]) -> list[Version]:
+    """The versions in *raw*; one entry that cannot be read skips itself."""
+    known = set(Version.__dataclass_fields__)
+    out: list[Version] = []
+    for item in raw:
+        if isinstance(item, dict) and "id" in item:
+            try:
+                out.append(Version(**{k: v for k, v in item.items() if k in known}))
+            except TypeError:
+                continue
+    return out

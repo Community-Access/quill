@@ -247,6 +247,18 @@ That is the last thing QUILL Lite itself told you, not the last thing your
 screen reader read. It also tells you what Activity can do about it. If nothing
 has happened yet, it says so.
 
+### Notifications (Alt+H, N)
+
+Open **Help > Notifications...** (**Alt+H, N**) or choose the Notifications
+cell on the status bar. Press **Enter** to review a result. A transcript opens
+in a new document. Failed transcriptions and model downloads take you to
+**Progress**.
+
+Press **Shift+F9** for **Activity**. Recent speech model downloads are still
+there after you restart. **Clear List** clears the session. To remove a saved
+download record, select it in **Progress** and choose **Forget**. This keeps
+the installed files.
+
 ### When a settings file cannot be saved
 
 QUILL Lite tells you once, and keeps your changes for the rest of the session.

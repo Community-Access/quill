@@ -20,6 +20,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from quill.core.counted import plural
+from quill.core.storage import StoreUnreadableError
 from quill.core.wordpress import cdp
 from quill.core.wordpress import checks as chk
 from quill.core.wordpress import local as lc
@@ -367,11 +368,13 @@ class WordPressSiteCheckCommands:
         def done(result: tuple[sf.SiteFix, int, int, str]) -> None:
             fix, failed, skipped, stopped = result
             if fix.items:
-                self._fix_store().add(fix)
-                said = (
-                    f"{verb} {_pages(len(fix.items))} on {profile.name}. "
-                    "Undo Site Fix puts them back."
-                )
+                try:
+                    self._fix_store().add(fix)
+                    undo = "Undo Site Fix puts them back."
+                except StoreUnreadableError as error:
+                    # The earlier fixes' undo records are never written over (#3269).
+                    undo = f"Undo Site Fix could not record this change: {error.args[0]}"
+                said = f"{verb} {_pages(len(fix.items))} on {profile.name}. {undo}"
             else:
                 said = f"Nothing was changed on {profile.name}."
             if failed:
@@ -487,9 +490,12 @@ class WordPressSiteCheckCommands:
                 return sum(1 for s in stamps if s)
 
             def sent(count: int) -> None:
-                if count:
-                    self._fix_store().mark_undone(profile.id, fix.id)
                 said = f"Put back {_pages(count)} on {profile.name}."
+                if count:
+                    try:
+                        self._fix_store().mark_undone(profile.id, fix.id)
+                    except StoreUnreadableError as error:
+                        said += f" {error.args[0]}"
                 if count < len(safe):
                     said += f" {len(safe) - count} could not be changed; try Undo again later."
                 self.host.announce(said)

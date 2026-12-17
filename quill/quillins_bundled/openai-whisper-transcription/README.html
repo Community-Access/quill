@@ -176,13 +176,14 @@
   </style>
 </head>
 <body>
-<h1 id="openai-whisper-transcription">OpenAI Whisper Transcription</h1>
-<p>Adds <strong>OpenAI Whisper</strong> as a cloud transcription
-provider in QUILL.</p>
-<p>Once enabled and given an OpenAI API key, “OpenAI Whisper” appears as
+<h1 id="openai-transcription">OpenAI Transcription</h1>
+<p>Adds <strong>OpenAI’s gpt-transcribe</strong> as a cloud
+transcription provider in QUILL. (It used whisper-1 until OpenAI
+deprecated it; whisper-1 shuts down on 26 February 2027.)</p>
+<p>Once enabled and given an OpenAI API key, “OpenAI (gpt-transcribe)” appears as
 a provider in <strong>Tools → Speech → Whisperer</strong> wherever you
-transcribe an audio or video file. It is best-in-class for accuracy
-across 99+ languages.</p>
+transcribe an audio or video file. It is accurate across many
+languages. It returns plain text, without timestamps.</p>
 <h2 id="privacy">Privacy</h2>
 <p>This is a <strong>cloud</strong> provider. Audio is uploaded to
 OpenAI <strong>only</strong> when you explicitly transcribe a file with

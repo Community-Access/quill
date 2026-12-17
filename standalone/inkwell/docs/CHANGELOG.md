@@ -6,6 +6,18 @@ Quill Inkwell 1.0.0 is its first public release, and it has not been published
 yet. The testing build is **1.0.0 (build 2)**. First, the work since the first
 build, grouped by subject; then the first build itself.
 
+### Use the tray menu throughout the day (2026-12-16)
+
+You can open the tray menu again while dictation is paused. Its Quick Insert,
+Resume and Discard commands stay available while the menu is open. Closing
+it releases the temporary menu items. Earlier builds kept them until exit and
+could run out of window IDs.
+
+### The Command Palette key (2026-12-14)
+
+**Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
+opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
+
 ### A library that cannot be read is kept, not replaced (FUX-05, 2026-11-24)
 
 When `abbreviations.json` could not be read, Inkwell started with its built-in

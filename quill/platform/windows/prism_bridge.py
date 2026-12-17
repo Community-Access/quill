@@ -19,6 +19,7 @@ from quill.platform.windows.braille_output import (
     braille_via_prism,
     prism_supports_braille,
 )
+from quill.platform.windows.prism_context import shared_prism_context
 
 logger = logging.getLogger(__name__)
 
@@ -576,7 +577,7 @@ def _probe_prism_backend() -> tuple[Any | None, Any | None, str]:
     if prism_module is None:
         return None, None, "missing"
     try:
-        context = prism_module.Context()
+        context = shared_prism_context(prism_module)  # never freed: see prism_context
     except Exception:  # noqa: BLE001
         return None, None, "context_error"
     # Prefer the SR backend that is live at runtime (matching the running reader)

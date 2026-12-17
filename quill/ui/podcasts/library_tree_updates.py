@@ -15,9 +15,11 @@ logger = logging.getLogger(__name__)
 
 
 def _key(node: Any) -> tuple[str, str]:
+    # Needs Review and its shows carry their own kinds: Enter on them opens
+    # Review Feed Repairs, never the show's play or the folder's toggle.
     return (
-        ("show", node.id)
-        if node.kind == "show"
+        (node.kind, node.id)
+        if node.kind in ("show", "review", "review_show")
         else ("group", node.id)
         if node.id == NO_FOLDER
         else ("folder", node.id)
@@ -164,11 +166,12 @@ def reload_tree(host: Any, *, keep_key: tuple[Any, ...] | None = None) -> None:
 
     def refresh_expanded_show(item: Any, show: Any) -> Any:
         limit = getattr(host, "_EPISODES_PER_SHOW_NODE", 200)
-        ordered = sort_episodes(show.episodes, "newest_first", limit=limit)
+        listed = [episode for episode in show.episodes if not episode.hidden]  # Hide Episode
+        ordered = sort_episodes(listed, "newest_first", limit=limit)
         expected = [
             ("episode", f"{show.id}\x00{episode.guid}", episode.title) for episode in ordered
         ]
-        hidden = len(show.episodes) - limit
+        hidden = len(listed) - limit
         if hidden > 0:
             expected.append((
                 "more",

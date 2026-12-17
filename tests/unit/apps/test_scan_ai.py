@@ -106,8 +106,7 @@ def window(quill_data_dir, wx_session_app, tmp_path, monkeypatch):
 
     service.ask, service.converse = ask, converse
     service._chatgpt = Account()
-    # Scan offers only an own key or Auto (2026-12-08): a saved Gemini key,
-    # chosen. No real key is read; has_own_key answers for the stored one.
+    # Test the separately selected own-key route. The fixture never reads a real key.
     from quill.core.ai import own_key
 
     monkeypatch.setattr(own_key, "has_own_key", lambda provider: provider == "gemini")
@@ -184,8 +183,9 @@ def test_the_ai_menu_is_in_the_family_shape_before_help(window):
     ]
     accounts = next(i for i in ai_menu(window).GetMenuItems() if i.IsSubMenu()).GetSubMenu()
     inner = [i.GetItemLabel() for i in accounts.GetMenuItems()]
-    assert inner == [
-        "Use My &Own AI Key...\tAlt+F2",
+    assert inner[:1] == ["Use My &Own AI Key...\tAlt+F2"]
+    assert "Use My C&hatGPT Subscription..." in inner[1]
+    assert inner[2:] == [
         "AI U&sage...\tCtrl+Alt+Shift+F2",
         "&Privacy Agreement...\tCtrl+Alt+Shift+K",
     ]
@@ -234,12 +234,13 @@ def test_view_follows_edit_as_in_every_other_editor(window):
 
 
 def test_choose_your_ai_never_offers_copilot_or_codex_in_scan(window):
-    """Nor the free AI or a ChatGPT plan: every AI feature in Scan reads or makes a
-    picture with the person's own key (2026-12-08)."""
+    """Scan offers ChatGPT without adding coding agents or the free AI."""
     rows = [row.connection for row in window._ai_service().connection_rows()]
-    assert rows == ["own_key", "auto"]
+    assert rows == ["chatgpt", "own_key", "auto"]
     accounts = next(i for i in ai_menu(window).GetMenuItems() if i.IsSubMenu()).GetSubMenu()
-    assert not any("ChatGPT" in item.GetItemLabel() for item in accounts.GetMenuItems())
+    assert any(
+        "ChatGPT" in item.GetItemLabel().replace("&", "") for item in accounts.GetMenuItems()
+    )
     assert window._ai_host().ai_own_key_providers == ("openai", "gemini", "claude")
 
 
@@ -281,13 +282,12 @@ def test_ai_actions_dim_while_no_ai_is_chosen_and_signed_in(window, tmp_path, mo
     assert enabled("cmd_ai_chat_key") and window.ai_action_states(every) == every
 
 
-@pytest.mark.parametrize("before", ["free", "chatgpt", ""])
-def test_a_choice_scan_no_longer_offers_reads_as_auto_and_finds_the_key(window, before):
-    """A Scan set to the free AI or ChatGPT before they were removed, or a new
-    one whose first choice would be the free AI, finds the saved key."""
+@pytest.mark.parametrize(("before", "expected"), [("free", "auto"), ("", "chatgpt")])
+def test_legacy_scan_routes_preserve_the_users_available_connections(window, before, expected):
+    """A free choice falls back to Auto; a signed-in plan is a valid migrated choice."""
     window._ai_host().settings.ai_connection = before
     window._app_ai_relabel()
-    assert window._ai_service().connection == "auto"
+    assert window._ai_service().connection == expected
     assert window._app_ai_can_act()
 
 

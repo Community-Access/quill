@@ -70,7 +70,8 @@ def _assert_inno_build(path: str, version: str, build: int) -> None:
 
 
 def _readme_version(app: str) -> str:
-    return _one(r"^Version ([0-9][^,\s]*), released", _read(f"standalone/{app}/README.md"), app)
+    pattern = r"^(?:## )?Version (\d+\.\d+\.\d+)(?:$|, released\b)"
+    return _one(pattern, _read(f"standalone/{app}/README.md"), app)
 
 
 @pytest.mark.parametrize(

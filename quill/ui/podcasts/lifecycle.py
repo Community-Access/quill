@@ -53,6 +53,10 @@ def install(host: Any) -> None:
 
             deactivate(host)
             try:
+                if not getattr(host, "_cast_closing", False):
+                    stop = getattr(host, "_suspend_cast_recordings", None)
+                    if callable(stop):
+                        stop()
                 cancel_preparations(host)
                 from quill.ui.podcasts.feed_refresh import shutdown_feed_checks
 

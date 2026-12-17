@@ -30,6 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from quill.core.storage import write_text_atomic
 from quill.core.windows_dictation.cloud.errors import CloudFieldError
 from quill.core.windows_dictation.cloud.types import CloudProvider
 
@@ -193,7 +194,9 @@ def _save_file(provider: CloudProvider, key: str, label: str, value: str) -> str
         raise CloudFieldError(f"That file could not be read. Check {label}.", field=label) from None
     _remember(text)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(backend.protect(text), encoding="utf-8")
+    # Temp file + os.replace: a crash mid-write used to leave a truncated copy
+    # that read back as "not saved", with the good one already gone (#2710).
+    write_text_atomic(target, backend.protect(text), encoding="utf-8")
     return str(target)
 
 

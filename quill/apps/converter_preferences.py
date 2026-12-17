@@ -21,7 +21,7 @@ from typing import Any
 from quill.core.app_settings_index import CONVERTER_SETTINGS
 from quill.core.settings_finder import SettingEntry, moved_to
 
-__all__ = ["go_to_setting", "open_preferences", "set_open_when_done"]
+__all__ = ["go_to_setting", "open_preferences", "set_auphonic_beta", "set_open_when_done"]
 
 #: Main-window settings -> the attribute holding the control.
 _MAIN_CONTROLS = {
@@ -60,6 +60,17 @@ def open_preferences(host: Any) -> None:
                 bool(settings.show_advanced),
                 key="converter.show_advanced",
             ),
+            PreferenceCheckbox(
+                "&Auphonic (beta)",
+                "Auphonic (beta): send the queue's sound files to your own "
+                "Auphonic account to be post-produced online. Off unless you "
+                "check it. Checked, the Convert menu gains Process with Auphonic, "
+                "Auphonic Work Waiting, Auphonic Production History and Auphonic "
+                "Account, with their keys, straight away. Unchecked, they are "
+                "hidden, and your stored token, history and waiting work are kept.",
+                bool(settings.auphonic_beta),
+                key="converter.auphonic_beta",
+            ),
         ],
         actions=[app_sounds.preference_action(host, key=app_sounds.SETTING_KEY)],
         announce_cb=host._announce,
@@ -69,7 +80,7 @@ def open_preferences(host: Any) -> None:
     result = dialog.show()
     if result is None:
         return
-    (open_when_done, show_advanced), _choices, _texts = result
+    (open_when_done, show_advanced, auphonic), _choices, _texts = result
     # Only what changed is applied, and each change says itself; an OK that
     # changed nothing says nothing, because nothing happened.
     if open_when_done != bool(settings.open_folder_when_done):
@@ -79,6 +90,8 @@ def open_preferences(host: Any) -> None:
         host.set_advanced_visible(show_advanced)
         _check_menu(host, "_advanced_item", show_advanced)
         host._announce("Advanced Options shown." if show_advanced else "Advanced Options hidden.")
+    if auphonic != bool(settings.auphonic_beta):
+        set_auphonic_beta(host, auphonic)
 
 
 def set_open_when_done(host: Any, value: bool) -> None:
@@ -89,6 +102,25 @@ def set_open_when_done(host: Any, value: bool) -> None:
         "The output folder opens when a conversion finishes."
         if value
         else "The output folder no longer opens by itself."
+    )
+
+
+def set_auphonic_beta(host: Any, value: bool) -> None:
+    """Preferences, Auphonic (beta): show or hide every Auphonic row at once.
+
+    Only the switch changes. The token in the credential store, Production
+    History and the waiting work stay exactly as they were, to be there again
+    the moment it is checked.
+    """
+    from quill.apps.converter_menu import show_auphonic_rows
+
+    host._settings.auphonic_beta = bool(value)
+    host._remember()
+    show_auphonic_rows(host)
+    host._announce(
+        "Auphonic is on. Process with Auphonic and its other rows are in the Convert menu."
+        if value
+        else "Auphonic is off. Its rows are hidden; your token and history are kept."
     )
 
 

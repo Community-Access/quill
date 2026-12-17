@@ -28,6 +28,7 @@ from quill.core.a11y_regions import RegionTracker
 from quill.core.commands import CommandRegistry
 from quill.core.features import FeatureManager
 from quill.core.keymap import DEFAULT_KEYMAP, load_keymap
+from quill.core.keymap_query import split_chord_segments
 from quill.core.safety.feature_lock import load_feature_locks
 from quill.core.settings import load_settings
 from quill.platform.announce_engine import AnnouncementEngine
@@ -287,15 +288,10 @@ class AppShellFrame(
             return None
 
     def _keep_menu_ids(self, *refs: object) -> None:
-        """Pin wx.NewIdRef objects for the frame's lifetime.
+        """Reserve each ID as long as its binding, including during a bar replacement."""
+        from quill.ui.menu_lifetime import keep_ids
 
-        A NewIdRef reserves its id only while the Python reference lives; menu
-        builders that let their id refs go out of scope hand the same numeric
-        id to whatever allocates one next (a tray popup, a favorites submenu
-        entry), and that item's wxEVT_MENU then also matches the original
-        frame binding -- the 'About opens at random' bug. Every menu builder
-        passes its id refs here."""
-        self._menu_id_refs.extend(refs)
+        keep_ids(self, refs)
 
     def _apply_app_keymap(self, app_id: str) -> None:
         """Merge this app's own menu accelerators in as defaults (in memory).
@@ -311,9 +307,8 @@ class AppShellFrame(
 
     def _menu_label(self, title: str, command_id: str) -> str:
         binding = self._binding_for(command_id)
-        # A comma means a chord binding; wx would misparse the text after the
-        # tab as a bare accelerator (#612), so chords stay off shell labels.
-        if not binding or "," in binding:
+        # A two-step chord stays off the label (wx misparses it, #612); Ctrl+, is one step.
+        if not binding or len(split_chord_segments(binding)) > 1:
             return title
         return f"{title}\t{binding}"
 
@@ -546,16 +541,20 @@ class AppShellFrame(
             return
         title = self.frame.GetTitle()
         menu = wx.Menu()
-        show_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
-        menu.Append(show_id, f"&Show {title}")
-        menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(self._restore_from_tray), id=show_id)
-        menu.AppendSeparator()
-        build_menu(menu)
-        menu.AppendSeparator()
-        menu.Append(exit_id, f"&Exit {title}")
-        menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(self._exit_application), id=exit_id)
-        self._tray_icon.PopupMenu(menu)
-        menu.Destroy()
+        try:
+            show_id, exit_id = wx.NewIdRef(), wx.NewIdRef()
+            menu.Append(show_id, f"&Show {title}")
+            menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(self._restore_from_tray), id=show_id)
+            menu.AppendSeparator()
+            build_menu(menu)
+            menu.AppendSeparator()
+            menu.Append(exit_id, f"&Exit {title}")
+            menu.Bind(wx.EVT_MENU, lambda _e: wx.CallAfter(self._exit_application), id=exit_id)
+            self._tray_icon.PopupMenu(menu)
+        finally:
+            from quill.ui.menu_lifetime import destroy_menu
+
+            destroy_menu(menu)
 
     # -- hardware media keys ---------------------------------------------------
 

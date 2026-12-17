@@ -144,7 +144,7 @@ class ListStudioMixin:
         result = self._show_message_box(
             message, "Convert list type", wx.YES_NO | wx.NO_DEFAULT | wx.ICON_WARNING
         )
-        return result == wx.ID_YES
+        return result in (wx.YES, wx.ID_YES)
 
     def _list_studio_app_default(self) -> object:
         """The app-scope defaults: saved ``settings.list_studio_settings`` or the PRD defaults."""

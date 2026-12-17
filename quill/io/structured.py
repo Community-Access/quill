@@ -5,8 +5,8 @@ import io
 import json
 import sqlite3
 import tomllib
-import xml.etree.ElementTree as ET
 import zipfile
+from collections.abc import Callable
 from pathlib import Path
 
 from quill.core.document import Document
@@ -14,6 +14,7 @@ from quill.core.epub import epub_metadata, load_epub_book, render_epub_book
 from quill.core.pdf_ocr_install import PACK_ASSISTED_SUFFIXES, extraction_pack_missing
 from quill.core.pdf_open import read_pdf_for_open
 from quill.core.safe_archive import check_zip_safety
+from quill.core.safe_xml import UnsafeXMLError
 from quill.core.safe_xml import fromstring as safe_xml_fromstring
 from quill.io.markitdown_bridge import convert_with_markitdown
 from quill.io.office_text import (
@@ -198,7 +199,12 @@ def _format_pdf(path: Path, *, password: str | None = None) -> tuple[str, dict[s
 
 
 def _format_structured_text(raw_text: str, suffix: str) -> tuple[str, dict[str, object]]:
-    """Pretty-print / validate a structured text file, falling back to raw on failure.
+    """Validate (or, for a notebook or TSV, render) a structured text file.
+
+    JSON, XML and TOML open **exactly as written** (#2762): parsed only to check
+    them, never re-serialized, because Save writes the editor text verbatim and an
+    unedited open-and-save used to sort every JSON key and drop XML's declaration,
+    comments, processing instructions and namespace prefixes.
 
     A malformed structured file (invalid JSON, TOML, XML, CSV, or notebook) must never
     crash the open flow — the user asked to *see* the file, most often precisely because
@@ -207,9 +213,9 @@ def _format_structured_text(raw_text: str, suffix: str) -> tuple[str, dict[str, 
     note in the metadata instead of letting the exception propagate (#1228).
     """
     formatters: dict[str, tuple[str, str, object]] = {
-        ".json": ("json", "json", lambda t: _format_json(t)),
-        ".toml": ("toml", "toml", lambda t: _validate_toml(t)),
-        ".xml": ("xml", "xml", lambda t: _format_xml(t)),
+        ".json": ("json", "json", lambda t: _checked(json.loads, t)),
+        ".toml": ("toml", "toml", lambda t: _checked(tomllib.loads, t)),
+        ".xml": ("xml", "xml", lambda t: _checked(safe_xml_fromstring, t)),
         ".csv": ("csv", "delimited", lambda t: _format_delimited(t, delimiter=",")),
         ".tsv": ("tsv", "delimited", lambda t: _format_delimited(t, delimiter="\t")),
         ".ipynb": ("ipynb", "notebook", lambda t: _format_notebook(t)),
@@ -220,9 +226,11 @@ def _format_structured_text(raw_text: str, suffix: str) -> tuple[str, dict[str, 
     source_kind, engine, formatter = entry
     try:
         text = formatter(raw_text)  # type: ignore[operator]
-    except (ValueError, SyntaxError, csv.Error) as exc:
+    except (ValueError, SyntaxError, csv.Error, UnsafeXMLError) as exc:
         # ValueError covers json.JSONDecodeError and tomllib.TOMLDecodeError;
-        # SyntaxError covers ElementTree's ParseError; csv.Error covers delimited parsing.
+        # SyntaxError covers ElementTree's ParseError; csv.Error covers delimited
+        # parsing; UnsafeXMLError is an XML file declaring entities or a DTD, which
+        # the safe parser refuses: it still opens, as text, never expanded.
         return (
             raw_text,
             {
@@ -235,20 +243,9 @@ def _format_structured_text(raw_text: str, suffix: str) -> tuple[str, dict[str, 
     return text, {"source_kind": source_kind, "engine": engine, "quality_score": 100}
 
 
-def _format_json(text: str) -> str:
-    payload = json.loads(text)
-    return json.dumps(payload, indent=2, ensure_ascii=False, sort_keys=True) + "\n"
-
-
-def _validate_toml(text: str) -> str:
-    tomllib.loads(text)
+def _checked(parse: Callable[[str], object], text: str) -> str:
+    parse(text)  # raises on a malformed (or, for XML, unsafe) file
     return text
-
-
-def _format_xml(text: str) -> str:
-    root = safe_xml_fromstring(text)
-    ET.indent(root, space="  ")
-    return ET.tostring(root, encoding="unicode") + "\n"
 
 
 def _format_delimited(text: str, delimiter: str) -> str:

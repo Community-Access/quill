@@ -2,6 +2,9 @@
 
 ## 1.0.0
 
+- Workbench Options, in the GitHub Workbench's Tools menu, opens on Ctrl+Comma,
+  the key that opens the settings in every QUILL app; it was Ctrl+Shift+O
+  (2026-12-14). The Command Palette is Ctrl+Shift+P.
 - Added the standalone Quill GitHub app shell.
 - Reached the shared GitHub Workbench.
 - Added account management, local file editing and command palette support.

@@ -201,7 +201,7 @@ def _current_section(place: str, report: Any, settings: Any, checked: object) ->
     return [line for line in lines if line]
 
 
-def _forecast_section(report: Any, settings: Any) -> list[str]:
+def _forecast_section(report: Any, settings: Any, *, include_outlooks: bool = True) -> list[str]:
     compact = _compact(settings)
     lines: list[str] = []
     periods = report.periods[: settings.forecast_period_count]
@@ -219,13 +219,13 @@ def _forecast_section(report: Any, settings: Any) -> list[str]:
             lines.append(_period_detail_text(period).replace("\n", ". ", 1))
         else:
             lines.append(f"{period.name}: {_temp_words(period)}, {period.short_forecast}.")
-    if report.hourly:
+    if include_outlooks and report.hourly:
         if not compact:
             lines.append("")
         source = NWS if report.office else OPEN_METEO
         lines.append(f"Hourly, the next {len(report.hourly)} hours ({source}):")
         lines.extend(hour.line for hour in report.hourly)
-    if report.daily:
+    if include_outlooks and report.daily:
         if not compact:
             lines.append("")
         lines.append(f"Daily outlook, {len(report.daily)} days ({OPEN_METEO}):")
@@ -258,6 +258,41 @@ def compose(place: str, report: Any, settings: Any, checked: object = None) -> H
     return HomeReport("\n".join(lines), alerts_at, tuple(a.id for a in alerts))
 
 
+def compose_view(place: str, report: Any, settings: Any, view: str, checked: object = None) -> str:
+    """A selected home-pane view. Official alerts live in their own window."""
+    if view == "current":
+        lines = _current_section(place, report, settings, checked)
+    elif view == "hourly":
+        source = NWS if report.office else OPEN_METEO
+        lines = (
+            [f"Hourly forecast, {len(report.hourly)} hours ({source}):"]
+            if report.hourly
+            else ["The hourly forecast is unavailable right now."]
+        )
+        lines.extend(hour.line for hour in report.hourly)
+    elif view == "daily":
+        lines = (
+            [f"Daily outlook, {len(report.daily)} days ({OPEN_METEO}):"]
+            if report.daily
+            else ["The daily outlook is unavailable right now."]
+        )
+        lines.extend(day.line for day in report.daily)
+    else:
+        lines = _forecast_section(report, settings, include_outlooks=False)
+    return "\n".join([f"Weather for {place}.", "", *lines, "", status_line(report)])
+
+
+def alert_status_problem(report: Any) -> str:
+    """Do not conflate missing coverage or failed feeds with a clear result."""
+    for note in getattr(report, "notes", ()):
+        if note.startswith((
+            "Active alerts could not be checked",
+            "Quill Weather does not have a weather alert service",
+        )):
+            return note
+    return ""
+
+
 def headline(place: str, report: Any, settings: Any) -> str:
     """The one short sentence said when a report lands -- never the whole report."""
     alerts = render.filtered_alerts(report, settings)
@@ -268,7 +303,7 @@ def headline(place: str, report: Any, settings: Any) -> str:
         bits.append(f"{render.temp_phrase(current.temperature_f, settings)}{sky}.")
     n = len(alerts)
     if n == 0:
-        bits.append("No alerts.")
+        bits.append(alert_status_problem(report) or "No alerts.")
     elif n == 1:
         bits.append(f"1 alert, {alerts[0].event}.")
     else:

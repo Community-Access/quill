@@ -312,6 +312,12 @@ narrow it by typing filters such as <code>tag:research</code>,
 <code>domain:</code>, <code>has:note</code> or
 <code>not:archived</code>. <strong>View &gt; Build Search…</strong>
 (Ctrl+Shift+F) builds the same kind of search from fields instead.</p>
+<p>You can search by when, too: <code>added:thisweek</code>,
+<code>opened:yesterday</code>, <code>added:before:2026</code>, or
+<code>opened:never</code> for what you have not opened yet.
+<code>heading:</code> looks only at the heading a place was saved under,
+<code>show:</code> finds a podcast and its episodes, and
+<code>has:transcript</code> finds what has a transcript.</p>
 <p><strong>View &gt; Save Search as Smart Collection…</strong>
 (Ctrl+Shift+G) keeps a search as a live collection in the sidebar. It
 always shows your library as it is now. <strong>Tools &gt; Smart
@@ -326,7 +332,13 @@ Editor…</strong> (Ctrl+Shift+C).</li>
 <li>Trails: ordered paths through saved items, each step with its own
 note. Create one with <strong>Tools &gt; Trail Editor…</strong>
 (Ctrl+Alt+T). In the sidebar, a trail shows its progress, and you can
-step through it and mark steps done.</li>
+step through it and mark steps done. A trail holds as many steps as you
+like, from anywhere in your library, and <strong>Tools &gt; Rename
+Trail</strong> (Alt+Shift+F2) and <strong>Tools &gt; Delete
+Trail</strong> (Alt+Shift+Delete) look after it later.</li>
+<li><strong>Tools &gt; Delete Collection</strong> (Alt+Delete) removes
+only the grouping. Every bookmark in it stays in your library, and
+Ctrl+Z brings the collection back.</li>
 <li>Favorites, Archive and Trash, in the sidebar with Inbox, Recent,
 Listen Later, Podcasts, Radio and Needs Attention.</li>
 <li><strong>Edit &gt; Attachments…</strong> (Ctrl+Shift+E) pins a file,
@@ -377,7 +389,20 @@ internet. They only run when you ask, and never change your library on
 their own.</p>
 <p><strong>Help &gt; What’s New</strong> (Ctrl+Shift+F1) opens the
 changelog in your browser, on the same key as every other QuillVille
-app.</p>
+app. <strong>Help &gt; User Guide</strong> (Shift+F1) opens Quill
+Beacon’s own guide, from your first bookmark to every menu command and
+its key.</p>
+<h3 id="ai-only-if-you-want-it">AI, only if you want it</h3>
+<p>Below those helpers, the Assist menu has AI commands you can use or
+ignore. <strong>Ask…</strong> (Ctrl+6) answers a question about the
+selected bookmark or your search. <strong>Describe a Saved
+Picture</strong> (Ctrl+F5) reads the words in a picture on your computer
+first, then asks your AI to describe it. <strong>Describe from
+Camera</strong> (Ctrl+Alt+C) reads a letter or a label you hold up, and
+asks every time before the camera turns on. <strong>Organize What I
+Saved</strong> (Ctrl+3) suggests tags and collections, and changes
+nothing until you press Apply. Nothing runs on its own, and Safe Mode
+turns all of it off.</p>
 <h3 id="sync-between-your-own-computers">Sync between your own
 computers</h3>
 <p>Sync is off until you turn it on. Open <strong>Sync &gt; Sync
@@ -406,6 +431,8 @@ one window.</li>
 Quill Beacon says, high contrast, text size and reduced motion.</li>
 <li>Quill Beacon speaks through your screen reader and writes to a
 braille display.</li>
+<li>Two sound schemes: Ink, the default, and VS Code Signals. Choose in
+the Sound Scheme window of QUILL or QUILL Lite.</li>
 <li><strong>Tools &gt; App Sounds Play On…</strong> (Ctrl+Alt+S) chooses
 where its sounds play. <strong>Alt+Shift+M</strong> turns them off and
 on.</li>
@@ -527,8 +554,10 @@ to or refreshing a podcast, playing something online, checking web links
 in Revalidate Health after you confirm, or syncing to a server.</li>
 <li><strong>Attachments</strong> stay on your computer. They are not
 synced.</li>
-<li><strong>Assist</strong> runs on your computer and calls no AI
-service.</li>
+<li><strong>Assist</strong>’s Suggest Tags, Suggest Relationships and
+Summarize Note run on your computer and call no AI service. Its AI
+commands send only what you ask about, only when you choose one, to the
+AI you chose.</li>
 </ul>
 <h2 id="known-limitations">Known limitations</h2>
 <p>This is a 0.1 release. Please be patient with the edges.</p>

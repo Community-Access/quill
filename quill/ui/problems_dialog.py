@@ -14,6 +14,11 @@ it understands (:func:`register_retry`), so a row survives a restart and
 still knows how to try again -- a stored callback could not. A row whose kind
 nothing claims simply has no Retry, and the button says so rather than
 pretending.
+
+**Copy Details works the same way** (podcastfix.md item 10): an app registers
+one handler per kind (:func:`register_details`) that copies one row's facts
+for a support email -- QUILL Cast does it for a failed download. A row whose
+kind nothing claims has no Copy Details; Copy All still copies the list.
 """
 
 from __future__ import annotations
@@ -39,6 +44,17 @@ RETRY_HELP = (
 #: kinds it can actually retry; an unclaimed kind has no Retry.
 _RETRY_HANDLERS: dict[str, Callable[[problem_log.Problem], str]] = {}
 
+#: kind -> handler(problem), which copies that row's details and says so.
+_DETAILS_HANDLERS: dict[str, Callable[[problem_log.Problem], object]] = {}
+
+#: Copy Details' own help.
+DETAILS_HELP = (
+    "Copies the highlighted row's details for a support email: what was said, "
+    "what it happened to, the server's name, when, and this app's version. "
+    "Never a full address or a password. Available only for rows this app "
+    "can describe."
+)
+
 
 def register_retry(kind: str, handler: Callable[[problem_log.Problem], str]) -> None:
     """Teach this app how to retry problems of *kind*.
@@ -53,6 +69,25 @@ def register_retry(kind: str, handler: Callable[[problem_log.Problem], str]) -> 
 def clear_retries() -> None:
     """Forget every registered handler (tests, and app shutdown)."""
     _RETRY_HANDLERS.clear()
+    _DETAILS_HANDLERS.clear()
+
+
+def register_details(kind: str, handler: Callable[[problem_log.Problem], object]) -> None:
+    """Teach this app how to copy the details of a *kind* row (it announces)."""
+    _DETAILS_HANDLERS[kind] = handler
+
+
+def can_copy_details(problem: problem_log.Problem | None) -> bool:
+    return problem is not None and problem.kind in _DETAILS_HANDLERS
+
+
+def copy_row_details(problem: problem_log.Problem) -> bool:
+    """Run the registered Copy Details handler; False when there is none."""
+    handler = _DETAILS_HANDLERS.get(problem.kind)
+    if handler is None:
+        return False
+    handler(problem)
+    return True
 
 
 def can_retry(problem: problem_log.Problem | None) -> bool:
@@ -127,6 +162,8 @@ def show_recent_problems(host: Any) -> None:
     row_sizer = wx.BoxSizer(wx.HORIZONTAL)
     retry_btn = wx.Button(dialog, label="&Retry")
     retry_btn.SetHelpText(RETRY_HELP)
+    details_btn = wx.Button(dialog, label="Copy &Details")
+    details_btn.SetHelpText(DETAILS_HELP)
     copy_btn = wx.Button(dialog, label="&Copy All")
     copy_btn.SetHelpText(
         "Copies the whole list as text, for a bug report. It contains addresses "
@@ -140,7 +177,7 @@ def show_recent_problems(host: Any) -> None:
     )
     close_btn = wx.Button(dialog, wx.ID_CLOSE, label="Cl&ose")
     close_btn.SetHelpText("Closes Recent Problems. The list is kept.")
-    for button in (retry_btn, copy_btn, clear_btn, close_btn):
+    for button in (retry_btn, details_btn, copy_btn, clear_btn, close_btn):
         row_sizer.Add(button, 0, wx.RIGHT, 6)
     root.Add(row_sizer, 0, wx.ALL, 8)
     apply_modal_ids(dialog, affirmative_id=close_btn.GetId(), escape_id=close_btn.GetId())
@@ -168,6 +205,7 @@ def show_recent_problems(host: Any) -> None:
         current = _selected()
         retry_btn.Enable(can_retry(current))
         retry_btn.SetHelpText(retry_help_text(current))
+        details_btn.Enable(can_copy_details(current))
 
     def _on_retry(_event: Any) -> None:
         current = _selected()
@@ -178,6 +216,31 @@ def show_recent_problems(host: Any) -> None:
             host._announce(f"Retry: this app cannot retry a {current.kind} problem from here.")
             return
         host._announce(retry(current))
+
+    def _on_details(_event: Any) -> None:
+        current = _selected()
+        if current is None or not copy_row_details(current):
+            host._announce("This row has no details to copy. Copy All copies the list.")
+
+    def _on_row_menu(_event: Any) -> None:
+        """The row's Applications-key menu: the same verbs as the buttons."""
+        current = _selected()
+        if current is None:
+            return
+        menu = wx.Menu()
+        rows: list[tuple[str, Any, bool]] = [
+            ("&Retry", _on_retry, can_retry(current)),
+            ("Copy &Details", _on_details, can_copy_details(current)),
+            ("&Copy All", _on_copy, True),
+        ]
+        for label, handler, enabled in rows:
+            item = menu.Append(wx.ID_ANY, label)
+            item.Enable(enabled)
+            menu.Bind(wx.EVT_MENU, handler, item)
+        try:
+            listbox.PopupMenu(menu)
+        finally:
+            menu.Destroy()
 
     def _on_copy(_event: Any) -> None:
         text = problem_log.report_text(live)
@@ -202,7 +265,9 @@ def show_recent_problems(host: Any) -> None:
         host._announce(f"Cleared {removed} problem row(s).")
 
     retry_btn.Bind(wx.EVT_BUTTON, _on_retry)
+    details_btn.Bind(wx.EVT_BUTTON, _on_details)
     copy_btn.Bind(wx.EVT_BUTTON, _on_copy)
+    listbox.Bind(wx.EVT_CONTEXT_MENU, _on_row_menu)
     clear_btn.Bind(wx.EVT_BUTTON, _on_clear)
     clear_btn.Enable(bool(problems))
     close_btn.Bind(wx.EVT_BUTTON, lambda _e: dialog.EndModal(wx.ID_CLOSE))

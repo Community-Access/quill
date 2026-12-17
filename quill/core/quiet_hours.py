@@ -72,6 +72,12 @@ class Kind:
     DOWNLOAD = "download"
     #: A reminder firing (item 7.5).
     REMINDER = "reminder"
+    #: "Transcript ready: Episode 212, 58 minutes." -- a background
+    #: transcription that finished (complete.md section 7, R-NOTIFY).
+    TRANSCRIPTION_FINISHED = "transcription_finished"
+    #: A background transcription that failed. **Not** silenceable: like
+    #: :data:`URGENT`, "it did not work" is never held back.
+    TRANSCRIPTION_FAILED = "transcription_failed"
     #: Anything the listener did not ask for that does not fit above.
     BACKGROUND = "background"
     #: Never silenced: a failure, a recording that stopped, an alarm.
@@ -85,6 +91,7 @@ SILENCEABLE_KINDS: frozenset[str] = frozenset({
     Kind.DOWNLOAD,
     Kind.REMINDER,
     Kind.BACKGROUND,
+    Kind.TRANSCRIPTION_FINISHED,
 })
 
 DEFAULT_START = "22:00"
