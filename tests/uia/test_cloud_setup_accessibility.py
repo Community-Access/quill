@@ -46,7 +46,10 @@ def test_recording_setup_tab_order_azure_location_and_return(recording_app) -> N
         ("Button", "Close"),
     ]:
         setup.type_keys("{TAB}", set_foreground=False)
-        control = setup.child_window(title_re=f"^{name}:?$", control_type=role)
+        # Close is a direct child of this dialog. The title bar also has a
+        # Close button, which must never satisfy the in-dialog Tab check.
+        scope = {"depth": 1} if name == "Close" else {}
+        control = setup.child_window(title_re=f"^{name}:?$", control_type=role, **scope)
         control.wait("visible enabled", timeout=5)
         wait_until(5, 0.1, control.has_keyboard_focus)
 
