@@ -139,8 +139,9 @@ HINTED_WHISPER: tuple[DownloadableModel, ...] = (
         good_for="Listens for the names you give it, at a size most computers handle.",
         accuracy=_SECTION
         + (
-            "with the hint it spelled Nahum correctly 26 times and Habakkuk 39, "
-            "against 23 and 34 without it, in 22 minutes on eight threads"
+            "with the hint, hearing one speaker's turn at a time, it spelled Nahum "
+            "correctly 26 times and Habakkuk 38, against 23 and 34 without the hint, "
+            "in 13 minutes on eight threads"
         )
         + _WHERE,
         english=False,

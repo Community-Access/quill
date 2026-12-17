@@ -90,15 +90,19 @@ def _transcribe(
     model: str = "moonshine",
     stop_in_speakers: bool = False,
     count: int = 0,
+    speakers_found: bool = True,
 ) -> tuple[FileTranscript, dict[str, Any]]:
     detector = _Phrases(phrases)
-    seen: dict[str, Any] = {"stages": [], "progress": [], "sent": 0}
+    seen: dict[str, Any] = {"stages": [], "progress": [], "sent": 0, "calls": []}
 
     def engine(_job: FileJob) -> tuple[Any, str]:
         def recognise(samples: Any) -> str:
             seen["sent"] += 1
             markers = [int(v) for v in dict.fromkeys(np.asarray(samples)) if v]
-            return " ".join(detector.words[m] for m in markers) + "."
+            text = " ".join(detector.words[m] for m in markers)
+            text = text if text.endswith(".") else text + "."
+            seen["calls"].append(text)
+            return text
 
         return recognise, ""
 
@@ -113,6 +117,8 @@ def _transcribe(
         return _Found(seconds, turns)
 
     def first(*args: Any) -> Any:
+        if not speakers_found:  # Nemotron not downloaded: no speaker turns
+            return None
         return begin_speakers_first(*args, ready=lambda: True, opener=lambda: "session", run=run)
 
     transcriber = FileTranscriber(
@@ -211,3 +217,79 @@ def test_speakers_ready_means_nemotron_only() -> None:
 
     assert speakers_ready(lambda: True)
     assert not speakers_ready(lambda: False)
+
+
+# Whole speaker turns for Whisper with names (issue #4614) -------------------
+
+_NAMES = "whisper_names_small"  # kind whisper_ct2; the engine itself is the fake
+
+
+def _phrase_times(transcript: FileTranscript) -> list[tuple[float, float, str]]:
+    return [(p.start, p.end, p.text) for para in transcript.paragraphs for p in para.phrases]
+
+
+def test_whisper_with_names_hears_a_whole_turn_in_one_call() -> None:
+    phrases = [(1.0, 2.0, ["A"]), (3.2, 2.0, ["B"]), (5.4, 2.0, ["C"]), (8.0, 2.0, ["D"])]
+    turns = [(1.0, 7.6, 0), (7.6, 10.0, 1)]
+    transcript, seen = _transcribe(phrases, turns, model=_NAMES)
+    assert seen["calls"] == ["A B C.", "D."]  # one call a turn, not one a phrase
+    assert _who(transcript) == [("Speaker 1", "A B C."), ("Speaker 2", "D.")]
+    # The words are shared back over the voice detector's own phrases and times.
+    assert _phrase_times(transcript) == [
+        (1.0, 3.0, "A"),
+        (3.2, 5.2, "B"),
+        (5.4, 7.4, "C."),
+        (8.0, 10.0, "D."),
+    ]
+
+
+def test_a_turn_over_28_seconds_is_cut_at_its_widest_pause() -> None:
+    starts = [0.5, 5.7, 10.9, 16.1, 22.1, 27.3, 32.5, 37.7]  # 0.2 s pauses, one 1 s
+    words = ["a", "b", "c", "d", "e", "f", "g", "h"]
+    phrases = [(start, 5.0, [word]) for start, word in zip(starts, words, strict=True)]
+    transcript, seen = _transcribe(phrases, [(0.0, 45.0, 0)], seconds=45.0, model=_NAMES)
+    assert seen["calls"] == ["a b c d.", "e f g h."]  # cut at the 1 s pause after d
+    times = _phrase_times(transcript)
+    assert [(start, end) for start, end, _ in times] == [(s, s + 5.0) for s in starts]
+
+
+def test_phrase_times_stay_inside_the_turn() -> None:
+    phrases = [(1.0, 3.0, ["One", "two"]), (4.3, 1.0, ["three"]), (6.0, 2.0, ["four"])]
+    turns = [(1.0, 8.5, 0), (8.5, 12.0, 1)]
+    phrases.append((9.0, 2.0, ["five"]))
+    transcript, _seen = _transcribe(phrases, turns, model=_NAMES)
+    first_turn = [p for p in transcript.paragraphs if p.speaker == "Speaker 1"]
+    for paragraph in first_turn:
+        for phrase in paragraph.phrases:
+            assert 1.0 <= phrase.start <= phrase.end <= 8.0
+    assert " ".join(p.text for p in first_turn) == "One two three four."
+
+
+def test_a_paragraph_inside_a_turn_starts_at_a_sentence_end() -> None:
+    # A 2.8 s pause before the third phrase starts a paragraph inside one turn.
+    phrases = [(1.0, 2.0, ["A", "B."]), (3.2, 2.0, ["C"]), (8.0, 2.0, ["D", "E."])]
+    transcript, seen = _transcribe(phrases, [(0.0, 20.0, 0)], model=_NAMES)
+    assert seen["calls"] == ["A B. C D E."]
+    assert [p.text for p in transcript.paragraphs] == ["A B.", "C D E."]
+    assert [p.start for p in transcript.paragraphs] == [1.0, 8.0]
+
+
+def test_the_engines_full_stop_inside_a_turn_is_kept() -> None:
+    phrases = [(1.0, 2.0, ["said."]), (3.2, 2.0, ["and", "more"])]
+    transcript, _seen = _transcribe(phrases, [(0.0, 20.0, 0)], model=_NAMES)
+    assert [p.text for p in transcript.paragraphs] == ["Said. And more."]
+
+
+def test_without_speakers_whisper_with_names_keeps_its_28_second_units() -> None:
+    phrases = [(1.0, 2.0, ["A"]), (3.2, 2.0, ["B"]), (8.0, 2.0, ["C"])]
+    transcript, seen = _transcribe(phrases, [], model=_NAMES, speakers_found=False)
+    # Unchanged from T12: a unit stops at a paragraph pause and keeps one time.
+    assert seen["calls"] == ["A B.", "C."]
+    assert _phrase_times(transcript) == [(1.0, 5.2, "A B."), (8.0, 10.0, "C.")]
+
+
+def test_other_engines_still_hear_one_phrase_at_a_time() -> None:
+    phrases = [(1.0, 2.0, ["A"]), (3.2, 2.0, ["B"]), (5.4, 2.0, ["C"])]
+    transcript, seen = _transcribe(phrases, [(0.0, 20.0, 0)])  # moonshine, a sherpa engine
+    assert seen["calls"] == ["A.", "B.", "C."]
+    assert _phrase_times(transcript) == [(1.0, 3.0, "A."), (3.2, 5.2, "B."), (5.4, 7.4, "C.")]

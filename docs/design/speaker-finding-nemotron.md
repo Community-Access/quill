@@ -123,6 +123,10 @@ This file is the **progress log**. Every item is checked off in the same commit 
     - Cast's hint (show, episode, people) and My Words in every app;
     - grouping of one voice up to 28 s.
   - Measured in PRD 9b. Not measured: the distil and turbo full runs were stopped at the usage limit.
+  - 2026-12-17, issue #4614, branch `t14-whisper-turns`: **whole speaker turns.** With speakers found, Whisper with names hears one speaker's whole turn at a time, in pieces of at most 28 s cut at the widest pause (`quill/core/windows_dictation/whole_turns.py`). Phrase times still come from the voice detector. A piece that ends early is heard again in halves. Without speakers it keeps the 28 s one-voice units. Other engines are unchanged.
+    - The name test, Whisper small with the hint, through QUILL's own engine: Nahum 26, Habakkuk 38, "profit" for prophet 0. It took 12.5 minutes for the 80.6-minute episode, against 22.3 with 28 s units. Details are in PRD 9b.
+    - 38 or 39 for Habakkuk: 38 is small with the hint phrase by phrase (and whole turns), and 39 is with one voice up to 28 s.
+    - Not measured: whole turns with Distil-Whisper large-v3 and large-v3-turbo. Those runs were stopped at the deadline.
   - Still open:
     - the user guides, changelogs, release notes and what's new;
     - the accessibility lead's review;

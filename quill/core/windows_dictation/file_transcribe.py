@@ -38,6 +38,12 @@ from quill.core.windows_dictation.file_transcript import (
 from quill.core.windows_dictation.options import clean_phrase
 from quill.core.windows_dictation.parser import Piece, RecognizedPhrase, parse, words_from_text
 from quill.core.windows_dictation.vocabulary import Command, vocabulary_for
+from quill.core.windows_dictation.whole_turns import (
+    JOIN_GAP_SECONDS,
+    PIECE_SECONDS,
+    cut_point,
+    share_words,
+)
 
 __all__ = [
     "PARAGRAPH_PAUSE",
@@ -64,13 +70,14 @@ _LONGEST_PARAGRAPH = 120.0
 #: WAV is under 2 MB, far inside its 25 MB limit, and short enough that a
 #: failed request costs little to send again.
 _CLOUD_UNIT_SECONDS = 60.0
-#: Whisper with names hears one voice up to this long at a time (Whisper's
-#: window is 30 s). Measured on the 80-minute podcast (T12, PRD 9b): Whisper
-#: small took 22 minutes rather than 37 phrase by phrase, wrote the names as
-#: well or better, and its words came closer to large-v3-turbo's.
-_HINTED_UNIT_SECONDS = 28.0
+#: Whisper with names, without speakers found, hears one voice up to this long
+#: at a time (Whisper's window is 30 s). Measured on the 80-minute podcast (T12,
+#: PRD 9b): Whisper small took 22 minutes rather than 37 phrase by phrase, wrote
+#: the names as well or better, and its words came closer to large-v3-turbo's.
+#: With speakers found it hears whole speaker turns instead (whole_turns.py).
+_HINTED_UNIT_SECONDS = PIECE_SECONDS
 #: Between joined phrases in one OpenAI request, at most this much quiet.
-_JOIN_GAP_SECONDS = 0.3
+_JOIN_GAP_SECONDS = JOIN_GAP_SECONDS
 _WORD = re.compile(r"[a-z0-9']+")
 _GLUED_CURRENCY = re.compile(r"(?<=[a-z])(?=[$\u00a3\u20ac]\d)")
 
@@ -258,7 +265,10 @@ class _Writer:
                 out.append(Phrase(start, max(start, end), piece, self.speaker))
         return tuple(out)
 
-    def add(self, heard: str, start: float, end: float) -> None:
+    def add(self, heard: str, start: float, end: float, *, carry_on: bool = True) -> None:
+        """One phrase's words. *carry_on* False keeps a full stop the engine
+        wrote: within one recognised turn the punctuation is the engine's own,
+        not a breath's."""
         # Parakeet's tokens join a currency sign to the word before it
         # ("about$12,000", measured 2026-10-05); a space puts it back.
         heard = _GLUED_CURRENCY.sub(" ", " ".join(heard.split()))
@@ -291,7 +301,8 @@ class _Writer:
             return
         if not self._text:
             self._start = start
-        pieces = self._carry_on(pieces)
+        if carry_on:
+            pieces = self._carry_on(pieces)
         written = compose(
             pieces, before=self._text[-300:], dash=self.job.dash, close_paragraphs=True
         )
@@ -435,6 +446,10 @@ class FileTranscriber:
             self.job, source, progress, cancelled, check, stage
         )
         segmenter = first.cut(self.segmenter()) if first else self.segmenter()
+        # Whisper with names and speakers found: one whole speaker turn at a
+        # time, cut at the widest pause near 28 s; times stay the phrases'.
+        turns = grouped and not cloud and first is not None
+        turn: list[tuple[Segment, bool]] = []  # each phrase, and whether a paragraph starts there
         writer = _Writer(self.job, self.rewrite)
         total = source.duration * RATE
         heard = 0
@@ -452,12 +467,43 @@ class FileTranscriber:
             writer.add(text, unit[0].start / RATE, unit[-1].end / RATE)
             unit.clear()
 
+        def recognise_piece(count: int) -> None:
+            piece = turn[:count]
+            del turn[:count]
+            text = recognise(_joined([segment for segment, _ in piece]))
+            check()
+            starts = [starts for _, starts in piece]
+            shares = share_words(text, [len(segment.samples) for segment, _ in piece], starts)
+            for index, ((segment, starts_here), words) in enumerate(
+                zip(piece, shares, strict=True)
+            ):
+                if starts_here:
+                    writer.break_paragraph()
+                writer.add(words, segment.start / RATE, segment.end / RATE, carry_on=index == 0)
+
+        def flush_turn() -> None:
+            while turn:
+                recognise_piece(cut_point([segment for segment, _ in turn]))
+
         def take(segment: Segment) -> None:
             nonlocal last_end, paragraph_from
             check()
             gap = (segment.start - last_end) / RATE if last_end is not None else 0.0
             long_talk = (segment.start - paragraph_from) / RATE >= _LONGEST_PARAGRAPH
             new_paragraph = last_end is not None and (gap >= PARAGRAPH_PAUSE or long_talk)
+            if turns:
+                if turn and turn[0][0].speaker != segment.speaker:
+                    flush_turn()
+                turn.append((segment, new_paragraph))
+                if new_paragraph:
+                    paragraph_from = segment.start
+                last_end = segment.end
+                # Recognise what fits once the turn is longer than one piece.
+                segments = [held for held, _ in turn]
+                while len(turn) > 1 and cut_point(segments) < len(turn):
+                    recognise_piece(cut_point(segments))
+                    segments = [held for held, _ in turn]
+                return
             if grouped:
                 unit_seconds = (segment.end - unit[0].start) / RATE if unit else 0.0
                 switch = bool(unit) and unit[0].speaker != segment.speaker  # one voice a unit
@@ -485,6 +531,7 @@ class FileTranscriber:
                     progress(fraction, heard / RATE)
         for segment in segmenter.finish():
             take(segment)
+        flush_turn()
         flush_unit()
         writer.break_paragraph()
         audio = source.duration or heard / RATE

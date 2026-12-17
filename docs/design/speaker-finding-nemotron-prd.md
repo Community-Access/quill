@@ -577,6 +577,24 @@ Same episode, same Nemotron-3 speaker pieces, same hint ("Talking Scripture, wit
 - Grouping one voice up to 28 s helps: 40 percent less time, and as good or better on every name. So it ships for these models.
 - Only turbo wrote Zenos and McConkie. Neither was in the hint, so My Words and Phrases matters for names like these.
 
+**Whole speaker turns through QUILL's own engine (issue #4614, 2026-12-17).** The columns above ran faster-whisper. This run used QUILL's engine (`whisper_ct2.py`), Whisper small with the same hint, on the same Nemotron-3 pieces: one speaker's whole turn at a time, cut at the widest pause into pieces of at most 28 s of joined speech (`whole_turns.py`). That was 240 recognitions for the 65 turns. Phrase times still come from the voice detector: each piece's words are shared over its phrases by how long each speaks.
+
+| | small + hint, whole turns | the same, a piece cut short heard again in halves |
+|---|---|---|
+| Micah | 36 | 36 |
+| Nahum | 26 | 26 |
+| Habakkuk | 38 | 38 |
+| Zephaniah | 12 | 12 |
+| "profit" for prophet | 0 | 0 |
+| Words in the transcript | 13,090 | 13,357 |
+| Minutes for 80.6 | 12.9 | 12.5 |
+| Words differing from the turbo text | 7.0% | 5.5% |
+
+- **The names hold.** Nahum is 26 and Habakkuk 38, the same as small with the hint phrase by phrase. On Habakkuk, 38 is the phrase-by-phrase count and 39 the count with one voice up to 28 s, which settles the 38-or-39 question.
+- **The time drops.** It took 12.9 minutes, against 22.3 for one voice up to 28 s and 37.1 phrase by phrase.
+- **Long pieces can end early.** With whole turns, Whisper sometimes stopped at a quotation ("he says,") and left the quoted passage unwritten. That cost 540 words. faster-whisper does the same with the same audio and prompt. So a piece of 8 s or more with under 1.2 words a second is heard again in two halves, cut at the silent joint nearest the middle. The halves are kept only when they say more. That got back about half the lost words (the second column). The shipped engine halves such a piece up to twice. That version was not measured over the whole episode.
+- **Not measured:** whole turns with Distil-Whisper large-v3 and large-v3-turbo, and QUILL's own engine with one voice up to 28 s. All were stopped at the deadline.
+
 **Tiers shipped, all optional downloads:** base (150 MB), small (490 MB), Distil-Whisper large-v3 (1.5 GB, English) and large-v3-turbo (1.6 GB). The recommendation for names is turbo where the computer can take it and small otherwise. Parakeet Unified stays the suggested model.
 
 ---
