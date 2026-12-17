@@ -218,15 +218,17 @@ def test_a_long_piece_cut_short_is_heard_again_in_two_halves() -> None:
     half = 12 * 16_000 + 4_800 + 2_400
     whisper = _Scripted({
         len(sound): "In Nephi 22, verse 13, he says,",
-        half: "In Nephi 22, verse 13, he says, the blood of that great church",
-        len(sound) - half: "shall turn upon their own heads, for they shall war among themselves.",
+        half: "In Nephi 22, verse 13, he says, the blood of that great and abominable church, "
+        "which is the whore of all the earth,",
+        len(sound) - half: "shall turn upon their own heads, for they shall war among themselves, "
+        "and the sword of their own hands shall fall on their heads; war among themselves.",
     })
     run = HintedRun(whisper, "Nephi")  # type: ignore[arg-type]
     text = run(sound)
     assert text.endswith("war among themselves.") and text.startswith("In Nephi 22")
     assert [length for length, _ in whisper.heard] == [len(sound), half, len(sound) - half]
     # The second half follows the first; the early answer is never context.
-    assert whisper.heard[2][1].endswith("great church")
+    assert whisper.heard[2][1].endswith("all the earth,")
     assert run._context().endswith("among themselves.")
 
 
@@ -246,9 +248,19 @@ def test_a_short_piece_is_never_heard_twice() -> None:
 
 def test_halves_that_say_no_more_leave_the_first_answer() -> None:
     sound = np.full(20 * 16_000, 0.5, np.float32)  # no joint: halved in the middle
-    whisper = _Scripted({len(sound): "Music.", 10 * 16_000: ""})
+    whisper = _Scripted({len(sound): "Music.", 10 * 16_000: "", 5 * 16_000: ""})
     assert HintedRun(whisper)(sound) == "Music."  # type: ignore[arg-type]
-    assert [length for length, _ in whisper.heard] == [len(sound), 10 * 16_000, 10 * 16_000]
+    # Halved twice at most; 5 s pieces are too short to judge, so it stops there.
+    halves, quarters = 10 * 16_000, 5 * 16_000
+    assert [length for length, _ in whisper.heard] == [
+        len(sound),
+        halves,
+        quarters,
+        quarters,
+        halves,
+        quarters,
+        quarters,
+    ]
 
 
 def test_a_real_model_hears_its_hint() -> None:

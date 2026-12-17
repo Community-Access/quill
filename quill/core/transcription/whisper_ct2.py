@@ -240,21 +240,24 @@ class HintedRun:
         self._said = ""
 
     def __call__(self, samples: Any) -> str:
-        context = self._context()
+        text = self._hear(samples, self._context(), _HALVINGS)
+        if text:
+            self._said = f"{self._said} {text}".strip()[-2 * _CONTEXT_CHARS :]
+        return text
+
+    def _hear(self, samples: Any, context: str, halvings: int) -> str:
         text = self._whisper.recognise(samples, self.hint, context)
-        if _cut_short(text, samples):
+        if halvings and _cut_short(text, samples):
             # Whisper sometimes ends early on a long piece, most often at a
             # quotation ("he says,"), and leaves the rest of it unwritten
             # (measured on the 80-minute podcast, issue #4614). Two halves,
             # cut at the quietest joint, usually write it all.
             first, second = _halves(samples)
-            head = self._whisper.recognise(first, self.hint, context)
-            tail = self._whisper.recognise(second, self.hint, f"{context} {head}".strip())
+            head = self._hear(first, context, halvings - 1)
+            tail = self._hear(second, f"{context} {head}".strip(), halvings - 1)
             again = f"{head} {tail}".strip()
             if len(again.split()) > len(text.split()):
                 text = again
-        if text:
-            self._said = f"{self._said} {text}".strip()[-2 * _CONTEXT_CHARS :]
         return text
 
     def _context(self) -> str:
@@ -263,6 +266,8 @@ class HintedRun:
         return tail[cut + 1 :] if len(self._said) > _CONTEXT_CHARS and cut >= 0 else tail
 
 
+#: How many times a piece cut short may be halved again (28 s down to 7).
+_HALVINGS = 2
 #: A piece at least this long (seconds) is checked for an early end.
 _CHECK_SECONDS = 8.0
 #: Fewer words a second than this, on such a piece, is taken as an early end.
