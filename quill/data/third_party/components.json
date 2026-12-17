@@ -280,6 +280,12 @@
       "text": "GitHub-Copilot-CLI-License.txt",
       "url": "https://github.com/github/copilot-cli/blob/main/LICENSE.md",
       "obligations": "Redistribute only unmodified copies, only as part of an application that does more than the CLI itself and never on a standalone basis, with a copy of this licence included and GitHub's copyright, trademark and attribution notices kept."
+    },
+    "OpenMDW-1.1": {
+      "name": "OpenMDW License Agreement, version 1.1",
+      "text": "OpenMDW-1.1.txt",
+      "url": "https://openmdw.ai/license/1-1/",
+      "obligations": "Keep a copy of this agreement and the model's notices of origin with any copy of the model distributed. No obligations on outputs. Rights end for anyone who sues claiming the model infringes a patent or copyright."
     }
   },
   "components": [
@@ -2346,6 +2352,68 @@
       ],
       "delivery": "on-request-upstream",
       "obligations": "Keep the pyannote MIT licence beside the segmentation model. See https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE and the NVIDIA TitaNet-S card at https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0 which refers to https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE. The converted files, their source revisions and their checksums are listed in model_catalog_speakers.py."
+    },
+    {
+      "id": "recording-speakers-nemotron",
+      "name": "Find speakers: NVIDIA Nemotron-3-Diarization",
+      "group": "speech",
+      "version": "Nemotron 3 Diarization (General Access, 2026-09-23), ONNX conversion by onnx-community at commit 353b6f8ad2cac3580e982d7fbdf0a010786b0406",
+      "licenses": [
+        "OpenMDW-1.1"
+      ],
+      "license_label": "OpenMDW-1.1",
+      "copyright": "NVIDIA Corporation. ONNX conversion by the onnx-community project.",
+      "homepage": "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+      "what": "Finds who is speaking, up to eight people, locally and before the words are recognized, so a transcript changes speaker in the right place. An optional download from Hugging Face.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream",
+      "obligations": "Keep a copy of the OpenMDW-1.1 agreement and NVIDIA's notices of origin with any copy of the model. QUILL writes the agreement beside the downloaded files, and NVIDIA's model card (https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md) is one of the pinned files. The files, their source revisions and their checksums are listed in model_catalog_speakers.py."
+    },
+    {
+      "id": "sortformer-port",
+      "name": "Find speakers: speaker cache and audio front end (adapted code)",
+      "group": "speech",
+      "version": "Hugging Face Transformers 5.27.1, adapted 2026-12-16",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0",
+      "copyright": "Copyright 2026 The HuggingFace Inc. team. Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors.",
+      "homepage": "https://github.com/huggingface/transformers",
+      "what": "About 200 lines in quill/core/transcription/sortformer.py: a numpy port of the offline speaker cache and log-mel feature extractor that run Nemotron-3-Diarization, so it needs no torch.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "bundled",
+      "obligations": "Keep the copyright lines and the licence text, and say the files were changed. The module's header does: torch replaced by numpy, offline path only."
+    },
+    {
+      "id": "onnxruntime-python",
+      "name": "ONNX Runtime (Python package)",
+      "group": "runtime",
+      "version": "1.32.0",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) Microsoft Corporation",
+      "homepage": "https://onnxruntime.ai/",
+      "what": "Runs Find speakers' Nemotron model on the processor. QUILL for All carries it already; in QUILL Lite, QUILL Cast and QUILL Transcribe the pinned package is downloaded from PyPI with that model, only when you ask.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream"
     },
     {
       "id": "espeak-ng",
