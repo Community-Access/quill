@@ -19,7 +19,7 @@ transcripts and anything cue-shaped (merging, paragraphs, back-channels,
 speaker numbering); ``from_paragraphs`` for Transcribe a Recording;
 ``with_sections_from_chapters`` for Cast's chapters; ``assign_speakers`` /
 ``cues_with_speakers`` to give words to a diarizer's voices by overlap (the
-one copy of that rule; ``post_passes.label_spans`` delegates to it).
+one copy of that rule).
 
 **Writing one out** (:mod:`.options`, :mod:`.export`). Every format honours
 one :class:`TranscriptRenderOptions` (show speakers, where timestamps go,

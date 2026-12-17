@@ -1,4 +1,4 @@
-"""Find speakers' newer model: pinned like every model, its licence kept beside
+"""Find speakers' model, Nemotron-3: pinned like every model, its licence kept beside
 it, and onnxruntime fetched with it only where the program has none."""
 
 from __future__ import annotations
@@ -12,7 +12,7 @@ import pytest
 from quill.core.windows_dictation import model_store, speakers_nemotron
 from quill.core.windows_dictation.model_catalog import CATALOGUE, downloadable
 from quill.core.windows_dictation.model_catalog_speakers import (
-    SPEAKER_FINDING,
+    EARLIER_SPEAKER_FINDING,
     SPEAKER_FINDING_NEMOTRON,
     SPEAKER_MODELS,
     is_speaker_model,
@@ -56,19 +56,18 @@ def test_licence_and_wording() -> None:
     assert "121 MB" in MODEL.description
     details = speaker_details(MODEL, "C:/models", "Not downloaded")
     assert "before the words are written" in details
-    assert "after the words" in speaker_details(SPEAKER_FINDING, "C:/models", "Not downloaded")
+    assert "older" not in MODEL.description  # nothing left to compare it with
 
 
-def test_both_are_speaker_models_never_speech_engines() -> None:
-    assert SPEAKER_MODELS == (SPEAKER_FINDING_NEMOTRON, SPEAKER_FINDING)
-    for model in SPEAKER_MODELS:
-        assert model not in CATALOGUE
-        assert downloadable(model.id) is None
-        assert speaker_model(model.id) is model
-        assert speaker_model(model.id.upper()) is model
-        assert is_speaker_model(model)
+def test_it_is_a_speaker_model_never_a_speech_engine() -> None:
+    assert SPEAKER_MODELS == (SPEAKER_FINDING_NEMOTRON,)
+    assert MODEL not in CATALOGUE
+    assert downloadable(MODEL.id) is None
+    assert speaker_model(MODEL.id) is MODEL
+    assert speaker_model(MODEL.id.upper()) is MODEL
+    assert is_speaker_model(MODEL)
     assert speaker_model("moonshine") is None
-    assert len({m.folder for m in SPEAKER_MODELS}) == 2
+    assert MODEL.folder != EARLIER_SPEAKER_FINDING.folder
 
 
 def test_the_bundled_licence_is_the_agreement() -> None:
@@ -156,10 +155,10 @@ def test_a_failed_onnxruntime_fetch_is_a_download_error(tmp_path: Path) -> None:
 
 def test_finish_does_nothing_for_other_models(tmp_path: Path) -> None:
     speakers_nemotron.finish_download(
-        SPEAKER_FINDING,
+        EARLIER_SPEAKER_FINDING,
         tmp_path,
         runtime_available=lambda: False,
-        install_runtime=lambda _p: pytest.fail("not for the older pair"),
+        install_runtime=lambda _p: pytest.fail("not for another model"),
     )
     assert not any(tmp_path.iterdir())
 
@@ -178,15 +177,23 @@ def test_remove_knows_the_new_model(root: Path) -> None:
     assert not folder.exists()
 
 
-def test_speech_models_shows_the_older_pair_only_where_it_is(root: Path) -> None:
+def test_speech_models_shows_the_earlier_pair_only_where_it_is(root: Path) -> None:
     from quill.ui import dictation_model_text as text
 
+    old = EARLIER_SPEAKER_FINDING
     assert text.speaker_rows() == [MODEL]
-    folder = model_store.model_folder(SPEAKER_FINDING)
+    folder = model_store.model_folder(old)
     folder.mkdir(parents=True)
-    first = SPEAKER_FINDING.files[0]
+    first = old.files[0]
     (folder / f"{first.name}.part").write_bytes(b"\0" * 10)
-    assert text.speaker_rows() == [MODEL, SPEAKER_FINDING]
+    assert text.speaker_rows() == [MODEL, old]
+    assert text.status(old) == "Downloaded, not used"
+    assert text.row_text(old) == (
+        "Earlier speaker finding models: Replaced by Speaker finding (Nemotron). "
+        "42 MB. Downloaded, not used."
+    )
+    model_store.remove(old.id)
+    assert text.status(old) == "Removed" and text.speaker_rows() == [MODEL]
 
 
 def test_onnxruntime_is_named_in_the_consent_only_when_it_comes_too(
@@ -202,7 +209,6 @@ def test_onnxruntime_is_named_in_the_consent_only_when_it_comes_too(
     assert "139 MB" in asked or "138 MB" in asked
     monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: True)
     assert "pypi.org" not in text.confirmation(MODEL, None)
-    assert "pypi.org" not in text.confirmation(SPEAKER_FINDING, None)
 
 
 def test_files_without_onnxruntime_are_not_complete(
@@ -223,7 +229,6 @@ def test_the_finished_sentence_agrees_with_the_name() -> None:
     from quill.core.windows_dictation.model_catalog_speakers import speaker_downloaded
 
     assert speaker_downloaded(MODEL).startswith("Speaker finding (Nemotron) is downloaded.")
-    assert speaker_downloaded(SPEAKER_FINDING).startswith("Speaker finding models are downloaded.")
 
 
 def test_cancel_download_reaches_onnxruntime(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
