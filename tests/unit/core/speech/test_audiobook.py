@@ -313,3 +313,42 @@ class _FakeCompleted:
         self.returncode = returncode
         self.stdout = stdout
         self.stderr = stderr
+
+
+@pytest.mark.parametrize("refused", [True, False])
+def test_build_keeps_finished_mp3_if_the_chapter_writer_fails_mid_write(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, refused: bool
+) -> None:
+    from quill.core.speech import audio_tags_core
+
+    source = tmp_path / "source.wav"
+    source.write_bytes(b"source")
+    out = tmp_path / "book.mp3"
+    chapter = AudiobookChapter(path=source, title="First", duration_ms=2100)
+
+    def encode(args, **kwargs):
+        Path(args[-1]).write_bytes(b"finished audio")
+        return _FakeCompleted(0, "", "")
+
+    def write(path, chapters, **kwargs):
+        assert chapters[0].end_ms == 2100
+        if refused:
+            path.write_bytes(b"partial")
+            raise audio_tags_core.TagWriteError("tag storage unavailable")
+        path.write_bytes(b"markers:" + path.read_bytes())
+
+    monkeypatch.setattr("quill.core.speech.ffmpeg.find_ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr("quill.core.media.ffmpeg_run.run_ffmpeg", encode)
+    monkeypatch.setattr(audio_tags_core, "write_mp3_chapters", write)
+    result = build_audiobook([chapter], out, output_format="mp3")
+
+    assert result.output_path == out
+    assert source.read_bytes() == b"source"
+    assert set(tmp_path.iterdir()) == {out, source}
+    if refused:
+        assert out.read_bytes() == b"finished audio"
+        assert len(result.notes) == 1
+        assert "Chapter markers not written" in result.notes[0]
+    else:
+        assert out.read_bytes() == b"markers:finished audio"
+        assert result.notes == []

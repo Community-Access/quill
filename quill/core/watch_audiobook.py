@@ -104,6 +104,7 @@ class BuildAudiobookAction:
         except (TranscodeError, ValueError) as error:
             logger.exception("Watch audiobook build failed for %s", folder)
             return WatchActionOutcome.failed(_humanize_action_error(self.action_id, error))
-        return WatchActionOutcome.done(
-            f"Built {out.name} ({result.chapter_count} chapters)", result_path=result.output_path
-        )
+        message = f"Built {out.name} ({result.chapter_count} chapters)"
+        if result.notes:
+            message = f"Built {out.name}. " + " ".join(result.notes)
+        return WatchActionOutcome.done(message, result_path=result.output_path)

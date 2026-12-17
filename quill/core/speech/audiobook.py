@@ -472,7 +472,7 @@ def build_audiobook(
     from quill.core.speech.chapters import (
         ChapterSection,
         compute_chapters,
-        write_mp3_chapters,
+        tag_exported_mp3,
     )
     from quill.core.speech.ffmpeg import build_ffmetadata, find_ffmpeg
 
@@ -576,9 +576,8 @@ def build_audiobook(
     if fmt == "mp3":
         if on_progress is not None:
             on_progress("Writing chapter markers...")
-        try:
-            write_mp3_chapters(output_path, computed)
-        except RuntimeError as exc:  # mutagen missing
-            notes.append(f"Chapter markers not written ({exc}).")
+        warning = tag_exported_mp3(output_path, computed)
+        if warning:
+            notes.append(warning)
 
     return AudiobookResult(output_path=output_path, chapter_count=len(speakable), notes=notes)

@@ -329,3 +329,43 @@ def test_mismatched_section_format_raises(tmp_path: Path) -> None:
         assemble_chaptered_audio(
             secs, tmp_path / "o.wav", bad_synth, ChapterAssembleOptions(), work_dir=tmp_path / "w"
         )
+
+
+@pytest.mark.parametrize("encoding_failed", [False, True])
+def test_mp3_tag_io_error_is_distinct_from_an_encode_failure(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, encoding_failed: bool
+) -> None:
+    from quill.core.speech import audio_tags_core, ffmpeg
+
+    def encode(source, target):
+        if encoding_failed:
+            raise ffmpeg.TranscodeError("encoder unavailable")
+        target.write_bytes(b"finished audio")
+
+    def write(path, chapters, **kwargs):
+        assert kwargs["toc_title"] == "Articles"
+        path.write_bytes(b"partial")
+        raise OSError("tag write failed")
+
+    monkeypatch.setattr(ffmpeg, "ffmpeg_available", lambda: True)
+    monkeypatch.setattr(ffmpeg, "transcode_to_mp3", encode)
+    monkeypatch.setattr(audio_tags_core, "write_mp3_chapters", write)
+    out = tmp_path / "book.mp3"
+    result = assemble_chaptered_audio(
+        _sections(),
+        out,
+        make_fake_synth(),
+        ChapterAssembleOptions(output_format="mp3", toc_title="Articles"),
+        work_dir=tmp_path / "work",
+    )
+    assert len(result.notes) == 1
+    if encoding_failed:
+        assert result.output_path == out.with_suffix(".wav")
+        assert _wav_ms(result.output_path) > 0
+        assert out.with_suffix(".chapters.txt").is_file()
+        assert "MP3 encode failed" in result.notes[0]
+    else:
+        assert result.output_path == out
+        assert out.read_bytes() == b"finished audio"
+        assert "Chapter markers not written" in result.notes[0]
+        assert not out.with_suffix(".wav").exists()
