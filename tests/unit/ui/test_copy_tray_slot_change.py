@@ -52,3 +52,30 @@ def test_an_edit_in_flight_is_saved_to_the_slot_it_was_made_in(tray_dialog) -> N
     assert tray.slot(1).text == "A edited"
     assert tray.slot(2).text == "B"
     assert wx.GetApp() is not None
+
+
+def test_paste_and_pin_keep_distinct_keys_after_toggling_and_changing_slots(tray_dialog):
+    tray, dialog = tray_dialog
+    pin = dialog._btn_pin
+
+    def click_pin():
+        event = wx.CommandEvent(wx.EVT_BUTTON.typeId, pin.GetId())
+        event.SetEventObject(pin)
+        pin.GetEventHandler().ProcessEvent(event)
+
+    assert dialog._btn_paste.GetLabel() == "&Paste"
+    assert pin.GetLabel() == "P&in"
+    click_pin()
+    assert tray.slot(1).pinned
+    assert pin.GetLabel() == "Unp&in"
+    assert dialog._btn_paste.GetLabel() == "&Paste"
+
+    _move_to(dialog, 2)
+    assert pin.GetLabel() == "P&in"
+    _move_to(dialog, 1)
+    assert pin.GetLabel() == "Unp&in"
+    click_pin()
+    assert not tray.slot(1).pinned
+    assert pin.GetLabel() == "P&in"
+    assert dialog._btn_paste.IsEnabled()
+    assert tray.slot(1).text == "A" and tray.slot(2).text == "B"
