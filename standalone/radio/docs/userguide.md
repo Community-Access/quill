@@ -1157,9 +1157,10 @@ tell you so.
 - **Full Screen** (F11).
 - **Read Comments...** (Ctrl+Shift+7): the comments on the YouTube video that
   is playing. See "Read a video's comments" in Chapter 11.
-- **Video Size**: a submenu with **Fit** (Ctrl+Alt+4), **50%** (Ctrl+Alt+5),
-  **100%** (Ctrl+Alt+6) and **200%** (Ctrl+Alt+7). In this release, Fit gives
-  the same size as 100%.
+- **Video Size** > **Fit** (Ctrl+Alt+4) maximizes the video window on its
+  current display and leaves the taskbar available. To return to a regular
+  window, choose **50%** (Ctrl+Alt+5), **100%** (Ctrl+Alt+6) or **200%**
+  (Ctrl+Alt+7).
 
 See "Video, captions and described audio" in Chapter 5.
 
@@ -2394,8 +2395,9 @@ The rest of the Video menu:
   Chapter 13.
 - **Start Watching for Changes** (Ctrl+F9) tells you each time the picture
   changes, until **Stop Watching for Changes** (Ctrl+Shift+F9). See Chapter 13.
-- **Video Size** (Ctrl+Alt+4 to Ctrl+Alt+7) sets the window to Fit, 50%, 100%
-  or 200%.
+- Choose **Video Size** > **Fit** (Ctrl+Alt+4) to use the available screen
+  area. To size the window to the original picture, press **Ctrl+Alt+6**
+  for **100%**. Press **F11** to switch full screen on or off.
 
 Nothing can tell before a video plays whether it contains flashing, so Quill
 Radio makes getting away from the picture immediate: Ctrl+Shift+V hides it
