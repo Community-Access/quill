@@ -2332,28 +2332,6 @@
       "delivery": "bundled"
     },
     {
-      "id": "recording-speakers",
-      "name": "Find speakers for local recording transcripts",
-      "group": "speech",
-      "version": "pyannote segmentation 3.0 and NVIDIA TitaNet-S 1.19.0, converted to ONNX by sherpa-onnx",
-      "licenses": [
-        "MIT",
-        "Apache-2.0"
-      ],
-      "license_label": "MIT (pyannote segmentation 3.0) and Apache-2.0 (NVIDIA TitaNet-S, NeMo Toolkit terms)",
-      "copyright": "Segmentation model copyright (c) 2022 CNRS. TitaNet-S by NVIDIA. ONNX conversions by the sherpa-onnx project.",
-      "homepage": "https://k2-fsa.github.io/sherpa/onnx/nemo/index.html",
-      "what": "Labels the voices in a recording locally after the words are recognized. The optional pair is a separate download from Hugging Face.",
-      "products": [
-        "quilllite",
-        "transcribe",
-        "quill",
-        "cast"
-      ],
-      "delivery": "on-request-upstream",
-      "obligations": "Keep the pyannote MIT licence beside the segmentation model. See https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE and the NVIDIA TitaNet-S card at https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0 which refers to https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE. The converted files, their source revisions and their checksums are listed in model_catalog_speakers.py."
-    },
-    {
       "id": "recording-speakers-nemotron",
       "name": "Find speakers: NVIDIA Nemotron-3-Diarization",
       "group": "speech",
@@ -2414,6 +2392,67 @@
         "cast"
       ],
       "delivery": "on-request-upstream"
+    },
+    {
+      "id": "ctranslate2-python",
+      "name": "CTranslate2 (Python package)",
+      "group": "runtime",
+      "version": "4.8.2",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) 2019-2026 The CTranslate2 Authors (OpenNMT)",
+      "homepage": "https://github.com/OpenNMT/CTranslate2",
+      "what": "Runs Whisper with names on the processor. The pinned package is downloaded from PyPI with the first Whisper with names model, only when you ask.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream"
+    },
+    {
+      "id": "whisper-names-models",
+      "name": "Whisper with names: Whisper base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2)",
+      "group": "speech",
+      "version": "faster-whisper conversions pinned by commit and SHA-256 in quill/core/windows_dictation/model_catalog_hinted.py",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT (each model); converted by SYSTRAN (faster-whisper) and, for turbo, deepdml",
+      "copyright": "Whisper: Copyright (c) 2022 OpenAI; Distil-Whisper: Copyright (c) 2023 The HuggingFace Team",
+      "homepage": "https://huggingface.co/Systran",
+      "what": "Optional models for transcribing recordings that are told the names to listen for: in QUILL Cast the show, the episode and its people, and everywhere My Words and Phrases. Downloaded from Hugging Face only when you choose one.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream"
+    },
+    {
+      "id": "whisper-ct2-port",
+      "name": "Whisper with names: feature extractor and decoding (adapted code)",
+      "group": "speech",
+      "version": "faster-whisper 1.2 and OpenAI Whisper, adapted 2026-12-17",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) 2023 SYSTRAN; Copyright (c) 2022 OpenAI",
+      "homepage": "https://github.com/SYSTRAN/faster-whisper",
+      "what": "About 250 lines in quill/core/transcription/whisper_ct2.py and whisper_tokens.py: the log-mel features, the byte-level tokenizer, the list of non-speech tokens and the temperature fallback, ported to numpy so Whisper with names needs neither faster-whisper nor torch.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "bundled",
+      "obligations": "Keep the copyright lines and the MIT licence text with the code; the modules' headers name their sources."
     },
     {
       "id": "espeak-ng",

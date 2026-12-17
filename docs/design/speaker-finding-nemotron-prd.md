@@ -368,6 +368,14 @@ Nemotron-3's typical error is one extra speaker. The user's typical wish is real
 
 ### 5.8 Code that goes away
 
+**Done early, on 2026-12-17 (T11), before any release.** The plan below waited one release so that people with only the old models kept a working path. That turned out to be nobody: the old pair arrived on 2026-12-16 (#4471) and no published release ever contained it, so only test builds could have it. Jeff asked for it before the Cast build. What was removed, and the little that was kept, is in the tracker's T11 entry:
+
+- `label_transcript` and `_filled` stayed, because speakers-first labels with them.
+- A retired catalogue record stayed, so Speech Models can still remove a test build's copy.
+- The Gemini overlap matcher was moved onto Nemotron.
+
+The original plan follows, for the record.
+
 **At first, nothing is deleted.** Phase 2 adds about 400 lines (the port, about 200; the wiring, about 120; the catalogue and installer, about 80). The old path stays as the fallback for people who already downloaded the old speaker models.
 
 **One release after phase 2,** once telemetry-free field reports and Jeff's own use are happy, open a follow-up issue to retire the old pipeline:
@@ -540,6 +548,36 @@ The same 65 Nemotron-3 speaker turns of the 80-minute episode were transcribed w
 Time: 19 minutes for 80 minutes of audio on this PC, 4.2 times faster than real time. Speaker turns, talk time and every speaker label are identical to the tiny.en run, because the speaker finder decides those. The result is `C:\demo\paul.txt`.
 
 **Recommendation for the next PRD:** hint words from the feed metadata, and turn-level recognition for Whisper-family engines.
+
+### 9b. Measured: Whisper with names against the shipped engine (T12, 2026-12-17)
+
+Same episode, same Nemotron-3 speaker pieces, same hint ("Talking Scripture, with Mike Day and Bryce Dunford. Micah, Nahum, Habakkuk, Zephaniah."). Whisper ran through CTranslate2 4.8.2 (int8, 8 threads, beam 5, `condition_on_previous_text=False`, hint plus about 200 characters of context, no internal VAD). Parakeet Unified ran through QUILL's own loader. Counts are whole-word matches over the full text. The last column is the earlier 9a run, counted the same way.
+
+| | Parakeet Unified (shipped) | base + hint | small, no hint | small + hint | small + hint, one voice up to 28 s | turbo, 9a run |
+|---|---|---|---|---|---|---|
+| "my car" for Micah | 0 | 0 | 0 | 0 | 0 | 0 |
+| Micah | 35 | 36 | 36 | 37 | 36 | 36 |
+| Nahum | 23 | 26 | 23 | 26 | 26 | 26 |
+| Habakkuk | 37 | 37 | 34 | 38 | 39 | 39 |
+| Zephaniah | 12 | 11 | 12 | 12 | 12 | 12 |
+| Zenos | 0 | 0 | 0 | 0 | 0 | 3 |
+| McConkie | 0 | 0 | 0 | 0 | 0 | 2 |
+| "profit" for prophet | 0 | 0 | 0 | 0 | 0 | 0 |
+| Minutes for 80.6 | 4.3 | 11.4 | 34.4 | 37.1 | 22.3 | 19.1 (12 threads) |
+| Words differing from the turbo text | 3.5% | 5.2% | 4.2% | 4.0% | 3.6% | - |
+
+**Not measured:** Distil-Whisper large-v3 and large-v3-turbo through QUILL's engine on the whole episode. Those runs were stopped before they finished, at the usage limit.
+
+**Cost factors** were measured on the same two minutes on two threads, anchored to Parakeet Unified's 3.8 (the mean of a cold 12.9 s run and a warm 8.9 s run): base 14, small 49, distil 172, turbo 158.
+
+**What the numbers say:**
+
+- The shipped Parakeet Unified already gets nearly every name. Most of 9a's gain came from leaving tiny.en, not from the hint.
+- The hint helps Whisper: small went from 23 to 26 for Nahum and from 34 to 38 for Habakkuk.
+- Grouping one voice up to 28 s helps: 40 percent less time, and as good or better on every name. So it ships for these models.
+- Only turbo wrote Zenos and McConkie. Neither was in the hint, so My Words and Phrases matters for names like these.
+
+**Tiers shipped, all optional downloads:** base (150 MB), small (490 MB), Distil-Whisper large-v3 (1.5 GB, English) and large-v3-turbo (1.6 GB). The recommendation for names is turbo where the computer can take it and small otherwise. Parakeet Unified stays the suggested model.
 
 ---
 

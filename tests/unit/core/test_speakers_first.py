@@ -201,14 +201,13 @@ def test_the_count_merges_the_closest_voices() -> None:
 def test_it_steps_aside_when_not_wanted_or_not_ready() -> None:
     job = FileJob(Path("a.mp3"), "moonshine", find_speakers=True)
     source = _source(1.0)
-    assert begin_speakers_first(job, None, source, ready=lambda: False) is None
-    assert begin_speakers_first(job, lambda _n: None, source, ready=lambda: True) is None
+    assert begin_speakers_first(job, source, ready=lambda: False) is None
     off = FileJob(Path("a.mp3"), "moonshine")
-    assert begin_speakers_first(off, None, source, ready=lambda: True) is None
+    assert begin_speakers_first(off, source, ready=lambda: True) is None
 
 
-def test_speakers_ready_with_either_model() -> None:
+def test_speakers_ready_means_nemotron_only() -> None:
     from quill.core.windows_dictation.post_passes import speakers_ready
 
-    assert speakers_ready(lambda *_a: None, newer=lambda: True)
-    assert not speakers_ready(lambda *_a: None, newer=lambda: False)
+    assert speakers_ready(lambda: True)
+    assert not speakers_ready(lambda: False)

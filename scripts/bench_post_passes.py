@@ -28,10 +28,6 @@ is its own::
     python scripts/bench_post_passes.py punct --model CT_DIR/model.onnx --set B1A_DIR \\
         --json punct.json
 
-    # D-29: who spoke when, on conversations built from a read-speech set
-    python scripts/bench_post_passes.py speakers --segmentation SEG.onnx --embedding EMB.onnx \\
-        --set LIBRISPEECH_PREPARED --json speakers.json
-
     # D-30: sherpa-onnx Kokoro against kokoro-onnx: voices, languages, speed,
     # memory, and intelligibility (an ASR model transcribes what each one said)
     python scripts/bench_post_passes.py tts --engine sherpa --model-dir KOKORO_DIR \\
@@ -506,15 +502,9 @@ def run_punct(args: argparse.Namespace) -> dict[str, Any]:  # pragma: no cover -
 
 
 # --------------------------------------------------------------------------- #
-# D-29: speaker labels
+# D-29: speaker labels (the conversation builder; the speaker pass itself is
+# measured by tests/unit/core/test_speaker_nemotron_real.py since 2026-12-17)
 # --------------------------------------------------------------------------- #
-
-SPEAKER_LIMITS = (
-    "Conversations are built by joining read-speech recordings of different speakers with "
-    "short pauses: no overlap, no crosstalk, studio-quality audio. Real meetings and "
-    "interviews are harder. Accuracy is the share of recordings whose majority label "
-    "matches its true speaker under the best one-to-one mapping."
-)
 
 
 def conversations(
@@ -557,73 +547,6 @@ def best_mapping_accuracy(truth: Sequence[str], labels: Sequence[str]) -> float:
         used_label.add(label)
         correct += n
     return correct / max(1, len(truth))
-
-
-def run_speakers(args: argparse.Namespace) -> dict[str, Any]:  # pragma: no cover - runs models
-    import numpy as np
-    import sherpa_onnx
-    from fetch_bench_audio import read_speakers
-
-    from quill.core.windows_dictation.post_passes import build_diarizer, label_spans, speaker_turns
-
-    table = read_speakers(args.set)
-    by_speaker: dict[str, list[str]] = {}
-    for name, fields in table.items():
-        by_speaker.setdefault(fields.get("speaker", ""), []).append(name)
-    started = time.perf_counter()
-    diarizer = build_diarizer(
-        sherpa_onnx, args.segmentation, args.embedding, threshold=args.threshold, threads=1
-    )
-    load = time.perf_counter() - started
-    rows = []
-    for voices in args.voices:
-        for index, talk in enumerate(
-            conversations(
-                by_speaker, count=args.count, voices=voices, turns=args.turns, seed=voices
-            )
-        ):
-            pieces, spans, truth = [], [], []
-            at = 0.0
-            for speaker, name in talk:
-                clip = read_wav(args.set / name)
-                spans.append((at, at + len(clip) / RATE))
-                truth.append(speaker)
-                pieces += [clip, np.zeros(int(RATE * 0.4), dtype=np.float32)]
-                at += len(clip) / RATE + 0.4
-            audio = np.concatenate(pieces)
-            began = time.process_time()
-            turns = speaker_turns(diarizer, audio)
-            cpu = time.process_time() - began
-            labels = label_spans(spans, turns)
-            rows.append({
-                "voices": voices,
-                "conversation": index,
-                "seconds": round(len(audio) / RATE, 1),
-                "voices_found": len({t.speaker for t in turns}),
-                "accuracy": round(best_mapping_accuracy(truth, labels), 3),
-                "cpu_per_second_of_audio": round(cpu / (len(audio) / RATE), 4),
-            })
-    by_voices: dict[str, Any] = {}
-    for voices in args.voices:
-        mine = [r for r in rows if r["voices"] == voices]
-        by_voices[str(voices)] = {
-            "conversations": len(mine),
-            "accuracy_mean": round(sum(r["accuracy"] for r in mine) / max(1, len(mine)), 3),
-            "right_number_of_voices": sum(1 for r in mine if r["voices_found"] == voices),
-            "cpu_per_second_of_audio": round(
-                sum(r["cpu_per_second_of_audio"] for r in mine) / max(1, len(mine)), 4
-            ),
-        }
-    return {
-        "segmentation": args.segmentation.name,
-        "embedding": args.embedding.name,
-        "threshold": args.threshold,
-        "load_seconds": round(load, 2),
-        "by_voices": by_voices,
-        "conversations": rows,
-        "peak_memory_mb": peak_mb(),
-        "limits": SPEAKER_LIMITS,
-    }
 
 
 # --------------------------------------------------------------------------- #
@@ -811,19 +734,11 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - a person r
     pun.add_argument("--model", type=Path, required=True)
     pun.add_argument("--set", type=Path, required=True)
     pun.add_argument("--kind", choices=("ct", "cased"), default="ct", help="ct: CT-Transformer")
-    spk = commands.add_parser("speakers", help="D-29 speaker labels")
-    spk.add_argument("--segmentation", type=Path, required=True)
-    spk.add_argument("--embedding", type=Path, required=True)
-    spk.add_argument("--set", type=Path, required=True)
-    spk.add_argument("--voices", type=int, nargs="+", default=[2, 3])
-    spk.add_argument("--count", type=int, default=8)
-    spk.add_argument("--turns", type=int, default=12)
-    spk.add_argument("--threshold", type=float, default=0.5)
     tts = commands.add_parser("tts", help="D-30")
     tts.add_argument("--engine", choices=("sherpa", "kokoro-onnx"), required=True)
     tts.add_argument("--model-dir", type=Path, required=True)
     tts.add_argument("--asr", default="whisper_small")
-    for sub in (kws, hot, pun, spk, tts):
+    for sub in (kws, hot, pun, tts):
         sub.add_argument("--json", type=Path, required=True)
     args = parser.parse_args(argv)
     if args.command == "vocab":
@@ -836,7 +751,6 @@ def main(argv: list[str] | None = None) -> int:  # pragma: no cover - a person r
         "kws": run_kws,
         "hotwords": run_hotwords,
         "punct": run_punct,
-        "speakers": run_speakers,
         "tts": run_tts,
     }[args.command]
     report = run(args)
