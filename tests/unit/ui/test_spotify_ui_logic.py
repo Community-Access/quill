@@ -138,3 +138,14 @@ def test_browse_cast_builds_episode_items() -> None:
 def test_browse_skips_items_with_no_uri() -> None:
     results = SimpleNamespace(tracks=[_track("", "No URI", "X")], shows=[], episodes=[])
     assert build_browse_items(_FakeClient(results), "x", kind="radio") == []
+
+
+def test_browse_search_is_worker_backed_and_lifecycle_guarded() -> None:
+    from pathlib import Path
+
+    source = (
+        Path(__file__).parents[3] / "quill" / "ui" / "spotify" / "browse_dialog.py"
+    ).read_text(encoding="utf-8")
+    assert "TaskManager" in source
+    assert "generation != self._search_generation" in source
+    assert "self._closed" in source
