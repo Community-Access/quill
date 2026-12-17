@@ -4,6 +4,12 @@
 Notes** (Ctrl+Alt+R) introduces QUILL Cast 2.0. Check **Help > About QUILL
 Cast** for the build you are running.
 
+## Unreleased
+
+Send selected episodes to a Victor Reader Stream V3 card from Edit
+(Alt+Shift+V). Review space and conversions before copying. This preview
+requires a Windows card reader and awaits device testing.
+
 ## 2.0.0
 
 QUILL Cast 2.0 brings one window, every list from the keyboard, and a plain

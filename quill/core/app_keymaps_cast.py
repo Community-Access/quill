@@ -16,6 +16,7 @@ CAST_FILE_KEYMAPS: dict[str, str] = {
     # taken -- Ctrl+Alt+C Customize Features, Ctrl+Alt+Shift+C Choose
     # Columns, Alt+Shift+C Clips, Ctrl+Shift+C Feed Check -- so the letters
     # are the words': F for Files, A for All, D for Drive.
+    "podcasts.send_stream": "Alt+Shift+V",
     "podcasts.copy_files": "Alt+Shift+F",
     "podcasts.copy_all_files": "Alt+Shift+A",
     "podcasts.copy_files_to_folder": "Alt+Shift+D",

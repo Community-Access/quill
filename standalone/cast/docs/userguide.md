@@ -4046,6 +4046,22 @@ background and says once when it is done. A file already there with the same
 size is left alone, so copying a podcast again next week copies only the new
 episodes.
 
+#### Send to Victor Reader Stream
+
+Insert an SD card already used by your Stream V3 in a Windows card reader.
+Select episodes, a show or a playlist and choose Edit > Send to Victor Reader
+Stream (Alt+Shift+V). Choose your card and press Enter to prepare local
+copies. Cast downloads missing episodes and uses FFprobe to check the audio.
+FFmpeg makes MP3 copies when needed. Review the space and show folders,
+then press Enter to send to Saved Podcasts. Escape stops the transfer.
+Downloads already queued can continue.
+
+Adding files may reset bookmarks or listening positions. Existing episodes
+keep their names. If interrupted, reconnect the same card and retry.
+Leave Eject when done checked and wait for Windows to confirm safe removal.
+If Windows gives no confirmation, use Safely Remove Hardware. This preview
+needs hardware testing. Cable transfers, Stream 2 and Trek are unavailable.
+
 #### Keeping disk use in check
 
 **Preview only.** Cast keeps the audio for local shows, including Personal
@@ -7074,6 +7090,7 @@ list, and arrows navigate its rows or tree.
 | Start from the Beginning | Alt+Shift+B |
 | Copy Files | Alt+Shift+F |
 | Copy All Files | Alt+Shift+A |
+| Send to Victor Reader Stream | Alt+Shift+V |
 | Copy Files to a Drive or Folder | Alt+Shift+D |
 | Convert Linked Document with Scribe for Documents | Alt+Shift+F6 |
 | Bookmarks | Ctrl+Alt+Shift+J |

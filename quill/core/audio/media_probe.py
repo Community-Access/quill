@@ -42,6 +42,7 @@ class StreamInfo:
     frame_rate: float = 0.0
     bit_rate: int = 0
     described_audio: bool = False
+    codec_name: str = ""  # Machine identifier, independent of the display name.
 
 
 @dataclass(frozen=True, slots=True)
@@ -126,6 +127,7 @@ def parse_probe_json(path: Path, text: str) -> MediaInfo:
             StreamInfo(
                 kind=kind,
                 described_audio=kind == "audio" and disposition.get("visual_impaired") == 1,
+                codec_name=str(raw.get("codec_name") or ""),
                 codec=str(raw.get("codec_long_name") or raw.get("codec_name") or "unknown"),
                 language=str(tags.get("language", "")),
                 title=str(tags.get("title", "")),

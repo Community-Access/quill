@@ -29,6 +29,7 @@ CAST_FILE_COMMANDS: tuple[tuple[str, str, str], ...] = (
         "Copy Files to a Drive or Folder...",
         "podcast_copy_files_to_folder",
     ),
+    ("podcasts.send_stream", "Send to Victor Reader Stream...", "podcast_send_stream"),
     ("podcasts.hide_episode", "Hide Episode", "podcast_hide_episode"),
     ("podcasts.show_hidden_episodes", "Show Hidden Episodes...", "podcast_show_hidden_episodes"),
     ("podcasts.start_over", "Start from the Beginning", "podcast_start_over"),
@@ -40,6 +41,7 @@ _EDIT_ROWS: tuple[tuple[str, str], ...] = (
     ("Copy &Files", "podcasts.copy_files"),
     ("Copy &All Files", "podcasts.copy_all_files"),
     ("Copy Files to a D&rive or Folder...", "podcasts.copy_files_to_folder"),
+    ("Send to &Victor Reader Stream...", "podcasts.send_stream"),
 )
 
 
@@ -90,6 +92,11 @@ class CastFileCommandsMixin:
         from quill.ui.podcasts.copy_files import copy_files_to_folder
 
         return copy_files_to_folder(self)
+
+    def podcast_send_stream(self) -> None:
+        from quill.ui.podcasts.stream_send import send
+
+        send(self)
 
     def podcast_hide_episode(self) -> None:
         """Hide Episode on the selected episode row (or rows)."""

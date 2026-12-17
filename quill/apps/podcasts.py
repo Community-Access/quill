@@ -153,6 +153,10 @@ class PodcastsAppFrame(
         self._build_main_panel()
         self._init_now_playing()  # window 2 (qc.md 5)
         self._register_podcasts_commands()
+        if not safe_mode:
+            from quill.ui.send_to_vr_stream import watch_cards
+
+            watch_cards(self)
         self._register_podcast_session_commands()
         self._register_media_sleep_timer_commands()
         self._register_unlock_code_commands()

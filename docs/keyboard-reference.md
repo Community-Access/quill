@@ -940,6 +940,7 @@ App keys, not editor keys: these apply inside the app named above and never insi
 | Alt+Shift+R | Read Transcript... | `podcasts.read_transcript` |
 | Alt+Shift+S | Save Transcript As... | `podcasts.save_transcript` |
 | Alt+Shift+T | Make a Transcript of This Episode... | `podcasts.make_transcript` |
+| Alt+Shift+V | Send to Victor Reader Stream... | `podcasts.send_stream` |
 | Ctrl+Alt+2 | Podcasts: Now Playing window | `podcasts.now_playing` |
 | Ctrl+Alt+A | Bookmark This Moment | `app.bookmark_moment` |
 | Ctrl+Alt+F1 | Podcasts: Tutorials... | `podcasts.tutorials` |

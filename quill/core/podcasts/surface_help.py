@@ -46,6 +46,9 @@ from quill.core.windows_dictation.surface_help import (
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
+    "Send to Victor Reader Stream": (
+        "Choose a Stream V3 card in a Windows reader. Review the files and space before sending."
+    ),
     # -- the windows -------------------------------------------------------------
     "Closing QUILL Cast": (
         "What closing the window should do: exit, or keep playing with QUILL "
