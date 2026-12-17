@@ -68,10 +68,10 @@ APPS: tuple[AppConfig, ...] = (
         "cast_help_inventory.json",
     ),
     AppConfig(
-        "QUILL Media Player",
+        "QUILL Player",
         "quill.core.media.surface_help",
         ("quill/ui/media",),
-        ("quill/apps/player.py",),
+        ("quill/apps/player*.py",),
         "player_help_inventory.json",
     ),
     AppConfig(
@@ -81,6 +81,7 @@ APPS: tuple[AppConfig, ...] = (
         (
             "quill/apps/studio.py",
             "quill/apps/studio_capture.py",
+            "quill/ui/voice_browser_dialog.py",
             "quill/ui/studio_capture_*.py",
             "quill/apps/studio_demo*.py",
             "quill/ui/studio_demo_*.py",
@@ -181,8 +182,12 @@ APPS: tuple[AppConfig, ...] = (
             "quill/ui/dictation_lists_dialog.py",
             "quill/ui/dictation_more_dialog.py",
             "quill/ui/dictation_models_dialog.py",
+            "quill/ui/dictation_model_advice.py",
+            "quill/ui/transcribe_local_models.py",
+            "quill/ui/dictation_transcribe_cloud.py",
             "quill/ui/speech_providers_dialog.py",
             "quill/ui/dictation_transcribe_dialog.py",
+            "quill/ui/transcribe_find_speakers.py",
             "quill/ui/dictation_review_frame.py",
             "quill/ui/recent_documents_dialog.py",
             "quill/ui/ai_diff_review_dialog.py",

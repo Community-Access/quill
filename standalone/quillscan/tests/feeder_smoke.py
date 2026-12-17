@@ -13,6 +13,7 @@ from PIL import Image
 from quill.apps.scan import ScanWindow
 from quill.apps.scan_book import PRESETS
 from quill.io.scanning.feeder import Feeder
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class FeederWorkflow(unittest.TestCase):
@@ -27,7 +28,7 @@ class FeederWorkflow(unittest.TestCase):
             frame.scanners.SetItems(["Fictional device"])
             frame.scanners.SetSelection(0)
             frame.update()
-            with patch("quill.apps.scan_book.show_modal_dialog", return_value=wx.ID_OK):
+            with answer_modal("quill.apps.scan_book.show_modal_dialog", wx.ID_OK):
                 for i, name in enumerate(PRESETS):
                     with patch.object(wx.SingleChoiceDialog, "GetSelection", return_value=i):
                         frame.ProcessCommand(frame.commands["preset_save"].GetId())
@@ -57,7 +58,7 @@ class FeederWorkflow(unittest.TestCase):
                     "quill.io.scanning.feeder.import_module",
                     return_value=SimpleNamespace(start_scan=start),
                 ),
-                patch("quill.apps.scan_feeder.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_feeder.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.SingleChoiceDialog, "GetSelection", return_value=1),
             ):
                 frame.editor.SetFocus()

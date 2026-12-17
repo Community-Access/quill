@@ -72,6 +72,7 @@ class DocumentWordMixin:
 
     #: The open Word document has features a save drops: back it up first.
     word_flagged: bool = False
+    _word_language: str | None = None
     #: The one-time backup has been made (or tried) this session.
     word_backup_done: bool = False
     #: The name a background Word save is writing; empty when none is.
@@ -134,6 +135,7 @@ class DocumentWordMixin:
 
     def note_word_source(self, path: Path, prepared: PreparedDocument) -> None:
         """After every commit: remember whether this is a Word document, and say so."""
+        self._word_language = prepared.word_language if prepared.word else None
         self.word_flagged = bool(prepared.word and prepared.word_findings)
         self.word_backup_done = False
         copy_note, self._word_copy_note = self._word_copy_note, ""
@@ -188,11 +190,18 @@ class DocumentWordMixin:
         if backup is not None:
             self._announce(f"Backed up the original to {backup.name}")
 
+    def _word_export_language(self) -> str | None:
+        from quill.core.spellcheck import active_language
+
+        # The shared checker's language, which the app sets from the
+        # spellcheck_language preference at startup and after Preferences (#4467).
+        return docx_open.rich_export_language({"language": self._word_language}, active_language())
+
     def _write_word(self, destination: Path) -> None:
         """Save now, on this thread: the close prompt and the quiet save need the answer."""
         rtf = self._word_rtf()
         self._back_up_before_word_save(destination)
-        docx_open.write_docx_from_rtf(destination, rtf)
+        docx_open.write_docx_from_rtf(destination, rtf, language=self._word_export_language())
         self._after_word_write(destination)
 
     def _after_word_write(self, destination: Path) -> None:
@@ -213,6 +222,7 @@ class DocumentWordMixin:
             report_save_failure(self, destination, exc)
             return False
         self._back_up_before_word_save(destination)
+        language = self._word_export_language()
         self._word_save_busy = destination.name
         baseline = self.control.GetValue()
         self._set_status_message(f"Saving {destination.name}")
@@ -221,7 +231,7 @@ class DocumentWordMixin:
         self._word_save_lifetime = UiLifetimeToken()
         app_task_manager(self.app).submit(
             "lite-word-save",
-            lambda **_kwargs: docx_open.write_docx_from_rtf(destination, rtf),
+            lambda **_kwargs: docx_open.write_docx_from_rtf(destination, rtf, language=language),
             on_success=lambda _op, _result: self._finish_word_save(destination, baseline),
             on_failure=lambda _op, exc: self._fail_word_save(destination, exc),
             safe_to_cancel=False,

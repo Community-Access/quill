@@ -1,6 +1,6 @@
 """MainFrame mixin: open the QUILL Media Player from inside QUILL.
 
-The in-QUILL entry point launches the standalone **Quill Media Player** app
+The in-QUILL entry point launches the standalone **QUILL Player** app
 (`quill.apps.player`) through QUILL's existing companion-launch path -- the same
 mechanism the Tools > Media items use for Quill Radio and Cast. This deliberately
 reuses the one codebase (shared library, bookmarks, resume positions, and
@@ -31,7 +31,7 @@ class MediaPlayerMixin:
         )
 
     def open_media_player(self) -> None:
-        """Open the standalone Quill Media Player (offering to install it if absent)."""
+        """Open the standalone QUILL Player (offering to install it if absent)."""
         from quill.ui.companion_offer import try_open_or_offer
 
         try_open_or_offer(self, "player")

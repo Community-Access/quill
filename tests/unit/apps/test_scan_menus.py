@@ -104,6 +104,13 @@ def test_every_row_has_a_unique_access_key(window, index):
     walk(bar.GetMenu(index), bar.GetMenuLabel(index))
 
 
+def test_file_starts_with_new_session_on_ctrl_n(window):
+    first = window.GetMenuBar().GetMenu(0).FindItemByPosition(0)
+    assert first.GetItemLabel() == "&New session\tCtrl+N"
+    assert window.commands["new_session"] is first and first.IsEnabled()
+    assert first.GetAccel().ToString() == "Ctrl+N"
+
+
 def test_scan_reads_by_default_and_shift_f5_goes_the_other_way(window):
     window.ProcessCommand(window.commands["scan"].GetId())
     window.ProcessCommand(window.commands["raw"].GetId())
@@ -122,6 +129,26 @@ def test_turning_reading_off_is_kept_said_and_relabels_shift_f5(window):
     window.ProcessCommand(window.commands["scan"].GetId())
     window.ProcessCommand(window.commands["raw"].GetId())
     assert window.scans == [False, True]
+
+
+def test_file_offers_export_as_pdf(window):
+    item = window.commands["pdf"]
+    assert item.GetItemLabel() == "Export as &PDF..."
+    assert item.GetMenu() is window.GetMenuBar().GetMenu(0)
+
+
+def test_twain_is_on_by_default_and_turning_it_off_is_kept_and_said_once(window):
+    item = window.commands["twain_toggle"]
+    assert item.GetItemLabel() == "Also list &TWAIN drivers" and item.IsChecked()
+    window.flatbed_search = None  # no list to change on this stand-in
+    window.ProcessCommand(item.GetId())
+    assert window.options.use_twain is False and not item.IsChecked()
+    assert ScanOptions.load(window.options_path).use_twain is False
+    assert window.said == [
+        "Scan will use Windows scanning (WIA) only, and will not start TWAIN drivers."
+    ]
+    window.ProcessCommand(item.GetId())
+    assert window.said[-1] == "Scan will also list TWAIN drivers. Press F4 to look for them."
 
 
 def test_options_survive_a_bad_field(tmp_path):

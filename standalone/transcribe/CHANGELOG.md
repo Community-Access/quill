@@ -12,6 +12,11 @@ everything here is new in it, including what the first test builds already
 did. This is the short list, grouped by area in the same order as
 `docs/CHANGELOG.md`, which has the detail.
 
+### Keys (2026-12-14)
+
+- **Find a Setting or Command is on Ctrl+Shift+P**, the key that opens the Command Palette in every QUILL app; it was Ctrl+Alt+Shift+S. **Practice Dictation**, which had Ctrl+Shift+P, is now Ctrl+Alt+P, P for practice.
+- **Resume Key's menu letter is E** (Alt+F, then E). It shared U with Transcriptions on This Computer, so Alt+F, U cycled between the two instead of choosing one.
+
 ### AI menu (2026-11-03)
 
 - **One AI menu, the same in every app** (2026-11-03). The AI menu now reads in four groups, in the same order in every QuillVille app: the ways to ask; what this app's AI does; Which AI Am I Using and Choose Your AI; and **Accounts and Usage**, a submenu holding Use My Own AI Key, Use My ChatGPT Subscription, Usage and the Privacy Agreement (and, where the app has them, Connect or Sign Out and Web Searches Left). Every command keeps its key wherever it now sits.
@@ -124,7 +129,7 @@ did. This is the short list, grouped by area in the same order as
 
 ### Practice and lessons
 
-- Practice Dictation (Ctrl+Shift+P), the recognition test, and five tutorials
+- Practice Dictation (Ctrl+Alt+P), the recognition test, and five tutorials
   (Ctrl+Alt+F1).
 
 ### Recordings

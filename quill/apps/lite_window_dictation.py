@@ -42,6 +42,12 @@ class DocumentDictationMixin(WindowsDictationMixin):
         if event in _LITE_DICTATION_CUES:
             self._cue(event)
 
+    def _dictation_has_cue(self, event: str) -> bool:
+        """Only a cue this window plays counts as a tone: a finished transcription's
+        ``task_complete`` is not one of the seven, so its success is spoken
+        (action_feedback's fall-through) rather than left to a tone never played."""
+        return event in _LITE_DICTATION_CUES and super()._dictation_has_cue(event)
+
     def _dictation_shared_words(self) -> SharedWords | None:
         """The own-or-shared choice, or ``None`` in a portable copy."""
         from quill.core.lite.paths import _portable_root

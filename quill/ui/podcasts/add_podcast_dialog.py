@@ -20,6 +20,7 @@ from quill.core.podcasts.models import PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary, new_id
 from quill.ui.dpi import dip_size
 from quill.ui.media.list_columns_view import build_columns, columns_for, fill_row
+from quill.ui.podcasts.discovery_dialog import add_browse_button
 from quill.ui.podcasts.say_status import say_status
 from quill.ui.podcasts.subscription_backfill import _apply_backfill
 from quill.ui.surface_lifetime import surface_tasks
@@ -193,6 +194,7 @@ class AddPodcastWindow:
 
         bind_close_button(self.frame, close_btn, modeless=True)
         btn_row.Add(import_btn, 0, wx.RIGHT, 6)
+        add_browse_button(self, panel, btn_row)
         btn_row.AddStretchSpacer()
         btn_row.Add(close_btn)
         root.Add(btn_row, 0, wx.EXPAND | wx.ALL, 10)

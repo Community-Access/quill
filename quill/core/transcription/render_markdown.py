@@ -1,0 +1,127 @@
+"""A transcript as Markdown, the canonical form (plan appendix C.5.3).
+
+::
+
+    # Episode 212: Screen Readers at Work
+
+    *The Accessible Desk* · 58 minutes · recorded 2026-12-10 · English
+
+    > This transcript was made automatically from the audio, so expect mistakes.
+
+    ## Speakers / ## Summary / ## Contents ([TOC]) / ## Transcript
+
+    ### Welcome (0:00)
+
+    **Dana Lee:** Welcome back...
+
+    The second thing is paragraphs...      <- a continuation: no repeated label
+
+One paragraph per turn (P in NVDA and JAWS), headings for sections only, the
+section time in its heading, and a per-turn time *after* the name
+(``**Sam Ortiz** (4:10): ...``). ``[TOC]`` is the existing marker from
+:mod:`quill.core.markdown_extensions`, written at four or more sections.
+
+Pure and wx-free.
+"""
+
+from __future__ import annotations
+
+import re
+
+from quill.core.markdown_extensions import TOC_MARKER
+from quill.core.transcription.document import TranscriptDocument
+from quill.core.transcription.options import DEFAULT_OPTIONS, TranscriptRenderOptions
+from quill.core.transcription.render_common import (
+    AUTOMATIC_NOTICE,
+    EMPTY_TRANSCRIPT,
+    Line,
+    extra_groups,
+    extras_position,
+    layout,
+    speaker_entries,
+    stamp,
+    subtitle,
+)
+
+__all__ = ["render_markdown"]
+
+#: A line starting with one of these would become a heading, quote or list.
+_BLOCK_START = re.compile(r"^(#|>|[-+*]\s|\d+[.)]\s)")
+
+
+def _escape(text: str) -> str:
+    return "\\" + text if _BLOCK_START.match(text) else text
+
+
+def _line(line: Line, options: TranscriptRenderOptions) -> str:
+    bold = options.label_style == "bold"
+    if line.label:
+        if line.time:
+            name = f"**{line.label}**" if bold else line.label
+            return f"{name} ({line.time}): {line.text}"
+        return f"**{line.label}:** {line.text}" if bold else f"{line.label}: {line.text}"
+    if line.time:
+        return f"({line.time}) {line.text}"
+    return _escape(line.text)
+
+
+def _heading(title: str, start_ms: int, options: TranscriptRenderOptions) -> str:
+    if options.show_heading_times:
+        return f"{title} ({stamp(start_ms)})"
+    return title
+
+
+def _extras(doc: TranscriptDocument, options: TranscriptRenderOptions) -> list[str]:
+    out: list[str] = []
+    for heading, items, listed in extra_groups(doc, options):
+        out += [f"## {heading}", ""]
+        for item in items:
+            if listed:
+                out.append(f"- {item}")
+            else:
+                out += [item, ""]
+        if listed:
+            out.append("")
+    return out
+
+
+def render_markdown(
+    doc: TranscriptDocument,
+    options: TranscriptRenderOptions = DEFAULT_OPTIONS,
+    *,
+    preface: tuple[str, ...] = (),
+    paragraph_lines: list[int] | None = None,
+) -> str:
+    """*doc* as a Markdown document, ending in one newline."""
+    meta = doc.meta
+    out: list[str] = [f"# {meta.title.strip() or 'Transcript'}", ""]
+    if sub := subtitle(doc, markdown=True):
+        out += [sub, ""]
+    if meta.automatic:
+        out += [f"> {AUTOMATIC_NOTICE}", ""]
+
+    speakers = speaker_entries(doc, options)
+    if speakers:
+        out += ["## Speakers", ""]
+        out += [f"- {entry}" for entry in speakers]
+        out.append("")
+    at_bottom = extras_position(options) == "bottom"
+    if not at_bottom:
+        out += _extras(doc, options)
+    if options.wants_contents(len(doc.sections)):
+        out += ["## Contents", "", TOC_MARKER, ""]
+
+    out.extend(preface)
+    out += ["## Transcript", ""]
+    if not doc.turns:
+        out += [EMPTY_TRANSCRIPT, ""]
+    for block in layout(doc, options):
+        if block.section is not None:
+            out += [f"### {_heading(block.section.title, block.section.start_ms, options)}", ""]
+        for line in block.lines:
+            if paragraph_lines is not None:
+                paragraph_lines.append(len(out) + 1)
+            out += [_line(line, options), ""]
+    if at_bottom:
+        out += _extras(doc, options)
+    return "\n".join(out).rstrip("\n") + "\n"

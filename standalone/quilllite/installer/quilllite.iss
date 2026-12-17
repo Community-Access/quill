@@ -302,6 +302,7 @@ var
 procedure InitializeWizard;
 var
   TasksPage: TWizardPage;
+  ScribeSendToNote: TNewStaticText;
 begin
   { The page the [Tasks] section used to produce, in the same place in the
     wizard (after the Start Menu folder page), rebuilt from announcing
@@ -320,12 +321,23 @@ begin
   ScribeSendToCheck.Left := 0;
   ScribeSendToCheck.Top := DesktopIconCheck.Top + DesktopIconCheck.Height + ScaleY(8);
   ScribeSendToCheck.Width := TasksPage.SurfaceWidth;
-  ScribeSendToCheck.Height := ScaleY(32);
-  ScribeSendToCheck.WordWrap := True;
+  { A short caption and a wrapped note beneath it, as installer\quill.iss's
+    AddTaskCheck does: Inno Setup 7's TNewCheckBox has no WordWrap, so the
+    long one-control caption stopped the compile (2026-12-15). }
   ScribeSendToCheck.Caption :=
-    'Add "&Convert with Scribe for Documents in QUILL Lite" to Send To. It sends the files you ' +
-    'choose to an online service, and QUILL Lite shows what will be sent and asks first.';
+    'Add "&Convert with Scribe for Documents in QUILL Lite" to Send To';
   ScribeSendToCheck.Checked := False;
+  ScribeSendToNote := TNewStaticText.Create(TasksPage);
+  ScribeSendToNote.AutoSize := False;
+  ScribeSendToNote.WordWrap := True;
+  ScribeSendToNote.Left := ScaleX(18);
+  ScribeSendToNote.Top := ScribeSendToCheck.Top + ScribeSendToCheck.Height + ScaleY(2);
+  ScribeSendToNote.Width := TasksPage.SurfaceWidth - ScribeSendToNote.Left;
+  ScribeSendToNote.Caption :=
+    'It sends the files you choose to an online service, and QUILL Lite shows what ' +
+    'will be sent and asks first.';
+  ScribeSendToNote.Parent := TasksPage.Surface;
+  ScribeSendToNote.AdjustHeight;
 end;
 
 function WantsScribeSendTo(): Boolean;

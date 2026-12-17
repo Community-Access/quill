@@ -131,6 +131,9 @@ def main(stdin_text: str) -> int:
     except ValueError:
         print(json.dumps({"error": "bad request json"}))
         return 1
+    if not isinstance(request, dict):
+        print(json.dumps({"error": "request must be a JSON object"}))
+        return 1
     print(json.dumps(_translate(request)))
     return 0
 

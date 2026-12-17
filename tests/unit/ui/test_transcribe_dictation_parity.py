@@ -47,9 +47,13 @@ def _editor_dictation_commands() -> set[str]:
     commands = {
         COMMAND_EQUIVALENTS[row[3]]
         for row in COMMANDS
-        if row[3] and ("Dictation" in row[0] or "dictation" in row[3])
+        # Say Progress stays in Help in both editors. Its shared key is also
+        # available from the Transcribe status cell and the Help menu.
+        if row[3]
+        and ("Dictation" in row[0] or "dictation" in row[3] or row[3] == "cmd_say_progress")
     }
     assert commands, "QUILL Lite's command table lost its Dictation rows"
+    assert {"app.say_progress", "tools.read_transcript"} <= commands
     return commands
 
 
@@ -175,7 +179,10 @@ def _rows(menu_bar: Any) -> list[tuple[str, str]]:
 
 def test_the_menu_shows_the_editors_chord_for_every_shared_command(transcribe_menu: Any) -> None:
     menu_bar, _table = transcribe_menu
-    keys = {key for _name, key in _rows(menu_bar)}
+    rows = _rows(menu_bar)
+    assert ("Read Transcript... (Alt+F, S)", "") in rows
+    assert ("Say Progress", "Ctrl+Shift+PageDown") in rows
+    keys = {key for _name, key in rows}
     for command in SHARED_COMMANDS:
         assert menu_key(command) in keys, (command, menu_key(command))
     for old in second_keys().values():

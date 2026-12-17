@@ -23,6 +23,13 @@ __all__ = ["NoteInfo", "parse_note"]
 # Inline tag: '#' immediately followed by a letter, then word chars / '/' / '-'.
 # The letter-first rule keeps ATX headings ("# Heading", space after #) out.
 _INLINE_TAG_RE = re.compile(r"(?<!\S)#([A-Za-z][\w/-]*)")
+# Code a tag scan must not read: a fenced block (``` or ~~~, to its closing fence
+# or the end of the note) and an inline code span. "#include" and CSS "#fff" in
+# code were indexed as tags (#2669).
+_CODE_RE = re.compile(
+    r"^[ \t]*(`{3,}|~{3,})[^\n]*\n.*?(?:^[ \t]*\1[ \t]*$|\Z)|`[^`\n]+`",
+    re.MULTILINE | re.DOTALL,
+)
 # A block id: '^id' at the end of a line, preceded by whitespace/line start. The
 # lookbehind (rather than consuming the space) makes the match start at '^' so
 # the recorded offset points at the marker itself.
@@ -90,7 +97,8 @@ def _string_tuple(value: Any) -> tuple[str, ...]:
 
 def _collect_tags(front_matter_tags: Any, text: str) -> tuple[str, ...]:
     ordered: list[str] = list(_string_tuple(front_matter_tags))
-    for match in _INLINE_TAG_RE.finditer(text):
+    code_blanked = _CODE_RE.sub(lambda match: " " * len(match.group(0)), text)
+    for match in _INLINE_TAG_RE.finditer(code_blanked):
         ordered.append(match.group(1))
     seen: set[str] = set()
     unique: list[str] = []

@@ -23,7 +23,13 @@ import time
 from pathlib import Path
 from typing import Any
 
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 
 _UNSAFE = re.compile(r'[<>:"/\\|?*\x00-\x1f]')
 _RESERVED = {
@@ -119,20 +125,48 @@ def library_path() -> Path:
     return queue_dir() / "library.json"
 
 
+#: One lock for every Library: the UI and the queue worker each hold their own
+#: instance over the same file, and a per-instance lock let one download's
+#: record overwrite the other's (#3690).
+_RECORD_LOCK = threading.Lock()
+
+
 class Library:
     """The local record: document ID -> its title and the files downloaded."""
 
     def __init__(self, path: Path | None = None) -> None:
         self._path = path or library_path()
-        self._lock = threading.Lock()
+        self._lock = _RECORD_LOCK
 
     def _load(self) -> dict[str, Any]:
         data = read_json(self._path, {})
         return data if isinstance(data, dict) else {}
 
+    def _load_for_change(self) -> dict[str, Any]:
+        """The record to add to; never "empty" for a file that failed to read.
+
+        A locked file raises :class:`StoreUnreadableError` and nothing is
+        written (the runner logs it: the record is a courtesy); a damaged
+        one is kept aside as ``.bad-<n>`` and the record starts fresh
+        (family #3843).
+        """
+        try:
+            data = read_json_strict(self._path, {})
+        except StoreUnreadableError as exc:
+            if not exc.damaged or quarantine_damaged(self._path) is None:
+                raise
+            return {}
+        if not isinstance(data, dict):
+            if quarantine_damaged(self._path) is None:
+                raise StoreUnreadableError(
+                    f"{self._path.name} is damaged; it was left as it is.", damaged=True
+                )
+            return {}
+        return data
+
     def record(self, document_id: str, title: str, format_id: str, file_path: Path) -> None:
         with self._lock:
-            data = self._load()
+            data = self._load_for_change()
             raw = data.get(document_id)
             entry: dict[str, Any] = raw if isinstance(raw, dict) else {}
             files = [f for f in entry.get("files", []) if isinstance(f, dict)]

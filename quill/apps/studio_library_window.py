@@ -1,6 +1,17 @@
+"""Quill Studio's Library Window: the Your Books tree, its group rows and its menus.
+
+Group rows (the pinned views and your folders) answer Enter by opening or
+closing, and a folder row's menu offers Rename Folder and Delete Folder beside
+New Folder. The context menu comes from three routes on Windows -- the tree's
+own item-menu event, the window's context-menu event and the Applications key
+itself -- and :func:`one_menu` makes sure they show it once.
+"""
+
 from __future__ import annotations
 
+import time
 from collections.abc import Callable
+from typing import Any
 
 import wx
 
@@ -86,6 +97,9 @@ def ensure_library_window(
 
     tree.Bind(wx.EVT_TREE_ITEM_ACTIVATED, on_activate)
     tree.Bind(wx.EVT_TREE_ITEM_MENU, on_context_menu)
+    # The Applications key and Shift+F10 reach the tree as a context-menu event
+    # too; the host's handler goes through one_menu, so the two never stack.
+    tree.Bind(wx.EVT_CONTEXT_MENU, on_context_menu)
     tree.Bind(wx.EVT_KEY_DOWN, on_key)
 
     def destroyed(event: wx.WindowDestroyEvent) -> None:
@@ -101,3 +115,132 @@ def ensure_library_window(
         pass
 
     return frame, tree
+
+
+# -- group rows: Enter, F2, Delete and their menu ---------------------------------
+
+_GROUPS = ("view", "folder")
+#: A second request for the menu this soon after one closed is the same key press
+#: arriving by another route (item-menu, context-menu, the key itself).
+_MENU_ECHO_SECONDS = 0.3
+
+
+def one_menu(
+    tree: Any, show: Callable[[], None], *, clock: Callable[[], float] = time.monotonic
+) -> bool:
+    """Run *show* unless a menu is already up on *tree* or has only just closed."""
+    if tree is None or getattr(tree, "_quill_menu_busy", False):
+        return False
+    if clock() - getattr(tree, "_quill_menu_closed_at", float("-inf")) < _MENU_ECHO_SECONDS:
+        return False
+    tree._quill_menu_busy = True
+    try:
+        show()
+    finally:
+        tree._quill_menu_busy = False
+        tree._quill_menu_closed_at = clock()
+    return True
+
+
+def selected_group(tree: Any) -> tuple[str, str] | None:
+    """The selected row's (kind, key) when it is a group row, else None."""
+    from quill.ui.audio_studio.library_tree import selected_key
+
+    key = selected_key(tree) if tree is not None else None
+    return (str(key[0]), str(key[1])) if key and key[0] in _GROUPS else None
+
+
+def toggle_group(tree: Any, announce: Callable[[str], None]) -> bool:
+    """Enter on a group row opens it, or closes it if open; False on a book.
+
+    The screen reader says expanded or collapsed itself, so nothing is spoken
+    unless the group has nothing in it.
+    """
+    key = selected_group(tree)
+    if key is None:
+        return False
+    item = tree.GetSelection()
+    if not tree.ItemHasChildren(item):
+        announce(enter_without_book(tree))
+    elif tree.IsExpanded(item):
+        tree.Collapse(item)
+    else:
+        tree.Expand(item)
+    return True
+
+
+def _new_folder(host: Any) -> None:
+    from quill.ui.audio_studio.library_tree import LibraryTreeActions
+
+    if LibraryTreeActions.new_folder(host.frame, host._library_state, announce=host._announce):
+        host._persist_library()
+
+
+def _rename_folder(host: Any, folder: str) -> None:
+    from quill.ui.audio_studio.library_tree import LibraryTreeActions
+
+    if LibraryTreeActions.rename_folder(
+        host.frame, host._library_state, folder, announce=host._announce
+    ):
+        host._persist_library()
+
+
+def _delete_folder(host: Any, folder: str) -> None:
+    from quill.ui.audio_studio.library_tree import LibraryTreeActions
+
+    if LibraryTreeActions.delete_folder(
+        host.frame, host._library_state, folder, announce=host._announce
+    ):
+        host._persist_library()
+
+
+def handle_group_key(host: Any, code: int) -> bool:
+    """Enter, F2 and Delete on a group row; False when the row is a book."""
+    tree = getattr(host, "_library_tree", None)
+    key = selected_group(tree)
+    if key is None:
+        return False
+    if code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+        return toggle_group(tree, host._announce)
+    if key[0] == "folder" and code == wx.WXK_F2:
+        _rename_folder(host, key[1])
+        return True
+    if key[0] == "folder" and code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
+        _delete_folder(host, key[1])
+        return True
+    return False
+
+
+def group_menu_rows(host: Any) -> list[tuple[str, Callable[[], None]]]:
+    """The menu for a group row, or for no row at all: what Enter does comes first."""
+    tree = getattr(host, "_library_tree", None)
+    key = selected_group(tree)
+    rows: list[tuple[str, Callable[[], None]]] = []
+    if key is not None and tree.ItemHasChildren(tree.GetSelection()):
+        label = "&Collapse\tEnter" if tree.IsExpanded(tree.GetSelection()) else "&Expand\tEnter"
+        rows.append((label, lambda: toggle_group(tree, host._announce)))
+    rows.append(("&New Folder...", lambda: _new_folder(host)))
+    if key is not None and key[0] == "folder":
+        folder = key[1]
+        rows.append(("&Rename Folder...\tF2", lambda: _rename_folder(host, folder)))
+        rows.append(("&Delete Folder\tDelete", lambda: _delete_folder(host, folder)))
+    return rows
+
+
+def show_group_menu(host: Any) -> None:
+    """Pop the group-row menu on the library tree."""
+    menu = wx.Menu()
+    actions: dict[int, Callable[[], None]] = {}
+    for label, action in group_menu_rows(host):
+        actions[menu.Append(wx.ID_ANY, label).GetId()] = action
+
+    def on_menu(event: wx.CommandEvent) -> None:
+        action = actions.get(event.GetId())
+        if action is not None:
+            action()
+
+    menu.Bind(wx.EVT_MENU, on_menu)
+    try:
+        host._library_tree.PopupMenu(menu)
+    finally:
+        menu.Destroy()

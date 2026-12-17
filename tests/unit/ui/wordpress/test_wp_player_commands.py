@@ -143,7 +143,7 @@ def test_open_in_quill_media_player(wp, wp_site, wp_dialogs, played, monkeypatch
     playable = played[0]["playable"]
     played[0]["open_in_player"](playable)
     assert launched == [("player", (f"{UPLOADS}/tone.wav",))]
-    assert "Quill Media Player" in wp.host.announced[-1]
+    assert "QUILL Player" in wp.host.announced[-1]
 
 
 def test_open_in_quill_media_player_when_it_is_not_there(

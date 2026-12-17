@@ -142,7 +142,8 @@ def test_the_settings_page_writes_what_it_shows(cast, tmp_path: Path) -> None:
         page._original.SetSelection(2)
         page._tell.SetSelection(1)
         page._groups.SetValue(True)
-        page._speed.SetSelection(5)  # 1.5x
+        page._speed.SetSelection(page._speed.FindString("1.5x"))
+        assert page._speed.GetStringSelection() == "1.5x"
         for box in page._types:
             box.SetValue(box.GetLabel() == ".m4b")
         page.read()

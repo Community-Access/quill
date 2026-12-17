@@ -40,7 +40,7 @@ def test_falls_back_to_the_set_up_provider(monkeypatch) -> None:
     connection = pm.picture_connection(own_key_provider="anthropic")
     assert isinstance(connection, pm.PictureConnection)
     assert connection.image_provider == "openai" and not connection.can_make_transparent
-    assert connection.model == "gpt-image-2" and connection.host == "api.openai.com"
+    assert connection.model == "gpt-image-2.6-flare" and connection.host == "api.openai.com"
 
 
 def test_a_provider_that_cannot_draw_says_so(monkeypatch) -> None:
@@ -66,7 +66,7 @@ def test_no_key_says_so(monkeypatch) -> None:
 def test_consent_names_provider_model_and_endpoint() -> None:
     message = pm.consent_message(pm.PictureConnection("OpenAI", "openai", "k"))
     assert "Send this description to OpenAI" in message
-    assert "gpt-image-2" in message
+    assert "gpt-image-2.6-flare" in message
     # The endpoint is named as a word of its own, not merely somewhere inside it.
     assert any(word.strip(".,;:()") == "api.openai.com" for word in message.split())
     assert "your chosen AI" in pm.consent_message(

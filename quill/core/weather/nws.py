@@ -287,6 +287,8 @@ def observation_from_json(data: object) -> CurrentConditions:
 
 
 def alerts_from_json(data: object) -> list[WeatherAlert]:
+    from quill.core.weather.alert_revisions import nws_references
+
     features = data.get("features") if isinstance(data, dict) else None
     alerts: list[WeatherAlert] = []
     for feature in features or []:
@@ -310,6 +312,7 @@ def alerts_from_json(data: object) -> list[WeatherAlert]:
                 ends=str(props.get("ends", "") or ""),
                 sender_name=str(props.get("senderName", "") or ""),
                 sent=str(props.get("sent", "") or ""),
+                references=nws_references(props.get("references")),
             )
         )
     alerts.sort(key=lambda a: a.tier_rank)

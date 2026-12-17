@@ -695,7 +695,7 @@ QUILL comes with seventeen trusted Quillins of its own, all turned on:
   **Insert > Insert Equation...** (`Ctrl+Alt+=`). Math Equations is covered
   earlier in this guide.
 - **ElevenLabs Scribe Transcription**, **Groq Whisper Transcription** and
-  **OpenAI Whisper Transcription**: add those cloud services as optional
+  **OpenAI Transcription**: add those cloud services as optional
   transcription providers (ElevenLabs can also tell speakers apart). Audio is
   only uploaded when you choose to transcribe with that provider and have set
   up its API key. Never offline, and never without your consent.

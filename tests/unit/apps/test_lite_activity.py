@@ -51,6 +51,26 @@ def test_shift_f9_opens_the_shared_window(lite_window, monkeypatch) -> None:
     assert opened == [win]
 
 
+def test_help_notifications_opens_the_notification_centre_the_status_cell_opens(
+    lite_window, monkeypatch
+) -> None:
+    """Help > Notifications... (complete.md section 7): the same centre, on Lite's own
+    list, each notice opening through the window's own door."""
+    win = lite_window("hello", cursor=0)
+    opened: list[tuple[object, object, object]] = []
+
+    def fake_centre(host, *, on_open=None, path=None):
+        opened.append((host, on_open, path))
+
+    monkeypatch.setattr("quill.ui.notification_center.open_notification_center", fake_centre)
+    (lambda w: w.cmd_notifications())(win)
+    assert len(opened) == 1
+    host, on_open, path = opened[0]
+    assert host is win
+    assert on_open == win.open_notification_target
+    assert path == win._dictation_notification_path()
+
+
 def test_a_failed_settings_write_is_recorded_once_with_retry_and_open_folder(tmp_path) -> None:
     from quill.core.persistence_outcome import WriteOutcome
 

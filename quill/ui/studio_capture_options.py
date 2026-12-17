@@ -42,6 +42,12 @@ class CaptureOptionsMixin:
             wx.TOP,
             8,
         )
+        advanced_layout.Add(
+            wx.StaticText(advanced_panel, label="Number of screenshots or scrolling limit"),
+            0,
+            wx.TOP,
+            8,
+        )
         self.count = wx.SpinCtrl(advanced_panel, min=1, max=30, initial=1)
         set_accessible_name(self.count, "Number of screenshots or scrolling limit")
         self.count.SetHelpText(
@@ -56,23 +62,17 @@ class CaptureOptionsMixin:
             )
 
         self.mode.Bind(wx.EVT_CHOICE, choose_mode)
-        advanced_layout.Add(
-            wx.StaticText(advanced_panel, label="Number of screenshots or scrolling limit"),
-            0,
-            wx.TOP,
-            8,
-        )
         advanced_layout.Add(self.count, 0, wx.EXPAND)
-        self.interval = wx.SpinCtrl(advanced_panel, min=1, max=60, initial=2)
-        set_accessible_name(self.interval, "Seconds between repeated screenshots")
-        self.interval.SetHelpText(
-            "From 1 to 60 seconds between repeated screenshots. Does not affect scrolling."
-        )
         advanced_layout.Add(
             wx.StaticText(advanced_panel, label="Seconds between repeated screenshots"),
             0,
             wx.TOP,
             8,
+        )
+        self.interval = wx.SpinCtrl(advanced_panel, min=1, max=60, initial=2)
+        set_accessible_name(self.interval, "Seconds between repeated screenshots")
+        self.interval.SetHelpText(
+            "From 1 to 60 seconds between repeated screenshots. Does not affect scrolling."
         )
         advanced_layout.Add(self.interval, 0, wx.EXPAND)
         self.countdown = wx.CheckBox(advanced_panel, label="Speak the countdown before capture")
@@ -80,15 +80,18 @@ class CaptureOptionsMixin:
             "Optional spoken/text countdown during the selected delay. Off by default."
         )
         advanced_layout.Add(self.countdown, 0, wx.TOP, 8)
+        advanced_layout.Add(
+            wx.StaticText(advanced_panel, label="Name for this capture setup"), 0, wx.TOP, 8
+        )
         self.setup_name = wx.TextCtrl(advanced_panel)
         set_accessible_name(self.setup_name, "Name for this capture setup")
         self.setup_name.SetHelpText(
             "Save a capture setup. AI permission and output destinations are never saved."
         )
-        advanced_layout.Add(
-            wx.StaticText(advanced_panel, label="Name for this capture setup"), 0, wx.TOP, 8
-        )
         advanced_layout.Add(self.setup_name, 0, wx.EXPAND)
+        advanced_layout.Add(
+            wx.StaticText(advanced_panel, label="Saved capture setups"), 0, wx.TOP, 8
+        )
         self.setups = wx.Choice(advanced_panel, choices=sorted(load_workspaces()))
         set_accessible_name(self.setups, "Saved capture setups")
         self.setups.SetHelpText(
@@ -96,9 +99,6 @@ class CaptureOptionsMixin:
         )
         if self.setups.GetCount():
             self.setups.SetSelection(0)
-        advanced_layout.Add(
-            wx.StaticText(advanced_panel, label="Saved capture setups"), 0, wx.TOP, 8
-        )
         advanced_layout.Add(self.setups, 0, wx.EXPAND)
         buttons = wx.WrapSizer(wx.HORIZONTAL)
         for label, handler in (

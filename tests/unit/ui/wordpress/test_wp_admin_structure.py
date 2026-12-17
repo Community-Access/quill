@@ -227,12 +227,31 @@ def test_page_order_with_no_pages(wp, wp_site, wp_dialogs):
 # Bulk Edit
 
 
-def _bulk_site(wp_site):
+BULK_STAMP = "2026-11-03T10:00:00"
+
+
+def _bulk_answers(*ids, refused=()):
+    """The site's batch answers: each id confirmed with its new stamp, or refused."""
+    return {
+        "responses": [
+            {"status": 403, "body": {"code": "rest_cannot_edit"}}
+            if i in refused
+            else {"status": 200, "body": {"id": i, "modified_gmt": BULK_STAMP}}
+            for i in ids
+        ]
+    }
+
+
+def _bulk_site(wp_site, stamps=None):
     wp_site.on("GET", f"{API}/users/me", ADMIN)
+    now = stamps or {70: BULK_STAMP, 71: BULK_STAMP}
 
     def posts(_request, query):
         if "include" in query:
-            return [{"id": 70, "status": "publish"}, {"id": 71, "status": "draft"}]
+            return [
+                {"id": 70, "status": "publish", "modified_gmt": now[70]},
+                {"id": 71, "status": "draft", "modified_gmt": now[71]},
+            ]
         return [
             {
                 "id": 70,
@@ -254,7 +273,7 @@ def _bulk_site(wp_site):
     wp_site.on("GET", f"{API}/users", [{"id": 1, "name": "Jeff"}, {"id": 9, "name": "Ann"}])
     wp_site.on("GET", f"{API}/categories", [{"id": 1, "name": "News"}])
     wp_site.on("GET", f"{API}/tags", [{"id": 5, "name": "Jazz"}])
-    wp_site.on("POST", BATCH, {"responses": [{}, {}]})
+    wp_site.on("POST", BATCH, _bulk_answers(70, 71))
 
 
 def test_bulk_edit_changes_selected_posts_then_undoes(wp, wp_site, wp_dialogs):
@@ -284,6 +303,56 @@ def test_bulk_edit_changes_selected_posts_then_undoes(wp, wp_site, wp_dialogs):
     assert wp.host.announced[-1] == "2 items put back on Community Radio."
     wp_dialogs.press("Undo Bulk Edit...", None)
     assert wp.host.announced[-1] == "There is no bulk edit on Community Radio to undo."
+
+
+def _select_all_and_draft(wp, wp_dialogs):
+    wp_dialogs.answer("ask_choice", 0)
+    wp.cmd_bulk_edit()
+    wp_dialogs.press("Select All", None)
+    wp_dialogs.answer("ask_choice", 0, 1).answer("confirm", True)  # Status -> Draft
+    wp_dialogs.press("Change...", None)
+
+
+def test_bulk_edit_reports_and_keeps_undo_only_for_what_the_site_changed(wp, wp_site, wp_dialogs):
+    """#2792: the site's per-item answers decide what changed and what Undo touches."""
+    _bulk_site(wp_site)
+    wp_site.on("POST", BATCH, _bulk_answers(70, 71, refused=(71,)))
+    _select_all_and_draft(wp, wp_dialogs)
+    assert wp.host.announced[-1] == (
+        "1 post changed on Community Radio. 1 post could not be changed; Community Radio "
+        "refused them, so try those again."
+    )
+    wp_site.on("POST", BATCH, _bulk_answers(70))
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Undo Bulk Edit...", None)
+    assert "Put 1 item on Community Radio back" in wp_dialogs.asked("confirm")[-1]["message"]
+    undo = wp_site.body(wp_site.sent("POST", BATCH)[1])["requests"]
+    assert [r["path"] for r in undo] == ["/wp/v2/posts/70"]
+
+
+def test_bulk_edit_refused_entirely_keeps_no_undo(wp, wp_site, wp_dialogs):
+    _bulk_site(wp_site)
+    wp_site.on("POST", BATCH, {"responses": [None, None]})
+    _select_all_and_draft(wp, wp_dialogs)
+    assert wp.host.announced[-1] == (
+        "No posts were changed on Community Radio. 2 posts could not be changed; "
+        "Community Radio refused them, so try those again."
+    )
+    wp_dialogs.press("Undo Bulk Edit...", None)
+    assert wp.host.announced[-1] == "There is no bulk edit on Community Radio to undo."
+
+
+def test_undo_bulk_edit_leaves_items_changed_since_alone(wp, wp_site, wp_dialogs):
+    _bulk_site(wp_site, stamps={70: BULK_STAMP, 71: "2026-11-09T08:00:00"})
+    _select_all_and_draft(wp, wp_dialogs)
+    wp_site.on("POST", BATCH, _bulk_answers(70))
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Undo Bulk Edit...", None)
+    undo = wp_site.body(wp_site.sent("POST", BATCH)[1])["requests"]
+    assert [r["path"] for r in undo] == ["/wp/v2/posts/70"]
+    assert wp.host.announced[-1] == (
+        "1 item put back on Community Radio. 1 item changed on the site since and left alone."
+    )
 
 
 def test_bulk_add_a_tag_keeps_existing_ones(wp, wp_site, wp_dialogs):

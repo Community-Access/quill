@@ -71,12 +71,41 @@ Let the person hide a camera or microphone in Capture only, from Preferences > D
 
 ### Development preview and evidence for issue 4163
 
-The preview puts **Application audio** and the microphone controls on the main window. The **Mix** commands serve the same actions from the keyboard and command palette. See **Choose what you record** in the Capture user guide for the operating steps. The design goals below describe the fuller intended experience. This section distinguishes current behavior from those goals.
+The preview puts the **Sources** list (every app that has made sound and every running screen reader) and the microphone controls on the **What to Record** tab. The **Mix** commands serve the same actions from the keyboard and command palette.
+
+#### The window, tab by tab (built 2026-12-14)
+
+The single scrolling page (53 controls, 38 tab stops when idle) became four tabs of a notebook, each its own short tab order, after the owner found it "really really busy and cluttered". Idle, What to Record has 9 tab stops plus the four status-bar cells.
+
+- **What to Record:** a one-line summary ("Display 1, Zoom and NVDA, with microphone"), **Filter apps**, **Sources**, Screen source, Include microphone, Microphone device (shown once the microphone is included), Camera, **Check** and **Record**.
+- **Mix and Rehearse:** the selected source's level and track, the microphone's level and track, Five-second rehearsal, **Hear my microphone**, and the rehearsal tools.
+- **Recordings:** Recording details, Play last file, Edit in Studio, Record again, Open save folder, Check last recording, Ask about a moment, Discard last rehearsal.
+- **Options** (View > Options, Alt+O): Recording mode, All system audio, Show sources, Microphone channels, Microphone sound, new windows, Choose windows, Check Camera Framing, Change save folder, Save choices as preset, Refresh sources.
+- Ctrl+Tab, Ctrl+Shift+Tab, Ctrl+Page Down and Ctrl+Page Up change tab; focus lands on the tab's first control. A command that focuses a control on another tab turns to that tab first.
+- A control for a mode you are not in is **hidden**, not disabled: Stop and save, Pause, Mute microphone and Hide screen only while recording; Stop rehearsal, Play from beginning, Compare, Undo and Discard captured audio only while they apply; Play last file and the after-save buttons only once there is a file. Focus that was on a control being hidden moves to Stop or Record, else the tab's first control.
+- Record and Stop and save are not on F9 and Shift+F9, which are Activity and Repeat Last Result in every app shell; the Recording menu reaches them from every tab. Rehearse the mix is Ctrl+F8.
+- Later: the screen, microphone and camera as rows of the same list; a levels list on Mix and Rehearse where Left and Right change volume and Ctrl+Left and Ctrl+Right pan.
+
+#### Sources, order and the row's menu (built 2026-12-14)
+
+- Running screen readers (NVDA, JAWS, Narrator) are listed from the process list whether or not they have a sound session; they were missing before because JAWS speaks through fsSynth32.exe and a reader that has not spoken has no session. One reader is recorded at a time; its whole process tree is captured.
+- Each row's text carries its state, so arrowing (speech and braille) shows it without announcements: "Zoom, Recorded, 2 of 3, muted at start", "JAWS, screen reader, Not recorded".
+- Recorded sources have an order, used in the recording's source list, Recording details and Stereo position. Alt+Up, Alt+Down, Alt+Home and Alt+End move one and say where it landed and its neighbours ("Zoom, 2 of 4, after Chrome, before NVDA"); Ctrl+I says the whole order.
+- The row's menu (Applications key, Shift+F10, right-click): Include, Exclude, the four moves, Say the recording order, Start this app muted, Level, Track, Stereo position.
+- **Filter apps** filters live, says the number that match when typing pauses, takes the words *recorded* and *playing*, goes to the list on Down Arrow and clears on Escape.
+- **Choose app file…** was removed (owner: "weird"). A file row restored from a saved setup still waits for its app, and Delete forgets one that is left out.
+- **Start selected app muted** was a check box acting on whichever row was selected; it is now **Start this app muted** in the row's menu, per app, and the row says so.
+
+#### Hear my microphone and Guided Setup (built 2026-12-14)
+
+- **Hear my microphone** plays the chosen microphone live through the rehearsal monitor (no new dependency), off by default, after a once-per-session headphone question that defaults to No. It stops for a full recording, for Rehearse the mix and on exit.
+- **Guided Setup** (Help menu; offered once on first run, never in Safe Mode): what to record, sources, microphone with Hear my microphone, then a five-second test. Choices apply to the main window as they are made; Close keeps them.
+- Closing a dialog announces nothing: Stereo position no longer says "Entered" and "Exited", which the screen reader already conveys. See **Choose what you record** in the Capture user guide for the operating steps. The design goals below describe the fuller intended experience. This section distinguishes current behavior from those goals.
 
 #### Source approval and privacy
 
-- The **All apps**, **Playing now** and **Included** filters operate on a labelled list. **Space** changes inclusion before recording and toggles a selected app's mute during a take. **Start selected app muted** prepares an included source in silence. **Mute every app** (Alt+Shift+M) leaves the microphone alone. **What's Being Recorded?** (Alt+Shift+A) separates inclusion from actual signal.
-- **Choose app file…** verifies a local executable without launching it. Confirmation defaults to **No** and covers its child processes and later restarts. **Waiting** identifies the saved file selection. The capture path waits for exactly one matching process tree and rechecks identity on activation. An update, replacement, ambiguous match or failed isolation requires review. A running process selection alone grants no general permission to follow a name. To remove an excluded file selection, press **Delete** on its row.
+- The **All apps**, **Playing now** and **Included** filters operate on a labelled list. **Space** changes inclusion before recording and toggles a selected app's mute during a take. **Start this app muted** (the row's menu) prepares an included source in silence. **Mute every app** (Alt+Shift+M) leaves the microphone alone. **What's Being Recorded?** (Alt+Shift+A) separates inclusion from actual signal.
+- A saved setup can hold an app file selection (Choose app file was removed on 2026-12-14). **Waiting** identifies it. The capture path waits for exactly one matching process tree and rechecks identity on activation. An update, replacement, ambiguous match or failed isolation requires review. A running process selection alone grants no general permission to follow a name. To remove an excluded file selection, press **Delete** on its row.
 - **All system audio** is off by default and mutually exclusive with individual app and reader selections. Require fresh affirmative consent after disclosing private speech and notifications. A failure to open an individual source must never select system audio. The system route excludes Capture's own process tree. Speakers can still feed an open microphone. Hiding a picture leaves the sound choices in effect.
 - The single local setup stores selected executable paths and file identities, inclusion, starting mute, gain, track and position. It can retain an excluded file choice for later review. Storing a running app for future starts requires confirmation. Save the mode, folder, microphone choice, channels, level, track, track mode and positions. Exclude temporary mutes, current playback activity, live process IDs, screen-reader permission, system audio permission and video selections. Revalidate on load and before attachment. A preset never starts a take.
 
@@ -159,7 +188,7 @@ Before enabling the feature for release:
 Owner decision, 2026-12-10: Capture may use QUILL Scan's local reading and the family's AI to confirm that a take or rehearsal holds what was meant, under Scan's rules.
 
 - **Local first.** Recording > Check last recording (Ctrl+Shift+F5) reads the check saved beside the file (`.verification.json`, the shared REC-014 verifier), takes a few evenly spaced frames with FFmpeg into a private folder deleted on close, marks flat frames blank, and reads the rest with Windows OCR. Words the person expects on screen are reported found, with times, or not found. Nothing is sent and the recording is never changed.
-- **AI only on request, through the family's AI menu.** Ask (Ctrl+6) is told the check's results and which looked-for words were found; never the recording, a frame, a path, a window title or the text read from the screen. Ask About a Moment (Ctrl+F5) sends one chosen frame as a new metadata-free PNG with one typed question, after the shared approval that names the own-key provider, model, endpoint and the picture's SHA-256, exactly as Scan's Ask About This Page. Safe Mode and AI turned off send nothing. GitHub Copilot and Codex are not offered.
+- **AI only on request, through the family's AI menu.** Ask (Ctrl+6) is told the check's results and which looked-for words were found; never the recording, a frame, a path, a window title or the text read from the screen. Ask About a Moment (Ctrl+F5) sends one chosen frame as a new metadata-free PNG with one typed question, after the shared approval that names the route (the signed-in ChatGPT plan and its account, or the own-key provider), model, endpoint and the picture's SHA-256, exactly as Scan's Ask About This Page. The ChatGPT plan route is the family's shared one (`quill/core/ai/plan_pictures.py`), the default of every host of the shared approval; no API key is needed on it. Safe Mode and AI turned off send nothing. GitHub Copilot and Codex are not offered.
 - **Acceptance.** Tests cover a picture-less file, blank and read moments, words found and missing, decline and approve, deletion of the frames on close, refusal while recording, and Ask's facts carrying no path. Manual checks with JAWS, NVDA and Narrator, and a real own-key request, are still to be done.
 
 ## Broadcast live (built 2026-12-10)

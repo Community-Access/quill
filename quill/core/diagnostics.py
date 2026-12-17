@@ -3,22 +3,33 @@ from __future__ import annotations
 import hashlib
 import json
 import locale
+import logging
 import platform
 import re
 import sys
 import zipfile
 from collections.abc import Mapping
+from contextlib import ExitStack
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from urllib.parse import urlencode
 
 from quill.core.document import Document
+from quill.core.file_lock import serialized_write
 from quill.core.glow import glow_engine_version_summary
 from quill.core.notifications import Notification
 from quill.core.paths import app_data_dir
 from quill.core.settings import Settings
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
+
+_log = logging.getLogger(__name__)
 
 _SECRET_PREFIX_PATTERNS = (
     re.compile(r"(?i)(authorization\s*:\s*bearer\s+)[^\s\"']+"),
@@ -65,7 +76,10 @@ def diagnostic_events_path() -> Path:
 
 
 def load_diagnostic_events(limit: int = 50) -> list[DiagnosticEvent]:
-    raw = read_json(diagnostic_events_path(), default=[])
+    return _events_from(read_json(diagnostic_events_path(), default=[]), limit)
+
+
+def _events_from(raw: object, limit: int) -> list[DiagnosticEvent]:
     if not isinstance(raw, list):
         return []
     items: list[DiagnosticEvent] = []
@@ -83,16 +97,37 @@ def load_diagnostic_events(limit: int = 50) -> list[DiagnosticEvent]:
 
 
 def record_diagnostic_event(kind: str, name: str, detail: str = "", limit: int = 50) -> None:
-    events = load_diagnostic_events(limit=limit)
-    events.append(
-        DiagnosticEvent(
-            timestamp=datetime.now(UTC).isoformat(),
-            kind=kind.strip(),
-            name=name.strip(),
-            detail=detail.strip(),
+    """Append one event under the file's lock (#2643).
+
+    Concurrent local writers take turns. If the log cannot be locked or read,
+    leave it intact and drop only the new event. Keep a damaged file beside
+    the new log as ``recent-actions.json.bad-<n>``.
+    """
+    path = diagnostic_events_path()
+    with ExitStack() as locks:
+        try:
+            locks.enter_context(serialized_write(path))
+        except OSError:
+            # A best-effort event must never replace another writer's history.
+            _log.warning("Diagnostic event not recorded because the log could not be locked.")
+            return
+        try:
+            raw = read_json_strict(path, [])
+        except StoreUnreadableError as exc:
+            if not exc.damaged or quarantine_damaged(path) is None:
+                _log.warning("Diagnostic event not recorded: %s", exc)
+                return
+            raw = []
+        events = _events_from(raw, limit)
+        events.append(
+            DiagnosticEvent(
+                timestamp=datetime.now(UTC).isoformat(),
+                kind=kind.strip(),
+                name=name.strip(),
+                detail=detail.strip(),
+            )
         )
-    )
-    write_json_atomic(diagnostic_events_path(), [asdict(item) for item in events[-limit:]])
+        write_json_atomic(path, [asdict(item) for item in events[-limit:]])
 
 
 def write_diagnostics_bundle(
@@ -235,6 +270,12 @@ def build_bug_report_payload(
     }
 
 
+#: GitHub refuses a new-issue URL much past 8 KB; stay well inside it.
+SUPPORT_URL_MAX_CHARS = 7000
+_PERSONAL_LINE_PREFIXES = ("- Reported by:", "- Contact email:")
+_TRUNCATED_NOTE = "\n\n[Shortened to fit a web address. Paste the rest here.]"
+
+
 def build_support_issue_url(
     payload: Mapping[str, str],
     *,
@@ -243,18 +284,38 @@ def build_support_issue_url(
     platform_label: str,
     diagnostics_note: str | None = None,
 ) -> str:
-    return "https://github.com/Community-Access/support/issues/new?" + urlencode({
+    """A prefilled support-issue URL.
+
+    A URL is logged by browsers and proxies, so the reporter's name and email
+    never go in it (#2643): the person adds them on the page if they want to.
+    The body is shortened so the whole URL stays under
+    :data:`SUPPORT_URL_MAX_CHARS`.
+    """
+    body = "\n".join(
+        line
+        for line in payload["body"].splitlines()
+        if not line.startswith(_PERSONAL_LINE_PREFIXES)
+    )
+    fields = {
         "template": "product-feedback.yml",
-        "title": payload["summary"],
+        "title": payload["summary"][:200],
         "source-app": source_app,
         "category": "Bug report",
         "version": version,
         "platform": platform_label,
-        "summary": payload["summary"],
-        "happened": payload["body"],
+        "summary": payload["summary"][:200],
+        "happened": body,
         "diagnostics": diagnostics_note
         or ("If available, attach a diagnostics bundle created from Help -> Save Diagnostics..."),
-    })
+    }
+    base = "https://github.com/Community-Access/support/issues/new?"
+    url = base + urlencode(fields)
+    keep = len(body)
+    while len(url) > SUPPORT_URL_MAX_CHARS and keep > 0:
+        keep = max(0, keep - (len(url) - SUPPORT_URL_MAX_CHARS) // 3 - 1)
+        fields["happened"] = body[:keep] + _TRUNCATED_NOTE
+        url = base + urlencode(fields)
+    return url
 
 
 def collect_environment_info(

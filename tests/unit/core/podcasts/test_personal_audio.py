@@ -234,7 +234,14 @@ def test_the_prompt_names_both_sides_and_offers_both_answers(tmp_path: Path) -> 
 
 
 def test_a_stored_nonsense_speed_cannot_escape_the_scale() -> None:
-    for value, expected in ((99, 5.0), ("fast", 0.0), (-3, 0.0), (None, 0.0), (1.37, 1.35)):
+    for value, expected in (
+        (150, 100.0),
+        ("fast", 0.0),
+        (-3, 0.0),
+        (None, 0.0),
+        (1.37, 1.37),
+        (1.35, 1.35),
+    ):
         episode = PodcastEpisode.from_dict({
             "guid": "g",
             "title": "t",

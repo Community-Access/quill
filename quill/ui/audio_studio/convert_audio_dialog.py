@@ -37,7 +37,12 @@ from quill.core.audio.convert import (
 )
 from quill.core.audio.dsp import DspOptions, loudness_choices
 from quill.core.audio.exact_optilab import ExactOptilab
-from quill.core.audio.formats import format_label, is_video_format, open_wildcard
+from quill.core.audio.formats import (
+    BITRATE_CHOICES,
+    format_label,
+    is_video_format,
+    open_wildcard,
+)
 from quill.core.audio.presets import DEFAULT_PRESET_ID, preset_choices
 from quill.ui.audio_studio.convert_request import (  # noqa: F401 - re-exported API
     ConvertRequest,
@@ -60,14 +65,7 @@ _CONFLICT_CHOICES: tuple[tuple[OnExisting, str], ...] = (
 # Advanced-mode choice tables (§6). The first value in each is the neutral
 # "keep the preset's / source's setting" sentinel (empty / KEEP) so Advanced only
 # overrides what the user deliberately touches; unset controls leave the preset.
-_BITRATE_CHOICES: tuple[tuple[str, str], ...] = (
-    ("", "Auto (use preset)"),
-    ("96", "96 kbps"),
-    ("128", "128 kbps"),
-    ("192", "192 kbps"),
-    ("256", "256 kbps"),
-    ("320", "320 kbps"),
-)
+_BITRATE_CHOICES = BITRATE_CHOICES  # the shared table (quill.core.audio.formats)
 _RATE_CHOICES: tuple[tuple[str, str], ...] = (
     ("", "Keep source rate"),
     ("48000", "48 kHz"),
@@ -488,7 +486,9 @@ class ConvertAudioDialog(wx.Dialog):
             lambda: choice(
                 _BITRATE_CHOICES,
                 "Bit rate",
-                "The output bit rate, 96 to 320 kbps. Auto (the default) keeps "
+                "The output bit rate, 32 to 320 kbps. 32 to 64 kbps suit speech "
+                "such as voice recordings and podcasts; 128 and up suit music. "
+                "Ogg Vorbis never goes below 48 kbps. Auto (the default) keeps "
                 "whatever the chosen preset says; pick a value only to override "
                 "it for this run.",
             ),

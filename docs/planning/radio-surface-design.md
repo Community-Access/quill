@@ -205,11 +205,11 @@ everything that is not a video, which is most of what this app plays.
   Sound &Enhancements...                  Ctrl+E
   ----------------------------------------------------------
   Use One &Volume for All Stations        (check)
-  Forget Every Station's Own Volu&me...   Ctrl+Alt+Shift+V
+  &Forget Every Station's Own Volume...   Ctrl+Alt+Shift+V
   Announce Trac&k Titles                  (check)
   ----------------------------------------------------------
   &Audio and Described Audio...           Ctrl+Shift+A
-  Play &Described Audio                   Ctrl+Alt+D
+  &Play Described Audio                   Ctrl+Alt+D
 ```
 
 **Described audio is an Audio item, not a Video one.** Choosing an audio track

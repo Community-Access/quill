@@ -45,6 +45,13 @@ def _host() -> SimpleNamespace:
 
     host._load_book = load_book
     host._set_playlist_from_nodes = lambda: QuillMediaPlayerFrame._set_playlist_from_nodes(host)
+
+    def replace_playlist(items: list, *, whole_book: bool, current: int = 0) -> None:
+        host._playlist = list(items)
+        host._playlist_index = current if items else -1
+        host._whole_book = whole_book
+
+    host._replace_playlist = replace_playlist
     host._refresh_chapters = lambda: setattr(host, "refreshed", host.refreshed + 1)
     host._show_message_box = lambda *_a, **_k: None
     return host

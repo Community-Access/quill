@@ -150,6 +150,12 @@ def test_two_local_writers_serialize_through_a_slow_commit(path, monkeypatch):
             attempted.set()
 
     monkeypatch.setattr(notes, "write_json_atomic", pause_first)
+    # The property is that the second writer queues on the in-process lock
+    # instead of spending the 0.2 s OS retry budget on our own commit: the 0.3 s
+    # hold above proves that. How long it may queue is the product's choice,
+    # not this test's, and 0.6 s left a busy Windows runner about 0.3 s for one
+    # real atomic save (PR CI on main, 2026-12-17).
+    monkeypatch.setattr(notes, "LOCAL_WAIT_SECONDS", 5.0)
     with ThreadPoolExecutor(max_workers=2) as pool:
         a = pool.submit(notes.add_episode_note, "s", "a", 1, "first")
         assert entered.wait(5)

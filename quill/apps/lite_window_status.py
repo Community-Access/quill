@@ -109,6 +109,7 @@ from quill.apps.lite_status_cells import (
     newline_name,
     page_cell_text,
     shared_ai_cells,
+    step_off_before_hiding,
 )
 from quill.apps.lite_window_dictation import dictation_cell
 
@@ -278,20 +279,11 @@ class DocumentStatusMixin:
         self._status_refresh_timer = wx.CallLater(_COALESCE_MS, self._refresh_status)
 
     def _refresh_status(self) -> None:
-        """Recompute every cell's text, from one read of the document.
+        """Read the document once. Keep unchanged cells still for assistive technology.
 
-        Two things keep the row **still**, which is what a screen reader needs
-        from it more than anything else (:func:`_widen_to_label` has the story).
-
-        A cell whose text has not changed is not touched at all -- which is most
-        cells on most refreshes. ``SetLabel`` fires a name change through
-        MSAA/UIA, and a reader has no use for being told that Encoding was
-        renamed to "UTF-8" again after every keystroke.
-
-        A cell whose text *has* changed keeps the width it had unless the new
-        text genuinely needs more, so the ninety-pixel swing between "No
-        selection" and "1 words, 8 characters selected" moves the nine cells
-        after it exactly once instead of on every selection.
+        Only change a label when its text changed, to avoid duplicate name
+        events. Only widen when the new text needs the room, so neighbouring
+        cells stay put. Move focus away before hiding the selected cell.
         """
         self._status_refresh_timer = None
         if not self._status_dirty:
@@ -313,6 +305,8 @@ class DocumentStatusMixin:
             for key, text in values.items():
                 button = self._status_buttons[key]
                 if key in SHOWN_ONLY_WITH_TEXT and button.IsShown() != bool(text):
+                    if not text:  # focus first: a hidden focused cell drops it anywhere
+                        step_off_before_hiding(self._status_buttons, key)
                     button.Show(bool(text))
                     widened = True  # a cell came or went: the row moved
                 if button.GetLabel() == text or not text and key in SHOWN_ONLY_WITH_TEXT:

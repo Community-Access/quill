@@ -1,0 +1,166 @@
+"""Help > Check for Updates, Report an Issue and Email Support, for QUILL Scan.
+
+Scan 1.0 and 1.1 shipped without any of the three, so the only way to learn of
+a new version was the web site, and the only way to reach support was an
+address in the About box. Nothing here is Scan's own implementation:
+
+* **Check for Updates** reads QUILL Scan's own releases (``quill-quillscan-v``
+  tags, ``QuillScan-`` assets) through the same fetcher every app uses, and
+  offers what is newer with the shared offer dialog
+  (:mod:`quill.ui.update_notice`), download and Install-and-restart
+  (:mod:`quill.ui.update_download`). Scan publishes no signed list yet (it is a
+  ``held`` product in :mod:`quill.core.release_catalog`), so the GitHub path is
+  the one it has; a download is still checked against GitHub's published
+  SHA-256 before it is ever run.
+* **Report an Issue** is the family's support form
+  (:mod:`quill.ui.support_dialog`): the same fields everywhere, written into
+  the reader's own mail program, and never a public GitHub issue.
+* **Email Support** opens a blank message to the help desk, for anyone who
+  would rather write in their own words than fill in a form.
+"""
+
+from __future__ import annotations
+
+import webbrowser
+from typing import Any
+from urllib.parse import quote
+
+import wx
+
+from quill.apps.scan_version import BUILD, VERSION
+from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+
+#: The catalog key, the repository and the asset prefix of every Scan release.
+APP_KEY = "quillscan"
+REPOSITORY = "Community-Access/quill"
+ASSET_PREFIX = "QuillScan"
+TITLE = "QUILL Scan"
+
+
+def installed() -> str:
+    """The version the installer recorded, else this code's own."""
+    from quill.core.app_version import installed_version
+
+    return installed_version(VERSION, build=BUILD)
+
+
+def _portable() -> bool:
+    from quill.core.install_edition import PORTABLE, detect
+
+    return detect() == PORTABLE
+
+
+def releases(portable: bool) -> list[Any]:
+    """QUILL Scan's releases, newest first, each pointing at the one download
+    this copy can use: the portable zip or the installer (two assets, one
+    question: ``match_edition=False``)."""
+    from quill.core.updates import fetch_app_releases
+
+    return fetch_app_releases(
+        ASSET_PREFIX,
+        f"https://api.github.com/repos/{REPOSITORY}/releases",
+        prefer_portable=portable,
+        match_edition=False,
+    )
+
+
+class ScanHelpCommands:
+    """Mixed into ``ScanWindow``: the three Help rows."""
+
+    def check_for_updates(self) -> None:
+        """Help > Check for Updates... (Ctrl+Alt+U, the family's key)."""
+        from quill.ui.update_download import thread_submit
+
+        portable = _portable()
+        self._announce("Checking for updates")
+
+        def fetch(**_kw: object) -> object:
+            return releases(portable)
+
+        def failed(_name: str, error: BaseException) -> None:
+            from quill.core.net import certificate_problem
+
+            wx.CallAfter(
+                self._update_message,
+                f"Could not check for updates: {certificate_problem(error) or error}",
+                wx.ICON_ERROR,
+            )
+
+        thread_submit(
+            "scan-update-check",
+            fetch,
+            on_success=lambda _name, found: wx.CallAfter(self._offer_update, found, portable),
+            on_failure=failed,
+        )
+
+    def _update_message(self, message: str, icon: int = wx.ICON_INFORMATION) -> None:
+        if not getattr(self, "closed", False):
+            show_message_box(message, "Check for Updates", icon | wx.OK, self)
+
+    def _offer_update(self, found: Any, portable: bool) -> None:
+        if getattr(self, "closed", False):
+            return
+        from quill.core.updater.check import evaluate, up_to_date_text
+        from quill.core.updates import is_newer_version
+
+        current = installed()
+        # Stable only, newest by version, never GitHub's list order.
+        newest = evaluate(APP_KEY, current, list(found)).target
+        if newest is None or not is_newer_version(current, newest.version):
+            from quill.core.updater.channels import ChannelState
+
+            self._update_message(up_to_date_text(current, ChannelState()))
+            return
+        from quill.ui.update_notice import show_update_available
+
+        choice = show_update_available(
+            self,
+            app_name=TITLE,
+            current_version=current,
+            release=newest,
+            show_modal_dialog=show_modal_dialog,
+            announce=self._announce,
+        )
+        if choice == "update":
+            self._download_update(newest, portable)
+
+    def _download_update(self, release: Any, portable: bool) -> None:
+        from quill.core.paths import running_app_data_dir
+        from quill.ui.update_download import download_and_offer_install, thread_submit
+
+        download_and_offer_install(
+            self,
+            release=release,
+            target_dir=running_app_data_dir() / "updates",
+            portable=portable,
+            announce=self._announce,
+            show_message_box=lambda message, caption, style: show_message_box(
+                message, caption, style, self
+            ),
+            show_modal_dialog=show_modal_dialog,
+            submit=thread_submit,
+            close_app=self.Close,
+        )
+
+    def report_issue(self) -> None:
+        """Help > Report an Issue... (Ctrl+Alt+F2): the family's support form."""
+        from quill.ui.support_dialog import open_support_message
+
+        open_support_message(self, source_app=TITLE, app_version=installed())
+
+    def email_support(self) -> None:
+        """Help > Email Support...: a blank message to the help desk."""
+        from quill.core.support_message import SUPPORT_EMAIL
+
+        subject = quote(f"{TITLE} {installed()}")
+        if webbrowser.open(f"mailto:{SUPPORT_EMAIL}?subject={subject}"):
+            # The mail program's own window says the rest (GATE-13).
+            self._announce("Opening your mail program.")
+            return
+        show_message_box(
+            f"No mail program answered. Write to {SUPPORT_EMAIL}, and say which "
+            f"version of {TITLE} you have: {installed()}.",
+            "Email Support",
+            wx.ICON_INFORMATION | wx.OK,
+            self,
+        )
