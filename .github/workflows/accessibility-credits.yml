@@ -25,6 +25,11 @@ name: Accessibility credits
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/a11y-community.json"
+      - ".github/scripts/a11y-community.mjs"
+      - ".github/scripts/a11y-*.mjs"
+      - ".github/workflows/accessibility-credits.yml"
   issues:
     types: [closed]
   issue_comment:
