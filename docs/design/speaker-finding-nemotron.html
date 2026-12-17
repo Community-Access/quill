@@ -435,8 +435,8 @@ reference if any help text changes.</p></li>
 real-model test, skipped unless the model is installed: the corpus
 benchmark from PRD 7.2. Run it here with the model and record the
 numbers in this file.</label></li>
-<li><label><input type="checkbox" /><strong>T9</strong> All gates green,
-then push:</label>
+<li><label><input type="checkbox" checked="" /><strong>T9</strong> All
+gates green, then push:</label>
 <ul>
 <li><code>pytest -q</code></li>
 <li>ruff</li>
@@ -449,9 +449,10 @@ then push:</label>
 <h3 id="phase-3-rename-and-merge-speakers-prd-57">Phase 3: rename and
 merge speakers (PRD 5.7)</h3>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>T10</strong> Design reviewed
-by the accessibility lead, then built as shared UI in the transcript
-views of QUILL, QUILL Lite, Cast and Transcribe.</label></li>
+<li><label><input type="checkbox" checked="" /><strong>T10</strong>
+Design reviewed by the accessibility lead, then built as shared UI in
+the transcript views of QUILL, QUILL Lite, Cast and
+Transcribe.</label></li>
 </ul>
 <h3 id="later-not-in-this-program">Later (not in this program)</h3>
 <ul class="task-list">
@@ -749,6 +750,113 @@ onnxruntime part too.</label></li>
 <code>download_verified</code>. A cancel comes back as
 <code>DownloadCancelled</code>, never as a failure, so Speech Models
 says “stopped; Download carries on”. 3 new tests.</li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T12a</strong>
+(added 2026-12-16, asked for by Jeff) Speaker navigation that uses the
+exact timings, plus release notes, changelogs and what’s new for all
+four products.</label></li>
+</ul>
+<ul>
+<li>2026-12-16, <strong>T12a done</strong>, after the accessibility
+lead’s review of the proposal; every point was taken.
+<ul>
+<li><strong>Speakers List (Ctrl+Shift+F)</strong> in the transcript
+reader, beside Sections List (F is this speaker, Ctrl+Shift+F every
+speaker).
+<ul>
+<li>One row per speaker, in the order first heard: name, talk time,
+share of the talking, turns, and when first heard.</li>
+<li>Enter goes to that speaker’s <strong>next</strong> turn after the
+caret. It wraps to their first and says “Back to Mike’s first turn.”; it
+says nothing else, because the line read gives the name.</li>
+<li>A filter hiding the chosen speaker is cleared (“Showing all
+speakers.”).</li>
+<li>One speaker: “Mike is the only speaker.” None: “This transcript has
+no speaker labels.”</li>
+<li>The arithmetic lives in
+<code>quill/core/transcription/speaker_list.py</code>:
+<ul>
+<li>talk time is a speaker’s own paragraphs and asides, so overlapping
+speech counts for both;</li>
+<li>shares are whole percent, with “under 1 percent” and “over 99
+percent” at the edges, never adjusted to add to 100.</li>
+</ul></li>
+</ul></li>
+<li><strong>Where Am I (W)</strong> ends with the turn’s length (“…, 2
+minutes 10 seconds long”) when timed.</li>
+<li><strong>Docs:</strong>
+<ul>
+<li>The keyboard reference is regenerated.</li>
+<li>The reader tables and a “Who talked, and for how long” paragraph are
+in the QUILL, QUILL Lite, Cast and Transcribe guides.</li>
+<li>The changelogs (QUILL, QUILL Lite, Cast, Transcribe) gained a dated
+section; the release notes and the what’s-new pages were corrected from
+the 42 MB pair to the new model. Everything is re-rendered, the combined
+guide books are rebuilt, and the site is synced.</li>
+</ul></li>
+<li><strong>Tests:</strong> 11 in <code>test_speaker_list.py</code>, 2
+in <code>test_transcript_reader.py</code>; 421 reader tests pass.</li>
+<li><strong>T9 gates:</strong>
+<ul>
+<li>ruff: clean on the tracked tree.</li>
+<li>mypy (scoped): clean.</li>
+<li><code>platform_report</code>: 62 of 62.</li>
+<li>Full suite (parallel): 53,397 passed. Every one of its 54 failures
+and errors passed when rerun serially, except
+<code>test_repo_layout</code>’s root-Markdown check, which fails only
+because of Jeff’s untracked notes files at the repository root.</li>
+</ul></li>
+</ul></li>
+<li>2026-12-16, <strong>T10 found already met</strong> by the shared
+transcript reader (<code>quill/ui/transcript_reader_commands.py</code>,
+used by QUILL, QUILL Lite, Cast, Transcribe and Radio):
+<ul>
+<li><strong>F2 Rename Speaker</strong> names the speaker on this line
+everywhere in the transcript and keeps the name for next time.</li>
+<li><strong>Merge:</strong> typing a name another speaker already has
+offers to merge the two, behind a No-default confirmation
+(<code>edit.merge_speakers</code>, which joins adjacent turns that now
+share a speaker).</li>
+<li><strong>Tests:</strong>
+<code>test_reader_choices_and_merge_require_confirmation</code>.</li>
+<li><strong>Not built:</strong> PRD 5.7’s optional name suggestions, now
+<strong>T10b</strong>.</li>
+</ul></li>
+</ul>
+<ul class="task-list">
+<li><label><input type="checkbox" checked="" /><strong>T10b</strong>
+(optional) In Cast, offer the feed’s <code>podcast:person</code> hosts
+as suggestions in the Rename Speaker box, never applied
+silently.</label>
+<ul>
+<li><strong>Where to start:</strong> <code>rename_speaker</code> in
+<code>transcript_reader_commands.py</code> uses
+<code>prompt_for_text</code>, and the episode’s people would come from
+Cast’s feed parser.</li>
+<li><strong>Before building:</strong> the accessibility lead reviews it
+first, since it changes the box from a text field into a combo box.
+QUILL must get the same ability (the Lite-never-ahead rule).</li>
+</ul></li>
+</ul>
+<ul>
+<li>2026-12-17, closing out what can be done now:
+<ul>
+<li><strong>T10b was already built.</strong>
+<code>quill/ui/podcasts/recording.py</code> <code>people()</code> passes
+an episode’s <code>podcast:person</code> names to the transcript reader.
+Rename Speaker offers them as “Use an episode credit”, never applied
+silently (<code>transcript_reader_commands.rename_speaker</code>).</li>
+<li><strong>T11 waits on purpose.</strong> It retires the old pipeline
+one release <em>after</em> this ships; nothing has shipped yet.</li>
+<li><strong>T12 is issue #4595.</strong> File transcription runs the
+sherpa recognizers, which take no prompt
+(<code>PROMPT_UNSUPPORTED</code>). An engine decision has to come first,
+and PRD section 9 marks it out of scope.</li>
+<li><strong>T13 cannot be done on this machine.</strong> It needs
+NVIDIA’s torch code, and torch is banned here. Run it on a machine
+outside QUILL.</li>
+</ul></li>
 </ul>
 </main>
 </body>

@@ -348,9 +348,10 @@ def test_transcribe_command_drives_the_queue_and_saves_only_finished_output(
 
     from quill.core.windows_dictation import file_transcribe as transcriber
     from quill.ui import dictation_transcribe_dialog as dialog
-    from quill.ui import outcome_report
+    from quill.ui import outcome_report, transcription_notify
     from quill.ui import windows_dictation_transcribe as public
     from quill.ui.transcription_queue_state import RuntimeQueue
+    from tests.wx_session import patch_call_after
 
     host = _host(tmp_path)
     said: list[str] = []
@@ -419,16 +420,38 @@ def test_transcribe_command_drives_the_queue_and_saves_only_finished_output(
 
     monkeypatch.setattr(transcriber, "FileTranscriber", SyntheticEngine)
     host._dictation_task_manager = lambda: SimpleNamespace(submit=submit)
-    public.DictationTranscribeMixin.cmd_transcribe_audio_file(host, [source])
+    # Exercise the same deferred Progress request whether another test has
+    # created wx.App or not. Never leave a native window for the next test.
+    opened: list[tuple[Any, str]] = []
+
+    def show(owner: Any, *, select: str) -> None:
+        opened.append((owner, select))
+
+    previous = transcription_notify.runner()
+    with monkeypatch.context() as session:
+        session.setattr(transcription_notify, "_RUNNER", None)
+        if wx.GetApp() is None:
+            session.setattr(wx, "GetApp", lambda: object())
+        session.setattr(commands, "_may_take_focus", lambda _host: True)
+        session.setattr(commands, "open_progress_window", show)
+        posted = patch_call_after(session)
+        public.DictationTranscribeMixin.cmd_transcribe_audio_file(host, [source])
+        assert transcription_notify.runner() is (None if answer == "cancel" else host)
+    assert transcription_notify.runner() is previous
+    requests = [args for fn, args, _ in posted.calls if fn is commands._open_safely]
     assert destroyed == [True]
     assert remembered == ([] if answer == "cancel" else [True])
     if answer == "cancel":
+        assert not requests
+        assert not opened
         assert not WorkSource(host).items()
         assert not saved.exists()
         return
     assert quiet.count("Finding speakers in Example.wav.") == 1
     assert status.count("Finding speakers in Example.wav...") == 1
     [result] = WorkSource(host).items()
+    assert requests == [(host, result.id)]
+    assert opened == [(host, result.id)]
     assert result.state == ("failed" if answer == "failure" else "done")
     if answer == "failure":
         assert not saved.exists()
