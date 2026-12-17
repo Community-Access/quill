@@ -159,6 +159,14 @@ def on_key(dialog: Any, event: Any) -> None:
     else:
         from quill.ui.radio import recordings_split
 
+        if (
+            event.AltDown()
+            and event.ShiftDown()
+            and not event.ControlDown()
+            and event.GetKeyCode() == ord("V")
+        ):
+            recordings_split.send_recording(dialog)
+            return
         if recordings_split.is_split_key(dialog._wx, event):
             recordings_split.split_into_songs(dialog)
             return

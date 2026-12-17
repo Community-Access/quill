@@ -119,7 +119,8 @@ class RecordingsManagerDialog(RecordingsQueueMixin, RecordingsRowViewMixin):
         self._list.SetName(
             "Recordings; the row's status column reads Recording, Recorded, "
             "Scheduled, or Completed. Enter plays a finished recording, Delete removes "
-            "it, Alt+Shift+T splits it into songs. Winamp keys: X play, C pause, V stop, "
+            "it, Alt+Shift+T splits it, Alt+Shift+V sends it to Victor Reader Stream. "
+            "Winamp keys: X play, C pause, V stop, "
             "B next, Z previous, arrows seek, J jump to file"
         )
         self._build_columns()

@@ -27,6 +27,14 @@ class Stop:
 def prepare(item: SendItem, scratch: Path, stop: Stop) -> tuple[SendItem, str]:
     stop.check()
     source = item.source
+    if item.category:
+        # Freeze the selected recording before probing, including pass-through formats.
+        if source.is_symlink() or not source.is_file():
+            raise StreamError("Choose a finished recording saved as a regular file.")
+        snapshot = scratch.parent / ("recording-" + scratch.name + source.suffix.lower())
+        save_copy(source, snapshot, approved=None, check_cancelled=stop.check)
+        source = snapshot
+        item = replace(item, source=source)
     info = probe(source)
     if not info.audio:
         raise StreamError(f"No readable audio in {item.title}. Check FFprobe and the download.")

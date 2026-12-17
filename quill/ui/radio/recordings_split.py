@@ -51,6 +51,42 @@ __all__ = [
 MENU_LABEL = "Split into &Songs\tAlt+Shift+T"
 
 
+SEND_LABEL = "Send to &Victor Reader Stream...\tAlt+Shift+V"
+
+
+def send_recording(dialog: Any) -> None:
+    """Send only the focused finished recording, irrespective of list marks."""
+    import re
+    from datetime import datetime
+
+    from quill.core.devices.vr_stream import SendItem, StreamError
+    from quill.ui.send_to_vr_stream import send_local
+
+    entry = dialog._selected()
+    if not _finished(entry):
+        dialog._announce("Select a finished recording to send.")
+        return
+    from dataclasses import replace
+
+    entry = replace(entry)
+    path = entry.path
+
+    def eligible() -> bool:
+        return dialog._selected() == entry and _finished(entry)
+
+    def prepare(_folder: Path) -> SendItem:
+        info = path.stat()
+        date = datetime.fromtimestamp(info.st_mtime)
+        if info.st_size != entry.size_bytes or date != entry.modified:
+            raise StreamError("The recording changed. Select it again.")
+        # Radio's default filename records the station. Custom names may not.
+        match = re.fullmatch(r"(.+) - \d{4}-\d\d-\d\d \d\d-\d\d-\d\d(?: \(\d+\))?", entry.name)
+        station = match[1] if match else "Other stations"
+        return SendItem(path, entry.name, station, date, category="Radio Recordings")
+
+    send_local(dialog._win, dialog._announce, prepare, eligible)
+
+
 def is_split_key(wx: Any, event: Any) -> bool:
     """Alt+Shift+T, and nothing else held."""
     return bool(
@@ -133,6 +169,10 @@ def add_menu_row(dialog: Any, menu: Any) -> None:
     menu.Append(item_id, MENU_LABEL)
     dialog._win.Bind(wx.EVT_MENU, lambda _e: split_into_songs(dialog), id=item_id)
     dialog._menu_id_refs.append(item_id)
+    send_id = wx.NewIdRef()
+    menu.Append(send_id, SEND_LABEL)
+    dialog._win.Bind(wx.EVT_MENU, lambda _e: send_recording(dialog), id=send_id)
+    dialog._menu_id_refs.append(send_id)
 
 
 def show_context_menu(dialog: Any, _event: Any = None) -> None:
@@ -150,6 +190,7 @@ def show_context_menu(dialog: Any, _event: Any = None) -> None:
         entries += [
             ("&Play\tEnter", dialog._on_play),
             ("&Open in Folder", dialog._on_open_in_folder),
+            (SEND_LABEL, lambda: send_recording(dialog)),
             (MENU_LABEL, lambda: split_into_songs(dialog)),
         ]
         if transcribe := recordings_transcribe.menu_action(dialog):

@@ -4302,6 +4302,17 @@ once" in Chapter 7):
 
 **Ctrl+Shift+Delete** clears every mark and says how many it cleared.
 
+To send one finished recording to a Victor Reader Stream V3, select it and
+press **Alt+Shift+V** or choose **Send to Victor Reader Stream** on the
+Recordings or context menu. Only the current row goes, even with marks.
+Choose the SD card in a Windows reader and press **Prepare**. Check the
+destination and space, then choose **Send**. Wait for safe ejection before
+removing the card. The original stays on your computer.
+
+Look under Saved Podcasts, Radio Recordings, then the station from the
+standard filename or Other stations for custom names. This copies a file,
+so it does not add a live station.
+
 Marks also choose what **Split into Songs** (Alt+Shift+T) works on: with
 recordings marked, every marked one is split, and you hear one sentence at the
 end, for example "Split 3 of 3 recordings into 31 songs." Splitting keeps the

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 Quill Radio runs the same radio code as QUILL from the shared `quill` package, so features and fixes land in both at once; this repository carries only the wrapper, installer, icon, and docs.
 
+## Unreleased
+
+- Send one selected finished recording to a Victor Reader Stream V3 SD card
+  from Recordings with Alt+Shift+V.
+
 ## [3.0.4] — current published release (temporary Weather release hold)
 
 Radio remains at its published version while Quill Weather 3.0.0 is built.

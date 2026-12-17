@@ -863,6 +863,7 @@
   ["Quill Radio", "ui/radio/recordings_manager_dialog.py Close", "Ctrl+W"],
   ["Quill Radio", "ui/radio/recordings_split.py Delete...", "Delete"],
   ["Quill Radio", "ui/radio/recordings_split.py Play", "Enter"],
+  ["Quill Radio", "ui/radio/recordings_split.py Send to Victor Reader Stream...", "Alt+Shift+V"],
   ["Quill Radio", "ui/radio/recordings_split.py Split into Songs", "Alt+Shift+T"],
   ["Quill Radio", "ui/radio/schedule_marks.py ", "Delete"],
   ["Quill Radio", "ui/radio/schedule_recording_dialog.py Close", "Ctrl+W"],
