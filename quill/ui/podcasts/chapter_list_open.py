@@ -52,7 +52,12 @@ def open_chapter_list(
         if is_playing_now() and controller.is_playing():
             controller.toggle_play_pause()
 
+    from quill.ui.podcasts.recording import make_transcript
+
     source = ChapterListSource(
+        transcribe=(lambda row: make_transcript(host, show, episode, row))
+        if callable(getattr(host, "cmd_transcribe_audio_file", None))
+        else None,
         episode_title=str(episode.title),
         chapters=lambda: list(chapters),
         position_ms=controller.position_ms,

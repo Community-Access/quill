@@ -55,7 +55,7 @@ QUILL Social is a feed reader too. It reads RSS, Atom and JSON Feed.
   site's address instead and it finds the site's feeds and lets you pick one.
 - Put feeds in folders with **Feeds > New Folder...** (Ctrl+Alt+F). Each
   folder says its unread count in its own name, such as "News (12 unread)".
-- **Feeds > Feed settings...** (Ctrl+Shift+P) sets how often a feed is
+- **Feeds > Feed settings...** (Ctrl+Shift+C) sets how often a feed is
   checked, how long its articles are kept, and keyword rules that hide an
   article, mark it read, or star it.
 - A feed that sends only a summary can fetch the full article instead.
@@ -107,7 +107,7 @@ buttons and access keys.
 
 - Where Am I: Ctrl+Shift+I. Your account, network, and which post of how many
   you are on.
-- Command Center: Ctrl+Shift+C. Type part of a command's name, then Enter.
+- Command Center: Ctrl+Shift+P. Type part of a command's name, then Enter.
 - Search: Ctrl+L. Results appear under Discover.
 - Find Text: Ctrl+Shift+F. Finds words in the list you are in. F3 finds the
   next one and Shift+F3 the previous one.

@@ -312,6 +312,8 @@ class ClipsWindow:
         if folder is None:
             return
 
+        replace = len(usable) == 1 and folder[usable[0][0].id].exists()
+
         def work(job: Any) -> list[Path]:
             done: list[Path] = []
             for step, (clip, pair) in enumerate(usable, 1):
@@ -323,7 +325,7 @@ class ClipsWindow:
                 tags = ca.ChapterTags(str(show.title), str(episode.title), clip.title)
                 act._say_later(self, f"Saving clip {step} of {len(usable)}: {clip.title}.")
                 done.append(
-                    ca.cut_chapter(
+                    ca.save_cut(
                         Path(episode.downloaded_path),
                         target,
                         render.start_ms,
@@ -331,6 +333,7 @@ class ClipsWindow:
                         fmt=fmt,
                         tags=tags,
                         audio_filter=render.audio_filter(),
+                        replace=replace,
                     )
                 )
             return done
@@ -345,14 +348,15 @@ class ClipsWindow:
         )
 
     def _ask_target(self, usable: list[Any], fmt: str) -> dict[str, Path] | None:
-        ext = "mp3" if fmt == ca.FORMAT_MP3 else Path(usable[0][1][1].downloaded_path).suffix[1:]
+        from quill.ui.podcasts.chapter_list_actions import _ext
+
         names = {
             c.id: ca.chapter_file_name(
                 ca.DEFAULT_PATTERN,
                 podcast=str(p[0].title),
                 episode=str(p[1].title),
                 chapter=c.title,
-                ext=ext or "mp3",
+                ext=_ext(Path(p[1].downloaded_path), fmt),
             )  # fmt: skip
             for c, p in usable
         }

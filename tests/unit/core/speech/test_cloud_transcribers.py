@@ -62,7 +62,7 @@ def test_elevenlabs_uses_key_header_and_diarize(monkeypatch, tmp_path: Path) -> 
     assert captured["headers"]["xi-api-key"] == "el-key"
     assert "authorization" not in captured["headers"]
     body = captured["body"]
-    assert b"scribe_v1" in body
+    assert b"scribe_v2" in body and b"scribe_v1" not in body
     assert b'name="diarize"' in body and b"true" in body
 
 

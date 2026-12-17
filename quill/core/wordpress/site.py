@@ -16,6 +16,7 @@ from typing import Any
 
 from quill.core.wordpress import site_taxonomies as taxonomies
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
+from quill.core.wordpress.batch_results import confirm_all
 from quill.core.wordpress.site_types import writing_types
 
 # --------------------------------------------------------------------------- #
@@ -522,8 +523,8 @@ def merge_terms(api: WordPressApi, taxonomy: str, source: int, target: int) -> i
             "path": f"/wp/v2/posts/{int(raw['id'])}",
             "body": {field_name: sorted(set(moved))},
         })
-    if requests:
-        api.batch(requests)
+    if requests:  # deleting the source would strip it from any post that did not move
+        confirm_all(api.batch(requests), len(requests), "posts could not be moved")
     delete_term(api, taxonomy, source)
     return len(requests)
 

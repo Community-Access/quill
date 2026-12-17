@@ -5,9 +5,54 @@ All notable changes to Quill Radio are documented here. See `docs/release-notes-
 ## 3.0.4 — current published release (temporary Weather release hold)
 
 Radio remains at its published version while Quill Weather 3.0.0 is built.
-The Unreleased and later-version changes below are not part of this release.
+The 4.0.0 and 3.2.0 changes below are not part of this release; neither has
+been published.
 
-## [Unreleased] - 2026-11-07
+## [4.0.0] - not yet released
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Open a transcription notice
+
+Open **Help > Notifications...** with **Ctrl+Alt+Shift+F3**. Press Enter on a
+notice from QUILL or QUILL Transcribe.
+
+Press **Enter** on a shared notification to open the transcript reader or
+select the exact failed job or download in **Progress**. **Shift+F9** shows
+recent downloads across sessions.
+
+### Menus in long listening sessions (2026-12-16)
+
+- You can open **Recently Played**, your favorites and the tray menu
+  repeatedly. Radio releases the old rows and keeps the station list in
+  the Station menu separate from the tray.
+- Changing a shortcut rebuilds the menus. The new choices replace the old
+  ones. Old shortcuts no longer build up as you make changes.
+
+### Progress in the status bar (2026-12-15)
+
+- **Pause** (Alt+P) holds a job at its next safe break. **Resume** (Alt+E)
+  continues from that point. Details and F1 explain what you can do.
+
+- **A Progress cell** in the status bar says what is running in the background
+  on this computer in any QuillVille app, such as a recording being transcribed
+  or a speech model downloading. Enter opens the family's Progress window.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, the
+  same key as in QUILL, QUILL Lite and QUILL Transcribe.
+
+### Every letter in a menu chooses one row (2026-12-14)
+
+- **Pressing a row's underlined letter now chooses it in the View, Audio and Community menus**, with every optional part of Radio switched on. Where two rows shared a letter, Windows only moved between them. The rows that moved: **Station Catalog Status** is now A in View; in Audio, **Play Described Audio** is P, **Forget Every Station's Own Volume** is F, **Background Station on Another Device** is G and **Mirror to Another Device** is R; and **Community Picks** is C in Community. Their shortcut keys are unchanged. The Station, Playback and Help menus have more rows than the alphabet has usable letters, so some of their letters are still shared.
 
 ### YouTube live streams no longer keep buffering (2026-12-08)
 

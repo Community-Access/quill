@@ -51,7 +51,7 @@ def test_every_app_that_ships_an_installer_has_an_entry() -> None:
     ``standalone/`` with an installer but no entry gets PyInstaller's default
     icon, which is how Beacon and Social shipped before this."""
     installers = {path.parent.parent.name for path in _ROOT.glob("standalone/*/installer/*.iss")}
-    # radio-mac and weather-ios are not Windows installers; player has none.
+    # radio-mac and weather-ios are not Windows installers.
     named = {app.key for app in icons.APPS}
     named |= {"audio-studio"}  # studio's installer directory name
     missing = {name for name in installers if name not in named}

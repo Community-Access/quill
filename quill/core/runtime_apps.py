@@ -78,6 +78,7 @@ RUNTIME_APPS: tuple[RuntimeApp, ...] = (
     RuntimeApp(
         "converter", "quill.apps.converter", "Quill Converter", "CommunityAccess.QuillConverter"
     ),
+    RuntimeApp("player", "quill.apps.player", "QUILL Player", "CommunityAccess.QuillPlayer"),
     RuntimeApp("studio", "quill.apps.studio", "QUILL Studio", "CommunityAccess.QuillAudioStudio"),
     RuntimeApp("inkwell", "quill.apps.inkwell", "Quill Inkwell", "CommunityAccess.QuillInkwell"),
     RuntimeApp(

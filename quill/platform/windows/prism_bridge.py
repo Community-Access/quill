@@ -19,6 +19,7 @@ from quill.platform.windows.braille_output import (
     braille_via_prism,
     prism_supports_braille,
 )
+from quill.platform.windows.prism_context import shared_prism_context
 
 logger = logging.getLogger(__name__)
 
@@ -250,8 +251,14 @@ def _tts_worker_loop() -> None:
                 # content and may begin with '<'. The default (0) makes SAPI
                 # parse them as XML markup, so a line like "<tag>" would be
                 # swallowed or mis-spoken; this flag forces plain-text speaking.
-                speech_route.note_self_voice(_screen_reader_active())
-                voice.Speak(msg, _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if interrupt else 0))
+                # Starting the voice may take long enough for a reader to
+                # arrive. Check again before sending even an urgent message.
+                if not _screen_reader_active():
+                    flags = _SVSF_IS_NOT_XML | (_SVSF_PURGE_BEFORE_SPEAK if interrupt else 0)
+                    voice.Speak(msg, flags)
+                    # Speak is synchronous. Count a reader that started
+                    # during delivery, never an utterance we suppressed.
+                    speech_route.note_self_voice(_screen_reader_active())
             except Exception:  # noqa: BLE001
                 pass
         _tts_queue.task_done()
@@ -570,7 +577,7 @@ def _probe_prism_backend() -> tuple[Any | None, Any | None, str]:
     if prism_module is None:
         return None, None, "missing"
     try:
-        context = prism_module.Context()
+        context = shared_prism_context(prism_module)  # never freed: see prism_context
     except Exception:  # noqa: BLE001
         return None, None, "context_error"
     # Prefer the SR backend that is live at runtime (matching the running reader)

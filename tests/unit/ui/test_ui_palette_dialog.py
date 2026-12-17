@@ -153,10 +153,23 @@ class _ListBox:
 
     def SetFocus(self) -> None:
         self.focused = True
+        _FOCUS["window"] = self
+
+
+#: Which fake control holds keyboard focus; the palette asks wx.Window.FindFocus.
+_FOCUS: dict[str, object] = {"window": None}
+
+
+class _Window:
+    @staticmethod
+    def FindFocus() -> object:
+        return _FOCUS["window"]
 
 
 def _install_fake_wx() -> None:
+    _FOCUS["window"] = None
     fake = SimpleNamespace(
+        Window=_Window,
         Dialog=_Dialog,
         BoxSizer=_BoxSizer,
         SearchCtrl=_SearchCtrl,
@@ -216,10 +229,13 @@ def test_palette_arrow_keys_move_from_search_to_results() -> None:
     dialog._on_char_hook(down)  # noqa: SLF001
     assert dialog.results.GetSelection() == 1
     assert dialog.results.focused is True
-    # _announce_at() speaks title plus shortcut, so screen-reader users hear
-    # the keystroke the visual list label already shows.
+    # _announce_at() shows title plus shortcut in the status line; the reader
+    # hears the same from the focused row's own text.
     assert dialog.status.label == "Replace, Ctrl+H"
 
+    # Back in Search, Up steps the selection back and returns to the list.
+    # (Inside the list the arrows are the list's own -- see the GATE-13 tests.)
+    _FOCUS["window"] = dialog.search
     up = _Event(dialog._wx.WXK_UP)  # noqa: SLF001
     dialog._on_char_hook(up)  # noqa: SLF001
     assert dialog.results.GetSelection() == 0
@@ -359,6 +375,167 @@ def test_go_to_anything_prefers_the_live_keymap_over_the_registered_key() -> Non
     )
 
     assert dialog.results._items == ["  > Find [F3]"]
+
+
+def _build_announcing_palette() -> tuple[CommandPaletteDialog, list[str]]:
+    _install_fake_wx()
+    spoken: list[str] = []
+    registry = CommandRegistry()
+    registry.register("edit.find", "Find", lambda: None, "Ctrl+F")
+    registry.register("edit.replace", "Replace", lambda: None, "Ctrl+H")
+    registry.register("edit.find_next", "Find Next", lambda: None, "F3")
+    dialog = CommandPaletteDialog(
+        parent=object(), command_registry=registry, announce_fn=spoken.append
+    )
+    spoken.clear()  # the opening count is not what these tests are about
+    return dialog, spoken
+
+
+def _build_announcing_go_to() -> tuple[object, list[str]]:
+    _install_fake_wx()
+    from quill.ui.palette import GoToAnythingDialog
+
+    spoken: list[str] = []
+    registry = CommandRegistry()
+    registry.register("edit.find", "Find", lambda: None, "Ctrl+F")
+    registry.register("edit.replace", "Replace", lambda: None, "Ctrl+H")
+    dialog = GoToAnythingDialog(
+        parent=object(),
+        command_registry=registry,
+        headings=[("Introduction", 1), ("Summary", 9)],
+        announce_fn=spoken.append,
+    )
+    spoken.clear()
+    return dialog, spoken
+
+
+def test_palette_arrowing_the_focused_list_announces_nothing() -> None:
+    """GATE-13 (#3819): the list speaks its own selection; the palette must not.
+
+    With focus already in the results list, Down and Up are the native list's
+    keys. The palette used to swallow them, move the selection itself and then
+    announce the row -- which the screen reader had already said, so every
+    arrow press was heard twice.
+    """
+    dialog, spoken = _build_announcing_palette()
+    dialog.results.SetFocus()
+
+    down = _Event(dialog._wx.WXK_DOWN)  # noqa: SLF001
+    dialog._on_char_hook(down)  # noqa: SLF001
+    up = _Event(dialog._wx.WXK_UP)  # noqa: SLF001
+    dialog._on_char_hook(up)  # noqa: SLF001
+
+    assert spoken == []
+    # The native list handles its own arrows.
+    assert down.skipped is True
+    assert up.skipped is True
+
+
+def test_palette_list_selection_change_announces_nothing() -> None:
+    """EVT_LISTBOX is the reader's news, not ours: update the label silently."""
+    dialog, spoken = _build_announcing_palette()
+    dialog.results.SetFocus()
+    dialog.results.SetSelection(1)
+
+    dialog._on_result_selected(None)  # noqa: SLF001
+
+    assert spoken == []
+    assert dialog.status.label.startswith("Selected: ")
+
+
+def test_palette_down_from_search_moves_focus_without_speaking() -> None:
+    """Down in Search still lands in the list; the focus move does the talking."""
+    dialog, spoken = _build_announcing_palette()
+
+    down = _Event(dialog._wx.WXK_DOWN)  # noqa: SLF001
+    dialog._on_char_hook(down)  # noqa: SLF001
+
+    assert dialog.results.focused is True
+    assert dialog.results.GetSelection() == 1
+    assert down.skipped is False
+    assert spoken == []
+
+
+def test_palette_typing_in_search_announces_the_result_once() -> None:
+    """Focus stays in Search while typing, so the reader says nothing -- we do."""
+    dialog, spoken = _build_announcing_palette()
+
+    dialog.search.SetValue("find")
+    dialog._on_search_changed(None)  # noqa: SLF001
+
+    assert len(spoken) == 1
+    assert "Top match: Find" in spoken[0]
+
+    spoken.clear()
+    dialog.search.SetValue("zzzz-nothing")
+    dialog._on_search_changed(None)  # noqa: SLF001
+    assert spoken == ["No matching commands"]
+
+
+def test_palette_keyboard_flow_survives_the_quiet_list() -> None:
+    """Type, Down into the list, Enter runs; Escape still closes."""
+    dialog, _spoken = _build_announcing_palette()
+    dialog.search.SetValue("find")
+    dialog._on_search_changed(None)  # noqa: SLF001
+
+    dialog._on_char_hook(_Event(dialog._wx.WXK_DOWN))  # noqa: SLF001
+    assert dialog.results.focused is True
+
+    enter = _Event(dialog._wx.WXK_RETURN)  # noqa: SLF001
+    dialog._on_char_hook(enter)  # noqa: SLF001
+    assert dialog.dialog.ended_with == dialog._wx.ID_OK  # noqa: SLF001
+
+    dialog, _spoken = _build_announcing_palette()
+    dialog.results.SetFocus()
+    escape = _Event(dialog._wx.WXK_ESCAPE)  # noqa: SLF001
+    dialog._on_char_hook(escape)  # noqa: SLF001
+    assert dialog.dialog.ended_with == dialog._wx.ID_CANCEL  # noqa: SLF001
+
+
+def test_palette_row_carries_the_unavailable_reason() -> None:
+    """Nothing speaks the row but the reader now, so the reason is in its text."""
+    _install_fake_wx()
+    registry = CommandRegistry()
+    registry.register("net.sync", "Sync Notes", lambda: None)
+    registry.set_availability_probe(lambda cid: "Turned off by a safety update: sync bug.")
+    dialog = CommandPaletteDialog(parent=object(), command_registry=registry)
+
+    assert dialog.results._items == [
+        "Sync Notes (unavailable: Turned off by a safety update: sync bug.)"
+    ]
+
+
+def test_go_to_anything_arrowing_the_focused_list_announces_nothing() -> None:
+    dialog, spoken = _build_announcing_go_to()
+    dialog.results.SetFocus()
+
+    down = _Event(dialog._wx.WXK_DOWN)  # noqa: SLF001
+    dialog._on_char_hook(down)  # noqa: SLF001
+    dialog._on_result_selected(None)  # noqa: SLF001
+
+    assert spoken == []
+    assert down.skipped is True
+
+
+def test_go_to_anything_down_from_search_moves_focus_without_speaking() -> None:
+    dialog, spoken = _build_announcing_go_to()
+
+    down = _Event(dialog._wx.WXK_DOWN)  # noqa: SLF001
+    dialog._on_char_hook(down)  # noqa: SLF001
+
+    assert dialog.results.focused is True
+    assert dialog.results.GetSelection() == 1
+    assert spoken == []
+
+
+def test_go_to_anything_typing_in_search_announces_once() -> None:
+    dialog, spoken = _build_announcing_go_to()
+
+    dialog.search.SetValue("#intro")
+    dialog._on_search_changed(None)  # noqa: SLF001
+
+    assert len(spoken) == 1
+    assert "Top: [heading] Introduction" in spoken[0]
 
 
 def test_go_to_anything_falls_back_when_the_keymap_lookup_fails() -> None:

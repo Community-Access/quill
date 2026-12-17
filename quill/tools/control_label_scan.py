@@ -41,6 +41,8 @@ enclosing function**:
 * ``spoken``     -- no static text precedes it, but the same function passes it to
   :func:`quill.ui.spoken_name.set_spoken_name`, which sets the MSAA ``accName``
   the reader actually speaks (#1693). Not an offender.
+* ``misordered`` and ``spin-unheard`` -- a caption built after its control, and
+  a spin box whose edit nobody names: :mod:`quill.tools.control_label_order`.
 
 (``reviewed`` is a fourth state, applied by the gate from its snapshot rather
 than decided here: the scanner reports what the source says and a human overrides
@@ -81,6 +83,16 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.tools.control_label_order import (
+    MISORDERED,
+    SPIN_UNHEARD,
+    caption_mismatches,
+    placement,
+    refine,
+    speaking_helpers_in,
+    speaking_imports,
+    visit_helper_call,
+)
 from quill.tools.source_cache import parsed, scope
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
@@ -88,7 +100,13 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 #: Where the windows live. ``quill/ui`` is the editor shell and its dialogs;
 #: ``quill/apps`` is every QuillVille app. Nothing else builds a window that a
 #: listener reaches -- ``standalone/`` is a packaging shell by house rule.
-SCAN_GLOBS: tuple[str, ...] = ("quill/ui/**/*.py", "quill/apps/**/*.py")
+#: Quill Social is the one app whose windows live under ``standalone/`` (its own
+#: package, with a network-adapter plugin contract), so its UI is scanned too.
+SCAN_GLOBS: tuple[str, ...] = (
+    "quill/ui/**/*.py",
+    "quill/apps/**/*.py",
+    "standalone/social/quill_social/ui/**/*.py",
+)
 
 #: The controls that need a name and cannot supply one themselves. A
 #: ``wx.Button``, ``wx.CheckBox``, ``wx.RadioButton`` and ``wx.StaticBox`` are
@@ -138,10 +156,8 @@ NAMING_HELPERS: frozenset[str] = frozenset({"_name", "set_accessible_name", "nam
 #: distrust; this one is verified to reach MSAA ``accName`` (#1693).
 SPEAKING_HELPERS: frozenset[str] = frozenset({"set_spoken_name"})
 
-#: Layout helpers that build a label and pass the control to
-#: ``set_spoken_name`` themselves, keyed to the position of the control among
-#: their arguments. ``labelled_row`` (quill/ui/wordpress_dialogs.py) also moves
-#: the label in front of the control in z-order.
+#: Layout helpers that build a label and pass the control to ``set_spoken_name``
+#: themselves, keyed to the position of the control among their arguments.
 SPEAKING_ROW_HELPERS: dict[str, int] = {"labelled_row": 3}
 
 LABELLED = "labelled"
@@ -152,7 +168,7 @@ REVIEWED = "reviewed"
 
 #: The two that fail a build. Kept as a set so the gate and the report cannot
 #: disagree about what an "offender" is.
-OFFENDING = frozenset({NAMED_ONLY, UNLABELLED})
+OFFENDING = frozenset({NAMED_ONLY, UNLABELLED, MISORDERED, SPIN_UNHEARD})
 
 
 @dataclass(frozen=True, order=True)
@@ -293,10 +309,26 @@ def _assignment_targets(tree: ast.Module) -> dict[int, str]:
 class _ControlVisitor(ast.NodeVisitor):
     """Collect label and control constructions, per function scope, in order."""
 
-    def __init__(self, targets: dict[int, str], helpers: frozenset[str]) -> None:
+    def __init__(
+        self,
+        targets: dict[int, str],
+        helpers: frozenset[str],
+        speakers: frozenset[str] = frozenset(),
+    ) -> None:
         self._targets = targets
         self._helpers = helpers
+        self._speakers = speakers
+        self._voices = SPEAKING_HELPERS
         self._scope: list[str] = []
+        #: While a helper's factory arguments are visited: where they really run.
+        self._shift: tuple[int, int] | None = None
+        #: scope -> what a label helper was handed (control_label_order).
+        self.late: dict[str, set[object]] = {}
+        self.voiced: dict[str, set[object]] = {}
+        #: scope -> every ``sizer.Add(window)`` (the order a sighted reader sees),
+        #: and every name bound, so ``sizer.Add(name)`` finds the window it means.
+        self.bound: dict[str, list[tuple[tuple[int, int], str]]] = {}
+        self.placed: dict[str, list[tuple[tuple[int, int], str, tuple[str, object]]]] = {}
         #: scope -> list of (line, col, kind, assigned-expression-or-"")
         self.events: dict[str, list[tuple[int, int, str, str]]] = {}
         #: scope -> the expressions something wrote a name for
@@ -323,16 +355,27 @@ class _ControlVisitor(ast.NodeVisitor):
         self.generic_visit(node)
         self._scope.pop()
 
+    def _position(self, node: ast.expr) -> tuple[int, int]:
+        if self._shift is not None:
+            self._shift = (self._shift[0], self._shift[1] + 1)
+        return self._shift or (node.lineno, node.col_offset)
+
     def visit_Call(self, node: ast.Call) -> None:
         func = node.func
         kind = wx_class(func)
+        called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
+        if kind is None and called in self._helpers:
+            visit_helper_call(self, node, called in self._speakers)
+            return
+        placed = placement(node)
+        if placed is not None:
+            self.placed.setdefault(self._key, []).append(((node.lineno, node.col_offset), *placed))
         if kind is not None:
             bare = kind.split(".", 1)[1]
             if bare in LABEL_CLASSES or bare in CONTROL_CLASSES:
                 assigned = self._targets.get(id(node), "")
                 self.events.setdefault(self._key, []).append((
-                    node.lineno,
-                    node.col_offset,
+                    *self._position(node),
                     kind,
                     assigned,
                 ))
@@ -342,6 +385,8 @@ class _ControlVisitor(ast.NodeVisitor):
                     self.named.setdefault(self._key, set()).add(assigned)
         elif isinstance(func, ast.Attribute) and func.attr in NAMING_METHODS:
             self._record_named(func.value)
+        elif isinstance(func, ast.Name) and func.id in self._voices and node.args:
+            self.spoken.setdefault(self._key, set()).add(ast.unparse(node.args[0]))
         elif isinstance(func, ast.Name) and func.id in NAMING_HELPERS and node.args:
             self._record_named(node.args[0])
         elif (
@@ -351,30 +396,19 @@ class _ControlVisitor(ast.NodeVisitor):
         ):
             target = node.args[SPEAKING_ROW_HELPERS[func.id]]
             self.spoken.setdefault(self._key, set()).add(ast.unparse(target))
-        elif isinstance(func, ast.Name) and func.id in SPEAKING_HELPERS and node.args:
-            try:
-                self.spoken.setdefault(self._key, set()).add(ast.unparse(node.args[0]))
-            except Exception:  # pragma: no cover - unparse is total in practice
-                pass
-        called = func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", "")
-        if kind is None and called in self._helpers:
-            # A call to a label helper *is* a label in the z-order chain. It is
-            # recorded at the call's own position, which is before the lambda
-            # argument that builds the control -- the same order the interpreter
-            # evaluates them in, and therefore the same order wx creates them.
-            self.events.setdefault(self._key, []).append((
-                node.lineno,
-                node.col_offset,
-                _HELPER_LABEL,
-                "",
-            ))
         self.generic_visit(node)
 
     def _record_named(self, target: ast.expr) -> None:
-        try:
-            self.named.setdefault(self._key, set()).add(ast.unparse(target))
-        except Exception:  # pragma: no cover - unparse is total in practice
-            pass
+        self.named.setdefault(self._key, set()).add(ast.unparse(target))
+
+    def visit_Assign(self, node: ast.Assign | ast.AnnAssign) -> None:
+        targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+        for target in targets if node.value is not None else []:
+            at = (node.value.lineno, node.value.col_offset)  # type: ignore[union-attr]
+            self.bound.setdefault(self._key, []).append((at, ast.unparse(target)))
+        self.generic_visit(node)
+
+    visit_AnnAssign = visit_Assign
 
 
 def _is_label(kind: str) -> bool:
@@ -387,6 +421,8 @@ def _classify_scope(
     events: list[tuple[int, int, str, str]],
     named: set[str],
     spoken: frozenset[str] | set[str] = frozenset(),
+    late: frozenset[object] | set[object] = frozenset(),
+    voiced: frozenset[object] | set[object] = frozenset(),
 ) -> Iterator[ControlSite]:
     """Walk one function's constructions in source order and classify each.
 
@@ -396,10 +432,11 @@ def _classify_scope(
     first, and the second is on its own -- which is why the two edit fields in
     ``add_podcast_dialog.py`` could not borrow the combo box's label.
     """
-    previous_was_label = False
-    for line, _col, kind, assigned in sorted(events):
+    previous_was_label = own_caption = False
+    for line, col, kind, assigned in sorted(events):
         if _is_label(kind):
             previous_was_label = True
+            own_caption = kind != _HELPER_LABEL
             continue
         if previous_was_label:
             status = LABELLED
@@ -409,18 +446,37 @@ def _classify_scope(
             status = NAMED_ONLY
         else:
             status = UNLABELLED
+        status = refine(
+            kind,
+            status,
+            # Handed over by name, a control right after a static text of its
+            # own already has its caption; the helper's is a second one.
+            late=(line, col) in late or bool(assigned in late and not own_caption),
+            voiced=(line, col) in voiced or bool(assigned in voiced and not own_caption),
+            spoken=bool(assigned and assigned in spoken),
+            labelled=LABELLED,
+            spoken_status=SPOKEN,
+        )
         # The label is spent. A single static text cannot name two controls,
         # and pretending otherwise would hide every second field in a form.
-        previous_was_label = False
+        previous_was_label = own_caption = False
         yield ControlSite(path=path, line=line, kind=kind, status=status, qualname=qualname)
 
 
-def classify_tree(tree: ast.Module, path: str, helpers: frozenset[str]) -> list[ControlSite]:
+def classify_tree(
+    tree: ast.Module,
+    path: str,
+    helpers: frozenset[str],
+    speakers: frozenset[str] = frozenset(),
+) -> list[ControlSite]:
     """Classify every in-scope control construction in one parsed module."""
-    visitor = _ControlVisitor(_assignment_targets(tree), helpers)
+    visitor = _ControlVisitor(_assignment_targets(tree), helpers, speakers)
+    visitor._voices = SPEAKING_HELPERS | speaking_imports(tree)
     visitor.visit(tree)
     sites: list[ControlSite] = []
     for qualname, events in visitor.events.items():
+        placed = visitor.placed.get(qualname, [])
+        late = caption_mismatches(events, placed, visitor.bound.get(qualname, []))
         sites.extend(
             _classify_scope(
                 path,
@@ -428,6 +484,8 @@ def classify_tree(tree: ast.Module, path: str, helpers: frozenset[str]) -> list[
                 events,
                 visitor.named.get(qualname, set()),
                 visitor.spoken.get(qualname, set()),
+                late | visitor.late.get(qualname, set()),
+                visitor.voiced.get(qualname, set()),
             )
         )
     return sites
@@ -440,7 +498,8 @@ def classify_source(source: str, path: str = "<memory>") -> list[ControlSite]:
     its own against the exact shapes it was written for.
     """
     tree = ast.parse(source)
-    return sorted(classify_tree(tree, path, frozenset(label_helpers_in(tree))))
+    helpers = frozenset(label_helpers_in(tree))
+    return sorted(classify_tree(tree, path, helpers, frozenset(speaking_helpers_in(tree, helpers))))
 
 
 def safe_parse(path: Path) -> ast.Module | None:
@@ -464,7 +523,10 @@ def safe_parse(path: Path) -> ast.Module | None:
 
 
 def scan_module(
-    path: Path, helpers: frozenset[str] = frozenset(), root: Path = REPO_ROOT
+    path: Path,
+    helpers: frozenset[str] = frozenset(),
+    root: Path = REPO_ROOT,
+    speakers: frozenset[str] = frozenset(),
 ) -> list[ControlSite]:
     """Every in-scope control construction in one module, classified.
 
@@ -476,7 +538,9 @@ def scan_module(
     if tree is None:
         return []
     relative = path.relative_to(root).as_posix()
-    return classify_tree(tree, relative, helpers | frozenset(label_helpers_in(tree)))
+    helpers = helpers | frozenset(label_helpers_in(tree))
+    speakers = speakers | frozenset(speaking_helpers_in(tree, helpers))
+    return classify_tree(tree, relative, helpers, speakers)
 
 
 def scanned_paths(root: Path = REPO_ROOT) -> list[Path]:
@@ -502,17 +566,21 @@ def scan_control_sites(
     with scope():
         paths = scanned_paths(root)
         helpers: set[str] = set()
-        readable: list[Path] = []
+        speakers: set[str] = set()
+        readable: list[tuple[Path, ast.Module]] = []
         for path in paths:
             tree = safe_parse(path)
             if tree is None:
                 if skipped is not None:
                     skipped.append(path.relative_to(root).as_posix())
                 continue
-            readable.append(path)
-            helpers |= label_helpers_in(tree)
-        frozen = frozenset(helpers)
+            readable.append((path, tree))
+            local = label_helpers_in(tree)
+            helpers |= local
+            speakers |= speaking_helpers_in(tree, local)
+        frozen, voiced = frozenset(helpers), frozenset(speakers)
         sites: list[ControlSite] = []
-        for path in readable:
-            sites.extend(scan_module(path, frozen, root))
+        for path, tree in readable:
+            relative = path.relative_to(root).as_posix()
+            sites.extend(classify_tree(tree, relative, frozen, voiced))
         return sorted(sites)

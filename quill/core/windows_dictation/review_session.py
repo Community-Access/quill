@@ -317,9 +317,10 @@ def load_rescue(path: Path) -> ReviewSession | None:
     current = str(data.get("current", "") or "")
     if not (original.strip() or current.strip()):
         return None
+    rows = data.get("revisions")  # null or a number in a damaged file reads as none
     revisions = [
         Revision(str(r.get("instruction", "")), str(r.get("before", "")), str(r.get("after", "")))
-        for r in data.get("revisions", [])
+        for r in (rows if isinstance(rows, list) else [])
         if isinstance(r, dict)
     ]
     return ReviewSession(original, revisions=revisions, current=current or original)

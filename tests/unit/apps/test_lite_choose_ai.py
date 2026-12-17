@@ -76,8 +76,13 @@ class _Service:
 
 @pytest.fixture
 def service(monkeypatch):
+    from quill.core.windows_dictation import cloud_files
+    from quill.ui import transcription_queue_state
     from quill.ui.hosted_ai_commands import HostedAiMixin
+    from quill.ui.transcription_queue_state import RuntimeQueue
 
+    monkeypatch.setattr(transcription_queue_state, "runtime_queue", RuntimeQueue)
+    monkeypatch.setattr(cloud_files, "last_engine", lambda: "")
     monkeypatch.setattr(HostedAiMixin, "_ai_privacy_accepted", lambda _self: True)
     return _Service()
 
@@ -102,7 +107,9 @@ def test_which_ai_speaks_the_connection_the_model_and_one_usage_clause(
 
     (lambda w: w.cmd_ai_which())(win)
 
-    assert win.announcements == [service.which_ai()]
+    assert win.announcements == [
+        service.which_ai() + " No recording has been transcribed yet this session."
+    ]
     assert choose_window.last is None
 
 
@@ -118,7 +125,9 @@ def test_which_ai_pressed_twice_opens_choose_your_ai(
     (lambda w: w.cmd_ai_which())(win)
 
     assert choose_window.last is not None
-    assert win.announcements == [service.which_ai()], "the second press opens, it does not speak"
+    assert win.announcements == [
+        service.which_ai() + " No recording has been transcribed yet this session."
+    ], "the second press opens, it does not speak"
 
     (lambda w: w.cmd_ai_which())(win)  # a third press speaks again
     assert len(win.announcements) == 2

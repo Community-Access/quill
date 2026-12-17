@@ -32,15 +32,17 @@ class TextReportDialog:
         box_help: str,
         credits: str = "",
         announce_cb: Callable[[str], None] | None = None,
+        title: str = "Weather Around Me",
+        action: tuple[str, Callable[[], None]] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
-        self._title = "Weather Around Me"
+        self._title = title
         self._text = f"{text}\n\nSources: {credits}" if credits else text
         self._announce = announce_cb or (lambda _m: None)
         self.dialog = wx.Dialog(
-            parent, title="Weather Around Me", style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
+            parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
         )
         dlg = self.dialog
         gap = dip(dlg, 12)
@@ -59,6 +61,13 @@ class TextReportDialog:
         copy_btn = wx.Button(dlg, wx.ID_ANY, "&Copy")
         copy_btn.SetHelpText("Copy the whole report to the clipboard.")
         row.Add(copy_btn, 0, wx.RIGHT, dip(dlg, 6))
+        if action is not None:
+            label, callback = action
+            action_btn = wx.Button(dlg, wx.ID_ANY, label)
+            set_accessible_name(action_btn, label.replace("&", "").removesuffix("..."))
+            action_btn.SetHelpText("Open the community audio stream in your browser.")
+            action_btn.Bind(wx.EVT_BUTTON, lambda _e: callback())
+            row.Add(action_btn, 0, wx.RIGHT, dip(dlg, 6))
         close_btn = wx.Button(dlg, wx.ID_CANCEL, "Close")
         close_btn.SetHelpText("Close this window. Escape does the same.")
         row.Add(close_btn)

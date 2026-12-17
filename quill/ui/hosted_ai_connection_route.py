@@ -116,10 +116,8 @@ class ConnectionRouteMixin:
     def connection(self) -> str:
         """The stored choice (``free``, ``chatgpt``, ``copilot``, ``codex``, ``own_key``).
 
-        A choice this app never offers reads as Auto: QUILL Scan offers neither
-        the free AI nor a ChatGPT plan, so a new Scan -- whose first choice would
-        otherwise be the free AI -- and one chosen before they were removed both
-        find the key that reads pictures instead of no AI at all (2026-12-08).
+        A choice this app never offers reads as Auto. For example, Scan excludes
+        the free AI but can choose its own key or its ChatGPT plan.
         """
         choice = migrate_choice(
             self._settings(),

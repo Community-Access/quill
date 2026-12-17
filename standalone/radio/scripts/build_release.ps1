@@ -87,7 +87,13 @@ $null = Resolve-QuillSigning -QuillRepo $QuillRepo -Python $Python -Version $ver
 
 # GATE-SIBVER (2026-09-30): the runtime this build ships carries every app's
 # version constant, so no sibling may be ahead of its published release here.
-Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("radio") -Skip:$SkipPublishedCheck
+if ($DevVersion -and -not $SkipPublishedCheck) {
+    # A local Dev build releases no app. Keep checking all versions against
+    # GitHub, including Radio, so a stale source still fails the build.
+    Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Channel dev
+} else {
+    Assert-QuillSiblingVersions -QuillRepo $QuillRepo -Python $Python -Releasing @("radio") -Skip:$SkipPublishedCheck
+}
 
 # -- station catalog seed (the whole directory, shipped) ----------------------
 # Builds quill\data\radio-catalog\seed.db.xz from the live directories with a

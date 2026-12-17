@@ -689,6 +689,7 @@ _SAME_VERB = {
     "radio.transport.speed_up": tc.SPEED_UP,
     "radio.transport.speed_down": tc.SPEED_DOWN,
     "radio.transport.speed_reset": tc.SPEED_RESET,
+    "radio.transport.set_speed": tc.SET_SPEED,
     "radio.transport.skip_silence": tc.SKIP_SILENCE,
     "radio.transport.next_chapter": tc.NEXT_CHAPTER,
     "radio.transport.previous_chapter": tc.PREVIOUS_CHAPTER,

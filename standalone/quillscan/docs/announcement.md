@@ -1,6 +1,54 @@
-# The Twelve Days of QUILLMas: Santa’s letters
+# QUILL Scan 1.1: the letter that was almost lost
 
-*An announcement of QUILL Scan 1.0 from QUILLbert, QUILLBee and the North Pole crew.*
+*An announcement of QUILL Scan 1.1 from QUILLbert, QUILLBee and the North Pole crew.*
+
+Three days after QUILL Scan 1.0 arrived at the North Pole, the letters were flying through the workshop. Santa was reading faster than he had in years. Then Pip the post elf counted the stack.
+
+“Three hundred and twelve letters in,” said Pip. “Three hundred and eleven read.”
+
+One letter was missing, and nobody had thrown it away. Scan had looked at it, decided it was blank, and quietly skipped it, the way it skips the empty back of a sheet from the feeder. QUILLBee found the sheet still on the tray. It was from a girl called Wren, who had written her whole letter in yellow highlighter, because yellow was her favourite colour, and numbered the page in the corner in very faint pencil.
+
+> “A page with something on it should be read,” said QUILLbert. “And a page Scan calls blank should say why.”
+
+That is QUILL Scan 1.1.
+
+## Wren’s letter is read
+
+Scan 1.0 decided a page was blank from a small grey copy of it, and a small grey copy can lose a yellow highlight, a single faint line or a page number in the corner. Scan 1.1 checks the whole original page instead, every colour and the margins included, and skips only a sheet that is white throughout. When in doubt, it keeps the page and reads it. Wren’s letter came through on the first try.
+
+Because Scan now errs on the side of reading, a shadow or a speck of dust can keep an empty sheet too, so Pip now checks the page count after a feeder run. **Page > Arrange > Undo last arrangement** still brings back a page that was skipped, and **Scan > Scanning options > Skip blank pages** turns skipping off. Off now really means off: every page is read by your reading model, even one that looks blank, and if the reading finds no text, Scan says so and why. (In 1.0, a page that looked blank was kept but still not read.)
+
+## The scanner that only saw snow
+
+The next morning, the old workshop scanner in the mailroom started handing back nothing but white. Every page, blank. Scan said “Page 1 looks blank”, and in 1.1 it says one thing more: which check judged it, Scan’s own blank check, before the reading model ever ran, and where to find out more.
+
+QUILLBee pressed **Ctrl+Shift+B** for **Read > Diagnose blank page**. The report gave her the facts: the picture’s size, colour mode and resolution, the darkest, brightest and average value of each colour channel, how much of the picture was darker than the blank limit and how much was dark enough to be ink, where the page had come from, and which reading model had been chosen and never ran. This picture was white from edge to edge. The paper had words on it; the picture the scanner sent did not. So the report said what to try: test the scanner’s Windows driver in Windows Scan or Windows Fax and Scan, close the maker’s own scanning program, check the cable and the driver, and in the meantime scan with the maker’s software and bring the pages in with **Add files**.
+
+The report has buttons too. **Read it anyway** reads a skipped page with the blank check ignored. **Turn off Skip blank pages** does what it says. **Copy** and **Save report** keep the words, and **Save diagnostic files** writes the report and its measurements to a folder for whoever is helping you, with the page picture only if you check the box for it. Nothing is sent anywhere.
+
+## Another way to the mailroom scanner
+
+The report had one more suggestion: some scanners also offer a TWAIN driver, and a scanner whose usual Windows driver sends white pages may do better through it. In 1.1, **F4** also asks the 64-bit TWAIN Data Source Manager on your computer which TWAIN sources it has, and lists them after your WIA scanners, marked “(TWAIN)” when a scanner appears both ways. A TWAIN source is never chosen for you; pick it with **Alt+C** and the arrows. It scans one greyscale page at 300 DPI from the glass.
+
+This one is a preview, and the elves want to be honest about it: TWAIN support has not yet been tried on a real scanner. Only 64-bit sources work, and Scan installs no scanner drivers, so without them no TWAIN rows appear. Your WIA scanner works exactly as it did in 1.0. If you try a TWAIN scanner, please tell us how it goes.
+
+## Smaller gifts in the sack
+
+- **Add files** has a key. **Ctrl+Shift+O**, in the **Batch** menu, opens the file picker for pictures and PDFs from anywhere in Scan, as many as you like at once. Pip used it for the mailroom pages while the scanner was being looked at.
+- **The status window (F9) is a real window.** It names the reading model you chose and the one that read the selected page, or says that none did because the page was judged blank first. Its **Copy Text** button puts that page’s words on the clipboard.
+- **Granite Docling installs in one step**, on Windows x64. In **Read > Reading models and settings**, select Granite Docling 258M and choose **Install Granite Docling** (**Alt+S**). Scan checks for 12 GB of free space first, and suggests RapidOCR if there is not room. It installs only CPU-only software, from a fixed list, with every file checked against its checksum, and nothing for a graphics card is downloaded. A Docling you installed yourself still comes first. Pictures inside a page now come back as a short marker rather than thousands of characters of encoded data.
+- **Save as searchable PDF never replaces a file it was not told to.** If a file of the same name appears in the folder while Scan is still reading the pages, Scan says “PDF not saved” and why, rather than writing over it.
+- **Steadier keys and help.** In the status bar (**F6**), the arrow keys stay in the bar at either end, and the numeric keypad’s arrows, Home and End work there too. **F1** no longer heads a control with a toolkit word such as “searchCtrl”. And a damaged saved window size no longer stops Scan from starting.
+
+Wren’s letter, by the way, asked for a yellow bicycle. The elves are on it.
+
+## Get QUILL Scan 1.1
+
+QUILL Scan 1.1 is for Windows 10 or later, 64-bit, as an installer or a portable ZIP, and both are signed. To update, run the 1.1 installer over your copy of 1.0; for the portable ZIP, extract it to a new folder and copy your old `data` folder into it. Every letter, recipe and wish list is still read on your own computer, and nothing goes online unless you ask. Pages can come from a scanner, a camera, your phone over your own Wi-Fi, or files you already have. The optional AI commands use your own API key, and Safe Mode turns them off. Scanning is powered by PageScan, the MIT-licensed acquisition library from Pneuma Solutions. The [release notes](release-notes-1.0.html) give the full tour, the [user guide](userguide.html) walks through every task, and the [keyboard reference](keyboard-reference.html) keeps every key in one place.
+
+## The 1.0 announcement: the Twelve Days of QUILLMas
+
+*How QUILL Scan 1.0 came to the North Pole, told on 10 December 2026. Everything in it still holds in 1.1.*
 
 Santa’s vision is not what it used to be. The cookies are still easy to find, and the sleigh is doing wonderfully, but the letters from boys and girls have become a little hard to read.
 
@@ -10,7 +58,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 > “Put one here, Santa. Press F5. Now press Ctrl+E. The paper stays paper. The words become yours.”
 
-## The twelve days of QUILLMas
+### The twelve days of QUILLMas
 
 **On the first day**, Scan opened, found the workshop scanner and, since it was the only one, made it Santa's default without being asked. Santa laid down one letter and pressed F5 to scan and read it. A letter that was really a bill came with a short summary first: who it was from, the date and the amount due, and Save suggested a name from it. Ctrl+E took him straight to the words. For a drawing with no words at all, Shift+F5 kept the picture alone. Every page kept its original picture and its first reading, safely apart from anything Santa changed.
 
@@ -36,7 +84,7 @@ QUILLbert looks at the paper stack. QUILLBee finds the scanner.
 
 **On the twelfth day**, the elves misplaced the instructions under a tray of gingerbread. F1 explained the focused control, and Ctrl+F1 opened the user guide. Ctrl+Alt+Shift+S searched every command by name. F9 gave the status report, Shift+F12 repeated the last message in speech and braille, F6 moved between the scanners, the pages, the words and the status items, and Shift+F10 opened the menu for whatever had focus. **Help > Check this PC** listed everything Scan had found on the workshop computer. QUILLBee put the [keyboard reference](keyboard-reference.html) beside the [user guide](userguide.html), where the next elf on duty could find them, and chose **View > Minimize to tray** to tuck Scan into the notification area for the night.
 
-## And on Christmas Eve: Mrs. Claus makes a card
+### And on Christmas Eve: Mrs. Claus makes a card
 
 Mrs. Claus wanted a holiday card that everyone could enjoy: the elves who see it, the reindeer who hear it, and the penguins who read it in braille. She pressed **Ctrl+Alt+Shift+J** for **AI > Picture Maker** and typed: "A warm watercolour holiday card: Santa and Mrs. Claus sit side by side in a red sleigh full of presents, pulled by reindeer over a snowy village at night, with the words Happy Holidays from the North Pole across the top." She approved the request, and the card arrived as Version 1. Scan checked it straight away with a different AI: "Yes. Santa and Mrs. Claus sitting together in a red sleigh filled with presents, pulled by four reindeer across a starry night sky."
 
@@ -59,7 +107,3 @@ On Christmas Eve night, one last job arrived without any paper at all. Taylor's 
 Rudolph has been given a different job for next year.
 
 From the whole QUILL workshop: happy QUILLMas, readable letters and safe travels to Santa, QUILLbert, QUILLBee and the whole North Pole crew.
-
-## Get QUILL Scan
-
-QUILL Scan 1.0 is for Windows x64, as an installer or a portable ZIP. Every letter, recipe and wish list is read on your own computer, and nothing goes online unless you ask. Pages can come from a scanner, a camera, your phone over your own Wi-Fi, or files you already have. The optional AI commands use your own API key, and Safe Mode turns them off. Perspective Connect jobs, a beta feature you turn on in Scanning options, let a person or an AI agent send you pages to read and get the text back. The Picture Maker makes, changes and checks pictures, and turns them into web tags with alternative text, described copies for your phone, and videos with your own sound. Scanning is powered by PageScan, the MIT-licensed acquisition library from Pneuma Solutions. The [release notes](release-notes-1.0.html) give the full tour, the [user guide](userguide.html) walks through every task, and the [keyboard reference](keyboard-reference.html) keeps every key in one place.

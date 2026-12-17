@@ -28,6 +28,8 @@ from typing import Protocol
 
 import wx
 
+from quill.core.media.speed_scale import WINDOWS_ENGINE_MAX_SPEED, clamp_speed
+
 _log = logging.getLogger(__name__)
 
 
@@ -163,11 +165,20 @@ class WxMediaEngine:
             pass
 
     def set_rate(self, rate: float) -> None:
-        """Playback speed (1.0 = normal); the WMP backend preserves pitch."""
+        """Playback speed (1.0 = normal); the WMP backend preserves pitch.
+
+        Never past :data:`~quill.core.media.speed_scale.WINDOWS_ENGINE_MAX_SPEED`,
+        the most this backend is trusted to play; the player says so when a
+        faster speed is asked for (:func:`quill.ui.speed_prefs.engine_limit_note`).
+        """
         try:
-            self._media.SetPlaybackRate(max(0.25, min(4.0, float(rate))))
+            self._media.SetPlaybackRate(clamp_speed(rate, fastest=self.max_speed()))
         except Exception:  # noqa: BLE001
             pass
+
+    def max_speed(self) -> float:
+        """The fastest this engine plays."""
+        return WINDOWS_ENGINE_MAX_SPEED
 
     # -- events ---------------------------------------------------------------
 

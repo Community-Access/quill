@@ -20,9 +20,11 @@ Windows: no reserved characters, no trailing dot or space, no device names.
 
 from __future__ import annotations
 
+import os
 import re
 import tempfile
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -41,12 +43,15 @@ __all__ = [
     "ChapterAudioError",
     "ChapterTags",
     "chapter_cache_key",
+    "chapter_recording",
     "chapter_file_name",
     "cues_between",
     "cut_args",
     "cut_chapter",
     "join_args",
     "join_files",
+    "publish_audio",
+    "save_cut",
     "transcribe_chapter",
 ]
 
@@ -196,6 +201,45 @@ def cut_chapter(
     return target
 
 
+def publish_audio(staged: Path, target: Path, *, replace: bool) -> Path:
+    """Claim a free name atomically. Only an approved single-file save may replace."""
+    if replace:
+        return staged.replace(target)
+    from quill.core.safe_paths import unique_path
+
+    for _ in range(32):
+        candidate = unique_path(target.parent, target.name)
+        try:
+            if os.name == "nt":
+                staged.rename(candidate)  # Windows refuses a concurrent destination.
+            else:
+                os.link(staged, candidate)
+        except FileExistsError:
+            continue
+        return candidate
+    raise ChapterAudioError("The folder kept changing. Try saving to another folder.")
+
+
+def save_cut(
+    source: Path,
+    target: Path,
+    start_ms: int,
+    end_ms: int,
+    *,
+    fmt: str,
+    tags: ChapterTags,
+    replace: bool,
+    audio_filter: str = "",
+) -> Path:
+    """Keep partial encodes away from the destination and the original episode."""
+    if replace and source.resolve() == target.resolve():
+        raise ChapterAudioError("Choose a different name to keep the original episode.")
+    with tempfile.TemporaryDirectory(dir=target.parent, prefix=".quill-audio-") as scratch:
+        staged = Path(scratch) / f"cut{target.suffix}"
+        cut_chapter(source, staged, start_ms, end_ms, fmt=fmt, tags=tags, audio_filter=audio_filter)
+        return publish_audio(staged, target, replace=replace)
+
+
 def join_args(
     ffmpeg: str, list_file: Path, target: Path, *, fmt: str, tags: ChapterTags
 ) -> list[str]:
@@ -282,6 +326,31 @@ def chapter_cache_key(episode_guid: str, start_ms: int) -> str:
     return f"{episode_guid}#chapter-{start_ms}"
 
 
+@contextmanager
+def chapter_recording(
+    source: Path,
+    start_ms: int,
+    end_ms: int,
+    *,
+    ffmpeg: str | None = None,
+    runner: Callable[..., Any] | None = None,
+) -> Iterator[Path]:
+    """Provide just the selected audio, with no inherited tags. Zero means to EOF."""
+    if start_ms < 0 or (end_ms and end_ms <= start_ms):
+        raise ChapterAudioError("Choose a chapter with an end after its start.")
+    tool = ffmpeg or _find_ffmpeg()
+    run = runner or _default_runner()
+    with tempfile.TemporaryDirectory(prefix="quill-chapter-") as scratch:
+        wav = Path(scratch) / "chapter.wav"
+        args = [tool, "-y", "-hide_banner", "-loglevel", "error", "-i", str(source)]
+        args += ["-ss", _seconds(start_ms)]
+        if end_ms > start_ms:
+            args += ["-to", _seconds(end_ms)]
+        args += ["-map_metadata", "-1", "-vn", "-ac", "1", "-ar", "16000", str(wav)]
+        _run(run, args)
+        yield wav
+
+
 def transcribe_chapter(
     source: Path,
     start_ms: int,
@@ -317,15 +386,8 @@ def transcribe_chapter(
         engine = transcribe_audio_file
     else:
         engine = transcriber
-    with tempfile.TemporaryDirectory(prefix="quill-chapter-") as scratch:
-        wav = Path(scratch) / "chapter.wav"
-        progress("Cutting out the chapter's audio.")
-        args = [tool, "-y", "-hide_banner", "-loglevel", "error", "-i", str(source)]
-        args += ["-ss", _seconds(start_ms)]
-        if end_ms > start_ms:
-            args += ["-to", _seconds(end_ms)]
-        args += ["-vn", "-ac", "1", "-ar", "16000", str(wav)]
-        _run(run, args)
+    progress("Cutting out the chapter's audio.")
+    with chapter_recording(source, start_ms, end_ms, ffmpeg=tool, runner=run) as wav:
         if cancelled():
             raise ChapterAudioError("Cancelled.")
         progress("Turning the chapter into words. This can take a few minutes.")

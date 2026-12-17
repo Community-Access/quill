@@ -36,7 +36,7 @@ class FolderWatchMixin:
     # -- the window and its verbs -------------------------------------------------- #
 
     def open_watched_folders(self) -> None:
-        """Podcasts > Watched Folders... (Ctrl+Alt+W in Cast)."""
+        """Tools > Watched Folders... (Ctrl+Alt+W in Cast)."""
         from quill.ui.podcasts.watched_folders_window import open_watched_folders_window
 
         self._migrate_watched_folders()

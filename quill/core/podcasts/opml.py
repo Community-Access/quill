@@ -293,6 +293,10 @@ class OpmlValidationResult:
     #: The subscription was actually updated to ``corrected_url`` (its
     #: "Follow permanent feed redirects" setting allowed it).
     applied: bool = False
+    #: Why it failed, as a :mod:`feed_problems` kind (``gone``, ``removed``,
+    #: ``timeout``...): what decides whether the import sends it to Feed
+    #: Repair at once (podcastfix.md item 6). Empty for a feed that answered.
+    kind: str = ""
 
 
 @dataclass(slots=True)

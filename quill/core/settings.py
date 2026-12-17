@@ -31,11 +31,8 @@ from quill.core.speech.sherpa_migration import migrate_choice
 from quill.core.speech.sherpa_migration import migration_notice as sherpa_notice
 from quill.core.speech.vosk_retirement import migrate_vosk_choices
 from quill.core.structure_announce import HEADING_POSITIONS as _HEADING_POSITIONS
+from quill.core.transcription_settings import EditorDictationSettings, editor_fields
 from quill.core.versioned_store import load_with_migration
-from quill.core.windows_dictation.settings_fields import DictationSettings
-from quill.core.windows_dictation.settings_fields import (
-    load_fields as load_windows_dictation_fields,
-)
 
 __all__ = [
     "STATUS_BAR_ITEMS",
@@ -86,7 +83,7 @@ def _suffix_list(value: object) -> list[str]:
 
 
 @dataclass(slots=True)
-class Settings(DictationSettings):  # the windows_dictation_* fields, shared with QUILL Lite
+class Settings(EditorDictationSettings):  # the windows_dictation_* fields, shared with QUILL Lite
     theme: str = "system"
     keyboard_pack: str = "Quill Default"
     soft_wrap: bool = True
@@ -169,6 +166,7 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
     problems_pane_visible: bool = False  # View > Problems > Show Pane; QUILL Lite's name too
     problems_check_after_pause: bool = False  # the pane's check box; QUILL Lite's too
     problems_all_open_files: bool = False  # View > Problems > All Open Files; Lite's too
+    open_progress_on_start: bool = True  # the Progress window's check box; Lite's too
     language_servers_enabled: bool = True  # Navigate > Code > Language Servers; Lite's too
     language_servers_off: list[str] = field(default_factory=list)
     language_server_completions: bool = True
@@ -250,8 +248,10 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
     read_aloud_elevenlabs_voice: str = ""
     read_aloud_elevenlabs_model: str = ""
     # AI Voice (cloud TTS): which provider/model/voice the AI read-aloud and
-    # export actions use. Provider is "openai" or "gemini".
-    ai_tts_provider: str = "openai"
+    # export actions use. Provider is "gemini" or "elevenlabs" (export only). A
+    # saved "openai" still loads, so the place that uses it can say once that
+    # OpenAI's read-aloud voices are gone (cloud_tts.current_provider).
+    ai_tts_provider: str = "gemini"
     ai_tts_model: str = ""
     ai_tts_voice: str = ""
     ai_tts_speed: float = 1.0
@@ -976,7 +976,6 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
         reveal_codes_speak = bool(data.get("reveal_codes_speak", False))
         problems_pane_visible = bool(data.get("problems_pane_visible", False))
         problems_check_after_pause = bool(data.get("problems_check_after_pause", False))
-        problems_all_open_files = bool(data.get("problems_all_open_files", False))
         language_servers = language_server_fields(data)
         intellisense_as_you_type = bool(data.get("intellisense_as_you_type", False))
         snippet_trigger_expansion = bool(data.get("snippet_trigger_expansion", True))
@@ -1046,9 +1045,9 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
         read_aloud_espeak_rate = _clamp_int(data.get("read_aloud_espeak_rate", 175), 175, 80, 450)
         read_aloud_macos_voice = str(data.get("read_aloud_macos_voice", "")).strip()
         read_aloud_macos_rate = _clamp_int(data.get("read_aloud_macos_rate", 175), 175, 80, 450)
-        ai_tts_provider = str(data.get("ai_tts_provider", "openai")).strip().lower()
+        ai_tts_provider = str(data.get("ai_tts_provider", "gemini")).strip().lower()
         if ai_tts_provider not in {"openai", "gemini", "elevenlabs"}:
-            ai_tts_provider = "openai"
+            ai_tts_provider = "gemini"
         ai_tts_model = str(data.get("ai_tts_model", "")).strip()
         ai_tts_voice = str(data.get("ai_tts_voice", "")).strip()
         try:
@@ -1132,7 +1131,7 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
         dictation_intelligent_spacing = bool(data.get("dictation_intelligent_spacing", True))
         dictation_onboarding_shown = bool(data.get("dictation_onboarding_shown", False))
         dictation_remove_fillers = bool(data.get("dictation_remove_fillers", False))
-        windows_dictation = load_windows_dictation_fields(data) | load_ai_fields(data)
+        windows_dictation = editor_fields(data) | load_ai_fields(data)
         announce_formatting_on_move = bool(data.get("announce_formatting_on_move", False))
         find_use_quill_dialog = bool(data.get("find_use_quill_dialog", False))
         dictionary_online_lookups = bool(data.get("dictionary_online_lookups", False))
@@ -1724,7 +1723,8 @@ class Settings(DictationSettings):  # the windows_dictation_* fields, shared wit
             reveal_codes_speak=reveal_codes_speak,
             problems_pane_visible=problems_pane_visible,
             problems_check_after_pause=problems_check_after_pause,
-            problems_all_open_files=problems_all_open_files,
+            problems_all_open_files=bool(data.get("problems_all_open_files", False)),
+            open_progress_on_start=bool(data.get("open_progress_on_start", True)),
             **language_servers,
             intellisense_as_you_type=intellisense_as_you_type,
             snippet_trigger_expansion=snippet_trigger_expansion,

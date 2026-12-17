@@ -404,3 +404,53 @@ def test_deferred_commit_save_does_not_restart_after_shutdown() -> None:
 
     assert callbacks == []
     assert host._task_manager.submissions == []
+
+
+@pytest.mark.parametrize("during_index", [False, True])
+def test_refresh_removal_during_a_position_save_queues_the_surviving_edits(
+    monkeypatch, tmp_path, during_index
+):
+    from quill.core.podcasts.models import PodcastEpisode, PodcastShow
+    from quill.core.podcasts.subscriptions import PodcastLibrary, load_library, save_library
+    from quill.ui.podcasts.save_snapshot import save_show
+
+    host = _Host()
+    show = PodcastShow(
+        id="s",
+        title="Show",
+        episodes=[
+            PodcastEpisode(
+                guid=str(i), title="Episode", audio_url=f"https://example.invalid/{i}.mp3"
+            )
+            for i in range(256)
+        ],
+    )
+    host._podcast_library = PodcastLibrary(shows=[show])
+    pending, queued = [], []
+    host._wx = SimpleNamespace(CallLater=lambda delay, fn: pending.append(fn))
+    monkeypatch.setattr(save_ui, "PAYLOAD_TURN_BUDGET_SECONDS", 0)
+    monkeypatch.setattr(
+        host, "_queue_podcast_library_snapshot", lambda gen, data, **kw: queued.append(data)
+    )
+    host._flush_podcast_library()
+    show.episodes[0].position_ms = 5000
+    save_show(host, "s", episode_guid="0")
+    if during_index:
+        # Finish copying both blocks, then yield halfway through the GUID index.
+        pending.pop(0)()
+        pending.pop(0)()
+    del show.episodes[0]
+    save_show(host, "s")
+    show.episodes[0].position_ms = 8000
+    save_show(host, "s", episode_guid="1")
+    for _ in range(40):
+        if not pending:
+            break
+        pending.pop(0)()
+    assert not pending
+    assert host.announcements == []
+    assert len(queued) == 1
+    save_library(tmp_path, queued[0])
+    saved = load_library(tmp_path, strict=True).shows[0].episodes
+    assert [e.guid for e in saved] == [str(i) for i in range(1, 256)]
+    assert saved[0].position_ms == 8000

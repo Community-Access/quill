@@ -1,0 +1,138 @@
+"""On-demand NOAA reports that share the Weather home reading pane."""
+
+from __future__ import annotations
+
+import os
+from importlib.util import find_spec
+from typing import Any
+
+_HAZARDS = {
+    "recent_rain": ("Recent Rain", "rain_recent"),
+    "flood_risk": ("Flood Risk", "flood_risk"),
+    "storms_nearby": ("Storms Nearby", "storms_nearby"),
+    "lightning": ("Lightning Nearby", "lightning_nearby"),
+}
+
+
+def views() -> tuple[tuple[str, str], ...]:
+    return tuple(
+        (key, title)
+        for key, (title, module) in _HAZARDS.items()
+        if find_spec(f"quill.core.weather.{module}") is not None
+        and (
+            key != "lightning"
+            or (
+                os.environ.get("QUILL_WEATHER_EXPERIMENTAL_LIGHTNING") == "1"
+                and find_spec("netCDF4") is not None
+            )
+        )
+    )
+
+
+def is_hazard(view: str) -> bool:
+    return view in _HAZARDS
+
+
+def _fetch(host: Any, key: str, place: Any) -> Any:
+    safe = host._safe_mode
+    if key == "recent_rain":
+        from quill.core.weather.rain_recent import recent_rain_report
+
+        inches = host._home_settings().temperature_unit != "C"
+        return lambda **_kwargs: recent_rain_report(place, safe_mode=safe, inches=inches)
+    if key == "storms_nearby":
+        from quill.core.weather.storms_nearby import storms_nearby_report
+
+        return lambda **_kwargs: storms_nearby_report(place, safe_mode=safe)
+    if key == "lightning":
+        from quill.core.weather.lightning_nearby import lightning_report
+
+        return lambda **_kwargs: lightning_report(place, safe_mode=safe)
+    from quill.core.weather.flood_risk import flood_report
+
+    data_dir = host._weather_data_dir()
+    return lambda **_kwargs: flood_report(place, safe_mode=safe, data_dir=data_dir)
+
+
+def select(host: Any, key: str, *, force: bool = False) -> None:
+    import wx
+
+    from quill.ui.weather import home_views
+
+    place = host._home_location()
+    if place is None:
+        return
+    title = _HAZARDS[key][0]
+    if host._safe_mode:
+        host._home_set_text(f"{title} is unavailable in Safe Mode.", place_id=place.id)
+        return
+    if host._home_result is None or host._home_result.location.id != place.id:
+        home_views.update_alert_button(host, [])
+    request = (key, place.id)
+    if host._home_hazard_pending == request and not force:
+        return
+    host._home_hazard_generation += 1
+    generation = host._home_hazard_generation
+    host._home_hazard_pending = request
+    host._home_set_text(
+        f"Getting {title.lower()} for {place.label}...",
+        place_id=place.id,
+        is_report=True,
+        reset_caret=True,
+    )
+
+    def landed(text: str) -> None:
+        shown = host._home_location()
+        if (
+            generation != host._home_hazard_generation
+            or shown is None
+            or shown.id != place.id
+            or home_views.selected_view(host) != key
+            or host._safe_mode
+        ):
+            return
+        host._home_hazard_pending = None
+        host._home_set_text(text, place_id=place.id, is_report=True, reset_caret=True)
+
+    def failed(_op: str, _error: BaseException) -> None:
+        wx.CallAfter(landed, f"{title} data is unavailable for {place.label}.")
+
+    try:
+        host._task_manager.submit(
+            f"weather-{key}",
+            _fetch(host, key, place),
+            on_success=lambda _op, text: wx.CallAfter(landed, text),
+            on_failure=failed,
+        )
+    except (RuntimeError, ImportError) as error:
+        failed(f"weather-{key}", error)
+
+
+def append_menu(host: Any, menu_bar: Any) -> None:
+    """The menu selects the same view and reading pane as Show weather."""
+    import wx
+
+    from quill.ui.weather import home_views
+
+    index = menu_bar.FindMenu("Weather")
+    if index == wx.NOT_FOUND:
+        return
+    choices = views()
+    if not choices:
+        return
+    menu = menu_bar.GetMenu(index)
+    menu.AppendSeparator()
+    for key, title in choices:
+        item_id = wx.NewIdRef()
+        menu.Append(item_id, title)
+
+        def choose(_event: Any, selected: str = key) -> None:
+            if host._home_location() is None:
+                host._focus_initial_control()
+                return
+            host._home_view.SetSelection([name for name, _ in host._home_views].index(selected))
+            home_views.select_view(host)
+            host._home_report.SetFocus()
+
+        host.frame.Bind(wx.EVT_MENU, choose, id=item_id)
+        host._keep_menu_ids(item_id)

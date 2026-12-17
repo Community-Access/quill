@@ -22,7 +22,7 @@ Until 2026-10-17 this page was the design specification for the keyboard. It pro
 | Key | Command | Menu | What you hear |
 | :--- | :--- | :--- | :--- |
 | **Ctrl+Shift+I** | Where Am I | Tools | Your workspace, account, network, and which post of how many you are on. |
-| **Ctrl+Shift+C** | Command Center | Tools | A searchable list of commands; type part of a name, then Enter. |
+| **Ctrl+Shift+P** | Command Center | Tools | A searchable list of commands; type part of a name, then Enter. |
 | **Ctrl+L** | Search | Tools | Focus moves to the search box. Type, then Enter; results appear under Discover. |
 | **F5** | Refresh | Tools | Pulls new posts from every active account and refreshes your feeds. |
 | **F1** | Keyboard Guide (shortcuts) | Help | The in-app list of the keys in effect now. |
@@ -72,7 +72,7 @@ Example: in Unified Home, press Ctrl+Shift+F, type `release`, press Enter. Focus
 | Key | Command | Menu | What it does |
 | :--- | :--- | :--- | :--- |
 | **Ctrl+Shift+N** | Add Feed | Feeds | Subscribe by feed address, or paste a site's address and pick from the feeds it offers. |
-| **Ctrl+Shift+P** | Feed settings | Feeds | Title, refresh interval, how long to keep articles, and keyword rules for the selected feed. |
+| **Ctrl+Shift+C** | Feed settings | Feeds | Title, refresh interval, how long to keep articles, and keyword rules for the selected feed. |
 | **Ctrl+Shift+K** | Mark all read | Feeds | Marks everything in the current view read and says how many. |
 | **Ctrl+Z** | Undo mark all read | Feeds | Puts back exactly the items the last Mark all read changed. |
 | **Ctrl+Alt+F** | New Folder | Feeds | Asks for a name and makes a folder for feeds. |

@@ -47,6 +47,7 @@ __all__ = [
     "installer_lines",
     "ps_single_quoted",
     "result_json",
+    "still_open_lines",
     "stop_lines",
     "swap_lines",
 ]
@@ -80,8 +81,10 @@ def installer_lines(setup: Path, args: Sequence[str], *, label: str) -> list[str
         # the exit code; without it ExitCode can come back empty.
         "powershell -NoProfile -NonInteractive -Command "
         f'"$p = Start-Process -FilePath {ps_single_quoted(setup)} '
-        f"-ArgumentList {','.join(args)} -PassThru; $null = $p.Handle; "
-        f'$p.WaitForExit(); exit $p.ExitCode" >>"%LOG%" 2>&1',
+        f"-ArgumentList {','.join(args)} -PassThru -ErrorAction Stop; $null = $p.Handle; "
+        # A failed launch or missing exit code must not become PowerShell's
+        # default success, which would report an update that never ran.
+        '$p.WaitForExit(); if ($null -eq $p.ExitCode) { exit 1 }; exit $p.ExitCode" >>"%LOG%" 2>&1',
         f"set {INSTALL_RC}=%ERRORLEVEL%",
         f'echo [apply] {label} exit code %{INSTALL_RC}% >>"%LOG%" 2>&1',
     ]
@@ -133,6 +136,37 @@ def result_json(path: Path, *, version: str, failed_version: str, kind: str) -> 
     )
 
 
+#: Where the helper goes once it has finished (or decided not to start).
+APPLY_END = ":applyend"
+
+
+def still_open_lines(
+    wait_limit_seconds: int, *, result_file: Path | None, from_version: str, to_version: str
+) -> list[str]:
+    """Keep waiting up to *wait_limit_seconds*; then give up and change nothing (#3964).
+
+    Until 2026-12 the helper waited 60 seconds and then went ahead anyway, so an
+    app hidden in the tray, or held open by a question, had its files replaced
+    (or Setup run) underneath it. Now an app still open at the limit means no
+    update: the log says so, ``apply-result.json`` records ``still_open`` for
+    the app to say on its next start, and nothing is started again -- the app
+    is still running.
+    """
+    lines = [
+        f"if %WAITED% LSS {wait_limit_seconds} goto :waitloop",
+        f"echo [apply] the app was still open after {wait_limit_seconds}s; the update to "
+        f"{to_version or 'the new version'} was not installed and nothing was changed "
+        '>>"%LOG%" 2>&1',
+    ]
+    if result_file is not None:
+        lines.append(
+            result_json(
+                result_file, version=from_version, failed_version=to_version, kind="still_open"
+            )
+        )
+    return [*lines, f"goto {APPLY_END}"]
+
+
 def install_failed_lines(
     *, result_file: Path | None, from_version: str, to_version: str, relaunch: str
 ) -> list[str]:
@@ -172,8 +206,14 @@ def swap_lines(
     data_new = f"{install_dir}\\{data_dirname}"
     return [
         f'echo [apply] swapping "{install_dir}" for the new copy >>"%LOG%" 2>&1',
+        # The update may have been queued hours before the actual shutdown.
+        f'if exist "{data_old}" goto :installfailed',
+        f'if exist "{new}\\{data_dirname}" goto :installfailed',
+        f'if exist "{install_dir}.failed\\{data_dirname}" goto :installfailed',
         f'if exist "{new}" rmdir /S /Q "{new}" >>"%LOG%" 2>&1',
         f'if exist "{old}" rmdir /S /Q "{old}" >>"%LOG%" 2>&1',
+        f'if exist "{new}" goto :installfailed',
+        f'if exist "{old}" goto :installfailed',
         f'move "{source_dir}" "{new}" >>"%LOG%" 2>&1',
         "if errorlevel 1 goto :swapfailed",
         f'move "{install_dir}" "{old}" >>"%LOG%" 2>&1',
@@ -243,8 +283,11 @@ def health_lines(
         data_back = f"{install_dir}\\{data_dirname}"
         lines += [
             f'if not exist "{old}\\" goto :cannotundo',
+            f'if exist "{data_failed}" goto :cannotundo',
+            f'if exist "{old}\\{data_dirname}" goto :cannotundo',
             *stop_lines(install_dir),
             f'if exist "{failed}" rmdir /S /Q "{failed}" >>"%LOG%" 2>&1',
+            f'if exist "{failed}" goto :cannotundo',
             f'move "{install_dir}" "{failed}" >>"%LOG%" 2>&1',
             "if errorlevel 1 goto :cannotundo",
             f'move "{old}" "{install_dir}" >>"%LOG%" 2>&1',

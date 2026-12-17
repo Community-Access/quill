@@ -14,7 +14,7 @@ from quill.core.quick_capture import CAPTURE_MODES, build_plan
 
 
 class CaptureTransport:
-    def _submit(self, name, worker, callback):
+    def _submit(self, name, worker, callback, *, progress=None, failure=None):
         self._busy = True
         # Named for the tray and status bar ("Saving"); a new action clears
         # the last failure they show as Error.
@@ -34,15 +34,25 @@ class CaptureTransport:
             self._last_failure = f"{name} failed. {error}"
             self._enable_controls()
             self._set_message(self._last_failure)
+            if failure is not None:
+                failure()
             if not self._session:
                 self._pending_stop = ""
                 if self._record_starting:
                     self._release_capture_stop()
                 self._record_starting = False
 
-        self._task_manager.submit(name, worker, on_success=ready, on_failure=failed)
+        self._task_manager.submit(
+            name,
+            worker,
+            on_success=ready,
+            on_failure=failed,
+            on_progress=(lambda _task, payload: progress(payload)) if progress else None,
+        )
 
     def _check(self):
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            return
         self._checked_request = None
         request = self._request()
 
@@ -56,11 +66,14 @@ class CaptureTransport:
             if okay and self._request() == request:
                 self._checked_request = request
             self._set_message(message)
-            self._focus_if_active(self.details)
+            # The result is spoken; focus stays on What to Record, on its summary.
+            self._focus_if_active(self.summary)
 
         self._submit("Check recording", work, ready)
 
     def _start(self, rehearsal=False):
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            return
         request = self._request()
         if rehearsal and self._last_rehearsal:
             self._set_message("Discard the previous rehearsal before starting another.")
@@ -98,6 +111,7 @@ class CaptureTransport:
         def ready(result):
             self._record_starting = False
             self._session, self._active_rehearsal = result
+            self._muted_apps = set(request.muted_source_ids)
             self._muted = False
             self._hidden = False
             self.hide_btn.SetLabel("Hide scree&n")
@@ -123,7 +137,7 @@ class CaptureTransport:
         from quill.ui import modal_stack
 
         if self.frame.IsActive() and modal_stack.stack_of(self).top() is None:
-            control.SetFocus()
+            self._reveal(control)
 
     def _finish_rehearsal(self, session):
         if self._session is session:
@@ -266,6 +280,7 @@ class CaptureTransport:
                 self._remember_rehearsal(self._active_rehearsal)
                 self._active_rehearsal = None
             self._path = Path(result.path) if result.path and Path(result.path).is_file() else None
+            getattr(self, "_take_finished", lambda _result: None)(result)
             self._set_message(result.sentence)
             # A saved file: focus Play, the next thing most people do (PRD).
             # No file: the details, which say what went wrong.
@@ -308,7 +323,7 @@ class CaptureTransport:
                 self._path = None
             self._last_rehearsal = None
             self._set_message("Rehearsal discarded. Full recordings were not changed.")
-            self.trial_btn.SetFocus()
+            self._reveal(self.trial_btn)
 
         self._submit("Discard rehearsal", work, ready)
 

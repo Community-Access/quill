@@ -85,6 +85,25 @@ def test_schema_violation_raises(tmp_path: Path) -> None:
         read_sidecar(brf)
 
 
+def test_unknown_top_level_keys_survive_a_round_trip(tmp_path: Path) -> None:
+    """#2908: a newer build's extra data was dropped by the next proofing action."""
+    import json
+
+    brf = tmp_path / "notes.brf"
+    payload = _full_sidecar().to_dict()
+    payload["future_marks"] = [{"page": 3}]
+    sidecar_path(brf).write_text(json.dumps(payload), encoding="utf-8")
+
+    sidecar = read_sidecar(brf)
+    assert sidecar is not None
+    sidecar.proofing.proofed_pages.append(9)
+    write_sidecar(brf, sidecar)
+
+    saved = json.loads(sidecar_path(brf).read_text(encoding="utf-8"))
+    assert saved["future_marks"] == [{"page": 3}]
+    assert 9 in saved["proofing"]["proofed_pages"]
+
+
 def test_clear_sidecar_removes_file_and_is_safe_when_absent(tmp_path: Path) -> None:
     brf = tmp_path / "notes.brf"
     write_sidecar(brf, _full_sidecar())

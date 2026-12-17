@@ -13,6 +13,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from quill.core.media.speed_scale import speed_phrase
 from quill.core.media.timecode import format_timecode
 from quill.core.media.voice import VoiceIntent
 
@@ -63,6 +64,17 @@ def apply_voice_intent(host: Any, intent: VoiceIntent | None) -> str:
         if action == "mute":
             player.toggle_mute()
             return "Toggled mute"
+        if action == "speed" and callable(getattr(player, "set_speed", None)):
+            return speed_phrase(player.set_speed(intent.value / 100))
+        if action in {"faster", "slower"} and callable(getattr(player, "step_speed", None)):
+            applied = player.step_speed(1 if action == "faster" else -1)
+            if applied is None:
+                return (
+                    "Already at the fastest speed"
+                    if action == "faster"
+                    else ("Already at the slowest speed")
+                )
+            return speed_phrase(applied)
 
     hook_map = {
         "next_chapter": ("voice_next_chapter", "Next chapter"),

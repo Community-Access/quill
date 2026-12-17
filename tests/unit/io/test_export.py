@@ -143,6 +143,30 @@ def test_html_is_standalone_without_refresh_meta() -> None:
     assert "<h1" in out and "Hi" in out
 
 
+def test_html_has_a_language_a_main_landmark_and_the_shared_stylesheet() -> None:
+    """It used to say lang="en" whatever the text, with no landmark and no styles."""
+    from quill.io.html_page import EXPORT_STYLESHEET
+
+    out = markdown_to_html("# Hola\n\nTexto", "Doc", lang="es_ES")
+    assert '<html lang="es-ES">' in out
+    assert "<main>" in out and "</main>" in out
+    assert out.index("<main>") < out.index("<h1") < out.index("</main>")
+    assert EXPORT_STYLESHEET in out
+    assert '<html lang="en">' in markdown_to_html("x", "t")
+    assert '<html lang="en">' in markdown_to_html("x", "t", lang="not a tag!")
+
+
+def test_saved_html_takes_the_documents_language_then_the_callers(tmp_path: Path) -> None:
+    first = tmp_path / "a.html"
+    write_document_as(Document(text="# Hallo"), first, language="de_DE")
+    assert '<html lang="de-DE">' in first.read_text(encoding="utf-8")
+
+    declared = Document(text="# Bonjour", source_metadata={"language": "fr"})
+    second = tmp_path / "b.html"
+    write_html_document(declared, second, language="de_DE")
+    assert '<html lang="fr">' in second.read_text(encoding="utf-8")
+
+
 def test_html_escapes_title() -> None:
     assert "<title>A &amp; B</title>" in markdown_to_html("x", "A & B")
 
@@ -371,15 +395,21 @@ def test_write_document_as_forwards_docx_engine(
 ) -> None:
     import quill.io.export as export_mod
 
-    recorded: list[str] = []
+    recorded: list[tuple[str, str | None]] = []
 
-    def _fake(document: Document, path: Path | None = None, *, engine: str = "auto") -> Path:
-        recorded.append(engine)
+    def _fake(
+        document: Document,
+        path: Path | None = None,
+        *,
+        engine: str = "auto",
+        language: str | None = None,
+    ) -> Path:
+        recorded.append((engine, language))
         return Path(path or "")
 
     monkeypatch.setattr(export_mod, "write_docx_document", _fake)
-    write_document_as(_doc("x"), tmp_path / "a.docx", docx_engine="pandoc")
-    assert recorded == ["pandoc"]
+    write_document_as(_doc("x"), tmp_path / "a.docx", docx_engine="pandoc", language="en-GB")
+    assert recorded == [("pandoc", "en-GB")]
 
 
 def test_format_label_for_path() -> None:

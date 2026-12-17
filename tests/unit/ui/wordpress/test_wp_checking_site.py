@@ -246,3 +246,35 @@ def test_a_fix_already_put_back_says_so(wp, wp_dialogs) -> None:
     wp.cmd_undo_site_fix()
     assert wp_dialogs.press("&Undo...", 0) is None
     assert "already been put back" in wp.host.said
+
+
+def test_fix_in_bulk_keeps_undo_for_chunks_that_landed_before_one_failed(
+    wp, wp_site, wp_dialogs, monkeypatch
+) -> None:
+    """#2792: one batch per chunk, so a failure on the second keeps the first's record."""
+    from quill.core.wordpress.api import WordPressApiError
+
+    _no_axe(monkeypatch)
+    _site(wp_site, [_page(i, NEW_TAB, f"Page {i}") for i in range(1, 28)])
+    calls = {"n": 0}
+    first = _batch_ok()
+
+    def batch(request, query):
+        calls["n"] += 1
+        if calls["n"] == 1:
+            return first(request, query)
+        return WordPressApiError("Community Radio could not be reached.")
+
+    wp_site.on("POST", BATCH, batch)
+    wp.cmd_check_site()
+    rows = wp_dialogs.window["rows"]
+    index = next(i for i, r in enumerate(rows) if r.startswith("Links that open"))
+    wp_dialogs.answer("confirm", True)
+    wp_dialogs.press("Fix in &Bulk...", index)
+    assert len(wp_site.sent("POST", BATCH)) == 2
+    said = wp.host.announced[-1]
+    assert said.startswith("Fixed 25 pages on Community Radio. Undo Site Fix puts them back.")
+    assert "2 pages could not be changed" in said
+    assert said.endswith("Sending stopped part-way: Community Radio could not be reached.")
+    record = sf.FixRecordStore(wp.local.root).load("radio")[0]
+    assert len(record.items) == 25

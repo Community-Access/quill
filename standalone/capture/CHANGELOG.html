@@ -243,8 +243,123 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <main id="main-content" tabindex="-1">
 <h1 id="quill-capture-changelog">QUILL Capture changelog</h1>
-<h2 id="unreleased">Unreleased</h2>
+<h2 id="010-development-preview-not-yet-released">0.1.0 (development
+preview, not yet released)</h2>
 <ul>
+<li><p><strong>Save the recording as your own file.</strong>
+<strong>File &gt; Save recording as…</strong> (Ctrl+Shift+S, or F12 as
+in Word; also a button on Recordings) opens the standard Save As window,
+where <strong>Save as type</strong> is the format and quality together:
+WAV 16 or 24-bit, FLAC, MP3 from 32 kbps for speech to 320, M4A (AAC),
+Opus from 24 kbps, Ogg Vorbis, and MP4 as recorded for a take with a
+picture. A take with separate tracks then asks for one mixed file, one
+file per track (lined up for a multitrack editor) or both. Files carry
+their title and recording date. Saving runs in the background with its
+progress in the status bar, and ends with one sentence: “Saved
+interview.mp3, MP3 64 kbps, 12 minutes.” It uses Quill Converter’s own
+conversion engine. The folder, type and tracks answer are
+remembered.</p></li>
+<li><p><strong>A save can be stopped</strong>: File &gt; Cancel save, or
+Escape in the main window while saving. Only the unfinished file is
+removed, never the take or a finished file; “Save cancelled.” is said
+once and the take stays unsaved. Closing during a save asks whether to
+stop the save and close, or keep saving (the default), instead of
+refusing to close.</p></li>
+<li><p><strong>File &gt; Save recording</strong> (Ctrl+S) saves the take
+again where you last saved it, or is Save As the first time;
+<strong>File &gt; Save a copy…</strong> writes another file without
+changing that.</p></li>
+<li><p><strong>A take you have not saved is asked about</strong> before
+Capture closes and before Record or Record again: Save, Don’t Save or
+Cancel. Don’t Save deletes nothing; the take stays in the recordings
+folder, and the question names it. Rehearsals and takes started by a
+global shortcut are never asked about.</p></li>
+<li><p><strong>Effects… names its two groups.</strong> “Heard while
+rehearsing and recording” and “Applied when the recording is saved” are
+now group boxes, so JAWS and NVDA say which group you are in as Tab
+moves into it; before, they were text a screen reader never read on
+Tab.</p></li>
+<li><p>File &gt; Record again’s access key is now G, as on its button; A
+belongs to Save recording as.</p></li>
+<li><p><strong>Sources being recorded</strong>, at the top of Mix and
+Rehearse: one row for the microphone and each recorded program and
+screen reader, reading its level, stereo position, track and effects
+(“JAWS, screen reader, level 80 percent, center, Track 2”). Below it,
+<strong>Level</strong>, <strong>Stereo position</strong>,
+<strong>Track</strong> and <strong>Effects…</strong> adjust the selected
+source, and their names say whose they are (“Level for JAWS, percent”).
+Enter goes to Level and Delete removes the source; the row’s menu offers
+Level, Stereo Position, Track, Effects and Remove from Recording.
+Arrowing through Track changes nothing until you settle on one.</p></li>
+<li><p><strong>The microphone can be positioned and put on a
+track</strong> like every other source, and <strong>Microphone
+level</strong> is now on What to Record, right after Microphone device,
+as well as on the microphone’s row.</p></li>
+<li><p><strong>Choosing a track works with one mixed track too</strong>:
+a numbered track turns on track files beside the mixed recording, and
+says so. Each track says who shares it.</p></li>
+<li><p><strong>Effects for each source</strong>: compression (Gentle,
+Voice, Strong or your own threshold and ratio), gate, bass cut and
+limiter, heard while rehearsing and recorded as heard; equalization
+(Voice clarity, Podcast voice, Warmth, Brightness), de-esser, noise
+reduction, hum removal and loudness (-16, -14, -20 or -23 LUFS), applied
+to that source when the recording is saved. They are QUILL’s existing
+microphone chain and the Converter’s filters. Remembered per source; the
+microphone’s live effects are its Microphone sound.</p></li>
+<li><p>Fixed: Capture’s number boxes (levels, rehearsal volume) were
+read by JAWS and NVDA with the name of the control before them. Each
+caption is now created before its box, which is what names it.</p></li>
+<li><p><strong>Your screen reader is listed.</strong> NVDA, JAWS and
+Narrator now appear whenever they are running. They were missing because
+Capture looked for them among programs with sound, and JAWS speaks
+through its own speech engine while a reader that has not spoken yet has
+no sound at all. They are rows in the Sources list, such as “JAWS,
+screen reader”.</p></li>
+<li><p><strong>A calmer window, in four tabs:</strong> What to Record,
+Mix and Rehearse, Recordings and Options (Alt+O). Ctrl+Tab moves between
+them. The window you open to has 9 stops instead of 38.</p></li>
+<li><p><strong>Buttons appear only when they apply.</strong> Stop and
+save, Pause, Mute microphone and Hide screen show while recording; Stop
+rehearsal while a rehearsal plays; Play last file once there is a file.
+Before, they were Tab stops that did nothing.</p></li>
+<li><p><strong>One list for apps and screen readers, with a
+filter.</strong> Filter apps narrows Sources as you type and says how
+many match; type <em>recorded</em> to see only what will be recorded.
+Each row says its state and place: “Zoom, Recorded, 2 of 3”.</p></li>
+<li><p><strong>Put your sources in order.</strong> Alt+Up and Alt+Down
+move a recorded source and say what it sits between (“Zoom, 2 of 4,
+after Chrome, before NVDA”); Ctrl+I says the whole order.</p></li>
+<li><p><strong>The row’s menu</strong> (Applications key or Shift+F10):
+include, exclude, move, Start this app muted, level, track and stereo
+position.</p></li>
+<li><p><strong>Hear my microphone</strong> (Mix and Rehearse, and the
+Mix menu): your microphone live in your headphones while you test or
+rehearse. Off to begin with.</p></li>
+<li><p><strong>Guided Setup</strong> (Help menu, and offered on first
+run): four short steps to a first recording and a five-second
+test.</p></li>
+<li><p><strong>Removed Choose app file.</strong> <strong>Start selected
+app muted</strong> is now <strong>Start this app muted</strong> in each
+app’s row menu, since it always applied to one app.</p></li>
+<li><p>Rehearse the mix is Ctrl+F8. Five-second rehearsal no longer has
+Alt+O, which now goes to Options; use Recording &gt; Five-second
+rehearsal.</p></li>
+<li><p>Closing the stereo position window no longer announces “Exited”,
+which your screen reader already makes clear.</p></li>
+<li><p><strong>Ask About a Moment works with your ChatGPT plan.</strong>
+Sign in with AI &gt; Use My ChatGPT Subscription (Alt+F5) and choose a
+model that accepts pictures, and Ask About This Moment (Ctrl+F5) sends
+the chosen frame to OpenAI on your plan, after the same approval, which
+now names your account, the model, the endpoint and the picture’s
+fingerprint. It counts toward your plan’s allowance and needs no API
+key. Your own AI key still works as before. The frame and question
+follow the family’s alternative text and image rules: one metadata-free
+picture, one typed question, nothing sent in Safe Mode or with AI
+off.</p></li>
+<li><p><strong>More secure sites connect.</strong> A site address with
+capital letters in its name now connects, and a site whose first address
+drops the connection is tried at its next address, the way a web browser
+does.</p></li>
 <li><p><strong>One mixed track, separate tracks, or both</strong>, for
 multitrack editing (Preferences &gt; File format, <strong>Sound
 tracks</strong>). Each source has a track number (Microphone track;

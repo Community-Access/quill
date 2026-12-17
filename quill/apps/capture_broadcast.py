@@ -70,6 +70,8 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
         self._set_status(text)  # type: ignore[attr-defined]
 
     def _broadcast_refusal(self) -> str:
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            return "Stop rehearsal before starting a broadcast."
         if (
             getattr(self, "_session", None) is not None
             or getattr(self, "_busy", False)
@@ -115,6 +117,12 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
             keep(*refs)
         menu_bar.Insert(menu_bar.GetMenuCount() - 1, menu, "&Broadcast")
 
+    def _close_confirm(self) -> str | None:
+        """Live first (end the show?), then an unsaved take (save it?)."""
+        if self._broadcasting() and self._broadcast_close_confirm() is None:
+            return None
+        return self._unsaved_close_confirm()  # type: ignore[attr-defined]
+
     def _broadcast_close_confirm(self) -> str | None:
         """Closing while live: "exit" ends the show and closes, ``None`` keeps Capture open.
 
@@ -135,7 +143,21 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
         return "exit" if answer in (wx.YES, wx.ID_YES) else None
 
     def _capture_close(self, event: Any) -> None:
-        """EVT_CLOSE: wait for a save; while live, the shared deferred question."""
+        """EVT_CLOSE: ask about a running save; while live, the shared deferred question."""
+        if (mix := getattr(self, "_mix_rehearsal", None)) and not mix.before_take():
+            if event.CanVeto():
+                event.Veto()
+                return
+        if self._session is None and getattr(self, "_saving_now", lambda: False)():
+            if event.CanVeto():
+                # Ask outside EVT_CLOSE (see handle_app_close): stop and close,
+                # or keep saving.
+                event.Veto()
+                import wx
+
+                wx.CallAfter(self._ask_close_while_saving)  # type: ignore[attr-defined]
+                return
+            self._cancel_save()  # Windows is shutting down: stop FFmpeg, keep the take
         if self._session is not None or self._busy:
             if event.CanVeto():
                 event.Veto()
@@ -146,8 +168,8 @@ class CaptureBroadcastMixin(BroadcastLiveMixin):
         self.handle_app_close(
             event,
             close_action="ask",
-            protected=self._broadcasting(),
-            confirm=self._broadcast_close_confirm,
+            protected=self._broadcasting() or self._unsaved_take(),  # type: ignore[attr-defined]
+            confirm=self._close_confirm,
             shutdown=self._capture_shutdown,
         )
 

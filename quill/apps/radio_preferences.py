@@ -22,7 +22,7 @@ from quill.apps.radio_preferences_find import FindRows
 from quill.apps.radio_preferences_load import PreferencesDataLoad, podcast_schedule_help
 from quill.apps.radio_preferences_scrobble import ScrobbleRows
 from quill.core.radio import main_view, reminders
-from quill.ui import app_sounds, slider_keys
+from quill.ui import app_sounds, slider_keys, speed_prefs
 
 
 def _open_data_folder(app: Any) -> None:
@@ -383,6 +383,9 @@ def open_preferences(app: Any) -> None:
             app_sounds.preference_action(app),
             # Which way the arrow keys move a slider, for the whole family.
             slider_keys.preference_action(app),
+            # How far the speed keys move and how fast playback may go, for
+            # the whole family (ui/speed_prefs).
+            *speed_prefs.preference_actions(app),
             PreferenceAction(
                 "Reset &All Stations' Sound Enhancements...",
                 "Reset all stations' Sound Enhancements to the shared default",

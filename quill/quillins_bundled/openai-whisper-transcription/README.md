@@ -1,10 +1,12 @@
-# OpenAI Whisper Transcription
+# OpenAI Transcription
 
-Adds **OpenAI Whisper** as a cloud transcription provider in QUILL.
+Adds **OpenAI's gpt-transcribe** as a cloud transcription provider in QUILL.
+(It used whisper-1 until OpenAI deprecated it; whisper-1 shuts down on
+26 February 2027.)
 
-Once enabled and given an OpenAI API key, "OpenAI Whisper" appears as a provider
+Once enabled and given an OpenAI API key, "OpenAI (gpt-transcribe)" appears as a provider
 in **Tools → Speech → Whisperer** wherever you transcribe an audio or video file.
-It is best-in-class for accuracy across 99+ languages.
+It is accurate across many languages. It returns plain text, without timestamps.
 
 ## Privacy
 

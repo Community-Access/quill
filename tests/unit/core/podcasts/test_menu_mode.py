@@ -20,6 +20,7 @@ from quill.core.podcasts import menu_mode
 
 MENU_SOURCE = Path("quill/apps/podcasts_menu.py")
 VIEW_SOURCE = Path("quill/apps/podcasts_view_menu.py")
+TOOLS_SOURCE = Path("quill/apps/podcasts_menu_tools.py")
 
 
 def _source(path: Path) -> str:
@@ -95,7 +96,8 @@ def test_the_keyboard_editors_are_everyday_rows() -> None:
         assert menu_mode.shows(menu_mode.SIMPLE, row)
     source = _source(MENU_SOURCE)
     assert "&Keyboard Shortcuts...\\tCtrl+Alt+Shift+W" in source
-    assert "&Global Hotkeys...\\tCtrl+Alt+Shift+H" in source
+    # Global Hotkeys is on the Tools menu since R-MENUS.
+    assert "&Global Hotkeys...\\tCtrl+Alt+Shift+H" in _source(TOOLS_SOURCE)
     assert '_advanced_row(\n            help_menu, "keymap_editor"' not in source
 
 

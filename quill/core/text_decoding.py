@@ -291,7 +291,7 @@ class _BeBomStreamWriter(codecs.StreamWriter):
 
 
 class _BeBomStreamReader(codecs.StreamReader):
-    def decode(self, input: bytes, errors: str = "strict") -> tuple[str, int]:  # noqa: A002
+    def decode(self, input: Buffer, errors: str = "strict") -> tuple[str, int]:  # noqa: A002
         return _be_bom_decode(input, errors)
 
 

@@ -95,9 +95,9 @@ FORMATS: tuple[DataFormat, ...] = (
         "cast",
         ("podcasts_library.json",),
         "quill_data",
-        2,
-        2,
-        readable_with_losses_from=1,
+        # Version 2 readers can drop Browse episode records and their queue slots.
+        3,
+        3,
     ),
     DataFormat("cast.history", "cast", ("podcast_history.json",), "quill_data", 1, 1),
     # QUILL Transcribe's own settings (schema_version 1). A newer file is read

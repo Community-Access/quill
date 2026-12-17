@@ -23,6 +23,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
+from quill.core.demo_pan import pan_filter
 from quill.core.demo_recording import DemoPlan, output_size
 from quill.core.picture_health import health_output, health_split
 from quill.core.video_colour import colour_tags, to_yuv420p
@@ -313,6 +314,10 @@ class AudioInput:
     #: Above 1 its clock ran fast and the file is too long, so it is played
     #: that much faster (``atempo``, which keeps the pitch); 1 leaves it alone.
     tempo: float = 1.0
+    pan: int = 0
+    #: This source's own effects (SoundSource.filters), before its level, so a
+    #: loudness target evens the source out and the level still sets its balance.
+    filters: tuple[str, ...] = ()
 
 
 def _audio_chain(index: int, source: AudioInput) -> str:
@@ -327,7 +332,12 @@ def _audio_chain(index: int, source: AudioInput) -> str:
         steps.append("asetpts=PTS-STARTPTS")
     steps.append(f"aresample={SAMPLE_RATE}")
     steps.append("aformat=channel_layouts=stereo")
+    if source.filters:
+        steps.extend(source.filters)
+        steps.append("aformat=channel_layouts=stereo")
     steps.append(f"volume={source.level_db:.1f}dB")
+    if source.pan:
+        steps.append(pan_filter(source.pan))
     return f"[{index}:a]" + ",".join(steps) + f"[a{index}]"
 
 

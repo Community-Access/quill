@@ -1,0 +1,221 @@
+# Checks to try with your screen reader, December 2026
+
+Run these checks with NVDA and JAWS on Windows. Use a test profile and a
+synthetic local recording. Record the app, build, reader version, display
+scale and result. Keep the boxes clear until you have tried each step.
+Do not include recording text, credentials or real announcements in logs.
+
+## Progress and the status bar
+
+Repeat in QUILL, QUILL Lite, QUILL Transcribe, QUILL Cast and Quill Radio.
+Lite has a separate queue. Use a shared data folder for the other apps.
+
+- [ ] With the queue idle, press Ctrl+Shift+PageDown. Hear one short answer
+  and check it on braille. The cursor stays where it was.
+- [ ] Press Ctrl+Shift+PageUp. Hear the title and reach Jobs. An empty queue
+  has one explanatory row. Press F1 on the list, Details and each button.
+- [ ] Start a local job. Check the open-on-start setting, then restart and
+  check the saved choice. Switch to another program. A new job must leave
+  keyboard focus there. With two apps open, compare their Progress rows.
+- [ ] Press F6. Reach Progress with the arrows. Enter opens the same frame.
+  In Transcribe use F6, Enter, Escape and F6 again. Keep the caret in
+  Background work or Details through a refresh and verify the text stays put.
+- [ ] Select a job. Check state, percent, time taken and left, engine, model,
+  language, the labelled gauge and Details. Confirm that moving between jobs
+  or reading text is possible without an announcement each time the gauge changes.
+- [ ] Press Alt+P, wait for Paused, then Alt+E. Stop during a second pause.
+  Check focus returns to the row. Retry the stopped job and move a waiting
+  job up and down. Confirm the order with the second app.
+- [ ] Leave focus on a control that will turn off. Confirm focus moves to a
+  real control before the old one disappears. Check Tab and Shift+Tab at
+  100 and 200 percent. Each visible, enabled action has a unique access key
+  where assigned. The gauge is described in text.
+- [ ] With a known synthetic result, check Open Result and Open Folder.
+  Forget removes the row and leaves the file intact. Close leaves work
+  running. Escape returns to the exact control you came from.
+- [ ] In Speech Models, check Download and Cancel with a test double.
+  Check success, a failed transfer and Retry, including the metered-network
+  refusal. A dialog that needs your answer keeps focus.
+
+## Phonon English in Speech Settings
+
+Review the offer with a clean profile on a supported Windows PC. Use the
+keyboard, a screen reader and braille. Use a mock transport for transfer
+checks. Record the app, scaling, device and result. Do not save speech text.
+
+- [ ] Open Speech and Dictation in QUILL. Repeat in Studio with Ctrl+Shift+H.
+  In Speech (Offline), arrow through the engines. No transfer starts.
+- [ ] Tab to Voices. The first missing Phonon voice offers Enter. Tab to
+  Download, press F1 and review the size and what happens next. Check the
+  name, role, visible label, focus outline and Tab order at 100% and 200%.
+- [ ] Press Alt+D. Check that the question names the source, size, licence,
+  privacy, location and any metered connection. No has focus. Escape
+  cancels. Confirm the current voice did not change and focus returned.
+- [ ] With synthetic responses, accept. In Progress, Pause, Resume and Stop
+  work. Retry asks again. Read Aloud explains an active download once.
+  The Studio Progress cell still reports narration. No model is used early.
+- [ ] Test an interrupted download and a bad hash. Check a useful next step,
+  a single result, and no silent switch to another voice. Check the same
+  notice in and out of the app, including when Windows holds notifications.
+- [ ] Repeat with an older local model, in Safe Mode and on a PC without
+  AVX2. Each explains its own condition. None makes a network request.
+
+## Confirm each result is reported once
+
+Use a temporary profile, synthetic names and mocked transfers. Test with
+NVDA, JAWS and Narrator. Record results for speech, braille and keyboard
+at normal and 200 percent scaling. Keep real announcement text out of logs.
+
+- [ ] Start a test job in QUILL, Lite and Transcribe. Repeat a model job in
+  Studio. Check one spoken and brailled result in front, without a pop-up.
+- [ ] Switch away. Check one Windows notification and no second sentence.
+  Reject a notification and test Do Not Disturb. Check one quiet fallback.
+- [ ] In Quiet Hours, check a success stays in history. Simulate a failure
+  and verify the reason and next step are still available. Turn off each
+  switch separately. Check Lite's Help menu with Alt+H, N.
+- [ ] Activate the original failed notice after a retry. Confirm the first
+  attempt is selected in Progress. Check Cast and Radio too. Keep a modal
+  open, choose the notice, then close the modal and check the selected row.
+- [ ] Leave focus on Cancel Download, then a reading field, at completion.
+  Check focus before controls disable. Hold focus on a status cell while the
+  bar changes. Check Tab order, the cursor and the F1 description.
+- [ ] Press Shift+F9 before and after restart. Check Activity has one row per
+  download and Lite has its own history. Clear the session, then use Forget
+  in Progress. Check the voice files remain installed.
+
+- [ ] With an isolated test profile and a synthetic saved transcript,
+  try an empty file and a copy saved in a legacy encoding. Open each
+  from Notifications and Progress. Listen for one reason and check it
+  on braille. The original and any selected text must stay unchanged.
+  Try a UTF-8 copy with an accented word and an emoji. Check it opens
+  without a stray character before the first word. Never log its words.
+
+## Find speakers
+
+- [ ] Check Shift+F5 in QUILL, Lite and Transcribe with a clean profile. Tab
+  reaches Find speakers. F1 explains the local step. With no models present,
+  opening the window asks nothing. Press Alt+F and decline. Check that focus
+  returns to the unchecked box and the count is unavailable.
+- [ ] On an offline test installation with a verified pair of models, check
+  Alt+F and Alt+H. Read the count and help on braille. Check Not sure and 2
+  through 8. Uncheck and confirm that Tab skips the count. Check that only
+  Transcribe starts checked with the models present and no saved preference.
+- [ ] Use synthetic two- and three-voice recordings. Check that progress
+  changes to Finding speakers once without moving focus. Review the speakers
+  and times after opening the notification. Stop a synthetic run during the
+  speaker pass. Check that a late result cannot create a saved transcript.
+- [ ] Review clipping and focus order at 200 percent with a screen reader.
+  Use a mocked transfer for Safe Mode, metered, cancelled and failed downloads.
+  Check that Retry selects the new attempt and Use for Dictation stays disabled.
+
+## Cast menus and recording keys
+
+Use an isolated Cast library with a synthetic downloaded episode, two
+chapters and a local timed transcript. Keep playback stopped. Try both
+Simple and Advanced mode with the default keys. Repeat at 200 percent.
+
+- [ ] Press Alt+N for Show notes. Press Alt+T to reach Transcript and
+  arrow through its commands. Check the menu names, letters and keys on
+  braille. Press Escape. Open Playback with Alt+B and check Stop is
+  Ctrl+period. Check Tools with Alt+O and Add Podcast with Ctrl+N.
+  Cancel without adding anything.
+- [ ] Press Alt+Shift+M. Check App Sounds changes once. The recording
+  window should stay closed. Repeat to restore the original choice.
+  Check that Episode still lists Ctrl+Alt+Shift+M for Make Clip.
+- [ ] Select the downloaded episode. Press Alt+Shift+T. Check the recording
+  name, its read-only state and F1. Press Escape. Repeat with Alt+T,
+  then M, with Shift+F10 and with the Command Palette (Ctrl+Shift+P).
+  All four routes should select the same episode and leave sounds alone.
+- [ ] Press Alt+Shift+H. Cancel at the chapter list. Repeat with Alt+T,
+  then C. Check the second chapter's name, start and length in the list.
+  Choose it and confirm the name on the recording field. Cancel without
+  starting a job. Try a row with no download and listen for what to do
+  next. Check focus returns to the list.
+- [ ] Open the local transcript with Alt+Shift+R. In the reader Alt+N
+  opens Navigate. Close it with Escape. Return to the main window and
+  check Alt+N still goes to Show notes. Press Ctrl+Shift+PageUp from
+  the main window, close Progress, then press Ctrl+Shift+PageDown. Check
+  for one progress report and no focus change.
+
+## Cloud setup and local previews
+
+Use an isolated test profile with mocked services and empty test credentials.
+Keep the microphone off. Use no personal files, real keys or live requests.
+
+- [ ] In QUILL and Lite open Progress with Ctrl+Shift+PageUp. With an
+  empty list, Tab from Jobs through Details and Minimize to Status Bar
+  to Settings. Press Space. Check that App settings is selected. Press
+  F1 and Escape. Check the item, OK and Cancel in Tab order. Escape should
+  return to Settings. Press Alt+T, choose Set Up Cloud Transcription and
+  press Enter. Check Service, F1 and Escape. Close setup with Escape.
+  Focus should return to Settings, then to the editor on the next Escape.
+  Repeat the account choice in Safe Mode. Check for one spoken and brailled
+  explanation and no account window.
+- [ ] In QUILL, Lite and Transcribe, press Shift+F5, then Alt+V. In Cast,
+  select a downloaded test episode and press Alt+Shift+T, then Alt+V.
+  Check that Service has focus. With the arrow keys, compare Google Gemini,
+  OpenAI and Microsoft Azure. Only Azure shows Region or endpoint.
+- [ ] Tab through Service, About this service, Privacy, Key, Paste Key, the
+  optional region, Get a Key, Test, Save, Remove and Close. Check F1, names,
+  tab order and braille at 100 and 200 percent. Remove is skipped without a
+  saved test entry. Key must never speak or show the value on the display.
+- [ ] On the mock host, press Alt+T from Key and decline. Check that nothing
+  runs. Approve a simulated reply. Focus should move to About before Key
+  becomes unavailable. Repeat while reading Privacy. Check that your place
+  stays put and the result is told once. Press Alt+A to review it.
+- [ ] With a disposable saved mock entry, press Alt+M. Decline once, then
+  confirm. Focus should be on Service before Remove becomes unavailable.
+  Escape should return to Speech model. Press Escape again and check focus
+  in the app. Check that Safe Mode refuses setup.
+- [ ] Select each simulated cloud model and press Alt+I. Check that you hear
+  how to choose a local model, and no audio leaves this computer. Press
+  Alt+M, choose a local model, try the first minute of a synthetic sample
+  and stop it. Check that no document, notification or job was created.
+
+## Read a long transcript
+
+Use a synthetic WebVTT file with two named voices, several turns for each
+and an emoji before a word you can search for. Keep the original to compare
+afterwards. Repeat the reading keys on a recording result with sections.
+
+- [ ] In QUILL press Alt+T, H, I, E. In Lite press Alt+T, D, E. Select
+  the sample. The transcript gets focus and F1 explains its own keys.
+  In the editor, the letters below must still type as usual.
+- [ ] In Cast open a downloaded episode's transcript with Alt+Shift+R.
+  In Transcribe open a finished job for review. In each app, Tab and
+  Shift+Tab should reach each named control in order. Return to the text.
+- [ ] Press S for the next voice and Shift+S to go back. Use Alt+S for
+  the next turn by this speaker. Press W to check the time, speaker
+  and section. Check both speech and braille. Playback must stay put.
+- [ ] At the end of a long transcript, use H and Shift+H to move by
+  section. Skip empty headings. Use Ctrl+F to find the word after the
+  emoji. V hides labels. Shift+T hides or restores times. Each change
+  should keep you on the same words. Check the cursor on braille.
+- [ ] F shows one speaker. Escape brings back the other voices. Open F2
+  and cancel. Focus returns to the text. Try a new name, refuse a merge,
+  then reopen the copy. The original file's bytes should still match.
+- [ ] Press D, then S. Hear the key description without moving. Escape
+  leaves Key Describer. Open Save As with Alt+A in the transcript reader.
+  Check the file format and save a copy with all voices. Check the name,
+  language and headings in Word. Read back caption times in a plain text
+  editor. Do not save changes to the original.
+- [ ] Close the reader with Escape. Check where the cursor returns in
+  each app. Repeat at 200 percent display scale with the same test data.
+
+## Spelling and document language in Lite
+
+- [ ] Start with a fresh profile. Press Ctrl+Comma, then Alt+L. Check
+  that you hear **Spelling and document language**, its role, the active
+  language and whether the dictionary is installed. Check braille too.
+- [ ] Shift+Tab reaches **Check spelling as I type**. Two Tabs should
+  take you through Language to **Curl quotes as I type**. Return with
+  Shift+Tab, open F1, then press Escape. Check focus and the help about
+  new Word files, existing documents and dictionary downloads.
+- [ ] Arrow to French and cancel Preferences. The editor should regain
+  focus. Reopen the dialog and confirm that nothing changed. Select French
+  and press Enter. If a dictionary is offered, check that No has focus.
+  Decline. The editor should regain focus and French should stay selected.
+- [ ] Save a new rich document in Word format and check its proofing
+  language. Open an existing Word file marked with another language.
+  Save a copy and confirm it retained its own language. Restart Lite
+  and check the preference. Repeat with Safe Mode and no new dictionary.

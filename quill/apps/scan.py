@@ -4,9 +4,6 @@ import logging
 import os
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import replace
-from functools import partial
-from pathlib import Path
 from tempfile import TemporaryDirectory
 
 import wx
@@ -22,11 +19,14 @@ from quill.apps.scan_camera import ScanCamera
 from quill.apps.scan_connect import ScanConnect
 from quill.apps.scan_context import ScanContext
 from quill.apps.scan_describe import ScanDescribe
+from quill.apps.scan_diagnose import ScanBlankDiagnosis, flatbed_source
 from quill.apps.scan_edit import EditCommands
 from quill.apps.scan_feeder import FeederCommands
 from quill.apps.scan_find import FindRepeat
+from quill.apps.scan_flatbeds import FlatbedSearch, choices, scanners_found_message
 from quill.apps.scan_get_tesseract import GetTesseractMixin
 from quill.apps.scan_go import ScanGo
+from quill.apps.scan_help_commands import ScanHelpCommands
 from quill.apps.scan_inbox import ScanInbox
 from quill.apps.scan_menu_table import ScanMenus
 from quill.apps.scan_ocr_compare import OcrComparison
@@ -39,7 +39,9 @@ from quill.apps.scan_reading_view import ScanReadingView
 from quill.apps.scan_recovery import SessionRecovery
 from quill.apps.scan_repeat import RepeatMessage
 from quill.apps.scan_scribe import ScanScribeMixin
+from quill.apps.scan_sessions import ScanSessions
 from quill.apps.scan_source import SourceGroup
+from quill.apps.scan_status import show_status
 from quill.apps.scan_system import ScanSystem
 from quill.apps.scan_tray import ScanTray
 from quill.core.atomic_io import atomic_output
@@ -49,25 +51,14 @@ from quill.io.scanning.models import TESSERACT_ID, engine_label, legacy_engine_i
 from quill.io.scanning.options import ScanOptions
 from quill.io.scanning.preferences import find_source, read_default, save_default
 from quill.io.scanning.recognition import Preferences
-from quill.io.scanning.session import read_session, write_session
 from quill.platform.announce_engine import AnnouncementEngine
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui import app_context_help
 from quill.ui.companion_cues import init_app_sound, post_cue
-from quill.ui.dialog_contract import show_message_box, show_modal_dialog
+from quill.ui.dialog_contract import show_modal_dialog
 from quill.ui.spoken_name import set_spoken_name
 
 _log = logging.getLogger(__name__)
-
-
-def scanners_found_message(names):
-    """What a finished search says: how many flatbeds, and which one when there is one."""
-    if not names:
-        # "and", not "&": this text also lands on a status cell that reads "&" as a key marker.
-        return "No flatbed scanner found. Check power, then Windows Printers and scanners."
-    if len(names) == 1:
-        return f"1 flatbed scanner found and selected: {names[0]}. Press F5 to scan."
-    return f"{len(names)} flatbed scanners found. Choose one in Flatbed scanner, then press F5."
 
 
 #: The family AI menu's own rows: they dim by the family rule, not Scan's.
@@ -82,6 +73,7 @@ PAGE_LIST_HELP = (
 
 
 class ScanWindow(
+    ScanBlankDiagnosis,
     ScanReading,
     ScanReadingView,
     ScanCamera,
@@ -99,6 +91,7 @@ class ScanWindow(
     ScanPageActions,
     ScanScribeMixin,
     ScanConnect,
+    ScanSessions,
     SessionRecovery,
     OcrComparison,
     GetTesseractMixin,
@@ -106,6 +99,7 @@ class ScanWindow(
     FindRepeat,
     RepeatMessage,
     ScanAiMixin,
+    ScanHelpCommands,
     ScanMenus,
     wx.Frame,
 ):
@@ -130,6 +124,7 @@ class ScanWindow(
         init_app_sound(app_id="quillscan", app_name="QUILL Scan")
         self.devices = []
         self.handle = None
+        self.flatbed_search = FlatbedSearch(self, wx.CallAfter) if sys.platform == "win32" else None
         self.busy = False
         self.closed = False
         self.scribe_jobs_started = False
@@ -145,8 +140,11 @@ class ScanWindow(
         layout.Add(wx.StaticText(panel, label="Flatbed s&canner"), 0, wx.ALL, 5)
         self.scanners = wx.Choice(panel, name="Flatbed scanner")
         self.scanners.SetHelpText(
-            "Refresh scanners with F4, choose a flatbed with the arrows, then press F5 to scan. "
-            "Use Scan from feeder for advertised automatic sources."
+            "Choose with the arrows and press F5 to scan; F4 refreshes the list. One "
+            "scanner can be listed twice, once for each driver: Windows scanning (WIA) "
+            "and the maker's TWAIN driver. Choose the one marked recommended, and try the "
+            "TWAIN one only if its pages come out blank. Scan, Scanners, Also list TWAIN "
+            "drivers turns the TWAIN rows off. Use Scan from feeder for a document feeder."
         )
         layout.Add(self.scanners, 0, wx.EXPAND | wx.ALL, 5)
         layout.Add(wx.StaticText(panel, label="Pa&ges"), 0, wx.ALL, 5)
@@ -226,6 +224,7 @@ class ScanWindow(
             "clear_default": bool(self.preferred) and not self.busy,
             "refresh": not self.busy,
             "open": not self.busy,
+            "new_session": not self.busy,
             "document_text": bool(self.pages) and not self.busy,
             "pdf": bool(self.pages) and not self.busy,
             "scribe_page": self.current_page_scribe_allowed() and not self.busy,
@@ -236,6 +235,7 @@ class ScanWindow(
             "default": selected and not self.busy,
             "raw": selected and not self.busy,
             "get_ocr": not self.busy,
+            "diagnose_blank": not self.busy and self.blank_target() is not None,
             "ocr": not self.busy,
             **dict.fromkeys(
                 ("check", "left", "right", "half", "share", "working", "retry"),
@@ -292,8 +292,7 @@ class ScanWindow(
         self.update()
         event.Skip()
 
-    def report(self):
-        show_message_box(self.status, "QUILL Scan status", wx.OK, self)
+    report = show_status  # F9: the status window (scan_status)
 
     def say(self, message):
         self.state = message
@@ -315,6 +314,13 @@ class ScanWindow(
         index = self.scanners.GetSelection()
         previous = self.devices[index][1:] if index != wx.NOT_FOUND else None
         self.busy = True
+        # Windows also asks installed TWAIN sources, in a child, beside this search,
+        # unless Also list TWAIN drivers is off: then no TWAIN driver is started.
+        twain_rows = getattr(self, "flatbed_search", None)
+        if not getattr(self.options, "use_twain", True):
+            twain_rows = None
+        if twain_rows is not None:
+            twain_rows.start(self.preferred or previous, quiet)
         if not quiet:  # the watch: a found scanner says so; a search says nothing
             self.say("Finding flatbed scanners.")
 
@@ -332,17 +338,26 @@ class ScanWindow(
             else:
                 self.devices = result.result()
                 _log.info("Scanner discovery found %d flatbed source(s).", len(self.devices))
-                message = scanners_found_message([d[0] for d in self.devices])
+                message = scanners_found_message([d[0] for d in choices(self.devices, [])])
+            wia = self.devices
+            wanted = self.preferred or previous
+            # TWAIN rows (if the probe already answered) go after WIA's, so every
+            # rule below still counts WIA scanners and indexes them unchanged.
+            self.devices = twain_rows.merge(wia) if twain_rows is not None else choices(wia, [])
             self.scanners.SetItems([d[0] for d in self.devices])
-            index = find_source(self.devices, self.preferred or previous)
-            if index == wx.NOT_FOUND and len(self.devices) == 1:
+            index = find_source(self.devices, wanted)
+            # A remembered TWAIN source that has not answered yet holds the
+            # lone-scanner rule, so a slow probe never moves F5 to another scanner.
+            waiting = twain_rows is not None and twain_rows.holds(wanted)
+            if index == wx.NOT_FOUND and len(wia) == 1 and not waiting:
                 index = 0  # one scanner: there is nothing to choose between
             self.scanners.SetSelection(index)
-            if failed is None and len(self.devices) == 1 and not self.preferred:
+            if failed is None and len(wia) == 1 and not self.preferred and not waiting:
                 # And it becomes the default, so it is still the one chosen when a
                 # second scanner appears later. A default already saved is left
                 # alone: that scanner may only be switched off today.
-                name, device, source = self.devices[0]
+                _name, device, source = wia[0]
+                name = self.devices[0][0]  # as the list shows it
                 try:
                     save_default(self.settings_path, device, source)
                 except OSError:
@@ -353,6 +368,10 @@ class ScanWindow(
                         f"1 flatbed scanner found and set as your default: {name}. "
                         "Press F5 to scan."
                     )
+            elif waiting and index == wx.NOT_FOUND:
+                message = "Still looking for your TWAIN scanner."
+            elif twain_rows is not None and failed is None and not wia and twain_rows.extra:
+                message = twain_rows.summary(self.devices, index)
             elif self.preferred and failed is None and len(self.devices) > 1:
                 count = f"{len(self.devices)} flatbed scanners found. "
                 if find_source(self.devices, self.preferred) == wx.NOT_FOUND:
@@ -368,10 +387,17 @@ class ScanWindow(
                     f"{len(self.devices)} flatbed scanners found. "
                     f"{self.devices[index][0]} is still selected."
                 )
+            elif twain_rows is not None and twain_rows.note():
+                message = f"{message} {twain_rows.note()}"
             if getattr(self, "first_model_note", ""):  # said once, with the first count
                 message = f"{message} {self.first_model_note}"
                 self.first_model_note = ""
-            self.say(self.source.found(self.devices, failed, message))
+            if waiting and not self.devices:
+                # Only a remembered TWAIN source can answer now: leave the flatbed
+                # choice alone until it does, rather than moving F5 to the camera.
+                self.say(message)
+            else:
+                self.say(self.source.found(self.devices, failed, message))
             if then is not None and failed is None and index != wx.NOT_FOUND:
                 then()
 
@@ -382,6 +408,7 @@ class ScanWindow(
         if self.busy or index == wx.NOT_FOUND:
             return
         self.busy = True
+        self.acquiring = flatbed_source(*self.devices[index])
         self.cue(SoundEvent.PRINT_STARTED)
         self.say("Acquiring page.")
         try:
@@ -435,6 +462,7 @@ class ScanWindow(
             return
         self.say("Acquisition ended. Saving image.")
         record = self.new_capture_record()
+        record.acquired = getattr(self, "acquiring", None)
 
         def spool():
             with atomic_output(record.image, require_nonempty=True) as dest:
@@ -459,64 +487,6 @@ class ScanWindow(
 
         self.worker(spool, saved)
 
-    def session(self, saving):
-        if self.busy or (not saving and not self.confirm_discard()):
-            return
-        label = "Save scan session" if saving else "Open scan session"
-        style = (
-            wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT if saving else wx.FD_OPEN | wx.FD_FILE_MUST_EXIST
-        )
-        named = self.save_dialog_defaults(".qscan") if saving else {}
-        with wx.FileDialog(
-            self, label, wildcard="QUILL Scan session (*.qscan)|*.qscan", style=style, **named
-        ) as dialog:
-            if show_modal_dialog(dialog, label) != wx.ID_OK:
-                return
-            target = Path(dialog.GetPath())
-            if saving:
-                self.remember_folder(target)
-        self.busy = True
-        self.editor.SetEditable(False)
-        in_pages = self.page_list.HasFocus()
-        self.page_list.Disable()
-        self.say(label + " in progress.")
-        staged = None
-        if saving:
-            self.current.selection = self.editor.GetSelection()
-            snapshot = [replace(page) for page in self.pages]
-            selected = self.page_list.GetSelection()
-            task = partial(write_session, target, snapshot, selected)
-        else:
-            staged = TemporaryDirectory(prefix="quill-scan-")
-            task = partial(read_session, target, Path(staged.name))
-
-        def complete(result):
-            self.page_list.Enable()
-            if in_pages and not self.page_list.HasFocus():
-                # Disabling the focused list moved or dropped the keyboard's focus.
-                # Put it back where the command was given, or Alt and every other
-                # key land somewhere the user did not go.
-                self.page_list.SetFocus()
-            self.editor.SetEditable(self.current is not None)
-            if result.exception():
-                if staged:
-                    staged.cleanup()
-                self.finish("Session operation failed. Check the file, free space and permissions.")
-                return
-            if staged:
-                old_storage = self.storage
-                self.pages, selected = result.result()
-                self.storage = staged
-                self.move_history = ()
-                self.current = None
-                self.page_list.SetItems([p.label(i) for i, p in enumerate(self.pages, 1)])
-                self.select_page(selected)
-                old_storage.cleanup()
-            self.unsaved = False
-            self.finish("Session saved." if saving else "Session opened.")
-
-        self.worker(task, complete)
-
     def close(self, event):
         if self.busy and event.CanVeto():
             self.cancel()
@@ -529,6 +499,10 @@ class ScanWindow(
         if self.ocr_cancel is not None:
             self.ocr_cancel.set()
         self.closed = True
+        if getattr(self, "flatbed_search", None) is not None:
+            self.flatbed_search.cancel()
+        if self.handle is not None:
+            self.handle.cancel()
         self.idle_timer.Stop()
         self.tray.dispose()
         if self.__dict__.get("_scribe_host") is not None:

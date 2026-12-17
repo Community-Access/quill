@@ -3,8 +3,9 @@
 Start and End are text fields you can type a time into (``18:30``, ``1:02:15``,
 ``+45s``). With focus in one, the arrows move *that* edge: Left and Right 0.1
 second, Ctrl 1 second, Shift 5 seconds; Up and Down a word at a time when the
-episode has a transcript. ``S`` snaps to the nearest spoken-phrase edge, ``W``
-to the nearest word edge (both use the transcript; with none, they say so).
+episode has a transcript. On clock times, ``S`` snaps to the nearest spoken-phrase
+edge and ``W`` to the nearest word edge. While typing a signed relative time,
+letters belong to the field so the units in ``+45s`` or ``+2 mins`` reach the parser.
 Every move speaks the change and plays that edge. Ctrl+Z and Ctrl+Y undo and
 redo, Enter saves, and Escape asks before throwing changes away.
 
@@ -19,7 +20,7 @@ import wx
 
 from quill.core.podcasts import clips as cl
 from quill.ui.dialog_contract import apply_modal_ids
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip, dip_size
 
 __all__ = ["edit_clip"]
 
@@ -57,6 +58,12 @@ class ClipEditorDialog(wx.Dialog):
         grid.Add(self.length)
         root = wx.BoxSizer(wx.VERTICAL)
         root.Add(grid, 0, wx.ALL, 10)
+        hint = wx.StaticText(
+            panel,
+            label="Type +45s for a relative time. S and W snap when the field shows a clock time.",
+        )
+        hint.Wrap(dip(panel, 360))
+        root.Add(hint, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
         buttons = wx.BoxSizer(wx.HORIZONTAL)
         self.preview_btn = wx.Button(panel, label="&Preview")
         self.preview_btn.SetHelpText("Plays exactly what saving this clip will write.")
@@ -223,7 +230,12 @@ class ClipEditorDialog(wx.Dialog):
         elif key in (wx.WXK_UP, wx.WXK_DOWN):
             self._step_word(edge, 1 if key == wx.WXK_DOWN else -1)
         elif key in (ord("S"), ord("W")) and not (ctrl or event.AltDown()):
-            self._snap(edge, word=key == ord("W"))
+            box = self.start_box if edge == "start" else self.end_box
+            if box.GetValue().lstrip().startswith(("+", "-")):
+                # Pass unit text such as +45s or +2 mins through to wx.TextCtrl.
+                event.Skip()
+            else:
+                self._snap(edge, word=key == ord("W"))
         elif key == ord("\\") or event.GetUnicodeKey() == ord("\\"):
             self._preview()
         else:

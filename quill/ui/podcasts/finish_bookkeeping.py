@@ -35,6 +35,8 @@ def record_finish(host: Any, show: Any, episode: Any, *, file_still_open: bool =
     # resume an episode Cast has just finished.
     host._podcast_share_place(show, episode, 0, finished=True)
     host._podcast_flush_stats(completed=True)
+    if getattr(show, "is_local", False):
+        return
     settings = host._podcast_library.effective_settings(show)
     if not file_still_open:
         retention.apply_delete_after_play(episode, settings)

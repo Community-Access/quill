@@ -1601,6 +1601,17 @@ def fake_wx_dialog(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
+def _episode_check_cannot_tell(monkeypatch):
+    """Cast's daily episode check (podcastfix.md item 5) opens real episode
+    addresses after a good refresh. In a test those are fixture hosts that
+    never resolve, which the check reads as "gone" and says so. Default it to
+    "could not tell"; test_cast_needs_review.py patches its own answer."""
+    from quill.core.podcasts import feed_repair_sources
+
+    monkeypatch.setattr(feed_repair_sources, "newest_episodes_gone", lambda _urls: None)
+
+
+@pytest.fixture(autouse=True)
 def _dictation_read_back_now(monkeypatch):
     """Say a dictated phrase's read-back as soon as it is queued.
 

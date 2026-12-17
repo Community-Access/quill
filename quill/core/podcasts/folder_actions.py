@@ -132,6 +132,7 @@ def unplayed_in_folder(
         (show, episode)
         for show, episode in folder_show_pairs(library, folder_id)
         if not getattr(episode, "played", False)
+        and not getattr(episode, "hidden", False)
         and not int(getattr(episode, "position_ms", 0) or 0)
     ]
 

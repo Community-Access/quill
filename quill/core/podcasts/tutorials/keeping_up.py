@@ -42,7 +42,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                 hear="How many podcasts it is checking, then what arrived.",
                 note=(
                     "Closing the progress window hides it without stopping the run. "
-                    "Stop remaining checks cancels feeds that have not started; a "
+                    "Stop (Alt+S) cancels feeds that have not started; a "
                     "check already in progress finishes."
                 ),
             ),
@@ -88,10 +88,11 @@ TUTORIALS: tuple[Tutorial, ...] = (
             Step(
                 title="Put one aside for later",
                 body=(
-                    "A long interview for the weekend? Open its menu and choose File "
-                    "to Inbox Folder, then pick a folder or type a new name. Cast "
-                    "remembers, and files that podcast's later episodes there too. "
-                    "View, Inbox Folder looks in one folder."
+                    "A long interview for the weekend? Open its menu and choose File to "
+                    "Inbox Folder, then select a folder in the tree and press Enter. To "
+                    "create one, choose New Folder, name it and confirm, then choose Move "
+                    "Here. Cast remembers, and files that podcast's later episodes there "
+                    "too. View, Inbox Folder looks in one folder."
                 ),
                 keys=("Shift+F10", "Ctrl+Shift+O"),
                 hear="The folder the episode went to.",
@@ -271,7 +272,7 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "the collection. Each file becomes an episode, and Cast keeps its "
                     "own copy, so moving the originals does no harm."
                 ),
-                keys=("Ctrl+Alt+L",),
+                keys=("Alt+Shift+P",),
                 hear="The collection added, by name.",
             ),
             Step(
@@ -504,8 +505,12 @@ TUTORIALS: tuple[Tutorial, ...] = (
                     "at 0 if you do not mind. As you go, Cast tells you how many "
                     "episodes match."
                 ),
-                keys=("Alt+S", "Alt+D", "Alt+M", "Alt+X"),
-                hear="How many episodes match, as you change each rule.",
+                keys=("Alt+S", "Alt+I", "Alt+U", "Alt+X"),
+                hear="After you pause, how many episodes match the current rules.",
+                note=(
+                    "Use Alt+I for Published within days, Alt+U for Minimum minutes, "
+                    "Alt+M for Match and Alt+D for Downloads."
+                ),
             ),
             Step(
                 title="Change one later",

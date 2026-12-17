@@ -473,3 +473,23 @@ def test_pull_diff_f8_walks_the_differences(diff_dialog) -> None:
     assert walk(diff_dialog._detail, diff_dialog._announce, forward=True)
     assert walk(diff_dialog._detail, diff_dialog._announce, forward=True)
     assert diff_dialog.spoken[-1] == "Difference 2 of 2. Text changed at line 9."
+
+
+def test_a_commit_with_no_files_clears_the_previous_files_patch(diff_dialog) -> None:
+    """#3747: the old file's patch, detail and comment target stayed in place."""
+    from quill.core.github.items_provider import GitHubPullDiff
+
+    assert diff_dialog._current_file is not None
+    assert diff_dialog._comment_line_btn.IsEnabled()
+    token = diff_dialog._load_token
+    empty = GitHubPullDiff(7, "x", "commit ppp", "p" * 40, "commit eeeeeee", "e" * 40, ())
+    diff_dialog._switch_diff(empty, "Commit eeeeeee.")
+    assert "Commit eeeeeee. 0 changed files." in diff_dialog.spoken
+    assert diff_dialog._current_file is None
+    assert not diff_dialog._patch_lines
+    assert list(diff_dialog._patch_list.GetStrings()) == ["This commit changes no files."]
+    assert diff_dialog._load_token > token  # a late read of the old file is dropped
+    assert diff_dialog._hunk.GetValue() == ""
+    assert "no files" in diff_dialog._detail.GetValue()
+    assert not diff_dialog._comment_line_btn.IsEnabled()
+    assert not diff_dialog._comment_lines_btn.IsEnabled()

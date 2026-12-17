@@ -7,8 +7,8 @@ the things 1.1.0 added around that core:
 
 - **Session control.** Stop after this episode; the continue-after-queue /
   continue-after-group pair that decides whether anything follows at all;
-  playback speed as a real 0.5x-5.0x continuum with Speed Up / Speed Down /
-  Reset commands instead of a six-item dropdown.
+  playback speed on the family scale (0.25x up to the Fastest speed) with
+  Speed Up / Speed Down / Reset commands instead of a six-item dropdown.
 - **Statistics.** A once-a-second accumulator on the player's existing poll,
   flushed only at the points a position is already being saved, so a
   listening log costs one JSON write per stopping point rather than one per
@@ -263,6 +263,12 @@ class PodcastSessionMixin:
 
         speed.speed_reset(self)
 
+    def podcast_set_speed(self) -> None:
+        """Set Speed...: a typed speed or a formula (x2, /2, +0.5, +20%)."""
+        from quill.ui.podcasts import speed
+
+        speed.set_speed(self)
+
     def podcast_go_to_position(self) -> None:
         """Type a position and land there -- 1:02:03, 62:03, or 3723 (11.8)."""
         from quill.ui.podcasts.go_to_position import go_to_position
@@ -279,7 +285,7 @@ class PodcastSessionMixin:
         """Unplayed count of the playing show; in-memory (EVT_UPDATE_UI-safe)."""
         controller = getattr(self, "_podcast_controller", None)
         show = self._podcast_library.find_show(controller.state.show_id) if controller else None
-        return sum(1 for e in show.episodes if not e.played) if show is not None else 0
+        return sum(1 for e in show.episodes if e.unheard) if show is not None else 0
 
     def podcast_mark_all_played(self, show: object | None = None) -> None:
         """Mark every episode of one show played, confirmed by name and count
@@ -293,18 +299,17 @@ class PodcastSessionMixin:
         if show is None:
             self._announce("Select a podcast first.")
             return
-        unplayed = [e for e in show.episodes if not e.played]
+        unplayed = [e for e in show.episodes if e.unheard]
         if not unplayed:
             self._announce(f"Every episode of {show.title} is already played.")
             return
-        from quill.ui.podcasts.mark_played_confirm_dialog import confirm_mark_all_played
+        from quill.ui.podcasts.mark_played_confirm_dialog import confirm_cast_played
 
-        if not confirm_mark_all_played(
+        if not confirm_cast_played(
             self.frame,
-            message=(
-                f"Mark all {len(unplayed)} unplayed episode(s) of {show.title} as played? "
-                "They stay in your library; downloaded files are not deleted."
-            ),
+            library=self._podcast_library,
+            show=show,
+            unplayed=unplayed,
             announce=self._announce,
         ):
             return
@@ -478,8 +483,9 @@ class PodcastSessionMixin:
             return
         first = show_message_box(
             f"Clear everything from this computer? This unfollows all {show_count} "
-            "podcast(s) here and clears your queue, playlists, Inbox filing, listening "
-            "statistics and recently played list on this computer only. Your phone, your "
+            "podcast(s) here and clears your queue, playlists, episode notes, Inbox filing, "
+            "listening statistics, recently played list and playback cache on this computer "
+            "only. Your phone, your "
             "other computers and the shared folder you carry your place through are not "
             "touched.",
             "Clear This Computer",
@@ -544,6 +550,21 @@ class PodcastSessionMixin:
             history_kept = True
         else:
             history_kept = False
+        # Notes and the playback cache are podcast data too, and the prompt
+        # says all of it goes (#3835).
+        from quill.core.podcasts import playback_cache
+        from quill.core.podcasts.episode_notes import save_episode_notes
+
+        try:
+            save_episode_notes([])
+        except OSError:
+            notes_kept = True
+        else:
+            notes_kept = False
+        try:
+            playback_cache.clear()
+        except OSError:
+            pass  # a cache: whatever is left evicts itself under the size cap
         self._save_podcast_library()
         from quill.core.podcasts import history as podcast_history
 
@@ -553,6 +574,9 @@ class PodcastSessionMixin:
             manager.refresh_tree()
         if history_kept:
             self._announce("Listening statistics could not be cleared. Try Clear Statistics again.")
+            return
+        if notes_kept:
+            self._announce("Everything else was cleared, but your episode notes could not be.")
             return
         self._announce(
             "Cleared all podcast data from this computer"

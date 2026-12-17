@@ -85,7 +85,8 @@ class DocumentResultsMixin:
         if report.converted:
             next_actions = (activity.OPEN_FOLDER,)
             actions[activity.OPEN_FOLDER.id] = open_folder_action(
-                Path(batch_conversion_folder(report))
+                Path(batch_conversion_folder(report)),
+                announce=self._announce,  # type: ignore[attr-defined]
             )
         report_result(
             self,
