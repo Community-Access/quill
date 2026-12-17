@@ -16,6 +16,7 @@ import uuid
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from quill.core.podcasts.feed_repair_records import feed_repairs_from
 from quill.core.podcasts.library_payload import LibraryPayload, serialize
 from quill.core.podcasts.library_transaction import OpenLibrary
 from quill.core.podcasts.library_transaction import (
@@ -123,6 +124,10 @@ class PodcastLibrary(OpenLibrary):
     #: whether this podcast's own interval has elapsed. Also carries the two
     #: counters the gone-quiet and failed-check notices read (7.19).
     show_check_state: dict[str, dict[str, object]] = field(default_factory=dict)
+    #: Feed Repair (feed_repair_store.py): show id -> the saved findings while
+    #: the show is in Needs Review, when its feed began failing a permanent
+    #: way, the last search, and the address changes a repair made.
+    feed_repairs: dict[str, dict[str, object]] = field(default_factory=dict)
     #: Watched folders (qc.md 5d); records and work in podcasts.watched_folders.
     watched_folders: list[WatchedFolder] = field(default_factory=list)
     #: What the listener has already been shown: the first-run flow, and which
@@ -131,6 +136,8 @@ class PodcastLibrary(OpenLibrary):
     #: using Cast for a year. Operations live in podcasts.onboarding.
     onboarding: OnboardingState = field(default_factory=OnboardingState)
     show_folder_copies: dict[str, list[str | None]] = field(default_factory=dict)
+    # Explicitly played/queued Browse episodes, never refreshable subscriptions.
+    browse_shows: dict[str, PodcastShow] = field(default_factory=dict)
 
     def queue_episode(self, show_id: str, episode_guid: str, reason: str = "") -> bool:
         """Append an episode to the Play Queue (False when already queued).
@@ -151,7 +158,7 @@ class PodcastLibrary(OpenLibrary):
         for show in self.shows:
             if show.id == show_id:
                 return show
-        return None
+        return self.browse_shows.get(show_id)
 
     def find_show_by_feed_url(self, feed_url: str) -> PodcastShow | None:
         for show in self.shows:
@@ -447,9 +454,6 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
         if show is not None:
             shows.append(show)
     folders: list[PodcastFolder] = []
-    # Through the model rather than field by field: PodcastFolder gained
-    # sort_order (Move Up / Move Down), and a second reader here would have
-    # silently dropped it on every save.
     for entry in raw.get("folders", []) if isinstance(raw.get("folders"), list) else []:
         folder = PodcastFolder.from_dict(entry)
         if folder is not None:
@@ -534,10 +538,12 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
                 cleaned = [str(guid) for guid in guids if str(guid)]
                 if cleaned:
                     episode_filter_exceptions[str(show_id)] = cleaned
+    from quill.core.podcasts.browse_playback import BROWSE_RECORDS_KEY, read_browse_shows
     from quill.core.podcasts.folder_membership import parse as parse_folder_copies
 
     library = PodcastLibrary(
         shows=shows,
+        browse_shows=read_browse_shows(extra_settings.pop(BROWSE_RECORDS_KEY, None)),
         folders=folders,
         show_folder_copies=parse_folder_copies(raw.get("show_folder_copies")),
         settings=settings,
@@ -553,6 +559,7 @@ def load_library(data_dir: Path, *, strict: bool = False) -> PodcastLibrary:
         scope_overrides=scope_overrides,
         show_labels=show_labels,
         show_check_state=show_check_state,
+        feed_repairs=feed_repairs_from(raw.get("feed_repairs")),
         onboarding=OnboardingState.from_dict(raw.get("onboarding")),
         last_auto_check=str(raw.get("last_auto_check", "") or ""),
         watched_folders=parse_watched(raw.get("watched_folders")),

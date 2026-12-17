@@ -268,8 +268,8 @@ under “What is new, and why”.</p>
 <li><strong>Hear it before you commit.</strong> Pick an effect named for
 the problem it solves, such as <strong>Clean up speech</strong>, press
 <strong>Ctrl+P</strong>, and hear fifteen seconds exactly as the result
-will sound. <strong>Ctrl+Shift+P</strong> plays the same stretch as it
-is now, so you can compare.</li>
+will sound. <strong>Ctrl+Alt+O</strong> plays the same stretch as it is
+now, so you can compare.</li>
 <li><strong>Right-click to convert.</strong> Select files in File
 Explorer, press <strong>Shift+F10</strong>, and convert them without
 opening anything else.</li>
@@ -301,8 +301,8 @@ to</strong>. Each format tells you what it is for. MP3 plays everywhere,
 so it is a good first choice.</li>
 <li>Press <strong>Alt+E</strong> and try <strong>Clean up
 speech</strong>, then <strong>Ctrl+P</strong> to hear fifteen seconds
-exactly as the result will sound. <strong>Ctrl+Shift+P</strong> plays
-the same fifteen seconds as they are now, so you can compare.</li>
+exactly as the result will sound. <strong>Ctrl+Alt+O</strong> plays the
+same fifteen seconds as they are now, so you can compare.</li>
 <li>Press <strong>Ctrl+Enter</strong>. Progress is spoken as it goes,
 and the new file lands in a folder called Converted beside the original.
 Your original is never changed.</li>
@@ -347,6 +347,10 @@ instead of yours. A format that only accepts certain sample rates (AC-3,
 E-AC-3, MP2, Opus, WebM audio, Speex, AMR) gets the nearest rate it
 accepts; AMR is made mono; lossless formats ignore a bit rate that means
 nothing to them.</p>
+<p>Speech does not need a big file. Bit rate in the Advanced section
+goes down to 32 kbps, so a talk or a podcast can be a small MP3, AAC or
+Opus file at 64 kbps or less. Ogg Vorbis cannot go that low, so it is
+given 48 kbps instead of failing.</p>
 <h3 id="video">Video</h3>
 <p>Converting a video to a sound format keeps its sound. Converting it
 to a video format keeps it a video: MP4 (H.264 or H.265), MKV, WebM,
@@ -395,10 +399,11 @@ the ones that can be read), and a complex one by its point, with the
 detail in the long description. Four lengths, Concise to Long, are yours
 to edit, copy or save as text, and embedding them in the PNG is off
 until you check it. A suggestion is one request you approve, after
-seeing the exact picture, the named service and model, and that it is
-billed to your own API key. <strong>Revise this copy with AI</strong>
-asks for a change to a non-sensitive still and shows the result as a
-separate candidate to compare, keep or discard.</p>
+seeing the exact picture, the named service and model, and which account
+pays: your own API key, or the ChatGPT plan you are signed in with.
+<strong>Revise this copy with AI</strong> asks for a change to a
+non-sensitive still and shows the result as a separate candidate to
+compare, keep or discard.</p>
 <p><strong>Copy picture with description</strong> (Alt+C in the safe
 copy review) copies the safe copy so its short alternative text arrives
 as alt text when you paste it into Word, an Outlook email or a web
@@ -407,6 +412,11 @@ picture or the description alone, the picture as a file, or all of them
 at once. Nothing is sent or saved. An AI suggestion arrives as plain
 words: any Markdown and invisible characters are removed before you see
 it.</p>
+<p>Have QUILL Studio too? <strong>Inspect in QUILL Studio…</strong>
+(Alt+I in Compare pictures), or <strong>Convert &gt; Inspect Compared
+Frames in Studio…</strong> (Ctrl+Alt+Shift+O), opens the two frames in
+Studio’s picture inspector, only when you ask. Without Studio, you are
+offered a PNG copy of the frame instead.</p>
 <h3 id="effects-named-for-the-problem-they-solve">Effects named for the
 problem they solve</h3>
 <p>A new <strong>Effects</strong> choice on the main window offers
@@ -425,9 +435,9 @@ a ringtone. Effects apply to the sound of video conversions too.</p>
 <p><strong>Preview</strong> (Ctrl+P) plays fifteen seconds exactly as
 the result will sound: the clip is really encoded in the chosen format
 with the chosen effects, then played back. <strong>Hear
-Original</strong> (Ctrl+Shift+P) plays the same fifteen seconds
-untouched. Compare them, change something, compare again – before you
-spend an hour converting a whole audiobook.</p>
+Original</strong> (Ctrl+Alt+O) plays the same fifteen seconds untouched.
+Compare them, change something, compare again – before you spend an hour
+converting a whole audiobook.</p>
 <h3 id="chapters-through-every-conversion">Chapters, through every
 conversion</h3>
 <p>Chapter marks are how somebody who cannot glance at a waveform finds
@@ -502,7 +512,9 @@ file – its length, tracks, languages, cover art and chapters – in plain
 words, before you convert it, and ends with the drive it is on and how
 much room is left there. <strong>Edit Tags</strong> (Ctrl+T) opens Audio
 Studio’s Tag Editor right inside Quill Converter: every tag of an MP3,
-M4A, M4B or MP4 over five pages, and its cover art.</p>
+M4A, M4B or MP4 over five pages, and its cover art. The Applications key
+or Shift+F10 on a file offers File Properties, Remove from Queue, Move
+Up and Move Down.</p>
 <h3 id="reasons-not-error-codes">Reasons, not error codes</h3>
 <p>When a file fails, the report says why in words you can act on – “The
 file is copy-protected and cannot be converted”, “The output drive is
@@ -556,9 +568,9 @@ sound card or headset by name, or nowhere, and
 is never moved.</p>
 <h3 id="find-any-command-by-name">Find any command by name</h3>
 <p>Can’t remember which menu something is in? <strong>Help &gt; Find a
-Setting or Command</strong> (Ctrl+Alt+Shift+S) searches every menu at
-once. Type part of a name, such as “tags”, arrow to the row you want and
-press Enter. An option also says whether it is on or off.</p>
+Setting or Command</strong> (Ctrl+Shift+P) searches every menu at once.
+Type part of a name, such as “tags”, arrow to the row you want and press
+Enter. An option also says whether it is on or off.</p>
 <h3 id="documents-with-scribe-for-documents">Documents, with Scribe for
 Documents</h3>
 <p><strong>File &gt; Convert Documents with Scribe for
@@ -572,6 +584,12 @@ jobs are in <strong>Conversions on This Computer</strong>
 audio can join the queue as a second step you choose.</p>
 <h3 id="auphonic-only-when-you-ask-a-work-in-progress">Auphonic, only
 when you ask (a work in progress)</h3>
+<p><strong>Since the update after 1.0.0, Auphonic is a beta you switch
+on.</strong> Check <strong>Auphonic (beta)</strong> in File &gt;
+Preferences (Ctrl+,) and everything below appears in the Convert menu at
+once; uncheck it and it is hidden again, with your token, history and
+waiting work kept. If you had already used Auphonic in Quill Converter,
+it starts on for you.</p>
 <p>Auphonic is a work in progress in this version: it has not yet had
 its full test with a real Auphonic account, so the menu and the
 confirmation both say so. Check the results before you rely on them.</p>
@@ -682,6 +700,9 @@ setting says.</li>
 string of lost launches.</li>
 <li><strong>A format’s constraints no longer fail a file</strong> half
 way through a batch.</li>
+<li><strong>More secure sites connect.</strong> A site whose name has
+capital letters connects, and one whose first address drops the
+connection is tried at its next address, as a web browser does.</li>
 </ul>
 <hr />
 <h2 id="known-limits">Known limits</h2>

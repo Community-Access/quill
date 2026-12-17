@@ -20,6 +20,7 @@ from collections.abc import Callable
 from typing import TYPE_CHECKING, Any
 
 from quill.core.counted import plural
+from quill.core.storage import StoreUnreadableError
 from quill.core.wordpress import cdp
 from quill.core.wordpress import checks as chk
 from quill.core.wordpress import local as lc
@@ -338,7 +339,7 @@ class WordPressSiteCheckCommands:
         for kind, item_id in targets:
             ids.setdefault(kind, []).append(item_id)
 
-        def work() -> tuple[sf.SiteFix, int, int]:
+        def work() -> tuple[sf.SiteFix, int, int, str]:
             fresh = sf.fetch_items(api, tuple(ids), statuses=sf.ALL_STATUSES, ids=ids)
             changes: list[tuple[str, int, str]] = []
             items: list[sf.FixedItem] = []
@@ -353,27 +354,27 @@ class WordPressSiteCheckCommands:
                     continue
                 changes.append((page.kind, page.item_id, changed))
                 items.append(sf.FixedItem(page.kind, page.item_id, page.title, page.content))
-            stamps = (
-                sf.batch_outcomes(api.batch(sf.update_requests(changes)), len(changes))
-                if changes
-                else []
-            )
+            # Chunk by chunk: when a later chunk fails, the pages already changed
+            # still get their Undo record below (#2792).
+            stamps, stopped = sf.send_updates(api, changes)
             kept: list[sf.FixedItem] = []
             for item, stamp in zip(items, stamps, strict=True):
                 if stamp:
                     item.after_modified_gmt = stamp
                     kept.append(item)
             fix = sf.SiteFix(lc.new_local_id(), profile.id, lc.now_stamp(), label, kept)
-            return fix, len(items) - len(kept), skipped
+            return fix, len(items) - len(kept), skipped, stopped
 
-        def done(result: tuple[sf.SiteFix, int, int]) -> None:
-            fix, failed, skipped = result
+        def done(result: tuple[sf.SiteFix, int, int, str]) -> None:
+            fix, failed, skipped, stopped = result
             if fix.items:
-                self._fix_store().add(fix)
-                said = (
-                    f"{verb} {_pages(len(fix.items))} on {profile.name}. "
-                    "Undo Site Fix puts them back."
-                )
+                try:
+                    self._fix_store().add(fix)
+                    undo = "Undo Site Fix puts them back."
+                except StoreUnreadableError as error:
+                    # The earlier fixes' undo records are never written over (#3269).
+                    undo = f"Undo Site Fix could not record this change: {error.args[0]}"
+                said = f"{verb} {_pages(len(fix.items))} on {profile.name}. {undo}"
             else:
                 said = f"Nothing was changed on {profile.name}."
             if failed:
@@ -386,6 +387,8 @@ class WordPressSiteCheckCommands:
                     f" {_pages(skipped).capitalize()} changed on the site since and {was} "
                     "left alone."
                 )
+            if stopped:
+                said += f" Sending stopped part-way: {stopped}"
             self.host.announce(said)
 
         self.background(f"sending changes to {profile.name}", work, done)  # type: ignore[attr-defined]
@@ -480,13 +483,19 @@ class WordPressSiteCheckCommands:
                 return
 
             def send() -> int:
-                requests = sf.update_requests([(i.kind, i.item_id, i.before) for i in safe])
-                return sum(1 for s in sf.batch_outcomes(api.batch(requests), len(safe)) if s)
+                # Chunk by chunk, so a later chunk failing still counts what went back.
+                stamps, _stopped = sf.send_updates(
+                    api, [(i.kind, i.item_id, i.before) for i in safe]
+                )
+                return sum(1 for s in stamps if s)
 
             def sent(count: int) -> None:
-                if count:
-                    self._fix_store().mark_undone(profile.id, fix.id)
                 said = f"Put back {_pages(count)} on {profile.name}."
+                if count:
+                    try:
+                        self._fix_store().mark_undone(profile.id, fix.id)
+                    except StoreUnreadableError as error:
+                        said += f" {error.args[0]}"
                 if count < len(safe):
                     said += f" {len(safe) - count} could not be changed; try Undo again later."
                 self.host.announce(said)

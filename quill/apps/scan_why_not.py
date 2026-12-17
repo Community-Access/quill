@@ -46,13 +46,15 @@ def _message(text: str) -> Callable[[Any], str]:
     return lambda _window: text
 
 
-NO_PAGE = (
-    "There is no page yet. Press F5 to scan one, or choose Batch, Add pictures or PDFs "
-    "from this computer."
+NO_PAGE = "There is no page yet. Press F5 to scan one, or choose Batch, Add files (Ctrl+Shift+O)."
+NO_BLANK = (
+    "No page has been judged blank. Diagnose blank page explains a page Scan skipped "
+    "as blank, or one that looked blank and was read with no text found."
 )
 
 #: name -> (is met, the sentence when it is not)
 CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
+    "blank": (lambda w: w.blank_target() is not None, _message(NO_BLANK)),
     "page": (lambda w: w.current is not None, _message(NO_PAGE)),
     "pages": (lambda w: bool(w.pages), _message(NO_PAGE)),
     "two_pages": (
@@ -149,6 +151,7 @@ CONDITIONS: dict[str, tuple[Callable[[Any], bool], Callable[[Any], str]]] = {
 #: Scan menu row has is listed (a test holds that), and "idle" is implied.
 NEEDS: dict[str, tuple[str, ...]] = {
     # File
+    "new_session": (),  # says itself when there is nothing to clear
     "open": (),
     "session": ("pages",),
     "recover": ("recovery",),
@@ -218,6 +221,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "subfolder_include_toggle": (),
     "ai_ask_toggle": (),
     "beta_toggle": (),
+    "twain_toggle": (),
     # Perspective Connect (beta): each says itself why it cannot run (scan_connect).
     "connect_jobs": (),
     "connect_send": (),
@@ -250,6 +254,7 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "preset_save": ("scanner",),
     "online_ocr": ("ai",),
     "import_images": ("room",),
+    "diagnose_blank": ("blank",),
     "ocr_chosen": ("pages", "waiting"),
     "ocr_all": ("pages", "waiting"),
     "inbox_review": ("pages",),
@@ -274,6 +279,9 @@ NEEDS: dict[str, tuple[str, ...]] = {
     "guide": (),
     "keys": (),
     "changes": (),
+    "updates": (),  # not while busy: an install closes Scan
+    "report_issue": (),
+    "email_support": (),
     "about": (),
 }
 
@@ -292,6 +300,8 @@ WHILE_BUSY = frozenset({
     "guide",
     "keys",
     "changes",
+    "report_issue",
+    "email_support",
     "about",
     "tray_settings",
     "tray_hide",

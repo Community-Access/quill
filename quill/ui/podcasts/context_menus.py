@@ -59,12 +59,15 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
         rows.append(("Play Queue &Shuffled", host.podcast_shuffle_queue))
         rows.append(("Save &Lineup...", host.podcast_save_queue_lineup))
         rows.append(("Appl&y Lineup...", host.podcast_apply_queue_lineup))
+        rows.append(("Arrange in the Play Queue &Window...", lambda: _open_queue_window(host)))
     if place_id == "downloads":
         rows.append(("&Pause All Downloads", host.podcast_pause_all_downloads))
         rows.append(("&Resume All Downloads", host.podcast_resume_all_downloads))
         rows.append(("&Free Up Space", host.podcast_free_up_space))
     if place_id == "podcasts":
-        rows.append(("&Refresh All Now", host.podcast_refresh_all_feeds))
+        # _on_check_all_feeds is Podcasts > Refresh All Now's own handler; the
+        # row named a method no frame had, so the Podcasts place had no menu.
+        rows.append(("&Refresh All Now\tCtrl+F5", host._on_check_all_feeds))
         rows.append(("&Add Podcast...", host._podcast_open_add_dialog))
         rows.append(("New &Folder...", host._new_library_folder))
     if place_id == "inbox":
@@ -88,6 +91,14 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
         "personal_audio",
     ):
         rows.append(("Choose Col&umns...", lambda: _open_columns(host)))
+    if place_id not in ("notifications",):
+        # Edit > Copy All, on the place's own menu: its downloaded files.
+        from quill.ui.podcasts.context_rows import _label
+
+        rows.append((
+            _label(host, "Copy All F&iles", "podcasts.copy_all_files", "Alt+Shift+A"),
+            host.podcast_copy_all_files,
+        ))
     rows.append(("", None))
     rows.append(("Re&name This Place...\tF2", lambda: host._on_place_rename(place_id)))
     rows.append(("&Hide This Place\tDelete", lambda: host._on_place_hide(place_id)))
@@ -98,6 +109,12 @@ def place_menu_rows(host: Any, place_id: str) -> list[tuple[str, Any]]:
     # &Places and &Pause); the first keeps its key, a later one finds a free one.
     labels = unique_access_keys([label for label, _run in rows])
     return [(label, run) for label, (_old, run) in zip(labels, rows, strict=True)]
+
+
+def _open_queue_window(host: Any) -> None:
+    from quill.ui.podcasts.queue_row_context import open_queue_window
+
+    open_queue_window(host)
 
 
 def _open_columns(host: Any) -> None:
@@ -159,12 +176,13 @@ def episode_row_menu(host: Any) -> None:
     selected_count = host._episodes.GetSelectedItemCount()
     if selected_count > 1:
         host._append_bulk_episode_items(menu, selected_count)
+        _append_bulk_cast_items(host, menu, selected_count)
     _append_selection_items(host, menu, selected_count)
     # The transport pair and the download-state items act on the player and
     # the transfer, not on the episode, so they stay pinned above the
     # listener's order rather than inside it (as the Manager had them).
-    play_item = menu.Append(wx.ID_ANY, "Pla&y/Pause")
-    stop_item = menu.Append(wx.ID_ANY, "&Stop")
+    play_item = menu.Append(wx.ID_ANY, "Pla&y/Pause\tCtrl+P")  # the Episode menu's keys
+    stop_item = menu.Append(wx.ID_ANY, "&Stop\tCtrl+.")
     menu.Bind(wx.EVT_MENU, lambda _e: host.podcast_toggle_play_pause(), play_item)
     menu.Bind(wx.EVT_MENU, lambda _e: host.podcast_stop(), stop_item)
     queued_item = host._download_queue.get(host._download_item_id(episode))
@@ -185,6 +203,19 @@ def episode_row_menu(host: Any) -> None:
 
         pause_item.SetHelp(dimmed_reason.explain(pause_label, dimmed_reason.not_downloading()))
     menu.Bind(wx.EVT_MENU, lambda _e: host._on_pause_resume_download(None), pause_item)
+    from quill.ui.podcasts import context_rows
+
+    # Cancel Download, Copy File, Copy Files to Folder, and Go to Podcast in a
+    # list that mixes podcasts (context_rows owns the rows every menu shares).
+    cross_show = getattr(host, "_current_show", None) is None
+    context_rows.append_rows(
+        host, menu, context_rows.episode_rows(host, show, episode, cross_show=cross_show)
+    )
+    from quill.ui.podcasts.failure_details_copy import append_copy_details_item
+
+    append_copy_details_item(
+        menu, show, episode, queued_item, lambda text: host._announce(text), wx_module=wx
+    )
     if getattr(host, "_current_place", "") == "recently_expired":
         restore = menu.Append(wx.ID_ANY, "&Restore to the Play Queue")
         menu.Bind(wx.EVT_MENU, lambda _e: host._on_restore_expired((show, episode)), restore)
@@ -198,8 +229,26 @@ def episode_row_menu(host: Any) -> None:
         refresh = menu.Append(wx.ID_ANY, "Refresh Episode Audio...")
         menu.Bind(wx.EVT_MENU, lambda _e: refresh_episode_audio(host), refresh)
     menu.AppendSeparator()
-    build_menu(host, menu, resolved_episode_actions(host))
+    build_menu(host, menu, resolved_episode_actions(host), chords=context_rows.command_chords(host))
+    context_rows.unique_menu_keys(menu)  # the listener's order can pair any two letters
     _popup(host, menu)
+
+
+def _append_bulk_cast_items(host: Any, menu: Any, count: int) -> None:
+    """Hide and Copy for the whole selection, with the keys the list answers."""
+    from quill.ui.podcasts import context_rows
+    from quill.ui.podcasts.hide_episode import HIDE_KEY, hide_selected
+
+    rows = [
+        (
+            context_rows._label(
+                host, f"&Copy {count} Episode Files", "podcasts.copy_files", "Alt+Shift+F"
+            ),
+            host.podcast_copy_files,
+        ),
+        (f"&Hide {count} Episodes\t{HIDE_KEY}", lambda: hide_selected(host)),
+    ]
+    context_rows.append_rows(host, menu, rows)
 
 
 # -- a podcast row (Favorites) ---------------------------------------------------- #
@@ -243,6 +292,23 @@ def podcast_row_menu(host: Any) -> None:
     # menu offered the same verb twice under two names.
     schedule_item = menu.Append(wx.ID_ANY, "Change Sc&hedule...")
     menu.Bind(wx.EVT_MENU, lambda _e: host.change_show_schedule(show), schedule_item)
+    if show.feed_url and not getattr(host, "_safe_mode", False):
+        # Feed Repair's search for this one show (repair.md); the same command
+        # as the tree's and Feed Check's. W, because N is Announce New Episodes.
+        from quill.ui.podcasts.feed_repair_hooks import find_new_address
+
+        find_item = menu.Append(wx.ID_ANY, "Find Ne&w Address...")
+        menu.Bind(wx.EVT_MENU, lambda _e: find_new_address(host, show), find_item)
+    from quill.ui.podcasts import context_rows
+
+    # Refresh All, Copy Downloaded Files, Copy Files to Folder, the download
+    # folder and Remove All Downloads: the same rows as the tree's podcast menu.
+    context_rows.append_rows(host, menu, context_rows.show_rows(host, show))
     menu.AppendSeparator()
-    build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)))
+    build_menu(host, menu, ordered_actions(host, "show", show_actions(host, show)), chords=_KEYS)
+    context_rows.unique_menu_keys(menu)
     _popup(host, menu)
+
+
+#: Cast's own keys for table rows that answer them from a selected podcast row.
+_KEYS = {"refresh": "F5", "show_settings": "Ctrl+Alt+,", "move_to_folder": "Ctrl+Shift+V"}

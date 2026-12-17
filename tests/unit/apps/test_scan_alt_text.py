@@ -194,7 +194,9 @@ def test_key_absence_offers_manual_text_and_sends_nothing(
     monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
     boxes, _ = run_dialog(monkeypatch, scan, lambda dialog: dialog._suggest(None))
     # The reason is a dialog to close, not only a sentence that was easy to miss.
-    assert len(boxes) == 1 and "your own AI key" in boxes[0] and not egress
+    assert len(boxes) == 1 and not egress
+    assert "My ChatGPT plan" in boxes[0] and "My own key" in boxes[0]
+    assert "offline" in boxes[0] and "Nothing was sent" in boxes[0]
     assert not any("Send the reviewed" in box for box in boxes)
     assert scan.current.alt_short == "Existing words"
 
@@ -317,7 +319,22 @@ def test_describe_with_no_key_says_so_in_a_dialog_and_opens_nothing(scan, egress
     monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
     boxes, opened = describer(scan, monkeypatch, SimpleNamespace(connection_in_use="free"))
     scan.describe_page()
-    assert boxes == ["Describing needs your own AI key"] and opened == [] and not egress
+    assert boxes == ["Describing needs an AI that sees pictures"] and opened == []
+    assert not egress
+
+
+def test_describe_on_a_signed_in_chatgpt_plan_opens_the_window(scan, egress, monkeypatch):
+    """A plan-only user was told a key was needed (Scan 1.2); the plan describes too."""
+    from quill.core.ai import own_key, plan_pictures
+
+    monkeypatch.setattr(own_key, "has_own_key", lambda _provider: False)
+    service = SimpleNamespace(connection_in_use="chatgpt")
+    monkeypatch.setattr(
+        plan_pictures, "plan_picture_route", lambda svc: "plan" if svc is service else None
+    )
+    boxes, opened = describer(scan, monkeypatch, service)
+    scan.describe_page()
+    assert boxes == [] and opened == [True] and not egress
 
 
 def test_describe_with_a_key_opens_the_window_as_before(scan, egress, monkeypatch):

@@ -109,7 +109,7 @@ class ChosenRouteSender:
             raise ChosenRouteError(service._failure_sentence(error, connection)) from error
 
     def describe(self) -> str:
-        """The AI in use, as the status bar says it: "My own key, OpenAI, gpt-4o"."""
+        """The AI in use, as the status bar says it: "My own key, OpenAI, gpt-6-luna"."""
         return str(self._service().status_cell())
 
     def choose(self) -> None:

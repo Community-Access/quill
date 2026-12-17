@@ -181,14 +181,12 @@ def import_subscriptions_into_store(
     split as :mod:`quill.core.radio.youtube_takeout`'s importer.
     """
     channel_store = store or ChannelStore()
-    already = {channel.url for channel in channel_store.all()}
-    added = 0
-    for entry in entries:
-        url = f"https://www.youtube.com/channel/{entry.channel_id}"
-        saved = channel_store.add(url, entry.title)
-        if saved is not None and saved.url not in already:
-            already.add(saved.url)
-            added += 1
+    # One read and one write for the whole list (#3525): a per-channel add
+    # rewrote the file n times, and add_many refuses to write at all when the
+    # existing profile cannot be read.
+    added = channel_store.add_many(
+        (f"https://www.youtube.com/channel/{entry.channel_id}", entry.title) for entry in entries
+    )
     return added, len(entries) - added
 
 

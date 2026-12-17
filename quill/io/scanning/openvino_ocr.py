@@ -13,11 +13,16 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 from threading import Event
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from quill.io.ocr import OcrCancelledError, OcrFailedError, OcrLine, OcrResult
 from quill.io.scanning.layout_text import in_reading_order, merge_rows, reflow
 from quill.io.scanning.models import OPENVINO_ID
+
+if TYPE_CHECKING:
+    import numpy as np
+    from numpy.typing import NDArray
+
 
 __all__ = [
     "openvino_available",
@@ -40,7 +45,7 @@ def openvino_devices() -> tuple[str, ...]:
     if not openvino_available():
         return ()
     try:
-        from openvino import Core  # type: ignore[import-not-found]
+        from openvino import Core  # type: ignore[import-not-found, import-untyped]
 
         return tuple(str(device) for device in Core().available_devices)
     except (ImportError, OSError, RuntimeError):
@@ -56,14 +61,16 @@ def _device() -> str:
 
 @lru_cache(maxsize=4)
 def _compiled(path: str, device: str) -> Any:
-    from openvino import Core  # type: ignore[import-not-found]
+    from openvino import Core  # type: ignore[import-not-found, import-untyped]
 
     core = Core()
     return core.compile_model(path, device)
 
 
-def _letterbox(image: Any) -> tuple[Any, float, int, int]:
-    import cv2  # type: ignore[import-not-found]
+def _letterbox(
+    image: NDArray[np.integer[Any] | np.floating[Any]],
+) -> tuple[NDArray[np.float32], float, int, int]:
+    import cv2
     import numpy as np
 
     height, width = image.shape[:2]
@@ -80,8 +87,8 @@ def _letterbox(image: Any) -> tuple[Any, float, int, int]:
     return normalized[np.newaxis, :, :, :].astype(np.float32), scale, left, top
 
 
-def _recognition_image(crop: Any) -> Any:
-    import cv2  # type: ignore[import-not-found]
+def _recognition_image(crop: NDArray[np.uint8]) -> NDArray[np.float32]:
+    import cv2
     import numpy as np
 
     height, width = crop.shape[:2]
@@ -97,7 +104,7 @@ def _recognition_image(crop: Any) -> Any:
     return padded[np.newaxis, :, :, :]
 
 
-def _infer(compiled: Any, tensor: Any) -> Any:
+def _infer(compiled: Any, tensor: NDArray[np.float32]) -> NDArray[np.float32]:
     import numpy as np
 
     output = compiled([tensor])
@@ -106,8 +113,8 @@ def _infer(compiled: Any, tensor: Any) -> Any:
 
 
 def _original_boxes(
-    boxes: Any, *, scale: float, left: int, top: int, width: int, height: int
-) -> Any:
+    boxes: NDArray[Any], *, scale: float, left: int, top: int, width: int, height: int
+) -> NDArray[np.int32]:
     import numpy as np
 
     mapped = np.asarray(boxes, dtype=np.float32).copy()
@@ -138,7 +145,7 @@ def recognize_ppocrv5_openvino(
     if cancel.is_set():
         raise OcrCancelledError("OCR recognition stopped.")
     try:
-        import cv2  # type: ignore[import-not-found]
+        import cv2
         from rapidocr.ch_ppocr_det.main import (  # type: ignore[import-not-found]
             TextDetector,
         )

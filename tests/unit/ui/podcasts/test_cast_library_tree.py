@@ -126,7 +126,11 @@ def test_a_huge_view_is_capped_with_a_row_that_says_how_many_more(
     library_tree.fill_view_children(host, view, "new_episodes")
     rows = tree.rows(view)
     assert len(rows) == 201
-    assert rows[-1] == ("5 more -- use the episode list to see them all", ("more", ""))
+    # The view's id rides on the row, so Enter opens that episode list.
+    assert rows[-1] == (
+        "5 more -- use the episode list to see them all",
+        ("more", library_tree.MORE_IN_VIEW + "new_episodes"),
+    )
 
 
 # -- Favorites ------------------------------------------------------------------- #
@@ -185,3 +189,37 @@ def test_play_on_an_empty_view_is_none_so_the_caller_can_say_why(
 ) -> None:
     _stub_view(monkeypatch, [])
     assert library_tree.first_playable_in_view(library, "inbox") is None
+
+
+def test_load_episodes_on_a_placeholder_reopens_its_parent_and_lands_on_the_first_row() -> None:
+    class _Item:
+        def __init__(self, ok: bool = True) -> None:
+            self._ok = ok
+
+        def IsOk(self) -> bool:  # noqa: N802 - wx's name
+            return self._ok
+
+    placeholder, parent, first = _Item(), _Item(), _Item()
+    calls: list[tuple[str, object]] = []
+
+    class _FakeTree:
+        def GetSelection(self) -> _Item:  # noqa: N802
+            return placeholder
+
+        def GetItemParent(self, item: _Item) -> _Item:  # noqa: N802
+            return parent
+
+        def Collapse(self, item: _Item) -> None:  # noqa: N802
+            calls.append(("collapse", item))
+
+        def Expand(self, item: _Item) -> None:  # noqa: N802
+            calls.append(("expand", item))  # the real tree refills here
+
+        def GetFirstChild(self, item: _Item) -> tuple[_Item, int]:  # noqa: N802
+            return first, 0
+
+        def SelectItem(self, item: _Item) -> None:  # noqa: N802
+            calls.append(("select", item))
+
+    library_tree.reload_placeholder(_FakeTree())
+    assert calls == [("collapse", parent), ("expand", parent), ("select", first)]

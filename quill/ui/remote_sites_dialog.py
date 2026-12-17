@@ -18,6 +18,7 @@ on-accept behaviour accordingly.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
 
@@ -35,6 +36,7 @@ from quill.core.remote_sites import (
     load_sites,
     save_site_with_password,
 )
+from quill.core.storage import StoreUnreadableError
 from quill.ui.dialog_contract import (
     apply_listbox_activation,
     apply_modal_ids,
@@ -280,8 +282,10 @@ class RemoteSitesDialog(wx.Dialog):
     def _on_new_site(self, _event: wx.Event) -> None:
         with _SiteEditorDialog(self, site=None) as editor:
             if editor.ShowModal() == wx.ID_OK and editor.site is not None:
-                save_site_with_password(editor.site, editor.password)
-                self._refresh_sites()
+                if self._store_changed(
+                    lambda: save_site_with_password(editor.site, editor.password)
+                ):
+                    self._refresh_sites()
 
     def _on_edit_site(self, _event: wx.Event) -> None:
         current = self._site_list.selected_site()
@@ -289,8 +293,10 @@ class RemoteSitesDialog(wx.Dialog):
             return
         with _SiteEditorDialog(self, site=current) as editor:
             if editor.ShowModal() == wx.ID_OK and editor.site is not None:
-                save_site_with_password(editor.site, editor.password, previous=current)
-                self._refresh_sites()
+                if self._store_changed(
+                    lambda: save_site_with_password(editor.site, editor.password, previous=current)
+                ):
+                    self._refresh_sites()
 
     def _on_delete_site(self, _event: wx.Event) -> None:
         current = self._site_list.selected_site()
@@ -303,8 +309,25 @@ class RemoteSitesDialog(wx.Dialog):
             self,
         )
         if result == wx.YES:
-            delete_site(current.id)
-            self._refresh_sites()
+            if self._store_changed(lambda: delete_site(current.id)):
+                self._refresh_sites()
+
+    def _store_changed(self, change: Callable[[], object]) -> bool:
+        """Run one change to the saved sites; False (and say why) when refused.
+
+        A sites file that could not be read is never rewritten (#2764).
+        """
+        try:
+            change()
+        except StoreUnreadableError as error:
+            show_message_box(
+                f"{error.args[0]} Nothing was changed.",
+                self.GetTitle(),
+                wx.ICON_WARNING | wx.OK,
+                self,
+            )
+            return False
+        return True
 
     def _on_accept(self, _event: wx.Event | None) -> None:
         site = self._site_list.selected_site()

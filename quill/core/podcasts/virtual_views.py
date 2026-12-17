@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 
-from quill.core.podcasts.finish_window import within_finish_window
+from quill.core.podcasts.finish_window import is_in_progress
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.core.podcasts.subscriptions import PodcastLibrary
 
@@ -112,13 +112,10 @@ def iter_virtual_view_pairs(
             else 0
         )
         for episode in show.episodes:
+            if episode.hidden:  # Hide Episode: out of every view, not only its show's
+                continue
             included = (view_id == "new_episodes" and not episode.played) or (
-                view_id == "continue_listening"
-                and episode.position_ms > 0
-                and not episode.played
-                and not within_finish_window(
-                    episode.position_ms, episode.duration_seconds * 1000, window
-                )
+                view_id == "continue_listening" and is_in_progress(episode, window)
             )
             if included and (hidden is None or not hidden(episode)):
                 yield show, episode

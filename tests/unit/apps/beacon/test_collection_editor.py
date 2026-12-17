@@ -118,7 +118,7 @@ class _FakeDialog:
 
 
 def test_frame_edits_selected_collection(monkeypatch, frame):
-    import quill.apps.beacon.app as appmod
+    import quill.apps.beacon.collections_ui as appmod
 
     col = Collection(name="Read", description="old")
     frame.store.put_collection(col)
@@ -138,7 +138,7 @@ def test_frame_edits_selected_collection(monkeypatch, frame):
 
 
 def test_frame_creates_when_no_collection_selected(monkeypatch, frame):
-    import quill.apps.beacon.app as appmod
+    import quill.apps.beacon.collections_ui as appmod
 
     frame.current_scope = ""  # nothing selected
     monkeypatch.setattr(appmod, "CollectionEditorDialog", _FakeDialog)

@@ -1,6 +1,6 @@
 """Workbench Options: the GitHub Workbench's own preferences (GitHub PRD section 4.1).
 
-Tools > Workbench Options... (Ctrl+Shift+O) in the Workbench's menu bar. A
+Tools > Workbench Options... (Ctrl+,) in the Workbench's menu bar. A
 tabbed dialog parented to the Workbench, so it blocks only the Workbench and
 never the editor, and the editors' main Options get no GitHub page at all
 (decision 6). It reads and writes ``github_workbench.json`` through the

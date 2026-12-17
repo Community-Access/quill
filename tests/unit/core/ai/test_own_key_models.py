@@ -7,11 +7,11 @@ from quill.core.ai import own_key_models as models
 
 def test_luna_6_then_gpt_6_come_first_and_the_rest_by_name() -> None:
     """OpenAI's own names, as a real account listed them on 2026-09-25."""
-    offered = models.ordered(["gpt-4o", "gpt-6-sol", "gpt-6-luna", "chat-latest", "gpt-6-astra"])
-    assert offered == ["gpt-6-luna", "gpt-6-astra", "gpt-6-sol", "chat-latest", "gpt-4o"]
+    offered = models.ordered(["gpt-5.4", "gpt-6-sol", "gpt-6-luna", "chat-latest", "gpt-6-astra"])
+    assert offered == ["gpt-6-luna", "gpt-6-astra", "gpt-6-sol", "chat-latest", "gpt-5.4"]
 
     offered = models.ordered([
-        "gpt-4o",
+        "gpt-5.4",
         "o3",
         "gpt-6-mini",
         "luna-6",
@@ -19,7 +19,7 @@ def test_luna_6_then_gpt_6_come_first_and_the_rest_by_name() -> None:
         "Luna-6-pro",
         "gpt-6",
     ])
-    assert offered == ["luna-6", "Luna-6-pro", "gpt-6", "gpt-6-mini", "gpt-4o", "gpt-60", "o3"]
+    assert offered == ["luna-6", "Luna-6-pro", "gpt-6", "gpt-6-mini", "gpt-5.4", "gpt-60", "o3"]
 
 
 def test_models_that_cannot_answer_text_are_left_out_and_repeats_dropped() -> None:
@@ -33,10 +33,11 @@ def test_models_that_cannot_answer_text_are_left_out_and_repeats_dropped() -> No
         "gpt-3.5-turbo-instruct",
         "gpt-4o-realtime-preview",
         "gpt-image-1",
-        "gpt-4o",
-        "gpt-4o",
+        "gpt-4o",  # OpenAI shuts it down 2027-01-14 (model_fallback.RETIRED)
+        "gpt-5.4",
+        "gpt-5.4",
     ])
-    assert offered == ["gpt-4o"]
+    assert offered == ["gpt-5.4"]
 
 
 def test_every_estimate_says_it_is_one_and_where_the_real_prices_are() -> None:
@@ -59,9 +60,9 @@ def test_a_listing_is_ordered_and_an_error_is_a_sentence(monkeypatch) -> None:
     monkeypatch.setattr(
         assistant_ai,
         "list_assistant_models",
-        lambda *_a, **_k: (["gpt-4o", "tts-1", "gpt-6"], None),
+        lambda *_a, **_k: (["gpt-5.4", "tts-1", "gpt-6"], None),
     )
-    assert models.list_models("sk-test") == (["gpt-6", "gpt-4o"], "")
+    assert models.list_models("sk-test") == (["gpt-6", "gpt-5.4"], "")
     monkeypatch.setattr(
         assistant_ai, "list_assistant_models", lambda *_a, **_k: ([], "Invalid key.")
     )

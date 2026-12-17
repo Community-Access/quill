@@ -53,8 +53,7 @@ from quill.core.settings_portable import (
 )
 from quill.core.storage import write_json_atomic
 from quill.core.structure_announce import HEADING_POSITIONS
-from quill.core.windows_dictation.settings_fields import DictationSettings
-from quill.core.windows_dictation.settings_fields import load_fields as load_dictation_fields
+from quill.core.transcription_settings import EditorDictationSettings, editor_fields
 
 __all__ = ["MAX_SESSION", "SCHEMA", "Settings", "load", "save"]
 
@@ -98,7 +97,7 @@ _MIN_AUTOSAVE_SECONDS = 15
 
 
 @dataclass
-class Settings(DictationSettings):
+class Settings(EditorDictationSettings):
     """Everything QUILL Lite remembers between sessions. Dictation's settings
     are QUILL's own, inherited (windows_dictation/settings_fields.py)."""
 
@@ -316,6 +315,7 @@ class Settings(DictationSettings):
     problems_pane_visible: bool = False  # View > Problems, its pane box: QUILL's names
     problems_check_after_pause: bool = False
     problems_all_open_files: bool = False
+    open_progress_on_start: bool = True  # the Progress window's check box: QUILL's name
     language_servers_enabled: bool = True  # Navigate > Code > Language Servers
     language_servers_off: list[str] = field(default_factory=list)
     language_server_completions: bool = True
@@ -327,6 +327,7 @@ class Settings(DictationSettings):
     #: that rule says to check. Turning it off here silences the live check
     #: everywhere; F7 still reviews on demand, because that one is asked for.
     spell_check_while_typing: bool = True
+    spellcheck_language: str = "en_US"  # QUILL's name: spelling, and a new Word file's w:lang
     #: The two halves of autocorrect, separately, which is QUILL's granularity
     #: and the better one: curly quotes and em dashes are different opinions and
     #: somebody may well want one without the other (bad.md T5). The Customize
@@ -461,6 +462,7 @@ class Settings(DictationSettings):
         self.markdown_hard_break_style = normalise_hard_break_style(self.markdown_hard_break_style)
         if self.spell_aloud_style not in _LETTER_STYLES:
             self.spell_aloud_style = "letters"
+        self.spellcheck_language = str(self.spellcheck_language or "").strip() or "en_US"
         if self.spell_review_context_mode not in {"sentence", "paragraph"}:
             self.spell_review_context_mode = "sentence"
         # Back to "before" rather than to "after", because "before" is the one
@@ -502,7 +504,7 @@ class Settings(DictationSettings):
             _coerce_action_feedback(self.windows_dictation_phrase_feedback)
         )
         data = asdict(self)
-        for name, value in (load_dictation_fields(data) | load_connection_fields(data)).items():
+        for name, value in (editor_fields(data) | load_connection_fields(data)).items():
             setattr(self, name, value)  # the same cleaning QUILL's loader does
         return self
 

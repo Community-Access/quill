@@ -79,7 +79,7 @@ class _Host(ConverterAuphonicMixin):
         self._busy = False
         self._cancel: Any = None
         self._entries: list[Any] = []
-        self._settings = ConverterSettings()
+        self._settings = ConverterSettings(auphonic_beta=True)  # Preferences, Auphonic (beta)
         self.frame = None
         self.dest = tmp_path / "out"
         self._last_report = ""

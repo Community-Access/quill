@@ -23,6 +23,14 @@ Usage::
 
 Exits non-zero, listing every offending package, when a requirement is missing
 or the installed version does not satisfy it.
+
+``--repo <clone>`` also checks that ``import quill`` in that interpreter loads
+the clone being built. An editable install points ``quill`` at whichever clone
+ran ``pip install -e``, so a build in a second clone or worktree used to bundle
+the *other* clone's code with a clean exit -- QUILL Cast's 2026-12-14 demo build
+shipped stale modules and no ``quill.ui.list_enter_hook``, so Chapter Review
+could not open. ``scripts/BuildEnv.ps1`` puts the clone first on PYTHONPATH;
+this proves it took.
 """
 
 from __future__ import annotations
@@ -31,6 +39,7 @@ import argparse
 import json
 import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 
@@ -142,6 +151,30 @@ def check(groups: list[str], python: str | None) -> list[str]:
     return problems
 
 
+def quill_source_problem(repo: Path, python: str | None) -> str | None:
+    """Why ``import quill`` in ``python`` does not load ``repo/quill``, or None."""
+    # From a neutral folder: `-c` puts the working directory first on sys.path,
+    # and a check run from the clone's root would pass by finding ./quill even
+    # when PyInstaller (run from the app's folder) would not.
+    result = subprocess.run(
+        [python or sys.executable, "-c", "import quill; print(quill.__file__)"],
+        capture_output=True,
+        text=True,
+        check=False,
+        cwd=tempfile.gettempdir(),
+    )
+    if result.returncode != 0:
+        return f"quill: cannot be imported ({result.stderr.strip().splitlines()[-1:]})"
+    loaded = Path(result.stdout.strip()).resolve().parent
+    expected = (repo / "quill").resolve()
+    if loaded != expected:
+        return (
+            f"quill: imports from {loaded}, not the clone being built ({expected}); "
+            f"put {repo.resolve()} first on PYTHONPATH (scripts/BuildEnv.ps1 does)"
+        )
+    return None
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument(
@@ -154,10 +187,19 @@ def main() -> int:
         default=None,
         help="Interpreter to inspect. Defaults to the one running this script.",
     )
+    parser.add_argument(
+        "--repo",
+        default=None,
+        help="The clone being built: fail unless `import quill` loads its quill package.",
+    )
     args = parser.parse_args()
 
     groups = [g.strip() for g in args.groups.split(",") if g.strip()]
     problems = check(groups, args.python)
+    if args.repo:
+        source = quill_source_problem(Path(args.repo), args.python)
+        if source:
+            problems.append(source)
     target = args.python or sys.executable
     if problems:
         print(f"Build environment does not match pyproject [{', '.join(groups)}]:", file=sys.stderr)

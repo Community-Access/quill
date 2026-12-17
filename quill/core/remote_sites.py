@@ -37,7 +37,12 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    read_json,
+    read_json_strict,
+    write_json_atomic,
+)
 
 # Protocol identifiers. ``extra`` keys are conventionally prefixed with the
 # protocol name (e.g. ``s3_bucket``, ``webdav_base``) so the dialog UI can
@@ -153,20 +158,34 @@ def _sites_path() -> Path:
     return Path(app_data_dir()) / _SITES_FILENAME
 
 
-def load_sites() -> list[RemoteSite]:
-    """Return saved sites sorted by friendly name (case-insensitive)."""
+def load_sites(*, for_change: bool = False) -> list[RemoteSite]:
+    """Return saved sites sorted by friendly name (case-insensitive).
 
-    raw = read_json(_sites_path(), [])
+    One hand-edited row (a port of ``"abc"``) skips itself, not the list. With
+    *for_change*, a file that exists but could not be read or holds no list
+    raises :class:`StoreUnreadableError` instead of reading as empty, so a save
+    never writes over it (#2764, family #3843).
+    """
+
+    path = _sites_path()
+    raw = read_json_strict(path, []) if for_change else read_json(path, [])
     # Accept the versioned envelope {"schema_version", "sites": [...]} and the
     # legacy bare list, so old files keep loading.
     items = raw.get("sites", []) if isinstance(raw, dict) else raw
     if not isinstance(items, list):
+        if for_change:
+            raise StoreUnreadableError(
+                f"{path.name} is damaged; it was left as it is.", damaged=True
+            )
         return []
     sites: list[RemoteSite] = []
     for item in items:
         if not isinstance(item, dict):
             continue
-        site = RemoteSite.from_dict(item).normalised()
+        try:
+            site = RemoteSite.from_dict(item).normalised()
+        except (TypeError, ValueError, OverflowError):
+            continue
         if site.id:
             sites.append(site)
     return sorted(sites, key=lambda site: site.name.lower())
@@ -186,7 +205,7 @@ def upsert_site(site: RemoteSite) -> list[RemoteSite]:
     normalised = site.normalised()
     if not normalised.id:
         raise ValueError("RemoteSite.id is required")
-    others = [existing for existing in load_sites() if existing.id != normalised.id]
+    others = [existing for existing in load_sites(for_change=True) if existing.id != normalised.id]
     others.append(normalised)
     save_sites(others)
     return load_sites()
@@ -218,19 +237,23 @@ def save_site_with_password(
     """
 
     if previous is None:
-        taken = {existing.id for existing in load_sites()}
+        taken = {existing.id for existing in load_sites(for_change=True)}
         site.id = unique_site_id(site.id or site.name, taken)
-    elif not password and (
-        previous.host.strip().lower() != site.host.strip().lower()
-        or previous.port != site.port
-        or previous.protocol != site.protocol
-        or previous.username.strip() != site.username.strip()
+    upsert_site(site)  # first: a refused save must not have cost the password
+    if (
+        previous is not None
+        and not password
+        and (
+            previous.host.strip().lower() != site.host.strip().lower()
+            or previous.port != site.port
+            or previous.protocol != site.protocol
+            or previous.username.strip() != site.username.strip()
+        )
     ):
         try:
             delete_password(site.id)
         except Exception:  # noqa: BLE001 - cleanup must not block the save
             pass
-    upsert_site(site)
     if password:
         save_password(site.id, password)
     return site
@@ -240,7 +263,7 @@ def delete_site(site_id: str) -> list[RemoteSite]:
     """Remove the site with ``site_id`` and return the surviving list."""
 
     target = site_id.strip()
-    remaining = [site for site in load_sites() if site.id != target]
+    remaining = [site for site in load_sites(for_change=True) if site.id != target]
     save_sites(remaining)
     # Best-effort: drop the stored password too. Failures here are not fatal
     # because the user can always re-enter a password.

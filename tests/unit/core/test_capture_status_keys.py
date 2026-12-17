@@ -117,7 +117,7 @@ def test_every_status_bar_gives_its_cells_their_own_arrow_keys():
     root = Path(__file__).resolve().parents[3] / "quill" / "ui"
     bars = [
         "workbench_status_bar.py",
-        "main_frame_statusbar.py",
+        "status_bar_role.py",
         "radio/status_bar.py",
         "podcasts/status_bar.py",
         "weather/status_bar.py",
@@ -125,3 +125,6 @@ def test_every_status_bar_gives_its_cells_their_own_arrow_keys():
     ]
     for name in bars:
         assert "wx.BU_EXACTFIT | wx.WANTS_CHARS" in (root / name).read_text(encoding="utf-8"), name
+    assert "make_status_cell(self," in (root / "main_frame_statusbar.py").read_text(
+        encoding="utf-8"
+    )

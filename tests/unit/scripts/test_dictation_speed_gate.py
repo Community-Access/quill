@@ -48,7 +48,9 @@ def test_every_recommendable_model_has_measured_figures() -> None:
     from quill.core.windows_dictation.model_types import MEASURED
 
     found = _gate().recommendable()
-    assert {"moonshine", "parakeet", "parakeet_unified"} <= set(found)
+    assert {"moonshine", "parakeet_ultra", "parakeet_unified"} <= set(found)
+    # Superseded models are never recommended, so never gated.
+    assert not {"parakeet", "whisper_medium", "whisper_large_v3"} & set(found)
     for model_id, languages in found.items():
         assert MEASURED[model_id].word_errors is not None
         if "es" in languages:

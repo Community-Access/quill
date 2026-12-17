@@ -137,15 +137,22 @@ class FormsPublishCommands(
             if not form.id:
                 self.host.announce(f"{profile.name} did not say whether it kept the form.")
                 return
-            store.set_link(
-                path,
-                pub.Link(profile.id, form.id, form.title or title, form.updated_at, form.status),
-            )
+            remembered = "Insert Form Into Page puts it on a page."
+            try:
+                store.set_link(
+                    path,
+                    pub.Link(
+                        profile.id, form.id, form.title or title, form.updated_at, form.status
+                    ),
+                )
+            except pub.StoreUnreadableError as error:
+                # Sent, but the link is never saved over an unreadable store (#2764).
+                remembered = f"{error.args[0]} The link to this form was not remembered."
             state = "live" if form.live else f"a {form.status}"
             verb = "Published" if existing is None else "Updated"
             self.host.announce(
                 f"{verb} {form.title or title} on {profile.name}, form {form.id}, {state}. "
-                "Insert Form Into Page puts it on a page."
+                f"{remembered}"
             )
 
         self.site_work(f"publishing to {profile.name}", send, sent)

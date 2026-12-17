@@ -10,6 +10,7 @@ from __future__ import annotations
 import html
 import json
 
+from quill.core.podcasts.transcripts import TranscriptCue, cues_to_srt, cues_to_vtt
 from quill.core.speech.provider import TranscriptionResult, TranscriptionSegment
 
 
@@ -73,28 +74,28 @@ def to_html(result: TranscriptionResult) -> str:
     )
 
 
+def _cues(segments: tuple[TranscriptionSegment, ...]) -> list[TranscriptCue]:
+    """Use the recording writers for the same timings, labels and WebVTT escaping."""
+    cues = []
+    for segment in segments:
+        text = "\n".join(line.strip() for line in segment.text.splitlines() if line.strip())
+        if not text:
+            continue
+        start = max(0, round(segment.start_seconds * 1000))
+        end = max(start + 1, round(segment.end_seconds * 1000))
+        name = " ".join(str(getattr(segment, "speaker", "") or "").split())
+        cues.append(TranscriptCue(start, end, text, name))
+    return cues
+
+
 def to_srt(segments: tuple[TranscriptionSegment, ...]) -> str:
-    """SubRip (.srt) captions. Indices are 1-based; times use a comma."""
-    blocks: list[str] = []
-    for index, segment in enumerate(segments, start=1):
-        blocks.append(
-            f"{index}\n"
-            f"{_srt_timestamp(segment.start_seconds)} --> {_srt_timestamp(segment.end_seconds)}\n"
-            f"{segment.text.strip()}\n"
-        )
-    return "\n".join(blocks)
+    """SubRip (.srt) captions. Indices are 1-based. Times use a comma."""
+    return cues_to_srt(_cues(segments))
 
 
 def to_vtt(segments: tuple[TranscriptionSegment, ...]) -> str:
-    """WebVTT (.vtt) captions. Header + dot-separated times."""
-    parts = ["WEBVTT", ""]
-    for segment in segments:
-        parts.append(
-            f"{_vtt_timestamp(segment.start_seconds)} --> {_vtt_timestamp(segment.end_seconds)}"
-        )
-        parts.append(segment.text.strip())
-        parts.append("")
-    return "\n".join(parts)
+    """WebVTT (.vtt) captions. Header and dot-separated times."""
+    return cues_to_vtt(_cues(segments))
 
 
 def to_json(result: TranscriptionResult) -> str:
@@ -116,25 +117,3 @@ def to_json(result: TranscriptionResult) -> str:
         "warnings": list(result.warnings),
     }
     return json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
-
-
-def _clamp(seconds: float) -> float:
-    return seconds if seconds > 0 else 0.0
-
-
-def _split_hms_ms(seconds: float) -> tuple[int, int, int, int]:
-    total_ms = int(round(_clamp(seconds) * 1000))
-    hours, total_ms = divmod(total_ms, 3_600_000)
-    minutes, total_ms = divmod(total_ms, 60_000)
-    secs, millis = divmod(total_ms, 1000)
-    return hours, minutes, secs, millis
-
-
-def _srt_timestamp(seconds: float) -> str:
-    h, m, s, ms = _split_hms_ms(seconds)
-    return f"{h:02d}:{m:02d}:{s:02d},{ms:03d}"
-
-
-def _vtt_timestamp(seconds: float) -> str:
-    h, m, s, ms = _split_hms_ms(seconds)
-    return f"{h:02d}:{m:02d}:{s:02d}.{ms:03d}"

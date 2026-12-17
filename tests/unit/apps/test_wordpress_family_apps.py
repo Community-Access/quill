@@ -80,6 +80,8 @@ def test_cast_episode_carries_file_notes_chapters_and_cached_transcript(
     assert episode.chapters == (Chapter(90.0, "News"),)
     assert episode.transcript == "s1/g1"
     assert episode.podcast == "Morning Show"
+    # Its place in Cast's library, so a transcript made while posting is kept.
+    assert (episode.show_id, episode.episode_guid) == ("s1", "g1")
 
 
 def test_cast_episode_without_a_download_reads_chapters_from_the_notes(monkeypatch) -> None:
@@ -113,9 +115,10 @@ def test_cast_with_nothing_selected_says_so(app) -> None:
 
 
 def test_cast_menu_row_has_its_key() -> None:
-    source = (_APPS / "podcasts_menu.py").read_text(encoding="utf-8")
-    assert '"Post This Episode to WordPress...\\tCtrl+Alt+P"' in source
-    assert "post_selected_episode(self)" in source
+    # On the Episode menu, with a letter of its own, since R-MENUS.
+    source = (_APPS / "podcasts_menu_episode.py").read_text(encoding="utf-8")
+    assert '"Post This Episode to &WordPress...\\tCtrl+Alt+P"' in source
+    assert "post_selected_episode(app)" in source
 
 
 # --------------------------------------------------------------------------- #

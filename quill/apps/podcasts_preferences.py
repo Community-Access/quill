@@ -22,7 +22,8 @@ from quill.core.action_feedback import ACTION_FEEDBACK_LABELS
 from quill.core.podcasts import notices
 from quill.core.podcasts.refresh_policy import INTERVAL_CHOICES
 from quill.core.podcasts.watched_folders import ORIGINALS, TELLS
-from quill.ui import app_sounds, slider_keys
+from quill.ui import app_sounds, slider_keys, speed_prefs
+from quill.ui.podcasts.auto_refresh_rows import apply_auto_refresh, refresh_rows
 from quill.ui.podcasts.preferences_window import AppRow
 
 __all__ = ["CastPreferencesMixin", "app_rows"]
@@ -103,6 +104,22 @@ def app_rows(host: Any) -> list[AppRow]:
             action=lambda: slider_keys.choose(host),
         ),
         AppRow(
+            "speed_steps",
+            speed_prefs.STEPS_BUTTON_LABEL,
+            speed_prefs.STEPS_BUTTON_HELP,
+            "opens",
+            kind="action",
+            action=lambda: speed_prefs.choose_steps(host),
+        ),
+        AppRow(
+            "fastest_speed",
+            speed_prefs.FASTEST_BUTTON_LABEL,
+            speed_prefs.FASTEST_BUTTON_HELP,
+            "opens",
+            kind="action",
+            action=lambda: speed_prefs.choose_fastest(host),
+        ),
+        AppRow(
             "release_channel",
             f"Change release channel (now {_shown_channel()})...",
             "Stable, Beta or Dev: which versions Cast offers you. Opens the "
@@ -138,6 +155,7 @@ def app_rows(host: Any) -> list[AppRow]:
             kind="choice",
             options=tuple(FORMAT_LABELS.items()),
         ),
+        *refresh_rows(host),  # Refresh all podcasts automatically (auto_refresh_rows)
         AppRow(
             "podcast_check_enabled",
             "Look for new episodes on a &schedule",
@@ -290,7 +308,7 @@ def app_rows(host: Any) -> list[AppRow]:
         AppRow(
             "ai_help_enabled",
             "AI help (sends the show notes you ask about to QUILL's servers) (&J)",
-            "Help > AI Features: summarize, explain or ask about the show notes "
+            "The AI menu: summarize, explain or ask about the show notes "
             "of the episode you are on, and describe a picture. The notes you ask "
             "about are sent over the internet to QUILL and on to OpenAI, or "
             "straight to OpenAI or Google on your own key or plan. Off until you "
@@ -310,6 +328,9 @@ def app_rows(host: Any) -> list[AppRow]:
         ),
     ]
     for kind in notices.KINDS:
+        if kind == notices.TRANSCRIPTION_FINISHED:
+            rows.append(_transcription_row())
+            continue
         rows.append(
             AppRow(
                 notices.SWITCH_FIELDS[kind],
@@ -321,6 +342,25 @@ def app_rows(host: Any) -> list[AppRow]:
             )
         )
     return rows
+
+
+def _transcription_row() -> AppRow:
+    """The seventh switch, worded as the family words it in every app (complete.md 7).
+
+    Unlike the six, off does not stop the notice being written: the notice is
+    the way back to the transcript. It governs the Windows notification. Access
+    key H, from "finishes": every earlier letter is claimed on this page (GATE-14).
+    """
+    return AppRow(
+        notices.SWITCH_FIELDS[notices.TRANSCRIPTION_FINISHED],
+        "Pop up a notification when a transcription finis&hes",
+        "A Windows notification, Transcript ready, when a transcription Cast ran "
+        "finishes while Cast is not in front; your screen reader reads it, and "
+        "choosing it opens the transcript. Off, the notice is still kept in "
+        "Notifications; a transcription that fails is always told, even in Quiet "
+        "Hours.",
+        "telling",
+    )
 
 
 def _letter(kind: str) -> str:
@@ -404,9 +444,10 @@ class CastPreferencesMixin:
                 )
             else:
                 startup_said = "Windows did not allow the startup setting to change."
+        auto_said = apply_auto_refresh(self, app_changes)
         for key, value in app_changes.items():
             setattr(history, key, value)
-        written = 0
+        written = int(bool(auto_said))
         for setting_id, value in default_changes.items():
             definition = settings_catalog.definition(setting_id)
             if definition is not None and set_value(library, definition, value, level=LEVEL_GLOBAL):
@@ -431,9 +472,9 @@ class CastPreferencesMixin:
             folder_said = follow_new_folder(
                 getattr(self, "_podcast_download_queue", None), old_root, download_root()
             )
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        if menu_bar is not None and hasattr(self, "_resume_menu_item_id"):
-            menu_bar.Check(int(self._resume_menu_item_id), history.resume_on_launch)  # type: ignore[attr-defined]
+        from quill.apps.podcasts_menu_tools import check_menu_item
+
+        check_menu_item(getattr(self, "_resume_menu_item", None), history.resume_on_launch)
         monitor = getattr(self, "_podcast_check_monitor", None)
         said = ""
         # Any of the four check rows: retuning only the cadence used to leave
@@ -449,7 +490,9 @@ class CastPreferencesMixin:
             pending = bool(app_changes or written)
             self._announce(  # type: ignore[attr-defined]
                 changes_result(
-                    count, pending=pending, extra=(speed_said, folder_said, startup_said, said)
+                    count,
+                    pending=pending,
+                    extra=(auto_said, speed_said, folder_said, startup_said, said),
                 )
             )
             if app_changes:
@@ -511,9 +554,9 @@ class CastPreferencesMixin:
         history = self._podcast_history  # type: ignore[attr-defined]
         history.resume_on_launch = not history.resume_on_launch
         podcast_history.save_history(app_data_dir(), history)
-        menu_bar = self.frame.GetMenuBar()  # type: ignore[attr-defined]
-        if menu_bar is not None and hasattr(self, "_resume_menu_item_id"):
-            menu_bar.Check(int(self._resume_menu_item_id), history.resume_on_launch)  # type: ignore[attr-defined]
+        from quill.apps.podcasts_menu_tools import check_menu_item
+
+        check_menu_item(getattr(self, "_resume_menu_item", None), history.resume_on_launch)
         self._announce(  # type: ignore[attr-defined]
             "QUILL Cast will pick up where you left off at launch."
             if history.resume_on_launch

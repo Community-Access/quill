@@ -7,7 +7,6 @@ See docs/planning/apps.md for why this works without touching the mixin.
 
 from __future__ import annotations
 
-import os
 import sys
 
 import wx
@@ -45,6 +44,7 @@ from quill.ui.podcasts.manager_verbs import ManagerVerbsMixin
 from quill.ui.podcasts.places import CastPlacesMixin
 from quill.ui.podcasts.places_host import CastPlacesHostMixin
 from quill.ui.podcasts.quick_play_commands import CastQuickPlayMixin
+from quill.ui.podcasts.recording import CastRecordingMixin
 from quill.ui.podcasts.startup_load import CastStartupLoadMixin
 from quill.ui.podcasts.view_preparation import CastViewPreparationMixin
 from quill.ui.podcasts.winamp_mixin import CastWinampKeysMixin
@@ -75,6 +75,7 @@ class PodcastsAppFrame(
     CastHelpSurfacesMixin,
     CastMenuBarMixin,
     CastMainPanelMixin,
+    CastRecordingMixin,
     CastAiMixin,  # the shared hosted AI, through an adapter (ear.md A1)
     CastPlacesMixin,
     CastStartupLoadMixin,
@@ -101,7 +102,7 @@ class PodcastsAppFrame(
     QuillinsAppMixin,
     ListeningAppSupportMixin,
 ):
-    def __init__(self, *, safe_mode: bool = False) -> None:
+    def __init__(self, *, safe_mode: bool = False, resume_last_on_launch: bool = True) -> None:
         self._init_app_shell(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 460, 360), app_id="cast"
         )
@@ -171,7 +172,7 @@ class PodcastsAppFrame(
             "previous": self.podcast_previous_chapter,
         })
         self._register_cast_tray_hotkey()  # podcasts_routes.py, qc.md C2-01
-        # Per-command system-wide hotkeys (Help > Global Hotkeys...). Register
+        # Per-command system-wide hotkeys (Tools > Global Hotkeys...). Register
         # the show/hide command so a key assigned there dispatches; the
         # transport commands (podcasts.play_pause/stop) are registered above. We do NOT call
         # _register_global_hotkey_commands -- that also adds the sticky-note /
@@ -198,7 +199,9 @@ class PodcastsAppFrame(
         self.frame.Bind(wx.EVT_CLOSE, self._on_cast_app_close)
         # Main-window navigation is handled by _on_main_char_hook. The Winamp
         # playback letters are bound only on the separate Now Playing window.
-        self._when_cast_library_ready(self._maybe_resume_last_episode)
+        self._when_cast_library_ready(self._resume_cast_recordings)
+        if resume_last_on_launch:
+            self._when_cast_library_ready(self._maybe_resume_last_episode)
         # Deferred (CallAfter), not inline: this touches the network, and a
         # launch is not the place to do that before the window is even up.
         self._when_cast_library_ready(self._maybe_check_updates_on_startup)
@@ -257,9 +260,9 @@ class PodcastsAppFrame(
             show = self._podcast_library.find_show(show_id)
         if show is None:
             return []
-        from quill.core.podcasts.sorting import sort_episodes
+        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
 
-        return [(show, episode) for episode in sort_episodes(show.episodes, "newest_first")]
+        return [(show, e) for e in sort_episodes(listed_episodes(show), "newest_first")]
 
     def _winamp_selected_index(self) -> int:
         if self._content_is_list():
@@ -324,23 +327,23 @@ class PodcastsAppFrame(
             return
         if data[0] != "placeholder":
             return  # already filled
-        from quill.core.podcasts.sorting import sort_episodes
+        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
+        from quill.ui.podcasts.library_tree_updates import row_key
 
         show = self._podcast_library.find_show(data[1])
         tree.DeleteChildren(item)
         if show is None:
             return
-        ordered = sort_episodes(show.episodes, "newest_first", limit=self._EPISODES_PER_SHOW_NODE)
+        listed = listed_episodes(show)  # Hide Episode
+        ordered = sort_episodes(listed, "newest_first", limit=self._EPISODES_PER_SHOW_NODE)
         for episode in ordered:
             ep_item = tree.AppendItem(item, episode.title)
             key = ("episode", f"{show.id}\x00{episode.guid}")
             tree.SetItemData(ep_item, key)
-            from quill.ui.podcasts.library_tree_updates import row_key
-
             self.__dict__.setdefault("_cast_tree_episode_items", {})[row_key(self, ep_item)] = (
                 ep_item
             )
-        hidden = len(show.episodes) - self._EPISODES_PER_SHOW_NODE
+        hidden = len(listed) - self._EPISODES_PER_SHOW_NODE
         if hidden > 0:
             more = tree.AppendItem(
                 item, f"{hidden} older episode(s) -- open the Podcast Manager to see them"
@@ -420,22 +423,23 @@ class PodcastsAppFrame(
             show_id, _, guid = key.partition("\x00")
             self._play_specific_episode(show_id, guid)
             return
-        if kind == "more":
-            show = self._podcast_library.find_show(key)
-            if show is not None:
-                self._open_show_in_place(show)
+        if kind in ("more", "view", "placeholder", "placeholder_view", "review", "review_show"):
+            # One answer with the context menu's first row
+            # (podcasts_library_actions._library_row_primary): an "N more" row
+            # opens what its label names, a view opens, a placeholder loads.
+            primary = self._library_row_primary(kind, key)
+            if primary is not None:
+                primary[1]()
             return
         if kind == "action":
-            # The empty-library filler rows. Add Podcast and Search open the
-            # same dialog (its search box leads and its URL field sits below);
-            # Import goes straight to the OPML chooser.
+            # Empty-library rows: Add by URL and Find open one window, each on its
+            # own field (address, search); Import opens the OPML chooser.
             if key == "import":
                 self._podcast_open_import_opml()
+            elif key == "add":
+                self._podcast_open_add_dialog("address")
             else:
                 self._podcast_open_add_dialog()
-            return
-        if kind == "view":
-            self.show_place(key)
             return
         event.Skip()  # a folder: let the tree toggle it
 
@@ -445,7 +449,7 @@ class PodcastsAppFrame(
             self._on_library_activated(event)
             return
         if code in (wx.WXK_DELETE, wx.WXK_NUMPAD_DELETE):
-            self._on_library_remove()
+            self._on_library_delete_key(event)  # Ctrl+Delete hides an episode
             return
         if code == wx.WXK_F2:
             self._on_library_rename_key()
@@ -469,12 +473,12 @@ class PodcastsAppFrame(
         event.Skip()
 
     def _play_show_next_episode(self, show_id: str) -> None:
-        from quill.core.podcasts.sorting import sort_episodes
+        from quill.core.podcasts.sorting import listed_episodes, sort_episodes
 
         show = self._podcast_library.find_show(show_id)
         if show is None:
             return
-        ordered = sort_episodes(show.episodes, "unplayed_first")
+        ordered = sort_episodes(listed_episodes(show), "unplayed_first")
         if not ordered:
             self._announce(f"{show.title} has no episodes yet.")
             return
@@ -688,49 +692,26 @@ class PodcastsAppFrame(
 
 
 def main() -> int:
+    from quill.apps.cast_launch import cast_runtime, dispatch_cast_launch, prepare_cast_launch
     from quill.core.data_location import apply_pending_at_launch
-
-    # A queued Data Folder move/import applies before a single data file is
-    # read (mirrors quill.__main__.main -- the family shares one profile, so
-    # whichever app launches next must be the one to apply it).
-    apply_pending_at_launch()
-    from quill.stability.safe_mode import should_enable_safe_mode
-
-    safe_mode = should_enable_safe_mode(sys.argv[1:], os.environ)
-    from quill.core import components
-    from quill.core.podcasts.opml_cli import opml_path_from_argv
-
-    components.register_running_app("cast", REQUIRED_COMPONENTS)
     from quill.core.paths import app_data_dir
     from quill.platform.windows.dpi_awareness import enable_dpi_awareness
     from quill.stability.logging_config import configure_logging
-
-    log_listener = configure_logging(app_data_dir() / "logs")  # none before 2026-12-06
-    enable_dpi_awareness()  # before the first window, or Windows stretches it (#1702)
-    app = wx.App()
-    frame = PodcastsAppFrame(safe_mode=safe_mode)
     from quill.ui.startup_launch import present_at_launch
 
-    present_at_launch(frame, "QUILL Cast", raise_window=False)  # --tray: a login launch
-    # A subscription list opened from Explorer (the .opml association the
-    # installer offers). Deferred with CallAfter rather than run here: the
-    # window has to exist and be showing before a modal import appears over it,
-    # or the import is the first thing on screen and the app looks like it
-    # failed to start.
-    opml_path = opml_path_from_argv(sys.argv[1:])
-    if opml_path is not None:
-        wx.CallAfter(frame.podcast_import_opml_file, opml_path)
-    # A quill-cast:// link somebody opened (Share This Moment). Deferred for the
-    # same reason, and refused unless it names a podcast already in the library
-    # -- see ui/podcasts/share_moment.open_share_link.
-    for argument in sys.argv[1:]:
-        if argument.lower().startswith("quill-cast://"):
-            from quill.ui.podcasts.share_moment import open_share_link
-
-            wx.CallAfter(open_share_link, frame, argument)
-            break
-    app.MainLoop()
-    log_listener.stop()
+    launch = prepare_cast_launch(sys.argv[1:], apply_pending_at_launch)
+    if isinstance(launch, int):
+        return launch
+    with cast_runtime(launch, REQUIRED_COMPONENTS) as cleanup:
+        log_listener = configure_logging(app_data_dir() / "logs")
+        cleanup.callback(log_listener.stop)
+        enable_dpi_awareness()
+        app = wx.App()
+        frame = PodcastsAppFrame(safe_mode=launch.safe_mode, resume_last_on_launch=not launch.link)
+        in_tray = False if launch.link else None
+        present_at_launch(frame, "QUILL Cast", in_tray=in_tray, raise_window=False)
+        with dispatch_cast_launch(frame, launch):
+            app.MainLoop()
     return 0
 
 

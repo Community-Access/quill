@@ -259,11 +259,9 @@ def test_chart_like_answers_are_shown_as_the_text_they_are() -> None:
 
 def test_scan_and_weather_never_offer_copilot_or_codex() -> None:
     from quill.core.ai.app_connections import excluded_connections
-    from quill.core.ai.connection_caps import CHATGPT, CODEX, COPILOT, FREE
+    from quill.core.ai.connection_caps import CODEX, COPILOT, FREE
 
-    # Scan's every AI feature reads or makes a picture with the person's own
-    # key, so it offers neither the free AI nor a ChatGPT plan (2026-12-08).
-    assert excluded_connections("scan") == {FREE, CHATGPT, COPILOT, CODEX}
+    assert excluded_connections("scan") == {FREE, COPILOT, CODEX}
     assert excluded_connections("weather") == {COPILOT, CODEX}
     assert excluded_connections("radio") == frozenset()
     assert excluded_connections("") == frozenset()
@@ -316,7 +314,7 @@ def test_usage_has_no_copilot_line_where_copilot_is_never_offered() -> None:
     assert [row.connection for row in usage.usage_rows(offered)] == ["free", "copilot"]
 
 
-def test_scan_offers_own_key_and_auto_only_and_auto_finds_the_key() -> None:
+def test_scan_offers_chatgpt_and_own_key_including_auto() -> None:
     from quill.core.ai.app_connections import excluded_connections, own_key_providers
 
     facts = ConnectionFacts(
@@ -326,8 +324,8 @@ def test_scan_offers_own_key_and_auto_only_and_auto_finds_the_key() -> None:
         own_key_ready=True,
         excluded=excluded_connections("scan"),
     )
-    assert [row.connection for row in choice.row_states(facts)] == ["own_key", "auto"]
+    assert [row.connection for row in choice.row_states(facts)] == ["chatgpt", "own_key", "auto"]
     assert choice.ready(facts, "auto")
-    assert not choice.ready(facts, "free") and not choice.ready(facts, "chatgpt")
+    assert not choice.ready(facts, "free") and choice.ready(facts, "chatgpt")
     assert own_key_providers("scan") == ("openai", "gemini", "claude")
     assert own_key_providers("radio") is None

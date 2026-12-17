@@ -270,7 +270,7 @@ def _frame() -> Any:
 
 
 def _manifest(quillin_id: str = "com.example.t") -> Any:
-    return SimpleNamespace(id=quillin_id)
+    return SimpleNamespace(id=quillin_id, capabilities=())
 
 
 def test_a_timer_tick_is_skipped_while_the_previous_run_is_alive(blocking_hosts: None) -> None:

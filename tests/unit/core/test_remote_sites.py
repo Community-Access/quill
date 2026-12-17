@@ -177,3 +177,54 @@ def test_editing_without_host_change_keeps_password() -> None:
         assert load_password("keep-pw-3796") == "pw"
     finally:
         delete_password("keep-pw-3796")
+
+
+def test_one_bad_port_skips_its_row_not_the_list(tmp_path: Path) -> None:
+    """#2764: port "abc" or 1e999 used to break the whole Open from Remote list."""
+    (tmp_path / "remote-sites.json").write_text(
+        json.dumps({
+            "sites": [
+                {"id": "bad", "name": "Bad", "port": "abc"},
+                {"id": "huge", "name": "Huge", "port": 1e999},
+                {"id": "ok", "name": "Ok", "host": "a.example"},
+            ]
+        }),
+        encoding="utf-8",
+    )
+    assert [site.id for site in load_sites()] == ["ok"]
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda: upsert_site(
+            RemoteSite(id="new", name="New", protocol=PROTOCOL_FTP, host="b.example")
+        ),
+        lambda: delete_site("one"),
+    ],
+)
+def test_an_unreadable_sites_file_is_never_rewritten(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, change
+) -> None:
+    """#2764: a locked file read as no sites, and the next save kept only one."""
+    from quill.core.storage import StoreUnreadableError
+
+    save_sites([RemoteSite(id="one", name="One", protocol=PROTOCOL_FTP, host="a.example")])
+    path = tmp_path / "remote-sites.json"
+    before = path.read_bytes()
+    real = Path.read_text
+
+    def locked(self: Path, *args: object, **kwargs: object) -> str:
+        if self == path:
+            raise PermissionError(32, "The process cannot access the file")
+        return real(self, *args, **kwargs)  # type: ignore[arg-type]
+
+    monkeypatch.setattr(Path, "read_text", locked)
+    with pytest.raises(StoreUnreadableError):
+        change()
+    monkeypatch.setattr(Path, "read_text", real)
+    assert path.read_bytes() == before
+    path.write_text('{"sites": 5}', encoding="utf-8")
+    with pytest.raises(StoreUnreadableError):
+        change()
+    assert path.read_text(encoding="utf-8") == '{"sites": 5}'

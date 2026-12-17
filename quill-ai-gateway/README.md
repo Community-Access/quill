@@ -283,12 +283,14 @@ budget decision:
 
 1. Raise `global_monthly_budget_usd` on the Limits page first. At the shipped
    cap the search charge adds at most about $0.30 per active person a month.
-2. Set `GATEWAY_OPENAI_SEARCH_MODEL` if the default
-   (`gpt-4o-mini-search-preview`) is not the search model you want. A
-   search's tokens are costed at the default model's prices from the Models
-   page, plus the per-search charge below; if the search model's token
-   prices are much higher, raise `WEB_SEARCH_CALL_COST_USD` to cover the
-   difference.
+2. Set `GATEWAY_OPENAI_SEARCH_MODEL` if the default (`gpt-5-search-api`,
+   the model OpenAI names for search through Chat Completions since
+   `gpt-4o-mini-search-preview` shut down on 2026-07-23) is not the search
+   model you want. A search's tokens are costed at the default model's prices
+   from the Models page, plus the per-search charge below. The search model's
+   token prices are much higher ($1.25 in and $10 out per million, against
+   gpt-6-luna's $0.10 and $0.50), so check that `WEB_SEARCH_CALL_COST_USD`
+   still covers the difference before you switch search on.
 3. Switch **Web search** on on the Features page.
 
 While on, `/v1/config` reports `web_search: {"enabled": true, "monthly_cap":

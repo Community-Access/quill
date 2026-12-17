@@ -37,7 +37,7 @@ COST_TIERS: tuple[str, ...] = (TIER_FREE, TIER_LOW, TIER_FLAGSHIP)
 
 # A model whose per-token prompt price is at or below this (USD/token) is treated
 # as "low" cost rather than flagship. 1e-6 USD/token ~= $1 per million tokens,
-# which covers the small/fast cloud models (gpt-4o-mini, haiku, flash).
+# which covers the small/fast cloud models (gpt-6-luna, haiku, flash).
 _LOW_COST_MAX_USD_PER_TOKEN = 1e-6
 
 
@@ -71,19 +71,18 @@ PREFERRED_FREE_MODELS: dict[str, tuple[str, ...]] = {
 
 # Known flagship / low-cost cloud model ids by substring, used when pricing
 # metadata is unavailable (e.g. the OpenAI/Anthropic/Gemini native endpoints,
-# which do not expose OpenRouter-style pricing on /models).
+# which do not expose OpenRouter-style pricing on /models). OpenAI's o1, o3,
+# gpt-4o and gpt-4.1 families were removed (2026-12-15): OpenAI has shut them
+# down or set a date (developers.openai.com/api/docs/deprecations), and an
+# unmatched name is already "flagship", so their rows classified nothing.
+# "luna" is OpenAI's low-cost family (gpt-6-luna, $0.10 per million input).
 _FLAGSHIP_HINTS: tuple[str, ...] = (
-    "gpt-4.1",
-    "gpt-4o",  # note: gpt-4o-mini is caught by _LOW_HINTS first
     "claude-sonnet",
     "claude-opus",
-    "gemini-2.5-pro",
-    "o1",
-    "o3",
+    "gemini-3.1-pro",
 )
 _LOW_HINTS: tuple[str, ...] = (
-    "gpt-4o-mini",
-    "gpt-4.1-mini",
+    "luna",
     "haiku",
     "flash",
     "-mini",

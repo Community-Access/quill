@@ -73,10 +73,12 @@ class AlertPage:
     alert: Any
     place: str = ""
     test: bool = False
+    summary: str = ""
 
     @property
     def text(self) -> str:
-        return alert_text.window_text(self.alert, self.place, test=self.test)
+        text = alert_text.window_text(self.alert, self.place, test=self.test)
+        return f"{self.summary}\n\n{text}" if self.summary else text
 
 
 def page_title(pages: list[AlertPage], index: int) -> str:
@@ -225,7 +227,14 @@ class WeatherAlertWindow:
     def alive(self) -> bool:
         return not self._closed
 
-    def add(self, alerts: list[Any], place: str = "", *, test: bool = False) -> list[Any]:
+    def add(
+        self,
+        alerts: list[Any],
+        place: str = "",
+        *,
+        test: bool = False,
+        summaries: dict[str, str] | None = None,
+    ) -> list[Any]:
         """Add *alerts* to the window and return the ones that were not in it.
 
         The first batch is shown from its first alert. Alerts that arrive within
@@ -236,7 +245,10 @@ class WeatherAlertWindow:
         and :meth:`present` says one line about them."""
         known = {getattr(p.alert, "id", "") for p in self._pages}
         fresh = [a for a in alerts if not getattr(a, "id", "") or a.id not in known]
-        pages = [AlertPage(a, place, test) for a in fresh]
+        pages = [
+            AlertPage(a, place, test, (summaries or {}).get(getattr(a, "id", ""), ""))
+            for a in fresh
+        ]
         if not self._pages:
             self._pages, self._index = pages, 0
             self._render_page()

@@ -135,7 +135,7 @@ class _Tree:
         return self._text
 
 
-def test_studio_f1_on_a_group_row_says_enter_opens_nothing() -> None:
+def test_studio_f1_on_a_group_row_says_what_enter_does() -> None:
     from quill.apps.studio_library_window import describe_selected_row
 
     for kind in ("view", "folder"):
@@ -160,11 +160,11 @@ def test_studio_f1_on_a_book_that_is_there_adds_nothing(tmp_path: Path) -> None:
     assert describe_selected_row(_Tree(("book", str(here)), "Here")) == ""
 
 
-def test_studio_enter_on_a_group_says_it_is_a_group() -> None:
+def test_studio_enter_on_an_empty_group_says_it_is_empty() -> None:
     from quill.apps.studio_library_window import enter_without_book
 
     assert enter_without_book(_Tree(("view", "favorites"))) == (
-        "This is a group; arrow down to a book."
+        "This group is empty; it has no books yet."
     )
     assert enter_without_book(None).startswith("No book selected.")
 

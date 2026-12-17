@@ -20,6 +20,7 @@ from __future__ import annotations
 from collections.abc import Callable
 
 from quill.core.error_codes import user_facing_message
+from quill.ui.model_transfer_progress import kokoro_transfer, provider_transfer
 
 
 class SpeechDownloadsMixin:
@@ -558,7 +559,7 @@ class SpeechDownloadsMixin:
             "Setting up offline speech",
             "Preparing to set up offline speech...",
             on_cancel=cancel.set,
-            status_fn=self._set_status,
+            status_fn=self._set_status_quiet,
             announce_fn=self._announce,
         )
         progress.show()
@@ -575,6 +576,7 @@ class SpeechDownloadsMixin:
             progress.set_progress(percent, f"{message} {percent}%")
 
         def _run() -> None:
+            transferring = False
             try:
                 self._ensure_offline_engine(engine_id, _p, cancel)
                 from quill.core.speech.service import default_registry
@@ -582,7 +584,9 @@ class SpeechDownloadsMixin:
                 provider = default_registry().get(engine_id)
                 if provider is None:
                     raise RuntimeError("The speech engine was not available after installing.")
-                provider.download_model(model_id, _p)  # type: ignore[attr-defined]
+                transferring = True
+                provider_transfer(self, provider, model_id, _p, cancel)
+                transferring = False
                 # The engine + model just set up is what the user wants to
                 # dictate/transcribe with -- make it the default so Dictate
                 # (Offline)/Transcribe/Captions use it without a separate
@@ -595,11 +599,11 @@ class SpeechDownloadsMixin:
             except Exception as exc:  # noqa: BLE001 - surface a clean message
                 wx.CallAfter(progress.close)
                 if cancel.is_set():
-                    wx.CallAfter(self._set_status, "Offline speech setup cancelled.")
                     wx.CallAfter(self._announce, "Offline speech setup cancelled.")
-                else:
+                elif not transferring:
                     wx.CallAfter(
-                        self._set_status, f"Offline speech setup failed: {user_facing_message(exc)}"
+                        self._set_status_quiet,
+                        f"Offline speech setup failed: {user_facing_message(exc)}",
                     )
                     wx.CallAfter(
                         self._offer_component_bug_report,
@@ -1587,6 +1591,8 @@ class SpeechDownloadsMixin:
         blocked in Safe Mode. The Kokoro ONNX Python package is a separate,
         smaller install handled by :meth:`download_kokoro_engine`.
         """
+        import threading
+
         from quill.core.paths import app_data_dir
         from quill.core.read_aloud import kokoro_engine_ready, kokoro_onnx_ready
 
@@ -1617,37 +1623,27 @@ class SpeechDownloadsMixin:
         if proceed != wx.YES:
             return
 
-        def _work(progress):
-            from quill.core.release_assets import fetch_component
-            from quill.core.speech.engine_install import (
-                install_kokoro_onnx,
-                is_kokoro_onnx_available,
-            )
+        cancel = threading.Event()
 
-            # Kokoro is usable only when the model pack AND the kokoro_onnx
-            # package are both present (kokoro_engine_ready). Downloading only
-            # the models left the Optional Components row stuck on "Download"
-            # forever, because readiness also needs the importable package.
-            # Fetch whichever piece is missing so the row updates to Installed.
-            if not kokoro_onnx_ready(target):
-                fetch_component(
-                    "kokoro",
+        def _work(progress):
+            try:
+                kokoro_transfer(
+                    self,
                     target,
-                    progress=lambda fraction, message: progress(message, int(fraction * 100), 100),
-                    label="Downloading Kokoro voices...",
+                    lambda fraction, message: progress(message, int(fraction * 100), 100),
+                    fetch_models=not kokoro_onnx_ready(target),
+                    cancel=cancel,
                 )
-            if not is_kokoro_onnx_available():
-                install_kokoro_onnx(
-                    lambda fraction, message: progress(message, int(fraction * 100), 100)
-                )
+            except Exception:  # noqa: BLE001 - the transfer owns the single failure notice
+                return False
             return True
 
         def _finished(result: object) -> None:
             ok = bool(result)
-            if ok:
-                self._announce("Kokoro voices installed. Choose a Kokoro voice in Manage Voices.")
-            else:
-                self._announce("The Kokoro voices could not be installed.")
+            if cancel.is_set():
+                self._announce("Kokoro download stopped.")
+            elif not ok:
+                self._set_status_quiet("The Kokoro voices could not be installed.")
             if on_done is not None:
                 on_done(ok)
 
@@ -1826,7 +1822,7 @@ class SpeechDownloadsMixin:
             "Downloading Speech Model",
             f"Preparing to download the {model_id} model...",
             on_cancel=cancel.set,
-            status_fn=self._set_status,
+            status_fn=self._set_status_quiet,
             announce_fn=self._announce,
         )
         progress.show()
@@ -1849,35 +1845,16 @@ class SpeechDownloadsMixin:
             milestone = percent - (percent % 25)
             if percent < 100 and milestone != last_milestone["value"]:
                 last_milestone["value"] = milestone
-                wx.CallAfter(self._set_status, f"Downloading {model_id}: {percent}%")
+                wx.CallAfter(self._set_status_quiet, f"Downloading {model_id}: {percent}%")
 
         def _run() -> None:
             try:
-                provider.download_model(model_id, _on_chunk)  # type: ignore[attr-defined]
-            except SpeechError as exc:
+                provider_transfer(self, provider, model_id, _on_chunk, cancel)
+            except Exception:  # noqa: BLE001 - transfer routed the failure to Progress
                 wx.CallAfter(progress.close)
                 if cancel.is_set():
-                    wx.CallAfter(self._set_status, f"Download of {model_id} cancelled.")
                     wx.CallAfter(self._announce, f"Download of the {model_id} model cancelled.")
-                else:
-                    wx.CallAfter(
-                        self._set_status, f"Could not download model: {user_facing_message(exc)}"
-                    )
-                    wx.CallAfter(
-                        self._announce, f"Could not download the model. {user_facing_message(exc)}"
-                    )
                 return
-            except Exception as exc:  # noqa: BLE001 - surface a clean message
-                wx.CallAfter(progress.close)
-                wx.CallAfter(
-                    self._set_status, f"Could not download model: {user_facing_message(exc)}"
-                )
-                wx.CallAfter(
-                    self._announce, f"Could not download the model. {user_facing_message(exc)}"
-                )
-                return
-            wx.CallAfter(self._set_status, f"Downloaded the {model_id} speech model.")
-            wx.CallAfter(self._announce, f"Downloaded the {model_id} speech model.")
             # Confirm completion with a clear OK button (or, if minimized, a status
             # line) instead of silently closing — the silent close read as "nothing
             # happened" even when the model downloaded.

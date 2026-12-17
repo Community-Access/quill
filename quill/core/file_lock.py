@@ -15,12 +15,14 @@ import os
 import secrets
 import sys
 import time
+from collections import deque
 from collections.abc import Callable, Iterator
 from contextlib import ExitStack, contextmanager, suppress
 from pathlib import Path
+from threading import Event, Lock
 from typing import BinaryIO
 
-__all__ = ["DEFAULT_LOCK_TIMEOUT_S", "guarded_write"]
+__all__ = ["DEFAULT_LOCK_TIMEOUT_S", "guarded_write", "local_write_turn", "serialized_write"]
 
 logger = logging.getLogger(__name__)
 
@@ -28,6 +30,56 @@ DEFAULT_LOCK_TIMEOUT_S = 2.0
 _POLL_S = 0.02
 _LEGACY_STALE_S = 30.0
 _PREFIX = b"quill-guard-v1:"
+
+# The OS still arbitrates between applications. Inside one process, do not
+# let the releasing thread reclaim a file while an older writer is polling.
+_turn_lock = Lock()
+_turns: dict[Path, deque[Event]] = {}
+
+
+@contextmanager
+def local_write_turn(path: Path, *, timeout_s: float) -> Iterator[float]:
+    """Queue one local edit and yield the time still available for the file lock.
+
+    An event per waiter hands off directly to the next in line. Neither file
+    I/O nor the wait holds the registry lock. The queue lives only as long as
+    someone is using it, including when a waiter times out during handoff.
+    """
+    deadline = time.monotonic() + timeout_s
+    key = Path(os.path.abspath(path))
+    ticket = Event()
+    with _turn_lock:
+        queue = _turns.setdefault(key, deque())
+        if not queue:
+            ticket.set()
+        queue.append(ticket)
+    try:
+        if not ticket.wait(max(0.0, deadline - time.monotonic())):
+            raise TimeoutError(f"timed out waiting for a local writer at {path}")
+        yield max(0.0, deadline - time.monotonic())
+    finally:
+        with _turn_lock:
+            first = queue[0] is ticket
+            queue.remove(ticket)
+            if not queue:
+                del _turns[key]
+            elif first:
+                queue[0].set()
+
+
+@contextmanager
+def serialized_write(
+    path: Path,
+    *,
+    timeout_s: float = DEFAULT_LOCK_TIMEOUT_S,
+    stale_after_s: float | None = None,
+) -> Iterator[None]:
+    """Keep a local writer's turn through the entire cross-process edit."""
+    with (
+        local_write_turn(path, timeout_s=timeout_s) as remaining,
+        guarded_write(path, timeout_s=remaining, stale_after_s=stale_after_s, require_lock=True),
+    ):
+        yield
 
 
 def _try_lock(handle: BinaryIO) -> bool:

@@ -7,7 +7,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
-from quill.core.file_lock import guarded_write
+from quill.core.file_lock import serialized_write
 from quill.core.storage import StoreUnreadableError, read_json_strict
 
 
@@ -21,7 +21,7 @@ def section(record: dict[str, Any], key: str) -> dict[str, Any]:
 @contextmanager
 def edit_record(path: Path, *, recover_sounds_for: str = "") -> Iterator[dict[str, Any]]:
     """Keep the lock through the caller's atomic write, including first setup."""
-    with guarded_write(path, require_lock=True, timeout_s=0.2, stale_after_s=60):
+    with serialized_write(path, timeout_s=0.2, stale_after_s=60):
         try:
             raw = read_json_strict(path, {})
         except StoreUnreadableError as exc:
