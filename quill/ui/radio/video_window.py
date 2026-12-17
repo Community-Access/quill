@@ -167,9 +167,17 @@ class VideoWindow:
             self._announce("Left full screen.")
         return wanted
 
+    def fit_to_display(self) -> None:
+        """Let the window manager fit the frame to this monitor, keeping the taskbar."""
+        if self.is_full_screen():
+            self._frame.ShowFullScreen(False)
+        self._frame.Maximize(True)
+
     def resize_to(self, width: int, height: int) -> None:
         """Size the window so the picture is *width* by *height*."""
         if width > 0 and height > 0:
+            if self._frame.IsMaximized():
+                self._frame.Maximize(False)
             self._frame.SetClientSize((int(width), int(height) + dip(self._frame, 56)))
 
     # -- events ----------------------------------------------------------------

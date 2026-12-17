@@ -38,6 +38,7 @@ downloading and :mod:`~quill.core.windows_dictation.model_loader` the loading.
 
 from __future__ import annotations
 
+from quill.core.windows_dictation.model_catalog_hinted import HINTED_WHISPER
 from quill.core.windows_dictation.model_catalog_whisper import WHISPER_FAMILY, WHISPER_VS_CODE
 from quill.core.windows_dictation.model_types import (
     CPU_ONLY,
@@ -303,6 +304,7 @@ CATALOGUE: tuple[DownloadableModel, ...] = (
     ),
     *WHISPER_VS_CODE,
     *WHISPER_FAMILY,
+    *HINTED_WHISPER,
     DownloadableModel(
         id="moonshine_base",
         name="Moonshine base",
@@ -312,7 +314,7 @@ CATALOGUE: tuple[DownloadableModel, ...] = (
             "English and still quick on a modest computer; it punctuates itself. "
             "About 141 MB. " + CPU_ONLY
         ),
-        group=GROUPS[3],
+        group=GROUPS[-1],
         kind="moonshine_v2",
         languages=("en",),
         works_best_on="Any computer that runs the built-in Moonshine well.",
