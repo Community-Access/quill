@@ -519,7 +519,15 @@ _REVIEWED_EGRESS: dict[str, str] = {
         "app has no onnxruntime, the onnxruntime 1.32.0 wheel for this Python from "
         "files.pythonhosted.org, pinned by size and SHA-256 "
         "(quill/core/speech/onnxruntime_pack.py), fetched within the same consented "
-        "Download. No audio is ever sent."
+        "Download. No audio is ever sent. "
+        "Also Whisper with names (2026-12-17, model_catalog_hinted.py, speaker finding "
+        "T12): MIT CTranslate2 conversions of Whisper base, small, Distil-Whisper "
+        "large-v3 and large-v3-turbo from huggingface.co/Systran and "
+        "huggingface.co/deepdml, pinned to a commit and SHA-256 like the others; and, "
+        "only where the app has no ctranslate2, the ctranslate2 4.8.2 wheel for this "
+        "Python from files.pythonhosted.org, pinned by size and SHA-256 "
+        "(quill/core/speech/ctranslate2_pack.py), fetched within the same consented "
+        "Download. The hint (show, episode, people, My Words) stays on the computer."
     ),
     "core/datalab_ocr.py::_default_opener": (
         "Consent-gated Tier-3 cloud OCR (Datalab Chandra Convert API; PRD §5.93). "

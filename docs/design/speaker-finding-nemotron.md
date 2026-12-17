@@ -118,6 +118,15 @@ This file is the **progress log**. Every item is checked off in the same commit 
 
 - [ ] **T11** One release after T6 ships, retire the old pipeline (PRD 5.8), about 400 lines.
 - [ ] **T12** Words: hint the engine with the feed's title and hosts, and recognise whole speaker turns (PRD 9 and 9a).
+  - 2026-12-17, branch `speaker-t12-whisper-hints`, **code done, docs and review open**. Built:
+    - Whisper with names in four optional tiers: a CTranslate2 engine plus a pinned ctranslate2 wheel;
+    - Cast's hint (show, episode, people) and My Words in every app;
+    - grouping of one voice up to 28 s.
+  - Measured in PRD 9b. Not measured: the distil and turbo full runs were stopped at the usage limit.
+  - Still open:
+    - the user guides, changelogs, release notes and what's new;
+    - the accessibility lead's review;
+    - mirroring the models to assets-v1, which needs Jeff's go.
 - [ ] **T13** Port fidelity against NVIDIA's torch code (PRD 7.2), on a machine outside QUILL.
 
 ## Progress log

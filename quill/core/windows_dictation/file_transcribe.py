@@ -64,6 +64,11 @@ _LONGEST_PARAGRAPH = 120.0
 #: WAV is under 2 MB, far inside its 25 MB limit, and short enough that a
 #: failed request costs little to send again.
 _CLOUD_UNIT_SECONDS = 60.0
+#: Whisper with names hears one voice up to this long at a time (Whisper's
+#: window is 30 s). Measured on the 80-minute podcast (T12, PRD 9b): Whisper
+#: small took 22 minutes rather than 37 phrase by phrase, wrote the names as
+#: well or better, and its words came closer to large-v3-turbo's.
+_HINTED_UNIT_SECONDS = 28.0
 #: Between joined phrases in one OpenAI request, at most this much quiet.
 _JOIN_GAP_SECONDS = 0.3
 _WORD = re.compile(r"[a-z0-9']+")
@@ -105,6 +110,8 @@ class FileJob:
     #: How many people speak, when known; 0 lets the clustering decide.
     speaker_count: int = 0
     output: RecordingOutput | None = None
+    #: Words to listen for, for a model that takes names (hinted_engine.py).
+    hint: str = ""
 
     @property
     def task(self) -> str:
@@ -414,7 +421,11 @@ class FileTranscriber:
         started = self.clock()
         source = self.opener(self.job.path)
         recognise, notice = (self.engine or _real_engine)(self.job)
+        from quill.core.windows_dictation.hinted_engine import takes_names
+
         cloud = self.job.model.startswith("openai:")  # a minute at a time
+        limit = _CLOUD_UNIT_SECONDS if cloud else _HINTED_UNIT_SECONDS
+        grouped = cloud or takes_names(self.job.model)  # one voice a unit
 
         def check() -> None:
             if cancelled():
@@ -452,16 +463,16 @@ class FileTranscriber:
             gap = (segment.start - last_end) / RATE if last_end is not None else 0.0
             long_talk = (segment.start - paragraph_from) / RATE >= _LONGEST_PARAGRAPH
             new_paragraph = last_end is not None and (gap >= PARAGRAPH_PAUSE or long_talk)
-            if cloud:
+            if grouped:
                 unit_seconds = (segment.end - unit[0].start) / RATE if unit else 0.0
                 switch = bool(unit) and unit[0].speaker != segment.speaker  # one voice a unit
-                if new_paragraph or unit_seconds > _CLOUD_UNIT_SECONDS or switch:
+                if new_paragraph or unit_seconds > limit or switch:
                     flush_unit()
             if new_paragraph:
                 writer.break_paragraph()
                 paragraph_from = segment.start
             last_end = segment.end
-            if cloud:
+            if grouped:
                 unit.append(segment)
                 return
             writer.add(recognise(segment.samples), segment.start / RATE, segment.end / RATE)
@@ -543,4 +554,10 @@ def _real_engine(
             )
         model = job.model.split(":", 1)[1]
         return openai_engine(model, job.language, job.keywords, permitted=permitted), ""
+    from quill.core.windows_dictation.hinted_engine import HINTED_KIND, hinted_recogniser
+    from quill.core.windows_dictation.model_catalog import downloadable
+
+    hinted = downloadable(job.model)
+    if hinted is not None and hinted.kind == HINTED_KIND:
+        return hinted_recogniser(hinted, job.language, job.hint, task=job.task), ""
     return local_engine(job.model, job.language, job.task)
