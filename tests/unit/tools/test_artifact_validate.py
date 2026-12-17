@@ -168,6 +168,30 @@ class TestValidation:
         report = artifact_validate.validate_artifact(pack)
         assert report["status"] == "pass"
 
+    def test_sound_pack_damaged_clip_is_a_warning_not_a_failure(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        # One unreadable clip is skipped and reported; the pack still passes (#3098).
+        from quill.core import sound_pack
+
+        pack = tmp_path / "sounds"
+        pack.mkdir()
+        manifest = _minimal_qsp_manifest()
+        manifest["events"] = {"document_saved": "save.wav"}
+        _write(pack / "manifest.json", manifest)
+        (pack / "save.wav").write_bytes(b"RIFF")
+        real_read = sound_pack._DirReader.read
+
+        def read(self: object, name: str) -> bytes:
+            if name == "save.wav":
+                raise PermissionError(13, "locked", name)
+            return real_read(self, name)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(sound_pack._DirReader, "read", read)
+        report = artifact_validate.validate_artifact(pack, artifact_type="sound-pack")
+        assert report["status"] == "pass"
+        assert any("document_saved" in w for w in report["warnings"])
+
     def test_sound_pack_bad_format_fails(self, tmp_path: Path) -> None:
         pack = tmp_path / "sounds"
         pack.mkdir()

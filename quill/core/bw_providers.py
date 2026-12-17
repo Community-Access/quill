@@ -34,7 +34,7 @@ _PROVIDERS: tuple[ProviderSpec, ...] = (
     ),
     ProviderSpec(
         id="openai_whisper",
-        name="OpenAI Whisper API",
+        name="OpenAI transcription API (gpt-transcribe)",
         provider_type="cloud",
         requires_api_key=True,
         description="Cloud transcription with simple API integration.",

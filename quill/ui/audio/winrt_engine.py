@@ -198,8 +198,9 @@ class WinRtMediaEngine:
     Callbacks (``on_loaded(length_ms)``, ``on_finished()``, ``on_error(message)``
     and the optional ``on_buffering(active)``) arrive on the UI thread. A
     ``load`` that is superseded by another before it opens is dropped: each
-    load carries a generation number and stale events are ignored.
-    """
+    load carries a generation number and stale events are ignored."""
+
+    max_speed = 4.0  # speed_scale.WINDOWS_ENGINE_MAX_SPEED; the player says when it stops
 
     def __init__(
         self,
@@ -468,17 +469,16 @@ class WinRtMediaEngine:
     def set_rate(self, rate: float) -> None:
         """Playback speed (1.0 = normal); Media Foundation keeps the pitch."""
         try:
-            self._session.playback_rate = max(0.25, min(4.0, float(rate)))
+            self._session.playback_rate = max(0.25, min(self.max_speed, float(rate)))
         except Exception:  # noqa: BLE001
             pass
 
     # -- what this engine can actually do ---------------------------------
     #
-    # The classic wx.media control could answer none of these, so callers
-    # guessed. A transport button that is enabled and does nothing is the
-    # silent failure: a listener presses it, hears nothing, and has no way to
-    # tell "not supported here" from "broken". Asked of the source, a button
-    # can be correctly disabled instead, which the screen reader announces.
+    # The classic wx.media control could answer none of these, so callers guessed. A transport
+    # button that is enabled and does nothing is the silent failure: a listener presses it, hears
+    # nothing, and has no way to tell "not supported here" from "broken". Asked of the source, a
+    # button can be correctly disabled instead, which the screen reader announces.
 
     def can_seek(self) -> bool:
         """Whether the thing playing can be moved through at all.

@@ -145,7 +145,9 @@ def start_transcription(frame: Any, session: Any) -> None:
                         f"Trimmed {trim.trimmed_seconds:.0f}s of silence before transcribing.",
                     )
                     effective = replace(request, source_path=trim.path)
-                result = provider.transcribe_file(effective, _on_progress)
+                from quill.core.transcription.service import transcribe_provider
+
+                result = transcribe_provider(provider, effective, _on_progress)
             text = (getattr(result, "full_text", "") or "").strip()
             text = profile.apply_replacements(text)
             # The engine's own language detection (Parakeet 3), forwarded as

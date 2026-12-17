@@ -66,7 +66,7 @@ def test_text_mode_speaks_nothing() -> None:
 def test_ai_voice_speaks_the_whole_reply_and_is_flagged_as_cloud() -> None:
     plan = plan_voice_reply(
         "Some answer.",
-        _settings(ai_voice_reply_mode="ai_voice", ai_tts_provider="openai"),
+        _settings(ai_voice_reply_mode="ai_voice", ai_tts_provider="gemini"),
     )
     assert plan.mode == "ai_voice"
     assert plan.spoken_text == "Some answer."
@@ -77,7 +77,7 @@ def test_ai_voice_without_a_key_degrades_to_offline_and_says_why() -> None:
     """Fallback is always *more* private, never less."""
     plan = plan_voice_reply(
         "Some answer.",
-        _settings(ai_voice_reply_mode="ai_voice", ai_tts_provider="openai"),
+        _settings(ai_voice_reply_mode="ai_voice", ai_tts_provider="gemini"),
         cloud_voice_available=False,
     )
     assert plan.mode == "local_tts"
@@ -102,7 +102,7 @@ def test_export_only_provider_cannot_speak_a_reply() -> None:
 def test_degrades_all_the_way_to_announcement_when_nothing_can_speak() -> None:
     plan = plan_voice_reply(
         "Some answer.",
-        _settings(ai_voice_reply_mode="ai_voice", ai_tts_provider="openai"),
+        _settings(ai_voice_reply_mode="ai_voice", ai_tts_provider="gemini"),
         cloud_voice_available=False,
         local_tts_available=False,
     )

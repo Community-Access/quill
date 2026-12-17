@@ -10,11 +10,18 @@ belongs together. Applying one is a thin orchestration step (see
 
 from __future__ import annotations
 
-import json
+import logging
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
 
-from quill.core.storage import write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json_strict,
+    write_json_atomic,
+)
+
+logger = logging.getLogger(__name__)
 
 __all__ = ["WorkPersona", "WorkPersonaStore"]
 
@@ -41,10 +48,23 @@ class WorkPersonaStore:
     def __init__(self, data_dir: Path) -> None:
         self._path = data_dir / self._FILENAME
         self._personas: dict[str, WorkPersona] = {}
+        # Set when the file exists but could not be read (a lock): every change
+        # is refused, so a partial view is never saved over it (#3121).
+        self._unreadable: StoreUnreadableError | None = None
         self._load()
+
+    @property
+    def unreadable(self) -> bool:
+        """True when the saved personas could not be read; changes are refused."""
+        return self._unreadable is not None
+
+    def _check_writable(self) -> None:
+        if self._unreadable is not None:
+            raise self._unreadable
 
     def create(self, persona: WorkPersona) -> bool:
         """Add *persona*. Returns False (a no-op) if the name is already taken."""
+        self._check_writable()
         if persona.name in self._personas:
             return False
         self._personas[persona.name] = persona
@@ -53,10 +73,12 @@ class WorkPersonaStore:
 
     def update(self, persona: WorkPersona) -> None:
         """Replace the stored persona sharing *persona*'s name."""
+        self._check_writable()
         self._personas[persona.name] = persona
         self._save()
 
     def remove(self, name: str) -> None:
+        self._check_writable()
         self._personas.pop(name, None)
         self._save()
 
@@ -79,22 +101,41 @@ class WorkPersonaStore:
         )
 
     def _load(self) -> None:
-        if not self._path.exists():
-            return
+        """Read the personas. One bad entry skips itself, not the rest.
+
+        A damaged file is kept aside as ``.bad-<n>`` and the store starts
+        empty; a file that could not be read is left alone and every change is
+        refused, never saved over it (#3121, family #3843).
+        """
         try:
-            raw: dict = json.loads(self._path.read_text(encoding="utf-8"))
-            for item in raw.get("personas", []):
-                if not isinstance(item, dict):
-                    continue
-                name = str(item.get("name", "")).strip()
-                if not name:
-                    continue
-                self._personas[name] = WorkPersona(
-                    name=name,
-                    technical_profile=str(item.get("technical_profile", "essential")),
-                    working_folder=str(item.get("working_folder", "")),
-                    favorite_files=tuple(str(f) for f in item.get("favorite_files", [])),
-                    keymap_profile=str(item.get("keymap_profile", "")),
+            raw = read_json_strict(self._path, {})
+        except StoreUnreadableError as exc:
+            if exc.damaged and quarantine_damaged(self._path) is not None:
+                logger.warning("work personas: %s Kept it aside and started empty.", exc)
+                return
+            logger.warning("work personas: %s Not saving over it.", exc)
+            self._unreadable = exc
+            return
+        items = raw.get("personas", []) if isinstance(raw, dict) else None
+        if not isinstance(items, list):
+            if quarantine_damaged(self._path) is None:
+                self._unreadable = StoreUnreadableError(
+                    f"{self._path.name} is damaged; it was left as it is.", damaged=True
                 )
-        except Exception:  # noqa: BLE001 - corrupt data -- start fresh
-            pass
+            return
+        for item in items:
+            if not isinstance(item, dict):
+                continue
+            name = str(item.get("name", "")).strip()
+            if not name:
+                continue
+            favorites = item.get("favorite_files", [])
+            self._personas[name] = WorkPersona(
+                name=name,
+                technical_profile=str(item.get("technical_profile", "essential")),
+                working_folder=str(item.get("working_folder", "")),
+                favorite_files=tuple(str(f) for f in favorites)
+                if isinstance(favorites, list)
+                else (),
+                keymap_profile=str(item.get("keymap_profile", "")),
+            )

@@ -47,8 +47,8 @@ class _GeminiLike(BaseHTTPRequestHandler):
             200,
             {
                 "models": [
-                    {"name": "models/gemini-2.5-pro"},
-                    {"name": "models/gemini-2.5-flash"},
+                    {"name": "models/gemini-3.6-pro"},
+                    {"name": "models/gemini-3.6-flash"},
                     {"name": "models/gemini-2.5-flash-lite"},
                     {"name": "models/text-embedding-004"},
                     {"name": "models/imagen-4"},
@@ -146,7 +146,7 @@ def test_names_and_addresses_follow_the_provider() -> None:
     assert urlparse(own_key.usage_url("gemini")).hostname == "aistudio.google.com"
     assert own_key.default_model("gemini").startswith("gemini")
     warning = own_key.size_warning(
-        "some words", "gemini-2.5-flash", free_limit_tokens=10, provider="gemini"
+        "some words", "gemini-3.6-flash", free_limit_tokens=10, provider="gemini"
     )
     assert "Google Gemini account" in warning and "OpenAI" not in warning
 
@@ -158,12 +158,12 @@ def test_a_gemini_request_reaches_generatecontent_with_the_key_and_the_instructi
     gemini_host: str,
 ) -> None:
     answer = own_key.ask_with_own_key(
-        "summarize", "The passage.", model="gemini-2.5-flash", provider="gemini"
+        "summarize", "The passage.", model="gemini-3.6-flash", provider="gemini"
     )
 
     assert answer == "A summary from Gemini."
     assert any(
-        path.startswith("/v1beta/models/gemini-2.5-flash:streamGenerateContent")
+        path.startswith("/v1beta/models/gemini-3.6-flash:streamGenerateContent")
         for path in _GeminiLike.paths
     ), _GeminiLike.paths
     assert not any("models/models/" in path for path in _GeminiLike.paths)
@@ -178,16 +178,16 @@ def test_a_model_from_geminis_own_list_is_usable_without_the_models_prefix(
     models, error = own_key_models.list_models(GOOD_KEY, "gemini")
 
     assert error == ""
-    assert models[:3] == ["gemini-2.5-flash", "gemini-2.5-pro", "gemini-2.5-flash-lite"]
+    assert models[:3] == ["gemini-3.6-flash", "gemini-3.6-pro", "gemini-2.5-flash-lite"]
     assert "text-embedding-004" not in models and "imagen-4" not in models
     own_key.ask_with_own_key("summarize", "x", model=models[0], provider="gemini")
-    assert _GeminiLike.paths[-1].startswith("/v1beta/models/gemini-2.5-flash:streamGenerateContent")
+    assert _GeminiLike.paths[-1].startswith("/v1beta/models/gemini-3.6-flash:streamGenerateContent")
 
 
 def test_a_bad_key_is_a_sentence_with_the_providers_name(gemini_host: str, monkeypatch) -> None:
     monkeypatch.setattr(assistant_ai, "load_provider_api_key", lambda p: "wrong-key")
     with pytest.raises(own_key.OwnKeyError) as caught:
-        own_key.ask_with_own_key("summarize", "x", model="gemini-2.5-flash", provider="gemini")
+        own_key.ask_with_own_key("summarize", "x", model="gemini-3.6-flash", provider="gemini")
     assert "Google Gemini did not accept the saved key" in str(caught.value)
     assert caught.value.code == "QUILL-AI-OWN-KEY-REJECTED"
 
@@ -196,16 +196,16 @@ def test_a_bad_key_is_a_sentence_with_the_providers_name(gemini_host: str, monke
 
 
 def test_gemini_models_are_ordered_flash_then_pro_and_priced_by_their_tier() -> None:
-    names = ["gemini-1.5-pro", "gemini-2.5-pro", "gemini-2.5-flash", "gemini-2.5-flash-lite"]
+    names = ["gemini-1.5-pro", "gemini-3.6-pro", "gemini-3.6-flash", "gemini-2.5-flash-lite"]
     assert own_key_models.ordered(names, "gemini") == [
-        "gemini-2.5-flash",
-        "gemini-2.5-pro",
+        "gemini-3.6-flash",
+        "gemini-3.6-pro",
         "gemini-2.5-flash-lite",
         "gemini-1.5-pro",
     ]
     assert own_key_models.estimate_for("gemini-2.5-flash-lite", "gemini").tier == "smallest"
-    assert own_key_models.estimate_for("gemini-2.5-flash", "gemini").tier == "small"
-    assert own_key_models.estimate_for("gemini-2.5-pro", "gemini").tier == "premium"
+    assert own_key_models.estimate_for("gemini-3.6-flash", "gemini").tier == "small"
+    assert own_key_models.estimate_for("gemini-3.6-pro", "gemini").tier == "premium"
     assert "Google's real prices" in own_key_models.estimate_note("gemini")
     assert "ai.google.dev" in own_key_models.estimate_note("gemini")
     assert "OpenAI's real prices" in own_key_models.estimate_note("openai")
@@ -235,4 +235,4 @@ def test_a_gemini_key_describes_an_image_through_the_vision_client(monkeypatch, 
     assert said == "A red door."
     from quill.core.ai.text_only import with_family_instruction
 
-    assert seen == [("gemini", "gemini-3.5-flash", with_family_instruction("What colour?"))]
+    assert seen == [("gemini", "gemini-3.8-flash", with_family_instruction("What colour?"))]

@@ -17,17 +17,21 @@ from __future__ import annotations
 
 import hashlib
 import json
+import logging
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from quill.core.counted import plural
 from quill.core.paths import app_data_dir
-from quill.core.storage import read_json, write_json_atomic
+from quill.core.storage import StoreUnreadableError, read_json, write_json_atomic
 from quill.core.wordpress import navigation as nav
 from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import friendly_date, raw_text
 from quill.core.wordpress.site_report import palette_from_global_styles
+from quill.core.wordpress.store_guard import CHANGE_LOCK, read_for_change
+
+logger = logging.getLogger(__name__)
 
 # --------------------------------------------------------------------------- #
 # Previous Looks
@@ -211,14 +215,21 @@ class MenuSnapshots:
             return False
         nodes = [list(n) for n in flatten(menu.nodes)]
         digest = hashlib.sha1(json.dumps(nodes).encode(), usedforsecurity=False).hexdigest()
-        every = self._all()
-        key = f"{site_id}/{menu.id}"
-        kept = every.get(key, [])
-        if kept and kept[0].get("digest") == digest:
-            return False
-        kept.insert(0, {"stamp": stamp, "digest": digest, "nodes": nodes})
-        every[key] = kept[: self.LIMIT]
-        write_json_atomic(self.path, every)
+        with CHANGE_LOCK:
+            try:
+                every = read_for_change(self.path, dict)
+            except StoreUnreadableError as exc:
+                # Every other site's menu history is in that file: never written over.
+                logger.warning("menu history: %s Not saving over it.", exc)
+                return False
+            key = f"{site_id}/{menu.id}"
+            kept = every.get(key)
+            kept = kept if isinstance(kept, list) else []
+            if kept and isinstance(kept[0], dict) and kept[0].get("digest") == digest:
+                return False
+            kept.insert(0, {"stamp": stamp, "digest": digest, "nodes": nodes})
+            every[key] = kept[: self.LIMIT]
+            write_json_atomic(self.path, every)
         return True
 
     def versions(self, site_id: str, menu: nav.Menu) -> list[MenuVersion]:

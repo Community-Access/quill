@@ -69,7 +69,8 @@ def test_the_plan_shape_lists_visible_models_in_the_servers_order() -> None:
 def test_the_ordinary_shape_is_read_too() -> None:
     payload = {"data": [{"id": "gpt-4o"}, {"id": "gpt-6"}, {"id": "text-embedding-3"}]}
     models = client.list_models("tok", opener=_json_opener(200, payload))
-    assert [m.slug for m in models] == ["gpt-6", "gpt-4o"]
+    # gpt-4o shuts down on 2027-01-14 and is retired, so it leaves the list.
+    assert [m.slug for m in models] == ["gpt-6"]
 
 
 def test_a_revoked_token_listing_models_says_signed_out() -> None:

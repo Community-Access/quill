@@ -2142,7 +2142,9 @@ paste a link or a playlist. If it is revisited, it should be through the
 Data API with the listener’s own client credentials, the shape Spotify
 already uses.</li>
 <li><em>A finished video is not a station – delivered.</em> Seek,
-absolute position and 0.25-4x speed live in
+absolute position and speed (0.25-4x then; since 2026-12-15 the family’s
+one scale, 0.25x up to the Fastest speed,
+<code>core/media/speed_scale.py</code>) live in
 <code>ui/audio/mpv_engine.py</code>; <code>MpvRadioEngine</code> stubbed
 all three because live radio has no timeline. The obstacle was ordering,
 not capability: <code>_select_engine()</code> runs before

@@ -1,4 +1,4 @@
-"""Scribe for Documents in Quill Media Player (PRD 8.3).
+"""Scribe for Documents in QUILL Player (PRD 8.3).
 
 **File > Listen to a Document with Scribe for Documents...** picks one
 document (only the 23 types Scribe takes), opens the shared Convert dialog
@@ -33,7 +33,7 @@ from quill.ui.scribe_app_host import AppScribeHost, AppScribeMixin, elsewhere_st
 
 __all__ = ["PlayerScribeHost", "PlayerScribeMixin", "open_daisy_zip"]
 
-_TITLE = "Quill Media Player"
+_TITLE = "QUILL Player"
 #: Play/Pause's button in the main window (``player_access_keys``: "Pl&ay").
 _PLAY_KEY = "Alt+A"
 

@@ -37,6 +37,7 @@ wx-free. Whether a window *is* maximized is wx's question and is asked in
 
 from __future__ import annotations
 
+import logging
 import math
 from dataclasses import dataclass
 from pathlib import Path
@@ -48,6 +49,8 @@ __all__ = [
     "load_geometry",
     "save_geometry",
 ]
+
+logger = logging.getLogger(__name__)
 
 STORE_NAME = "app_window_geometry.json"
 
@@ -139,13 +142,41 @@ def _positive_int(value: object) -> int:
 
 
 def save_geometry(data_dir: Path, app_id: str, geometry: WindowGeometry) -> None:
-    """Persist one app's geometry without disturbing the others'."""
-    from quill.core.storage import write_json_atomic
+    """Persist one app's geometry without disturbing the others'. Never raises.
 
-    raw = _read_all(data_dir)
+    Every app in the family shares the store, so the read and the write hold
+    one cross-process lock, and a store that cannot be read is never replaced
+    by this app's one entry (finding #2669): a damaged one is kept aside as
+    ``<name>.bad-<n>`` first, and one that is merely locked is left alone --
+    losing a window size is cheaper than losing every other app's.
+    """
+    from quill.core.file_lock import guarded_write
+    from quill.core.storage import (
+        StoreUnreadableError,
+        quarantine_damaged,
+        read_json_strict,
+        write_json_atomic,
+    )
+
+    path = _store_path(data_dir)
     entry: dict[str, object] = {"maximized": bool(geometry.maximized)}
     if geometry.width > 0 and geometry.height > 0:
         entry["width"] = max(MIN_WIDTH, int(geometry.width))
         entry["height"] = max(MIN_HEIGHT, int(geometry.height))
-    raw[str(app_id)] = entry
-    write_json_atomic(_store_path(data_dir), raw)
+    try:
+        with guarded_write(path):
+            try:
+                raw = read_json_strict(path, default={})
+            except StoreUnreadableError as exc:
+                if not exc.damaged or quarantine_damaged(path) is None:
+                    logger.warning("window geometry: %s Not saved.", exc)
+                    return
+                raw = {}
+            if not isinstance(raw, dict):
+                if quarantine_damaged(path) is None:
+                    return
+                raw = {}
+            raw[str(app_id)] = entry
+            write_json_atomic(path, raw)
+    except OSError as exc:
+        logger.warning("window geometry: could not save %s (%s)", path.name, exc)

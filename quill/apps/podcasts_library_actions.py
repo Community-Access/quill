@@ -12,7 +12,8 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-import wx
+from quill.core.menu_text import unique_access_keys
+from quill.ui.podcasts import context_rows
 
 
 class CastLibraryActionsMixin:
@@ -73,10 +74,14 @@ class CastLibraryActionsMixin:
                 entries.insert(0, ("Refres&h Feed\tF5", self._on_library_refresh_feed))
             if show.feed_url:
                 entries.append(("Feed Cre&dentials...", self._on_library_feed_credentials))
+            if show.feed_url and not getattr(self, "_safe_mode", False):
+                # Feed Repair's search, for this one show, on demand (repair.md).
+                entries.append(("Find &New Address...", self._on_library_find_new_address))
             entries += [
                 ("Un&follow...\tDelete", self._on_library_remove),
                 ("New F&older...\tCtrl+Shift+E", self._on_library_new_folder),
             ]
+            entries += context_rows.tree_show_rows(self, show)  # the list's verbs too
         elif kind == "folder":
             # The listening verbs lead (folder_menu says why), from the one
             # implementation QUILL's Manager uses too. Its Folder Settings row
@@ -128,33 +133,73 @@ class CastLibraryActionsMixin:
                     ),
                     ("&Download Episode", self._on_library_download_episode),
                 ]
+            entries += context_rows.tree_episode_rows(self, show, episode)
         elif kind == "action":
-            # The empty-library filler rows: their menu is what they do.
+            # The empty-library filler rows: their menu is what they do, and the
+            # row's own action leads, so Enter and the menu agree.
             entries = [
-                ("&Add Podcast...", lambda: self._podcast_open_add_dialog()),
+                ("Add a Podcast by &URL...", lambda: self._podcast_open_add_dialog("address")),
                 ("&Import Podcasts from OPML...", lambda: self._podcast_open_import_opml()),
+                ("&Find a Podcast...", lambda: self._podcast_open_add_dialog()),
             ]
+            lead = {"add": 0, "import": 1, "search": 2}.get(key, 0)
+            entries.insert(0, entries.pop(lead))
         else:
-            # The "No folder" group and the load-more rows. There is no Open
+            # The "No folder" group, the views, the "N more" rows and the
+            # "Loading" placeholders. Each leads with what Enter does on it, so
+            # the menu never offers less than the key. There is no Open
             # Manager anywhere in this tree: in Cast it only led back to the
             # Podcasts place, which is where the tree already is.
-            entries = [("&Add Podcast...", lambda: self._podcast_open_add_dialog())]
-        return entries
+            primary = self._library_row_primary(kind, key)
+            entries = [primary] if primary is not None else []
+            if kind not in ("review", "review_show"):
+                entries.append(("&Add Podcast...", lambda: self._podcast_open_add_dialog()))
+        labels = unique_access_keys([label for label, _run in entries])  # one key each
+        return [(label, run) for label, (_old, run) in zip(labels, entries, strict=True)]
+
+    def _library_row_primary(self, kind: str, key: str) -> tuple[str, Callable[[], object]] | None:
+        """What Enter does on a view, "N more" or placeholder row, as a menu row.
+
+        One answer for both the key and the context menu, so they cannot drift.
+        ``None`` for a row Enter leaves to the tree (a folder or group toggles).
+        """
+        from quill.ui.podcasts import library_tree as lt
+
+        if kind == "view":
+            return ("&Open", lambda: self.show_place(key))
+        if kind == "more":
+            if key.startswith(lt.MORE_IN_VIEW):
+                view_id = key[len(lt.MORE_IN_VIEW) :]
+                return ("&Open the Episode List", lambda: self.show_place(view_id))
+            if key == lt.MORE_IN_FIND:
+                return ("&Type More of the Name", self._focus_library_find_box)
+            show = self._podcast_library.find_show(key)
+            if show is None:
+                return None
+            return ("&Open the Episode List", lambda: self._open_show_in_place(show))
+        if kind in ("placeholder", lt.PLACEHOLDER_VIEW):
+            return ("&Load Episodes", lambda: lt.reload_placeholder(self._shows_tree))
+        if kind in ("review", "review_show"):
+            # Needs Review opens Review Feed Repairs; a show under it opens the
+            # window on that show (repair.md).
+            from quill.ui.podcasts.feed_repair_window import open_feed_repairs
+
+            show_id = key if kind == "review_show" else ""
+            return ("&Review Feed Repairs...", lambda: open_feed_repairs(self, show_id=show_id))
+        return None
+
+    def _on_library_find_new_address(self) -> None:
+        """Find New Address on the selected podcast (the tree's own menu)."""
+        from quill.ui.podcasts.feed_repair_hooks import find_new_address
+
+        show = self._selected_show()
+        if show is not None:
+            find_new_address(self, show)
 
     def _on_library_context_menu(self, _event: object) -> None:
         entries = self._library_context_entries()
-        if not entries:
-            return
-        menu = wx.Menu()
-        id_refs = []
-        for label, handler in entries:
-            item_id = wx.NewIdRef()
-            id_refs.append(item_id)
-            menu.Append(item_id, label)
-            menu.Bind(wx.EVT_MENU, lambda _e, h=handler: h(), id=item_id)
-        self._keep_menu_ids(*id_refs)
-        self._shows_tree.PopupMenu(menu)
-        menu.Destroy()
+        if entries:
+            context_rows.popup_tree_menu(self, entries)  # a dimmed row says why
 
     def _on_library_play_stop_context(self) -> None:
         show = self._selected_show()

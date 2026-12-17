@@ -50,8 +50,12 @@ def _kernel32() -> Any:
     return kernel32
 
 
-def _make_kill_on_close_job(process_handle: int) -> Any:
-    """A job holding *process_handle* that dies with its handle; None on failure."""
+def _make_kill_on_close_job(process_handle: int, *, kill_on_close: bool = True) -> Any:
+    """A job holding *process_handle* that dies with its handle; None on failure.
+
+    ``kill_on_close=False`` makes a job that only ends its processes when it is
+    terminated explicitly (``safe_subprocess``'s timeout).
+    """
     import ctypes
     from ctypes import wintypes
 
@@ -108,7 +112,9 @@ def _make_kill_on_close_job(process_handle: int) -> Any:
     if not job:
         return None
     info = _Extended()
-    info.BasicLimitInformation.LimitFlags = _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+    info.BasicLimitInformation.LimitFlags = (
+        _JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE if kill_on_close else 0
+    )
     ok = kernel32.SetInformationJobObject(
         job, _JOB_OBJECT_EXTENDED_LIMIT_INFORMATION, ctypes.byref(info), ctypes.sizeof(info)
     )

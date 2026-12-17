@@ -228,21 +228,29 @@ def test_the_read_aloud_settings_become_a_synthesis_request() -> None:
 
 
 def test_default_engines_reach_quills_own_engines(monkeypatch, tmp_path) -> None:
-    from quill.core.speech import transcribe as tr
+    from quill.core.windows_dictation import file_transcribe as tr
     from quill.io import docconvert
 
     seen: dict[str, object] = {}
-    monkeypatch.setattr(
-        tr, "transcribe_audio_file", lambda path, **kw: seen.setdefault("tr", (path, kw))
-    )
+
+    def record(worker):
+        seen["tr"] = worker.job
+        phrase = tr.Phrase(1, 2, "Words.", "Speaker 2")
+        return tr.FileTranscript((tr.Paragraph(1, phrase.text, (phrase,)),), 4, 1)
+
+    monkeypatch.setattr(tr.FileTranscriber, "run", record)
     monkeypatch.setattr(
         docconvert,
         "convert_document",
         lambda path: SimpleNamespace(text="T", offer_local_ocr=True, page_count=3),
     )
     engines = le.default_engines()
-    engines.transcribe(tmp_path / "a.mp3")
-    assert seen["tr"] == (tmp_path / "a.mp3", {"output_timestamps": True})
+    job = tr.FileJob(tmp_path / "a.mp3", "synthetic", find_speakers=True)
+    result = engines.transcribe(job)
+    assert seen["tr"] == job and result.model_id == "synthetic"
+    assert result.segments[0].speaker == "Speaker 2" and result.segments[0].start_seconds == 1
+    with pytest.raises(ValueError, match="offline"):
+        engines.transcribe(tr.FileJob(job.path, "openai:gpt-transcribe"))
     assert engines.convert(tmp_path / "a.pdf") == le.Converted("T", True, 3)
 
 

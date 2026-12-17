@@ -244,6 +244,16 @@ CELLS: tuple[StatusCell, ...] = (
     # Decision 19 (codex.md 10A.10, 2026-10-31): which AI is in use, short, after
     # every editing cell so it cannot push one onto another row. QUILL has the
     # same cell. The message stays last, for the reason given below it.
+    # Long background work (transcription plan 6): QUILL's Progress cell, in the
+    # same words. Shown only while something runs or waits.
+    StatusCell(
+        "progress",
+        "Progress",
+        "Long work running in the background: a recording being transcribed or a "
+        "speech model downloading, how far it has got and the time left, and how many "
+        "more wait. Shown only while something is running or waiting. Press Enter to "
+        "open the Progress window.",
+    ),
     StatusCell(
         "project",
         "Project",
@@ -293,6 +303,7 @@ _CELL_ACTIONS: dict[str, str] = {
     "saved": "cmd_save",
     "ai": "cmd_ai_choose",
     "project": "cmd_project_task",
+    "progress": "cmd_open_transcriptions",
 }
 
 
@@ -324,9 +335,45 @@ def project_cell(frame: object) -> str:
         return ""
 
 
+def progress_cell(frame: Any) -> str:
+    """The Progress cell's text, or "" (and so hidden) when nothing runs or waits.
+
+    Nothing in the document changes when background work moves on, so the first
+    read starts a one-second tick that marks the bar stale; the shared state is
+    read at most once a second (:func:`quill.ui.work_progress_commands.items_for`).
+    """
+    if not getattr(frame, "_progress_tick", False) and hasattr(frame, "_touch_status"):
+        frame._progress_tick = True
+
+        def tick() -> None:
+            if getattr(frame, "_status_stopped", False) or not frame:
+                return  # stopped, or the window has been destroyed
+            try:
+                if progress_cell(frame) != getattr(frame, "_progress_shown", ""):
+                    frame._touch_status()
+                wx.CallLater(1000, tick)
+            except RuntimeError:
+                return  # the window is gone
+
+        try:
+            wx.CallLater(1000, tick)
+        except Exception:  # noqa: BLE001 - no tick in a headless test
+            frame._progress_tick = False
+    from quill.ui.work_progress_commands import held_text
+
+    try:
+        cell = getattr(frame, "_status_buttons", {}).get("progress")
+        text = held_text(frame, focused=bool(cell) and cell.HasFocus())
+    except Exception:  # noqa: BLE001 - a status cell never takes the bar down
+        text = ""
+    frame._progress_shown = text
+    return text
+
+
 def shared_ai_cells(frame: object) -> dict[str, str]:
-    """The Workbench, Project and AI cells, which QUILL shows with the same words."""
+    """The Progress, Project and AI cells, which QUILL shows with the same words."""
     return {
+        "progress": progress_cell(frame),
         "project": project_cell(frame),
         "ai": ai_cell(frame),
     }
@@ -404,7 +451,28 @@ def first_shown_index(buttons: Mapping[str, Any], index: int, step: int) -> int 
 
 #: Cells shown only while they have something to say; hidden, they leave the
 #: row and the arrow keys step over them.
-SHOWN_ONLY_WITH_TEXT = frozenset({"page", "project"})
+SHOWN_ONLY_WITH_TEXT = frozenset({"page", "project", "progress"})
+
+
+def step_off_before_hiding(buttons: Mapping[str, Any], key: str) -> None:
+    """Move focus off cell *key* to its neighbour before the cell is hidden.
+
+    Hiding the focused button (the Progress cell when the last job ends) lets
+    Windows put focus wherever it likes; the neighbour is where the arrow key
+    would have gone.
+    """
+    if not buttons[key].HasFocus():
+        return
+    index = next(i for i, cell in enumerate(CELLS) if cell.key == key)
+    for step in (1, -1):
+        found = (
+            first_shown_index(buttons, index + step, step)
+            if 0 <= index + step < len(CELLS)
+            else None
+        )
+        if found is not None:
+            buttons[CELLS[found].key].SetFocus()
+            return
 
 
 def page_cell_text(text: str, position: int) -> str:

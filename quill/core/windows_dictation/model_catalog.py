@@ -18,9 +18,16 @@ published source it came from.
 **Every entry is pinned:** a Hugging Face repository at a fixed commit (never
 ``main``) and, for each file, its exact size and SHA-256. Hugging Face publishes
 the SHA-256 of every large file (its LFS object id); the small ones were hashed
-by downloading them on 2026-10-05, and every file of Nemotron, both Parakeets,
-Moonshine base and Whisper base, small, medium and turbo was downloaded whole
-and matched (dict.md 4.5).
+by downloading them on 2026-10-05, and every file of Nemotron, Parakeet
+Unified and v3, Moonshine base and Whisper base, small, medium and turbo was
+downloaded whole and matched (dict.md 4.5). Parakeet Ultra's were read from the
+Hugging Face API at its commit on 2026-12-15 (its tokens.txt downloaded and hashed).
+
+**Superseded, not removed.** Parakeet Ultra replaces Parakeet TDT v3 for new
+downloads (transcription plan, 2026-12-15): v3 carries ``superseded_by`` and
+:func:`offered` lists it only where it is already downloaded, where it keeps
+working. Removing an entry outright is ``removed_models.py``'s job, and was not
+wanted here: v3 still runs well.
 
 **CPU only.** Every file is an int8 (or 8-bit ``.ort``) CPU build, run by
 sherpa-onnx's CPU execution provider. Nothing here needs a graphics card.
@@ -52,6 +59,7 @@ __all__ = [
     "catalogue_ids",
     "downloadable",
     "megabytes",
+    "offered",
 ]
 
 _NVIDIA_LICENCE = (
@@ -65,11 +73,18 @@ CATALOGUE: tuple[DownloadableModel, ...] = (
         good_for="Writes your words while you speak; VS Code's default.",
         description=(
             "NVIDIA's streaming model, the one VS Code's dictation downloads. It is built "
-            "to recognise while you speak, writes capitals itself, and understands "
-            "English and Spanish. About 680 MB. " + CPU_ONLY
+            "to recognise while you speak and writes capitals itself. NVIDIA rates 28 "
+            "languages (32 regional variants) ready without further training: English, "
+            "Spanish, French, German, Italian, Portuguese, Dutch, Turkish, Russian, "
+            "Ukrainian, Arabic, Hindi, Japanese, Korean, Vietnamese, Polish, Swedish, "
+            "Czech, Norwegian Bokmål, Danish, Bulgarian, Finnish, Croatian, Slovak, "
+            "Mandarin, Hungarian, Romanian and Estonian; dictation offers it in English "
+            "and Spanish. About 680 MB. " + CPU_ONLY
         ),
         group=GROUPS[0],
         kind="nemotron",
+        # What the dictation language list offers (speech_language.py), not all
+        # 32 locales the model card rates usable; the description names those.
         languages=("en", "es"),
         works_best_on=STRONG,
         accuracy=(
@@ -174,7 +189,8 @@ CATALOGUE: tuple[DownloadableModel, ...] = (
         description=(
             "NVIDIA's Parakeet TDT, version 3: it recognises each phrase after you "
             "pause, with punctuation and capitals, and knows English, Spanish and 23 "
-            "other European languages. About 670 MB. " + CPU_ONLY
+            "other European languages. Parakeet Ultra replaces it for new downloads; "
+            "a copy you already have keeps working. About 670 MB. " + CPU_ONLY
         ),
         group=GROUPS[0],
         kind="nemo_transducer",
@@ -219,6 +235,71 @@ CATALOGUE: tuple[DownloadableModel, ...] = (
         # Real speech, 2026-10-22 (English FLEURS run, against Moonshine tiny); was 6.3.
         cost_factor=3.2,
         folder="parakeet-tdt-0.6b-v3-int8",
+        # Since 2026-12-15 (transcription plan, section 3): Ultra is v3 post-
+        # trained, the same size, with fewer errors in every language. The pin
+        # stays 2bda32ec: sherpa re-exported v3 on 2026-11-07 and 2026-12-14 with
+        # new encoder hashes and no stated reason, and nobody downloads it anew.
+        superseded_by="parakeet_ultra",
+    ),
+    DownloadableModel(
+        id="parakeet_ultra",
+        name="Parakeet Ultra 0.6B",
+        good_for="Fewer mistakes than Parakeet v3, the same size. English and Spanish.",
+        description=(
+            "Moondream's Parakeet Ultra, a further training of NVIDIA's Parakeet TDT "
+            "version 3 on the same design: it recognises each phrase after you pause, "
+            "with punctuation and capitals, in English, Spanish and 23 other European "
+            "languages, with fewer mistakes than version 3 in every one of them. It "
+            "replaces version 3 for new downloads. About 671 MB. " + CPU_ONLY
+        ),
+        # In version 3's place, as its successor: VS Code offers version 3.
+        group=GROUPS[0],
+        kind="nemo_transducer",
+        languages=("en", "es"),
+        works_best_on=STRONG,
+        accuracy=(
+            "Moondream's model card: word error rate 3.55 percent on FLEURS English and "
+            "2.72 percent on FLEURS Spanish, against 4.25 and 3.12 for version 3 in the "
+            "same run, and 9.55 percent across all 25 FLEURS languages against 11.62 "
+            "(huggingface.co/moondream/parakeet-ultra)."
+        ),
+        repo="csukuangfj/sherpa-onnx-nemo-parakeet-tdt-0.6b-ultra-int8",
+        # Hashes from the Hugging Face API (tree at this commit, lfs.oid) on
+        # 2026-12-15; tokens.txt, not an LFS file, was downloaded and hashed: it
+        # is byte for byte version 3's, the same tokenizer.
+        commit="402e1190ce85b9793118ee223db21fb0d12f52db",
+        files=(
+            file(
+                "encoder.int8.onnx",
+                "encoder",
+                652_282_345,
+                "b43072e1b721f18a3df03fcfeb763ff7c4debdf29843598a3aba2f703e2780a3",
+            ),
+            file(
+                "decoder.int8.onnx",
+                "decoder",
+                11_845_274,
+                "1fab98fe6c12aded87d2da66272cc9e148d0a0044ce3850a12fe56302ec4a922",
+            ),
+            file(
+                "joiner.int8.onnx",
+                "joiner",
+                6_355_277,
+                "8a71aaccfdba3d451775507a889afd2257d2e754463fd81095a8c8f290f924c2",
+            ),
+            file(
+                "tokens.txt",
+                "tokens",
+                93_939,
+                "d58544679ea4bc6ac563d1f545eb7d474bd6cfa467f0a6e2c1dc1c7d37e3c35d",
+            ),
+        ),
+        licence="CC BY 4.0 (Moondream, from NVIDIA's Parakeet TDT 0.6B v3)",
+        licence_url="https://creativecommons.org/licenses/by/4.0/",
+        source=SHERPA_SOURCE,
+        # Not measured: version 3's graph and size, so version 3's cost.
+        cost_factor=3.2,
+        folder="parakeet-tdt-0.6b-ultra-int8",
     ),
     *WHISPER_VS_CODE,
     *WHISPER_FAMILY,
@@ -288,3 +369,10 @@ def catalogue_ids() -> tuple[str, ...]:
 def downloadable(model_id: object) -> DownloadableModel | None:
     """The catalogue entry *model_id* names, or ``None``."""
     return _BY_ID.get(str(model_id or "").strip().lower())
+
+
+def offered(model: DownloadableModel, *, installed: bool) -> bool:
+    """Whether a list of models shows *model*: every entry, except a superseded
+    one (:attr:`~DownloadableModel.superseded_by`), which only a computer that
+    already has it sees -- it keeps working there, and is never a new download."""
+    return installed or not model.superseded_by

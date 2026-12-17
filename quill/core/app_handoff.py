@@ -20,7 +20,7 @@ from pathlib import Path
 
 from quill.core.paths import app_data_dir
 
-__all__ = ["OPEN_FLAG", "handoff_dir", "open_argument", "post", "take"]
+__all__ = ["OPEN_FLAG", "handoff_dir", "open_argument", "open_arguments", "post", "take"]
 
 #: The command-line switch a family app reads a file to open from.
 OPEN_FLAG = "--open"
@@ -39,10 +39,25 @@ def open_argument(argv: list[str]) -> Path | None:
     return None
 
 
+def open_arguments(argv: list[str]) -> list[Path]:
+    """Every file after an ``--open`` in *argv*, in order.
+
+    Quill Converter hands QUILL Studio a compared frame pair as two ``--open``
+    values (issue #4154); one launch, so the two arrive in the order chosen.
+    """
+    return [Path(argv[index + 1]) for index, value in enumerate(argv[:-1]) if value == OPEN_FLAG]
+
+
+_last_stamp = 0
+
+
 def post(app_key: str, path: Path, *, base: Path | None = None) -> bool:
     """Ask the running *app_key* to open *path*; False if it could not be written."""
+    global _last_stamp
     folder = handoff_dir(app_key, base)
-    name = f"{time.time_ns():020d}-{uuid.uuid4().hex}"  # sorts oldest first
+    # Two posts in one tick must still sort in the order they were made.
+    _last_stamp = max(time.time_ns(), _last_stamp + 1)
+    name = f"{_last_stamp:020d}-{uuid.uuid4().hex}"  # sorts oldest first
     temporary = folder / f"{name}.tmp"
     try:
         folder.mkdir(parents=True, exist_ok=True)

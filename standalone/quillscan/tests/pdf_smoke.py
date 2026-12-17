@@ -14,6 +14,7 @@ from pypdf import PdfReader
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.document import ScanPage
 from quill.io.scanning.recognition import Preferences
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class PdfWorkflow(unittest.TestCase):
@@ -45,7 +46,7 @@ class PdfWorkflow(unittest.TestCase):
             def export():
                 with (
                     patch("quill.apps.scan_page_actions.show_message_box", return_value=wx.YES),
-                    patch("quill.apps.scan_page_actions.show_modal_dialog", return_value=wx.ID_OK),
+                    answer_modal("quill.apps.scan_page_actions.show_modal_dialog", wx.ID_OK),
                     patch.object(wx.FileDialog, "GetPath", return_value=str(target)),
                 ):
                     frame.ProcessCommand(frame.commands["pdf"].GetId())

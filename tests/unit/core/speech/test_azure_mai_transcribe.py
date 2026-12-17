@@ -38,10 +38,10 @@ class TestTheRequestShape:
         for code in ("en", "es"):
             assert self._definition(language=code)["locales"] == [code]
 
-    def test_an_unsupported_language_is_dropped_rather_than_sent(self) -> None:
-        """The service handles English and Spanish. Sending anything else is
-        a silent downgrade nobody asked for."""
-        assert "locales" not in self._definition(language="fr")
+    def test_language_hints_follow_the_mai_2_language_table(self) -> None:
+        assert self._definition(language="fr")["locales"] == ["fr"]
+        with pytest.raises(ct.CloudTranscribeError, match="unknown"):
+            self._definition(language="unknown")
 
     def test_the_style_reaches_the_request(self) -> None:
         for style in ("clean", "verbatim"):

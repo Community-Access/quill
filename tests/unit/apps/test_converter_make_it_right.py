@@ -268,7 +268,7 @@ def test_the_reads_answer_as_text_without_asking(converter, tmp_path) -> None:
     assert probed.text.splitlines()[0] == "File: 02 Chapter.mp3"
     assert "- m4b:" in formats.text and "chapters written into the file" in formats.text
     assert "- audiobook:" in formats.text
-    assert "Bit rates in kbps: 96, 128, 192, 256, 320" in formats.text
+    assert "Bit rates in kbps: 32, 48, 64, 80, 96, 128, 192, 256, 320" in formats.text
     assert approver.asked == []
     assert not registry.mutated()
 

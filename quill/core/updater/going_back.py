@@ -119,6 +119,10 @@ def downgrade_verdict(
         return Verdict("unsafe", reason=f"{target.version} has been withdrawn")
     if security_floor and sort_key(target.version) < sort_key(security_floor):
         return Verdict("unsafe", reason=f"{target.version} has a known security problem")
+    if any(ledger.read_failed for ledger in ledgers):
+        return Verdict(
+            "unsafe", reason="the saved data format history could not be read. Try again"
+        )
     relevant = _relevant(app_key, target) if app_key else None
     allowance = dict(lossy_ok or {})
     blockers: list[str] = []

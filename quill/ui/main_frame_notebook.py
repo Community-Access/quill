@@ -16,7 +16,8 @@ from quill.core.notebook_store import (
     save_notebook,
 )
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
-from quill.ui.dpi import dip_size
+from quill.ui.dpi import dip_size, scale_factor
+from quill.ui.editor_splitters import entries_sash
 from quill.ui.notebook_navigator_page import _NotebookNode, build_notebook_nodes
 
 
@@ -337,10 +338,14 @@ class NotebookUIMixin:
         if splitter is None or entries_panel is None:
             return
         if getattr(self, "_entries_panel_visible", False):
+            position = splitter.GetSashPosition()
+            if position > 0:
+                self._entries_width_dip = position / scale_factor(splitter)
             splitter.Unsplit(entries_panel.panel)
             self._entries_panel_visible = False
         else:
-            splitter.SplitVertically(entries_panel.panel, self._documents_panel, 220)
+            sash = entries_sash(splitter, getattr(self, "_entries_width_dip", None))
+            splitter.SplitVertically(entries_panel.panel, self._documents_panel, sash)
             self._entries_panel_visible = True
             nb = getattr(self, "_active_notebook", None)
             if nb is not None:

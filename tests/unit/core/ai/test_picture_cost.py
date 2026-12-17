@@ -21,11 +21,11 @@ from quill.core.ai.picture_cost import (
 
 @pytest.mark.parametrize("connection", ["free", "chatgpt", "copilot", "codex", "auto", ""])
 def test_nothing_is_said_off_the_persons_own_key(connection: str) -> None:
-    assert cost_line(connection, "openai", "gpt-4.1-mini", 50) == ""
+    assert cost_line(connection, "openai", "gpt-6.1-terra", 50) == ""
 
 
 def test_nothing_is_said_when_nothing_is_sent() -> None:
-    assert cost_line("own_key", "openai", "gpt-4.1-mini", 0) == ""
+    assert cost_line("own_key", "openai", "gpt-6.1-terra", 0) == ""
 
 
 def test_ollama_on_this_computer_is_no_charge() -> None:
@@ -64,9 +64,9 @@ def test_an_unlisted_model_says_no_price_known_and_never_guesses(
 
 
 def test_a_listed_model_gets_a_dated_estimate() -> None:
-    line = cost_line("own_key", "openai", "gpt-4.1-mini", 50)
+    line = cost_line("own_key", "openai", "gpt-6.1-terra", 50)
     assert line.startswith("Estimated cost: about $0.")
-    assert "for 50 pictures on your OpenAI account with gpt-4.1-mini" in line
+    assert "for 50 pictures on your OpenAI account with gpt-6.1-terra" in line
     assert f"from QUILL's price list of {PRICES_AS_OF}. It is an estimate, not a bill." in line
 
 
@@ -82,7 +82,7 @@ def test_gemini_says_the_free_tier_may_not_charge() -> None:
 
 
 def test_an_empty_provider_means_openai_as_it_always_has() -> None:
-    assert "OpenAI account" in cost_line("own_key", "", "gpt-4o", 5)
+    assert "OpenAI account" in cost_line("own_key", "", "gpt-6-luna", 5)
 
 
 def test_the_arithmetic_is_pictures_times_one_pictures_tokens() -> None:
@@ -97,11 +97,11 @@ def test_the_arithmetic_is_pictures_times_one_pictures_tokens() -> None:
 @pytest.mark.parametrize(
     ("model", "provider", "expected"),
     [
-        ("gpt-4o-2024-08-06", "openai", "gpt-4o"),
+        ("gpt-6-luna-2026-09-01", "openai", "gpt-6-luna"),
         ("models/gemini-3-flash-preview", "gemini", "gemini-3-flash-preview"),
         ("claude-sonnet-5-20260101", "claude", "claude-sonnet-5"),
         ("anthropic/claude-sonnet-4.6", "openrouter", "claude-sonnet-4-6"),
-        ("openai/gpt-4.1-mini", "openrouter", "gpt-4.1-mini"),
+        ("openai/gpt-6.1-terra", "openrouter", "gpt-6.1-terra"),
         ("google/gemini-3.1-pro-preview", "openrouter", "gemini-3.1-pro-preview"),
     ],
 )
@@ -123,7 +123,7 @@ def test_a_failure_in_the_arithmetic_is_no_price_never_a_crash(monkeypatch) -> N
         raise RuntimeError("broken table")
 
     monkeypatch.setattr(picture_cost, "estimate_dollars", boom)
-    assert cost_line("own_key", "openai", "gpt-4o", 3).startswith("Cost: no price known")
+    assert cost_line("own_key", "openai", "gpt-6-luna", 3).startswith("Cost: no price known")
 
 
 def test_every_row_has_a_source_and_a_plausible_price() -> None:

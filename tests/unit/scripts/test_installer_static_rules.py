@@ -51,6 +51,7 @@ def test_icon_shortcuts_into_docs_are_never_markdown_source(script: Path) -> Non
         "radio/installer/quill-radio.iss",
         "quilllite/installer/quilllite.iss",
         "transcribe/installer/quill-transcribe.iss",
+        "player/installer/quill-player.iss",
     ],
 )
 def test_app_installers_write_the_installed_version(script: str) -> None:

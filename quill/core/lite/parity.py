@@ -270,6 +270,7 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_word_rhymes": "tools.word_rhymes",
     "cmd_find_word": "tools.find_word",
     "cmd_repeat_last_result": "app.repeat_last_result",
+    "cmd_say_progress": "app.say_progress",
     "cmd_ai_privacy": "tools.hosted_ai_privacy",
     "cmd_ai_sign_in": "tools.hosted_ai_sign_in",
     "cmd_ai_usage": "tools.hosted_ai_usage",
@@ -318,7 +319,9 @@ COMMAND_EQUIVALENTS: dict[str, str] = {
     "cmd_dictation_recent": "tools.windows_dictation_recent",
     "cmd_dictation_words": "tools.windows_dictation_words",
     "cmd_transcribe_audio_file": "tools.windows_dictation_transcribe_file",
+    "cmd_read_transcript": "tools.read_transcript",
     "cmd_open_transcriptions": "tools.windows_dictation_transcriptions",
+    "cmd_cloud_transcription_setup": "tools.cloud_transcription_setup",
     # 2026-10-05, the dictation gap plan: the same shared mixins, the same chords.
     # Dictation Status is QUILL's Locked Dictation status key, which now answers
     # for live dictation whenever Locked Dictation is idle.

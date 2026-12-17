@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import wx
 
+from quill.apps.beacon.list_keys import focused
 from quill.ui.dialog_contract import apply_modal_ids
 from quill.ui.dpi import dip_size
 from quill.ui.spoken_name import set_spoken_name
@@ -88,18 +89,32 @@ class CommandPalette(wx.Dialog):
         for cmd in self._commands:
             if not text or text in cmd.name.lower():
                 self.list.Append(cmd.display(), cmd)
+        # The first match is always highlighted, so Enter in the filter runs it
+        # and Down lands on it; with nothing selected Enter used to do nothing.
+        if self.list.GetCount():
+            self.list.SetSelection(0)
 
     def _on_text(self, _e) -> None:
         self._populate(self.filter.GetValue())
 
     def _on_key(self, event: wx.KeyEvent) -> None:
-        if event.GetKeyCode() == wx.WXK_ESCAPE:
+        code = event.GetKeyCode()
+        if code == wx.WXK_ESCAPE:
             self.EndModal(wx.ID_CANCEL)
             return
-        if event.GetKeyCode() in (wx.WXK_UP, wx.WXK_DOWN) and self.list.GetCount():
+        where = focused()
+        # Up/Down in the filter move into the list, onto the highlighted row. In
+        # the list they are the list's own: catching them there sent every Down
+        # back to the first row, so nothing past it could be reached.
+        if where is self.filter and code in (wx.WXK_UP, wx.WXK_DOWN) and self.list.GetCount():
             self.list.SetFocus()
-            self.list.SetSelection(0)
+            if self.list.GetSelection() < 0:
+                self.list.SetSelection(0)
             return
+        if where is self.list and code in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER):
+            if not event.HasAnyModifiers():
+                self._activate()
+                return
         event.Skip()
 
     def _activate(self) -> None:

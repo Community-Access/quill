@@ -93,6 +93,8 @@ class CaptureAccessibility:
             "sound_format": self._capture_sound_format,
             "window_recording": self._capture_window_recording,
             "tracks": self._capture_tracks,
+            # Save As's last folder, format and tracks answer (capture_save_as).
+            **getattr(self, "_save_choice", {}),
         }
 
     def _capture_cue(self, kind):

@@ -6,6 +6,144 @@ file is the itemized list.
 
 ## 1.0.0 - 2026-11-01
 
+### Find speakers: a more accurate model, and who talked how long (2026-12-16)
+
+- **A new speaker model.** Find speakers now uses NVIDIA's Nemotron-3
+  speaker model, an optional download of about 121 MB in **Speech Models**.
+  Where QUILL Transcribe does not already have onnxruntime, the library that runs it,
+  about 17 MB more comes with it; the confirmation names both sources and
+  licences before anything downloads. In QUILL's tests it gave 94 percent of
+  turns to the right speaker with two voices and 93 percent with three or
+  four, up from 88, 70 and 73. On an 80-minute podcast with two hosts it
+  found two speakers; the older models found six.
+- **A change of speaker lands where it was said.** The model works out who
+  is talking every 10 milliseconds, before the words are written, so a new
+  speaker starts a new paragraph at the right word, even in the middle of a
+  sentence. A quick "yes" from the other person is kept as theirs.
+- **Faster.** About 3 minutes for an hour of recording on the test computer,
+  down from about 7. Progress says **Finding speakers**, then
+  **Transcribing**. Stop works in both.
+- **Your count is kept.** Choose 2 to 8 in **How many speakers** and it
+  never finds more voices than that.
+- **The older models still work.** If you have them and not the new one,
+  Find speakers uses them as before. Their Speech Models row appears only
+  where they are installed. You need only one.
+- **Speakers List (Ctrl+Shift+F)** in the transcript reader: every
+  speaker with how long they talk, their share of the talking, their number
+  of turns and when they were first heard. **Enter** goes to their next turn.
+- **Where Am I (W)** now also says how long the turn you are on runs.
+- **Cancel Download** stops the whole download, onnxruntime included. A
+  download that is missing a part says which part, and is never called ready.
+
+### Progress: one window for long work in the background (2026-12-15)
+
+- **File > Progress...** (Ctrl+Shift+PageUp) replaces Transcriptions on This
+  Computer: transcriptions and speech model downloads together, running first,
+  then waiting in turn, then the last fifty finished, with Stop, Retry, Move Up,
+  Move Down, Open Result, Open Folder, Copy Details and Forget. It opens by
+  itself when work starts; **Minimize to Status Bar** (Alt+M) or Escape hides
+  it while the work carries on. The tray menu's row is **Progress...** too.
+- **F6** reaches **Background work**. Its text stays still while you read it.
+  Enter or the Progress button opens the job. F6 again returns to Start.
+- **Pause** (Alt+P) waits at a safe break. **Resume** (Alt+E) keeps your place.
+  F1 explains the controls. Transcribe remembers your choice to open Progress
+  automatically, even after a restart.
+- **Help > Say Progress** (Ctrl+Shift+PageDown) speaks it in full words, on the
+  same key as QUILL, QUILL Lite and Quill Radio.
+
+### Find speakers in a recording
+
+Use **Shift+F5**, then **Alt+F** to label a conversation by who spoke
+first. **Alt+H** lets you choose **Not sure** or 2 to 8 speakers. If the models are installed, Find speakers starts checked in QUILL Transcribe.
+Clear it to switch it off. The app remembers your choice.
+
+The speaker model is an optional download of about 121 MB in **Speech
+Models**. The Progress window reports the speaker step before transcription. Labels
+follow the phrases into timed cues. The words survive a failed speaker step.
+Review the labels, especially with three or more voices.
+
+### Choose the sections and format for a recording (2026-12-16)
+
+In **Transcribe a Recording** (**Shift+F5**), press **Alt+U**
+to choose a format, find sections on this computer and control speaker
+labels and timestamps. Word is the initial save format. With a timed
+recording and Review Dictation closed, **Ctrl+F3** lets you review an AI
+summary, headings and names before applying them. Audio stays out of
+the AI review.
+
+### Read by speaker or section (2026-12-16)
+
+Moving between speakers and sections is faster in long transcripts.
+If a saved transcript is unreadable, opening its notification gives you
+one explanation. Your original stays untouched.
+
+Press **Alt+N** in a read-only transcript to explore the commands.
+Use **S** to skip to a change of speaker or **Alt+S** to stay with one
+person. Press **W** to ask where you are. **F2** renames a speaker.
+**V** controls names and **T** chooses timestamps. **Alt+A** saves
+every turn in your chosen format. Timed captions keep their times.
+
+### Choose a service for each recording (2026-12-16)
+
+- **Shift+F5**, then **Alt+V**, opens **Set Up Cloud Transcription**.
+  You can also choose **AI > Accounts and Usage > Set Up Cloud Transcription...**.
+  In the Progress window, choose **Settings**, then **Set Up Cloud Transcription**.
+- Connect Google Gemini Transcribe 1, OpenAI gpt-transcribe or Microsoft
+  Azure Fast Transcription and MAI-Transcribe-2 with your own key. Test
+  asks before sending three seconds of generated silence. Safe Mode blocks
+  cloud setup and transcription.
+- **Try the First Minute** uses a local model only. Cloud setup keeps
+  focus on an available control during Test and after Remove.
+- A local model remains the default. Review the cost estimate, company and
+  privacy details before sending each recording. No is selected by default.
+  Retry asks again. Keys stay in the system's secure store.
+- Google and Microsoft can supply speaker labels. With OpenAI, Find
+  speakers runs locally. Which AI Am I Using names the current or last
+  recording engine.
+
+### Speech models: Parakeet Ultra, and three no longer offered (2026-12-15)
+
+- **Parakeet Ultra 0.6B** (671 MB) joins the Model Library: Parakeet TDT v3
+  trained further by Moondream, with fewer mistakes than v3 in each of its 25
+  languages. It is the suggestion for Spanish.
+- **No longer offered for download:** Parakeet TDT 0.6B v3, Whisper medium and
+  Whisper large-v3. A copy you already have stays in Choose Model and works as
+  before; nothing is deleted, and **Remove** in the Model Library gives the
+  space back. Whisper large-v3-turbo does large-v3's job in about half the
+  time, and Parakeet Unified makes fewer English mistakes than any Whisper.
+  See "Models no longer offered for download" in the user guide.
+- Choose Model suggests by language: Parakeet Unified first for English,
+  Parakeet Ultra for Spanish.
+
+### When your transcript or download is ready
+
+While you work in the app, you hear the result once and can read it on a
+braille display. In another program, you get a Windows notification. If
+Windows cannot show it, the app speaks instead. Quiet Hours can hold a
+background success for later. Failures always get through.
+
+Choose the notification or press Enter on its entry in **Notifications**. A
+failed transcription or a model download opens **Progress** on that attempt.
+Read **Details** and choose **Retry** if offered. If a dialog is in front,
+finish or close it first. Press **Ctrl+Shift+PageUp** to return to Progress at
+any time.
+
+Open **Options** with **Alt+O**. Press **N** for **Notify When a Transcription
+or Model Download Finishes** or **D** for **Show Windows Notifications for
+Transcriptions and Downloads**. Both start checked. Turn off the first to hear
+successes instead of seeing pop-ups. Turn off the second for speech even when
+a job fails. The notice stays in Notifications.
+
+### The Command Palette key (2026-12-14)
+
+- **Help > Find a Setting or Command** opens on Ctrl+Shift+P, the key that
+  opens the Command Palette in every QUILL app. It was Ctrl+Alt+Shift+S.
+- **Dictation > Practice Dictation...**, which had Ctrl+Shift+P, is now
+  Ctrl+Alt+P, P for practice.
+- **File > Resume Key** now has the menu letter E (Alt+F, then E). It
+  shared U with Transcriptions on This Computer, so Alt+F, U cycled between
+  the two instead of choosing one.
+
 ### Recording transcriptions survive a restart (2026-11-25)
 
 - **Ctrl+Shift+PageUp** opens **Transcriptions on This Computer**. The stock,
@@ -35,7 +173,7 @@ grouped by area; most say where in the user guide to read more.
 
 ### Setup names the place to try dictation first (2026-11-24)
 
-- Finish and Skip in **Set Up QUILL Transcribe** now end with "Practice Dictation (Ctrl+Shift+P) types only into its own box, a safe place to begin.", and
+- Finish and Skip in **Set Up QUILL Transcribe** now end with "Practice Dictation (Ctrl+Alt+P) types only into its own box, a safe place to begin.", and
   Skip names Set Up's key, Ctrl+Alt+S (FUX-09).
 
 ### Dictation Settings: hear the feedback choices before keeping them (2026-11-24)
@@ -445,7 +583,7 @@ Quill Inkwell.
 
 ### Practice and lessons
 
-- **Practice Dictation** (Ctrl+Shift+P in the Dictation menu): a window with a
+- **Practice Dictation** (Ctrl+Alt+P in the Dictation menu): a window with a
   field of QUILL Transcribe's own that dictation types into straight away, so
   you can learn and test without writing into another program. **Start
   Dictation Here** (Alt+H, or Ctrl+F11 in the window) starts and stops it.

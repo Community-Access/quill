@@ -1,4 +1,4 @@
-"""**Lyrics** in Quill Media Player: the timed words of the file that is playing.
+"""**Lyrics** in QUILL Player: the timed words of the file that is playing.
 
 The half of the lyrics feature that can follow the music. Quill Radio has no
 position within a song, so it gets plain words; a file has a real playhead, so

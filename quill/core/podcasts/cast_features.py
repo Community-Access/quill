@@ -105,7 +105,7 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "now_playing",
         "Now Playing window",
         "The console for the playing episode: the slider, chapters, your note, the "
-        "show notes. Off, the status bar and the Episode menu still play everything.",
+        "show notes. Off, the status bar and the Playback menu still play everything.",
     ),
     _area(
         "playing",
@@ -368,7 +368,7 @@ _GROUPED: tuple[tuple[str, AppArea], ...] = (
         "around",
         "ai_features",
         "AI features",
-        "Help > AI Features: the family's AI on the show notes. Each AI feature is "
+        "The AI menu: the family's AI on the show notes. Each AI feature is "
         "also behind the AI help switch in Preferences and the privacy agreement.",
     ),
 )
@@ -428,6 +428,9 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.speed_up": "speed",
     "podcasts.speed_down": "speed",
     "podcasts.speed_reset": "speed",
+    "podcasts.set_speed": "speed",
+    "podcasts.speed_steps": "speed",
+    "podcasts.fastest_speed": "speed",
     "podcasts.skip_forward": "skipping",
     "podcasts.skip_back": "skipping",
     "podcasts.skip_settings": "skipping",
@@ -439,6 +442,13 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.previous_chapter": "transcripts",
     "podcasts.find_chapters": "transcripts",
     "podcasts.analyze_chapters": "transcripts",
+    # The Transcript menu (R-MENUS, apps/podcasts_menu_transcript.py).
+    "podcasts.make_transcript": "transcripts",
+    "podcasts.make_chapter_transcript": "transcripts",
+    "podcasts.recording_outline": "ai_features",
+    "podcasts.read_transcript": "transcripts",
+    "podcasts.save_transcript": "transcripts",
+    "podcasts.open_transcript": "transcripts",
     "podcasts.episode_extras": "notes",
     "podcasts.episode_notes": "notes",
     "podcasts.add_note": "notes",
@@ -458,6 +468,13 @@ COMMAND_AREAS: dict[str, str] = {
     "podcasts.inbox": "inbox",
     "podcasts.inbox_folder": "inbox",
     "podcasts.mark_all_played": "",
+    # the episodes as files, and taking one out of its list
+    "podcasts.copy_files": "",
+    "podcasts.copy_all_files": "",
+    "podcasts.copy_files_to_folder": "",
+    "podcasts.hide_episode": "",
+    "podcasts.show_hidden_episodes": "",
+    "podcasts.start_over": "",
     # downloads and keeping
     "podcasts.downloads": "downloads",
     "podcasts.pause_all_downloads": "downloads",
@@ -480,6 +497,7 @@ COMMAND_AREAS: dict[str, str] = {
     "spotify.browse": "spotify",
     # library
     "podcasts.feed_check": "feed_check",
+    "podcasts.feed_repairs": "feed_check",
     "podcasts.quick_actions": "customizing",
     "podcasts.settings": "",
     "podcasts.open_manager": "",

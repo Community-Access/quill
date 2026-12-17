@@ -72,8 +72,11 @@ _NAV_ITEM = re.compile(r"^- (?:Previous: |Next: )?\[[^\]]+\]\([^)]+\)\s*$")
 def chapter_paths(index: Path) -> list[Path]:
     """The chapter files *index* links, in the order it links them.
 
-    Empty for a guide that is still one file, or one that cannot be read.
+    Only the guide index declares chapters. A release note can link to a
+    guide chapter without becoming a book of just the linked chapters.
     """
+    if index.name.casefold() != INDEX_NAME:
+        return []
     try:
         text = index.read_text(encoding="utf-8")
     except OSError:

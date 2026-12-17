@@ -553,7 +553,10 @@ def test_a_refusal_is_named_and_never_retried(
         raise download_queue.urllib.error.HTTPError("https://x/e.mp3", 404, "Not Found", {}, None)  # type: ignore[arg-type]
 
     monkeypatch.setattr(feed_auth, "urlopen_auth_safe", not_found)
-    with pytest.raises(download_queue.DownloadRefusedError, match="HTTP 404, not found"):
+    with pytest.raises(
+        download_queue.DownloadRefusedError,
+        match=r"no longer on the publisher's server \(HTTP 404\)",
+    ):
         _fetch_chunked(
             "https://x/e.mp3",
             tmp_path / "ep.mp3",
@@ -786,3 +789,43 @@ def test_a_rename_that_fails_at_the_end_is_named_as_a_disk_error(
     dest = tmp_path / "e.mp3"
     with pytest.raises(download_queue.DownloadDiskError):
         _go(dest, monkeypatch, lambda *a, **k: _FakeResponse([b"abc"], content_length=3))
+
+
+def test_download_front_changes_worker_order_without_resuming_paused(tmp_path, monkeypatch):
+    monkeypatch.setattr(
+        feed_auth,
+        "urlopen_auth_safe",
+        lambda *args, **kwargs: _FakeResponse([b"test"], content_length=4),
+    )
+    done = threading.Event()
+    finished = []
+
+    def completed(item):
+        finished.append(item.item_id)
+        if len(finished) == 3:
+            done.set()
+
+    queue = PodcastDownloadQueue(max_concurrent=1, on_completed=completed)
+    try:
+        queue.pause_all()
+        for name in ("one", "hold", "two", "three"):
+            queue.enqueue(
+                name,
+                show_id="show",
+                episode_guid=name,
+                url="https://x/audio",
+                destination=tmp_path / f"{name}.mp3",
+            )
+        assert queue.pause_item("hold")
+        assert queue.prioritize_waiting("hold", "front") is None
+        assert queue.prioritize_waiting("one", "down") == (2, 3)
+        assert queue.prioritize_waiting("one", "up") == (1, 3)
+        assert queue.prioritize_waiting("three", "front") == (1, 3)
+        assert [item.item_id for item in queue.waiting_items()] == ["three", "one", "two"]
+        assert queue.all_paused and not finished
+        queue.resume_all()
+        assert done.wait(5)
+        assert finished == ["three", "one", "two"]
+        assert queue.get("hold").status == "paused"
+    finally:
+        queue.shutdown()

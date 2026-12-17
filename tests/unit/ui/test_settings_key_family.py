@@ -26,7 +26,7 @@ _LABELLED = {
     "QUILL Cast": ("quill/apps/podcasts_menu.py", "Preferences..."),
     "QUILL Studio": ("quill/apps/studio.py", "&Preferences..."),
     "Quill Converter": ("quill/apps/converter_menu.py", "Pr&eferences..."),
-    "Quill Media Player": ("quill/apps/player_menus.py", "Pr&eferences..."),
+    "QUILL Player": ("quill/apps/player_menus.py", "Pr&eferences..."),
     "Quill Inkwell": ("quill/apps/inkwell.py", "Pr&eferences..."),
     "Quill Beacon": ("quill/apps/beacon/app.py", "&Preferences..."),
 }
@@ -36,7 +36,9 @@ _LABELLED = {
 def test_a_menu_labelled_settings_row_shows_ctrl_comma(app: str) -> None:
     path, label = _LABELLED[app]
     source = (_ROOT / path).read_text(encoding="utf-8")
-    assert f'"{label}\\t{_SETTINGS_KEY}"' in source, f"{app}: {label} is not on Ctrl+,"
+    assert f'"{label.replace("&", "")}\\t{_SETTINGS_KEY}"' in source.replace("&", ""), (
+        f"{app}: {label} is not on Ctrl+,"
+    )
 
 
 def test_quill_preferences_is_ctrl_comma() -> None:

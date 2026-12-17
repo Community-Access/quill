@@ -276,9 +276,12 @@ def test_chapter_changed_emitted_on_cross() -> None:
 
 
 def test_speed_clamped() -> None:
+    """The family's scale: 0.25 up to the Fastest speed (5 by default)."""
     controller, _ = _loaded()
-    assert controller.set_speed(10.0) == 4.0
-    assert controller.set_speed(0.1) == 0.5
+    assert controller.set_speed(10.0, fastest=5.0) == 5.0
+    assert controller.set_speed(4.5, fastest=5.0) == 4.5
+    assert controller.set_speed(0.1) == 0.25
+    assert controller.set_speed(1000.0) == 100.0  # libmpv's own ceiling
 
 
 def test_volume_clamped() -> None:
