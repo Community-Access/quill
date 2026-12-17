@@ -245,7 +245,7 @@ class PodcastManagerDialog(
         # Same ordering rule as the tree heading above: built last of this
         # column's labels so it is the child immediately preceding the list,
         # added first so the column reads the same way on screen.
-        episode_heading = wx.StaticText(self.dialog, label="&Episodes")
+        episode_heading = wx.StaticText(self.dialog, label="Episod&es")
         episode_col.Add(episode_heading, 0, wx.BOTTOM, 4)
         episode_col.Add(episode_sort_row, 0, wx.EXPAND | wx.BOTTOM, 4)
         episode_col.Add(view_mode_row, 0, wx.EXPAND | wx.BOTTOM, 4)
@@ -290,7 +290,7 @@ class PodcastManagerDialog(
         new_folder_btn.SetName("Create a new folder, nested under the selected folder if any")
         import_opml_btn = wx.Button(self.dialog, label="&Import OPML...")
         export_opml_btn = wx.Button(self.dialog, label="E&xport OPML...")
-        settings_btn = wx.Button(self.dialog, label="P&odcast Settings...")
+        settings_btn = wx.Button(self.dialog, label="Podcast Setti&ngs...")
         settings_btn.SetName("Global defaults for playback mode, retention, speed, and downloads")
         self._download_btn = wx.Button(self.dialog, label="&Download")
         self._download_btn.SetName("Download the selected episode")

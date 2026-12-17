@@ -146,7 +146,7 @@ def episode_actions(
         ),
         action(
             "toggle_played",
-            "Mark as &Unplayed" if episode.played else "Mark as &Played",
+            "Mark as Unpla&yed" if episode.played else "Mark as Pla&yed",
             lambda: dialog._on_toggle_played(episode),
         ),
         action(
@@ -180,7 +180,7 @@ def episode_actions(
         ),
         action(
             "add_to_playlist",
-            "Add to Play&list...",
+            "Add to Playlist...",
             lambda: dialog._on_add_to_playlist(show, episode),
         ),
         *(
@@ -194,7 +194,7 @@ def episode_actions(
             if _lineups_on(dialog)
             else []
         ),
-        action("copy_link", "&Copy Episode Link", lambda: dialog._on_copy_episode_link(episode)),
+        action("copy_link", "Copy Episode Lin&k", lambda: dialog._on_copy_episode_link(episode)),
         action(
             "share_moment",
             "Share This &Moment",
@@ -383,11 +383,11 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
             reason="No episode of this podcast is hidden.",
         ),
         action(
-            "download_all", "Download &All Episodes", lambda: dialog._on_download_all_episodes(show)
+            "download_all", "Download All Episodes", lambda: dialog._on_download_all_episodes(show)
         ),
         action(
             "show_settings",
-            "&Settings for This Podcast...",
+            "Settings for This Podcast...",
             lambda: dialog._on_show_settings(show),
         ),
         action(
@@ -407,12 +407,12 @@ def show_actions(dialog: object, show: PodcastShow) -> dict[str, ResolvedAction]
         ),
         action(
             "playback_speed",
-            "Playback Spee&d...",
+            "Playback Speed...",
             lambda: single_setting_actions.edit_playback_speed(dialog, show),
         ),
         action(
             "copy_show_link",
-            "Copy Podcast &Link",
+            "Copy Podcast Lin&k",
             lambda: dialog._on_copy_show_link(show),
             enabled=bool(show.feed_url),
             reason=dimmed_reason.no_feed_address(),
