@@ -1,7 +1,7 @@
-"""Use installed Find speakers models on the short overlaps of Gemini pieces.
+"""Use the installed Find speakers model on the short overlaps of Gemini pieces.
 
 A shared word with matching timing is already good evidence. For unmatched
-voices, run the local diarizer on just the overlap and join labels only where
+voices, run the local Nemotron-3 speaker model on just the overlap and join labels only where
 the same voice maps to exactly one label on each side. No model download,
 saved voice profile or additional service call. When recognition is uncertain
 leave the labels separate so a reviewer can correct them.
@@ -47,7 +47,7 @@ class OverlapMatcher:
     unavailable: bool = False
 
     def __call__(self, evidence: SeamEvidence) -> dict[str, str]:
-        from quill.core.windows_dictation.file_speakers import real_diarizer
+        from quill.core.windows_dictation.file_speakers import nemotron_diarizer
         from quill.core.windows_dictation.file_transcribe import TranscriptionCancelled
 
         result = match_by_words(evidence)
@@ -67,7 +67,7 @@ class OverlapMatcher:
             import numpy as np
 
             if self.diarize is None:
-                self.diarize = real_diarizer()
+                self.diarize = nemotron_diarizer()
             with wave.open(str(path), "rb") as wav:
                 if (wav.getframerate(), wav.getsampwidth(), wav.getnchannels()) != (16000, 2, 1):
                     return result

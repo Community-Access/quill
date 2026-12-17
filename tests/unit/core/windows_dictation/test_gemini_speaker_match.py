@@ -45,7 +45,7 @@ def test_local_turns_match_changed_words_once_per_recording(monkeypatch, tmp_pat
 
         return run
 
-    monkeypatch.setattr(file_speakers, "real_diarizer", model)
+    monkeypatch.setattr(file_speakers, "nemotron_diarizer", model)
     match = OverlapMatcher(lambda: False)
     evidence = _example(tmp_path)
     for _ in range(2):
@@ -57,7 +57,7 @@ def test_no_download_and_no_unnecessary_model_load(monkeypatch, tmp_path):
     def missing():
         raise RuntimeError("no model")
 
-    monkeypatch.setattr(file_speakers, "real_diarizer", missing)
+    monkeypatch.setattr(file_speakers, "nemotron_diarizer", missing)
     match = OverlapMatcher(lambda: False)
     assert match(_example(tmp_path, same=True)) == {"new 1": "Speaker 1", "new 0": "Speaker 2"}
     assert not match.unavailable

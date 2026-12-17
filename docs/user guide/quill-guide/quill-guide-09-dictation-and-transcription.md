@@ -2831,9 +2831,7 @@ and check **Find speakers** with **Alt+F**. Find speakers starts off. This edito
    restart and resets to **Not sure** when you open a new dialog.
 4. Press **F1** on either control for help. Choose **Transcribe**.
    **Progress** shows **Finding speakers** first, then **Transcribing**.
-   (With only the older speaker models, **Finding speakers** comes after
-   the words.) Press
-   **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
+   Press **Ctrl+Shift+PageUp** to check the job. Stop can take time to finish
    while the local engine is busy. A stopped job saves no transcript.
 
 The first person to speak is Speaker 1. A new voice starts a new paragraph,
@@ -2846,7 +2844,7 @@ having it repeated. If you asked for timestamps, the time comes first.
     [00:00:00] Speaker 1: Welcome to the show.
     [00:00:05] Speaker 2: Thanks for having me.
 
-If only one voice is detected, the text has no labels. If the models are
+If only one voice is detected, the text has no labels. If the model is
 missing or the speaker step fails, you still get the words. The completion
 notice explains what happened. For a failed model download, select it in
 Progress and choose **Retry**. On a metered connection, go back to **Speech
@@ -2860,12 +2858,10 @@ similar voices and background noise can make results worse. On the test
 computer it took about 3 minutes per hour of recording. Slower computers can
 take longer.
 
-**The older speaker models.** Before December 2026 Find speakers used two
-smaller models (about 42 MB). If you already have them and not the Nemotron
-model, Find speakers still uses them, after the words: about 89 percent of
-turns right with two voices and 74 with three, and about 7 minutes per hour.
-Their row appears in **Speech Models** only on a computer that has them.
-You need only one; Nemotron is used when both are there.
+**A copy from a test build.** If a test build downloaded the earlier speaker
+finding models, **Speech Models** lists them as **Earlier speaker finding
+models**, marked not used. Find speakers never uses them. Select the row and
+choose **Remove** to free about 42 MB.
 
 **What stays on your computer.** Speaker finding runs locally. If you
 separately choose cloud transcription and approve it, the transcription
@@ -2877,11 +2873,8 @@ in onnx-community's ONNX conversion, under the
 beside the model. Where the program does not already have onnxruntime, the
 library that runs it, about 17 MB more comes from PyPI (pypi.org) with the
 same download, under the MIT licence; the confirmation says so before
-anything downloads. The older pair are sherpa-onnx conversions of
-[pyannote segmentation 3.0 (MIT)](https://huggingface.co/csukuangfj/sherpa-onnx-pyannote-segmentation-3-0/blob/9403a6902bb58e3d5ae8c7e77c3422de279db2e0/LICENSE)
-and [NVIDIA TitaNet-S](https://catalog.ngc.nvidia.com/orgs/nvidia/nemo/models/titanet_small/1.19.0)
-under the [NeMo Toolkit licence (Apache 2.0)](https://github.com/NVIDIA/NeMo/blob/v1.19.0/LICENSE).
-Remove either in **Dictation Settings**, **Speech Models**.
+anything downloads.
+Remove it in **Dictation Settings**, **Speech Models**.
 The apps sharing this models folder will all lose access to it.
 Removing a model leaves saved transcripts intact.
 
