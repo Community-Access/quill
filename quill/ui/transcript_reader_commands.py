@@ -5,7 +5,7 @@ from __future__ import annotations
 from dataclasses import replace
 from typing import Any
 
-from quill.core.transcription import edit, navigate
+from quill.core.transcription import edit, navigate, speaker_list
 from quill.core.transcription import reader_keys as keys
 from quill.core.transcription.options import TIMESTAMP_CHOICES, TranscriptRenderOptions
 from quill.core.transcription.reader_session import ReaderSession
@@ -241,6 +241,49 @@ class ReaderCommands:
         )
         if picked is not None:
             self._go(view.starts[rows[picked]])
+
+    def show_speakers(self) -> None:
+        """Speakers List: talk time per speaker; Enter goes to their next turn."""
+        s = self._session
+        rows = speaker_list.speaker_rows(s.doc)
+        if len(rows) < 2:
+            self._announce(
+                f"{rows[0].name} is the only speaker."
+                if rows
+                else "This transcript has no speaker labels."
+            )
+            return
+        offset = self._current()
+        here = s.speaker(offset)
+        current = next((i for i, row in enumerate(rows) if row.speaker_id == here), 0)
+        picked = choose(
+            self._dialog,
+            "Speakers",
+            "Select a speaker to go to their next turn:",
+            [row.text(s.timed) for row in rows],
+            current,
+            modal=self._show_modal_dialog,
+        )
+        if picked is None:
+            return
+        row = rows[picked]
+        found = speaker_list.next_turn_of(s.doc, row.speaker_id, s.position(offset))
+        if found is None:
+            self._announce(f"{row.name} speaks only in short asides.")
+            return
+        target, wrapped = found
+        said = []
+        if s.view.speaker_filter not in (None, row.speaker_id):
+            s.filter_to(None)  # the chosen speaker's turns are hidden; show everyone
+            self._text.ChangeValue(s.view.text)
+            said.append("Showing all speakers.")
+        line = s.view.line_of(target)
+        if line is not None:
+            self._go(s.view.starts[line])
+        if wrapped:
+            said.append(f"Back to {row.name}'s first turn.")
+        if said:  # the line itself, and so the name, the reader already says
+            self._announce(" ".join(said))
 
     def go_to_time(self) -> None:
         if not self._session.timed:
