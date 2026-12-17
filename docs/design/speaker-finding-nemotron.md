@@ -213,4 +213,5 @@ This file is the **progress log**. Every item is checked off in the same commit 
     - Cast's `userguide.epub` had pandoc-version churn in the working tree before this; re-rendering it is part of this commit.
   - **Tests:** new ones cover the older row's visibility, consent naming onnxruntime only when needed, "complete" meaning files plus onnxruntime, verb agreement, and the per-model estimate. 205 docs, menu and help gate tests pass.
   - **Known gap (small):** Cancel Download is not seen during the onnxruntime part (about 17 MB, seconds on most connections), because `install_onnxruntime` takes no `should_cancel`. Logged as **T7b** below.
-- [ ] **T7b** Pass `should_cancel` from `model_store.download` through `finish_download` to `install_onnxruntime` and `download_verified`, so Cancel Download stops the onnxruntime part too.
+- [x] **T7b** Pass `should_cancel` from `model_store.download` through `finish_download` to `install_onnxruntime` and `download_verified`, so Cancel Download stops the onnxruntime part too.
+- 2026-12-16, **T7b done.** `model_store.download` passes `should_cancel` to `finish_download`, which passes it to `install_onnxruntime`, which passes it to `download_verified`. A cancel comes back as `DownloadCancelled`, never as a failure, so Speech Models says "stopped; Download carries on". 3 new tests.

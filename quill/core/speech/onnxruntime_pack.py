@@ -135,10 +135,20 @@ def wheel_for_this_python(
     return ONNXRUNTIME_WHEELS.get(f"cp{major}{minor}")
 
 
-def _default_download(url: str, dest: Path, sha256: str, progress: Progress | None) -> None:
-    from quill.core.release_assets import download_verified
+def _verified(should_cancel: Callable[[], bool] | None) -> Callable[..., None]:
+    def fetch(url: str, dest: Path, sha256: str, progress: Progress | None) -> None:
+        from quill.core.release_assets import download_verified
 
-    download_verified(url, dest, sha256=sha256, progress=progress, label="Downloading onnxruntime")
+        download_verified(
+            url,
+            dest,
+            sha256=sha256,
+            progress=progress,
+            should_cancel=should_cancel,
+            label="Downloading onnxruntime",
+        )
+
+    return fetch
 
 
 def install_onnxruntime(
@@ -147,13 +157,15 @@ def install_onnxruntime(
     dest: Path | None = None,
     download: Callable[[str, Path, str, Progress | None], None] | None = None,
     wheel: PinnedWheel | None = None,
+    should_cancel: Callable[[], bool] | None = None,
 ) -> Path:
     """Fetch, verify and unzip the pinned onnxruntime into its engine pack,
     and put it on the import path. Returns the pack folder.
 
     Raises :class:`OnnxRuntimeInstallError` with a sentence: Safe Mode, no
     wheel for this Python, a failed or mismatched download, or a package that
-    will not import afterwards."""
+    will not import afterwards. A cancel through *should_cancel* is raised as
+    the download's own ``DownloadCancelled``, never turned into a failure."""
     if os.environ.get("QUILL_SAFE_MODE") == "1":
         raise OnnxRuntimeInstallError("Downloading components is turned off in Safe Mode.")
     chosen = wheel or wheel_for_this_python()
@@ -163,7 +175,8 @@ def install_onnxruntime(
             "this version of Windows or Python."
         )
     target = dest or onnxruntime_pack_dir()
-    fetch = download or _default_download
+    fetch = download or _verified(should_cancel)
+    from quill.core.release_assets import DownloadCancelled
     from quill.core.speech.yt_dlp_update import YtDlpRepairError, _install_wheel
 
     try:
@@ -176,7 +189,7 @@ def install_onnxruntime(
             if not wheel_file.is_file() or wheel_file.stat().st_size != chosen.size:
                 raise OnnxRuntimeInstallError("onnxruntime did not download correctly. Try again.")
             _install_wheel(wheel_file, target, _MODULE, _DIST)
-    except OnnxRuntimeInstallError:
+    except (OnnxRuntimeInstallError, DownloadCancelled):
         raise
     except YtDlpRepairError as error:
         raise OnnxRuntimeInstallError(

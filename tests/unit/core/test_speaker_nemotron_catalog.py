@@ -106,7 +106,7 @@ def test_download_makes_the_onnx_folder_and_writes_the_licence(
     calls: list[str] = []
     real_finish = speakers_nemotron.finish_download
 
-    def finish(model: Any, folder: Path, progress: Any = None) -> None:
+    def finish(model: Any, folder: Path, progress: Any = None, **_kw: Any) -> None:
         calls.append(model.id)
         real_finish(model, folder, progress, runtime_available=lambda: True)
 
@@ -224,3 +224,18 @@ def test_the_finished_sentence_agrees_with_the_name() -> None:
 
     assert speaker_downloaded(MODEL).startswith("Speaker finding (Nemotron) is downloaded.")
     assert speaker_downloaded(SPEAKER_FINDING).startswith("Speaker finding models are downloaded.")
+
+
+def test_cancel_download_reaches_onnxruntime(root: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    from quill.core.speech import onnxruntime_pack
+
+    seen: list[object] = []
+    monkeypatch.setattr(onnxruntime_pack, "onnxruntime_available", lambda: False)
+    monkeypatch.setattr(
+        onnxruntime_pack,
+        "install_onnxruntime",
+        lambda _report=None, *, should_cancel=None: seen.append(should_cancel),
+    )
+    stop = lambda: False  # noqa: E731
+    model_store.download(MODEL, fetch=_fake_fetch([]), should_cancel=stop)
+    assert seen == [stop]

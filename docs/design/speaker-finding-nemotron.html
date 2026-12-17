@@ -735,11 +735,20 @@ because <code>install_onnxruntime</code> takes no
 </ul></li>
 </ul>
 <ul class="task-list">
-<li><label><input type="checkbox" /><strong>T7b</strong> Pass
+<li><label><input type="checkbox" checked="" /><strong>T7b</strong> Pass
 <code>should_cancel</code> from <code>model_store.download</code>
 through <code>finish_download</code> to <code>install_onnxruntime</code>
 and <code>download_verified</code>, so Cancel Download stops the
 onnxruntime part too.</label></li>
+</ul>
+<ul>
+<li>2026-12-16, <strong>T7b done.</strong>
+<code>model_store.download</code> passes <code>should_cancel</code> to
+<code>finish_download</code>, which passes it to
+<code>install_onnxruntime</code>, which passes it to
+<code>download_verified</code>. A cancel comes back as
+<code>DownloadCancelled</code>, never as a failure, so Speech Models
+says “stopped; Download carries on”. 3 new tests.</li>
 </ul>
 </main>
 </body>

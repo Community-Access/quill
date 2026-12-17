@@ -81,6 +81,7 @@ def finish_download(
     folder: Path,
     progress: Progress | None = None,
     *,
+    should_cancel: Callable[[], bool] | None = None,
     runtime_available: Callable[[], bool] | None = None,
     install_runtime: Callable[[Progress | None], object] | None = None,
 ) -> None:
@@ -89,7 +90,8 @@ def finish_download(
 
     Raises :class:`~quill.core.windows_dictation.model_store.ModelDownloadError`
     with a sentence when onnxruntime cannot be fetched; the model's files stay,
-    so Download again only fetches what is missing."""
+    so Download again only fetches what is missing. *should_cancel* reaches the
+    onnxruntime download, so Cancel Download stops it too (``DownloadCancelled``)."""
     if model.id != SPEAKER_FINDING_NEMOTRON.id:
         return
     from quill.core.windows_dictation.model_store import ModelDownloadError
@@ -105,7 +107,9 @@ def finish_download(
     available = runtime_available or onnxruntime_pack.onnxruntime_available
     if available():
         return
-    install = install_runtime or (lambda report: onnxruntime_pack.install_onnxruntime(report))
+    install = install_runtime or (
+        lambda report: onnxruntime_pack.install_onnxruntime(report, should_cancel=should_cancel)
+    )
     try:
         install(progress)
     except onnxruntime_pack.OnnxRuntimeInstallError as error:
