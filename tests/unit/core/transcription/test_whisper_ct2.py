@@ -191,6 +191,66 @@ def test_a_run_keeps_its_hint_and_carries_the_last_words_forward(fake_ct2: None)
     assert "Micah Nahum" in second and second.rstrip().endswith("first")
 
 
+class _Scripted:
+    """A stand-in for :class:`HintedWhisper`: answers by how long the sound is."""
+
+    def __init__(self, answers: dict[int, str]) -> None:
+        self.answers = answers
+        self.heard: list[tuple[int, str]] = []
+
+    def recognise(self, samples: Any, hint: str = "", context: str = "") -> str:
+        self.heard.append((len(samples), context))
+        return self.answers[len(samples)]
+
+
+def _joined_pieces(*seconds: float) -> Any:
+    """Loud phrases of *seconds*, with 0.3 s of silence between, as _joined makes."""
+    parts: list[Any] = []
+    for i, length in enumerate(seconds):
+        if i:
+            parts.append(np.zeros(4_800, np.float32))
+        parts.append(np.full(int(length * 16_000), 0.5, np.float32))
+    return np.concatenate(parts)
+
+
+def test_a_long_piece_cut_short_is_heard_again_in_two_halves() -> None:
+    sound = _joined_pieces(6.0, 6.0, 6.0, 7.0)  # 25.9 s; cut at the joint at 12.45 s
+    half = 12 * 16_000 + 4_800 + 2_400
+    whisper = _Scripted({
+        len(sound): "In Nephi 22, verse 13, he says,",
+        half: "In Nephi 22, verse 13, he says, the blood of that great church",
+        len(sound) - half: "shall turn upon their own heads, for they shall war among themselves.",
+    })
+    run = HintedRun(whisper, "Nephi")  # type: ignore[arg-type]
+    text = run(sound)
+    assert text.endswith("war among themselves.") and text.startswith("In Nephi 22")
+    assert [length for length, _ in whisper.heard] == [len(sound), half, len(sound) - half]
+    # The second half follows the first; the early answer is never context.
+    assert whisper.heard[2][1].endswith("great church")
+    assert run._context().endswith("among themselves.")
+
+
+def test_a_full_answer_is_not_heard_twice() -> None:
+    sound = _joined_pieces(6.0, 6.0)
+    whisper = _Scripted({len(sound): " ".join(["word"] * 30)})
+    HintedRun(whisper)(sound)  # type: ignore[arg-type]
+    assert len(whisper.heard) == 1
+
+
+def test_a_short_piece_is_never_heard_twice() -> None:
+    sound = _joined_pieces(3.0, 3.0)  # 6.3 s: too short to judge by its words
+    whisper = _Scripted({len(sound): "Yes."})
+    assert HintedRun(whisper)(sound) == "Yes."  # type: ignore[arg-type]
+    assert len(whisper.heard) == 1
+
+
+def test_halves_that_say_no_more_leave_the_first_answer() -> None:
+    sound = np.full(20 * 16_000, 0.5, np.float32)  # no joint: halved in the middle
+    whisper = _Scripted({len(sound): "Music.", 10 * 16_000: ""})
+    assert HintedRun(whisper)(sound) == "Music."  # type: ignore[arg-type]
+    assert [length for length, _ in whisper.heard] == [len(sound), 10 * 16_000, 10 * 16_000]
+
+
 def test_a_real_model_hears_its_hint() -> None:
     pytest.importorskip("ctranslate2")
     folder = _real_folder()

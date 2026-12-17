@@ -9,7 +9,7 @@ CTranslate2 conversions of Whisper (the ``faster-whisper`` models; MIT) through
 (:mod:`quill.core.speech.ctranslate2_pack`), never PyAV, ``tokenizers``,
 Hugging Face's client or torch.
 
-What it does, phrase by phrase (QUILL's own voice detection and speaker
+What it does, piece by piece (QUILL's own voice detection and speaker
 finding still decide the phrases and their times):
 
 * **Features**: Whisper's log-mel spectrogram, ported from faster-whisper's
@@ -240,7 +240,19 @@ class HintedRun:
         self._said = ""
 
     def __call__(self, samples: Any) -> str:
-        text = self._whisper.recognise(samples, self.hint, self._context())
+        context = self._context()
+        text = self._whisper.recognise(samples, self.hint, context)
+        if _cut_short(text, samples):
+            # Whisper sometimes ends early on a long piece, most often at a
+            # quotation ("he says,"), and leaves the rest of it unwritten
+            # (measured on the 80-minute podcast, issue #4614). Two halves,
+            # cut at the quietest joint, usually write it all.
+            first, second = _halves(samples)
+            head = self._whisper.recognise(first, self.hint, context)
+            tail = self._whisper.recognise(second, self.hint, f"{context} {head}".strip())
+            again = f"{head} {tail}".strip()
+            if len(again.split()) > len(text.split()):
+                text = again
         if text:
             self._said = f"{self._said} {text}".strip()[-2 * _CONTEXT_CHARS :]
         return text
@@ -249,6 +261,37 @@ class HintedRun:
         tail = self._said[-_CONTEXT_CHARS:]
         cut = tail.find(" ")
         return tail[cut + 1 :] if len(self._said) > _CONTEXT_CHARS and cut >= 0 else tail
+
+
+#: A piece at least this long (seconds) is checked for an early end.
+_CHECK_SECONDS = 8.0
+#: Fewer words a second than this, on such a piece, is taken as an early end.
+#: Talk runs near three a second; the pieces Whisper cut short had 0.3 to 1.1.
+_FEWEST_WORDS_A_SECOND = 1.2
+#: Quiet this long (all zeros: the joints between phrases) is where to halve.
+_JOINT = RATE // 10
+
+
+def _cut_short(text: str, samples: Any) -> bool:
+    seconds = len(samples) / RATE
+    return seconds >= _CHECK_SECONDS and len(text.split()) < _FEWEST_WORDS_A_SECOND * seconds
+
+
+def _halves(samples: Any) -> tuple[Any, Any]:
+    """*samples* in two, at the run of silence nearest the middle (the joints
+    ``file_transcribe._joined`` leaves between phrases), else at the middle."""
+    import numpy as np
+
+    wave = np.asarray(samples, dtype=np.float32)
+    middle = len(wave) // 2
+    quiet = np.concatenate(([False], wave == 0.0, [False]))
+    edges = np.flatnonzero(np.diff(quiet.astype(np.int8)))
+    runs = [
+        (int(a), int(b)) for a, b in zip(edges[::2], edges[1::2], strict=True) if b - a >= _JOINT
+    ]
+    inside = [(a + b) // 2 for a, b in runs if 0 < a and b < len(wave)]
+    cut = min(inside, key=lambda at: abs(at - middle)) if inside else middle
+    return wave[:cut], wave[cut:]
 
 
 Recognise = Callable[[Any], str]
