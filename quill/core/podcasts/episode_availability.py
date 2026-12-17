@@ -12,8 +12,11 @@ or paused. Two states fell through:
   play at all with no connection).
 
 The words here are the row's own: one state, in words, with the reason and what
-still works. Nothing is announced; the row is read when the listener reaches
-it. wx-free so the wording is tested without a window.
+still works. A half-heard episode says so after where its audio is --
+"Downloaded, in progress, 23 min left" -- because "Downloaded" alone reads the
+same as one nobody has started (:func:`progress_words`; "in progress" is the
+one definition in ``finish_window``). Nothing is announced; the row is read
+when the listener reaches it. wx-free so the wording is tested without a window.
 """
 
 from __future__ import annotations
@@ -54,6 +57,25 @@ def first_sentence(message: str) -> str:
     return sentence[:REASON_LIMIT].rsplit(" ", 1)[0].rstrip(",;:") + "..."
 
 
+def progress_words(episode: object, window_seconds: int = 0) -> str:
+    """ "in progress, 23 min left" for a started episode; "" for any other.
+
+    The time left is said only when the length is known; under a minute is
+    "less than a minute left", never "0 min left".
+    """
+    from quill.core.podcasts.finish_window import is_in_progress
+
+    if not is_in_progress(episode, window_seconds):
+        return ""
+    length = int(getattr(episode, "duration_seconds", 0) or 0)
+    left = length - int(getattr(episode, "position_ms", 0) or 0) // 1000
+    if length <= 0 or left <= 0:
+        return "in progress"
+    if left < 60:
+        return "in progress, less than a minute left"
+    return f"in progress, {left // 60} min left"
+
+
 def status_words(
     *,
     downloaded_path: str,
@@ -61,23 +83,27 @@ def status_words(
     item_status: str = "",
     item_error: str = "",
     present: bool | None = None,
+    progress: str = "",
 ) -> str:
     """The Status cell for one episode.
 
     *present* is whether the downloaded file is on disk; ``None`` asks the disk.
+    *progress* is :func:`progress_words` for the episode ("" when not started),
+    added after where the audio is: "Streaming, in progress, 23 min left".
     """
+    tail = f", {progress}" if progress else ""
     if downloaded_path:
         on_disk = file_present(downloaded_path) if present is None else present
         if on_disk:
-            return "Downloaded" + (", played" if played else "")
-        return "File missing, will stream. Download to get it back"
+            return "Downloaded" + (", played" if played else tail)
+        return "File missing, will stream. Download to get it back" + tail
     if item_status in _IN_FLIGHT:
-        return item_status.capitalize()
+        return item_status.capitalize() + tail
     if item_status == "failed":
         reason = first_sentence(item_error)
         sentence = "Download failed, will stream"
-        return f"{sentence}: {reason}" if reason else sentence
-    return "Streaming"
+        return (f"{sentence}: {reason}" if reason else sentence) + tail
+    return "Streaming" + tail
 
 
 def downloaded_words(downloaded_path: str, *, present: bool | None = None) -> str:

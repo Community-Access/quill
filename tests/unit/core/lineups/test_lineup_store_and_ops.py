@@ -60,18 +60,84 @@ def test_two_apps_writing_at_once_lose_nothing(tmp_path: Path) -> None:
     _book, outcome = first.update(ops.create_lineup("Shared"))
     lineup_id = outcome.lineup_id
 
+    errors = _write_from_two_apps(tmp_path, lineup_id)
+    assert errors == []  # a writer that died says why, rather than as a short set
+    found = set(keys(LineupStore(tmp_path).load(), lineup_id))
+    assert found == {f"{p}{n}" for p in ("radio-", "cast-") for n in range(15)}
+
+
+def _write_from_two_apps(tmp_path: Path, lineup_id: str) -> list[BaseException]:
+    errors: list[BaseException] = []
+
     def writer(prefix: str) -> None:
         mine = LineupStore(tmp_path)
-        for n in range(15):
-            mine.update(ops.add_items(lineup_id, [item(f"{prefix}{n}")]))
+        try:
+            for n in range(15):
+                mine.update(ops.add_items(lineup_id, [item(f"{prefix}{n}")]))
+        except BaseException as exc:  # noqa: BLE001 - reported to the test thread
+            errors.append(exc)
 
     threads = [threading.Thread(target=writer, args=(p,)) for p in ("radio-", "cast-")]
     for thread in threads:
         thread.start()
     for thread in threads:
         thread.join()
-    found = set(keys(LineupStore(tmp_path).load(), lineup_id))
+    return errors
+
+
+def test_a_busy_app_writing_in_turn_does_not_starve_the_other_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """CI, 2026-12-13: every Cast write was lost while Radio's all landed.
+
+    Whoever releases the lock retakes it at once while the other app is still
+    asleep between polls, so the waiter saw one "held" lock for the whole of
+    the busy app's batch. On a slow runner fifteen writes outlast
+    LOCK_WAIT_SECONDS and the waiter gave up on a lock that was changing hands
+    the whole time. The wait is for one save, not for the other app's batch.
+    """
+    from quill.core import storage
+    from quill.core.lineups import store as store_module
+
+    first = LineupStore(tmp_path)
+    _book, outcome = first.update(ops.create_lineup("Shared"))
+    real_write = storage.write_json_atomic
+
+    def slow_disk(*args: object, **kwargs: object) -> None:
+        time.sleep(0.1)  # a slow disk: fifteen saves take over 1.5 s
+        real_write(*args, **kwargs)  # type: ignore[arg-type]
+
+    # Shorter than the other app's batch of fifteen, so a waiter that timed the
+    # whole batch still gives up and fails this test; far longer than one save,
+    # because 0.25 s against a 0.03 s save failed on busy Windows runners when
+    # a single save, not the batch, outlasted it (PR CI on main, 2026-12-17).
+    monkeypatch.setattr(storage, "write_json_atomic", slow_disk)
+    monkeypatch.setattr(store_module, "LOCK_WAIT_SECONDS", 1.0)
+    errors = _write_from_two_apps(tmp_path, outcome.lineup_id)
+    assert errors == []
+    found = set(keys(LineupStore(tmp_path).load(), outcome.lineup_id))
     assert found == {f"{p}{n}" for p in ("radio-", "cast-") for n in range(15)}
+
+
+def test_a_file_that_cannot_be_read_is_never_written_over(
+    store: LineupStore, morning: str, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An unreadable file is not an empty one: saving over it would erase every lineup."""
+    before = store.path.read_text(encoding="utf-8")
+    for name in ("read_text", "read_bytes"):
+        real = getattr(Path, name)
+
+        def locked(self: Path, *args: object, __real: object = real, **kwargs: object) -> object:
+            if self == store.path:
+                raise PermissionError(13, "in use by another program")
+            return __real(self, *args, **kwargs)  # type: ignore[operator]
+
+        monkeypatch.setattr(Path, name, locked)
+    with pytest.raises(LineupStoreError):
+        store.update(ops.create_lineup("Evening"))
+    monkeypatch.undo()
+    assert store.path.read_text(encoding="utf-8") == before
+    assert not store.lock_path.exists()
 
 
 def test_an_abandoned_lock_does_not_wedge_the_app(store: LineupStore, morning: str) -> None:

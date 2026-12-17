@@ -13,6 +13,7 @@ import sys
 
 import wx
 
+from quill.apps.scan_context import percent_box
 from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui.dialog_contract import show_message_box, show_modal_dialog
 
@@ -126,7 +127,7 @@ class CardCheckCommands:
                 if not unchanged() or self.card_route() != route:
                     raise ValueError("The side or connection changed. Review again.")
                 what = (
-                    f"masked at {accepted[2]} percent (left, top, width, height)"
+                    f"masked at {percent_box(accepted[2])}"
                     if mode == MASKED
                     else "with everything inside its borders hidden"
                 )
@@ -142,7 +143,10 @@ class CardCheckCommands:
                     "upright, cut-off corners, glare, blur and framing only. "
                     "Cancel sends nothing.",
                     raster=SimpleNamespace(pixels=picture.encoded),
-                    consent_label="I reviewed this redacted copy and approve sending it",
+                    consent_label=(
+                        "I approve sending this redacted copy. "
+                        "It shows nothing private that I know of."
+                    ),
                     send_label="Send this side",
                 ):
                     finish("AI quality check declined. Nothing was sent.")

@@ -248,6 +248,26 @@ def _transcribe(background):
     return image
 
 
+def _quillville(background):
+    """Three houses, the middle one taller and amber: a town, which is what
+    QuillVille is -- the place every other app lives. Pitched roofs are the one
+    silhouette in the family with a skyline; at 16x16 it blurs to a zigzag over
+    a block, which nothing else here does. The door is cut in the tile colour so
+    the amber house reads as a building rather than as a flag."""
+    image, drawer = _tile(background)
+    for left in (168, 624):
+        drawer.polygon([(left - 28, 580), (left + 116, 436), (left + 260, 580)], fill=WHITE)
+        drawer.rectangle([left, 560, left + 232, 820], fill=WHITE)
+    # A margin in the tile colour, so the middle house stands in front of its
+    # neighbours instead of melting into them.
+    drawer.polygon([(332, 476), (512, 224), (692, 476)], fill=background)
+    drawer.rectangle([376, 440, 648, 840], fill=background)
+    drawer.polygon([(364, 460), (512, 264), (660, 460)], fill=AMBER)
+    drawer.rectangle([406, 436, 618, 820], fill=AMBER)
+    drawer.rounded_rectangle([478, 672, 546, 836], radius=34, fill=background)
+    return image
+
+
 def _quillpress(background):
     """A page and a publication mark: WordPress publishing as a page."""
     image, drawer = _tile(background)
@@ -297,13 +317,38 @@ def _quillscan(background):
     return image
 
 
+def _capture(background):
+    """A recording dot between two viewfinder brackets."""
+    image, drawer = _tile(background)
+    for x, end in ((224, 383), (800, 641)):
+        drawer.line([(end, 276), (x, 276), (x, 748), (end, 748)], fill=WHITE, width=70)
+    drawer.ellipse((385, 385, 639, 639), fill=AMBER)
+    return image
+
+
+def _player(background):
+    """A play triangle over a progress bar with the playhead part-way along:
+    listening to something long and knowing where you are in it, which is what
+    the Media Player is for. The triangle is the one silhouette in the family
+    with a single point facing right; the bar under it keeps it from reading as
+    Converter's arrowheads."""
+    image, drawer = _tile(background)
+    drawer.polygon([(356, 196), (356, 636), (736, 416)], fill=WHITE)
+    drawer.rounded_rectangle([196, 744, 828, 820], radius=38, fill=WHITE)
+    drawer.rounded_rectangle([196, 744, 540, 820], radius=38, fill=AMBER)
+    drawer.ellipse([490, 712, 630, 852], fill=AMBER)
+    return image
+
+
 _GLYPHS = {
+    "capture": _capture,
     "quillscan": _quillscan,
     "radio": _radio,
     "quillpress": _quillpress,
     "quillgithub": _quillgithub,
     "cast": _cast,
     "converter": _converter,
+    "player": _player,
     "inkwell": _inkwell,
     "studio": _studio,
     "weather": _weather,
@@ -311,6 +356,7 @@ _GLYPHS = {
     "social": _social,
     "quilllite": _quilllite,
     "transcribe": _transcribe,
+    "quillville": _quillville,
     "runtime": _runtime,
 }
 
@@ -318,6 +364,12 @@ _GLYPHS = {
 #: Backgrounds are spread across hue *and* lightness -- see the module
 #: docstring on why hue alone is not enough.
 APPS: tuple[App, ...] = (
+    App(
+        "capture",
+        "standalone/capture/assets/quill-capture.ico",
+        (59, 107, 31, 255),
+        "a recording dot between viewfinder brackets",
+    ),
     App(
         "quillscan",
         "standalone/quillscan/assets/quill-scan.ico",
@@ -353,6 +405,12 @@ APPS: tuple[App, ...] = (
         "standalone/converter/assets/quill-converter.ico",
         (107, 63, 228, 255),
         "two arrows passing in opposite directions",
+    ),
+    App(
+        "player",
+        "standalone/player/assets/quill-player.ico",
+        (33, 33, 41, 255),
+        "a play triangle over a progress bar: a long listen, and where you are in it",
     ),
     App(
         "inkwell",
@@ -397,6 +455,12 @@ APPS: tuple[App, ...] = (
         "a text caret with words arriving at it",
     ),
     App(
+        "quillville",
+        "standalone/quillville/assets/quillville.ico",
+        (14, 138, 98, 255),
+        "three houses, the middle one taller: the town every app lives in",
+    ),
+    App(
         "runtime",
         "standalone/runtime/assets/quillville-runtime.ico",
         (94, 110, 30, 255),
@@ -420,6 +484,31 @@ def write_ico(app: App, root: Path) -> Path:
     return target
 
 
+def ico_pixels_match(app: App, target: Path) -> bool:
+    """Compare all decoded icon frames, not platform-dependent PNG compression."""
+    import io
+
+    largest = render(app).resize(
+        (CANVAS // SUPERSAMPLE * 2, CANVAS // SUPERSAMPLE * 2), Image.LANCZOS
+    )
+    dimensions = {(size, size) for size in ICON_SIZES}
+    buffer = io.BytesIO()
+    largest.save(buffer, format="ICO", sizes=sorted(dimensions))
+    try:
+        with Image.open(buffer) as expected, Image.open(target) as actual:
+            return (
+                actual.format == "ICO"
+                and actual.ico.sizes() == dimensions
+                and all(
+                    actual.ico.getimage(size).convert("RGBA").tobytes()
+                    == expected.ico.getimage(size).convert("RGBA").tobytes()
+                    for size in dimensions
+                )
+            )
+    except (OSError, ValueError):
+        return False
+
+
 def write_previews(app: App, out_dir: Path) -> None:
     """256px and a magnified 16px, for eyeballing legibility before shipping."""
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -438,20 +527,13 @@ def main() -> int:
 
     root = Path(__file__).resolve().parent.parent
     if args.check:
-        import io
-
         stale: list[str] = []
         for app in APPS:
             target = root / app.ico_path
             if not target.is_file():
                 stale.append(f"{app.ico_path} (missing)")
                 continue
-            buffer = io.BytesIO()
-            tile = render(app).resize(
-                (CANVAS // SUPERSAMPLE * 2, CANVAS // SUPERSAMPLE * 2), Image.LANCZOS
-            )
-            tile.save(buffer, format="ICO", sizes=[(size, size) for size in ICON_SIZES])
-            if buffer.getvalue() != target.read_bytes():
+            if not ico_pixels_match(app, target):
                 stale.append(app.ico_path)
         if stale:
             print("Icons are stale; run python scripts/build_app_icons.py:", file=sys.stderr)

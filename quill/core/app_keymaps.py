@@ -19,6 +19,8 @@ from __future__ import annotations
 
 from quill.core.app_keymap_overrides import calculate_app_keymap_overrides
 from quill.core.app_keymaps_ai import SMALL_APP_AI_KEYMAPS, with_agent_tasks
+from quill.core.app_keymaps_cast import CAST_FILE_KEYMAPS
+from quill.core.app_keymaps_quillville import QUILLVILLE_KEYMAPS
 from quill.core.app_keymaps_radio import RADIO_KEYMAPS
 from quill.core.app_keymaps_weather import WEATHER_KEYMAPS
 from quill.core.keymap import DEFAULT_KEYMAP
@@ -72,6 +74,11 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         "studio.broadcast": "Ctrl+Alt+Shift+G",
         "studio.broadcast_mute": "Ctrl+Alt+Shift+Z",
         "studio.broadcast_stop": "Ctrl+Alt+Shift+E",
+        # Who is listening (drop.md G10): A for audience, the last free letter on
+        # this bar. Hear the broadcast (G3): H for hear, as Alt+Shift because
+        # Ctrl+Alt+Shift+H is Capture Hotkeys. Capture shares both (rule 2).
+        "studio.broadcast_listeners": "Ctrl+Alt+Shift+A",
+        "studio.broadcast_hear": "Alt+Shift+H",
         # The family's AI (codex.md Phase 3). No Window menu here, so the
         # editors' Ctrl+8, Ctrl+4 and Ctrl+6 hold, from DEFAULT_KEYMAP
         # (decision 14). Use My ChatGPT Subscription keeps its id, once keyless
@@ -99,10 +106,11 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
         "tools.hosted_ai_privacy": "Alt+Shift+F2",
     },
+    "quillville": QUILLVILLE_KEYMAPS,  # the rows and their reasons: app_keymaps_quillville.py
     "radio": RADIO_KEYMAPS,
-    # QUILL Cast had no app keymap at all until undo needed one: every other
-    # Cast accelerator is either a shared default or baked into a menu label.
     "cast": {
+        "podcasts.browse": "Ctrl+Alt+Shift+F9",
+        "podcasts.open_episode_link": "Ctrl+Alt+Shift+F8",
         "podcasts.refresh_feed": "F5",
         "media.refresh_podcasts": "Ctrl+F5",
         "podcasts.move_to_folder": "Ctrl+Shift+V",
@@ -195,9 +203,9 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         # in both apps: somebody who learned it in one has learned it in both,
         # and the two sheets are the same window over a different menu bar.
         "app.shortcut_sheet": "Ctrl+Alt+Shift+K",
-        # What FFmpeg's absence costs, asked rather than waited for. Beside
-        # the sheet because both are "tell me about this installation".
-        "app.media_tools": "Ctrl+Alt+Shift+M",
+        # What FFmpeg's absence costs: rare (rule 9), so an F-key. It shared Make
+        # Clip's Ctrl+Alt+Shift+M until 2026-12-14; the listening verb kept it (rule 3).
+        "app.media_tools": "Ctrl+Alt+Shift+F1",
         # One key to every place in the app -- Radio's Ctrl+G, and free in
         # Cast (Ctrl+G was nothing here).
         "app.go_to": "Ctrl+G",
@@ -219,10 +227,10 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
         # system-wide nowhere; Radio's and Studio's own Ctrl+Alt+F10 rows live
         # in other windows, and QUILL Lite's is QUILL Lite's.
         "media.sync_places": "Ctrl+Alt+F10",
-        # The guided lessons, on the family key: Ctrl+Alt+F1 opens the tutorials
-        # in Quill Radio, Quill Weather and QUILL too. This bar had no F-key
-        # accelerator of any kind, so the whole family could be given one chord.
+        # The guided lessons, on the family key: Ctrl+Alt+F1 opens the tutorials in
+        # Quill Radio, Quill Weather and QUILL too (this bar had no F-key at all).
         "podcasts.tutorials": "Ctrl+Alt+F1",
+        **CAST_FILE_KEYMAPS,  # Copy Files, Start from the Beginning: app_keymaps_cast.py
     },
     "weather": WEATHER_KEYMAPS,  # the rows and their reasons: app_keymaps_weather.py
     **{app: rows for app, rows in SMALL_APP_AI_KEYMAPS.items() if app != "weather"},
@@ -230,8 +238,10 @@ APP_KEYMAPS: dict[str, dict[str, str]] = with_agent_tasks({
 })
 
 
-def app_keymap_overrides(app_id: str, keymap: dict[str, str]) -> dict[str, str]:
-    """Return the app defaults while preserving the listener's custom keys."""
+def app_keymap_overrides(
+    app_id: str, keymap: dict[str, str], *, cleared: frozenset[str] = frozenset()
+) -> dict[str, str]:
+    """App defaults, keeping custom keys and *cleared* (``keymap.saved_clears``)."""
     return calculate_app_keymap_overrides(
-        app_id, keymap, app_keymaps=APP_KEYMAPS, default_keymap=DEFAULT_KEYMAP
+        app_id, keymap, app_keymaps=APP_KEYMAPS, default_keymap=DEFAULT_KEYMAP, cleared=cleared
     )

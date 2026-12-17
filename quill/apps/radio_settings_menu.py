@@ -70,7 +70,7 @@ def build_catalog_status_item(app, view_menu, wx):
     live-only ones are live-only.
     """
     status_id = wx.NewIdRef()
-    view_menu.Append(status_id, "Station Catalog &Status...\tCtrl+Alt+Shift+S")
+    view_menu.Append(status_id, "Station Cat&alog Status...\tCtrl+Alt+Shift+S")
     app.frame.Bind(wx.EVT_MENU, lambda _e: app.radio_catalog_status(), id=status_id)
     # Audio Health sits beside it because they answer the same shape of
     # question -- "what is this installation actually doing?" -- one about the

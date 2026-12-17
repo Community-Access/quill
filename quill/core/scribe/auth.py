@@ -296,7 +296,7 @@ class ScribeSession:
             if stale is not None and current.access_token != stale:
                 return current.access_token  # another thread refreshed meanwhile
             if not current.refresh_token:
-                self.wipe()
+                self._forget_rejected()
                 raise ScribeSignInError(
                     "Your Scribe for Documents sign-in has ended.", reason="invalid_grant"
                 )
@@ -317,7 +317,7 @@ class ScribeSession:
                 ) from None
             if response.get("error"):
                 if str(response.get("error")) == "invalid_grant":
-                    self.wipe()
+                    self._forget_rejected()
                 raise ScribeSignInError(
                     _message(response, "Your session has expired. Please sign in again."),
                     reason=str(response.get("error")),
@@ -332,7 +332,13 @@ class ScribeSession:
                 scope=fresh.scope or current.scope,
                 token_type=fresh.token_type,
             )
-            self._store(merged)
+            try:
+                self._store(merged)
+            except OSError as exc:
+                # The fresh token works now; only keeping it failed (#2353).
+                logger.warning("Scribe token refreshed but could not be kept: %s", exc)
+                _remember(merged)
+                return merged.access_token
             logger.info("Scribe token refreshed")
             return merged.access_token
 
@@ -352,7 +358,21 @@ class ScribeSession:
         logger.info("Scribe signed out")
 
     def wipe(self) -> None:
+        """Forget every stored token. Raises
+        :class:`~quill.core.secrets.SecretsWipeIncomplete` when the vault cannot
+        be confirmed clear, so sign-out never reports success falsely (#3088)."""
         self._secrets.wipe_namespace(NAMESPACE)
+
+    def _forget_rejected(self) -> None:
+        """Wipe a session the server has just rejected, without raising: the
+        caller raises its own sign-in error next, and a leftover entry is a token
+        the server already refuses, retried on the next refresh."""
+        outcome = self._secrets.try_wipe_namespace(NAMESPACE)
+        if not outcome.complete:
+            logger.warning(
+                "Scribe session rejected; %d stored entries could not be removed yet",
+                len(outcome.remaining),
+            )
 
     def _post(self, path: str, fields: dict[str, str]) -> dict[str, Any]:
         from quill.core.scribe.client import require_secure

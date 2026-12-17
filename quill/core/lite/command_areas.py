@@ -73,6 +73,7 @@ MENU_AREA: dict[str, str] = {
     # being off -- and for this one that would mean a network call they declined.
     "&Tools|&AI": "hosted_ai",
     "&Tools|&AI|Accounts and &Usage": "hosted_ai",
+    "&Tools|&AI|Des&cribe": "hosted_ai",
     # The AI dictionary rides with the AI area: every row is a request on the
     # listener's own key or plan, and a row that still fired with AI switched
     # off would be the feature not being off.
@@ -208,6 +209,9 @@ COMMAND_AREA: dict[str, str] = {
 # Membership with "" rather than absence: absence would fall through to
 # MENU_AREA and be hidden with the rest of the submenu.
 COMMAND_AREA["cmd_ai_privacy"] = ""
+# Set Up Cloud Transcription sits with the AI accounts but serves Transcribe a
+# Recording, so it goes with dictation, not with the AI area.
+COMMAND_AREA["cmd_cloud_transcription_setup"] = "dictation"
 
 # Project tasks, wherever their rows sit: the Developer profile's Coding area.
 COMMAND_AREA.update({

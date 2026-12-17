@@ -23,7 +23,7 @@ def screen_findings(plan: DemoPlan, facts: PreflightFacts, stop: Any, warn: Any)
             f"The full desktop spans {facts.display_count} displays; everything on all of them "
             "is recorded, including notifications."
         )
-    if plan.target_kind == "window":
+    if plan.target_kind == "window" and not plan.isolated_window:
         warn(
             "Window recording captures the window's area of the screen: anything that covers "
             "it, such as a notification, is recorded too, and moving the window is not followed."

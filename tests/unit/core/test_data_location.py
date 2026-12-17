@@ -4,7 +4,7 @@ from pathlib import Path
 
 import pytest
 
-from quill.core import data_location, storage_mode
+from quill.core import data_location, data_location_copy, storage_mode
 from quill.core.paths import app_data_dir
 
 
@@ -137,7 +137,7 @@ def test_apply_pending_migration_failure_leaves_old_location_intact(
     def _boom(*_args: object, **_kwargs: object) -> None:
         raise OSError("simulated transient lock")
 
-    monkeypatch.setattr(data_location.shutil, "move", _boom)
+    monkeypatch.setattr(data_location_copy.shutil, "copy2", _boom)
     data_location.apply_pending_data_location_migration()
 
     # Old location is untouched; storage mode was never switched.
@@ -249,3 +249,236 @@ def test_decline_legacy_import_round_trips(legacy_setup: tuple[Path, Path]) -> N
     assert data_location.legacy_data_import_declined(legacy) is False
     data_location.decline_legacy_data_import(legacy)
     assert data_location.legacy_data_import_declined(legacy) is True
+
+
+@pytest.mark.parametrize("failure", ["second-entry", "mode"])
+def test_next_launch_keeps_the_profile_and_retries_after_a_lock(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    target = tmp_path / "Moved Profile"
+    files = {"settings.json": b'{"theme":"dark"}', "keymap.json": b'{"cast":"F8"}'}
+    for name, data in files.items():
+        (current_data_dir / name).write_bytes(data)
+    data_location.request_data_location_change("custom", target)
+    real_copy = data_location_copy.shutil.copy2
+    copied = 0
+
+    def busy(source, dest):
+        nonlocal copied
+        if Path(source).parent == current_data_dir:
+            copied += 1
+            if failure == "second-entry" and copied >= 2:
+                raise OSError("profile busy")
+        return real_copy(source, dest)
+
+    def unavailable(*args, **kwargs):
+        raise OSError("mode busy")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(data_location_copy.shutil, "copy2", busy)
+        if failure == "mode":
+            patch.setattr(storage_mode, "save_storage_mode", unavailable)
+        data_location.apply_pending_at_launch()
+
+    assert app_data_dir() == current_data_dir
+    assert data_location.pending_data_location_target() == target
+    assert "Could not move" in (data_location.pop_pending_migration_notice() or "")
+    for name, data in files.items():
+        assert (current_data_dir / name).read_bytes() == data
+        assert not (target / name).exists()
+
+    data_location.apply_pending_at_launch()
+    assert app_data_dir() == target
+    for name, data in files.items():
+        assert (target / name).read_bytes() == data
+    assert not (current_data_dir / "pending-data-location.json").exists()
+    assert data_location.pending_data_location_target() is None
+
+
+@pytest.mark.parametrize("nested", [False, True])
+def test_launch_refuses_an_overlapping_or_conflicting_destination(
+    current_data_dir: Path, tmp_path: Path, nested: bool
+) -> None:
+    target = current_data_dir / "subfolder" if nested else tmp_path / "existing"
+    (current_data_dir / "settings.json").write_bytes(b"original")
+    (current_data_dir / "keymap.json").write_bytes(b"keys")
+    if not nested:
+        target.mkdir()
+        (target / "keymap.json").write_bytes(b"other")
+    data_location.request_data_location_change("custom", target)
+    data_location.apply_pending_at_launch()
+    assert app_data_dir() == current_data_dir
+    assert (current_data_dir / "settings.json").read_bytes() == b"original"
+    assert (current_data_dir / "keymap.json").read_bytes() == b"keys"
+    assert "Could not move" in (data_location.pop_pending_migration_notice() or "")
+    if nested:
+        assert not target.exists()
+    else:
+        assert (target / "keymap.json").read_bytes() == b"other"
+        assert not (target / "settings.json").exists()
+
+
+def test_a_failed_switch_never_touches_the_original_profile(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    target = tmp_path / "destination"
+    original = current_data_dir / "settings.json"
+    original.write_bytes(b"before")
+    (current_data_dir / "keymap.json").write_bytes(b"keys")
+    data_location.request_data_location_change("custom", target)
+
+    def concurrent_write(*args, **kwargs):
+        original.write_bytes(b"concurrent")
+        raise OSError("mode locked")
+
+    monkeypatch.setattr(storage_mode, "save_storage_mode", concurrent_write)
+    data_location.apply_pending_at_launch()
+
+    # The originals are only ever deleted after the switch, which failed.
+    assert original.read_bytes() == b"concurrent"
+    assert (current_data_dir / "keymap.json").read_bytes() == b"keys"
+    # The unused copy is cleared away, manifest included.
+    assert not (target / "settings.json").exists()
+    assert not (target / "keymap.json").exists()
+    assert not (target / data_location_copy.MOVE_MANIFEST_NAME).exists()
+    assert "Could not move" in (data_location.pop_pending_migration_notice() or "")
+    assert data_location.pending_data_location_target() == target
+
+
+def test_a_move_to_another_drive_resumes_after_a_partial_copy(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A cross-drive move that died half way through a folder must not
+    dead-end on "already exists" at the next launch, and must not have
+    deleted anything from the old folder before the switch."""
+    import errno
+    import os
+    import shutil
+
+    target = tmp_path / "Other Drive" / "Quill"
+    (current_data_dir / "settings.json").write_bytes(b"settings")
+    logs = current_data_dir / "logs"
+    logs.mkdir()
+    (logs / "a.log").write_bytes(b"first")
+    (logs / "b.log").write_bytes(b"second")
+    data_location.request_data_location_change("custom", target)
+
+    def other_drive(*args, **kwargs):
+        raise OSError(errno.EXDEV, "not the same device")
+
+    real_copyfile = shutil.copyfile
+    failing = {"b.log"}
+    stranded: list[Path] = []
+
+    def copyfile(source, dest, *args, **kwargs):
+        if Path(source).name in failing:
+            # The drive vanished mid-folder, and the half-copied folder cannot
+            # be cleared either (a scanner holds it): it stays at the target.
+            stranded.append(Path(dest).parent)
+            raise OSError(errno.EIO, "drive went away")
+        return real_copyfile(source, dest, *args, **kwargs)
+
+    monkeypatch.setattr(os, "rename", other_drive)  # shutil.move falls back to copying
+    winapi = getattr(shutil, "_winapi", None)
+    if winapi is not None:  # copy2's native fast path would skip copyfile
+        monkeypatch.delattr(winapi, "CopyFile2", raising=False)
+    monkeypatch.setattr(shutil, "copyfile", copyfile)
+    real_rmtree = shutil.rmtree
+
+    def rmtree(path, *args, **kwargs):
+        if failing and Path(path) in stranded:
+            raise PermissionError(errno.EACCES, "in use")
+        return real_rmtree(path, *args, **kwargs)
+
+    monkeypatch.setattr(shutil, "rmtree", rmtree)
+    data_location.apply_pending_at_launch()
+
+    assert app_data_dir() == current_data_dir
+    assert "Could not move" in (data_location.pop_pending_migration_notice() or "")
+    assert (current_data_dir / "settings.json").read_bytes() == b"settings"
+    assert (logs / "a.log").read_bytes() == b"first"
+    assert (logs / "b.log").read_bytes() == b"second"
+    assert (target / "logs" / "a.log").exists()  # the partial copy really is there
+
+    failing.clear()  # the drive is back
+    data_location.apply_pending_at_launch()
+
+    notice = data_location.pop_pending_migration_notice() or ""
+    assert "now stored at" in notice, notice
+    assert app_data_dir() == target.resolve()
+    assert (target / "settings.json").read_bytes() == b"settings"
+    assert (target / "logs" / "a.log").read_bytes() == b"first"
+    assert (target / "logs" / "b.log").read_bytes() == b"second"
+    assert not (target / data_location_copy.MOVE_MANIFEST_NAME).exists()
+    # Only after the switch are the old copies removed.
+    assert not (current_data_dir / "settings.json").exists()
+    assert not logs.exists()
+    assert data_location.pending_data_location_target() is None
+
+
+# --- a second app launched while a move is running ------------------------------
+
+
+def test_the_wait_for_another_apps_move_is_bounded() -> None:
+    assert 0 < data_location.MOVE_WAIT_SECONDS <= 5
+
+
+def test_a_second_app_says_a_move_is_running_and_does_not_start_in_the_old_folder(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from quill.core.file_lock import guarded_write
+
+    (current_data_dir / "settings.json").write_bytes(b"settings")
+    target = tmp_path / "moving-to"
+    data_location.request_data_location_change("custom", target)
+    marker = current_data_dir / "pending-data-location.json"
+    told: list[str] = []
+    monkeypatch.setattr(data_location, "MOVE_WAIT_SECONDS", 0.3, raising=False)
+    monkeypatch.setattr(data_location, "_tell_user_move_in_progress", told.append, raising=False)
+
+    # Another app holds the move lock for the whole of its move.
+    with guarded_write(marker, require_lock=True):
+        with pytest.raises(SystemExit) as stopped:
+            data_location.apply_pending_at_launch()
+
+    assert stopped.value.code == 0  # the user was told; not a crash to report
+    assert told == ["QUILL is moving your data, try again in a moment."]
+    # The waiting app touched nothing: the move is still the other app's.
+    assert (current_data_dir / "settings.json").read_bytes() == b"settings"
+    assert not (target / "settings.json").exists()
+    assert data_location.pending_data_location_target() == target.resolve()
+
+
+def test_a_second_app_carries_on_when_the_move_finishes_within_the_wait(
+    current_data_dir: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import threading
+
+    from quill.core.file_lock import guarded_write
+
+    (current_data_dir / "settings.json").write_bytes(b"settings")
+    target = tmp_path / "moving-to"
+    data_location.request_data_location_change("custom", target)
+    marker = current_data_dir / "pending-data-location.json"
+    told: list[str] = []
+    monkeypatch.setattr(data_location, "_tell_user_move_in_progress", told.append)
+    holding, release = threading.Event(), threading.Event()
+
+    def other_app() -> None:
+        with guarded_write(marker, require_lock=True):
+            holding.set()
+            release.wait(5)
+
+    thread = threading.Thread(target=other_app)
+    thread.start()
+    try:
+        assert holding.wait(5)
+        threading.Timer(0.3, release.set).start()
+        data_location.apply_pending_at_launch()  # waits, then applies the move
+    finally:
+        release.set()
+        thread.join(5)
+
+    assert told == []
+    assert app_data_dir() == target.resolve()
+    assert (target / "settings.json").read_bytes() == b"settings"

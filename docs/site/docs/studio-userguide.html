@@ -406,8 +406,9 @@ Preferences).</p>
 and <strong>Right</strong> to move between its cells:</p>
 <ul>
 <li><strong>Activity</strong> - what the Studio is doing right now.</li>
-<li><strong>Progress</strong> - a live narration or build run: the
-percentage, how many files are done, and the current step.</li>
+<li><strong>Progress</strong> shows a narration or build and any
+background download. Enter opens the shared Progress window during a
+download. At other times it reads the details of your Studio run.</li>
 <li><strong>Sleep timer</strong> - the timer’s state, when one is
 set.</li>
 <li><strong>Your books</strong> - how many books are in your library
@@ -746,7 +747,10 @@ skips, position spoken after each.</li>
 <li><strong>Where am I?</strong> - the full audible glance: “Chapter 4
 of 24: The Long Road. 3:12 into the chapter, 9:28 left in it. 1:02:03 of
 7:41:00 in the book, 6:38:57 remaining.”</li>
-<li><strong>Speed</strong> - 0.75x to 2x, pitch preserved.</li>
+<li><strong>Speed</strong> - 0.25x to 5x in quarter steps, pitch
+preserved. To go faster, set <strong>Fastest Speed…</strong> in
+Preferences (any speed up to 100 times, shared by every Quill app), and
+the Speed choice goes on in whole numbers up to it.</li>
 <li>A <strong>Position</strong> slider that speaks human time, and a
 <strong>Volume</strong> slider.</li>
 <li>A <strong>Mute</strong> button (and <strong>Ctrl+M</strong> from the
@@ -876,22 +880,57 @@ preview samples.</li>
 download individual voices from a catalog.</li>
 <li><strong>Kokoro</strong> - modern neural voices, entirely on your
 machine, in several languages; a one-time model download.</li>
-<li><strong>Phonon</strong> - 37 English neural voices that come with
-Studio, so there is nothing to download. Quick to start, good with
-numbers and email addresses, and its speed runs from 0.85 to 1.3 times
-normal. It needs a processor from about 2015 or later; on an older one
-the voices are marked “needs a newer computer” and Studio suggests Piper
-instead. Phonon 31m is by Gradium, free under Apache 2.0, and builds on
-Pocket TTS and the Mimi codec by Kyutai.</li>
+<li><strong>Phonon</strong> gives you the default voice and 37 more
+English voices. Use a speed from 0.85 to 1.3 times normal. Phonon 31m by
+Gradium uses the Apache 2.0 licence and builds on Pocket TTS and the
+Mimi codec by Kyutai.</li>
 <li><strong>eSpeak-NG</strong> - compact and fast, speaks a very large
 number of languages.</li>
 <li><strong>macOS (system voice)</strong> - on a Mac, the system
 <code>say</code> voices.</li>
 <li><strong>Cloud voices</strong> - ElevenLabs on the Speech Hub’s
-online tab, and OpenAI / Gemini / ElevenLabs multilingual voices as
+online tab, and Gemini / ElevenLabs multilingual voices as
 translation-target voices. All require your own API key and are never
 used without it.</li>
 </ul>
+<h3 id="get-the-phonon-english-voices">Get the Phonon English
+voices</h3>
+<ol type="1">
+<li>Press <strong>Ctrl+Shift+H</strong> for the Speech Hub. On
+<strong>Speech (Offline)</strong>, choose <strong>Phonon (neural,
+offline)</strong>. A copy that came with an older version of Studio or
+QUILL still works. Both apps use the same voices.</li>
+<li>If the list says <strong>not downloaded</strong>, press
+<strong>Enter</strong> on the voice or choose <strong>Download Phonon
+English</strong> (Alt+D). Check the folder and licence. Choose
+<strong>No</strong> to keep the current voice. <strong>Yes</strong> gets
+all the voices in one download of about 75 MB from Gradium on
+huggingface.co. No account is needed. Studio sends no text or
+audio.</li>
+<li>Press <strong>Ctrl+Shift+PageDown</strong> to hear the download
+status. <strong>Ctrl+Shift+PageUp</strong> opens
+<strong>Progress</strong>. Use <strong>Pause</strong>,
+<strong>Resume</strong> or <strong>Stop</strong> there. If a file fails
+its check, Studio deletes it. Check the connection and allow 100 MB of
+free space, then choose <strong>Retry</strong> to get a fresh copy.</li>
+<li>When the voices are ready, reopen the Speech Hub. Press
+<strong>Enter</strong> to try a voice. Choose the voice you want for
+narration. It works offline.</li>
+</ol>
+<p>When a voice download finishes in Studio, you hear one result. If you
+are using another program, Windows can show it instead. Choose the
+notification to go to that download in <strong>Progress</strong>. Quiet
+Hours can hold a successful result. A failure still reaches you. Studio
+uses the notification switches in QUILL’s Transcription settings.</p>
+<p>Press <strong>Shift+F9</strong> for <strong>Activity</strong>. Recent
+speech model downloads are still there after you restart. <strong>Clear
+List</strong> clears the session. To remove a saved download record,
+select it in <strong>Progress</strong> and choose
+<strong>Forget</strong>. This keeps the installed files.</p>
+<p>Safe Mode blocks new downloads. If the list says <strong>engine
+missing</strong>, reinstall Studio to restore the speech engine. If it
+says <strong>needs AVX2</strong>, this processor cannot run Phonon. You
+can use Piper or the Windows system voice instead.</p>
 <h3 id="the-speech-hub">The Speech Hub</h3>
 <p><strong>Voices &gt; Speech Hub (Voices and Engines)…</strong>
 (Ctrl+Shift+H) is the one place to see and set everything: offline
@@ -943,13 +982,13 @@ use QUILL Transcribe.</p>
 which is the file of speech knowledge the engine uses. There are three
 engines to choose from:</p>
 <ul>
-<li><strong>Whisper.cpp</strong> - the recommended default: light and
-fast, and works on any computer. The engine is a small download (about 8
-MB) from QUILL’s own verified release, fetched the first time you need
-it if your copy does not have it yet. Its models then download in Manage
-Speech Models: Tiny (75 MB), Base (145 MB), Small (465 MB, a good place
-to start), a Small English model that can tell speakers apart, and
-larger ones. Bigger models make fewer mistakes and take longer.</li>
+<li><strong>Whisper.cpp</strong> remains available for older models. The
+engine is a small download (about 8 MB) from QUILL’s own verified
+release, fetched the first time you need it if your copy does not have
+it yet. Its models then download in Manage Speech Models: Tiny (75 MB),
+Base (145 MB), Small (465 MB, a good place to start), a Small English
+model that can tell speakers apart, and larger ones. Bigger models make
+fewer mistakes and take longer.</li>
 <li><strong>QUILL speech models (Parakeet, Nemotron and more)</strong> -
 the same models QUILL Transcribe, QUILL Lite and QUILL’s live dictation
 use. A model you downloaded for any of them is already here, and is
@@ -982,18 +1021,26 @@ called <strong>Dictation (offline speech)</strong>. Choose it and you
 are offered the three engines in the order above, recommended first,
 then a model. <strong>Test</strong> on that row proves the engine works
 once it is installed.</p>
-<p>The Studio shares its speech settings with QUILL, so an engine you
-choose in either one is used by both. If the engine you chose is not
-ready, the Studio uses Whisper.cpp instead, so captions still work.</p>
+<p>QUILL and Studio use the same local caption command. An installed
+whisper.cpp or Faster Whisper model you chose stays available. With no
+saved preference, Studio looks first for a shared local model for your
+speech language. It checks for models in the background. The command
+never asks a cloud service to listen. If the selected engine needs a
+model, press <strong>Ctrl+Shift+M</strong> to review the local
+choices.</p>
+<p>A caption keeps the start and end of the original phrase. WebVTT
+carries speaker names when available, even if a name includes
+<strong>&amp;</strong>. When you make captions beside a recording,
+Studio keeps any existing files and reports the names of the new ones.
+If there was no speech, it tells you and writes no captions.</p>
 <h4 id="example-captions-for-a-finished-chapter">Example: captions for a
 finished chapter</h4>
 <ol type="1">
 <li>Press <strong>Ctrl+Shift+C</strong> (Voices &gt; Generate Captions
 (Offline)…).</li>
-<li>If no model is installed yet, the Studio asks “No offline speech
-model is installed yet. Open Manage Speech Models to download one?”
-Choose Yes, download Whisper.cpp’s Small model, close the window, and
-press Ctrl+Shift+C again.</li>
+<li>If Studio offers to open Manage Speech Models, choose
+<strong>Yes</strong>, pick a local model, then press
+<strong>Ctrl+Shift+C</strong> again.</li>
 <li>Choose the audio or video file, such as chapter 3 of your book.</li>
 <li>Wait while it works. The Studio tells you how it is getting on, and
 says when it has finished. Captions made beside a recording are named
@@ -1056,10 +1103,10 @@ engines, and components</h3>
 <p>Everything heavy downloads on demand, with progress and a working
 Cancel:</p>
 <ul>
-<li>The Speech Hub offers <strong>Download Voice</strong> for Piper
-voices and the Kokoro model pack, and engine downloads for Piper and
-eSpeak-NG right where you would use them. DECtalk must be installed
-separately.</li>
+<li>The Speech Hub offers individual Piper voices, the Kokoro pack and
+<strong>Download Phonon English</strong> where you choose a voice. It
+also offers engine downloads for Piper and eSpeak-NG. DECtalk must be
+installed separately.</li>
 <li><strong>Voices &gt; Manage Speech Models…</strong> (Ctrl+Shift+M)
 manages the speech-recognition engines and models used by Generate
 Captions and AI chapter titles: Whisper.cpp, the QUILL speech models and
@@ -1127,11 +1174,33 @@ about the same picture again in the same session sends nothing. When the
 AI in use cannot see, the menu row says “(needs a connection that
 sees)”, and pressing it sends nothing and offers to switch to one that
 can.</li>
+<li><strong>Describe from Camera…</strong> (Ctrl+Alt+C) reads what you
+hold up to the camera: a letter, a parcel label, a tin or a packet.
+Every time, before the camera turns on, Studio says which camera it will
+use and which company the picture goes to, and asks first, with No as
+the default; the first picture on a connection also asks where pictures
+go, as Describe a Picture does. If your computer has more than one
+camera, you choose one the first time, and that one is used until you
+close Studio. When the camera comes on you hear “Camera on. Hold the
+page or package steady in front of the camera. Taking the picture in 3
+seconds.” Then you hear “Picture taken. The camera is off.” with the
+camera shutter sound, if your sound scheme has one. The AI reads any
+words first, says what the thing is, and tells you if the picture was
+blurred, dark or cut off. The description is read to you and shown in a
+window with Copy and <strong>Save the Picture…</strong>. The picture is
+kept nowhere on your computer unless you press Save the Picture and
+choose where; until you close Studio, Describe Again can ask about it in
+another style. A camera that does not start within 15 seconds, or starts
+but sends no picture within a few seconds more, is turned off again and
+you are told what happened; nothing is sent. In Safe Mode the camera
+never turns on.</li>
 <li><strong>Describe a Folder…</strong> (Ctrl+Shift+F5), <strong>Stop
 Describing the Folder</strong> (Alt+Shift+F5), <strong>Describe
 Again…</strong> (Ctrl+Alt+F5) and <strong>Save Described
-Copies…</strong> (Ctrl+Alt+F6) work on a whole folder of pictures. See
-Describing a folder of pictures, below.</li>
+Copies…</strong> (Ctrl+Alt+F6) work on a whole folder of pictures, and
+<strong>Copy Picture with Description…</strong> (Ctrl+Shift+F6) copies
+one described picture with its description as alt text. See Describing a
+folder of pictures, below.</li>
 <li><strong>Start Watching for Changes</strong> (Ctrl+F9) and
 <strong>Stop Watching for Changes</strong> (Ctrl+Shift+F9) tell you when
 something on screen changes. See Watching for changes, below.</li>
@@ -1182,10 +1251,21 @@ the picture and to nobody else, and Studio never looks up a place name.
 Without this box, the location never leaves your computer, not even
 inside the picture: every picture is shrunk and saved fresh before it is
 sent, which leaves the camera’s hidden details behind.</li>
+<li><strong>Try a declined picture again in the Technical, then the
+Artistic style.</strong> Not checked to begin with. Sometimes an AI
+declines to describe a picture, often a harmless one, because of how the
+request was worded. Asking the same way again never helps; asking
+differently often does. When this is checked and the AI declines, Studio
+asks again in the Technical style and, if that is declined too, in the
+Artistic style. Each try is one more request, and the question before
+sending says so. It is not offered for a prompt style you wrote
+yourself, because those words are yours.</li>
 <li><strong>At most this many pictures in one run.</strong> The run
-stops after that many. It starts at 25 on a ChatGPT plan, Copilot or
-Codex, because a plan is shared with everything else you do on it; 200
-on your own key; and 1000 on a model running on this computer.</li>
+stops after that many are described. A picture the AI declines does not
+count; the next picture takes its place. It starts at 25 on a ChatGPT
+plan, Copilot or Codex, because a plan is shared with everything else
+you do on it; 200 on your own key; and 1000 on a model running on this
+computer.</li>
 </ul>
 <p>Press <strong>Continue</strong> and Studio counts the pictures.
 Nothing has been sent yet. Then one question names the count and who
@@ -1195,46 +1275,142 @@ ChatGPT plan, with each picture’s date, camera and lens, one at a time.
 150 are left for the next run. Send them?” No is the default. The first
 time pictures go to a connection, Studio also asks where pictures go, as
 Describe a Picture does.</p>
+<p><strong>What it may cost, on your own key.</strong> When the pictures
+go to your own key, the question also says what the run is likely to
+cost, because nothing on screen shows the bill going up. Ollama on this
+computer says “no charge”; Ollama Cloud says “your plan”; a service of
+your own, or a model Studio’s price list does not know, says “no price
+known” rather than guessing; and a model it knows gets an estimate, for
+example “Estimated cost: about $0.14 for 50 pictures on your OpenAI
+account with gpt-6.1-terra, from QUILL’s price list of 2026-12-09. It is
+an estimate, not a bill.” The estimate counts each picture, the prompt
+and a paragraph back at the company’s list price on that date; the
+company’s own usage page has the real figure. Nothing about cost is said
+on QUILL’s free AI, a ChatGPT plan or Copilot, which do not charge you
+by the picture, and the line never stops a run.</p>
 <p>While it works, you hear how far it has got now and then, like “20 of
 200 described”, never once per picture. When it is done you hear the
-count, any pictures it couldn’t read by name, and how many are left, and
-the descriptions open in QUILL. <strong>Stop Describing the
-Folder</strong> (Alt+Shift+F5) stops after the picture being described;
-what was described is kept, and the document is written but not
-opened.</p>
+count of pictures described, the ones described after a retry and in
+which style, the ones the AI declined with its reason, any pictures it
+couldn’t read by name, and how many are left, and the descriptions open
+in QUILL. <strong>Stop Describing the Folder</strong> (Alt+Shift+F5)
+stops after the picture being described; what was described is kept, and
+the document is written but not opened.</p>
+<p><strong>When the AI declines a picture.</strong> A declined picture
+is not a failure and is never silently missing. It is kept as declined,
+listed in the document under its own heading with what the AI said, and
+left out of described copies. Studio notices a decline carefully: only a
+short answer that opens by refusing counts, so a description that begins
+“I can’t tell who this is, but” is still a description. A provider that
+refuses on a content or safety policy is counted as declined too, and
+the run carries on. Describe Again in another style is always there to
+try once more. <strong>Stop Describing the Folder</strong>
+(Alt+Shift+F5) stops after the picture being described; what was
+described is kept, and the document is written but not opened.</p>
 <p><strong>Picking up where it stopped.</strong> Studio keeps each
 description in a small file of its own, under Studio’s own data folder,
 never in your picture folder. Run Describe a Folder on the same folder
 again and only the pictures without a description, or pictures that
 changed since, are sent. A run cut short by Stop, a lost connection or a
 plan limit carries on where it ended, and nothing is paid for twice.</p>
+<p><strong>Correcting a description: Edited by you.</strong> The
+document that opens in QUILL is yours to change. Correct a name, add who
+is in the picture, then save the document. The next time Studio uses
+that folder (Describe Again, Save Described Copies, or the end of
+another run), it reads your words back and keeps them as <strong>Edited
+by you</strong>, with the date, beside what the AI first wrote. Your
+edit is then the description saved into copies. Change only the words
+under a picture’s heading; the heading and the “Described with” line
+tell Studio which picture and which description you changed.</p>
 <p><strong>Describe Again</strong> (Ctrl+Alt+F5) adds another
-description and keeps the earlier ones, so you can compare them. Choose
-what to describe again: the picture you last described with Describe a
-Picture, every picture in the folder you last described, one picture
-from that folder, or a folder you described another time. Then choose a
-prompt style. It uses the AI in use; to compare two AIs, choose the
-other one in Choose Your AI first. For one picture, you hear the new
-description and both are kept in the result window, newest first. For a
-folder, the same count-and-receiver question comes first, and the
-document lists every description of each picture, labelled with its
-style and AI, like “Description 2: Concise style, My own key (Anthropic
-Claude)”.</p>
+description and keeps the earlier ones, so you can compare them. When
+pictures you are describing again have a description you edited, Studio
+asks once whether the new descriptions should take the place of your
+edits in described copies. No is the default and keeps your edits; the
+new descriptions are kept beside them either way, marked so in the
+document. Choose what to describe again: the picture you last described
+with Describe a Picture, every picture in the folder you last described,
+one picture from that folder, or a folder you described another time.
+Then choose a prompt style. It uses the AI in use; to compare two AIs,
+choose the other one in Choose Your AI first. For one picture, you hear
+the new description and both are kept in the result window, newest
+first. For a folder, the same count-and-receiver question comes first,
+and the document lists every description of each picture, labelled with
+its style and AI, like “Description 2: Concise style, My own key
+(Anthropic Claude)”.</p>
 <p><strong>Save Described Copies</strong> (Ctrl+Alt+F6) puts each
 description into a copy of its picture, so the words travel with the
 photo into Windows Explorer’s details, photo libraries and anything that
 reads picture metadata. Choose the folder you described, then a
 different folder for the copies. Your pictures are never changed: the
 copies can’t go in the same folder, and an existing file is never
-replaced. JPEG and PNG pictures get the description; other kinds are
-left out and named. When a picture has more than one description, the
-copy gets the newest. If the picture already carries details from a
-photo library, like a rating, keywords or people’s names, the copy keeps
-every one of them; only a description already there is replaced by the
-new one. Nothing is sent.</p>
+replaced. JPEG, PNG, TIFF and WebP pictures get the description, without
+their pixels being changed; every page of a TIFF and every frame of an
+animated picture is kept. HEIC pictures are left out and named, because
+no writer can add a description to one without changing the picture
+itself; save a JPEG copy of it and describe that. GIF and BMP have no
+place for a description and are left out too.</p>
+<p>Each copy carries the description where other apps look for it: the
+IPTC <strong>Alt Text (Accessibility)</strong> field that websites and
+publishing tools read, with the full text in <strong>Extended
+Description (Accessibility)</strong> when the description is longer than
+250 characters (the alt text is then the whole sentences that fit, never
+a word cut in half); XMP dc:description; and, in JPEG and TIFF, the
+Comments Windows Explorer shows. It also says who wrote the words: which
+AI and model, which prompt style, when, and when you edited them, so
+anyone reading the file can tell the text is AI-written.</p>
+<p>When a picture has more than one description, the copy gets the
+newest, unless you edited an earlier one and chose to keep your edit. A
+declined answer is never written. If the picture already carries details
+from a photo library, like a rating, keywords or people’s names, the
+copy keeps every one of them. If a picture already carries a description
+that QUILL did not write, perhaps from a camera app or a photo library,
+Studio asks once before replacing it; No leaves those pictures out,
+named. The descriptions document also lists what each picture’s file
+already said. Nothing is sent.</p>
+<p><strong>Copy Picture with Description</strong> (Ctrl+Shift+F6) copies
+a described picture so its description arrives as alt text when you
+paste it into Word, an Outlook email or a web editor, instead of pasting
+the picture and the words separately and setting the alt text by hand.
+Choose the picture: the one you described last with Describe a Picture,
+or one from the folder you described last; when there is only one,
+Studio does not ask. It copies the newest description. Choose how to
+copy it: <strong>Picture with its description as alt text</strong> (for
+Word, Outlook and web editors, the first choice), <strong>Picture only,
+as a bitmap</strong>, <strong>Picture only, as PNG</strong>,
+<strong>Description only, as text</strong>, <strong>Picture as a
+file</strong> (for File Explorer or an email attachment), or <strong>All
+of these at once</strong>, where each program takes what it understands.
+The list opens on the choice you made last. You hear once what was
+copied, such as “Copied the picture with its description as alt text.”
+Picture as a file copies your picture itself, which File Explorer pastes
+as a new copy. A picture marked Decorative copies with empty alt text,
+so screen readers skip it, and has no description to copy as text. A
+picture with no description yet copies with empty alt text too, and you
+hear that it has no description. Nothing is sent; the picture itself is
+never changed. The idea is from Kelly Ford’s QuickDescribe.</p>
 <p>Describe a Folder follows the approach of Kelly Ford’s Image
 Description Toolkit, and the twelve prompt styles are his. Thank you,
 Kelly.</p>
+<h3 id="checking-that-your-ai-can-describe-pictures">Checking that your
+AI can describe pictures</h3>
+<p><strong>Check AI Description…</strong> (Alt+Shift+F3) tells you
+whether the AI you chose can describe pictures at all, so when
+descriptions come back empty or wrong you know whether the picture, the
+account or the model is at fault. It sends one small sample picture that
+comes with QUILL – a red circle, a blue square and a green triangle on
+white, nothing of yours – to the AI in use, and checks that the answer
+names each shape and each colour. Words that mean the same count: a
+crimson disc is a red circle. Before anything is sent it asks, No being
+the default; the first time pictures go to an AI it also asks where
+pictures go. You hear the result once: passed, partly passed (and what
+it missed), failed, or why it could not finish. The last result is kept
+for bug reports: the diagnostic bundle (Help &gt; Save Diagnostics in
+QUILL and Studio) includes which AI and model answered, what it named
+and the answer itself. When the AI in use cannot see, the menu row says
+“(needs a connection that sees)” and pressing it offers to switch
+instead of sending. Check AI Description follows Kelly Ford’s
+MyPhotoLibraryDescribed, which has the same check. Thank you, Kelly.</p>
 <h3 id="recording-pre-flight-check">Recording pre-flight check</h3>
 <p>Before a recording that matters, press <strong>Ctrl+3</strong>
 (<strong>AI &gt; Recording Pre-flight Check…</strong>) and then Enter.
@@ -1331,9 +1507,9 @@ titles…” (local transcription first; only text goes to the AI).</li>
 <li><strong>Translated editions</strong> - “Translate with: AI provider”
 on the voices page. LibreTranslate remains the local, no-AI
 alternative.</li>
-<li><strong>Cloud narration voices</strong> - the OpenAI / Gemini /
-ElevenLabs voices offered as translation targets, each using its
-provider’s key.</li>
+<li><strong>Cloud narration voices</strong> - the Gemini / ElevenLabs
+voices offered as translation targets, each using its provider’s
+key.</li>
 </ul>
 <p>All AI features are unavailable in Safe Mode.</p>
 <h2 id="publishing">Publishing</h2>
@@ -1525,8 +1701,8 @@ closing it. Right-click (or keyboard-invoke) the tray icon for:</p>
 <ul>
 <li><strong>Open Studio Wizard…</strong> - restore the window and open
 the wizard.</li>
-<li><strong>Resume: <your latest book></strong> - restore the window and
-open your most recent book in the Chapter Workbench.</li>
+<li><strong>Resume: &lt;your latest book&gt;</strong> - restore the
+window and open your most recent book in the Chapter Workbench.</li>
 </ul>
 <p>Double-click the tray icon to bring the window back.</p>
 <h2 id="announcements-how-the-studio-tells-you-things">Announcements:
@@ -1705,6 +1881,14 @@ will be off in Safe Mode like everywhere else.</p>
 <td>Ctrl+Shift+F1</td>
 </tr>
 <tr>
+<td>Open Progress for background work (Help menu)</td>
+<td>Ctrl+Shift+PageUp</td>
+</tr>
+<tr>
+<td>Say Progress (Help menu)</td>
+<td>Ctrl+Shift+PageDown</td>
+</tr>
+<tr>
 <td>Activity: this session’s results, with Open Folder (Help menu)</td>
 <td>Shift+F9</td>
 </tr>
@@ -1741,6 +1925,14 @@ will be off in Safe Mode like everywhere else.</p>
 <td>Ctrl+Alt+Shift+Z</td>
 </tr>
 <tr>
+<td>Who is listening (while live)</td>
+<td>Ctrl+Alt+Shift+A</td>
+</tr>
+<tr>
+<td>Hear the broadcast (while live)</td>
+<td>Alt+Shift+H</td>
+</tr>
+<tr>
 <td>Ask (AI)</td>
 <td>Ctrl+6</td>
 </tr>
@@ -1765,6 +1957,10 @@ will be off in Safe Mode like everywhere else.</p>
 <td>Ctrl+F5</td>
 </tr>
 <tr>
+<td>Describe from Camera</td>
+<td>Ctrl+Alt+C</td>
+</tr>
+<tr>
 <td>Describe a Folder</td>
 <td>Ctrl+Shift+F5</td>
 </tr>
@@ -1779,6 +1975,14 @@ will be off in Safe Mode like everywhere else.</p>
 <tr>
 <td>Save Described Copies</td>
 <td>Ctrl+Alt+F6</td>
+</tr>
+<tr>
+<td>Check AI Description</td>
+<td>Alt+Shift+F3</td>
+</tr>
+<tr>
+<td>Copy Picture with Description</td>
+<td>Ctrl+Shift+F6</td>
 </tr>
 <tr>
 <td>Start Watching for Changes</td>
@@ -2381,8 +2585,18 @@ never remembers that it was on, so you never record your voice by
 accident. Choose which microphone under <strong>Microphone
 device</strong>, and under <strong>Microphone channels</strong> whether
 to record input 1, input 2 or both inputs mixed; use one input when your
-interface has the microphone plugged into only that one. If another
-QUILL app is dictating, the check tells you which one.</li>
+interface has the microphone plugged into only that one.
+<strong>Microphone sound…</strong>, the button after it, sets how your
+voice sounds in recordings and when you broadcast: gain, a rumble filter
+below 80 hertz, a gate that turns the sound down between phrases (never
+off), a compressor, and a limiter so a shout cannot distort. The rumble
+filter and limiter are on to begin with; the rest are off. Each number
+follows its part’s check box and is always reachable with Tab; F1 says
+which part it belongs to. Changes are heard at once by a microphone
+already recording or live. <strong>OK</strong> saves them for every
+recording and broadcast after; <strong>Cancel</strong> or Escape puts
+back what was there. It is the same window as QUILL Capture’s. If
+another QUILL app is dictating, the check tells you which one.</li>
 <li><strong>Screen reader speech</strong> (for example “JAWS speech”)
 starts left out. Putting it in asks you to confirm, because everything
 your screen reader says while you record ends up in the file. While it
@@ -2446,9 +2660,16 @@ demonstrating.</li>
 <li><strong>Save in</strong> is your Videos folder, in a QUILL Studio
 folder, unless you choose another one. The name is “Demo -”, the target,
 and the date and time. An existing file is never replaced.</li>
-<li><strong>Also keep each sound source as its own WAV file</strong>
-keeps a separate file per source beside the video, so the microphone and
-the program can be edited separately later.</li>
+<li><strong>Sound tracks</strong> is <strong>One mixed track</strong>
+(the default), <strong>Separate tracks</strong>, or <strong>Both: one
+mixed track and separate tracks</strong>. With either of the last two,
+each sound source is also saved as its own WAV file beside the video,
+such as “Demo - Track 2 - Microphone.wav”. Every track starts at the
+same moment as the recording and lasts exactly as long, silent where its
+sources were, so they line up in any multitrack editor, including QUILL
+Studio. The video always keeps its mixed sound. (This was <strong>Also
+keep each sound source as its own WAV file</strong>; that setting
+becomes Both.)</li>
 </ul>
 <h3 id="keeping-the-computer-awake-and-notifications-quiet">Keeping the
 computer awake and notifications quiet</h3>
@@ -2553,7 +2774,7 @@ off, and the status bar shows it at once.</p>
 <tr>
 <td>Add a marker</td>
 <td>Ctrl+Alt+Shift+B</td>
-<td>Saved beside the video as a markers file</td>
+<td>Saved beside the video as a markers file and a CUE sheet</td>
 </tr>
 <tr>
 <td>Mute or unmute the microphone in the recording</td>
@@ -2641,24 +2862,24 @@ recording.</li>
 <li>The disk runs low: a warning at two minutes left, then a stop and
 save before it runs out.</li>
 </ul>
-<p><strong>Known limitations.</strong> Some of this does not yet work
-reliably, and is being fixed. Thanks to Tony Gebhard (TG Studios), who
-wrote TG Drop Deck (MIT licence, <a
+<p><strong>When a program, your screen reader or a sound card goes
+away.</strong> Thanks to Tony Gebhard (TG Studios), who wrote TG Drop
+Deck (MIT licence, <a
 href="https://github.com/tonygeb23/tg-drop-deck">github.com/tonygeb23/tg-drop-deck</a>)
-and published the measurements and fixes that showed us these gaps:</p>
+and published the measurements that showed us how Windows behaves
+here:</p>
 <ul>
-<li>If a program you are recording, or your screen reader, quits, Studio
-may not notice. That sound stays silent for the rest of the recording,
-nothing is said, and it is not picked up again when the program starts
+<li>If a program you are recording quits, Studio says so within a couple
+of seconds, marks the gap, and picks the program up again when it starts
 again.</li>
 <li>If your screen reader is left out of the recording and it restarts,
-its speech can get into the recording.</li>
+its sound is muted at once and that is said, and the recording goes on
+leaving the new copy out. Your reader never gets into the recording in
+the meantime.</li>
 <li>If the sound card you record system sound from disconnects or
-changes its settings, that sound is not reopened when the card comes
-back.</li>
+changes its settings, Studio says which device, keeps silence in its
+place, and reopens it when it comes back.</li>
 </ul>
-<p>Until these are fixed, if a program or your screen reader restarts
-while you record, stop and start a new recording.</p>
 <h3 id="when-you-stop">When you stop</h3>
 <p>Studio joins the pieces, mixes the sounds at your levels, adds the
 camera picture, and then checks the finished file on its own, without
@@ -2695,7 +2916,10 @@ recording (see “Make a YouTube video from a picture and sound”).</li>
 <ul>
 <li>the video (MP4) or sound file;</li>
 <li>a readable report and a JSON report of the checks;</li>
-<li>a markers file, when you added markers;</li>
+<li>a markers file and a CUE sheet with the same name (such as
+<code>Lesson 3.cue</code>), when you added markers. Opening the
+recording in the Chapter Workbench offers the CUE sheet’s marks as
+chapters;</li>
 <li>one WAV file per sound source, when you asked for them;</li>
 <li>captions (SRT and VTT) and a transcript, when you made them.</li>
 </ul>
@@ -3383,6 +3607,52 @@ in next time.</li>
 <li><strong>Use a secure connection</strong> only if your server offers
 it.</li>
 </ul>
+<h3 id="send-the-show-to-several-servers-at-once">Send the show to
+several servers at once</h3>
+<p>One show can go to more than one server or mount at the same time:
+your own Icecast server and a station’s, a backup server, or a smaller
+stream for listeners on phones. The server above is the main one.
+<strong>Other servers, sent the same show at the same time</strong>
+lists the rest, with columns <strong>Server</strong>,
+<strong>Where</strong>, <strong>State</strong> and
+<strong>Quality</strong>.</p>
+<ul>
+<li><strong>Add a server…</strong>, or Insert in the list, opens
+<strong>Add a server</strong>. It starts from the main server’s address
+on the next mount, so a second mount on the same server is quick. Fill
+in <strong>Name said aloud</strong> (such as Backup or Phone stream),
+<strong>Server type</strong>, <strong>Server address</strong>,
+<strong>Port</strong>, <strong>Mount</strong> or <strong>Stream
+number</strong>, <strong>User name</strong> and this server’s own
+<strong>Password</strong>, and <strong>Use a secure connection</strong>
+if this server offers it.</li>
+<li><strong>Sound quality</strong> in that window is <strong>Same as the
+show</strong> unless you choose otherwise. Choose a preset, or Custom
+for every setting, to give this server its own stream, such as Speech
+for phones beside Music for the main stream.</li>
+<li><strong>Send the show to this server (on)</strong> keeps a server in
+the list without sending to it, for the shows that do not need it. Space
+in the list turns the selected server on or off.</li>
+<li><strong>Edit the server…</strong>, or Enter, changes the selected
+server; <strong>Remove the server</strong>, or Delete, takes it off the
+list.</li>
+</ul>
+<p>Each server’s password is kept in Windows Credential Manager under
+its own address and mount, never in a settings file. QUILL Capture uses
+the same passwords, so a server you set up in Studio is ready there
+too.</p>
+<p>Each server gets its own connection. A server that drops, refuses the
+password or is too slow costs only its own listeners: the others, and
+the saved copy, carry on. Every sentence about one server starts with
+its name, such as “Backup: On air.” With one server, nothing changes:
+Studio says exactly what it always has.</p>
+<p><strong>Check</strong> stops you going live when a server has no
+password, or when two rows are the same server and mount (the server
+would refuse the second, in the middle of the show). It warns when all
+the servers together need more upload than your connection measured, or
+about 1,000 kilobits a second or more. <strong>Test the
+connection</strong> tests every server that is on and says each result
+by name.</p>
 <h3 id="about-the-show">About the show</h3>
 <p><strong>Show title</strong>, <strong>Description</strong>,
 <strong>Genre</strong> and <strong>Website</strong> are what listeners’
@@ -3436,6 +3706,8 @@ limiter against distortion:</p>
 <li>Broadcast standard (minus 23 LUFS), the European broadcast
 level.</li>
 </ul>
+<p>The saved copy gets the same loudness as the stream, so it sounds
+like what listeners heard.</p>
 <h3 id="what-goes-into-the-stream">What goes into the stream</h3>
 <p><strong>What goes into the stream</strong> is a list like the
 recording one: your microphone, system sound without the screen reader,
@@ -3444,6 +3716,22 @@ a sound in or leaves it out. <strong>Level in the stream,
 decibels</strong> sets each one’s level, separately from any recording.
 Everything starts left out, and the screen reader asks first. Studio’s
 own sounds can never reach listeners.</p>
+<p><strong>Microphone for the stream</strong> chooses the microphone
+listeners hear. The first time it is the one Windows is using, named in
+the window and in the check. It is remembered by name; if it is not
+connected when you press Check, the check stops and names it, rather
+than using a different microphone.</p>
+<p><strong>Hear the broadcast on</strong> chooses headphones on which to
+hear exactly what listeners hear, a moment behind, while you are live.
+It is <strong>Off</strong> to begin with. Do not choose speakers: the
+microphone would pick them up and listeners would hear an echo.</p>
+<p><strong>Your screen reader stays off the air.</strong> System sound
+leaves out the screen reader running when you go live, and keeps leaving
+it out if it restarts. If a second screen reader is running, or one
+starts during the show, system sound goes silent for listeners at once
+and Studio says why; it comes back when that reader closes. If none was
+running when you went live and one starts, system sound is reopened
+leaving it out.</p>
 <h3
 id="stream-a-call-zoom-clubdeck-and-a-soundboard-without-cables">Stream
 a call: Zoom, ClubDeck and a soundboard, without cables</h3>
@@ -3536,18 +3824,52 @@ listeners hear it once in the stream.</li>
 </ol>
 <h3 id="a-saved-copy">A saved copy</h3>
 <p><strong>Save a copy of the show on this computer</strong> keeps a
-FLAC copy in <strong>Folder for the saved copy</strong>, even through a
+copy in <strong>Folder for the saved copy</strong>, even through a
 dropped connection or a slow one. The copy has its own writer, so a slow
 upload can hold up only the stream, never the copy. It is off by
 default: you decide each time, and the check reminds you when no copy is
 being saved.</p>
+<ul>
+<li><strong>Saved copy format</strong>: FLAC keeps the full sound at
+about half the size of WAV and is the usual choice. <strong>WAV</strong>
+is the full sound in the largest files, for editors that want it.
+<strong>MP3, 320 kilobits a second</strong> is the smallest and plays
+everywhere.</li>
+<li><strong>Start a new file</strong>: <strong>Never: one file for the
+whole show</strong>, or every 15, 30, 60 or 120 minutes. Each part is a
+complete file, numbered in order (<code>part 000</code>,
+<code>part 001</code> and so on), and nothing is lost between parts.
+When the show ends you hear “The copy was saved in 3 parts”, and
+Activity keeps the first part with <strong>Open Folder</strong>.</li>
+<li><strong>List every title, with its time in the show, beside the
+saved copy</strong> writes a text file next to the copy, named like it
+and ending in <code>titles.txt</code>. Each line is a time in the show
+and the title sent then, such as <code>00:14:32  Artist - Song</code>,
+for show notes and music reporting. It is on by default and needs the
+saved copy.</li>
+</ul>
+<h3 id="titles-from-a-now-playing-file">Titles from a now-playing
+file</h3>
+<p><strong>Now-playing text file, optional</strong> takes titles from a
+file another program keeps up to date, such as the now-playing file a
+music player, DJ program or automation system writes. <strong>Choose the
+file…</strong> finds it. Studio reads it every 2 seconds and, whenever
+its first line changes, sends that line as the title to every server
+that takes titles. A title typed in the live window is sent the same
+way. The status bar shows each new title without reading it aloud. A
+title that cannot be sent is said once.</p>
+<p>Icecast takes a new title for MP3 and AAC streams only, so a server
+sending Ogg Vorbis, Opus or FLAC keeps the show’s name; the check warns
+about it, and Studio says so instead of claiming it worked. SHOUTcast
+takes titles for its MP3 and AAC streams.</p>
 <h3 id="check-test-and-go-live">Check, test and go live</h3>
-<p>Press <strong>Check</strong>: you hear where the stream goes, what is
-in it, and every problem. A <strong>Stop</strong> blocks going live, for
-example no password stored or nothing in the stream. A
-<strong>Warn</strong> does not, for example the microphone not being in
-the stream, the screen reader being in it, or a quality needing more
-upload speed than your connection measured.</p>
+<p>Press <strong>Check</strong>: you hear where the stream goes, whether
+your screen reader is kept out, what is in it and which microphone, and
+every problem. A <strong>Stop</strong> blocks going live, for example no
+password stored or nothing in the stream. A <strong>Warn</strong> does
+not, for example the microphone not being in the stream, the screen
+reader being in it, or a quality needing more upload speed than your
+connection measured.</p>
 <p><strong>Test the connection</strong> sends two seconds of silence
 privately to check the address and password, without going live.</p>
 <p>When nothing says Stop, press Enter or <strong>Go live</strong>.
@@ -3564,6 +3886,11 @@ sound, not when the connection opens, because a connection that carries
 nothing is not a broadcast. Until then the status says Connecting. If
 the server stops taking sound later, Studio says so once and the status
 says Off air.</p>
+<p>With several servers, the status starts “On air on 2 of 3 servers”,
+then gives each server’s own state and reconnects by name, and the title
+now playing. Each server says “On air” by name when it really is, and a
+server that stops for good says so with “The other servers
+continue.”</p>
 <ul>
 <li><strong>Now playing</strong> and <strong>Update the title</strong>
 change the title listeners see, such as the name of the current
@@ -3571,7 +3898,16 @@ segment.</li>
 <li><strong>Mute everything public</strong> (Ctrl+Alt+Shift+Z) gives
 listeners silence at once without disconnecting. Press it again to bring
 the sound back. Use it for a cough, a phone call, or anything you do not
-want broadcast.</li>
+want broadcast. The saved copy keeps recording everything, so the moment
+is still in your own copy.</li>
+<li><strong>Hear the broadcast</strong> (Alt+Shift+H) starts or stops
+hearing what listeners hear, on the headphones chosen under <strong>Hear
+the broadcast on</strong>. It is silent while public sound is
+muted.</li>
+<li><strong>Who is listening</strong> (Ctrl+Alt+Shift+A) asks each
+server how many people are listening and says the total, then each
+server by name. It reads the server’s public statistics page and never
+sends your password.</li>
 <li><strong>Stop broadcasting</strong> (Ctrl+Alt+Shift+E) ends the show.
 You hear “Broadcast ended”, and “A copy was saved” when one was; the
 saved copy’s full path is in the status bar rather than read aloud, and
@@ -3636,6 +3972,16 @@ The check warns when a quality needs more than about 70 percent of your
 measured upload speed.</li>
 <li><strong>The password is not remembered.</strong> Windows Credential
 Manager may be unavailable; enter it each time.</li>
+<li><strong>“Backup is the same server and mount as…”</strong> Two rows
+point at one mount. Give one a different mount, or turn one off.</li>
+<li><strong>One server keeps saying it dropped.</strong> Only that
+server’s listeners are affected. Check its address and password with
+<strong>Test the connection</strong>, give it a lower <strong>Sound
+quality</strong> of its own, or turn it off for this show.</li>
+<li><strong>The title does not change for listeners.</strong> That
+server streams Ogg, which takes no new titles on Icecast; choose MP3 or
+AAC for it. If titles come from a file, check that the program writes
+the title on the file’s first line.</li>
 </ul>
 <h2 id="inspect-and-describe-a-still-picture-development-build">Inspect
 and describe a still picture (development build)</h2>
@@ -3660,15 +4006,20 @@ supported connection returns a new version, with its source identified
 in the version description. An unsupported connection explains the
 limitation.</p>
 <p>Choose <strong>Suggest alt text</strong>. Short is selected
-initially. Choose a purpose, enter optional nearby context, then choose
-Concise, Short, Medium or Long / extended description. Type in
-<strong>Reviewed text</strong> or approve one image request for all four
-draft lengths. Switch the length to read each result. Select and copy
-the words you want with Ctrl+A and Ctrl+C. Reviewed text stays with this
-picture during the session. A decorative picture may use empty text. A
-long description can be kept separately. Use <strong>Save reviewed text
-as</strong> to create a local text file, or paste into your destination
-explicitly.</p>
+initially. Choose a purpose: Informative, Decorative, Functional (a link
+or button, described by what it does), Image of text (its exact words)
+or Complex (a chart or diagram, with the detail in the long
+description). Decorative needs nothing more: its alternative text is
+empty on purpose so screen readers skip it, nothing is sent, and any
+words you wrote are kept in case you change your mind. Otherwise enter
+optional nearby context, then choose Concise, Short, Medium or Long /
+extended description. Write in the <strong>Alternative text</strong> box
+(Alt+T), or approve one image request and the suggestions for all four
+lengths arrive in that same box, ready to read and change; if it already
+held words of your own, Studio asks before replacing them. Switch the
+length to read each one. The words stay with this picture during the
+session. A decorative picture may use empty text. Use <strong>Save
+alternative text as</strong> to create a local text file.</p>
 <p>Local work needs no key. Optional image questions and suggestions
 require a supported image-capable provider under <strong>My own
 key</strong> and a billing-enabled API key. API charges are separate

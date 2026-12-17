@@ -79,9 +79,7 @@ def build_provider_panel(
         )
         button_callback = open_own_key
     sizer.Add(wx.StaticText(panel, label=_("&Provider in use:")), 0, wx.ALL, 6)
-    summary = wx.TextCtrl(
-        panel, value=str(text), style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2
-    )
+    summary = wx.TextCtrl(panel, value=str(text), style=wx.TE_MULTILINE | wx.TE_READONLY)
     set_accessible_name(summary, str(_("Provider in use")))
     summary.SetHelpText(str(_("Which AI the advanced features use, and where it is chosen now.")))
     sizer.Add(summary, 1, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 6)

@@ -246,6 +246,11 @@ def window(frame, wx_session_app):
             self.tray = SimpleNamespace(view_commands=lambda: [])
             self.build_menu_bar()
 
+        def clipboard_has_picture(self):
+            # Never the real clipboard: a file copied in File Explorer (or left
+            # there by another test) would keep Paste available outside a text box.
+            return False
+
     made = Bare()
     yield made
     made.Destroy()
@@ -256,10 +261,10 @@ def access_key(label):
     return text[text.index("&") + 1].lower() if "&" in text else ""
 
 
-def test_edit_sits_between_file_and_scan_and_every_row_has_a_key_route(window):
+def test_edit_sits_between_file_and_view_and_every_row_has_a_key_route(window):
     bar = window.GetMenuBar()
     titles = [bar.GetMenuLabelText(i) for i in range(bar.GetMenuCount())]
-    assert titles[:3] == ["File", "Edit", "Scan"]
+    assert titles[:4] == ["File", "Edit", "View", "Scan"]
     rows = [item for item in bar.GetMenu(1).GetMenuItems() if not item.IsSeparator()]
     labels = [item.GetItemLabel() for item in rows]
     assert [label.split("\t")[0].replace("&", "") for label in labels] == [
@@ -298,7 +303,7 @@ def test_commands_is_a_dict_of_menu_items_and_no_chord_is_claimed_twice(window):
     assert all(isinstance(item, wx.MenuItem) for item in window.commands.values())
     for key in (*scan_edit.EDIT_KEYS, "find_pages", "find_next", "find_previous", "repeat"):
         assert key in window.commands
-    assert window.commands["copy_text"].GetItemLabel() == "Copy &page text"
+    assert window.commands["copy_text"].GetItemLabel() == "&Copy page text"
     bar = window.GetMenuBar()
     chords = []
     for index in range(bar.GetMenuCount()):
@@ -341,8 +346,10 @@ def test_the_menu_row_runs_the_command_on_the_editor(window, focus):
     assert window.editor.GetSelection() == (0, 4)
 
 
-def test_delete_in_the_page_list_still_does_nothing(window, focus):
-    focus.control = None  # the page list has the focus
+def test_delete_outside_a_text_box_leaves_the_text_alone(window, focus):
+    # No text box has the focus (in the page list, Delete removes the page
+    # instead: tests/unit/apps/test_scan_remove_page.py).
+    focus.control = None
     window.editor.SetSelection(0, 3)
     window.ProcessCommand(window.commands["edit_delete"].GetId())
     window.ProcessCommand(window.commands["edit_cut"].GetId())

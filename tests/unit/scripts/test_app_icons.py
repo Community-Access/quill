@@ -10,7 +10,7 @@ where a tray-resident app lives its whole life.
 Two guarantees, then:
 
 * **No two apps share an icon.** A hash comparison, so it cannot be argued with.
-* **The committed ``.ico`` is what the generator produces.** An icon edited by
+* **Every size of the committed ``.ico`` decodes to the generated pixels.** An icon edited by
   hand would be silently reverted by the next person who runs the script, and a
   generator nobody trusts is worse than no generator.
 
@@ -51,7 +51,7 @@ def test_every_app_that_ships_an_installer_has_an_entry() -> None:
     ``standalone/`` with an installer but no entry gets PyInstaller's default
     icon, which is how Beacon and Social shipped before this."""
     installers = {path.parent.parent.name for path in _ROOT.glob("standalone/*/installer/*.iss")}
-    # radio-mac and weather-ios are not Windows installers; player has none.
+    # radio-mac and weather-ios are not Windows installers.
     named = {app.key for app in icons.APPS}
     named |= {"audio-studio"}  # studio's installer directory name
     missing = {name for name in installers if name not in named}
@@ -107,7 +107,7 @@ def test_committed_icons_match_the_generator() -> None:
     """``build_app_icons.py --check`` as a test, so a hand-edited icon fails
     here rather than surprising the next person who runs the script."""
     stale = [
-        app.ico_path for app in icons.APPS if (_ROOT / app.ico_path).read_bytes() != _ico_bytes(app)
+        app.ico_path for app in icons.APPS if not icons.ico_pixels_match(app, _ROOT / app.ico_path)
     ]
     assert not stale, f"run python scripts/build_app_icons.py -- stale: {stale}"
 

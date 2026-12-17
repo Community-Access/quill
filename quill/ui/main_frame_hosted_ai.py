@@ -37,6 +37,7 @@ from __future__ import annotations
 from typing import Any
 
 from quill.ui.hosted_ai_commands import HostedAiMixin
+from quill.ui.main_frame_describe import DescribeRowsMixin
 from quill.ui.main_frame_project_rows import ProjectRowsMixin
 
 __all__ = ["HostedAiCommandsMixin", "QuillAiHost"]
@@ -149,7 +150,7 @@ class QuillAiHost:
             pass
 
 
-class HostedAiCommandsMixin(ProjectRowsMixin, HostedAiMixin):
+class HostedAiCommandsMixin(DescribeRowsMixin, ProjectRowsMixin, HostedAiMixin):
     """The shared hosted-AI commands, wired to QUILL's frame, editor and settings.
 
     Three overrides and no commands. That is the whole point: QUILL and QUILL Lite
@@ -242,6 +243,11 @@ class HostedAiCommandsMixin(ProjectRowsMixin, HostedAiMixin):
         "tools.hosted_ai_chatgpt": ("Use My ChatGPT S&ubscription...", "cmd_ai_chatgpt"),
         "tools.hosted_ai_image": ("As&k About an Image...", "cmd_ai_image"),
         "tools.dictation_tidy": ("Tidy Dictated Te&xt...", "cmd_dictation_tidy"),
+        # Transcription plan 5a: the shared window, from windows_dictation_transcribe.
+        "tools.cloud_transcription_setup": (
+            "Set Up Cloud &Transcription...",
+            "cmd_cloud_transcription_setup",
+        ),
     }
 
     def _hosted_row_id(self, command_id: str) -> Any:
@@ -251,6 +257,8 @@ class HostedAiCommandsMixin(ProjectRowsMixin, HostedAiMixin):
         chatgpt = ("tools.hosted_ai_chatgpt", "tools.hosted_ai_image", "tools.dictation_tidy")
         if command_id in chatgpt:
             return self._chatgpt_menu_ids()[chatgpt.index(command_id)]
+        if command_id == "tools.cloud_transcription_setup":
+            return self._cloud_setup_menu_id()
         return {**self._answer_menu_ids(), **self._choose_menu_ids()}[command_id]
 
     def _append_hosted_rows(self, menu: Any, command_ids: tuple[str, ...]) -> None:
@@ -282,6 +290,16 @@ class HostedAiCommandsMixin(ProjectRowsMixin, HostedAiMixin):
                 handler,
                 self._binding_for(command_id),
             )
+
+    def _cloud_setup_menu_id(self) -> Any:
+        """Set Up Cloud Transcription's id, made once like the own key's."""
+        menu_id = getattr(self, "_hosted_cloud_setup_id", None)
+        if menu_id is None:
+            import wx
+
+            menu_id = wx.NewIdRef()
+            self._hosted_cloud_setup_id = menu_id
+        return menu_id
 
     def _ai_prompt_library(self) -> Any:
         """QUILL's one cached library, Quillin prompts included, so the free AI's
@@ -411,6 +429,7 @@ class HostedAiCommandsMixin(ProjectRowsMixin, HostedAiMixin):
         mapping["tools.hosted_ai_chatgpt"] = chatgpt_id
         mapping["tools.hosted_ai_image"] = image_id
         mapping["tools.dictation_tidy"] = tidy_id
+        mapping["tools.cloud_transcription_setup"] = self._cloud_setup_menu_id()
         return mapping
 
     def _ai_host(self) -> QuillAiHost:

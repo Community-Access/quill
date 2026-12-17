@@ -140,8 +140,8 @@ def play_handoff(app: Any, path: Path) -> None:
     from quill.core.lineups.handoff import read_request
     from quill.core.lineups.store import LineupStore
 
-    request = read_request(path)
     lineups_host = _host(app)
+    request = read_request(path, data_dir=lineups_host.data_dir)
     if request is None:
         return
     book = LineupStore(lineups_host.data_dir).load()
@@ -149,9 +149,13 @@ def play_handoff(app: Any, path: Path) -> None:
     if lineup is None:
         lineups_host.announce("The lineup Quill Cast asked for no longer exists.")
         return
-    refs = [row.ref for row in lineup.rows if row.ref.token in set(request.tokens)]
-    order = {token: index for index, token in enumerate(request.tokens)}
-    refs.sort(key=lambda ref: order.get(ref.token, 0))
+    # Resolve only current rows, once, in Cast's visible order. Rebuilding a
+    # set of all requested tokens per row blocked the timer on long lineups.
+    current = {row.ref.token: row.ref for row in lineup.rows}
+    refs = [current[token] for token in dict.fromkeys(request.tokens) if token in current]
+    if not refs:
+        lineups_host.announce("The items Quill Cast asked for are no longer in this lineup.")
+        return
     catalogue = lineups_host.catalogue(lineups_host.now())
     facts = [catalogue.lookup(ref)[1] for ref in refs]
     message = lineups_host.play(lineup, refs, 0, facts)

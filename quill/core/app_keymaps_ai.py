@@ -1,7 +1,7 @@
 """The AI keys of the small QuillVille apps (codex.md Phase 3), merged into APP_KEYMAPS.
 
 Split out of :mod:`quill.core.app_keymaps` under GATE-11 when Quill Weather,
-Quill Converter, Quill Media Player, Quill Inkwell and QuillBeacon joined Choose
+Quill Converter, QUILL Player, Quill Inkwell and QuillBeacon joined Choose
 Your AI. :data:`quill.core.app_keymaps.APP_KEYMAPS` merges these rows in at
 import, so everything that reads that table sees them. Every key that differs
 from the editors' has its comment here and a row in
@@ -50,8 +50,12 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
         # Will This Play on My Device? (codex.md 10E.7): D for device, free here.
         "converter.ai_will_play": "Ctrl+Shift+D",
+        # Inspect Compared Frames in Studio (#4154), not an AI row: this is the
+        # app's one keymap table. Studio's Open Picture in Inspector key, for
+        # the same verb (rule 2), and free on Converter's bar.
+        "converter.frames_to_studio": "Ctrl+Alt+Shift+O",
     },
-    # Quill Media Player's AI rows (codex.md Phase 3); its other keys are
+    # QUILL Player's AI rows (codex.md Phase 3); its other keys are
     # literal labels in player_menus.py.
     "player": {
         # The family's AI (codex.md Phase 3). Ctrl+1 to Ctrl+9 are this app's
@@ -108,6 +112,10 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
         # Describe a Saved Picture: the family's Describe key (codex.md 10B.6).
         "beacon.describe_picture": "Ctrl+F5",
+        # Describe from Camera (issue #2285): C for camera, the same key as in
+        # QUILL Studio (rule 2), free in both bars; Studio's camera framing
+        # check is Ctrl+Alt+Shift+C beside it.
+        "beacon.describe_camera": "Ctrl+Alt+C",
     },
     # QUILL Scan's AI rows, in its AI menu. Like Beacon, Scan has no Window menu
     # and no Ctrl+digit key, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4 hold, as
@@ -124,6 +132,52 @@ SMALL_APP_AI_KEYMAPS: dict[str, dict[str, str]] = {
         # Ask About This Page: a question about a picture, so the family's
         # Describe key (rule 2). F5 and Shift+F5 scan; Ctrl+F5 was free here.
         "scan.ask_about_this_page": "Ctrl+F5",
+        # Picture Maker: Studio's Make a picture with AI chord (rule 2), free here.
+        "scan.picture_maker": "Ctrl+Alt+Shift+J",
+    },
+    # QUILL Capture's AI rows. Like Scan, Capture has no Window menu and no
+    # Ctrl+digit key, so the editors' Ctrl+6, Ctrl+8 and Ctrl+4 hold.
+    "capture": {
+        "tools.hosted_ai_chat_key": "Ctrl+6",
+        "tools.hosted_ai_which": "Ctrl+8",
+        "tools.hosted_ai_choose": "Ctrl+4",
+        "tools.hosted_ai_chatgpt": "Alt+F5",
+        "tools.hosted_ai_own_key": "Alt+F2",
+        "tools.hosted_ai_usage": "Ctrl+Alt+Shift+F2",
+        "tools.hosted_ai_privacy": "Ctrl+Alt+Shift+K",
+        # Ask About a Moment: a question about a picture, so the family's
+        # Describe key (rule 2), as Scan's Ask About This Page.
+        "capture.ask_about_a_moment": "Ctrl+F5",
+        # Check Last Recording, beside it: what the saved file holds, read here.
+        "capture.check_last_recording": "Ctrl+Shift+F5",
+        # Broadcast (2026-12-10), on Studio's shared commands, so Studio's keys
+        # (rule 2): G to go live, Z to mute everything public, E to end. All
+        # three were free here; Capture's global hotkeys have no defaults.
+        "capture.broadcast": "Ctrl+Alt+Shift+G",
+        "capture.broadcast_mute": "Ctrl+Alt+Shift+Z",
+        "capture.broadcast_stop": "Ctrl+Alt+Shift+E",
+        # Who is listening and Hear the broadcast (drop.md G10 and G3): Studio's
+        # keys for the same shared commands (rule 2). A for audience, the one
+        # Ctrl+Alt+Shift letter Studio has left; H for hear, as Alt+Shift so it
+        # stays clear of Studio's Ctrl+Alt+Shift+H (its capture hotkeys).
+        "capture.broadcast_listeners": "Ctrl+Alt+Shift+A",
+        "capture.broadcast_hear": "Alt+Shift+H",
+        # Mark this moment (drop.md G5): Studio's Add a recording marker key
+        # (rule 2, studio.record_marker), free here. Also an opt-in global key.
+        "capture.mark": "Ctrl+Alt+Shift+B",
+        # What's Being Recorded? (Capture PRD, Audio Sources) answers the
+        # question Where Is the Sound? answers in every media app (FUX-03), so
+        # it takes that command's Alt+Shift+A (rule 2), free here.
+        "capture.whats_recorded": "Alt+Shift+A",
+        # Mute every app (the PRD's Mute All App Audio): M for mute. Free in Capture; the
+        # editor's Alt+Shift+M (its own sounds) is an editor key (rule 7).
+        "capture.mute_apps": "Alt+Shift+M",
+        # File > Save recording and Save recording as (2026-12-14): the editors'
+        # Save and Save As keys for the same verbs (rules 1 and 2), free here.
+        # F12, Word's own Save As key, is an alias beside Ctrl+Shift+S, as in
+        # the editors (rule 5); capture_save_as.py binds it.
+        "capture.save": "Ctrl+S",
+        "capture.save_as": "Ctrl+Shift+S",
     },
 }
 
@@ -166,7 +220,25 @@ AGENT_TASK_KEYMAPS["studio"].update({
     "studio.describe_folder_stop": "Alt+Shift+F5",
     "studio.describe_again": "Ctrl+Alt+F5",
     "studio.save_described_copies": "Ctrl+Alt+F6",
+    # Describe from Camera (issue #2285): QuillBeacon's key too (rule 2), C for
+    # camera beside Check Camera Framing's Ctrl+Alt+Shift+C.
+    "studio.describe_camera": "Ctrl+Alt+C",
 })
+#: Check AI Description (#2284), one command shared by the three apps that
+#: describe pictures, on one key in all three (rule 2): Alt+Shift+F3. It was
+#: free in QUILL Studio, QUILL Scan and Quill Converter and in every small app's
+#: shared rows; Ctrl+Alt+F4 stays the show/hide picker's spare, and the free
+#: Ctrl+Alt+Shift F-keys stay clear of Studio's system-wide capture keys. A
+#: once-in-a-while check, so it earns *a* key rather than a short one (rule 9).
+#: The editors have no such command; their Alt+Shift+F3 is Undo and Say.
+for _app in ("studio", "scan", "converter"):
+    AGENT_TASK_KEYMAPS.setdefault(_app, {})["ai.check_description"] = "Alt+Shift+F3"
+del _app
+
+#: Copy Picture with Description (#2280) sits beside Save Described Copies, on
+#: Ctrl+Shift+F6, free on Studio's bar. Studio-only, so no other app's chord
+#: moves; QUILL Scan's Copy picture with description keeps its Ctrl+Shift+D.
+AGENT_TASK_KEYMAPS["studio"]["studio.copy_described_picture"] = "Ctrl+Shift+F6"
 
 
 #: What ``tools.hosted_ai_task`` is called in each app's menu, for the generated

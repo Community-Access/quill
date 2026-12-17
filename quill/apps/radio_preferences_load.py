@@ -43,32 +43,43 @@ def _load_shared_check_minutes(fallback_minutes: int) -> int:
     The shared library is authoritative since 3.1.0; Radio's saved field is
     only the fallback for an install that has not been migrated yet.
     """
-    from quill.core.podcasts import episode_alerts
+    from quill.core.podcasts.library_transaction import shared_minutes
 
     try:
         from quill.core.paths import app_data_dir
         from quill.core.podcasts.subscriptions import load_library
 
-        shared = episode_alerts.interval_for_show(load_library(app_data_dir()).settings)
-    except Exception:  # noqa: BLE001 - unreadable library: fall back
-        shared = 0
-    if shared > 0:
-        return shared
-    return fallback_minutes
+        shared = shared_minutes(load_library(app_data_dir()))
+    except Exception:  # noqa: BLE001 - unreadable is never permission to poll
+        return 0
+    return fallback_minutes if shared is None else shared
 
 
-def save_shared_check_minutes(minutes: int) -> None:
-    """Write the cadence where QUILL Cast will see it. Best effort."""
+def save_shared_check_minutes(minutes: int) -> bool:
+    """Keep unreadable data intact and let Preferences report any failure."""
+    from quill.core.paths import app_data_dir
+    from quill.core.podcasts.library_transaction import PodcastLibraryReadError, save_interval
+    from quill.core.podcasts.subscriptions import library_path
+
     try:
-        from quill.core.paths import app_data_dir
-        from quill.core.podcasts.subscriptions import load_library, save_library
+        save_interval(library_path(app_data_dir()), int(minutes))
+    except (OSError, ValueError, PodcastLibraryReadError):
+        return False
+    return True
 
-        data_dir = app_data_dir()
-        library = load_library(data_dir)
-        library.settings.check_interval_minutes = int(minutes)
-        save_library(data_dir, library)
-    except Exception:  # noqa: BLE001 - losing the share beats losing the save
-        return
+
+def apply_interval(history: Any, index: int, *, loaded: bool, changed: bool) -> str:
+    """Keep the downgrade fallback aligned without rewriting an untouched schedule."""
+    from quill.core.podcasts import refresh_policy
+
+    if loaded or changed:
+        minutes = refresh_policy.interval_from_index(index)
+        if changed and save_shared_check_minutes(minutes) is False:
+            return (
+                "Could not save the podcast check interval. Check the shared library and try again."
+            )
+        history.podcast_refresh_minutes = minutes
+    return "Preferences saved."
 
 
 class PreferencesDataLoad:

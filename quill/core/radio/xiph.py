@@ -21,6 +21,7 @@ import re
 import ssl
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.display_text import clean_display_text
@@ -71,12 +72,11 @@ _NUMERIC_RE = re.compile(r"^[\d\s.,'\-]+$")
 
 #: A genre link on the /genres index: ``/genres/<name>``.
 _GENRE_LINK_RE = re.compile(r'href="/genres/([^"/]+)"', re.IGNORECASE)
-#: One station card: its title, then the first Play button's stream URL. The
-#: non-greedy span stops at the card's own Play button.
-_CARD_RE = re.compile(
-    r'<h5[^>]*class="card-title"[^>]*>(?P<title>.*?)</h5>.*?'
+#: A missing button must not borrow the next station's title or link.
+_CARD_RE = re.compile(r'<h5[^>]*class="card-title"[^>]*>', re.IGNORECASE)
+_PLAY_RE = re.compile(
     r'<a[^>]+href="(?P<url>https?://[^"]+)"[^>]*class="btn btn-sm btn-primary"',
-    re.IGNORECASE | re.DOTALL,
+    re.IGNORECASE,
 )
 #: The codec badge inside a card (best-effort; ``""`` if absent).
 _CODEC_RE = re.compile(r'href="/codecs/([^"]+)"', re.IGNORECASE)
@@ -161,15 +161,22 @@ def parse_stations(page_html: str) -> list[RadioStation]:
     without a recognisable Play link is skipped."""
     stations: list[RadioStation] = []
     seen: set[str] = set()
-    for match in _CARD_RE.finditer(page_html):
+    for card in _CARD_RE.split(page_html)[1:]:
+        parts = re.split(r"</h5>", card, maxsplit=1, flags=re.IGNORECASE)
+        if len(parts) != 2:
+            continue
+        heading, body = parts
+        match = _PLAY_RE.search(body)
+        if match is None:
+            continue
         url = match.group("url").strip()
         if not url or url in seen:
             continue
-        title = clean_display_text(re.sub(r"<[^>]+>", "", match.group("title"))).strip()
+        title = clean_display_text(re.sub(r"<[^>]+>", "", heading)).strip()
         if not title:
             continue
         seen.add(url)
-        codec = _CODEC_RE.search(page_html[match.start() : match.end()])
+        codec = _CODEC_RE.search(body, 0, match.end())
         stations.append(
             RadioStation(
                 name=title,
@@ -212,6 +219,10 @@ def _fetch(url: str, *, max_bytes: int = _MAX_BYTES, allow_partial: bool = False
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             payload: bytes = resp.read(max_bytes if allow_partial else max_bytes + 1)
+    except HTTPException:
+        raise XiphError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise XiphError(f"Could not reach the Xiph directory: {error}") from error
     if not allow_partial and len(payload) > max_bytes:

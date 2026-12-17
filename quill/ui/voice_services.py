@@ -1,19 +1,21 @@
-"""Voice I/O for the chat companion: microphone STT + text-to-speech output.
+"""Voice input for the chat companion: microphone capture + speech-to-text.
 
 A thin, wx-free executor over the existing speech stack (``core.speech.capture`` +
-an injected speech-to-text provider) and TTS (``core.ai.tts``). It is constructed
-by the UI with already-resolved dependencies (provider, model, mic device, TTS
-key), so availability is decided by the caller and this object just runs the
-capture / transcribe / speak / save steps on whatever thread the caller uses.
+an injected speech-to-text provider). It is constructed by the UI with
+already-resolved dependencies (provider, model, mic device), so availability is
+decided by the caller and this object just runs the capture / transcribe steps
+on whatever thread the caller uses.
+
+It used to speak answers too, through OpenAI's read-aloud voices. OpenAI shuts
+those down on 2027-01-06 with no replacement on that endpoint
+(:mod:`quill.core.ai.tts`), so :meth:`VoiceServices.output_available` is False
+and answers reach the person through their screen reader.
 """
 
 from __future__ import annotations
 
-import threading
 from pathlib import Path
 from typing import Any
-
-from quill.core.ai.tts import DEFAULT_MODEL, DEFAULT_VOICE
 
 __all__ = ["VoiceServices"]
 
@@ -27,16 +29,10 @@ class VoiceServices:
         stt_provider: Any = None,
         stt_model_id: str = "",
         device_index: int | None = None,
-        tts_api_key: str = "",
-        tts_voice: str = DEFAULT_VOICE,
-        tts_model: str = DEFAULT_MODEL,
     ) -> None:
         self._stt_provider = stt_provider
         self._stt_model_id = stt_model_id
         self._device_index = device_index
-        self._tts_api_key = tts_api_key or ""
-        self._tts_voice = tts_voice
-        self._tts_model = tts_model
         self._recorder: Any = None
 
     # -- availability ------------------------------------------------------
@@ -54,8 +50,12 @@ class VoiceServices:
         return bool(capture_available() and self._stt_provider is not None)
 
     def output_available(self) -> bool:
-        """True when synthesized speech (with save/playback) is available."""
-        return bool(self._tts_api_key)
+        """Whether answers can be spoken with a synthesized voice: no longer.
+
+        OpenAI's read-aloud voices were the only ones this used; see the module
+        docstring. Callers already fall back to screen-reader announcements.
+        """
+        return False
 
     # -- speech to text ----------------------------------------------------
 
@@ -106,7 +106,9 @@ class VoiceServices:
                 model_id=model_id,
                 initial_prompt=profile.initial_prompt() or None,
             )
-            result = provider.transcribe_file(request)
+            from quill.core.transcription.service import transcribe_provider
+
+            result = transcribe_provider(provider, request)
             text = (getattr(result, "full_text", "") or "").strip()
             return profile.apply_replacements(text)
         finally:
@@ -114,30 +116,3 @@ class VoiceServices:
                 Path(wav_path).unlink()
             except OSError:
                 pass
-
-    # -- text to speech ----------------------------------------------------
-
-    def play(
-        self,
-        text: str,
-        *,
-        stop_event: threading.Event,
-        pause_event: threading.Event,
-    ) -> None:
-        """Synthesize and play *text* (blocking; run on a worker thread)."""
-        from quill.core.ai.tts import speak_text
-
-        speak_text(
-            text,
-            self._tts_api_key,
-            model=self._tts_model,
-            voice=self._tts_voice,
-            stop_event=stop_event,
-            pause_event=pause_event,
-        )
-
-    def save(self, text: str, output_path: str | Path) -> None:
-        """Export *text* to an MP3 file (Save as media)."""
-        from quill.core.ai.tts import export_to_mp3
-
-        export_to_mp3(text, output_path, self._tts_api_key, voice=self._tts_voice)

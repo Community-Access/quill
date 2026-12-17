@@ -104,6 +104,21 @@ def test_discover_finds_custom_windows_install_folder(tmp_path: Path, monkeypatc
     assert discover_tesseract_executable() == exe
 
 
+def test_discover_finds_per_user_programs_install(tmp_path: Path, monkeypatch) -> None:
+    folder = tmp_path / "Local" / "Programs" / "Tesseract-OCR"
+    folder.mkdir(parents=True)
+    exe = folder / "tesseract.exe"
+    exe.write_bytes(b"x")
+    monkeypatch.setattr("quill.io.tesseract_ocr.managed_tesseract_dir", lambda: tmp_path / "no")
+    monkeypatch.setattr("shutil.which", lambda _name: None)
+    monkeypatch.setattr("sys.platform", "win32")
+    monkeypatch.delenv("TESSERACT_PATH", raising=False)
+    for name in ("ProgramFiles", "ProgramFiles(x86)", "ProgramW6432", "APPDATA", "USERPROFILE"):
+        monkeypatch.setenv(name, str(tmp_path / "elsewhere"))
+    monkeypatch.setenv("LOCALAPPDATA", str(tmp_path / "Local"))
+    assert discover_tesseract_executable() == exe
+
+
 def test_ocr_image_raises_friendly_error_when_engine_absent(tmp_path: Path, monkeypatch) -> None:
     monkeypatch.setattr(
         "quill.io.tesseract_ocr.discover_tesseract_executable", lambda override=None: None

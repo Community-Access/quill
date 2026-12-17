@@ -9,6 +9,7 @@ import wx
 
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.document import ScanPage
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class ExportText(unittest.TestCase):
@@ -26,7 +27,7 @@ class ExportText(unittest.TestCase):
             frame.redraw_pages(frame.pages[1])
             target = root / "selected.txt"
             with (
-                patch("quill.apps.scan_text_export.show_modal_dialog", return_value=wx.ID_OK),
+                answer_modal("quill.apps.scan_text_export.show_modal_dialog", wx.ID_OK),
                 patch.object(wx.MultiChoiceDialog, "GetSelections", return_value=[2, 0]),
                 patch.object(wx.FileDialog, "GetPath", return_value=str(target)),
                 patch(

@@ -99,3 +99,34 @@ def test_route_eligibility_is_read_again_without_network(monkeypatch):
     service.can_do = lambda _: True
     monkeypatch.setattr(own_key, "has_own_key", lambda _: False)
     assert inspection.eligible_picture_route(service, safe_mode=False, ai_enabled=True) is None
+
+
+def test_auto_reaches_the_own_key_when_it_is_the_ready_picture_connection(monkeypatch):
+    """Auto chosen, a Gemini key saved: Check with AI, Describe and Ask About This
+    Page all once said a picture AI was needed, because "auto" is not "own_key"
+    (2026-12-08). Auto now asks which ready connection can see pictures."""
+    from types import SimpleNamespace
+
+    from quill.core.ai import own_key, own_key_providers
+
+    asked = []
+
+    def auto_connection(requires):
+        asked.append(requires)
+        return "own_key"
+
+    service = SimpleNamespace(
+        connection_in_use="auto",
+        auto_connection=auto_connection,
+        own_key_provider=ROUTE.provider,
+        can_do=lambda capability: capability == "pictures",
+        connection_model=lambda _: ROUTE.model,
+    )
+    monkeypatch.setattr(own_key, "has_own_key", lambda _: True)
+    monkeypatch.setattr(own_key_providers, "host_for", lambda _: ROUTE.host)
+    assert inspection.eligible_picture_route(service, safe_mode=False, ai_enabled=True) == ROUTE
+    assert asked == [("pictures",)]
+    service.auto_connection = lambda requires: ""  # Auto has nothing that sees pictures
+    assert inspection.eligible_picture_route(service, safe_mode=False, ai_enabled=True) is None
+    service.auto_connection = lambda requires: "chatgpt"  # Auto picked another connection
+    assert inspection.eligible_picture_route(service, safe_mode=False, ai_enabled=True) is None

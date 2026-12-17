@@ -18,6 +18,10 @@ MAX_MANIFEST = 16 * 1024 * 1024
 MAX_SESSION = 4 * 1024**3
 
 
+#: The longest summary or description a session may hold for one page.
+MAX_NOTE_TEXT = 20_000
+
+
 def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
     if not 0 <= current < len(pages) <= MAX_PAGES:
         raise ValueError("Invalid page count or selection")
@@ -39,7 +43,14 @@ def write_session(path: Path, pages: list[ScanPage], current: int) -> None:
             "problem": p.problem,
             "accessibility": [p.alt_short, p.alt_extended, p.alt_version],
             "alternatives": [p.alt_concise, p.alt_medium],
+            "alt_purpose": p.alt_purpose,
             "import_evidence": p.import_evidence,
+            "reading": [p.reading.to_json()] if p.reading is not None else [],
+            "summary": p.summary,
+            "description": p.description,
+            "notes": list(p.notes),
+            "source_file": p.source_file,
+            "connect_job": p.connect_job,
         }
         for p in pages
     ]
@@ -175,6 +186,26 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or not isinstance(row.get("import_evidence", ""), str)
             ):
                 raise ValueError("Invalid working page metadata")
+            reading = attempts_from_json(row.get("reading", []))
+            summary, description = row.get("summary", ""), row.get("description", "")
+            notes = row.get("notes", [])
+            source_file = row.get("source_file", "")
+            connect_job = row.get("connect_job", "")  # absent before 2026-12-09
+            if (
+                not isinstance(source_file, str)
+                or len(source_file) > 1024
+                or not isinstance(connect_job, str)
+                or len(connect_job) > 200
+                or len(reading) > 1
+                or not isinstance(summary, str)
+                or not isinstance(description, str)
+                or len(summary) > MAX_NOTE_TEXT
+                or len(description) > MAX_NOTE_TEXT
+                or not isinstance(notes, list)
+                or len(notes) > 16
+                or not all(isinstance(n, str) and len(n) <= 200 for n in notes)
+            ):
+                raise ValueError("Invalid page reading metadata")
             accessibility = row.get("accessibility", ["", "", ""])
             alternatives = row.get("alternatives", ["", ""])
             if any(
@@ -183,6 +214,10 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                 or not all(isinstance(value, str) for value in values)
                 for values, size in ((accessibility, 3), (alternatives, 2))
             ):
+                raise ValueError("Invalid accessibility text")
+            # Absent in sessions saved before 2026-12-09: Informative, as it was.
+            purpose = row.get("alt_purpose", "")
+            if not isinstance(purpose, str) or len(purpose) > 40:
                 raise ValueError("Invalid accessibility text")
             pages.append(
                 ScanPage(
@@ -201,12 +236,19 @@ def read_session(path: Path, destination: Path) -> tuple[list[ScanPage], int]:
                     alt_version=accessibility[2],
                     alt_concise=alternatives[0],
                     alt_medium=alternatives[1],
+                    alt_purpose=purpose,
                     import_evidence=row.get("import_evidence", ""),
                     page_id=page_id,
                     replacement=replacement,
                     pair_id=pair,
                     side=side,
                     comparison=comparison,
+                    reading=reading[0] if reading else None,
+                    summary=summary,
+                    description=description,
+                    notes=tuple(notes),
+                    source_file=source_file,
+                    connect_job=connect_job,
                 )
             )
         return pages, current

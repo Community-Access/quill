@@ -302,14 +302,22 @@ def test_the_timestamp_in_the_notes_seeks_the_episode(host) -> None:
     assert host.announcements[-1] == "At 40 seconds."
 
 
-def test_your_note_is_saved_on_blur_and_read_back(host) -> None:
+def test_your_note_is_saved_on_blur_and_read_back(host, monkeypatch) -> None:
+    from queue import Queue
+
     from quill.core.podcasts import episode_notes as notes
 
     window = _open(host)
     window._note.SetValue("Second half is the good half.")
     event = wx.FocusEvent(wx.wxEVT_KILL_FOCUS)
 
+    ready = Queue()
+    monkeypatch.setattr("quill.stability.task_manager.call_ui_safely", ready.put)
     window._on_note_blur(event)
+    try:
+        ready.get(timeout=5)()
+    finally:
+        host._podcast_record_tasks.shutdown()
 
     assert host.announcements[-1] == "Note saved."
     kept = notes.episode_level_note(notes.load_episode_notes(), "show", "ep")
@@ -375,10 +383,16 @@ def test_failed_save_keeps_the_current_draft_and_episode_during_refresh(host, mo
     assert host.announcements[-1] == "Your note could not be saved."
 
 
-def test_the_copy_format_chosen_from_the_button_menu_is_remembered(host) -> None:
+def test_the_copy_format_chosen_from_the_button_menu_is_remembered(host, monkeypatch) -> None:
+    from tests.real_output_guard import FakeClipboard
+
+    clipboard = FakeClipboard()  # never the machine's: another worker may be reading it
+    monkeypatch.setattr(wx, "TheClipboard", clipboard)
     window = _open(host)
 
     window.notes._copy_as("markdown")
+
+    assert clipboard.text
 
     assert host._podcast_history.notes_copy_format == "markdown"
     assert "save_history" in host.calls
@@ -403,7 +417,7 @@ def test_the_speed_choice_applies_the_speed_through_the_shared_verb(host, monkey
     monkeypatch.setattr(speed, "apply_speed", lambda h, value: applied.append(value))
     monkeypatch.setattr(speed, "current_speed", lambda h: 1.0)
     window = _open(host)
-    window._speed.SetSelection(4)  # 1.5x
+    window._speed.SetSelection(window._speeds.index(1.5))
 
     window._on_speed()
 

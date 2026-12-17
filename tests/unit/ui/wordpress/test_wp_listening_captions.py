@@ -44,13 +44,18 @@ RESULT = TranscriptionResult(
 )
 
 
+pytestmark = pytest.mark.usefixtures("wp_recording")
+
+
 class Engines:
     def __init__(self, result: TranscriptionResult = RESULT) -> None:
         self.result = result
         self.transcribed: list[Path] = []
 
     def bundle(self) -> ListenEngines:
-        def transcribe(path: Path) -> TranscriptionResult:
+        def transcribe(job) -> TranscriptionResult:
+            assert job.model == "selected"
+            path = job.path
             assert path.read_bytes() == b"MEDIA"
             self.transcribed.append(path)
             return self.result
@@ -324,3 +329,19 @@ def test_no_speech_means_no_transcript(wp, wp_site, wp_dialogs) -> None:
     wp_dialogs.answer("ask_choice", 0)
     wp.cmd_transcript()
     assert "so there is no transcript" in wp.host.said
+
+
+def test_cancel_recording_cleans_up_library_audio_and_leaves_the_document_intact(
+    wp, wp_site, wp_dialogs, engines, wp_recording
+):
+    import wx
+
+    picker, paths = wp_recording
+    picker.answer = wx.ID_CANCEL
+    open_document(wp, AUDIO_BLOCK)
+    serve_library(wp_site, AUDIO)
+    wp_dialogs.answer("ask_choice", 0)
+    wp.cmd_transcript()
+    assert paths and not paths[0].exists()
+    assert wp.host.text == AUDIO_BLOCK and not engines.transcribed
+    assert not wp_site.sent("POST", f"{API}/media")

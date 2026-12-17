@@ -66,14 +66,21 @@ def test_write_json_atomic_retries_transient_permission_error(
     attempts = {"count": 0}
     real_replace = Path.replace
 
-    def flaky_replace(self: Path, dest: Path) -> None:
+    def flaky_replace(self: Path, dest: Path) -> Path:
+        if dest != target:
+            return real_replace(self, dest)
         attempts["count"] += 1
         if attempts["count"] < 3:
             raise PermissionError("file is busy")
-        real_replace(self, dest)
+        return real_replace(self, dest)
 
     monkeypatch.setattr(storage_module, "_REPLACE_RETRY_DELAY", 0)
     monkeypatch.setattr(Path, "replace", flaky_replace)
+
+    unrelated = tmp_path / "unrelated.json"
+    write_json_atomic(unrelated, {"preserved": True})
+    assert read_json(unrelated, default={}) == {"preserved": True}
+    assert attempts["count"] == 0
 
     write_json_atomic(target, {"k": "v"})
 
@@ -88,11 +95,19 @@ def test_write_json_atomic_reraises_persistent_permission_error(
 
     target = tmp_path / "state.json"
 
-    def always_busy(self: Path, dest: Path) -> None:
+    real_replace = Path.replace
+
+    def always_busy(self: Path, dest: Path) -> Path:
+        if dest != target:
+            return real_replace(self, dest)
         raise PermissionError("file is busy")
 
     monkeypatch.setattr(storage_module, "_REPLACE_RETRY_DELAY", 0)
     monkeypatch.setattr(Path, "replace", always_busy)
+
+    unrelated = tmp_path / "unrelated.json"
+    write_json_atomic(unrelated, {"preserved": True})
+    assert read_json(unrelated, default={}) == {"preserved": True}
 
     with pytest.raises(PermissionError):
         write_json_atomic(target, {"k": "v"})

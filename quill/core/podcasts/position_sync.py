@@ -79,13 +79,31 @@ def mark_played(episode: Any, played: bool = True) -> None:
 
     Finishing zeroes the position, which is how both apps record "done" --
     ``played`` true with ``position_ms`` 0 is what distinguishes "I finished it"
-    from "nobody knows where they are".
+    from "nobody knows where they are". **Unplayed zeroes it too**: "Mark as
+    Unplayed" means "as if I had never heard it", so it starts from the
+    beginning rather than at a place a sync or a stray save left behind.
     """
     episode.played = bool(played)
-    if played:
-        episode.position_ms = 0
+    episode.position_ms = 0
     episode.position_updated_at = stamp()
     episode.last_played_on = ""
+
+
+def forget_place(episode: Any) -> int:
+    """Start from the Beginning: drop the saved place, leave played alone.
+
+    Returns the place that was forgotten, in milliseconds (0 when there was
+    none). Stamped like any other position change, so a sync carries
+    "back to the start" to the other machine instead of losing to its older
+    place.
+    """
+    old = max(0, int(getattr(episode, "position_ms", 0) or 0))
+    if not old:
+        return 0
+    episode.position_ms = 0
+    episode.position_updated_at = stamp()
+    episode.last_played_on = ""
+    return old
 
 
 def record_for(show: Any, episode: Any, *, include_label: bool = True) -> PlaceRecord | None:

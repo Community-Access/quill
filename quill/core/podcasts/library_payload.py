@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+from quill.core.podcasts.browse_playback import BROWSE_RECORDS_KEY
+from quill.core.podcasts.library_transaction import LibraryRevision
 from quill.core.podcasts.watched_folders import serialise as serialise_watched
 
 if TYPE_CHECKING:
@@ -14,6 +16,7 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, slots=True)
 class LibraryPayload:
     data: dict[str, object]
+    revision: LibraryRevision = field(default_factory=LibraryRevision, compare=False)
 
 
 def serialize(library: PodcastLibrary) -> dict[str, object]:
@@ -33,7 +36,16 @@ def serialize(library: PodcastLibrary) -> dict[str, object]:
         "episode_filter_exceptions": {
             show_id: list(guids) for show_id, guids in library.episode_filter_exceptions.items()
         },
-        "extra_settings": dict(library.extra_settings),
+        # Older Radio versions share this file and preserve unknown extra keys.
+        # They can update subscriptions without dropping Cast-only queue sources.
+        "extra_settings": {
+            **library.extra_settings,
+            **(
+                {BROWSE_RECORDS_KEY: [show.to_dict() for show in library.browse_shows.values()]}
+                if library.browse_shows
+                else {}
+            ),
+        },
         "scope_overrides": {
             scope: dict(values) for scope, values in library.scope_overrides.items() if values
         },
@@ -47,6 +59,9 @@ def serialize(library: PodcastLibrary) -> dict[str, object]:
         },
         "show_check_state": {
             show_id: dict(state) for show_id, state in library.show_check_state.items() if state
+        },
+        "feed_repairs": {
+            show_id: dict(state) for show_id, state in library.feed_repairs.items() if state
         },
         "onboarding": library.onboarding.to_dict(),
         "last_auto_check": library.last_auto_check,

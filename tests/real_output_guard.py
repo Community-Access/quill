@@ -33,8 +33,11 @@ have said is kept in :data:`SPOKEN` / :data:`SOUNDS` for a test to read:
   test behaves the same in the main checkout as in a worktree or on CI.
 
 *Tripwires* sit on the real thing behind them: creating a SAPI voice, loading
-a libmpv DLL that exists on disk, and ``wx.MessageBox`` (a real one blocks the
-run and is read aloud). Reaching one fails the test that did it, by name, at
+a libmpv DLL that exists on disk, ``wx.MessageBox`` (a real one blocks the
+run and is read aloud), and the Windows clipboard (2026-12-13: two unmarked
+files wrote and cleared it while a machine_global test was reading it back, and
+nothing said so -- ``closed_machine_doors`` already claimed this guard caught
+the clipboard, and it did not). Reaching one fails the test that did it, by name, at
 its teardown -- a teardown failure rather than only an exception, because the
 code under test usually swallows exceptions from exactly these calls.
 
@@ -76,6 +79,60 @@ class RecordingVoice:
         _ = flags
         SPOKEN.append(str(message))
         return 0
+
+
+class FakeClipboard:
+    """A process-local ``wx.TheClipboard``, for ``monkeypatch.setattr(wx, "TheClipboard", ...)``.
+
+    Holds text only, which is all the tests that need contents ask of it.
+    """
+
+    def __init__(self, text: str = "") -> None:
+        self.text = text
+        self.opened = False
+
+    def Open(self) -> bool:
+        self.opened = True
+        return True
+
+    def Close(self) -> None:
+        self.opened = False
+
+    def IsOpened(self) -> bool:
+        return self.opened
+
+    def Clear(self) -> None:
+        self.text = ""
+
+    def Flush(self) -> bool:
+        return True
+
+    def UsePrimarySelection(self, _primary: bool = False) -> None:
+        pass
+
+    def IsSupported(self, data_format: Any) -> bool:
+        import wx
+
+        return bool(self.text) and data_format in (
+            wx.DataFormat(wx.DF_UNICODETEXT),
+            wx.DataFormat(wx.DF_TEXT),
+        )
+
+    def SetData(self, data: Any) -> bool:
+        getter = getattr(data, "GetText", None)
+        if getter is None:
+            return False
+        self.text = str(getter())
+        return True
+
+    AddData = SetData
+
+    def GetData(self, data: Any) -> bool:
+        setter = getattr(data, "SetText", None)
+        if setter is None or not self.text:
+            return False
+        setter(self.text)
+        return True
 
 
 class InertMediaEngine:
@@ -161,6 +218,7 @@ def install() -> None:
     _install_keyboard_hook()
     _install_update_check_network()
     _install_quiet_launch_checks()
+    _install_clipboard()
 
 
 def _install_speech() -> None:
@@ -189,6 +247,40 @@ def _install_speech() -> None:
             raise RuntimeError("the test suite never creates a real SAPI voice")
 
         _patch(sapi5, "create_voice", create_voice_refused)
+
+
+def _install_clipboard() -> None:
+    """The clipboard belongs to the machine: opening it is refused, as if busy.
+
+    Every clipboard read and write goes through ``Open()`` first (wx) or
+    ``OpenClipboard`` (pywin32), so refusing there keeps a test off the
+    machine's clipboard while the code under test takes its "the clipboard is
+    in use" path. A test that needs contents fakes ``wx.TheClipboard``; one
+    whose point is the real clipboard is ``machine_global``.
+    """
+    wx = _optional("wx")
+    clipboard_class = getattr(wx, "Clipboard", None) if wx is not None else None
+    if clipboard_class is not None and callable(getattr(clipboard_class, "Open", None)):
+
+        def open_refused(self: Any) -> bool:
+            _trip("the real Windows clipboard (wx.Clipboard.Open)")
+            return False
+
+        # Not _patch: getattr on a sip class hands back an unbound function,
+        # and putting that back for a machine_global test breaks Open()
+        # ("first argument of unbound method must have type 'Clipboard'").
+        # The class's own descriptor is what restores cleanly.
+        original = vars(clipboard_class)["Open"]
+        clipboard_class.Open = open_refused
+        _INSTALLED.append((clipboard_class, "Open", original, open_refused))
+    win32clipboard = _optional("win32clipboard")
+    if win32clipboard is not None and callable(getattr(win32clipboard, "OpenClipboard", None)):
+
+        def open_clipboard_refused(*_args: Any) -> None:
+            _trip("the real Windows clipboard (win32clipboard.OpenClipboard)")
+            raise OSError(5, "the test suite never opens the real clipboard")
+
+        _patch(win32clipboard, "OpenClipboard", open_clipboard_refused)
 
 
 def _install_message_box() -> None:
@@ -467,6 +559,7 @@ __all__ = [
     "SOUNDS",
     "SPOKEN",
     "VIOLATIONS",
+    "FakeClipboard",
     "InertMediaEngine",
     "RecordingVoice",
     "drop_real_voice",

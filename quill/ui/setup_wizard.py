@@ -68,9 +68,21 @@ def run_setup_wizard(
         else:
             result = dlg.ShowModal()
         completed = result == wx.ID_OK
-        aborted = dlg.aborted_first_run
+        # A wizard that was closed any way but Finish was not completed, whether
+        # or not its own Cancel handler ran: the caller's first-run fallback
+        # (a clean text editor, and never asking again) depends on this.
+        aborted = not completed
         if completed:
             settings.setup_wizard_completed = True
         return completed, aborted
     finally:
-        dlg.Destroy()
+        # The dialog can already be gone by now (Kelly Ford, 2026-12-07: Cancel
+        # and Alt+F4 on first run both ended in "wrapped C/C++ object ... has
+        # been deleted" here). Raising from this line threw away the answer
+        # above, so the first-run fallback never ran and the wizard came back
+        # on every start. A dead wx window is falsy; there is nothing to destroy.
+        try:
+            if dlg:
+                dlg.Destroy()
+        except RuntimeError:
+            pass

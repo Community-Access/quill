@@ -1,4 +1,5 @@
-"""Quill Media Player standalone launcher.
+"""QUILL Player standalone launcher (Quill Media Player before 2.0; the
+package, data folder and installer ids keep the old name on purpose).
 
 The application itself lives in the ``quill`` package (``quill.apps.player``) and
 runs the exact same accessible player QUILL hosts -- same transport, chapters,
@@ -18,7 +19,7 @@ def _export_app_root() -> None:
     Mirrors QUILL's own launcher and the sibling standalone apps:
 
     - Portable mode: the portable zip ships a ``data`` folder next to
-      QuillMediaPlayer.exe. When present, export QUILL_APP_ROOT and
+      QuillPlayer.exe. When present, export QUILL_APP_ROOT and
       QUILL_PORTABLE so the shared data store lives on the stick.
     - Engines: ``{QUILL_APP_ROOT}/tools`` is where the installer and the
       portable zip place bundled ffmpeg and libmpv.

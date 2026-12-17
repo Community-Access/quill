@@ -66,6 +66,10 @@ class TranscriptWindow:
         sizer.Add(self.reader.dialog, 1, wx.EXPAND)
         self.frame.Layout()
 
+    def menu_rows(self) -> list[tuple[str, Any]]:
+        """Open the reader's scoped menu, never bind its letters to a host frame."""
+        return [("&Navigate...\tAlt+N", lambda: self.reader.navigate_menu())]
+
     def focus_target(self) -> Any:
         return self.reader._text if self.reader is not None else None
 

@@ -301,7 +301,6 @@ class FormatCodesMixin:
         result = build_span_insertion(selected_text, attrs)
         self._apply_insertion_result(result)
         self._set_status(status)
-        announce(status)
 
     def format_set_font(self, family: str) -> None:
         self._apply_run_attribute({"font-family": family}, f"{family} font applied", label="Font")
@@ -364,7 +363,6 @@ class FormatCodesMixin:
         self._apply_insertion_result(result)
         status = "Formatting cleared"
         self._set_status(status)
-        announce(status)
 
     def open_font_dialog(self) -> None:
         """Markdown format codes: arbitrary font, size and colour as hidden codes.
@@ -414,7 +412,6 @@ class FormatCodesMixin:
         self._apply_insertion_result(result)
         status = "Font applied"
         self._set_status(status)
-        announce(status)
 
     # -- Block (paragraph) formatting --------------------------------------- #
     def _select_paragraph_if_empty(self) -> None:
@@ -445,7 +442,6 @@ class FormatCodesMixin:
         result = build_block_attributes(self.editor.GetStringSelection(), attrs)
         self._apply_insertion_result(result)
         self._set_status(status)
-        announce(status)
 
     def format_align(self, which: str) -> None:
         """Wrap the selection (or current paragraph) in an alignment fenced div."""
@@ -462,7 +458,6 @@ class FormatCodesMixin:
         self._apply_insertion_result(result)
         status = f"{which.capitalize()} alignment applied"
         self._set_status(status)
-        announce(status)
 
     def format_set_line_spacing(self, value: str) -> None:
         self._apply_block_attribute(
@@ -512,7 +507,6 @@ class FormatCodesMixin:
         rich_phrase = self.describe_caret_formatting_rich()
         if rich_phrase is not None:
             self._set_status(f"Formatting: {rich_phrase}")
-            announce(rich_phrase)
             return
         if self._active_markup_surface() != "markdown":
             self._set_status("Formatting description is available in Markdown documents")
@@ -544,7 +538,6 @@ class FormatCodesMixin:
         )
         message = phrase or "plain text, no formatting"
         self._set_status(f"Formatting: {message}")
-        announce(message)
 
     # -- Optional on-caret-move formatting announcements -------------------- #
     def _caret_format_phrase(self) -> str:
@@ -608,4 +601,3 @@ class FormatCodesMixin:
             else "Formatting announcements on cursor move: off"
         )
         self._set_status(status)
-        announce(status)

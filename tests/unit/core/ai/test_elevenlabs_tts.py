@@ -50,8 +50,8 @@ def test_synthesize_wav_requests_pcm_and_wraps_a_valid_wav(fake_client) -> None:
     import wave
 
     # Fake "PCM": b"ID3" + text -> b"ID3Hi." (6 bytes, a clean 3 frames of 16-bit mono).
-    data = elevenlabs_tts.synthesize_wav("Hi.", "key", voice="v9", model=elevenlabs_tts.TURBO_MODEL)
-    assert fake_client.calls == ["v9:eleven_turbo_v2_5:pcm_22050"]  # PCM, not MP3
+    data = elevenlabs_tts.synthesize_wav("Hi.", "key", voice="v9", model=elevenlabs_tts.FLASH_MODEL)
+    assert fake_client.calls == ["v9:eleven_flash_v2_5:pcm_22050"]  # PCM, not MP3
     assert data[:4] == b"RIFF"  # wrapped in a WAV container, no ffmpeg
     with wave.open(io.BytesIO(data), "rb") as wav:
         assert wav.getnchannels() == 1
@@ -78,7 +78,9 @@ def test_export_writes_mp3_and_passes_voice_model(fake_client, tmp_path: Path) -
     )
     assert out == tmp_path / "doc.mp3"
     assert out.read_bytes().startswith(b"ID3")
-    assert fake_client.calls == ["v9:eleven_turbo_v2_5:mp3_44100_128"]
+    # A saved choice of the deprecated Turbo v2.5 is sent as Flash v2.5.
+    assert fake_client.calls == ["v9:eleven_flash_v2_5:mp3_44100_128"]
+    assert "eleven_turbo_v2_5" not in dict(elevenlabs_tts.MODELS)
 
 
 def test_export_forces_mp3_suffix(fake_client, tmp_path: Path) -> None:

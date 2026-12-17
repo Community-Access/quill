@@ -27,7 +27,7 @@ from __future__ import annotations
 
 from typing import Any
 
-__all__ = ["mark_as_status_bar", "mark_as_status_cell"]
+__all__ = ["make_status_cell", "mark_as_status_bar", "mark_as_status_cell"]
 
 
 def _role_accessible(wx: Any, role: int) -> Any:
@@ -68,3 +68,27 @@ def _set_role(wx: Any, window: Any, role: int | None) -> bool:
     except Exception:  # noqa: BLE001 - an accessible role is never worth a crash
         return False
     return True
+
+
+def make_status_cell(self: Any, item: str, context_menu_event: Any) -> Any:
+    """Create and bind a native status cell just once, even as neighbours change."""
+    wx = self._wx
+    button = wx.Button(
+        self.statusbar,
+        label=self._statusbar_button_label(item),
+        style=wx.BU_EXACTFIT | wx.WANTS_CHARS,
+    )
+    button.SetName(self._STATUS_BAR_LABELS.get(item, item))
+    mark_as_status_cell(wx, button)
+    button.Bind(wx.EVT_BUTTON, lambda _e, cell=item: self._activate_statusbar_cell(cell))
+    button.Bind(wx.EVT_KEY_DOWN, lambda event, cell=item: self._on_statusbar_key_down(event, cell))
+    button.Bind(
+        wx.EVT_SET_FOCUS,
+        lambda event, cell=item: self._on_statusbar_cell_focus(event, cell),
+    )
+    if context_menu_event is not None:
+        button.Bind(
+            context_menu_event,
+            lambda event, cell=item: self._on_statusbar_cell_context_menu(event, cell),
+        )
+    return button

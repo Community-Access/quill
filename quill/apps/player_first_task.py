@@ -1,4 +1,4 @@
-"""Quill Media Player, before anything is open (FUX-09).
+"""QUILL Player, before anything is open (FUX-09).
 
 With nothing open, every transport button is greyed, so focus that "opens on
 the transport" fell to whatever was left -- the Volume slider -- and the Now
@@ -25,7 +25,7 @@ NOTHING_OPEN = first_task_line(
     "Nothing is open yet.",
     (
         NextAction("Open File", key="Ctrl+O", does="plays a file"),
-        NextAction("Open Folder as Book", key="Ctrl+Shift+O", does="plays a folder in order"),
+        NextAction("Open Folder as Book", key="Shift+L", does="plays a folder in order"),
     ),
 )
 
@@ -45,7 +45,7 @@ def _sync(host: Any) -> None:
     if line is None or now_playing is None:
         return
     empty = now_playing.GetValue() == NOW_PLAYING_EMPTY
-    line.update(NOTHING_OPEN if empty else "", then_focus=getattr(host, "_player", None))
+    line.update(NOTHING_OPEN if empty else "", then_focus=getattr(host, "_deck", None))
 
 
 def attach(host: Any) -> None:
@@ -58,8 +58,9 @@ def attach(host: Any) -> None:
 
 
 def focus_initial(host: Any) -> None:
-    """The line while nothing is open; the transport once something is."""
+    """The line while nothing is open; the Deck once something is (player.md 3.1)."""
     line = getattr(host, "_first_task_line", None)
     if line is not None and line.focus():
         return
-    host._player.SetFocus()
+    target = getattr(host, "_deck", None) or host._player
+    target.SetFocus()

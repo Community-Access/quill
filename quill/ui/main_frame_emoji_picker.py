@@ -34,6 +34,8 @@ from quill.ui.virtual_list import virtual_report_list
 
 _FAVORITES = "Favorites"
 _RECENT = "Recent"
+#: How long typing must pause before the search count is spoken (#3835 row 12).
+_COUNT_PAUSE_MS = 500
 
 
 class EmojiPickerDialog:
@@ -58,6 +60,7 @@ class EmojiPickerDialog:
         self._categories = [_FAVORITES, _RECENT, *emoji_data.list_categories()]
         self._current_results: list[emoji_data.EmojiEntry] = []
         self._chosen: emoji_data.EmojiEntry | None = None
+        self._count_call: object | None = None  # the pending spoken search count
 
         self.dialog = wx.Dialog(
             parent,
@@ -176,6 +179,7 @@ class EmojiPickerDialog:
                 return self._chosen
             return None
         finally:
+            self._cancel_count_announcement()  # never speak for a closed picker
             self.dialog.Destroy()
 
     # ------------------------------------------------------------------
@@ -225,7 +229,29 @@ class EmojiPickerDialog:
         entries = self._emoji_data.search(query)
         count = len(entries)
         noun = "result" if count == 1 else "results"
-        self._fill_results(entries, status=f"{count} search {noun} for “{query}”.")
+        status = f"{count} search {noun} for “{query}”."
+        self._fill_results(entries, status=status)
+        self._schedule_count_announcement(status)
+
+    # The status line is unfocused text, so the reader never says the count on
+    # its own; speaking it per keystroke would talk over the typing echo. Once
+    # typing pauses, the newest count is spoken; a newer search replaces it.
+
+    def _schedule_count_announcement(self, message: str) -> None:
+        self._cancel_count_announcement()
+        self._count_call = self._wx.CallLater(_COUNT_PAUSE_MS, self._speak_count, message)
+
+    def _cancel_count_announcement(self) -> None:
+        call, self._count_call = self._count_call, None
+        if call is not None:
+            try:
+                call.Stop()
+            except Exception:  # noqa: BLE001 - a timer already gone is a stopped one
+                pass
+
+    def _speak_count(self, message: str) -> None:
+        self._count_call = None
+        self._announce(message)
 
     # ------------------------------------------------------------------
     # Events
@@ -234,7 +260,9 @@ class EmojiPickerDialog:
         query = self._search_ctrl.GetValue().strip()
         if query:
             self._show_search(query)
-        elif self._categories:
+            return
+        self._cancel_count_announcement()  # the search was cleared
+        if self._categories:
             selected = self._category_list.GetSelection()
             index = selected if selected != self._wx.NOT_FOUND else 0
             self._show_category(self._categories[index])
@@ -306,6 +334,9 @@ class EmojiPickerMixin:
     def insert_emoji(self) -> None:
         from quill.core import emoji_data
 
+        # Before the picker, not after: choosing an emoji for a document that
+        # cannot take it is wasted work (#3835). The registry says why.
+        self._refuse_edit_if_read_only()
         if not emoji_data.is_available():
             self._show_message_box(
                 "The emoji catalog could not be loaded, so Insert Emoji is unavailable. "

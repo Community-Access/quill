@@ -4,6 +4,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from uuid import uuid4
 
+from quill.io.scanning.acquisition import PageSource
 from quill.io.scanning.attempts import ScanRecognition
 
 
@@ -26,6 +27,9 @@ class ScanPage:
     alt_version: str = ""
     alt_concise: str = ""
     alt_medium: str = ""
+    #: Why the picture is there ("" for Informative); "Decorative" means its
+    #: alternative text is empty on purpose, whatever words are kept.
+    alt_purpose: str = ""
     import_evidence: str = ""
 
     page_id: str = field(default_factory=lambda: uuid4().hex)
@@ -36,6 +40,29 @@ class ScanPage:
 
     # The last OCR comparison run on this page, one attempt per model.
     comparison: list[ScanRecognition] = field(default_factory=list)
+
+    # The reading the page's text came from, with its line confidences: what
+    # "next line to check" walks and Page information reports (qs.md Parts 4-6).
+    reading: ScanRecognition | None = None
+    # A short local summary (who from, date, amount due), a picture description
+    # the person asked for, and what Scan did on its own ("Turned upside down").
+    summary: str = ""
+    description: str = ""
+    notes: tuple[str, ...] = ()
+    # The picture file on this computer the page was added from (a selfie, a
+    # phone photo, a picture chosen or dropped), or "" for a scan, a PDF page or
+    # a camera page. Removing the page can also send this file to the Recycle Bin.
+    source_file: str = ""
+    # The Perspective Connect job this page came from ("" for every other page):
+    # which pages' text is sent back when the job is finished (scan_connect).
+    connect_job: str = ""
+    # The picture's fingerprint when it was scanned (page_quality), for noticing
+    # the same sheet twice in a row. Not saved: it only compares neighbours.
+    fingerprint: int = 0
+    # How the page reached Scan (a scanner and what Scan asked it for, the camera
+    # or a file), for Diagnose blank page. Not saved either: a reopened session
+    # knows only ``source_file``.
+    acquired: PageSource | None = None
 
     def label(self, number: int) -> str:
         return f"Page {number}, sensitive {self.side}" if self.side else f"Page {number}"

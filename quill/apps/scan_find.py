@@ -9,22 +9,8 @@ the focus lands on. A search that finds nothing always says so.
 
 from weakref import ref
 
-import wx
-
 from quill.apps.scan_book import document_matches, editor_offset
-
-
-def text_index(editor, text, position):
-    """The index in *text* of an editor position: the reverse of ``editor_offset``."""
-    _ok, column, line = editor.PositionToXY(position)
-    lines = text.split("\n")
-    if line >= len(lines):
-        return len(text)
-    row = lines[line]
-    if wx.Platform == "__WXMSW__":
-        # wxMSW columns count UTF-16 code units.
-        column = len(row.encode("utf-16-le")[: column * 2].decode("utf-16-le", "ignore"))
-    return sum(len(item) + 1 for item in lines[:line]) + min(column, len(row))
+from quill.ui.text_positions import text_index
 
 
 def step(matches, page, start, end, direction):

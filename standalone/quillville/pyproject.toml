@@ -1,0 +1,31 @@
+[build-system]
+requires = ["hatchling>=1.31.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "quillville"
+version = "1.0.0"
+description = "QuillVille -- the accessible, screen-reader-first front door to every QUILL app: find, install, open and update the family"
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [
+  { name = "Community Access" },
+]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "Operating System :: Microsoft :: Windows",
+]
+# The whole app lives in the quill package (quill.apps.quillville); this
+# project is the thin product wrapper: entry point, docs, installer.
+dependencies = ["quill[ui] @ git+https://github.com/Community-Access/quill.git"]
+
+[project.gui-scripts]
+quillville = "quill_quillville:main"
+
+[project.urls]
+Homepage = "https://github.com/Community-Access/quill"
+Upstream = "https://github.com/Community-Access/quill"
+
+[tool.hatch.build.targets.wheel]
+packages = ["quill_quillville"]

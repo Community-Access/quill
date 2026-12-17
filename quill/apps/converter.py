@@ -32,7 +32,7 @@ from typing import Any
 
 import wx
 
-from quill.apps import converter_first_task
+from quill.apps import converter_first_task, converter_menu
 from quill.apps.converter_actions import ConverterActionsMixin
 from quill.apps.converter_ai import ConverterAiMixin
 from quill.apps.converter_auphonic import ConverterAuphonicMixin
@@ -89,11 +89,11 @@ class QuillConverterFrame(
             _TITLE, safe_mode=safe_mode, size=dip_size(None, 620, 560), app_id="converter"
         )
         # Swap in the Converter's own window-purpose resolver so the authored
-        # paragraphs lead every F1 answer (GATE-CONVERTER-HELP).
-        from quill.core import converter_surface_help
+        # paragraphs lead every F1 answer (GATE-CONVERTER-HELP), Auphonic's
+        # sentence only while Auphonic (beta) is on (converter_auphonic).
         from quill.ui import app_context_help
 
-        app_context_help.activate(converter_surface_help.purpose_for_title)
+        app_context_help.activate(self._converter_purpose)
 
         from quill.ui.window_menu import WindowManager
 
@@ -125,9 +125,9 @@ class QuillConverterFrame(
     # -- menu bar --------------------------------------------------------------
 
     def _build_menu_bar(self) -> None:
-        from quill.apps.converter_menu import build_menu_bar
-
-        menu_bar = build_menu_bar(self, wx, title=_TITLE, version=_VERSION, repo=_REPO)
+        menu_bar = converter_menu.build_menu_bar(
+            self, wx, title=_TITLE, version=_VERSION, repo=_REPO
+        )
         self._windows.install(self.frame, menu_bar)
         self.frame.SetMenuBar(menu_bar)
         self._windows.register(self.frame, _TITLE)
@@ -345,7 +345,7 @@ class QuillConverterFrame(
         self._chapters.Bind(wx.EVT_CHOICE, self._on_choice_changed)
         self._workbench_btn.Bind(wx.EVT_BUTTON, lambda _e: self.open_chapter_workbench())
         self._dest.Bind(wx.EVT_KILL_FOCUS, self._on_choice_changed)
-        self._list.Bind(wx.EVT_KEY_DOWN, self._on_list_key)
+        converter_menu.bind_queue(self, wx)  # its keys, and its row menu
 
     def _focus_initial_control(self) -> None:
         converter_first_task.focus_initial(self)  # the line while the queue is empty

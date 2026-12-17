@@ -247,13 +247,82 @@
 app. It reads you the weather for the places you save, and it watches
 those places for official weather alerts and speaks each new one as it
 is issued, even while the window is hidden in the system tray. This
-guide is for Quill Weather 3.0.1, the first update after 3.0.0, the
-first public release.</p>
+guide is for Quill Weather 3.1.0, published on 14 December 2026.</p>
 <p>The first half of this guide covers the app itself: its window, the
 tray, how monitoring and alert choices work, its menus, help and
 updates. The second half, “Weather features – full reference”, covers
 each weather feature in detail. Quill Radio carries the same Weather
 menu, so the features behave the same there.</p>
+<h2 id="whats-new-in-31">What’s new in 3.1</h2>
+<p>Quill Weather 3.1 is a free update. Nothing you saved changes.</p>
+<ul>
+<li><strong>Show weather</strong> (Alt+S) chooses what the report shows
+– current conditions, forecast periods, the hourly forecast, the daily
+outlook or <strong>Next hour</strong> – without moving keyboard focus.
+Tab reaches it from <strong>Location</strong>: the Tab order is
+Location, Show weather, Active alerts (when shown), Weather report. See
+“The weather report and the Places menu”.</li>
+<li><strong>Enter adds a place.</strong> In <strong>Add Weather
+Location</strong>, type a ZIP code or city and press Enter: a single
+match is added at once, and with several, Enter on the chosen one adds
+it. Type a Friendly name (Alt+N) before that Enter if you want one. See
+“Adding a location”.</li>
+<li><strong>Active alerts</strong> is a button of its own that opens the
+official text, with Previous and Next when several apply; Escape returns
+to the button. A linked National Weather Service update can say what
+changed, above the full warning.</li>
+<li><strong>Weather Brief</strong> (<strong>Ctrl+Shift+B</strong>,
+Weather menu): active alerts, current conditions and the next-hour
+forecast in one window. See “Read a Weather Brief”.</li>
+<li><strong>Next hour</strong>, <strong>Recent Rain</strong> and
+<strong>Flood Risk</strong>: a model forecast of the coming hour, NOAA’s
+radar estimate of what already fell, and official flood alerts kept
+apart from the regional rainfall outlook.</li>
+<li><strong>Storms Nearby</strong> says where NOAA recently detected
+storm cells around a place in the lower 48 states and, when three recent
+observations agree, how a cell recently moved. It never predicts a path,
+speed or arrival time.</li>
+<li><strong>Tropical Systems</strong>, <strong>Coastal Water
+Levels</strong> and <strong>Aurora</strong> appear in the chooser only
+when they matter for the selected place; the Weather menu checks them on
+request. See “What the local reports tell you”.</li>
+<li><strong>Weather &gt; NOAA Weather Radio</strong> lists the county’s
+transmitters with call sign and frequency, and <strong>Listen on
+GWES</strong> opens a matching stream where one is listed. See “Find a
+NOAA Weather Radio station”.</li>
+<li><strong>Weather services that wouldn’t connect now do.</strong> A
+service whose address is written with capital letters now connects, and
+when a service’s first address drops the connection, Quill Weather tries
+its next one, the way a web browser does.</li>
+</ul>
+<p>Storms Nearby labels itself experimental. Satellite lightning is not
+part of this release, and Quill Weather does not estimate when a storm
+might reach you. Missing, stale or out-of-coverage data is never an
+all-clear.</p>
+<h2 id="whats-new-in-303">What’s new in 3.0.3</h2>
+<p>Quill Weather 3.0.3 is a free update. Nothing you saved changes.</p>
+<ul>
+<li><strong>Suggest My Location.</strong> Not sure what to type to add
+your town? In <strong>Add Weather Location</strong>, press
+<strong>Suggest My Location</strong> (Alt+M). Quill Weather offers the
+town your internet connection appears to come from, marked
+“approximate”, at the top of the results. Add it like any other place,
+or ignore it. It asks you first, looks nothing up unless you press the
+button, and keeps nothing. See “Suggest My Location” under “Adding a
+location”.</li>
+</ul>
+<h2 id="whats-new-in-302">What’s new in 3.0.2</h2>
+<p>Quill Weather 3.0.2 is a free update. Nothing you saved changes.</p>
+<ul>
+<li><strong>Your own AI key keeps working when a model is
+retired.</strong> A Google Gemini key works again for new accounts: when
+a provider retires the model Weather asks for, Weather uses the closest
+model your account offers instead.</li>
+<li><strong>OpenRouter says what to change</strong> when an account only
+allows its own provider keys (“BYOK”).</li>
+<li><strong>Choose Your AI lists only what Weather can use</strong>:
+GitHub Copilot and Codex are no longer listed.</li>
+</ul>
 <h2 id="whats-new-in-301">What’s new in 3.0.1</h2>
 <p>Quill Weather 3.0.1 is a free update for everyone on 3.0.0. Nothing
 you saved changes: your places, alert choices and settings carry
@@ -293,13 +362,15 @@ redirect to plain HTTP is refused.</li>
 yet, so the window opens with focus on a read-only line called
 <strong>Getting started</strong>. It reads: “No weather location yet.
 Add Location (Ctrl+Alt+Shift+L) finds a place anywhere in the world by
-ZIP code, city or address, over the internet.” The key in that line is
-the key your copy actually uses, so if you have rebound Add Location it
-says your key.</li>
+ZIP code, city or address, over the internet, and its Suggest My
+Location button offers the town your internet connection is in.” The key
+in that line is the key your copy actually uses, so if you have rebound
+Add Location it says your key.</li>
 <li>Press <strong>Ctrl+Alt+Shift+L</strong>, or choose <strong>Weather
 menu &gt; Add Location…</strong>.</li>
-<li>Search by ZIP code, city, county, or address, and choose a result.
-Adding your first place is described step by step under “Adding a
+<li>Search by ZIP code, city, county, or address, and choose a result,
+or press <strong>Suggest My Location</strong> (Alt+M) to be offered your
+town. Adding your first place is described step by step under “Adding a
 location” in the full reference below.</li>
 <li>The <strong>Getting started</strong> line disappears as soon as you
 have a place, and from then on the window opens on that place’s
@@ -316,9 +387,18 @@ holds:</p>
 <li>the <strong>Getting started</strong> line, only while there is no
 saved place;</li>
 <li><strong>Location</strong> (Alt+L), a list of your saved places;</li>
-<li><strong>Weather report</strong> (Alt+R), a read-only box with the
-weather for the place chosen in Location, which you read line by line
-with the arrow keys;</li>
+<li><strong>Show weather</strong> (Alt+S), a native chooser reached with
+Tab after Location, offering <strong>Current conditions</strong>,
+<strong>Forecast periods</strong>, <strong>Hourly forecast</strong>,
+<strong>Daily outlook</strong>, <strong>Next hour</strong>, and
+supported local reports. Changing the selection updates the report
+without moving focus;</li>
+<li><strong>Active alerts</strong>, a button available when there are
+matching alerts. Press Enter to open the full alert text. Tab to skip
+directly to the weather report;</li>
+<li><strong>Weather report</strong> (Alt+R), the selected view for the
+place chosen in Location. Read the text line by line with the arrow
+keys;</li>
 <li>a status line, “Quill Weather – monitoring is on for Tucson.” or
 “…is off.”, which says “for 3 places” when you watch several;</li>
 <li>a read-only <strong>AI</strong> line saying which AI is in use (see
@@ -331,35 +411,175 @@ with the arrow keys;</li>
 underlined letter opens each.</p>
 <h2 id="the-weather-report-and-the-places-menu">The weather report and
 the Places menu</h2>
-<p>When Quill Weather opens, focus is in the <strong>Weather
-report</strong> for your primary place, and it says one short sentence
-when the weather arrives, such as “Tucson: 96 degrees Fahrenheit, clear.
-No alerts.” It never reads the whole report to you; the report is there
-to read at your own pace. It is laid out for reading, with a title line
-and a blank line before each part:</p>
+<h3 id="from-a-zip-code-to-the-forecast">From a ZIP code to the
+forecast</h3>
 <ol type="1">
-<li><strong>Weather for Tucson.</strong></li>
-<li><strong>Active alerts</strong> – “Active alerts: none in effect.” or
-“Active alerts: 2 in effect.”, then each alert as its own paragraph:
-“Alert 1 of 2:”, the event, the area and its tier, then the full
-official text with its instructions.</li>
-<li><strong>Current conditions</strong> – the local time, then the
-conditions as one paragraph, with the details you chose in Settings. A
-line after them says where they were measured, for example “Observed at
-Asheville Regional Airport, 2:54 PM (National Weather Service).” In the
-United States some details come from Open-Meteo rather than the station,
-such as cloud cover and sunrise; a short line names them. The next few
-hours, and any Report Fields, follow under “From the Open-Meteo forecast
-for this location.”</li>
-<li><strong>Forecast</strong> – a line naming who made it (“Forecast
-from the National Weather Service, office GSP.”), then one paragraph per
-period (“Tonight: 55 degrees Fahrenheit. Clear, with a low around 55.”),
-then the hourly forecast and the daily outlook, one line each, each
-heading naming its source.</li>
-<li>Where the report came from. When the report holds figures from more
-than one source, a line before it says: “Figures in different sections
-can differ because they come from different sources.”</li>
+<li>If the place isn’t saved yet, press Ctrl+Alt+Shift+L to open
+<strong>Add Weather Location</strong>. Search for a ZIP code such as
+85746 or a city such as Tucson, Arizona. Choose the result with the
+right city and region and save it. For a saved place, press Alt+L and
+choose it in <strong>Location</strong>.</li>
+<li>Press Tab to <strong>Show weather</strong>. With JAWS, listen for
+the control name and selected view. Use Up and Down to choose, for
+example, <strong>Hourly forecast</strong>. The report updates but focus
+stays in <strong>Show weather</strong>. It doesn’t read the whole report
+aloud while you choose.</li>
+<li>Press Tab. With an alert, focus is on <strong>Active
+alerts</strong>: listen for the count and most urgent event. Press Enter
+to read the full official alert, including its instructions. If there’s
+more than one, use Previous and Next. Press Escape to return to the
+alert button, then Tab to <strong>Weather report</strong>. No alert
+button? Tab from the chooser takes you directly to the report.</li>
+<li>In the read-only <strong>Weather report</strong>, use Up and Down to
+read line by line, or Ctrl+Home to return to the start. Alt+R goes
+straight to the report. Shift+Tab goes back through the same controls in
+reverse order. Press F1 for help with the focused control.</li>
 </ol>
+<p>When the window first opens for a saved place, focus is already in
+<strong>Weather report</strong>. Listen for a short current-weather
+summary when data arrives, then read the pane at your own pace. Full
+alerts no longer sit above the forecast. Urgent notices and Weather
+Guardian still work separately. No visible alert button does not mean
+it’s safe: alert coverage can be incomplete or unavailable.</p>
+<h3 id="read-a-weather-brief">Read a Weather Brief</h3>
+<p>Choose your location and press <strong>Ctrl+Shift+B</strong> or
+choose <strong>Weather &gt; Weather Brief</strong>. A read-only window
+puts any matching active alerts first, then current conditions and the
+next-hour precipitation forecast. Read with the arrow keys, and press
+Escape to close. It uses your latest loaded report. If it says a section
+is unavailable or out of date, close the brief and press
+<strong>F5</strong> to check again.</p>
+<p>Open <strong>Weather &gt; Active Alerts</strong> for the complete
+warning. If Quill Weather has seen both versions of a linked National
+Weather Service update, it may describe a change above the full text,
+such as an extended end time, changed area, or new instructions. Never
+use the short summary in place of the issuer’s instructions.</p>
+<h3 id="find-a-noaa-weather-radio-station">Find a NOAA Weather Radio
+station</h3>
+<p>With a city or ZIP code selected, choose <strong>Weather &gt; NOAA
+Weather Radio</strong>. Read the call signs, frequencies, and county
+codes listed by the National Weather Service. A partial-county code
+applies only to the named part of the county, and a county listing
+doesn’t guarantee you can receive the signal indoors.</p>
+<p>If you hear <strong>Listen on GWES</strong>, press it to open the
+listed GWES community stream in your browser. A listing is not a
+playback check; the stream can be delayed or offline independently of
+the transmitter. If several streams are available, choose one. “No
+matching online stream is currently listed by GWES” describes that
+provider, not every possible source. If the provider is unavailable, you
+can still read the listed frequencies. This isn’t a substitute for
+official alerts.</p>
+<h3 id="what-the-local-reports-tell-you">What the local reports tell
+you</h3>
+<ul>
+<li><strong>Next hour</strong> is for the walk you’re about to take. It
+estimates when precipitation may start, how heavy it may get, and how
+much may fall. For example, “Rain possible in 25 to 40 minutes” is a
+forecast, not a countdown or a radar observation. An unavailable
+forecast does not mean dry weather.</li>
+<li><strong>Recent Rain</strong> looks backward. NOAA estimates what
+fell near the saved point in the past hour or 24 hours. Check when the
+period ended; your own rain gauge may differ. No reading is not zero
+rain.</li>
+<li><strong>Flood Risk</strong> puts any applicable official flood alert
+first; <strong>Weather &gt; Active Alerts</strong> opens the full alert
+and its instructions. A regional outlook below it might say, for
+example, “Slight risk of excessive rainfall, valid through Tuesday
+morning.” Read the actual validity period shown. An outlook is advance
+notice, not a warning or a prediction that your address will flood.</li>
+</ul>
+<h3 id="check-a-report-that-isnt-in-the-chooser">Check a report that
+isn’t in the chooser</h3>
+<p>The picker is intentionally short. Select the place first, then use
+<strong>Weather</strong> to explicitly check a report that’s not
+showing. For example:</p>
+<ul>
+<li><strong>Weather &gt; Forecast Sources &gt; Tropical Storms</strong>
+(Ctrl+Alt+Shift+G): a relevant system can put <strong>Tropical
+Systems</strong> in the chooser, and an official alert can matter
+inland. “No relevant systems in the latest report” means none matched
+the selected place in that feed, not no storm danger. A distance to a
+storm center is not a local wind, rain, or surge forecast.</li>
+<li><strong>Weather &gt; Check Coastal Water Levels</strong>: a covered
+coastal location can show <strong>Coastal Water Levels</strong> with
+measured levels and predicted tides clearly separated. Inland Tucson may
+have no applicable station; that’s different from an eligible station
+reporting no current reading.</li>
+<li><strong>Weather &gt; Check Aurora</strong>: <strong>Aurora</strong>
+can appear when the NOAA estimate is relevant to that place. A fresh
+estimate with no local signal is not the same as an unavailable
+estimate. Even with a signal, darkness, cloud, and an open horizon
+matter.</li>
+</ul>
+<p>“Outside coverage” means a report isn’t offered for that place.
+“Unavailable” means it couldn’t provide a current answer, for example
+because the source was offline or out of date. Neither is an all-clear.
+Keep official alerts enabled.</p>
+<p><strong>Storms Nearby</strong> is in <strong>Show weather</strong>
+and the <strong>Weather</strong> menu. It checks on demand for the
+selected place in the lower 48 U.S. states. A fresh NOAA report might
+say “Tracked storm cell about 18 miles southwest,” or that a tracked
+storm area overlaps your location. Southwest says where the cell was
+detected. If three recent NOAA observations match reliably, a separate
+line can say “Recently moved east over about 4 minutes.” Both can be
+true: the cell is southwest of you now, and it moved east in those
+observations. If the movement is uncertain, you’ll get the location
+without that extra line. This is not a prediction that the storm is
+headed toward you, nor a speed or arrival estimate. “None detected
+nearby” describes that fresh report, not an all-clear. An old or missing
+report gives no current answer. Keep official alerts enabled.</p>
+<p>In <strong>Active alerts</strong>, a current National Weather Service
+tornado or severe thunderstorm warning may include an approximate time
+for your selected place. QUILL shows that line when the warning
+explicitly names the place and gives a time. The full warning and its
+instructions are still there. QUILL doesn’t calculate an arrival time,
+and no timing line doesn’t mean you’re clear.</p>
+<h4 id="keyboard-and-f1-quick-reference">Keyboard and F1 quick
+reference</h4>
+<table>
+<thead>
+<tr>
+<th>Keys</th>
+<th>What they do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Alt+L</td>
+<td>Focus Location.</td>
+</tr>
+<tr>
+<td>Alt+S</td>
+<td>Focus Show weather.</td>
+</tr>
+<tr>
+<td>Tab or Shift+Tab</td>
+<td>Move between Location, Show weather, any Active alerts button, and
+Weather report.</td>
+</tr>
+<tr>
+<td>Arrow keys in Show weather</td>
+<td>Select the view. The report changes while focus stays in the
+chooser.</td>
+</tr>
+<tr>
+<td>Enter on Active alerts</td>
+<td>Open the issuer’s full text.</td>
+</tr>
+<tr>
+<td>Escape in alert details</td>
+<td>Return to the control that opened the alert.</td>
+</tr>
+<tr>
+<td>Alt+R</td>
+<td>Focus Weather report.</td>
+</tr>
+<tr>
+<td>F1</td>
+<td>Ask about the focused control.</td>
+</tr>
+</tbody>
+</table>
 <p><strong>Why a figure in the next few hours can differ from the
 current temperature.</strong> The current conditions are a reading at a
 weather station, up to about an hour old. The next few hours are a
@@ -367,8 +587,8 @@ forecast. So the glance ahead says “Forecast through 5 PM: 66 this hour,
 rising to 70.” and, when a reading less than an hour old is shown above
 it, leaves its own figure for this hour out: “Forecast through 5 PM:
 rising to 70.”</p>
-<p>Settings decides what the report includes and in what order (see
-“Settings”).</p>
+<p>Settings controls which fields and how many forecast periods each
+view includes.</p>
 <p><strong>A compact report for braille.</strong> To read one figure to
 a line, press <strong>Ctrl+Shift+K</strong> or choose <strong>View &gt;
 Compact Report</strong>. Each section then starts with a heading line,
@@ -1113,8 +1333,8 @@ cannot disagree. It ships as <code>docs/tutorials.md</code> beside this
 guide. The document states the keys the app ships with; only the window
 can know the ones you rebound.</p>
 <h2 id="updating">Updating</h2>
-<p>Help &gt; About shows your version with a build number, such as 3.0.0
-(build 3) or 3.0.1 (build 2). The build number tells you which build of
+<p>Help &gt; About shows your version with a build number, such as 3.0.1
+(build 2) or 3.1.0 (build 1). The build number tells you which build of
 a version you have: when a fix comes out without a new version number,
 it is a newer build, and Check for Updates offers it.</p>
 <p><strong>Help &gt; Check for Updates</strong> knows whether you run
@@ -1184,8 +1404,9 @@ Which AI and Choose Your AI are the same ones Quill Radio, QUILL Cast
 and QUILL Transcribe use, rather than QUILL’s Ctrl+6, Ctrl+8 and
 Ctrl+4.</p>
 <p><strong>Choose Your AI</strong> is where you pick where the answers
-come from: QUILL’s free AI, your ChatGPT plan, GitHub Copilot, Codex, or
-your own OpenAI or Gemini key. Quill Weather signs in on its own, as
+come from: QUILL’s free AI, your ChatGPT plan, or your own OpenAI or
+Gemini key. GitHub Copilot and Codex are for writing and code, so Quill
+Weather does not offer them. Quill Weather signs in on its own, as
 “QUILL Weather”. Signing in here does not sign in QUILL or any other
 app, and signing in somewhere else does not sign in Quill Weather. If
 you already use your own key in QUILL, its provider and model are copied
@@ -1291,11 +1512,16 @@ used exactly as typed, with no search and no internet request. If you
 press Search with the box empty, it says “Type a ZIP code, city, county,
 or address to search.” Clearing the box empties the results list.</li>
 <li>Quill Weather says “Searching for …” and, when it finishes, “3
-results. Arrow to a place and press Add Selected.” (or “No places found
-for …”). Focus moves to the <strong>Results</strong> list (Alt+R) with
-the first match selected. Because a search can match more than one place
-– there are Springfields in Illinois, Missouri, and more – <strong>arrow
-to the right one</strong>. Optionally type a <strong>Friendly name
+results. Arrow to a place and press Enter to add it.” (or “No places
+found for …”). Focus moves to the <strong>Results</strong> list (Alt+R)
+with the first match selected. When you pressed Enter and the search
+finds <strong>exactly one</strong> place, it is added at once, so typing
+a ZIP code and pressing Enter is enough; type a Friendly name (Alt+N)
+before that Enter if you want one. With several matches,
+<strong>Enter</strong> on the chosen one adds it, from the list or the
+search box. Because a search can match more than one place – there are
+Springfields in Illinois, Missouri, and more – <strong>arrow to the
+right one</strong>. Optionally type a <strong>Friendly name
 (optional)</strong> first (Alt+N), like <code>Home</code> or
 <code>Mom's</code>. Left empty, the place’s full name from the search
 result is used.</li>
@@ -1312,6 +1538,48 @@ own wind unit also sets your wind unit, and says so: “Wind is shown in
 meters per second for this country.” (see <strong>Units</strong> under
 Settings).</li>
 </ol>
+<h4 id="suggest-my-location">Suggest My Location</h4>
+<p>If you would rather not type, press <strong>Suggest My
+Location</strong> (Alt+M), beside Search. Quill Weather offers the town
+your internet connection appears to come from, as a suggestion you can
+add or ignore.</p>
+<ol type="1">
+<li>The first time, a question explains what happens: “Suggest your
+location from your internet address?” Quill Weather asks a location
+service, ipapi.co (or, if it does not answer, ipwho.is), where your
+internet address is. Like any website, the service sees your internet
+address. Nothing else is sent. Choose <strong>Look Up</strong> to go
+ahead, or <strong>Don’t Look Up</strong> (the default, and what Enter
+and Escape choose) to send nothing. Check <strong>Don’t ask me
+again</strong> before Look Up to skip the question next time. To be
+asked again, turn on <strong>Ask before each Suggest My Location
+request</strong> under Settings, General.</li>
+<li>It says “Finding your approximate location.” About a second later
+focus moves to the <strong>Results</strong> list, on the suggestion,
+which your screen reader reads, for example “Tucson, Arizona, United
+States (approximate)”. Then Quill Weather adds “Suggested from your
+internet address. Add Selected saves it.”</li>
+<li>Press <strong>Add Selected</strong> (or Enter) to save it, after
+typing a <strong>Friendly name</strong> such as <code>Home</code> if you
+like. Or search instead: a search replaces the list. Nothing is saved
+unless you add it.</li>
+</ol>
+<p>How close is it? Usually your own town or a nearby one, because it is
+the town your internet provider connects you from, not your street. With
+a VPN, a work network or a mobile hotspot it can be somewhere else
+entirely, so listen to the name before you add it. If a place you have
+already saved is within about 25 km (15 miles), it says so instead of
+offering a second copy: “Your approximate location, Tucson, Arizona,
+United States, is near Home, which is already one of your places.”</p>
+<p>If it cannot tell, it says why and leaves the window as it was:
+“Could not reach the location service. Check your connection, or search
+for your town instead.”, “The location services are busy. Search for
+your town instead.” or “Your internet address did not give a location.
+Search for your town instead.” In Safe Mode pressing it says Weather is
+turned off in Safe Mode, and nothing is sent. If you name the place
+yourself, it is saved under that name; otherwise under the town’s name,
+without “(approximate)”. Quill Weather keeps nothing from the lookup –
+not your internet address, not the place – unless you add the place.</p>
 <p><strong>If it fails.</strong> If the search service cannot be reached
 the window says “Could not search for ‘x’.” and keeps what you typed.
 Try again, or type coordinates, which never need the internet. If the
@@ -1348,12 +1616,12 @@ window empties and says how to add one.</p>
 <h3 id="weather-now">Weather Now</h3>
 <p>In the Quill Weather app, <strong>Weather menu &gt; Weather
 Now</strong> (or <strong>Ctrl+Shift+W</strong>) brings the window
-forward with focus in the <strong>Weather report</strong> (see “The
-weather report and the Places menu”), and fetches again when the report
-is older than the refresh interval. The <strong>Weather Center</strong>
-described here is still there, as <strong>Places &gt; Open in Weather
-Center…</strong> (Ctrl+Shift+C), for when you would rather arrow through
-lists, and Settings can open it at start.</p>
+forward and focuses <strong>Current conditions</strong> in the Weather
+report, and fetches again when the report is older than the refresh
+interval. The <strong>Weather Center</strong> described here is still
+there, as <strong>Places &gt; Open in Weather Center…</strong>
+(Ctrl+Shift+C), for when you would rather arrow through lists, and
+Settings can open it at start.</p>
 <p>In Quill Radio, <strong>Weather Now…</strong> opens the
 <strong>Weather Center</strong> window. There it is an ordinary window,
 not a modal dialog: <strong>Escape</strong> or <strong>Ctrl+W</strong>
@@ -2040,19 +2308,21 @@ are reported as failed requests, never as “no data”, and they show in
 Alert Feed Status under Data feeds. The same credits are in Help &gt;
 About Quill Weather.</p>
 <h3 id="active-alerts">Active Alerts</h3>
-<p>In the Quill Weather app, <strong>Weather menu &gt; Active
-Alerts</strong> (<strong>Ctrl+Shift+Alt+A</strong>) puts focus in the
-weather report on its “Active alerts” line, so the next Down Arrow reads
-the first alert. In Quill Radio and QUILL it opens Weather Now with
-focus already on the alerts list, so you can review warnings with the
-fewest keystrokes. It is the same window as Weather Now, so it loads the
-primary place first (“Loading weather for Home.”) and then says the
-alert summary; arrow through the list and read each alert’s full text in
-the box below. If you turned <strong>Refresh automatically when Weather
-Now opens</strong> off in Settings, the window opens on the alerts list
-but empty: press <strong>Refresh</strong> (Alt+R). With no saved place
-it opens with focus on Add Location… instead. In Safe Mode it shows the
-Safe Mode message.</p>
+<p>In Quill Weather, press the main window’s <strong>Active
+alerts</strong> button or choose <strong>Weather &gt; Active
+Alerts</strong> (<strong>Ctrl+Shift+Alt+A</strong>). The selected
+location’s alerts open with the issuer’s full text ready to read. Use
+Previous and Next when there is more than one; Escape returns to the
+invoking alert button. With no current result, the app says it has not
+checked this location. If the alert feed could not be checked or does
+not cover the place, the app says so rather than saying there are no
+alerts.</p>
+<p>In Quill Radio and QUILL this command opens Weather Center with focus
+on the alerts list. It loads the primary place first; arrow through the
+list and read each alert’s text in the box below. If automatic refresh
+is off, press <strong>Refresh</strong> (Alt+R). With no saved place it
+focuses Add Location instead. In Safe Mode it shows the Safe Mode
+message.</p>
 <h3 id="settings">Settings</h3>
 <p><strong>Weather menu &gt; Settings…</strong>
 (<strong>Ctrl+,</strong>, the key that opens settings in every
@@ -2070,7 +2340,10 @@ are:</p>
 <ol type="1">
 <li><strong>General</strong> – Temperature unit, Wind unit and, in the
 Quill Weather app, <strong>When Quill Weather starts, show</strong>
-(Alt+O).</li>
+(Alt+O), and <strong>Ask before each Suggest My Location
+request</strong> (on by default; no Alt key, as every letter here is
+taken, so Tab to it). See “Suggest My Location” under “Adding a
+location”.</li>
 <li><strong>Report and Forecast</strong> – Forecast periods to show,
 Show detailed forecast text, Hourly forecast, Extended daily outlook,
 Refresh every, Refresh automatically when the weather is opened, and

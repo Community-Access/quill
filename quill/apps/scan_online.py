@@ -17,6 +17,20 @@ from quill.stability.safe_mode import should_enable_safe_mode
 from quill.ui.dialog_contract import apply_modal_ids, show_modal_dialog
 from quill.ui.dpi import dip_size
 
+#: What a person can truthfully say before a page leaves: they cannot review
+#: pixels they cannot see, only that they know of nothing private on it.
+CONSENT = "I approve sending this page. It holds nothing private that I know of."
+#: Re-asked, in place, when the page number is not one.
+PAGE_NUMBER_HELP = "Enter the page number as a whole number, such as 1."
+
+
+def page_number(text):
+    """The PDF page number typed in *text*, or None when it is not a whole number above 0."""
+    text = text.strip()
+    if not text.isdecimal() or int(text) < 1:
+        return None
+    return int(text)
+
 
 def review_dialog(
     frame,
@@ -25,8 +39,10 @@ def review_dialog(
     raster=None,
     comparison=None,
     replacement=False,
-    consent_label="I reviewed these pixels and confirm they are non-sensitive",
+    consent_label=CONSENT,
     send_label="Send this page",
+    accept_label="",
+    cancel_label="",
 ):
     with wx.Dialog(frame, title=title) as dialog:
         layout = wx.BoxSizer(wx.VERTICAL)
@@ -62,13 +78,15 @@ def review_dialog(
         layout.Add(buttons, 0, wx.ALL | wx.EXPAND, 8)
         accept = dialog.FindWindowById(wx.ID_OK)
         accept.SetLabel(
-            send_label if consent else ("Replace editor text" if replacement else "Done")
+            send_label
+            if consent
+            else accept_label or ("Replace editor text" if replacement else "Done")
         )
         if consent:
             accept.Disable()
             consent.Bind(wx.EVT_CHECKBOX, lambda event: accept.Enable(consent.GetValue()))
         cancel = dialog.FindWindowById(wx.ID_CANCEL)
-        cancel.SetLabel("Keep current text" if replacement else "Cancel")
+        cancel.SetLabel(cancel_label or ("Keep current text" if replacement else "Cancel"))
         apply_modal_ids(dialog, affirmative_id=wx.ID_OK, cancel_id=wx.ID_CANCEL)
         cancel.SetDefault()
         cancel.SetFocus()
@@ -126,13 +144,10 @@ class OnlineOcrCommands:
                         finish("PDF selection cancelled.")
                         return
                     path = Path(dlg.GetPath())
-                with wx.TextEntryDialog(
-                    self, "Enter one page number.", "Choose PDF page", "1"
-                ) as dlg:
-                    if show_modal_dialog(dlg, "Choose PDF page") != wx.ID_OK:
-                        finish("Page selection cancelled.")
-                        return
-                    number = int(dlg.GetValue())
+                number = self.ask_page_number()
+                if number is None:
+                    finish("Page selection cancelled.")
+                    return
                 page = None
                 label = f"PDF page {number}"
 
@@ -181,12 +196,12 @@ class OnlineOcrCommands:
                         raise ValueError("Page or provider changed. Review again.")
                     return self.online_handler.transcribe(raster.pixels, route)
 
-                self.worker(submit, lambda outcome: completed(outcome, raster.version, local))
+                self.worker(submit, lambda outcome: completed(outcome, raster, local))
             except Exception as error:
                 finish(str(error) if isinstance(error, ValueError) else "Page review failed.")
                 return
 
-        def completed(result, version, local_text):
+        def completed(result, raster, local_text):
             try:
                 text = result.result()
                 if not isinstance(text, str) or not text.strip() or len(text) > 100_000:
@@ -202,9 +217,17 @@ class OnlineOcrCommands:
                         ("Online transcription", text),
                     ],
                     replacement=page is not None,
+                    # A PDF page has no page in Scan to replace: the paid
+                    # transcription becomes one, or goes to the clipboard.
+                    accept_label="" if page else "Add as a page",
+                    cancel_label="" if page else "Copy text and close",
                 )
-                if page and apply:
-                    if not OcrComparison(page.page_id, version, previous, text).apply(
+                if page is None:
+                    named = f"{label} of {path.name}"
+                    self.keep_online_text(raster.pixels, text, named, apply, finish)
+                    return
+                if apply:
+                    if not OcrComparison(page.page_id, raster.version, previous, text).apply(
                         page, explicitly_replace=True
                     ):
                         raise ValueError("Page or editor changed. Edits preserved.")
@@ -224,3 +247,61 @@ class OnlineOcrCommands:
             return raster, local
 
         self.worker(load, ready)
+
+    def ask_page_number(self):
+        """The PDF page to review, asked again in a plain sentence until it is a number."""
+        prompt, value = "Enter one page number.", "1"
+        while True:
+            with wx.TextEntryDialog(self, prompt, "Choose PDF page", value) as dlg:
+                if show_modal_dialog(dlg, "Choose PDF page") != wx.ID_OK:
+                    return None
+                value = dlg.GetValue()
+            number = page_number(value)
+            if number is not None:
+                return number
+            prompt = PAGE_NUMBER_HELP
+
+    def keep_online_text(self, pixels, text, label, add, finish):
+        """Keep a PDF page's paid transcription: as a new page, or on the clipboard."""
+        from quill.apps.scan_context import copy_text
+
+        def copied(lead):
+            if copy_text(text):
+                return f"{lead} The online text is on the clipboard."
+            return f"{lead} The clipboard is busy, so the online text was not kept."
+
+        if not add:
+            finish(copied("No page added."))
+            return
+        from uuid import uuid4
+
+        from quill.core.atomic_io import atomic_output
+        from quill.io.scanning.document import ScanPage
+        from quill.io.scanning.session import MAX_PAGES, MAX_SESSION
+
+        if len(self.pages) >= MAX_PAGES:
+            finish(copied(f"Scan holds {MAX_PAGES} pages at most, so no page was added."))
+            return
+        record = ScanPage(Path(self.storage.name) / f"online-{uuid4().hex}.png")
+        existing = [p.image for p in self.pages]
+
+        def store():
+            if sum(path.stat().st_size for path in existing) + len(pixels) > MAX_SESSION:
+                raise ValueError("full")
+            with atomic_output(record.image, require_nonempty=True) as temporary:
+                temporary.write_bytes(pixels)
+
+        def stored(result):
+            if result.exception():
+                finish(copied("Could not add the page."))
+                return
+            record.recognize(text)
+            record.notes = (f"Text from online OCR of {label}.",)
+            self.pages.append(record)
+            self.page_list.Append(f"Page {len(self.pages)}")
+            if self.current is None:
+                self.select_page(0)
+            self.unsaved = True
+            finish(f"Added page {len(self.pages)} with the online text.")
+
+        self.worker(store, stored)

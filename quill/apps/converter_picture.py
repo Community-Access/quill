@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import io
+import math
 import threading
 from pathlib import Path
 
@@ -13,6 +13,7 @@ from quill.core.audio.picture_preview import compare_picture
 from quill.core.speech.ffmpeg import find_ffprobe
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dialog_contract import apply_modal_ids, show_message_box
+from quill.ui.picture_preview import PicturePreview
 
 
 def preview_picture(host):
@@ -38,7 +39,9 @@ def preview_picture(host):
         try:
             moment = float(dialog.GetValue())
         except ValueError:
-            host._announce("Enter a time in seconds.")
+            moment = -1.0
+        if not math.isfinite(moment) or moment < 0:  # "nan", "inf" and "-5" parse too
+            host._announce("Enter a time in seconds, 0 or more.")
             return
     spec = host.current_spec()
     cancel = CancelToken()
@@ -54,6 +57,8 @@ def preview_picture(host):
             host._announce(message)
             return
         host._set_status("Picture comparison ready.")
+        # Convert > Inspect Compared Frames in Studio reaches this pair (#4154).
+        host._last_picture_comparison = (source, result)
         show_comparison(host, source, result)
 
     def worker():
@@ -68,11 +73,35 @@ def preview_picture(host):
     host._work_thread.start()
 
 
+def save_picture_copy(host, parent, label, data):
+    """Save *data* (one frame's PNG) to a new file the person names."""
+    with wx.FileDialog(
+        parent,
+        "Save selected picture to a new file",
+        defaultFile=label.lower() + ".png",
+        wildcard="PNG picture (*.png)|*.png",
+        style=wx.FD_SAVE,
+    ) as picker:
+        if host._show_modal_dialog(picker, "Save selected picture") == wx.ID_OK:
+            try:
+                with Path(picker.GetPath()).open("xb") as handle:
+                    handle.write(data)
+            except OSError as error:
+                show_message_box(
+                    str(error),
+                    "Could not save picture",
+                    wx.OK | wx.ICON_ERROR,
+                    parent=parent,
+                    announce=host._announce,
+                )
+
+
 def show_comparison(host, source, result):
     with wx.Dialog(host.frame, title=f"Compare pictures — {source.name}") as dialog:
         layout = wx.BoxSizer(wx.VERTICAL)
         choice = GroupedRadioBox(dialog, label="Selected picture", choices=["Source", "Converted"])
-        bitmap = wx.StaticBitmap(dialog)
+        # The family's picture panel (Scan, Picture Maker): fits the window, no tab stop.
+        bitmap = PicturePreview(dialog, "Selected picture", (480, 270))
         report_label = wx.StaticText(dialog, label="Measured source and encoded sample properties")
         report = wx.TextCtrl(dialog, value=result.report, style=wx.TE_MULTILINE | wx.TE_READONLY)
         report.SetName("Measured source and encoded sample properties")
@@ -80,6 +109,11 @@ def show_comparison(host, source, result):
         safe = wx.Button(dialog, label="Save safe copy of selected &frame...")
         safe.SetHelpText(
             "Review flattened redactions and optionally embed approved text in a new PNG."
+        )
+        studio = wx.Button(dialog, label="&Inspect in QUILL Studio...")
+        studio.SetHelpText(
+            "Open the selected frame, then the other one, in QUILL Studio's picture "
+            "inspector. Nothing is sent anywhere. Without Studio, offers to save a copy."
         )
         drafts = {}
 
@@ -99,48 +133,27 @@ def show_comparison(host, source, result):
             return result.converted if choice.GetSelection() else result.source
 
         def display(event=None):
-            picture = wx.Image(io.BytesIO(selected()), wx.BITMAP_TYPE_PNG)
-            scale = min(1, 480 / picture.Width, 270 / picture.Height)
-            bitmap.SetBitmap(
-                wx.Bitmap(
-                    picture.Scale(
-                        max(1, int(scale * picture.Width)), max(1, int(scale * picture.Height))
-                    )
-                )
-            )
+            bitmap.show_bytes(selected())
             bitmap.SetName(choice.GetStringSelection() + " picture")
-            dialog.Layout()
 
         def save_copy(event):
-            with wx.FileDialog(
-                dialog,
-                "Save selected picture to a new file",
-                defaultFile=choice.GetStringSelection().lower() + ".png",
-                wildcard="PNG picture (*.png)|*.png",
-                style=wx.FD_SAVE,
-            ) as picker:
-                if host._show_modal_dialog(picker, "Save selected picture") == wx.ID_OK:
-                    try:
-                        with Path(picker.GetPath()).open("xb") as handle:
-                            handle.write(selected())
-                    except OSError as error:
-                        show_message_box(
-                            str(error),
-                            "Could not save picture",
-                            wx.OK | wx.ICON_ERROR,
-                            parent=dialog,
-                            announce=host._announce,
-                        )
+            save_picture_copy(host, dialog, choice.GetStringSelection(), selected())
+
+        def inspect(event):
+            from quill.apps.converter_studio import inspect_frames_in_studio
+
+            inspect_frames_in_studio(host, dialog, source, result, choice.GetStringSelection())
 
         choice.Bind(wx.EVT_RADIOBOX, display)
         save.Bind(wx.EVT_BUTTON, save_copy)
+        studio.Bind(wx.EVT_BUTTON, inspect)
         choice.SetSelection(1)
         display()
-        for control in (choice, bitmap, report_label, report, save, safe):
-            layout.Add(control, 0 if control != report else 1, wx.ALL | wx.EXPAND, 4)
+        for control in (choice, bitmap, report_label, report, save, safe, studio):
+            layout.Add(control, 1 if control in (bitmap, report) else 0, wx.ALL | wx.EXPAND, 4)
         layout.Add(dialog.CreateButtonSizer(wx.OK), 0, wx.ALL | wx.EXPAND, 4)
         dialog.SetSizer(layout)
-        dialog.SetSize(dialog.FromDIP((540, 570)))
+        dialog.SetSize(dialog.FromDIP((540, 610)))
         # Keep focus on the selected radio button when the shared modal opens.
         dialog._quill_keep_initial_focus = True
         choice.SetFocus()

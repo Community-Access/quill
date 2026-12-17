@@ -94,13 +94,16 @@ def test_there_is_no_separate_nemotron_or_parakeet_engine_any_more() -> None:
 
 def test_models_for_the_shared_engine_are_the_family_catalogue(monkeypatch) -> None:
     from quill.core.windows_dictation import model_advice
-    from quill.core.windows_dictation.model_catalog import catalogue_ids
+    from quill.core.windows_dictation.model_catalog import CATALOGUE, offered
+    from quill.core.windows_dictation.model_store import installed
     from quill.core.windows_dictation.speed_check import SpeedCheck
 
     advice = model_advice.recommend(SpeedCheck(tiny=0.05, cores=4, memory_gb=8.0))
     monkeypatch.setattr(model_advice, "for_this_computer", lambda *a, **k: advice)
     models = gs.models_for_engine("sherpa")
-    assert [m.model_id for m in models] == list(catalogue_ids())
+    # Every entry, less a superseded one this computer does not have.
+    expected = [m.id for m in CATALOGUE if offered(m, installed=installed(m))]
+    assert [m.model_id for m in models] == expected
     best = [m for m in models if m.recommended]
     assert len(best) == 1 and best[0].reason == advice.sentence
     assert all(m.tier in {"Lightweight", "Balanced", "High accuracy"} for m in models)

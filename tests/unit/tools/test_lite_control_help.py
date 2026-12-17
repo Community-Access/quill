@@ -7,7 +7,7 @@ a factory in another module. Both gaps are real here --
 
 * QUILL Lite's Find and Replace windows are half checkboxes;
 * the **document itself** is built by
-  :func:`quill.ui.richedit_editing.create_richedit_document`, so the control a
+  :func:`quill.ui.richedit_document_surface.create_richedit_document`, so the control a
   listener is in for all but a few seconds of a session is invisible to the
   shared scan.
 

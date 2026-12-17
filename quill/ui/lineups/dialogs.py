@@ -102,7 +102,7 @@ def show_why(host: LineupsHost, parent: Any, text: str) -> None:
     box = wx.TextCtrl(
         dialog,
         value=text,
-        style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+        style=wx.TE_MULTILINE | wx.TE_READONLY,
         size=dip_size(dialog, 520, 160),
     )
     box.SetName(title)

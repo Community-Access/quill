@@ -248,7 +248,170 @@
 href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>, and
 this project adheres to <a
 href="https://semver.org/spec/v2.0.0.html">Semantic Versioning</a>.</p>
-<h2 id="301---unreleased">[3.0.1] - Unreleased</h2>
+<h2 id="unreleased">Unreleased</h2>
+<h3 id="tray-menu">Tray menu</h3>
+<ul>
+<li>You can open the Weather tray menu and check <strong>Watched
+Places</strong> many times. Closing the menu now releases its temporary
+commands. Earlier builds could run out of window IDs during a long
+session. This change leaves the places you watch and their alerts
+alone.</li>
+</ul>
+<h2 id="311---2026-12-14">[3.1.1] - 2026-12-14</h2>
+<p>Two fixes for Settings, found the day 3.1.0 came out, and two menu
+letters that were taken twice.</p>
+<h3 id="settings">Settings</h3>
+<ul>
+<li><strong>Ctrl+Comma opens Settings again.</strong> Ctrl+Comma opens
+the settings in every QUILL app, and Quill Weather meant it to as well,
+but in 3.1.0 the key did nothing: the menu row left the shortcut off, so
+the key was never connected. Weather &gt; Settings… now shows Ctrl+, and
+the key opens it.</li>
+<li><strong>Each setting says its own name.</strong> In 3.1.0 several
+boxes in Settings were read with the name of the box before them, so a
+screen reader said “Report style” on Forecast periods to show, and the
+boxes for hourly hours, daily outlook days, refresh minutes and alert
+sound repeats were misnamed the same way. Each box now reads its own
+label. In Alert choices, the alert category and alert type lists no
+longer read both labels at once.</li>
+</ul>
+<h3 id="menus">Menus</h3>
+<ul>
+<li><strong>The Weather menu opens with Alt+A.</strong> In 3.1.0 the
+Weather menu and the Window menu both answered to W, so Alt+W moved
+between the two instead of opening either. Window keeps W, as it has in
+Windows programs generally, and Weather is now Alt+A.</li>
+<li><strong>Find your Local NOAA Weather Radio Station is L in the
+Weather menu.</strong> It shared R with Weather Around Me, so pressing R
+stopped on one of them instead of choosing. Weather Around Me keeps
+R.</li>
+</ul>
+<h2 id="310---2026-12-14">[3.1.0] - 2026-12-14</h2>
+<h3 id="easier-to-reach">Easier to reach</h3>
+<ul>
+<li><strong>Show weather</strong> (Alt+S) switches between Current
+conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour
+and the local reports without moving keyboard focus. Tab reaches it,
+between Location and the weather report; the Tab order is Location, Show
+weather, Active alerts (when shown), Weather report.</li>
+<li><strong>Active alerts</strong> is a button of its own that opens the
+official alert text, with Previous and Next when several apply. Tab past
+the button to go straight to the forecast; Escape returns to the control
+that opened the alert.</li>
+<li><strong>Enter adds a place.</strong> In Add Location, type a ZIP
+code or city and press Enter: one match is added at once, and with
+several, Enter on the chosen one adds it. To give the place a Friendly
+name (Alt+N), type it before that Enter.</li>
+</ul>
+<h3 id="reports">Reports</h3>
+<ul>
+<li><strong>Weather Brief</strong> (Ctrl+Shift+B, or Weather &gt;
+Weather Brief) puts active alerts, current conditions and next-hour
+precipitation in one readable window.</li>
+<li><strong>Next hour</strong> estimates when rain or snow may start in
+the coming hour, how heavy it may get and how much may fall, from
+Open-Meteo’s forecast. When that forecast is unavailable, Quill Weather
+says so rather than calling the hour dry.</li>
+<li><strong>Active Alerts</strong> can explain what changed in a linked
+National Weather Service update, while keeping the complete warning
+available. It can also show an official approximate time when a current
+severe thunderstorm or tornado warning explicitly names the selected
+place and gives a time. Quill Weather doesn’t estimate its own arrival
+times.</li>
+<li><strong>Weather &gt; NOAA Weather Radio</strong> lists county
+transmitters with call sign and frequency, and <strong>Listen on
+GWES</strong> opens a matching stream listed by GWES in your
+browser.</li>
+</ul>
+<h3 id="local-reports">Local reports</h3>
+<ul>
+<li><strong>Recent Rain</strong> uses NOAA radar estimates for the past
+hour and day. These are estimates of what already fell, separate from
+the forecast.</li>
+<li><strong>Flood Risk</strong> separates official flooding alerts from
+the Weather Prediction Center’s excessive rainfall outlook. A risk area
+describes a regional outlook, not the expected water level at an
+address.</li>
+<li><strong>Storms Nearby</strong>, marked experimental in its own
+report, checks fresh NOAA reports when you ask and says roughly where
+storm cells are, or that a storm area overlaps your place, in the lower
+48 states. It adds a cell’s recent observed movement only when three
+recent NOAA observations agree; uncertain movement is left out. It does
+not predict the storm’s path or give speed or arrival times, and it is
+not a warning or an all-clear.</li>
+<li><strong>Tropical Systems</strong>, <strong>Coastal Water
+Levels</strong>, and <strong>Aurora</strong> appear in Show weather only
+when there is relevant information for the selected place. Weather &gt;
+Forecast Sources &gt; Tropical Storms, Weather &gt; Check Coastal Water
+Levels and Weather &gt; Check Aurora check them on request. Conditions
+and coverage vary by source.</li>
+</ul>
+<h3 id="connections">Connections</h3>
+<ul>
+<li><strong>Weather services that wouldn’t connect now do.</strong> A
+service whose address is written with capital letters now connects, and
+when a service’s first address drops the connection, Quill Weather tries
+its next one, the way a web browser does.</li>
+</ul>
+<h3 id="not-in-this-release">Not in this release</h3>
+<ul>
+<li><strong>Lightning Nearby</strong> stays experimental and is off,
+because reading the satellite files still needs testing in the Windows
+build. Quill Weather does not estimate when a storm might reach you.
+Neither would ever be an all-clear or replace official warnings.</li>
+</ul>
+<h2 id="303---2026-12-10">[3.0.3] - 2026-12-10</h2>
+<h3 id="suggest-my-location">Suggest My Location</h3>
+<ul>
+<li><strong>Be offered your town instead of typing it.</strong> In Add
+Weather Location, the new <strong>Suggest My Location</strong> button
+(Alt+M) asks a keyless location service, ipapi.co (or ipwho.is if the
+first does not answer), where your internet connection appears to be,
+and offers that town at the top of the results, marked “approximate”.
+Add it like any place, or ignore it: nothing is saved unless you choose
+Add Selected, and nothing is looked up unless you press the button.</li>
+<li><strong>It asks first, and keeps nothing.</strong> The first time, a
+question says what is sent (your internet address, which any website
+sees, and nothing else), with Don’t Look Up as the default and a “Don’t
+ask me again” box; <strong>Ask before each Suggest My Location
+request</strong> in Settings, General turns the question back on. The
+internet address is never read or stored, and a place already saved
+nearby is named rather than offered twice. Safe Mode sends nothing.</li>
+<li><strong>The first-run line mentions it</strong>, in the window and
+in Weather Now.</li>
+</ul>
+<h2 id="302---2026-12-10">[3.0.2] - 2026-12-10</h2>
+<h3 id="your-own-ai-key-keeps-working-when-a-model-is-retired">Your own
+AI key keeps working when a model is retired</h3>
+<ul>
+<li><strong>A Google Gemini key works again for new accounts.</strong>
+Google stopped offering Gemini 2.5 Flash, the model Weather asked for by
+default, to new keys, so a good key was answered with “404 … no longer
+available” (issue #4156). The default is now Gemini 3.5 Flash, and when
+a provider retires a model, Weather asks your account which models it
+offers and uses the closest one, the same kind as before. That choice is
+remembered for every QuillVille app on this computer, so it happens
+once.</li>
+<li><strong>OpenRouter says what to change.</strong> An OpenRouter
+account set to send requests only through provider keys added to
+OpenRouter itself (“BYOK”) now hears one sentence saying where to turn
+that off, instead of OpenRouter’s message cut off mid-sentence, and
+setup no longer calls such a key ready.</li>
+</ul>
+<h3 id="choose-your-ai-lists-only-what-weather-can-use">Choose Your AI
+lists only what Weather can use</h3>
+<ul>
+<li><strong>Choose Your AI</strong> no longer lists GitHub Copilot or
+Codex. They are for writing and code, and Weather reads forecasts, so
+the two rows were heard on every visit and could never be used here. The
+list is now QUILL’s free AI, your ChatGPT plan, your own key and Auto;
+Auto never picks the two, and AI Usage has no line for them.</li>
+<li><strong>Ask is unavailable while no AI can receive
+anything:</strong> in Safe Mode, with AI turned off, or when the plan or
+key you chose was signed out or removed. Which AI Am I Using, Choose
+Your AI and Accounts and Usage stay available.</li>
+</ul>
+<h2 id="301---2026-12-07">[3.0.1] - 2026-12-07</h2>
 <h3 id="braille-with-jaws-the-report-boxes-are-plain-text-boxes">Braille
 with JAWS: the report boxes are plain text boxes</h3>
 <ul>
@@ -326,13 +489,13 @@ one.</li>
 </ul>
 <h2 id="300---2026-12-02">[3.0.0] - 2026-12-02</h2>
 <p><strong>Quill Weather 3.0.0 is the first public release</strong>,
-published on 2 December 2026 as build 2 and then build 3; build 3 is the
-current Stable build. Earlier numbers (2.2.0, 2.2.1 and 2.3.0) and the
-November previews were test copies, never public releases. If you ran
-one, the release notes explain how to move to 3.0.0 by hand. This
-section is the complete record of the app, grouped by what you do with
-it; fixes found during testing are collected under Fixes, and the two
-builds follow under their own headings.</p>
+published on 2 December 2026 as build 2 and then build 3; build 3 was
+its last build, and 3.0.1 replaces it. Earlier numbers (2.2.0, 2.2.1 and
+2.3.0) and the November previews were test copies, never public
+releases. If you ran one, the release notes explain how to move to 3.0.0
+by hand. This section is the complete record of the app, grouped by what
+you do with it; fixes found during testing are collected under Fixes,
+and the two builds follow under their own headings.</p>
 <h3 id="the-first-things-you-notice">The first things you notice</h3>
 <ul>
 <li>The home window now opens on the selected place’s readable forecast,

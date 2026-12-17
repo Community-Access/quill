@@ -128,6 +128,9 @@ def test_every_allowlisted_command_is_low_risk_by_construction() -> None:
         "tools.sticky",
         "tools.post_to_mastodon",
         "view.toggle_window_to_tray",  # shows/hides the window; touches no document
+        # Describe the Screen and its siblings (#2282): they read the screen and
+        # edit nothing, and send nothing before the picture consent says yes.
+        "tools.describe_",
     )
     for command_id, _label, _needs in GLOBAL_HOTKEY_SAFE_COMMANDS:
         assert command_id.startswith(allowed_prefixes), command_id
@@ -192,6 +195,7 @@ _REGISTER_HOTKEY_SITES: dict[str, str] = {
     # The hardware media keys (no modifier: not a shortcut anywhere), and the
     # show/hide key from SHOW_HIDE_DEFAULTS or the listener's choice.
     "ui/app_shell.py": "media keys; show/hide key",
+    "platform/windows/capture_hotkeys.py": "Capture recording controls, all unassigned by default",
     # QUILL's Global Hotkeys table: Settings().global_hotkeys plus the default
     # show/hide fallback, both in default_system_wide_keys().
     "ui/main_frame_hotkeys.py": "Settings.global_hotkeys",
@@ -204,6 +208,9 @@ _REGISTER_HOTKEY_SITES: dict[str, str] = {
     # nothing to add to default_system_wide_keys(); each one the listener
     # chooses passes family_chords.show_hide_key_problem first.
     "ui/radio/favorite_hotkeys_ui.py": "per-favourite keys, none by default",
+    # QUILL Scan's Scan key (qs.md stage 10): none until the listener chooses
+    # one through the shared picker, so nothing to add to the defaults.
+    "apps/scan_system.py": "Scan key, none by default",
     # A momentary probe of who owns a key the listener asked about; registers
     # nothing that stays.
     "platform/windows/hotkey_owner.py": "probe only",
@@ -294,6 +301,7 @@ def test_the_show_hide_keys_come_from_the_one_table() -> None:
         "player",
         "inkwell",
         "transcribe",
+        "quillville",
     }
     owners = _family_show_hide_keys()
     assert owners[chord_identity("Ctrl+Alt+Shift+R")] == "radio"

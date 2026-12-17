@@ -1,6 +1,6 @@
 # Privacy Statement
 
-This statement covers QUILL and every app in the QuillVille family: QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL, it means all of them unless it names one.
+This statement covers QUILL and every app in the QuillVille family: QUILL Lite, Quill Radio, QUILL Cast, QUILL Studio, Quill Weather, Quill Inkwell, Quill Converter, QUILL Transcribe, QUILL Scan, QUILL Capture, QuillBeacon, Quill Media Player and QUILL Social. Where it says QUILL, it means all of them unless it names one.
 
 ## Core privacy commitments
 
@@ -28,10 +28,10 @@ its own schedule.
 | QUILL Social's timelines and feeds | Each account's own server (Mastodon, Bluesky) at launch, and each RSS feed you follow, by default every 15 minutes; posts you scheduled are published at their time | On for the accounts and feeds you added | Remove the account or feed. QUILL Social has no Safe Mode, and its RSS requests name the app and its version in the User-Agent |
 | Quill Radio's new-video check | `youtube.com` -- for each channel you asked to be told about, reads its five newest uploads on the podcast refresh schedule; sends nothing about you unless you turned on the browser sign-in | Off (per channel) | *Notify Me About New Videos* on the channel |
 
-Quill Weather, Quill Inkwell, Quill Converter, Quill Media Player and QUILL
-Transcribe do not check for app updates automatically at launch. They check
-only when you choose **Help > Check for Updates**. QuillBeacon has no in-app
-update check.
+Quill Weather, Quill Inkwell, Quill Converter, Quill Media Player, QUILL
+Transcribe and QUILL Capture do not check for app updates automatically at launch. They check
+only when you choose **Help > Check for Updates**. QuillBeacon and QUILL Scan have
+no in-app update check.
 
 Everything else -- every directory search, every AI request, every file
 transfer, every podcast feed -- happens because you asked for it, or because
@@ -52,7 +52,7 @@ on, rather than a promise to be careful.
 
 ### QUILL's free AI service
 
-The free AI help in QUILL and QUILL Lite is off until you turn it on and agree to
+The free AI help in QUILL, QUILL Lite and the other apps with an AI menu is off until you turn it on and agree to
 what it sends. When you use it, the passage you ask about (or a few excerpts
 QUILL picks on your computer, or only your question) goes over an encrypted
 connection to QUILL's own service at `ai.community-access.org`, and from there
@@ -103,16 +103,58 @@ QUILL asks OpenAI which speech models your key can use. That request sends
 your key and nothing else. QUILL's free hosted AI is never used for dictation.
 OpenAI dictation is refused in Safe Mode.
 
-**Transcribe a Recording** (Shift+F5, added October 2026) reads a recording
-you choose on your own computer, with the same engines, and keeps only the
-text. If your own OpenAI key is saved, OpenAI's speech models are offered in
-its list too (the list is asked of OpenAI the same way, sending only your
-key). They are never chosen for you, and are refused in Safe Mode. Choosing
-one asks, for each recording, whether to send it; the answer is No unless you
-choose Yes. If you agree, the speech in that recording is sent to OpenAI's
-transcription service about a minute at a time, over an encrypted connection,
-with your key and the words from My Words and Phrases, and OpenAI bills your
-account. Nothing goes through QUILL's servers and QUILL keeps no copy.
+**Transcribe a Recording** (Shift+F5) suggests a model on this computer.
+You can choose Google Gemini, OpenAI or Microsoft Azure with your own key.
+Opening the model list can ask OpenAI which models your saved key can
+access. This sends no audio. In Set Up Cloud Transcription, Test asks
+before sending three seconds of generated silence with your key. This
+may cost money. It does not approve any recordings.
+
+Each recording requires a separate Yes. QUILL sends the audio over HTTPS
+to the chosen provider, with the language and any requested speaker
+options. Up to 1,000 entries from My Words and Phrases may go to Google,
+200 to Microsoft MAI or 100 to OpenAI. Microsoft Fast gets no vocabulary.
+OpenAI receives about a minute of speech per request. Google may receive
+overlapping segments for speaker labels. Microsoft receives the file at
+the selected Azure Speech resource. Your provider's terms apply. On
+Google's free tier, people may review recordings and transcripts for
+product improvement. Choose a local model for private material.
+
+The local queue keeps the source path, job options, vocabulary hints,
+a record of the approval and the result location. QUILL saves completed
+transcripts locally. A companion .quill-transcript.json file in the same
+directory can contain the spoken words, source phrase times and names.
+Changing a speaker in an imported transcript also creates a local companion
+beside that file. For fetched captions a local edited copy stays under
+transcript-edits, identified by a hash. It is readable text. Deleting a
+record from Progress leaves the saved files in place. Delete both the
+original and any companion if you intend to remove the transcript.
+For downloaded episodes, Cast also keeps a searchable transcript, a timed
+copy and local edits. A chapter has a separate copy. If you start the
+optional speaker and summary task, the selected AI receives transcript
+words and speaker labels. This task does not include the recording. Read
+the proposal before applying it. A WordPress audio or video transcript uses
+a temporary local copy of the selected media. Publishing media or text to
+your site is a separate step.
+
+The offline Watch Folder action keeps audio on the computer. The
+**Transcribe audio (OpenAI)** action sends speech from each matching file
+to OpenAI in short pieces after you allow it for the profile. The **Then
+make** step can send the resulting transcript words to your chosen AI.
+Read **AI consent details** before allowing the transfers. Changing the
+folder, filters or requested action clears the agreement. A transcription
+extension uses a host-controlled adapter only with permission for the
+request. Saving a key alone does not approve audio transfers.
+
+Speech Providers stores the Deepgram key for live dictation. Choosing
+**Save** with a blank Key field can offer to move a key from the old AI Hub
+store. QUILL verifies the copy before removing the matching old entry. It
+does not use Deepgram to label speakers in local recordings.
+
+The cloud setup file holds the Azure region or
+approved endpoint and disabled services. It contains no API keys.
+An interrupted job can resume after restart. Retry asks again. Safe Mode
+blocks cloud setup and uploads.
 
 **Tidy Dictated Text** sends the passage you choose, and your My Dictation
 Instructions if you wrote any, to the AI service you use with your own key or
@@ -164,6 +206,112 @@ Quill Radio uses YouTube API Services. By using its YouTube features you agree t
 **Connect YouTube Account** (the official Google sign-in, when it is available). You sign in on Google's own page in your browser. QUILL asks Google for permission to read the channels and playlists you follow, and only if you then use a feature that needs it, to post comments, replies and live chat messages you write, to subscribe or unsubscribe, to rate videos, and to add videos to your playlists. QUILL does these things only when you press the button for them. The permission Google gives QUILL is kept in Windows' secure credential store, never in QUILL's own files and never on any server. QUILL has no servers that receive your data, and what it reads from YouTube stays on your computer. Disconnect YouTube Account forgets the sign-in on your computer and also removes QUILL's access at Google. You can also remove QUILL's access at any time from your Google account at <https://myaccount.google.com/permissions>.
 
 QUILL's use of information received from Google APIs adheres to the [Google API Services User Data Policy](https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements.
+
+## Suggest My Location in Quill Weather
+
+Quill Weather 3.0.3 can offer the town your internet connection appears to come
+from, as a place you can add or ignore. It looks this up only when you press
+**Suggest My Location** in Add Weather Location, and the first time it asks
+first. It asks `ipapi.co`, and `ipwho.is` only if the first does not answer.
+Those services see your internet address, as any website does; nothing else is
+sent. Quill Weather reads only the town, region, country and coordinates from
+the answer, never stores or logs your internet address, and keeps nothing at all
+unless you add the place. With a VPN the answer is wherever the VPN is. Safe
+Mode sends nothing.
+
+## QUILL Scan
+
+QUILL Scan reads pages on your computer. Scanning, the camera, page checks,
+barcodes and QR codes, and every included reading model work offline: none of
+them sends a page, a picture or its text anywhere. Scan has no update check.
+It reaches the internet only for the things below, and each one asks first or
+starts only when you choose it.
+
+- **Optional downloads, after a question.** Extra reading models (from the
+  address shown before you agree), the Tesseract installer (from UB Mannheim)
+  and the small face-finding model for Face in View (from `huggingface.co`) are
+  fetched only after you agree. The question names the source and the size.
+  Nothing about you or your pages is sent to fetch them.
+- **AI, only when you ask.** The AI menu is off until you choose an AI. Before
+  anything goes, Scan says what will be sent and to whom: the page's text for
+  Ask, the compared readings for Compare OCR Results with AI, or a picture of
+  the page for Ask About This Page, Suggest alt text, Picture Maker and Revise
+  this copy. Check AI Description sends one small sample picture of Scan's own.
+  The picture is a new file with no hidden details, never the original. For a
+  sensitive card side, such as the back of a driver's licence, no text and no
+  picture is sent. You can tell Scan to stop asking first. In Safe Mode, or
+  with AI turned off, nothing is sent.
+- **Scribe conversion and Perspective Connect** are online services you sign
+  in to yourself. Scribe conversion sends the file you chose to Pneuma
+  Solutions, after a question naming both. Perspective Connect, a beta feature
+  that is off unless you show beta features, only asks for your jobs until you
+  claim one; claiming downloads that job's own files, and sending the
+  result or failing the job sends what you chose to the person who sent it.
+  Your other pages and files are never sent.
+- **Receive from phone over Wi-Fi** is the one feature that listens for a
+  connection. It listens only while its window is open, only on your own
+  network (nothing on the internet can reach it), and only with a new six-digit
+  code. It stops after twenty wrong codes or ten idle minutes, and is off in
+  Safe Mode. It only receives the files you choose on the phone; it sends
+  nothing out. The page uses plain `http`, so avoid using it on public Wi-Fi.
+
+On your computer, Scan keeps a private recovery copy of unsaved work in
+`%LOCALAPPDATA%\QuillVille\Scan\recovery` (the portable copy keeps it in its
+own `data` folder) and removes it when you save, discard or close normally.
+Pictures it makes go to `Pictures\QUILL Scan Pictures`.
+
+## QUILL Capture
+
+QUILL Capture records your screen, a camera, your microphone and app sound, but
+only after you press Start, and only the sources you chose and reviewed. It
+never uploads or shares a recording, and it looks for updates only when you
+choose **Help > Check for Updates**. The only other network use is a live
+broadcast, which you start yourself.
+
+- **Where recordings go.** Each recording and rehearsal is saved on your
+  computer, in the folder you chose (by default `capture-recordings` and
+  `capture-rehearsals` in the app-data folder). Beside each recording Capture
+  saves its check, as `<file>.verification.json` and `.md`: the file's length,
+  its streams and whether picture and sound were found, never the picture or
+  sound itself. Delete the recording and its check together to remove both.
+- **What it remembers.** Small files in the app-data folder keep the devices
+  you hid, your sound cues and tray choice, and, if you choose *Save choices as
+  preset*, the recording mode, whether to include the microphone and the save
+  folder. Which display, window, camera or microphone you chose is never saved,
+  so nothing is recorded until you choose sources again and press Start.
+- **Check last recording.** To check a recording, Capture copies a few moments
+  of its picture into a private `capture-review` folder in the app-data folder
+  and reads any words in them with Windows' own text recognition, on your
+  computer. Nothing is sent, the recording is not changed, and the folder is
+  deleted when you close the window.
+- **Broadcasting live, only when you choose Go live.** Capture then sends the
+  sound you put in the stream, and the show's title, description, genre,
+  website and now-playing titles, to the Icecast or SHOUTcast servers you
+  entered, and to no one else. QUILL Studio's Broadcast live works the same
+  way and keeps its settings in `studio-streams.json`. Each server's password is kept in Windows
+  Credential Manager, never in a settings file or log; server addresses and
+  show details are kept in `capture-streams.json` in the app-data folder. The
+  optional saved copy and its title list stay on your computer. Safe Mode does
+  not turn broadcasting off, because nothing is sent unless you go live.
+- **Who is listening, only when you ask, while live.** Capture asks each of your
+  servers for its public listener count (Icecast's `status-json.xsl`, SHOUTcast's
+  `7.html`), pages anyone can open. No password or login is sent, and the counts
+  are spoken, not kept. QUILL Studio's command is the same.
+- **Microphone and recording settings.** `capture-microphone.json` keeps your
+  Microphone sound settings and `capture-recording.json` the sound-only file
+  format. Marks you add are saved beside the recording as a `.cue` file.
+  QUILL Studio keeps its Microphone sound settings with its other recording
+  settings, in `studio-demo-recording.json`.
+- **AI, only when you ask.** The AI menu is off until you choose an AI. **Ask**
+  is told only the check's results, the words you asked it to look for and
+  whether they were found; never the recording, a picture, a folder path, a
+  window title or the words read from the screen (the recording's file name
+  can appear in a result). **Ask About a Moment** sends one moment of the
+  picture, as a new picture file with no hidden details, and your question, to
+  the AI you chose, and only after Capture has shown you the company, the
+  model and the picture's fingerprint and you have chosen Yes. The picture
+  holds whatever was on your screen at that moment, so ask only about a moment
+  you are happy to share. In Safe Mode, or with AI turned off, nothing is sent.
 
 ## Support messages
 

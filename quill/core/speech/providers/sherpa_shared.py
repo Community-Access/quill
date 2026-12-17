@@ -26,9 +26,10 @@ app** and a fix to the pipeline is made once:
 * **An initial prompt** (Locked Dictation's dictation profile) is not something
   any sherpa-onnx model takes. It is reported as one warning sentence, never
   silently dropped; My Words still apply afterwards.
-* **Speaker labels** come from :mod:`~quill.core.windows_dictation.post_passes`
-  once a speaker model is adopted (D-29); until then a request for them is one
-  warning sentence.
+* **Speaker labels** come from Transcribe a Recording's Find speakers step
+  (:mod:`~quill.core.windows_dictation.speakers_first`) when its model,
+  Nemotron-3, is downloaded; without it a request for labels is one warning
+  sentence that says how to get it.
 
 wx-free. Every heavy piece is injectable, so the tests use fakes and download
 nothing.
@@ -84,6 +85,12 @@ def _sherpa_present() -> bool:
     return any((folder / "sherpa_onnx").is_dir() for folder in package_dirs())
 
 
+def _speakers_ready() -> bool:
+    from quill.core.windows_dictation.post_passes import speakers_ready
+
+    return speakers_ready()
+
+
 def _built_in_folder(engine_id: str) -> Path | None:
     from quill.core.windows_dictation.engines import model_dir
 
@@ -91,9 +98,9 @@ def _built_in_folder(engine_id: str) -> Path | None:
 
 
 def _run_file(job: Any, progress: Callable[[float | None, float], None], cancelled: Any) -> Any:
-    from quill.core.windows_dictation.file_transcribe import FileTranscriber
+    from quill.core.transcription.service import recognize
 
-    return FileTranscriber(job).run(progress, cancelled)
+    return recognize(job, progress=progress, cancelled=cancelled)
 
 
 def model_info(model: Any) -> SpeechModelInfo:
@@ -157,8 +164,10 @@ class SherpaSharedProvider:
         built_in_folder: Callable[[str], Path | None] | None = None,
         downloaded: Callable[[], list[Any]] | None = None,
         adopt: Callable[[], list[str]] | None = None,
+        speakers_ready: Callable[[], bool] | None = None,
     ) -> None:
         self._run_file = run_file or _run_file
+        self._speakers_ready = speakers_ready or _speakers_ready
         self._sherpa_present = sherpa_present or _sherpa_present
         self._built_in_folder = built_in_folder or _built_in_folder
         self._downloaded = downloaded
@@ -186,9 +195,13 @@ class SherpaSharedProvider:
     # -- models ----------------------------------------------------------- #
 
     def list_supported_models(self) -> list[SpeechModelInfo]:
-        from quill.core.windows_dictation.model_catalog import CATALOGUE
+        from quill.core.windows_dictation.model_catalog import CATALOGUE, offered
 
-        return [model_info(model) for model in CATALOGUE]
+        here = {model.id for model in self._downloaded_models()}
+        # A superseded model is listed only where it is already downloaded.
+        return [
+            model_info(model) for model in CATALOGUE if offered(model, installed=model.id in here)
+        ]
 
     def _downloaded_models(self) -> list[Any]:
         if not self._adopted:
@@ -325,15 +338,25 @@ class SherpaSharedProvider:
                 "Translating into English needs a recording in another language and a "
                 "multilingual Whisper model."
             )
+        from quill.core.windows_dictation.hinted_engine import takes_names
+
         warnings: list[str] = []
-        if request.initial_prompt:
+        hinted = takes_names(model_id)  # Whisper with names hears the prompt
+        if request.initial_prompt and not hinted:
             warnings.append(PROMPT_UNSUPPORTED)
+        speakers = bool(request.diarize) and self._speakers_ready()
+        if request.diarize and not speakers:
+            from quill.core.windows_dictation.post_passes import SPEAKERS_UNAVAILABLE
+
+            warnings.append(SPEAKERS_UNAVAILABLE)  # how to get the model
         job = FileJob(
             request.source_path,
             model_id,
             language=language,
             timestamps=request.output_timestamps,
             translate=request.translate_to_english,
+            find_speakers=speakers,
+            hint=(request.initial_prompt or "") if hinted else "",
         )
         self._cancel.clear()
 
@@ -372,13 +395,11 @@ class SherpaSharedProvider:
             # An empty result with a warning, not a strict-zip ValueError (#3349).
             warnings.append(NO_SPEECH_FOUND)
             return ()
-        ends = [p.start for p in paragraphs[1:]] + [float(transcript.audio_seconds)]
-        spans = [(p.start, max(p.start, end)) for p, end in zip(paragraphs, ends, strict=True)]
-        labels = [""] * len(spans)
-        if request.diarize:
-            from quill.core.windows_dictation.post_passes import SPEAKERS_UNAVAILABLE
-
-            warnings.append(SPEAKERS_UNAVAILABLE)  # until D-29's speaker model is adopted
+        # Each paragraph ends where its last phrase does; a hand-built one with
+        # no phrases ends where the next starts (FileTranscript.spans).
+        spans = list(transcript.spans())
+        # Find speakers (FileJob.find_speakers) gives each paragraph its speaker.
+        labels = [str(getattr(p, "speaker", "") or "") for p in paragraphs]
         return tuple(
             TranscriptionSegment(start, end, p.text, speaker=label)
             for (start, end), p, label in zip(spans, paragraphs, labels, strict=True)

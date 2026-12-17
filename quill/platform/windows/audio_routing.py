@@ -22,11 +22,15 @@ Windows-only.
 from __future__ import annotations
 
 import ctypes
+import logging
+from collections.abc import Callable
 from ctypes import POINTER, Structure, byref, c_float, c_int32, c_uint32, c_void_p, wintypes
 from dataclasses import dataclass
 
 from quill.core.error_codes import CodedError
 from quill.platform.windows.face_detect import _GUID, _method, _release
+
+logger = logging.getLogger(__name__)
 
 __all__ = [
     "AudioDevice",
@@ -161,6 +165,22 @@ def _default_id(enumerator: c_void_p, flow: int, role: int) -> str:
         _release(device)
 
 
+def describe_each(count: int, describe: Callable[[int], AudioDevice]) -> list[AudioDevice]:
+    """Ask about each device on its own (MX-187).
+
+    One device Windows cannot describe -- a Bluetooth headset named after a
+    phone with an undecodable name, a driver that fails its property store --
+    is left out and logged, never allowed to empty the whole list.
+    """
+    devices = []
+    for index in range(count):
+        try:
+            devices.append(describe(index))
+        except Exception:  # noqa: BLE001 - one device never empties the list
+            logger.warning("Sound device %d could not be described; left out", index, exc_info=True)
+    return devices
+
+
 def list_devices(flow: int = RENDER) -> list[AudioDevice]:
     """Active playback (``RENDER``) or recording (``CAPTURE``) devices, by name."""
     enumerator = _create(_CLSID_ENUMERATOR, _IID_ENUMERATOR)
@@ -174,23 +194,23 @@ def list_devices(flow: int = RENDER) -> list[AudioDevice]:
         try:
             count = c_uint32(0)
             _method(collection, 3, POINTER(c_uint32))(byref(count))
-            devices = []
-            for index in range(count.value):
+
+            def describe(index: int) -> AudioDevice:
                 device = c_void_p()
                 _method(collection, 4, c_uint32, POINTER(c_void_p))(index, byref(device))
                 try:
                     device_id = _device_id(device)
-                    devices.append(
-                        AudioDevice(
-                            device_id,
-                            _friendly_name(device) or device_id,
-                            flow,
-                            device_id == default,
-                            device_id == communications,
-                        )
+                    return AudioDevice(
+                        device_id,
+                        _friendly_name(device) or device_id,
+                        flow,
+                        device_id == default,
+                        device_id == communications,
                     )
                 finally:
                     _release(device)
+
+            devices = describe_each(count.value, describe)
             return sorted(devices, key=lambda d: d.name.casefold())
         finally:
             _release(collection)

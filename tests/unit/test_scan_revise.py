@@ -33,11 +33,20 @@ def synthetic_page(tmp_path, **extra):
 class Host(scan_revise.ScanReviseMixin):
     def __init__(self, page):
         self.current = page
+        self.pages = [page] if page is not None else []
         self.busy = False
+        # Scan's own temporary storage (a TemporaryDirectory on the real window).
+        folder = page.image.parent / "scan-storage" if page is not None else None
+        self.storage = SimpleNamespace(name=str(folder))
         self.say = Mock()
-        self.finish = Mock()
+        # Scan's finish() frees the window before it speaks.
+        self.finish = Mock(side_effect=lambda _message: setattr(self, "busy", False))
         self.page_list = Mock(GetSelection=Mock(return_value=1))
         self.callbacks = []
+        self.opened = []
+
+    def open_picture_maker(self, start=None):
+        self.opened.append(start)
 
     def worker(self, task, callback):
         future = Future()
@@ -57,7 +66,7 @@ def no_network(monkeypatch):
 def ready(monkeypatch):
     monkeypatch.delenv("QUILL_SAFE_MODE", raising=False)
     monkeypatch.setattr(scan_revise, "load_ai_enabled", lambda: True)
-    monkeypatch.setattr(scan_revise, "own_key_route", lambda: (True, "openai"))
+    monkeypatch.setattr(scan_revise, "own_key_route", lambda *_: (True, "openai"))
     monkeypatch.setattr(revision, "load_provider_api_key", lambda _: "fictional")
 
 
@@ -91,7 +100,7 @@ def test_safe_mode_ai_off_or_missing_key_is_unavailable_with_a_reason(
 ):
     monkeypatch.setenv("QUILL_SAFE_MODE", safe)
     monkeypatch.setattr(scan_revise, "load_ai_enabled", lambda: enabled)
-    monkeypatch.setattr(scan_revise, "own_key_route", lambda: route)
+    monkeypatch.setattr(scan_revise, "own_key_route", lambda *_: route)
     monkeypatch.setattr(revision, "load_provider_api_key", lambda _: key)
     host = Host(synthetic_page(tmp_path))
     host.worker = Mock()
@@ -101,25 +110,24 @@ def test_safe_mode_ai_off_or_missing_key_is_unavailable_with_a_reason(
     host.worker.assert_not_called()
 
 
-def test_ordinary_page_opens_the_shared_review_with_the_sanitized_working_png(
+def test_ordinary_page_opens_the_picture_maker_with_the_sanitized_working_png(
     tmp_path, ready, no_network, monkeypatch
 ):
-    seen = []
-    monkeypatch.setattr(
-        "quill.ui.reviewed_picture_revision.review_revision",
-        lambda parent, host, label, picture: seen.append((parent, host, label, picture)),
-    )
+    """Revise this copy: the page, as a clean copy, is version 1 of the Picture Maker.
+
+    Staged in Scan's own temporary storage, never the person's Pictures folder:
+    opening Revise and closing it at once used to leave a "Page 2.png" there.
+    """
     page = synthetic_page(tmp_path)
     host = Host(page)
     host.revise_page()
-    [(parent, revision_host, label, picture)] = seen
-    assert parent is host and isinstance(revision_host, scan_revise.ScanRevisionHost)
-    assert label == "page 2 working copy" and picture.format == "PNG"
-    with Image.open(io.BytesIO(picture.encoded)) as sent:
+    [start] = host.opened
+    assert start.parent.parent == tmp_path / "scan-storage" and start.name == "Page 2.png"
+    with Image.open(start) as sent:
         assert sent.mode == "RGB" and sent.size == (4, 6)
     with Image.open(page.image) as original:
         assert original.mode == "RGBA" and original.size == (6, 4)
-    host.page_list.SetFocus.assert_called_once()
+    host.say.assert_called_with("Page 2 unchanged.")
 
 
 def test_page_change_while_preparing_discards_the_picture(tmp_path, ready, monkeypatch):
@@ -187,7 +195,7 @@ def test_declined_consent_or_cancellation_never_sends(tmp_path, ready, no_networ
 def test_revision_host_reads_the_shared_own_key_route_and_safe_mode(monkeypatch):
     frame = SimpleNamespace(say=Mock())
     host = scan_revise.ScanRevisionHost(frame)
-    monkeypatch.setattr(scan_revise, "own_key_route", lambda: (True, "openai"))
+    monkeypatch.setattr(scan_revise, "own_key_route", lambda *_: (True, "openai"))
     service = host._ai_service()
     assert service.own_key_active and service.own_key_provider == "openai"
     monkeypatch.setenv("QUILL_SAFE_MODE", "1")
@@ -211,6 +219,10 @@ def test_shared_review_through_the_scan_host_declines_or_discards_without_sendin
     said = []
     host = scan_revise.ScanRevisionHost(SimpleNamespace(say=said.append))
     host._show_message_box = Mock(return_value=wx.NO if answer == "decline" else wx.YES)
+    # Scan asks through its own send question; answer it through the same Mock.
+    host._confirm_ai_send = lambda message, title: (
+        host._show_message_box(message, title, 0) == wx.YES
+    )
     submitted = []
     host._manager = Mock(
         submit=lambda name, worker, **kwargs: submitted.append(worker) or Mock(operation_id="1"),
@@ -246,16 +258,16 @@ def test_shared_review_through_the_scan_host_declines_or_discards_without_sendin
             worker(cancellation_token=token)
 
 
-def test_review_host_is_shut_down_even_when_the_review_raises(tmp_path, ready, monkeypatch):
-    closed = Mock()
-    monkeypatch.setattr(scan_revise.ScanRevisionHost, "shutdown", closed)
-    monkeypatch.setattr(
-        "quill.ui.reviewed_picture_revision.review_revision",
-        Mock(side_effect=RuntimeError("fictional")),
-    )
-    with pytest.raises(RuntimeError):
-        Host(synthetic_page(tmp_path)).revise_page()
-    closed.assert_called_once_with()
+def test_a_picture_folder_that_cannot_be_written_says_why_and_opens_nothing(
+    tmp_path, ready, monkeypatch
+):
+    blocked = tmp_path / "blocked"
+    blocked.write_text("a file where the folder would go")
+    host = Host(synthetic_page(tmp_path))
+    host.storage = SimpleNamespace(name=str(blocked))
+    host.revise_page()
+    assert host.opened == []
+    assert "Could not prepare the page picture" in host.say.call_args[0][0]
 
 
 def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
@@ -274,14 +286,41 @@ def test_scan_window_offers_the_action_on_the_page_and_nowhere_as_an_ai_menu():
 
 
 def test_a_replaced_working_image_is_the_picture_that_is_reviewed(tmp_path, ready, monkeypatch):
-    seen = []
-    monkeypatch.setattr(
-        "quill.ui.reviewed_picture_revision.review_revision",
-        lambda parent, host, label, picture: seen.append(picture),
-    )
     replacement = tmp_path / "fictional-replacement.png"
     Image.new("RGB", (9, 3), "navy").save(replacement)
-    Host(synthetic_page(tmp_path, working_source=replacement)).revise_page()
-    [picture] = seen
-    with Image.open(io.BytesIO(picture.encoded)) as sent:
+    host = Host(synthetic_page(tmp_path, working_source=replacement))
+    host.revise_page()
+    [start] = host.opened
+    with Image.open(start) as sent:
         assert sent.size == (3, 9)
+
+
+def test_adding_a_version_as_a_page_is_not_called_unchanged(tmp_path, ready, monkeypatch):
+    """Add as a page says its own sentence; "Page 2 unchanged." is only for a visit
+    that added nothing (it used to follow every visit, even one that added a page)."""
+    page = synthetic_page(tmp_path)
+    host = Host(page)
+
+    def open_and_add(start=None):
+        host.opened.append(start)
+        host.pages.append(SimpleNamespace(image=start))  # Add as a page, finished
+
+    host.open_picture_maker = open_and_add
+    host.revise_page()
+    said = [call.args[0] for call in host.say.call_args_list]
+    assert host.opened and "Page 2 unchanged." not in said
+
+    host = Host(page)
+
+    def open_and_start_adding(start=None):
+        host.opened.append(start)
+        host.busy = True  # Add as a page still reading the picture in
+
+    host.open_picture_maker = open_and_start_adding
+    host.revise_page()
+    assert "Page 2 unchanged." not in [call.args[0] for call in host.say.call_args_list]
+
+
+def test_the_reasons_name_scan_menus_that_exist():
+    assert "Choose Your AI (Ctrl+4)" in scan_revise.NO_ROUTE
+    assert "QUILL settings" not in scan_revise.AI_OFF

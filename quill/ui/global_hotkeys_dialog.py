@@ -7,6 +7,14 @@ include Ctrl, Alt, or Win, since a bare letter would swallow normal typing
 system-wide -- and Clear removes one. Nothing takes effect until Save;
 registration conflicts (another app owns the key) are reported by name
 after saving, and that binding simply stays inactive until changed.
+
+A key with neither Ctrl nor Alt -- Shift and a letter, say -- is refused,
+because it would take that letter from every program. A Ctrl+Alt key with a
+letter or digit is kept but cautioned about once, because on a keyboard with an
+AltGr key it may be how a character is typed
+(:func:`quill.core.family_chords.system_key_warning`). A row with a default key
+(Describe the Active Window, #2282) shows it; clearing one is remembered as
+cleared rather than forgotten, so the default does not come back.
 """
 
 from __future__ import annotations
@@ -24,10 +32,13 @@ _MODIFIER_ORDER = ("Ctrl", "Shift", "Alt")
 class _CaptureDialog:
     """Reads exactly one key combination and returns it as a binding string."""
 
-    def __init__(self, parent: object, *, label: str) -> None:
+    def __init__(
+        self, parent: object, *, label: str, announce: Callable[[str], None] | None = None
+    ) -> None:
         import wx
 
         self._wx = wx
+        self._announce = announce or (lambda _message: None)
         self.result: str | None = None
         self.dialog = wx.Dialog(parent, title=f"Assign hotkey: {label}")
         root = wx.BoxSizer(wx.VERTICAL)
@@ -67,7 +78,11 @@ class _CaptureDialog:
         if event.AltDown():
             modifiers.append("Alt")
         if not any(m in ("Ctrl", "Alt") for m in modifiers):
-            self._sink.SetValue("Include Ctrl or Alt...")
+            # Shift-only is refused: Shift and a letter is that capital letter,
+            # and a system-wide key would take it from every program.
+            refusal = "Not without Ctrl or Alt: that key would stop typing everywhere."
+            self._sink.SetValue(refusal)
+            self._announce(refusal)  # a value change in a focused field is not read
             return
         self.result = "+".join([*modifiers, key_name])
         self.dialog.EndModal(wx.ID_OK)
@@ -102,12 +117,14 @@ class GlobalHotkeysDialog:
         current: dict[str, str],
         show_modal_fn: Callable[..., int] | None = None,
         announce_cb: Callable[[str], None] | None = None,
+        defaults: dict[str, str] | None = None,
     ) -> None:
         import wx
 
         self._wx = wx
         self._commands = commands
-        self._bindings = dict(current)
+        self._defaults = dict(defaults or {})
+        self._bindings = {**self._defaults, **dict(current)}
         self._show_modal_fn = show_modal_fn
         self._announce = announce_cb or (lambda _m: None)
         self._result: dict[str, str] | None = None
@@ -152,9 +169,16 @@ class GlobalHotkeysDialog:
         self._list.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._on_assign())
         self._reload()
 
+    def _binding(self, command_id: str) -> str:
+        """The key a row really has: "" for none, a cleared default included."""
+        from quill.core.family_chords import GLOBAL_HOTKEY_OFF
+
+        binding = self._bindings.get(command_id, "").strip()
+        return "" if binding == GLOBAL_HOTKEY_OFF else binding
+
     def _row_label(self, index: int) -> str:
         command_id, label, _needs = self._commands[index]
-        binding = self._bindings.get(command_id, "").strip()
+        binding = self._binding(command_id)
         return f"{label} — {binding}" if binding else f"{label} — (not assigned)"
 
     def _reload(self, select: int | None = None) -> None:
@@ -168,24 +192,38 @@ class GlobalHotkeysDialog:
         if index < 0:
             return
         command_id, label, _needs = self._commands[index]
-        capture = _CaptureDialog(self.dialog, label=label)
+        capture = _CaptureDialog(self.dialog, label=label, announce=self._announce)
         binding = capture.show()
         if not binding:
             return
+        from quill.core.family_chords import system_key_warning
+
         taken = [cid for cid, b in self._bindings.items() if b == binding and cid != command_id]
         for cid in taken:
-            self._bindings.pop(cid, None)
+            self._clear(cid)
         self._bindings[command_id] = binding
         self._reload(select=index)
         suffix = " (reassigned from another command)" if taken else ""
-        self._announce(f"{label} set to {binding}{suffix}")
+        warning = system_key_warning(binding)
+        self._announce(f"{label} set to {binding}{suffix}" + (f". {warning}" if warning else ""))
+
+    def _clear(self, command_id: str) -> bool:
+        """Clear one row; True when it had a key. A default is remembered as cleared."""
+        from quill.core.family_chords import GLOBAL_HOTKEY_OFF
+
+        had = bool(self._binding(command_id))
+        if command_id in self._defaults:
+            self._bindings[command_id] = GLOBAL_HOTKEY_OFF
+        else:
+            self._bindings.pop(command_id, None)
+        return had
 
     def _on_clear(self) -> None:
         index = self._list.GetSelection()
         if index < 0:
             return
         command_id, label, _needs = self._commands[index]
-        if self._bindings.pop(command_id, None) is not None:
+        if self._clear(command_id):
             self._reload(select=index)
             self._announce(f"{label}: hotkey cleared")
 

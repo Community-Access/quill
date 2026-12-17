@@ -139,3 +139,19 @@ def test_an_unstorable_quillin_id_keeps_settings_in_memory(
     dispatcher.handle({"id": 1, "method": "set_setting", "args": ["k", "v"]})
     reply: dict[str, Any] = dispatcher.handle({"id": 2, "method": "get_setting", "args": ["k"]})
     assert reply["value"] == "v"
+
+
+def test_damaged_preferences_refuse_handler_save(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    monkeypatch.setattr(quillin_settings, "app_data_dir", lambda: tmp_path)
+    path = quillin_settings.settings_path_for("com.example.t")
+    path.parent.mkdir()
+    path.write_bytes(b'{"unfinished":')
+    dispatcher = ApiDispatcher(
+        _manifest(CAP_SETTINGS_OWN_READ, CAP_SETTINGS_OWN_WRITE),
+        _NoServices(),  # type: ignore[arg-type]
+    )
+    reply = dispatcher.handle({"id": 1, "method": "set_setting", "args": ["count", "words"]})
+    assert reply["ok"] is False
+    assert path.read_bytes() == b'{"unfinished":'

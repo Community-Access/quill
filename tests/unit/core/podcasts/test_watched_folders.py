@@ -84,7 +84,13 @@ def test_move_takes_the_original_into_casts_folder(tmp_path: Path) -> None:
     original = _audio(source / "note.mp3")
     library = PodcastLibrary()
     folder = wf.WatchedFolder(path=str(source), original="move", min_seconds=0)
-    _r, added = _look(library, folder, tmp_path / "managed")
+    library.watched_folders.append(folder)
+    result, added = _look(library, folder, tmp_path / "managed")
+    assert original.exists()
+    move = result.arrivals[0].move
+    assert move is not None
+    save_library(tmp_path, library)
+    assert wf.finish_moves(tmp_path, [move]) == 1
     assert not original.exists()
     assert Path(added[0][1].downloaded_path).exists()
 
@@ -182,3 +188,21 @@ def test_a_file_settles_only_when_it_stops_growing(tmp_path: Path) -> None:
 @pytest.mark.parametrize("path", ["\\\\server\\share", "//server/share"])
 def test_a_network_path_is_recognised(path: str) -> None:
     assert wf.is_network_path(path)
+
+
+def test_future_dated_file_arrives_once_when_readable(tmp_path: Path, monkeypatch) -> None:
+    source = tmp_path / "Recorder"
+    original = _audio(source / "tomorrow.mp3", age=-86_400)
+    library = PodcastLibrary()
+    folder = wf.WatchedFolder(path=str(source), min_seconds=0)
+    library.watched_folders.append(folder)
+    dest = tmp_path / "managed"
+    with monkeypatch.context() as patch:
+        patch.setattr(wf, "_openable", lambda path: False)
+        waiting, added = _look(library, folder, dest)
+        assert waiting.still_arriving == 1 and added == []
+
+    result, added = _look(library, folder, dest)
+    assert result.still_arriving == 0 and len(added) == 1
+    assert Path(added[0][1].downloaded_path).read_bytes() == original.read_bytes()
+    assert _look(library, folder, dest)[1] == []

@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw
 
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.document import ScanPage
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class OnlineWorkflow(unittest.TestCase):
@@ -74,7 +75,7 @@ class OnlineWorkflow(unittest.TestCase):
                 patch.object(
                     wx.FileDialog, "GetPath", return_value=str(source.with_suffix(".pdf"))
                 ),
-                patch("quill.apps.scan_online.show_modal_dialog", side_effect=dialog),
+                answer_modal("quill.apps.scan_online.show_modal_dialog", dialog),
             ):
                 for scenario in (
                     "safe",

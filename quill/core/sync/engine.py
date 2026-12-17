@@ -33,6 +33,9 @@ from quill.core.sync.transports import Transport
 
 logger = logging.getLogger(__name__)
 
+#: ``Conflict.field`` for a remote delete that lost to a newer local edit.
+TOMBSTONE_CONFLICT_FIELD = "deleted"
+
 
 class SyncEngine:
     """Local-first sync over a RecordStore with a vault key."""
@@ -55,6 +58,8 @@ class SyncEngine:
         self.data_dir = Path(data_dir)
         (self.data_dir / "sync" / "objects").mkdir(parents=True, exist_ok=True)
         self.log_path = self.data_dir / "sync" / "log.jsonl"
+        # entity id -> newest logged edit time, rebuilt at the start of each pull
+        self._edited_ms: dict[str, int] = {}
 
     # -- local commit log ----------------------------------------------------
 
@@ -149,13 +154,14 @@ class SyncEngine:
         ordered = self._order_commits(transport, new_ids)
         conflicts: list[Conflict] = []
         applied = 0
+        self._edited_ms = self._last_edit_times()
         for cid in ordered:
             commit = transport.read_commit(cid)
             if commit is None:
                 continue
             try:
                 for entry in commit.entries:
-                    conflicts.extend(self._apply_entry(transport, entry))
+                    conflicts.extend(self._apply_entry(transport, entry, commit.created))
             except (OSError, ValueError):
                 # An object another machine is still uploading, or one named by
                 # a bad hash: leave this commit out of the log so the next sync
@@ -163,8 +169,30 @@ class SyncEngine:
                 logger.warning("sync: commit %s is not complete here yet", cid)
                 continue
             self._append_log(commit)
+            self._note_edits(self._edited_ms, commit)
             applied += 1
         return applied, conflicts
+
+    # -- newest wins: a delete never beats a newer edit (review #2489) ---------
+
+    @staticmethod
+    def _note_edits(edited_ms: dict[str, int], commit: Commit) -> None:
+        for entry in commit.entries:
+            if not entry.tombstone:
+                edited_ms[entry.entity_id] = max(edited_ms.get(entry.entity_id, 0), commit.created)
+
+    def _last_edit_times(self) -> dict[str, int]:
+        """Entity id -> ``created`` of the newest logged commit that wrote it.
+
+        The log is the one clock every device shares the meaning of: a commit's
+        ``created`` is when its device recorded the change, and the callers
+        commit local edits before they pull. A record's own modified field is
+        the adapter's business and opaque here.
+        """
+        edited_ms: dict[str, int] = {}
+        for commit in self._read_log():
+            self._note_edits(edited_ms, commit)
+        return edited_ms
 
     def _order_commits(self, transport: Transport, ids: set[str]) -> list[str]:
         # Walk each new commit's parent chain until we hit a known commit.
@@ -196,8 +224,26 @@ class SyncEngine:
                 ordered.append(cid)
         return ordered
 
-    def _apply_entry(self, transport: Transport, entry: ManifestEntry) -> list[Conflict]:
+    def _apply_entry(
+        self, transport: Transport, entry: ManifestEntry, deleted_at: int = 0
+    ) -> list[Conflict]:
         if entry.tombstone:
+            edited_at = self._edited_ms.get(entry.entity_id, 0)
+            if edited_at > deleted_at and self.store.get_record(entry.entity_id) is not None:
+                # Edited here after it was deleted there: keep it, and say so.
+                return [
+                    Conflict(
+                        entity_id=entry.entity_id,
+                        field=TOMBSTONE_CONFLICT_FIELD,
+                        local="Changed on this device",
+                        remote="Deleted on another device",
+                        merged="Kept this device's version",
+                        message=(
+                            "Deleted on another device, but changed on this one afterwards. "
+                            "This device's version was kept."
+                        ),
+                    )
+                ]
             self.store.delete_record(entry.entity_id)
             return []
         blob = transport.read_object(entry.blob_hash)

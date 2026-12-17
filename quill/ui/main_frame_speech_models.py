@@ -111,6 +111,8 @@ class SpeechModelsMixin:
             progress(message, int(fraction * 100), 100)
 
         try:
-            return finish(provider.transcribe_file(request, _on_progress))  # type: ignore[attr-defined]
+            from quill.core.transcription.service import transcribe_provider
+
+            return finish(transcribe_provider(provider, request, _on_progress))
         finally:
             discard_recording(wav_path)

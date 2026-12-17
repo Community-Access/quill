@@ -187,3 +187,37 @@ def test_a_request_appended_while_draining_is_not_lost(
     assert [r.path for r in first if r is not None] == [tmp_path / "first.txt"]
     second = drain_open_requests()
     assert [r.path for r in second if r is not None] == [late]
+
+
+def test_radio_waits_for_an_active_writer_without_claiming_its_batch(
+    tmp_path: Path, monkeypatch
+) -> None:
+    from quill.core.file_lock import guarded_write
+
+    monkeypatch.setattr(ipc, "app_data_dir", lambda: tmp_path)
+    enqueue_open_request(None, slot="radio")
+    queue = ipc._queue_file_path("radio")
+    with guarded_write(queue, require_lock=True):
+        assert drain_open_requests(slot="radio") == []
+        assert queue.is_file()
+    assert drain_open_requests(slot="radio") == [None]
+
+
+def test_retry_an_unavailable_claim_before_the_next_batch(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(ipc, "app_data_dir", lambda: tmp_path)
+    first, second = tmp_path / "one.mp3", tmp_path / "two.mp3"
+    enqueue_open_request(first, slot="radio")
+    read = Path.read_text
+
+    def unavailable(path, *args, **kwargs):
+        if "draining" in path.name:
+            raise PermissionError("busy")
+        return read(path, *args, **kwargs)
+
+    with monkeypatch.context() as busy:
+        busy.setattr(Path, "read_text", unavailable)
+        assert drain_open_requests(slot="radio") == []
+    enqueue_open_request(second, slot="radio")
+    for expected in (first, second):
+        assert [r.path for r in drain_open_requests(slot="radio") if r] == [expected]
+    assert drain_open_requests(slot="radio") == []

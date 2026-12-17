@@ -366,6 +366,9 @@ def _apply(host: Any, show_id: str, guid: str, answer: ChapterAnswer) -> None:
     # Only adopt into the player when this is still the episode being played.
     if getattr(host, "_podcast_chapters_key", None) == (show_id, guid):
         host._podcast_current_chapters = chapters
+        from quill.ui.podcasts.main_chapter_controls import refresh_main_chapter_controls
+
+        refresh_main_chapter_controls(host)
         host._podcast_chapters_source = SOURCE_LABELS.get(answer.source, answer.source)
         # Kept so "How were these found?" can answer without recomputing.
         host._podcast_chapters_report = describe(answer)

@@ -119,7 +119,7 @@ class GitHubCompareBranchesDialog:
         files_sizer.Add(self._files, 1, wx.EXPAND | wx.ALL, 6)
         files_sizer.Add(wx.StaticText(files_panel, label="Differences"), 0, wx.LEFT | wx.TOP, 6)
         self._detail = wx.TextCtrl(
-            files_panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP | wx.TE_RICH2
+            files_panel, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_WORDWRAP
         )
         self._detail.SetHelpText(
             "The differences of the selected file, read-only. Arrow through it line by line; "

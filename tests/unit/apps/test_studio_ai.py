@@ -120,10 +120,13 @@ def test_the_ai_menu_has_the_family_rows_on_the_editors_keys(studio) -> None:
         "&Recording Pre-flight Check (needs an AI that runs tasks)...\tCtrl+3",
         "&Narrate a Recording (needs an AI that runs tasks)...\tCtrl+Shift+3",
         "&Describe a Picture...\tCtrl+F5",
+        "Describe from Ca&mera...\tCtrl+Alt+C",
         "Describe a &Folder...\tCtrl+Shift+F5",
         "Stop Describing the Fo&lder\tAlt+Shift+F5",
         "Describ&e Again...\tCtrl+Alt+F5",
         "Sa&ve Described Copies...\tCtrl+Alt+F6",
+        "Chec&k AI Description...\tAlt+Shift+F3",
+        "Cop&y Picture with Description...\tCtrl+Shift+F6",
         "Start Watching for C&hanges\tCtrl+F9",
         "S&top Watching for Changes\tCtrl+Shift+F9",
         "&Which AI Am I Using\tCtrl+8",
@@ -140,7 +143,7 @@ def test_the_ai_menu_has_the_family_rows_on_the_editors_keys(studio) -> None:
         "Use My Chat&GPT Subscription...\tAlt+F5",
         "AI U&sage...\tCtrl+Alt+Shift+F2",
         "&Privacy Agreement...\tAlt+Shift+F2",
-        "Set &Up AI...\tCtrl+Alt+Shift+A",
+        "Set &Up AI...\tAlt+Shift+U",
     ]
     for command_id in (
         "tools.hosted_ai_which",

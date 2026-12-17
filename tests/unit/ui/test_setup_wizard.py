@@ -233,6 +233,46 @@ def test_run_setup_wizard_uses_show_modal_fn_when_provided(monkeypatch) -> None:
     assert settings.setup_wizard_completed is True
 
 
+def test_a_wizard_closed_and_already_destroyed_is_an_abort_not_a_crash(monkeypatch) -> None:
+    """Cancel on first run, with the dialog gone before the teardown reaches it.
+
+    Destroy() on a dead wx window raises RuntimeError. Raised from the
+    ``finally``, it threw away the answer, so the first-run fallback never ran
+    and the wizard came back on every start (Kelly Ford, 2026-12-07).
+    """
+    import sys
+    import types
+
+    from quill.ui.setup_wizard import run_setup_wizard
+
+    class _DeadDialog:
+        aborted_first_run = False  # its Cancel handler never ran
+
+        def __bool__(self) -> bool:
+            return False  # what a destroyed wx window answers
+
+        def Destroy(self):
+            raise RuntimeError("wrapped C/C++ object of type SetupWizardDialog has been deleted")
+
+    class _Pages:
+        def __new__(cls, *_args, **_kwargs):
+            return _DeadDialog()
+
+    fake_pages = types.ModuleType("quill.ui.setup_wizard_pages")
+    fake_pages.SetupWizardDialog = _Pages  # type: ignore[attr-defined]
+    monkeypatch.setitem(sys.modules, "quill.ui.setup_wizard_pages", fake_pages)
+
+    class _Settings:
+        setup_wizard_completed = False
+
+    settings = _Settings()
+    completed, aborted = run_setup_wizard(
+        None, settings, object(), show_modal_fn=lambda _dlg, _label: -1
+    )
+    assert (completed, aborted) == (False, True)
+    assert settings.setup_wizard_completed is False  # the caller's fallback sets it
+
+
 def test_welcome_page_preview_coerces_lazy_gettext_to_str() -> None:
     # #261: wxPython's strict TextCtrl overload checker on Windows rejects a
     # _LazyString from `lazy_gettext(...)` when passed directly as `value=`.

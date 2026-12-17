@@ -76,6 +76,11 @@ class SleepTimerDialog:
         self._preset_choice.SetSelection(0)
         root.Add(self._preset_choice, 0, wx.EXPAND | wx.ALL, 10)
 
+        # The spin's own caption, with its unit, built just before it: after the
+        # choice above, its edit had no name at all (GATE-CTLLABEL).
+        root.Add(
+            wx.StaticText(self.dialog, label="Custom duration, minutes:"), 0, wx.LEFT | wx.RIGHT, 10
+        )
         self._custom_ctrl = wx.SpinCtrl(self.dialog, min=1, max=600)
         self._custom_ctrl.SetValue(30)
         self._custom_ctrl.SetName("Custom sleep timer duration, in minutes")

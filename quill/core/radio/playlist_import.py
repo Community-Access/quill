@@ -48,7 +48,7 @@ def parse_m3u(text: str) -> list[RadioStation]:
     seen: set[str] = set()
     pending_name = ""
     for raw in text.splitlines():
-        line = raw.strip()
+        line = raw.strip().removeprefix("\ufeff").strip()
         if not line:
             continue
         if line.upper().startswith("#EXTINF"):
@@ -113,7 +113,7 @@ def read_playlist_file(path: Path) -> list[RadioStation]:
     Raises ``OSError`` when the file cannot be read and
     :class:`PlaylistFormatError` for hostile XML; the importer reports both.
     """
-    text = path.read_text(encoding="utf-8", errors="replace")
+    text = path.read_text(encoding="utf-8-sig", errors="replace")
     return parse_playlist_file(text, path.name)
 
 

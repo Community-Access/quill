@@ -10,7 +10,8 @@ it again in every app:
    Subscription, Connect or Sign Out, Usage, Web Searches Left and the Privacy
    Agreement. These are windows a person opens a few times a year, and every one
    keeps its shortcut key, so moving them a level down costs nothing to the
-   person who uses the key and takes six rows out of everybody's way.
+   person who uses the key and takes six rows out of everybody's way. Set Up
+   Cloud Transcription (transcription plan 5a) joined them on 2026-12-15.
 
 Before this, the editors' AI menu was sixteen rows with one separator, with Ask
 About an Image and Tidy Dictated Text sitting among the account rows, and each
@@ -53,6 +54,8 @@ ACCOUNT_HANDLERS: tuple[str, ...] = (
     "cmd_ai_sign_in",
     "cmd_ai_usage",
     "cmd_ai_web_searches",
+    # Transcription plan 5a: the cloud transcription keys, a once-a-year window.
+    "cmd_cloud_transcription_setup",
     "cmd_ai_privacy",
 )
 

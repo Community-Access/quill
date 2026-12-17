@@ -11,13 +11,11 @@ The three commands, and why there are three rather than one:
   (:mod:`quill.ui.transcript_reader`) with **timed cues**, so it can follow the
   audio, take you to the moment a line was spoken, and say where a search hit
   falls. This is the one that was missing.
-* **Open Transcript in Editor** hands the flat text to QUILL as a document. Kept
-  exactly as it was -- it is a different thing to want, and the reader offers it
-  as a button rather than replacing it.
-* **Save Transcript As** writes it to a file. Also unchanged here; the reader has
-  its own Save that keeps the timings.
+* **Open Transcript in Editor** uses the same speaker edits and display options.
+* **Save Transcript As** chooses one of the reader's formats.
+* **Rename Speakers** opens that episode's reader and its speaker picker.
 
-One fetch path serves all three (:func:`fetch_then`), on the task manager and
+One fetch path serves all four (:func:`read_transcript`), on the task manager and
 never on the UI thread, with the feed's own authentication where the feed needs
 it and a Safe Mode refusal. A fetched transcript is cached on the way past, so
 Search Everywhere finds it later with no second request.
@@ -42,7 +40,39 @@ def _transcript_detail(host: Any) -> str:
     return ""
 
 
-def read_transcript(host: Any, show: Any, episode: Any) -> None:
+def has_transcript(show: Any, episode: Any) -> bool:
+    from quill.core.podcasts.transcripts import has_cached_transcript
+
+    return bool(
+        getattr(episode, "transcript_url", "")
+        or has_cached_transcript(getattr(show, "id", ""), getattr(episode, "guid", ""))
+    )
+
+
+def _cached(show: Any, episode: Any) -> Any:
+    """Prefer an explicitly made recording. A published transcript may have changed."""
+    from quill.core.podcasts import transcripts
+    from quill.core.transcription.reader_session import ReaderSession
+    from quill.core.transcription.recording_result import cast_recording
+
+    vtt = transcripts.load_cached_transcript_vtt(show.id, episode.guid)
+    if vtt:
+        doc, cues, store = cast_recording(show.id, episode.guid, vtt)
+        if doc and cues:
+            session = ReaderSession.open(doc, cues=cues)
+            session.store = store
+            return session
+    if getattr(episode, "transcript_url", ""):
+        return None
+    if vtt:
+        rows = transcripts.parse_vtt_or_srt_cues(vtt)
+        if rows:
+            return rows
+    text = transcripts.load_cached_transcript(show.id, episode.guid)
+    return [transcripts.TranscriptCue(0, 0, line) for line in text.splitlines() if line.strip()]
+
+
+def read_transcript(host: Any, show: Any, episode: Any, *, action: str = "read") -> None:
     """Open the episode's transcript in the shared reader.
 
     Cues rather than text, because the whole point of the reader is the timings.
@@ -52,27 +82,28 @@ def read_transcript(host: Any, show: Any, episode: Any) -> None:
     from quill.core.podcasts import feed_auth
     from quill.core.podcasts import transcripts as transcripts_module
 
-    if not getattr(episode, "transcript_url", ""):
-        # Said plainly rather than offered and then refused. Publishing a
-        # transcript is optional, and an episode without one is ordinary.
+    if not has_transcript(show, episode):
         host._announce(
-            f"{episode.title} has no published transcript. "
-            "You can transcribe the downloaded audio in QUILL instead."
+            f"{episode.title} has no transcript. Download the episode and choose Make a Transcript."
         )
         return
     if host._task_manager is None:
         host._announce("Transcript fetching is unavailable right now.")
         return
 
-    host._announce("Fetching transcript...")
-    auth_header = feed_auth.auth_header_for_url(show, episode.transcript_url)
+    host._announce("Opening transcript...")
 
-    def _work(**_kwargs: object) -> list:
+    def _work(**_kwargs: object) -> Any:
+        local = _cached(show, episode)
+        if local is not None:
+            return local
+        auth_header = feed_auth.auth_header_for_url(show, episode.transcript_url)
         cues = transcripts_module.fetch_transcript_cues(
             episode.transcript_url,
             episode.transcript_type,
             safe_mode=host._safe_mode,
             auth_header=auth_header,
+            include_untimed=True,
         )
         if cues:
             # Cache the text form on the way past, so Search Everywhere finds
@@ -83,7 +114,7 @@ def read_transcript(host: Any, show: Any, episode: Any) -> None:
         return cues
 
     def _ok(_op: str, cues: object) -> None:
-        host._wx.CallAfter(_open_reader, host, show, episode, cues)
+        host._wx.CallAfter(_open_reader, host, show, episode, cues, action)
 
     def _failed(_op: str, error: object) -> None:
         from quill.ui.podcasts.failure_report import report_failure
@@ -93,10 +124,15 @@ def read_transcript(host: Any, show: Any, episode: Any) -> None:
     host._task_manager.submit("podcast-transcript-cues", _work, on_success=_ok, on_failure=_failed)
 
 
-def _open_reader(host: Any, show: Any, episode: Any, cues: object) -> None:
+def _open_reader(host: Any, show: Any, episode: Any, cues: object, action: str = "read") -> None:
+    from quill.core.podcasts.chapter_sources import parse_show_notes_chapters, psc_chapters
+    from quill.core.transcription.document import Section, TranscriptFormatError
+    from quill.core.transcription.reader_session import ReaderSession
+    from quill.core.transcription.reader_source import from_recording
     from quill.ui.podcasts.transcript_window import open_transcript_window
 
-    rows = list(cues) if isinstance(cues, list) else []
+    cached = cues if isinstance(cues, ReaderSession) else None
+    rows = list(cached.cues) if cached else list(cues) if isinstance(cues, list) else []
     if not rows:
         host._announce(
             f"{episode.title}'s transcript could not be read. "
@@ -104,19 +140,77 @@ def _open_reader(host: Any, show: Any, episode: Any, cues: object) -> None:
         )
         return
     controller = getattr(host, "_controller", None)
-    playing = _is_playing(controller, episode)
+    chapters = psc_chapters(episode) or parse_show_notes_chapters(
+        getattr(episode, "description", "") or ""
+    )
+    sections = tuple(Section(chapter.title, chapter.start_ms) for chapter in chapters)
+    series = str(getattr(show, "title", "") or "")
+    try:
+        session = cached or from_recording(
+            rows,
+            title=episode.title,
+            show=series,
+            key=f"cast:{show.id}:{episode.guid}",
+            sections=sections,
+            legacy=_transcript_detail(host),
+        )
+    except TranscriptFormatError as error:
+        host._announce(str(error))
+        return
+    if action == "summary":
+        from quill.ui.recording_outline import review_recording
+
+        review_recording(host, "cast", session)
+        return
+    if action == "save":
+        from quill.core.transcription.reader_store import recording_format
+        from quill.ui.dialog_contract import show_modal_dialog
+        from quill.ui.transcript_reader_save import save_as
+
+        app = str(getattr(host, "_handoff_source_app", "") or "QUILL")
+        save_as(
+            host.dialog,
+            session,
+            host._announce,
+            default=recording_format(app, "md"),
+            app=app,
+            modal=getattr(host, "_show_modal_dialog", None) or show_modal_dialog,
+        )
+        return
+    if action == "editor":
+        from quill.core.editor_handoff import reader_document
+
+        document, line = reader_document(
+            session,
+            0,
+            source_app=getattr(host, "_handoff_source_app", "") or "QUILL",
+            bookmarks=_episode_bookmarks(show, episode),
+        )
+        host._on_send_show_notes(
+            document, kind="transcript", title=episode.title, show=series, line=line, wrapped=True
+        )
+        return
+    playing = session.timed and _is_playing(controller, episode)
     # A peer (qc.md Phase 4): one Transcript window, raised with this episode.
-    open_transcript_window(
+    from quill.ui.podcasts.recording import people
+
+    window = open_transcript_window(
         host,
         host.dialog,
         title=episode.title,
+        speaker_names=people(episode),
         cues=rows,
+        session=session,
         # Jumping is offered only while *this* episode is the one playing.
         # Seeking a different episode to a line in this transcript would be
         # worse than not offering it -- and it is why Find says "Enter plays
         # from here" only when there is something to play.
-        position_ms=controller.position_ms if (controller is not None and playing) else None,
-        seek_to_ms=(lambda ms: bool(controller.seek_to(ms))) if playing else None,
+        position_ms=(lambda: controller.position_ms() if _is_playing(controller, episode) else -1)
+        if playing
+        else None,
+        seek_to_ms=(lambda ms: _is_playing(controller, episode) and bool(controller.seek_to(ms)))
+        if playing
+        else None,
         announce=host._announce,
         show_modal_dialog=getattr(host, "_show_modal_dialog", None),
         on_send_to_quill=getattr(host, "_on_send_show_notes", None),
@@ -126,6 +220,8 @@ def _open_reader(host: Any, show: Any, episode: Any, cues: object) -> None:
         source_app=str(getattr(host, "_handoff_source_app", "") or ""),
         bookmarks=_episode_bookmarks(show, episode),
     )
+    if action == "rename" and window.reader:
+        window.reader.rename_speaker(pick=True)
 
 
 def show_title_of(library: Any, episode: Any) -> str:
@@ -160,52 +256,16 @@ def _is_playing(controller: Any, episode: Any) -> bool:
     return bool(state is not None and getattr(state, "episode_guid", "") == episode.guid)
 
 
-# -- the two commands that moved here unchanged ---------------------------------
-
-
 def save_transcript(host: Any, show: Any, episode: Any) -> None:
-    """Write the episode's transcript to a file the listener chooses."""
-    wx = host._wx
-    with wx.FileDialog(  # dialog_button_contract: exempt
-        host.dialog,
-        "Save Transcript As",
-        defaultFile=f"{episode.title}.txt",
-        wildcard="Text files (*.txt)|*.txt|All files (*.*)|*.*",
-        style=wx.FD_SAVE | wx.FD_OVERWRITE_PROMPT,
-    ) as dialog:
-        if dialog.ShowModal() != wx.ID_OK:
-            return
-        target = dialog.GetPath()
-    fetch_then(host, show, episode, lambda text: _write(host, target, text))
-
-
-def _write(host: Any, target: str, text: str) -> None:
-    from pathlib import Path
-
-    try:
-        Path(target).write_text(text, encoding="utf-8", newline="\n")
-    except OSError as error:
-        host._announce(f"Could not save the transcript: {error}")
-        return
-    from quill.core.action_feedback import written_result
-
-    host._announce(written_result("Transcript saved", target))  # FUX-04: and where
+    """Use the same saved names, settings and captions as the episode reader."""
+    read_transcript(host, show, episode, action="save")
 
 
 def open_in_editor(host: Any, show: Any, episode: Any) -> None:
-    """Hand the transcript to QUILL as a document."""
-    send = host._on_send_show_notes
-    if send is None:
+    if host._on_send_show_notes is None:
         host._announce("Opening in the editor is not available here.")
         return
-    title = str(getattr(episode, "title", "") or "")
-    show_title = str(getattr(show, "title", "") or "")
-    fetch_then(
-        host,
-        show,
-        episode,
-        lambda text: send(text, kind="transcript", title=title, show=show_title),
-    )
+    read_transcript(host, show, episode, action="editor")
 
 
 def fetch_then(host: Any, show: Any, episode: Any, consume: object) -> None:

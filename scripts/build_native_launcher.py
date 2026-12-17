@@ -156,6 +156,18 @@ PRODUCTS: dict[str, Product] = {
         icon_dir="converter",
         icon_name="quill-converter",
     ),
+    # QUILL Player's own installer (owner decision 2026-12-15). QuillPlayer.exe,
+    # after the 2.0 rename (Quill Media Player before); app_launcher keeps the
+    # old file name as an alias.
+    "player": Product(
+        key="player",
+        name="QuillPlayer",
+        display="QUILL Player",
+        module="quill.apps.player",
+        version_from="player",
+        icon_dir="player",
+        icon_name="quill-player",
+    ),
     "cast": Product(
         key="cast",
         name="QuillCast",
@@ -176,6 +188,15 @@ PRODUCTS: dict[str, Product] = {
         version_from="inkwell",
         icon_dir="inkwell",
         icon_name="quill-inkwell",
+    ),
+    "quillville": Product(
+        key="quillville",
+        name="QuillVille",
+        display="QuillVille",
+        module="quill.apps.quillville",
+        version_from="quillville",
+        icon_dir="quillville",
+        icon_name="quillville",
     ),
     "transcribe": Product(
         key="transcribe",

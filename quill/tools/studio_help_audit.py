@@ -47,6 +47,7 @@ _SCAN_DIRS: tuple[str, ...] = ("quill/ui/audio_studio",)
 _SCAN_GLOBS: tuple[str, ...] = (
     "quill/apps/studio.py",
     "quill/apps/studio_capture.py",
+    "quill/ui/voice_browser_dialog.py",
     "quill/ui/studio_capture_*.py",
     "quill/apps/studio_demo*.py",
     "quill/ui/studio_demo_*.py",

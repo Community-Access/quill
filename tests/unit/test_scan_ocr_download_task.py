@@ -152,3 +152,88 @@ def test_the_freeze_collects_the_bundled_ocr_engine_and_its_models():
         encoding="utf-8"
     )
     assert "--collect-all rapidocr" in script and "--collect-all openvino" in script
+    # Granite Docling setup installs only from this hashed lock.
+    assert "quill\\io\\scanning\\docling_requirements.txt;quill\\io\\scanning" in script
+
+
+class Box:
+    def __init__(self, value=""):
+        self.value = value
+
+    def GetValue(self):
+        return self.value
+
+
+def test_tesseract_details_say_where_discovery_found_it(monkeypatch, tmp_path):
+    exe = tmp_path / "tesseract.exe"
+    monkeypatch.setattr(scan_ocr_settings, "installed_engine", lambda override: exe)
+    stand = SimpleNamespace(executable=Box())
+    text = scan_ocr_settings.ScanPreferencesDialog._tesseract_location(stand)
+    assert text == f"Found: {exe}"
+
+
+def test_tesseract_details_say_what_to_do_when_not_found(monkeypatch):
+    seen = []
+    monkeypatch.setattr(
+        scan_ocr_settings, "installed_engine", lambda override: seen.append(override)
+    )
+    stand = SimpleNamespace(executable=Box("  D:\OCR  "))
+    text = scan_ocr_settings.ScanPreferencesDialog._tesseract_location(stand)
+    assert seen == ["D:\OCR"]
+    assert text.startswith("Not found") and "Tesseract executable" in text
+
+
+def test_granite_requires_confirmation_then_uses_task_manager(dialog, monkeypatch):
+    from quill.core import net_metered
+    from quill.io.scanning.models import DOCLING_ID, MODEL_BY_ID
+
+    stand, submitted, said = dialog
+    setup = scan_ocr_settings.docling_setup
+    monkeypatch.setattr(setup, "supported", lambda: True)
+    monkeypatch.setattr(setup, "installed", lambda: False)
+    monkeypatch.setattr(setup, "space_problem", lambda: "")
+    monkeypatch.setattr(setup, "ram_advice", lambda: "Low memory warning")
+    monkeypatch.setattr(net_metered, "connection_cost", lambda: net_metered.METERED)
+    monkeypatch.setattr(setup, "install", lambda progress, cancel: progress(0.25, "Installing"))
+    stand.selected = lambda: MODEL_BY_ID[DOCLING_ID]
+    dialog_type = scan_ocr_settings.ScanPreferencesDialog
+    stand._begin_download = lambda spec: dialog_type._begin_download(stand, spec)
+    questions = []
+    stand._ask = lambda question: questions.append(question)
+    dialog_type._on_setup(stand, None)
+    assert not submitted and "metered" in questions[0] and "12 GB" in questions[0]
+    assert "Low memory warning" in questions[0]
+    stand._ask = lambda _: True
+    dialog_type._on_setup(stand, None)
+    [(_, work, options)] = submitted
+    work(progress_callback=lambda step: options["on_progress"]("op", step))
+    assert "Installing" in said[-1]
+
+
+def test_finished_granite_setup_keeps_the_persons_docling_executable(dialog):
+    from quill.io.scanning.models import DOCLING_ID, MODEL_BY_ID
+
+    stand, _submitted, said = dialog
+    stand.docling = Box("D:\Tools\docling.exe")
+    stand.docling.ChangeValue = stand.docling.SetValue = lambda value: setattr(
+        stand.docling, "value", value
+    )
+    stand.models = Field()
+    stand._download_finished(MODEL_BY_ID[DOCLING_ID], None)
+    assert stand.docling.GetValue() == "D:\Tools\docling.exe"
+    assert said[-1].endswith("is ready for OCR.")
+
+
+def test_granite_space_warning_precedes_consent(dialog, monkeypatch):
+    from quill.io.scanning.models import DOCLING_ID, MODEL_BY_ID
+
+    stand, submitted, said = dialog
+    setup = scan_ocr_settings.docling_setup
+    monkeypatch.setattr(setup, "supported", lambda: True)
+    monkeypatch.setattr(setup, "installed", lambda: False)
+    monkeypatch.setattr(setup, "space_problem", lambda: "Free 12 GB")
+    stand.selected = lambda: MODEL_BY_ID[DOCLING_ID]
+    stand._tell = lambda message, warning: said.append((message, warning))
+    scan_ocr_settings.ScanPreferencesDialog._on_setup(stand, None)
+    assert said == [("Free 12 GB", True)]
+    assert not submitted

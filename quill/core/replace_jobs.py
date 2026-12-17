@@ -34,7 +34,12 @@ from pathlib import Path
 from typing import Any
 
 from quill.core.error_codes import CodedError
-from quill.core.storage import write_json_atomic
+from quill.core.storage import (
+    StoreUnreadableError,
+    quarantine_damaged,
+    read_json_strict,
+    write_json_atomic,
+)
 
 __all__ = [
     "JOBS_FILE_NAME",
@@ -45,6 +50,7 @@ __all__ = [
     "describe_run",
     "describe_step",
     "load_replace_jobs",
+    "load_replace_jobs_for_edit",
     "run_job",
     "save_replace_jobs",
     "step_error",
@@ -149,7 +155,9 @@ def _job_from(payload: object) -> ReplaceJob | None:
     if not isinstance(name, str) or not name.strip():
         return None
     raw_steps = payload.get("steps", [])
-    steps = [s for s in (_step_from(one) for one in raw_steps or []) if s is not None]
+    if not isinstance(raw_steps, list):
+        raw_steps = []
+    steps = [s for s in (_step_from(one) for one in raw_steps) if s is not None]
     return ReplaceJob(name=name.strip(), steps=steps)
 
 
@@ -164,8 +172,38 @@ def load_replace_jobs(path: Path) -> list[ReplaceJob]:
         payload: Any = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return _samples()
+    return _jobs_from(payload)
+
+
+def _jobs_from(payload: Any) -> list[ReplaceJob]:
     raw_jobs = payload.get("jobs", []) if isinstance(payload, dict) else []
-    return [job for job in (_job_from(one) for one in raw_jobs or []) if job is not None]
+    if not isinstance(raw_jobs, list):
+        return []
+    return [job for job in (_job_from(one) for one in raw_jobs) if job is not None]
+
+
+def load_replace_jobs_for_edit(path: Path) -> list[ReplaceJob]:
+    """The jobs to edit and then save back: never "empty" for a file that failed.
+
+    A missing file gives the samples. A file that exists but could not be read
+    (a sharing violation) raises :class:`StoreUnreadableError` so the caller
+    saves nothing over it. A damaged file is moved aside as ``<name>.bad-<n>``
+    first and the samples are returned, so the user's bytes are never
+    overwritten (#2998, family #3843).
+    """
+    try:
+        payload: Any = read_json_strict(path, None)
+    except StoreUnreadableError as exc:
+        if not exc.damaged or quarantine_damaged(path) is None:
+            raise
+        return _samples()
+    if payload is None:
+        return _samples()
+    if not isinstance(payload, dict):
+        if quarantine_damaged(path) is None:
+            raise StoreUnreadableError(f"{path.name} is damaged; it was left as it is.")
+        return _samples()
+    return _jobs_from(payload)
 
 
 def save_replace_jobs(path: Path, jobs: list[ReplaceJob]) -> None:

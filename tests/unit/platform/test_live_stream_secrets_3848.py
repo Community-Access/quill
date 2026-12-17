@@ -40,6 +40,22 @@ def test_going_live_registers_the_password_for_redaction() -> None:
     assert PASSWORD not in redaction.redact_text_for_bundle(line)
 
 
+def test_every_password_mapping_value_is_registered_for_redaction() -> None:
+    extra = "second-server-secret-9912"
+    live_stream.LiveStream(
+        _settings(),
+        PASSWORD,
+        ffmpeg="ffmpeg",
+        sources=[],
+        on_event=lambda *_a: None,
+        passwords={"server-two": extra},
+    )
+    line = f"{PASSWORD} {extra}"
+    scrubbed = redaction.redact_known_secrets(line)
+    assert PASSWORD not in scrubbed
+    assert extra not in scrubbed
+
+
 def test_a_connection_test_registers_the_password_before_anything_runs(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

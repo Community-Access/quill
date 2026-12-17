@@ -55,7 +55,7 @@ class CastViewMenuMixin:
     """
 
     def _build_view_menu(self, menu_bar: wx.MenuBar) -> None:
-        """Append &View. Called by ``_build_menu_bar`` after &Downloads."""
+        """Append &View. Called by ``_build_menu_bar`` after &Podcasts."""
         view_menu = wx.Menu()
         self._append_places(view_menu)
         view_menu.AppendSeparator()
@@ -150,7 +150,7 @@ class CastViewMenuMixin:
         from quill.core.podcasts import places as places_model
 
         find_id = wx.NewIdRef()
-        view_menu.Append(find_id, "Fi&nd\tCtrl+F")
+        view_menu.Append(find_id, "&Find\tCtrl+F")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.focus_library_find(), id=find_id)
         self._keep_menu_ids(find_id)
         rows = {
@@ -238,28 +238,80 @@ class CastViewMenuMixin:
         self._announce(f"Episodes sorted {label.lower()}.")
 
     def _append_library_view_items(self, view_menu: wx.Menu) -> None:
-        """Show, Sort Episodes, Hide Caught-Up Podcasts (R1) and the Inbox's folder scope (R4)."""
+        """Show, Sort Episodes, Sort Podcasts, Library and Inbox, and Lineups.
+
+        Sort Podcasts came from the Podcasts menu and Lineups from Episode when
+        the menus were reorganised (R-MENUS, 2026-12-15): both change what the
+        library shows, which is this menu's question.
+        """
         self._append_show_and_sort(view_menu)
-        self._hide_caught_up_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(
-            self._hide_caught_up_item_id, "Hide Caught-&Up Podcasts\tCtrl+Shift+H"
+        self._append_sort_podcasts(view_menu)
+        self._append_library_and_inbox(view_menu)
+        lineups_id = wx.NewIdRef()
+        self._area_row(
+            view_menu,
+            "lineups",
+            lineups_id,
+            self._menu_label("Line&ups...", "podcasts.lineups"),
         )
-        view_menu.Check(self._hide_caught_up_item_id, self._podcast_history.hide_caught_up)
+        self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_lineups(), id=lineups_id)
+        self._keep_menu_ids(lineups_id)
+
+    def _append_sort_podcasts(self, view_menu: wx.Menu) -> None:
+        """Sort Podcasts: how the library tree orders shows. Radio items so the
+        current mode is always visible; "custom" is also entered implicitly by
+        Alt+Up/Alt+Down on a show (see _on_library_move_show)."""
+        sort_menu = wx.Menu()
+        self._sort_mode_menu_ids: dict[str, object] = {}
+        for mode, label in (
+            ("title_az", "&Ascending (A to Z)"),
+            ("title_za", "&Descending (Z to A)"),
+            ("custom", "&Custom Order"),
+        ):
+            mode_id = wx.NewIdRef()
+            self._sort_mode_menu_ids[mode] = mode_id
+            sort_menu.AppendRadioItem(mode_id, label)
+            self.frame.Bind(wx.EVT_MENU, lambda _e, m=mode: self._set_show_sort_mode(m), id=mode_id)
+            self._keep_menu_ids(mode_id)
+        view_menu.AppendSubMenu(sort_menu, "So&rt Podcasts")
+
+    def _append_library_and_inbox(self, view_menu: wx.Menu) -> None:
+        """Library and Inbox: Hide Caught-Up Podcasts (R1), the Inbox's folder
+        scope (R4) and Rearrange. No access letter on the submenu itself: every
+        N is its letter, the one free letter in its name (GATE-14)."""
+        library = wx.Menu()
+        self._hide_caught_up_item_id = wx.NewIdRef()
+        # Check the item itself, never by id: a menu searches its submenus by
+        # id, and an id the pool hands out again can name a submenu row there,
+        # which wx refuses to check (seen on a Quillins rebuild of the bar).
+        library.AppendCheckItem(
+            self._hide_caught_up_item_id, "Hide Caught-&Up Podcasts\tCtrl+Shift+H"
+        ).Check(self._podcast_history.hide_caught_up)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_hide_caught_up(), id=self._hide_caught_up_item_id
         )
+        if self._cast_area_enabled("inbox"):
+            from quill.ui.podcasts.inbox_browse_ui import add_view_menu_item
+
+            add_view_menu_item(self, library, wx)
         scope_id = wx.NewIdRef()
-        self._area_row(view_menu, "inbox", scope_id, "Inbox &Folder...\tCtrl+Shift+O")
+        self._area_row(library, "inbox", scope_id, "Inbox &Folder...\tCtrl+Shift+O")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.choose_inbox_folder_scope(), id=scope_id)
         # Every layout and order for the library and the Inbox in one window
         # whose choices take effect as they are made (Jeff, 2026-10-03).
         arrange_id = wx.NewIdRef()
-        view_menu.Append(arrange_id, "&Rearrange Library and Inbox...\tCtrl+Shift+R")
+        library.Append(arrange_id, "&Rearrange Library and Inbox...\tCtrl+Shift+R")
         self.frame.Bind(wx.EVT_MENU, lambda _e: self.open_library_view(), id=arrange_id)
         self._keep_menu_ids(self._hide_caught_up_item_id, scope_id, arrange_id)
+        view_menu.AppendSubMenu(
+            library,
+            "Library a&nd Inbox",
+            "Hide Caught-Up Podcasts, Inbox Folder Mode, Inbox Folder, and "
+            "Rearrange Library and Inbox.",
+        )
 
     def open_library_view(self) -> None:
-        """View > Rearrange Library and Inbox... (Ctrl+Shift+R)."""
+        """View > Library and Inbox > Rearrange Library and Inbox... (Ctrl+Shift+R)."""
         from quill.ui.podcasts.library_view_dialog import open_library_view
 
         open_library_view(self)
@@ -268,19 +320,18 @@ class CastViewMenuMixin:
 
     def _append_appearance_items(self, view_menu: wx.Menu) -> None:
         self._status_bar_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(self._status_bar_item_id, "Show Status &Bar\tCtrl+Shift+B")
-        view_menu.Check(self._status_bar_item_id, self._podcast_history.show_status_bar)
+        view_menu.AppendCheckItem(self._status_bar_item_id, "Show Status &Bar\tCtrl+Shift+B").Check(
+            self._podcast_history.show_status_bar
+        )
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_cast_status_bar(), id=self._status_bar_item_id
         )
         # Present in both modes, always, and it says which mode is in force: the
         # one row a mode must never hide is the row that changes the mode.
         self._advanced_item_id = wx.NewIdRef()
-        view_menu.AppendCheckItem(self._advanced_item_id, "Advanced Feature&s\tCtrl+Alt+Shift+G")
-        view_menu.Check(
-            self._advanced_item_id,
-            menu_mode.normalize_mode(self._podcast_history.menu_mode) == menu_mode.ADVANCED,
-        )
+        view_menu.AppendCheckItem(
+            self._advanced_item_id, "Advanced Feature&s\tCtrl+Alt+Shift+G"
+        ).Check(menu_mode.normalize_mode(self._podcast_history.menu_mode) == menu_mode.ADVANCED)
         self.frame.Bind(
             wx.EVT_MENU, lambda _e: self._toggle_advanced_menus(), id=self._advanced_item_id
         )
@@ -330,7 +381,7 @@ class CastViewMenuMixin:
             hidden = sum(
                 1
                 for show in self._podcast_library.shows
-                if not any(not episode.played for episode in show.episodes)
+                if not any(episode.unheard for episode in show.episodes)
             )
             self._announce(
                 f"Caught-up podcasts hidden. {hidden} hidden; turn them back on in the View menu."
@@ -362,20 +413,30 @@ class CastViewMenuMixin:
         The shared dialog every other app in the family uses, so the surface a
         listener already knows from Radio behaves identically here.
         """
+        from copy import deepcopy
+
         from quill.core.app_features import save_app_features
         from quill.core.paths import app_data_dir
+        from quill.core.storage import StoreUnreadableError
         from quill.ui.app_features_dialog import AppFeaturesDialog
+
+        draft = deepcopy(self._cast_app_features())
 
         dialog = AppFeaturesDialog(
             self.frame,
             app_title="QUILL Cast",
             areas=CAST_AREAS,
-            settings=self._cast_app_features(),
+            settings=draft,
             profiles=cast_features.PROFILES,
             announce_cb=self._announce,
         )
         if dialog.show():
-            save_app_features(app_data_dir(), self._cast_app_features())
+            try:
+                save_app_features(app_data_dir(), draft)
+            except (OSError, StoreUnreadableError):
+                self._announce("Could not save feature settings. Your changes were not applied.")
+                return
+            self._app_features = draft
             # Now, not at the next launch: the menus, the places and Go To follow
             # the switches at once; the status bar's cells follow at the next
             # launch, and the sentence says so.

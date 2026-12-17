@@ -15,16 +15,56 @@ from __future__ import annotations
 
 import base64
 import threading
+import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from typing import Any
 
-from quill.core.net import verified_ssl_context
+from quill.core import net_public
+from quill.core.net import http_ssl_context
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 
 _CRED_PREFIX = "quill-podcast-feed:"
+
+#: How many redirects an episode link may take. More than the five a feed or a
+#: page gets (:data:`net_public.MAX_REDIRECTS`): an episode link is often a chain
+#: of measurement prefixes (podtrac, pdst.fm, pscrb.fm, mgln.ai, claritaspod,
+#: swap.fm...) in front of the host, one hop each, and the December 2026 check
+#: of 1,307 feeds found 130 newest episodes that took six to ten hops and so
+#: never downloaded in QUILL Cast while curl fetched them. Every hop is still
+#: checked public on its own; browsers allow twenty.
+EPISODE_MAX_REDIRECTS = 15
+#: The range the listener may choose in Preferences ("Most redirects an
+#: episode link may follow"); outside it, the nearest end is used.
+EPISODE_REDIRECTS_RANGE = (5, 50)
+
+#: Where the listener's choice is read from, set by the app when it starts
+#: (``None``: the default). Read on every download, so a change in Preferences
+#: applies to the next one without a restart.
+_redirect_limit_source: Callable[[], object] | None = None
+
+
+def set_episode_redirect_limit(source: Callable[[], object] | None) -> None:
+    """Tell episode downloads where to read the listener's redirect limit."""
+    global _redirect_limit_source
+    _redirect_limit_source = source
+
+
+def episode_max_redirects() -> int:
+    """How many redirects the next episode link may follow."""
+    low, high = EPISODE_REDIRECTS_RANGE
+    value: object = EPISODE_MAX_REDIRECTS
+    if _redirect_limit_source is not None:
+        try:
+            value = _redirect_limit_source()
+        except Exception:  # noqa: BLE001 - a broken source never breaks a download
+            value = EPISODE_MAX_REDIRECTS
+    if isinstance(value, bool) or not isinstance(value, int):
+        value = EPISODE_MAX_REDIRECTS
+    return max(low, min(high, value))
+
 
 #: Per-thread redirect log, active only inside :func:`recording_redirects`.
 _REDIRECTS = threading.local()
@@ -111,14 +151,60 @@ class _AuthStrippingRedirectHandler(urllib.request.HTTPRedirectHandler):
         return new
 
 
-def urlopen_auth_safe(request: Any, *, timeout: float, context: Any = None) -> Any:
+def _open_episode(request: urllib.request.Request, timeout: float) -> Any:
+    """An episode comes from the feed, even when the listener supplied the feed URL.
+
+    Each hop gets a new checked connection. Only replay the range and user agent
+    across origins. Drop credentials on origin changes and leave proxy headers behind.
+
+    A secure link may move to a plain ``http`` one only when the request carries
+    no password: a public episode is public audio either way (and other podcast
+    apps and curl follow such a move), but a private feed's password is never
+    sent in clear text, so a private episode that moves to ``http`` is refused.
+    """
+    limit = episode_max_redirects()
+    for hop in range(limit + 1):
+        try:
+            return net_public.open_public_once(request, timeout=timeout)
+        except urllib.error.HTTPError as error:
+            location = error.headers.get("Location", "") if error.headers else ""
+            if error.code not in (301, 302, 303, 307, 308) or not location:
+                raise
+            error.close()
+            if hop == limit:
+                break
+            # Preserve percent escapes, including signed query strings. As with
+            # urllib's normal redirects, quote spaces in a Location header.
+            url = urllib.parse.urljoin(request.full_url, location.strip().replace(" ", "%20"))
+            target = net_public.check_url(url)
+            private = request.has_header("Authorization")
+            if private and request.type == "https" and target.scheme != "https":
+                raise net_public.RefusedAddress(
+                    "The episode moved to an unencrypted address."
+                ) from error
+            allowed = {"user-agent", "range", "if-range"}
+            if _same_origin(request.full_url, url):
+                allowed.add("authorization")
+            headers = {k: v for k, v in request.headers.items() if k.lower() in allowed}
+            request = urllib.request.Request(url, headers=headers)
+    raise net_public.RefusedAddress("That episode redirected too many times.")
+
+
+def urlopen_auth_safe(
+    request: Any, *, timeout: float, context: Any = None, enclosure: bool = False
+) -> Any:
     """``urlopen`` for authenticated feed requests that strips credentials on
     cross-origin redirects. Use this at every private-feed fetch site
     instead of the default opener. Without a *context* it still verifies
     certificates through the shared system-store context."""
+    if enclosure:
+        try:
+            return _open_episode(request, timeout)
+        except ValueError as error:
+            raise net_public.RefusedAddress("The episode address is not valid.") from error
     handlers: list[Any] = [
         _AuthStrippingRedirectHandler(),
-        urllib.request.HTTPSHandler(context=context or verified_ssl_context()),
+        urllib.request.HTTPSHandler(context=context or http_ssl_context()),
     ]
     opener = urllib.request.build_opener(*handlers)
     return opener.open(request, timeout=timeout)

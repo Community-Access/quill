@@ -84,8 +84,9 @@ class WordPressPictureCommands(WordPressReviewCommands):
             self.host.announce("Making the picture. This can take a minute.")
 
             def made(picture: pm.MadePicture) -> None:
+                # The window checks every new version with the chosen AI, so the
+                # separate Describe report no longer opens after each one.
                 done(picture.path, f"Asked for:\n{picture.prompt}")
-                self.describe_picture(picture.path)
 
             self.host.run_task(
                 "WordPress: making a picture",
@@ -105,6 +106,55 @@ class WordPressPictureCommands(WordPressReviewCommands):
             insert=use or self.insert_made_picture,
             **({"insert_label": use_label, "insert_help": use_help} if use_label else {}),
         )
+
+        def revise(
+            source: Any,
+            words: str,
+            lifetime: Any,
+            done: Callable[[Path, str], None],
+            failed: Callable[[str], None],
+        ) -> None:
+            """Revise this copy on a version's file: OpenAI's picture editor (6.9)."""
+            path = Path(getattr(source, "path", source))
+            if connection.image_provider != "openai":
+                failed(
+                    "Changing a picture needs your own OpenAI key: OpenAI is the one company "
+                    "with a picture editor. Nothing was sent."
+                )
+                return
+            if not dlg.confirm(
+                self.host.parent,
+                self.host.show_modal,
+                title="Change the Picture",
+                message=pm.revise_consent_message(connection, path.name, words),
+                yes_label="Change the Picture",
+            ):
+                failed("Nothing was sent.")
+                return
+            self.host.announce("Changing the picture. This can take a minute.")
+
+            def work() -> Path:
+                if not lifetime.is_alive:
+                    raise ValueError("The window closed. Nothing was sent.")
+                return pm.revise_picture_file(connection, path, words, folder)
+
+            self.host.run_task(
+                "WordPress: changing a picture",
+                work,
+                lambda changed: done(changed, f"Changed: {words}"),
+                lambda exc: failed(f"The picture was not changed: {exc}"),
+            )
+
+        def check(
+            path: Path,
+            question: str,
+            answered: Callable[[str], None],
+            failed: Callable[[str], None],
+        ) -> None:
+            """A separate look by the chosen AI: did the version do what was asked?"""
+            if not self.host.ai_describe_image(path, question, answered, failed):
+                failed("Not checked; nothing was sent.")
+
         maker.open_picture_maker(
             self.host.parent,
             self.host.show_modal,
@@ -113,6 +163,8 @@ class WordPressPictureCommands(WordPressReviewCommands):
             announce=self.host.announce,
             title="Picture Maker",
             page=page,
+            revise=revise,
+            check=check,
         )
 
     def suggest_picture(self, ai: Any, fill: Callable[[pm.PictureSuggestion], None]) -> None:

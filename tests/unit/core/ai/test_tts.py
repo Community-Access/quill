@@ -5,10 +5,7 @@ from __future__ import annotations
 import pytest
 
 from quill.core.ai.tts import (
-    DEFAULT_MODEL,
-    DEFAULT_VOICE,
     TTS_CHUNK_CHARS,
-    VOICES,
     TTSAuthError,
     TTSCancelledError,
     TTSError,
@@ -113,25 +110,14 @@ def test_tts_auth_error_caught_as_tts_error() -> None:
 # ---------------------------------------------------------------------------
 
 
-def test_voices_list_nonempty() -> None:
-    assert len(VOICES) > 0
-
-
-def test_voices_are_id_label_tuples() -> None:
-    for voice_id, label in VOICES:
-        assert isinstance(voice_id, str) and voice_id
-        assert isinstance(label, str) and label
-
-
-def test_default_voice_in_voices() -> None:
-    voice_ids = [v[0] for v in VOICES]
-    assert DEFAULT_VOICE in voice_ids
-
-
-def test_default_model_nonempty() -> None:
-    assert DEFAULT_MODEL and isinstance(DEFAULT_MODEL, str)
-
-
 def test_chunk_chars_positive() -> None:
     assert TTS_CHUNK_CHARS > 0
-    assert TTS_CHUNK_CHARS <= 4096  # OpenAI hard limit
+    assert TTS_CHUNK_CHARS <= 4096
+
+
+def test_the_openai_speech_client_is_gone() -> None:
+    """OpenAI shuts down every model its speech endpoint runs on 2027-01-06."""
+    from quill.core.ai import tts
+
+    for name in ("request_speech", "speak_text", "export_to_mp3", "VOICES", "TTS_ENDPOINT"):
+        assert not hasattr(tts, name)

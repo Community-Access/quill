@@ -21,6 +21,16 @@ from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.podcasts import feed_refresh
 
 
+@pytest.fixture(autouse=True)
+def _no_episode_check(monkeypatch: pytest.MonkeyPatch) -> None:
+    """These tests are about the refresh itself. The daily episode check that
+    follows a good read (podcastfix.md item 5) has its own tests in
+    test_cast_needs_review.py, and would otherwise open episode addresses."""
+    from quill.ui.podcasts import feed_repair_hooks
+
+    monkeypatch.setattr(feed_repair_hooks, "check_episodes", lambda _host, _show: False)
+
+
 def _episodes() -> list[PodcastEpisode]:
     return [
         PodcastEpisode(
@@ -710,3 +720,241 @@ def test_routing_repreparation_does_not_restore_a_removed_catalogue(monkeypatch)
 
     assert [episode.guid for episode in show.episodes] == ["e2", "e3"]
     assert all(item.episode_guid != "e1" for item in host._podcast_library.queue)
+
+
+def test_refresh_scope_is_detached_and_limited_to_the_feed_and_ancestors():
+    from quill.core.podcasts.models import PodcastFolder, QueueItem
+    from quill.core.podcasts.models_playlists import Playlist
+
+    show = PodcastShow("one", "First", feed_url="https://fixture.invalid/one", folder_id="child")
+    library = PodcastLibrary(shows=[show])
+    library.folders = [
+        PodcastFolder("child", "Subfolder", parent_folder_id="top"),
+        PodcastFolder("top", "Parent"),
+    ]
+    library.scope_overrides = {
+        "show:one": {"default_playlist": "Morning", "custom": ["mine"]},
+        "folder:child": {"speed": 1.5},
+        "folder:top": {"retention_count": 7},
+    }
+    playlist = Playlist("list", "Morning", items=[QueueItem("one", "first")])
+    library.playlists = [playlist]
+    for index in range(1300):
+        key = str(index)
+        library.folders.append(PodcastFolder(key, "Elsewhere"))
+        library.inbox_folders.append(PodcastFolder(key, "Other inbox"))
+        library.scope_overrides[f"show:{key}"] = {"speed": 1.1}
+        library.scope_overrides[f"folder:{key}"] = {"speed": 1.2}
+        playlist.items.append(QueueItem(key, "other"))
+
+    snapshot, _, playlists = feed_refresh._snapshot_for_refresh(library, show)
+    assert len(snapshot.folders) == 2 and not snapshot.inbox_folders
+    assert set(snapshot.scope_overrides) == {"show:one", "folder:child", "folder:top"}
+    assert playlists == {"list": {("one", "first")}}
+    assert snapshot.effective_settings(snapshot.shows[0]).retention_count == 7
+    assert feed_refresh._same_routing(library, snapshot, show.id)
+    library.scope_overrides["show:19"]["speed"] = 1.9
+    assert feed_refresh._same_routing(library, snapshot, show.id)
+    library.scope_overrides["folder:top"]["retention_count"] = 8
+    assert not feed_refresh._same_routing(library, snapshot, show.id)
+    snapshot.scope_overrides["show:one"]["custom"].append("worker")
+    snapshot.folders[0].name = "Worker"
+    snapshot.playlists[0].items.clear()
+    assert library.scope_overrides["show:one"]["custom"] == ["mine"]
+    assert library.folders[0].name == "Subfolder"
+    assert len(playlist.items) == 1301
+
+
+def test_refresh_reprepares_only_for_relevant_ancestor_change(monkeypatch):
+    from quill.core.podcasts.models import PodcastFolder
+
+    show = PodcastShow(
+        "one",
+        "First",
+        feed_url="https://fixture.invalid/feed",
+        folder_id="child",
+        episodes=[PodcastEpisode("old", "Old", audio_url="https://fixture.invalid/old")],
+    )
+    host = _Host(show)
+    library = host._podcast_library
+    library.folders = [
+        PodcastFolder("child", "Child", parent_folder_id="parent"),
+        PodcastFolder("parent", "Parent"),
+    ]
+    pool = _Queued()
+    host._podcast_feed_tasks = pool
+    monkeypatch.setattr(
+        feed_reader,
+        "fetch_and_parse_feed",
+        lambda *_a, **_k: FeedInfo(
+            title="First", homepage="", artwork_url="", episodes=_episodes()
+        ),
+    )
+    feed_refresh.refresh_feed(host, show.id)
+    fetch, fetched, _ = pool.jobs.pop(0)
+    fetched("fetch", fetch())
+    prepare, prepared, _ = pool.jobs.pop(0)
+    result = prepare()
+    library.scope_overrides["folder:parent"] = {"auto_download_count": 4}
+    prepared("prepare", result)
+    prepare, prepared, _ = pool.jobs.pop(0)
+    result = prepare()
+    library.scope_overrides["show:elsewhere"] = {"speed": 2.0}
+    prepared("prepare", result)
+    assert not pool.jobs
+    assert [episode.guid for episode in show.episodes] == ["old", "e1", "e2", "e3"]
+
+
+def _feed_check_window(host: _Host) -> Any:
+    from unittest.mock import Mock
+
+    from quill.ui.podcasts.feed_check_dialog import FeedCheckWindow
+
+    window: Any = FeedCheckWindow.__new__(FeedCheckWindow)
+    window._library = host._podcast_library
+    window._announce = host._announce
+    window._safe_mode = False
+    window._retry = lambda key: feed_refresh.refresh_feed(host, key)
+    window._retrying = set()
+    window._retry_batch = set()
+    window._find_new_address = Mock()
+    window.frame = Mock()
+    window.frame.IsShown.return_value = True
+    window._summary = Mock()
+    window._list = Mock()
+    selected = [-1]
+    window._list.GetFirstSelected.side_effect = lambda: selected[0]
+    window._list.Select.side_effect = lambda index: selected.__setitem__(0, index)
+    window._retry_btn, window._retry_all_btn = Mock(), Mock()
+    window._copy_btn, window._find_btn = Mock(), Mock()
+    window._reload()
+    host._feed_check_window = window
+    return window
+
+
+def test_retry_all_updates_each_answer_in_place_and_keeps_selected_show(no_problem_log):
+    from quill.core.podcasts import feed_health
+
+    first = PodcastShow("one", "First", feed_url="https://fixture.invalid/one")
+    second = PodcastShow("two", "Second", feed_url="https://fixture.invalid/two")
+    host = _Host(first)
+    host._podcast_library.shows.append(second)
+    for show in (first, second):
+        check_state.record_failure(host._podcast_library, show, reason="Unavailable")
+    host._podcast_feed_tasks = pool = _Queued()
+    window = _feed_check_window(host)
+    window._on_retry_all()
+    assert len(pool.jobs) == 2
+    assert all(row.failures == 1 for row in window._rows)
+    _, _, failed = pool.jobs.pop()
+    failed("fetch", FeedReaderError("Address unavailable", kind="no_such_host"))
+    assert window._rows[0].show_id == second.id
+    assert window._rows[0].failures == 2
+    assert window._selected_row().show_id == first.id
+    _, fetched, _ = pool.jobs.pop()
+    fetched("fetch", FeedInfo(title="First", homepage="", artwork_url="", episodes=_episodes()))
+    prepare, prepared, _ = pool.jobs.pop()
+    assert window._selected_row().is_failing
+    prepared("prepare", prepare())
+    assert not window._selected_row().is_failing
+    assert window._selected_row().show_id == first.id
+    assert window._rows == feed_health.rows(host._podcast_library)
+    window._list.DeleteAllItems.assert_called_once()
+    summary = feed_health.summary(window._rows)
+    window._summary.SetLabel.assert_called_with(summary)
+    assert host.spoken.count(summary) == 1
+
+
+@pytest.mark.parametrize("shown", [True, False])
+def test_retry_one_announces_the_real_result_only_while_visible(shown, no_problem_log):
+    show = PodcastShow("one", "First", feed_url="https://fixture.invalid/one")
+    host = _Host(show)
+    host._podcast_feed_tasks = pool = _Queued()
+    window = _feed_check_window(host)
+    window._on_retry()
+    assert host.spoken == ["Checking First"]
+    window.frame.IsShown.return_value = shown
+    _, _, failed = pool.jobs.pop()
+    failed("fetch", FeedReaderError("Address unavailable", kind="no_such_host"))
+    window._list.DeleteAllItems.assert_called_once()
+    if shown:
+        row = window._selected_row()
+        assert row.is_failing
+        window._list.SetItem.assert_any_call(0, 1, row.status)
+        window._retry_all_btn.Enable.assert_called_with(True)
+        window._find_btn.Enable.assert_called_with(True)
+        assert row.status in host.spoken[-1]
+    else:
+        assert not window._selected_row().is_failing
+        assert host.spoken == ["Checking First"]
+
+
+def test_separate_retries_report_each_result_and_preserve_moved_selection(no_problem_log):
+    host = _Host(PodcastShow("one", "First", feed_url="https://fixture.invalid/one"))
+    host._podcast_library.shows.append(
+        PodcastShow("two", "Second", feed_url="https://fixture.invalid/two")
+    )
+    host._podcast_feed_tasks = pool = _Queued()
+    window = _feed_check_window(host)
+    window._on_retry()
+    window._list.Select(1)
+    window._on_retry()
+    _, _, failed = pool.jobs.pop()
+    failed("fetch", FeedReaderError("Address unavailable", kind="no_such_host"))
+    assert window._selected_row().show_id == "two"
+    assert window._list.GetFirstSelected() == 0
+    assert window._selected_row().status in host.spoken[-1]
+    _, _, failed = pool.jobs.pop()
+    failed("fetch", FeedReaderError("Temporary failure"))
+    assert "First" in host.spoken[-1] and "Failing" in host.spoken[-1]
+    assert window._selected_row().show_id == "two"
+
+
+def test_stop_feed_refresh_releases_the_reader_before_parsing(monkeypatch) -> None:
+    from contextlib import nullcontext
+
+    from quill.stability.task_manager import CancelledError
+    from quill.ui.podcasts import check_run
+
+    show = PodcastShow(id="s1", title="Test Show", feed_url="https://radio.example/feed")
+    host = _Host(show)
+    pending = _Queued()
+    host._podcast_feed_tasks = pending
+    monkeypatch.setattr("quill.ui.activity_window.report_result", lambda *a, **kw: None)
+    monkeypatch.setattr(feed_refresh, "prepare_feed_request", lambda *a: True)
+    calls = []
+
+    class StopAfterFirst:
+        def read(self, _size: int) -> bytes:
+            calls.append(1)
+            assert len(calls) == 1
+            check_run.cancel_remaining(host)
+            return b"<rss/>"
+
+    monkeypatch.setattr(
+        feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **kw: nullcontext(StopAfterFirst())
+    )
+    monkeypatch.setattr(
+        feed_reader, "parse_feed", lambda _: pytest.fail("read continued after Stop")
+    )
+    check_run.start(host, ["s1"])
+    feed_refresh.refresh_feed(host, "s1")
+    work, _, _ = pending.jobs[0]
+    with pytest.raises(CancelledError):
+        work()
+    assert calls == [1]
+    assert host._check_run is None
+    assert not host.saved
+
+    # Starting a new check must not reuse the previous generation's Stop.
+    import io
+
+    host._podcast_feed_tasks = pending
+    monkeypatch.setattr(
+        feed_reader.feed_auth, "urlopen_auth_safe", lambda *a, **kw: io.BytesIO(b"<rss/>")
+    )
+    expected = FeedInfo(title="Test Show", homepage="", artwork_url="", episodes=[])
+    monkeypatch.setattr(feed_reader, "parse_feed", lambda _: expected)
+    feed_refresh.refresh_feed(host, "s1")
+    fresh, _, _ = pending.jobs[0]
+    assert fresh() is expected

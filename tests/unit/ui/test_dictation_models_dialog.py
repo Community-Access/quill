@@ -217,17 +217,19 @@ def test_focus_leaves_the_disabled_cancel_button_when_a_download_ends(
 
     monkeypatch.setattr(model_store, "free_space_problem", lambda _m: "")
     _questions(monkeypatch, dialog_module)
-    monkeypatch.setattr(model_store, "download", lambda model, **_kw: None)
-    said: list[str] = []
-    dialog = _open(dialog_module, said)
-    moved: list[object] = []
+    dialog = _open(dialog_module)
+    focused_during_download: list[bool] = []
+
+    def download(model, **_kw):
+        focused_during_download.append(dialog.cancel_download.HasFocus())
+
+    monkeypatch.setattr(model_store, "download", download)
     try:
-        for name in ("models", "use", "cancel_download"):
-            control = getattr(dialog, name)
-            monkeypatch.setattr(control, "SetFocus", lambda name=name: moved.append(name))
+        dialog.Show()
         dialog._on_download(None)
-        assert moved[-1] in ("models", "use")
-        assert "cancel_download" not in moved[1:]
+        assert focused_during_download == [True]
+        assert not dialog.cancel_download.IsEnabled()
+        assert dialog.models.HasFocus()
     finally:
         dialog.Destroy()
 
@@ -246,7 +248,9 @@ def test_a_failed_download_is_its_sentence(wx_app, dialog_module, monkeypatch) -
     dialog = _open(dialog_module, said)
     try:
         dialog._on_download(None)
-        assert said[-1] == "It did not match its checksum, so it was deleted."
+        assert said[-1] == (
+            "It did not match its checksum, so it was deleted. Open Progress and choose Retry."
+        )
         assert dialog.progress.GetValue() == said[-1]
     finally:
         dialog.Destroy()
@@ -281,10 +285,32 @@ def test_use_for_dictation_hands_back_the_model(wx_app, dialog_module, monkeypat
     ended: list[int] = []
     monkeypatch.setattr(dialog, "EndModal", ended.append)
     try:
-        dialog.models.SetSelection(3)  # Whisper small
+        dialog.models.SetSelection(4)  # Whisper small (Parakeet Ultra is 3)
         dialog._show_details()
         dialog._on_use(None)
         assert dialog.chosen == "whisper_small" and ended == [wx.ID_OK]
+    finally:
+        dialog.Destroy()
+
+
+def test_superseded_models_are_listed_only_where_already_downloaded(
+    wx_app, dialog_module, monkeypatch
+) -> None:
+    from quill.core.windows_dictation import model_store
+
+    superseded = {"parakeet", "whisper_medium", "whisper_large_v3"}
+    dialog = _open(dialog_module)
+    try:
+        ids = {row.id for row in dialog._rows if row is not None}
+        assert not ids & superseded
+        assert "parakeet_ultra" in ids and "whisper_turbo" in ids
+    finally:
+        dialog.Destroy()
+    monkeypatch.setattr(model_store, "installed", lambda m: m.id == "whisper_medium")
+    dialog = _open(dialog_module)
+    try:
+        ids = {row.id for row in dialog._rows if row is not None}
+        assert ids & superseded == {"whisper_medium"}  # kept, and still usable
     finally:
         dialog.Destroy()
 
@@ -426,10 +452,11 @@ def test_spanish_advice_follows_the_dictation_language(wx_app, dialog_module) ->
     check = SpeedCheck(tiny=0.05, cores=4, memory_gb=7.8)
     dialog = dialog_module.SpeechModelsDialog(None, None, run_check=lambda: check, language="es")
     try:
-        # Spanish is ranked by real Spanish speech: Parakeet TDT v3, 5.9 percent.
-        assert "NVIDIA Parakeet TDT 0.6B v3" in dialog.advice.GetValue()
+        # Spanish is ranked by real Spanish speech: Parakeet Ultra, carrying the
+        # 5.9 percent of v3, which it replaces (v3 is no longer advised).
+        assert "Parakeet Ultra 0.6B" in dialog.advice.GetValue()
         dialog._on_show_recommended(None)
-        assert dialog.selected().id == "parakeet"
+        assert dialog.selected().id == "parakeet_ultra"
     finally:
         dialog.Destroy()
 
@@ -458,7 +485,7 @@ def test_dictation_settings_shows_the_recommendation(wx_app, monkeypatch) -> Non
         assert dialog.advice.GetHelpText()
         dialog.speech_language.SetSelection(1)  # Spanish
         dialog._on_speech_language(None)
-        assert dialog.advice.GetValue().startswith("NVIDIA Parakeet TDT 0.6B v3, Lightweight:")
+        assert dialog.advice.GetValue().startswith("Parakeet Ultra 0.6B, Lightweight:")
     finally:
         dialog.Destroy()
 

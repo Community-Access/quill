@@ -45,10 +45,11 @@ def test_the_extraction_actually_extracts() -> None:
 _AUDITS = {
     "Quill Radio": "radio",
     "QUILL Cast": "cast",
-    "QUILL Media Player": "player",
+    "QUILL Player": "player",
     "QUILL Studio": "studio",
     "Quill Inkwell": "inkwell",
     "QUILL Transcribe": "transcribe",
+    "QuillVille": "quillville",
     "Quill Weather": "weather",
     "Quill Converter": "converter",
     "Quill Beacon": "beacon",

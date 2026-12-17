@@ -6,11 +6,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [2.0.0] - built, not yet released
 
+- **Phonon English is now optional.** In the Speech Hub (Ctrl+Shift+H), choose
+  **Phonon** on **Speech (Offline)** and press Enter in Voices. If the pack
+  isn't installed, review the one-time download (about 75 MB); No keeps
+  your current voice. Existing copies still work. **Ctrl+Shift+PageUp** opens
+  Progress. After installation, narration runs offline.
+
+- **Copy Sections** (Voices > Copy Sections..., Ctrl+Shift+S). Play a file, **Mark Start** where a piece begins and **Mark End** where it stops, **Preview Marked** to hear exactly what you selected, and **Add to List**; then find the next piece and add that too. **Save as New File...** writes everything collected, in the order the list shows, and **Add to an Existing File...** puts it on the end of a file you already have. The original is never modified, and a save that fails part way leaves the destination as it was.
+
+- **Auphonic never overwrites a file, and handles long recordings.** Results that arrive when a file of the same name is already in the folder are saved beside it as "name (2).mp3" instead of replacing it, a cancelled download leaves no half-written file, and a name Auphonic sends can never place a file outside the folder. Uploads and downloads now stream a piece at a time instead of holding the whole recording in memory. The Auphonic token you store here is also the one Quill Converter's Process with Auphonic uses, so it is entered once for both.
+
+- **Who is listening keeps Ctrl+Alt+Shift+A to itself** (2026-12-14). AI > Accounts and Usage > Set Up AI... also showed Ctrl+Alt+Shift+A, so one of the two never answered the key. Set Up AI is now Alt+Shift+U; Who is listening, the key QUILL Capture shares, stays on Ctrl+Alt+Shift+A.
+
+- **Library folders can be renamed and deleted** (2026-12-14). On a folder in Your Books, Rename Folder (F2) and Delete Folder (Delete) join New Folder on the context menu; deleting a folder moves its books up a level and removes none.
+
+- **Enter opens and closes a group in Your Books** (2026-12-14). Enter on a view or folder expands or collapses it, instead of only saying to arrow down to a book.
+
+- **One context menu in Your Books, whichever key asks** (2026-12-14). The Applications key, Shift+F10 and right-click all open the row's menu, once.
+
+- **Sound tracks: one mixed track, separate tracks, or both** (2026-12-11), shared with QUILL Capture, replaces Also keep each sound source as its own WAV file. Each source's WAV now starts with the video and lasts as long, silent where the source was, so the tracks line up in a multitrack editor; before, each file began when its source did.
+
+- **Opens a recording from QUILL Capture** (2026-12-11). Capture's **Edit in Studio** opens its last saved recording in the Chapter Workbench. If Studio is already running, that copy opens it as soon as no dialog is open in it, rather than refusing a second Studio. (Behind it: `--open <file>` on Studio's command line.)
+
+- **Status bar arrows stay in the bar** (2026-12-11). In the interactive status bar (F6), Right on the last cell, or Left on the first, used to move focus out of the bar into the window; it now stays.
+
+- **Broadcasting and markers, from the QUILL Capture review** (2026-12-11). Mute everything public no longer silences the saved copy, and with Loudness on the copy gets the same loudness as the stream. The Broadcast live window has a microphone choice for the stream, remembered by name and never swapped for another, and Hear the broadcast on, to hear exactly what listeners hear (Alt+Shift+H). Who is listening (Ctrl+Alt+Shift+A) reads each server's public listener count without sending a password. A second screen reader, or one started during the show, silences system sound for listeners until it closes, and the check says which reader is kept out. Demonstration markers are also saved as a CUE sheet, which the Chapter Workbench offers as chapters. **Microphone sound...** in Record a demonstration (gain, rumble filter, gate, compressor, limiter) is the same window as QUILL Capture's, for recordings and broadcasts alike; the rumble filter and limiter are on to begin with. The screen-reader guard now looks ten times a second, so a reader that starts is held back before its sound leaves the mixer.
+
+- **Broadcast live to several servers at once** (2026-12-10). Other servers in the Broadcast live window sends the same show to more servers or mounts, each with its own name said aloud, password, secure connection and optional sound quality, and its own connection, so one failing costs only its listeners. The saved copy can be FLAC, WAV or MP3 and can start a new file every 15 to 120 minutes; titles can come from a now-playing file and are listed with their times beside the copy. Opus is now always sent at 48 kHz. A now-playing file whose title a server refuses is said once rather than every two seconds. Broadcasting is now shared with QUILL Capture.
+
+- **Describe from Camera** (Ctrl+Alt+C, in the AI menu, 2026-12-09). Hold a letter, a label or a packet up to the camera and hear what it says. You are asked every time before the camera turns on, with No as the default; you hear when the camera is on and when the picture is taken; a camera that does not start or sends no picture in time is turned off and nothing is sent; and the picture is kept nowhere unless you choose Save the Picture. Off in Safe Mode. QuillBeacon has the same command on the same key.
+
 QUILL Studio 2.0.0 is the next Studio release after Audio Studio 1.0.0. The previously unpublished 2.2.0 build is renumbered to 2.0.0 for the QUILL Studio rename. Shared-runtime compatibility does not require matching the other apps' version numbers.
 
 This version is built but not yet published: Audio Studio is not offered in the QuillVille menu, and there is no 2.0.0 download page. Everything below is in the build.
 
 Testing build: **2.0.0 (build 2)**. Builds since the first have not been published.
+
+### Copy Picture with Description (2026-12-09)
+
+- **Copy Picture with Description** (Ctrl+Shift+F6, on the AI menu) copies a described picture so its description arrives as alt text in Word, Outlook or a web editor. Choose the format once: the picture with its description as alt text, a bitmap, PNG, the description as text, the picture as a file, or all of them at once. You hear once which was copied. Nothing is sent, and your picture is never changed. The idea is from Kelly Ford's QuickDescribe.
 
 ### Fixes from the November review (2026-11-09)
 
@@ -29,7 +63,7 @@ Testing build: **2.0.0 (build 2)**. Builds since the first have not been publish
 
 ### Phonon voices (2026-11-02)
 
-- **Phonon, a new offline voice for narration** (2026-11-02). Gradium's Phonon 31m comes with Studio: 37 English voices plus its own default, nothing to download, and nothing sent anywhere. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It starts speaking quickly and handles numbers, dates and email addresses on its own. Its speed runs from 0.85 to 1.3 times normal, because past that the voice breaks up. It needs a processor from about 2015 or later; on an older one the voices say "needs a newer computer" and Studio suggests Piper. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
+- **Phonon, a new offline voice for narration** (2026-11-02). This build bundled Gradium's Phonon 31m, its default voice and 37 English voices. New installs now offer the English pack as an optional download. Pick **Phonon (neural, offline)** in the Speech Hub or the narration wizard. It handles numbers, dates and email addresses and supports 0.85 to 1.3 times normal speed. It requires AVX2; on older processors, choose Piper or the system voice. Phonon is free under Apache 2.0 and builds on Pocket TTS and the Mimi codec by Kyutai.
 
 ### VS Code Signals sound scheme (2026-11-02)
 

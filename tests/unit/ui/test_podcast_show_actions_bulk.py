@@ -83,11 +83,11 @@ def test_download_all_episodes_skips_downloaded_and_already_queued(tmp_path: Pat
         _episode("done", downloaded=True),
         _episode("queued"),
     ])
-    queue = _FakeQueue(in_flight={"queued"})
+    queue = _FakeQueue(in_flight={"show-1:queued"})
     announced = []
     count = download_all_episodes(queue, tmp_path, show, announce=announced.append)
     assert count == 1
-    assert [e[0] for e in queue.enqueued] == ["fresh"]
+    assert [e[0] for e in queue.enqueued] == ["show-1:fresh"]
     # Every count spoken, not just the one that started.
     assert "1 eligible" in announced[-1]
     assert "1 started" in announced[-1]
@@ -194,3 +194,26 @@ def test_remove_all_episodes_prompt_no_downloaded_files_skips_second_prompt(
     result = remove_all_episodes_prompt(None, _FakeQueue(), show, announce=lambda _m: None)
     assert result is True
     assert len(calls) == 1  # only the "remove?" prompt, no "delete files?" follow-up
+
+
+def test_remove_all_updates_queue_totals_for_only_the_selected_show(monkeypatch, tmp_path):
+    from quill.core.podcasts.download_queue import PodcastDownloadQueue
+
+    monkeypatch.setattr(wx, "MessageBox", lambda *a, **k: wx.YES)
+    show = _show([_episode("one"), _episode("two")])
+    queue = PodcastDownloadQueue()
+    queue.pause_all()
+    try:
+        for guid, owner in (("one", show.id), ("two", show.id), ("other", "show-2")):
+            queue.enqueue(
+                guid, show_id=owner, episode_guid=guid, url="", destination=tmp_path / guid
+            )
+        queue.pause_item("two")
+        assert remove_all_episodes_prompt(None, queue, show, announce=lambda _: None)
+        assert not show.episodes
+        assert queue.count("cancelled") == 2
+        assert queue.count("paused") == 0 and queue.count("queued") == 1
+        assert queue.get("other").status == "queued"
+    finally:
+        queue.shutdown()
+        queue._worker.join(timeout=5)

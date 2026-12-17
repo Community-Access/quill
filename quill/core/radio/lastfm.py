@@ -278,6 +278,8 @@ def get_session(
 
 def outcome_for(service: Service, reply: scrobble_http.Reply) -> Outcome:
     """What a ``track.scrobble`` answer means for the songs sent (pure)."""
+    if reply.status in (429, 408) or reply.status >= 500:
+        return Outcome(RETRY, f"{service.name} is busy ({reply.status}).", reply.retry_after)
     problem = parse_error(reply.text)
     if problem is not None:
         code, message = problem
@@ -287,14 +289,19 @@ def outcome_for(service: Service, reply: scrobble_http.Reply) -> Outcome:
                 f"{service.name} no longer accepts Quill Radio's sign-in. Choose "
                 f"Sign In to {service.name} in Preferences to sign in again.",
             )
-        if code in _RETRY_CODES:
+        if code in _RETRY_CODES or code <= 0 or reply.status not in (400, 422):
             return Outcome(RETRY, message)
         return Outcome(REJECTED, message or f"error {code}")
     if reply.status == 200:
-        return Outcome(SENT)
-    if reply.status == 429 or reply.status >= 500:
-        return Outcome(RETRY, f"{service.name} is busy ({reply.status}).")
-    return Outcome(REJECTED, f"{service.name} refused the scrobbles ({reply.status}).")
+        try:
+            data = json.loads(reply.text)
+        except ValueError:
+            data = None
+        if isinstance(data, dict) and any(
+            isinstance(data.get(key), dict) for key in ("scrobbles", "nowplaying")
+        ):
+            return Outcome(SENT)
+    return Outcome(RETRY, f"{service.name} did not confirm the scrobbles ({reply.status}).")
 
 
 def scrobble_params(listens: list[Listen], session_key: str) -> dict[str, str]:

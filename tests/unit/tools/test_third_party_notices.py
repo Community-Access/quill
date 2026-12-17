@@ -123,9 +123,14 @@ def test_about_finds_the_file_beside_the_program_first(tmp_path: Path) -> None:
 def test_about_falls_back_to_the_checkout_then_the_family_document(tmp_path: Path) -> None:
     found = about_notices.find_notices("radio", folders=[tmp_path])
     assert found == ROOT / "standalone" / "radio" / "THIRD-PARTY-NOTICES.txt"
-    # Quill Media Player has no installer and no file of its own.
+    # QUILL Player has had its own installer, and file, since 36409c1da.
     player = about_notices.find_notices("player", folders=[tmp_path])
-    assert player == ROOT / "docs" / "legal" / "THIRD_PARTY_NOTICES.txt"
+    assert player == ROOT / "standalone" / "player" / "THIRD-PARTY-NOTICES.txt"
+    # An app with no file of its own (the iOS weather shell has no Windows
+    # installer) still answers with the family document.
+    assert not (ROOT / "standalone" / "weather-ios" / "THIRD-PARTY-NOTICES.txt").exists()
+    ios = about_notices.find_notices("weather-ios", folders=[tmp_path])
+    assert ios == ROOT / "docs" / "legal" / "THIRD_PARTY_NOTICES.txt"
 
 
 def test_opening_the_notices_speaks_the_outcome(tmp_path: Path) -> None:
@@ -165,3 +170,56 @@ def test_quill_prefers_the_generated_file_to_rendering_metadata(tmp_path: Path) 
 def test_about_button_access_key_is_unique_in_the_window() -> None:
     assert about_notices.NOTICES_BUTTON_LABEL.count("&") == 1
     assert "&L" in about_notices.NOTICES_BUTTON_LABEL
+
+
+def _quill_notices_layout(monkeypatch, tmp_path: Path) -> tuple[Path, Path]:
+    """A program folder and a checkout, each with a notices file (#3502)."""
+    program = tmp_path / "program"
+    program.mkdir()
+    monkeypatch.setattr("quill.core.app_folders.app_folders", lambda: [program])
+    legal = tmp_path / "docs" / "legal"
+    legal.mkdir(parents=True)
+    checkout = legal / "THIRD-PARTY-NOTICES-QUILL.txt"
+    checkout.write_text("CHECKOUT", encoding="utf-8")
+    return program / about_notices.NOTICES_FILE, checkout
+
+
+def test_quill_notices_skip_a_file_that_is_not_utf8(monkeypatch, tmp_path: Path) -> None:
+    beside, _checkout = _quill_notices_layout(monkeypatch, tmp_path)
+    beside.write_bytes(b"\xff\xfe\x80 not utf-8")
+    text = about_notices.quill_notices_text(tmp_path, tmp_path / "pyproject.toml")
+    assert text == "CHECKOUT"
+
+
+def test_quill_notices_skip_a_file_that_cannot_be_read(monkeypatch, tmp_path: Path) -> None:
+    beside, _checkout = _quill_notices_layout(monkeypatch, tmp_path)
+    beside.write_text("LOCKED", encoding="utf-8")
+    real_read_text = Path.read_text
+
+    def read_text(self: Path, *args, **kwargs) -> str:
+        if self == beside:
+            raise PermissionError(13, "locked by another process", str(self))
+        return real_read_text(self, *args, **kwargs)
+
+    monkeypatch.setattr(Path, "read_text", read_text)
+    text = about_notices.quill_notices_text(tmp_path, tmp_path / "pyproject.toml")
+    assert text == "CHECKOUT"
+
+
+def test_quill_notices_still_prefer_a_readable_file_beside_the_program(
+    monkeypatch, tmp_path: Path
+) -> None:
+    beside, _checkout = _quill_notices_layout(monkeypatch, tmp_path)
+    beside.write_text("BESIDE", encoding="utf-8")
+    text = about_notices.quill_notices_text(tmp_path, tmp_path / "pyproject.toml")
+    assert text == "BESIDE"
+
+
+def test_quill_notices_fall_back_to_metadata_when_no_file_is_usable(
+    monkeypatch, tmp_path: Path
+) -> None:
+    beside, checkout = _quill_notices_layout(monkeypatch, tmp_path)
+    beside.write_bytes(b"\xff\xfe\x80")
+    checkout.write_bytes(b"\x80\x81")
+    text = about_notices.quill_notices_text(tmp_path, tmp_path / "pyproject.toml")
+    assert "not available in this build" in text

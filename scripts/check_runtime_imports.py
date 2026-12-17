@@ -132,6 +132,7 @@ MUST_IMPORT: tuple[str, ...] = (
     # the voices and fail at the first sentence.
     "ptts",
     "quill.core.speech.phonon_tts",
+    "quill.core.speech.phonon_language_packs",
 )
 
 #: The Word stack and GLOW's audits; part of MUST_IMPORT, and named on their
@@ -207,6 +208,16 @@ for name in MUST_IMPORT:
             "module": name,
             "error": "{{0}}: {{1}}".format(type(error).__name__, error),
         }})
+
+# Check the tiny manifest without fetching a voice or importing a model.
+result["checked"] += 1
+try:
+    importlib.import_module("quill.core.speech.phonon_language_packs")._pins()
+except Exception as error:
+    result["import_failures"].append({{
+        "module": "Phonon English checksum list",
+        "error": "{{0}}: {{1}}".format(type(error).__name__, error),
+    }})
 
 result["checked"] += 1
 try:

@@ -81,9 +81,9 @@ PURPOSES: dict[str, str] = {
     ),
     "Trail Editor": (
         "Build or edit a learning trail: a titled, ordered list of "
-        "bookmarks, each step with its own note. Steps are added from "
-        "whatever is selected in the main window's list, and reordered with "
-        "Up and Down -- no dragging anywhere."
+        "bookmarks, each step with its own note. Choose any bookmark in "
+        "Bookmark to add and press Add Step; reorder the steps with Up and "
+        "Down -- no dragging anywhere."
     ),
     "Review Location Repair": (
         "A saved location resolved poorly, and this is the decision: read "
@@ -159,6 +159,12 @@ PURPOSES: dict[str, str] = {
         "picture were read on this computer first and sent with it. Copy puts the "
         "description on the clipboard, and you are asked once whether to add it to "
         "the beacon's note."
+    ),
+    "Describe from Camera": (
+        "The AI's description of the one picture the camera took of what you held up. "
+        "It is labelled with the AI that wrote it. Save the Picture saves the picture "
+        "in a folder you choose; until you do, it is kept nowhere on this computer. "
+        "Copy puts the description on the clipboard."
     ),
     "Read on This Computer": (
         "The words read in the selected beacon's picture on this computer, because the "

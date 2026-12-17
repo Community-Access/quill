@@ -20,7 +20,9 @@ shared client (:mod:`quill.core.publish.auphonic`), the one reviewed egress
 site. The API token is the family's one Auphonic credential, in the system's
 credential store under :data:`~quill.core.publish.auphonic.CREDENTIAL_TARGET`
 -- the same entry the Audio Studio's publish dialog reads and writes.
-Unavailable in Safe Mode.
+Unavailable in Safe Mode. Every Auphonic row is hidden, and these commands
+decline, until File > Preferences > Auphonic (beta) is checked
+(:func:`quill.apps.converter_menu.show_auphonic_rows`); off by default.
 """
 
 from __future__ import annotations
@@ -44,6 +46,17 @@ from quill.core.publish.auphonic_plan import (
 from quill.core.publish.auphonic_run import said
 
 _TITLE = "Process with Auphonic"
+
+#: Auphonic in Quill Converter is a work in progress for 1.0.0: it has not had
+#: its full live run against a real Auphonic account (release step 2, #2248).
+#: While this is True the menu row says so, and so does the question before
+#: anything is uploaded. Set it to False once that run has passed.
+WORK_IN_PROGRESS = True
+WORK_IN_PROGRESS_NOTE = (
+    "Processing with Auphonic is a work in progress in this version of Quill "
+    "Converter: it has not yet had its full test with a real Auphonic account. "
+    "Check the results before you rely on them."
+)
 _log = logging.getLogger(__name__)
 #: How each outcome is said when a batch reports file by file.
 _STATE_WORDS = {"waiting": "still at Auphonic"}
@@ -61,6 +74,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
     def process_with_auphonic(self) -> None:
         """Convert > Process with Auphonic (Ctrl+Shift+A)."""
+        if self._auphonic_hidden():
+            return
         if getattr(self, "_safe_mode", False):
             self._show_message_box("Processing with Auphonic is unavailable in Safe Mode.", _TITLE)
             return
@@ -115,6 +130,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
 
         dest = self._destination()
         text = confirmation_text(choices, eligible, skipped, dest, account=account)
+        if WORK_IN_PROGRESS:
+            text = f"{WORK_IN_PROGRESS_NOTE}\n\n{text}"
         if not confirm(self, text):
             self._announce("Nothing was sent to Auphonic.")
             return
@@ -163,6 +180,8 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         from quill.core.publish.auphonic_plan import load_pending, pending_path, remove_pending
         from quill.ui.converter_auphonic_dialog import ask_resume
 
+        if self._auphonic_hidden():
+            return
         if getattr(self, "_safe_mode", False):
             self._show_message_box("Processing with Auphonic is unavailable in Safe Mode.", _TITLE)
             return
@@ -200,9 +219,14 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         )
 
     def _note_pending_auphonic(self) -> None:
-        """At launch: say pending work exists, from the local file only."""
+        """At launch: say pending work exists, from the local file only.
+
+        Silent while Auphonic (beta) is off: the work is kept, not mentioned.
+        """
         from quill.core.publish.auphonic_plan import load_pending, pending_path
 
+        if not self._settings.auphonic_beta:
+            return
         count = len(load_pending(pending_path()))
         if not count:
             return
@@ -210,6 +234,12 @@ class ConverterAuphonicMixin(ConverterAuphonicHistoryMixin):
         message = f"{count} Auphonic {noun} waiting to be fetched. Press Ctrl+Alt+A to see them."
         self._set_status(message)
         wx.CallLater(1500, self._announce, message)
+
+    def _converter_purpose(self, title: str) -> str:
+        """F1's purpose for *title*; the main window's names Auphonic only while it is on."""
+        from quill.core.converter_surface_help import purpose_for_title
+
+        return purpose_for_title(title, auphonic=bool(self._settings.auphonic_beta))
 
     # -- the run --------------------------------------------------------------------------
 

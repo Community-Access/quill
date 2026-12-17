@@ -129,6 +129,7 @@ class AlertChoicesPages:
         set_accessible_name(self._evt_cat, "Category of the specific alert type")
         self._evt_cat.SetHelpText("Choose a category to list its alert types.")
         self._evt_cat.Bind(wx.EVT_CHOICE, lambda _e: self._fill_events())
+        pick_row.Add(self._evt_cat, 1, wx.RIGHT, 6)
         pick_row.Add(
             wx.StaticText(inner, label="Alert type:"), 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT, 6
         )
@@ -137,7 +138,6 @@ class AlertChoicesPages:
         self._evt.SetHelpText(
             "Pick one alert type, then choose whether to always include or skip it."
         )
-        pick_row.Add(self._evt_cat, 1, wx.RIGHT, 6)
         pick_row.Add(self._evt, 1)
         self._custom_box.Add(
             wx.StaticText(inner, label="Specific alert types:"), 0, wx.LEFT | wx.TOP, 6

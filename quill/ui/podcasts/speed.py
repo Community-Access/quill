@@ -19,7 +19,7 @@ from __future__ import annotations
 
 from typing import Any
 
-from quill.core.podcasts.models_settings import SPEED_MAX, SPEED_MIN, SPEED_STEP, clamp_speed
+from quill.core.podcasts.models_settings import SPEED_MIN, clamp_speed
 
 
 def playing_episode(host: Any) -> Any:
@@ -123,8 +123,11 @@ def apply_speed(host: Any, speed: float) -> None:
     listener has just changed one file, one show or everything -- and somebody who
     cannot see which row is loaded has no other way to find out.
     """
+    from quill.ui import speed_prefs
+
     show, episode, _settings = speed_scope(host)
-    resolved = clamp_speed(speed)
+    # Never past the family's Fastest speed (5 unless the listener chose more).
+    resolved = clamp_speed(speed, fastest=speed_prefs.fastest())
     if episode is not None:
         episode.speed_override = resolved
         target = "this file only"
@@ -136,25 +139,53 @@ def apply_speed(host: Any, speed: float) -> None:
         target = "every podcast"
     host._save_podcast_library()
     controller = getattr(host, "_podcast_controller", None)
+    note = ""
     if controller is not None and controller.state.show_id is not None:
         controller.set_rate(resolved)
-    host._announce(f"Speed {resolved:g}x for {target}")
+        note = speed_prefs.engine_limit_note(getattr(controller, "_engine", None), resolved)
+    host._announce(f"Speed {resolved:g}x for {target}{'.' if note else ''}{note}")
 
 
 def speed_up(host: Any) -> None:
+    """One step faster, by the family's Speed Steps (Fine, 0.05, for Cast's
+    existing listeners; quarter steps for everyone else)."""
+    from quill.ui import speed_prefs
+
     current = current_speed(host)
-    if current >= SPEED_MAX:
-        host._announce(f"Already at the fastest speed, {SPEED_MAX:g}x")
+    top = speed_prefs.fastest()
+    if current >= top:
+        host._announce(f"Already at the fastest speed, {top:g}x")
         return
-    apply_speed(host, current + SPEED_STEP)
+    apply_speed(host, speed_prefs.next_speed(current, 1))
 
 
 def speed_down(host: Any) -> None:
+    """One step slower, by the family's Speed Steps."""
+    from quill.ui import speed_prefs
+
     current = current_speed(host)
     if current <= SPEED_MIN:
         host._announce(f"Already at the slowest speed, {SPEED_MIN:g}x")
         return
-    apply_speed(host, current - SPEED_STEP)
+    apply_speed(host, speed_prefs.next_speed(current, -1))
+
+
+def set_speed(host: Any) -> None:
+    """Set Speed...: a typed speed or a formula -- x2, /2, +0.5, +20%, 150%.
+
+    Read by the Calculator's safe evaluator; an unreadable answer is said back
+    with its reason and nothing changes (:func:`quill.ui.speed_prefs.ask_speed`).
+    """
+    from quill.ui import speed_prefs
+
+    shower = getattr(host, "_show_modal_dialog", None)
+    chosen = speed_prefs.ask_speed(
+        host,
+        prompt_speed(host),
+        show=(lambda dialog: shower(dialog, "Set Speed")) if callable(shower) else None,
+    )
+    if chosen is not None:
+        apply_speed(host, chosen)
 
 
 def speed_reset(host: Any) -> None:

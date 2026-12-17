@@ -143,6 +143,8 @@ def test_the_ai_menu_sits_before_help_on_the_fallback_keys(converter) -> None:
         "&Ask...\tCtrl+Shift+8",
         "Will This Play on My &Device?...\tCtrl+Shift+D",
         "&Make This Right for My Player (needs an AI that runs tasks)...\tCtrl+F3",
+        # Built on the free AI, which cannot see (codex.md 10A.8).
+        "Chec&k AI Description (needs a connection that sees)...\tAlt+Shift+F3",
         "&Which AI Am I Using\tCtrl+F8",
         "&Choose Your AI...\tCtrl+Shift+F8",
         "Accounts and &Usage",
@@ -304,3 +306,62 @@ def test_the_adapter_has_no_command_of_its_own() -> None:
 
     for cls in (ConverterAiMixin, AppAiMixin, AppAiHost):
         assert [name for name in vars(cls) if name.startswith("cmd_")] == []
+
+
+# -- Check AI Description (#2284) ------------------------------------------------ #
+
+
+def _check_ready(converter, answers, *, reply="A red circle and a blue square.", error=""):
+    """The two questions answered from *answers*; the service's describe a recorder."""
+    converter.boxes = []
+
+    def box(message, caption, style=None, parent=None):
+        converter.boxes.append((caption, message))
+        return answers.pop(0)
+
+    converter._show_message_box = box
+    converter.described = []
+
+    def describe(path, question, *, on_done, on_error, requires):
+        converter.described.append(Path(path).name)
+        if error:
+            on_error(error)
+        else:
+            on_done(reply)
+
+    converter._ai_service().describe_image = describe
+
+
+def test_check_ai_description_asks_twice_the_first_time_and_no_sends_nothing(converter) -> None:
+    _check_ready(converter, [wx.YES, wx.NO])
+    converter.cmd_ai_check_description()
+    assert [caption for caption, _m in converter.boxes] == [
+        "Pictures and your AI",
+        "Check AI Description",
+    ]
+    assert converter.described == []
+    assert converter.said[-1] == "Nothing was sent."
+
+
+def test_check_ai_description_partly_passes_and_is_said_once(converter, quill_data_dir) -> None:
+    _check_ready(converter, [wx.YES, wx.YES])
+    converter.cmd_ai_check_description()
+    assert converter.described == ["shapes.png"]
+    results = [s for s in converter.said if s.startswith("Check AI Description")]
+    assert len(results) == 1
+    assert results[0].startswith(
+        "Check AI Description partly passed. The answer from My ChatGPT plan"
+    )
+    assert "named 4 of the 6 things in the sample. It missed a triangle and green." in (results[0])
+    assert (quill_data_dir / "diagnostics" / "ai-description-check.json").is_file()
+
+
+def test_check_ai_description_says_a_failed_request_and_keeps_it(converter, quill_data_dir) -> None:
+    from quill.core.ai.description_check import load_result
+
+    _check_ready(converter, [wx.YES, wx.YES], error="Your plan's limit was reached.")
+    converter.cmd_ai_check_description()
+    assert converter.said[-1] == (
+        "Check AI Description could not finish. Your plan's limit was reached."
+    )
+    assert load_result()["verdict"] == "error"

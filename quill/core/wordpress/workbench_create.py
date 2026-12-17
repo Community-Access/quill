@@ -29,9 +29,10 @@ from dataclasses import dataclass
 from typing import Any
 
 from quill.core.wordpress import site_taxonomies as tx
-from quill.core.wordpress.api import WordPressApi
+from quill.core.wordpress.api import WordPressApi, WordPressApiError
 from quill.core.wordpress.site import kind_route
 from quill.core.wordpress.workbench_permissions import ROLE_CAPABILITIES, ROLE_ORDER
+from quill.core.wordpress.workbench_site_copy_order import term_id
 
 __all__ = [
     "CAPABILITY_WORDS",
@@ -189,7 +190,10 @@ def _move(
 ) -> list[int]:
     failed: list[int] = []
     for route, item_id in items:
-        got = api.get(f"{route}/{item_id}", context="edit", _fields=f"id,{from_base},{to_base}")
+        try:  # one item gone (404) is that item's failure, not a half-moved merge
+            got = api.get(f"{route}/{item_id}", context="edit", _fields=f"id,{from_base},{to_base}")
+        except Exception:  # noqa: BLE001
+            got = None
         if not isinstance(got, dict):
             failed.append(item_id)
             continue
@@ -216,9 +220,35 @@ def merge_terms(
     """
     base = _types_using(api, taxonomy)[0][0]
     failed = _move(api, base, base, source_id, target_id, preview.items)
-    if not failed:
-        api.delete(f"{_term_route(api, taxonomy)}/{source_id}", force=True)
-    return failed
+    return _delete_when_empty(api, taxonomy, (base, base), (source_id, target_id), failed)
+
+
+def _delete_when_empty(
+    api: WordPressApi,
+    taxonomy: str,
+    bases: tuple[str, str],
+    ids: tuple[int, int],
+    failed: list[int],
+) -> list[int]:
+    """Delete the source term only once nothing is filed under it (#2636).
+
+    The preview is a snapshot: an item filed under the source since then used
+    to lose its term to the force delete. The source is listed again, anything
+    new is moved, and the term is kept if anything is still under it.
+    """
+    source_id, target_id = ids
+    if failed:
+        return failed
+    left = merge_preview(api, taxonomy, (source_id, ""), (target_id, "")).items
+    if left:
+        failed = _move(api, bases[0], bases[1], source_id, target_id, left)
+        if failed:
+            return failed
+        left = merge_preview(api, taxonomy, (source_id, ""), (target_id, "")).items
+        if left:
+            return [item_id for _route, item_id in left]
+    api.delete(f"{_term_route(api, taxonomy)}/{source_id}", force=True)
+    return []
 
 
 def convert_term(
@@ -230,26 +260,20 @@ def convert_term(
     """
     name = str(raw.get("name", "") or "")
     source_id = int(raw.get("id", 0) or 0)
-    to_route = _term_route(api, to_taxonomy)
-    found = api.get(to_route, search=name, _fields="id,name")
-    match = next(
-        (t for t in found or [] if str(t.get("name", "")).casefold() == name.casefold()), None
-    )
-    if match is not None:
-        target_id = int(match.get("id", 0) or 0)
-    else:
-        body = {"name": name, "slug": str(raw.get("slug", "") or "")}
-        if raw.get("description"):
-            body["description"] = str(raw["description"])
-        made = api.post(to_route, body)
-        target_id = int(made.get("id", 0) or 0) if isinstance(made, dict) else 0
+    body = {"name": name, "slug": str(raw.get("slug", "") or "")}
+    if raw.get("description"):
+        body["description"] = str(raw["description"])
+    # Found by exact name past the first page of search, or made; term_exists
+    # is the existing term. No id means nothing is moved or deleted (#2636).
+    target_id = term_id(api, _term_route(api, to_taxonomy), body)[0]
+    if not target_id:
+        raise WordPressApiError(f"the site did not make the new {name}; nothing was changed")
     preview = merge_preview(api, from_taxonomy, (source_id, name), (target_id, name))
     from_base = _types_using(api, from_taxonomy)[0][0]
     to_base = _types_using(api, to_taxonomy)[0][0]
     failed = _move(api, from_base, to_base, source_id, target_id, preview.items)
-    if not failed:
-        api.delete(f"{_term_route(api, from_taxonomy)}/{source_id}", force=True)
-    return target_id, failed
+    ids = (source_id, target_id)
+    return target_id, _delete_when_empty(api, from_taxonomy, (from_base, to_base), ids, failed)
 
 
 # -- people --------------------------------------------------------------------

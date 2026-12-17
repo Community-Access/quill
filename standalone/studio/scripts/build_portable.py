@@ -280,6 +280,20 @@ PRODUCTS: dict[str, Product] = {
         stage_mpv=False,
         offline_portable_launcher=True,
     ),
+    "quillville": Product(
+        key="quillville",
+        module="quill.apps.quillville",
+        exe="QuillVille",
+        display="QuillVille",
+        zip_name="Quill-QuillVille-Portable-{ver}.zip",
+        # The family's front door: a list of apps, a downloader and an
+        # installer runner. No media, no engines, no documents; PyNaCl (in
+        # "ui") verifies the signed catalogue.
+        dep_groups=("ui",),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=False,
+    ),
     "inkwell": Product(
         key="inkwell",
         module="quill.apps.inkwell",
@@ -330,6 +344,26 @@ PRODUCTS: dict[str, Product] = {
         # JavaScript runtime for YouTube's challenges; bundled, never PATH.
         stage_deno=True,
     ),
+    "player": Product(
+        key="player",
+        module="quill.apps.player",
+        exe="QuillPlayer",
+        display="QUILL Player",
+        zip_name="Quill-Player-Portable-{ver}.zip",
+        # Audiobooks and audio files. libmpv (tools/mpv) is the engine for
+        # audio effects, gapless playback and wider format reach -- the PRD
+        # bundles it with the default install, and quill.apps.player declares
+        # it in OPTIONAL_COMPONENTS -- so it is staged, never downloaded.
+        # "windows-media" for the same reason as Radio's: the modern Windows
+        # Media engine and the now-playing card are pywinrt, which the
+        # installed copy gets from the shared runtime. No ffmpeg: the app
+        # declares none.
+        dep_groups=("ui", "windows-media"),
+        stage_engines=False,
+        stage_ffmpeg=False,
+        stage_mpv=True,
+        offline_portable_launcher=True,
+    ),
     "quilllite": Product(
         key="quilllite",
         module="quill.apps.lite",
@@ -355,6 +389,10 @@ PRODUCTS: dict[str, Product] = {
         # brings pdfminer.six and pypdfium2) + pypdf + openpyxl; ocr is the
         # Windows.Media.Ocr projection. About 21 MB unpacked for the reader and
         # 3-7 MB for OCR (junk/reference/pdf.md 4.5). Tesseract is not bundled.
+        # "ocr-windows", not "ocr" (2026-12-15): since 2026-12-05 the ocr group
+        # also carries QUILL Scan's engines (RapidOCR, ONNX Runtime, OpenCV,
+        # OpenVINO), which QUILL Lite never calls; Lite ships Windows OCR only
+        # (Jeff, 2026-12-15), and its portable-inventory.json pins their absence.
         # "docx" (2026-10-17): python-docx is already a base dependency, named
         # again so the Word stack QUILL Lite edits with is declared where the
         # product is, not inherited by accident. lxml arrives with it.
@@ -371,7 +409,7 @@ PRODUCTS: dict[str, Product] = {
             "audio-files",
             "live-dictation",
             "math",
-            "ocr",
+            "ocr-windows",
             "office-text",
             "spellcheck",
             "windows-media",

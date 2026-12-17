@@ -35,10 +35,13 @@ from quill.core.demo_recording import (
     SoundSource,
     validate_plan,
 )
+from quill.core.demo_tracks import TRACK_CHOICES
+from quill.core.mic_processing import MicProcessing
 from quill.core.studio_capture import CaptureTarget
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
 from quill.ui.spin_value import spin_value
+from quill.ui.spoken_name import set_spoken_name
 from quill.ui.studio_demo_actions import DemoActionsMixin
 from quill.ui.studio_demo_picture import DemoPictureMixin
 from quill.ui.studio_demo_sources import DemoSourcesMixin, recordable
@@ -69,6 +72,7 @@ class DemoCallbacks:
         display_info: Callable[[tuple[int, int, int, int]], tuple[str, tuple[int, int, int, int]]],
         confirm: Callable[[str, str], bool],
         choose_folder: Callable[[wx.Window, str], str | None],
+        mic_sound: Callable[[wx.Window, MicProcessing], MicProcessing | None] | None = None,
     ) -> None:
         self.confirm = confirm
         self.choose_folder = choose_folder
@@ -84,6 +88,7 @@ class DemoCallbacks:
         self.readers = readers
         self.studio_pid = studio_pid
         self.display_info = display_info
+        self.mic_sound = mic_sound
 
 
 class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.Dialog):
@@ -162,6 +167,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         self.level = wx.SpinCtrlDouble(panel, min=low, max=high, initial=0.0, inc=1.0)
         self.level.SetDigits(0)
         set_accessible_name(self.level, "Level of the selected source, decibels")
+        set_spoken_name(self.level, "Level of the selected source, decibels")
         self.level.SetHelpText(
             "How loud the selected source is in the recording, from minus 60 to plus 12 "
             "decibels. 0 leaves it as it is. This never changes what you hear."
@@ -215,6 +221,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         self.mic_channels.SetSelection(modes.index(saved_mode) if saved_mode in modes else 0)
         self.mic_channels.Bind(wx.EVT_CHOICE, self._stale)
         outer.Add(self.mic_channels, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 10)
+        self._add_mic_sound(panel, outer)
 
         outer.Add(wx.StaticText(panel, label="&Your screen reader"), 0, wx.LEFT, 10)
         reader_choices = [self._reader_label(name) for name, _pid in callbacks.readers]
@@ -383,9 +390,12 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         browse.Bind(wx.EVT_BUTTON, self._browse)
         folder_row.Add(browse, 0)
         outer.Add(folder_row, 0, wx.EXPAND | wx.ALL, 10)
-        self.stems = wx.CheckBox(panel, label="Also keep each sound source as its own WAV file")
-        self.stems.SetValue(bool(preferences.get("keep_stems", False)))
-        self.stems.SetHelpText("Beside the video, keep one WAV per sound source for later editing.")
+        outer.Add(wx.StaticText(panel, label="Sound tracks"), 0, wx.LEFT | wx.RIGHT, 10)
+        self.stems = wx.Choice(panel, choices=[name for _key, name in TRACK_CHOICES])
+        set_accessible_name(self.stems, "Sound tracks")
+        kept = preferences.get("tracks") or ("both" if preferences.get("keep_stems") else "mix")
+        self.stems.SetSelection([key for key, _name in TRACK_CHOICES].index(kept))
+        self.stems.SetHelpText("Separate tracks: a WAV per source, lined up with the video.")
         outer.Add(self.stems, 0, wx.LEFT | wx.RIGHT, 10)
         self.keep_awake = wx.CheckBox(panel, label="Keep the computer awake while recording")
         self.keep_awake.SetValue(bool(preferences.get("keep_awake", True)))
@@ -482,7 +492,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
         outer.Add(wx.StaticText(panel, label="Check result"), 0, wx.LEFT, 10)
         self.summary = wx.TextCtrl(
             panel,
-            style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2,
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
             size=dip_size(panel, -1, 160),
         )
         set_accessible_name(self.summary, "Check result")
@@ -583,7 +593,7 @@ class RecordDemoDialog(DemoSourcesMixin, DemoPictureMixin, DemoActionsMixin, wx.
                 face_alerts=self.face_alerts.GetValue(),
                 mirrored=self.mirrored.GetValue(),
             ),
-            keep_stems=self.stems.GetValue(),
+            tracks=TRACK_CHOICES[max(0, self.stems.GetSelection())][0],
             countdown=spin_value(self.countdown),
             studio_process_id=self.callbacks.studio_pid,
             screen_reader=reader,

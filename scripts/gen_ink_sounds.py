@@ -1174,6 +1174,45 @@ def generate_diff_lines() -> None:
     write_wav("diff_line_removed.wav", removed, vol=0.30)
 
 
+# scan_camera_shutter.wav is NOT generated here. It is a real recording: one shot
+# (0.305 s to 0.560 s) of a digital SLR's burst, CC0, from Wikimedia Commons
+# (File:Auslösegeräusch SLR Serienaufnahme mit AF Schärfepriorität.ogg, by
+# Smial), levelled to a 0.6 peak with a 30 ms fade. A synthesized shutter and a
+# Holga toy camera were tried first (2026-12-08) and did not sound like a camera.
+
+
+def generate_camera_position() -> None:
+    """QUILL Scan's position tone: scan_camera_position_0..9.
+
+    One soft sine blip per step, rising in equal musical steps from about 300 Hz
+    (nothing in view) to about 1200 Hz (fully in view) -- the same range the
+    Windows beep it replaces used, so the tone sounds as it always did, but now
+    as files: it follows Play sound cues, the chosen output and sound schemes.
+    """
+    for step in range(10):
+        freq = 300.0 * (4.0 ** (step / 9))
+        write_wav(
+            f"scan_camera_position_{step}.wav",
+            _tone(freq, 60, sine_at, _swell_env(4, 10, 0.6, 24)),
+            vol=0.35,
+        )
+
+
+def generate_camera_locked() -> None:
+    """QUILL Scan's guiding tone has lined up: scan_camera_locked.
+
+    Two soft notes a rising fifth apart (660 then 990 Hz, 140 ms each, quick
+    attack, gentle decay): "hold still". Heard in the 2026-12-08 listening demo
+    (C:/QS/sound-demo, file 05) and approved there, before the shutter.
+    """
+
+    def note(freq: float) -> list[float]:
+        n = ms(140)
+        return [sine_at(freq, i) * exp_decay(i, 55) * edge(i, n, ramp_ms=5) for i in range(n)]
+
+    write_wav("scan_camera_locked.wav", _concat(note(660), _silence(20), note(990)), vol=0.45)
+
+
 if __name__ == "__main__":
     import sys
 
@@ -1189,5 +1228,9 @@ if __name__ == "__main__":
         generate_radio_resumed()
     elif "--find-streams-cues" in sys.argv:
         generate_find_streams_cues()
+    elif "--camera-position" in sys.argv:
+        generate_camera_position()
+    elif "--camera-locked" in sys.argv:
+        generate_camera_locked()
     else:
         generate_all()

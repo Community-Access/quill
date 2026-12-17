@@ -29,6 +29,7 @@ from quill.core.podcasts.audio_export import suggested_filename
 from quill.core.podcasts.models import PodcastEpisode, PodcastShow
 from quill.ui.podcasts.export_audio import export_episode_audio
 from quill.ui.podcasts.share_actions import copy_show_link, reveal_episode_in_file_manager
+from tests.podcast_export_jobs import ExportJobs
 
 
 def _episode(guid: str = "ep1", *, downloaded: str = "") -> PodcastEpisode:
@@ -120,7 +121,9 @@ def test_show_in_explorer_launches_the_shared_reveal_command(
         is True
     )
     assert len(launched) == 1
-    assert str(audio) in " ".join(launched[0])
+    from quill.core.file_manager import reveal_command
+
+    assert launched[0] == reveal_command(audio)
 
 
 def test_a_streamed_episode_has_no_file_to_show(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -209,15 +212,18 @@ def test_saving_copies_and_leaves_the_managed_file_alone(
     announced: list[str] = []
     episode = _episode(downloaded=str(managed))
 
+    jobs = ExportJobs()
     saved = export_episode_audio(
-        None, _FakeQueue(), tmp_path, _show(), episode, announce=announced.append
+        None, _FakeQueue(), tmp_path, _show(), episode, announce=announced.append, task_manager=jobs
     )
 
     assert saved is True
+    assert not destination.exists()
+    jobs.finish()
     assert destination.read_bytes() == b"the audio"
     assert managed.exists(), "the managed copy must survive -- this is a copy, not a move"
     assert episode.downloaded_path == str(managed), "and the episode still points at it"
-    assert "Saved" in announced[0]
+    assert "Saved" in announced[-1]
 
 
 def test_cancelling_the_save_dialog_does_nothing(
@@ -262,18 +268,19 @@ def test_an_unwritable_destination_is_announced_not_raised(
     monkeypatch.setattr(wx, "FileDialog", make_dialog)
     announced: list[str] = []
 
-    assert (
-        export_episode_audio(
-            None,
-            _FakeQueue(),
-            tmp_path,
-            _show(),
-            _episode(downloaded=str(managed)),
-            announce=announced.append,
-        )
-        is False
+    jobs = ExportJobs()
+    assert export_episode_audio(
+        None,
+        _FakeQueue(),
+        tmp_path,
+        _show(),
+        _episode(downloaded=str(managed)),
+        announce=announced.append,
+        task_manager=jobs,
     )
-    assert "Could not save the audio" in announced[0]
+    jobs.finish()
+    assert "Could not save the audio" in announced[-1]
+    assert not (tmp_path / "no-such-folder").exists()
 
 
 # -- the suggested filename --------------------------------------------------
@@ -317,3 +324,29 @@ def test_an_empty_title_still_yields_a_usable_name() -> None:
     episode.title = ""
 
     assert suggested_filename(show, episode, ".mp3") == "episode.mp3"
+
+
+def test_finished_export_detaches_only_its_own_handlers(tmp_path):
+    from types import SimpleNamespace
+    from unittest.mock import MagicMock
+
+    from quill.ui.podcasts.export_audio import LIVE_TIMERS, export_episode_audio
+
+    frame = SimpleNamespace(Bind=MagicMock(), Unbind=MagicMock())
+    queue = MagicMock()
+    queue.get.return_value = SimpleNamespace(status="cancelled")
+    fake = SimpleNamespace(
+        Timer=MagicMock(side_effect=[MagicMock(), MagicMock()]), EVT_TIMER=wx.EVT_TIMER
+    )
+    for name in ("one", "two"):
+        export_episode_audio(
+            frame, queue, tmp_path, _show(), _episode(name), announce=lambda _: None, wx=fake
+        )
+    first, second = getattr(frame, LIVE_TIMERS)
+    tick = frame.Bind.call_args_list[0].args[1]
+    destroy = frame.Bind.call_args_list[1].args[1]
+    tick(SimpleNamespace(GetId=first.GetId))
+    assert getattr(frame, LIVE_TIMERS) == [second]
+    frame.Unbind.assert_any_call(wx.EVT_TIMER, source=first, handler=tick)
+    frame.Unbind.assert_any_call(wx.EVT_WINDOW_DESTROY, handler=destroy)
+    assert frame.Unbind.call_count == 2

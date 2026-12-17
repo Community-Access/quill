@@ -1,4 +1,4 @@
-"""Quill Media Player reaches the family's AI through the shared small-app adapter.
+"""QUILL Player reaches the family's AI through the shared small-app adapter.
 
 codex.md Phase 3 (10E.8). The player had two AI commands, Summarize This
 Chapter and AI Recap of Where I Am, and both ran on QUILL's AI Hub own key and
@@ -229,7 +229,7 @@ class PlayerAiFeaturesMixin:
 
 
 class PlayerAiMixin(PlayerAiFeaturesMixin, AppAiMixin):
-    """The shared hosted-AI commands on Quill Media Player's frame: hooks, no commands."""
+    """The shared hosted-AI commands on QUILL Player's frame: hooks, no commands."""
 
     _AI_APP = "player"
     _AI_AGENT_NAME = AGENT_NAME
@@ -268,4 +268,4 @@ class PlayerAiMixin(PlayerAiFeaturesMixin, AppAiMixin):
     def _app_ai_purpose(self) -> str:
         from quill.core.media.surface_help import purpose_for_title
 
-        return purpose_for_title("Quill Media Player")
+        return purpose_for_title("QUILL Player")

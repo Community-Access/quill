@@ -285,6 +285,9 @@ class PodcastLibrarySaveMixin:
                 and getattr(self, "_podcast_snapshot_state", None) is None
             ):
                 self._podcast_library_dirty = False
+                finish_moves = getattr(self, "_finish_folder_moves", None)
+                if callable(finish_moves):
+                    finish_moves(data_dir)
                 message = getattr(self, "_podcast_save_success_message", "")
                 if message:
                     self._podcast_save_success_message = ""

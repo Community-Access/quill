@@ -39,7 +39,18 @@ def offer_earlier_favorites() -> None:
         )
         copied = answer == wx.YES
         if copied:
-            pm.copy_earlier_data(earlier, bundle_data)
+            try:
+                moved = pm.copy_earlier_data(earlier, bundle_data)
+            except OSError:
+                moved = ()
+            if "radio_favorites.json" not in moved:
+                show_message_box(
+                    "Could not finish copying favorites. Your earlier profile is unchanged. "
+                    "Check storage and the portable data folder before trying again.",
+                    _CAPTION,
+                    wx.OK | wx.ICON_WARNING,
+                )
+                return
         pm.remember_answer(bundle_data, copied=copied)
     except Exception:  # noqa: BLE001 - an offer must never stop the app starting
         import logging

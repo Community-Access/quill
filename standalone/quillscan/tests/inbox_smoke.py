@@ -2,6 +2,7 @@
 
 import time
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Event
@@ -13,6 +14,7 @@ from PIL import Image
 
 from quill.apps.scan import ScanWindow
 from quill.io.scanning.session import read_session, write_session
+from standalone.quillscan.tests.modal_answer import answer_modal
 
 
 class InboxWorkflow(unittest.TestCase):
@@ -30,6 +32,9 @@ class InboxWorkflow(unittest.TestCase):
             self.assertTrue(predicate())
 
         release = Event()
+        # Pictures are read as they arrive when reading after scanning is on
+        # (10c738b35); off here so they wait for the batch commands under test.
+        frame.options = replace(frame.options, read_after_scan=False)
         try:
             with TemporaryDirectory() as folder:
                 root = Path(folder)
@@ -39,7 +44,7 @@ class InboxWorkflow(unittest.TestCase):
                 exif[274] = 6
                 Image.new("RGB", (24, 11), "blue").save(paths[1], exif=exif)
                 with (
-                    patch("quill.apps.scan_inbox.show_modal_dialog", return_value=wx.ID_OK),
+                    answer_modal("quill.apps.scan_inbox.show_modal_dialog", wx.ID_OK),
                     patch.object(wx.FileDialog, "GetPaths", return_value=list(map(str, paths))),
                 ):
                     frame.ProcessCommand(frame.commands["import_images"].GetId())
@@ -71,7 +76,7 @@ class InboxWorkflow(unittest.TestCase):
                 self.assertEqual(frame.editor.GetSelection(), (1, 4))
                 self.assertIs(wx.Window.FindFocus(), frame.editor)
                 with (
-                    patch("quill.apps.scan_inbox.show_modal_dialog", return_value=wx.ID_OK),
+                    answer_modal("quill.apps.scan_inbox.show_modal_dialog", wx.ID_OK),
                     patch.object(wx.MultiChoiceDialog, "GetSelections", return_value=[0, 1]),
                     patch.object(
                         frame, "read_working_page", return_value=SimpleNamespace(text="")
