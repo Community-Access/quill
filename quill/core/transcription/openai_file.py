@@ -102,7 +102,7 @@ def transcribe_file(
     job = FileJob(
         path, "openai:gpt-transcribe", language=language or "", find_speakers=find_speakers
     )
-    scope = approval_scope(job)
+    scope = approval_scope(job, credential=api_key)
 
     def allowed() -> bool:
         return bool(
@@ -111,7 +111,7 @@ def transcribe_file(
             and enabled()
             and approved is not None
             and approved() is True
-            and approval_scope(job) == scope
+            and approval_scope(job, credential=api_key) == scope
         )
 
     def engine(current: FileJob) -> tuple[Recognize, str]:

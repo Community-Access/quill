@@ -16,7 +16,12 @@ from typing import Any
 
 import pytest
 
+from tests.recording_models import bundled_speech as bundled_speech
+from tests.recording_models import speech_files as speech_files
+
 wx = pytest.importorskip("wx")
+
+pytestmark = pytest.mark.usefixtures("bundled_speech")
 
 from quill.core.windows_dictation import file_transcribe as ft  # noqa: E402
 from quill.core.windows_dictation.audio_file import RATE, AudioSource  # noqa: E402

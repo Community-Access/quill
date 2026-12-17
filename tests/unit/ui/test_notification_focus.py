@@ -91,6 +91,7 @@ def test_speech_models_moves_only_from_cancel_before_disabling_it(
     monkeypatch.setattr(activity, "LOG", activity.ActivityLog())
     monkeypatch.setattr(notify, "app_in_front", lambda: True)
     dialog = SimpleNamespace(
+        _recording=None,  # Normal Speech Models outside a recording.
         gauge=Mock(),
         models=SimpleNamespace(SetFocus=lambda: focus("models")),
         progress=SimpleNamespace(HasFocus=lambda: current == ["progress"], SetValue=Mock()),
