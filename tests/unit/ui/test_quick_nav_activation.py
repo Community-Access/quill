@@ -1,7 +1,7 @@
 """Quick Nav must resolve the typed text before accepting a result."""
 
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 
 import pytest
 
@@ -106,3 +106,55 @@ def test_large_index_filters_once_after_a_burst_and_keeps_selection_on_accept(mo
     assert matches.accept() is rows[1999]
     assert calls.call_count == 2
     matches.close()
+
+
+@pytest.mark.parametrize("confirm", [True, False])
+def test_native_quick_nav_writes_current_result_or_cancels(wx_session_app, confirm):
+    """Exercise the real dialog while the filter timer still belongs to the old list."""
+    import wx
+
+    frame = main_frame.MainFrame.__new__(main_frame.MainFrame)
+    frame._wx = wx
+    frame.frame = wx.Frame(None, title="Quick Nav test")
+    frame.settings = SimpleNamespace(quick_nav_debounce_ms=60000)
+    frame.editor = wx.TextCtrl(frame.frame, value="# Apple\n# Berry", style=wx.TE_MULTILINE)
+    frame._quick_nav_panel_context = lambda: {"headings_by_level": {1: [0, 8]}}
+    frame._jump_to = Mock()
+    frame._set_status = Mock()
+    ready = []
+
+    def show(dialog, _label):
+        def submit():
+            try:
+                controls = dialog.GetChildren()
+                search = next(c for c in controls if isinstance(c, wx.TextCtrl))
+                results = [c for c in controls if isinstance(c, wx.ListBox)][-1]
+                search.SetValue("Berry")
+                ready.append((results.GetCount(), results.GetSelection()))
+                button = dialog.GetDefaultItem().GetId() if confirm else dialog.GetEscapeId()
+                event = wx.CommandEvent(wx.EVT_BUTTON.typeId, button)
+                event.SetEventObject(dialog.FindWindowById(button, dialog))
+                dialog.GetEventHandler().ProcessEvent(event)
+            finally:
+                if dialog.IsModal():
+                    dialog.EndModal(wx.ID_ABORT)
+
+        wx.CallAfter(submit)
+        result = dialog.ShowModal()
+        assert result == (wx.ID_OK if confirm else wx.ID_CANCEL)
+        return result
+
+    frame._show_modal_dialog = show
+    try:
+        frame.frame.Show()
+        with patch.object(frame.editor, "SetFocus", wraps=frame.editor.SetFocus) as focus:
+            frame.open_quick_nav()
+            focus.assert_called_once_with()
+        assert ready == [(2, 0)]
+        assert frame._quick_nav_dialog is None
+        if confirm:
+            assert frame._jump_to.call_args.args[0] == 8
+        else:
+            frame._jump_to.assert_not_called()
+    finally:
+        frame.frame.Destroy()
