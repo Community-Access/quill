@@ -47,8 +47,8 @@ class SpeechCommandsMixin:
         if chosen:
             provider = registry.get(chosen)  # type: ignore[attr-defined]
             try:  # offline means offline: a cloud transcriber is never used here
-                if provider is not None and provider.is_available():
-                    if not getattr(provider, "requires_network", False):
+                if provider is not None and not getattr(provider, "requires_network", False):
+                    if provider.is_available():
                         return provider
             except Exception:  # noqa: BLE001 - fall back to the bundled engine
                 pass
@@ -97,7 +97,11 @@ class SpeechCommandsMixin:
             else:
                 provider = self._speech_registry().get(chosen)  # type: ignore[attr-defined]
             try:
-                if provider is not None and provider.is_available():
+                if (
+                    provider is not None
+                    and not getattr(provider, "requires_network", False)
+                    and provider.is_available()
+                ):
                     return provider
             except Exception:  # noqa: BLE001 - fall back to the main engine
                 pass
@@ -197,153 +201,16 @@ class SpeechCommandsMixin:
         ("HTML", "html"),
     )
 
-    def _choose_transcript_format(self, title: str) -> str | None:
-        wx = self._wx
-        labels = [label for label, _key in self._TRANSCRIPT_FORMATS]
-        with wx.SingleChoiceDialog(self.frame, "Transcript format:", title, labels) as dialog:
-            if self._show_modal_dialog(dialog, title) != wx.ID_OK:
-                return None
-            choice = dialog.GetSelection()
-        if 0 <= choice < len(self._TRANSCRIPT_FORMATS):
-            return self._TRANSCRIPT_FORMATS[choice][1]
-        return "text"
-
     def transcribe_audio_offline(self) -> None:
-        provider = self._speech_provider()
-        self._check_installed_speech_models(
-            provider,
-            "Transcribe Audio or Video",
-            self._transcribe_audio_offline_with_models,
-        )
-
-    def _transcribe_audio_offline_with_models(self, provider: object, installed: list) -> None:
-        wx = self._wx
-        model_id, diarize = self._select_model_and_diarize(installed)
-        fmt = self._choose_transcript_format("Transcribe Audio or Video")
-        if fmt is None:
-            return
-
-        with wx.FileDialog(
-            self.frame,
-            "Choose an audio or video file to transcribe",
-            wildcard=_AUDIO_VIDEO_WILDCARD,
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as dialog:
-            if self._show_modal_dialog(dialog, "Transcribe Audio or Video") != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-
-        from quill.core.speech.provider import TranscriptionRequest
-
-        request = TranscriptionRequest(
-            source_path=source, model_id=model_id, output_timestamps=True, diarize=diarize
-        )
-
-        import threading
-
-        from quill.core.speech.provider import SpeechError
-        from quill.ui.ai_transcribe_dialog import AIProgressDialog
-
-        cancel = threading.Event()
-        progress = AIProgressDialog(
-            self.frame,
-            "Transcribing",
-            f"Transcribing {source.name}...",
-            on_cancel=cancel.set,
-            # Quiet status mirroring so a minimized run does not announce every
-            # percentage over and over; the start/finish are announced once.
-            status_fn=self._set_status_quiet,
-        )
-        progress.show()
-        self._announce(f"Transcribing {source.name}. This can take a while for long files.")
-
-        def _on_progress(fraction: float, message: str) -> None:
-            if cancel.is_set():
-                raise SpeechError("Transcription cancelled.")
-            percent = int(max(0.0, min(1.0, fraction)) * 100)
-            progress.set_progress(percent, f"{message} {percent}%")
-
-        def _run() -> None:
-            try:
-                result = provider.transcribe_file(request, _on_progress)  # type: ignore[attr-defined]
-            except SpeechError as exc:
-                wx.CallAfter(progress.close)
-                msg = (
-                    f"Transcription of {source.name} cancelled."
-                    if cancel.is_set()
-                    else f"Could not transcribe {source.name}: {exc}"
-                )
-                wx.CallAfter(self._set_status, msg)
-                return
-            except Exception as exc:  # noqa: BLE001 - surface a clean message
-                wx.CallAfter(progress.close)
-                wx.CallAfter(self._set_status, f"Could not transcribe {source.name}: {exc}")
-                return
-            # Done: close the progress dialog (which clears its status-bar line) and
-            # open the transcript, which announces the word count once.
-            wx.CallAfter(progress.close)
-            wx.CallAfter(self._open_transcription_result, result, fmt)
-
-        threading.Thread(  # GATE-40-OK: offline transcription worker.
-            target=_run, daemon=True
-        ).start()
-
-    def _open_transcription_result(self, result: object, fmt: str = "text") -> None:
-        from quill.core.document import Document
-        from quill.core.speech import formatters
-
-        if fmt == "markdown":
-            text = formatters.to_markdown(result)  # type: ignore[arg-type]
-        elif fmt == "html":
-            text = formatters.to_html(result)  # type: ignore[arg-type]
-        else:
-            text = formatters.to_plain_text(result)  # type: ignore[arg-type]
-        self._create_document_tab(Document(text=text), select=True)
-        words = len((getattr(result, "full_text", "") or "").split())
-        has_speakers = any(getattr(s, "speaker", "") for s in getattr(result, "segments", ()))
-        extra = " with speaker labels" if has_speakers else ""
-        self._announce(
-            f"Transcription complete{extra}. {words} words. Review the draft transcript."
-        )
+        """The familiar Speech menu entry deliberately excludes all cloud models."""
+        self.cmd_transcribe_audio_file(purpose="offline")  # type: ignore[attr-defined]
 
     # -- captions --------------------------------------------------------- #
 
     def generate_captions_offline(self) -> None:
-        provider = self._speech_provider()
-        self._check_installed_speech_models(
-            provider,
-            "Generate Captions",
-            self._generate_captions_with_models,
-        )
+        from quill.ui.recording_captions import generate
 
-    def _generate_captions_with_models(self, provider: object, installed: list) -> None:
-        wx = self._wx
-        model_id = self._default_model_id(installed)
-        with wx.FileDialog(
-            self.frame,
-            "Choose an audio or video file to caption",
-            wildcard=_AUDIO_VIDEO_WILDCARD,
-            style=wx.FD_OPEN | wx.FD_FILE_MUST_EXIST,
-        ) as dialog:
-            if self._show_modal_dialog(dialog, "Generate Captions") != wx.ID_OK:
-                return
-            source = Path(dialog.GetPath())
-
-        from quill.core.speech.provider import TranscriptionRequest
-
-        request = TranscriptionRequest(
-            source_path=source, model_id=model_id, output_timestamps=True
-        )
-
-        def _work(progress):
-            def _on_progress(fraction: float, message: str) -> None:
-                progress(message, int(fraction * 100), 100)
-
-            return provider.transcribe_file(request, _on_progress)  # type: ignore[attr-defined]
-
-        self._run_background_task(
-            f"Captioning {source.name}", _work, lambda result: self._save_captions(result, source)
-        )
+        generate(self, lambda: _AUDIO_VIDEO_WILDCARD, self._save_captions)
 
     def _save_captions(self, result: object, source: Path) -> None:
         from quill.core.speech import formatters

@@ -323,4 +323,17 @@ def remove_model(spec: SpeechModelSpec) -> bool:
     if not path.exists():
         return False
     shutil.rmtree(path, ignore_errors=True)
-    return True
+    # ignore_errors hides a locked file; only a folder that is gone is removed (#2643).
+    return not path.exists()
+
+
+def remove_model_status(spec: SpeechModelSpec) -> str:
+    """Remove *spec*'s download and say what happened, including a partial removal."""
+    if not model_path(spec).exists():
+        return f"Model was not downloaded: {spec.name}"
+    if remove_model(spec):
+        return f"Removed downloaded model {spec.name}"
+    return (
+        f"Could not remove all of {spec.name}: a file in it is in use. "
+        "Close any program using it, then remove it again."
+    )

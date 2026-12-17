@@ -60,6 +60,8 @@ _CLASSIFICATIONS: dict[str, str] = {
 _REVIEWED_PERSISTENCE: dict[str, str] = {
     # --- versioned (the contract) ---
     "core/settings.py::save_settings": "versioned",
+    "core/podcasts/chapter_eval_cases.py::save_case": "cache",  # chapter-eval corpus, rebuilt
+    "tools/chapter_eval_corpus.py::main": "cache",  # dev tool; docs/design/chapter-eval.md
     # Dictation's own stores: persistence_entries_dictation.
     **DICTATION_ENTRIES,
     "core/transcribe/settings.py::save_settings": "versioned",  # QUILL Transcribe
@@ -72,15 +74,15 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # an unreadable file reads as everything on Stable. The format ledger is the
     # machinery "safe to go back?" will be decided from: it only ever goes up.
     "core/updater/channels.py::_commit": "marker",
-    "core/data_format_ledger.py::record": "framework",
+    "core/data_format_ledger.py::_update": "framework",  # record() and lower()
     # Release channels, Phase 2: the highest feed sequence each app has seen
     # (the anti-replay mark) and the last good signed list beside it. Losing it
     # costs one replay window and an offline answer; it is re-verified on read.
     "core/updater/feed_fetch.py::_remember": "cache",
+    "core/updater/snapshots.py::_write_ledger_sidecar": "framework",  # held formats
     # Phase 4: lowering the ledger after a saved copy is restored is part of
     # the same machinery; the update helper's books (pending update, kept
     # installer, ageing) are regenerable -- losing them costs one undo.
-    "core/data_format_ledger.py::lower": "framework",
     "core/updater/apply.py::_write": "cache",
     # ear.md B3: what this device last shared. Version-stamped; losing it re-sends once.
     "core/sync/subscriptions_sync.py::_save_state": "cache",
@@ -368,7 +370,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     "core/diagnostics.py::record_diagnostic_event": "cache",
     "core/sessions.py::add_recent_session": "cache",
     "core/sessions.py::clear_recent_sessions": "cache",
-    "core/watch_queue.py::_save_locked": "cache",
+    "core/watch_queue.py::_save_locked": "versioned",  # #3116 processed record, v1 migrated
     "core/ai/activity_log.py::append": "cache",
     # Resumable batch-run record (#1323): regenerable model results keyed by unit
     # id so an interrupted bulk run resumes instead of restarting. It stamps its
@@ -522,7 +524,7 @@ _REVIEWED_PERSISTENCE: dict[str, str] = {
     # read but never written back over (which is how a preference silently
     # disappears when two machines run different builds).
     "core/expansion/settings.py::save_settings": "versioned",
-    "core/quillin_settings.py::save_settings": "versioned",
+    "core/quillin_settings.py::_edit": "versioned",
     "core/quillins/loader.py::save_state": "versioned",
     "core/remote_sites.py::save_sites": "versioned",
     "core/ssh/sites.py::save_sites": "versioned",

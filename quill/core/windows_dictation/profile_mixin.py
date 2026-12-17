@@ -135,7 +135,8 @@ class ProfileMixin:
     # -- headings by structure --------------------------------------------------- #
 
     def _in_mode(self, pieces: tuple[Piece, ...]) -> tuple[Piece, ...]:
-        pieces = super()._in_mode(pieces)  # type: ignore[misc]
+        apply_mode: Callable[[tuple[Piece, ...]], tuple[Piece, ...]] = super()._in_mode  # type: ignore[misc]
+        pieces = apply_mode(pieces)
         self._pending_heading = 0
         structure = self._preferences().structure
         if structure == "markdown":

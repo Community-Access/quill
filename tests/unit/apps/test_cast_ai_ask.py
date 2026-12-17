@@ -104,10 +104,10 @@ def cast(quill_data_dir: Path, wx_app, quiet_cast_startup, close_cast, monkeypat
 
 
 def _ai_submenu(frame):
+    """The top-level AI menu's rows (Help > AI Features until R-MENUS, 2026-12-15)."""
     bar = frame.frame.GetMenuBar()
-    help_menu = bar.GetMenu(bar.FindMenu("Help"))
-    item = next(i for i in help_menu.GetMenuItems() if i.GetItemLabel() == "AI &Features")
-    return [i.GetItemLabel() for i in item.GetSubMenu().GetMenuItems() if not i.IsSeparator()]
+    ai_menu = bar.GetMenu(bar.FindMenu("AI"))
+    return [i.GetItemLabel() for i in ai_menu.GetMenuItems() if not i.IsSeparator()]
 
 
 def test_ai_features_open_on_ask_which_ai_and_choose_your_ai_on_casts_keys(cast) -> None:

@@ -347,6 +347,11 @@ class RuleEditor:
         self._values.Bind(wx.EVT_LISTBOX, lambda _e: self._values_checked())
         self._keep.Bind(wx.EVT_CHOICE, lambda _e: self._keep_changed())
         self._tests.Bind(wx.EVT_LISTBOX_DCLICK, lambda _e: self._edit_test())
+        # Enter on a test edits it rather than closing the dialog with OK, the
+        # default button, which would otherwise take Enter first.
+        from quill.ui.list_enter_hook import bind_enter_on_list
+
+        self._tests_enter_hook = bind_enter_on_list(self.dialog, self._tests, self._edit_test)
 
     # -- loading and reading ------------------------------------------------------------
 

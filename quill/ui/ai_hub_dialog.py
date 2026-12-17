@@ -4,7 +4,7 @@ Tabs:
   1. Provider  — which AI is in use, and the way to Use My Own AI Key
   2. Engines   — the agent engines
   3. On-Device — what Ollama on this computer is, in words
-  4. Audio     — Deepgram API key, default max speakers (transcription/diarization)
+  4. Audio     — recording settings and the shared Deepgram key
   5. Services, Instructions, Sessions
   6. Advanced  — consent summary, network audit notes, safe mode
 
@@ -29,15 +29,8 @@ from collections.abc import Callable
 from quill.core.i18n import _
 from quill.core.platform_nouns import credential_store_name
 from quill.ui.accessible_group import describe_group
-from quill.ui.ai_hub_audio_settings import (
-    _load_deepgram_key,
-    _load_deepgram_max_speakers,
-    _save_deepgram_key,
-    _save_deepgram_max_speakers,
-)
 from quill.ui.dialog_contract import apply_modal_ids, set_accessible_name
 from quill.ui.dpi import dip_size
-from quill.ui.spin_value import spin_value
 
 
 class AIHubDialog:
@@ -93,8 +86,6 @@ class AIHubDialog:
             self._settings = getattr(app_context, "settings", None)
             if self._settings is None:
                 raise RuntimeError("QUILL Lite AI Hub requires app settings.")
-            self._deepgram_key = ""
-            self._deepgram_max_speakers = 6
             self._instructions = {}
             self._vision_disabled = set()
             self._vision_overrides = {}
@@ -102,8 +93,6 @@ class AIHubDialog:
             from quill.core.assistant_ai import load_assistant_connection_settings
 
             self._settings = load_assistant_connection_settings()
-            self._deepgram_key = _load_deepgram_key()
-            self._deepgram_max_speakers = _load_deepgram_max_speakers()
 
             from quill.core.ai.custom_instructions import load_instructions
 
@@ -647,72 +636,34 @@ class AIHubDialog:
         else:
             self._announce(str(_("Could not open the clipboard.")))
 
-    # ------------------------------------------------------------------
-    # Tab 3: Audio Services  (P4-4)
-    # ------------------------------------------------------------------
-
     def _build_audio_tab(self) -> object:
         wx = self._wx
         panel = wx.Panel(self._notebook)
         sizer = wx.BoxSizer(wx.VERTICAL)
 
-        intro = _(
-            "Audio transcription uses OpenAI Whisper (configure your OpenAI API key on "
-            "the Provider tab). Speaker diarization (identifying who said what) uses "
-            "Deepgram Nova-3 and requires a separate Deepgram API key."
-        )
-        intro_label = wx.StaticText(panel, label=intro)
-        intro_label.Wrap(620)
-        sizer.Add(intro_label, 0, wx.ALL, 8)
-
-        # Deepgram key
-        sizer.Add(
-            wx.StaticText(panel, label=_("Deepgram API key (for speaker diarization):")),
-            0,
-            wx.LEFT | wx.TOP,
-            8,
-        )
-        dg_row = wx.BoxSizer(wx.HORIZONTAL)
-        self._deepgram_key_ctrl = wx.TextCtrl(
+        heading = str(_("Recording and dictation settings"))
+        label = wx.StaticText(panel, label=heading)
+        sizer.Add(label, 0, wx.LEFT | wx.RIGHT | wx.TOP, 8)
+        details = wx.TextCtrl(
             panel,
-            value=self._deepgram_key,
-            style=wx.TE_PASSWORD,
-        )
-        self._deepgram_key_ctrl.SetName("Deepgram API key")
-        self._dg_reveal_btn = wx.ToggleButton(panel, label=_("Show"))
-        dg_row.Add(self._deepgram_key_ctrl, 1, wx.RIGHT, 4)
-        dg_row.Add(self._dg_reveal_btn, 0)
-        sizer.Add(dg_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-
-        # Max speakers default
-        sizer.Add(
-            wx.StaticText(panel, label=_("Default maximum speakers (2-20):")),
-            0,
-            wx.LEFT | wx.TOP,
-            8,
-        )
-        self._max_speakers_spin = wx.SpinCtrl(
-            panel,
-            min=2,
-            max=20,
-            initial=self._deepgram_max_speakers,
-        )
-        set_accessible_name(self._max_speakers_spin, "Default maximum speakers")
-        sizer.Add(self._max_speakers_spin, 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 8)
-
-        note = wx.StaticText(
-            panel,
-            label=_(
-                "Privacy note: audio is sent to Deepgram's cloud for diarization. "
-                "Set this to Off on the Provider tab to keep all processing local. "
-                "Transcription (without diarization) stays within OpenAI."
+            value=str(
+                _(
+                    "Press Shift+F5 for Transcribe a Recording. Choose Find speakers there "
+                    "to identify voices on this computer. Choose an offline model to keep "
+                    "the recording here.\n\n"
+                    "Deepgram is for live dictation. In Dictation Settings press Alt+V for "
+                    "Speech Providers, then choose Deepgram. To move an earlier AI Hub key, "
+                    "leave Key empty and press Alt+S to save. If there is no shared key, "
+                    "QUILL asks before moving the earlier one. Choose No to keep it where it is. "
+                    "Saving a key does not turn on dictation or send speech."
+                )
             ),
+            style=wx.TE_MULTILINE | wx.TE_READONLY,
         )
-        note.Wrap(620)
-        sizer.Add(note, 0, wx.LEFT | wx.BOTTOM, 8)
-
+        set_accessible_name(details, heading)
+        details.SetHelpText("How to find speaker labels and manage a Deepgram key.")
+        sizer.Add(details, 1, wx.EXPAND | wx.ALL, 8)
         panel.SetSizer(sizer)
-        self._dg_reveal_btn.Bind(wx.EVT_TOGGLEBUTTON, self._on_reveal_dg_key)
         return panel
 
     # ------------------------------------------------------------------
@@ -1065,17 +1016,12 @@ class AIHubDialog:
             "  - AI Thesaurus\n"
             "  - Document Q&A\n"
             "  - TTS Read Aloud (text only, no document metadata)\n\n"
-            "{audio}"
+            "Recordings need separate permission. An offline model keeps your "
+            "audio here. Cloud transcription sends audio to the speech provider "
+            "only for the recording or work you approved.\n\n"
             "{app} never sends your API key to any service other than the configured "
             "provider, never tracks usage, and never stores responses externally."
-        ).format(
-            app=app_name,
-            audio=(
-                "  - Transcribe / Translate Audio (audio file bytes)\n\n"
-                if not self._lite_mode
-                else ""
-            ),
-        )
+        ).format(app=app_name)
         consent_label = wx.StaticText(panel, label=consent_text)
         consent_label.Wrap(620)
         sizer.Add(consent_label, 0, wx.ALL, 8)
@@ -1100,15 +1046,6 @@ class AIHubDialog:
     # Event handlers
     # ------------------------------------------------------------------
 
-    def _on_reveal_dg_key(self, event: object) -> None:
-        if self._dg_reveal_btn.GetValue():
-            self._deepgram_key_ctrl.SetWindowStyleFlag(0)
-            self._dg_reveal_btn.SetLabel(_("Hide"))
-        else:
-            self._deepgram_key_ctrl.SetWindowStyleFlag(self._wx.TE_PASSWORD)
-            self._dg_reveal_btn.SetLabel(_("Show"))
-        self._deepgram_key_ctrl.Refresh()
-
     def _select_tab(self, title: str) -> None:
         for index in range(self._notebook.GetPageCount()):
             if self._notebook.GetPageText(index) == title:
@@ -1119,8 +1056,6 @@ class AIHubDialog:
         if not self._sessions_panel.save_preferences():
             return
         if not self._lite_mode:
-            _save_deepgram_key(self._deepgram_key_ctrl.GetValue())
-            _save_deepgram_max_speakers(spin_value(self._max_speakers_spin))
             # Edits on the Services tab count on OK too: the per-tab Save
             # buttons are a shortcut, not a required step (#3517). A bad
             # endpoint refuses the close rather than being dropped.

@@ -39,11 +39,11 @@ def show_about(frame):
             ),
             (
                 "PageScan MIT license",
-                "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/LICENSE",
+                "https://github.com/PneumaSolutions/pagescan/blob/v0.1.1/LICENSE",
             ),
             (
                 "PageScan third-party licenses",
-                "https://github.com/PneumaSolutions/pagescan/blob/v0.1.0/THIRD-PARTY-LICENSES.html",
+                "https://github.com/PneumaSolutions/pagescan/blob/v0.1.1/THIRD-PARTY-LICENSES.html",
             ),
         ]
         links.extend([

@@ -16,6 +16,11 @@ that file:
 - **Progress is spoken, not just drawn.** The gauge is there for people who
   want it; the status line is a real label that updates, and every tenth of
   the sweep is announced, so progress is available without watching a bar.
+- **You choose what comes in.** The file is read as soon as the window
+  opens, and every podcast in it is listed: new ones included, shows you
+  already follow left out. Enter imports, so everything is still one key.
+  The list, its filter and the bulk buttons are
+  :mod:`quill.ui.podcasts.opml_import_chooser`.
 - **The report is actionable.** Knowing that 312 feeds are dead is only
   useful if you can do something about it, so the report exports both a
   plain-text list and a **pruned copy of the original OPML** with the dead
@@ -32,10 +37,12 @@ from types import SimpleNamespace
 from typing import Any
 
 from quill.core.podcasts import opml_import
-from quill.core.podcasts.opml import OpmlError, OpmlValidationResult
+from quill.core.podcasts.opml import OpmlValidationResult
 from quill.core.podcasts.subscriptions import PodcastLibrary
 from quill.ui.dialog_contract import bind_close_button
 from quill.ui.dpi import dip_size
+from quill.ui.podcasts.opml_import_chooser import ImportChooser
+from quill.ui.podcasts.opml_import_planning import ImportPlanning
 from quill.ui.podcasts.say_status import say_status
 from quill.ui.surface_lifetime import surface_tasks
 
@@ -43,7 +50,7 @@ from quill.ui.surface_lifetime import surface_tasks
 _ANNOUNCE_EVERY_PERCENT = 10
 
 
-class OpmlImportDialog:
+class OpmlImportDialog(ImportPlanning):
     """Runs one OPML import end to end and reports what happened."""
 
     TITLE = "Import OPML"
@@ -76,6 +83,12 @@ class OpmlImportDialog:
 
         self._source_text = ""
         self._plan: opml_import.ImportPlan | None = None
+        #: The file as read and planned when the window opened. What is
+        #: applied (:attr:`_plan`) is the part of it the chooser includes.
+        self._preview: opml_import.ImportPlan | None = None
+        self._planning = False
+        self._import_when_planned = False
+        self._plan_generation = 0
         self._results: list[OpmlValidationResult] = []
         self._cancelled = False
         self._running = False
@@ -90,12 +103,20 @@ class OpmlImportDialog:
         self.frame = wx.Frame(parent, title="Import OPML")
         self._frame_id = self.frame.GetId()
         self.dialog = self.frame
-        self.dialog.SetMinSize(dip_size(self.dialog, 560, 340))
+        self.dialog.SetMinSize(dip_size(self.dialog, 600, 560))
         panel = wx.Panel(self.frame)
         root = wx.BoxSizer(wx.VERTICAL)
 
         self._heading = wx.StaticText(panel, label=f"Importing {self._path.name}")
         root.Add(self._heading, 0, wx.EXPAND | wx.ALL, 10)
+
+        self._chooser = ImportChooser(
+            panel,
+            root,
+            announce=self._announce,
+            on_changed=self._choice_changed,
+            on_import=lambda: self._on_start(None),
+        )
 
         self._check_feeds = wx.CheckBox(
             panel, label="&Check that each feed is still reachable after importing"
@@ -139,7 +160,10 @@ class OpmlImportDialog:
         btn_row = wx.BoxSizer(wx.HORIZONTAL)
         self._start_btn = wx.Button(panel, wx.ID_OK, "&Import")
         self._start_btn.SetDefault()
-        self._start_btn.SetHelpText("Import this feed list in the background.")
+        self._start_btn.SetHelpText(
+            "Import the podcasts included in the list, in the background. The button "
+            "names how many. With nothing included it says so instead of importing."
+        )
         self._cancel_check_btn = wx.Button(panel, label="S&top Checking")
         self._cancel_check_btn.SetName(
             "Stop checking feeds and report what has been checked so far"
@@ -167,6 +191,7 @@ class OpmlImportDialog:
         self._start_btn.Bind(wx.EVT_BUTTON, self._on_start)
         self._cancel_check_btn.Bind(wx.EVT_BUTTON, self._on_cancel_check)
         self.frame.Bind(wx.EVT_WINDOW_DESTROY, self._on_destroy)
+        self._start_planning()
 
     def show(self) -> None:
         from quill.ui.podcasts.peer_window import open_peer
@@ -175,7 +200,7 @@ class OpmlImportDialog:
         open_peer(self._host, "_opml_import_window", lambda _host: self)
 
     def focus_target(self) -> Any:
-        return self._check_feeds
+        return self._chooser.list
 
     def menu_rows(self) -> list[tuple[str, Any]]:
         return [
@@ -186,65 +211,16 @@ class OpmlImportDialog:
     def _on_destroy(self, event: Any) -> None:
         if event.GetId() == self._frame_id:
             self._generation += 1
+            self._plan_generation += 1
+            self._chooser._cancel_speech()
             self._cancel_event.set()
             if self._apply_later is not None:
                 self._apply_later.Stop()
         event.Skip()
 
-    # -- phase 1: read, plan, add ---------------------------------------
+    # -- phase 1 (add); reading and planning is ImportPlanning's ---------
 
-    def _on_start(self, _event: object) -> None:
-        if self._running:
-            return
-        self._running = True
-        self._generation += 1
-        self._start_btn.Enable(False)
-        self._check_feeds.Enable(False)
-        self._stream_only.Enable(False)
-        self._set_status("Reading the file...")
-        path = self._path
-        generation = self._generation
-        from quill.core.podcasts.models import PodcastShow
-
-        library = PodcastLibrary(
-            shows=[
-                PodcastShow(id=show.id, title=show.title, feed_url=show.feed_url)
-                for show in self._library.shows
-            ]
-        )
-
-        def _do_import(**_kwargs: object) -> tuple[str, opml_import.ImportPlan]:
-            # File read, XML parse, and planning happen off the UI thread: a
-            # 2,000-entry file is several megabytes of XML and planning walks
-            # it twice. The live library is only mutated on the UI thread.
-            text = path.read_text(encoding="utf-8", errors="replace")
-            plan = opml_import.parse_and_plan(library, text)
-            return text, plan
-
-        self._task_manager.submit(
-            "podcast-opml-import",
-            _do_import,
-            on_success=lambda _op, outcome: (
-                self._on_imported(outcome, None) if generation == self._generation else None
-            ),
-            on_failure=lambda _op, error: (
-                self._on_imported(None, error) if generation == self._generation else None
-            ),
-        )
-
-    def _on_imported(self, outcome: object, error: BaseException | None) -> None:
-        if error is not None:
-            message = (
-                str(error)
-                if isinstance(error, OpmlError)
-                else f"That file could not be imported: {error}"
-            )
-            self._set_status(message)
-            self._running = False
-            self._enable_import_choices()
-            return
-        text, plan = outcome  # type: ignore[misc]
-        self._source_text = text
+    def _apply(self, plan: opml_import.ImportPlan) -> None:
         self._plan = plan
         self._imported_show_ids = []
         steps = opml_import.apply_plan_steps(
@@ -301,6 +277,9 @@ class OpmlImportDialog:
         self._start_btn.Enable(True)
         self._check_feeds.Enable(not self._safe_mode)
         self._stream_only.Enable(True)
+        self._chooser.locked = False
+        if self._chooser.choice is not None:
+            self._chooser.enable(True)
 
     def set_path(self, path: Path) -> None:
         self._cancel_event.set()
@@ -313,17 +292,23 @@ class OpmlImportDialog:
         self._gauge.SetValue(0)
         self._enable_import_choices()
         self._set_status("Ready to import.", speak=False)
+        self._start_planning()
 
     def _import_applied(self) -> None:
         plan = self._plan
         if plan is None:
             raise RuntimeError("The import finished without a plan")
+        self._chooser.imported = True
         added = len(self._imported_show_ids)
         self._on_library_changed()
         from quill.core.counted import plural
 
+        choice = self._chooser.choice
+        left_out = len(choice.left_out_titles()) if choice is not None else 0
         summary = (
-            f"Imported {plural(added, 'podcast')}. {len(plan.duplicates_in_library)} already "
+            f"Imported {plural(added, 'podcast')}."
+            + (f" You left out {left_out}." if left_out else "")
+            + f" {len(plan.duplicates_in_library)} already "
             f"followed, {len(plan.duplicates_in_file)} listed twice in the file, "
             f"{len(plan.unusable)} unusable."
         )
@@ -447,11 +432,30 @@ class OpmlImportDialog:
         from quill.core.counted import plural
 
         unreachable = sum(1 for result in self._results if not result.ok)
+        repairing = self._queue_dead_feeds()
         self._set_status(
             f"Checked {plural(len(self._results), 'feed')}: {unreachable} unreachable."
             + (" (Stopped early.)" if self._cancelled else "")
+            + (
+                f" {plural(repairing, 'podcast')} that {'is' if repairing == 1 else 'are'} "
+                "gone for good went to Needs Review, where Cast looks for the new address."
+                if repairing
+                else ""
+            )
         )
         self._finish()
+
+    def _queue_dead_feeds(self) -> int:
+        """A feed the check found gone for good waits in Needs Review now,
+        not after a week of failed refreshes (podcastfix.md item 6)."""
+        if self._cancelled or getattr(self._host, "_podcast_library", None) is None:
+            return 0
+        from quill.ui.podcasts.feed_repair_hooks import queue_dead_imports
+
+        try:
+            return queue_dead_imports(self._host, self._results)
+        except Exception:  # noqa: BLE001 - the report still comes; refreshes catch up
+            return 0
 
     def _on_validation_failed(self) -> None:
         """The feed check itself broke: say so, rather than "checked 0 feeds".
@@ -526,7 +530,7 @@ def open_import_window(host: Any, path: Path) -> OpmlImportDialog:
         host._start_new_podcast_feed_check(
             show_ids,
             action="Refresh Imported Feeds",
-            only_if_automatic_checks_enabled=True,
+            after_import=True,
         )
 
     return open_peer(

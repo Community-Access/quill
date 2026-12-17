@@ -276,7 +276,7 @@ WINDOW_MENU: tuple[MenuSpec, ...] = (
             _row(
                 "options",
                 "Workbench &Options...",
-                "Ctrl+Shift+O",
+                "Ctrl+,",  # the family's settings key; Ctrl+Shift+O until 2026-12-14
                 "Choose which Watches the Workbench announces.",
             ),
             _row(

@@ -58,8 +58,8 @@
       "standalone": "standalone/social"
     },
     "player": {
-      "name": "Quill Media Player",
-      "standalone": null
+      "name": "QUILL Player",
+      "standalone": "standalone/player"
     },
     "runtime": {
       "name": "QuillVille Runtime",
@@ -280,6 +280,12 @@
       "text": "GitHub-Copilot-CLI-License.txt",
       "url": "https://github.com/github/copilot-cli/blob/main/LICENSE.md",
       "obligations": "Redistribute only unmodified copies, only as part of an application that does more than the CLI itself and never on a standalone basis, with a copy of this licence included and GitHub's copyright, trademark and attribution notices kept."
+    },
+    "OpenMDW-1.1": {
+      "name": "OpenMDW License Agreement, version 1.1",
+      "text": "OpenMDW-1.1.txt",
+      "url": "https://openmdw.ai/license/1-1/",
+      "obligations": "Keep a copy of this agreement and the model's notices of origin with any copy of the model distributed. No obligations on outputs. Rights end for anyone who sues claiming the model infringes a patent or copyright."
     }
   },
   "components": [
@@ -1869,7 +1875,8 @@
       "products": [
         "quill",
         "quilllite",
-        "transcribe"
+        "transcribe",
+        "cast"
       ],
       "delivery": "bundled",
       "pypi": "sherpa_onnx"
@@ -2319,9 +2326,133 @@
       "products": [
         "quilllite",
         "transcribe",
-        "quill"
+        "quill",
+        "cast"
       ],
       "delivery": "bundled"
+    },
+    {
+      "id": "recording-speakers-nemotron",
+      "name": "Find speakers: NVIDIA Nemotron-3-Diarization",
+      "group": "speech",
+      "version": "Nemotron 3 Diarization (General Access, 2026-09-23), ONNX conversion by onnx-community at commit 353b6f8ad2cac3580e982d7fbdf0a010786b0406",
+      "licenses": [
+        "OpenMDW-1.1"
+      ],
+      "license_label": "OpenMDW-1.1",
+      "copyright": "NVIDIA Corporation. ONNX conversion by the onnx-community project.",
+      "homepage": "https://huggingface.co/nvidia/Nemotron-3-Diarization",
+      "what": "Finds who is speaking, up to eight people, locally and before the words are recognized, so a transcript changes speaker in the right place. An optional download from Hugging Face.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream",
+      "obligations": "Keep a copy of the OpenMDW-1.1 agreement and NVIDIA's notices of origin with any copy of the model. QUILL writes the agreement beside the downloaded files, and NVIDIA's model card (https://huggingface.co/nvidia/Nemotron-3-Diarization/blob/52a432672732425e4c19765b9fec9b5810e6f4ba/README.md) is one of the pinned files. The files, their source revisions and their checksums are listed in model_catalog_speakers.py."
+    },
+    {
+      "id": "sortformer-port",
+      "name": "Find speakers: speaker cache and audio front end (adapted code)",
+      "group": "speech",
+      "version": "Hugging Face Transformers 5.27.1, adapted 2026-12-16",
+      "licenses": [
+        "Apache-2.0"
+      ],
+      "license_label": "Apache-2.0",
+      "copyright": "Copyright 2026 The HuggingFace Inc. team. Copyright 2023 The HuggingFace Inc. team and the librosa & torchaudio authors.",
+      "homepage": "https://github.com/huggingface/transformers",
+      "what": "About 200 lines in quill/core/transcription/sortformer.py: a numpy port of the offline speaker cache and log-mel feature extractor that run Nemotron-3-Diarization, so it needs no torch.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "bundled",
+      "obligations": "Keep the copyright lines and the licence text, and say the files were changed. The module's header does: torch replaced by numpy, offline path only."
+    },
+    {
+      "id": "onnxruntime-python",
+      "name": "ONNX Runtime (Python package)",
+      "group": "runtime",
+      "version": "1.32.0",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) Microsoft Corporation",
+      "homepage": "https://onnxruntime.ai/",
+      "what": "Runs Find speakers' Nemotron model on the processor. QUILL for All carries it already; in QUILL Lite, QUILL Cast and QUILL Transcribe the pinned package is downloaded from PyPI with that model, only when you ask.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream"
+    },
+    {
+      "id": "ctranslate2-python",
+      "name": "CTranslate2 (Python package)",
+      "group": "runtime",
+      "version": "4.8.2",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) 2019-2026 The CTranslate2 Authors (OpenNMT)",
+      "homepage": "https://github.com/OpenNMT/CTranslate2",
+      "what": "Runs Whisper with names on the processor. The pinned package is downloaded from PyPI with the first Whisper with names model, only when you ask.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream"
+    },
+    {
+      "id": "whisper-names-models",
+      "name": "Whisper with names: Whisper base, small, large-v3-turbo and Distil-Whisper large-v3 (CTranslate2)",
+      "group": "speech",
+      "version": "faster-whisper conversions pinned by commit and SHA-256 in quill/core/windows_dictation/model_catalog_hinted.py",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT (each model); converted by SYSTRAN (faster-whisper) and, for turbo, deepdml",
+      "copyright": "Whisper: Copyright (c) 2022 OpenAI; Distil-Whisper: Copyright (c) 2023 The HuggingFace Team",
+      "homepage": "https://huggingface.co/Systran",
+      "what": "Optional models for transcribing recordings that are told the names to listen for: in QUILL Cast the show, the episode and its people, and everywhere My Words and Phrases. Downloaded from Hugging Face only when you choose one.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "on-request-upstream"
+    },
+    {
+      "id": "whisper-ct2-port",
+      "name": "Whisper with names: feature extractor and decoding (adapted code)",
+      "group": "speech",
+      "version": "faster-whisper 1.2 and OpenAI Whisper, adapted 2026-12-17",
+      "licenses": [
+        "MIT"
+      ],
+      "license_label": "MIT",
+      "copyright": "Copyright (c) 2023 SYSTRAN; Copyright (c) 2022 OpenAI",
+      "homepage": "https://github.com/SYSTRAN/faster-whisper",
+      "what": "About 250 lines in quill/core/transcription/whisper_ct2.py and whisper_tokens.py: the log-mel features, the byte-level tokenizer, the list of non-speech tokens and the temperature fallback, ported to numpy so Whisper with names needs neither faster-whisper nor torch.",
+      "products": [
+        "quilllite",
+        "transcribe",
+        "quill",
+        "cast"
+      ],
+      "delivery": "bundled",
+      "obligations": "Keep the copyright lines and the MIT licence text with the code; the modules' headers name their sources."
     },
     {
       "id": "espeak-ng",
@@ -2393,11 +2524,12 @@
       "license_label": "Apache-2.0",
       "copyright": "Copyright Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai.",
       "homepage": "https://huggingface.co/gradium/phonon-31m-en",
-      "what": "Offline neural English voices for Read Aloud and Studio narration, in the shared runtime at phonon-models\\en. Unmodified; the voice catalogue is filtered to the English voices.",
+      "what": "Optional English voices for Read Aloud and Studio narration. Downloaded on request and verified before local use. The voice catalogue contains the English entries only.",
       "products": [
-        "all"
+        "quill",
+        "studio"
       ],
-      "delivery": "bundled",
+      "delivery": "on-request-upstream",
       "obligations": "Keep the Apache-2.0 text and the model card, which ships beside the weights as MODEL-CARD.md because neither repository carries a LICENSE file. Credit: Phonon 31m by Gradium. Phonon builds on Pocket TTS and the Mimi codec, developed by Kyutai."
     },
     {

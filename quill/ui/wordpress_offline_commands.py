@@ -32,6 +32,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import Any
 
+from quill.core.storage import StoreUnreadableError
 from quill.core.wordpress import local as lc
 from quill.core.wordpress import offline as off
 from quill.core.wordpress import schedule as sch
@@ -248,13 +249,21 @@ class WordPressOfflineCommands:
         return off.OfflineQueue(self.local.root)
 
     def queue_send(self, copy: lc.WorkingCopy, profile: Any, publish: bool, since: str) -> None:
-        self.offline_queue().add(
-            key=copy.key,
-            site_id=profile.id,
-            title=copy.title,
-            publish=publish,
-            since_gmt=since if not copy.remote_id else "",
-        )
+        try:
+            self.offline_queue().add(
+                key=copy.key,
+                site_id=profile.id,
+                title=copy.title,
+                publish=publish,
+                since_gmt=since if not copy.remote_id else "",
+            )
+        except StoreUnreadableError as error:
+            # The sends already queued are in that file: never written over (#3139).
+            self.host.announce(
+                f"{profile.name} cannot be reached, and '{copy.title or 'untitled'}' could not "
+                f"be queued: {error.args[0]} Your copy is kept on this computer."
+            )
+            return
         self.watch_documents()
         self.host.announce(
             f"{profile.name} cannot be reached, so '{copy.title or 'untitled'}' is queued. "

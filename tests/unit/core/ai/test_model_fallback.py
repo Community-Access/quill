@@ -96,18 +96,18 @@ def test_openrouter_byok_refusal_becomes_one_sentence_saying_what_to_change() ->
 def test_a_retired_flash_is_replaced_by_the_newest_flash_and_remembered(listed) -> None:
     _state, calls = listed
 
-    swap = replacement_after("gemini", "https://g", "k", "gemini-2.5-flash", 404, GEMINI_GONE)
+    swap = replacement_after("gemini", "https://g", "k", "gemini-2.4-flash", 404, GEMINI_GONE)
 
     assert swap == "gemini-3.5-flash"  # not Flash-Lite, not Pro, not the older Flash
     assert calls == ["gemini"]
-    assert remembered("gemini", "gemini-2.5-flash") == "gemini-3.5-flash"
-    assert remembered("gemini", "gemini-2.5-pro") == "gemini-2.5-pro"  # untouched
-    assert remembered("openai", "gemini-2.5-flash") == "gemini-2.5-flash"  # per provider
+    assert remembered("gemini", "gemini-2.4-flash") == "gemini-3.5-flash"
+    assert remembered("gemini", "gemini-2.4-pro") == "gemini-2.4-pro"  # untouched
+    assert remembered("openai", "gemini-2.4-flash") == "gemini-2.4-flash"  # per provider
 
 
 def test_a_replacement_that_fails_too_is_not_replaced_again(listed) -> None:
     _state, calls = listed
-    replacement_after("gemini", "https://g", "k", "gemini-2.5-flash", 404, GEMINI_GONE)
+    replacement_after("gemini", "https://g", "k", "gemini-2.4-flash", 404, GEMINI_GONE)
 
     again = replacement_after("gemini", "https://g", "k", "gemini-3.5-flash", 404, "")
 
@@ -118,10 +118,10 @@ def test_a_replacement_that_fails_too_is_not_replaced_again(listed) -> None:
 def test_no_replacement_when_the_list_fails_or_offers_nothing_else(listed) -> None:
     state, _calls = listed
     state["error"] = "HTTP 500"
-    assert replacement_after("gemini", "h", "k", "gemini-2.5-flash", 404, "") == ""
-    state["error"], state["models"] = "", ["models/gemini-2.5-flash"]
-    assert replacement_after("gemini", "h", "k", "gemini-2.5-flash", 404, "") == ""
-    assert remembered("gemini", "gemini-2.5-flash") == "gemini-2.5-flash"
+    assert replacement_after("gemini", "h", "k", "gemini-2.4-flash", 404, "") == ""
+    state["error"], state["models"] = "", ["models/gemini-2.4-flash"]
+    assert replacement_after("gemini", "h", "k", "gemini-2.4-flash", 404, "") == ""
+    assert remembered("gemini", "gemini-2.4-flash") == "gemini-2.4-flash"
 
 
 def test_an_account_refusal_never_lists_models(listed) -> None:
@@ -131,14 +131,14 @@ def test_an_account_refusal_never_lists_models(listed) -> None:
 
 
 def test_the_swap_is_one_file_every_app_reads(listed) -> None:
-    replacement_after("gemini", "h", "k", "gemini-2.5-flash", 404, GEMINI_GONE)
+    replacement_after("gemini", "h", "k", "gemini-2.4-flash", 404, GEMINI_GONE)
     from quill.core.paths import app_data_dir
     from quill.core.storage import read_json
 
     saved = read_json(app_data_dir() / model_fallback.REPLACEMENTS_FILE, {})
     assert saved == {
         "schema_version": 1,
-        "replacements": {"gemini": {"gemini-2.5-flash": "gemini-3.5-flash"}},
+        "replacements": {"gemini": {"gemini-2.4-flash": "gemini-3.5-flash"}},
     }
 
 
@@ -148,7 +148,7 @@ def test_a_damaged_file_means_nothing_was_replaced() -> None:
     path = app_data_dir() / model_fallback.REPLACEMENTS_FILE
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("{not json", encoding="utf-8")
-    assert remembered("gemini", "gemini-2.5-flash") == "gemini-2.5-flash"
+    assert remembered("gemini", "gemini-2.4-flash") == "gemini-2.4-flash"
 
 
 # -- the request path every keyed provider shares ----------------------------------------
@@ -169,22 +169,22 @@ def test_a_request_to_a_retired_model_is_answered_by_its_successor(monkeypatch, 
 
     def fake_post(endpoint, headers, body, provider, **_kw):
         asked.append(endpoint)
-        if "gemini-2.5-flash" in endpoint:
+        if "gemini-2.4-flash" in endpoint:
             return None, _fetch_error(404, f"HTTP 404 from {endpoint}: {GEMINI_GONE}")
         return "An answer.", None
 
     monkeypatch.setattr(assistant_ai, "_post_chat", fake_post)
 
     text, error = assistant_ai.generate_assistant_response(
-        _settings("gemini", "gemini-2.5-flash"), "k", "hello", max_attempts=1
+        _settings("gemini", "gemini-2.4-flash"), "k", "hello", max_attempts=1
     )
     assert (text, error) == ("An answer.", None)
-    assert [("2.5" in url, "3.5-flash" in url) for url in asked] == [(True, False), (False, True)]
+    assert [("2.4" in url, "3.5-flash" in url) for url in asked] == [(True, False), (False, True)]
 
     # The next request goes straight to the successor: no 404 first.
     asked.clear()
     assistant_ai.generate_assistant_response(
-        _settings("gemini", "gemini-2.5-flash"), "k", "again", max_attempts=1
+        _settings("gemini", "gemini-2.4-flash"), "k", "again", max_attempts=1
     )
     assert len(asked) == 1 and "gemini-3.5-flash" in asked[0]
 
@@ -214,19 +214,19 @@ def test_the_gemini_own_key_stream_moves_to_the_successor(monkeypatch, listed) -
 
     def fake_open(endpoint, headers, body, **_kw):
         asked.append(endpoint)
-        if "gemini-2.5-flash" in endpoint:
+        if "gemini-2.4-flash" in endpoint:
             raise HTTPError(endpoint, 404, "Not Found", {}, BytesIO(b"{}"))  # type: ignore[arg-type]
         return "Streamed answer."
 
     monkeypatch.setattr(own_key_gemini, "_open_stream", fake_open)
 
     said = own_key_gemini.stream_answer(
-        "k", "gemini-2.5-flash", "system", "user", host="https://generativelanguage.example"
+        "k", "gemini-2.4-flash", "system", "user", host="https://generativelanguage.example"
     )
 
     assert said == "Streamed answer."
     assert len(asked) == 2 and "gemini-3.5-flash" in asked[1]
-    assert remembered("gemini", "gemini-2.5-flash") == "gemini-3.5-flash"
+    assert remembered("gemini", "gemini-2.4-flash") == "gemini-3.5-flash"
 
 
 # -- the setup wizard's key check ----------------------------------------------------------
@@ -252,4 +252,42 @@ def test_setup_probe_rejects_a_byok_only_openrouter_account(monkeypatch, listed)
 def test_the_gemini_default_is_one_google_still_offers() -> None:
     from quill.core.ai.providers import default_model_for_provider
 
-    assert default_model_for_provider("gemini") == "gemini-3.5-flash"
+    assert default_model_for_provider("gemini") == "gemini-3.8-flash"
+
+
+# -- models the provider shut down but still answers for (2026-12-15) ---------------------
+
+RETIRED_GEMINI = ("gemini-2.5-pro", "gemini-2.5-flash")
+
+
+@pytest.mark.parametrize("old", RETIRED_GEMINI)
+def test_a_saved_retired_gemini_model_is_asked_for_as_the_default(old: str) -> None:
+    """Google shut these down on 2026-12-01 and reroutes them: no 404 ever comes."""
+    from quill.core.ai.providers import default_model_for_provider
+
+    assert remembered("gemini", old) == default_model_for_provider("gemini")
+    assert remembered("gemini", f"models/{old}") == default_model_for_provider("gemini")
+    assert remembered("openrouter", old) == old  # per provider
+    assert remembered("gemini", "gemini-2.5-flash-lite") == "gemini-2.5-flash-lite"  # not retired
+
+
+@pytest.mark.parametrize("old", RETIRED_GEMINI)
+def test_no_list_a_person_chooses_from_offers_a_retired_gemini_model(old: str) -> None:
+    from quill.core.ai.free_models import PREFERRED_FREE_MODELS
+    from quill.core.ai.own_key_models import ordered, usable
+    from quill.core.ai.providers import (
+        default_model_for_provider,
+        recommended_model_guidance,
+        recommended_models_for_provider,
+    )
+
+    listing = [f"models/{old}", "models/gemini-3.8-flash", "models/gemini-2.5-flash-lite"]
+    assert old not in usable(listing, "gemini") and old not in ordered(listing, "gemini")
+    assert "gemini-2.5-flash-lite" in usable(listing, "gemini")
+    assert old not in recommended_models_for_provider("gemini")
+    assert old not in [row.model for row in recommended_model_guidance("gemini")]
+    assert old != default_model_for_provider("gemini")
+    assert all(old not in models for models in PREFERRED_FREE_MODELS.values())
+    # The AI Hub's raw list (assistant_ai) drops it too.
+    item = {"name": f"models/{old}", "displayName": "Gemini"}
+    assert assistant_ai._extract_names_from_model_item(item) == []

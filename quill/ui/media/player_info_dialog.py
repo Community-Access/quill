@@ -22,9 +22,19 @@ class PlayerInfoDialog:
     """Shows one :class:`PlayerInfo` report."""
 
     def __init__(
-        self, parent: object, info: PlayerInfo, *, title: str = "Player Information"
+        self,
+        parent: object,
+        info: PlayerInfo | None,
+        *,
+        title: str = "Player Information",
+        text: str | None = None,
+        field_label: str = "Player &information:",
     ) -> None:
-        self._text = player_info_text(info) or "Nothing is playing."
+        # *text* shows a report made elsewhere (QUILL Player's File Info and
+        # Winamp Keys) in the same reviewable field, rather than a second dialog.
+        if text is None:
+            text = player_info_text(info) if info is not None else ""
+        self._text = text or "Nothing is playing."
 
         self.dialog = wx.Dialog(
             parent, title=title, style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER
@@ -32,7 +42,7 @@ class PlayerInfoDialog:
         self.dialog.SetMinSize(dip_size(self.dialog, 460, 340))
 
         root = wx.BoxSizer(wx.VERTICAL)
-        root.Add(wx.StaticText(self.dialog, label="Player &information:"), 0, wx.LEFT | wx.TOP, 10)
+        root.Add(wx.StaticText(self.dialog, label=field_label), 0, wx.LEFT | wx.TOP, 10)
         # Read-only but focusable and selectable: TE_READONLY alone still allows
         # caret review, which is the entire point of this dialog.
         self._field = wx.TextCtrl(
@@ -40,7 +50,9 @@ class PlayerInfoDialog:
             value=self._text,
             style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_DONTWRAP,
         )
-        self._field.SetName("Player information; review it with the arrow keys")
+        self._field.SetName(
+            f"{field_label.replace('&', '').rstrip(':')}; review it with the arrow keys"
+        )
         root.Add(self._field, 1, wx.EXPAND | wx.ALL, 10)
 
         buttons = wx.BoxSizer(wx.HORIZONTAL)

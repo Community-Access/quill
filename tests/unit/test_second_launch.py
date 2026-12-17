@@ -62,7 +62,7 @@ def test_scribe_forward_brings_dialog_forward_and_waits(
     monkeypatch.setattr(ipc, "app_data_dir", lambda: tmp_path)
     monkeypatch.setattr(ipc, "probe_primary_instance", lambda: True)
     monkeypatch.setattr(ipc, "try_claim_primary_instance", lambda: False)
-    monkeypatch.setattr(entry, "apply_pending_data_location_migration", lambda: pytest.fail("move"))
+    monkeypatch.setattr(entry, "_prepare_profile", lambda: pytest.fail("profile"))
     monkeypatch.setattr(entry, "_propagate_portable_environment", lambda: None)
     monkeypatch.setattr(entry, "_allow_foreground_for_handover", lambda: calls.append("focus"))
     monkeypatch.setattr(
@@ -84,9 +84,7 @@ def launch(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[str]:
     monkeypatch.setattr(ipc, "app_data_dir", lambda: tmp_path)
     monkeypatch.setattr(entry, "app_data_dir", lambda: tmp_path)
     monkeypatch.setattr(entry, "_propagate_portable_environment", lambda: None)
-    monkeypatch.setattr(
-        entry, "apply_pending_data_location_migration", lambda: events.append("move")
-    )
+    monkeypatch.setattr(ipc, "probe_primary_instance", lambda: events.append("probe") or False)
     monkeypatch.setattr(ipc, "try_claim_primary_instance", lambda: events.append("claim") or True)
     monkeypatch.setattr(ipc, "release_primary_instance", lambda: events.append("release"))
     monkeypatch.setattr(entry, "_prepare_profile", lambda: events.append("profile"))
@@ -113,7 +111,7 @@ def launch(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> list[str]:
 def test_owner_stops_logging_then_releases_lock(launch):
     assert entry.main() == 0
     assert launch == [
-        "move",
+        "probe",
         "claim",
         "profile",
         "log",
@@ -126,18 +124,24 @@ def test_owner_stops_logging_then_releases_lock(launch):
     ]
 
 
+def test_probe_runs_before_any_profile_write(launch):
+    assert entry.main() == 0
+    assert launch.index("probe") < launch.index("profile")
+
+
 def test_forced_window_never_releases_another_process_lock(launch):
     sys.argv.append("--new-window")
     assert entry.main() == 0
     assert "run" in launch and "stop" in launch
     assert "claim" not in launch and "release" not in launch
+    assert launch[0] == "probe"
 
 
 def test_startup_failure_releases_claim(launch, monkeypatch):
     monkeypatch.setattr(entry, "_prepare_profile", Mock(side_effect=OSError("busy")))
     with pytest.raises(OSError):
         entry.main()
-    assert launch == ["move", "claim", "release"]
+    assert launch == ["probe", "claim", "release"]
 
 
 def test_fault_setup_failure_stops_logging_and_releases_claim(launch, monkeypatch):
@@ -155,4 +159,4 @@ def test_dump_stacks_uses_logging_without_claiming_or_opening_an_editor(launch, 
         "quill.stability.diagnostics.dump_all_thread_stacks", lambda _: launch.append("dump")
     )
     assert entry.main() == 0
-    assert launch == ["move", "profile", "log", "fault", "hook", "dump", "stop"]
+    assert launch == ["probe", "profile", "log", "fault", "hook", "dump", "stop"]

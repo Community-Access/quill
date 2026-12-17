@@ -755,14 +755,14 @@ Turn an audio recording into text in the background, then open its saved transcr
 2. **Choose the recording.** Type a file path, browse for one or more supported audio files, or drop them on the window. The window reports the recording's length and estimates how long the chosen model should take.
    - You should hear: The file path, followed by its length and estimated time.
 
-3. **Choose the language and speech model.** Choose English or Spanish and a model that knows that language. The most accurate available local model starts selected. Local models keep the recording on this computer; an OpenAI model uses your own key and asks before sending the recording.
+3. **Choose the language and speech model.** Choose English or Spanish and a model that knows that language. The most accurate available local model starts selected. Local models keep the recording on this computer. A cloud service asks before sending each recording. Choose Find speakers if you want separate labels for each voice.
    - You should hear: The selected language and model, and the estimate for this recording.
 
-4. **Start it and carry on.** Press Enter to start. Transcription runs in the background, so the document you were editing stays untouched while you work.
+4. **Start it and carry on.** Press Alt+U for Output and Sections. Keep In a new document for this lesson. Choose your format, sections, labels and times, then press Enter to return. Start with Enter. It runs in the background, so the document you were editing stays untouched while you work.
    - Keys: Enter
    - You should hear: That the recording is being transcribed in the background.
 
-5. **Open the result when it is ready.** A completion notice appears in Notifications with a privately saved transcript. Activate the notice to open the transcript in a document; it is never inserted into the document you had open. Save the document normally if you want a separate file.
+5. **Open the result when it is ready.** A completion notice appears in Notifications with a privately saved transcript. Activate the notice to open the transcript in its own document. To insert a future result after the current selection instead, choose At the cursor before you start that job.
    - You should hear: The completed transcript in its own document.
 
 The recording and your current document stay separate, and the result is waiting in Notifications when you are ready for it.

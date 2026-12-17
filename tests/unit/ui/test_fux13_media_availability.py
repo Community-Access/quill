@@ -143,20 +143,26 @@ def test_long_reason_without_a_full_stop_is_cut_on_a_word() -> None:
 
 def test_auto_advance_onto_a_missing_file_does_not_say_next(tmp_path: Path) -> None:
     from quill.apps.player import QuillMediaPlayerFrame as MediaPlayerFrame
+    from quill.ui.media.winamp_mixin import MediaWinampKeysMixin
 
     said: list[str] = []
     status: list[str] = []
-    host = SimpleNamespace(
-        _playlist=[
-            ("One", ("track", (tmp_path / "1.mp3", 0))),
-            ("Two", ("track", (tmp_path / "2.mp3", 0))),
-        ],
-        _playlist_index=0,
-        _player=_Player(),
-        _announce=said.append,
-        _set_status=status.append,
-        _save_resume=lambda: None,
-    )
+
+    # What plays next is the shared order rules' answer (QUILL Player 2.0), so
+    # the host carries the mixin that asks them.
+    class _Host(MediaWinampKeysMixin):
+        pass
+
+    host = _Host()
+    host._playlist = [
+        ("One", ("track", (tmp_path / "1.mp3", 0))),
+        ("Two", ("track", (tmp_path / "2.mp3", 0))),
+    ]
+    host._playlist_index = 0
+    host._player = _Player()
+    host._announce = said.append
+    host._set_status = status.append
+    host._save_resume = lambda: None
     host._play_payload = lambda payload, title, autoplay: MediaPlayerFrame._play_payload(
         host, payload, title, autoplay=autoplay
     )

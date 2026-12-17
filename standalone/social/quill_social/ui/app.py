@@ -21,6 +21,7 @@ from pathlib import Path
 import wx
 from quill.ui.accessible_group import GroupedRadioBox
 from quill.ui.dpi import dip, dip_size
+from quill.ui.spoken_name import set_spoken_name
 from quill.ui.updates.host import ProductUpdateHost
 
 from quill_social import __title__, __version__, paths
@@ -557,6 +558,7 @@ class SocialFrame(ProductUpdateHost, SocialScribeMixin, wx.Frame):
 
         self.list = wx.ListCtrl(top, style=wx.LC_REPORT | wx.LC_SINGLE_SEL | wx.LC_NO_HEADER)
         self.list.SetName("Timeline")
+        set_spoken_name(self.list, "Timeline")  # SetName alone is never spoken on Windows
         self.list.InsertColumn(0, "Post", width=dip(self.list, 760))
         tsz.Add(self.list, 1, wx.EXPAND | wx.ALL, 4)
         top.SetSizer(tsz)
@@ -2279,6 +2281,7 @@ class TextReportDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         ctrl = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY | wx.TE_RICH2)
         ctrl.SetName(title)
+        set_spoken_name(ctrl, title)
         ctrl.SetValue(text)
         sizer.Add(ctrl, 1, wx.EXPAND | wx.ALL, 8)
         sizer.Add(self.CreateButtonSizer(wx.OK), 0, wx.ALIGN_RIGHT | wx.ALL, 8)
@@ -2298,6 +2301,7 @@ class HelpDialog(wx.Dialog):
         sizer = wx.BoxSizer(wx.VERTICAL)
         text = wx.TextCtrl(self, style=wx.TE_MULTILINE | wx.TE_READONLY)
         text.SetName("Help")
+        set_spoken_name(text, "Help")
         lines = [
             "QUILL Social -- keyboard guide",
             "",
@@ -2425,6 +2429,7 @@ class AddFeedDialog(wx.Dialog):
             self, style=wx.TE_MULTILINE | wx.TE_READONLY, size=dip_size(self, -1, 48)
         )
         self.status.SetName("Status")
+        set_spoken_name(self.status, "Status")
         sizer.Add(self.status, 0, wx.EXPAND | wx.ALL, 6)
 
         sizer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.ALIGN_RIGHT | wx.ALL, 8)

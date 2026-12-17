@@ -88,7 +88,7 @@ def build_video_playback_items(
     # published none" is exactly what the listener wanted to know.
     audio_tracks_id, described_id = wx.NewIdRef(), wx.NewIdRef()
     audio_target.Append(audio_tracks_id, "&Audio and Described Audio...	Ctrl+Shift+A")
-    audio_target.Append(described_id, "Play &Described Audio	Ctrl+Alt+D")
+    audio_target.Append(described_id, "&Play Described Audio	Ctrl+Alt+D")
     frame.Bind(wx.EVT_MENU, lambda _e: transcript.open_audio_tracks(app), id=audio_tracks_id)
     frame.Bind(wx.EVT_MENU, lambda _e: transcript.play_described_audio(app), id=described_id)
 
@@ -151,7 +151,7 @@ def build_video_playback_items(
     size_menu = wx.Menu()
     size_ids = []
     for label, percent in (
-        ("&Fit\tCtrl+Alt+4", 100),
+        ("&Fit\tCtrl+Alt+4", None),
         ("&50%\tCtrl+Alt+5", 50),
         ("&100%\tCtrl+Alt+6", 100),
         ("&200%\tCtrl+Alt+7", 200),
@@ -164,7 +164,6 @@ def build_video_playback_items(
             lambda _e, p=percent: video_commands.set_video_size(app, p),
             id=size_id,
         )
-    video_size_id = wx.NewIdRef()
     video_target.AppendSubMenu(size_menu, "Video Si&ze")
 
     faster_id, slower_id, normal_id, where_id = (
@@ -182,6 +181,10 @@ def build_video_playback_items(
     playback_menu.Append(faster_id, "Play &Faster\tCtrl+Shift+Up")
     playback_menu.Append(slower_id, "Play Slo&wer\tCtrl+Shift+Down")
     playback_menu.Append(normal_id, "&Normal Speed\tCtrl+Shift+0")
+    # Set Speed...: a typed speed or a formula, on the family's speed scale.
+    set_speed_id = wx.NewIdRef()
+    playback_menu.Append(set_speed_id, "Set Spee&d...\tCtrl+Alt+Shift+Up")
+    frame.Bind(wx.EVT_MENU, lambda _e: video.set_speed(app), id=set_speed_id)
     playback_menu.Append(where_id, "Where &Am I?\tCtrl+Shift+W")
     goto_pos_id = wx.NewIdRef()
     playback_menu.Append(goto_pos_id, "&Go to Position...\tCtrl+Alt+J")
@@ -209,7 +212,6 @@ def build_video_playback_items(
         watch_start_id,
         watch_stop_id,
         full_screen_id,
-        video_size_id,
         *size_ids,
         chapters_id,
         next_ch_id,
@@ -220,6 +222,7 @@ def build_video_playback_items(
         faster_id,
         slower_id,
         normal_id,
+        set_speed_id,
         where_id,
         goto_pos_id,
         skip_silence_id,

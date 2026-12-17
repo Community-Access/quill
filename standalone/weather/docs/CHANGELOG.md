@@ -4,6 +4,59 @@ All notable changes to Quill Weather are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## Unreleased
+
+### Tray menu
+
+- You can open the Weather tray menu and check **Watched Places** many
+  times. Closing the menu now releases its temporary commands. Earlier
+  builds could run out of window IDs during a long session. This change
+  leaves the places you watch and their alerts alone.
+
+## [3.1.1] - 2026-12-14
+
+Two fixes for Settings, found the day 3.1.0 came out, and two menu letters that were taken twice.
+
+### Settings
+
+- **Ctrl+Comma opens Settings again.** Ctrl+Comma opens the settings in every QUILL app, and Quill Weather meant it to as well, but in 3.1.0 the key did nothing: the menu row left the shortcut off, so the key was never connected. Weather > Settings... now shows Ctrl+, and the key opens it.
+- **Each setting says its own name.** In 3.1.0 several boxes in Settings were read with the name of the box before them, so a screen reader said "Report style" on Forecast periods to show, and the boxes for hourly hours, daily outlook days, refresh minutes and alert sound repeats were misnamed the same way. Each box now reads its own label. In Alert choices, the alert category and alert type lists no longer read both labels at once.
+
+### Menus
+
+- **The Weather menu opens with Alt+A.** In 3.1.0 the Weather menu and the Window menu both answered to W, so Alt+W moved between the two instead of opening either. Window keeps W, as it has in Windows programs generally, and Weather is now Alt+A.
+- **Find your Local NOAA Weather Radio Station is L in the Weather menu.** It shared R with Weather Around Me, so pressing R stopped on one of them instead of choosing. Weather Around Me keeps R.
+
+## [3.1.0] - 2026-12-14
+
+### Easier to reach
+
+- **Show weather** (Alt+S) switches between Current conditions, Forecast periods, Hourly forecast, Daily outlook, Next hour and the local reports without moving keyboard focus. Tab reaches it, between Location and the weather report; the Tab order is Location, Show weather, Active alerts (when shown), Weather report.
+- **Active alerts** is a button of its own that opens the official alert text, with Previous and Next when several apply. Tab past the button to go straight to the forecast; Escape returns to the control that opened the alert.
+- **Enter adds a place.** In Add Location, type a ZIP code or city and press Enter: one match is added at once, and with several, Enter on the chosen one adds it. To give the place a Friendly name (Alt+N), type it before that Enter.
+
+### Reports
+
+- **Weather Brief** (Ctrl+Shift+B, or Weather > Weather Brief) puts active alerts, current conditions and next-hour precipitation in one readable window.
+- **Next hour** estimates when rain or snow may start in the coming hour, how heavy it may get and how much may fall, from Open-Meteo's forecast. When that forecast is unavailable, Quill Weather says so rather than calling the hour dry.
+- **Active Alerts** can explain what changed in a linked National Weather Service update, while keeping the complete warning available. It can also show an official approximate time when a current severe thunderstorm or tornado warning explicitly names the selected place and gives a time. Quill Weather doesn't estimate its own arrival times.
+- **Weather > NOAA Weather Radio** lists county transmitters with call sign and frequency, and **Listen on GWES** opens a matching stream listed by GWES in your browser.
+
+### Local reports
+
+- **Recent Rain** uses NOAA radar estimates for the past hour and day. These are estimates of what already fell, separate from the forecast.
+- **Flood Risk** separates official flooding alerts from the Weather Prediction Center's excessive rainfall outlook. A risk area describes a regional outlook, not the expected water level at an address.
+- **Storms Nearby**, marked experimental in its own report, checks fresh NOAA reports when you ask and says roughly where storm cells are, or that a storm area overlaps your place, in the lower 48 states. It adds a cell's recent observed movement only when three recent NOAA observations agree; uncertain movement is left out. It does not predict the storm's path or give speed or arrival times, and it is not a warning or an all-clear.
+- **Tropical Systems**, **Coastal Water Levels**, and **Aurora** appear in Show weather only when there is relevant information for the selected place. Weather > Forecast Sources > Tropical Storms, Weather > Check Coastal Water Levels and Weather > Check Aurora check them on request. Conditions and coverage vary by source.
+
+### Connections
+
+- **Weather services that wouldn't connect now do.** A service whose address is written with capital letters now connects, and when a service's first address drops the connection, Quill Weather tries its next one, the way a web browser does.
+
+### Not in this release
+
+- **Lightning Nearby** stays experimental and is off, because reading the satellite files still needs testing in the Windows build. Quill Weather does not estimate when a storm might reach you. Neither would ever be an all-clear or replace official warnings.
+
 ## [3.0.3] - 2026-12-10
 
 ### Suggest My Location

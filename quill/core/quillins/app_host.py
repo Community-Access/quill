@@ -29,9 +29,11 @@ does not model). See the design note in the accompanying report.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any, Protocol
 
+from quill.core.quillins.command_runs import CommandRuns
 from quill.core.quillins.host import ConsentCallback, ExtensionHost, HostServices
 from quill.core.quillins.loader import (
     InstalledExtension,
@@ -47,8 +49,14 @@ from quill.core.quillins.model import (
     CAP_STUDIO_PIPELINE,
     ExtensionManifest,
 )
-from quill.core.quillins.registry import ContributionRegistry, build_registry
+from quill.core.quillins.registry import (
+    ContributionRegistry,
+    build_registry,
+    index_winning_commands,
+)
+from quill.core.quillins.result_decode import decode_names, decode_object, decode_rows
 from quill.core.quillins.snippets import SnippetContext, expand_snippet
+from quill.core.quillins.trust import effective_granted_capabilities, index_installed_by_id
 
 #: Storage key a ``podcast.feed.auth`` handler writes its resulting header to.
 #: The out-of-process worker discards a handler's *return* value, so a feed-auth
@@ -61,61 +69,6 @@ FEED_AUTH_RESULT_KEY = "__quill_feed_auth_header__"
 DIRECTORY_RESULT_KEY = "__quill_radio_directory_result__"
 PIPELINE_RESULT_KEY = "__quill_studio_pipeline_result__"
 RESOLVER_RESULT_KEY = "__quill_beacon_resolver_result__"
-
-
-def _decode_names(raw: str) -> list[str]:
-    """Decode a handler's JSON-array-of-strings result, tolerantly."""
-
-    import json
-
-    if not raw:
-        return []
-    try:
-        data = json.loads(raw)
-    except (ValueError, TypeError):
-        return []
-    if not isinstance(data, list):
-        return []
-    return [str(item) for item in data if isinstance(item, str) and item.strip()]
-
-
-def _decode_rows(raw: str) -> list[dict[str, str]]:
-    """Decode a handler's JSON-array result into a list of string-keyed dict rows.
-
-    A handler returning structured data (station rows, alert rows) JSON-encodes a
-    list of objects into its result-key storage string; this decodes it back,
-    tolerantly (a malformed or non-list payload yields no rows).
-    """
-
-    import json
-
-    if not raw:
-        return []
-    try:
-        parsed = json.loads(raw)
-    except (ValueError, TypeError):
-        return []
-    if not isinstance(parsed, list):
-        return []
-    rows: list[dict[str, str]] = []
-    for item in parsed:
-        if isinstance(item, dict):
-            rows.append({str(k): str(v) for k, v in item.items()})
-    return rows
-
-
-def _decode_object(raw: str) -> dict[str, Any] | None:
-    """Decode a handler's JSON-object result, or None for an absent/bad payload."""
-
-    import json
-
-    if not raw:
-        return None
-    try:
-        parsed = json.loads(raw)
-    except (ValueError, TypeError):
-        return None
-    return parsed if isinstance(parsed, dict) else None
 
 
 class AppFrameAdapter(Protocol):
@@ -188,6 +141,7 @@ class QuillinAppHost:
         keymap: dict[str, str] | None = None,
         safe_mode: bool = False,
         root: Path | None = None,
+        background: Callable[[str, Callable[[], None]], None] | None = None,
     ) -> None:
         self._app_id = app_id
         self._services = services
@@ -205,6 +159,8 @@ class QuillinAppHost:
         self._bundled_command_ids: set[str] = set()
         # quillin id -> {key: value} persistent-per-run storage (as in the editor)
         self._storage_data: dict[str, dict[str, str]] = {}
+        # quillin id -> the capabilities its stored state grants (#2490)
+        self._grants: dict[str, tuple[str, ...]] = {}
         # quillin id -> (manifest, directory) for document/app event subscriptions
         self._event_index: dict[str, tuple[ExtensionManifest, Path]] = {}
         self._timers: list[_RepeatingTimer] = []
@@ -214,6 +170,11 @@ class QuillinAppHost:
         self._directory_provider_ids: set[str] = set()
         self._pipeline_step_ids: set[str] = set()
         self._resolver_ids: set[str] = set()
+        # #3274: ``background(name, work)`` runs a handler command off the UI
+        # thread (the app's task manager); None runs it inline. A command
+        # already running is refused, not queued, and says so once per run.
+        self._background = background
+        self._command_runs = CommandRuns()  # shared with the editor's mixin
 
     # -- discovery -----------------------------------------------------------
     @property
@@ -253,7 +214,8 @@ class QuillinAppHost:
             self._frame.announce("Quillins are disabled in Safe Mode.")
             return
 
-        installed = {item.id: item for item in self.installed()}
+        installed = index_installed_by_id(self.installed())  # bundled wins an id (#2490)
+        self._grants = {key: item.granted_capabilities for key, item in installed.items()}
         bundled_manifests = load_enabled_bundled_manifests(
             self._features, root=self._root, app_id=self._app_id
         )
@@ -267,16 +229,15 @@ class QuillinAppHost:
         registry = build_registry(manifests, host_keymap=self._keymap)
         self._registry = registry
 
-        bundled_ids = {manifest.id for manifest in bundled_manifests}
+        # The registry's winner of each command id, never the last contributor (#3278).
+        self._command_index, self._bundled_command_ids = index_winning_commands(
+            registry, manifests, installed, bundled_manifests
+        )
         for manifest in manifests:
             entry = installed.get(manifest.id)
             if entry is None:
                 continue
             directory = entry.directory
-            for command in manifest.contributes.commands:
-                self._command_index[command.id] = (manifest, directory)
-                if manifest.id in bundled_ids:
-                    self._bundled_command_ids.add(command.id)
             if manifest.contributes.document_events:
                 self._event_index[manifest.id] = (manifest, directory)
             self._register_feed_auth_providers(manifest, directory)
@@ -299,6 +260,10 @@ class QuillinAppHost:
                 binding,
             )
             self._frame.add_menu_command(command_id, resolved.command.title)
+        # A lost command or shortcut is logged, never only dropped (#2738).
+        from quill.core.quillins.conflict_report import log_conflicts
+
+        log_conflicts(registry, {})
 
         # Fire quillin.enabled for any subscriber, matching the editor contract.
         for quillin_id, (manifest, directory) in list(self._event_index.items()):
@@ -357,7 +322,13 @@ class QuillinAppHost:
         if command.is_snippet and command.snippet is not None:
             self._run_snippet(command.snippet)
             return
-        self._run_handler(manifest, directory, command_id, context)
+        self._command_runs.run(
+            command_id,
+            command.title,
+            lambda: self._run_handler(manifest, directory, command_id, context),
+            background=self._background,
+            announce=self._frame.announce,
+        )
 
     def _run_snippet(self, body: str) -> None:
         """Expand a snippet and hand the result to the clipboard (no editor here)."""
@@ -396,6 +367,9 @@ class QuillinAppHost:
             directory,
             self._services,
             consent=self._consent,
+            granted_capabilities=effective_granted_capabilities(
+                manifest, self._grants.get(manifest.id, ())
+            ),
             storage=storage,
             result_key=result_key,
         )
@@ -532,7 +506,7 @@ class QuillinAppHost:
                 hn: str = handler_name,
             ) -> list[dict[str, str]]:
                 raw = self._invoke_result_handler(m, d, hn, {"query": query}, DIRECTORY_RESULT_KEY)
-                return _decode_rows(raw)
+                return decode_rows(raw)
 
             directory_registry.register_provider(provider.id, provider.display_name, _handler)
             self._directory_provider_ids.add(provider.id)
@@ -550,7 +524,7 @@ class QuillinAppHost:
                     if not hn:
                         return []
                     raw = self._invoke_result_handler(m, d, hn, {}, DIRECTORY_RESULT_KEY)
-                    return _decode_names(raw)
+                    return decode_names(raw)
 
                 def _stations(
                     category: str,
@@ -561,7 +535,7 @@ class QuillinAppHost:
                 ) -> list[dict[str, str]]:
                     context = {"category": category, "query": search_query}
                     raw = self._invoke_result_handler(m, d, hn, context, DIRECTORY_RESULT_KEY)
-                    return _decode_rows(raw)
+                    return decode_rows(raw)
 
                 resolve = None
                 if provider.resolve_handler:
@@ -625,7 +599,7 @@ class QuillinAppHost:
                 raw = self._invoke_result_handler(
                     m, d, hn, {"loc": loc, "content": content}, RESOLVER_RESULT_KEY
                 )
-                return _decode_object(raw)
+                return decode_object(raw)
 
             resolver_registry.register_resolver(resolver.id, resolver.content_types, _handler)
             self._resolver_ids.add(resolver.id)

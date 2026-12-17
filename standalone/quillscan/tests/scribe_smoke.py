@@ -15,6 +15,7 @@ from quill.core.scribe.client import ScribeClient
 from quill.core.scribe.options import ScribeOptions
 from quill.core.scribe.runner import QueueService, default_channel_opener
 from quill.io.scanning.document import ScanPage
+from standalone.quillscan.tests.modal_answer import answer_modal
 from tests.unit.core.scribe.fake_scribe import BASE, FakeClock, FakeScribe, StaticTokens
 
 
@@ -76,14 +77,17 @@ class ScribeWorkflow(unittest.TestCase):
                 self.assertFalse(dialog.result().settings.add_image_descriptions)
                 return answer
 
+            save_as = []  # one entry per Save As dialog answered
+
             with (
                 patch.object(socket.socket, "connect", side_effect=AssertionError("network")),
-                patch(
-                    "quill.apps.scan_afterwards.show_modal_dialog", return_value=wx.ID_OK
-                ) as save_as,
+                answer_modal(
+                    "quill.apps.scan_afterwards.show_modal_dialog",
+                    lambda *_: save_as.append(1) or wx.ID_OK,
+                ),
                 patch.object(wx.FileDialog, "GetPath", return_value=str(source)),
                 patch("quill.apps.scan_scribe.show_message_box", return_value=wx.YES) as confirm,
-                patch("quill.ui.dialog_contract.show_modal_dialog", side_effect=review),
+                answer_modal("quill.ui.dialog_contract.show_modal_dialog", review),
                 patch.object(controller, "ensure_signed_in", return_value=True),
                 patch.object(controller, "options", return_value=options),
                 patch.object(controller, "save_options"),
@@ -92,14 +96,14 @@ class ScribeWorkflow(unittest.TestCase):
                 patch.object(controller, "open_conversions") as conversions,
             ):
                 frame.ProcessCommand(frame.commands["scribe_page"].GetId())
-                save_as.assert_called_once()
+                self.assertEqual(save_as, [1])
                 self.assertEqual(source.read_bytes(), page.read_bytes())
                 self.assertIn("original image of page 1", confirm.call_args.args[0])
                 self.assertEqual(server.requests, [])
                 self.assertEqual(queue.jobs(), [])
                 answer = wx.ID_OK
                 frame.ProcessCommand(frame.commands["scribe_page"].GetId())
-                self.assertEqual(save_as.call_count, 2)
+                self.assertEqual(save_as, [1, 1])
                 self.assertEqual(len(queue.jobs()), 1, frame.state)
                 job = queue.jobs()[0]
                 self.assertEqual(job.state, q.DONE)

@@ -29,7 +29,6 @@ Wording rules, unchanged from Radio's, so the entries stay worth reading:
 
 from __future__ import annotations
 
-# Re-exported so Cast's help code and tests need one import, matching Radio.
 from quill.core.control_help import (
     compose_control_body as compose_control_body,
 )
@@ -38,6 +37,12 @@ from quill.core.control_help import (
 )
 from quill.core.lineups.help_text import LINEUP_PREFIX_PURPOSES, LINEUP_PURPOSES
 from quill.core.scribe.surface_help import SCRIBE_PREFIX_PURPOSES, SCRIBE_PURPOSES
+
+# Re-exported so Cast's help code and tests need one import, matching Radio.
+from quill.core.windows_dictation.surface_help import (
+    PROGRESS_PREFIX_PURPOSES,
+    TRANSCRIPTION_PURPOSES,
+)
 
 #: Surface purposes by exact window title.
 PURPOSES: dict[str, str] = {
@@ -80,18 +85,22 @@ PURPOSES: dict[str, str] = {
     ),
     "Feed Check": (
         "Which of the podcasts you follow need something, worst first: failing "
-        "feeds with the reason, empty feeds, then quiet ones, then the healthy "
-        "rest. Opening it checks nothing; Retry checks the selected feed and "
-        "Retry All Failed every failing one. When a feed has been removed or now "
-        "leads nowhere, Find This Show's New Feed looks for where the show went. "
-        "Cast never stops trying a failing feed."
+        "feeds with the reason, feeds whose episodes are gone, empty feeds, then "
+        "quiet ones, then the healthy rest; podcasts in Needs Review come first, "
+        "as not refreshed. Opening it checks nothing; Retry checks the selected "
+        "feed and Retry All Failed every failing one. When a feed has been "
+        "removed, now leads nowhere or has lost its episodes, Find New Address "
+        "looks for where the show went, and a show it finds waits in Needs "
+        "Review. Cast never stops trying a failing feed."
     ),
-    "Find This Show's New Feed": (
-        "Feeds that might be this podcast, found by searching the podcast "
-        "directories for its title and checked to make sure each one answers, "
-        "with how many episodes it has and the newest one's date. Replace Feed "
-        "moves the podcast to the one you choose and keeps everything you have "
-        "already heard; Cancel changes nothing."
+    "Review Feed Repairs": (
+        "The podcasts whose feeds stopped working, and where Cast found each "
+        "show: the new address and how sure Cast is, or that it found nothing. "
+        "The findings below the list say why, under a heading for each question. "
+        "Enter updates the selected podcast, keeping everything you have heard "
+        "and downloaded; Keep Old Address and Remind Me Later leave it alone; "
+        "More Actions has the rest. Nothing changes until you choose, and these "
+        "podcasts are not refreshed while they wait."
     ),
     "QUILL Cast Tutorials": (
         "Guided lessons, one step at a time, that can run the step for you and "
@@ -107,6 +116,11 @@ PURPOSES: dict[str, str] = {
         "file into a folder, unsubscribe. One list chooses the show, the "
         "other holds its episodes, and Shift+F10 on any row offers "
         "everything that can be done to it."
+    ),
+    "Download Queue Order": (
+        "Choose which waiting downloads start first. You can move an episode one place "
+        "at a time or jump it to the front without interrupting an active download or "
+        "resuming one you paused. Refresh updates the list if downloads have started."
     ),
     "Downloads": (
         "The download queue, and everything you can do to it. Finished rows "
@@ -130,6 +144,16 @@ PURPOSES: dict[str, str] = {
         "and which episode it came from, and Enter opens the row it names."
     ),
     # -- the dialogs -------------------------------------------------------------
+    "Open Episode Link": (
+        "Paste a QUILL Cast or Apple Podcasts link to one episode and choose Open to verify it. "
+        "Then choose "
+        "Play or Add to Play Queue. Nothing starts or follows the show when you open the link."
+    ),
+    "Browse Podcasts": (
+        "Explore Apple charts and Podcast Index without changing your subscriptions. "
+        "Enter previews a show or plays a verified episode with the normal Cast controls. "
+        "Shift+F10 opens the actions for the focused result, including Play Queue."
+    ),
     "Add Podcast": (
         "Follow a new show. Search the directories by name, or paste a feed "
         "address you already have. What you add lands in your library, and "
@@ -542,7 +566,11 @@ GENERIC_PURPOSE = (
 
 # The Scribe for Documents windows, the same in every app (PRD 12).
 PURPOSES.update(SCRIBE_PURPOSES)
+PURPOSES.update(TRANSCRIPTION_PURPOSES)
 PREFIX_PURPOSES = (*PREFIX_PURPOSES, *SCRIBE_PREFIX_PURPOSES)
+
+# The Progress window, titled "Progress - <app>" (transcription plan 6).
+PREFIX_PURPOSES = (*PREFIX_PURPOSES, *PROGRESS_PREFIX_PURPOSES)
 
 
 def purpose_for_title(title: str) -> str:

@@ -149,6 +149,7 @@ def test_a_shell_app_writes_downloaded_and_offers_at_a_quiet_moment(
     status: list[str] = []
     shell = SimpleNamespace(
         frame=SimpleNamespace(Close=lambda: None),
+        _exit_application=lambda: None,  # what Install and restart closes with (#3964)
         _task_manager=SimpleNamespace(submit=harness.submit),
         _announce=lambda message, **_k: said.append(message),
         _set_status=status.append,

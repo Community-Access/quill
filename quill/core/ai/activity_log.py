@@ -80,7 +80,8 @@ class ActivityEntry:
             harness=harness,
             summary=redact_text_for_bundle(summary).strip(),
             detail={k: redact_text_for_bundle(v).strip() for k, v in (detail or {}).items()},
-            undo_label=undo_label,
+            # The label is the caller's text too (an MCP client chooses it).
+            undo_label=None if undo_label is None else redact_text_for_bundle(undo_label).strip(),
         )
 
     def to_dict(self) -> dict[str, object]:

@@ -11,7 +11,6 @@ from pathlib import Path
 from typing import Any
 
 from quill import __version__
-from quill.core.data_location import apply_pending_data_location_migration
 from quill.core.paths import app_data_dir
 
 #: ffmpeg powers speech audio export when present; the editor runs without it.
@@ -403,10 +402,9 @@ def main() -> int:
         try_claim_primary_instance,
     )
 
-    # The profile location selects the IPC lock and queue. Never move a
-    # known live Windows profile. The actual claim remains authoritative.
-    if probe_primary_instance() is not True:
-        apply_pending_data_location_migration()
+    # Probe before any pending data move, settings migration, logging, or UI
+    # import. A second launch must only hand off and exit.
+    probe_primary_instance()
     _propagate_portable_environment()
     launch_requests, safe_mode, reset_profile, diagnostics_mode, force_new_window, wait = (
         _launch_configuration(parsed)
@@ -478,14 +476,14 @@ def main() -> int:
 def _prepare_profile() -> None:
     """Run once per editor launch, never for a handoff to an existing window."""
     from quill.core.ai.key_migration import consolidate_provider_keys_quietly
-    from quill.core.data_location import apply_pending_legacy_import
+    from quill.core.data_location import apply_pending_at_launch
     from quill.core.paths import ensure_app_directories
     from quill.core.prompt_migration import consolidate_prompts_quietly
     from quill.core.startup_maintenance import run_pending_startup_maintenance
 
-    # Import data stranded in a prior install's location (queued on first run),
-    # before settings are read so the imported files are present this launch.
-    apply_pending_legacy_import()
+    # Apply the data-location move and legacy import before settings or logging
+    # resolve app_data_dir(), after the second-instance handoff has exited.
+    apply_pending_at_launch()
     ensure_app_directories()
     consolidate_provider_keys_quietly()  # one provider truth (PRD 7): migrate keys
     consolidate_prompts_quietly()  # one prompt store (AI Library): merge legacy prompts

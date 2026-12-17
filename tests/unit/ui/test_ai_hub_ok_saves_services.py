@@ -35,8 +35,6 @@ def _dialog(monkeypatch: pytest.MonkeyPatch, *, endpoint: str = "https://www.dat
         _auphonic_token_ctrl=_Ctl(""),
         _auphonic_saved="",
         _sessions_panel=SimpleNamespace(save_preferences=lambda: True),
-        _deepgram_key_ctrl=_Ctl(""),
-        _max_speakers_spin=_Ctl(0),
         _inst_editor=_Ctl(""),
         _img_editor=_Ctl(""),
         _instructions={},
@@ -65,7 +63,6 @@ def _dialog(monkeypatch: pytest.MonkeyPatch, *, endpoint: str = "https://www.dat
     import quill.core.datalab_ocr as ocr
     import quill.core.live_settings as live
     import quill.platform.windows.credential_manager as cm
-    import quill.ui.ai_hub_dialog as mod
 
     monkeypatch.setattr(ocr, "save_datalab_api_key", lambda key: saves.append(f"key:{key}") or True)
     monkeypatch.setattr(ocr, "load_datalab_api_key", lambda: "")
@@ -73,9 +70,6 @@ def _dialog(monkeypatch: pytest.MonkeyPatch, *, endpoint: str = "https://www.dat
     monkeypatch.setattr(
         cm, "save_generic_credential", lambda *a, **k: saves.append(f"token:{a[1]}")
     )
-    monkeypatch.setattr(mod, "_save_deepgram_key", lambda _k: None)
-    monkeypatch.setattr(mod, "_save_deepgram_max_speakers", lambda _v: None)
-    monkeypatch.setattr(mod, "spin_value", lambda c: c.GetValue())
     import quill.core.ai.custom_instructions as ci
 
     monkeypatch.setattr(ci, "save_instructions", lambda _i: None)

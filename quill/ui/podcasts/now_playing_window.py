@@ -259,12 +259,13 @@ class NowPlayingWindow(NowPlayingNoteMixin):
         except Exception:  # noqa: BLE001
             return
         # Keep a single exact entry before Custom for non-preset keyboard speeds.
+        base = getattr(self, "_speed_base", len(SPEEDS))
         if speed not in self._speeds:
-            if len(self._speeds) == len(SPEEDS):
-                self._speed.Insert(f"{speed:g}x", len(SPEEDS))
+            if len(self._speeds) == base:
+                self._speed.Insert(f"{speed:g}x", base)
                 self._speeds.append(speed)
             else:
-                self._speed.SetString(len(SPEEDS), f"{speed:g}x")
+                self._speed.SetString(base, f"{speed:g}x")
                 self._speeds[-1] = speed
         index = self._speeds.index(speed)
         if self._speed.GetSelection() != index:
@@ -458,14 +459,18 @@ class NowPlayingWindow(NowPlayingNoteMixin):
             return
 
     def _custom_speed(self) -> None:
-        from quill.core.podcasts.models_settings import SPEED_MAX, SPEED_MIN
+        """A typed speed or a formula -- the family's Set Speed, from the chooser."""
+        from quill.core.podcasts.models_settings import SPEED_MIN
         from quill.ui.podcasts.speed import prompt_speed
+        from quill.ui.speed_prefs import fastest
 
+        start = prompt_speed(self._host)
         dialog = wx.TextEntryDialog(
             self.frame,
-            f"Speed, from {SPEED_MIN:g} to {SPEED_MAX:g} (1 is normal):",
+            f"Speed, from {SPEED_MIN:g} to {fastest():g} (1 is normal), or a change "
+            "such as x2, /2, +0.5 or +20%:",
             "Custom Speed",
-            value=f"{prompt_speed(self._host):g}",
+            value=f"{start:g}",
         )
         try:
             shower = getattr(self._host, "_show_modal_dialog", None)
@@ -475,16 +480,19 @@ class NowPlayingWindow(NowPlayingNoteMixin):
                 from quill.ui.dialog_contract import show_modal_dialog
 
                 answer = show_modal_dialog(dialog, "Custom Speed", announce=self._host._announce)
-            raw = dialog.GetValue().strip().rstrip("xX")
+            raw = dialog.GetValue()
         finally:
             dialog.Destroy()
         if answer != wx.ID_OK:
             self._refresh_speed()
             return
+        from quill.core.calc.evaluator import CalculatorError
+        from quill.core.media.speed_scale import formula_error_text, parse_speed
+
         try:
-            value = float(raw)
-        except ValueError:
-            self._host._announce("That is not a speed.")
+            value = parse_speed(raw, start)
+        except CalculatorError as error:
+            self._host._announce(f"{formula_error_text(error)} The speed is unchanged.")
             self._refresh_speed()
             return
         from quill.ui.podcasts.speed import apply_speed
