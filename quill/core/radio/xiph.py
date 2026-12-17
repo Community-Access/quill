@@ -21,6 +21,7 @@ import re
 import ssl
 import urllib.error
 import urllib.request
+from http.client import HTTPException
 
 from quill.core import http_client
 from quill.core.display_text import clean_display_text
@@ -218,6 +219,10 @@ def _fetch(url: str, *, max_bytes: int = _MAX_BYTES, allow_partial: bool = False
     try:
         with urllib.request.urlopen(request, timeout=_TIMEOUT_SECONDS, context=context) as resp:
             payload: bytes = resp.read(max_bytes if allow_partial else max_bytes + 1)
+    except HTTPException:
+        raise XiphError(
+            "The station service sent an incomplete or unreadable reply. Please try again."
+        ) from None
     except (urllib.error.URLError, TimeoutError, ssl.SSLError, OSError) as error:
         raise XiphError(f"Could not reach the Xiph directory: {error}") from error
     if not allow_partial and len(payload) > max_bytes:

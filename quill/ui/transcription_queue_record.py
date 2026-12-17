@@ -30,6 +30,7 @@ def stored_job(
         dash=str(job.dash),
         translate=bool(job.translate),
         keywords=[str(word) for word in job.keywords],
+        hint=str(getattr(job, "hint", "") or ""),
         find_speakers=bool(getattr(job, "find_speakers", False)),
         speaker_count=getattr(job, "speaker_count", 0),
         cloud_approved=cloud_approved is True and bool(cloud_scope),
