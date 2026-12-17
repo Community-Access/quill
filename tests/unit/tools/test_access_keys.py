@@ -59,3 +59,17 @@ def test_distinct_labels_on_one_letter_collide() -> None:
     collisions = check_access_keys._collisions_in_scope("f.py", "D", sites)
     assert len(collisions) == 1
     assert collisions[0].letter == "S"
+
+
+def test_braille_navigation_and_repair_mnemonics_are_distinct() -> None:
+    root = check_access_keys._REPO_ROOT
+    navigation = (root / "quill/ui/main_frame_braille.py").read_text(encoding="utf-8")
+    navigation += (root / "quill/ui/main_frame_braille_phase2.py").read_text(encoding="utf-8")
+    repair = (root / "quill/ui/main_frame_braille_repair.py").read_text(encoding="utf-8")
+    assert "Next Braille &Page" not in navigation
+    assert "Previous Braille Pa&ge" in navigation
+    assert "Go to P&rint Page..." in navigation
+    assert "Next Print Page C&hange" in navigation
+    assert "Previous Print Page Ch&ange" in navigation
+    assert "Go to Longest L&ine" in repair
+    assert "Go to Longest P&age" in repair

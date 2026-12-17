@@ -80,7 +80,7 @@ class BrailleCommandsMixin:
         )
         navigation.Append(
             self._id_braille_prev_page,
-            self._menu_label("&Previous Braille Page", "braille.previous_page"),
+            self._menu_label("Previous Braille Pa&ge", "braille.previous_page"),
         )
         menu.AppendSubMenu(navigation, "&Navigation")
         # Stash the inner submenus on ``self`` so mixins that extend the

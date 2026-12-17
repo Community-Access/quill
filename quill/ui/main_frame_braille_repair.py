@@ -46,15 +46,15 @@ class BrailleRepairMixin:
         menu = wx.Menu()
         items: list[tuple[str, str, object]] = [
             (
-                "Read &Layout Metrics",
+                "Read Layout &Metrics",
                 "braille.read_layout_metrics",
                 self.read_braille_layout_metrics,
             ),
-            ("Go to Longest &Line", "braille.go_to_longest_line", self.go_to_longest_braille_line),
-            ("Go to Longest &Page", "braille.go_to_longest_page", self.go_to_longest_braille_page),
+            ("Go to Longest L&ine", "braille.go_to_longest_line", self.go_to_longest_braille_line),
+            ("Go to Longest P&age", "braille.go_to_longest_page", self.go_to_longest_braille_page),
             (None, None, None),  # separator
             (
-                "Remove Trailing Spaces on This Li&ne",
+                "Remove Trailing Spaces on This L&ine",
                 "braille.strip_trailing_spaces_line",
                 self.strip_trailing_spaces_line,
             ),
