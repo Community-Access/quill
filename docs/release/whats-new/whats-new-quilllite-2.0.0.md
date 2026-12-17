@@ -10,7 +10,7 @@ Keys that moved: Keyboard Manager is **Ctrl+Alt+Shift+Space**, Snippets is **Ctr
 
 Press **Shift+F5** to choose a recording. **Alt+I** tries the first minute on your computer. **Alt+U** chooses the format, sections, speaker labels and timestamps. Insert the result at the cursor without replacing a selection, or open a new document.
 
-**Find speakers** (Alt+F) starts off. In Speech Models you can download the optional local models (about 42 MB). **Alt+H** lets you give a count from 2 to 8 or choose **Not sure**. Review the labels before sharing.
+**Find speakers** (Alt+F) starts off. In Speech Models you can download the optional speaker model (about 121 MB). It finds who is talking before the words, so a change of speaker lands at the right word, even mid-sentence. In the reader, **Ctrl+Shift+F** lists everyone with how long they talk; **Enter** goes to their next turn. **Alt+H** lets you give a count from 2 to 8 or choose **Not sure**. Review the labels before sharing.
 
 A local model is the default. **Alt+V** sets up Google Gemini, OpenAI or Microsoft Azure. Test asks before sending generated silence. Review the cost and privacy details and decide separately for each recording. Safe Mode blocks cloud transcription.
 

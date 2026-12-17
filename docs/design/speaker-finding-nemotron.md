@@ -2,12 +2,12 @@
 
 The plan of record is [speaker-finding-nemotron-prd.md](speaker-finding-nemotron-prd.md), written on 2026-12-16 from a day of measurements. Its section numbers are cited below as "PRD 5.2" and so on.
 
-This file is the **progress log**. Every item is ticked in the same commit that lands it, so anyone, person or AI, can pick the work up from the last tick. Started 2026-12-16 by Claude Code for Jeff.
+This file is the **progress log**. Every item is checked off in the same commit that lands it, so anyone, person or AI, can pick the work up from the last item checked. Started 2026-12-16 by Claude Code for Jeff.
 
 ## How to pick this up
 
 1. Run `git log --oneline -- docs/design/speaker-finding-nemotron.md` to see the commits of this program. Each commit message names the tracker item it lands, for example "T3".
-2. Read the first unticked item below. Each item names its files, its tests and its definition of done.
+2. Read the first unchecked item below. Each item names its files, its tests and its definition of done.
 3. Before each commit, run the item's tests and the fast checks:
    - `ruff check <files>`
    - `ruff format --check <files>`
@@ -54,18 +54,18 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### Phase 1: cleanup for the old pipeline (PRD 5.6, Appendix C)
 
-- [ ] **T2** Add `fold_small_voices` and `smooth_short_flips` to `quill/core/transcription/speakers.py`. Wire them into `file_speakers.find_speakers`, using TitaNet voice prints when it can and folding by talk time when it cannot. They must never fold below a user-given count. Tests included.
+- [x] **T2** Add `fold_small_voices` and `smooth_short_flips` to `quill/core/transcription/speakers.py`. Wire them into `file_speakers.find_speakers`, using TitaNet voice prints when it can and folding by talk time when it cannot. They must never fold below a user-given count. Tests included.
 
 ### Phase 2b: download, runtime, notices (PRD 5.3, 5.4, 4.5, 4.6)
 
-- [ ] **T3** `quill/core/speech/onnxruntime_pack.py`:
+- [x] **T3** `quill/core/speech/onnxruntime_pack.py`:
   - pinned wheels
   - `onnxruntime_available()`
   - `install_onnxruntime()`, blocked in Safe Mode
   - the pack folder added to `engine_install._known_pack_dirs`
   
   Tests, plus the network egress row text.
-- [ ] **T4** Catalogue entry `SPEAKER_FINDING_NEMOTRON` in `model_catalog_speakers.py`, plus:
+- [x] **T4** Catalogue entry `SPEAKER_FINDING_NEMOTRON` in `model_catalog_speakers.py`, plus:
   - `quill/assets/licences/OpenMDW-1.1.txt`
   - NVIDIA's pinned model card
   - `model_store.download` fetching onnxruntime when needed
@@ -73,11 +73,11 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - `speakers_ready()` true with either model
   
   Tests included.
-- [ ] **T5** Third-party notices: the two entries of PRD 4.5 in `docs/legal/THIRD_PARTY_NOTICES.md` and its renderings, `THIRD-PARTY-NOTICES-QUILL.txt`, and the per-app notices that ship Find speakers.
+- [x] **T5** Third-party notices: the two entries of PRD 4.5 in `docs/legal/THIRD_PARTY_NOTICES.md` and its renderings, `THIRD-PARTY-NOTICES-QUILL.txt`, and the per-app notices that ship Find speakers.
 
 ### Phase 2c: speakers first (PRD 5.1, 5.5)
 
-- [ ] **T6** `file_speakers.plan_speakers` and `FileTranscriber._run`:
+- [x] **T6** `file_speakers.plan_speakers` and `FileTranscriber._run` (built as `speakers_first.py`):
   - run Nemotron first
   - cut phrases at speaker changes (`pieces`)
   - carry the speaker into each `Phrase`
@@ -92,7 +92,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### UI (needs the accessibility lead's review first)
 
-- [ ] **T7** Find speakers offer and Speech Models:
+- [x] **T7** Find speakers offer and Speech Models:
   - offer the Nemotron model
   - a new row in Speech Models
   - help text, the estimate and the old row's wording
@@ -101,8 +101,8 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### Proof
 
-- [ ] **T8** A real-model test, skipped unless the model is installed: the corpus benchmark from PRD 7.2. Run it here with the model and record the numbers in this file.
-- [ ] **T9** All gates green, then push:
+- [x] **T8** A real-model test, skipped unless the model is installed: the corpus benchmark from PRD 7.2. Run it here with the model and record the numbers in this file.
+- [x] **T9** All gates green, then push:
   - `pytest -q`
   - ruff
   - scoped mypy
@@ -112,7 +112,7 @@ This file is the **progress log**. Every item is ticked in the same commit that 
 
 ### Phase 3: rename and merge speakers (PRD 5.7)
 
-- [ ] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
+- [x] **T10** Design reviewed by the accessibility lead, then built as shared UI in the transcript views of QUILL, QUILL Lite, Cast and Transcribe.
 
 ### Later (not in this program)
 
@@ -130,3 +130,117 @@ This file is the **progress log**. Every item is ticked in the same commit that 
   - 14 s to run on 4 threads
   
   Fixtures `tests/unit/core/transcription/fixtures/sortformer_reference.json` were generated by the reference script. Two changes from the reference: features are computed one chunk at a time, and a voice print is kept per speaker for `merge_to_count`.
+- 2026-12-16, **T2 done.**
+  - `fold_small_voices` and `smooth_short_flips` added to `speakers.py`.
+  - `label_transcript(..., keep_at_least=, voice_print=)` runs them before numbering.
+  - `find_speakers` gives it the person's count and, on the real path, `real_voice_printer`: TitaNet small through sherpa-onnx, worked out only for phrases the fold looks at. Stretches shorter than 0.5 s get no print.
+  - Checked by hand with TitaNet small on clip A: the same host scored 0.74, the two hosts -0.03.
+  - 12 new tests; the 75 existing speaker and transcription tests are unchanged and passing.
+- 2026-12-16, **T3 done.**
+  - `onnxruntime_pack.py` pins the four win_amd64 wheels, cp311 to cp314; the hashes come from PyPI's JSON, and cp314 was downloaded and matched.
+  - It unzips only `onnxruntime/` and its `.dist-info`, reusing `yt_dlp_update._install_wheel`, which has the path-traversal guard and swaps the package in atomically.
+  - The pack folder is registered in `engine_install._known_pack_dirs`.
+  - The egress row `core/release_assets.py::_download_resumable` is extended.
+  - 9 tests.
+  - **Environment note for whoever runs gates here:** under the Bash and PowerShell tools on this machine, tests that start a subprocess, such as `test_gate_entry_points.py` and `test_check_docs_artifacts.py`, sometimes fail with WinError 6 or 50, "handle is invalid". That is the tool's null stdin, not the code. `python -m quill.tools.network_egress_audit` passes when run directly, and CI runs these tests normally.
+- 2026-12-16, **T4 done, with one part moved.**
+  - **The catalogue entry:** `SPEAKER_FINDING_NEMOTRON`, folder `speaker-finding-nemotron`, holds four pinned files:
+    - `onnx/model_quantized.onnx` and its `_data` file, kept in an `onnx/` subfolder as in the repository
+    - `config.json`
+    - NVIDIA's `README.md` at commit `52a43267…`, as the notice of origin
+    
+    It keeps `kind=SPEAKER_KIND`, so Speech Models treats it like the older pair: no Use button, never offered as a speech engine. `SPEAKER_MODELS` lists both, newest first, and `speaker_model()` knows both ids.
+  - **After the download:** `speakers_nemotron.finish_download`, called at the end of `model_store.download`, writes the OpenMDW-1.1 agreement beside the files and fetches onnxruntime where it is missing.
+  - **The agreement:** stored as `quill/data/notices/nemotron-diarization/OpenMDW-1.1.txt`, which the pyproject `quill/data/notices` mapping ships. Its page names the publisher, "Copyright The Linux Foundation", which settles PRD 4.4's open question.
+  - **Moved to T6:** `speakers_ready()` becoming true with either model waits for T6, so this commit never sends the old path a model it cannot run.
+  - 13 tests; all 142 speaker-related tests in the tree pass.
+- 2026-12-16, **T5 done.** The notices are generated from `quill/data/third_party/components.json`, the single source of truth, by `python -m quill.tools.build_third_party_notices --write`; `--check` is the gate.
+  - **Three entries added:**
+    - `recording-speakers-nemotron`: OpenMDW-1.1, on request from upstream
+    - `sortformer-port`: Apache-2.0, bundled, with the Hugging Face copyright lines
+    - `onnxruntime-python`: MIT, on request from upstream
+  - **The licence:** `OpenMDW-1.1` added to the catalogue's licences, with its text in `quill/data/third_party/licenses/OpenMDW-1.1.txt`.
+  - **Regenerated:** the family notices (`.md`, `.txt`, and the `.html` and `.epub` rendered with the house pandoc settings), `THIRD-PARTY-NOTICES-QUILL.txt`, and the Cast, QUILL Lite and Transcribe notices.
+  - **Tests:** 56 legal, notices and site-link tests pass.
+- 2026-12-16, **T6 done.** Speakers first lives in `quill/core/windows_dictation/speakers_first.py`, not in a `plan_speakers` in `file_speakers.py`. `begin_speakers_first` is the plan.
+  - **When it runs:** Find speakers is on, no test diarizer is given, and `nemotron_ready()` (files plus onnxruntime). Otherwise it returns `None` and the older pair runs after the words, unchanged.
+  - **What it does:**
+    - decodes once into one array
+    - runs `sortformer.diarize` with Stop between chunks
+    - takes `dominant`, then `merge_to_count` to the person's count
+    - hands the same array to the words in 30 s pieces
+    - wraps the segmenter in `_Cut`, which uses `speaker_pieces`, so every `Segment` carries its slot. `Segment.speaker` is new, default -1.
+  - **Labelling:** at the end, `label_transcript(..., cleanup=False)` labels from the cut pieces' exact spans. The 4 percent fold and flicker smoothing are for the older model only; they would undo a quick reply the newer model hears.
+  - **Cloud:** an OpenAI unit is flushed when the speaker changes, so no request holds two people.
+  - **Progress and stages:** the speakers take the first 20 percent (`FIRST_SHARE`) and the words the rest. The stages are "Finding speakers", then "Transcribing".
+  - **When the model fails:** the words still run and the notice is `NEWER_MODEL_FAILED`. The error's text never reaches the notice; only its type goes to the log. Stop is still a stop.
+  - **`speakers_ready()`:** now true with either model (the T4 deferral), so the shared speech provider also gets speakers first through `FileJob`.
+  - **The voice detector:** moved from `file_transcribe.py` to `file_segments.py`, so the transcriber shrank from 599 to 546 lines instead of crossing the 600-line cap.
+  - **Tests:** 9 in `tests/unit/core/test_speakers_first.py`; the 1,660 dictation, transcription and speech tests pass.
+  - **End to end on the real model:** clip A (10 minutes, two hosts), with the real decoder, Silero and Moonshine, took 29 s in all and found 2 speakers. "Welcome to the talking scripture, I'm Mike" / "And I'm Bryce" split exactly at the handover. The script is `e2e_first.py` in the scratchpad; T8 makes it a test.
+- 2026-12-16, **T8 done.** `tests/unit/core/test_speaker_nemotron_real.py` builds the same conversations as `test_speaker_models_real.py`, labels them the way the product does (`dominant`, then `merge_to_count`, then `speaker_pieces`, then `label_transcript(cleanup=False)`), and skips unless `nemotron_ready()`.
+  - **Recorded here**, with the model staged under `QUILL_DICTATION_DOWNLOADS`, over every set of the six English readers:
+
+    | Voices | Sets | Mean | Worst |
+    |---|---|---|---|
+    | 2 | 15 | 91.7% | 75.0% |
+    | 3 | 20 | 91.7% | 83.3% |
+    | 4 | 15 | 91.7% | 87.5% |
+
+  - **Thresholds:** 85 percent for pairs and 80 percent for the three- and four-voice sample.
+  - **The count:** a known count of 2 never yields more than two labels.
+  - **Time:** 3 tests in 11 s.
+- 2026-12-16, **T7 done**, after the accessibility lead's review. That review was of the proposal, before any code; every point was taken.
+  - **Speech Models:**
+    - Rows come from `dictation_model_text.speaker_rows()`. The Nemotron row is always there; the older pair's row appears only where it is whole or partly downloaded, so it can still be removed.
+    - The list's help names the rows rather than counting them.
+    - The finished sentence comes from `speaker_downloaded()`, so the verb agrees with the name: "is" for Nemotron, "are" for the older pair (`PLURAL_SPEAKER_MODELS`).
+    - The dialog is 598 of its 600 lines; the logic lives in `dictation_model_text.py`.
+  - **Consent:** where onnxruntime must come too, `confirmation()` names it with its size, source (PyPI, pypi.org) and MIT licence, and the size line includes it.
+  - **Partial downloads:**
+    - Files without onnxruntime are not `complete()`. The row says "Partly downloaded; Download adds onnxruntime", Download stays enabled and Remove works.
+    - A failed onnxruntime step is a `ModelDownloadError` sentence that names the missing part ("... downloaded, but onnxruntime, which it needs, did not."), so the UI never says "Find speakers can now be used".
+    - `speakers_ready()` needs both the files and onnxruntime.
+  - **The offer** gets the Nemotron model. It mentions the 17 MB only when onnxruntime is actually missing.
+  - **Other wording:**
+    - `NOT_DOWNLOADED`, `SPEAKERS_UNAVAILABLE` and `speakers_missing_sentence` are now singular.
+    - The check box help gives no figures that could go stale; it says "the estimate below says how many".
+    - The estimate follows the model that will run: the newer one when ready or when neither is, else the older one.
+  - **Docs:**
+    - F1 reference regenerated.
+    - The QUILL guide (chapter 9) and Cast's guide are updated and re-rendered.
+    - The release notes are history and stay as they are.
+    - Cast's `userguide.epub` had pandoc-version churn in the working tree before this; re-rendering it is part of this commit.
+  - **Tests:** new ones cover the older row's visibility, consent naming onnxruntime only when needed, "complete" meaning files plus onnxruntime, verb agreement, and the per-model estimate. 205 docs, menu and help gate tests pass.
+  - **Known gap (small):** Cancel Download is not seen during the onnxruntime part (about 17 MB, seconds on most connections), because `install_onnxruntime` takes no `should_cancel`. Logged as **T7b** below.
+- [x] **T7b** Pass `should_cancel` from `model_store.download` through `finish_download` to `install_onnxruntime` and `download_verified`, so Cancel Download stops the onnxruntime part too.
+- 2026-12-16, **T7b done.** `model_store.download` passes `should_cancel` to `finish_download`, which passes it to `install_onnxruntime`, which passes it to `download_verified`. A cancel comes back as `DownloadCancelled`, never as a failure, so Speech Models says "stopped; Download carries on". 3 new tests.
+- [x] **T12a** (added 2026-12-16, asked for by Jeff) Speaker navigation that uses the exact timings, plus release notes, changelogs and what's new for all four products.
+- 2026-12-16, **T12a done**, after the accessibility lead's review of the proposal; every point was taken.
+  - **Speakers List (Ctrl+Shift+F)** in the transcript reader, beside Sections List (F is this speaker, Ctrl+Shift+F every speaker).
+    - One row per speaker, in the order first heard: name, talk time, share of the talking, turns, and when first heard.
+    - Enter goes to that speaker's **next** turn after the caret. It wraps to their first and says "Back to Mike's first turn."; it says nothing else, because the line read gives the name.
+    - A filter hiding the chosen speaker is cleared ("Showing all speakers.").
+    - One speaker: "Mike is the only speaker." None: "This transcript has no speaker labels."
+    - The arithmetic lives in `quill/core/transcription/speaker_list.py`:
+      - talk time is a speaker's own paragraphs and asides, so overlapping speech counts for both;
+      - shares are whole percent, with "under 1 percent" and "over 99 percent" at the edges, never adjusted to add to 100.
+  - **Where Am I (W)** ends with the turn's length ("..., 2 minutes 10 seconds long") when timed.
+  - **Docs:**
+    - The keyboard reference is regenerated.
+    - The reader tables and a "Who talked, and for how long" paragraph are in the QUILL, QUILL Lite, Cast and Transcribe guides.
+    - The changelogs (QUILL, QUILL Lite, Cast, Transcribe) gained a dated section; the release notes and the what's-new pages were corrected from the 42 MB pair to the new model. Everything is re-rendered, the combined guide books are rebuilt, and the site is synced.
+  - **Tests:** 11 in `test_speaker_list.py`, 2 in `test_transcript_reader.py`; 421 reader tests pass.
+  - **T9 gates:**
+    - ruff: clean on the tracked tree.
+    - mypy (scoped): clean.
+    - `platform_report`: 62 of 62.
+    - Full suite (parallel): 53,397 passed. Every one of its 54 failures and errors passed when rerun serially, except `test_repo_layout`'s root-Markdown check, which fails only because of Jeff's untracked notes files at the repository root.
+- 2026-12-16, **T10 found already met** by the shared transcript reader (`quill/ui/transcript_reader_commands.py`, used by QUILL, QUILL Lite, Cast, Transcribe and Radio):
+  - **F2 Rename Speaker** names the speaker on this line everywhere in the transcript and keeps the name for next time.
+  - **Merge:** typing a name another speaker already has offers to merge the two, behind a No-default confirmation (`edit.merge_speakers`, which joins adjacent turns that now share a speaker).
+  - **Tests:** `test_reader_choices_and_merge_require_confirmation`.
+  - **Not built:** PRD 5.7's optional name suggestions, now **T10b**.
+- [ ] **T10b** (optional) In Cast, offer the feed's `podcast:person` hosts as suggestions in the Rename Speaker box, never applied silently.
+  - **Where to start:** `rename_speaker` in `transcript_reader_commands.py` uses `prompt_for_text`, and the episode's people would come from Cast's feed parser.
+  - **Before building:** the accessibility lead reviews it first, since it changes the box from a text field into a combo box. QUILL must get the same ability (the Lite-never-ahead rule).
