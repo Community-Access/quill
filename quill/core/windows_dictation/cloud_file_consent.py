@@ -9,12 +9,16 @@ successful service test never count as permission to send a recording.
 
 from __future__ import annotations
 
-import hashlib
+import hmac
 import json
+import math
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from quill.core.windows_dictation import cloud_files as cloud
+
+if TYPE_CHECKING:
+    from quill.core.transcription.recording_output import Episode
 
 __all__ = ["approval_scope", "can_send", "question", "terms_for", "unavailable"]
 
@@ -54,7 +58,21 @@ def _destination(model: str) -> str:
     return ""
 
 
-def approval_scope(job: Any) -> str:
+def _credential(model: str) -> str:
+    provider = cloud.service_for_model(model)
+    if provider is None or cloud.safe_mode_on():
+        return ""
+    if provider.id == cloud.OPENAI:
+        from quill.core.windows_dictation.openai_models import load_key
+
+        return load_key()
+    try:
+        return cloud._key_for(provider.id)
+    except cloud.CloudFileError:
+        return ""
+
+
+def approval_scope(job: Any, *, credential: str | None = None) -> str:
     """A changed or missing recording cannot silently inherit an old Yes."""
     found = cloud.service_for_model(job.model)
     if found is None or not cloud.supported_model(job.model):
@@ -77,25 +95,63 @@ def approval_scope(job: Any) -> str:
         job.find_speakers,
         tuple(job.keywords),
     )
-    # Old whole-recording receipts stay valid. A chapter receipt cannot
-    # authorise an altered range or the complete file, even on recovery.
+    # A chapter receipt never authorises another range or the full recording.
     episode = getattr(getattr(job, "output", None), "episode", None)
     if episode is not None and episode.start_ms is not None:
         fields = (*fields, "chapter", episode.start_ms, episode.end_ms)
-    return hashlib.sha256(json.dumps(fields).encode()).hexdigest()
+    # Bind this single job to the credential actually in use. Never persist
+    # the key, even as a reusable account fingerprint. Pre-binding receipts
+    # require fresh consent on Retry.
+    key = _credential(job.model) if credential is None else credential
+    if not key:
+        return ""
+    return hmac.digest(key.encode(), json.dumps(fields).encode(), "sha256").hex()
 
 
 def can_send(stored: Any, job: Any) -> bool:
     """Check both the claimed durable row and the actual in-memory request."""
-    return (
-        stored.cloud_approved is True
-        and bool(stored.cloud_scope)
-        and stored.cloud_scope == approval_scope(job)
-        and stored.cloud_scope == approval_scope(stored.file_job())
+    if stored.cloud_approved is not True or not stored.cloud_scope:
+        return False
+    credential = _credential(job.model)
+    return bool(
+        credential
+        and stored.cloud_scope == approval_scope(job, credential=credential)
+        and stored.cloud_scope == approval_scope(stored.file_job(), credential=credential)
     )
 
 
-def question(job: Any) -> tuple[str, str]:
+def source_identity(path: Path) -> tuple[int, ...]:
+    """Identify the file whose header was read, including a replacement at the same path."""
+    try:
+        info = path.stat()
+    except OSError:
+        return ()
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns)
+
+
+def recording_seconds(episode: Episode | None, measured: float) -> float:
+    """The selected range only. Zero means unknown, never a zero bill."""
+    seconds = measured if math.isfinite(measured) and measured > 0 else 0.0
+    if episode is None or episode.start_ms is None:
+        return seconds
+    start = episode.start_ms / 1000
+    if episode.end_ms:
+        end = episode.end_ms / 1000
+        return max(0.0, (min(end, seconds) if seconds else end) - start)
+    return max(0.0, seconds - start)
+
+
+def estimate(model: str, seconds: float) -> str:
+    """Price the exact model from the local catalogue, without a provider request."""
+    if not math.isfinite(seconds) or seconds <= 0:
+        return "Cost estimate unavailable because the duration is unknown. Charges may apply."
+    price = cloud.cost_clause(model, seconds)
+    if not price:
+        return "Cost estimate unavailable because the rate is unknown. Charges may apply."
+    return f"Estimated cost (USD): {price}; actual charges may differ."
+
+
+def question(job: Any, *, measured_seconds: float = 0.0) -> tuple[str, str]:
     """The actual destination, file, optional vocabulary and price, before Yes."""
     title, text = cloud.consent_for(job.model)
     found = cloud.service_for_model(job.model)
@@ -111,6 +167,7 @@ def question(job: Any) -> tuple[str, str]:
             f"Only the chapter from {episode.start_ms / 1000:g} seconds to {end} "
             f"of {Path(job.path).name} will go to {target}."
         ]
+    lines.append(estimate(job.model, recording_seconds(episode, measured_seconds)))
     if job.keywords:
         lines.append(
             f"Up to {len(job.keywords)} entries from My Words and Phrases will go with it."
